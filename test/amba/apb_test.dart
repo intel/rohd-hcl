@@ -259,14 +259,17 @@ void main() {
 
   test('apb nse port is optional', () {
     final withNse = ApbInterface();
-    expect(withNse.nse, isNotNull);
-    expect(withNse.nse!.name, 'PNSE');
+    expect(withNse.nseOrNull, isNotNull);
+    expect(withNse.nseOrNull!.name, 'PNSE');
+    // The deprecated getter must keep working until the next major release.
+    // ignore: deprecated_member_use_from_same_package
+    expect(withNse.nse.name, 'PNSE');
 
     final withoutNse = ApbInterface(includeNse: false);
-    expect(withoutNse.nse, isNull);
+    expect(withoutNse.nseOrNull, isNull);
     expect(() => withoutNse.port('PNSE'), throwsA(anything));
-    expect(withoutNse.clone().nse, isNull);
-    expect(withNse.clone().nse, isNotNull);
+    expect(withoutNse.clone().nseOrNull, isNull);
+    expect(withNse.clone().nseOrNull, isNotNull);
 
     final apb = ApbInterface(includeNse: false);
     apb.clk <= Logic();

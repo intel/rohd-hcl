@@ -97,11 +97,18 @@ class ApbInterface extends Interface<ApbDirection> {
 
   /// Extension to protection type.
   ///
+  /// Throws if the interface was built with `includeNse: false`.
+  @Deprecated('Use `nseOrNull`, which is null when `PNSE` is not included. '
+      'This getter keeps its non-null type until the next major release.')
+  Logic get nse => port('PNSE');
+
+  /// Extension to protection type.
+  ///
   /// An optional signal in the APB specification (it is only needed when the
   /// Realm Management Extension is supported).
   ///
-  /// Only generated if [includeNse] is `true`.
-  Logic? get nse => includeNse ? port('PNSE') : null;
+  /// Only generated if [includeNse] is `true`, otherwise this is `null`.
+  Logic? get nseOrNull => includeNse ? port('PNSE') : null;
 
   /// Select.
   ///
@@ -199,7 +206,7 @@ class ApbInterface extends Interface<ApbDirection> {
   /// The interface will only include [wakeup] if this is `true`.
   final bool includeWakeup;
 
-  /// If `true`, generates the [nse] port.
+  /// If `true`, generates the [nseOrNull] port.
   ///
   /// Defaults to `true` to keep the existing behavior of the interface.
   final bool includeNse;
