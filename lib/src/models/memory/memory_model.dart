@@ -712,9 +712,8 @@ class MemoryModel<T extends Logic> extends Memory<T>
       for (final write in wrPorts) {
         final writeEnable = write.en.value;
         final writeAddress = write.addr.value;
-        final mask = write is MaskedDataPortInterface<T>
-            ? write.mask.value
-            : null;
+        final mask =
+            write is MaskedDataPortInterface<T> ? write.mask.value : null;
         if (invalidWritePolicy !=
                 MemoryStorageInvalidWritePolicy.setAffectedBitsToX &&
             writeEnable != LogicValue.zero &&
@@ -1251,11 +1250,7 @@ class MemoryModel<T extends Logic> extends Memory<T>
       final value = enable != LogicValue.one
           ? LogicValue.filled(dataWidth, LogicValue.x)
           : _synchronousWriteValue(
-              _SynchronousWriteSample(
-                  enable,
-                  address,
-                  sample(port.data),
-                  mask),
+              _SynchronousWriteSample(enable, address, sample(port.data), mask),
               old);
       storage.setData(address, value);
     }

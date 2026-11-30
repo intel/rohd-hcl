@@ -292,13 +292,12 @@ class MemoryModelVerilog implements BehavioralSystemVerilogModel {
 ''');
         if (rf.readUnderWrite == RegisterFileReadUnderWrite.writeFirst) {
           for (var write = 0; write < d.writeMasked.length; write++) {
-            final invalidWriteGuard =
-                d.invalidWritePolicy ==
-                        MemoryStorageInvalidWritePolicy.setAffectedBitsToX
-                    ? ''
-                    : ' & !\$isunknown(wr_en_$write) '
-                        '& !\$isunknown(wr_addr_$write) '
-                        '${d.writeMasked[write] ? '& !\$isunknown(wr_mask_$write) ' : ''}';
+            final invalidWriteGuard = d.invalidWritePolicy ==
+                    MemoryStorageInvalidWritePolicy.setAffectedBitsToX
+                ? ''
+                : ' & !\$isunknown(wr_en_$write) '
+                    '& !\$isunknown(wr_addr_$write) '
+                    '${d.writeMasked[write] ? '& !\$isunknown(wr_mask_$write) ' : ''}';
             source.writeln('    result_$index=(~reset$invalidWriteGuard & '
                 'wr_en_$write & '
                 '(wr_addr_$write == rd_addr_$index) & '

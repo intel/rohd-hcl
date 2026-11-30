@@ -13,9 +13,8 @@ const _cacheImageVersion = 'RHCL_CACHE_EXEC_V2';
 const _legacyCacheImageVersion = 'RHCL_CACHE_EXEC_V1';
 final _cacheMaxSafeInteger = BigInt.from(0x1fffffffffffff);
 
-Object _cacheCycleJsonValue(BigInt cycle) => cycle <= _cacheMaxSafeInteger
-    ? cycle.toInt()
-    : cycle.toString();
+Object _cacheCycleJsonValue(BigInt cycle) =>
+    cycle <= _cacheMaxSafeInteger ? cycle.toInt() : cycle.toString();
 
 BehavioralCacheRoundRobin _portableCachePolicy(
     BehavioralCache<Logic, Logic, Logic, Logic> cache) {
@@ -128,8 +127,7 @@ BigInt _cacheCycle(Object? value) {
   final BigInt? cycle;
   if (value is int) {
     cycle = BigInt.from(value);
-  } else if (value is String &&
-      RegExp(r'^(0|[1-9][0-9]*)$').hasMatch(value)) {
+  } else if (value is String && RegExp(r'^(0|[1-9][0-9]*)$').hasMatch(value)) {
     cycle = BigInt.tryParse(value);
   } else {
     cycle = null;
@@ -178,8 +176,7 @@ void _decodeCacheImage(
   final policy = _portableCachePolicy(cache);
   final serialized = cache.timing == BehavioralCacheTiming.serialized;
   final root = _cacheArray(jsonDecode(text), serialized ? 10 : 9);
-  if ((root[0] != _cacheImageVersion &&
-          root[0] != _legacyCacheImageVersion) ||
+  if ((root[0] != _cacheImageVersion && root[0] != _legacyCacheImageVersion) ||
       root[1] != cache._configuration ||
       (root[2] != '0' && root[2] != '1')) {
     throw const FormatException('Invalid cache execution image header.');
