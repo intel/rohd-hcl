@@ -11,6 +11,7 @@ import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/transport/ready_valid_interface.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
+import 'package:rohd_hcl/src/memory/contracts/memory.dart';
 
 /// Operation encoded in a [CacheTransactionRequest].
 ///
@@ -34,6 +35,27 @@ enum CacheTransactionOperation {
   final int code;
 
   const CacheTransactionOperation(this.code);
+}
+
+/// Extension operations of a cache with a backing store.
+///
+/// Both allocate on a miss like [CacheTransactionOperation.fill], fetching the
+/// block from the backing store; a miss response carries the fetched block.
+/// On a hit, [readThrough] behaves as a lookup and [writeAllocate] as an
+/// update. Implementations advertise the [code]s in
+/// [CacheTransactionCapabilities.extensionOperations].
+@experimental
+enum CacheBackingOperation {
+  /// Look up a block, fetching and installing it on a miss.
+  readThrough(4),
+
+  /// Update a block, fetching, merging and installing it on a miss.
+  writeAllocate(5);
+
+  /// Wire encoding negotiated through the core's capabilities.
+  final int code;
+
+  const CacheBackingOperation(this.code);
 }
 
 /// Completion encoded in a [CacheTransactionResponse].
@@ -531,3 +553,68 @@ typedef CacheProtocolAdapterBuilder<O, Q extends Logic, S extends Logic,
   required O options,
   required String name,
 });
+
+/// A backing-store block: data and its opaque line metadata.
+@experimental
+class CacheBackingLine<T extends Logic, M extends Logic>
+    extends LogicStructure {
+  /// Block data.
+  T get data => elements[0] as T;
+
+  /// Line metadata stored with the block.
+  M get lineMetadata => elements[1] as M;
+
+  /// Creates a line whose fields preserve the given schemas.
+  CacheBackingLine({
+    required T dataSchema,
+    required M lineMetadataSchema,
+    String name = 'line',
+  }) : super([
+          cloneTypedPayload(dataSchema, name: 'data'),
+          cloneTypedPayload(lineMetadataSchema, name: 'lineMetadata'),
+        ], name: name);
+
+  @override
+  CacheBackingLine<T, M> clone({String? name}) => CacheBackingLine(
+      dataSchema: data,
+      lineMetadataSchema: lineMetadata,
+      name: name ?? this.name);
+}
+
+/// Ports from a cache to a block-addressed backing store.
+///
+/// The cache drives [read]'s enable and address and samples its line
+/// [readLatency] cycles later; it drives every field of [write]. Connect both
+/// to storage indexed by the full block address, for example a `Memory` with
+/// typed ports.
+@experimental
+class CacheBackingPorts<T extends Logic, M extends Logic> {
+  /// Block read port.
+  final DataPortInterface<CacheBackingLine<T, M>> read;
+
+  /// Block write port.
+  final DataPortInterface<CacheBackingLine<T, M>> write;
+
+  /// Cycles from a read enable to its line on [read].
+  final int readLatency;
+
+  /// Creates read and write ports for blocks shaped by the given schemas.
+  CacheBackingPorts({
+    required int addressWidth,
+    required T dataSchema,
+    required M lineMetadataSchema,
+    this.readLatency = 1,
+  })  : read = DataPortInterface.typed(
+            CacheBackingLine(
+                dataSchema: dataSchema, lineMetadataSchema: lineMetadataSchema),
+            addressWidth),
+        write = DataPortInterface.typed(
+            CacheBackingLine(
+                dataSchema: dataSchema, lineMetadataSchema: lineMetadataSchema),
+            addressWidth) {
+    if (readLatency < 0) {
+      throw ArgumentError.value(
+          readLatency, 'readLatency', 'Must not be negative.');
+    }
+  }
+}

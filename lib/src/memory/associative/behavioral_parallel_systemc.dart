@@ -70,6 +70,15 @@ class BehavioralParallelAssociativeDescription
   @override
   String get kind => 'parallelAssociative';
 
+  /// Identity of the complete execution contract, used by portable images.
+  String get portableExecutionIdentity {
+    final vectors = matchVectors.map((enabled) => enabled ? '1' : '0').join();
+    final tracking = trackValidity ? '1' : '0';
+    return 'RHCL_ASSOC_EXEC_V1_${keyWidth}_${entryCount}_${indexWidth}_'
+        '${updateCount}_${vectors}_${sideReadCount}_${tracking}_'
+        '${selection.name}_${collision.name}';
+  }
+
   @override
   Map<String, int> get inputPorts => Map.unmodifiable({
         'clk': 1,
@@ -159,7 +168,10 @@ class BehavioralParallelAssociativeDescription
       ..writeln('#pragma once')
       ..writeln(systemCSparseStorageDefinition)
       ..writeln('#include <array>')
+      ..writeln('#include <cctype>')
       ..writeln('#include <cstdint>')
+      ..writeln('#include <iterator>')
+      ..writeln('#include <sstream>')
       ..writeln('SC_MODULE($className) {')
       ..writeln('  using bit=sc_dt::sc_logic;')
       ..writeln('  using key=sc_dt::sc_lv<$keyWidth>;')
@@ -236,6 +248,78 @@ class BehavioralParallelAssociativeDescription
     }
     entries.restore(saved.entries); reset_seen=saved.reset_seen;
     ${twoState ? '' : 'old_clock=saved.old_clock;'}
+    changed.notify(sc_core::SC_ZERO_TIME);
+  }
+  std::string portable_storage_image() const {
+    std::ostringstream result;
+    result << "RHCL_ASSOC_STORAGE_V1 $keyWidth $entryCount\\n";
+    for(int i=0;i<$entryCount;++i) {
+      entry value=read(i);
+      result << value.valid.to_char() << " " << value.value.to_string() << "\\n";
+    }
+    return result.str();
+  }
+  static typename storage_type::image parse_portable_storage_image(const std::string& text) {
+    std::istringstream input(text);
+    std::string magic, width, count, valid_bits, key_bits, extra;
+    if(!(input >> magic >> width >> count) ||
+       magic!="RHCL_ASSOC_STORAGE_V1" || width!="$keyWidth" ||
+       count!="$entryCount")
+      throw std::invalid_argument("Invalid associative storage header");
+    typename storage_type::image saved;
+    for(int i=0;i<$entryCount;++i) {
+      if(!(input >> valid_bits >> key_bits) ||
+         valid_bits.size()!=1 || key_bits.size()!=$keyWidth)
+        throw std::invalid_argument("Invalid associative storage entry");
+      for(char& c:valid_bits)
+        c=static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+      for(char& c:key_bits)
+        c=static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+      if(valid_bits.find_first_not_of("01X")!=std::string::npos ||
+         key_bits.find_first_not_of("01X")!=std::string::npos)
+        throw std::invalid_argument("Invalid associative storage bits");
+      saved.entries.emplace(std::to_string(i),
+          typename storage_type::word((valid_bits+key_bits).c_str()));
+    }
+    if(input >> extra) throw std::invalid_argument("Trailing associative data");
+    if(!input.eof()) throw std::invalid_argument("Invalid associative input");
+    return saved;
+  }
+  void restore_portable_storage_image(const std::string& text) {
+    auto saved=parse_portable_storage_image(text);
+    entries.restore(saved);
+    changed.notify(sc_core::SC_ZERO_TIME);
+  }
+  std::string portable_execution_image() const {
+    if(sc_core::sc_get_status()==sc_core::SC_RUNNING)
+      throw std::logic_error("Execution images require a paused simulator");
+    ${twoState ? 'bit clock=bit(clk.read());' : 'bit clock=clk.read();'}
+    if(!known(clock)${twoState ? '' : ' || old_clock!=clock'})
+      throw std::logic_error("Execution images require a settled known clock");
+    std::ostringstream result;
+    result << "$portableExecutionIdentity " << clock.to_char()
+           << " " << (reset_seen ? "1" : "0") << "\\n"
+           << portable_storage_image();
+    return result.str();
+  }
+  void restore_portable_execution_image(const std::string& text) {
+    if(sc_core::sc_get_status()==sc_core::SC_RUNNING)
+      throw std::logic_error("Execution images require a paused simulator");
+    std::istringstream input(text);
+    std::string identity, phase, reset_history;
+    if(!(input >> identity >> phase >> reset_history) ||
+       identity!="$portableExecutionIdentity" ||
+       (phase!="0" && phase!="1") ||
+       (reset_history!="0" && reset_history!="1"))
+      throw std::invalid_argument("Invalid associative execution header");
+    ${twoState ? 'bit clock=bit(clk.read());' : 'bit clock=clk.read();'}
+    if(!known(clock) || clock.to_char()!=phase[0]${twoState ? '' : ' || old_clock!=clock'})
+      throw std::logic_error("Execution image clock does not match");
+    std::string storage((std::istreambuf_iterator<char>(input)),
+                        std::istreambuf_iterator<char>());
+    auto saved=parse_portable_storage_image(storage);
+    entries.restore(saved);
+    reset_seen=reset_history=="1";
     changed.notify(sc_core::SC_ZERO_TIME);
   }
   void tick() {

@@ -8,29 +8,52 @@
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'dart:collection';
+import 'dart:convert';
 
 import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
+import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 import 'package:rohd_hcl/src/memory/behavioral/memory_state_access.dart';
+import 'package:rohd_hcl/src/memory/behavioral/memory_value_codec.dart';
+import 'package:rohd_hcl/src/memory/cache/behavioral_cache_backends.dart';
+import 'package:rohd_hcl/src/memory/cache/behavioral_cache_description.dart';
 import 'package:rohd_hcl/src/memory/cache/cache_transaction_contract.dart';
 import 'package:rohd_hcl/src/memory/state/state_transactions.dart';
 import 'package:rohd_hcl/src/memory/state/stored_value.dart';
 import 'package:rohd_hcl/src/models/sparse_memory_storage.dart';
 
-/// Additional operations implemented by [BehavioralCache].
+part 'behavioral_cache_image_codec.dart';
+part 'behavioral_cache_serialized.dart';
+part 'behavioral_cache_stream_codec.dart';
+
+const _cacheMaxCycle = 0x7fffffffffffffff;
+
+/// Portable whole-cache image representations.
 @experimental
-enum BehavioralCacheOperation {
-  /// Look up a block, fetching and installing it on a miss.
-  readThrough(4),
+enum CacheExecutionImageFormat {
+  /// Original JSON representation for Dart tools.
+  json,
 
-  /// Update a block, fetching and installing it on a miss.
-  writeAllocate(5);
+  /// Whitespace-delimited representation shared by execution backends.
+  stream,
+}
 
-  /// Wire encoding negotiated through the core's capabilities.
-  final int code;
+/// Former name of [CacheBackingOperation].
+@experimental
+@Deprecated('Use CacheBackingOperation.')
+typedef BehavioralCacheOperation = CacheBackingOperation;
 
-  const BehavioralCacheOperation(this.code);
+/// Timing of a [BehavioralCache].
+@experimental
+enum BehavioralCacheTiming {
+  /// Several transactions in flight, each eligible after a fixed operation
+  /// latency, with immediate backing-store access.
+  concurrent,
+
+  /// One transaction at a time with the cycle timing of `SerializedCache`,
+  /// including its data-array and backing-store read latencies.
+  serialized,
 }
 
 /// A block and its opaque metadata in a behavioral backing store.
@@ -431,6 +454,7 @@ class BehavioralCacheImage {
   final List<_Transaction> _transactions;
   final List<List<int>> _evictionOffers;
   final int _cycle;
+  final List<Object?>? _serializedRegisters;
 
   /// Backing state at the same model boundary.
   final BehavioralCacheBackingStoreImage backing;
@@ -448,7 +472,11 @@ class BehavioralCacheImage {
     required List<List<int>> evictionOffers,
     required int cycle,
     required this.backing,
+    List<Object?>? serializedRegisters,
   })  : _configuration = configuration,
+        _serializedRegisters = serializedRegisters == null
+            ? null
+            : List.unmodifiable(serializedRegisters),
         _portSchemas = List.unmodifiable(portSchemas),
         _replacementType = replacementType,
         _replacementState = replacementState,
@@ -470,20 +498,26 @@ String _portShape<T extends Logic, M extends Logic, C extends Logic,
       '${payloadShapeIdentity(ports.first.evictions.data)}';
 }
 
-/// Simulation-only transactional cache with concurrent outstanding requests.
+/// Simulation-only transactional cache.
 ///
-/// Requests to the same set take effect in acceptance order. Requests to
-/// different sets can proceed independently, even while an eviction stalls.
-/// Responses remain ordered on each port. For simultaneous requests, lower
-/// port numbers are accepted first. This model does not generate RTL.
+/// With the default concurrent timing, requests to the same set take effect in
+/// acceptance order. Requests to different sets can proceed independently,
+/// even while an eviction stalls. Responses remain ordered on each port. For
+/// simultaneous requests, lower port numbers are accepted first.
+/// [BehavioralCache.serialized] instead reproduces the cycle timing of a
+/// `SerializedCache` with a backing store. This model does not generate RTL;
+/// supported configurations generate behavioral Verilog and SystemC.
 /// {@category Memory}
 @experimental
 class BehavioralCache<T extends Logic, M extends Logic, C extends Logic,
         R extends Logic> extends Module
+    with SystemVerilog
     implements
         CacheTransactionCore<T, M, C, R>,
         StateTransactionProvider<BehavioralCacheImage>,
-        StateTransactionCapabilityProvider {
+        StateTransactionCapabilityProvider,
+        BehavioralModelProvider,
+        BehavioralSystemVerilogModelProvider {
   @override
   final List<CacheTransactionPort<T, M, C, R>> ports;
 
@@ -508,6 +542,19 @@ class BehavioralCache<T extends Logic, M extends Logic, C extends Logic,
   /// Caller-supplied policy, or independent round-robin state by default.
   final BehavioralCacheReplacement replacement;
 
+  /// Concurrent or serialized timing.
+  final BehavioralCacheTiming timing;
+
+  /// Data-array read latency of the modeled `SerializedCache`; serialized
+  /// timing only.
+  final int dataReadLatency;
+
+  /// Backing-store read latency of the modeled `SerializedCache`; serialized
+  /// timing only.
+  final int backingReadLatency;
+
+  _SerializedCacheEngine? _serialized;
+
   @override
   late final StateTransactionEndpoint<BehavioralCacheImage> stateTransactions =
       SoftwareStateTransactionAdapter(
@@ -523,6 +570,10 @@ class BehavioralCache<T extends Logic, M extends Logic, C extends Logic,
           : StateTransactionCapabilities.unsupported;
 
   late final String _configuration;
+
+  /// Backing contents when the cache was constructed, which generated models
+  /// start with.
+  late final Map<BigInt, BehavioralCacheBlock> _initialBacking;
   late final List<List<_Line?>> _lines;
   late final List<_Transaction> _transactions;
   late final List<List<_Transaction>> _evictionOffers;
@@ -537,8 +588,126 @@ class BehavioralCache<T extends Logic, M extends Logic, C extends Logic,
         ],
       ];
 
+  bool get _portableConfiguration {
+    final request = ports.first.requests.data;
+    return replacement.runtimeType == BehavioralCacheRoundRobin &&
+        backingStore.runtimeType == BehavioralCacheBackingStore &&
+        request.data.runtimeType == Logic &&
+        request.lineMetadata.runtimeType == Logic &&
+        request.context.runtimeType == Logic &&
+        ports.first.responses.data.result.runtimeType == Logic;
+  }
+
+  @override
+  BehavioralModel? get behavioralModel {
+    if (!_portableConfiguration) {
+      return null;
+    }
+    Map<String, int> fields(LogicStructure value) =>
+        {for (final field in value.elements) field.name: field.width};
+    return BehavioralCacheBackends(BehavioralCacheDescription(
+      identity: _configuration,
+      setCount: setCount,
+      waysPerSet: waysPerSet,
+      portCount: ports.length,
+      maxOutstanding: capabilities.maxOutstanding,
+      operationsPerCycle: operationsPerCycle,
+      operationLatency: operationLatency,
+      requestFields: fields(ports.first.requests.data),
+      responseFields: fields(ports.first.responses.data),
+      evictionFields: fields(ports.first.evictions.data),
+      initialBacking: _initialBacking,
+      serialized: timing == BehavioralCacheTiming.serialized,
+      dataReadLatency: dataReadLatency,
+      backingReadLatency: backingReadLatency,
+    ));
+  }
+
+  @override
+  BehavioralSystemVerilogModel? get behavioralSystemVerilogModel =>
+      behavioralModel as BehavioralCacheBackends?;
+
+  /// The behavioral Verilog of a supported configuration, so generated
+  /// SystemVerilog simulates this model.
+  @override
+  String? definitionVerilog(String definitionType) {
+    final model = behavioralSystemVerilogModel;
+    if (model == null) {
+      return null;
+    }
+    // ROHD also requests definitions under placeholder names, which are not
+    // valid module identifiers, so the header is renamed after generation.
+    const placeholder = 'rohd_hcl_behavioral_cache_definition';
+    return model
+        .generateBehavioralSystemVerilog(moduleName: placeholder)
+        .replaceFirst('module $placeholder', 'module $definitionType');
+  }
+
   /// Creates the model. The port operation width must encode the extensions.
   BehavioralCache({
+    required Logic clk,
+    required Logic reset,
+    required List<CacheTransactionPort<T, M, C, R>> ports,
+    required int setCount,
+    required int waysPerSet,
+    required int maxOutstanding,
+    required BehavioralCacheBackingStore backingStore,
+    int operationsPerCycle = 1,
+    int operationLatency = 1,
+    BehavioralCacheReplacement? replacement,
+    String name = 'behavioral_cache',
+  }) : this._create(
+          clk: clk,
+          reset: reset,
+          ports: ports,
+          setCount: setCount,
+          waysPerSet: waysPerSet,
+          maxOutstanding: maxOutstanding,
+          backingStore: backingStore,
+          operationsPerCycle: operationsPerCycle,
+          operationLatency: operationLatency,
+          replacement: replacement,
+          timing: BehavioralCacheTiming.concurrent,
+          dataReadLatency: 1,
+          backingReadLatency: 0,
+          name: name,
+        );
+
+  /// Creates a model with the cycle timing of a `SerializedCache` that has a
+  /// `backing` store, round-robin replacement, a data array of
+  /// [dataReadLatency] and a backing store of [backingReadLatency].
+  ///
+  /// Ports, responses, evictions and storage match that RTL cycle for cycle;
+  /// payloads are defined while their valid is high. Snapshots and portable
+  /// execution images include the controller registers.
+  BehavioralCache.serialized({
+    required Logic clk,
+    required Logic reset,
+    required List<CacheTransactionPort<T, M, C, R>> ports,
+    required int setCount,
+    required int waysPerSet,
+    required BehavioralCacheBackingStore backingStore,
+    int dataReadLatency = 1,
+    int backingReadLatency = 1,
+    String name = 'behavioral_cache',
+  }) : this._create(
+          clk: clk,
+          reset: reset,
+          ports: ports,
+          setCount: setCount,
+          waysPerSet: waysPerSet,
+          maxOutstanding: 1,
+          backingStore: backingStore,
+          operationsPerCycle: 1,
+          operationLatency: 1,
+          replacement: null,
+          timing: BehavioralCacheTiming.serialized,
+          dataReadLatency: dataReadLatency,
+          backingReadLatency: backingReadLatency,
+          name: name,
+        );
+
+  BehavioralCache._create({
     required Logic clk,
     required Logic reset,
     required List<CacheTransactionPort<T, M, C, R>> ports,
@@ -546,10 +715,13 @@ class BehavioralCache<T extends Logic, M extends Logic, C extends Logic,
     required this.waysPerSet,
     required int maxOutstanding,
     required this.backingStore,
-    this.operationsPerCycle = 1,
-    this.operationLatency = 1,
-    BehavioralCacheReplacement? replacement,
-    super.name = 'behavioral_cache',
+    required this.operationsPerCycle,
+    required this.operationLatency,
+    required BehavioralCacheReplacement? replacement,
+    required this.timing,
+    required this.dataReadLatency,
+    required this.backingReadLatency,
+    required super.name,
   })  : ports = List.unmodifiable(ports),
         replacement = replacement ??
             BehavioralCacheRoundRobin(
@@ -557,7 +729,7 @@ class BehavioralCache<T extends Logic, M extends Logic, C extends Logic,
         capabilities = CacheTransactionCapabilities(
           operations: CacheTransactionOperation.values.toSet(),
           extensionOperations:
-              BehavioralCacheOperation.values.map((op) => op.code).toSet(),
+              CacheBackingOperation.values.map((op) => op.code).toSet(),
           maxOutstanding: maxOutstanding,
           responseOrdering: CacheTransactionOrdering.inOrder,
           sameBlockOrdering: CacheSameBlockOrdering.acceptanceOrder,
@@ -569,6 +741,7 @@ class BehavioralCache<T extends Logic, M extends Logic, C extends Logic,
             definitionName: 'BehavioralCache_S${setCount}_W${waysPerSet}_'
                 'P${ports.length}_N${maxOutstanding}_'
                 'I${operationsPerCycle}_L${operationLatency}_'
+                '${_timingSuffix(timing, dataReadLatency, backingReadLatency)}'
                 '${_portShape(ports)}') {
     if (ports.isEmpty ||
         clk.width != 1 ||
@@ -577,7 +750,9 @@ class BehavioralCache<T extends Logic, M extends Logic, C extends Logic,
         (setCount & (setCount - 1)) != 0 ||
         waysPerSet < 1 ||
         operationsPerCycle < 1 ||
-        operationLatency < 1) {
+        operationLatency < 1 ||
+        dataReadLatency < 1 ||
+        backingReadLatency < 0) {
       throw ArgumentError('Invalid behavioral-cache geometry or timing.');
     }
     final request = ports.first.requests.data;
@@ -595,8 +770,12 @@ class BehavioralCache<T extends Logic, M extends Logic, C extends Logic,
           'geometry and payload shapes.');
     }
     ports.forEach(capabilities.validatePort);
+    _initialBacking = backingStore.runtimeType == BehavioralCacheBackingStore
+        ? backingStore.snapshot().entries
+        : const {};
     _configuration = '$setCount:$waysPerSet:$maxOutstanding:'
         '$operationsPerCycle:$operationLatency:${ports.length}:'
+        '${_timingSuffix(timing, dataReadLatency, backingReadLatency)}'
         '${_portShape(ports)}';
 
     final localClk = addInput('clk', clk);
@@ -629,6 +808,12 @@ class BehavioralCache<T extends Logic, M extends Logic, C extends Logic,
     final evictionOffers = _evictionOffers = [
       for (var index = 0; index < ports.length; index++) <_Transaction>[],
     ];
+    if (timing == BehavioralCacheTiming.serialized) {
+      final engine = _serialized =
+          _SerializedCacheEngine(this, localClk, localReset, localPorts, lines);
+      _refresh = engine.refresh;
+      return;
+    }
     int setOf(BigInt address) => (address % BigInt.from(setCount)).toInt();
     LogicValue zero(int width) => LogicValue.filled(width, LogicValue.zero);
     LogicValue bits(Logic signal, {bool previous = false}) {
@@ -760,9 +945,9 @@ class BehavioralCache<T extends Logic, M extends Logic, C extends Logic,
       final isFill = txn.operation == CacheTransactionOperation.fill.code;
       final isUpdate = txn.operation == CacheTransactionOperation.update.code;
       final readThrough =
-          txn.operation == BehavioralCacheOperation.readThrough.code;
+          txn.operation == CacheBackingOperation.readThrough.code;
       final writeAllocate =
-          txn.operation == BehavioralCacheOperation.writeAllocate.code;
+          txn.operation == CacheBackingOperation.writeAllocate.code;
       if (pending.hit) {
         this.replacement.access(set, pending.way);
       }
@@ -803,9 +988,9 @@ class BehavioralCache<T extends Logic, M extends Logic, C extends Logic,
       final hit = hitWay >= 0;
       final old = hit ? ways[hitWay] : null;
       final readThrough =
-          txn.operation == BehavioralCacheOperation.readThrough.code;
+          txn.operation == CacheBackingOperation.readThrough.code;
       final writeAllocate =
-          txn.operation == BehavioralCacheOperation.writeAllocate.code;
+          txn.operation == CacheBackingOperation.writeAllocate.code;
       final isFill = txn.operation == CacheTransactionOperation.fill.code;
       final isUpdate = txn.operation == CacheTransactionOperation.update.code;
       final isLookup = txn.operation == CacheTransactionOperation.lookup.code;
@@ -883,6 +1068,9 @@ class BehavioralCache<T extends Logic, M extends Logic, C extends Logic,
         refresh();
         return;
       }
+      if (_cycle == _cacheMaxCycle) {
+        throw StateError('Behavioral cache cycle counter overflow.');
+      }
       _cycle++;
       for (final (index, port) in localPorts.indexed) {
         final responseValid = port.responses.valid.previousValue!;
@@ -926,6 +1114,9 @@ class BehavioralCache<T extends Logic, M extends Logic, C extends Logic,
         if (!operation.isValid || !address.isValid || !token.isValid) {
           throw StateError('Behavioral cache requires known operation, address '
               'and token at request acceptance.');
+        }
+        if (_cycle > _cacheMaxCycle - operationLatency) {
+          throw StateError('Behavioral cache operation eligibility overflow.');
         }
         transactions.add(_Transaction(
           port: index,
@@ -989,7 +1180,7 @@ class BehavioralCache<T extends Logic, M extends Logic, C extends Logic,
   void poke(BigInt address,
       {required LogicValue data, required LogicValue metadata}) {
     backingStore._validateAddress(address);
-    if (_transactions.isNotEmpty) {
+    if (_transactions.isNotEmpty || (_serialized?.busy ?? false)) {
       throw StateError('Raw cache writes require no outstanding transactions.');
     }
     if (data.width != backingStore.dataWidth ||
@@ -1041,8 +1232,33 @@ class BehavioralCache<T extends Logic, M extends Logic, C extends Logic,
       ],
       cycle: _cycle,
       backing: backingStore.snapshot(),
+      serializedRegisters: _serialized?.encodeRegisters(),
     );
   }
+
+  /// Encodes complete state for compatible Dart instances or backends.
+  ///
+  /// Only the built-in round-robin policy and backing store are supported.
+  /// The simulator must be settled, and external channel state is excluded.
+  /// JSON is the default; [CacheExecutionImageFormat.stream] is shared with
+  /// generated Verilog and SystemC models.
+  String portableExecutionImage({
+    CacheExecutionImageFormat format = CacheExecutionImageFormat.json,
+  }) {
+    final json = _encodeCacheImage(this);
+    return format == CacheExecutionImageFormat.json
+        ? json
+        : _cacheJsonToStream(json);
+  }
+
+  /// Restores a validated portable image at a matching settled clock phase.
+  ///
+  /// Callers must also restore or coordinate external channel peers.
+  void restorePortableExecutionImage(String text) => _decodeCacheImage(
+      this,
+      text.trimLeft().startsWith('RHCL_CACHE_EXEC_V2')
+          ? _cacheStreamToJson(this, text)
+          : text);
 
   /// Atomically restores a compatible full image.
   ///
@@ -1061,6 +1277,9 @@ class BehavioralCache<T extends Logic, M extends Logic, C extends Logic,
       throw ArgumentError('Cache image configuration does not match.');
     }
     backingStore._validateImage(image.backing);
+    final commitRegisters = _serialized?.decodeRegisters(
+        image._serializedRegisters ??
+            (throw ArgumentError('Cache image has no serialized state.')));
     final snapshotPolicy = policy as SnapshotableBehavioralCacheReplacement;
     final restored = [for (final txn in image._transactions) txn.copy()];
     snapshotPolicy
@@ -1079,6 +1298,13 @@ class BehavioralCache<T extends Logic, M extends Logic, C extends Logic,
         ..addAll(offers.map((txn) => restored[txn]));
     }
     _cycle = image._cycle;
+    commitRegisters?.call();
     _refresh();
   }
 }
+
+String _timingSuffix(BehavioralCacheTiming timing, int dataReadLatency,
+        int backingReadLatency) =>
+    timing == BehavioralCacheTiming.serialized
+        ? 'SER_D${dataReadLatency}_B${backingReadLatency}_'
+        : '';

@@ -21,6 +21,8 @@ import 'package:test/test.dart';
 import '../../systemc_test_utils.dart';
 
 class _Harness extends Module {
+  BehavioralFixedPriorityCacheScheduler? scheduler;
+
   _Harness({bool behavioral = false}) {
     final ports = CacheSchedulerPorts(requestCount: 3, capacities: [2, 3]);
     for (var resource = 0; resource < 2; resource++) {
@@ -38,7 +40,7 @@ class _Harness extends Module {
     final clk = addInput('clk', Logic());
     final reset = addInput('reset', Logic());
     if (behavioral) {
-      BehavioralFixedPriorityCacheScheduler(
+      scheduler = BehavioralFixedPriorityCacheScheduler(
           clk: clk, reset: reset, ports: ports);
     } else {
       FixedPriorityCacheScheduler(clk: clk, reset: reset, ports: ports);
@@ -61,6 +63,84 @@ String _bit(LogicValue bit) {
     return 'Z';
   }
   return 'X';
+}
+
+Future<void> _checkBehavioralVerilog(
+    BehavioralFixedPriorityCacheScheduler model, List<Vector> vectors) async {
+  final dir = await Directory.systemTemp.createTemp('scheduler_verilog_');
+  try {
+    final source = generateBehavioralSystemVerilog(model, 'Scheduler');
+    expect(source, isNotNull);
+    await File('${dir.path}/model.sv').writeAsString(source!);
+    final bench = StringBuffer('''
+module test;
+  reg clk, reset;
+  reg [1:0] a[0:1], d[0:2][0:1];
+  reg [2:0] c[0:2];
+  reg v[0:2];
+  wire invalid;
+  wire [2:0] g;
+  Scheduler dut(.clk(clk), .reset(reset), .invalidInputs(invalid),
+      .available_0(a[0]), .available_1(a[1]),
+''');
+    final bindings = <String>[];
+    for (var i = 0; i < 3; i++) {
+      bindings.addAll([
+        '.request_${i}_valid(v[$i])',
+        '.request_${i}_conflicts(c[$i])',
+        '.request_${i}_grant(g[$i])',
+        for (var r = 0; r < 2; r++) '.request_${i}_demand_$r(d[$i][$r])'
+      ]);
+    }
+    bench.writeln('      ${bindings.join(', ')});\n  initial begin');
+    String literal(LogicValue value) => "${value.width}'b"
+        '${[
+          for (var bit = value.width - 1; bit >= 0; bit--) _bit(value[bit])
+        ].join()}';
+    for (final (index, vector) in vectors.indexed) {
+      final values = vector.inputValues;
+      bench
+        ..writeln('    clk=${literal(values['clk'] as LogicValue)};')
+        ..writeln('    reset=${literal(values['reset'] as LogicValue)};');
+      for (var r = 0; r < 2; r++) {
+        bench.writeln('    a[$r]=${literal(values['a$r'] as LogicValue)};');
+      }
+      for (var i = 0; i < 3; i++) {
+        bench
+          ..writeln('    v[$i]=${literal(values['v$i'] as LogicValue)};')
+          ..writeln('    c[$i]=${literal(values['c$i'] as LogicValue)};');
+        for (var r = 0; r < 2; r++) {
+          bench.writeln(
+              '    d[$i][$r]=${literal(values['d${i}_$r'] as LogicValue)};');
+        }
+      }
+      bench.writeln('    #1; \$display("M $index %b%b%b%b", '
+          'invalid,g[0],g[1],g[2]);');
+    }
+    bench.writeln('    \$finish;\n  end\nendmodule');
+    await File('${dir.path}/test.sv').writeAsString(bench.toString());
+    final compile = await Process.run(
+        'iverilog', ['-g2012', '-o', 'test', 'model.sv', 'test.sv'],
+        workingDirectory: dir.path);
+    expect(compile.exitCode, 0, reason: '${compile.stdout}\n${compile.stderr}');
+    final run = await Process.run('vvp', ['test'], workingDirectory: dir.path);
+    expect(run.exitCode, 0, reason: '${run.stdout}\n${run.stderr}');
+    final actual = (run.stdout as String)
+        .split('\n')
+        .where((line) => line.startsWith('M '))
+        .map((line) => line.toUpperCase())
+        .toList();
+    expect(actual, [
+      for (final (index, vector) in vectors.indexed)
+        'M $index ${[
+          vector.expectedOutputValues['invalid'] as LogicValue,
+          for (var i = 0; i < 3; i++)
+            vector.expectedOutputValues['g$i'] as LogicValue
+        ].map(_bit).join()}'
+    ]);
+  } finally {
+    await dir.delete(recursive: true);
+  }
 }
 
 Future<void> _checkBehavioralSystemC(
@@ -331,12 +411,13 @@ void main() {
     await Simulator.run();
     expect(vectors.length, 600);
     SimCompare.checkIverilogVector(rtl, vectors);
+    await _checkBehavioralVerilog(behavioral.scheduler!, vectors);
     await _checkBehavioralSystemC(vectors, SystemCModelPortType.fourState);
     await _checkBehavioralSystemC(
         vectors.take(200).toList(), SystemCModelPortType.twoState);
   });
 
-  test('SystemC scheduler supports scalar and wide conflict ports',
+  test('behavioral schedulers support scalar and wide conflict ports',
       timeout: const Timeout(Duration(minutes: 3)), () async {
     final dir = await Directory.systemTemp.createTemp('scheduler_geometry_');
     try {
@@ -402,6 +483,40 @@ int sc_main(int, char**) {
           expect(run.exitCode, 0,
               reason: '$requestCount $portType:\n${run.stdout}\n${run.stderr}');
         }
+        await File('${dir.path}/model.sv').writeAsString(description
+            .generateBehavioralSystemVerilog(moduleName: 'Scheduler'));
+        final sv = StringBuffer('module test;\n');
+        for (final port in description.inputPorts.entries) {
+          sv.writeln('reg [${port.value - 1}:0] ${port.key};');
+        }
+        for (final port in description.outputPorts.entries) {
+          sv.writeln('wire [${port.value - 1}:0] ${port.key};');
+        }
+        sv
+          ..writeln('Scheduler dut(')
+          ..writeln([
+            ...description.inputPorts.keys,
+            ...description.outputPorts.keys
+          ].map((name) => '.$name($name)').join(','))
+          ..writeln('); initial begin');
+        for (final name in description.inputPorts.keys) {
+          sv.writeln("$name='0;");
+        }
+        sv.writeln(r'''
+          request_0_valid=1; #1;
+          if(request_0_grant !== 1'b1) $fatal(1,"Invalid grant");
+          $finish;
+        end endmodule
+''');
+        await File('${dir.path}/test.sv').writeAsString(sv.toString());
+        final compile = await Process.run(
+            'iverilog', ['-g2012', '-o', 'verilog', 'model.sv', 'test.sv'],
+            workingDirectory: dir.path);
+        expect(compile.exitCode, 0, reason: '$requestCount: ${compile.stderr}');
+        final run =
+            await Process.run('vvp', ['verilog'], workingDirectory: dir.path);
+        expect(run.exitCode, 0,
+            reason: '$requestCount: ${run.stdout}\n${run.stderr}');
       }
     } finally {
       await dir.delete(recursive: true);

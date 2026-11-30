@@ -102,13 +102,13 @@ extension CsrModelSystemC on CsrModelDescription {
             '  sc_core::sc_$direction<$type> ${port.key}{"${port.key}"};');
       }
     }
+    source.writeln('  bool has_reset=false;');
     if (twoStatePorts) {
       final unknownIsError =
           options.unknownOutputs == SystemCUnknownOutputPolicy.error
               ? 'true'
               : 'has_reset';
       source
-        ..writeln('  bool has_reset=false;')
         ..writeln('  template<int W> bool prepare_output( '
             'sc_dt::sc_lv<W>& value, const char* port) {')
         ..writeln('    if(value.is_01()) return true;')
@@ -179,11 +179,11 @@ extension CsrModelSystemC on CsrModelDescription {
           ' : values(std::move(v)),clk(c),reset(r),reset_seen(seen) {}')
       ..writeln('  };')
       ..writeln('  image snapshot() const { return image(values.snapshot(),'
-          ' old_clk,old_reset,${twoStatePorts ? 'has_reset' : 'false'}); }')
+          ' old_clk,old_reset,has_reset); }')
       ..writeln('  void restore(const image& saved) {')
       ..writeln('    values.restore(saved.values); old_clk=saved.clk;'
           ' old_reset=saved.reset;')
-      ..writeln(twoStatePorts ? '    has_reset=saved.reset_seen;' : '')
+      ..writeln('    has_reset=saved.reset_seen;')
       ..writeln('    changed.notify(sc_core::SC_ZERO_TIME);')
       ..writeln('  }')
       ..writeln('  static bool known(sc_dt::sc_logic v) {'
@@ -201,6 +201,95 @@ extension CsrModelSystemC on CsrModelDescription {
       ..writeln('  void poke(const address_type& address, const word& value) {'
           ' set_value(addresses.at(address),value);'
           ' changed.notify(sc_core::SC_ZERO_TIME); }')
+      ..writeln('  std::string portable_snapshot() const {')
+      ..writeln('    std::ostringstream result;')
+      ..writeln('    result << "RHCL_CSR_STORAGE_V1 " << addresses.size()'
+          r' << "\n";')
+      ..writeln('    for(const auto& entry:addresses) {')
+      ..writeln('      const int width=registers[entry.second].width;')
+      ..writeln('      const word value=get_value(entry.second);')
+      ..writeln('      result << entry.first.to_string(sc_dt::SC_DEC,false)'
+          ' << " " << width << " ";')
+      ..writeln('      for(int bit=width-1;bit>=0;--bit) {')
+      ..writeln('        char c=sc_dt::sc_logic(value[bit]).to_char();')
+      ..writeln("        if(c=='Z') throw std::runtime_error( "
+          '"CSR storage contains Z");')
+      ..writeln("        result << (c=='X' ? 'x' : c);")
+      ..writeln('      }')
+      ..writeln(r'      result << "\n";')
+      ..writeln('    }')
+      ..writeln('    return result.str();')
+      ..writeln('  }')
+      ..writeln('  void restore_portable_snapshot(const std::string& image) {')
+      ..writeln('    std::istringstream input(image);')
+      ..writeln('    std::string magic,count,address,width,bits,extra;')
+      ..writeln('    if(!(input >> magic >> count) ||'
+          ' magic!="RHCL_CSR_STORAGE_V1" ||'
+          ' count!=std::to_string(addresses.size()))')
+      ..writeln(
+          '      throw std::invalid_argument("Invalid CSR image header");')
+      ..writeln('    std::vector<std::pair<size_t,word>> pending;')
+      ..writeln('    for(const auto& entry:addresses) {')
+      ..writeln('      const int expected=registers[entry.second].width;')
+      ..writeln('      if(!(input >> address >> width >> bits) ||'
+          ' address!=entry.first.to_string(sc_dt::SC_DEC,false) ||'
+          ' width!=std::to_string(expected) ||'
+          ' bits.size()!=static_cast<size_t>(expected))')
+      ..writeln(
+          '        throw std::invalid_argument("Invalid CSR image entry");')
+      ..writeln('      word value(0);')
+      ..writeln('      for(int bit=0;bit<expected;++bit) {')
+      ..writeln('        char c=bits[expected-bit-1];')
+      ..writeln("        if(c!='0' && c!='1' && c!='x' && c!='X')")
+      ..writeln(
+          '          throw std::invalid_argument("Invalid CSR image bit");')
+      ..writeln("        value[bit]=sc_dt::sc_logic(c=='x' ? 'X' : c);")
+      ..writeln('      }')
+      ..writeln('      pending.emplace_back(entry.second,value);')
+      ..writeln('    }')
+      ..writeln('    if(input >> extra)'
+          ' throw std::invalid_argument("Trailing CSR image data");')
+      ..writeln('    for(const auto& entry:pending)'
+          ' set_value(entry.first,entry.second);')
+      ..writeln('    changed.notify(sc_core::SC_ZERO_TIME);')
+      ..writeln('  }')
+      ..writeln('  void require_portable_boundary() const {')
+      ..writeln('    auto clock=${scalar('clk')};')
+      ..writeln('    if(!known(clock) || old_clk!=clock'
+          '${asyncReset ? " || old_reset!=${scalar('reset')}" : ""})')
+      ..writeln('      throw std::logic_error("CSR execution requires '
+          'a settled known clock");')
+      ..writeln('  }')
+      ..writeln('  std::string portable_execution_image() const {')
+      ..writeln('    require_portable_boundary();')
+      ..writeln('    std::ostringstream result;')
+      ..writeln('    result << "RHCL_CSR_EXEC_V1 '
+          '$portableExecutionIdentity "'
+          ' << ${scalar('clk')}.to_char() << " "'
+          r' << (has_reset ? "1" : "0") << "\n" << portable_snapshot();')
+      ..writeln('    return result.str();')
+      ..writeln('  }')
+      ..writeln('  void restore_portable_execution_image( '
+          'const std::string& image) {')
+      ..writeln('    require_portable_boundary();')
+      ..writeln('    std::istringstream input(image);')
+      ..writeln('    std::string header,magic,identity,phase,seen,extra;')
+      ..writeln('    if(!std::getline(input,header)) '
+          ' throw std::invalid_argument("Invalid CSR execution image");')
+      ..writeln('    std::istringstream fields(header);')
+      ..writeln('    if(!(fields >> magic >> identity >> phase >> seen) ||'
+          ' (fields >> extra) || magic!="RHCL_CSR_EXEC_V1" ||'
+          ' identity!="$portableExecutionIdentity" ||'
+          ' (phase!="0" && phase!="1") ||'
+          ' (seen!="0" && seen!="1"))')
+      ..writeln('      throw std::invalid_argument( '
+          '"Invalid CSR execution header");')
+      ..writeln('    if(phase[0]!=${scalar('clk')}.to_char())')
+      ..writeln('      throw std::logic_error("CSR clock phase mismatch");')
+      ..writeln('    std::ostringstream storage; storage << input.rdbuf();')
+      ..writeln('    restore_portable_snapshot(storage.str());')
+      ..writeln('    has_reset=seen=="1";')
+      ..writeln('  }')
       ..writeln('  word transform(size_t index, const word& data, int offset,'
           ' int count, bool backdoor) {')
       ..writeln('    const auto& r=registers[index];')
@@ -250,7 +339,7 @@ extension CsrModelSystemC on CsrModelDescription {
       ..writeln('      for(size_t i=0;i<registers.size();++i)'
           ' set_value(i,word(sc_dt::SC_LOGIC_X));')
       ..writeln('    } else if(edge && r==sc_dt::SC_LOGIC_1) {')
-      ..writeln(twoStatePorts ? '      has_reset=true;' : '')
+      ..writeln('      has_reset=true;')
       ..writeln('      for(size_t i=0;i<registers.size();++i)'
           ' set_value(i,registers[i].reset);')
       ..writeln('    } else if(edge) {')

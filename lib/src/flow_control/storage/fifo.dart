@@ -10,13 +10,96 @@
 import 'package:collection/collection.dart';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/src/flow_control/storage/behavioral_fifo_systemc.dart';
+import 'package:rohd_hcl/src/flow_control/storage/behavioral_fifo_verilog.dart';
+import 'package:rohd_hcl/src/flow_control/storage/fifo_execution_state.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 import 'package:rohd_vf/rohd_vf.dart';
+
+export 'fifo_execution_state.dart' show FifoExecutionImage;
+
+String _fifoDefinitionName(
+    int depth, int width, RegisterFileFunctor? storageImplementation) {
+  final suffix = storageImplementation == null
+      ? ''
+      : '_S${storageImplementation.identity}';
+  return 'Fifo_D${depth}_W$width$suffix';
+}
 
 /// A module [Fifo] implementing a simple FIFO (First In, First Out) buffer.
 ///
 /// Supports a bypass if [Fifo] is empty and written & read at the same time.
-class Fifo<LogicType extends Logic> extends Module {
+class Fifo<LogicType extends Logic> extends Module
+    implements
+        StateTransactionProvider<FifoExecutionImage>,
+        BehavioralSystemVerilogModelProvider,
+        BehavioralModelProvider {
+  MemoryModel? _payloadModel;
+  late final FifoExecutionState _executionState;
+
+  @override
+  BehavioralModel? get behavioralModel {
+    if (_payloadModel == null ||
+        _writeData.runtimeType != Logic ||
+        _initialValues.isNotEmpty) {
+      return null;
+    }
+    return BehavioralFifoSystemC(
+      identity: _executionState.portableIdentity,
+      depth: depth,
+      dataWidth: dataWidth,
+      addressWidth: _addrWidth,
+      generateBypass: generateBypass,
+      generateOccupancy: generateOccupancy,
+      generateError: generateError,
+    );
+  }
+
+  @override
+  BehavioralSystemVerilogModel? get behavioralSystemVerilogModel {
+    if (_payloadModel == null ||
+        _writeData.runtimeType != Logic ||
+        _initialValues.isNotEmpty) {
+      return null;
+    }
+    return BehavioralFifoVerilog(
+      identity: _executionState.portableIdentity,
+      depth: depth,
+      dataWidth: dataWidth,
+      addressWidth: _addrWidth,
+      generateBypass: generateBypass,
+      generateOccupancy: generateOccupancy,
+      generateError: generateError,
+    );
+  }
+
+  /// Execution-state transactions require the built-in model backing.
+  @override
+  StateTransactionEndpoint<FifoExecutionImage> get stateTransactions =>
+      _executionState.transactions;
+
+  /// Captures payload and FIFO control registers at a settled tick boundary.
+  ///
+  /// The caller must stop and drain activity first. External signals and
+  /// scheduled simulator events are not included.
+  FifoExecutionImage snapshotExecution() => _executionState.snapshot();
+
+  /// Restores a compatible FIFO image at a settled tick boundary.
+  ///
+  /// Restore is not atomic to signal listeners. External signals and scheduled
+  /// events must be coordinated by the caller.
+  void restoreExecution(FifoExecutionImage image) =>
+      _executionState.restore(image);
+
+  /// Encodes the complete model-backed FIFO state as a versioned text image.
+  ///
+  /// A plain [Logic] payload and a settled, known clock are required.
+  String portableExecutionImage() => _executionState.portableExecutionImage();
+
+  /// Restores a compatible text image with the same external clock phase.
+  void restorePortableExecutionImage(String text) =>
+      _executionState.restorePortableExecutionImage(text);
+
   /// High when an enqueue action can be performed in the current cycle.
   ///
   /// A simultaneous dequeue makes enqueue legal while full.
@@ -96,11 +179,17 @@ class Fifo<LogicType extends Logic> extends Module {
   /// The first initial values of the [Fifo], if any.
   late final List<Logic> _initialValues;
 
+  /// Optional backing for the FIFO payload. Null selects the original flops.
+  final RegisterFileFunctor? storageImplementation;
+
   /// Constructs a [Fifo] with [RegisterFile]-based storage.
   ///
   /// If [initialValues] is provided, the [Fifo] will contain those values after
   /// [reset]. The length of [initialValues] must fit in the [depth]. The values
   /// may be either [Logic]s or constants compatible with [LogicValue.of].
+  /// [storageImplementation] can select simulation-only software storage.
+  /// Alternatively, [memoryConfiguration] selects the backing using the
+  /// shared memory policy. It cannot be combined with [storageImplementation].
   Fifo(Logic clk, Logic reset,
       {required Logic writeEnable,
       required LogicType writeData,
@@ -113,12 +202,22 @@ class Fifo<LogicType extends Logic> extends Module {
       super.reserveName,
       super.reserveDefinitionName,
       String? definitionName,
+      RegisterFileFunctor? storageImplementation,
+      MemoryConfiguration? memoryConfiguration,
       List<dynamic>? initialValues})
-      : dataWidth = writeData.width,
+      : storageImplementation = resolveRegisterFileImplementation(
+            configuration: memoryConfiguration,
+            implementation: storageImplementation),
+        dataWidth = writeData.width,
         _addrWidth = widthFor(depth),
         super(
-            definitionName:
-                definitionName ?? 'Fifo_D${depth}_W${writeData.width}') {
+            definitionName: definitionName ??
+                _fifoDefinitionName(
+                    depth,
+                    writeData.width,
+                    resolveRegisterFileImplementation(
+                        configuration: memoryConfiguration,
+                        implementation: storageImplementation))) {
     if (depth <= 0) {
       throw RohdHclException('Depth must be at least 1.');
     }
@@ -180,18 +279,39 @@ class Fifo<LogicType extends Logic> extends Module {
     // set up the RF storage
     final wrPort = DataPortInterface<LogicType>.typed(_writeData, _addrWidth);
     final rdPort = DataPortInterface<LogicType>.typed(_writeData, _addrWidth);
-    RegisterFile<LogicType>(
-      _clk,
-      _reset,
-      [wrPort],
-      [rdPort],
-      numEntries: depth,
-      resetValue: List.generate(
-          depth,
-          (i) => i < _initialValues.length
-              ? _initialValues[i]
-              : Const(0, width: dataWidth)), // fill rest with 0s
-    );
+    final resetValues = List.generate(
+        depth,
+        (index) => index < _initialValues.length
+            ? _initialValues[index]
+            : Const(0, width: dataWidth));
+    if (storageImplementation == null) {
+      RegisterFile<LogicType>(
+        _clk,
+        _reset,
+        [wrPort],
+        [rdPort],
+        numEntries: depth,
+        resetValue: resetValues,
+      );
+    } else {
+      final binding = storageImplementation!(
+        clk: _clk,
+        reset: _reset,
+        writePorts: [wrPort],
+        readPorts: [rdPort],
+        entryCount: depth,
+        readUnderWrite: RegisterFileReadUnderWrite.readFirst,
+        resetValue: [
+          for (final value in resetValues)
+            if (value is Const) value.value else value
+        ],
+        name: 'fifo_memory',
+      );
+      if (identical(storageImplementation, registerFileModelFunctor) &&
+          binding.memory is MemoryModel) {
+        _payloadModel = binding.memory as MemoryModel;
+      }
+    }
 
     final wrPointer = Logic(name: 'wrPointer', width: _addrWidth);
     final rdPointer = Logic(name: 'rdPointer', width: _addrWidth);
@@ -289,6 +409,27 @@ class Fifo<LogicType extends Logic> extends Module {
                   _writeEnable &
                   ~_readEnable)
     ]);
+
+    // Restore the sequential drivers, not their connected receiver signals.
+    _executionState = FifoExecutionState(
+      configuration: [
+        'synchronous',
+        depth,
+        payloadShapeIdentity(_writeData),
+        generateBypass,
+        generateOccupancy,
+        _initialValues.length,
+      ],
+      payloadShape: _writeData.cloneTyped(),
+      payload: _payloadModel,
+      registers: [
+        wrPointer.srcConnection!,
+        rdPointer.srcConnection!,
+        full.srcConnection!,
+        if (generateOccupancy) occupancy!.srcConnection!,
+      ],
+      clocks: [_clk],
+    );
   }
 
   /// Increments [original] by 1, but wraps accounting for [depth].

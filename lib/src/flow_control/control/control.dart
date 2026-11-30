@@ -4,5 +4,6 @@
 export 'fifo_core_functor.dart';
 export 'fixed_latency_tracker.dart';
 export 'hardware_core_functor.dart';
+export 'in_flight_window_core.dart';
 export 'policy_mux_core.dart';
 export 'selective_fork_core.dart';

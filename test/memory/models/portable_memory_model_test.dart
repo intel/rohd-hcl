@@ -63,6 +63,16 @@ class _OtherModel
   }
 }
 
+class _VerilogOnlyModel implements BehavioralSystemVerilogModel {
+  @override
+  String generateBehavioralSystemVerilog({required String moduleName}) {
+    if (moduleName == 'Invalid') {
+      throw UnsupportedError('Test export failure');
+    }
+    return 'module $moduleName; endmodule';
+  }
+}
+
 void main() {
   tearDown(Simulator.reset);
 
@@ -75,6 +85,16 @@ void main() {
                 portType: SystemCModelPortType.twoState)),
         'Other:twoState');
     expect(() => generateBehavioralSystemC(provider, 'Invalid'),
+        throwsUnsupportedError);
+  });
+
+  test('behavioral Verilog discovery is independent of SystemC', () {
+    final model = _VerilogOnlyModel();
+    expect(
+        generateBehavioralSystemVerilog(model, 'Ram'), 'module Ram; endmodule');
+    expect(generateBehavioralSystemVerilog(_OtherModel(), 'Ram'), isNull);
+    expect(generateBehavioralSystemC(model, 'Ram'), isNull);
+    expect(() => generateBehavioralSystemVerilog(model, 'Invalid'),
         throwsUnsupportedError);
   });
 

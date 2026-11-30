@@ -108,8 +108,9 @@ execution phases on failure; this does not change the global test timeout.
 
 The **Native Backends** workflow reports separate **SystemC Checks** and
 **Verilator Checks** on pull requests, pushes to `main`, and manual runs.
-It selects test files using the SystemC availability guards or the Verilator
-warning-check helper and runs them with two concurrent suites to limit native
+It selects test files using the SystemC availability guards, an import of the
+shared backend comparison helpers (`test/memory/backend_miter_utils.dart`), or
+the Verilator warning-check helper, and runs them with two concurrent suites to limit native
 compiler contention. These checks supplement, rather than replace, the full
 root suite in the General workflow and the main-branch coverage workflow.
 `tool/gh_actions/run_tests.sh` accepts test-runner arguments for focused CI runs;

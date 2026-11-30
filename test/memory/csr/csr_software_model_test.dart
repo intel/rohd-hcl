@@ -95,6 +95,211 @@ CsrTopConfig csrSoftwareTestConfig({bool asyncReset = false}) => CsrTopConfig(
 void main() {
   tearDown(Simulator.reset);
 
+  for (final asyncReset in [false, true]) {
+    test(
+        'block binding matches RTL with relative addresses '
+        'and reset=$asyncReset', () async {
+      final config = CsrBlockConfig(
+        name: 'control',
+        baseAddr: 128,
+        registers: csrSoftwareTestConfig().blocks.first.registers,
+      );
+      final clk = SimpleClockGenerator(10).clk;
+      final reset = Logic()..put(0);
+      final rtlRead = DataPortInterface(8, 8)..en.put(0);
+      final softwareRead = DataPortInterface(8, 8)..en.put(0);
+      final rtlWrite = DataPortInterface(16, 8);
+      final softwareWrite = DataPortInterface(16, 8);
+      CsrBlockBinding create(CsrImplementationConfiguration implementation,
+              DataPortInterface read, DataPortInterface write) =>
+          CsrBlockBinding(
+            config: config,
+            clk: clk,
+            reset: reset,
+            frontRead: read,
+            frontWrite: write,
+            allowLargerRegisters: true,
+            asyncReset: asyncReset,
+            implementationConfiguration: implementation,
+          );
+      final rtl =
+          create(const CsrImplementationConfiguration(), rtlRead, rtlWrite);
+      final software = create(
+          const CsrImplementationConfiguration(
+              implementation: CsrImplementation.software,
+              hardwareRegisters: {'control/mixed'}),
+          softwareRead,
+          softwareWrite);
+      expect(software.module, isA<CsrSoftwareBlock>());
+      expect(software.softwareModel!.addressOf('control', 'plain'),
+          BigInt.from(4));
+      expect(software.softwareModel!.description.hardware.keys, [BigInt.zero]);
+      final rtlBlock = rtl.module as CsrBlock;
+      for (final port in rtlBlock.backdoorInterfaces) {
+        port.wrEn?.put(0);
+        port.wrData?.put(0);
+      }
+      final rtlHardware = rtl.getBackdoorPortsByName('mixed');
+      final softwareHardware = software.getBackdoorPortsByAddr(0);
+      softwareHardware.wrEn!.put(0);
+      softwareHardware.wrData!.put(0);
+      for (final write in [rtlWrite, softwareWrite]) {
+        write.en.put(0);
+        write.addr.put(0);
+        write.data.put(0);
+      }
+      await rtl.module.build();
+      await software.module.build();
+      Simulator.setMaxSimTime(2000);
+      unawaited(Simulator.run());
+      reset.inject(1);
+      await clk.nextPosedge;
+      await clk.nextNegedge;
+      reset.inject(0);
+      final random = Random(71);
+      final addresses = [0, 1, 4, 5, 8, 9, 10, 11, 16, 24, 25, 128, 200];
+      for (var cycle = 0; cycle < 70; cycle++) {
+        final address = addresses[random.nextInt(addresses.length)];
+        final data = random.nextInt(1 << 16);
+        final enable = cycle % 3 == 0 ? 0 : 1;
+        final hwEnable = cycle % 4 == 0 ? 1 : 0;
+        final hwData = random.nextInt(1 << 16);
+        for (final write in [rtlWrite, softwareWrite]) {
+          write.addr.inject(address);
+          write.data.inject(data);
+          write.en.inject(enable);
+        }
+        for (final port in [rtlHardware, softwareHardware]) {
+          port.wrEn!.inject(hwEnable);
+          port.wrData!.inject(hwData);
+        }
+        rtlRead.addr.inject(address);
+        softwareRead.addr.inject(address);
+        await Simulator.tick();
+        expect(softwareRead.data.value, rtlRead.data.value,
+            reason: 'pre-edge $cycle');
+        expect(softwareHardware.rdData!.value, rtlHardware.rdData!.value,
+            reason: 'backdoor pre-edge $cycle');
+        await clk.nextPosedge;
+        await clk.nextNegedge;
+        expect(softwareRead.data.value, rtlRead.data.value,
+            reason: 'post-edge $cycle');
+        expect(softwareHardware.rdData!.value, rtlHardware.rdData!.value,
+            reason: 'backdoor post-edge $cycle');
+      }
+      await Simulator.endSimulation();
+    });
+  }
+
+  test('block policy, state, selection and portable ports', () async {
+    final config = CsrBlockConfig(
+        name: 'control',
+        baseAddr: 128,
+        registers: csrSoftwareTestConfig().blocks.first.registers);
+    CsrBlockBinding create([CsrImplementationConfiguration? override]) =>
+        CsrBlockBinding(
+          config: config,
+          clk: Logic()..put(0),
+          reset: Logic()..put(0),
+          frontRead: null,
+          frontWrite: null,
+          implementationConfiguration: override,
+        );
+    final software = CsrImplementationScope.run(
+        CsrImplementationConfiguration.software, create);
+    final rtl = CsrImplementationScope.run(
+        CsrImplementationConfiguration.software,
+        () => create(const CsrImplementationConfiguration()));
+    expect(software.module, isA<CsrSoftwareBlock>());
+    expect(rtl.module, isA<CsrBlock>());
+    expect(rtl.softwareModel, isNull);
+
+    // A model-backed memory scope selects software with RTL-compatible ports,
+    // unless a CSR scope says otherwise.
+    const modelScope = MemoryConfiguration(backing: MemoryBacking.model);
+    final scoped = MemoryConfigurationScope.run(modelScope, create);
+    final scopedRtl = create(const CsrImplementationConfiguration());
+    expect(scoped.module, isA<CsrSoftwareBlock>());
+    Map<String, int> widths(Map<String, Logic> ports) =>
+        {for (final port in ports.entries) port.key: port.value.width};
+    expect(widths(scoped.module.inputs), widths(scopedRtl.module.inputs));
+    expect(widths(scoped.module.outputs), widths(scopedRtl.module.outputs));
+    expect(
+        MemoryConfigurationScope.run(
+            modelScope,
+            () => CsrImplementationScope.run(
+                const CsrImplementationConfiguration(), create)).module,
+        isA<CsrBlock>());
+    expect(() => software.getBackdoorPortsByName('mixed'), throwsArgumentError);
+    expect(
+        () => create(const CsrImplementationConfiguration(
+            implementation: CsrImplementation.software,
+            hardwareRegisters: {'control/missing'})),
+        throwsArgumentError);
+    expect(
+        () => create(const CsrImplementationConfiguration(
+            hardwareRegisters: {'control/mixed'})),
+        throwsArgumentError);
+    final inaccessible =
+        CsrBlockConfig(name: 'hidden', baseAddr: 0, registers: [
+      CsrInstanceConfig(
+          arch: CsrConfig(
+              name: 'r', access: CsrAccess.readWrite, fields: const []),
+          addr: 0,
+          width: 8,
+          isBackdoorReadable: false,
+          isBackdoorWritable: false),
+    ]);
+    expect(
+        () => CsrBlockBinding(
+            config: inaccessible,
+            clk: Logic(),
+            reset: Logic(),
+            frontRead: null,
+            frontWrite: null,
+            implementationConfiguration: const CsrImplementationConfiguration(
+                implementation: CsrImplementation.software,
+                hardwareRegisters: {'hidden/r'})),
+        throwsArgumentError);
+    for (final implementation in CsrImplementation.values) {
+      expect(
+          () => CsrBlockBinding(
+              config: config,
+              clk: Logic(),
+              reset: Logic(),
+              frontRead: DataPortInterface(8, 8),
+              frontWrite: null,
+              allowLargerRegisters: true,
+              addressExtent: BigInt.from(9),
+              implementationConfiguration: CsrImplementationConfiguration(
+                  implementation: implementation)),
+          throwsA(isA<CsrValidationException>()));
+    }
+    final exposed = create(const CsrImplementationConfiguration(
+        implementation: CsrImplementation.software,
+        hardwareRegisters: {'control/mixed'}));
+    await exposed.module.build();
+    expect(exposed.module.subModules.whereType<CsrTop>(), isEmpty);
+    expect(exposed.module.subModules.whereType<CsrBlock>(), isEmpty);
+    final block = exposed.module as CsrSoftwareBlock;
+    final model = exposed.softwareModel!;
+    final port = model.description.hardware[BigInt.zero]!;
+    expect(port.read, 'control_mixed_backdoor_mixed');
+    expect(port.writeEnable, 'control_mixed_backdoor_mixed_wrEn');
+    expect(block.output(port.read!).width, 16);
+    expect(block.input(port.writeEnable!).width, 1);
+    expect(block.generateModelSystemC(className: 'BlockCsrs'),
+        contains(port.read));
+    expect(block.dumpSystemVerilog, throwsUnsupportedError);
+    model.poke(4, LogicValue.ofInt(0x1234, 16));
+    final image = model.snapshotExecution();
+    model
+      ..poke(4, LogicValue.ofInt(0xabcd, 16))
+      ..restoreExecution(image);
+    expect(model.peek(4), LogicValue.ofInt(0x1234, 16));
+    expect(() => model.peek(128), throwsArgumentError);
+  });
+
   for (final (asyncReset, increment) in [(false, 1), (true, 1), (false, 4)]) {
     test(
         'RTL/software differential fields, priority, chunks, reset=$asyncReset increment=$increment',
@@ -251,6 +456,96 @@ void main() {
       ..load(image, replace: true);
     expect(model.peek(4), image[BigInt.from(4)]);
     expect(model.peek(8), image[BigInt.from(8)]);
+  });
+
+  test('portable storage images restore compatible models atomically', () {
+    CsrSoftwareModel makeModel() => CsrTop(
+          config: csrSoftwareTestConfig(),
+          clk: Logic(),
+          reset: Logic(),
+          frontRead: null,
+          frontWrite: null,
+          implementationConfiguration: CsrImplementationConfiguration.software,
+        ).softwareModel!;
+    final source = makeModel()
+      ..poke(4, LogicValue.ofString('1x01010101010101'))
+      ..poke(8, LogicValue.ofInt(0x12345678, 32));
+    final target = makeModel()..load({}, replace: true);
+    final image = source.portableSnapshot();
+    target.restorePortableSnapshot(image);
+    expect(target.snapshot(), source.snapshot());
+    expect(target.portableSnapshot(), image);
+
+    final before = target.snapshot();
+    for (final invalid in [
+      image.replaceFirst('RHCL_CSR_STORAGE_V1', 'RHCL_CSR_STORAGE_V2'),
+      image.replaceFirst('4 16 ', '5 16 '),
+      image.replaceFirst('1x01010101010101', '1z01010101010101'),
+      '$image extra',
+    ]) {
+      expect(
+          () => target.restorePortableSnapshot(invalid), throwsFormatException);
+      expect(target.snapshot(), before);
+    }
+  });
+
+  test('portable execution images validate configuration and clock phase', () {
+    CsrSoftwareModel makeModel(Logic clk, {bool asyncReset = false}) => CsrTop(
+          config: csrSoftwareTestConfig(asyncReset: asyncReset),
+          clk: clk,
+          reset: Logic()..put(0),
+          frontRead: null,
+          frontWrite: null,
+          implementationConfiguration: CsrImplementationConfiguration.software,
+        ).softwareModel!;
+    final clk = Logic()..put(0);
+    final source = makeModel(clk)..poke(4, LogicValue.ofInt(0xbeef, 16));
+    final image = source.portableExecutionImage();
+    final target = makeModel(Logic()..put(0))
+      ..restorePortableExecutionImage(image);
+    expect(target.snapshot(), source.snapshot());
+    expect(target.portableExecutionImage(), image);
+    final before = target.snapshot();
+    expect(() => target.restorePortableExecutionImage('$image trailing'),
+        throwsFormatException);
+    expect(target.snapshot(), before);
+    final incompatible = makeModel(Logic()..put(0), asyncReset: true);
+    expect(() => incompatible.restorePortableExecutionImage(image),
+        throwsFormatException);
+    final differentClock = makeModel(Logic()..put(1));
+    expect(() => differentClock.restorePortableExecutionImage(image),
+        throwsStateError);
+    clk.put(1);
+    expect(source.portableExecutionImage, throwsStateError);
+  });
+
+  test('portable execution restore replays subsequent frontdoor writes',
+      () async {
+    final clk = Logic()..put(0);
+    final reset = Logic()..put(0);
+    final writes = List.generate(
+        2,
+        (_) => DataPortInterface(32, 8)
+          ..en.put(1)
+          ..addr.put(4)
+          ..data.put(0xbeef));
+    final models = [
+      for (final write in writes)
+        CsrTop(
+          config: csrSoftwareTestConfig(),
+          clk: clk,
+          reset: reset,
+          frontRead: null,
+          frontWrite: write,
+          implementationConfiguration: CsrImplementationConfiguration.software,
+        ).softwareModel!
+          ..load({}, replace: true),
+    ];
+    models[1].restorePortableExecutionImage(models[0].portableExecutionImage());
+    clk.inject(1);
+    await Simulator.tick();
+    expect(models[0].peek(4), LogicValue.ofInt(0xbeef, 16));
+    expect(models[1].snapshot(), models[0].snapshot());
   });
 
   test('execution snapshots restore sampled writes and register state',

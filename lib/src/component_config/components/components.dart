@@ -40,6 +40,8 @@ export 'config_inference_memory.dart';
 export 'config_inference_tensor.dart';
 export 'config_leading_digit_anticipate.dart';
 export 'config_memory_building_blocks.dart';
+export 'config_memory_storage.dart';
+export 'config_memory_utilities.dart';
 export 'config_multi_cycle_divider.dart';
 export 'config_multiplier.dart';
 export 'config_multiply_accumulate.dart';

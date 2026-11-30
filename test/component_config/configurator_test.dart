@@ -322,6 +322,65 @@ void main() {
     }
   }, timeout: const Timeout(Duration(minutes: 3)));
 
+  test('memory catalog generates bounded hardware and restores configuration',
+      () async {
+    final memory = <Configurator>[
+      BankedSynchronousMemoryConfigurator(),
+      TrueDualPortSynchronousMemoryConfigurator(),
+      SynchronousReadOnlyMemoryConfigurator(),
+      BankAddressMapperConfigurator(),
+      MemoryPortArbiterConfigurator(),
+      MemoryFrontBufferConfigurator(),
+      OutstandingRequestLimiterConfigurator(),
+      ReadResponseTrackerConfigurator(),
+      HeadMetadataCacheConfigurator(),
+      MemoryIndexAllocatorConfigurator(),
+      FreeIndexQueueConfigurator(),
+      SramScanAssociativeMemoryCoreConfigurator(),
+      AssociativeInvalidatorConfigurator(),
+      KvCacheBlockTableCoreConfigurator(),
+      TappedDelayLineConfigurator(),
+    ];
+    for (final cfg in memory) {
+      final restored = componentRegistry
+          .singleWhere((other) => other.name == cfg.name)
+        ..loadJson(cfg.toJson());
+      expect(restored.toJson(), cfg.toJson(), reason: cfg.name);
+      final module = restored.createModule();
+      await module.build();
+      final rtl = module.dumpSystemVerilog();
+      expect(rtl, contains(module.definitionName), reason: cfg.name);
+      expect(rtl.length, lessThanOrEqualTo(60000), reason: cfg.name);
+      SimCompare.checkIverilogVector(module, const [], buildOnly: true);
+    }
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
+  test('memory boundaries generate action cores and ready/valid shells',
+      () async {
+    final configurations = componentRegistry.where((cfg) =>
+        cfg.category == ComponentCategory.memory &&
+        cfg.knobs['Boundary'] is ChoiceConfigKnob<ConfiguratorBoundary>);
+    expect(configurations, hasLength(3));
+    for (final cfg in configurations) {
+      final boundary = cfg.knobs['Boundary']!
+          as ChoiceConfigKnob<ConfiguratorBoundary>
+        ..value = ConfiguratorBoundary.actions;
+      final core = cfg.createModule();
+      await core.build();
+      expect(core.inputs.keys.where((name) => name.endsWith('_valid')), isEmpty,
+          reason: '${cfg.name} action core must not require ready/valid');
+      SimCompare.checkIverilogVector(core, const [], buildOnly: true);
+      boundary.value = ConfiguratorBoundary.readyValid;
+      final shell = cfg.createModule();
+      await shell.build();
+      expect(shell.inputs.keys.any((name) => name.endsWith('_valid')), isTrue,
+          reason: '${cfg.name} shell must expose its protocol');
+      expect(shell.subModules.map((module) => module.definitionName),
+          contains(core.definitionName),
+          reason: '${cfg.name} shell must wrap its action core');
+    }
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
   test('inference operation choices generate every supported implementation',
       () async {
     final softmax = OnlineSoftmaxConfigurator();

@@ -21,6 +21,7 @@ class _CacheHarness extends Module {
   _CacheHarness(int sets, int ways, CacheReplacement replacement,
       {AssociativeMemoryFunctor tagMemory = parallelAssociativeMemoryFunctor,
       CacheDataStorage dataStorage = CacheDataStorage.registerFile,
+      MemoryArrayFunctor<Logic>? dataMemory,
       CacheReadDuringFill readDuringFill = CacheReadDuringFill.oldData}) {
     final lookup =
         CacheLookupPort<Logic>(addressWidth: 8, dataSchema: Logic(width: 8));
@@ -42,6 +43,7 @@ class _CacheHarness extends Module {
       replacement: replacement,
       tagMemory: tagMemory,
       dataStorage: dataStorage,
+      dataMemory: dataMemory,
       readDuringFill: readDuringFill,
     );
     addOutput('lookup_ready') <= lookup.ready;
@@ -247,6 +249,52 @@ class _MixedPayloadHarness extends Module {
 
 void main() {
   tearDown(Simulator.reset);
+
+  test('shared memory policy selects behavioral cache data', () async {
+    final dut = _CacheHarness(
+      1,
+      2,
+      CacheReplacement.roundRobin,
+      dataMemory: const MemoryConfiguration(backing: MemoryBacking.model)
+          .selectRegisterFileArray<Logic>(),
+    );
+    await dut.build();
+    final cache = dut.subModules.whereType<Cache<Logic>>().single;
+    expect(cache.subModules.whereType<MemoryModel>(), hasLength(1));
+    await SimCompare.checkFunctionalVector(dut, [
+      Vector({
+        'clk': 0,
+        'reset': 1,
+        'lookup_valid': 0,
+        'lookup_address': 0,
+        'fill_valid': 0,
+        'fill_address': 0,
+        'fill_data': 0,
+        'eviction_ready': 1,
+      }, {}),
+      Vector({'clk': 1}, {}),
+      Vector({
+        'clk': 0,
+        'reset': 0,
+        'fill_valid': 1,
+        'fill_address': 5,
+        'fill_data': 0x5a,
+      }, {
+        'fill_ready': 1
+      }),
+      Vector({'clk': 1}, {}),
+      Vector({
+        'clk': 0,
+        'fill_valid': 0,
+        'lookup_valid': 1,
+        'lookup_address': 5,
+      }, {
+        'lookup_ready': 1,
+        'lookup_hit': 1,
+        'lookup_data': 0x5a
+      }),
+    ]);
+  });
 
   test('cache ports clone their typed payloads and role directions', () {
     final lookup =
@@ -875,7 +923,7 @@ void main() {
         }, {
           'lookup_ready': 1,
           'lookup_hit': LogicValue.x,
-          'lookup_data': LogicValue.filled(8, LogicValue.x),
+          'lookup_data': LogicValue.ofString('x0x00x0x'),
         }),
       ];
       await dut.build();

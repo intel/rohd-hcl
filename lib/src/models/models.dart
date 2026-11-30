@@ -4,7 +4,9 @@
 export 'amba/amba4_bfm/axi4_bfm.dart';
 export 'amba/amba5_bfm/amba5_bfm.dart';
 export 'amba/apb_bfm/apb_bfm.dart';
+export 'index_allocator_model.dart';
 export 'memory/memory.dart';
 export 'ready_valid_bfm/ready_valid_bfm.dart';
+export 'set_associative_cache_sidecar_model.dart';
 export 'sparse_memory_storage.dart';
 export 'spi_bfm/spi_bfm.dart';

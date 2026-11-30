@@ -419,11 +419,13 @@ String _verilogTestbench(CsrTop top, List<_Op> ops) {
   return buf.toString();
 }
 
-Future<_Outcome> _runSystemVerilog(CsrTop top, List<_Op> ops) async {
+Future<_Outcome> _runSystemVerilog(CsrTop top, List<_Op> ops,
+    {bool behavioral = false}) async {
   final directory = await Directory.systemTemp.createTemp('hcl_csr_sv_');
   try {
-    await File('${directory.path}/dut.sv')
-        .writeAsString(top.dumpSystemVerilog());
+    await File('${directory.path}/dut.sv').writeAsString(behavioral
+        ? generateBehavioralSystemVerilog(top, top.definitionName)!
+        : top.dumpSystemVerilog());
     await File('${directory.path}/tb.sv')
         .writeAsString(_verilogTestbench(top, ops));
     final compile = await Process.run('iverilog', [
@@ -606,6 +608,7 @@ class _ModeLegs {
     required this.golden,
     required this.software,
     required this.systemVerilog,
+    required this.behavioralVerilog,
     required this.systemCRtl,
     required this.systemCFourState,
     required this.systemCTwoState,
@@ -614,6 +617,7 @@ class _ModeLegs {
   final List<String> golden;
   final List<String> software;
   final Future<_Outcome>? systemVerilog;
+  final Future<_Outcome>? behavioralVerilog;
   final Future<_Outcome>? systemCRtl;
   final Future<_Outcome>? systemCFourState;
   final Future<_Outcome>? systemCTwoState;
@@ -636,6 +640,9 @@ Future<Map<bool, _ModeLegs>> _runMatrix() async {
     await software.build();
     pending[asyncReset] = _Pending(
       systemVerilog: haveIverilog ? _runSystemVerilog(rtl, _allOps) : null,
+      behavioralVerilog: haveIverilog
+          ? _runSystemVerilog(software, _allOps, behavioral: true)
+          : null,
       systemCRtl: haveSystemC ? _runSystemCRtl(rtl, _commonOps) : null,
       systemCFourState: haveSystemC
           ? _runSystemCSoftware(software, fourState: true, ops: _allOps)
@@ -656,6 +663,7 @@ Future<Map<bool, _ModeLegs>> _runMatrix() async {
       golden: golden,
       software: software,
       systemVerilog: p.systemVerilog,
+      behavioralVerilog: p.behavioralVerilog,
       systemCRtl: p.systemCRtl,
       systemCFourState: p.systemCFourState,
       systemCTwoState: p.systemCTwoState,
@@ -667,12 +675,14 @@ Future<Map<bool, _ModeLegs>> _runMatrix() async {
 class _Pending {
   _Pending({
     required this.systemVerilog,
+    required this.behavioralVerilog,
     required this.systemCRtl,
     required this.systemCFourState,
     required this.systemCTwoState,
   });
 
   final Future<_Outcome>? systemVerilog;
+  final Future<_Outcome>? behavioralVerilog;
   final Future<_Outcome>? systemCRtl;
   final Future<_Outcome>? systemCFourState;
   final Future<_Outcome>? systemCTwoState;
@@ -735,6 +745,13 @@ void main() {
         expect(outcome.trace, legs.golden, reason: outcome.log);
       });
 
+      test('[$mode] behavioral Verilog matches the four-state golden trace',
+          timeout: matrixTimeout, skip: skipIverilog, () async {
+        final legs = (await _matrix())[asyncReset]!;
+        final outcome = await legs.behavioralVerilog!;
+        expect(outcome.trace, legs.golden, reason: outcome.log);
+      });
+
       test('[$mode] SystemC RTL matches golden trace on the two-state prefix',
           timeout: matrixTimeout, () async {
         if (!canRunSystemC()) {
@@ -782,5 +799,8 @@ void main() {
         asyncReset: false, implementation: CsrImplementation.software);
     await top.build();
     expect(top.dumpSystemVerilog, throwsUnsupportedError);
+    expect(() => generateBehavioralSystemVerilog(top, 'module'),
+        throwsArgumentError);
+    expect(generateBehavioralSystemVerilog(Object(), 'Model'), isNull);
   });
 }

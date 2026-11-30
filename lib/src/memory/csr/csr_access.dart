@@ -1,13 +1,13 @@
-// Copyright (C) 2024-2025 Intel Corporation
+// Copyright (C) 2025-2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
 // csr_access.dart
 // Access enums and exceptions for CSRs.
 //
-// 2024 December
-// Author: Josh Kimmel <joshua1.kimmel@intel.com>
+// 2025 May 28
+// Author: Max Korbel <max.korbel@intel.com>
 
-/// Targeted Exception type for control status register validation.
+/// Exception raised when a CSR configuration is invalid.
 class CsrValidationException implements Exception {
   /// Message associated with the Exception.
   final String message;
@@ -20,6 +20,7 @@ class CsrValidationException implements Exception {
 }
 
 /// Definitions for various register field access patterns.
+/// {@category Memory}
 enum CsrFieldAccess {
   /// Register field is read only.
   readOnly,
@@ -41,6 +42,7 @@ enum CsrFieldAccess {
 }
 
 /// Definitions for various register access patterns.
+/// {@category Memory}
 enum CsrAccess {
   /// Register is read only.
   readOnly,

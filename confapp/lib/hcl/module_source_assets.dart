@@ -14,10 +14,36 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/bit_operations/selection/priority_mux.dart' as general;
 import 'package:rohd_hcl/interfaces/spi/endpoints/spi_main.dart' as general;
 import 'package:rohd_hcl/interfaces/spi/endpoints/spi_sub.dart' as general;
+import 'package:rohd_hcl/memory/associative/parallel_associative_memory.dart'
+    as general;
 import 'package:rohd_hcl/rohd_hcl.dart';
 
 /// Maps configurable module runtime types to bundled ROHD source assets.
 const moduleSourceAssets = <String, String>{
+  'AssociativeInvalidator':
+      'rohd_src/memory/associative/associative_invalidator.dart',
+  'BankAddressMapper': 'rohd_src/memory/access/bank_address_mapper.dart',
+  'BankedSynchronousMemory':
+      'rohd_src/memory/storage/banked_synchronous_memory.dart',
+  'FreeIndexQueue': 'rohd_src/memory/allocation/free_index_queue.dart',
+  'HeadMetadataCache': 'rohd_src/memory/cache/head_metadata_cache.dart',
+  'KvCacheBlockTableCore':
+      'rohd_src/memory/cache/kv_cache_block_table_core.dart',
+  'MemoryFrontBuffer': 'rohd_src/memory/access/memory_front_buffer.dart',
+  'MemoryIndexAllocator':
+      'rohd_src/memory/allocation/memory_index_allocator.dart',
+  'MemoryPortArbiter': 'rohd_src/memory/access/memory_port_arbiter.dart',
+  'OutstandingRequestLimiter':
+      'rohd_src/memory/access/outstanding_request_limiter.dart',
+  'ReadResponseTracker': 'rohd_src/memory/access/read_response_tracker.dart',
+  'SlidingWindow': 'rohd_src/memory/sequential/sliding_window.dart',
+  'SramScanAssociativeMemoryCore':
+      'rohd_src/memory/associative/scheduled_associative_memory.dart',
+  'SynchronousReadOnlyMemory':
+      'rohd_src/memory/storage/synchronous_read_only_memory.dart',
+  'TappedDelayLine': 'rohd_src/memory/sequential/tapped_delay_line.dart',
+  'TrueDualPortSynchronousMemory':
+      'rohd_src/memory/storage/true_dual_port_synchronous_memory.dart',
   'AbsoluteValue': 'rohd_src/arithmetic/normalization/absolute_value.dart',
   'Accumulator': 'rohd_src/arithmetic/accumulation/accumulator.dart',
   'ApbCsrCompleter':
@@ -232,6 +258,34 @@ const moduleSourceAssets = <String, String>{
 
 /// Returns the bundled ROHD source asset for [module], if one is indexed.
 String? moduleSourceAsset(Module module) => switch (module) {
+      // Subclasses precede their ShiftRegister base below.
+      SlidingWindow() => moduleSourceAssets['SlidingWindow'],
+      TappedDelayLine() => moduleSourceAssets['TappedDelayLine'],
+      AssociativeInvalidator() => moduleSourceAssets['AssociativeInvalidator'],
+      BankAddressMapper() => moduleSourceAssets['BankAddressMapper'],
+      BankedSynchronousMemory() =>
+        moduleSourceAssets['BankedSynchronousMemory'],
+      FreeIndexQueueCore() ||
+      FreeIndexQueue() =>
+        moduleSourceAssets['FreeIndexQueue'],
+      HeadMetadataCache() => moduleSourceAssets['HeadMetadataCache'],
+      KvCacheBlockTableCore() => moduleSourceAssets['KvCacheBlockTableCore'],
+      MemoryFrontBuffer() => moduleSourceAssets['MemoryFrontBuffer'],
+      MemoryIndexAllocatorCore() ||
+      MemoryIndexAllocator() =>
+        moduleSourceAssets['MemoryIndexAllocator'],
+      MemoryPortArbiterCore() ||
+      MemoryPortArbiter() =>
+        moduleSourceAssets['MemoryPortArbiter'],
+      OutstandingRequestLimiter() =>
+        moduleSourceAssets['OutstandingRequestLimiter'],
+      ReadResponseTracker() => moduleSourceAssets['ReadResponseTracker'],
+      SramScanAssociativeMemoryCore() =>
+        moduleSourceAssets['SramScanAssociativeMemoryCore'],
+      SynchronousReadOnlyMemory() =>
+        moduleSourceAssets['SynchronousReadOnlyMemory'],
+      TrueDualPortSynchronousMemory() =>
+        moduleSourceAssets['TrueDualPortSynchronousMemory'],
       AbsoluteValue() => moduleSourceAssets['AbsoluteValue'],
       Accumulator() => moduleSourceAssets['Accumulator'],
       ApbCsrCompleter() => moduleSourceAssets['ApbCsrCompleter'],
@@ -350,6 +404,7 @@ String? moduleSourceAsset(Module module) => switch (module) {
       ReadyValidIterativeDivider() =>
         moduleSourceAssets['ReadyValidIterativeDivider'],
       ReadyValidQueue() => moduleSourceAssets['ReadyValidQueue'],
+      general.ParallelAssociativeMemory() ||
       ParallelAssociativeMemory() =>
         moduleSourceAssets['ParallelAssociativeMemory'],
       RecursiveModulePriorityEncoder() =>

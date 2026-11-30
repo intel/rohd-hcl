@@ -220,15 +220,22 @@ Leave custom tables disabled to retain the built-in timing heuristics.
 ### Memory
 
 - **Storage:** [register files and masked ports](./components/memory.md),
+  [synchronous and banked memories](./components/memory.md#synchronous-memories),
+  [memory access composition](./components/memory.md#memory-access-composition),
+  [index allocation](./components/memory.md#index-allocation),
+  [sequential windows](./components/memory.md#sequential-windows),
   [array factories and inferred SRAM](./components/memory.md#shared-array-factories-and-sram),
   and [shift registers](./components/shift_register.md).
 - **Associative:** [parallel associative memory and legacy CAM](./components/associative_memory.md),
+  [scheduled scan and invalidation cores](./components/associative_memory.md#scheduled-scan-and-invalidation-cores),
   including [matching and selection](./components/associative_memory.md#matching-and-selection-without-storage)
   and [legacy CAM migration](./components/associative_memory.md#migrating-from-legacy-cam).
 - **Cache:** [cache organization and RTL components](./components/associative_memory.md#cache-organization-examples),
   [transaction contracts, scheduling, and adapters](./components/associative_memory.md#transactional-cache-composition-contracts),
-  and the [concurrent behavioral cache](./components/associative_memory.md#concurrent-behavioral-cache).
-  Cache-specific APIs are experimental.
+  the [concurrent behavioral cache](./components/associative_memory.md#concurrent-behavioral-cache),
+  and its [serialized timing](./components/associative_memory.md#serialized-timing),
+  which matches `SerializedCache` cycle for cycle. Cache-specific APIs are
+  experimental.
 - **Replacement:** [round-robin and tree pseudo-LRU policies](./components/associative_memory.md#replacement-policies).
 - **Control/status registers:** [CSR definitions, blocks, and tops](./components/csr.md),
   including the [whole-top software implementation](./components/csr.md#whole-top-software-implementation).
@@ -236,7 +243,8 @@ Leave custom tables disabled to retain the built-in timing heuristics.
 ### Models
 
 - **Memory and behavioral models:** [memory models](./components/memory.md#memory-models),
-  [behavioral model capability and SystemC](./components/behavioral_models.md), and
+  [behavioral model capability and SystemC](./components/behavioral_models.md),
+  [choosing a backing with `MemoryConfigurationScope`](./components/behavioral_models.md#explicit-selection-versus-scoped-defaults), and
   [associative software reference](./components/associative_memory.md#clock-stepped-software-reference).
 - **Bus functional models:** [AXI](./components/amba/axi.md#validation),
   [LTI](./components/amba/lti.md#validation), [APB](./components/amba/apb.md#apb-bfm),

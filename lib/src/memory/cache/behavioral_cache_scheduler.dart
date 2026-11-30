@@ -9,6 +9,9 @@
 
 import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';
+// ROHD's sanitizer also rejects SystemVerilog keywords.
+// ignore: implementation_imports
+import 'package:rohd/src/utilities/sanitizer.dart';
 import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 import 'package:rohd_hcl/src/memory/cache/cache_scheduler_contract.dart';
 import 'package:rohd_hcl/src/memory/state/stored_value.dart';
@@ -55,6 +58,60 @@ class CacheSchedulerDescription implements BehavioralModelDescription {
         'invalidInputs': 1,
         for (var i = 0; i < requestCount; i++) 'request_${i}_grant': 1,
       });
+
+  /// Generates a simulation-only combinational SystemVerilog scheduler.
+  String generateBehavioralSystemVerilog({required String moduleName}) {
+    if (!Sanitizer.isSanitary(moduleName)) {
+      throw ArgumentError.value(
+          moduleName, 'moduleName', 'Invalid identifier.');
+    }
+    final declarations = [
+      for (final port in inputPorts.entries)
+        'input logic [${port.value - 1}:0] ${port.key}',
+      for (final port in outputPorts.entries)
+        'output logic [${port.value - 1}:0] ${port.key}',
+    ];
+    final source = StringBuffer()
+      ..writeln('module $moduleName (\n  ${declarations.join(',\n  ')}\n);')
+      ..writeln('  logic [${requestCount - 1}:0] grants;');
+    for (final (r, capacity) in capacities.indexed) {
+      source.writeln('  logic [${capacity.bitLength - 1}:0] remaining$r;');
+    }
+    source
+      ..writeln('  always @* begin')
+      ..writeln("    invalidInputs=1'b0;");
+    for (final (r, capacity) in capacities.indexed) {
+      source
+        ..writeln('    remaining$r=available_$r;')
+        ..writeln('    invalidInputs=invalidInputs | '
+            "(available_$r > ${capacity.bitLength}'d$capacity);");
+      for (var i = 0; i < requestCount; i++) {
+        source.writeln('    invalidInputs=invalidInputs | '
+            '(request_${i}_valid & '
+            "(request_${i}_demand_$r > ${capacity.bitLength}'d$capacity));");
+      }
+    }
+    for (var i = 0; i < requestCount; i++) {
+      source.writeln(
+          '    grants[$i]=~reset & ~invalidInputs & request_${i}_valid;');
+      for (var r = 0; r < capacities.length; r++) {
+        source.writeln('    grants[$i]=grants[$i] & '
+            '(request_${i}_demand_$r <= remaining$r);');
+      }
+      for (var earlier = 0; earlier < i; earlier++) {
+        source.writeln('    grants[$i]=grants[$i] & ~(grants[$earlier] & '
+            '(request_${earlier}_conflicts[$i] | '
+            'request_${i}_conflicts[$earlier]));');
+      }
+      source.writeln('    request_${i}_grant=grants[$i];');
+      for (var r = 0; r < capacities.length; r++) {
+        source.writeln('    remaining$r=remaining$r - '
+            "(grants[$i] ? request_${i}_demand_$r : '0);");
+      }
+    }
+    source.writeln('  end\nendmodule');
+    return source.toString();
+  }
 
   /// Generates an independent combinational SystemC scheduler.
   String generateSystemC({
@@ -191,7 +248,10 @@ class CacheSchedulerDescription implements BehavioralModelDescription {
 @experimental
 class BehavioralFixedPriorityCacheScheduler extends Module
     with SystemVerilog
-    implements BehavioralModel, BehavioralModelProvider {
+    implements
+        BehavioralModel,
+        BehavioralModelProvider,
+        BehavioralSystemVerilogModel {
   @override
   final CacheSchedulerDescription description;
 
@@ -279,6 +339,10 @@ class BehavioralFixedPriorityCacheScheduler extends Module
     SystemCModelOptions options = const SystemCModelOptions(),
   }) =>
       description.generateSystemC(className: className, options: options);
+
+  @override
+  String generateBehavioralSystemVerilog({required String moduleName}) =>
+      description.generateBehavioralSystemVerilog(moduleName: moduleName);
 
   @override
   String? definitionVerilog(String definitionType) =>

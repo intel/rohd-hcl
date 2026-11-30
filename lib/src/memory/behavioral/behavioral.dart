@@ -5,3 +5,4 @@ export 'behavioral_model.dart';
 export 'behavioral_systemc_hierarchy.dart';
 export 'memory_state_access.dart';
 export 'memory_value_codec.dart';
+export 'systemc_two_state_adapter.dart';

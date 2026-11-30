@@ -11,7 +11,8 @@ import 'dart:math';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd/src/utilities/simcompare.dart';
-import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/memory/associative/parallel_associative_memory.dart';
+import 'package:rohd_hcl/rohd_hcl.dart' hide ParallelAssociativeMemory;
 import 'package:test/test.dart';
 
 class _Harness extends Module {

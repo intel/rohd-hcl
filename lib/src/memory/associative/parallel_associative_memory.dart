@@ -9,10 +9,14 @@
 
 import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';
+import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_match_selector.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_matcher.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_memory.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_memory_contract.dart';
+import 'package:rohd_hcl/src/memory/associative/associative_software_model.dart';
+import 'package:rohd_hcl/src/memory/associative/typed_parallel_associative_memory.dart'
+    as typed;
 import 'package:rohd_hcl/src/memory/state/stored_value.dart';
 
 int _sideReadCount(AssociativeIndexedSideReadRequest? single,
@@ -57,11 +61,22 @@ typedef ParallelAssociativeLookupSignals = ({
   required AssociativeMemoryContract contract,
   required String name,
   bool unknownValidityIsInvalid = false,
+  Logic? keySchema,
 }) {
+  // Keys are stored as packed bits so reset and unknown-update values remain
+  // representable for every schema, including enumerations.
   final storedKeys = [
     for (var index = 0; index < entryCount; index++)
       Logic(name: '${name}_storedKey_$index', width: keyWidth)
   ];
+  // A key schema matches through typed matcher ports over typed views.
+  final storedKeyViews = keySchema == null
+      ? storedKeys
+      : [
+          for (var index = 0; index < entryCount; index++)
+            keySchema.cloneTyped(name: '${name}_storedKeyView_$index')
+              ..gets(storedKeys[index]),
+        ];
   final entryValid = [
     for (var index = 0; index < entryCount; index++)
       Logic(name: '${name}_entryValid_$index')
@@ -130,14 +145,27 @@ typedef ParallelAssociativeLookupSignals = ({
   final storedValidMask = entryValid.rconcat().named('${name}_storedValidMask');
   for (var lookupIndex = 0; lookupIndex < lookups.length; lookupIndex++) {
     final lookup = lookups[lookupIndex];
-    // Keep the established flat matcher ports in the existing memory hierarchy.
-    // ignore: deprecated_member_use_from_same_package
-    final matcher = AssociativeMatcher(
-      query: lookup.key,
-      storedKeys: storedKeys,
-      validMask: validMask,
-      name: '${name}_matcher_$lookupIndex',
-    );
+    final AssociativeMatcherImplementation<Logic> matcher;
+    if (keySchema == null) {
+      // Keep the established flat matcher ports in the compatibility hierarchy.
+      // ignore: deprecated_member_use_from_same_package
+      matcher = AssociativeMatcher(
+        query: lookup.key,
+        storedKeys: storedKeys,
+        validMask: validMask,
+        name: '${name}_matcher_$lookupIndex',
+      );
+    } else {
+      // A packed lookup key is an explicit bridge to the declared schema.
+      final query = keySchema.cloneTyped(name: '${name}_query_$lookupIndex')
+        ..gets(lookup.key);
+      matcher = AssociativeMatcherImplementation<Logic>(
+        query: query,
+        storedKeys: storedKeyViews,
+        validMask: validMask,
+        name: '${name}_matcher_$lookupIndex',
+      );
+    }
     // Index selection uses the compatibility selector's built-in indices.
     // ignore: deprecated_member_use_from_same_package
     final selector = AssociativeMatchSelector(
@@ -175,19 +203,30 @@ typedef ParallelAssociativeLookupSignals = ({
   );
 }
 
-/// A synthesizable associative memory using parallel flop storage and matching.
+/// Parallel-flop associative memory shared by the compatibility
+/// `ParallelAssociativeMemory` and its generic same-named entry point.
 ///
 /// Every lookup compares all valid entries in parallel. Updates commit on the
 /// sampling edge and combinational lookups immediately observe the new state.
 /// This architecture is intended for small, highly ported structures.
+///
+/// Keys are matched through typed matcher ports with the schema of
+/// [keySchema], and the indexed side-read key output preserves it. Stored keys
+/// remain packed bits so that reset and unknown updates are representable for
+/// every schema, including enumerations. Import
+/// `package:rohd_hcl/memory/associative/parallel_associative_memory.dart` for
+/// the generic `ParallelAssociativeMemory<KeyType>`.
 /// {@category Memory}
-class ParallelAssociativeMemory extends AssociativeMemory
+class ParallelAssociativeMemoryImplementation<KeyType extends Logic>
+    extends AssociativeMemory<KeyType>
     implements
         AssociativeIndexedSideReadProvider,
         AssociativeMultiIndexedSideReadProvider,
         AssociativeValidityMaskProvider {
   /// Whether validity count, full, and empty outputs are generated.
   final bool enableValidTracking;
+
+  final bool _flatPorts;
 
   /// Number of currently valid entries, when [enableValidTracking] is true.
   Logic? get validCount => enableValidTracking ? output('valid_count') : null;
@@ -214,19 +253,46 @@ class ParallelAssociativeMemory extends AssociativeMemory
   final List<AssociativeIndexedSideReadResponse> sideReadResponses;
   final List<AssociativeIndexedSideReadRequest> _sideReadRequests;
 
-  /// Creates a parallel-flop associative memory.
-  ParallelAssociativeMemory({
+  /// Creates a parallel-flop associative memory storing typed keys.
+  ParallelAssociativeMemoryImplementation({
+    required Logic clk,
+    required Logic reset,
+    required List<AssociativeUpdatePortInterface> updates,
+    required List<AssociativeLookupPortInterface> lookups,
+    required int entryCount,
+    required AssociativeMemoryContract contract,
+    bool enableValidTracking = false,
+    AssociativeIndexedSideReadRequest? sideReadRequest,
+    List<AssociativeIndexedSideReadRequest>? sideReadRequests,
+    String name = 'parallel_associative_memory',
+  }) : this._(
+          clk: clk,
+          reset: reset,
+          updates: updates,
+          lookups: lookups,
+          entryCount: entryCount,
+          contract: contract,
+          enableValidTracking: enableValidTracking,
+          sideReadRequest: sideReadRequest,
+          sideReadRequests: sideReadRequests,
+          name: name,
+          flatPorts: false,
+        );
+
+  ParallelAssociativeMemoryImplementation._({
     required super.clk,
     required super.reset,
     required super.updates,
     required super.lookups,
     required super.entryCount,
     required super.contract,
-    this.enableValidTracking = false,
-    AssociativeIndexedSideReadRequest? sideReadRequest,
-    List<AssociativeIndexedSideReadRequest>? sideReadRequests,
-    super.name = 'parallel_associative_memory',
-  })  : _sideReadRequests = sideReadRequests ??
+    required this.enableValidTracking,
+    required AssociativeIndexedSideReadRequest? sideReadRequest,
+    required List<AssociativeIndexedSideReadRequest>? sideReadRequests,
+    required bool flatPorts,
+    required super.name,
+  })  : _flatPorts = flatPorts,
+        _sideReadRequests = sideReadRequests ??
             (sideReadRequest == null ? [] : [sideReadRequest]),
         sideReadResponses = [
           for (var i = 0;
@@ -237,14 +303,24 @@ class ParallelAssociativeMemory extends AssociativeMemory
             AssociativeIndexedSideReadResponse(keyWidth: lookups.first.keyWidth)
         ],
         super(
-          definitionName: 'ParallelAssociativeMemory_'
-              'U${updates.length}_Q${lookups.length}_E${entryCount}_'
-              'K${lookups.isEmpty ? 0 : lookups.first.keyWidth}_'
-              '${contract.matchSelection.name}_'
-              '${contract.updateCollisionPolicy.name}_'
-              '${contract.resultShape.name}_'
-              'T${enableValidTracking ? 1 : 0}_'
-              'S${_sideReadCount(sideReadRequest, sideReadRequests)}',
+          definitionName: flatPorts
+              ? 'ParallelAssociativeMemory_'
+                  'U${updates.length}_Q${lookups.length}_E${entryCount}_'
+                  'K${lookups.isEmpty ? 0 : lookups.first.keyWidth}_'
+                  '${contract.matchSelection.name}_'
+                  '${contract.updateCollisionPolicy.name}_'
+                  '${contract.resultShape.name}_'
+                  'T${enableValidTracking ? 1 : 0}_'
+                  'S${_sideReadCount(sideReadRequest, sideReadRequests)}'
+              : schemaQualifiedDefinitionName(
+                  'ParallelAssociativeMemory_'
+                  'U${updates.length}_Q${lookups.length}_E${entryCount}_',
+                  [_declaredKey<KeyType>(updates, lookups)],
+                  suffix: '_${contract.matchSelection.name}_'
+                      '${contract.updateCollisionPolicy.name}_'
+                      '${contract.resultShape.name}_'
+                      'T${enableValidTracking ? 1 : 0}_'
+                      'S${_sideReadCount(sideReadRequest, sideReadRequests)}'),
         ) {
     if (sideReadRequest != null && sideReadRequests != null) {
       throw ArgumentError('Use either sideReadRequest or sideReadRequests.');
@@ -316,6 +392,7 @@ class ParallelAssociativeMemory extends AssociativeMemory
       indexWidth: indexWidth,
       contract: contract,
       name: name,
+      keySchema: _flatPorts ? null : keySchema,
     );
     if (enableValidTracking) {
       addOutput('valid_count', width: (entryCount + 1).log2Ceil) <=
@@ -363,13 +440,57 @@ class ParallelAssociativeMemory extends AssociativeMemory
               valid < Const(LogicValue.x),
             ]),
       ]);
-      addOutput('side_read_key$suffix', width: keyWidth) <= key;
+      if (_flatPorts) {
+        addOutput('side_read_key$suffix', width: keyWidth) <= key;
+      } else {
+        connectPackedPayload(
+            addTypedPayloadOutput(this, 'side_read_key$suffix', keySchema),
+            key);
+      }
       addOutput('side_read_valid$suffix') <= valid;
       sideReadResponses[port].key <= output('side_read_key$suffix');
       sideReadResponses[port].entryValid <= output('side_read_valid$suffix');
     }
   }
 }
+
+/// Compatibility parallel-flop associative memory with packed key storage.
+///
+/// Import `package:rohd_hcl/memory/associative/parallel_associative_memory.dart`
+/// for the generic memory, which preserves declared key types in storage,
+/// matching, and side reads.
+@Deprecated("Use import 'package:rohd_hcl/rohd_hcl.dart' hide "
+    'ParallelAssociativeMemory; and import '
+    "'package:rohd_hcl/memory/associative/parallel_associative_memory.dart';")
+class ParallelAssociativeMemory
+    extends ParallelAssociativeMemoryImplementation<Logic> {
+  /// Creates a parallel-flop associative memory with packed key storage.
+  @Deprecated("Use import 'package:rohd_hcl/rohd_hcl.dart' hide "
+      'ParallelAssociativeMemory; and import '
+      "'package:rohd_hcl/memory/associative/parallel_associative_memory.dart';")
+  ParallelAssociativeMemory({
+    required super.clk,
+    required super.reset,
+    required super.updates,
+    required super.lookups,
+    required super.entryCount,
+    required super.contract,
+    super.enableValidTracking = false,
+    super.sideReadRequest,
+    super.sideReadRequests,
+    super.name = 'parallel_associative_memory',
+  }) : super._(flatPorts: true);
+}
+
+KeyType _declaredKey<KeyType extends Logic>(
+        List<AssociativeUpdatePortInterface> updates,
+        List<AssociativeLookupPortInterface> lookups) =>
+    <AssociativePortInterface>[...updates, ...lookups]
+        .map((port) => port.key)
+        .whereType<KeyType>()
+        .firstOrNull ??
+    (throw ArgumentError(
+        'At least one associative port must declare a $KeyType key.'));
 
 /// Builds parallel-flop associative memory with multiple indexed reads.
 AssociativeMemory parallelMultiSideReadBuilder({
@@ -382,7 +503,7 @@ AssociativeMemory parallelMultiSideReadBuilder({
   required AssociativeMemoryContract contract,
   required String name,
 }) =>
-    ParallelAssociativeMemory(
+    typed.ParallelAssociativeMemory<Logic>(
       clk: clk,
       reset: reset,
       updates: updatePorts,
@@ -394,7 +515,7 @@ AssociativeMemory parallelMultiSideReadBuilder({
       name: name,
     );
 
-/// Builds a [ParallelAssociativeMemory] for a resolved contract.
+/// Builds a generic `ParallelAssociativeMemory` for a resolved contract.
 AssociativeMemory parallelAssociativeMemoryBuilder({
   required Logic clk,
   required Logic reset,
@@ -404,7 +525,7 @@ AssociativeMemory parallelAssociativeMemoryBuilder({
   required AssociativeMemoryContract contract,
   required String name,
 }) =>
-    ParallelAssociativeMemory(
+    typed.ParallelAssociativeMemory<Logic>(
       clk: clk,
       reset: reset,
       updates: updatePorts,
@@ -418,6 +539,7 @@ AssociativeMemory parallelAssociativeMemoryBuilder({
 /// Synthesizable parallel-flop associative-memory functor.
 const parallelAssociativeMemoryFunctor = AssociativeMemoryFunctor(
   identity: 'parallelFlops',
+  modelImplementation: behavioralParallelAssociativeMemoryFunctor,
   capabilities: AssociativeMemoryCapabilities.immutable(
     maximumLookupLatency: 0,
     supportedDuplicateKeyPolicies: {AssociativeDuplicateKeyPolicy.allow},

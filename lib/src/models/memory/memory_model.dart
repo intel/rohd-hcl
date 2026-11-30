@@ -7,6 +7,8 @@
 // 2023 June 12
 // Author: Max Korbel <max.korbel@intel.com>
 
+import 'dart:async';
+
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
@@ -20,13 +22,31 @@ class RegisterFileModelConfiguration {
   /// Reset values in entry order.
   final List<LogicValue> resetValues;
 
+  /// Same-address combinational read/write collision behavior.
+  final RegisterFileReadUnderWrite readUnderWrite;
+
+  /// Power-on contents in entry order, present before the first reset, or
+  /// null to leave entries unwritten until reset.
+  ///
+  /// Reset still loads [resetValues]. A read-only memory uses the same words
+  /// for both so its contents never depend on reset.
+  final List<LogicValue>? initialValues;
+
   /// Creates a configuration with one reset value per entry.
   RegisterFileModelConfiguration({
     required this.numEntries,
     required Iterable<LogicValue> resetValues,
-  }) : resetValues = List.unmodifiable(resetValues) {
+    this.readUnderWrite = RegisterFileReadUnderWrite.readFirst,
+    Iterable<LogicValue>? initialValues,
+  })  : resetValues = List.unmodifiable(resetValues),
+        initialValues =
+            initialValues == null ? null : List.unmodifiable(initialValues) {
     if (numEntries < 1 || this.resetValues.length != numEntries) {
       throw ArgumentError('Register-file reset values must match its size.');
+    }
+    if (this.initialValues != null &&
+        this.initialValues!.length != numEntries) {
+      throw ArgumentError('Register-file initial values must match its size.');
     }
   }
 }
@@ -40,6 +60,58 @@ class _PendingMemoryRead {
   _PendingMemoryRead(this.port, this.value, this.remaining);
 
   _PendingMemoryRead copy() => _PendingMemoryRead(port, value, remaining);
+}
+
+class _SynchronousWriteSample {
+  final LogicValue enable;
+  final LogicValue address;
+  final LogicValue data;
+  final LogicValue? mask;
+
+  const _SynchronousWriteSample(
+      this.enable, this.address, this.data, this.mask);
+}
+
+String _registerFileModelDefinitionName(
+    RegisterFileReadUnderWrite readUnderWrite,
+    int writeCount,
+    int readCount,
+    List<Logic?>? resetSignals) {
+  final suffix = resetSignals == null
+      ? ''
+      : '_D${resetSignals.map((signal) => signal == null ? 0 : 1).join()}';
+  return 'RegisterFileModel_${readUnderWrite.name}'
+      '_W${writeCount}_R$readCount$suffix';
+}
+
+bool _hasPortablePackedPayload(Logic value) {
+  if (value is LogicEnum) {
+    return true;
+  }
+  if (value is TypedLogicArray) {
+    return value.arrayElements.every(_hasPortablePackedPayload);
+  }
+  if (value is LogicStructure) {
+    return value.elements.every(_hasPortablePackedPayload);
+  }
+  return value.runtimeType == Logic || value is FixedPoint;
+}
+
+List<MemoryModelEnumConstraint> _enumConstraints(Logic value) {
+  final leaves = value is LogicStructure ? value.leafElements : [value];
+  var offset = 0;
+  final result = <MemoryModelEnumConstraint>[];
+  for (final leaf in leaves) {
+    if (leaf is LogicEnum) {
+      result.add(MemoryModelEnumConstraint(
+        offset: offset,
+        width: leaf.width,
+        encodings: leaf.mapping.values.map((encoding) => encoding.toBigInt()),
+      ));
+    }
+    offset += leaf.width;
+  }
+  return result;
 }
 
 /// Detached memory state including delayed reads and their output values.
@@ -57,9 +129,22 @@ class MemoryModelImage {
   final List<Logic> _portSchemas;
   final List<LogicValue> _readOutputs;
   final List<_PendingMemoryRead> _pending;
+  final LogicValue? _synchronousDefault;
+  final List<List<LogicValue>> _synchronousData;
+  final List<List<LogicValue>> _synchronousValid;
+  final List<List<bool>> _synchronousPending;
 
   /// Number of sampled reads that have not yet updated their outputs.
-  int get pendingReadCount => _pending.length;
+  int get pendingReadCount =>
+      _pending.length +
+      _synchronousPending.fold<int>(
+          0,
+          (total, pipeline) =>
+              total +
+              pipeline
+                  .take(pipeline.length - 1)
+                  .where((pending) => pending)
+                  .length);
 
   MemoryModelImage._({
     required this.storage,
@@ -73,6 +158,10 @@ class MemoryModelImage {
     required List<Logic> portSchemas,
     required List<LogicValue> readOutputs,
     required List<_PendingMemoryRead> pending,
+    required LogicValue? synchronousDefault,
+    required List<List<LogicValue>> synchronousData,
+    required List<List<LogicValue>> synchronousValid,
+    required List<List<bool>> synchronousPending,
   })  : _addressWidth = addressWidth,
         _dataWidth = dataWidth,
         _readLatency = readLatency,
@@ -82,7 +171,14 @@ class MemoryModelImage {
         _portShapes = List.unmodifiable(portShapes),
         _portSchemas = List.unmodifiable(portSchemas),
         _readOutputs = List.unmodifiable(readOutputs),
-        _pending = List.unmodifiable(pending.map((read) => read.copy()));
+        _pending = List.unmodifiable(pending.map((read) => read.copy())),
+        _synchronousDefault = synchronousDefault,
+        _synchronousData = List.unmodifiable(
+            synchronousData.map(List<LogicValue>.unmodifiable)),
+        _synchronousValid = List.unmodifiable(
+            synchronousValid.map(List<LogicValue>.unmodifiable)),
+        _synchronousPending =
+            List.unmodifiable(synchronousPending.map(List<bool>.unmodifiable));
 }
 
 /// A model of a [Memory] which uses a software-based [SparseMemoryStorage] to
@@ -92,9 +188,11 @@ class MemoryModelImage {
 /// only a model. Ports preserve payload type [T]; storage retains lossless
 /// four-state bit patterns rather than converting through semantic values.
 class MemoryModel<T extends Logic> extends Memory<T>
+    with SystemVerilog
     implements
         BehavioralModel,
         BehavioralModelProvider,
+        BehavioralSystemVerilogModelProvider,
         StateTransactionProvider<MemoryModelImage>,
         StateTransactionCapabilityProvider {
   /// The memory storage underlying this model.
@@ -108,8 +206,35 @@ class MemoryModel<T extends Logic> extends Memory<T>
   /// Register-file semantics, or null for the general sparse-memory model.
   final RegisterFileModelConfiguration? registerFile;
 
+  late final List<Logic?> _registerFileResetSignals;
+
   @override
   final int readLatency;
+
+  /// Whether synchronous read ports drive a latency-aligned valid response.
+  final bool synchronousReadValidity;
+
+  /// Whether clocked reads sample storage before writes on the same edge.
+  final bool readBeforeWrites;
+
+  /// Finite synchronous-memory depth, or null for general memory semantics.
+  final int? synchronousDepth;
+
+  late LogicValue _synchronousDefault =
+      LogicValue.filled(dataWidth, LogicValue.z);
+  late final List<List<LogicValue>> _synchronousData = [
+    for (final _ in rdPorts)
+      List.filled(readLatency, LogicValue.filled(dataWidth, LogicValue.z))
+  ];
+  late final List<List<LogicValue>> _synchronousValid = [
+    for (final _ in rdPorts) List.filled(readLatency, LogicValue.z)
+  ];
+  late final List<List<bool>> _synchronousPending = [
+    for (final _ in rdPorts) List.filled(readLatency, false)
+  ];
+  late final List<LogicValue> _synchronousRequests = [
+    for (final read in rdPorts) _synchronousRead(read.en.value, read.addr.value)
+  ];
 
   final List<_PendingMemoryRead> _pendingReads = [];
   int _readGeneration = 0;
@@ -120,29 +245,76 @@ class MemoryModel<T extends Logic> extends Memory<T>
       dataWidth: dataWidth,
       readLatency: readLatency,
       asyncReset: asyncReset,
+      readBeforeWrites: readBeforeWrites,
+      synchronousDepth: synchronousDepth,
       registerFile: registerFile,
+      dynamicResetValues: [
+        for (final signal in _registerFileResetSignals) signal != null
+      ],
       writeMasked: [
         for (final port in wrPorts) port is MaskedDataPortInterface<T>
       ],
       readMasked: [
         for (final port in rdPorts) port is MaskedDataPortInterface<T>
-      ]);
+      ],
+      readValid: [
+        for (final port in rdPorts)
+          synchronousReadValidity && port is SynchronousReadDataPortInterface
+      ],
+      writeEnums: [for (final port in wrPorts) _enumConstraints(port.data)],
+      readEnums: [for (final port in rdPorts) _enumConstraints(port.data)],
+      missingReadValue: storage is PortableSparseMemoryStorage
+          ? (storage as PortableSparseMemoryStorage).missingReadValue
+          : null);
 
   @override
   BehavioralModel get behavioralModel => this;
+
+  @override
+  BehavioralSystemVerilogModel? get behavioralSystemVerilogModel =>
+      registerFile != null || synchronousDepth != null
+          ? MemoryModelVerilog(description)
+          : null;
+
+  /// Finite register-file and synchronous models generate their behavioral
+  /// Verilog as the module definition, so enclosing designs simulate them.
+  @override
+  String? definitionVerilog(String definitionType) {
+    final model = behavioralSystemVerilogModel;
+    if (model == null) {
+      return null;
+    }
+    // ROHD also requests definitions under placeholder names, which are not
+    // valid module identifiers, so the header is renamed after generation.
+    const placeholder = 'rohd_hcl_memory_model_definition';
+    return model
+        .generateBehavioralSystemVerilog(moduleName: placeholder)
+        .replaceFirst('module $placeholder', 'module $definitionType');
+  }
 
   @override
   String generateSystemC({
     required String className,
     SystemCModelOptions options = const SystemCModelOptions(),
   }) {
-    if (!_usesDefaultStorage ||
-        T != Logic ||
-        [...wrPorts, ...rdPorts]
-            .any((port) => port.data.runtimeType != Logic)) {
-      throw UnsupportedError('MemoryModel SystemC requires default storage and '
-          'plain Logic payloads; custom behavior requires a portable '
-          'provider.');
+    final compatibleStorage = storage.runtimeType == SparseMemoryStorage &&
+        storage.hasDefaultPortableBehavior &&
+        !(storage as SparseMemoryStorage).preserveHighImpedance;
+    if (!_usesDefaultStorage &&
+        !compatibleStorage &&
+        storage is! PortableSparseMemoryStorage) {
+      throw UnsupportedError('MemoryModel SystemC requires default storage; '
+          'custom behavior requires a portable provider.');
+    }
+    if ([...wrPorts, ...rdPorts]
+        .any((port) => !_hasPortablePackedPayload(port.data))) {
+      throw UnsupportedError(
+          'MemoryModel SystemC does not support custom signal semantics.');
+    }
+    if (!synchronousReadValidity &&
+        rdPorts.any((port) => port is SynchronousReadDataPortInterface)) {
+      throw UnsupportedError('MemoryModel SystemC does not yet support '
+          'undriven synchronous read-valid ports.');
     }
     return description.generateSystemC(className: className, options: options);
   }
@@ -165,8 +337,12 @@ class MemoryModel<T extends Logic> extends Memory<T>
     super.readPorts, {
     this.readLatency = 1,
     this.asyncReset = true,
+    this.synchronousReadValidity = false,
+    this.readBeforeWrites = false,
+    this.synchronousDepth,
     MemoryStorage? storage,
     this.registerFile,
+    List<Logic?>? registerFileResetSignals,
     super.name = 'memory_model',
     super.reserveName,
     super.reserveDefinitionName,
@@ -174,7 +350,22 @@ class MemoryModel<T extends Logic> extends Memory<T>
   })  : _usesDefaultStorage = storage == null,
         super(
             definitionName: definitionName ??
-                'MemoryModel_W${writePorts.length}_R${readPorts.length}') {
+                'MemoryModel_W${writePorts.length}_R${readPorts.length}'
+                    '${readBeforeWrites ? '_readFirst' : ''}') {
+    if (synchronousDepth != null &&
+        (synchronousDepth! < 1 ||
+            BigInt.from(synchronousDepth!) > (BigInt.one << addrWidth) ||
+            readLatency < 1 ||
+            asyncReset ||
+            !synchronousReadValidity ||
+            registerFile != null ||
+            storage != null)) {
+      throw ArgumentError('Invalid finite synchronous-memory configuration.');
+    }
+    if (readBeforeWrites && (readLatency == 0 || registerFile != null)) {
+      throw ArgumentError('Read-before-write sampling requires a clocked '
+          'general memory model.');
+    }
     if (registerFile != null) {
       if (readLatency != 0 || asyncReset || storage != null) {
         throw ArgumentError(
@@ -184,12 +375,53 @@ class MemoryModel<T extends Logic> extends Memory<T>
       if (registerFile!.resetValues.any((value) => value.width != dataWidth)) {
         throw ArgumentError('Register-file reset value width does not match.');
       }
+      if (registerFile!.initialValues
+              ?.any((value) => value.width != dataWidth) ??
+          false) {
+        throw ArgumentError(
+            'Register-file initial value width does not match.');
+      }
       if (rdPorts.any((port) => port is MaskedDataPortInterface<T>)) {
         throw ArgumentError('RegisterFile does not support masked read ports.');
       }
     }
-    this.storage = storage ??
-        SparseMemoryStorage(addrWidth: addrWidth, dataWidth: dataWidth);
+    if (registerFileResetSignals != null &&
+        (registerFile == null ||
+            registerFileResetSignals.length != registerFile!.numEntries ||
+            registerFileResetSignals.any(
+                (signal) => signal != null && signal.width != dataWidth))) {
+      throw ArgumentError('Register-file reset signals must match its size '
+          'and data width.');
+    }
+    _registerFileResetSignals = [
+      for (var index = 0; index < (registerFile?.numEntries ?? 0); index++)
+        if (registerFileResetSignals?[index] case final Logic signal)
+          addTypedInput('resetValue_$index', signal)
+        else
+          null,
+    ];
+    this.storage = synchronousDepth != null
+        ? SparseMemoryStorage(
+            addrWidth: addrWidth,
+            dataWidth: dataWidth,
+            preserveHighImpedance: true,
+            onInvalidRead: (_, __) => _synchronousDefault,
+          )
+        : storage ??
+            SparseMemoryStorage(
+              addrWidth: addrWidth,
+              dataWidth: dataWidth,
+              preserveHighImpedance: registerFile != null,
+            );
+    final initialValues = registerFile?.initialValues;
+    if (initialValues != null) {
+      for (var index = 0; index < initialValues.length; index++) {
+        if (BigInt.from(index) < BigInt.one << addrWidth) {
+          this.storage.setData(
+              LogicValue.ofInt(index, addrWidth), initialValues[index]);
+        }
+      }
+    }
 
     _buildLogic();
   }
@@ -197,6 +429,9 @@ class MemoryModel<T extends Logic> extends Memory<T>
   /// Models the finite, synchronously reset, combinational-read [RegisterFile].
   ///
   /// Reset values are static and given per entry. A null list resets to zero.
+  /// [resetValueSignals] optionally overrides entries with sampled signals;
+  /// null entries use the corresponding static reset value.
+  /// Reads default to [RegisterFileReadUnderWrite.readFirst].
   MemoryModel.registerFile(
     Logic clk,
     Logic reset,
@@ -204,6 +439,10 @@ class MemoryModel<T extends Logic> extends Memory<T>
     List<DataPortInterface<T>> readPorts, {
     int numEntries = 8,
     List<LogicValue>? resetValues,
+    List<Logic?>? resetValueSignals,
+    RegisterFileReadUnderWrite readUnderWrite =
+        RegisterFileReadUnderWrite.readFirst,
+    List<LogicValue>? initialValues,
     String name = 'memory_model',
     bool reserveName = false,
     bool reserveDefinitionName = false,
@@ -217,6 +456,8 @@ class MemoryModel<T extends Logic> extends Memory<T>
           asyncReset: false,
           registerFile: RegisterFileModelConfiguration(
             numEntries: numEntries,
+            readUnderWrite: readUnderWrite,
+            initialValues: initialValues,
             resetValues: resetValues ??
                 List.filled(
                     numEntries,
@@ -228,72 +469,121 @@ class MemoryModel<T extends Logic> extends Memory<T>
                                 : 1,
                         LogicValue.zero)),
           ),
+          registerFileResetSignals: resetValueSignals,
           name: name,
           reserveName: reserveName,
           reserveDefinitionName: reserveDefinitionName,
-          definitionName: definitionName,
+          definitionName: definitionName ??
+              _registerFileModelDefinitionName(readUnderWrite,
+                  writePorts.length, readPorts.length, resetValueSignals),
         );
 
   void _buildRegisterFileLogic() {
     final config = registerFile!;
-    clk.posedge.listen((event) {
-      if (reset.previousValue == LogicValue.one) {
-        storage.reset();
-        for (var index = 0; index < config.numEntries; index++) {
-          if (BigInt.from(index) < BigInt.one << addrWidth) {
-            storage.setData(LogicValue.ofInt(index, addrWidth),
-                normalizeStoredValue(config.resetValues[index]));
-          }
+    var pendingClock = false;
+    LogicValue? clockBefore;
+    clk.glitch.listen((event) {
+      clockBefore ??= event.previousValue;
+      if (pendingClock) {
+        return;
+      }
+      pendingClock = true;
+      final derivedClock = Simulator.phase == SimulatorPhase.clkStable;
+      // Commit with sequential state, rather than after post-tick observers.
+      void update() {
+        final before = clockBefore!;
+        clockBefore = null;
+        pendingClock = false;
+        if (!LogicValue.isPosedge(before, clk.value, ignoreInvalid: true)) {
+          return;
         }
-      } else {
-        for (var index = 0; index < config.numEntries; index++) {
-          if (BigInt.from(index) >= BigInt.one << addrWidth) {
-            continue;
-          }
-          final address = LogicValue.ofInt(index, addrWidth);
-          final old = storage.getData(address) ??
-              LogicValue.filled(dataWidth, LogicValue.x);
-          for (final port in wrPorts) {
-            final pattern = port.addr.previousValue!;
-            var selection = port.en.previousValue!;
-            for (var bit = 0; bit < addrWidth; bit++) {
-              final candidate = pattern[bit];
-              selection &= !candidate.isValid
-                  ? LogicValue.x
-                  : candidate == address[bit]
-                      ? LogicValue.one
-                      : LogicValue.zero;
+        LogicValue sample(Logic signal) =>
+            derivedClock ? signal.value : signal.previousValue!;
+        if (sample(reset) == LogicValue.one) {
+          storage.reset();
+          for (var index = 0; index < config.numEntries; index++) {
+            if (BigInt.from(index) < BigInt.one << addrWidth) {
+              final dynamicReset = _registerFileResetSignals[index];
+              storage.setData(
+                  LogicValue.ofInt(index, addrWidth),
+                  dynamicReset == null
+                      ? config.resetValues[index]
+                      : sample(dynamicReset));
             }
-            if (selection == LogicValue.zero) {
+          }
+        } else if (sample(reset) != LogicValue.zero) {
+          for (var index = 0; index < config.numEntries; index++) {
+            if (BigInt.from(index) < BigInt.one << addrWidth) {
+              storage.setData(LogicValue.ofInt(index, addrWidth),
+                  LogicValue.filled(dataWidth, LogicValue.x));
+            }
+          }
+        } else {
+          for (var index = 0; index < config.numEntries; index++) {
+            if (BigInt.from(index) >= BigInt.one << addrWidth) {
               continue;
             }
-            final input = port.data.previousValue!;
-            final mask = port is MaskedDataPortInterface<T>
-                ? port.mask.previousValue!
-                : null;
-            final result = mask == null
-                ? selection == LogicValue.one
-                    ? input
-                    : LogicValue.filled(dataWidth, LogicValue.x)
-                : [
-                    for (var byte = 0; byte < mask.width; byte++)
-                      if (mask[byte] == LogicValue.zero)
-                        old.getRange(byte * 8, (byte + 1) * 8)
-                      else if (selection != LogicValue.one ||
-                          mask[byte] != LogicValue.one)
-                        LogicValue.filled(8, LogicValue.x)
-                      else
-                        input.getRange(byte * 8, (byte + 1) * 8)
-                  ].rconcat();
-            storage.setData(address, normalizeStoredValue(result));
+            final address = LogicValue.ofInt(index, addrWidth);
+            final old = storage.getData(address) ??
+                LogicValue.filled(dataWidth, LogicValue.z);
+            for (final port in wrPorts) {
+              final pattern = sample(port.addr);
+              final selection =
+                  sample(port.en) & storedValuesEqual(pattern, address);
+              if (selection == LogicValue.zero) {
+                continue;
+              }
+              final input = selection == LogicValue.one
+                  ? sample(port.data)
+                  : LogicValue.filled(dataWidth, LogicValue.x);
+              final mask =
+                  port is MaskedDataPortInterface<T> ? sample(port.mask) : null;
+              final result = mask == null
+                  ? input
+                  : [
+                      for (var byte = 0; byte < mask.width; byte++)
+                        selectLogicValue(
+                          mask[byte],
+                          input.getRange(byte * 8, (byte + 1) * 8),
+                          old.getRange(byte * 8, (byte + 1) * 8),
+                        )
+                    ].rconcat();
+              storage.setData(address, result);
+            }
           }
         }
+        rdPorts.forEach(_updateRegisterFileRead);
       }
-      rdPorts.forEach(_updateRegisterFileRead);
+
+      if (Simulator.phase == SimulatorPhase.clkStable) {
+        Simulator.registerClkStableAction(update);
+      } else {
+        unawaited(Simulator.clkStable.first.then((_) => update(),
+            onError: (Object error, StackTrace stackTrace) {
+          if (error is StateError) {
+            pendingClock = false;
+            clockBefore = null;
+            return;
+          }
+          Error.throwWithStackTrace(error, stackTrace);
+        }));
+      }
     });
     for (final port in rdPorts) {
       port.en.glitch.listen((_) => _updateRegisterFileRead(port));
       port.addr.glitch.listen((_) => _updateRegisterFileRead(port));
+    }
+    if (config.readUnderWrite == RegisterFileReadUnderWrite.writeFirst) {
+      void updateReads() => rdPorts.forEach(_updateRegisterFileRead);
+      reset.glitch.listen((_) => updateReads());
+      for (final port in wrPorts) {
+        port.en.glitch.listen((_) => updateReads());
+        port.addr.glitch.listen((_) => updateReads());
+        port.data.glitch.listen((_) => updateReads());
+        if (port is MaskedDataPortInterface<T>) {
+          port.mask.glitch.listen((_) => updateReads());
+        }
+      }
     }
     Simulator.injectAction(() => rdPorts.forEach(_updateRegisterFileRead));
   }
@@ -301,21 +591,64 @@ class MemoryModel<T extends Logic> extends Memory<T>
   void _updateRegisterFileRead(DataPortInterface<T> port) {
     final enable = port.en.value;
     final address = port.addr.value;
-    final LogicValue result;
-    if (enable == LogicValue.zero) {
-      result = LogicValue.filled(dataWidth, LogicValue.zero);
-    } else if (enable != LogicValue.one || !address.isValid) {
-      result = LogicValue.filled(dataWidth, LogicValue.x);
-    } else if (address.toBigInt() >= BigInt.from(registerFile!.numEntries)) {
-      result = LogicValue.filled(dataWidth, LogicValue.zero);
+    var stored = LogicValue.filled(dataWidth, LogicValue.zero);
+    if (address.isValid) {
+      if (address.toBigInt() < BigInt.from(registerFile!.numEntries)) {
+        stored = storage.getData(address) ??
+            LogicValue.filled(dataWidth, LogicValue.z);
+      }
     } else {
-      result = storage.getData(address) ??
-          LogicValue.filled(dataWidth, LogicValue.x);
+      for (var index = registerFile!.numEntries - 1; index >= 0; index--) {
+        if (BigInt.from(index) >= BigInt.one << addrWidth) {
+          continue;
+        }
+        final indexValue = LogicValue.ofInt(index, addrWidth);
+        stored = selectLogicValue(
+            storedValueIndexMatches(address, index),
+            storage.getData(indexValue) ??
+                LogicValue.filled(dataWidth, LogicValue.z),
+            stored);
+      }
     }
-    _putReadData(port, result);
+    var result = stored;
+    if (registerFile!.readUnderWrite == RegisterFileReadUnderWrite.writeFirst) {
+      final inRange =
+          BigInt.from(registerFile!.numEntries) >= (BigInt.one << addrWidth)
+              ? LogicValue.one
+              : address < LogicValue.ofInt(registerFile!.numEntries, addrWidth);
+      for (final write in wrPorts) {
+        final writeData = _rawValue(write.data);
+        final value = write is MaskedDataPortInterface<T>
+            ? [
+                for (var byte = 0; byte < write.mask.width; byte++)
+                  selectLogicValue(
+                    write.mask.value[byte],
+                    writeData.getRange(byte * 8, (byte + 1) * 8),
+                    stored.getRange(byte * 8, (byte + 1) * 8),
+                  ),
+              ].rconcat()
+            : writeData;
+        result = selectLogicValue(
+          ~reset.value &
+              write.en.value &
+              storedValuesEqual(write.addr.value, address) &
+              inRange,
+          value,
+          result,
+        );
+      }
+    }
+    _putReadData(
+        port,
+        selectLogicValue(
+            enable, result, LogicValue.filled(dataWidth, LogicValue.zero)));
   }
 
   void _buildLogic() {
+    if (synchronousDepth != null) {
+      _buildSynchronousLogic();
+      return;
+    }
     if (registerFile != null) {
       _buildRegisterFileLogic();
       return;
@@ -324,6 +657,17 @@ class MemoryModel<T extends Logic> extends Memory<T>
       reset.posedge.listen((event) {
         storage.reset();
       });
+    }
+
+    if (synchronousReadValidity) {
+      for (final read
+          in rdPorts.whereType<SynchronousReadDataPortInterface>()) {
+        var delayedValid = read.en;
+        for (var stage = 0; stage < readLatency; stage++) {
+          delayedValid = flop(clk, delayedValid, reset: reset);
+        }
+        read.valid <= delayedValid;
+      }
     }
 
     // on posedge of clock, sample write ports and save to memory
@@ -339,6 +683,9 @@ class MemoryModel<T extends Logic> extends Memory<T>
       if (reset.previousValue == LogicValue.one) {
         storage.reset();
         return;
+      }
+      if (readBeforeWrites) {
+        _sampleClockedReads();
       }
       for (final wrPort in wrPorts) {
         final enable = wrPort.en.previousValue!;
@@ -399,22 +746,8 @@ class MemoryModel<T extends Logic> extends Memory<T>
         }
       }
 
-      for (final (index, rdPort) in rdPorts.indexed) {
-        if (readLatency > 0) {
-          // if we have at least 1 cycle, then we wait to update the data
-          if (!rdPort.en.previousValue!.isValid ||
-              !rdPort.en.previousValue!.toBool() ||
-              !rdPort.addr.previousValue!.isValid) {
-            _updateRead(
-                index, LogicValue.filled(rdPort.dataWidth, LogicValue.x));
-          } else {
-            _updateRead(index, storage.readData(rdPort.addr.previousValue!));
-          }
-        } else {
-          // if we have instant read latency, we may need to update the read
-          // data in zero-latency after updating a write
-          _updateReadZeroLatency(rdPort);
-        }
+      if (!readBeforeWrites) {
+        _sampleClockedReads();
       }
     });
 
@@ -423,6 +756,366 @@ class MemoryModel<T extends Logic> extends Memory<T>
       for (final rdPort in rdPorts) {
         rdPort.en.glitch.listen((args) => _updateReadZeroLatency(rdPort));
         rdPort.addr.glitch.listen((args) => _updateReadZeroLatency(rdPort));
+      }
+    }
+  }
+
+  void _buildSynchronousLogic() {
+    if (rdPorts.any((port) => port is! SynchronousReadDataPortInterface)) {
+      throw ArgumentError('Finite synchronous memory requires valid ports.');
+    }
+    var pendingClock = false;
+    LogicValue? clockBefore;
+    var clockChangedInTick = false;
+    var clearScheduled = false;
+    final changedInputs = <Logic>{};
+    final changedRequests = List<bool>.filled(rdPorts.length, false);
+    final writeHistories = [
+      for (final _ in wrPorts) <_SynchronousWriteSample>[]
+    ];
+    void clearRaceAtPostTick() {
+      if (clearScheduled) {
+        return;
+      }
+      clearScheduled = true;
+      unawaited(Simulator.postTick.first.then((_) {
+        clockChangedInTick = false;
+        changedInputs.clear();
+        changedRequests.fillRange(0, changedRequests.length, false);
+        for (final history in writeHistories) {
+          history.clear();
+        }
+        clearScheduled = false;
+      }, onError: (Object error, StackTrace stackTrace) {
+        if (error is StateError) {
+          clearScheduled = false;
+          return;
+        }
+        Error.throwWithStackTrace(error, stackTrace);
+      }));
+    }
+
+    void recordInputChange(Logic signal) {
+      if (Simulator.phase != SimulatorPhase.clkStable &&
+          Simulator.phase != SimulatorPhase.outOfTick) {
+        changedInputs.add(signal);
+        clearRaceAtPostTick();
+      }
+    }
+
+    reset.glitch.listen((_) => recordInputChange(reset));
+    for (final (index, read) in rdPorts.indexed) {
+      void updateRequest() {
+        final value = _synchronousRead(read.en.value, read.addr.value);
+        if (value != _synchronousRequests[index] &&
+            Simulator.phase != SimulatorPhase.clkStable &&
+            Simulator.phase != SimulatorPhase.outOfTick) {
+          changedRequests[index] = true;
+          clearRaceAtPostTick();
+        }
+        _synchronousRequests[index] = value;
+      }
+
+      read.en.glitch.listen((_) {
+        recordInputChange(read.en);
+        updateRequest();
+      });
+      read.addr.glitch.listen((_) => updateRequest());
+    }
+    for (final (index, port) in wrPorts.indexed) {
+      _SynchronousWriteSample capture(
+          {Logic? previousSignal, LogicValue? old}) {
+        LogicValue value(Logic signal) =>
+            identical(signal, previousSignal) ? old! : signal.value;
+        return _SynchronousWriteSample(
+            value(port.en),
+            value(port.addr),
+            value(port.data),
+            port is MaskedDataPortInterface<T> ? value(port.mask) : null);
+      }
+
+      void record(Logic signal, LogicValue previous) {
+        if (Simulator.phase == SimulatorPhase.clkStable ||
+            Simulator.phase == SimulatorPhase.outOfTick) {
+          return;
+        }
+        final history = writeHistories[index];
+        if (history.isEmpty) {
+          history.add(capture(previousSignal: signal, old: previous));
+        }
+        history.add(capture());
+        clearRaceAtPostTick();
+      }
+
+      port.en.glitch.listen((event) => record(port.en, event.previousValue));
+      port.addr.glitch
+          .listen((event) => record(port.addr, event.previousValue));
+      port.data.glitch
+          .listen((event) => record(port.data, event.previousValue));
+      if (port is MaskedDataPortInterface<T>) {
+        port.mask.glitch
+            .listen((event) => record(port.mask, event.previousValue));
+      }
+    }
+    clk.glitch.listen((event) {
+      if (Simulator.phase != SimulatorPhase.outOfTick) {
+        clockChangedInTick = true;
+        clearRaceAtPostTick();
+      }
+      clockBefore ??= event.previousValue;
+      if (pendingClock) {
+        return;
+      }
+      pendingClock = true;
+      final derivedClock = Simulator.phase == SimulatorPhase.clkStable;
+      void update() {
+        final before = clockBefore!;
+        clockBefore = null;
+        pendingClock = false;
+        if (!before.isValid || !clk.value.isValid) {
+          storage.reset();
+          _synchronousDefault = LogicValue.filled(dataWidth, LogicValue.x);
+          for (final (index, read) in rdPorts.indexed) {
+            _synchronousData[index].fillRange(
+                0, readLatency, LogicValue.filled(dataWidth, LogicValue.x));
+            _synchronousValid[index].fillRange(0, readLatency, LogicValue.x);
+            _synchronousPending[index].fillRange(0, readLatency, false);
+            _putReadData(read, _synchronousData[index].last);
+            (read as SynchronousReadDataPortInterface).valid.put(LogicValue.x);
+            _synchronousRequests[index] =
+                _synchronousRead(read.en.value, read.addr.value);
+          }
+          return;
+        }
+        if (!LogicValue.isPosedge(before, clk.value, ignoreInvalid: true)) {
+          return;
+        }
+        LogicValue sample(Logic signal) =>
+            derivedClock ? signal.value : signal.previousValue!;
+        LogicValue sampleControl(Logic signal) =>
+            clockChangedInTick && changedInputs.contains(signal)
+                ? LogicValue.filled(signal.width, LogicValue.x)
+                : sample(signal);
+        final rst = sampleControl(reset);
+        final requested = <LogicValue>[];
+        // ROHD executes derived-clock Sequential blocks in registration order.
+        if (rst == LogicValue.zero && readBeforeWrites && !derivedClock) {
+          for (final (index, read) in rdPorts.indexed) {
+            requested.add(clockChangedInTick && changedRequests[index]
+                ? LogicValue.filled(dataWidth, LogicValue.x)
+                : _synchronousRead(sample(read.en), sample(read.addr)));
+          }
+        }
+        if (rst == LogicValue.zero) {
+          _synchronousWrites(
+              sample, clockChangedInTick ? writeHistories : const []);
+          if (!readBeforeWrites || derivedClock) {
+            for (final (index, read) in rdPorts.indexed) {
+              requested.add(clockChangedInTick && changedRequests[index]
+                  ? LogicValue.filled(dataWidth, LogicValue.x)
+                  : _synchronousRead(sample(read.en), sample(read.addr)));
+            }
+          }
+        } else {
+          storage.reset();
+          _synchronousDefault = LogicValue.filled(dataWidth,
+              rst == LogicValue.one ? LogicValue.zero : LogicValue.x);
+        }
+        for (final (index, read) in rdPorts.indexed) {
+          for (var position = 0; position < readLatency; position++) {
+            final stage = derivedClock ? position : readLatency - 1 - position;
+            _synchronousData[index][stage] = rst == LogicValue.one
+                ? LogicValue.filled(dataWidth, LogicValue.zero)
+                : rst != LogicValue.zero
+                    ? LogicValue.filled(dataWidth, LogicValue.x)
+                    : stage == 0
+                        ? requested[index]
+                        : _synchronousData[index][stage - 1];
+            _synchronousValid[index][stage] = rst == LogicValue.one
+                ? LogicValue.zero
+                : rst != LogicValue.zero
+                    ? LogicValue.x
+                    : stage == 0
+                        ? sampleControl(read.en)
+                        : _synchronousValid[index][stage - 1];
+            _synchronousPending[index][stage] = rst == LogicValue.zero &&
+                (stage == 0 || _synchronousPending[index][stage - 1]);
+          }
+          _putReadData(read, _synchronousData[index].last);
+          (read as SynchronousReadDataPortInterface)
+              .valid
+              .put(_synchronousValid[index].last);
+          _synchronousRequests[index] =
+              _synchronousRead(read.en.value, read.addr.value);
+        }
+      }
+
+      if (Simulator.phase == SimulatorPhase.clkStable) {
+        Simulator.registerClkStableAction(update);
+      } else {
+        unawaited(Simulator.clkStable.first.then((_) => update(),
+            onError: (Object error, StackTrace stackTrace) {
+          if (error is StateError) {
+            pendingClock = false;
+            clockBefore = null;
+            return;
+          }
+          Error.throwWithStackTrace(error, stackTrace);
+        }));
+      }
+    });
+  }
+
+  LogicValue _synchronousRead(LogicValue enable, LogicValue address) {
+    if (enable == LogicValue.zero) {
+      return LogicValue.filled(dataWidth, LogicValue.zero);
+    }
+    if (enable != LogicValue.one || !address.isValid) {
+      return LogicValue.filled(dataWidth, LogicValue.x);
+    }
+    return address.toBigInt() >= BigInt.from(synchronousDepth!)
+        ? LogicValue.filled(dataWidth, LogicValue.zero)
+        : storage.readData(address);
+  }
+
+  LogicValue _synchronousWriteValue(
+      _SynchronousWriteSample write, LogicValue old) {
+    final mask = write.mask;
+    return mask == null
+        ? write.data
+        : [
+            for (var byte = 0; byte < mask.width; byte++)
+              selectLogicValue(
+                  mask[byte],
+                  write.data.getRange(byte * 8, (byte + 1) * 8),
+                  old.getRange(byte * 8, (byte + 1) * 8))
+          ].rconcat();
+  }
+
+  LogicValue _synchronousWriteSelection(
+      List<_SynchronousWriteSample> history, LogicValue address) {
+    LogicValue selection(_SynchronousWriteSample write) =>
+        write.enable & write.address.eq(address);
+    var previous = selection(history.first);
+    var changed = false;
+    for (final write in history.skip(1)) {
+      final next = selection(write);
+      changed |= next != previous;
+      previous = next;
+    }
+    return changed ? LogicValue.x : previous;
+  }
+
+  void _synchronousWrites(LogicValue Function(Logic) sample,
+      List<List<_SynchronousWriteSample>> histories) {
+    final oldValues = <LogicValue, LogicValue>{};
+    for (final (index, port) in wrPorts.indexed) {
+      final address = sample(port.addr);
+      if (address.isValid &&
+          address.toBigInt() < BigInt.from(synchronousDepth!)) {
+        oldValues.putIfAbsent(address, () => storage.readData(address));
+      }
+      if (histories.isNotEmpty) {
+        for (final write in histories[index]) {
+          final address = write.address;
+          if (address.isValid &&
+              address.toBigInt() < BigInt.from(synchronousDepth!)) {
+            oldValues.putIfAbsent(address, () => storage.readData(address));
+          }
+        }
+      }
+    }
+    for (final (index, port) in wrPorts.indexed) {
+      final history = histories.isEmpty ? null : histories[index];
+      if (history != null && history.isNotEmpty) {
+        final candidates = {
+          for (final write in history)
+            if (write.address.isValid &&
+                write.address.toBigInt() < BigInt.from(synchronousDepth!))
+              write.address
+        };
+        final before = {
+          for (final address in candidates) address: storage.readData(address)
+        };
+        var sentinel = 0;
+        while (sentinel < synchronousDepth! &&
+            candidates.contains(LogicValue.ofInt(sentinel, addrWidth))) {
+          sentinel++;
+        }
+        final affectsOtherWords = sentinel < synchronousDepth! &&
+            _synchronousWriteSelection(
+                    history, LogicValue.ofInt(sentinel, addrWidth)) !=
+                LogicValue.zero;
+        if (affectsOtherWords) {
+          storage.writeUncertainAddress(
+              LogicValue.filled(addrWidth, LogicValue.x),
+              LogicValue.filled(dataWidth, LogicValue.one));
+        }
+        for (final address in candidates) {
+          final selection = _synchronousWriteSelection(history, address);
+          if (selection == LogicValue.zero) {
+            if (affectsOtherWords) {
+              storage.setData(address, before[address]!);
+            }
+            continue;
+          }
+          var previous =
+              _synchronousWriteValue(history.first, oldValues[address]!);
+          var changed = false;
+          for (final write in history.skip(1)) {
+            final next = _synchronousWriteValue(write, oldValues[address]!);
+            changed |= next != previous;
+            previous = next;
+          }
+          storage.setData(
+              address,
+              selection != LogicValue.one || changed
+                  ? LogicValue.filled(dataWidth, LogicValue.x)
+                  : previous);
+        }
+        continue;
+      }
+      final enable = sample(port.en);
+      if (enable == LogicValue.zero) {
+        continue;
+      }
+      final address = sample(port.addr);
+      if (!address.isValid) {
+        // ROHD equality returns X for every entry when the address is invalid.
+        storage.writeUncertainAddress(
+            LogicValue.filled(addrWidth, LogicValue.x),
+            LogicValue.filled(dataWidth, LogicValue.one));
+        continue;
+      }
+      if (address.toBigInt() >= BigInt.from(synchronousDepth!)) {
+        continue;
+      }
+      final old = oldValues[address]!;
+      final value = enable != LogicValue.one
+          ? LogicValue.filled(dataWidth, LogicValue.x)
+          : _synchronousWriteValue(
+              _SynchronousWriteSample(
+                  enable,
+                  address,
+                  sample(port.data),
+                  port is MaskedDataPortInterface<T>
+                      ? sample(port.mask)
+                      : null),
+              old);
+      storage.setData(address, value);
+    }
+  }
+
+  void _sampleClockedReads() {
+    for (final (index, rdPort) in rdPorts.indexed) {
+      if (readLatency == 0) {
+        _updateReadZeroLatency(rdPort);
+      } else if (!rdPort.en.previousValue!.isValid ||
+          !rdPort.en.previousValue!.toBool() ||
+          !rdPort.addr.previousValue!.isValid) {
+        _updateRead(index, LogicValue.filled(rdPort.dataWidth, LogicValue.x));
+      } else {
+        _updateRead(index, storage.readData(rdPort.addr.previousValue!));
       }
     }
   }
@@ -473,8 +1166,15 @@ class MemoryModel<T extends Logic> extends Memory<T>
   }
 
   List<String> get _portShapes => [
+        'readBeforeWrites:$readBeforeWrites',
+        'synchronousDepth:$synchronousDepth',
         for (final port in rdPorts) 'r:${payloadShapeIdentity(port.data)}',
         for (final port in wrPorts) _writePortShape(port),
+        for (final signal in _registerFileResetSignals)
+          if (signal != null)
+            'reset:${payloadShapeIdentity(signal)}'
+          else
+            'reset:static',
       ];
 
   List<Logic> get _portSchemas => [
@@ -497,7 +1197,31 @@ class MemoryModel<T extends Logic> extends Memory<T>
         ],
         readOutputs: [for (final port in rdPorts) _rawValue(port.data)],
         pending: _pendingReads,
+        synchronousDefault:
+            synchronousDepth == null ? null : _synchronousDefault,
+        synchronousData: synchronousDepth == null ? [] : _synchronousData,
+        synchronousValid: synchronousDepth == null ? [] : _synchronousValid,
+        synchronousPending: synchronousDepth == null ? [] : _synchronousPending,
       );
+
+  /// Replaces the storage of a zero-latency register-file model.
+  ///
+  /// Read ports are recomputed from their current inputs. This does not restore
+  /// external signals or any enclosing component's control state.
+  void restoreRegisterFileStorage(MemoryStorageImage image) {
+    final config = registerFile;
+    if (config == null || readLatency != 0 || _pendingReads.isNotEmpty) {
+      throw UnsupportedError('Expected a zero-latency register-file model.');
+    }
+    if (image.uncertainWrites.isNotEmpty ||
+        image.entries.keys
+            .any((address) => address >= BigInt.from(config.numEntries))) {
+      throw ArgumentError('Invalid register-file storage image.');
+    }
+    MemoryStorageState(storage, preserveHighImpedance: true)
+        .load(image, replace: true);
+    rdPorts.forEach(_updateRegisterFileRead);
+  }
 
   /// Restores an image with matching schemas; external inputs are not saved.
   void restore(MemoryModelImage image) {
@@ -512,7 +1236,23 @@ class MemoryModel<T extends Logic> extends Memory<T>
         !samePayloadSchemas(image._portSchemas, _portSchemas)) {
       throw ArgumentError('Memory model image configuration does not match.');
     }
-    MemoryStorageState(storage).load(image.storage, replace: true);
+    MemoryStorageState(storage,
+            preserveHighImpedance:
+                registerFile != null || synchronousDepth != null)
+        .load(image.storage, replace: true);
+    if (synchronousDepth != null) {
+      _synchronousDefault = image._synchronousDefault!;
+      for (var i = 0; i < rdPorts.length; i++) {
+        _synchronousData[i].setAll(0, image._synchronousData[i]);
+        _synchronousValid[i].setAll(0, image._synchronousValid[i]);
+        _synchronousPending[i].setAll(0, image._synchronousPending[i]);
+        _synchronousRequests[i] =
+            _synchronousRead(rdPorts[i].en.value, rdPorts[i].addr.value);
+        (rdPorts[i] as SynchronousReadDataPortInterface)
+            .valid
+            .put(_synchronousValid[i].last);
+      }
+    }
     _readGeneration++;
     _pendingReads
       ..clear()
@@ -532,11 +1272,22 @@ class MemoryModel<T extends Logic> extends Memory<T>
     if (current == null || other == null) {
       return current == other;
     }
-    if (current.numEntries != other.numEntries) {
+    if (current.numEntries != other.numEntries ||
+        current.readUnderWrite != other.readUnderWrite) {
       return false;
     }
     for (var i = 0; i < current.numEntries; i++) {
       if (current.resetValues[i] != other.resetValues[i]) {
+        return false;
+      }
+    }
+    final initial = current.initialValues;
+    final otherInitial = other.initialValues;
+    if (initial == null || otherInitial == null) {
+      return initial == otherInitial;
+    }
+    for (var i = 0; i < current.numEntries; i++) {
+      if (initial[i] != otherInitial[i]) {
         return false;
       }
     }
@@ -556,3 +1307,140 @@ class MemoryModel<T extends Logic> extends Memory<T>
     return true;
   }
 }
+
+Memory _buildRegisterFileModel({
+  required Logic clk,
+  required Logic reset,
+  required List<DataPortInterface> writePorts,
+  required List<DataPortInterface> readPorts,
+  required int entryCount,
+  required RegisterFileReadUnderWrite readUnderWrite,
+  required Object? resetValue,
+  required String name,
+}) {
+  final width =
+      (writePorts.isNotEmpty ? writePorts.first : readPorts.first).dataWidth;
+  LogicValue convert(Object? value) {
+    if (value is Logic) {
+      if (value.width != width) {
+        throw ArgumentError('Register-file reset value width does not match.');
+      }
+      return LogicValue.filled(width, LogicValue.zero);
+    }
+    if (value is LogicValue && value.width != width) {
+      throw ArgumentError('Register-file reset value width does not match.');
+    }
+    return LogicValue.of(value ?? 0, width: width);
+  }
+
+  final List<Object?> values;
+  if (resetValue is List) {
+    if (resetValue.length != entryCount) {
+      throw ArgumentError('Register-file reset values must match its size.');
+    }
+    values = List<Object?>.of(resetValue);
+  } else if (resetValue is Map<int, dynamic>) {
+    if (resetValue.keys.any((key) => key < 0 || key >= entryCount)) {
+      throw ArgumentError('Register-file reset index is out of range.');
+    }
+    values = [
+      for (var index = 0; index < entryCount; index++) resetValue[index],
+    ];
+  } else {
+    values = List.filled(entryCount, resetValue);
+  }
+  final resetValues = [for (final value in values) convert(value)];
+  final resetSignals = [
+    for (final value in values)
+      if (value is Logic) value else null,
+  ];
+  return MemoryModel.registerFile(
+    clk,
+    reset,
+    writePorts,
+    readPorts,
+    numEntries: entryCount,
+    resetValues: resetValues,
+    resetValueSignals:
+        resetSignals.any((value) => value != null) ? resetSignals : null,
+    readUnderWrite: readUnderWrite,
+    name: name,
+  );
+}
+
+/// Simulation-only sparse register-file implementation.
+///
+/// Reset values may be static or [Logic] scalars, lists or index maps.
+const registerFileModelFunctor = RegisterFileFunctor(
+  'registerFileModel',
+  RegisterFileCapabilities(
+    readLatency: 0,
+    writeLatency: 0,
+    supportedReadUnderWrite: {
+      RegisterFileReadUnderWrite.readFirst,
+      RegisterFileReadUnderWrite.writeFirst,
+    },
+    supportsMaskedWrites: true,
+    writeConflictResolution: RegisterFileWriteConflictResolution.lastPortWins,
+    stateTransactions: StateTransactionCapabilities.software,
+  ),
+  _buildRegisterFileModel,
+);
+
+/// Builds a sparse behavioral SRAM model through [SynchronousMemoryBuilder].
+void synchronousMemoryModelBuilder({
+  required Logic clk,
+  required Logic reset,
+  required List<DataPortInterface> writePorts,
+  required List<SynchronousReadDataPortInterface> readPorts,
+  required int depth,
+  required int readLatency,
+  required int writeLatency,
+  required SynchronousRamReadUnderWrite readUnderWrite,
+  required String name,
+}) {
+  if (writeLatency != 0) {
+    throw ArgumentError.value(
+      writeLatency,
+      'writeLatency',
+      'Only edge-committed writes are supported.',
+    );
+  }
+  if (readUnderWrite != SynchronousRamReadUnderWrite.readFirst &&
+      readUnderWrite != SynchronousRamReadUnderWrite.writeFirst) {
+    throw ArgumentError.value(
+        readUnderWrite, 'readUnderWrite', 'Unsupported collision policy.');
+  }
+  final ports = <DataPortInterface>[...writePorts, ...readPorts];
+  if (ports.isEmpty) {
+    throw ArgumentError('At least one memory port is required.');
+  }
+  MemoryModel(
+    clk,
+    reset,
+    writePorts,
+    readPorts,
+    synchronousDepth: depth,
+    readLatency: readLatency,
+    asyncReset: false,
+    synchronousReadValidity: true,
+    readBeforeWrites: readUnderWrite == SynchronousRamReadUnderWrite.readFirst,
+    name: name,
+  );
+}
+
+/// Sparse behavioral backing-store functor.
+const synchronousMemoryModelFunctor = SynchronousMemoryFunctor(
+  identity: 'sparseModel',
+  capabilities: SynchronousMemoryCapabilities.immutable(
+    supportsMaskedWrites: true,
+    supportedReadUnderWrite: {
+      SynchronousRamReadUnderWrite.readFirst,
+      SynchronousRamReadUnderWrite.writeFirst,
+    },
+    resetBehavior: SynchronousMemoryResetBehavior.clearToZero,
+    implementationKind: SynchronousMemoryImplementationKind.simulationOnly,
+    stateTransactions: StateTransactionCapabilities.software,
+  ),
+  build: synchronousMemoryModelBuilder,
+);

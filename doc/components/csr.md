@@ -12,14 +12,16 @@ Each granularity will be discussed herein.
 
 ## Using a CSR Top in Simulation
 
-A `CsrTop` can be built as RTL, as a software model, or both, depending on the
-`CsrImplementationConfiguration`:
+A `CsrTop` instance is built as either RTL or a software model, depending on
+the `CsrImplementationConfiguration`. Separate instances can use the same
+configuration for comparison:
 
 - `CsrImplementationConfiguration.software` builds no RTL blocks. The top
   exposes `softwareModel`, which supports `poke`, `peek`, `snapshot`, and `load`
   without driving ports. It can export a SystemC software model with
-  `generateModelSystemC`. Calling `dumpSystemVerilog` on it throws
-  `UnsupportedError`.
+  `generateModelSystemC`, or standalone behavioral Verilog with
+  `generateBehavioralSystemVerilog(top, 'DeviceCsrs')`. Calling
+  `dumpSystemVerilog` on it still throws `UnsupportedError`.
 - The default RTL configuration builds hardware. `generateModelSystemC` throws
   `StateError` on an RTL top, so an RTL top is not a software model.
 
@@ -53,6 +55,79 @@ A runnable version is in
 For the general behavioral-model capability, the SystemC options, and the
 verification matrix that checks RTL, software, and SystemC legs against the same
 register behavior, see [Behavioral Models](./behavioral_models.md).
+
+## Using a CSR Block in Simulation
+
+`CsrBlockBinding` constructs either the existing synthesizable `CsrBlock` or a
+simulation-only `CsrSoftwareBlock`, with a common backdoor lookup API. It uses
+an explicit `implementationConfiguration`, or `CsrImplementationScope.current`
+when omitted. Outside a `CsrImplementationScope`, a model-backed
+`MemoryConfigurationScope` selects software with every hardware register
+connected, so CSRs follow the same backing choice as the
+[other memories](behavioral_models.md#explicit-selection-versus-scoped-defaults).
+Existing direct `CsrBlock` construction remains RTL. A software
+block is an alternative implementation, not a synchronized shadow of an RTL
+block; separately constructed instances have independent state.
+
+```dart
+final block = CsrBlockBinding(
+  config: blockConfig,
+  clk: clk,
+  reset: reset,
+  frontRead: readPort,
+  frontWrite: writePort,
+  implementationConfiguration: const CsrImplementationConfiguration(
+    implementation: CsrImplementation.software,
+    hardwareRegisters: {'control/command'},
+  ),
+);
+await block.module.build();
+final command = block.getBackdoorPortsByName('command');
+final state = block.softwareModel!;
+final address = state.addressOf('control', 'command');
+```
+
+Frontdoor, backdoor address lookup, and software state addresses are relative
+to the block, even when its configuration has a nonzero base. Hardware
+selections use `block/register` names: `null` exposes all accessible backdoors,
+an empty set exposes none, and invalid or inaccessible selections are rejected.
+RTL exposes all accessible backdoors and rejects selective exposure. The
+software block supports the same frontdoor widths, reset mode, chunk increment
+and address extent as RTL. `block.softwareModel` is non-null only when the
+binding constructs a software block. `CsrSoftwareBlock.generateModelSystemC` exports its
+behavioral SystemC model; `generateBehavioralSystemVerilog` exports its
+standalone behavioral Verilog model.
+
+Raw state access bypasses architectural write effects and hardware protection.
+Snapshots do not capture external signals, surrounding logic, or pending
+transactions; callers must coordinate those separately.
+
+### Portable software state
+
+`portableSnapshot()` and `restorePortableSnapshot(text)` exchange raw register
+storage between CSR software instances, behavioral SystemC models
+(`portable_snapshot()` and `restore_portable_snapshot(text)`), and behavioral
+Verilog testbenches (`dut.save_storage(path)` and `dut.load_storage(path)`).
+The versioned `RHCL_CSR_STORAGE_V1` text contains every register's logical
+address, width, and binary value. X is
+preserved; Z is not a valid stored value. Restore validates the entire image
+before changing state. Storage images require matching addresses and widths but
+do not verify field behavior or restore execution state.
+
+`portableExecutionImage()` and `restorePortableExecutionImage(text)` exchange
+execution images with SystemC's `portable_execution_image()` and
+`restore_portable_execution_image(text)`, and Verilog's
+`dut.save_execution(path)` and `dut.load_execution(path)`. These additionally
+validate the CSR behavioral configuration and clock phase, and preserve reset
+history for two-state output handling. Verilog load tasks report invalid files
+with `$fatal` and validate the entire image before changing storage. Operate
+between ticks after inputs and delta cycles settle, with a known clock; restore
+external inputs, scheduled events, and surrounding device state separately.
+The caller must ensure SystemC is paused and settled. Same-timestamp input and
+clock races are not portable. The behavioral Verilog model handles invalid
+clock/reset transitions like the software model, which may differ from
+synthesizable Verilog edge semantics. These APIs do not create an RTL-backed
+software shadow.
 
 ## Individual CSR Definition
 
@@ -634,8 +709,8 @@ documented; older top construction inadvertently ignored that parameter.
 
 ### Indirect construction
 
-A zone-local policy can select models for code that constructs concrete `CsrTop`
-instances internally:
+A zone-local policy can select models for code that constructs `CsrTop`
+instances or `CsrBlockBinding`s internally:
 
 ```dart
 final system = CsrImplementationScope.run(
@@ -814,13 +889,14 @@ readback. CDC transaction conformance remains a separate follow-up.
 
 Software tops deliberately reject SystemVerilog synthesis with an
 `UnsupportedError`; they never emit an empty functional shell or silently
-construct RTL. Use the default RTL policy for synthesizable output. A custom
-Verilog software-memory/DPI bridge has not been located or integrated, so
-behavioral Verilog remains a follow-up.
+construct RTL. Use the default RTL policy for synthesizable output. Standalone
+behavioral Verilog can be generated separately from the same frozen model
+description; it does not depend on a DPI bridge.
 
 ### Conformance and scale measurements
 
-The software tests compare RTL, Dart, and compiled/executed SystemC traces,
+The software tests compare RTL, Dart, behavioral Verilog, and
+compiled/executed SystemC traces,
 including unknown controls/data, reset modes, write-only fields spanning chunks,
 scalar ports, and data wider than 64 bits or the stored registers. Additional
 tests exercise synchronous upstream sampling, non-default address increments,

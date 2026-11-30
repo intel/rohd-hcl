@@ -19,6 +19,64 @@ import 'package:test/test.dart';
 
 import '../../systemc_test_utils.dart';
 
+class _PackedWord extends LogicStructure {
+  _PackedWord({String? name})
+      : super([Logic(name: 'low', width: 8), Logic(name: 'high', width: 8)],
+            name: name ?? 'word');
+
+  @override
+  _PackedWord clone({String? name}) => _PackedWord(name: name ?? this.name);
+}
+
+enum _PayloadEnum { first, second }
+
+class _EnumWord extends LogicStructure {
+  _EnumWord({String? name})
+      : super([
+          LogicEnum<_PayloadEnum>.withMapping(
+              {_PayloadEnum.first: 0, _PayloadEnum.second: 2},
+              width: 2, name: 'kind'),
+          Logic(name: 'value', width: 2),
+        ], name: name ?? 'word');
+
+  @override
+  _EnumWord clone({String? name}) => _EnumWord(name: name ?? this.name);
+}
+
+class _MemoryDevice extends Module {
+  _MemoryDevice() {
+    final clk = addInput('clk', Logic());
+    final reset = addInput('reset', Logic());
+    final write = DataPortInterface<Logic>(8, 1);
+    write.en <= addInput('we', Logic());
+    write.addr <= Const(0);
+    write.data <= addInput('wd', Logic(width: 8), width: 8);
+    final read = DataPortInterface<Logic>(8, 1);
+    read.en <= Const(1);
+    read.addr <= Const(0);
+    MemoryModel<Logic>.registerFile(clk, reset, [write], [read], numEntries: 2);
+    addOutput('rd', width: 8) <= read.data;
+  }
+}
+
+class _TypedMemoryDevice extends Module {
+  _TypedMemoryDevice() {
+    final clk = addInput('clk', Logic());
+    final reset = addInput('reset', Logic());
+    final schema = TypedLogicArray<_EnumWord, LogicValue>([2], _EnumWord.new,
+        numUnpackedDimensions: 1);
+    final write = DataPortInterface.typed(schema, 1);
+    write.en <= addInput('we', Logic());
+    write.addr <= Const(0);
+    write.data <= addInput('wd', Logic(width: 8), width: 8);
+    final read = DataPortInterface.typed(schema, 1);
+    read.en <= Const(1);
+    read.addr <= Const(0);
+    MemoryModel.registerFile(clk, reset, [write], [read], numEntries: 1);
+    addOutput('rd', width: 8) <= read.data;
+  }
+}
+
 Future<void> _compileAndRun(String header, String source) async {
   final directory = await Directory.systemTemp.createTemp('hcl_ram_systemc_');
   try {
@@ -47,21 +105,702 @@ Future<void> _compileAndRun(String header, String source) async {
 void main() {
   tearDown(Simulator.reset);
 
-  test('custom storage and two-state exports are rejected', () {
+  test('compatible explicit storage exports and custom behavior is rejected',
+      () {
     final read = DataPortInterface<Logic>(8, 3);
     final model = MemoryModel<Logic>(Logic(), Logic(), [], [read]);
     expect(generateBehavioralSystemC(model, 'Ram'), contains('SC_MODULE(Ram)'));
+    final compatible = MemoryModel<Logic>(
+        Logic(), Logic(), [], [DataPortInterface<Logic>(8, 3)],
+        storage: SparseMemoryStorage(addrWidth: 3, dataWidth: 8));
+    expect(compatible.generateSystemC(className: 'Ram'),
+        model.generateSystemC(className: 'Ram'));
+    final custom = MemoryModel<Logic>(
+        Logic(), Logic(), [], [DataPortInterface<Logic>(8, 3)],
+        storage: SparseMemoryStorage(
+            addrWidth: 3,
+            dataWidth: 8,
+            onInvalidRead: (_, width) => LogicValue.ofInt(0, width)));
     expect(
-        () => model.generateSystemC(
+        () => custom.generateSystemC(className: 'Ram'), throwsUnsupportedError);
+    final aligned = MemoryModel<Logic>(
+        Logic(), Logic(), [], [DataPortInterface<Logic>(8, 3)],
+        storage: SparseMemoryStorage(
+            addrWidth: 3, dataWidth: 8, alignAddress: (addr) => addr));
+    expect(() => aligned.generateSystemC(className: 'Ram'),
+        throwsUnsupportedError);
+    final synchronous = MemoryModel<Logic>(
+        Logic(), Logic(), [], [SynchronousReadDataPortInterface(8, 3)]);
+    expect(() => synchronous.generateSystemC(className: 'Ram'),
+        throwsUnsupportedError);
+  });
+
+  for (final readFirst in [true, false]) {
+    test('clocked ${readFirst ? 'read-first' : 'write-first'} SystemC reads',
+        timeout: const Timeout(Duration(minutes: 3)), () async {
+      final write = MaskedDataPortInterface<Logic>(16, 1);
+      final read = SynchronousReadDataPortInterface(16, 1);
+      final model = MemoryModel<Logic>(Logic(), Logic(), [write], [read],
+          asyncReset: false,
+          readLatency: 2,
+          synchronousReadValidity: true,
+          readBeforeWrites: readFirst,
+          storage: PortableSparseMemoryStorage(
+              addrWidth: 1,
+              dataWidth: 16,
+              missingReadValue: LogicValue.ofInt(0, 16)));
+      final first = readFirst ? 0 : 0x5a55;
+      final second = readFirst ? 0x5a55 : 0x5ab6;
+      await _compileAndRun(model.generateSystemC(className: 'Ram'), '''
+#include "model.h"
+using namespace sc_core;
+using namespace sc_dt;
+int sc_main(int, char**) {
+  sc_signal<sc_logic> clk,reset,we,wa,re,ra,valid;
+  sc_signal<sc_lv<2>> mask;
+  sc_signal<sc_lv<16>> wd,rd;
+  Ram dut("dut");
+  dut.clk(clk); dut.reset(reset); dut.wr_en_0(we); dut.wr_addr_0(wa);
+  dut.wr_data_0(wd); dut.wr_mask_0(mask); dut.rd_en_0(re);
+  dut.rd_addr_0(ra); dut.rd_data_0(rd); dut.rd_valid_0(valid);
+  clk=SC_LOGIC_0; reset=SC_LOGIC_1; we=SC_LOGIC_0; wa=SC_LOGIC_0;
+  mask=3; wd=0; re=SC_LOGIC_0; ra=SC_LOGIC_0;
+  sc_start(1,SC_NS);
+  clk=SC_LOGIC_1; sc_start(1,SC_NS);
+  clk=SC_LOGIC_0; reset=SC_LOGIC_0; we=SC_LOGIC_1;
+  re=SC_LOGIC_1; wd=0x5a55; sc_start(1,SC_NS);
+  clk=SC_LOGIC_1; sc_start(1,SC_NS);
+  clk=SC_LOGIC_0; mask=1; wd=0x00b6; sc_start(1,SC_NS);
+  clk=SC_LOGIC_1; sc_start(1,SC_NS);
+  if(rd.read()!=sc_lv<16>($first) || valid.read()!=SC_LOGIC_1) return 1;
+  clk=SC_LOGIC_0; we=SC_LOGIC_0; sc_start(1,SC_NS);
+  clk=SC_LOGIC_1; sc_start(1,SC_NS);
+  return rd.read()==sc_lv<16>($second) ? 0 : 2;
+}
+''');
+    });
+  }
+
+  test('finite synchronous SystemC preserves multiwrite priority and X state',
+      timeout: const Timeout(Duration(minutes: 3)), () async {
+    final model = MemoryModel<Logic>(
+      Logic(),
+      Logic(),
+      [
+        MaskedDataPortInterface<Logic>(16, 2),
+        MaskedDataPortInterface<Logic>(16, 2)
+      ],
+      [SynchronousReadDataPortInterface(16, 2)],
+      asyncReset: false,
+      synchronousReadValidity: true,
+      synchronousDepth: 3,
+      readBeforeWrites: true,
+    );
+    await _compileAndRun(model.generateSystemC(className: 'Ram'), '''
+#include "model.h"
+using namespace sc_core;
+using namespace sc_dt;
+int sc_main(int, char**) {
+  sc_report_handler::set_actions(SC_WARNING,SC_DO_NOTHING);
+  sc_signal<sc_logic> clk,reset,we0,we1,re,valid;
+  sc_signal<sc_lv<2>> wa0,wa1,mask0,mask1,ra;
+  sc_signal<sc_lv<16>> wd0,wd1,rd;
+  Ram dut("dut");
+  dut.clk(clk); dut.reset(reset);
+  dut.wr_en_0(we0); dut.wr_addr_0(wa0); dut.wr_data_0(wd0);
+  dut.wr_mask_0(mask0);
+  dut.wr_en_1(we1); dut.wr_addr_1(wa1); dut.wr_data_1(wd1);
+  dut.wr_mask_1(mask1);
+  dut.rd_en_0(re); dut.rd_addr_0(ra); dut.rd_data_0(rd);
+  dut.rd_valid_0(valid);
+  clk=SC_LOGIC_0; reset=SC_LOGIC_1; we0=SC_LOGIC_0; we1=SC_LOGIC_0;
+  wa0=0; wa1=0; wd0=0x1111; wd1=0x2200; mask0=1; mask1=2;
+  re=SC_LOGIC_1; ra=0; sc_start(1,SC_NS);
+  auto pulse=[&]() {
+    clk=SC_LOGIC_1; sc_start(1,SC_NS);
+    clk=SC_LOGIC_0; sc_start(1,SC_NS);
+  };
+  pulse();
+  reset=SC_LOGIC_0; we0=SC_LOGIC_1; we1=SC_LOGIC_1;
+  sc_start(1,SC_NS); pulse();
+  if(rd.read()!=sc_lv<16>(0)) return 1;
+  we0=SC_LOGIC_0; we1=SC_LOGIC_0; sc_start(1,SC_NS); pulse();
+  if(rd.read()!=sc_lv<16>(0x2200)) return 2;
+  reset=SC_LOGIC_1; sc_start(1,SC_NS); pulse();
+  reset=SC_LOGIC_0; we0=SC_LOGIC_1; wa0=sc_lv<2>("X0"); mask0=0;
+  ra=1; sc_start(1,SC_NS); pulse();
+  we0=SC_LOGIC_0; sc_start(1,SC_NS); pulse();
+  if(rd.read()!=sc_lv<16>(SC_LOGIC_X) || valid.read()!=SC_LOGIC_1) return 3;
+  return 0;
+}
+''');
+  });
+
+  test('finite synchronous model exports at a two-state SystemC boundary',
+      timeout: const Timeout(Duration(minutes: 3)), () async {
+    final model = MemoryModel<Logic>(
+      Logic(),
+      Logic(),
+      [DataPortInterface<Logic>(8, 2)],
+      [SynchronousReadDataPortInterface(8, 2)],
+      asyncReset: false,
+      synchronousReadValidity: true,
+      synchronousDepth: 3,
+      readBeforeWrites: true,
+    );
+    await _compileAndRun(
+        model.generateSystemC(
+          className: 'Ram',
+          options: const SystemCModelOptions(
+            portType: SystemCModelPortType.twoState,
+            unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset,
+          ),
+        ),
+        '''
+#include "model.h"
+using namespace sc_core;
+using namespace sc_dt;
+int sc_main(int, char**) {
+  sc_signal<bool> clk,reset,we,re,valid;
+  sc_signal<sc_uint<2>> wa,ra;
+  sc_signal<sc_uint<8>> wd,rd;
+  Ram dut("dut");
+  dut.clk(clk); dut.reset(reset); dut.wr_en_0(we); dut.wr_addr_0(wa);
+  dut.wr_data_0(wd); dut.rd_en_0(re); dut.rd_addr_0(ra);
+  dut.rd_data_0(rd); dut.rd_valid_0(valid);
+  clk=false; reset=true; we=false; re=false; wa=0; ra=0; wd=0;
+  sc_start(1,SC_NS);
+  auto pulse=[&]() {
+    clk=true; sc_start(1,SC_NS);
+    clk=false; sc_start(1,SC_NS);
+  };
+  pulse();
+  reset=false; we=true; wd=0x5a; re=true; sc_start(1,SC_NS); pulse();
+  if(rd.read()!=0 || !valid.read()) return 1;
+  we=false; sc_start(1,SC_NS); pulse();
+  if(rd.read()!=0x5a || !valid.read()) return 2;
+  re=false; sc_start(1,SC_NS); pulse();
+  return rd.read()==0 && !valid.read() ? 0 : 3;
+}
+''');
+  });
+
+  for (final readFirst in [true, false]) {
+    final mode = readFirst ? 'read-first' : 'write-first';
+    test('finite synchronous $mode SystemC',
+        timeout: const Timeout(Duration(minutes: 3)), () async {
+      final write = MaskedDataPortInterface<Logic>(16, 2);
+      final read = SynchronousReadDataPortInterface(16, 2);
+      final model = MemoryModel<Logic>(Logic(), Logic(), [write], [read],
+          asyncReset: false,
+          readLatency: 2,
+          synchronousReadValidity: true,
+          synchronousDepth: 3,
+          readBeforeWrites: readFirst);
+      final first = readFirst ? 0 : 0x1234;
+      await _compileAndRun(model.generateSystemC(className: 'Ram'), '''
+#include "model.h"
+using namespace sc_core;
+using namespace sc_dt;
+int sc_main(int, char**) {
+  sc_signal<sc_logic> clk,reset,we,re,valid;
+  sc_signal<sc_lv<2>> wa,ra,mask;
+  sc_signal<sc_lv<16>> wd,rd;
+  Ram dut("dut");
+  dut.clk(clk); dut.reset(reset); dut.wr_en_0(we); dut.wr_addr_0(wa);
+  dut.wr_data_0(wd); dut.wr_mask_0(mask); dut.rd_en_0(re);
+  dut.rd_addr_0(ra); dut.rd_data_0(rd); dut.rd_valid_0(valid);
+  clk=SC_LOGIC_0; reset=SC_LOGIC_1; we=SC_LOGIC_0; wa=0;
+  mask=3; wd=0; re=SC_LOGIC_0; ra=0; sc_start(1,SC_NS);
+  auto pulse=[&]() {
+    clk=SC_LOGIC_1; sc_start(1,SC_NS);
+    clk=SC_LOGIC_0; sc_start(1,SC_NS);
+  };
+  pulse();
+  if(rd.read()!=sc_lv<16>(0) || valid.read()!=SC_LOGIC_0) return 1;
+  reset=SC_LOGIC_0; we=SC_LOGIC_1; wd=0x1234; re=SC_LOGIC_1;
+  sc_start(1,SC_NS); pulse();
+  auto saved=dut.snapshot();
+  we=SC_LOGIC_0; ra=3; sc_start(1,SC_NS); pulse();
+  if(rd.read()!=sc_lv<16>($first) || valid.read()!=SC_LOGIC_1) return 2;
+  re=SC_LOGIC_0; ra=0; sc_start(1,SC_NS); pulse();
+  if(rd.read()!=sc_lv<16>(0) || valid.read()!=SC_LOGIC_1) return 3;
+  dut.restore(saved); sc_start(1,SC_NS);
+  ra=3; re=SC_LOGIC_1; sc_start(1,SC_NS); pulse();
+  if(rd.read()!=sc_lv<16>($first) || valid.read()!=SC_LOGIC_1) return 4;
+  reset=SC_LOGIC_1; sc_start(1,SC_NS); pulse();
+  if(rd.read()!=sc_lv<16>(0) || valid.read()!=SC_LOGIC_0) return 5;
+  reset=SC_LOGIC_X; sc_start(1,SC_NS); pulse();
+  if(rd.read()!=sc_lv<16>(SC_LOGIC_X) || valid.read()!=SC_LOGIC_X) return 6;
+  reset=SC_LOGIC_0; ra=0; re=SC_LOGIC_1; sc_start(1,SC_NS); pulse(); pulse();
+  if(rd.read()!=sc_lv<16>(SC_LOGIC_X) || valid.read()!=SC_LOGIC_1) return 7;
+  clk=SC_LOGIC_X; sc_start(1,SC_NS);
+  if(rd.read()!=sc_lv<16>(SC_LOGIC_X) || valid.read()!=SC_LOGIC_X) return 8;
+  clk=SC_LOGIC_0; reset=SC_LOGIC_1; sc_start(1,SC_NS); pulse();
+  if(rd.read()!=sc_lv<16>(0) || valid.read()!=SC_LOGIC_0) return 9;
+  reset=SC_LOGIC_0; we=SC_LOGIC_1; wa=sc_lv<2>("X0"); mask=0; ra=1;
+  sc_start(1,SC_NS); pulse();
+  we=SC_LOGIC_0; sc_start(1,SC_NS); pulse(); pulse();
+  if(rd.read()!=sc_lv<16>(SC_LOGIC_X) || valid.read()!=SC_LOGIC_1) return 10;
+  return 0;
+}
+''');
+    });
+  }
+
+  test('portable constant missing-read storage matches Dart and SystemC',
+      timeout: const Timeout(Duration(minutes: 3)), () async {
+    final clk = Logic()..put(0);
+    final reset = Logic()..put(0);
+    final write = MaskedDataPortInterface<Logic>(16, 1)
+      ..en.put(0)
+      ..addr.put(0)
+      ..data.put(0x33)
+      ..mask.put(1);
+    final read = DataPortInterface<Logic>(16, 1)
+      ..en.put(0)
+      ..addr.put(0);
+    final storage = PortableSparseMemoryStorage(
+        addrWidth: 1,
+        dataWidth: 16,
+        missingReadValue: LogicValue.ofInt(0xa55a, 16));
+    final model = MemoryModel<Logic>(clk, reset, [write], [read],
+        readLatency: 0, asyncReset: false, storage: storage);
+    await model.build();
+    read.en.inject(1);
+    await Simulator.tick();
+    expect(read.data.value, LogicValue.ofInt(0xa55a, 16));
+    write.en.inject(1);
+    await Simulator.tick();
+    clk.inject(1);
+    await Simulator.tick();
+    expect(read.data.value, LogicValue.ofInt(0xa533, 16));
+    expect(
+        () => PortableSparseMemoryStorage(
+            addrWidth: 1, dataWidth: 8, missingReadValue: LogicValue.one),
+        throwsArgumentError);
+    await _compileAndRun(model.generateSystemC(className: 'Ram'), '''
+#include "model.h"
+using namespace sc_core;
+using namespace sc_dt;
+int sc_main(int, char**) {
+  sc_signal<sc_logic> clk,reset,we,wa,re,ra;
+  sc_signal<sc_lv<2>> wm;
+  sc_signal<sc_lv<16>> wd,rd;
+  Ram dut("dut");
+  dut.clk(clk); dut.reset(reset); dut.wr_en_0(we); dut.wr_addr_0(wa);
+  dut.wr_data_0(wd); dut.wr_mask_0(wm); dut.rd_en_0(re);
+  dut.rd_addr_0(ra); dut.rd_data_0(rd);
+  clk=SC_LOGIC_0; reset=SC_LOGIC_0; we=SC_LOGIC_0; wa=SC_LOGIC_0;
+  wm=1; wd=0x33; re=SC_LOGIC_1; ra=SC_LOGIC_0;
+  sc_start(1,SC_NS);
+  if(rd.read()!=sc_lv<16>(0xa55a)) return 1;
+  we=SC_LOGIC_1; sc_start(1,SC_NS);
+  clk=SC_LOGIC_1; sc_start(1,SC_NS);
+  return rd.read()==sc_lv<16>(0xa533) ? 0 : 2;
+}
+''');
+    final mixedValue = LogicValue.ofString('0xz00101');
+    final mixedStorage = PortableSparseMemoryStorage(
+        addrWidth: 1, dataWidth: 8, missingReadValue: mixedValue);
+    expect(mixedStorage.readData(LogicValue.zero), mixedValue);
+    final mixedModel = MemoryModel<Logic>(
+        Logic(), Logic(), [], [DataPortInterface<Logic>(8, 1)],
+        readLatency: 0, storage: mixedStorage);
+    await _compileAndRun(mixedModel.generateSystemC(className: 'Ram'), '''
+#include "model.h"
+using namespace sc_core;
+using namespace sc_dt;
+int sc_main(int, char**) {
+  sc_signal<sc_logic> clk,reset,en,addr;
+  sc_signal<sc_lv<8>> data;
+  Ram dut("dut");
+  dut.clk(clk); dut.reset(reset); dut.rd_en_0(en); dut.rd_addr_0(addr);
+  dut.rd_data_0(data);
+  clk=SC_LOGIC_0; reset=SC_LOGIC_0; en=SC_LOGIC_1; addr=SC_LOGIC_0;
+  sc_start(1,SC_NS);
+  return data.read().to_string()=="0XZ00101" ? 0 : 1;
+}
+''');
+  });
+
+  test('unpacked enum payload SystemC matches Dart four-state behavior',
+      timeout: const Timeout(Duration(minutes: 3)), () async {
+    final schema = TypedLogicArray<_EnumWord, LogicValue>([2], _EnumWord.new,
+        numUnpackedDimensions: 1);
+    final clk = Logic()..put(0);
+    final reset = Logic()..put(1);
+    final source = Logic(width: 8)..put(0);
+    final write = DataPortInterface.typed(schema, 1)
+      ..en.put(0)
+      ..addr.put(0);
+    write.data <= source;
+    final read = DataPortInterface.typed(schema, 1)
+      ..en.put(1)
+      ..addr.put(0);
+    final model =
+        MemoryModel.registerFile(clk, reset, [write], [read], numEntries: 1);
+    await model.build();
+    clk.inject(1);
+    await Simulator.tick();
+    clk.inject(0);
+    await Simulator.tick();
+    reset.inject(0);
+    write.en.inject(1);
+    final patterns = ['10110001', '11010010', '01ZZ10ZZ', '10X01101'];
+    final cases = <String>[];
+    for (final (index, pattern) in patterns.indexed) {
+      source.inject(LogicValue.ofString(pattern.toLowerCase()));
+      await Simulator.tick();
+      clk.inject(1);
+      await Simulator.tick();
+      final expected = read.data.value
+          .toRadixString(leadingZeros: true, includeWidth: false, sepChar: '')
+          .toUpperCase();
+      cases.add('wd=sc_lv<8>("$pattern"); sc_start(1,SC_NS); pulse(); '
+          'if(rd.read()!=sc_lv<8>("$expected")) return ${index + 1};');
+      clk.inject(0);
+      await Simulator.tick();
+    }
+    await _compileAndRun(model.generateSystemC(className: 'Ram'), '''
+#include "model.h"
+using namespace sc_core;
+using namespace sc_dt;
+int sc_main(int, char**) {
+  sc_signal<sc_logic> clk,reset,we,wa,re,ra;
+  sc_signal<sc_lv<8>> wd,rd;
+  Ram dut("dut");
+  dut.clk(clk); dut.reset(reset); dut.wr_en_0(we); dut.wr_addr_0(wa);
+  dut.wr_data_0(wd); dut.rd_en_0(re); dut.rd_addr_0(ra); dut.rd_data_0(rd);
+  clk=SC_LOGIC_0; reset=SC_LOGIC_1; we=SC_LOGIC_0; wa=SC_LOGIC_0;
+  wd=0; re=SC_LOGIC_1; ra=SC_LOGIC_0; sc_start(1,SC_NS);
+  auto pulse=[&]() {
+    clk=SC_LOGIC_1; sc_start(1,SC_NS);
+    clk=SC_LOGIC_0; sc_start(1,SC_NS);
+  };
+  pulse(); reset=SC_LOGIC_0; we=SC_LOGIC_1; sc_start(1,SC_NS);
+  ${cases.join('\n  ')}
+  return 0;
+}
+''');
+  });
+
+  test('unpacked enum memory substitutes in a two-state hierarchy',
+      timeout: const Timeout(Duration(minutes: 3)), () async {
+    final device = _TypedMemoryDevice();
+    await device.build();
+    final hierarchy = generateBehavioralSystemCHierarchy(
+      device,
+      select: (module) => module is MemoryModel,
+      unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset,
+    );
+    await _compileAndRun(hierarchy.source, '''
+#include "model.h"
+using namespace sc_core;
+using namespace sc_dt;
+int sc_main(int, char**) {
+  sc_report_handler::set_actions(SC_ERROR, SC_THROW);
+  sc_signal<bool> clk,reset,we;
+  sc_signal<sc_uint<8>> wd,rd;
+  ${hierarchy.topClassName} dut("dut");
+  dut.clk(clk); dut.reset(reset); dut.we(we); dut.wd(wd); dut.rd(rd);
+  clk=false; reset=true; we=false; wd=0; sc_start(1,SC_NS);
+  clk=true; sc_start(1,SC_NS);
+  clk=false; reset=false; we=true; wd=0xaa; sc_start(1,SC_NS);
+  clk=true; sc_start(1,SC_NS);
+  if(rd.read()!=0xaa) return 1;
+  clk=false; wd=0xff; sc_start(1,SC_NS);
+  clk=true;
+  try { sc_start(1,SC_NS); } catch(const sc_report&) { return 0; }
+  return 2;
+}
+''');
+  });
+
+  for (final latency in [0, 1, 2]) {
+    test('SystemC synchronous read-valid latency $latency',
+        timeout: const Timeout(Duration(minutes: 3)), () async {
+      final model = MemoryModel<Logic>(
+        Logic(),
+        Logic(),
+        [],
+        [SynchronousReadDataPortInterface(8, 1)],
+        readLatency: latency,
+        synchronousReadValidity: true,
+        asyncReset: false,
+      );
+      await _compileAndRun(model.generateSystemC(className: 'Ram'), '''
+#include "model.h"
+using namespace sc_core;
+using namespace sc_dt;
+int sc_main(int, char**) {
+  sc_signal<sc_logic> clk,reset,en,addr,valid;
+  sc_signal<sc_lv<8>> data;
+  Ram dut("dut");
+  dut.clk(clk); dut.reset(reset); dut.rd_en_0(en); dut.rd_addr_0(addr);
+  dut.rd_data_0(data); dut.rd_valid_0(valid);
+  clk=SC_LOGIC_0; reset=SC_LOGIC_1; en=SC_LOGIC_1; addr=SC_LOGIC_0;
+  sc_start(1,SC_NS);
+  auto pulse=[&]() {
+    clk=SC_LOGIC_1; sc_start(1,SC_NS);
+    clk=SC_LOGIC_0; sc_start(1,SC_NS);
+  };
+  pulse();
+  if(valid.read()!=${latency == 0 ? 'SC_LOGIC_1' : 'SC_LOGIC_0'}) return 1;
+  reset=SC_LOGIC_0; sc_start(1,SC_NS); pulse();
+  if(valid.read()!=${latency < 2 ? 'SC_LOGIC_1' : 'SC_LOGIC_0'}) return 2;
+  auto saved=dut.snapshot();
+  en=SC_LOGIC_0; sc_start(1,SC_NS); pulse();
+  if(valid.read()!=${latency == 2 ? 'SC_LOGIC_1' : 'SC_LOGIC_0'}) return 3;
+  dut.restore(saved); sc_start(1,SC_NS);
+  if(valid.read()!=${latency < 2 ? 'SC_LOGIC_1' : 'SC_LOGIC_0'}) return 4;
+  return 0;
+}
+''');
+    });
+  }
+
+  test('SystemC read-valid matches Dart for four-state control',
+      timeout: const Timeout(Duration(minutes: 3)), () async {
+    final clk = Logic()..put(0);
+    final reset = Logic()..put(0);
+    final read = SynchronousReadDataPortInterface(8, 1)
+      ..en.put(0)
+      ..addr.put(0);
+    final model = MemoryModel<Logic>(clk, reset, [], [read],
+        asyncReset: false, synchronousReadValidity: true);
+    await model.build();
+    final controls = [
+      (LogicValue.x, LogicValue.zero),
+      (LogicValue.x, LogicValue.one),
+      (LogicValue.zero, LogicValue.z),
+      (LogicValue.zero, LogicValue.one),
+    ];
+    final expected = <String>[];
+    for (final (rst, en) in controls) {
+      reset.inject(rst);
+      read.en.inject(en);
+      await Simulator.tick();
+      clk.inject(1);
+      await Simulator.tick();
+      expected
+          .add(read.valid.value.toString(includeWidth: false).toUpperCase());
+      clk.inject(0);
+      await Simulator.tick();
+    }
+    final cases = controls.indexed.map((entry) {
+      final (index, (rst, en)) = entry;
+      final resetBit = rst.toString(includeWidth: false).toUpperCase();
+      final enableBit = en.toString(includeWidth: false).toUpperCase();
+      return '''
+  reset=SC_LOGIC_$resetBit; en=SC_LOGIC_$enableBit;
+  sc_start(1,SC_NS); pulse();
+  if(valid.read()!=SC_LOGIC_${expected[index]}) return ${index + 1};
+''';
+    }).join('\n');
+    await _compileAndRun(model.generateSystemC(className: 'Ram'), '''
+#include "model.h"
+using namespace sc_core;
+using namespace sc_dt;
+int sc_main(int, char**) {
+  sc_signal<sc_logic> clk,reset,en,addr,valid;
+  sc_signal<sc_lv<8>> data;
+  Ram dut("dut");
+  dut.clk(clk); dut.reset(reset); dut.rd_en_0(en); dut.rd_addr_0(addr);
+  dut.rd_data_0(data); dut.rd_valid_0(valid);
+  clk=SC_LOGIC_0; reset=SC_LOGIC_0; en=SC_LOGIC_0; addr=SC_LOGIC_0;
+  sc_start(1,SC_NS);
+  auto pulse=[&]() {
+    clk=SC_LOGIC_1; sc_start(1,SC_NS);
+    clk=SC_LOGIC_0; sc_start(1,SC_NS);
+  };
+  $cases
+  return 0;
+}
+''');
+  });
+
+  test('packed typed register-file SystemC retains four-state payload bits',
+      timeout: const Timeout(Duration(minutes: 3)), () async {
+    final model = MemoryModel<_PackedWord>.registerFile(
+      Logic(),
+      Logic(),
+      [DataPortInterface<_PackedWord>.typed(_PackedWord(), 1)],
+      [DataPortInterface<_PackedWord>.typed(_PackedWord(), 1)],
+      numEntries: 2,
+    );
+    await _compileAndRun(model.generateSystemC(className: 'Ram'), '''
+#include "model.h"
+using namespace sc_core;
+using namespace sc_dt;
+int sc_main(int, char**) {
+  sc_signal<sc_logic> clk,reset,we,wa,re,ra;
+  sc_signal<sc_lv<16>> wd,rd;
+  Ram dut("dut");
+  dut.clk(clk); dut.reset(reset); dut.wr_en_0(we); dut.wr_addr_0(wa);
+  dut.wr_data_0(wd); dut.rd_en_0(re); dut.rd_addr_0(ra); dut.rd_data_0(rd);
+  clk=SC_LOGIC_0; reset=SC_LOGIC_1; we=SC_LOGIC_0; wa=SC_LOGIC_0;
+  wd=0; re=SC_LOGIC_1; ra=SC_LOGIC_0; sc_start(1,SC_NS);
+  clk=SC_LOGIC_1; sc_start(1,SC_NS);
+  clk=SC_LOGIC_0; reset=SC_LOGIC_0; we=SC_LOGIC_1;
+  wd=sc_lv<16>("10101010XXXX0011"); sc_start(1,SC_NS);
+  clk=SC_LOGIC_1; sc_start(1,SC_NS);
+  return rd.read()==sc_lv<16>("10101010XXXX0011") ? 0 : 1;
+}
+''');
+  });
+
+  for (final width in [1, 8, 72]) {
+    test('two-state register-file SystemC width $width and unknown policy',
+        timeout: const Timeout(Duration(minutes: 3)), () async {
+      final model = MemoryModel<Logic>.registerFile(
+        Logic(),
+        Logic(),
+        [DataPortInterface<Logic>(width, 1)],
+        [DataPortInterface<Logic>(width, 1)],
+        numEntries: 2,
+        resetValues: [LogicValue.ofInt(1, width), LogicValue.ofInt(0, width)],
+      );
+      final type = width == 1
+          ? 'bool'
+          : width <= 64
+              ? 'sc_uint<$width>'
+              : 'sc_biguint<$width>';
+      await _compileAndRun(
+          model.generateSystemC(
+              className: 'Ram',
+              options: const SystemCModelOptions(
+                  portType: SystemCModelPortType.twoState,
+                  unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset)),
+          '''
+#include "model.h"
+using namespace sc_core;
+using namespace sc_dt;
+int sc_main(int, char**) {
+  sc_report_handler::set_actions("Ram", SC_ERROR, SC_THROW);
+  sc_signal<bool> clk,reset,we,wa,re,ra;
+  sc_signal<$type> wd,rd;
+  Ram dut("dut");
+  dut.clk(clk); dut.reset(reset); dut.wr_en_0(we); dut.wr_addr_0(wa);
+  dut.wr_data_0(wd); dut.rd_en_0(re); dut.rd_addr_0(ra); dut.rd_data_0(rd);
+  clk=false; reset=false; we=false; wa=false; wd=0; re=true; ra=false;
+  sc_start(1,SC_NS);
+  if(rd.read()!=0) return 1;
+  reset=true; sc_start(1,SC_NS);
+  clk=true; sc_start(1,SC_NS);
+  if(rd.read()!=1) return 2;
+  auto saved=dut.snapshot();
+  clk=false; reset=false; we=true; wd=0; sc_start(1,SC_NS);
+  clk=true; sc_start(1,SC_NS);
+  if(rd.read()!=0) return 3;
+  dut.restore(saved); sc_start(1,SC_NS);
+  if(rd.read()!=1) return 4;
+  dut.poke("0", Ram::word(SC_LOGIC_X));
+  re=false; sc_start(1,SC_NS);
+  re=true;
+  try { sc_start(1,SC_NS); } catch(const sc_report&) { return 0; }
+  return 5;
+}
+''');
+    });
+  }
+
+  test('two-state known initial output does not report a transient unknown',
+      timeout: const Timeout(Duration(minutes: 3)), () async {
+    final model = MemoryModel<Logic>.registerFile(
+      Logic(),
+      Logic(),
+      [],
+      [DataPortInterface<Logic>(8, 1)],
+      numEntries: 1,
+    );
+    await _compileAndRun(
+        model.generateSystemC(
             className: 'Ram',
             options: const SystemCModelOptions(
                 portType: SystemCModelPortType.twoState)),
-        throwsUnsupportedError);
-    final custom = MemoryModel<Logic>(
-        Logic(), Logic(), [], [DataPortInterface<Logic>(8, 3)],
-        storage: SparseMemoryStorage(addrWidth: 3, dataWidth: 8));
-    expect(
-        () => custom.generateSystemC(className: 'Ram'), throwsUnsupportedError);
+        '''
+#include "model.h"
+using namespace sc_core;
+using namespace sc_dt;
+int sc_main(int, char**) {
+  sc_report_handler::set_actions("Ram", SC_ERROR, SC_THROW);
+  sc_signal<bool> clk,reset,en,addr;
+  sc_signal<sc_uint<8>> data;
+  Ram dut("dut");
+  dut.clk(clk); dut.reset(reset); dut.rd_en_0(en); dut.rd_addr_0(addr);
+  dut.rd_data_0(data);
+  clk=false; reset=false; en=false; addr=false;
+  try { sc_start(1,SC_NS); } catch(const sc_report&) { return 1; }
+  return data.read()==0 ? 0 : 2;
+}
+''');
+  });
+
+  test('two-state SystemC substitutes memory inside a structural hierarchy',
+      timeout: const Timeout(Duration(minutes: 3)), () async {
+    final device = _MemoryDevice();
+    await device.build();
+    final hierarchy = generateBehavioralSystemCHierarchy(
+      device,
+      select: (module) => module is MemoryModel,
+      unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset,
+    );
+    await _compileAndRun(hierarchy.source, '''
+#include "model.h"
+using namespace sc_core;
+using namespace sc_dt;
+int sc_main(int, char**) {
+  sc_signal<bool> clk,reset,we;
+  sc_signal<sc_uint<8>> wd,rd;
+  ${hierarchy.topClassName} dut("dut");
+  dut.clk(clk); dut.reset(reset); dut.we(we); dut.wd(wd); dut.rd(rd);
+  clk=false; reset=true; we=false; wd=0; sc_start(1,SC_NS);
+  clk=true; sc_start(1,SC_NS);
+  if(rd.read()!=0) return 1;
+  clk=false; reset=false; we=true; wd=0xa7; sc_start(1,SC_NS);
+  clk=true; sc_start(1,SC_NS);
+  return rd.read()==0xa7 ? 0 : 2;
+}
+''');
+  });
+
+  test('two-state sparse memory reports unknowns after asynchronous reset',
+      timeout: const Timeout(Duration(minutes: 3)), () async {
+    final model = MemoryModel<Logic>(
+      Logic(),
+      Logic(),
+      [DataPortInterface<Logic>(8, 1)],
+      [DataPortInterface<Logic>(8, 1)],
+      readLatency: 0,
+    );
+    await _compileAndRun(
+        model.generateSystemC(
+            className: 'Ram',
+            options: const SystemCModelOptions(
+                portType: SystemCModelPortType.twoState,
+                unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset)),
+        '''
+#include "model.h"
+using namespace sc_core;
+using namespace sc_dt;
+int sc_main(int, char**) {
+  sc_report_handler::set_actions("Ram", SC_ERROR, SC_THROW);
+  sc_signal<bool> clk,reset,we,wa,re,ra;
+  sc_signal<sc_uint<8>> wd,rd;
+  Ram dut("dut");
+  dut.clk(clk); dut.reset(reset); dut.wr_en_0(we); dut.wr_addr_0(wa);
+  dut.wr_data_0(wd); dut.rd_en_0(re); dut.rd_addr_0(ra); dut.rd_data_0(rd);
+  clk=false; reset=false; we=true; wa=false; wd=0x5a; re=true; ra=false;
+  sc_start(1,SC_NS); clk=true; sc_start(1,SC_NS);
+  if(rd.read()!=0x5a) return 1;
+  clk=false; we=false; sc_start(1,SC_NS);
+  reset=true; sc_start(1,SC_NS);
+  ra=true;
+  try { sc_start(1,SC_NS); } catch(const sc_report&) { return 0; }
+  return 2;
+}
+''');
   });
 
   test('scalar register-file SystemC restores reset and output state',
@@ -107,6 +846,85 @@ int sc_main(int, char**) {
 ''');
   });
 
+  test('register-file SystemC samples dynamic four-state reset inputs',
+      timeout: const Timeout(Duration(minutes: 3)), () async {
+    final model = MemoryModel<Logic>.registerFile(
+      Logic(),
+      Logic(),
+      [DataPortInterface<Logic>(8, 2)],
+      [DataPortInterface<Logic>(8, 2)],
+      numEntries: 3,
+      resetValues: [
+        LogicValue.ofInt(0, 8),
+        LogicValue.ofInt(0x5a, 8),
+        LogicValue.ofInt(0, 8)
+      ],
+      resetValueSignals: [Logic(width: 8), null, Logic(width: 8)],
+    );
+    await _compileAndRun(model.generateSystemC(className: 'Ram'), '''
+#include "model.h"
+using namespace sc_core;
+using namespace sc_dt;
+int sc_main(int, char**) {
+  sc_signal<sc_logic> clk,reset,we,re;
+  sc_signal<sc_lv<2>> wa,ra;
+  sc_signal<sc_lv<8>> wd,rd,r0,r2;
+  Ram dut("dut");
+  dut.clk(clk); dut.reset(reset); dut.wr_en_0(we); dut.wr_addr_0(wa);
+  dut.wr_data_0(wd); dut.rd_en_0(re); dut.rd_addr_0(ra); dut.rd_data_0(rd);
+  dut.resetValue_0(r0); dut.resetValue_2(r2);
+  clk=SC_LOGIC_0; reset=SC_LOGIC_1; we=SC_LOGIC_0; wa=0; wd=0;
+  re=SC_LOGIC_1; ra=0; r0=sc_lv<8>("10XZ0011"); r2=0xa5;
+  sc_start(1,SC_NS);
+  auto pulse=[&]() {
+    clk=SC_LOGIC_1; sc_start(1,SC_NS);
+    clk=SC_LOGIC_0; sc_start(1,SC_NS);
+  };
+  pulse();
+  if(rd.read()!=sc_lv<8>("10XZ0011")) return 1;
+  ra=1; sc_start(1,SC_NS); if(rd.read()!=sc_lv<8>(0x5a)) return 2;
+  ra=2; sc_start(1,SC_NS); if(rd.read()!=sc_lv<8>(0xa5)) return 3;
+  auto saved=dut.snapshot();
+  r0=0x44; r2=0x77; reset=SC_LOGIC_0; sc_start(1,SC_NS); pulse();
+  if(rd.read()!=sc_lv<8>(0xa5)) return 4;
+  reset=SC_LOGIC_1; sc_start(1,SC_NS); pulse();
+  if(rd.read()!=sc_lv<8>(0x77)) return 5;
+  dut.restore(saved); sc_start(1,SC_NS);
+  if(rd.read()!=sc_lv<8>(0xa5)) return 6;
+  r2=sc_lv<8>("ZZZZXXXX"); sc_start(1,SC_NS); pulse();
+  if(rd.read()!=sc_lv<8>("ZZZZXXXX")) return 7;
+  return 0;
+}
+''');
+  });
+
+  test('scalar dynamic register-file reset exports correctly',
+      timeout: const Timeout(Duration(minutes: 3)), () async {
+    final model = MemoryModel<Logic>.registerFile(
+      Logic(),
+      Logic(),
+      [],
+      [DataPortInterface<Logic>(1, 1)],
+      numEntries: 1,
+      resetValueSignals: [Logic()],
+    );
+    await _compileAndRun(model.generateSystemC(className: 'Ram'), '''
+#include "model.h"
+using namespace sc_core;
+using namespace sc_dt;
+int sc_main(int, char**) {
+  sc_signal<sc_logic> clk,reset,value,en,addr,out;
+  Ram dut("dut");
+  dut.clk(clk); dut.reset(reset); dut.resetValue_0(value);
+  dut.rd_en_0(en); dut.rd_addr_0(addr); dut.rd_data_0(out);
+  clk=SC_LOGIC_0; reset=SC_LOGIC_1; value=SC_LOGIC_Z;
+  en=SC_LOGIC_1; addr=SC_LOGIC_0; sc_start(1,SC_NS);
+  clk=SC_LOGIC_1; sc_start(1,SC_NS);
+  return out.read()==SC_LOGIC_Z ? 0 : 1;
+}
+''');
+  });
+
   test('register-file SystemC handles four-state masked collisions',
       timeout: const Timeout(Duration(minutes: 3)), () async {
     final model = MemoryModel<Logic>.registerFile(
@@ -114,8 +932,13 @@ int sc_main(int, char**) {
       Logic(),
       List.generate(2, (_) => MaskedDataPortInterface<Logic>(16, 2)),
       [DataPortInterface<Logic>(16, 2)],
-      numEntries: 2,
-      resetValues: [LogicValue.ofInt(0x1234, 16), LogicValue.ofInt(0xabcd, 16)],
+      numEntries: 4,
+      resetValues: [
+        LogicValue.ofInt(0x1234, 16),
+        LogicValue.ofInt(0xabcd, 16),
+        LogicValue.ofInt(0, 16),
+        LogicValue.ofInt(0, 16),
+      ],
     );
     await _compileAndRun(model.generateSystemC(className: 'Ram'), '''
 #include "model.h"
@@ -144,6 +967,71 @@ int sc_main(int, char**) {
   if(rd.read()!=sc_lv<16>("00010010XXXXXXXX")) return 1;
   ra=1; sc_start(1,SC_NS);
   if(rd.read()!=sc_lv<16>(0xabcd)) return 2;
+  ra=2; sc_start(1,SC_NS);
+  if(rd.read()!=sc_lv<16>(0)) return 3;
+  ra=sc_lv<2>("1X"); sc_start(1,SC_NS);
+  if(rd.read()!=sc_lv<16>(0)) return 4;
+  we[0]=SC_LOGIC_1; wa[0]=2; wd[0]=sc_lv<16>("ZZZZXXXX10XZ0011");
+  mask[0]=3; we[1]=SC_LOGIC_0; ra=2; sc_start(1,SC_NS); pulse();
+  if(rd.read()!=sc_lv<16>("ZZZZXXXX10XZ0011")) return 5;
+  return 0;
+}
+''');
+  });
+
+  test('write-first register-file SystemC updates before the clock',
+      timeout: const Timeout(Duration(minutes: 3)), () async {
+    final model = MemoryModel<Logic>.registerFile(
+      Logic(),
+      Logic(),
+      List.generate(2, (_) => MaskedDataPortInterface<Logic>(16, 2)),
+      [DataPortInterface<Logic>(16, 2)],
+      numEntries: 1,
+      resetValues: [LogicValue.ofInt(0x1234, 16)],
+      readUnderWrite: RegisterFileReadUnderWrite.writeFirst,
+    );
+    await _compileAndRun(model.generateSystemC(className: 'Ram'), '''
+#include "model.h"
+using namespace sc_core;
+using namespace sc_dt;
+int sc_main(int, char**) {
+  sc_signal<sc_logic> clk,reset,we[2],re;
+  sc_signal<sc_lv<2>> wa[2],mask[2],ra;
+  sc_signal<sc_lv<16>> wd[2],rd;
+  Ram dut("dut");
+  dut.clk(clk); dut.reset(reset);
+  dut.wr_en_0(we[0]); dut.wr_addr_0(wa[0]); dut.wr_data_0(wd[0]); dut.wr_mask_0(mask[0]);
+  dut.wr_en_1(we[1]); dut.wr_addr_1(wa[1]); dut.wr_data_1(wd[1]); dut.wr_mask_1(mask[1]);
+  dut.rd_en_0(re); dut.rd_addr_0(ra); dut.rd_data_0(rd);
+  clk=SC_LOGIC_0; reset=SC_LOGIC_1; re=SC_LOGIC_1; ra=0;
+  for(int i=0;i<2;++i) { we[i]=SC_LOGIC_0; wa[i]=0; wd[i]=0; mask[i]=0; }
+  sc_start(1,SC_NS); clk=SC_LOGIC_1; sc_start(1,SC_NS);
+  clk=SC_LOGIC_0; reset=SC_LOGIC_0;
+  we[0]=SC_LOGIC_1; wd[0]=0x00ef; mask[0]=1;
+  we[1]=SC_LOGIC_1; wd[1]=0x5600; mask[1]=2;
+  sc_start(1,SC_NS);
+  if(rd.read()!=sc_lv<16>(0x5634)) return 1;
+  we[1]=SC_LOGIC_0; sc_start(1,SC_NS);
+  if(rd.read()!=sc_lv<16>(0x12ef)) return 2;
+  reset=SC_LOGIC_1; sc_start(1,SC_NS);
+  if(rd.read()!=sc_lv<16>(0x1234)) return 3;
+  reset=SC_LOGIC_0; wd[0]=0x1234; mask[0]=3; we[0]=SC_LOGIC_X;
+  sc_start(1,SC_NS);
+  if(rd.read()!=sc_lv<16>(0x1234)) return 4;
+  ra=3; re=SC_LOGIC_X; sc_start(1,SC_NS);
+  if(rd.read()!=sc_lv<16>(0)) return 5;
+  ra=0; re=SC_LOGIC_1; reset=SC_LOGIC_X; sc_start(1,SC_NS);
+  clk=SC_LOGIC_1; sc_start(1,SC_NS);
+  we[0]=SC_LOGIC_0; reset=SC_LOGIC_0; sc_start(1,SC_NS);
+  if(rd.read()!=sc_lv<16>("XXXXXXXXXXXXXXXX")) return 6;
+  const sc_lv<16> with_z("10ZZ000000110011");
+  dut.poke("00",with_z);
+  ra=1; sc_start(1,SC_NS); ra=0; sc_start(1,SC_NS);
+  if(rd.read()!=with_z) return 7;
+  auto saved=dut.snapshot();
+  dut.poke("00",sc_lv<16>(0));
+  dut.restore(saved); sc_start(1,SC_NS);
+  if(dut.peek("00")!=with_z || rd.read()!=with_z) return 8;
   return 0;
 }
 ''');

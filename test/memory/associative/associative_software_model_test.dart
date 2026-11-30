@@ -18,7 +18,8 @@ import 'package:rohd_hcl/memory/associative/associative_match_selector.dart'
     as general;
 import 'package:rohd_hcl/memory/associative/associative_matcher.dart'
     as general;
-import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/memory/associative/parallel_associative_memory.dart';
+import 'package:rohd_hcl/rohd_hcl.dart' hide ParallelAssociativeMemory;
 import 'package:test/test.dart';
 
 AssociativeMemoryRequest _config({

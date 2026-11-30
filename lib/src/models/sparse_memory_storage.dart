@@ -109,6 +109,14 @@ abstract class MemoryStorage {
   /// Default behavior for [alignAddress].
   static LogicValue _defaultAlignAddress(LogicValue addr) => addr;
 
+  /// Whether callbacks and address mapping have their built-in behavior.
+  bool get hasDefaultPortableBehavior =>
+      onInvalidWrite == _defaultOnInvalidWrite &&
+      onInvalidRead == _defaultOnInvalidRead &&
+      !hasCustomAddressAlignment &&
+      unknownAddressMatcher == null &&
+      unknownAddressMappingId == null;
+
   /// Constrcuts a [MemoryStorage] with specified [addrWidth] and [dataWidth].
   MemoryStorage({
     required this.addrWidth,
@@ -363,6 +371,10 @@ class SparseMemoryStorage extends MemoryStorage
   final Map<LogicValue, LogicValue> _memory = {};
   final List<UncertainMemoryWrite> _uncertainWrites = [];
 
+  /// Whether raw [setData] and symbolic state loads preserve high-impedance.
+  /// The inherited timed [writeData] API still normalizes high-impedance bits.
+  final bool preserveHighImpedance;
+
   /// Symbolic writes affecting words not explicitly represented in storage.
   @override
   List<UncertainMemoryWrite> get uncertainWrites =>
@@ -378,6 +390,7 @@ class SparseMemoryStorage extends MemoryStorage
     super.onInvalidWrite,
     super.unknownAddressMatcher,
     super.unknownAddressMappingId,
+    this.preserveHighImpedance = false,
   });
 
   @override
@@ -459,7 +472,9 @@ class SparseMemoryStorage extends MemoryStorage
       nextWrites.add(write);
     }
     for (final entry in entries.entries) {
-      nextMemory[entry.key] = normalizeStoredValue(entry.value);
+      nextMemory[entry.key] = preserveHighImpedance
+          ? entry.value
+          : normalizeStoredValue(entry.value);
     }
     _memory
       ..clear()
@@ -507,7 +522,7 @@ class SparseMemoryStorage extends MemoryStorage
       throw RohdHclException('Data width must be $dataWidth.');
     }
 
-    _memory[addr] = normalizeStoredValue(data);
+    _memory[addr] = preserveHighImpedance ? data : normalizeStoredValue(data);
   }
 
   @override
@@ -530,4 +545,26 @@ class SparseMemoryStorage extends MemoryStorage
 
   @override
   List<LogicValue> get addresses => _memory.keys.toList();
+}
+
+/// Sparse storage with a portable, constant value for unpopulated reads.
+///
+/// Unlike an arbitrary [MemoryStorage.onInvalidRead] callback, this behavior
+/// can be reproduced by the behavioral SystemC exporter.
+final class PortableSparseMemoryStorage extends SparseMemoryStorage {
+  /// The value returned when an address is not populated.
+  final LogicValue missingReadValue;
+
+  /// Creates identity-addressed sparse storage with a fixed missing-read value.
+  PortableSparseMemoryStorage({
+    required super.addrWidth,
+    required int dataWidth,
+    required this.missingReadValue,
+  }) : super(
+            dataWidth: dataWidth,
+            onInvalidRead: (_, width) => missingReadValue) {
+    if (missingReadValue.width != dataWidth) {
+      throw ArgumentError('Missing-read value width must match storage data.');
+    }
+  }
 }

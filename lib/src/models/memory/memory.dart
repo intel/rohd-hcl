@@ -3,4 +3,5 @@
 
 export 'memory_model.dart';
 export 'memory_model_systemc.dart';
+export 'memory_model_verilog.dart';
 export 'memory_storage_state.dart';

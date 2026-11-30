@@ -86,10 +86,13 @@ void main() {
       final addr = LogicValue.ofInt(0x1000, 32);
       final expectedData = LogicValue.ofInt(expected, 32);
 
-      expect(storage.getData(addr)!.toInt(), equals(expectedData.toInt()),
-          reason: 'Data at address $addr '
-              'should be $expectedData but was '
-              '${storage.getData(addr)!}');
+      expect(
+        storage.getData(addr)!.toInt(),
+        equals(expectedData.toInt()),
+        reason: 'Data at address $addr '
+            'should be $expectedData but was '
+            '${storage.getData(addr)!}',
+      );
     });
 
     test('example simple memory load with double load', () {
@@ -126,10 +129,13 @@ void main() {
       for (var i = 0; i < expected.length; i++) {
         final addr = LogicValue.ofInt(0x80000000 + i * 4, 32);
         final expectedData = LogicValue.ofInt(expected[i], 32);
-        expect(storage.getData(addr)!.toInt(), equals(expectedData.toInt()),
-            reason: 'Data at address $addr '
-                'should be $expectedData but was '
-                '${storage.getData(addr)!}');
+        expect(
+          storage.getData(addr)!.toInt(),
+          equals(expectedData.toInt()),
+          reason: 'Data at address $addr '
+              'should be $expectedData but was '
+              '${storage.getData(addr)!}',
+        );
       }
     });
 

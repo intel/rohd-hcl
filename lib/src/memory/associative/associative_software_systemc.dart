@@ -8,11 +8,13 @@
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd_hcl/src/memory/associative/associative_memory_contract.dart';
+import 'package:rohd_hcl/src/memory/associative/associative_software_verilog.dart';
 import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 import 'package:rohd_hcl/src/memory/behavioral/systemc_storage.dart';
 
 /// Portable port geometry for a clock-stepped associative software model.
-class AssociativeSoftwareDescription implements BehavioralModelDescription {
+class AssociativeSoftwareDescription
+    implements BehavioralModelDescription, BehavioralSystemVerilogModel {
   /// Frozen associative-memory request.
   final AssociativeMemoryRequest configuration;
 
@@ -55,12 +57,17 @@ class AssociativeSoftwareDescription implements BehavioralModelDescription {
         }
       });
 
-  /// Generates the supported four-state, synchronous SystemC implementation.
+  /// Generates simulation-only Verilog with the semantics of
+  /// [generateSystemC]; see [generateAssociativeSoftwareSystemVerilog].
+  @override
+  String generateBehavioralSystemVerilog({required String moduleName}) =>
+      generateAssociativeSoftwareSystemVerilog(this, moduleName);
+
+  /// Generates the supported SystemC implementation.
   ///
   /// Requests are sampled at rising clock edges, including zero-latency
   /// lookups. Unknown enables and indices are reported as errors. Custom
-  /// matching, asynchronous reset, duplicate-key enforcement, and two-state
-  /// boundaries are not implemented by this exporter and are rejected.
+  /// matching is not implemented by this exporter and is rejected.
   String generateSystemC({
     required String className,
     SystemCModelOptions options = const SystemCModelOptions(),
@@ -70,17 +77,31 @@ class AssociativeSoftwareDescription implements BehavioralModelDescription {
           className, 'className', 'Invalid C++ identifier.');
     }
     final c = configuration;
-    if (options.portType != SystemCModelPortType.fourState ||
-        c.matchMode == AssociativeMatchMode.contextQualified ||
-        c.duplicateKeyPolicy == AssociativeDuplicateKeyPolicy.disallow ||
-        c.requiredResetTiming == AssociativeMemoryResetTiming.asynchronous ||
+    if (c.matchMode == AssociativeMatchMode.contextQualified ||
         c.lookupUpdatePolicy == AssociativeLookupUpdatePolicy.undefined) {
       throw UnsupportedError('This associative SystemC configuration is not '
           'implemented by the clock-stepped exporter.');
     }
+    if (options.portType == SystemCModelPortType.twoState) {
+      return _generateTwoStateSystemC(className, options);
+    }
+    return _generateFourStateSystemC(className);
+  }
+
+  bool _isScalar(String name) =>
+      name == 'clk' ||
+      name == 'reset' ||
+      name.endsWith('_en') ||
+      name.endsWith('_hit') ||
+      name.endsWith('_valid');
+
+  String _generateFourStateSystemC(String className,
+      {bool reportReset = false}) {
+    final c = configuration;
     final output = StringBuffer()
       ..writeln('#pragma once')
       ..writeln('#include <systemc>')
+      ..writeln('#include <algorithm>')
       ..writeln('#include <array>')
       ..writeln('#include <cstdint>')
       ..writeln('#include <vector>')
@@ -95,15 +116,14 @@ class AssociativeSoftwareDescription implements BehavioralModelDescription {
       (outputPorts, 'out')
     ]) {
       for (final port in ports.entries) {
-        final scalar = port.key == 'clk' ||
-            port.key == 'reset' ||
-            port.key.endsWith('_en') ||
-            port.key.endsWith('_hit') ||
-            port.key.endsWith('_valid');
+        final scalar = _isScalar(port.key);
         final type = scalar ? 'bit' : 'sc_dt::sc_lv<${port.value}>';
         output.writeln('  sc_core::sc_$direction<$type> '
             '${port.key}{"${port.key}"};');
       }
+    }
+    if (reportReset) {
+      output.writeln('  sc_core::sc_out<bool> resetObserved{"resetObserved"};');
     }
     output.writeln('''
   struct entry { key value; bit valid; };
@@ -120,6 +140,7 @@ class AssociativeSoftwareDescription implements BehavioralModelDescription {
     std::array<result, ${c.lookupPortCount}> visible;
     std::array<bool, ${c.lookupPortCount}> valid{};
     bit old_clk=sc_dt::SC_LOGIC_0;
+    bool resetSeen=false;
   };
   class image {
     friend struct $className;
@@ -206,6 +227,9 @@ class AssociativeSoftwareDescription implements BehavioralModelDescription {
         ..writeln('    lookup_${i}_index.write(data.visible[$i].selected);')
         ..writeln('    lookup_${i}_matches.write(data.visible[$i].vector);');
     }
+    if (reportReset) {
+      output.writeln('    resetObserved.write(data.resetSeen);');
+    }
     output.writeln('''
   }
   void tick() {
@@ -227,8 +251,8 @@ class AssociativeSoftwareDescription implements BehavioralModelDescription {
       output.writeln('      SC_REPORT_ERROR("ASSOCIATIVE_RESET", '
           '"Reset behavior is not configured"); return;');
     } else {
-      output.writeln(
-          '      clear_entries(); changed.notify(sc_core::SC_ZERO_TIME);'
+      output.writeln('      clear_entries(); data.resetSeen=true; '
+          'changed.notify(sc_core::SC_ZERO_TIME);'
           ' return;');
     }
     output.writeln('''
@@ -271,18 +295,52 @@ class AssociativeSoftwareDescription implements BehavioralModelDescription {
     auto next=data.entries;
     std::vector<update> all=data.updates;
     all.insert(all.end(),incoming.begin(),incoming.end());
-    for(int target=0;target<${c.entryCount};++target) {
-      const update* chosen=nullptr;
-      for(const auto& item:all) {
-        if(item.due!=data.cycle || item.index_value!=static_cast<unsigned>(target))
-          continue;
-        if(chosen==nullptr || item.port ${c.updateCollisionPolicy == AssociativeUpdateCollisionPolicy.lowestPortWins ? '<' : '>'} chosen->port)
-          chosen=&item;
+    auto apply_due=[&](entry_storage& entries, std::uint64_t due) {
+      for(int target=0;target<${c.entryCount};++target) {
+        const update* chosen=nullptr;
+        for(const auto& item:all) {
+          if(item.due!=due || item.index_value!=static_cast<unsigned>(target))
+            continue;
+          if(chosen==nullptr || item.port ${c.updateCollisionPolicy == AssociativeUpdateCollisionPolicy.lowestPortWins ? '<' : '>'} chosen->port)
+            chosen=&item;
+        }
+        if(chosen!=nullptr)
+          write_entry(entries,target,{chosen->value,chosen->valid});
       }
-      if(chosen!=nullptr) {
-        write_entry(next,target,{chosen->value,chosen->valid});
+    };
+    apply_due(next,data.cycle);
+''');
+    if (c.duplicateKeyPolicy == AssociativeDuplicateKeyPolicy.disallow) {
+      output.writeln('''
+    auto validate=[&](const entry_storage& entries) {
+      for(int i=0;i<${c.entryCount};++i) {
+        auto a=read_entry(entries,i);
+        for(int j=i+1;j<${c.entryCount};++j) {
+          auto b=read_entry(entries,j);
+          if((a.valid & b.valid & equal_key(a.value,b.value))
+              !=sc_dt::SC_LOGIC_0) {
+            SC_REPORT_ERROR("ASSOCIATIVE_DUPLICATE",
+                "Entries may contain duplicate keys");
+            return false;
+          }
+        }
       }
+      return true;
+    };
+    if(!validate(next)) return;
+    auto projected=next;
+    std::vector<std::uint64_t> future;
+    for(const auto& item:all)
+      if(item.due>data.cycle) future.push_back(item.due);
+    std::sort(future.begin(),future.end());
+    future.erase(std::unique(future.begin(),future.end()),future.end());
+    for(auto due:future) {
+      apply_due(projected,due);
+      if(!validate(projected)) return;
     }
+''');
+    }
+    output.writeln('''
     auto visible_entries=${c.lookupUpdatePolicy == AssociativeLookupUpdatePolicy.lookupBeforeUpdate ? 'data.entries' : 'next'};
     std::vector<lookup> accepted;
 ''');
@@ -313,15 +371,123 @@ class AssociativeSoftwareDescription implements BehavioralModelDescription {
     ++data.cycle;
     changed.notify(sc_core::SC_ZERO_TIME);
   }
+''');
+    if (c.requiredResetTiming == AssociativeMemoryResetTiming.asynchronous) {
+      output.writeln('''
+  void reset_async() {
+    bit rst=reset.read();
+    if(!known(rst)) {
+      SC_REPORT_ERROR("ASSOCIATIVE_RESET", "Unknown reset"); return;
+    }
+    if(rst!=sc_dt::SC_LOGIC_1) return;
+''');
+      if (c.requiredResetBehavior == AssociativeMemoryResetBehavior.none) {
+        output.writeln('    SC_REPORT_ERROR("ASSOCIATIVE_RESET", '
+            '"Reset behavior is not configured");');
+      } else {
+        output.writeln('    clear_entries(); data.resetSeen=true; '
+            'changed.notify(sc_core::SC_ZERO_TIME);');
+      }
+      output.writeln('  }');
+    }
+    output.writeln('''
   SC_CTOR($className) {
     clear_entries();
     for(auto& r:data.visible)
       r={sc_dt::SC_LOGIC_0, index(0), matches(0)};
     SC_METHOD(tick); sensitive << clk; dont_initialize();
     SC_METHOD(drive); sensitive << changed;
-  }
-};
 ''');
+    if (c.requiredResetTiming == AssociativeMemoryResetTiming.asynchronous) {
+      output.writeln(
+          '    SC_METHOD(reset_async); sensitive << reset; dont_initialize();');
+    }
+    output.writeln('  }\n};');
+    return output.toString();
+  }
+
+  String _generateTwoStateSystemC(
+      String className, SystemCModelOptions options) {
+    final coreName = '${className}__RohdHclAssociativeCore';
+    String portType(int width) => width == 1
+        ? 'bool'
+        : width <= 64
+            ? 'sc_dt::sc_uint<$width>'
+            : 'sc_dt::sc_biguint<$width>';
+    final output = StringBuffer()
+      ..writeln(_generateFourStateSystemC(coreName, reportReset: true))
+      ..writeln('SC_MODULE($className) {');
+    for (final (ports, direction) in [
+      (inputPorts, 'in'),
+      (outputPorts, 'out')
+    ]) {
+      for (final port in ports.entries) {
+        final innerType = _isScalar(port.key)
+            ? 'sc_dt::sc_logic'
+            : 'sc_dt::sc_lv<${port.value}>';
+        output
+          ..writeln('  sc_core::sc_$direction<${portType(port.value)}> '
+              '${port.key}{"${port.key}"};')
+          ..writeln('  sc_core::sc_signal<$innerType> '
+              'internal_${port.key}{"internal_${port.key}"};');
+      }
+    }
+    output.writeln('''
+  sc_core::sc_signal<bool> resetObserved{"resetObserved"};
+  $coreName core{"core"};
+  using image=$coreName::image;
+  image snapshot() const { return core.snapshot(); }
+  void restore(const image& saved) { core.restore(saved); }
+  void convert_inputs() {
+''');
+    for (final port in inputPorts.entries) {
+      final type = _isScalar(port.key)
+          ? 'sc_dt::sc_logic'
+          : 'sc_dt::sc_lv<${port.value}>';
+      output.writeln(
+          '    internal_${port.key}.write($type(${port.key}.read()));');
+    }
+    output.writeln('  }\n  void convert_outputs() {');
+    for (final port in outputPorts.entries) {
+      final allow =
+          options.unknownOutputs == SystemCUnknownOutputPolicy.zeroUntilReset
+              ? '!resetObserved.read()'
+              : 'false';
+      final conversion = port.value == 1
+          ? _isScalar(port.key)
+              ? 'value==sc_dt::SC_LOGIC_1'
+              : 'value[0]==sc_dt::SC_LOGIC_1'
+          : '${portType(port.value)}(value)';
+      output.writeln('''
+    {
+      auto value=internal_${port.key}.read();
+      if(!value.is_01() && !($allow))
+        SC_REPORT_ERROR("$className",
+            "Unknown associative output at two-state boundary");
+      if(value.is_01()) ${port.key}.write($conversion);
+      else ${port.key}.write(0);
+    }
+''');
+    }
+    output.writeln('''
+  }
+  SC_CTOR($className) {
+    core.resetObserved(resetObserved);
+''');
+    for (final port in [...inputPorts.keys, ...outputPorts.keys]) {
+      output.writeln('    core.$port(internal_$port);');
+    }
+    output.writeln('    SC_METHOD(convert_inputs); sensitive');
+    for (final port in inputPorts.keys) {
+      output.writeln('      << $port');
+    }
+    output
+      ..writeln('      ;')
+      ..writeln('    SC_METHOD(convert_outputs); sensitive << resetObserved');
+    for (final port in outputPorts.keys) {
+      output.writeln('      << internal_$port');
+    }
+    output.writeln('      ; dont_initialize();\n  }\n};');
     return output.toString();
   }
 }

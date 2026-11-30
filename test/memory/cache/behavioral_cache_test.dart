@@ -10,6 +10,7 @@
 @TestOn('vm')
 library;
 
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
@@ -135,6 +136,7 @@ class _Payload extends LogicStructure {
 class _TypedHarness extends Module {
   final BehavioralCacheBackingStore backing = BehavioralCacheBackingStore(
       addressWidth: 8, dataWidth: 8, metadataWidth: 8);
+  late final BehavioralCache<_Payload, _Payload, _Payload, _Payload> cache;
 
   _TypedHarness() {
     CacheTransactionPort<_Payload, _Payload, _Payload, _Payload> port() =>
@@ -177,7 +179,7 @@ class _TypedHarness extends Module {
       cache: internal,
       maxOutstanding: 2,
     );
-    BehavioralCache<_Payload, _Payload, _Payload, _Payload>(
+    cache = BehavioralCache<_Payload, _Payload, _Payload, _Payload>(
       clk: clk,
       reset: reset,
       ports: [internal],
@@ -226,7 +228,7 @@ void main() {
         'clk': 0,
         'reset': 0,
         'p0_iv': 1,
-        'p0_op': BehavioralCacheOperation.readThrough.code,
+        'p0_op': CacheBackingOperation.readThrough.code,
         'p0_addr': 1,
         'p0_ctx': 2,
         'p1_iv': 1,
@@ -337,7 +339,7 @@ void main() {
         'clk': 0,
         'reset': 0,
         'p0_iv': 1,
-        'p0_op': BehavioralCacheOperation.writeAllocate.code,
+        'p0_op': CacheBackingOperation.writeAllocate.code,
         'p0_addr': 1,
         'p0_data': 0xc3,
         'p0_mask': 'x1',
@@ -389,7 +391,7 @@ void main() {
         'clk': 0,
         'p0_rr': 1,
         'p0_iv': 1,
-        'p0_op': BehavioralCacheOperation.readThrough.code,
+        'p0_op': CacheBackingOperation.readThrough.code,
       }, {
         'p0_ir': 0,
         'p0_conflict': 1
@@ -703,7 +705,7 @@ void main() {
         'clk': 0,
         'reset': 0,
         'iv': 1,
-        'op': BehavioralCacheOperation.readThrough.code,
+        'op': CacheBackingOperation.readThrough.code,
       }, {
         'ir': 1
       }),
@@ -756,8 +758,8 @@ void main() {
       final set = address % 2;
       final current = lines[set];
       final hit = current?.address == address;
-      final readThrough = op == BehavioralCacheOperation.readThrough.code;
-      final writeAllocate = op == BehavioralCacheOperation.writeAllocate.code;
+      final readThrough = op == CacheBackingOperation.readThrough.code;
+      final writeAllocate = op == CacheBackingOperation.writeAllocate.code;
       final fill = op == CacheTransactionOperation.fill.code;
       final update = op == CacheTransactionOperation.update.code;
       final invalidate = op == CacheTransactionOperation.invalidate.code;
@@ -1009,6 +1011,212 @@ void main() {
     expect(dut.cache.peek(BigInt.two)!.metadata, LogicValue.ofInt(1, 2));
   });
 
+  test('portable cache image replays in-flight eviction and response',
+      () async {
+    final dut = _Harness();
+    final copy = _Harness();
+    await dut.build();
+    await copy.build();
+    for (final entry in _initial().entries) {
+      dut.input(entry.key).put(entry.value);
+      copy.input(entry.key).put(entry.value);
+    }
+
+    Future<void> action(void Function() fn) async {
+      var done = false;
+      Simulator.registerAction(Simulator.time + 1, () {
+        fn();
+        done = true;
+      });
+      while (!done) {
+        await Simulator.tick();
+      }
+    }
+
+    Future<void> pulse() async {
+      await action(() => dut.input('clk').put(1));
+      await action(() => dut.input('clk').put(0));
+    }
+
+    await pulse();
+    await action(() {
+      dut.input('reset').put(0);
+      copy.input('reset').put(0);
+      dut.cache.poke(BigInt.zero,
+          data: LogicValue.ofInt(0xa5, 8), metadata: LogicValue.ofInt(2, 2));
+      dut.backing.write(BigInt.from(5),
+          data: LogicValue.ofInt(0x91, 8), metadata: LogicValue.ofInt(1, 2));
+      dut.backing.write(BigInt.one,
+          data: LogicValue.ofInt(0x72, 8), metadata: LogicValue.ofInt(1, 2));
+      dut.input('p0_iv').put(1);
+      dut.input('p0_op').put(CacheTransactionOperation.fill.code);
+      dut.input('p0_addr').put(2);
+      dut.input('p0_data').put(0x33);
+      dut.input('p0_meta').put(1);
+      dut.input('p1_iv').put(1);
+      dut.input('p1_op').put(CacheBackingOperation.readThrough.code);
+      dut.input('p1_addr').put(1);
+      dut.input('p1_token').put(1);
+    });
+    await pulse();
+    await action(() {
+      dut.input('p0_iv').put(0);
+      dut.input('p1_iv').put(0);
+    });
+    await pulse();
+    expect(dut.output('p0_ev').value, LogicValue.one);
+    expect(dut.output('p1_rv').value, LogicValue.one);
+    final image = dut.cache.portableExecutionImage();
+    copy.cache.restorePortableExecutionImage(image);
+    expect(copy.cache.portableExecutionImage(), image);
+    expect(copy.output('p0_ev').value, LogicValue.one);
+    expect(copy.output('p1_rv').value, LogicValue.one);
+    expect(copy.output('p1_rd').value, LogicValue.ofInt(0x72, 8));
+    expect(copy.cache.peek(BigInt.zero)!.data, LogicValue.ofInt(0xa5, 8));
+    expect(copy.backing.peek(5), LogicValue.ofInt(0x91, 8));
+
+    await action(() => dut.input('p0_er').put(1));
+    await pulse();
+    final responseImage = dut.cache.portableExecutionImage();
+    expect(dut.output('p0_rv').value, LogicValue.one);
+    copy.cache.restorePortableExecutionImage(responseImage);
+    expect(copy.cache.portableExecutionImage(), responseImage);
+    expect(copy.output('p0_rv').value, LogicValue.one);
+    expect(copy.cache.peek(BigInt.two)!.data, LogicValue.ofInt(0x33, 8));
+    expect(copy.backing.peek(0), LogicValue.ofInt(0xa5, 8));
+
+    dut.cache.restorePortableExecutionImage(image);
+    expect(dut.cache.portableExecutionImage(), image);
+    expect(dut.output('p0_ev').value, LogicValue.one);
+    expect(dut.backing.peek(0), isNull);
+    final badOffers = jsonDecode(image) as List<dynamic>;
+    (badOffers[7] as List<dynamic>)[0] = [0, 0];
+    final badTransaction = jsonDecode(image) as List<dynamic>;
+    ((badTransaction[6] as List<dynamic>)[0] as List<dynamic>)[3] = 'xx';
+    final badVictim = jsonDecode(image) as List<dynamic>;
+    final firstTxn = (badVictim[6] as List<dynamic>)[0] as List<dynamic>;
+    (firstTxn[9] as List<dynamic>)[0] = '4';
+    final duplicatePending = jsonDecode(image) as List<dynamic>;
+    final duplicateTxns = duplicatePending[6] as List<dynamic>;
+    final secondPending = List<dynamic>.from(duplicateTxns[0] as List<dynamic>);
+    secondPending[0] = 1;
+    secondPending[3] = '01';
+    duplicateTxns[1] = secondPending;
+    (duplicatePending[7] as List<dynamic>)[1] = [1];
+    final prematurePending = jsonDecode(image) as List<dynamic>;
+    final prematureTxn =
+        (prematurePending[6] as List<dynamic>)[0] as List<dynamic>;
+    prematureTxn[8] = (prematurePending[3] as int) + 1;
+    for (final invalid in [
+      '$image extra',
+      image.replaceFirst('RHCL_CACHE_EXEC_V1', 'RHCL_CACHE_EXEC_V2'),
+      jsonEncode(badOffers),
+      jsonEncode(badTransaction),
+      jsonEncode(badVictim),
+      jsonEncode(duplicatePending),
+      jsonEncode(prematurePending),
+    ]) {
+      expect(() => dut.cache.restorePortableExecutionImage(invalid),
+          throwsFormatException);
+      expect(dut.cache.portableExecutionImage(), image);
+    }
+    var checkedBoundary = false;
+    await action(() {
+      expect(dut.cache.portableExecutionImage, throwsStateError);
+      expect(() => dut.cache.restorePortableExecutionImage(image),
+          throwsStateError);
+      checkedBoundary = true;
+    });
+    expect(checkedBoundary, isTrue);
+    await action(() => dut.input('clk').put(1));
+    expect(
+        () => dut.cache.restorePortableExecutionImage(image), throwsStateError);
+  });
+
+  test('portable cache image rejects incompatible configurations', () async {
+    final dut = _Harness(addressWidth: 80);
+    final incompatible = _Harness(addressWidth: 80, waysPerSet: 2);
+    final custom = _Harness(replacement: _LastWayReplacement());
+    final typed = _TypedHarness();
+    for (final module in [dut, incompatible, custom, typed]) {
+      await module.build();
+      module.input('clk').put(0);
+    }
+    final address = BigInt.one << 75;
+    dut.cache.poke(address,
+        data: LogicValue.ofString('10x10011'),
+        metadata: LogicValue.ofString('x1'));
+    final image = dut.cache.portableExecutionImage();
+    final before = incompatible.cache.portableExecutionImage();
+    expect(() => incompatible.cache.restorePortableExecutionImage(image),
+        throwsFormatException);
+    expect(incompatible.cache.portableExecutionImage(), before);
+    expect(custom.cache.portableExecutionImage, throwsUnsupportedError);
+    expect(typed.cache.portableExecutionImage, throwsUnsupportedError);
+    for (final unsupported in [custom.cache, typed.cache]) {
+      expect(
+          generateBehavioralSystemVerilog(unsupported, 'CacheModel'), isNull);
+      expect(generateBehavioralSystemC(unsupported, 'CacheModel'), isNull);
+    }
+    expect(
+        generateBehavioralSystemC(dut.cache, 'CacheModel',
+            options: const SystemCModelOptions(
+                portType: SystemCModelPortType.twoState)),
+        contains('sc_core::sc_in<bool> clk'),
+        reason: 'two-state export wraps the four-state core');
+    dut.cache.restorePortableExecutionImage(image);
+    expect(dut.cache.peek(address)!.data, LogicValue.ofString('10x10011'));
+  });
+
+  test('portable cache image allows completed older same-set transactions',
+      () async {
+    final dut = _Harness();
+    await dut.build();
+    for (final entry in _initial().entries) {
+      dut.input(entry.key).put(entry.value);
+    }
+    Future<void> action(void Function() fn) async {
+      var done = false;
+      Simulator.registerAction(Simulator.time + 1, () {
+        fn();
+        done = true;
+      });
+      while (!done) {
+        await Simulator.tick();
+      }
+    }
+
+    Future<void> pulse() async {
+      await action(() => dut.input('clk').put(1));
+      await action(() => dut.input('clk').put(0));
+    }
+
+    await pulse();
+    await action(() {
+      dut.input('reset').put(0);
+      dut.cache.poke(BigInt.zero,
+          data: LogicValue.ofInt(0xa5, 8), metadata: LogicValue.ofInt(2, 2));
+      dut.input('p0_iv').put(1);
+      dut.input('p0_op').put(CacheTransactionOperation.lookup.code);
+      dut.input('p0_addr').put(0);
+      dut.input('p1_iv').put(1);
+      dut.input('p1_op').put(CacheTransactionOperation.fill.code);
+      dut.input('p1_addr').put(2);
+      dut.input('p1_data').put(0x33);
+    });
+    await pulse();
+    await action(() {
+      dut.input('p0_iv').put(0);
+      dut.input('p1_iv').put(0);
+    });
+    await pulse();
+    expect(dut.output('p0_rv').value, LogicValue.one);
+    expect(dut.output('p1_ev').value, LogicValue.one);
+    final image = dut.cache.portableExecutionImage();
+    dut.cache.restorePortableExecutionImage(image);
+    expect(dut.cache.portableExecutionImage(), image);
+  });
+
   test('snapshot restores a stalled response and token ownership', () async {
     final dut = _Harness();
     dut.backing.write(BigInt.one,
@@ -1029,7 +1237,7 @@ void main() {
         'clk': 0,
         'reset': 0,
         'p0_iv': 1,
-        'p0_op': BehavioralCacheOperation.readThrough.code,
+        'p0_op': CacheBackingOperation.readThrough.code,
         'p0_addr': 1,
         'p0_token': 1,
       }, {

@@ -179,6 +179,56 @@ void main() {
     SimCompare.checkIverilogVector(dut, vectors);
   });
 
+  for (final storage in CacheDataStorage.values) {
+    test('$storage normalizes simultaneous fills in a single set', () async {
+      final dut = _Harness(
+        dataStorage: storage,
+        evictionConcurrency: CacheEvictionConcurrency.parallel,
+        readDuringFill: CacheReadDuringFill.oldData,
+        sets: 1,
+        ways: 2,
+        maxFillsPerSet: 2,
+      );
+      final vectors = [
+        Vector({
+          'clk': 0,
+          'reset': 1,
+          'lv0': 1,
+          'la0': 0,
+          'lv1': 1,
+          'la1': 1,
+          'fv0': 0,
+          'fa0': 0,
+          'fd0': LogicValue.ofString('10zz0011'),
+          'er0': 0,
+          'fv1': 0,
+          'fa1': 1,
+          'fd1': LogicValue.ofString('zz1100zz'),
+          'er1': 0,
+        }, {}),
+        Vector({'clk': 1}, {}),
+        Vector(
+            {'clk': 0, 'reset': 0, 'fv0': 1, 'fv1': 1}, {'fr0': 1, 'fr1': 1}),
+        Vector({'clk': 1}, {}),
+        Vector({
+          'clk': 0,
+          'fv0': 0,
+          'fv1': 0
+        }, {
+          'lh0': 1,
+          'ld0': LogicValue.ofString('10xx0011'),
+          'lh1': 1,
+          'ld1': LogicValue.ofString('xx1100xx'),
+        }),
+      ];
+      await dut.build();
+      await SimCompare.checkFunctionalVector(dut, vectors);
+      if (storage == CacheDataStorage.registerFile) {
+        SimCompare.checkIverilogVector(dut, vectors);
+      }
+    });
+  }
+
   for (final mode in CacheReadDuringFill.values) {
     test('$mode multi-fill same-block priority and retry', () async {
       final dut = _Harness(

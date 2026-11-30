@@ -18,6 +18,7 @@ export 'src/memory/memories.dart'
     hide
         AssociativeMatchSelectorImplementation,
         AssociativeMatcherImplementation,
+        ParallelAssociativeMemoryImplementation,
         SynchronousAssociativeLookupPortInterfaceImplementation;
 export 'src/models/models.dart';
 export 'src/pipeline_timing_contract.dart';

@@ -67,6 +67,21 @@ abstract interface class BehavioralModel {
   });
 }
 
+/// Optional standalone SystemVerilog simulation model.
+///
+/// This capability is independent of SystemC export and of synthesizable RTL.
+// ignore: one_member_abstracts
+abstract interface class BehavioralSystemVerilogModel {
+  /// Emits a behavioral definition with the requested module name.
+  String generateBehavioralSystemVerilog({required String moduleName});
+}
+
+/// Optional provider for a Verilog model independent of SystemC support.
+abstract interface class BehavioralSystemVerilogModelProvider {
+  /// The selected Verilog model, or null if unavailable.
+  BehavioralSystemVerilogModel? get behavioralSystemVerilogModel;
+}
+
 /// Optional capability for modules with a portable behavioral implementation.
 ///
 /// RTL instances return null. Existing memory base classes need not implement
@@ -89,6 +104,29 @@ String? generateBehavioralSystemC(
         ? candidate.behavioralModel
             ?.generateSystemC(className: className, options: options)
         : null;
+
+/// Discovers an explicitly supported behavioral SystemVerilog implementation.
+///
+/// Null means no Verilog model is advertised; errors from an advertised
+/// implementation propagate to the caller.
+String? generateBehavioralSystemVerilog(Object candidate, String moduleName) {
+  if (candidate is BehavioralSystemVerilogModel) {
+    return candidate.generateBehavioralSystemVerilog(moduleName: moduleName);
+  }
+  if (candidate is BehavioralSystemVerilogModelProvider) {
+    final model = candidate.behavioralSystemVerilogModel;
+    if (model != null) {
+      return model.generateBehavioralSystemVerilog(moduleName: moduleName);
+    }
+  }
+  if (candidate is! BehavioralModelProvider) {
+    return null;
+  }
+  final Object? model = candidate.behavioralModel;
+  return model is BehavioralSystemVerilogModel
+      ? model.generateBehavioralSystemVerilog(moduleName: moduleName)
+      : null;
+}
 
 /// Addressed data-port geometry, without imposing latency or access rules.
 final class MemoryPortGeometry {

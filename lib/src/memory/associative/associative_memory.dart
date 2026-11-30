@@ -319,8 +319,12 @@ class SynchronousAssociativeLookupPortInterfaceImplementation<T extends Logic>
 ///
 /// Every enabled lookup port accepts a request every cycle. Implementations
 /// unable to sustain that rate belong behind a scheduled ready/valid API.
+///
+/// [KeyType] is the declared key schema shared by every port; see
+/// [keySchema]. A plain `AssociativeMemory` is an `AssociativeMemory<Logic>`,
+/// which accepts any compatible keys.
 /// {@category Memory}
-abstract class AssociativeMemory extends Module {
+abstract class AssociativeMemory<KeyType extends Logic> extends Module {
   /// Number of searchable entries.
   final int entryCount;
 
@@ -344,6 +348,13 @@ abstract class AssociativeMemory extends Module {
 
   /// Resolved timing and semantic contract.
   final AssociativeMemoryContract contract;
+
+  /// The internal key of the first port declaring [KeyType].
+  ///
+  /// Use it as the schema for typed key storage and for
+  /// [typedSideReadResponses]. Ports whose keys are packed bridges do not
+  /// supply the schema.
+  late final KeyType keySchema;
 
   /// Returns typed views of all indexed side reads in request order.
   ///
@@ -473,6 +484,15 @@ abstract class AssociativeMemory extends Module {
         uniquify: (original) => 'lookup_${original}_$index',
       ));
     }
+    final schema = <AssociativePortInterface>[...localUpdates, ...localLookups]
+        .map((port) => port.key)
+        .whereType<KeyType>()
+        .firstOrNull;
+    if (schema == null) {
+      throw ArgumentError('At least one associative port must declare a '
+          '$KeyType key.');
+    }
+    keySchema = schema;
   }
 
   static int _keyWidth(List<AssociativeUpdatePortInterface> updates,
@@ -491,7 +511,8 @@ abstract class AssociativeMemory extends Module {
 
 /// A raw associative memory with positive fixed lookup latency.
 /// {@category Memory}
-abstract class SynchronousAssociativeMemory extends AssociativeMemory {
+abstract class SynchronousAssociativeMemory<KeyType extends Logic>
+    extends AssociativeMemory<KeyType> {
   /// Creates a synchronous associative-memory port boundary.
   SynchronousAssociativeMemory({
     required super.clk,

@@ -106,6 +106,188 @@ Future<void> _compileAndRun(String header, String source) async {
 void main() {
   tearDown(Simulator.reset);
 
+  test('portable storage images exchange raw state with SystemC',
+      timeout: _compileTimeout, () async {
+    final top = CsrTop(
+      config: csrSoftwareTestConfig(),
+      clk: Logic(),
+      reset: Logic(),
+      frontRead: null,
+      frontWrite: null,
+      implementationConfiguration: CsrImplementationConfiguration.software,
+    );
+    final model = top.softwareModel!
+      ..load({}, replace: true)
+      ..poke(4, LogicValue.ofString('1x01010101010101'));
+    final dartImage = model.portableSnapshot();
+    model.poke(4, LogicValue.ofInt(0xbeef, 16));
+    final changedImage = model.portableSnapshot();
+    await _compileAndRun(model.generateSystemC(className: 'PortableCsr'), '''
+#include "csr.h"
+int sc_main(int,char**) {
+  PortableCsr dut("dut");
+  sc_core::sc_signal<sc_dt::sc_logic> clk,reset;
+  dut.clk(clk); dut.reset(reset);
+  const std::string input=R"CSR($dartImage)CSR";
+  dut.restore_portable_snapshot(input);
+  if(dut.portable_snapshot()!=input) return 1;
+  dut.poke(4,PortableCsr::word("1011111011101111"));
+  const std::string expected=R"CSR($changedImage)CSR";
+  if(dut.portable_snapshot()!=expected) return 2;
+  try { dut.restore_portable_snapshot(input+" invalid"); return 3; }
+  catch(const std::invalid_argument&) {}
+  if(dut.portable_snapshot()!=expected) return 4;
+  return 0;
+}
+''');
+  });
+
+  test('portable SystemC storage preserves wide addresses',
+      timeout: _compileTimeout, () async {
+    final address = (BigInt.one << 72) + BigInt.from(5);
+    final top = CsrTop(
+      config: CsrTopConfig.wide(
+        name: 'wide',
+        blockSize: BigInt.one,
+        blocks: [
+          CsrBlockConfig.wide(
+            name: 'b',
+            baseAddr: address,
+            registers: [
+              CsrInstanceConfig.wide(
+                arch: CsrConfig(
+                    name: 'r', access: CsrAccess.readWrite, fields: const []),
+                addr: BigInt.zero,
+                width: 8,
+              ),
+            ],
+          ),
+        ],
+      ),
+      clk: Logic(),
+      reset: Logic(),
+      frontRead: null,
+      frontWrite: null,
+      implementationConfiguration: CsrImplementationConfiguration.software,
+    );
+    final model = top.softwareModel!
+      ..pokeBigInt(address, LogicValue.ofString('10x01101'));
+    final image = model.portableSnapshot();
+    await _compileAndRun(model.generateSystemC(className: 'WidePortable'), '''
+#include "csr.h"
+int sc_main(int,char**) {
+  WidePortable dut("dut");
+  sc_core::sc_signal<sc_dt::sc_logic> clk,reset;
+  dut.clk(clk); dut.reset(reset);
+  const std::string image=R"CSR($image)CSR";
+  dut.restore_portable_snapshot(image);
+  return dut.portable_snapshot()==image ? 0 : 1;
+}
+''');
+  });
+
+  test('portable execution images exchange state with SystemC',
+      timeout: _compileTimeout, () async {
+    final clk = Logic()..put(0);
+    final reset = Logic()..put(0);
+    final top = CsrTop(
+      config: csrSoftwareTestConfig(),
+      clk: clk,
+      reset: reset,
+      frontRead: null,
+      frontWrite: null,
+      implementationConfiguration: CsrImplementationConfiguration.software,
+    );
+    reset.inject(1);
+    await Simulator.tick();
+    clk.inject(1);
+    await Simulator.tick();
+    clk.inject(0);
+    reset.inject(0);
+    await Simulator.tick();
+    final model = top.softwareModel!
+      ..load({}, replace: true)
+      ..poke(4, LogicValue.ofString('1x01010101010101'));
+    final dartImage = model.portableExecutionImage();
+    expect(dartImage.split('\n').first.endsWith(' 0 1'), isTrue);
+    model.poke(4, LogicValue.ofInt(0xbeef, 16));
+    final changedImage = model.portableExecutionImage();
+    for (final twoState in [false, true]) {
+      final options = SystemCModelOptions(
+        portType: twoState
+            ? SystemCModelPortType.twoState
+            : SystemCModelPortType.fourState,
+        unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset,
+      );
+      final scalar = twoState ? 'bool' : 'sc_dt::sc_logic';
+      final zero = twoState ? 'false' : 'sc_dt::SC_LOGIC_0';
+      await _compileAndRun(
+          model.generateSystemC(className: 'PortableCsr', options: options), '''
+#include "csr.h"
+int sc_main(int,char**) {
+  PortableCsr dut("dut");
+  sc_core::sc_signal<$scalar> clk,reset;
+  dut.clk(clk); dut.reset(reset);
+  clk.write($zero); reset.write($zero);
+  sc_core::sc_start(1,sc_core::SC_NS);
+  const std::string input=R"CSR($dartImage)CSR";
+  dut.restore_portable_execution_image(input);
+  sc_core::sc_start(1,sc_core::SC_NS);
+  if(!dut.has_reset) return 5;
+  if(dut.portable_execution_image()!=input) return 1;
+  dut.poke(4,PortableCsr::word("1011111011101111"));
+  sc_core::sc_start(1,sc_core::SC_NS);
+  const std::string expected=R"CSR($changedImage)CSR";
+  if(dut.portable_execution_image()!=expected) return 2;
+  try { dut.restore_portable_execution_image(input+" invalid"); return 3; }
+  catch(const std::invalid_argument&) {}
+  if(dut.portable_execution_image()!=expected) return 4;
+  return 0;
+}
+''');
+    }
+  });
+
+  test('block SystemC binds local ports and prioritizes frontdoor writes',
+      timeout: _compileTimeout, () async {
+    final block = CsrSoftwareBlock(
+      config: CsrBlockConfig(name: 'b', baseAddr: 64, registers: [
+        CsrInstanceConfig(
+            arch: CsrConfig(
+                name: 'r', access: CsrAccess.readWrite, fields: const []),
+            addr: 1,
+            width: 8),
+      ]),
+      clk: Logic(),
+      reset: Logic(),
+      frontRead: DataPortInterface(8, 1),
+      frontWrite: DataPortInterface(8, 1),
+    );
+    await _compileAndRun(block.generateModelSystemC(className: 'BlockCsr'), '''
+#include "csr.h"
+int sc_main(int,char**) {
+  BlockCsr dut("dut");
+  sc_core::sc_signal<sc_dt::sc_logic> clk,reset,re,ra,we,wa,hwe;
+  sc_core::sc_signal<sc_dt::sc_lv<8>> wd,rd,hwd,hrd;
+  dut.clk(clk); dut.reset(reset); dut.frontRead_en(re);
+  dut.frontRead_addr(ra); dut.frontRead_data(rd);
+  dut.frontWrite_en(we); dut.frontWrite_addr(wa); dut.frontWrite_data(wd);
+  dut.b_r_backdoor_r(hrd); dut.b_r_backdoor_r_wrEn(hwe);
+  dut.b_r_backdoor_r_wrData(hwd);
+  clk.write(sc_dt::SC_LOGIC_0); reset.write(sc_dt::SC_LOGIC_0);
+  re.write(sc_dt::SC_LOGIC_1); ra.write(sc_dt::SC_LOGIC_1);
+  we.write(sc_dt::SC_LOGIC_1); wa.write(sc_dt::SC_LOGIC_1);
+  wd.write("00110011"); hwe.write(sc_dt::SC_LOGIC_1); hwd.write("01010101");
+  sc_core::sc_start(1,sc_core::SC_NS);
+  clk.write(sc_dt::SC_LOGIC_1);
+  sc_core::sc_start(1,sc_core::SC_NS);
+  return dut.peek(1)==BlockCsr::word("00110011") &&
+         rd.read()==sc_dt::sc_lv<8>("00110011") &&
+         hrd.read()==sc_dt::sc_lv<8>("00110011") ? 0 : 1;
+}
+''');
+  });
+
   for (final asyncReset in [false, true]) {
     test('CSR unknown clock deassertion differs from Verilog async=$asyncReset',
         () async {

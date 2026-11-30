@@ -55,11 +55,12 @@ generated constant names. The strict comparison can independently ignore
 constant names with `ignoreConstantNames: true`. Renamed-clone checks do not
 permit unrelated field or semantic format changes.
 
-The HCL helpers that these calls replace (`samePayloadShape`,
-`compatiblePayloadConnection`, `compatiblePayloadSet`,
+ROHD-HCL 0.3.5 deprecated the HCL helpers these calls replace
+(`samePayloadShape`, `compatiblePayloadConnection`, `compatiblePayloadSet`,
 `samePayloadShapeAllowingRenamedClone`, and
-`compatiblePayloadConnectionAllowingRenamedClone`) are deprecated and now
-only forward to them.
+`compatiblePayloadConnectionAllowingRenamedClone`); the following release
+removes them. See the [deprecation plan](../../DEPRECATION_PLAN.md) for
+the exact replacements.
 
 ### Registering outputs and cloning schemas
 
@@ -123,8 +124,9 @@ directly even when one of them is a packed bridge. Single-entry buffer
 configuration likewise checks its input, output, and retained payload together.
 
 The generic `PriorityMux`, `AssociativeMatcher`, `AssociativeMatchSelector`,
-`SpiMain`, and `SpiSub` have separate public entry points while the main barrel
-retains their deprecated flat-port predecessors. Hide each legacy name from the
+`ParallelAssociativeMemory`, `SpiMain`, and `SpiSub` have separate public entry
+points while the main barrel retains their deprecated flat-port or packed
+predecessors. Hide each legacy name from the
 barrel and import its corresponding entry point, for example:
 
 ```dart

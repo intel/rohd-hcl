@@ -1,0 +1,195 @@
+// Copyright (C) 2026 Intel Corporation
+// SPDX-License-Identifier: BSD-3-Clause
+//
+// memory_backing.dart
+// Backing policy and scoped resolution for synchronous memories.
+//
+// 2026 September 22
+// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+
+import 'dart:async';
+
+import 'package:rohd/rohd.dart';
+import 'package:rohd_hcl/src/memory/contracts/memory_array.dart';
+import 'package:rohd_hcl/src/memory/contracts/synchronous_memory.dart';
+import 'package:rohd_hcl/src/memory/storage/banked_memory_layout.dart';
+import 'package:rohd_hcl/src/memory/storage/memory_array_factories.dart';
+import 'package:rohd_hcl/src/memory/storage/register_file.dart';
+import 'package:rohd_hcl/src/models/memory/memory_model.dart';
+
+/// Logical storage implementation selected for a memory component.
+enum MemoryBacking {
+  /// Select the default compatible implementation for the active scope.
+  automatic,
+
+  /// Use synthesizable flop/register storage.
+  flop,
+
+  /// Use a software behavioral memory model.
+  model,
+
+  /// Stop generated RTL at the configured external SRAM boundary.
+  ///
+  /// The selected functor emits an instance but does not emit its module
+  /// definition. The target simulation or synthesis flow supplies the
+  /// compatible implementation.
+  sram,
+}
+
+/// Physical technology and banking identity for a logical memory binding.
+class MemoryBindingIdentity {
+  /// Technology or macro family name.
+  final String technology;
+
+  /// Number of physical banks.
+  final int bankCount;
+
+  /// Flat-address mapping policy across banks.
+  final MemoryBankingPolicy bankingPolicy;
+
+  /// Creates a validated physical binding identity.
+  const MemoryBindingIdentity({
+    required this.technology,
+    this.bankCount = 1,
+    this.bankingPolicy = MemoryBankingPolicy.interleaved,
+  })  : assert(technology != '', 'Technology must not be empty.'),
+        assert(bankCount > 0, 'Bank count must be positive.');
+
+  /// Stable serialized identity used in manifests and diagnostics.
+  String get identity =>
+      '$technology;banks=$bankCount;mapping=${bankingPolicy.name}';
+}
+
+/// Selects a memory backing without changing the logical component.
+///
+/// Synchronous and combinational-read components resolve this policy through
+/// their respective functors and reject incompatible SRAM bindings.
+class MemoryConfiguration {
+  /// The requested physical or simulation backing.
+  final MemoryBacking backing;
+
+  /// Optional external SRAM boundary used when [backing] is
+  /// [MemoryBacking.sram].
+  final SynchronousMemoryFunctor? sramFunctor;
+
+  /// Optional physical technology and banking identity.
+  final MemoryBindingIdentity? binding;
+
+  /// Creates a memory configuration.
+  const MemoryConfiguration({
+    this.backing = MemoryBacking.automatic,
+    this.sramFunctor,
+    this.binding,
+  }) : assert(
+          backing != MemoryBacking.sram || sramFunctor != null,
+          'An SRAM backing requires a configured SRAM functor.',
+        );
+
+  /// Default configuration, resolved to flop-backed storage.
+  static const defaultConfiguration = MemoryConfiguration();
+
+  /// Stable identity of the selected implementation when known.
+  String get implementationIdentity => switch (backing) {
+        MemoryBacking.automatic => sramFunctor?.identity ?? 'registers',
+        MemoryBacking.flop => synchronousRegisterFileFunctor.identity,
+        MemoryBacking.model => synchronousMemoryModelFunctor.identity,
+        MemoryBacking.sram => sramFunctor!.identity,
+      };
+
+  /// Stable identity combining the selected implementation and binding.
+  String get configurationIdentity => [
+        implementationIdentity,
+        if (binding != null) binding!.identity,
+      ].join(';');
+
+  /// Resolves this policy to an implementation after capability checking.
+  SynchronousMemoryBinding resolve(SynchronousMemoryRequest request) =>
+      selectFunctor(request).resolve(request);
+
+  /// Selects the implementation for [request] after capability checking.
+  SynchronousMemoryFunctor selectFunctor(SynchronousMemoryRequest request) {
+    final functor = switch (backing) {
+      MemoryBacking.automatic => sramFunctor ?? synchronousRegisterFileFunctor,
+      MemoryBacking.flop => synchronousRegisterFileFunctor,
+      MemoryBacking.model => synchronousMemoryModelFunctor,
+      MemoryBacking.sram => sramFunctor!,
+    };
+    if (!functor.capabilities.supports(request)) {
+      throw ArgumentError(
+          'Memory backing ${functor.identity} does not support the request.');
+    }
+    return functor;
+  }
+
+  /// Selects a combinational-read register-file implementation.
+  ///
+  /// A synchronous SRAM binding cannot satisfy this interface without changing
+  /// the component's read timing. Use a compatible register-file functor
+  /// directly when an external asynchronous-read implementation is needed.
+  RegisterFileFunctor selectRegisterFileFunctor() => switch (backing) {
+        MemoryBacking.automatic when sramFunctor == null =>
+          flopRegisterFileFunctor,
+        MemoryBacking.flop => flopRegisterFileFunctor,
+        MemoryBacking.model => registerFileModelFunctor,
+        MemoryBacking.automatic || MemoryBacking.sram => throw UnsupportedError(
+            'A synchronous SRAM binding cannot provide combinational '
+            'register-file reads.'),
+      };
+
+  /// Selects the corresponding typed, combinational-read array factory.
+  ///
+  /// As with [selectRegisterFileFunctor], synchronous SRAM is incompatible.
+  /// Array consumers still validate their own port and collision requirements.
+  MemoryArrayFunctor<T> selectRegisterFileArray<T extends Logic>() {
+    selectRegisterFileFunctor();
+    return backing == MemoryBacking.model
+        ? behavioralRegisterFileArray<T>()
+        : registerFileArray<T>();
+  }
+}
+
+/// Provides a scoped default [MemoryConfiguration] during elaboration.
+abstract final class MemoryConfigurationScope {
+  static final Object _zoneKey = Object();
+
+  /// The configuration active in the current Dart zone.
+  static MemoryConfiguration get current =>
+      Zone.current[_zoneKey] as MemoryConfiguration? ??
+      MemoryConfiguration.defaultConfiguration;
+
+  /// Runs [body] with [configuration] as the scoped default.
+  static T run<T>(MemoryConfiguration configuration, T Function() body) =>
+      runZoned(body, zoneValues: {_zoneKey: configuration});
+}
+
+/// Resolves an optional component override against the active scope.
+MemoryConfiguration resolveMemoryConfiguration(
+        [MemoryConfiguration? configuration]) =>
+    configuration ?? MemoryConfigurationScope.current;
+
+/// Resolves a combinational-read storage choice for a component.
+///
+/// An explicit [configuration] or [implementation] wins. Otherwise a scoped
+/// [MemoryBacking.flop] or [MemoryBacking.model] selects the corresponding
+/// register file. Returns null, preserving the component's built-in storage,
+/// for an automatic scope or an SRAM scope, which cannot provide combinational
+/// reads.
+RegisterFileFunctor? resolveRegisterFileImplementation({
+  MemoryConfiguration? configuration,
+  RegisterFileFunctor? implementation,
+}) {
+  if (configuration != null && implementation != null) {
+    throw ArgumentError(
+        'Specify either a memory configuration or a register-file functor.');
+  }
+  if (configuration != null || implementation != null) {
+    return configuration?.selectRegisterFileFunctor() ?? implementation;
+  }
+  final scoped = MemoryConfigurationScope.current;
+  return switch (scoped.backing) {
+    MemoryBacking.flop ||
+    MemoryBacking.model =>
+      scoped.selectRegisterFileFunctor(),
+    MemoryBacking.automatic || MemoryBacking.sram => null,
+  };
+}

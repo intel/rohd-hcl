@@ -9,7 +9,8 @@
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd/src/utilities/simcompare.dart';
-import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/memory/associative/parallel_associative_memory.dart';
+import 'package:rohd_hcl/rohd_hcl.dart' hide ParallelAssociativeMemory;
 import 'package:test/test.dart';
 
 class _RegisterFileFixture {
@@ -366,7 +367,7 @@ void main() {
     expect(fixture.word(1), LogicValue.ofString('11111111xxxxxxxx'));
   });
 
-  test('register file normalizes high impedance on writes and state access',
+  test('register file preserves high impedance on writes and state access',
       () async {
     final fixture = _RegisterFileFixture();
     await fixture.memory.build();
@@ -377,7 +378,7 @@ void main() {
     fixture.write.addr.inject(1);
     fixture.write.data.inject(LogicValue.ofString('10xz10xz10xz10xz'));
     await fixture.cycle();
-    final expected = LogicValue.ofString('10xx10xx10xx10xx');
+    final expected = LogicValue.ofString('10xz10xz10xz10xz');
     expect(fixture.word(1), expected);
 
     fixture.memory.setData(
@@ -385,7 +386,8 @@ void main() {
     expect(fixture.word(2), expected);
   });
 
-  test('register-file and shift-register reset values normalize Z', () async {
+  test('register-file preserves Z resets while shift-register normalizes them',
+      () async {
     final clk = Logic()..put(0);
     final reset = Logic()..put(0);
     final write = DataPortInterface(4, 1)..en.put(0);
@@ -403,7 +405,7 @@ void main() {
     clk.inject(1);
     await Simulator.tick();
     expect(registerFile.getData(LogicValue.ofInt(0, 1)),
-        LogicValue.ofString('10xx'));
+        LogicValue.ofString('10xz'));
     expect(shift.dataOut.value, LogicValue.ofString('10xx'));
   });
 
@@ -717,18 +719,28 @@ void main() {
         'readEnable': LogicValue.x,
         'readAddress': 0,
       }, {
-        'readData': LogicValue.filled(16, LogicValue.x),
+        'readData': 0,
       }),
       Vector({
         'readEnable': 1,
         'readAddress': LogicValue.ofString('0x'),
       }, {
-        'readData': LogicValue.filled(16, LogicValue.x),
+        'readData': 0,
       }),
       Vector({
         'readEnable': 0,
       }, {
         'readData': 0,
+      }),
+      Vector({
+        'clk': 0,
+        'reset': LogicValue.x,
+      }, {}),
+      Vector({
+        'clk': 1,
+      }, {
+        for (var index = 0; index < 4; index++)
+          'word$index': LogicValue.filled(16, LogicValue.x),
       }),
     ];
     await SimCompare.checkFunctionalVector(memory, vectors);

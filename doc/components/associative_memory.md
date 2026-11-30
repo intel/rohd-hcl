@@ -140,6 +140,9 @@ returns zero data. One lookup and one fill may proceed together if the fill does
 not require eviction. A fill requiring eviction blocks lookups, including when
 eviction is immediately accepted.
 
+An unknown lookup hit can leave data bits known when the hit and miss paths
+agree on those bits; other bits become X, as in a four-state Verilog mux.
+
 On a simultaneous lookup and fill of the same block, the default
 `readDuringFill: CacheReadDuringFill.oldData` returns the old state before the
 edge. Use `CacheReadDuringFill.forward` to return the accepted fill data
@@ -171,6 +174,12 @@ individual interface fields using `addInterfacePorts` and their direction tags.
 The fill port's eviction signals describe the cache's existing fill/eviction
 handshake; grouping them in a pair interface does not make the eviction an
 independently buffered ready/valid channel.
+
+The shared memory policy can also select the cache's combinational data array:
+`dataMemory: const MemoryConfiguration(backing: MemoryBacking.model)
+.selectRegisterFileArray<T>()`. This selects only the data array, not tags or
+replacement state. A synchronous SRAM is incompatible with this cache's
+combinational data reads; use a cache designed for synchronous data instead.
 
 For a tiny block buffer, reset a two-way, one-set `Cache`, then offer a fill for
 address 5 and data `0x12`. After `fill.valid && fill.ready` transfers on an
@@ -405,11 +414,12 @@ granted on the same edge. These grants do not reserve next-cycle resources.
 
 `BehavioralFixedPriorityCacheScheduler` is a stateless Dart implementation of
 the same interface and priority rule. It has no internal state to snapshot and
-cannot be synthesized as RTL. It also provides a SystemC behavioral definition
-with either four-state or two-state ports for integration at its port boundary.
-A three-way test compares its Dart and SystemC behavior with generated Verilog,
-including invalid inputs, asymmetric conflicts, reset, and X/Z inputs. This
-equivalence test covers the scheduler itself, not an entire cache controller.
+cannot be synthesized as RTL. It provides a SystemC behavioral definition
+with either four-state or two-state ports, and a standalone simulation-only
+SystemVerilog definition via `generateBehavioralSystemVerilog`. Both use the
+same scheduler geometry as the Dart implementation. Tests compare all three
+against RTL, including invalid inputs, asymmetric conflicts, reset, and X/Z
+inputs. This covers the scheduler itself, not an entire cache controller.
 
 `CacheSchedulerPorts` is a `PairInterface` containing one request subinterface
 per candidate; the controller is the provider and the scheduler is the consumer.
@@ -534,9 +544,8 @@ invalidation events. The default tags are parallel flops; custom tags must meet
 its zero-latency lookup, validity-mask and indexed-side-read requirements.
 Metadata uses registers, and replacement must support deferred commits. A fill
 or invalidation that removes a valid entry waits for its eviction event to
-transfer before changing that entry. It does not pipeline multiple operations or
-implement miss servicing. For example, with the transaction `port` declared
-above:
+transfer before changing that entry. It does not pipeline multiple operations.
+For example, with the transaction `port` declared above:
 
 ```dart
 final core = SerializedCache<Logic, Logic, Logic, Logic>(
@@ -549,8 +558,32 @@ For a small SRAM-backed block buffer, send a `fill` for address 5 with a fresh
 token, wait for its `completed` response to transfer, then issue a `lookup` with
 another available token. A hit returns the installed data and metadata. If a
 later fill displaces a valid line, accept its eviction event before the fill can
-finish. The controller handles one operation at a time; it does not fetch a
-missing block from external memory.
+finish. The controller handles one operation at a time.
+
+Supply `backing` to connect a block-addressed backing store through
+`CacheBackingPorts<T, M>`: a read and a write `DataPortInterface` carrying a
+`CacheBackingLine<T, M>` (block data and line metadata), with a fixed
+`readLatency` that may be zero. The cache then writes each evicted block and
+its metadata to the backing store when the eviction event transfers, and also
+advertises the `CacheBackingOperation` extensions with the same meanings as in
+the [concurrent behavioral cache](#concurrent-behavioral-cache). A
+`readThrough` or `writeAllocate` miss allocates a way like a fill, transfers any
+victim's eviction, then fetches the block. The miss response carries the
+fetched block and metadata. The cache holds the read enable and address for
+the whole fetch, so the backing store must keep accepting reads while it is
+stalled:
+
+```dart
+final backing = CacheBackingPorts<Logic, Logic>(
+  addressWidth: 32, dataSchema: Logic(width: 64),
+  lineMetadataSchema: Logic(width: 2), readLatency: 2,
+);
+// Connect backing.read and backing.write to memory indexed by block address.
+final cached = SerializedCache<Logic, Logic, Logic, Logic>(
+  clk: clk, reset: reset, ports: [port], setCount: 16, waysPerSet: 4,
+  dataMemory: inferredSramArray<Logic>(), backing: backing,
+);
+```
 
 The factory supplies one data array per set with a fixed positive read latency
 and one read and one write port. The core guarantees at most one enabled data
@@ -576,13 +609,22 @@ The serialized RTL controller can be exercised with both a behavioral data array
 and `CacheReplacement.behavioral(...)`; the controller itself remains RTL. Its
 outputs are compared each cycle against the flop-array and RTL-policy
 configuration for data latencies one through three. This is not yet a standalone
-software or SystemC implementation of the serialized cache.
+software or SystemC implementation of the serialized cache. Its transactions are
+compared with the concurrent behavioral cache, including the backing-store
+operations, in the
+[cache miter tests](../../test/memory/cache/behavioral_cache_miter_test.dart).
 
 ### Concurrent behavioral cache
 
+Measured RTL/model runtime and process-memory comparisons, including parallel
+associative memory and the concurrent cache, are available in the
+[memory backend benchmark report](../benchmarks/memory_backends.md).
+
 `BehavioralCache<T, M, C, R>` implements `CacheTransactionCore` for ROHD
-functional simulation. It is not synthesizable and is not an RTL or SystemC
-model. It accepts caller-owned typed transaction ports and has configurable set
+functional simulation. It is not synthesizable. Supported configurations also
+export standalone behavioral Verilog and four-state SystemC models, described
+below; these are not implementations of the serialized RTL cache.
+It accepts caller-owned typed transaction ports and has configurable set
 and way counts, total outstanding capacity, operation latency, and maximum
 operations begun per cycle. Several ports can transfer on the same edge. When
 capacity is limited, lower-numbered ports win; tokens remain owned until their
@@ -602,11 +644,11 @@ The core preserves the four built-in operations' existing meanings. It also
 advertises two extension encodings, requiring `operationWidth` of at least three
 bits:
 
-- `BehavioralCacheOperation.readThrough` (4) returns a cached block on a hit; on
+- `CacheBackingOperation.readThrough` (4) returns a cached block on a hit; on
   a miss it fetches and installs the backing block. The response is `hit` or
   `miss` according to the original lookup, and **both** carry the block data and
   metadata.
-- `BehavioralCacheOperation.writeAllocate` (5) performs a masked update,
+- `CacheBackingOperation.writeAllocate` (5) performs a masked update,
   fetching and installing the backing block on a miss. Its `hit` or `miss`
   response carries the pre-update block and metadata. The request's metadata
   replaces the line metadata, including when its mask is zero.
@@ -616,9 +658,36 @@ addresses read as unknown. Initialize it explicitly where known values are
 needed. Each replacement or invalidation still emits an eviction event, and the
 model writes the complete evicted block and metadata to the backing store when
 that event transfers, before changing the cache entry. It does this for every
-eviction, without interpreting a dirty bit. Fetches and writebacks are immediate
-behavioral operations, not a model of backing-store latency, errors, coherence
-or an external bus.
+eviction, without interpreting a dirty bit. With concurrent timing, fetches and
+writebacks are immediate behavioral operations, not a model of backing-store
+latency, errors, coherence or an external bus. Generated Verilog and SystemC
+models start with the backing contents present when the cache was constructed.
+
+#### Serialized timing
+
+`BehavioralCache.serialized` reproduces the cycle timing of a `SerializedCache`
+with a `backing` store and round-robin replacement: the same request
+acceptance, token conflicts, data-array read latency (`dataReadLatency`),
+eviction handshake, backing fetch latency (`backingReadLatency`) and response
+cycles. Response and eviction payloads are defined while their valid is high.
+It exports behavioral Verilog and four-state or two-state SystemC with the same
+timing, and generated SystemVerilog for an enclosing design uses that
+behavioral Verilog. Snapshots, `stateTransactions`, and portable JSON and
+stream execution images are supported as with concurrent timing; images also
+carry the controller registers, so a transaction in progress continues in
+Dart, Verilog (`save_execution`/`load_execution`) or SystemC
+(`portable_execution_image`/`restore_portable_execution_image`).
+
+```dart
+final model = BehavioralCache<Logic, Logic, Logic, Logic>.serialized(
+  clk: clk, reset: reset, ports: [port], setCount: 16, waysPerSet: 4,
+  backingStore: backingStore, dataReadLatency: 1, backingReadLatency: 2,
+);
+```
+
+The [cache miter tests](../../test/memory/cache/behavioral_cache_miter_test.dart)
+compare it with `SerializedCache` cycle for cycle in Dart, Icarus Verilog and a
+generated SystemC hierarchy.
 
 The backing store implements `MemoryStateAccess`: `peek` distinguishes an absent
 block from stored X, and `poke` replaces its data while preserving existing
@@ -637,6 +706,56 @@ default round-robin policy supports snapshots. A custom policy must implement
 `SnapshotableBehavioralCacheReplacement`; custom backing-store subclasses are
 not yet supported by full cache snapshots. Unsupported configurations report
 that capability explicitly.
+
+For plain `Logic` payloads with the built-in round-robin policy and backing
+store, `portableExecutionImage` and `restorePortableExecutionImage` exchange
+versioned `RHCL_CACHE_EXEC_V1` JSON images between compatible Dart instances.
+JSON remains the default. Select
+`format: CacheExecutionImageFormat.stream` for `RHCL_CACHE_EXEC_V2`, the
+whitespace-delimited format shared with generated Verilog and SystemC models;
+Dart restore accepts either format.
+These include resident lines, sparse backing data, replacement state, cycle,
+outstanding transactions, responses and eviction-offer order. Calls require a
+settled simulator tick boundary and matching known clock phase. External
+channel peers, clocks and scheduled events are not captured and must be
+coordinated by the caller. Structured payloads and custom policies or backing
+stores are not supported by these formats.
+
+The same supported configurations advertise both backend capabilities through
+`BehavioralModelProvider`. The exporters use an immutable elaborated description,
+not the cache's live state. Initialize the exported model with an execution
+image when its state should match an existing simulation:
+
+```dart
+final verilog = generateBehavioralSystemVerilog(core, 'CacheModel')!;
+final systemc = generateBehavioralSystemC(core, 'CacheModel')!;
+final image = core.portableExecutionImage(
+  format: CacheExecutionImageFormat.stream,
+);
+```
+
+Generated Verilog exposes `save_execution(path)` and `load_execution(path)`;
+generated SystemC exposes `portable_execution_image()` and
+`restore_portable_execution_image(text)`. They read and write V2 streams,
+including stalled evictions, ordered responses, pending operations, and sparse
+backing blocks. Imports validate the complete image before applying state.
+The backend tests compare continued transactions and images across
+Dart, Icarus Verilog and compiled SystemC, including SystemC-to-Verilog and
+Verilog-to-SystemC replay. Wide addresses and four-state data are preserved;
+stored Z bits normalize to X as in Dart.
+
+Two-state SystemC export wraps the four-state model with
+`generateTwoStateSystemCAdapter`, so the cache can be a leaf of a two-state
+generated hierarchy. An idle response or eviction payload is a don't-care and
+is driven as zero; an unknown bit in a valid payload is reported as an error.
+Unsupported custom policies, backing stores or structured payloads
+do not advertise backend capabilities. All backends require settled boundaries
+and matching known clock phase; pause SystemC after its delta activity settles,
+and call Verilog image tasks outside clock/input changes. External signals,
+channel peers and scheduled events remain the caller's responsibility. Inactive
+payload outputs are not execution state and must only be interpreted when valid.
+Cycle and eligibility counters use nonnegative signed 64-bit values; overflow
+reports an error rather than wrapping.
 
 ```dart
 final backing = BehavioralCacheBackingStore(
@@ -717,6 +836,24 @@ comparison of all valid entries. It is intended for small, highly ported
 structures. Its indexed updates commit on the clock edge; enabled lookups are
 combinational and observe the updated state after that edge.
 
+The generic `ParallelAssociativeMemory<KeyType>` matches keys through typed
+matcher ports and returns typed indexed side-read keys, using the memory's
+`keySchema`: the first port declaring `KeyType`. Stored keys remain packed bits
+so that reset and unknown updates are representable for every schema. Its
+definition name distinguishes key schemas, and `parallelAssociativeMemoryFunctor`
+builds it. The main barrel retains the deprecated packed form under the same
+name; import the generic class with:
+
+```dart
+import 'package:rohd_hcl/rohd_hcl.dart' hide ParallelAssociativeMemory;
+import 'package:rohd_hcl/memory/associative/parallel_associative_memory.dart';
+```
+
+`AssociativeMemory<KeyType>` and `SynchronousAssociativeMemory<KeyType>` take
+the key schema as a type parameter, as `Memory<LogicType>` takes its word type.
+A plain `AssociativeMemory` is an `AssociativeMemory<Logic>`, so existing
+implementations and references are unchanged.
+
 The abstract `AssociativeMemory` boundary describes fixed-timing raw ports: each
 enabled lookup port accepts a request every cycle. A positive-latency
 implementation uses `SynchronousAssociativeLookupPortInterface`, whose `valid`
@@ -733,6 +870,39 @@ import 'package:rohd_hcl/rohd_hcl.dart'
 import 'package:rohd_hcl/memory/associative/synchronous_associative_lookup_port_interface.dart';
 ```
 
+### Other associative implementations
+
+These implementations resolve the same `AssociativeMemoryFunctor` contract or
+build a scheduled associative memory from a synchronous key store:
+
+| Implementation | Use |
+| --- | --- |
+| `synchronousParallelAssociativeMemoryFunctor` | Parallel flop storage with a fixed positive lookup latency through `SynchronousAssociativeLookupPortInterface`. Lookup-after-update registers the request so that updates on that edge are visible; each lookup port still accepts one request per cycle. |
+| `externalAssociativeMemoryFunctor`, `parallelSramAssociativeMemoryFunctor`, `hashedProbedAssociativeMemoryFunctor` | `ExternalAssociativeMemory` instantiates a macro supplied by the target flow, with explicit timing and a declared parallel or bounded hashed/probed search contract. |
+| `behavioralSynchronousAssociativeMemoryFunctor` | `BehavioralSynchronousAssociativeMemory`, a simulation-only module with the `SynchronousAssociativeLookupPortInterface` ports of the synchronous parallel memory, backed by the generic `AssociativeSoftwareModel`. It exports SystemC and behavioral Verilog under its own port names, can be selected as a SystemC hierarchy leaf, and is compared with the RTL, Icarus Verilog and SystemC in the [associative miter tests](../../test/memory/associative/behavioral_synchronous_associative_miter_test.dart). |
+| `SramScanAssociativeMemoryCore` | A deterministic full scan of a synchronous 1R1W key store; see below. |
+
+### Scheduled scan and invalidation cores
+
+`SramScanAssociativeMemoryCore` stores keys in a `SynchronousMemoryFunctor`
+backing selected explicitly or through `MemoryConfiguration`, and keeps entry
+validity in flops so reset invalidates every entry without clearing the array.
+A lookup scans entries in ascending order and returns a held
+`AssociativeLookupResponse` after
+`ScheduledAssociativeMemoryContract.maximumResponseLatency` cycles. Only one
+lookup is outstanding, and an indexed `AssociativeUpdateRequest` has priority
+over a simultaneous lookup.
+
+`AssociativeInvalidator` turns an `AssociativeInvalidationRequest` entry mask
+(or `invalidateAll`) into ascending indexed invalidations, then holds a
+completion. An empty request completes without an update.
+
+Both are protocol-neutral action cores. Each action is an offer accepted while
+its `can` output is high (`canUpdate`, `canLookup`, `canLoad`), and the matching
+`…Accepted` output reports acceptance. Held outputs remain stable until their
+consume input. A ready/valid or credited wrapper maps its handshakes onto these
+actions; `KvCacheBlockTableCore` composes both cores directly.
+
 ## Port-Compatible Associative Behavioral Model
 
 `BehavioralParallelAssociativeMemory` is a port-compatible simulation
@@ -742,11 +912,13 @@ validity tracking, multiple indexed side reads and edge-sampled multiport
 updates with either RTL priority. It uses shared sparse storage and starts
 unknown until synchronous reset. An unknown reset on a rising edge sets all
 entries unknown in both RTL and this model. Invalid clock transitions poison
-state in ROHD RTL and the Dart and four-state SystemC models; Verilog edge
-sensitivity differs (for example, `1` to `X` does not trigger a positive edge).
-Use known clock transitions for cross-backend equivalence. Execution snapshots
-and `stateTransactions` capture stored keys and validity; restore at a settled
-simulation boundary and coordinate external signals separately.
+state in ROHD RTL, Dart, behavioral Verilog, and four-state SystemC. Synthesized
+Verilog edge sensitivity differs (for example, `1` to `X` does not trigger a
+positive edge).
+Use known clock transitions for cross-backend equivalence. Native execution
+snapshots and `stateTransactions` capture stored keys, validity, and reset
+history; restore at a settled simulation boundary and coordinate external
+signals separately.
 
 For SystemC, the hierarchy exporter substitutes its port-compatible behavioral
 definition for selected instances while generating the parent normally. Direct
@@ -759,6 +931,57 @@ regressions cover unknown enables and indices, reset, invalid side reads,
 collisions and both match priorities. This does not provide a behavioral model
 of the entire cache controller: cache-level snapshot and controller equivalence
 remain separate work.
+
+`generateBehavioralSystemVerilog(model, 'Cam')` emits an independent,
+simulation-only behavioral definition. It does not change RTL generation or
+the default synthesizable implementation. Inputs must settle before clock
+edges; same-timestamp races are not portable.
+
+The parallel model also supports portable **storage images**, distinct from
+execution snapshots:
+
+- Dart: `portableStorageImage()` and `restorePortableStorageImage(text)`.
+- SystemC: `portable_storage_image()` and `restore_portable_storage_image(text)`.
+- Behavioral Verilog: hierarchical `save_storage(path)` and `load_storage(path)`
+  simulation tasks.
+
+The text format starts with `RHCL_ASSOC_STORAGE_V1 <key-width> <entry-count>`,
+then one `<valid> <key>` line per index, in ascending order. Values are
+exact-width binary `0`, `1`, or `x`; stored `Z` is normalized to `X`. Readers
+accept uppercase `X` and validate the entire image and geometry before replacing
+storage. Storage images can move between models with matching key width and
+entry count, but replay also requires compatible lookup/update policies.
+
+Storage images contain neither execution state nor SystemC's two-state
+reset-policy bookkeeping. Restoring unknown storage into a two-state SystemC
+model may therefore report unknown outputs according to its existing boundary
+policy.
+
+Portable **execution images** include the storage image, clock phase, and
+whether reset has been sampled, including the bookkeeping used by SystemC's
+`zeroUntilReset` policy:
+
+- Dart: `portableExecutionImage()` and `restorePortableExecutionImage(text)`.
+- SystemC: `portable_execution_image()` and
+  `restore_portable_execution_image(text)`.
+- Behavioral Verilog: `save_execution(path)` and `load_execution(path)`.
+
+The header contains a versioned identity encoding the complete port geometry,
+validity tracking, match selection, and collision policy, followed by the
+known clock phase and reset-history bit. The header is followed by the storage
+image above. The receiving model must have the same identity and current clock
+phase; malformed or incompatible images are rejected before state is changed.
+If a native Dart snapshot from a different associative model did not include
+parallel reset history, a sampled reset is required before portable execution
+export.
+
+Take and restore either image at a settled boundary without concurrent signal
+updates or clock edges. Dart calls must be between simulator ticks, and SystemC
+execution-image calls require a paused simulator. Future events need not be
+drained, but the caller must coordinate external inputs, clocks, scheduled
+events, and listeners; these images do not capture them and restoration is not
+atomic to signal observers. The parallel model has no internal pending lookup
+or update pipeline. The images do not contain cache controller or FIFO state.
 
 Keys and port indices may be wider than 64 bits. Use a width-preserving
 `LogicValue` (for example, `LogicValue.ofBigInt`) for wide keys. Entry indices
@@ -802,18 +1025,25 @@ clients and their state are not part of an execution image.
 `generateBehavioralSystemC`. It samples all requests on rising clock edges,
 including zero-latency lookups; it is **not** a combinational replacement for
 `ParallelAssociativeMemory`. Its ports have the names in the model description:
-scalar ports use `sc_logic`, and key, index, mask, and match-vector ports use
-`sc_lv`, including one-bit vectors. An output `valid` qualifies each sampled
+four-state scalar ports use `sc_logic`, and key, index, mask, and match-vector
+ports use `sc_lv`, including one-bit vectors. Two-state ports use `bool`,
+`sc_uint`, or `sc_biguint`. An output `valid` qualifies each sampled
 lookup result. The generated `snapshot()`/`restore()` methods include pending
 work, outputs, and clock-edge bookkeeping; external signals and events must be
 coordinated separately.
 
-The SystemC exporter currently supports exact or masked matching, synchronous
-reset, duplicate keys allowed, and four-state ports. It reports unknown enables
-and invalid indices as SystemC errors. Two-state ports, asynchronous reset,
-duplicate enforcement and context-qualified matching are explicitly rejected
-rather than silently substituted. A standalone cache behavioral SystemC export
-is not yet available.
+`generateBehavioralSystemVerilog` emits an equivalent clock-stepped behavioral
+SystemVerilog module with the same port names; unknown enables, invalid indices
+and duplicate violations stop simulation with `$fatal`.
+
+The SystemC exporter supports exact or masked matching, synchronous or
+asynchronous reset, duplicate-key enforcement, and four-state or two-state
+ports. Under duplicate disallow, pending updates are checked before accepting
+new work, including potentially equal unknown keys. Unknown enables and invalid
+indices are reported as SystemC errors. Two-state outputs report unknown values
+according to the selected unknown-output policy. Context-qualified custom
+matchers are explicitly rejected rather than silently substituted. A standalone
+cache behavioral SystemC export is not yet available.
 
 ## Ports and Typed Keys
 
@@ -855,7 +1085,7 @@ final update =
 final lookup = TypedAssociativeLookupPortInterface(
     Logic(width: 8), indexWidth: 2, matchEntryCount: 4);
 
-final memory = ParallelAssociativeMemory(
+final memory = ParallelAssociativeMemory<Logic>(
   clk: clk,
   reset: reset,
   updates: [update],
@@ -1049,7 +1279,9 @@ so module definition identities remain distinct.
 `Cam` and `TagInterface` remain available but are deprecated. The replacement is
 not behavior-identical: legacy lookup ignores `en` and uses case matching for
 unknown bits, whereas parallel associative lookup is enable-gated and uses
-logical equality. Stored Z bits are normalized to X in both. Check duplicate
-selection, update precedence, reset, and timing against the new contract before
+logical equality. Stored Z bits are normalized to X in both. A legacy query
+containing Z therefore does not case-match the stored X; a query containing X
+can match it. Check duplicate selection, update precedence, reset, and timing
+against the new contract before
 migrating. See the [legacy CAM documentation](memory.md#legacy-cam) for its
 ports and behavior.

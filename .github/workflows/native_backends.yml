@@ -31,7 +31,7 @@ jobs:
       matrix:
         include:
           - backend: SystemC
-            test_pattern: 'canRunSystemC|systemCUnavailable'
+            test_pattern: 'canRunSystemC|systemCUnavailable|backend_miter_utils'
           - backend: Verilator
             test_pattern: 'expectNoVerilatorWarnings'
     env:

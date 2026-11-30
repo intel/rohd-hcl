@@ -30,6 +30,7 @@ class CsrSoftwareExecutionImage {
   final bool _resetChanged;
   final LogicValue? _oldClock;
   final LogicValue? _oldReset;
+  final bool _resetSeen;
 
   CsrSoftwareExecutionImage._(CsrSoftwareModel owner)
       : _owner = owner,
@@ -42,10 +43,11 @@ class CsrSoftwareExecutionImage {
         _clockChanged = owner._clockChanged,
         _resetChanged = owner._resetChanged,
         _oldClock = owner._oldClock,
-        _oldReset = owner._oldReset;
+        _oldReset = owner._oldReset,
+        _resetSeen = owner._resetSeen;
 }
 
-/// Software-held state for an entire CSR top.
+/// Software-held state for a CSR top or block.
 ///
 /// Addresses are the frontdoor's logical addresses (no implicit byte scaling).
 /// Inspection and loading bypass architectural write effects. Hardware
@@ -53,6 +55,7 @@ class CsrSoftwareExecutionImage {
 class CsrSoftwareModel
     implements
         BehavioralModel,
+        BehavioralSystemVerilogModel,
         MemoryStateAccess<Map<BigInt, LogicValue>>,
         StateTransactionProvider<CsrSoftwareExecutionImage>,
         StateTransactionCapabilityProvider {
@@ -87,6 +90,7 @@ class CsrSoftwareModel
   bool _resetChanged = false;
   LogicValue? _oldClock;
   LogicValue? _oldReset;
+  bool _resetSeen = false;
 
   @override
   StateTransactionCapabilities get stateTransactionCapabilities =>
@@ -254,6 +258,10 @@ class CsrSoftwareModel
   }) =>
       description.generateSystemC(className: className, options: options);
 
+  @override
+  String generateBehavioralSystemVerilog({required String moduleName}) =>
+      description.generateBehavioralSystemVerilog(moduleName: moduleName);
+
   /// Number of registers held without signal-backed state.
   int get registerCount => _registers.length;
 
@@ -296,6 +304,96 @@ class CsrSoftwareModel
   @override
   Map<BigInt, LogicValue> snapshot() => Map.unmodifiable(
       _registers.map((address, entry) => MapEntry(address, entry.value)));
+
+  /// Encodes all raw register values for exchange with compatible CSR models.
+  ///
+  /// This storage image excludes sampled inputs and other execution state.
+  String portableSnapshot() {
+    final addresses = _registers.keys.toList()..sort();
+    final result = StringBuffer('RHCL_CSR_STORAGE_V1 ${addresses.length}\n');
+    for (final address in addresses) {
+      final value = _registers[address]!.value;
+      result
+          .writeln('$address ${value.width} ${MemoryValueCodec.binary(value)}');
+    }
+    return result.toString();
+  }
+
+  /// Restores a complete portable raw storage image after validating it.
+  ///
+  /// Images must have exactly the same register addresses and widths. This
+  /// operation bypasses CSR write effects and does not restore execution state.
+  void restorePortableSnapshot(String image) {
+    final tokens = image.trim().split(RegExp(r'\s+'));
+    final addresses = _registers.keys.toList()..sort();
+    if (tokens.length != 2 + addresses.length * 3 ||
+        tokens[0] != 'RHCL_CSR_STORAGE_V1' ||
+        tokens[1] != '${addresses.length}') {
+      throw const FormatException(
+          'Invalid CSR storage image header or length.');
+    }
+    final values = <BigInt, LogicValue>{};
+    for (var index = 0; index < addresses.length; index++) {
+      final address = addresses[index];
+      final width = _registers[address]!.config.width;
+      final offset = 2 + index * 3;
+      final bits = tokens[offset + 2];
+      if (tokens[offset] != '$address' ||
+          tokens[offset + 1] != '$width' ||
+          bits.length != width ||
+          !RegExp(r'^[01xX]+$').hasMatch(bits)) {
+        throw const FormatException('Invalid CSR storage image entry.');
+      }
+      values[address] = LogicValue.ofString(bits.toLowerCase());
+    }
+    load(values);
+  }
+
+  void _requirePortableBoundary() {
+    if (Simulator.phase != SimulatorPhase.outOfTick ||
+        !_clk.value.isValid ||
+        _clockChanged ||
+        _resetChanged ||
+        _deferred.isNotEmpty ||
+        _racing.isNotEmpty ||
+        _deferredHardware.isNotEmpty ||
+        _sampled.entries.any((entry) => entry.key.value != entry.value)) {
+      throw StateError('Portable CSR execution images require settled inputs '
+          'and a known clock between ticks.');
+    }
+  }
+
+  /// Captures a portable execution image at a settled, known clock phase.
+  ///
+  /// External signals and scheduled events must be restored separately.
+  String portableExecutionImage() {
+    _requirePortableBoundary();
+    return 'RHCL_CSR_EXEC_V1 ${description.portableExecutionIdentity} '
+        '${_clk.value.toInt()} ${_resetSeen ? 1 : 0}\n'
+        '${portableSnapshot()}';
+  }
+
+  /// Restores a compatible portable execution image at the same clock phase.
+  void restorePortableExecutionImage(String image) {
+    _requirePortableBoundary();
+    final lineEnd = image.indexOf('\n');
+    if (lineEnd < 0) {
+      throw const FormatException('Invalid CSR execution image.');
+    }
+    final header = image.substring(0, lineEnd).trim().split(RegExp(r'\s+'));
+    if (header.length != 4 ||
+        header[0] != 'RHCL_CSR_EXEC_V1' ||
+        header[1] != description.portableExecutionIdentity ||
+        (header[2] != '0' && header[2] != '1') ||
+        (header[3] != '0' && header[3] != '1')) {
+      throw const FormatException('Invalid CSR execution image header.');
+    }
+    if (header[2] != '${_clk.value.toInt()}') {
+      throw StateError('CSR execution image clock phase does not match.');
+    }
+    restorePortableSnapshot(image.substring(lineEnd + 1));
+    _resetSeen = header[3] == '1';
+  }
 
   /// Captures register state, sampled inputs, and pending simulator events.
   ///
@@ -343,6 +441,7 @@ class CsrSoftwareModel
     _resetChanged = image._resetChanged;
     _oldClock = image._oldClock;
     _oldReset = image._oldReset;
+    _resetSeen = image._resetSeen;
     _driveRead();
     _driveHardware();
   }
@@ -414,6 +513,7 @@ class CsrSoftwareModel
         _resetState(unknown: true);
         dirty = null;
       } else if (reset == LogicValue.one) {
+        _resetSeen = true;
         _resetState();
         dirty = null;
       } else {

@@ -17,13 +17,13 @@ import 'package:rohd_hcl/src/memory/associative/associative_memory_contract.dart
 import 'package:rohd_hcl/src/memory/associative/parallel_associative_memory.dart';
 import 'package:rohd_hcl/src/memory/contracts/memory.dart';
 import 'package:rohd_hcl/src/memory/contracts/memory_array.dart';
+import 'package:rohd_hcl/src/memory/contracts/memory_backing.dart';
 import 'package:rohd_hcl/src/memory/replacement/behavioral_replacement.dart';
 import 'package:rohd_hcl/src/memory/replacement/replacement_policy.dart';
 import 'package:rohd_hcl/src/memory/replacement/replacement_reservations.dart';
 import 'package:rohd_hcl/src/memory/replacement/round_robin_replacement.dart';
 import 'package:rohd_hcl/src/memory/replacement/tree_pseudo_lru_replacement.dart';
 import 'package:rohd_hcl/src/memory/state/stored_value.dart';
-import 'package:rohd_hcl/src/memory/storage/memory_array_factories.dart';
 import 'package:rohd_hcl/src/memory/storage/register_file.dart';
 import 'package:rohd_hcl/src/models/memory/memory_model.dart';
 
@@ -128,12 +128,26 @@ enum CacheDataStorage {
   behavioral,
 }
 
+/// An unspecified data storage follows a model-backed
+/// [MemoryConfigurationScope]; otherwise it uses registers.
+CacheDataStorage _resolveDataStorage(CacheDataStorage? storage) =>
+    storage ??
+    (MemoryConfigurationScope.current.backing == MemoryBacking.model
+        ? CacheDataStorage.behavioral
+        : CacheDataStorage.registerFile);
+
+String _dataIdentity(
+        MemoryArrayFunctor<Logic>? dataMemory, CacheDataStorage? storage) =>
+    dataMemory?.identity ?? _resolveDataStorage(storage).name;
+
 MemoryArrayFunctor<T> _cacheDataMemory<T extends Logic>(
-        CacheDataStorage storage) =>
-    switch (storage) {
-      CacheDataStorage.registerFile => registerFileArray<T>(),
-      CacheDataStorage.behavioral => behavioralRegisterFileArray<T>(),
-    };
+        CacheDataStorage? storage) =>
+    MemoryConfiguration(
+      backing: switch (_resolveDataStorage(storage)) {
+        CacheDataStorage.registerFile => MemoryBacking.flop,
+        CacheDataStorage.behavioral => MemoryBacking.model,
+      },
+    ).selectRegisterFileArray<T>();
 
 /// Lookup behavior when a fill for the same block is accepted.
 @experimental
@@ -366,7 +380,10 @@ class Cache<T extends Logic> extends Module {
 
   /// Data implementation used independently in each set.
   ///
-  /// This selects the default when no `dataMemory` factory is supplied.
+  /// This selects the default when no `dataMemory` factory is supplied. When
+  /// it is not specified, a model-backed [MemoryConfigurationScope] selects
+  /// [CacheDataStorage.behavioral]; otherwise it is
+  /// [CacheDataStorage.registerFile].
   final CacheDataStorage dataStorage;
 
   /// Lookup behavior for simultaneous fills of the same block.
@@ -381,16 +398,17 @@ class Cache<T extends Logic> extends Module {
     required this.setCount,
     required this.waysPerSet,
     this.replacement = CacheReplacement.roundRobin,
-    this.dataStorage = CacheDataStorage.registerFile,
+    CacheDataStorage? dataStorage,
     MemoryArrayFunctor<T>? dataMemory,
     this.readDuringFill = CacheReadDuringFill.oldData,
     AssociativeMemoryFunctor tagMemory = parallelAssociativeMemoryFunctor,
     super.name = 'cache',
-  }) : super(
+  })  : dataStorage = _resolveDataStorage(dataStorage),
+        super(
           definitionName: 'Cache_S${setCount}_W${waysPerSet}_'
               'A${fill.address.width}_${payloadShapeIdentity(fill.data)}_'
               '${replacement.identity}_'
-              '${dataMemory?.identity ?? dataStorage.name}_'
+              '${_dataIdentity(dataMemory, dataStorage)}_'
               '${readDuringFill.name}_'
               '${tagMemory.identity}',
         ) {
@@ -526,7 +544,7 @@ class Cache<T extends Logic> extends Module {
 
       dataWrite.en <= update.en;
       dataWrite.addr <= selectedWay;
-      dataWrite.data <= localFillData;
+      dataWrite.data <= normalizeStoredLogic(localFillData);
       dataLookup.en <= lookup.hit;
       dataLookup.addr <= lookup.index;
       dataEviction.en <= allocation.evict;
@@ -584,7 +602,7 @@ class Cache<T extends Logic> extends Module {
     required CacheLookupPort<T> lookup,
     required CacheFillPort<T> fill,
     required int entryCount,
-    CacheDataStorage dataStorage = CacheDataStorage.registerFile,
+    CacheDataStorage? dataStorage,
     MemoryArrayFunctor<T>? dataMemory,
     CacheReadDuringFill readDuringFill = CacheReadDuringFill.oldData,
     AssociativeMemoryFunctor tagMemory = parallelAssociativeMemoryFunctor,
@@ -612,7 +630,7 @@ class Cache<T extends Logic> extends Module {
     required int setCount,
     required int waysPerSet,
     CacheReplacement replacement = CacheReplacement.roundRobin,
-    CacheDataStorage dataStorage = CacheDataStorage.registerFile,
+    CacheDataStorage? dataStorage,
     MemoryArrayFunctor<T>? dataMemory,
     CacheReadDuringFill readDuringFill = CacheReadDuringFill.oldData,
     AssociativeMemoryFunctor tagMemory = parallelAssociativeMemoryFunctor,
@@ -640,7 +658,7 @@ class Cache<T extends Logic> extends Module {
     required CacheFillPort<T> fill,
     required int entryCount,
     CacheReplacement replacement = CacheReplacement.roundRobin,
-    CacheDataStorage dataStorage = CacheDataStorage.registerFile,
+    CacheDataStorage? dataStorage,
     MemoryArrayFunctor<T>? dataMemory,
     CacheReadDuringFill readDuringFill = CacheReadDuringFill.oldData,
     AssociativeMemoryFunctor tagMemory = parallelAssociativeMemoryFunctor,
@@ -699,7 +717,7 @@ class MultiPortCache<T extends Logic> extends Module {
     required this.waysPerSet,
     this.maxFillsPerSet = 1,
     CacheReplacement replacement = CacheReplacement.roundRobin,
-    CacheDataStorage dataStorage = CacheDataStorage.registerFile,
+    CacheDataStorage? dataStorage,
     MemoryArrayFunctor<T>? dataMemory,
     CacheReadDuringFill readDuringFill = CacheReadDuringFill.oldData,
     CacheEvictionConcurrency evictionConcurrency =
@@ -713,7 +731,7 @@ class MultiPortCache<T extends Logic> extends Module {
               '${fills.isEmpty ? 'D0' : payloadShapeIdentity(fills.first.data)}'
               '_'
               '${replacement.identity}_'
-              '${dataMemory?.identity ?? dataStorage.name}_'
+              '${_dataIdentity(dataMemory, dataStorage)}_'
               '${readDuringFill.name}_${evictionConcurrency.name}_'
               '${tagMemory.identity}'
               '${maxFillsPerSet == 1 ? '' : '_P$maxFillsPerSet'}',
@@ -1012,7 +1030,9 @@ class MultiPortCache<T extends Logic> extends Module {
           updates[i].entryValid <= Const(1);
           writes[i].en <= updates[i].en;
           writes[i].addr <= updates[i].index;
-          writes[i].data <= mux<T>(completed, pendingData[i], fillData[i]);
+          writes[i].data <=
+              normalizeStoredLogic(
+                  mux<T>(completed, pendingData[i], fillData[i]));
           victims[i].en <= allocations[i].evict;
           victims[i].addr <= allocations[i].index;
           readyParts[i].add(accepted);
@@ -1154,7 +1174,9 @@ class MultiPortCache<T extends Logic> extends Module {
       final victim = DataPortInterface<T>.typed(fillData.first, wayWidth);
       write.en <= update.en;
       write.addr <= update.index;
-      write.data <= mux(pendingWrite, pendingWriteData, selectedData);
+      write.data <=
+          normalizeStoredLogic(
+              mux(pendingWrite, pendingWriteData, selectedData));
       for (var i = 0; i < lookups.length; i++) {
         reads[i].en <= probes[i].hit;
         reads[i].addr <= probes[i].index;

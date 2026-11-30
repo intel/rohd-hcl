@@ -23,6 +23,8 @@ AssociativeMemoryRequest _config({
   AssociativeMatchMode mode = AssociativeMatchMode.exact,
   AssociativeDuplicateKeyPolicy duplicates =
       AssociativeDuplicateKeyPolicy.allow,
+  AssociativeMemoryResetTiming resetTiming =
+      AssociativeMemoryResetTiming.synchronous,
 }) =>
     AssociativeMemoryRequest(
       keyWidth: 4,
@@ -39,6 +41,7 @@ AssociativeMemoryRequest _config({
       lookupUpdatePolicy: AssociativeLookupUpdatePolicy.lookupAfterUpdate,
       updateCollisionPolicy: AssociativeUpdateCollisionPolicy.highestPortWins,
       requiredResetBehavior: AssociativeMemoryResetBehavior.clearValidity,
+      requiredResetTiming: resetTiming,
     );
 
 void main() {
@@ -272,20 +275,222 @@ int sc_main(int, char**) {
   });
 
   test('unsupported exports fail explicitly', () {
-    final duplicate = AssociativeSoftwareModel(
-        _config(duplicates: AssociativeDuplicateKeyPolicy.disallow));
-    expect(() => duplicate.generateSystemC(className: 'Cam'),
-        throwsUnsupportedError);
     final model = AssociativeSoftwareModel(_config());
-    expect(
-        () => model.generateSystemC(
-            className: 'Cam',
-            options: const SystemCModelOptions(
-                portType: SystemCModelPortType.twoState)),
-        throwsUnsupportedError);
     expect(() => model.generateSystemC(className: 'bad-name'),
         throwsArgumentError);
     expect(generateBehavioralSystemC(model, 'Cam'), contains('SC_MODULE(Cam)'));
+  });
+
+  test('two-state associative SystemC handles scalar ports and snapshots',
+      timeout: const Timeout(Duration(minutes: 2)), () async {
+    final config = AssociativeMemoryRequest(
+      keyWidth: 1,
+      indexWidth: 1,
+      entryCount: 2,
+      updatePortCount: 1,
+      lookupPortCount: 1,
+      lookupLatency: 0,
+      duplicateKeyPolicy: AssociativeDuplicateKeyPolicy.allow,
+      matchSelection: AssociativeMatchSelection.lowestIndex,
+      resultShape: AssociativeResultShape.matchVectorAndSelectedIndex,
+      lookupUpdatePolicy: AssociativeLookupUpdatePolicy.lookupAfterUpdate,
+      updateCollisionPolicy: AssociativeUpdateCollisionPolicy.highestPortWins,
+      requiredResetBehavior: AssociativeMemoryResetBehavior.clearValidity,
+    );
+    final model = AssociativeSoftwareModel(config);
+    final result = model.step(lookups: [
+      const AssociativeSoftwareLookup(key: LogicValue.one)
+    ], updates: [
+      const AssociativeSoftwareUpdate(
+          index: 1, key: LogicValue.one, valid: LogicValue.one)
+    ]).single!;
+    expect(result.hit, LogicValue.one);
+    expect(result.index, LogicValue.one);
+    final directory = await Directory.systemTemp.createTemp('assoc_twostate_');
+    try {
+      await File('${directory.path}/model.h').writeAsString(
+          model.generateSystemC(
+              className: 'Cam',
+              options: const SystemCModelOptions(
+                  portType: SystemCModelPortType.twoState)));
+      await File('${directory.path}/test.cpp').writeAsString('''
+#include "model.h"
+using namespace sc_core;
+using namespace sc_dt;
+int sc_main(int, char**) {
+  sc_report_handler::set_actions("Cam", SC_ERROR, SC_THROW);
+  sc_signal<bool> clk,reset,we,wi,wk,wvalid,qe,qk,valid,hit,index;
+  sc_signal<sc_uint<2>> matches;
+  Cam cam("cam");
+  cam.clk(clk); cam.reset(reset); cam.update_0_en(we);
+  cam.update_0_index(wi); cam.update_0_key(wk); cam.update_0_valid(wvalid);
+  cam.lookup_0_en(qe); cam.lookup_0_key(qk); cam.lookup_0_valid(valid);
+  cam.lookup_0_hit(hit); cam.lookup_0_index(index); cam.lookup_0_matches(matches);
+  clk=false; reset=true; we=false; wi=false; wk=false; wvalid=false;
+  qe=false; qk=false; sc_start(1,SC_NS);
+  auto pulse=[&]() {
+    clk=true; sc_start(1,SC_NS);
+    clk=false; sc_start(1,SC_NS);
+  };
+  pulse(); reset=false; we=true; wi=true; wk=true; wvalid=true;
+  qe=true; qk=true; sc_start(1,SC_NS); pulse();
+  if(!valid.read() || !hit.read() || !index.read() || matches.read()!=2) return 1;
+  auto saved=cam.snapshot();
+  wvalid=false; sc_start(1,SC_NS); pulse();
+  if(hit.read()) return 2;
+  cam.restore(saved); sc_start(1,SC_NS);
+  if(!hit.read() || !index.read() || matches.read()!=2) return 3;
+  cam.core.data.visible[0].hit=SC_LOGIC_X;
+  cam.core.changed.notify(SC_ZERO_TIME);
+  try { sc_start(1,SC_NS); } catch(const sc_report&) { return 0; }
+  return 4;
+}
+''');
+      final compile = await Process.run('g++', [
+        '-std=c++17',
+        '${directory.path}/test.cpp',
+        '-lsystemc',
+        '-o',
+        '${directory.path}/test'
+      ]);
+      expect(compile.exitCode, 0,
+          reason: '${compile.stdout}\n${compile.stderr}');
+      final run = await Process.run('${directory.path}/test', []);
+      expect(run.exitCode, 0, reason: '${run.stdout}\n${run.stderr}');
+    } finally {
+      await directory.delete(recursive: true);
+    }
+  });
+
+  test('SystemC rejects possible duplicate keys without committing updates',
+      timeout: const Timeout(Duration(minutes: 2)), () async {
+    final model = AssociativeSoftwareModel(
+        _config(duplicates: AssociativeDuplicateKeyPolicy.disallow))
+      ..step(lookups: [
+        null
+      ], updates: [
+        AssociativeSoftwareUpdate(
+            index: 0, key: LogicValue.ofInt(1, 4), valid: LogicValue.one)
+      ]);
+    expect(
+        () => model.step(lookups: [
+              null
+            ], updates: [
+              AssociativeSoftwareUpdate(
+                  index: 1, key: LogicValue.ofInt(1, 4), valid: LogicValue.one)
+            ]),
+        throwsStateError);
+    final directory = await Directory.systemTemp.createTemp('assoc_duplicate_');
+    try {
+      await File('${directory.path}/model.h')
+          .writeAsString(model.generateSystemC(className: 'Cam'));
+      await File('${directory.path}/test.cpp').writeAsString('''
+#include "model.h"
+using namespace sc_core;
+using namespace sc_dt;
+int sc_main(int argc, char** argv) {
+  sc_report_handler::set_actions("ASSOCIATIVE_DUPLICATE", SC_ERROR, SC_THROW);
+  sc_signal<sc_logic> clk,reset,we,wvalid,qe,valid,hit;
+  sc_signal<sc_lv<2>> wi,index;
+  sc_signal<sc_lv<4>> wk,qk;
+  sc_signal<sc_lv<3>> matches;
+  Cam cam("cam");
+  cam.clk(clk); cam.reset(reset); cam.update_0_en(we);
+  cam.update_0_index(wi); cam.update_0_key(wk); cam.update_0_valid(wvalid);
+  cam.lookup_0_en(qe); cam.lookup_0_key(qk); cam.lookup_0_valid(valid);
+  cam.lookup_0_hit(hit); cam.lookup_0_index(index); cam.lookup_0_matches(matches);
+  clk=SC_LOGIC_0; reset=SC_LOGIC_1; we=SC_LOGIC_0; wvalid=SC_LOGIC_1;
+  qe=SC_LOGIC_0; wi=0; wk=0; qk=0; sc_start(1,SC_NS);
+  auto pulse=[&]() {
+    clk=SC_LOGIC_1; sc_start(1,SC_NS);
+    clk=SC_LOGIC_0; sc_start(1,SC_NS);
+  };
+  pulse(); reset=SC_LOGIC_0; we=SC_LOGIC_1; wi=0; wk=1;
+  sc_start(1,SC_NS); pulse();
+  wi=1;
+  wk=argc>1 && argv[1][0]=='x' ? sc_lv<4>("000X") : sc_lv<4>(1);
+  if(argc>1 && argv[1][0]=='v') wvalid=SC_LOGIC_X;
+  if(argc>1 && argv[1][0]=='d') wk=2;
+  sc_start(1,SC_NS);
+  try { pulse(); }
+  catch(const sc_report&) {
+    auto first=Cam::read_entry(cam.data.entries,0);
+    auto second=Cam::read_entry(cam.data.entries,1);
+    return first.valid==SC_LOGIC_0 && second.valid==SC_LOGIC_0 &&
+        cam.data.updates.size()==1 ? 0 : 1;
+  }
+  return argc>1 && argv[1][0]=='d' ? 0 : 2;
+}
+''');
+      final compile = await Process.run('g++', [
+        '-std=c++17',
+        '${directory.path}/test.cpp',
+        '-lsystemc',
+        '-o',
+        '${directory.path}/test'
+      ]);
+      expect(compile.exitCode, 0,
+          reason: '${compile.stdout}\n${compile.stderr}');
+      for (final scenario in ['equal', 'x', 'v', 'd']) {
+        final run = await Process.run('${directory.path}/test', [scenario]);
+        expect(run.exitCode, 0,
+            reason: '$scenario: ${run.stdout}\n${run.stderr}');
+      }
+    } finally {
+      await directory.delete(recursive: true);
+    }
+  });
+
+  test('asynchronous associative reset cancels pending work without a clock',
+      timeout: const Timeout(Duration(minutes: 2)), () async {
+    final model = AssociativeSoftwareModel(
+        _config(resetTiming: AssociativeMemoryResetTiming.asynchronous));
+    final directory = await Directory.systemTemp.createTemp('assoc_reset_');
+    try {
+      await File('${directory.path}/model.h')
+          .writeAsString(model.generateSystemC(className: 'Cam'));
+      await File('${directory.path}/test.cpp').writeAsString('''
+#include "model.h"
+using namespace sc_core;
+using namespace sc_dt;
+int sc_main(int, char**) {
+  sc_signal<sc_logic> clk,reset,we,wvalid,qe,valid,hit;
+  sc_signal<sc_lv<2>> wi,index;
+  sc_signal<sc_lv<4>> wk,qk;
+  sc_signal<sc_lv<3>> matches;
+  Cam cam("cam");
+  cam.clk(clk); cam.reset(reset); cam.update_0_en(we);
+  cam.update_0_index(wi); cam.update_0_key(wk); cam.update_0_valid(wvalid);
+  cam.lookup_0_en(qe); cam.lookup_0_key(qk); cam.lookup_0_valid(valid);
+  cam.lookup_0_hit(hit); cam.lookup_0_index(index); cam.lookup_0_matches(matches);
+  clk=SC_LOGIC_0; reset=SC_LOGIC_0; we=SC_LOGIC_1; wvalid=SC_LOGIC_1;
+  qe=SC_LOGIC_1; wi=1; wk=3; qk=3; sc_start(1,SC_NS);
+  clk=SC_LOGIC_1; sc_start(1,SC_NS);
+  clk=SC_LOGIC_0; sc_start(1,SC_NS);
+  if(cam.data.updates.size()!=1 || cam.data.lookups.size()!=1) return 1;
+  auto saved=cam.snapshot();
+  reset=SC_LOGIC_1; sc_start(1,SC_NS);
+  if(!cam.data.updates.empty() || !cam.data.lookups.empty() ||
+      Cam::read_entry(cam.data.entries,1).valid!=SC_LOGIC_0) return 2;
+  cam.restore(saved); sc_start(1,SC_NS);
+  if(cam.data.updates.size()!=1 || cam.data.lookups.size()!=1) return 3;
+  return 0;
+}
+''');
+      final compile = await Process.run('g++', [
+        '-std=c++17',
+        '${directory.path}/test.cpp',
+        '-lsystemc',
+        '-o',
+        '${directory.path}/test'
+      ]);
+      expect(compile.exitCode, 0,
+          reason: '${compile.stdout}\n${compile.stderr}');
+      final run = await Process.run('${directory.path}/test', []);
+      expect(run.exitCode, 0, reason: '${run.stdout}\n${run.stderr}');
+    } finally {
+      await directory.delete(recursive: true);
+    }
   });
 
   test('compiled SystemC replays in-flight four-state transactions',

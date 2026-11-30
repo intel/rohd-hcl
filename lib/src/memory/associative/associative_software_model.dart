@@ -15,8 +15,10 @@ import 'package:rohd_hcl/src/memory/associative/associative_memory.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_memory_contract.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_software_systemc.dart';
 import 'package:rohd_hcl/src/memory/associative/behavioral_parallel_systemc.dart';
+import 'package:rohd_hcl/src/memory/associative/behavioral_parallel_verilog.dart';
 import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 import 'package:rohd_hcl/src/memory/behavioral/memory_state_access.dart';
+import 'package:rohd_hcl/src/memory/behavioral/memory_value_codec.dart';
 import 'package:rohd_hcl/src/memory/state/state_transactions.dart';
 import 'package:rohd_hcl/src/memory/state/stored_value.dart';
 import 'package:rohd_hcl/src/models/sparse_memory_storage.dart';
@@ -89,6 +91,62 @@ class AssociativeSoftwareState {
       required this.entryCount,
       required Map<int, AssociativeSoftwareEntry> entries})
       : entries = Map.unmodifiable(entries);
+
+  /// Encodes a complete storage image, without execution or external state.
+  String toPortableString() {
+    if (keyWidth <= 0 || entryCount <= 0 || entries.length != entryCount) {
+      throw StateError('A portable associative image must be complete.');
+    }
+    final result =
+        StringBuffer('RHCL_ASSOC_STORAGE_V1 $keyWidth $entryCount\n');
+    for (var index = 0; index < entryCount; index++) {
+      final entry = entries[index];
+      if (entry == null ||
+          entry.key.width != keyWidth ||
+          entry.valid.width != 1) {
+        throw StateError('Invalid associative image entry.');
+      }
+      final key = MemoryValueCodec.binary(entry.key);
+      final valid = MemoryValueCodec.binary(entry.valid);
+      if (key.contains('z') || valid.contains('z')) {
+        throw StateError('Stored associative images cannot contain Z.');
+      }
+      result.writeln('$valid $key');
+    }
+    return result.toString();
+  }
+
+  /// Decodes a complete image with the expected storage geometry.
+  factory AssociativeSoftwareState.fromPortableString(String text,
+      {required int keyWidth, required int entryCount}) {
+    if (keyWidth <= 0 || entryCount <= 0) {
+      throw ArgumentError('Associative image geometry must be positive.');
+    }
+    final tokens = text.trim().split(RegExp(r'\s+'));
+    if (tokens.length != 3 + entryCount * 2 ||
+        tokens[0] != 'RHCL_ASSOC_STORAGE_V1' ||
+        tokens[1] != '$keyWidth' ||
+        tokens[2] != '$entryCount') {
+      throw const FormatException('Invalid associative storage image header.');
+    }
+    final entries = <int, AssociativeSoftwareEntry>{};
+    for (var index = 0; index < entryCount; index++) {
+      final valid = tokens[3 + index * 2];
+      final key = tokens[4 + index * 2];
+      if (valid.length != 1 ||
+          key.length != keyWidth ||
+          !RegExp(r'^[01xX]+$').hasMatch(valid) ||
+          !RegExp(r'^[01xX]+$').hasMatch(key)) {
+        throw const FormatException('Invalid associative storage image entry.');
+      }
+      entries[index] = (
+        valid: LogicValue.ofString(valid.toLowerCase()),
+        key: LogicValue.ofString(key.toLowerCase()),
+      );
+    }
+    return AssociativeSoftwareState(
+        keyWidth: keyWidth, entryCount: entryCount, entries: entries);
+  }
 }
 
 class _PendingUpdate {
@@ -110,18 +168,20 @@ class AssociativeSoftwareExecutionImage {
   final AssociativeMemoryRequest _configuration;
   final AssociativeSoftwareMatcher? _matcher;
   final List<Logic>? _portSchemas;
+  final bool? _parallelResetSeen;
   final AssociativeSoftwareState _state;
   final int _cycle;
   final List<_PendingUpdate> _updates;
   final List<_PendingLookup> _lookups;
 
   AssociativeSoftwareExecutionImage._(AssociativeSoftwareModel model,
-      {List<Logic>? portSchemas})
+      {List<Logic>? portSchemas, bool? parallelResetSeen})
       : _configuration = model.configuration,
         _matcher = model.matcher,
         _portSchemas = portSchemas == null
             ? null
             : List.unmodifiable(portSchemas.map(cloneTypedPayload)),
+        _parallelResetSeen = parallelResetSeen,
         _state = model.snapshot(),
         _cycle = model._cycle,
         _updates = List.unmodifiable(model._updates),
@@ -143,6 +203,7 @@ class AssociativeSoftwareModel
         MemoryStateAccess<AssociativeSoftwareState>,
         BehavioralModel,
         BehavioralModelProvider,
+        BehavioralSystemVerilogModelProvider,
         StateTransactionProvider<AssociativeSoftwareExecutionImage>,
         StateTransactionCapabilityProvider {
   /// Requested geometry and behavior.
@@ -213,6 +274,9 @@ class AssociativeSoftwareModel
 
   @override
   BehavioralModel get behavioralModel => this;
+
+  @override
+  BehavioralSystemVerilogModel get behavioralSystemVerilogModel => description;
 
   @override
   String generateSystemC({
@@ -590,6 +654,7 @@ class BehavioralParallelAssociativeMemory extends AssociativeMemory
         AssociativeMultiIndexedSideReadProvider,
         AssociativeValidityMaskProvider,
         BehavioralModel,
+        BehavioralSystemVerilogModel,
         BehavioralModelProvider,
         StateTransactionProvider<AssociativeSoftwareExecutionImage>,
         StateTransactionCapabilityProvider {
@@ -599,6 +664,7 @@ class BehavioralParallelAssociativeMemory extends AssociativeMemory
   final List<Logic> _sideIndices = [];
   late final AssociativeSoftwareModel _model;
   late final void Function() _refresh;
+  bool? _resetSeen = false;
 
   @override
   late final BehavioralParallelAssociativeDescription description;
@@ -612,6 +678,10 @@ class BehavioralParallelAssociativeMemory extends AssociativeMemory
     SystemCModelOptions options = const SystemCModelOptions(),
   }) =>
       description.generateSystemC(className: className, options: options);
+
+  @override
+  String generateBehavioralSystemVerilog({required String moduleName}) =>
+      generateBehavioralParallelSystemVerilog(description, moduleName);
 
   @override
   // Retain the packed provider interface for existing consumers.
@@ -806,6 +876,7 @@ class BehavioralParallelAssociativeMemory extends AssociativeMemory
       final resetValue = reset.previousValue!;
       final entries = _model._entries;
       if (resetValue == LogicValue.one) {
+        _resetSeen = true;
         _model._entries =
             List.generate(entryCount, (_) => _model._emptyEntry());
       } else if (resetValue != LogicValue.zero) {
@@ -854,11 +925,81 @@ class BehavioralParallelAssociativeMemory extends AssociativeMemory
 
   /// Captures the resident entries and declared key schemas for replay.
   AssociativeSoftwareExecutionImage snapshot() =>
-      AssociativeSoftwareExecutionImage._(_model, portSchemas: _portSchemas);
+      AssociativeSoftwareExecutionImage._(_model,
+          portSchemas: _portSchemas, parallelResetSeen: _resetSeen);
 
   /// Restores a compatible image and refreshes combinational outputs.
   void restore(AssociativeSoftwareExecutionImage image) {
     _model._restoreExecution(image, portSchemas: _portSchemas);
+    _resetSeen = image._parallelResetSeen;
+    _refresh();
+  }
+
+  /// Captures the component's execution state at a settled tick boundary.
+  ///
+  /// Future events and external inputs are not included. The clock must be
+  /// known and unchanged across the boundary.
+  String portableExecutionImage() {
+    if (Simulator.phase != SimulatorPhase.outOfTick) {
+      throw StateError('Associative execution images require a tick boundary.');
+    }
+    if (!clk.value.isValid || _resetSeen == null) {
+      throw StateError(
+          'Execution image requires a known clock and reset history.');
+    }
+    return '${description.portableExecutionIdentity} '
+        '${MemoryValueCodec.binary(clk.value)} ${_resetSeen! ? '1' : '0'}\n'
+        '${_model.snapshot().toPortableString()}';
+  }
+
+  /// Restores a compatible execution image at a settled tick boundary.
+  ///
+  /// The external clock must match the captured phase. External inputs and
+  /// scheduled events remain the caller's responsibility.
+  void restorePortableExecutionImage(String text) {
+    if (Simulator.phase != SimulatorPhase.outOfTick) {
+      throw StateError('Associative execution images require a tick boundary.');
+    }
+    final tokens = text.trim().split(RegExp(r'\s+'));
+    if (tokens.length < 4 ||
+        tokens[0] != description.portableExecutionIdentity ||
+        (tokens[1] != '0' && tokens[1] != '1') ||
+        (tokens[2] != '0' && tokens[2] != '1')) {
+      throw const FormatException('Invalid associative execution header.');
+    }
+    if (!clk.value.isValid || MemoryValueCodec.binary(clk.value) != tokens[1]) {
+      throw StateError('Execution image clock does not match.');
+    }
+    final image = AssociativeSoftwareState.fromPortableString(
+        tokens.skip(3).join(' '),
+        keyWidth: keyWidth,
+        entryCount: entryCount);
+    _model.load(image, replace: true);
+    _resetSeen = tokens[2] == '1';
+    _refresh();
+  }
+
+  /// Encodes the resident storage, excluding external and execution state.
+  ///
+  /// Call at a settled tick boundary without concurrent signal updates.
+  String portableStorageImage() {
+    if (Simulator.phase != SimulatorPhase.outOfTick) {
+      throw StateError('Associative storage images require a tick boundary.');
+    }
+    return _model.snapshot().toPortableString();
+  }
+
+  /// Validates and replaces resident storage from a portable image.
+  ///
+  /// Call at a settled tick boundary without concurrent signal updates. Clock
+  /// state, inputs, simulator events, and downstream listeners are not saved.
+  void restorePortableStorageImage(String text) {
+    if (Simulator.phase != SimulatorPhase.outOfTick) {
+      throw StateError('Associative storage images require a tick boundary.');
+    }
+    final image = AssociativeSoftwareState.fromPortableString(text,
+        keyWidth: keyWidth, entryCount: entryCount);
+    _model.load(image, replace: true);
     _refresh();
   }
 

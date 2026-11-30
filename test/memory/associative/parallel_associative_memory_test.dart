@@ -12,9 +12,13 @@ library;
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd/src/utilities/simcompare.dart';
+import 'package:rohd_hcl/memory/associative/parallel_associative_memory.dart';
 import 'package:rohd_hcl/memory/associative/synchronous_associative_lookup_port_interface.dart'
     as general;
-import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl.dart' hide ParallelAssociativeMemory;
+import 'package:rohd_hcl/rohd_hcl.dart' as legacy;
+import 'package:rohd_hcl/src/memory/associative/associative_matcher.dart'
+    show AssociativeMatcherImplementation;
 import 'package:test/test.dart';
 
 class _Key extends LogicStructure {
@@ -1013,6 +1017,59 @@ void main() {
       await dut.build();
     });
   }
+
+  test('generic memory types matching and side reads by key schema', () async {
+    ParallelAssociativeMemory<T> create<T extends Logic>(T key) =>
+        ParallelAssociativeMemory<T>(
+          clk: Logic(),
+          reset: Logic(),
+          updates: [TypedAssociativeUpdatePortInterface<T>(key, indexWidth: 2)],
+          lookups: [
+            TypedAssociativeLookupPortInterface<T>(key,
+                indexWidth: 2, matchEntryCount: 4)
+          ],
+          entryCount: 4,
+          contract: _contract(),
+          sideReadRequest: AssociativeIndexedSideReadRequest(indexWidth: 2),
+        );
+    final structured = create(_Key());
+    final other = create(_OtherKey());
+    expect(structured.keySchema, isA<_Key>());
+    expect(structured.definitionName, isNot(other.definitionName));
+    await structured.build();
+    expect(structured.output('side_read_key'), isA<_Key>());
+    expect(
+        structured.subModules
+            .whereType<AssociativeMatcherImplementation<Logic>>()
+            .single
+            .input('query'),
+        isA<_Key>());
+    final views = structured.typedSideReadResponses(structured.keySchema);
+    expect(views.single.key, isA<_Key>());
+  });
+
+  test('compatibility memory keeps its flat hierarchy and packed side reads',
+      () async {
+    // The barrel class is the deprecated compatibility form.
+    // ignore: deprecated_member_use_from_same_package
+    final memory = legacy.ParallelAssociativeMemory(
+      clk: Logic(),
+      reset: Logic(),
+      updates: [TypedAssociativeUpdatePortInterface(_Key(), indexWidth: 2)],
+      lookups: [
+        TypedAssociativeLookupPortInterface(_Key(),
+            indexWidth: 2, matchEntryCount: 4)
+      ],
+      entryCount: 4,
+      contract: _contract(),
+      sideReadRequest: AssociativeIndexedSideReadRequest(indexWidth: 2),
+    );
+    expect(memory.definitionName,
+        startsWith('ParallelAssociativeMemory_U1_Q1_E4_K8_'));
+    await memory.build();
+    expect(memory.output('side_read_key'), isNot(isA<LogicStructure>()));
+    expect(memory.input('update_key_0'), isA<_Key>());
+  });
 
   test('floating-point keys compare encodings rather than numeric values',
       () async {

@@ -1,0 +1,267 @@
+// Copyright (C) 2026 Intel Corporation
+// SPDX-License-Identifier: BSD-3-Clause
+//
+// memory_model_verilog_test.dart
+// Tests finite addressed-memory behavioral Verilog equivalence.
+//
+// 2026 November 13
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+
+@TestOn('vm')
+library;
+
+import 'dart:io';
+import 'dart:math';
+
+import 'package:rohd/rohd.dart';
+import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:test/test.dart';
+
+enum _Kind { first, second }
+
+class _EnumWord extends LogicStructure {
+  _EnumWord({String? name})
+      : super([
+          LogicEnum<_Kind>.withMapping({_Kind.first: 0, _Kind.second: 2},
+              width: 2, name: 'kind'),
+          Logic(name: 'value', width: 2)
+        ], name: name ?? 'word');
+
+  @override
+  _EnumWord clone({String? name}) => _EnumWord(name: name ?? this.name);
+}
+
+Future<void> _replay(MemoryModel model, List<Map<String, LogicValue>> cycles,
+    {Map<String, Logic> drivers = const {}}) async {
+  final verilog = generateBehavioralSystemVerilog(model, 'Ram')!;
+  await model.build();
+  final values = {
+    for (final entry in model.inputs.entries)
+      entry.key: LogicValue.ofInt(0, entry.value.width)
+  };
+  final source = StringBuffer('module test;\n')
+    ..writeln([
+      for (final port in model.inputs.entries)
+        'reg [${port.value.width - 1}:0] ${port.key};',
+      for (final port in model.outputs.entries)
+        'wire [${port.value.width - 1}:0] ${port.key};'
+    ].join('\n'))
+    ..writeln('Ram dut(${[
+      ...model.inputs.keys,
+      ...model.outputs.keys
+    ].map((name) => '.$name($name)').join(',')});\ninitial begin\n#1;');
+  for (final (cycle, controls) in cycles.indexed) {
+    values.addAll(controls);
+    for (var phase = 0; phase < 3; phase++) {
+      final inputs = {
+        ...values,
+        'clk': phase == 1 ? controls['clk'] ?? LogicValue.one : LogicValue.zero
+      };
+      var done = false;
+      Simulator.registerAction(Simulator.time + 1, () {
+        for (final entry in inputs.entries) {
+          (drivers[entry.key] ?? model.input(entry.key)).put(entry.value);
+        }
+        done = true;
+      });
+      while (!done) {
+        await Simulator.tick();
+      }
+      for (final input in inputs.entries) {
+        source.writeln('${input.key}='
+            "${input.value.width}'b${MemoryValueCodec.binary(input.value)};");
+      }
+      source.writeln('#1;');
+      for (final output in model.outputs.entries) {
+        source.writeln('if(${output.key} !== '
+            "${output.value.width}'b"
+            '${MemoryValueCodec.binary(output.value.value)}) '
+            '\$fatal(1,"cycle $cycle phase $phase ${output.key}: %b",'
+            '${output.key});');
+      }
+    }
+  }
+  source.writeln(r'$finish; end endmodule');
+  final directory = await Directory.systemTemp.createTemp('hcl_mem_verilog_');
+  try {
+    await File('${directory.path}/test.sv').writeAsString('$verilog\n$source');
+    final compile = await Process.run(
+        'iverilog', ['-g2012', '-s', 'test', '-o', 'test.bin', 'test.sv'],
+        workingDirectory: directory.path);
+    expect(compile.exitCode, 0, reason: '${compile.stdout}\n${compile.stderr}');
+    final run = await Process.run('vvp', ['test.bin'],
+        workingDirectory: directory.path);
+    expect(run.exitCode, 0, reason: '${run.stdout}\n${run.stderr}');
+  } finally {
+    await directory.delete(recursive: true);
+  }
+}
+
+void main() {
+  tearDown(Simulator.reset);
+
+  test('only finite models advertise behavioral Verilog', () {
+    final model = MemoryModel<Logic>(
+        Logic(), Logic(), [DataPortInterface<Logic>(8, 2)], []);
+    expect(generateBehavioralSystemVerilog(model, 'Ram'), isNull);
+    final finite = MemoryModel<Logic>.registerFile(
+        Logic(), Logic(), [DataPortInterface<Logic>(8, 2)], [],
+        numEntries: 3);
+    expect(() => generateBehavioralSystemVerilog(finite, 'invalid name'),
+        throwsArgumentError);
+  });
+
+  for (final policy in RegisterFileReadUnderWrite.values) {
+    test('register-file Verilog four-state replay ${policy.name}', () async {
+      final model = MemoryModel<Logic>.registerFile(
+        Logic(),
+        Logic(),
+        List.generate(2, (_) => MaskedDataPortInterface<Logic>(16, 2)),
+        [DataPortInterface<Logic>(16, 2)],
+        numEntries: 3,
+        resetValues: [
+          LogicValue.ofInt(0x1234, 16),
+          LogicValue.ofString('10xz001100110011'),
+          LogicValue.ofInt(0xabcd, 16)
+        ],
+        resetValueSignals: [null, Logic(width: 16), null],
+        readUnderWrite: policy,
+      );
+      final random = Random(1977);
+      final enables = ['0', '1', 'x', 'z'];
+      final addresses = ['00', '01', '10', '11', '0x', 'z0'];
+      final masks = ['00', '01', '10', '11', 'x1', '1z'];
+      String pick(List<String> choices) =>
+          choices[random.nextInt(choices.length)];
+      await _replay(model, [
+        for (var cycle = 0; cycle < 70; cycle++)
+          {
+            'reset': LogicValue.ofString(cycle == 0 || cycle == 39
+                ? '1'
+                : cycle == 23
+                    ? 'x'
+                    : '0'),
+            'resetValue_1': LogicValue.ofString('10xz001100110011'),
+            for (var port = 0; port < 2; port++) ...{
+              'wr_en_$port': LogicValue.ofString(pick(enables)),
+              'wr_addr_$port': LogicValue.ofString(pick(addresses)),
+              'wr_mask_$port': LogicValue.ofString(pick(masks)),
+              'wr_data_$port': LogicValue.ofString(
+                  cycle.isEven ? '1010zzzz0000xxxx' : '0001001000110100')
+            },
+            'rd_en_0': LogicValue.ofString(pick(enables)),
+            'rd_addr_0': LogicValue.ofString(pick(addresses)),
+            if (cycle == 50) 'clk': LogicValue.x,
+          }
+      ]);
+    });
+  }
+
+  test('register-file Verilog normalizes unpacked enum leaves', () async {
+    final schema = TypedLogicArray<_EnumWord, LogicValue>([2], _EnumWord.new,
+        numUnpackedDimensions: 1);
+    final source = Logic(width: 8);
+    final write = DataPortInterface.typed(schema, 1);
+    write.data <= source;
+    final model = MemoryModel.registerFile(
+        Logic(), Logic(), [write], [DataPortInterface.typed(schema, 1)],
+        numEntries: 1);
+    await _replay(model, [
+      {'reset': LogicValue.one},
+      for (final pattern in ['10110001', '11010010', '01zz10zz', '10x01101'])
+        {
+          'reset': LogicValue.zero,
+          'wr_en_0': LogicValue.one,
+          'wr_data_0': LogicValue.ofString(pattern),
+          'rd_en_0': LogicValue.one
+        }
+    ], drivers: {
+      'wr_data_0': source
+    });
+  });
+
+  test('scalar register-file Verilog clamps unreachable entries', () async {
+    final model = MemoryModel<Logic>.registerFile(Logic(), Logic(),
+        [DataPortInterface<Logic>(1, 1)], [DataPortInterface<Logic>(1, 1)],
+        numEntries: 3);
+    await _replay(model, [
+      {'reset': LogicValue.one},
+      {
+        'reset': LogicValue.zero,
+        'wr_en_0': LogicValue.one,
+        'wr_addr_0': LogicValue.one,
+        'wr_data_0': LogicValue.z,
+        'rd_en_0': LogicValue.one,
+        'rd_addr_0': LogicValue.one,
+      },
+      {'wr_en_0': LogicValue.zero},
+    ]);
+  });
+
+  test('register-file Verilog retains wide data and address bounds', () async {
+    final model = MemoryModel<Logic>.registerFile(Logic(), Logic(),
+        [DataPortInterface<Logic>(80, 80)], [DataPortInterface<Logic>(80, 80)],
+        numEntries: 3);
+    final value = LogicValue.ofString('10xz' * 20);
+    await _replay(model, [
+      {'reset': LogicValue.one},
+      {
+        'reset': LogicValue.zero,
+        'wr_en_0': LogicValue.one,
+        'wr_addr_0': LogicValue.ofInt(2, 80),
+        'wr_data_0': value,
+        'rd_en_0': LogicValue.one,
+        'rd_addr_0': LogicValue.ofInt(2, 80),
+      },
+      {
+        'wr_addr_0': LogicValue.ofBigInt((BigInt.one << 70) + BigInt.two, 80),
+        'wr_data_0': LogicValue.ofInt(0, 80),
+      },
+      {
+        'wr_en_0': LogicValue.zero,
+        'rd_addr_0': LogicValue.ofBigInt((BigInt.one << 70) + BigInt.two, 80),
+      },
+    ]);
+  });
+
+  for (final readFirst in [false, true]) {
+    for (final latency in [1, 3]) {
+      test('synchronous Verilog replay readFirst=$readFirst latency=$latency',
+          () async {
+        final model = MemoryModel<Logic>(
+            Logic(),
+            Logic(),
+            List.generate(2, (_) => MaskedDataPortInterface<Logic>(16, 2)),
+            [SynchronousReadDataPortInterface(16, 2)],
+            asyncReset: false,
+            synchronousDepth: 3,
+            synchronousReadValidity: true,
+            readLatency: latency,
+            readBeforeWrites: readFirst);
+        await _replay(model, [
+          for (var cycle = 0; cycle < 20; cycle++)
+            {
+              'reset': cycle == 0 || cycle == 12
+                  ? LogicValue.one
+                  : cycle == 9
+                      ? LogicValue.x
+                      : LogicValue.zero,
+              for (var port = 0; port < 2; port++) ...{
+                'wr_en_$port': cycle == 7
+                    ? LogicValue.x
+                    : LogicValue.ofInt(cycle % 3 == port ? 1 : 0, 1),
+                'wr_addr_$port': cycle == 8
+                    ? LogicValue.ofString('0x')
+                    : LogicValue.ofInt(cycle % 4, 2),
+                'wr_data_$port': LogicValue.ofString('10xz001111110000'),
+                'wr_mask_$port': LogicValue.ofString(port == 0 ? '01' : '1x'),
+              },
+              'rd_en_0': cycle == 6 ? LogicValue.x : LogicValue.one,
+              'rd_addr_0': LogicValue.ofInt(cycle % 4, 2),
+              if (cycle == 11) 'clk': LogicValue.x,
+            }
+        ]);
+      });
+    }
+  }
+}
