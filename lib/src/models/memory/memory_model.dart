@@ -1222,7 +1222,13 @@ class MemoryModel<T extends Logic> extends Memory<T>
       final address = sample(port.addr);
       final mask =
           port is MaskedDataPortInterface<T> ? sample(port.mask) : null;
-      if (mask != null && mask.isZero) {
+      // A zero mask is not an invalid write. Under setAffectedBitsToX the
+      // write still proceeds, because RTL turns the entry to X when the
+      // enable or address is unknown even if no mask bit is set.
+      if (mask != null &&
+          mask.isZero &&
+          invalidWritePolicy !=
+              MemoryStorageInvalidWritePolicy.setAffectedBitsToX) {
         continue;
       }
       if (!address.isValid) {
