@@ -1151,9 +1151,8 @@ class MemoryModelDescription implements BehavioralModelDescription {
 ''');
           if (invalidWritePolicy !=
               MemoryStorageInvalidWritePolicy.setAffectedBitsToX) {
-            final invalidMask = writeMasked[w]
-                ? '!${readVector('wr_mask_$w', maskWidth, 'scalar_mask')}.is_01()'
-                : 'false';
+            final mask = readVector('wr_mask_$w', maskWidth, 'scalar_mask');
+            final invalidMask = writeMasked[w] ? '!$mask.is_01()' : 'false';
             source.writeln('''
         if(!wr_en_$w.read().is_01() || !write_addr.is_01() || $invalidMask)
           match=bit(sc_dt::SC_LOGIC_0);
