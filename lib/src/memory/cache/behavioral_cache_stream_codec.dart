@@ -91,6 +91,14 @@ String _cacheStreamToJson(
     return _cacheInt(int.tryParse(token), min, max);
   }
 
+  Object cycleNumber() {
+    final token = take();
+    if (!RegExp(r'^(0|[1-9][0-9]*)$').hasMatch(token)) {
+      throw const FormatException('Invalid cache execution cycle.');
+    }
+    return _cacheCycleJsonValue(_cacheCycle(token));
+  }
+
   List<String> storedLine() => [take(), take(), take()];
   List<String>? line() => number(0, 1) == 0 ? null : storedLine();
   String? optionalBits() {
@@ -103,7 +111,7 @@ String _cacheStreamToJson(
   }
   final identity = take();
   final phase = take();
-  final cycle = number(0, _cacheMaxCycle);
+  final cycle = cycleNumber();
   final replacement = [
     for (var i = 0; i < cache.setCount; i++) number(0, cache.waysPerSet - 1)
   ];
@@ -123,7 +131,7 @@ String _cacheStreamToJson(
       take(),
       take(),
       take(),
-      number(0, _cacheMaxCycle),
+      cycleNumber(),
       line(),
     ];
     final cause = number(-1, 1);

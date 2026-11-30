@@ -1109,7 +1109,7 @@ void main() {
     prematureTxn[8] = (prematurePending[3] as int) + 1;
     for (final invalid in [
       '$image extra',
-      image.replaceFirst('RHCL_CACHE_EXEC_V1', 'RHCL_CACHE_EXEC_V2'),
+      image.replaceFirst('RHCL_CACHE_EXEC_V2', 'RHCL_CACHE_EXEC_V3'),
       jsonEncode(badOffers),
       jsonEncode(badTransaction),
       jsonEncode(badVictim),

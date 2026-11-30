@@ -157,6 +157,62 @@ void main() {
     });
   }
 
+  for (final policy in [
+    MemoryStorageInvalidWritePolicy.clearAll,
+    MemoryStorageInvalidWritePolicy.ignore,
+  ]) {
+    test('Verilog matches retained reset and ${policy.name} invalid writes',
+        () async {
+      final model = MemoryModel<Logic>.registerFile(
+        Logic(),
+        Logic(),
+        [DataPortInterface<Logic>(8, 1)],
+        [DataPortInterface<Logic>(8, 1)],
+        numEntries: 2,
+        resetValues: [
+          LogicValue.ofInt(0x10, 8),
+          LogicValue.ofInt(0x20, 8),
+        ],
+        resetPolicy: MemoryModelResetPolicy.retain,
+        invalidWritePolicy: policy,
+        readUnderWrite: RegisterFileReadUnderWrite.writeFirst,
+      );
+      final idle = {
+        'wr_en_0': LogicValue.zero,
+        'wr_addr_0': LogicValue.ofInt(0, 1),
+        'wr_data_0': LogicValue.ofInt(0, 8),
+        'rd_en_0': LogicValue.zero,
+        'rd_addr_0': LogicValue.ofInt(0, 1),
+      };
+      await _replay(model, [
+        {'reset': LogicValue.one, ...idle},
+        {
+          'reset': LogicValue.zero,
+          ...idle,
+          'wr_en_0': LogicValue.one,
+          'wr_data_0': LogicValue.ofInt(0xa5, 8),
+        },
+        {'reset': LogicValue.one, ...idle},
+        {
+          'reset': LogicValue.zero,
+          ...idle,
+          'rd_en_0': LogicValue.one,
+        },
+        {
+          'reset': LogicValue.zero,
+          ...idle,
+          'wr_en_0': LogicValue.one,
+          'wr_addr_0': LogicValue.ofString('x0'),
+        },
+        {
+          'reset': LogicValue.zero,
+          ...idle,
+          'rd_en_0': LogicValue.one,
+        },
+      ]);
+    });
+  }
+
   test('register-file Verilog normalizes unpacked enum leaves', () async {
     final schema = TypedLogicArray<_EnumWord, LogicValue>([2], _EnumWord.new,
         numUnpackedDimensions: 1);

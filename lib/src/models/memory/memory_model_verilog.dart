@@ -14,7 +14,9 @@ import 'package:rohd/src/utilities/sanitizer.dart';
 import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 import 'package:rohd_hcl/src/memory/behavioral/memory_value_codec.dart';
 import 'package:rohd_hcl/src/memory/storage/register_file.dart';
+import 'package:rohd_hcl/src/models/memory/memory_model.dart';
 import 'package:rohd_hcl/src/models/memory/memory_model_systemc.dart';
+import 'package:rohd_hcl/src/models/sparse_memory_storage.dart';
 
 /// Standalone simulation-only Verilog for finite addressed memory models.
 ///
@@ -177,8 +179,13 @@ class MemoryModelVerilog implements BehavioralSystemVerilogModel {
     source.writeln("    if(old_clk === 1'b0 && clk === 1'b1) begin\n"
         "      if(reset !== 1'b0) begin");
     if (rf == null) {
-      source.writeln('        for(integer i=0;i<$count;i=i+1)\n'
-          "          words[i]=reset === 1'b1 ? '0 : 'x;");
+      if (d.resetPolicy == MemoryModelResetPolicy.clear) {
+        source.writeln('        for(integer i=0;i<$count;i=i+1)\n'
+            "          words[i]=reset === 1'b1 ? '0 : 'x;");
+      } else {
+        source.writeln("        if(reset !== 1'b1)\n"
+            "          for(integer i=0;i<$count;i=i+1) words[i]='x;");
+      }
       for (var index = 0; index < d.readMasked.length; index++) {
         source.writeln('''
         for(integer stage=0;stage<${d.readLatency};stage=stage+1) begin
@@ -188,18 +195,23 @@ class MemoryModelVerilog implements BehavioralSystemVerilogModel {
 ''');
       }
     } else {
-      final common = rf.resetValues.first;
-      source.writeln('        for(integer i=0;i<$count;i=i+1)\n'
-          "          words[i]=reset === 1'b1 ? ${literal(common)} : 'x;");
-      for (var index = 0; index < count; index++) {
-        final dynamic =
-            d.dynamicResetValues.isNotEmpty && d.dynamicResetValues[index];
-        if (dynamic || rf.resetValues[index] != common) {
-          final value =
-              dynamic ? 'resetValue_$index' : literal(rf.resetValues[index]);
-          source.writeln('        words[$index]= '
-              "reset === 1'b1 ? $value : 'x;");
+      if (d.resetPolicy == MemoryModelResetPolicy.clear) {
+        final common = rf.resetValues.first;
+        source.writeln('        for(integer i=0;i<$count;i=i+1)\n'
+            "          words[i]=reset === 1'b1 ? ${literal(common)} : 'x;");
+        for (var index = 0; index < count; index++) {
+          final dynamic =
+              d.dynamicResetValues.isNotEmpty && d.dynamicResetValues[index];
+          if (dynamic || rf.resetValues[index] != common) {
+            final value =
+                dynamic ? 'resetValue_$index' : literal(rf.resetValues[index]);
+            source.writeln('        words[$index]= '
+                "reset === 1'b1 ? $value : 'x;");
+          }
         }
+      } else {
+        source.writeln("        if(reset !== 1'b1)\n"
+            "          for(integer i=0;i<$count;i=i+1) words[i]='x;");
       }
     }
     source.writeln('      end else begin');
@@ -218,7 +230,7 @@ class MemoryModelVerilog implements BehavioralSystemVerilogModel {
       sampleReads();
     }
     for (var index = 0; index < d.writeMasked.length; index++) {
-      source.writeln('''
+      final write = '''
         if(wr_en_$index !== 1'b0) begin
           if(\$isunknown(wr_addr_$index)) begin
             for(integer i=0;i<$count;i=i+1)
@@ -228,7 +240,29 @@ class MemoryModelVerilog implements BehavioralSystemVerilogModel {
             apply_write(wr_addr_$index,wr_en_$index,
                 write_data_$index,${mask(index)},${d.writeMasked[index] ? 1 : 0});
         end
+''';
+      if (d.invalidWritePolicy ==
+          MemoryStorageInvalidWritePolicy.setAffectedBitsToX) {
+        source.write(write);
+      } else {
+        final maskActive =
+            d.writeMasked[index] ? "wr_mask_$index !== '0" : "1'b1";
+        final unknownMask =
+            d.writeMasked[index] ? '\$isunknown(wr_mask_$index)' : "1'b0";
+        final invalid = '\$isunknown(wr_en_$index) || '
+            '\$isunknown(wr_addr_$index) || $unknownMask';
+        source.writeln('''
+        if(wr_en_$index !== 1'b0 && $maskActive) begin
+          if($invalid) begin
+            ${d.invalidWritePolicy == MemoryStorageInvalidWritePolicy.clearAll ? "for(integer i=0;i<$count;i=i+1) words[i]='x;" : ''}
+          end else begin
+            if(${inRange('wr_addr_$index')})
+              apply_write(wr_addr_$index,wr_en_$index,
+                  write_data_$index,${mask(index)},${d.writeMasked[index] ? 1 : 0});
+          end
+        end
 ''');
+      }
     }
     if (rf == null) {
       if (!d.readBeforeWrites) {
@@ -258,7 +292,15 @@ class MemoryModelVerilog implements BehavioralSystemVerilogModel {
 ''');
         if (rf.readUnderWrite == RegisterFileReadUnderWrite.writeFirst) {
           for (var write = 0; write < d.writeMasked.length; write++) {
-            source.writeln('    result_$index=(~reset & wr_en_$write & '
+            final invalidWriteGuard =
+                d.invalidWritePolicy ==
+                        MemoryStorageInvalidWritePolicy.setAffectedBitsToX
+                    ? ''
+                    : ' & !\$isunknown(wr_en_$write) '
+                        '& !\$isunknown(wr_addr_$write) '
+                        '${d.writeMasked[write] ? '& !\$isunknown(wr_mask_$write) ' : ''}';
+            source.writeln('    result_$index=(~reset$invalidWriteGuard & '
+                'wr_en_$write & '
                 '(wr_addr_$write == rd_addr_$index) & '
                 "${inRange('rd_addr_$index')}) ? "
                 '${writeValue(write, 'stored_$index')} : result_$index;');

@@ -490,6 +490,21 @@ masks, and simultaneous-write priority remain configurable as before. Disabled
 read enable or an enabled read with an unknown address returns X. This remains a
 simulation-only model, not a new synthesizable memory backend.
 
+Reset clears stored words and applies register-file reset values by default.
+Set `resetPolicy: MemoryModelResetPolicy.retain` to preserve the stored words
+without changing the model's existing reset timing or read/control behavior.
+This is useful for ROM contents or memories whose storage is not reset with the
+surrounding logic.
+
+Invalid writes use `MemoryStorageInvalidWritePolicy.setAffectedBitsToX` by
+default for `SparseMemoryStorage`: only words compatible with an uncertain
+address, and only potentially affected bits, become unknown. Select
+`clearAll` to clear stored contents on an invalid write, or `ignore` to report
+the write without changing storage. These policies also govern direct calls to
+`MemoryStorage.invalidWrite()`. A default `MemoryModel` accepts
+`invalidWritePolicy`; if custom storage is supplied, configure the same policy
+on that storage.
+
 ### Synchronous memory software backing
 
 `synchronousMemoryModelFunctor` selects a finite sparse software backing for

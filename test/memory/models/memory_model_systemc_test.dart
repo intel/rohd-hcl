@@ -135,6 +135,109 @@ void main() {
         throwsUnsupportedError);
   });
 
+  for (final policy in [
+    MemoryStorageInvalidWritePolicy.clearAll,
+    MemoryStorageInvalidWritePolicy.ignore,
+  ]) {
+    test('register-file SystemC supports retained reset and ${policy.name}',
+        timeout: const Timeout(Duration(minutes: 3)), () async {
+      final model = MemoryModel<Logic>.registerFile(
+        Logic(),
+        Logic(),
+        [DataPortInterface<Logic>(8, 1)],
+        [DataPortInterface<Logic>(8, 1)],
+        numEntries: 1,
+        resetValues: [LogicValue.ofInt(0x10, 8)],
+        initialValues: [LogicValue.ofInt(0x33, 8)],
+        resetPolicy: MemoryModelResetPolicy.retain,
+        invalidWritePolicy: policy,
+        readUnderWrite: RegisterFileReadUnderWrite.writeFirst,
+      );
+      final finalRead = policy == MemoryStorageInvalidWritePolicy.clearAll
+          ? 'rd.read().to_string()=="XXXXXXXX"'
+          : 'rd.read().to_string()=="10100101"';
+      await _compileAndRun(model.generateSystemC(className: 'Ram'), '''
+#include "model.h"
+using namespace sc_core;
+using namespace sc_dt;
+int sc_main(int, char**) {
+  sc_report_handler::set_actions(SC_WARNING,SC_DO_NOTHING);
+  sc_signal<sc_logic> clk,reset,we,re,wa,ra;
+  sc_signal<sc_lv<8>> wd,rd;
+  Ram dut("dut");
+  dut.clk(clk); dut.reset(reset); dut.wr_en_0(we); dut.wr_addr_0(wa);
+  dut.wr_data_0(wd); dut.rd_en_0(re); dut.rd_addr_0(ra); dut.rd_data_0(rd);
+  clk=SC_LOGIC_0; reset=SC_LOGIC_0; we=SC_LOGIC_0; re=SC_LOGIC_0;
+  wa=SC_LOGIC_0; ra=SC_LOGIC_0; wd=0;
+  sc_start(1,SC_NS);
+  auto pulse=[&]() {
+    clk=SC_LOGIC_1; sc_start(1,SC_NS);
+    clk=SC_LOGIC_0; sc_start(1,SC_NS);
+  };
+  reset=SC_LOGIC_1; sc_start(1,SC_NS); pulse();
+  reset=SC_LOGIC_0; we=SC_LOGIC_1; wd=0xa5; sc_start(1,SC_NS); pulse();
+  we=SC_LOGIC_0; reset=SC_LOGIC_1; sc_start(1,SC_NS); pulse();
+  reset=SC_LOGIC_0; re=SC_LOGIC_1; sc_start(1,SC_NS);
+  if(rd.read()!=sc_lv<8>(0xa5)) return 1;
+  we=SC_LOGIC_1; wa=SC_LOGIC_X; sc_start(1,SC_NS); pulse();
+  we=SC_LOGIC_0; sc_start(1,SC_NS);
+  return $finalRead ? 0 : 2;
+}
+''');
+    });
+  }
+
+  for (final policy in [
+    MemoryStorageInvalidWritePolicy.clearAll,
+    MemoryStorageInvalidWritePolicy.ignore,
+  ]) {
+    test('synchronous SystemC supports ${policy.name} invalid writes',
+        timeout: const Timeout(Duration(minutes: 3)), () async {
+      final model = MemoryModel<Logic>(
+        Logic(),
+        Logic(),
+        [DataPortInterface<Logic>(8, 1)],
+        [SynchronousReadDataPortInterface(8, 1)],
+        asyncReset: false,
+        synchronousDepth: 1,
+        synchronousReadValidity: true,
+        resetPolicy: MemoryModelResetPolicy.retain,
+        invalidWritePolicy: policy,
+      );
+      final finalRead = policy == MemoryStorageInvalidWritePolicy.clearAll
+          ? 'rd.read().to_string()=="00000000"'
+          : 'rd.read().to_string()=="10100101"';
+      await _compileAndRun(model.generateSystemC(className: 'Ram'), '''
+#include "model.h"
+using namespace sc_core;
+using namespace sc_dt;
+int sc_main(int, char**) {
+  sc_report_handler::set_actions(SC_WARNING,SC_DO_NOTHING);
+  sc_signal<sc_logic> clk,reset,we,wa,re,ra,valid;
+  sc_signal<sc_lv<8>> wd,rd;
+  Ram dut("dut");
+  dut.clk(clk); dut.reset(reset); dut.wr_en_0(we); dut.wr_addr_0(wa);
+  dut.wr_data_0(wd); dut.rd_en_0(re); dut.rd_addr_0(ra);
+  dut.rd_data_0(rd); dut.rd_valid_0(valid);
+  clk=SC_LOGIC_0; reset=SC_LOGIC_0; we=SC_LOGIC_0; re=SC_LOGIC_0;
+  wa=SC_LOGIC_0; ra=SC_LOGIC_0; wd=0;
+  sc_start(1,SC_NS);
+  auto pulse=[&]() {
+    clk=SC_LOGIC_1; sc_start(1,SC_NS);
+    clk=SC_LOGIC_0; sc_start(1,SC_NS);
+  };
+  we=SC_LOGIC_1; wd=0xa5; sc_start(1,SC_NS); pulse();
+  we=SC_LOGIC_0; reset=SC_LOGIC_1; sc_start(1,SC_NS); pulse();
+  reset=SC_LOGIC_0; re=SC_LOGIC_1; sc_start(1,SC_NS); pulse();
+  if(rd.read().to_string()!="10100101") return 1;
+  re=SC_LOGIC_0; we=SC_LOGIC_1; wa=SC_LOGIC_X; sc_start(1,SC_NS); pulse();
+  we=SC_LOGIC_0; re=SC_LOGIC_1; sc_start(1,SC_NS); pulse();
+  return $finalRead ? 0 : 2;
+}
+''');
+    });
+  }
+
   for (final readFirst in [true, false]) {
     test('clocked ${readFirst ? 'read-first' : 'write-first'} SystemC reads',
         timeout: const Timeout(Duration(minutes: 3)), () async {

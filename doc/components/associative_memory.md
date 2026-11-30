@@ -709,8 +709,10 @@ that capability explicitly.
 
 For plain `Logic` payloads with the built-in round-robin policy and backing
 store, `portableExecutionImage` and `restorePortableExecutionImage` exchange
-versioned `RHCL_CACHE_EXEC_V1` JSON images between compatible Dart instances.
-JSON remains the default. Select
+versioned `RHCL_CACHE_EXEC_V2` JSON images between compatible Dart instances;
+restore also accepts legacy V1 images. Cache cycle values larger than
+JavaScript's safe integer range are encoded as decimal strings to preserve
+their exact value. JSON remains the default. Select
 `format: CacheExecutionImageFormat.stream` for `RHCL_CACHE_EXEC_V2`, the
 whitespace-delimited format shared with generated Verilog and SystemC models;
 Dart restore accepts either format.

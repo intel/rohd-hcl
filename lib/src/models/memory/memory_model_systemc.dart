@@ -12,6 +12,7 @@ import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 import 'package:rohd_hcl/src/memory/behavioral/systemc_storage.dart';
 import 'package:rohd_hcl/src/memory/storage/register_file.dart';
 import 'package:rohd_hcl/src/models/memory/memory_model.dart';
+import 'package:rohd_hcl/src/models/sparse_memory_storage.dart';
 
 /// Enum encoding constraints for one packed payload field.
 class MemoryModelEnumConstraint {
@@ -54,6 +55,12 @@ class MemoryModelDescription implements BehavioralModelDescription {
   /// Whether reset asynchronously clears storage.
   final bool asyncReset;
 
+  /// Policy for stored words when reset is asserted.
+  final MemoryModelResetPolicy resetPolicy;
+
+  /// Policy for invalid or uncertain writes.
+  final MemoryStorageInvalidWritePolicy invalidWritePolicy;
+
   /// Whether clocked reads sample storage before writes on the same edge.
   final bool readBeforeWrites;
 
@@ -92,6 +99,9 @@ class MemoryModelDescription implements BehavioralModelDescription {
     required this.asyncReset,
     required List<bool> writeMasked,
     required List<bool> readMasked,
+    this.resetPolicy = MemoryModelResetPolicy.clear,
+    this.invalidWritePolicy =
+        MemoryStorageInvalidWritePolicy.setAffectedBitsToX,
     this.readBeforeWrites = false,
     this.synchronousDepth,
     List<bool>? readValid,
@@ -237,6 +247,7 @@ class MemoryModelDescription implements BehavioralModelDescription {
     final limit = BigInt.from(synchronousDepth!);
     final allAddresses = limit == (BigInt.one << addressWidth);
     final bound = limit.toRadixString(2).padLeft(addressWidth, '0');
+    final maskWidth = dataWidth % 8 == 0 ? dataWidth ~/ 8 : 1;
     source.writeln('''
     auto in_range=[](const address& addr) {
       return ${allAddresses ? 'true' : 'addr.to_string()<"$bound"'};
@@ -265,6 +276,49 @@ class MemoryModelDescription implements BehavioralModelDescription {
       }
 ''');
     for (var i = 0; i < writeMasked.length; i++) {
+      if (invalidWritePolicy !=
+          MemoryStorageInvalidWritePolicy.setAffectedBitsToX) {
+        final invalidMask = writeMasked[i] ? '!w.bytes.is_01() || ' : '';
+        source.writeln('''
+      {
+        const auto& w=data.writes[$i];
+        bool enabled=w.en!=sc_dt::SC_LOGIC_0;
+''');
+        if (writeMasked[i]) {
+          source.writeln('''
+        bool any_mask=false;
+        for(int byte=0;byte<$maskWidth;++byte)
+          if(w.bytes[byte]!=sc_dt::SC_LOGIC_0) any_mask=true;
+        enabled=enabled && any_mask;
+''');
+        }
+        source.writeln('''
+        if(enabled && (!known(w.en) || !w.addr.is_01() || $invalidMask false)) {
+          SC_REPORT_WARNING("MEMORY_INVALID_WRITE", "Uncertain write");
+          ${invalidWritePolicy == MemoryStorageInvalidWritePolicy.clearAll ? 'data.words.clear();' : ''}
+        } else if(enabled && in_range(w.addr)) {
+          word value(sc_dt::SC_LOGIC_X);
+          if(w.en==sc_dt::SC_LOGIC_1) {
+''');
+        if (writeMasked[i]) {
+          source.writeln('''
+            for(int bitIndex=0;bitIndex<$dataWidth;++bitIndex) {
+              const bit select=w.bytes[bitIndex/8];
+              value[bitIndex]=select==sc_dt::SC_LOGIC_1 ? bit(w.data[bitIndex])
+                  : bit(old_words[$i][bitIndex]);
+            }
+''');
+        } else {
+          source.writeln('            value=w.data;');
+        }
+        source.writeln('''
+          }
+          data.words.write(w.addr.to_string(),value);
+        }
+      }
+''');
+        continue;
+      }
       source.writeln('''
       {
         const auto& w=data.writes[$i];
@@ -307,7 +361,7 @@ class MemoryModelDescription implements BehavioralModelDescription {
     }
     source.writeln('''
     } else {
-      data.words.clear();
+      ${resetPolicy == MemoryModelResetPolicy.clear ? 'data.words.clear();' : 'if(data.reset!=sc_dt::SC_LOGIC_1) data.words.clear();'}
       data.missing=word(data.reset==sc_dt::SC_LOGIC_1
           ? sc_dt::SC_LOGIC_0 : sc_dt::SC_LOGIC_X);
       if(data.reset==sc_dt::SC_LOGIC_1) data.resetSeen=true;
@@ -550,13 +604,57 @@ class MemoryModelDescription implements BehavioralModelDescription {
       }
       source.writeln('''
     if(data.reset==sc_dt::SC_LOGIC_1) {
-      data.resetSeen=true; data.words.clear(); return;
+      data.resetSeen=true;
+      ${resetPolicy == MemoryModelResetPolicy.clear ? 'data.words.clear();' : ''}
+      return;
     }
 ''');
       if (readBeforeWrites) {
         _emitClockedReads(source);
       }
       for (var i = 0; i < writeMasked.length; i++) {
+        if (invalidWritePolicy !=
+            MemoryStorageInvalidWritePolicy.setAffectedBitsToX) {
+          final invalidMask = writeMasked[i] ? '!w.bytes.is_01() || ' : '';
+          source.writeln('''
+    {
+      auto w=data.writes[$i];
+      bool enabled=w.en!=sc_dt::SC_LOGIC_0;
+''');
+          if (writeMasked[i]) {
+            source.writeln('''
+      bool any_mask=false;
+      for(int byte=0;byte<$maskWidth;++byte)
+        if(w.bytes[byte]!=sc_dt::SC_LOGIC_0) any_mask=true;
+      enabled=enabled && any_mask;
+''');
+          }
+          source.writeln('''
+      if(enabled && (!known(w.en) || !w.addr.is_01() || $invalidMask false)) {
+        SC_REPORT_WARNING("MEMORY_INVALID_WRITE", "Uncertain write");
+        ${invalidWritePolicy == MemoryStorageInvalidWritePolicy.clearAll ? 'data.words.clear();' : ''}
+      } else if(enabled) {
+''');
+          if (writeMasked[i]) {
+            source.writeln('''
+        bool need_old=false;
+        for(int byte=0;byte<$maskWidth;++byte)
+          if(w.bytes[byte]==sc_dt::SC_LOGIC_0) need_old=true;
+        word result=need_old ? read_word(w.addr) : word(sc_dt::SC_LOGIC_X);
+        for(int byte=0;byte<$maskWidth;++byte) {
+          if(w.bytes[byte]==sc_dt::SC_LOGIC_0) continue;
+          for(int bit=byte*8;bit<(byte+1)*8;++bit)
+            result[bit]=sc_dt::sc_logic(w.data[bit]);
+        }
+        data.words.write(w.addr.to_string(),result);
+''');
+          } else {
+            source.writeln(
+                '        data.words.write(w.addr.to_string(),w.data);');
+          }
+          source.writeln('      }\n    }');
+          continue;
+        }
         source.writeln('''
     {
       auto w=data.writes[$i];
@@ -622,8 +720,14 @@ class MemoryModelDescription implements BehavioralModelDescription {
     }
     source.writeln('  }');
     if (asyncReset) {
-      source.writeln('  void reset_async() { data.words.clear(); '
-          'data.resetSeen=true; changed.notify(sc_core::SC_ZERO_TIME); }');
+      source
+        ..writeln('  void reset_async() {')
+        ..writeln(resetPolicy == MemoryModelResetPolicy.clear
+            ? '    data.words.clear();'
+            : '')
+        ..writeln('    data.resetSeen=true;')
+        ..writeln('    changed.notify(sc_core::SC_ZERO_TIME);')
+        ..writeln('  }');
     }
     if (readLatency == 0) {
       source.writeln('  void read_comb() {');
@@ -945,22 +1049,24 @@ class MemoryModelDescription implements BehavioralModelDescription {
   void tick() {
     if(data.reset==sc_dt::SC_LOGIC_1) {
       data.resetSeen=true;
-      data.words.clear();
 ''');
-    for (var index = 0; index < count; index++) {
-      if (dynamicResetValues.isNotEmpty && dynamicResetValues[index]) {
-        source.writeln('      data.words.write("${address(index)}", '
-            'data.resetValues[$index]);');
-        continue;
+    if (resetPolicy == MemoryModelResetPolicy.clear) {
+      source.writeln('      data.words.clear();');
+      for (var index = 0; index < count; index++) {
+        if (dynamicResetValues.isNotEmpty && dynamicResetValues[index]) {
+          source.writeln('      data.words.write("${address(index)}", '
+              'data.resetValues[$index]);');
+          continue;
+        }
+        final value = config.resetValues[index];
+        source.writeln('      { word resetWord(sc_dt::SC_LOGIC_X);');
+        for (var bit = 0; bit < dataWidth; bit++) {
+          final digit = value[bit].toString(includeWidth: false).toUpperCase();
+          source.writeln("        resetWord[$bit]=sc_dt::sc_logic('$digit');");
+        }
+        source.writeln(
+            '        data.words.write("${address(index)}",resetWord); }');
       }
-      final value = config.resetValues[index];
-      source.writeln('      { word resetWord(sc_dt::SC_LOGIC_X);');
-      for (var bit = 0; bit < dataWidth; bit++) {
-        final digit = value[bit].toString(includeWidth: false).toUpperCase();
-        source.writeln("        resetWord[$bit]=sc_dt::sc_logic('$digit');");
-      }
-      source.writeln(
-          '        data.words.write("${address(index)}",resetWord); }');
     }
     source.writeln('''
     } else if(data.reset!=sc_dt::SC_LOGIC_0) {
@@ -977,8 +1083,28 @@ class MemoryModelDescription implements BehavioralModelDescription {
       source.writeln('''
       {
         const std::string key="${address(index)}";
-        const word old=original.read(key,word(sc_dt::SC_LOGIC_Z));
+        word old=original.read(key,word(sc_dt::SC_LOGIC_Z));
         for(const auto& w:data.writes) {
+''');
+      if (invalidWritePolicy !=
+          MemoryStorageInvalidWritePolicy.setAffectedBitsToX) {
+        source.writeln('''
+          bool enabled=w.en!=sc_dt::SC_LOGIC_0;
+          if(w.masked) {
+            bool any_mask=false;
+            for(int byte=0;byte<$maskWidth;++byte)
+              if(w.bytes[byte]!=sc_dt::SC_LOGIC_0) any_mask=true;
+            enabled=enabled && any_mask;
+          }
+          if(enabled && (!w.en.is_01() || !w.addr.is_01() ||
+              (w.masked && !w.bytes.is_01()))) {
+            SC_REPORT_WARNING("MEMORY_INVALID_WRITE", "Uncertain write");
+            ${invalidWritePolicy == MemoryStorageInvalidWritePolicy.clearAll ? 'old=word(sc_dt::SC_LOGIC_X); data.words.write(key,old);' : ''}
+            continue;
+          }
+''');
+      }
+      source.writeln('''
           bit selected=w.en & equal_address(w.addr,address(key.c_str()));
           if(selected==sc_dt::SC_LOGIC_0) continue;
           word incoming=selected==sc_dt::SC_LOGIC_1
@@ -1023,6 +1149,16 @@ class MemoryModelDescription implements BehavioralModelDescription {
         bit equal=equal_address(addr,write_addr);
         bit match=(~reset.read()) & wr_en_$w.read() & equal & in_range(addr);
 ''');
+          if (invalidWritePolicy !=
+              MemoryStorageInvalidWritePolicy.setAffectedBitsToX) {
+            final invalidMask = writeMasked[w]
+                ? '!${readVector('wr_mask_$w', maskWidth, 'scalar_mask')}.is_01()'
+                : 'false';
+            source.writeln('''
+        if(!wr_en_$w.read().is_01() || !write_addr.is_01() || $invalidMask)
+          match=bit(sc_dt::SC_LOGIC_0);
+''');
+          }
           if (writeMasked[w]) {
             source.writeln('''
         mask bytes=${readVector('wr_mask_$w', maskWidth, 'scalar_mask')};

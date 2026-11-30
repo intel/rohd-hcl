@@ -17,6 +17,7 @@
 
 ### Caches
 
+- `BehavioralCache` now keeps cycle counters in `BigInt` and uses versioned JSON V2 images for exact signed-64-bit cycle values across Dart and JavaScript; V1 images remain readable.
 - `SerializedCache` accepts an optional `backing` store through `CacheBackingPorts` and `CacheBackingLine`. With it, every accepted eviction writes back, and the cache implements the `CacheBackingOperation` read-through and write-allocate extensions. See [the serialized cache](doc/components/associative_memory.md#transactional-cache-composition-contracts).
 - `BehavioralCache` exports behavioral Verilog and four-state or two-state SystemC, with portable execution images shared by Dart, Verilog and SystemC. Generated models start with the backing contents present when the cache was constructed, generated SystemVerilog for an enclosing design uses the behavioral Verilog as the cache's definition, and the cache can be a leaf of a two-state generated SystemC hierarchy.
 - Added `BehavioralCache.serialized`, which reproduces the cycle timing of `SerializedCache` with a backing store, including data-array and backing read latencies, in Dart, behavioral Verilog and SystemC, with snapshots and execution images that continue a transaction in progress across backends. It is compared with the RTL cycle for cycle. See [serialized timing](doc/components/associative_memory.md#serialized-timing).
@@ -24,7 +25,8 @@
 
 ### Behavioral models
 
-- Extended `MemoryModel` with latency-aligned synchronous read validity, a finite synchronous configuration (`synchronousMemoryModelFunctor`), behavioral Verilog for finite register-file and synchronous configurations, two-state SystemC ports, dynamic reset values, optional power-on `initialValues` for register files, and portable sparse storage and execution images.
+- Extended `MemoryModel` with latency-aligned synchronous read validity, configurable clear-or-retain reset behavior, configurable invalid-write handling, a finite synchronous configuration (`synchronousMemoryModelFunctor`), behavioral Verilog for finite register-file and synchronous configurations, two-state SystemC ports, dynamic reset values, optional power-on `initialValues` for register files, and portable sparse storage and execution images.
+- `SparseMemoryStorage` now defaults to marking affected data unknown for invalid writes; `clearAll` and `ignore` policies are available, including for direct `invalidWrite()` calls. Base `MemoryStorage` subclasses retain their clear-all default.
 - Fixed a register-file `MemoryModel` inside a generated design producing a module whose read outputs were undriven; it now emits its behavioral Verilog as the module definition.
 - Added implementation-independent `CsrBlockBinding` and `CsrSoftwareBlock` with frontdoor and selected hardware backdoors, behavioral Verilog for CSR software models, and portable CSR state.
 - Added behavioral Verilog, SystemC and image support for the parallel associative memory. Added the simulation-only `behavioralSynchronousAssociativeMemoryFunctor`, whose `BehavioralSynchronousAssociativeMemory` is backed by the generic `AssociativeSoftwareModel`; that model also exports behavioral Verilog.

@@ -188,6 +188,23 @@ void main() {
     });
   }
 
+  test('preserves signed64 cache cycles in JSON execution images', () async {
+    final rig = _Rig(latency: 2);
+    await rig.initialize();
+    final stream = rig.cache
+        .portableExecutionImage(format: CacheExecutionImageFormat.stream)
+        .trim()
+        .split(RegExp(r'\s+'));
+    stream[3] = '9223372036854775807';
+    rig.cache.restorePortableExecutionImage(stream.join('\n'));
+
+    final json = rig.cache.portableExecutionImage();
+    expect(json, contains('"RHCL_CACHE_EXEC_V2"'));
+    expect(json, contains('"9223372036854775807"'));
+    rig.cache.restorePortableExecutionImage(json);
+    expect(rig.cache.portableExecutionImage(), json);
+  });
+
   for (final (wide, serialized) in [
     (false, false),
     (true, false),

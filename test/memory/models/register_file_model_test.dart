@@ -90,6 +90,128 @@ void main() {
         throwsArgumentError);
   });
 
+  test('retain reset policy preserves general and register-file storage',
+      () async {
+    final address = LogicValue.ofInt(0, 2);
+    final value = LogicValue.ofInt(0x5a, 8);
+
+    final asyncClock = Logic()..put(0);
+    final asyncReset = Logic()..put(0);
+    final asyncRead = DataPortInterface<Logic>(8, 2)
+      ..en.put(1)
+      ..addr.put(0);
+    final asyncModel = MemoryModel<Logic>(
+      asyncClock,
+      asyncReset,
+      [],
+      [asyncRead],
+      resetPolicy: MemoryModelResetPolicy.retain,
+    );
+    await asyncModel.build();
+    asyncModel.storage.setData(address, value);
+    Simulator.registerAction(1, () => asyncReset.put(1));
+    await Simulator.run();
+    expect(asyncModel.storage.getData(address), value);
+    await Simulator.reset();
+
+    final clock = Logic()..put(0);
+    final reset = Logic()..put(0);
+    final read = DataPortInterface<Logic>(8, 2)
+      ..en.put(1)
+      ..addr.put(0);
+    final model = MemoryModel<Logic>.registerFile(
+      clock,
+      reset,
+      [],
+      [read],
+      numEntries: 2,
+      resetValues: [
+        LogicValue.ofInt(0, 8),
+        LogicValue.ofInt(0, 8),
+      ],
+      resetPolicy: MemoryModelResetPolicy.retain,
+    );
+    await model.build();
+    model.storage.setData(address, value);
+    Simulator.registerAction(1, () {
+      reset.put(1);
+      clock.put(1);
+    });
+    await Simulator.run();
+    expect(model.storage.getData(address), value);
+  });
+
+  for (final policy in [
+    MemoryStorageInvalidWritePolicy.clearAll,
+    MemoryStorageInvalidWritePolicy.ignore,
+  ]) {
+    test('MemoryModel applies ${policy.name} invalid-write policy', () async {
+      final clock = Logic()..put(0);
+      final reset = Logic()..put(0);
+      final write = DataPortInterface<Logic>(8, 2)
+        ..en.put(0)
+        ..addr.put(0)
+        ..data.put(0x5a);
+      final read = DataPortInterface<Logic>(8, 2)
+        ..en.put(1)
+        ..addr.put(0);
+      final model = MemoryModel<Logic>(
+        clock,
+        reset,
+        [write],
+        [read],
+        invalidWritePolicy: policy,
+      );
+      await model.build();
+      final address = LogicValue.ofInt(0, 2);
+      final value = LogicValue.ofInt(0xa5, 8);
+      model.storage.setData(address, value);
+
+      Simulator.registerAction(1, () {
+        write
+          ..en.inject(LogicValue.x)
+          ..addr.put(0);
+      });
+      Simulator.registerAction(2, () => clock.put(1));
+      await Simulator.run();
+
+      if (policy == MemoryStorageInvalidWritePolicy.clearAll) {
+        expect(model.storage.isEmpty, isTrue);
+      } else {
+        expect(model.storage.getData(address), value);
+      }
+
+      await Simulator.reset();
+      final syncClock = Logic()..put(0);
+      final syncReset = Logic()..put(0);
+      final syncWrite = DataPortInterface<Logic>(8, 1)
+        ..en.put(0)
+        ..addr.put(0)
+        ..data.put(0);
+      final syncRead = SynchronousReadDataPortInterface(8, 1);
+      final syncModel = MemoryModel<Logic>(
+        syncClock,
+        syncReset,
+        [syncWrite],
+        [syncRead],
+        asyncReset: false,
+        synchronousDepth: 1,
+        synchronousReadValidity: true,
+        invalidWritePolicy: policy,
+      );
+      await syncModel.build();
+      syncModel.storage.setData(LogicValue.ofInt(0, 1), value);
+      Simulator.registerAction(1, () => syncWrite.en.inject(LogicValue.x));
+      Simulator.registerAction(2, () => syncClock.put(1));
+      await Simulator.run();
+      if (policy == MemoryStorageInvalidWritePolicy.clearAll) {
+        expect(syncModel.storage.isEmpty, isTrue);
+      } else {
+        expect(syncModel.storage.getData(LogicValue.ofInt(0, 1)), value);
+      }
+    });
+  }
+
   test('register-file commits in clock-stable phase and ignores clock glitches',
       () async {
     final clk = Logic()..put(0);

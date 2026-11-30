@@ -14,6 +14,15 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 import 'package:rohd_hcl/src/memory/state/stored_value.dart';
 
+/// How a [MemoryModel] treats stored words when reset is asserted.
+enum MemoryModelResetPolicy {
+  /// Clear storage and apply any configured reset values.
+  clear,
+
+  /// Preserve stored words while resetting read and control state.
+  retain,
+}
+
 /// Static configuration for a behavioral model of a [RegisterFile].
 class RegisterFileModelConfiguration {
   /// Number of implemented entries.
@@ -28,8 +37,9 @@ class RegisterFileModelConfiguration {
   /// Power-on contents in entry order, present before the first reset, or
   /// null to leave entries unwritten until reset.
   ///
-  /// Reset still loads [resetValues]. A read-only memory uses the same words
-  /// for both so its contents never depend on reset.
+  /// With [MemoryModelResetPolicy.clear], reset loads [resetValues]. A
+  /// read-only memory uses the same words for both so its contents never
+  /// depend on reset.
   final List<LogicValue>? initialValues;
 
   /// Creates a configuration with one reset value per entry.
@@ -124,6 +134,8 @@ class MemoryModelImage {
   final int _readLatency;
   final int _writePortCount;
   final bool _asyncReset;
+  final MemoryModelResetPolicy _resetPolicy;
+  final MemoryStorageInvalidWritePolicy _invalidWritePolicy;
   final RegisterFileModelConfiguration? _registerFile;
   final List<String> _portShapes;
   final List<Logic> _portSchemas;
@@ -153,6 +165,8 @@ class MemoryModelImage {
     required int readLatency,
     required int writePortCount,
     required bool asyncReset,
+    required MemoryModelResetPolicy resetPolicy,
+    required MemoryStorageInvalidWritePolicy invalidWritePolicy,
     required RegisterFileModelConfiguration? registerFile,
     required List<String> portShapes,
     required List<Logic> portSchemas,
@@ -167,6 +181,8 @@ class MemoryModelImage {
         _readLatency = readLatency,
         _writePortCount = writePortCount,
         _asyncReset = asyncReset,
+        _resetPolicy = resetPolicy,
+        _invalidWritePolicy = invalidWritePolicy,
         _registerFile = registerFile,
         _portShapes = List.unmodifiable(portShapes),
         _portSchemas = List.unmodifiable(portSchemas),
@@ -198,8 +214,15 @@ class MemoryModel<T extends Logic> extends Memory<T>
   /// The memory storage underlying this model.
   late final MemoryStorage storage;
 
-  /// If `true`, a positive edge on reset will reset the memory asynchronously.
+  /// If `true`, reset policy is applied asynchronously on a positive edge.
   final bool asyncReset;
+
+  /// Policy for stored words when reset is asserted. Read and control state
+  /// still resets with either policy.
+  final MemoryModelResetPolicy resetPolicy;
+
+  /// Effective invalid-write policy from the selected storage.
+  late final MemoryStorageInvalidWritePolicy invalidWritePolicy;
 
   final bool _usesDefaultStorage;
 
@@ -248,6 +271,8 @@ class MemoryModel<T extends Logic> extends Memory<T>
       readBeforeWrites: readBeforeWrites,
       synchronousDepth: synchronousDepth,
       registerFile: registerFile,
+      resetPolicy: resetPolicy,
+      invalidWritePolicy: invalidWritePolicy,
       dynamicResetValues: [
         for (final signal in _registerFileResetSignals) signal != null
       ],
@@ -341,6 +366,8 @@ class MemoryModel<T extends Logic> extends Memory<T>
     this.readBeforeWrites = false,
     this.synchronousDepth,
     MemoryStorage? storage,
+    this.resetPolicy = MemoryModelResetPolicy.clear,
+    MemoryStorageInvalidWritePolicy? invalidWritePolicy,
     this.registerFile,
     List<Logic?>? registerFileResetSignals,
     super.name = 'memory_model',
@@ -405,6 +432,8 @@ class MemoryModel<T extends Logic> extends Memory<T>
             addrWidth: addrWidth,
             dataWidth: dataWidth,
             preserveHighImpedance: true,
+            invalidWritePolicy: invalidWritePolicy ??
+                MemoryStorageInvalidWritePolicy.setAffectedBitsToX,
             onInvalidRead: (_, __) => _synchronousDefault,
           )
         : storage ??
@@ -412,7 +441,17 @@ class MemoryModel<T extends Logic> extends Memory<T>
               addrWidth: addrWidth,
               dataWidth: dataWidth,
               preserveHighImpedance: registerFile != null,
+              invalidWritePolicy: invalidWritePolicy ??
+                  MemoryStorageInvalidWritePolicy.setAffectedBitsToX,
             );
+    this.invalidWritePolicy = this.storage.invalidWritePolicy;
+    if (storage != null &&
+        invalidWritePolicy != null &&
+        storage.invalidWritePolicy != invalidWritePolicy) {
+      throw ArgumentError(
+          'MemoryModel and supplied storage invalid-write policies '
+          'must match.');
+    }
     final initialValues = registerFile?.initialValues;
     if (initialValues != null) {
       for (var index = 0; index < initialValues.length; index++) {
@@ -430,7 +469,8 @@ class MemoryModel<T extends Logic> extends Memory<T>
   ///
   /// Reset values are static and given per entry. A null list resets to zero.
   /// [resetValueSignals] optionally overrides entries with sampled signals;
-  /// null entries use the corresponding static reset value.
+  /// null entries use the corresponding static reset value. [resetPolicy]
+  /// defaults to clearing and reinitializing entries on reset.
   /// Reads default to [RegisterFileReadUnderWrite.readFirst].
   MemoryModel.registerFile(
     Logic clk,
@@ -443,6 +483,8 @@ class MemoryModel<T extends Logic> extends Memory<T>
     RegisterFileReadUnderWrite readUnderWrite =
         RegisterFileReadUnderWrite.readFirst,
     List<LogicValue>? initialValues,
+    MemoryModelResetPolicy resetPolicy = MemoryModelResetPolicy.clear,
+    MemoryStorageInvalidWritePolicy? invalidWritePolicy,
     String name = 'memory_model',
     bool reserveName = false,
     bool reserveDefinitionName = false,
@@ -454,6 +496,8 @@ class MemoryModel<T extends Logic> extends Memory<T>
           readPorts,
           readLatency: 0,
           asyncReset: false,
+          resetPolicy: resetPolicy,
+          invalidWritePolicy: invalidWritePolicy,
           registerFile: RegisterFileModelConfiguration(
             numEntries: numEntries,
             readUnderWrite: readUnderWrite,
@@ -500,15 +544,17 @@ class MemoryModel<T extends Logic> extends Memory<T>
         LogicValue sample(Logic signal) =>
             derivedClock ? signal.value : signal.previousValue!;
         if (sample(reset) == LogicValue.one) {
-          storage.reset();
-          for (var index = 0; index < config.numEntries; index++) {
-            if (BigInt.from(index) < BigInt.one << addrWidth) {
-              final dynamicReset = _registerFileResetSignals[index];
-              storage.setData(
-                  LogicValue.ofInt(index, addrWidth),
-                  dynamicReset == null
-                      ? config.resetValues[index]
-                      : sample(dynamicReset));
+          if (resetPolicy == MemoryModelResetPolicy.clear) {
+            storage.reset();
+            for (var index = 0; index < config.numEntries; index++) {
+              if (BigInt.from(index) < BigInt.one << addrWidth) {
+                final dynamicReset = _registerFileResetSignals[index];
+                storage.setData(
+                    LogicValue.ofInt(index, addrWidth),
+                    dynamicReset == null
+                        ? config.resetValues[index]
+                        : sample(dynamicReset));
+              }
             }
           }
         } else if (sample(reset) != LogicValue.zero) {
@@ -517,6 +563,53 @@ class MemoryModel<T extends Logic> extends Memory<T>
               storage.setData(LogicValue.ofInt(index, addrWidth),
                   LogicValue.filled(dataWidth, LogicValue.x));
             }
+          }
+        } else if (invalidWritePolicy !=
+            MemoryStorageInvalidWritePolicy.setAffectedBitsToX) {
+          final oldValues = [
+            for (var index = 0; index < config.numEntries; index++)
+              storage.getData(LogicValue.ofInt(index, addrWidth)) ??
+                  LogicValue.filled(dataWidth, LogicValue.z),
+          ];
+          for (final port in wrPorts) {
+            final enable = sample(port.en);
+            if (enable == LogicValue.zero) {
+              continue;
+            }
+            final pattern = sample(port.addr);
+            final mask =
+                port is MaskedDataPortInterface<T> ? sample(port.mask) : null;
+            if (mask != null && mask.isZero) {
+              continue;
+            }
+            if (!enable.isValid ||
+                !pattern.isValid ||
+                (mask != null && !mask.isValid)) {
+              storage.invalidWrite();
+              if (invalidWritePolicy ==
+                  MemoryStorageInvalidWritePolicy.clearAll) {
+                oldValues.fillRange(0, oldValues.length,
+                    LogicValue.filled(dataWidth, LogicValue.x));
+              }
+              continue;
+            }
+            if (pattern.toBigInt() >= BigInt.from(config.numEntries)) {
+              continue;
+            }
+            final index = pattern.toBigInt().toInt();
+            final address = LogicValue.ofInt(index, addrWidth);
+            final data = sample(port.data);
+            final result = [
+              if (mask == null)
+                data
+              else
+                for (var byte = 0; byte < mask.width; byte++)
+                  if (mask[byte] == LogicValue.one)
+                    data.getRange(byte * 8, (byte + 1) * 8)
+                  else
+                    oldValues[index].getRange(byte * 8, (byte + 1) * 8)
+            ].rconcat();
+            storage.setData(address, result);
           }
         } else {
           for (var index = 0; index < config.numEntries; index++) {
@@ -617,12 +710,26 @@ class MemoryModel<T extends Logic> extends Memory<T>
               ? LogicValue.one
               : address < LogicValue.ofInt(registerFile!.numEntries, addrWidth);
       for (final write in wrPorts) {
+        final writeEnable = write.en.value;
+        final writeAddress = write.addr.value;
+        final mask = write is MaskedDataPortInterface<T>
+            ? write.mask.value
+            : null;
+        if (invalidWritePolicy !=
+                MemoryStorageInvalidWritePolicy.setAffectedBitsToX &&
+            writeEnable != LogicValue.zero &&
+            mask?.isZero != true &&
+            (!writeEnable.isValid ||
+                !writeAddress.isValid ||
+                (mask != null && !mask.isValid))) {
+          continue;
+        }
         final writeData = _rawValue(write.data);
-        final value = write is MaskedDataPortInterface<T>
+        final value = mask != null
             ? [
-                for (var byte = 0; byte < write.mask.width; byte++)
+                for (var byte = 0; byte < mask.width; byte++)
                   selectLogicValue(
-                    write.mask.value[byte],
+                    mask[byte],
                     writeData.getRange(byte * 8, (byte + 1) * 8),
                     stored.getRange(byte * 8, (byte + 1) * 8),
                   ),
@@ -630,8 +737,8 @@ class MemoryModel<T extends Logic> extends Memory<T>
             : writeData;
         result = selectLogicValue(
           ~reset.value &
-              write.en.value &
-              storedValuesEqual(write.addr.value, address) &
+              writeEnable &
+              storedValuesEqual(writeAddress, address) &
               inRange,
           value,
           result,
@@ -655,7 +762,9 @@ class MemoryModel<T extends Logic> extends Memory<T>
     }
     if (asyncReset) {
       reset.posedge.listen((event) {
-        storage.reset();
+        if (resetPolicy == MemoryModelResetPolicy.clear) {
+          storage.reset();
+        }
       });
     }
 
@@ -681,7 +790,9 @@ class MemoryModel<T extends Logic> extends Memory<T>
         }
       }
       if (reset.previousValue == LogicValue.one) {
-        storage.reset();
+        if (resetPolicy == MemoryModelResetPolicy.clear) {
+          storage.reset();
+        }
         return;
       }
       if (readBeforeWrites) {
@@ -712,12 +823,23 @@ class MemoryModel<T extends Logic> extends Memory<T>
                             ? LogicValue.zero
                             : LogicValue.one)
                 ].rconcat();
-          storage.writeUncertainAddress(address, affectedBits);
+          if (invalidWritePolicy ==
+              MemoryStorageInvalidWritePolicy.setAffectedBitsToX) {
+            storage.writeUncertainAddress(address, affectedBits);
+          } else {
+            storage.invalidWrite();
+          }
           continue;
         }
 
         if (!enable.isValid || (mask != null && !mask.isValid)) {
-          storage.onInvalidWrite();
+          if (invalidWritePolicy ==
+              MemoryStorageInvalidWritePolicy.setAffectedBitsToX) {
+            storage.onInvalidWrite();
+          } else {
+            storage.invalidWrite();
+            continue;
+          }
         }
         if (mask == null) {
           storage.writeData(
@@ -917,7 +1039,10 @@ class MemoryModel<T extends Logic> extends Memory<T>
             }
           }
         } else {
-          storage.reset();
+          if (resetPolicy == MemoryModelResetPolicy.clear ||
+              rst != LogicValue.one) {
+            storage.reset();
+          }
           _synchronousDefault = LogicValue.filled(dataWidth,
               rst == LogicValue.one ? LogicValue.zero : LogicValue.x);
         }
@@ -1028,6 +1153,17 @@ class MemoryModel<T extends Logic> extends Memory<T>
     for (final (index, port) in wrPorts.indexed) {
       final history = histories.isEmpty ? null : histories[index];
       if (history != null && history.isNotEmpty) {
+        if (invalidWritePolicy !=
+                MemoryStorageInvalidWritePolicy.setAffectedBitsToX &&
+            history.any((write) =>
+                write.enable != LogicValue.zero &&
+                write.mask?.isZero != true &&
+                (!write.enable.isValid ||
+                    !write.address.isValid ||
+                    (write.mask != null && !write.mask!.isValid)))) {
+          storage.invalidWrite();
+          continue;
+        }
         final candidates = {
           for (final write in history)
             if (write.address.isValid &&
@@ -1047,6 +1183,11 @@ class MemoryModel<T extends Logic> extends Memory<T>
                     history, LogicValue.ofInt(sentinel, addrWidth)) !=
                 LogicValue.zero;
         if (affectsOtherWords) {
+          if (invalidWritePolicy !=
+              MemoryStorageInvalidWritePolicy.setAffectedBitsToX) {
+            storage.invalidWrite();
+            continue;
+          }
           storage.writeUncertainAddress(
               LogicValue.filled(addrWidth, LogicValue.x),
               LogicValue.filled(dataWidth, LogicValue.one));
@@ -1080,14 +1221,30 @@ class MemoryModel<T extends Logic> extends Memory<T>
         continue;
       }
       final address = sample(port.addr);
+      final mask =
+          port is MaskedDataPortInterface<T> ? sample(port.mask) : null;
+      if (mask != null && mask.isZero) {
+        continue;
+      }
       if (!address.isValid) {
         // ROHD equality returns X for every entry when the address is invalid.
-        storage.writeUncertainAddress(
-            LogicValue.filled(addrWidth, LogicValue.x),
-            LogicValue.filled(dataWidth, LogicValue.one));
+        if (invalidWritePolicy ==
+            MemoryStorageInvalidWritePolicy.setAffectedBitsToX) {
+          storage.writeUncertainAddress(
+              LogicValue.filled(addrWidth, LogicValue.x),
+              LogicValue.filled(dataWidth, LogicValue.one));
+        } else {
+          storage.invalidWrite();
+        }
         continue;
       }
       if (address.toBigInt() >= BigInt.from(synchronousDepth!)) {
+        continue;
+      }
+      if (invalidWritePolicy !=
+              MemoryStorageInvalidWritePolicy.setAffectedBitsToX &&
+          (!enable.isValid || (mask != null && !mask.isValid))) {
+        storage.invalidWrite();
         continue;
       }
       final old = oldValues[address]!;
@@ -1098,9 +1255,7 @@ class MemoryModel<T extends Logic> extends Memory<T>
                   enable,
                   address,
                   sample(port.data),
-                  port is MaskedDataPortInterface<T>
-                      ? sample(port.mask)
-                      : null),
+                  mask),
               old);
       storage.setData(address, value);
     }
@@ -1190,6 +1345,8 @@ class MemoryModel<T extends Logic> extends Memory<T>
         readLatency: readLatency,
         writePortCount: wrPorts.length,
         asyncReset: asyncReset,
+        resetPolicy: resetPolicy,
+        invalidWritePolicy: invalidWritePolicy,
         registerFile: registerFile,
         portShapes: _portShapes,
         portSchemas: [
@@ -1230,6 +1387,8 @@ class MemoryModel<T extends Logic> extends Memory<T>
         image._readLatency != readLatency ||
         image._writePortCount != wrPorts.length ||
         image._asyncReset != asyncReset ||
+        image._resetPolicy != resetPolicy ||
+        image._invalidWritePolicy != invalidWritePolicy ||
         !_sameRegisterFile(image._registerFile) ||
         image._readOutputs.length != rdPorts.length ||
         !_samePortShapes(image._portShapes) ||

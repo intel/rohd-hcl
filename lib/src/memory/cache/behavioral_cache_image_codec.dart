@@ -9,7 +9,13 @@
 
 part of 'behavioral_cache.dart';
 
-const _cacheImageVersion = 'RHCL_CACHE_EXEC_V1';
+const _cacheImageVersion = 'RHCL_CACHE_EXEC_V2';
+const _legacyCacheImageVersion = 'RHCL_CACHE_EXEC_V1';
+final _cacheMaxSafeInteger = BigInt.from(0x1fffffffffffff);
+
+Object _cacheCycleJsonValue(BigInt cycle) => cycle <= _cacheMaxSafeInteger
+    ? cycle.toInt()
+    : cycle.toString();
 
 BehavioralCacheRoundRobin _portableCachePolicy(
     BehavioralCache<Logic, Logic, Logic, Logic> cache) {
@@ -45,7 +51,7 @@ String _encodeCacheImage(BehavioralCache<Logic, Logic, Logic, Logic> cache) {
     _cacheImageVersion,
     image._configuration,
     MemoryValueCodec.binary(cache.input('clk').value),
-    image._cycle,
+    _cacheCycleJsonValue(image._cycle),
     replacement,
     [
       for (final set in image._lines)
@@ -62,7 +68,7 @@ String _encodeCacheImage(BehavioralCache<Logic, Logic, Logic, Logic> cache) {
           MemoryValueCodec.binary(txn.mask),
           MemoryValueCodec.binary(txn.metadata),
           MemoryValueCodec.binary(txn.context),
-          txn.eligibleCycle,
+          _cacheCycleJsonValue(txn.eligibleCycle),
           _encodeCacheLine(txn.eviction),
           txn.evictionCause,
           if (txn.pending case final pending?)
@@ -118,6 +124,22 @@ int _cacheInt(Object? value, int min, int max) {
   return value;
 }
 
+BigInt _cacheCycle(Object? value) {
+  final BigInt? cycle;
+  if (value is int) {
+    cycle = BigInt.from(value);
+  } else if (value is String &&
+      RegExp(r'^(0|[1-9][0-9]*)$').hasMatch(value)) {
+    cycle = BigInt.tryParse(value);
+  } else {
+    cycle = null;
+  }
+  if (cycle == null || cycle < BigInt.zero || cycle > _cacheMaxCycle) {
+    throw const FormatException('Invalid cache image cycle.');
+  }
+  return cycle;
+}
+
 BigInt _cacheAddress(Object? value, int width) {
   if (value is! String ||
       value.length > (width + 3) ~/ 4 ||
@@ -156,7 +178,8 @@ void _decodeCacheImage(
   final policy = _portableCachePolicy(cache);
   final serialized = cache.timing == BehavioralCacheTiming.serialized;
   final root = _cacheArray(jsonDecode(text), serialized ? 10 : 9);
-  if (root[0] != _cacheImageVersion ||
+  if ((root[0] != _cacheImageVersion &&
+          root[0] != _legacyCacheImageVersion) ||
       root[1] != cache._configuration ||
       (root[2] != '0' && root[2] != '1')) {
     throw const FormatException('Invalid cache execution image header.');
@@ -164,7 +187,7 @@ void _decodeCacheImage(
   if (root[2] != MemoryValueCodec.binary(cache.input('clk').value)) {
     throw StateError('Cache execution image clock phase does not match.');
   }
-  final cycle = _cacheInt(root[3], 0, _cacheMaxCycle);
+  final cycle = _cacheCycle(root[3]);
   final replacement = [
     for (final value in _cacheArray(root[4], cache.setCount))
       _cacheInt(value, 0, cache.waysPerSet - 1),
@@ -211,7 +234,7 @@ void _decodeCacheImage(
       mask: _cacheBits(fields[5], request.writeMask.width),
       metadata: _cacheBits(fields[6], backing.metadataWidth),
       context: _cacheBits(fields[7], request.context.width),
-      eligibleCycle: _cacheInt(fields[8], 0, _cacheMaxCycle),
+      eligibleCycle: _cacheCycle(fields[8]),
     )
       ..eviction = _decodeCacheLine(fields[9], backing)
       ..evictionCause = fields[10] == null ? null : _cacheInt(fields[10], 0, 1);

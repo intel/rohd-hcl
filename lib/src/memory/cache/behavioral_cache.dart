@@ -27,7 +27,7 @@ part 'behavioral_cache_image_codec.dart';
 part 'behavioral_cache_serialized.dart';
 part 'behavioral_cache_stream_codec.dart';
 
-const _cacheMaxCycle = 0x7fffffffffffffff;
+final _cacheMaxCycle = BigInt.parse('9223372036854775807');
 
 /// Portable whole-cache image representations.
 @experimental
@@ -389,7 +389,7 @@ class _Transaction {
   final LogicValue mask;
   final LogicValue metadata;
   final LogicValue context;
-  final int eligibleCycle;
+  final BigInt eligibleCycle;
   _Line? eviction;
   int? evictionCause;
   _PendingCommit? pending;
@@ -453,7 +453,7 @@ class BehavioralCacheImage {
   final List<List<_Line?>> _lines;
   final List<_Transaction> _transactions;
   final List<List<int>> _evictionOffers;
-  final int _cycle;
+  final BigInt _cycle;
   final List<Object?>? _serializedRegisters;
 
   /// Backing state at the same model boundary.
@@ -470,7 +470,7 @@ class BehavioralCacheImage {
     required List<List<_Line?>> lines,
     required List<_Transaction> transactions,
     required List<List<int>> evictionOffers,
-    required int cycle,
+    required BigInt cycle,
     required this.backing,
     List<Object?>? serializedRegisters,
   })  : _configuration = configuration,
@@ -578,7 +578,7 @@ class BehavioralCache<T extends Logic, M extends Logic, C extends Logic,
   late final List<_Transaction> _transactions;
   late final List<List<_Transaction>> _evictionOffers;
   late final void Function() _refresh;
-  int _cycle = 0;
+  BigInt _cycle = BigInt.zero;
 
   List<Logic> get _portSchemas => [
         for (final port in ports) ...[
@@ -1064,14 +1064,14 @@ class BehavioralCache<T extends Logic, M extends Logic, C extends Logic,
           ways.fillRange(0, ways.length, null);
         }
         this.replacement.reset();
-        _cycle = 0;
+        _cycle = BigInt.zero;
         refresh();
         return;
       }
       if (_cycle == _cacheMaxCycle) {
         throw StateError('Behavioral cache cycle counter overflow.');
       }
-      _cycle++;
+      _cycle += BigInt.one;
       for (final (index, port) in localPorts.indexed) {
         final responseValid = port.responses.valid.previousValue!;
         final responseReady = port.responses.ready.previousValue!;
@@ -1115,7 +1115,7 @@ class BehavioralCache<T extends Logic, M extends Logic, C extends Logic,
           throw StateError('Behavioral cache requires known operation, address '
               'and token at request acceptance.');
         }
-        if (_cycle > _cacheMaxCycle - operationLatency) {
+        if (_cycle > _cacheMaxCycle - BigInt.from(operationLatency)) {
           throw StateError('Behavioral cache operation eligibility overflow.');
         }
         transactions.add(_Transaction(
@@ -1128,7 +1128,7 @@ class BehavioralCache<T extends Logic, M extends Logic, C extends Logic,
           mask: bits(input.writeMask, previous: true),
           metadata: bits(input.lineMetadata, previous: true),
           context: bits(input.context, previous: true),
-          eligibleCycle: _cycle + operationLatency,
+          eligibleCycle: _cycle + BigInt.from(operationLatency),
         ));
       }
       var begun = 0;

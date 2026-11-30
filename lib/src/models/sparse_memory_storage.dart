@@ -31,6 +31,18 @@ class UncertainMemoryWrite {
       {required this.address, required this.affectedBits});
 }
 
+/// How storage handles a write with an unknown address or control.
+enum MemoryStorageInvalidWritePolicy {
+  /// Make potentially affected data bits unknown.
+  setAffectedBitsToX,
+
+  /// Clear all stored data.
+  clearAll,
+
+  /// Report the invalid write without changing stored data.
+  ignore,
+}
+
 /// Storage capable of preserving uncertain-address writes in state images.
 abstract interface class SymbolicMemoryStorage {
   /// Stable identity of the address mapping used by symbolic writes.
@@ -106,6 +118,9 @@ abstract class MemoryStorage {
   /// Whether address alignment was supplied by the caller.
   final bool hasCustomAddressAlignment;
 
+  /// Policy used by [invalidWrite] and uncertain-address writes.
+  final MemoryStorageInvalidWritePolicy invalidWritePolicy;
+
   /// Default behavior for [alignAddress].
   static LogicValue _defaultAlignAddress(LogicValue addr) => addr;
 
@@ -121,6 +136,7 @@ abstract class MemoryStorage {
   MemoryStorage({
     required this.addrWidth,
     required this.dataWidth,
+    this.invalidWritePolicy = MemoryStorageInvalidWritePolicy.clearAll,
     void Function()? onInvalidWrite = _defaultOnInvalidWrite,
     LogicValue Function(LogicValue addr, int dataWidth)? onInvalidRead,
     LogicValue Function(LogicValue addr)? alignAddress,
@@ -319,10 +335,20 @@ abstract class MemoryStorage {
   void reset();
 
   /// Triggers behavior associated with an invalid write, including calling
-  /// [onInvalidWrite] and [reset]ting all of memory.
+  /// [onInvalidWrite]. Its effect is controlled by [invalidWritePolicy].
   void invalidWrite() {
-    onInvalidWrite();
-    reset();
+    switch (invalidWritePolicy) {
+      case MemoryStorageInvalidWritePolicy.setAffectedBitsToX:
+        writeUncertainAddress(
+          LogicValue.filled(addrWidth, LogicValue.x),
+          LogicValue.filled(dataWidth, LogicValue.one),
+        );
+      case MemoryStorageInvalidWritePolicy.clearAll:
+        onInvalidWrite();
+        reset();
+      case MemoryStorageInvalidWritePolicy.ignore:
+        onInvalidWrite();
+    }
   }
 
   /// Performs some validation on a write, aligns the address with
@@ -385,6 +411,8 @@ class SparseMemoryStorage extends MemoryStorage
   SparseMemoryStorage({
     required super.addrWidth,
     required super.dataWidth,
+    super.invalidWritePolicy =
+        MemoryStorageInvalidWritePolicy.setAffectedBitsToX,
     super.alignAddress,
     super.onInvalidRead,
     super.onInvalidWrite,
@@ -486,10 +514,18 @@ class SparseMemoryStorage extends MemoryStorage
 
   @override
   void writeUncertainAddress(LogicValue address, LogicValue affectedBits) {
-    final write =
-        UncertainMemoryWrite(address: address, affectedBits: affectedBits);
-    loadSymbolicState({}, [write]);
-    onInvalidWrite();
+    switch (invalidWritePolicy) {
+      case MemoryStorageInvalidWritePolicy.setAffectedBitsToX:
+        final write =
+            UncertainMemoryWrite(address: address, affectedBits: affectedBits);
+        loadSymbolicState({}, [write]);
+        onInvalidWrite();
+      case MemoryStorageInvalidWritePolicy.clearAll:
+        onInvalidWrite();
+        reset();
+      case MemoryStorageInvalidWritePolicy.ignore:
+        onInvalidWrite();
+    }
   }
 
   @override
