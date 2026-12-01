@@ -7,51 +7,8 @@
 // 2026 August 1
 // Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
-import 'dart:math';
-
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-
-/// Generates the number of tokens supplied to a bucket in the current cycle.
-///
-/// The returned logic must be `tokenWidth` bits wide. Stateful policies may
-/// use `accepted` for transfer-gated state updates, but their current output
-/// must not combinationally depend on `accepted`. The bucket saturates the
-/// resulting balance to its configured capacity.
-typedef TokenBucketRefillGenerator = Logic Function(
-    {required Logic tokens,
-    required Logic accepted,
-    required Logic clk,
-    required Logic reset,
-    required int tokenWidth,
-    required String name});
-
-/// Creates a periodically refilled token-supply policy.
-TokenBucketRefillGenerator periodicTokenBucketRefillGenerator(
-        {required int refillAmount, required int refillPeriod}) =>
-    (
-        {required tokens,
-        required accepted,
-        required clk,
-        required reset,
-        required tokenWidth,
-        required name}) {
-      final timerWidth = max(1, refillPeriod.log2Ceil);
-      final timer = Logic(name: '${name}_refill_timer', width: timerWidth);
-      final refillDue = timer.eq(refillPeriod - 1).named('${name}_refill_due');
-      Sequential(clk, reset: reset, resetValues: {
-        timer: 0
-      }, [
-        If(refillDue,
-            then: [timer < 0],
-            orElse: [timer < timer + Const(1, width: timerWidth)])
-      ]);
-      return mux(
-        refillDue,
-        Logic.from(Const(refillAmount, width: tokenWidth)),
-        Logic.from(Const(0, width: tokenWidth)),
-      ).named('${name}_refill');
-    };
 
 /// Gates a typed ready/valid channel with a periodically refilled token bucket.
 ///
@@ -59,6 +16,9 @@ TokenBucketRefillGenerator periodicTokenBucketRefillGenerator(
 /// tokens supplied by `refillGenerator` on that same edge. The component does
 /// not retain payloads, so its downstream offer has the same contract as its
 /// upstream offer.
+///
+/// The token accounting is a [TokenBucket]; this shell gates the channel's
+/// transfer on that bucket's spend condition.
 /// {@category Flow Control}
 class ReadyValidTokenBucket<LogicType extends Logic> extends Module {
   /// Maximum stored tokens.
@@ -103,22 +63,6 @@ class ReadyValidTokenBucket<LogicType extends Logic> extends Module {
             definitionName: 'ReadyValidTokenBucket_C${capacity}_R'
                 '${refillAmount}_P${refillPeriod}_${upstream.data.name}',
             name: name) {
-    if (capacity < 1) {
-      throw ArgumentError.value(capacity, 'capacity', 'Must be at least one.');
-    }
-    if (refillAmount < 1 || refillAmount > capacity) {
-      throw ArgumentError.value(
-          refillAmount, 'refillAmount', 'Must be between one and capacity.');
-    }
-    if (refillPeriod < 1) {
-      throw ArgumentError.value(
-          refillPeriod, 'refillPeriod', 'Must be at least one cycle.');
-    }
-    if (this.initialTokens < 0 || this.initialTokens > capacity) {
-      throw ArgumentError.value(this.initialTokens, 'initialTokens',
-          'Must be between zero and capacity.');
-    }
-
     upstream.requireProviderComposableWith(ReadyValidContract.validThenReady,
         consumerName: '$name upstream');
     downstream.requireConsumerComposableWith(ReadyValidContract.readyAndValid,
@@ -132,59 +76,28 @@ class ReadyValidTokenBucket<LogicType extends Logic> extends Module {
     this.downstream = addPairInterface(downstream, PairRole.provider,
         uniquify: (original) => 'downstream_$original');
 
-    final tokenWidth = (capacity + 1).log2Ceil;
-    final tokenRegister = Logic(name: '${name}_tokens', width: tokenWidth);
-    final accepted = Logic(name: '${name}_accepted');
-    final effectiveRefillGenerator = refillGenerator ??
-        periodicTokenBucketRefillGenerator(
-            refillAmount: refillAmount, refillPeriod: refillPeriod);
-    final refill = effectiveRefillGenerator(
-            tokens: tokenRegister,
-            accepted: accepted,
-            clk: localClk,
-            reset: localReset,
-            tokenWidth: tokenWidth,
-            name: name)
-        .named('${name}_refill');
-    if (refill.width != tokenWidth) {
-      throw ArgumentError.value(refillGenerator, 'refillGenerator',
-          'Must produce a $tokenWidth-bit token supply.');
-    }
-    final calculationWidth = max(tokenWidth, localCost.width) + 1;
-    final refilledWide = (tokenRegister.zeroExtend(calculationWidth) +
-            refill.zeroExtend(calculationWidth))
-        .named('${name}_refilled_wide');
-    final refilledTokens = mux(
-            refilledWide.lt(Const(capacity + 1, width: calculationWidth)),
-            refilledWide.getRange(0, tokenWidth),
-            Const(capacity, width: tokenWidth))
-        .named('${name}_refilled_tokens');
-    final availableTokens = refilledTokens;
-    final hasTokens = (~availableTokens
-            .zeroExtend(calculationWidth)
-            .lt(localCost.zeroExtend(calculationWidth)))
-        .named('${name}_has_tokens');
-    accepted <= this.upstream.valid & this.downstream.ready & hasTokens;
+    final spend = Logic(name: '${name}_spend');
+    final core = TokenBucket(
+        clk: localClk,
+        reset: localReset,
+        spend: spend,
+        cost: localCost,
+        capacity: capacity,
+        refillAmount: refillAmount,
+        refillPeriod: refillPeriod,
+        initialTokens: this.initialTokens,
+        refillGenerator: refillGenerator,
+        name: '${name}_core');
 
-    final tokenOutput = addOutput('tokens', width: tokenWidth);
-    final rateLimitedOutput = addOutput('rateLimited');
-    tokenOutput <= tokenRegister;
-    rateLimitedOutput <= this.upstream.valid & ~hasTokens;
-    this.downstream.valid <= this.upstream.valid & hasTokens;
+    // The payload is not retained, so one spend is both the upstream and the
+    // downstream transfer and each handshake also depends on the opposite
+    // boundary. Neither side is a plain ingress or egress of the core.
+    spend <= this.upstream.valid & this.downstream.ready;
+    this.downstream.valid <= this.upstream.valid & core.canSpend;
     this.downstream.data <= this.upstream.data;
-    this.upstream.ready <= this.downstream.ready & hasTokens;
+    this.upstream.ready <= this.downstream.ready & core.canSpend;
 
-    Sequential(localClk, reset: localReset, resetValues: {
-      tokenRegister: this.initialTokens
-    }, [
-      If(accepted, then: [
-        tokenRegister <
-            (refilledTokens.zeroExtend(calculationWidth) -
-                    localCost.zeroExtend(calculationWidth))
-                .getRange(0, tokenWidth)
-      ], orElse: [
-        tokenRegister < refilledTokens
-      ])
-    ]);
+    addOutput('tokens', width: core.tokens.width) <= core.tokens;
+    addOutput('rateLimited') <= this.upstream.valid & ~core.canSpend;
   }
 }
