@@ -66,7 +66,7 @@ not generate the family indexes.
 | [Dataflow](#dataflow) | [`dataflow.dart`](../lib/src/dataflow/dataflow.dart) | `ordering`, `reduction`, `selection`, `serialization` |
 | [Encodings](#encodings) | [`encodings.dart`](../lib/src/encodings/encodings.dart) | `gray`, `one_hot`, `priority`, `thermometer` |
 | [Error control](#error-control) | [`error_control.dart`](../lib/src/error_control/error_control.dart) | `protection` |
-| [Flow control](#flow-control) | [`flow_control.dart`](../lib/src/flow_control/flow_control.dart) | `arbitration`, `attachments`, `control`, `ready_valid`, `storage` |
+| [Flow control](#flow-control) | [`flow_control.dart`](../lib/src/flow_control/flow_control.dart) | `arbitration`, `attachments`, `control`, `credit`, `ready_valid`, `storage` |
 | [Inference](./components/inference.md) | [`inference.dart`](../lib/src/inference/inference.dart) | Flat source layout; catalog groups are described in the inference guide |
 | [Interfaces](#interfaces) | [`interfaces.dart`](../lib/src/interfaces/interfaces.dart) | `amba` (`amba4`, `amba5`, `endpoints`), `spi` (`endpoints`) |
 | [Memory](#memory) | [`memories.dart`](../lib/src/memory/memories.dart) | `associative`, `behavioral`, `cache`, `contracts`, `csr`, `replacement`, `sequential`, `state`, `storage` |
@@ -198,12 +198,16 @@ Leave custom tables disabled to retain the built-in timing heuristics.
   [asynchronous FIFO](./components/async_fifo.md).
 - **Ready/valid:** [interfaces and handshaking](./components/ready_valid.md#interfaces-and-handshaking),
   [elastic buffers and pipelines](./components/ready_valid.md#elastic-buffers),
-  [queue](./components/ready_valid.md#readyvalidqueue), and
+  [queue](./components/ready_valid.md#readyvalidqueue),
+  [quiescing and recovery](./components/ready_valid.md#quiescing-and-recovery), and
   [legacy FIFO](./components/ready_valid.md#legacy-readyvalidfifo).
-- **Composition:** [protocol-neutral FIFO cores and directional attachments](./components/protocol_composition.md).
-- **Credit-related building blocks:** [up/down counters](./components/summation.md#counter)
-  support credit accounting, and the [LTI BFM](./components/amba/lti.md#validation)
-  models credit-based traffic.
+- **Composition:** [protocol-neutral cores](./components/protocol_composition.md#cores-and-their-shells)
+  and [directional attachments](./components/protocol_composition.md#directional-attachments)
+  for ready/valid and credit boundaries.
+- **Credit transport:** [interfaces, capacity accounting, and adapters](./components/credit.md);
+  [up/down counters](./components/summation.md#counter) also support credit
+  accounting, and the [LTI BFM](./components/amba/lti.md#validation) models
+  credit-based traffic.
 
 ### Inference
 
