@@ -7,8 +7,6 @@
 // 2026 September 22
 // Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
-import 'dart:math';
-
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
@@ -86,26 +84,6 @@ class ReadyValidLifo<LogicType extends Logic> extends Module
   }
 }
 
-SynchronousMemoryFunctor _selectReadyValidRamLifoMemoryFunctor(
-  MemoryConfiguration? configuration, {
-  required int dataWidth,
-  required int depth,
-  required int memoryReadLatency,
-  required SynchronousRamReadUnderWrite readUnderWrite,
-}) {
-  final request = SynchronousMemoryRequest(
-    dataWidth: dataWidth,
-    addrWidth: max(1, depth.log2Ceil),
-    depth: depth,
-    writePortCount: 1,
-    readPortCount: 1,
-    maskedWritePorts: const [false],
-    readLatency: memoryReadLatency,
-    readUnderWrite: readUnderWrite,
-  );
-  return resolveMemoryConfiguration(configuration).selectFunctor(request);
-}
-
 /// A ready/valid LIFO with a registered top cache and synchronous backing
 /// memory.
 ///
@@ -179,7 +157,7 @@ class ReadyValidRamLifo<LogicType extends Logic> extends Module
   }) : super(
           definitionName: 'ReadyValidRamLifo_D${depth}_'
               'L${memoryReadLatency}_U${readUnderWrite.name}_'
-              'S${(memoryFunctor ?? _selectReadyValidRamLifoMemoryFunctor(
+              'S${(memoryFunctor ?? RamLifo.selectMemoryFunctor(
                     memoryConfiguration,
                     dataWidth: upstream.data.width,
                     depth: depth,
@@ -193,17 +171,6 @@ class ReadyValidRamLifo<LogicType extends Logic> extends Module
               ])}_R${replaceTop == null ? 0 : 1}',
           name: name,
         ) {
-    this.memoryFunctor = memoryFunctor ??
-        _selectReadyValidRamLifoMemoryFunctor(
-          memoryConfiguration,
-          dataWidth: upstream.data.width,
-          depth: depth,
-          memoryReadLatency: memoryReadLatency,
-          readUnderWrite: readUnderWrite,
-        );
-    if (depth < 1 || memoryReadLatency < 1) {
-      throw ArgumentError('depth and memoryReadLatency must be positive.');
-    }
     if (!rohdPayloadsCompatible([
       upstream.data,
       downstream.data,
@@ -238,108 +205,58 @@ class ReadyValidRamLifo<LogicType extends Logic> extends Module
       this.replaceTop = null;
     }
 
-    final addressWidth = max(1, depth.log2Ceil);
-    final countWidth = max(1, (depth + 1).log2Ceil);
-    final topData = upstream.data.cloneTyped(name: '${name}_top_data');
-    final topValid = Logic(name: '${name}_top_valid');
-    addOutput('occupancy', width: countWidth);
-    addOutput('empty');
-    addOutput('full');
-    empty <= occupancy.eq(0);
-    full <= occupancy.eq(depth);
-    this.downstream.valid <= topValid;
-    this.downstream.data <= topData;
-    addOutput('peekValid') <= topValid;
-    peekData = addTypedPayloadOutput(this, 'peekData', upstream.data);
-    peekData <= topData;
-
-    final write = DataPortInterface(upstream.data.width, addressWidth);
-    final read = SynchronousReadDataPortInterface(
-      upstream.data.width,
-      addressWidth,
-    );
-    final refill = ReadyAndValidInterface<Logic>(
-      Logic(width: upstream.data.width, name: '${name}_refill'),
-    );
-    ReadResponseBuffer<Logic>(
-      clk: localClk,
-      reset: localReset,
-      responseValid: read.valid,
-      responseData: read.data,
-      downstream: refill,
-      name: '${name}_refill_buffer',
-    );
-    final refillData = upstream.data.cloneTyped(name: '${name}_refill_data')
-      ..gets(refill.data);
-    refill.ready <= ~topValid;
-
-    final pushAccepted = this.upstream.accepted;
-    final popAccepted = this.downstream.accepted;
-    final moreThanOneEntry = occupancy
-        .gt(Const(1, width: countWidth))
-        .named('${name}_more_than_one_entry');
-    final needsRefill = (popAccepted & ~pushAccepted & moreThanOneEntry)
-        .named('${name}_needs_refill');
-    final readLimiter = OutstandingRequestLimiter(
-      clk: localClk,
-      reset: localReset,
-      requestRequested: needsRefill,
-      responseValid: read.valid,
-      maximumOutstanding: 1,
-      name: '${name}_read_limiter',
-    );
-    final readIssue = readLimiter.requestIssued;
-    final replaceAccepted = this.replaceTop?.accepted ?? Const(0);
-    this.upstream.ready <=
-        readLimiter.requestReady & (occupancy.lt(depth) | popAccepted);
+    final push = Logic(name: '${name}_push');
+    final pop = Logic(name: '${name}_pop');
+    final pushData = this.upstream.data.cloneTyped(name: '${name}_push_data');
     final replaceTopInterface = this.replaceTop;
-    final replaceData = replaceTopInterface?.data ?? topData;
-    if (replaceTopInterface != null) {
-      replaceTopInterface.ready <=
-          topValid &
-              ~this.downstream.ready &
-              ~this.upstream.valid &
-              readLimiter.requestReady;
-    }
-    write.en <= pushAccepted & topValid & ~popAccepted;
-    write.addr <=
-        (occupancy - Const(1, width: countWidth)).slice(addressWidth - 1, 0);
-    write.data <= topData;
-    read.en <= readIssue;
-    read.addr <=
-        (occupancy - Const(2, width: countWidth)).slice(addressWidth - 1, 0);
-    memoryBinding = this.memoryFunctor(
+    final replace =
+        replaceTopInterface == null ? null : Logic(name: '${name}_replace_top');
+    final core = RamLifo<LogicType>(
       clk: localClk,
       reset: localReset,
-      writePorts: [write],
-      readPorts: [read],
+      push: push,
+      pushData: pushData,
+      pop: pop,
+      replaceTop: replace,
+      replaceTopData: replaceTopInterface?.data,
       depth: depth,
-      readLatency: memoryReadLatency,
+      memoryFunctor: memoryFunctor,
+      memoryConfiguration: memoryConfiguration,
       readUnderWrite: readUnderWrite,
-      name: '${name}_memory',
+      memoryReadLatency: memoryReadLatency,
+      name: '${name}_core',
     );
+    this.memoryFunctor = core.memoryFunctor;
+    memoryBinding = core.memoryBinding;
 
-    Sequential(localClk, reset: localReset, resetValues: {
-      occupancy: 0,
-      topValid: 0,
-      topData: 0,
-    }, [
-      If(pushAccepted & ~popAccepted, then: [occupancy < occupancy + 1]),
-      If(popAccepted & ~pushAccepted, then: [occupancy < occupancy - 1]),
-      If(pushAccepted, then: [
-        topValid < 1,
-        topData < this.upstream.data,
-      ], orElse: [
-        If(replaceAccepted, then: [
-          topData < replaceData,
-        ], orElse: [
-          If(popAccepted, then: [topValid < 0]),
-          If(refill.accepted, then: [
-            topValid < 1,
-            topData < refillData,
-          ]),
-        ]),
-      ]),
-    ]);
+    ReadyValidIngressAttachmentPolicy<LogicType>(
+      supportsSameCycleReplacement: true,
+      storageDepth: depth,
+    ).attach(
+      upstream: this.upstream,
+      canAccept: core.canPush,
+      accept: push,
+      payload: pushData,
+    );
+    ReadyValidEgressAttachmentPolicy<LogicType>().attach(
+      downstream: this.downstream,
+      offerValid: core.topValid,
+      payload: core.topData,
+      transfer: pop,
+    );
+    if (replaceTopInterface != null) {
+      // Replacement yields to an offered push, even one stalled at capacity,
+      // and to a ready downstream, so its ready is not the core's condition.
+      replaceTopInterface.ready <=
+          core.canReplaceTop! & ~this.downstream.ready & ~this.upstream.valid;
+      replace! <= replaceTopInterface.accepted;
+    }
+
+    addOutput('occupancy', width: core.occupancy.width) <= core.occupancy;
+    addOutput('empty') <= core.empty;
+    addOutput('full') <= core.full;
+    addOutput('peekValid') <= core.topValid;
+    peekData = addTypedPayloadOutput(this, 'peekData', upstream.data);
+    peekData <= core.topData;
   }
 }
