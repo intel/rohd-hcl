@@ -22,7 +22,7 @@ void main() {
     final allocation = ReplacementAllocationInterface(4)
       ..en.put(1)
       ..commit.put(1);
-    final policy = BehavioralReplacementPolicy(
+    final policy = ReplacementPolicyModel(
       clk: clk,
       reset: reset,
       validMask: valid,
@@ -30,9 +30,9 @@ void main() {
       accesses: [],
       allocations: [allocation],
       entryCount: 4,
-      kind: BehavioralReplacementKind.roundRobin,
+      kind: ReplacementPolicyModelKind.roundRobin,
     );
-    final incompatible = BehavioralReplacementPolicy(
+    final incompatible = ReplacementPolicyModel(
       clk: Logic(),
       reset: Logic(),
       validMask: Logic(width: 4),
@@ -40,7 +40,7 @@ void main() {
       accesses: [],
       allocations: [ReplacementAllocationInterface(4)],
       entryCount: 4,
-      kind: BehavioralReplacementKind.treePseudoLru,
+      kind: ReplacementPolicyModelKind.treePseudoLru,
     );
     await policy.build();
     expect(policy.description.inputPorts.keys,
@@ -55,7 +55,7 @@ void main() {
       reset.put(0);
       final saved = policy.stateTransactions
           .transact(
-              StateTransactionRequest<BehavioralReplacementImage>.snapshot(
+              StateTransactionRequest<ReplacementPolicyModelImage>.snapshot(
                   transactionId: 7))
           .image!;
       expect(() => incompatible.restore(saved), throwsArgumentError);
@@ -63,7 +63,7 @@ void main() {
       Simulator.registerAction(4, () {
         expect(allocation.index.value.toInt(), 1);
         policy.stateTransactions.transact(
-            StateTransactionRequest<BehavioralReplacementImage>.restore(
+            StateTransactionRequest<ReplacementPolicyModelImage>.restore(
                 transactionId: 8, image: saved));
         expect(allocation.index.value.toInt(), 0);
       });
@@ -76,7 +76,7 @@ void main() {
     final allocation = ReplacementAllocationInterface(count)
       ..en.put(1)
       ..commit.put(0);
-    final policy = BehavioralReplacementPolicy(
+    final policy = ReplacementPolicyModel(
       clk: Logic()..put(0),
       reset: Logic()..put(0),
       validMask: Logic(width: count)..put(0),
@@ -85,7 +85,7 @@ void main() {
       accesses: [],
       allocations: [allocation],
       entryCount: count,
-      kind: BehavioralReplacementKind.roundRobin,
+      kind: ReplacementPolicyModelKind.roundRobin,
     );
     await policy.build();
     Simulator.registerAction(1, () {
@@ -102,7 +102,7 @@ void main() {
     final allocation = ReplacementAllocationInterface(3)
       ..en.put(1)
       ..commit.put(0);
-    final policy = BehavioralReplacementPolicy(
+    final policy = ReplacementPolicyModel(
       clk: clk,
       reset: reset,
       validMask: Logic(width: 3)..put(7),
@@ -110,10 +110,10 @@ void main() {
       accesses: [],
       allocations: [allocation],
       entryCount: 3,
-      kind: BehavioralReplacementKind.roundRobin,
+      kind: ReplacementPolicyModelKind.roundRobin,
     );
     await policy.build();
-    late BehavioralReplacementImage image;
+    late ReplacementPolicyModelImage image;
     late LogicValue before;
     Simulator.registerAction(1, () {
       before = allocation.index.value;

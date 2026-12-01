@@ -21,6 +21,33 @@ until its replacement and migration instructions are ready.
   for this, as `Cache.dataStorage` did; `CsrImplementationScope.current`
   likewise follows a model-backed `MemoryConfigurationScope`.
 
+## Model naming
+
+Behavioral implementations use `<Component>Model` for ROHD/Dart,
+`<Component>ModelVerilog` for Verilog, and
+`<Component>ModelSystemC` for SystemC. The former names remain deprecated
+aliases, and their former `lib/src` import files forward to the canonical
+paths. Internal callers and user-facing examples should use the canonical
+names.
+
+| Released name | Canonical name |
+| --- | --- |
+| `AssociativeSoftware*` | `AssociativeModel*` |
+| `BehavioralParallelAssociativeMemory` and its description | `ParallelAssociativeMemoryModel` and its description |
+| `BehavioralSynchronousAssociativeMemory` and `behavioralSynchronousAssociativeMemoryFunctor` | `SynchronousAssociativeMemoryModel` and `synchronousAssociativeMemoryModelFunctor` |
+| `BehavioralCache*` except `BehavioralCacheOperation` | Corresponding `CacheModel*` names |
+| `CacheSchedulerDescription` and `BehavioralFixedPriorityCacheScheduler` | `CacheSchedulerModelDescription` and `FixedPriorityCacheSchedulerModel` |
+| `BehavioralReplacement*` | Corresponding `ReplacementPolicyModel*` names |
+| `CsrSoftwareModel`, `CsrSoftwareExecutionImage`, and `CsrSoftwareBlock` | `CsrModel`, `CsrModelExecutionImage`, and `CsrBlockModel` |
+| `BehavioralFifo*` and `BehavioralAsyncFifo*` | `FifoModel*` and `AsyncFifoModel*` |
+
+`CsrTop`, `CsrBlockBinding`, and `CsrBlockModel` expose `model`; their former
+`softwareModel` getters remain deprecated. `BehavioralCacheOperation` remains
+the separately deprecated alias of `CacheBackingOperation`.
+
+Remove the old names and import shims at the next breaking release after
+downstream migration guidance is available.
+
 ## Same-named generic components
 
 Each legacy name below is deprecated in the main barrel. Its generic

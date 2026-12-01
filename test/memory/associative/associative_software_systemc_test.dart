@@ -63,26 +63,26 @@ void main() {
       updateCollisionPolicy: AssociativeUpdateCollisionPolicy.highestPortWins,
       requiredResetBehavior: AssociativeMemoryResetBehavior.clearValidity,
     );
-    final model = AssociativeSoftwareModel(config);
+    final model = AssociativeModel(config);
     final high = LogicValue.ofBigInt((BigInt.one << 79) | BigInt.one, width);
     final low = LogicValue.ofBigInt(BigInt.one, width);
     final all = LogicValue.ofBigInt((BigInt.one << width) - BigInt.one, width);
     final cases = [
       (
-        update: AssociativeSoftwareUpdate(
+        update: AssociativeModelUpdate(
             index: 1, key: high, valid: LogicValue.one),
-        query: AssociativeSoftwareLookup(key: high, mask: all)
+        query: AssociativeModelLookup(key: high, mask: all)
       ),
       (
-        update: AssociativeSoftwareUpdate(
+        update: AssociativeModelUpdate(
             index: 0, key: low, valid: LogicValue.one),
-        query: AssociativeSoftwareLookup(key: low, mask: all)
+        query: AssociativeModelLookup(key: low, mask: all)
       ),
-      (update: null, query: AssociativeSoftwareLookup(key: low, mask: low)),
+      (update: null, query: AssociativeModelLookup(key: low, mask: low)),
       (
-        update: AssociativeSoftwareUpdate(
+        update: AssociativeModelUpdate(
             index: 1, key: high, valid: LogicValue.zero),
-        query: AssociativeSoftwareLookup(key: high, mask: all)
+        query: AssociativeModelLookup(key: high, mask: all)
       ),
     ];
     final results = [
@@ -186,22 +186,22 @@ int sc_main(int, char**) {
       updateCollisionPolicy: AssociativeUpdateCollisionPolicy.highestPortWins,
       requiredResetBehavior: AssociativeMemoryResetBehavior.clearValidity,
     );
-    final model = AssociativeSoftwareModel(config);
+    final model = AssociativeModel(config);
     final key = LogicValue.ofBigInt((BigInt.one << 75) + BigInt.one, 80);
     final result = model.step(
       updates: [
-        AssociativeSoftwareUpdate(index: 1, key: key, valid: LogicValue.one)
+        AssociativeModelUpdate(index: 1, key: key, valid: LogicValue.one)
       ],
-      lookups: [AssociativeSoftwareLookup(key: key)],
+      lookups: [AssociativeModelLookup(key: key)],
     ).single!;
     expect(result.hit, LogicValue.one);
     expect(result.index.toBigInt(), BigInt.one);
     final lowKey = LogicValue.ofBigInt(BigInt.one, 80);
     final distinct = model.step(
       updates: [
-        AssociativeSoftwareUpdate(index: 2, key: lowKey, valid: LogicValue.one)
+        AssociativeModelUpdate(index: 2, key: lowKey, valid: LogicValue.one)
       ],
-      lookups: [AssociativeSoftwareLookup(key: lowKey)],
+      lookups: [AssociativeModelLookup(key: lowKey)],
     ).single!;
     expect(distinct.hit, LogicValue.one);
     expect(distinct.index.toBigInt(), BigInt.two);
@@ -275,7 +275,7 @@ int sc_main(int, char**) {
   });
 
   test('unsupported exports fail explicitly', () {
-    final model = AssociativeSoftwareModel(_config());
+    final model = AssociativeModel(_config());
     expect(() => model.generateSystemC(className: 'bad-name'),
         throwsArgumentError);
     expect(generateBehavioralSystemC(model, 'Cam'), contains('SC_MODULE(Cam)'));
@@ -297,11 +297,11 @@ int sc_main(int, char**) {
       updateCollisionPolicy: AssociativeUpdateCollisionPolicy.highestPortWins,
       requiredResetBehavior: AssociativeMemoryResetBehavior.clearValidity,
     );
-    final model = AssociativeSoftwareModel(config);
+    final model = AssociativeModel(config);
     final result = model.step(lookups: [
-      const AssociativeSoftwareLookup(key: LogicValue.one)
+      const AssociativeModelLookup(key: LogicValue.one)
     ], updates: [
-      const AssociativeSoftwareUpdate(
+      const AssociativeModelUpdate(
           index: 1, key: LogicValue.one, valid: LogicValue.one)
     ]).single!;
     expect(result.hit, LogicValue.one);
@@ -364,19 +364,19 @@ int sc_main(int, char**) {
 
   test('SystemC rejects possible duplicate keys without committing updates',
       timeout: const Timeout(Duration(minutes: 2)), () async {
-    final model = AssociativeSoftwareModel(
+    final model = AssociativeModel(
         _config(duplicates: AssociativeDuplicateKeyPolicy.disallow))
       ..step(lookups: [
         null
       ], updates: [
-        AssociativeSoftwareUpdate(
+        AssociativeModelUpdate(
             index: 0, key: LogicValue.ofInt(1, 4), valid: LogicValue.one)
       ]);
     expect(
         () => model.step(lookups: [
               null
             ], updates: [
-              AssociativeSoftwareUpdate(
+              AssociativeModelUpdate(
                   index: 1, key: LogicValue.ofInt(1, 4), valid: LogicValue.one)
             ]),
         throwsStateError);
@@ -443,7 +443,7 @@ int sc_main(int argc, char** argv) {
 
   test('asynchronous associative reset cancels pending work without a clock',
       timeout: const Timeout(Duration(minutes: 2)), () async {
-    final model = AssociativeSoftwareModel(
+    final model = AssociativeModel(
         _config(resetTiming: AssociativeMemoryResetTiming.asynchronous));
     final directory = await Directory.systemTemp.createTemp('assoc_reset_');
     try {
@@ -495,12 +495,12 @@ int sc_main(int, char**) {
 
   test('compiled SystemC replays in-flight four-state transactions',
       timeout: const Timeout(Duration(minutes: 3)), () async {
-    final model = AssociativeSoftwareModel(_config());
-    final query = AssociativeSoftwareLookup(key: LogicValue.ofString('10x0'));
+    final model = AssociativeModel(_config());
+    final query = AssociativeModelLookup(key: LogicValue.ofString('10x0'));
     model.step(lookups: [
       query
     ], updates: [
-      AssociativeSoftwareUpdate(index: 1, key: query.key, valid: LogicValue.one)
+      AssociativeModelUpdate(index: 1, key: query.key, valid: LogicValue.one)
     ]);
     final image = model.snapshotExecution();
     model.step(lookups: [query], updates: [null]);
@@ -604,7 +604,7 @@ int sc_main(int, char**) {
       updateCollisionPolicy: AssociativeUpdateCollisionPolicy.lowestPortWins,
       requiredResetBehavior: AssociativeMemoryResetBehavior.clearValidity,
     );
-    final model = AssociativeSoftwareModel(config);
+    final model = AssociativeModel(config);
     final random = Random(87);
     final values = [
       for (final text in ['0000', '1010', '10x0', '1z01', 'xxxx'])
@@ -647,11 +647,11 @@ int sc_main(int, char**) {
   pulse(); reset=SC_LOGIC_0; sc_start(1,SC_NS);
 ''');
     for (var cycle = 0; cycle < 40; cycle++) {
-      final updates = List<AssociativeSoftwareUpdate?>.generate(2, (_) {
+      final updates = List<AssociativeModelUpdate?>.generate(2, (_) {
         if (random.nextBool()) {
           return null;
         }
-        return AssociativeSoftwareUpdate(
+        return AssociativeModelUpdate(
             index: random.nextInt(3),
             key: values[random.nextInt(values.length)],
             valid: [
@@ -660,11 +660,11 @@ int sc_main(int, char**) {
               LogicValue.x
             ][random.nextInt(3)]);
       });
-      final queries = List<AssociativeSoftwareLookup?>.generate(2, (_) {
+      final queries = List<AssociativeModelLookup?>.generate(2, (_) {
         if (random.nextBool()) {
           return null;
         }
-        return AssociativeSoftwareLookup(
+        return AssociativeModelLookup(
             key: values[random.nextInt(values.length)],
             mask: values[random.nextInt(values.length)]);
       });

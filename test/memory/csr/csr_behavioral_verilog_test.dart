@@ -56,7 +56,7 @@ void main() {
       implementationConfiguration: CsrImplementationConfiguration.software,
     );
     await top.build();
-    final model = top.softwareModel!
+    final model = top.model!
       ..load({}, replace: true)
       ..poke(255, LogicValue.ofInt(0xdeadbeef, 32));
     final image = model.portableExecutionImage();
@@ -114,7 +114,7 @@ endmodule
       implementationConfiguration: CsrImplementationConfiguration.software,
     );
     final value = LogicValue.ofString('10x0' * 20);
-    final model = top.softwareModel!..pokeBigInt(address, value);
+    final model = top.model!..pokeBigInt(address, value);
     final image = model.portableSnapshot();
     final directory = await Directory.systemTemp.createTemp('hcl_csr_wide_');
     try {
@@ -175,7 +175,7 @@ endmodule
         port.wrData?.put(0);
       }
       await top.build();
-      final model = top.softwareModel!;
+      final model = top.model!;
       final bench = StringBuffer('module tb;\n');
       for (final port in model.description.inputPorts.entries) {
         bench.writeln('  logic [${port.value - 1}:0] ${port.key};');
@@ -307,7 +307,7 @@ endmodule
       implementationConfiguration: CsrImplementationConfiguration.software,
     );
     await top.build();
-    final model = top.softwareModel!
+    final model = top.model!
       ..load({}, replace: true)
       ..poke(4, LogicValue.ofString('000100100011x101'));
     final initial = model.portableExecutionImage();

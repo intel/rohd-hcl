@@ -130,10 +130,10 @@ void main() {
               hardwareRegisters: {'control/mixed'}),
           softwareRead,
           softwareWrite);
-      expect(software.module, isA<CsrSoftwareBlock>());
-      expect(software.softwareModel!.addressOf('control', 'plain'),
+      expect(software.module, isA<CsrBlockModel>());
+      expect(software.model!.addressOf('control', 'plain'),
           BigInt.from(4));
-      expect(software.softwareModel!.description.hardware.keys, [BigInt.zero]);
+      expect(software.model!.description.hardware.keys, [BigInt.zero]);
       final rtlBlock = rtl.module as CsrBlock;
       for (final port in rtlBlock.backdoorInterfaces) {
         port.wrEn?.put(0);
@@ -210,16 +210,16 @@ void main() {
     final rtl = CsrImplementationScope.run(
         CsrImplementationConfiguration.software,
         () => create(const CsrImplementationConfiguration()));
-    expect(software.module, isA<CsrSoftwareBlock>());
+    expect(software.module, isA<CsrBlockModel>());
     expect(rtl.module, isA<CsrBlock>());
-    expect(rtl.softwareModel, isNull);
+    expect(rtl.model, isNull);
 
     // A model-backed memory scope selects software with RTL-compatible ports,
     // unless a CSR scope says otherwise.
     const modelScope = MemoryConfiguration(backing: MemoryBacking.model);
     final scoped = MemoryConfigurationScope.run(modelScope, create);
     final scopedRtl = create(const CsrImplementationConfiguration());
-    expect(scoped.module, isA<CsrSoftwareBlock>());
+    expect(scoped.module, isA<CsrBlockModel>());
     Map<String, int> widths(Map<String, Logic> ports) =>
         {for (final port in ports.entries) port.key: port.value.width};
     expect(widths(scoped.module.inputs), widths(scopedRtl.module.inputs));
@@ -281,8 +281,8 @@ void main() {
     await exposed.module.build();
     expect(exposed.module.subModules.whereType<CsrTop>(), isEmpty);
     expect(exposed.module.subModules.whereType<CsrBlock>(), isEmpty);
-    final block = exposed.module as CsrSoftwareBlock;
-    final model = exposed.softwareModel!;
+    final block = exposed.module as CsrBlockModel;
+    final model = exposed.model!;
     final port = model.description.hardware[BigInt.zero]!;
     expect(port.read, 'control_mixed_backdoor_mixed');
     expect(port.writeEnable, 'control_mixed_backdoor_mixed_wrEn');
@@ -409,7 +409,7 @@ void main() {
         frontWrite: null,
         implementationConfiguration: CsrImplementationConfiguration.software);
     await top.build();
-    final state = top.softwareModel!;
+    final state = top.model!;
     expect(state.hardwareRegisterCount, 0);
     expect(top.subModules, isEmpty);
     expect(top.backdoorInterfaces.expand((ports) => ports), isEmpty);
@@ -443,7 +443,7 @@ void main() {
         frontWrite: null,
         implementationConfiguration: CsrImplementationConfiguration.software);
     await top.build();
-    final model = top.softwareModel!
+    final model = top.model!
       ..poke(4, LogicValue.ofString('1z01010101010101'))
       ..poke(8, LogicValue.ofString('10101010101010101010101010101z01'));
     final image = model.snapshot();
@@ -459,14 +459,14 @@ void main() {
   });
 
   test('portable storage images restore compatible models atomically', () {
-    CsrSoftwareModel makeModel() => CsrTop(
+    CsrModel makeModel() => CsrTop(
           config: csrSoftwareTestConfig(),
           clk: Logic(),
           reset: Logic(),
           frontRead: null,
           frontWrite: null,
           implementationConfiguration: CsrImplementationConfiguration.software,
-        ).softwareModel!;
+        ).model!;
     final source = makeModel()
       ..poke(4, LogicValue.ofString('1x01010101010101'))
       ..poke(8, LogicValue.ofInt(0x12345678, 32));
@@ -490,14 +490,14 @@ void main() {
   });
 
   test('portable execution images validate configuration and clock phase', () {
-    CsrSoftwareModel makeModel(Logic clk, {bool asyncReset = false}) => CsrTop(
+    CsrModel makeModel(Logic clk, {bool asyncReset = false}) => CsrTop(
           config: csrSoftwareTestConfig(asyncReset: asyncReset),
           clk: clk,
           reset: Logic()..put(0),
           frontRead: null,
           frontWrite: null,
           implementationConfiguration: CsrImplementationConfiguration.software,
-        ).softwareModel!;
+        ).model!;
     final clk = Logic()..put(0);
     final source = makeModel(clk)..poke(4, LogicValue.ofInt(0xbeef, 16));
     final image = source.portableExecutionImage();
@@ -538,7 +538,7 @@ void main() {
           frontRead: null,
           frontWrite: write,
           implementationConfiguration: CsrImplementationConfiguration.software,
-        ).softwareModel!
+        ).model!
           ..load({}, replace: true),
     ];
     models[1].restorePortableExecutionImage(models[0].portableExecutionImage());
@@ -564,13 +564,13 @@ void main() {
         frontRead: null,
         implementationConfiguration: CsrImplementationConfiguration.software);
     await top.build();
-    final model = top.softwareModel!..poke(4, LogicValue.ofInt(0x1234, 16));
+    final model = top.model!..poke(4, LogicValue.ofInt(0x1234, 16));
     write
       ..en.put(1)
       ..data.put(0xbeef);
     final endpoint = model.stateTransactions;
     final captured = endpoint.transact(
-        StateTransactionRequest<CsrSoftwareExecutionImage>.snapshot(
+        StateTransactionRequest<CsrModelExecutionImage>.snapshot(
             transactionId: 10));
     final otherTop = CsrTop(
         config: csrSoftwareTestConfig(),
@@ -580,14 +580,14 @@ void main() {
         frontRead: null,
         implementationConfiguration: CsrImplementationConfiguration.software);
     await otherTop.build();
-    final other = otherTop.softwareModel!;
+    final other = otherTop.model!;
     final otherBefore = other.snapshot();
     expect(() => other.restoreExecution(captured.image!), throwsArgumentError);
     expect(other.snapshot(), otherBefore);
     write.data.put(0x1111);
     model.poke(4, LogicValue.ofInt(0x2222, 16));
     endpoint.transact(
-        StateTransactionRequest<CsrSoftwareExecutionImage>.restore(
+        StateTransactionRequest<CsrModelExecutionImage>.restore(
             transactionId: 11, image: captured.image!));
     expect(model.peek(4), LogicValue.ofInt(0x1234, 16));
     Simulator.registerAction(1, () {
@@ -754,7 +754,7 @@ void main() {
         implementationConfiguration: const CsrImplementationConfiguration(
             implementation: CsrImplementation.software));
     await top.build();
-    final state = top.softwareModel!;
+    final state = top.model!;
     final mixed = top.getBackdoorPortsByName('control', 'mixed').rdData!;
     final plain = top.getBackdoorPortsByName('control', 'plain').rdData!;
     state
@@ -785,8 +785,8 @@ void main() {
             reset: Logic(),
             frontRead: null,
             frontWrite: null));
-    expect(top.softwareModel, isNotNull);
-    expect(top.softwareModel!.hardwareRegisterCount, 0);
+    expect(top.model, isNotNull);
+    expect(top.model!.hardwareRegisterCount, 0);
     expect(
         CsrImplementationScope.current.implementation, CsrImplementation.rtl);
     final overridden = CsrImplementationScope.run(
@@ -799,7 +799,7 @@ void main() {
             frontWrite: null,
             implementationConfiguration:
                 const CsrImplementationConfiguration()));
-    expect(overridden.softwareModel, isNull);
+    expect(overridden.model, isNull);
   });
 
   test('model samples old values from synchronous upstream logic', () async {
@@ -866,8 +866,8 @@ void main() {
             implementation: CsrImplementation.software,
             hardwareRegisters: {'control/mixed'}));
     await top.build();
-    expect(top.softwareModel!.hardwareRegisterCount, 1);
-    top.softwareModel!.load({}, replace: true);
+    expect(top.model!.hardwareRegisterCount, 1);
+    top.model!.load({}, replace: true);
     final read = top.getBackdoorPortsByName('control', 'mixed').rdData!;
     expect(read.getField('rw').value.toInt(), 0);
     expect(read.getField('clear').value.toInt(), 15);
@@ -917,12 +917,12 @@ void main() {
                 implementation: CsrImplementation.software,
                 hardwareRegisters: selected));
         await top.build();
-        expect(top.softwareModel!.registerCount, count);
+        expect(top.model!.registerCount, count);
         expect(top.subModules, isEmpty);
-        expect(top.softwareModel!.hardwareRegisterCount, selected.length);
+        expect(top.model!.hardwareRegisterCount, selected.length);
         expect(top.inputs.length, 4 + selected.length * 2);
         expect(top.outputs.length, 1 + selected.length);
-        top.softwareModel!.poke(0, LogicValue.ofInt(count, 32));
+        top.model!.poke(0, LogicValue.ofInt(count, 32));
         expect(read.data.value.toInt(), count);
       });
     }

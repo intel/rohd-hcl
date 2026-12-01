@@ -147,7 +147,7 @@ class _TypedSideReadHarness extends Module {
           addInput('sideIndex$index', Logic(width: 2), width: 2);
     }
     final factory = behavioral
-        ? behavioralParallelAssociativeMemoryFunctor
+        ? parallelAssociativeMemoryModelFunctor
         : parallelAssociativeMemoryFunctor;
     memory = factory(
       clk: addInput('clk', Logic()),
@@ -190,7 +190,7 @@ class _NamedSideReadHarness extends Module {
     lookup.key <= Const(0, width: 8);
     side.index <= update.index;
     final factory = behavioral
-        ? behavioralParallelAssociativeMemoryFunctor
+        ? parallelAssociativeMemoryModelFunctor
         : parallelAssociativeMemoryFunctor;
     memory = factory(
       clk: addInput('clk', Logic()),

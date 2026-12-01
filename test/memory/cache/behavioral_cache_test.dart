@@ -7,6 +7,8 @@
 // 2026 November 7
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
+// This test intentionally uses deprecated names to verify compatibility.
+// ignore_for_file: deprecated_member_use_from_same_package
 @TestOn('vm')
 library;
 
@@ -16,15 +18,21 @@ import 'dart:math';
 import 'package:rohd/rohd.dart';
 import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/src/memory/cache/behavioral_cache.dart'
+    as legacy_cache;
 import 'package:test/test.dart';
+
+legacy_cache.BehavioralCache<Logic, Logic, Logic, Logic>? _legacyCacheAlias(
+        legacy_cache.BehavioralCache<Logic, Logic, Logic, Logic>? cache) =>
+    cache;
 
 LogicValue _alternateCodecValue(LogicValue value) => value;
 const _alternateCodec = LogicValueCodec<LogicValue>(
     decode: _alternateCodecValue, encode: _alternateCodecValue);
 
 class _Harness extends Module {
-  late final BehavioralCacheBackingStore backing;
-  late final BehavioralCache<Logic, Logic, Logic, Logic> cache;
+  late final CacheModelBackingStore backing;
+  late final CacheModel<Logic, Logic, Logic, Logic> cache;
 
   _Harness(
       {int maxOutstanding = 4,
@@ -33,8 +41,8 @@ class _Harness extends Module {
       int waysPerSet = 1,
       int addressWidth = 8,
       Logic? dataSchema,
-      BehavioralCacheReplacement? replacement}) {
-    backing = BehavioralCacheBackingStore(
+      CacheModelReplacement? replacement}) {
+    backing = CacheModelBackingStore(
         addressWidth: addressWidth, dataWidth: 8, metadataWidth: 2);
     final ports = [
       for (var index = 0; index < 2; index++)
@@ -84,7 +92,7 @@ class _Harness extends Module {
       addOutput('${prefix}_ed', width: 8) <= port.evictions.data.data;
       addOutput('${prefix}_em', width: 2) <= port.evictions.data.lineMetadata;
     }
-    cache = BehavioralCache<Logic, Logic, Logic, Logic>(
+    cache = CacheModel<Logic, Logic, Logic, Logic>(
       clk: addInput('clk', Logic()),
       reset: addInput('reset', Logic()),
       ports: ports,
@@ -99,7 +107,7 @@ class _Harness extends Module {
   }
 }
 
-class _LastWayReplacement implements BehavioralCacheReplacement {
+class _LastWayReplacement implements CacheModelReplacement {
   final allocations = <int>[];
   final accesses = <int>[];
   int resets = 0;
@@ -134,9 +142,9 @@ class _Payload extends LogicStructure {
 }
 
 class _TypedHarness extends Module {
-  final BehavioralCacheBackingStore backing = BehavioralCacheBackingStore(
+  final CacheModelBackingStore backing = CacheModelBackingStore(
       addressWidth: 8, dataWidth: 8, metadataWidth: 8);
-  late final BehavioralCache<_Payload, _Payload, _Payload, _Payload> cache;
+  late final CacheModel<_Payload, _Payload, _Payload, _Payload> cache;
 
   _TypedHarness() {
     CacheTransactionPort<_Payload, _Payload, _Payload, _Payload> port() =>
@@ -179,7 +187,7 @@ class _TypedHarness extends Module {
       cache: internal,
       maxOutstanding: 2,
     );
-    cache = BehavioralCache<_Payload, _Payload, _Payload, _Payload>(
+    cache = CacheModel<_Payload, _Payload, _Payload, _Payload>(
       clk: clk,
       reset: reset,
       ports: [internal],
@@ -216,6 +224,13 @@ Map<String, int> _initial() => {
 
 void main() {
   tearDown(Simulator.reset);
+
+  test('legacy cache import and names forward to the canonical model', () {
+    const CacheModel<Logic, Logic, Logic, Logic>? current = null;
+    expect(_legacyCacheAlias(current), isNull);
+    expect(legacy_cache.BehavioralCacheTiming.concurrent,
+        CacheModelTiming.concurrent);
+  });
 
   test('concurrent ports retain ordering while another set stalls', () async {
     final dut = _Harness();
@@ -497,7 +512,7 @@ void main() {
   test('an older blocked request cannot replace a stalled eviction offer',
       () async {
     final dut = _Harness();
-    late BehavioralCacheImage image;
+    late CacheModelImage image;
     Simulator.registerAction(161, () => image = dut.cache.snapshot());
     Simulator.registerAction(221, () => dut.cache.restore(image));
     final vectors = [
@@ -609,7 +624,7 @@ void main() {
   });
 
   test('round robin prefers invalid ways and resets independently', () {
-    final replacement = BehavioralCacheRoundRobin(setCount: 2, waysPerSet: 3);
+    final replacement = CacheModelRoundRobin(setCount: 2, waysPerSet: 3);
     expect(replacement.select(0, [false, false, false]), 0);
     replacement.allocate(0, 0);
     expect(replacement.select(0, [true, false, false]), 1);
@@ -854,7 +869,7 @@ void main() {
   });
 
   test('backing store validates widths and retains four-state values', () {
-    final store = BehavioralCacheBackingStore(
+    final store = CacheModelBackingStore(
         addressWidth: 8, dataWidth: 8, metadataWidth: 2);
     expect(store.read(BigInt.zero).data, LogicValue.of('xxxxxxxx'));
     store.write(BigInt.one,
@@ -869,7 +884,7 @@ void main() {
   });
 
   test('backing snapshots retain metadata and restore atomically', () {
-    final store = BehavioralCacheBackingStore(
+    final store = CacheModelBackingStore(
         addressWidth: 8, dataWidth: 8, metadataWidth: 2);
     expect(store.peek(1), isNull);
     store.poke(1, LogicValue.ofInt(0xa5, 8));
@@ -895,7 +910,7 @@ void main() {
     expect(store.peek(3), isNull);
     expect(store.read(BigInt.two).data, LogicValue.of('10x10001'));
     expect(store.read(BigInt.two).metadata, LogicValue.of('01'));
-    final invalid = BehavioralCacheBackingStoreImage(
+    final invalid = CacheModelBackingStoreImage(
       addressWidth: 8,
       dataWidth: 8,
       metadataWidth: 2,
@@ -921,7 +936,7 @@ void main() {
     final address = (BigInt.one << 75) + BigInt.from(19);
     final data = LogicValue.ofString('${'10xz' * 20}01');
     final metadata = LogicValue.ofString('z101x');
-    final store = BehavioralCacheBackingStore(
+    final store = CacheModelBackingStore(
         addressWidth: 80, dataWidth: data.width, metadataWidth: metadata.width)
       ..write(address, data: data, metadata: metadata);
     final image = store.snapshot();
@@ -930,7 +945,7 @@ void main() {
         data ^ LogicValue.filled(data.width, LogicValue.zero));
     store.pokeBigInt(address + BigInt.one, LogicValue.ofInt(9, data.width));
     expect(store.peekBigInt(address + BigInt.one)!.toBigInt(), BigInt.from(9));
-    final restored = BehavioralCacheBackingStore(
+    final restored = CacheModelBackingStore(
         addressWidth: 80, dataWidth: data.width, metadataWidth: metadata.width)
       ..load(image, replace: true);
     expect(restored.read(address).data,
@@ -963,7 +978,7 @@ void main() {
 
   test('snapshot restores an in-flight eviction and backing state', () async {
     final dut = _Harness();
-    late BehavioralCacheImage image;
+    late CacheModelImage image;
     Simulator.registerAction(21, () {
       dut.cache.poke(BigInt.zero,
           data: LogicValue.ofInt(0xa5, 8), metadata: LogicValue.ofInt(2, 2));
@@ -1221,7 +1236,7 @@ void main() {
     final dut = _Harness();
     dut.backing.write(BigInt.one,
         data: LogicValue.ofInt(0xa5, 8), metadata: LogicValue.ofInt(2, 2));
-    late BehavioralCacheImage image;
+    late CacheModelImage image;
     Simulator.registerAction(61, () {
       image = dut.cache.snapshot();
       expect(image.outstandingCount, 1);
@@ -1272,13 +1287,13 @@ void main() {
     final endpoint = original.cache.stateTransactions;
     expect(endpoint.capabilities.supportsSnapshot, isTrue);
     final completion = endpoint.transact(
-        StateTransactionRequest<BehavioralCacheImage>.snapshot(
+        StateTransactionRequest<CacheModelImage>.snapshot(
             transactionId: 7));
     expect(completion.transactionId, 7);
     final image = completion.image!;
     original.cache.poke(BigInt.zero,
         data: LogicValue.ofInt(0x12, 8), metadata: LogicValue.ofInt(0, 2));
-    endpoint.transact(StateTransactionRequest<BehavioralCacheImage>.restore(
+    endpoint.transact(StateTransactionRequest<CacheModelImage>.restore(
         transactionId: 8, image: image));
     expect(original.cache.peek(BigInt.zero)!.data, LogicValue.ofInt(0x55, 8));
     final incompatible = _Harness(waysPerSet: 2);

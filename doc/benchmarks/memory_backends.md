@@ -85,11 +85,12 @@ implemented; CSR behavioral Verilog was brought in with the NVDLA model changes.
 The historical sweep below predates these legs; its measurements are preserved
 separately rather than filled with estimates.
 
-- ROHD RTL and ROHD model: all listed families except the concurrent cache,
-  which has no cycle-equivalent RTL.
-- Behavioral SystemC: all eight families, using four-state ports.
+- ROHD/Dart model: all eight families.
+- ROHD RTL: all listed families except the concurrent cache, which has no
+  cycle-equivalent RTL.
+- SystemC model: all eight families, using four-state ports.
 - RTL Verilog: all families with a matching RTL boundary.
-- Behavioral Verilog: all eight benchmark families. The addressed-memory
+- Verilog model: all eight benchmark families. The addressed-memory
   implementation is finite; general unbounded `MemoryModel` configurations do
   not advertise this export.
 - Structural **two-state** SystemC is deliberately not measured in this
@@ -153,41 +154,35 @@ and minimum/maximum runtime are retained. Results demonstrate behavior for this
 workload and configuration, not universal simulator rankings. Small designs
 are particularly sensitive to fixed startup costs and benchmark-driver memory.
 
-## Current results with baselines: 2026-11-13
+## Current results with baselines: 2026-11-30
 
-The [baseline-aware CSV](memory_backends_2026-11-13_baselined.csv) contains
+The [baseline-aware CSV](memory_backends_2026-11-30_baselined.csv) contains
 **114 complete component groups / 342 matching trials**, plus **72 matched
 baseline groups / 216 passing trials**. Each group has three repetitions.
-All eight families now have ROHD, behavioral Verilog, and behavioral SystemC
-model measurements at 16, 64, and 256 entries. Matching RTL is also measured,
-except for the concurrent cache, which has no equivalent RTL boundary.
+All eight families have ROHD/Dart, Verilog, and SystemC model measurements at
+16, 64, and 256 entries. Matching RTL is also measured except for the
+concurrent cache, which has no equivalent RTL boundary. The earlier
+[2026-11-13 baseline-aware CSV](memory_backends_2026-11-13_baselined.csv) is
+retained for historical comparison.
 
-The 256-entry ROHD associative RTL initially exceeded 180 seconds. A follow-up
-increased only its wall-time limit to **1800 seconds per trial**, reusing the
-original AOT worker, recorded inputs/reference, and 3072-MiB memory cap.
-All three follow-up trials completed and matched all **6768 checked frames**:
+The sweep was run on commit
+`95ef34bb5e00d39799a9a1e69a6a9ed6433e32d5` with Dart 3.13.2, g++ 13.3.0,
+Icarus 12.0, and a shared WSL2 Linux host. The 256-entry ROHD associative RTL
+trial hit the 180-second limit; a follow-up used an 1800-second limit, and all
+three trials completed and matched all **6768 checked frames**:
 
-- Wall times: **398.525, 298.597, and 311.880 seconds**.
-- Median wall time: **311.880 seconds (5 minutes 12 seconds)**.
-- Median peak RSS: **616.56 MiB**, with trial peaks of 614.27–622.63 MiB.
+- Wall times: **352.664, 373.904, and 400.755 seconds**.
+- Median wall time: **373.904 seconds (6 minutes 14 seconds)**.
+- Median peak RSS: **620.30 MiB**, with trial peaks of 616.04–621.25 MiB.
 
-The original censored attempt and its 622.84-MiB observed peak remain in the
-raw history. Every comparable component group now has three completed trials.
-The substantial runtime spread also illustrates shared-host variability.
-
-To reproduce the associative family with the extended bound:
+The merged CSV marks the five follow-up rows with `source_run`; the other 109
+rows are from the full sweep. To reproduce the associative follow-up:
 
 ```sh
 dart run tool/memory_benchmark.dart \
   --families=associative --sizes=256 --cycles=2000 --repeats=3 \
   --timeout=1800 --memory-mib=3072 --output=/tmp/hcl-associative-extended
 ```
-
-These are new measurements after the CSR import and four-state regression
-fixes, not the historical CSV with a fixed overhead subtracted. The host,
-toolchain, sizes, cycles, and repetition count match the configuration below;
-the host remains shared. Historical/current differences must not be attributed
-solely to baseline subtraction.
 
 ### What the empty tests actually cost
 
@@ -196,32 +191,32 @@ family/size boundaries, not trial confidence intervals:
 
 | Runtime | Empty wall time, ms | Empty peak RSS, MiB |
 | --- | ---: | ---: |
-| ROHD AOT | 70.009–564.178 | 45.17–65.60 |
-| Icarus | 18.234–122.730 | 8.01–9.97 |
-| SystemC | 9.915–58.163 | 9.08–16.42 |
+| ROHD AOT | 84.453–595.466 | 45.29–66.03 |
+| Icarus | 21.692–109.321 | 8.06–10.02 |
+| SystemC | 11.241–58.240 | 9.06–16.27 |
 
-Thus the apparent roughly 40-MiB floor is real process/harness overhead, but
-**is not a universal constant**. Boundary widths and vector/checker allocations
-also matter. Across all ROHD model cases, the difference between actual and
-empty process peaks ranged from **−0.85 to +0.85 MiB**. These measurements do
-not resolve those models' component-only memory reliably. They do resolve
-the much larger elaborated RTL footprints for several families.
+Process and harness overhead remains significant and **is not a universal
+constant**; boundary widths and vector/checker allocations also matter. Across
+ROHD/Dart model cases, the difference between actual and empty process peaks
+ranged from **−1.12 to +1.01 MiB**. These measurements do not resolve
+component-only memory reliably for those models, but do resolve the much larger
+elaborated RTL footprints for several families.
 
-### ROHD at 256 entries: raw → adjusted
+### ROHD/Dart at 256 entries: raw → adjusted
 
 Time is whole-process seconds; memory is peak-process MiB. Adjusted values
 subtract the matched empty median. Negative memory estimates are intentional.
 
 | Family | RTL seconds | RTL MiB | Model seconds | Model MiB |
 | --- | ---: | ---: | ---: | ---: |
-| Register file | 48.342 → 48.254 | 181.90 → 135.22 | 0.816 → 0.727 | 47.53 → 0.85 |
-| Synchronous memory | 1.142 → 1.050 | 58.32 → 11.19 | 0.106 → 0.013 | 47.06 → −0.06 |
-| Inferred SRAM | 0.103 → 0.009 | 46.87 → 0.39 | 0.106 → 0.012 | 46.96 → 0.48 |
-| FIFO | 35.172 → 35.088 | 183.05 → 136.04 | 0.785 → 0.701 | 46.93 → −0.08 |
-| Async FIFO | 48.403 → 48.296 | 183.10 → 136.17 | 0.664 → 0.558 | 47.59 → 0.66 |
-| Associative | 311.880 → 311.316 | 616.56 → 550.96 | 16.729 → 16.165 | 64.75 → −0.85 |
-| Concurrent cache | n/a | n/a | 0.163 → 0.044 | 53.66 → 0.71 |
-| CSR | 6.843 → 6.755 | 61.89 → 15.08 | 0.098 → 0.011 | 46.57 → −0.24 |
+| Register file | 72.428 → 72.295 | 181.96 → 135.23 | 1.498 → 1.365 | 47.60 → 0.87 |
+| Synchronous memory | 1.459 → 1.351 | 58.50 → 11.44 | 0.127 → 0.020 | 47.60 → 0.54 |
+| Inferred SRAM | 0.108 → 0.000 | 47.09 → −0.23 | 0.117 → 0.010 | 47.55 → 0.23 |
+| FIFO | 42.162 → 42.065 | 183.63 → 136.53 | 0.864 → 0.767 | 47.41 → 0.31 |
+| Async FIFO | 41.984 → 41.882 | 182.70 → 135.81 | 0.751 → 0.648 | 47.77 → 0.88 |
+| Associative | 373.904 → 373.308 | 620.30 → 554.28 | 16.033 → 15.438 | 64.91 → −1.12 |
+| Concurrent cache | n/a | n/a | 0.235 → −0.007 | 54.29 → 0.53 |
+| CSR | 9.326 → 9.214 | 62.56 → 15.55 | 0.150 → 0.039 | 46.71 → −0.29 |
 
 The SRAM columns exercise the same existing ROHD implementation, not separate
 flop/software backings. Their small differences illustrate measurement noise.
@@ -233,30 +228,21 @@ The following are baseline-adjusted whole-process **milliseconds**. Raw times,
 matched baselines, all RSS estimates, trial ranges, and separate compilation
 costs remain in the CSV.
 
-| Family | RTL Verilog | Behavioral Verilog | Behavioral SystemC |
+| Family | RTL Verilog | Model Verilog | Model SystemC |
 | --- | ---: | ---: | ---: |
-| Register file | 1513.468 | 488.612 | 183.787 |
-| Synchronous memory | 134.557 | 22.636 | 0.947 |
-| Inferred SRAM | 3.642 | 3.866 | −0.314 |
-| FIFO | 1163.359 | 364.375 | 101.558 |
-| Async FIFO | 1427.229 | 274.485 | 56.784 |
-| Associative | 12866.333 | 4948.031 | 2207.458 |
-| Concurrent cache | n/a | 516.612 | 5.722 |
-| CSR | 311.049 | 177.810 | 9.485 |
+| Register file | 2101.245 | 609.689 | 193.711 |
+| Synchronous memory | 7107.845 | 30.254 | 6.160 |
+| Inferred SRAM | 4.288 | 14.010 | −0.236 |
+| FIFO | 1277.563 | 413.313 | 111.796 |
+| Async FIFO | 1329.455 | 409.782 | 49.046 |
+| Associative | 17227.992 | 6021.844 | 2417.238 |
+| Concurrent cache | n/a | 655.070 | 10.457 |
+| CSR | 429.008 | 313.777 | 12.656 |
 
-Native model RSS increments were also generally small: SystemC estimates
-ranged from −0.11 to +0.91 MiB; behavioral Verilog ranged from −0.20 to
-+5.06 MiB. Across the complete CSV, five time deltas and 18 RSS deltas were
-negative. These are retained as evidence of measurement resolution/noise.
-
-The full sweep initially exposed an Icarus scanner-buffer overflow for the
-256-register CSR execution-identity literal. The exporter now concatenates
-bounded string literals without changing the image format. A large-image
-round-trip regression passes. All CSR sizes, backends, and matched baselines
-were then rerun; the current CSV uses those new CSR measurements and the
-original non-CSR measurements, supplemented by the three extended-timeout
-associative RTL trials above. Raw merged rows identify their `source_run`;
-the unchanged source runs retain the initial failure and its diagnostics.
+Native model RSS increments remain small: SystemC estimates ranged from −0.01
+to +0.98 MiB; Verilog ranged from −0.10 to +4.92 MiB. Across the complete CSV,
+six time deltas and 21 RSS deltas were negative. These are retained as evidence
+of measurement resolution and shared-host noise.
 
 ## Historical results without baselines: 2026-11-13
 

@@ -18,7 +18,6 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/memory/associative/parallel_associative_memory.dart';
 import 'package:rohd_hcl/rohd_hcl.dart' hide ParallelAssociativeMemory;
-import 'package:rohd_hcl/src/memory/associative/behavioral_parallel_verilog.dart';
 import 'package:test/test.dart';
 
 import '../../systemc_test_utils.dart';
@@ -70,7 +69,7 @@ class _Harness extends Module {
           addInput('side$i', Logic(width: indexWidth), width: indexWidth);
     }
     final factory = behavioral
-        ? behavioralParallelAssociativeMemoryFunctor
+        ? parallelAssociativeMemoryModelFunctor
         : parallelAssociativeMemoryFunctor;
     memory = factory(
       clk: addInput('clk', Logic()),
@@ -105,7 +104,7 @@ class _Harness extends Module {
       addOutput('full') <= tracked.full!;
       addOutput('empty') <= tracked.empty!;
     } else {
-      final tracked = memory as BehavioralParallelAssociativeMemory;
+      final tracked = memory as ParallelAssociativeMemoryModel;
       addOutput('count', width: (entries + 1).log2Ceil) <= tracked.validCount!;
       addOutput('full') <= tracked.full!;
       addOutput('empty') <= tracked.empty!;
@@ -114,7 +113,7 @@ class _Harness extends Module {
 }
 
 Future<void> _checkSystemC(_Harness software, List<Vector> trace) async {
-  final model = software.memory as BehavioralParallelAssociativeMemory;
+  final model = software.memory as ParallelAssociativeMemoryModel;
   final inputNames = {
     'clk': 'clk',
     'reset': 'reset',
@@ -212,7 +211,7 @@ int sc_main(int, char**) {
 
 Future<void> _checkBehavioralVerilog(
     _Harness software, List<Vector> trace) async {
-  final model = software.memory as BehavioralParallelAssociativeMemory;
+  final model = software.memory as ParallelAssociativeMemoryModel;
   final names = {
     'clk': 'clk',
     'reset': 'reset',
@@ -677,8 +676,8 @@ void main() {
         selection: AssociativeMatchSelection.lowestIndex,
         collision: AssociativeUpdateCollisionPolicy.highestPortWins);
     await dut.build();
-    final memory = dut.memory as BehavioralParallelAssociativeMemory;
-    late AssociativeSoftwareExecutionImage image;
+    final memory = dut.memory as ParallelAssociativeMemoryModel;
+    late AssociativeModelExecutionImage image;
     final vectors = [
       Vector({
         'clk': 0,
@@ -704,12 +703,12 @@ void main() {
     Simulator.registerAction(35, () {
       image = memory.stateTransactions
           .transact(StateTransactionRequest<
-              AssociativeSoftwareExecutionImage>.snapshot(transactionId: 1))
+              AssociativeModelExecutionImage>.snapshot(transactionId: 1))
           .image!;
     });
     Simulator.registerAction(55, () {
       memory.stateTransactions.transact(
-          StateTransactionRequest<AssociativeSoftwareExecutionImage>.restore(
+          StateTransactionRequest<AssociativeModelExecutionImage>.restore(
               transactionId: 2, image: image));
     });
     await SimCompare.checkFunctionalVector(dut, vectors);
@@ -721,7 +720,7 @@ void main() {
     final update = TypedAssociativeUpdatePortInterface(_Key(), indexWidth: 1);
     final lookup = TypedAssociativeLookupPortInterface(_Key(),
         indexWidth: 1, matchEntryCount: 2);
-    final binding = behavioralParallelAssociativeMemoryFunctor(
+    final binding = parallelAssociativeMemoryModelFunctor(
       clk: clk,
       reset: reset,
       updatePorts: [update],
@@ -771,8 +770,8 @@ void main() {
         TypedLogicArray<Logic, LogicValue>(
             [2], ({name}) => Logic(width: 4, name: name),
             valueCodec: codec);
-    BehavioralParallelAssociativeMemory memory(Logic key) =>
-        behavioralParallelAssociativeMemoryFunctor(
+    ParallelAssociativeMemoryModel memory(Logic key) =>
+        parallelAssociativeMemoryModelFunctor(
           clk: Logic(),
           reset: Logic(),
           updatePorts: [
@@ -791,7 +790,7 @@ void main() {
           updateCollisionPolicy:
               AssociativeUpdateCollisionPolicy.highestPortWins,
           name: 'typed_model',
-        ).memory! as BehavioralParallelAssociativeMemory;
+        ).memory! as ParallelAssociativeMemoryModel;
     final source = memory(schema(LogicValueCodec.logicValue));
     final compatible = memory(schema(LogicValueCodec.logicValue));
     final incompatible = memory(schema(_alternateCodec));
@@ -808,7 +807,7 @@ void main() {
         selection: AssociativeMatchSelection.lowestIndex,
         collision: AssociativeUpdateCollisionPolicy.highestPortWins);
     await dut.build();
-    final memory = dut.memory as BehavioralParallelAssociativeMemory;
+    final memory = dut.memory as ParallelAssociativeMemoryModel;
     final dir = await Directory.systemTemp.createTemp('assoc_snapshot_');
     try {
       for (final twoState in [false, true]) {
@@ -903,8 +902,8 @@ int sc_main(int, char**) {
     }
     await dut.build();
     await Simulator.tick();
-    final model = dut.memory as BehavioralParallelAssociativeMemory;
-    final image = AssociativeSoftwareState(
+    final model = dut.memory as ParallelAssociativeMemoryModel;
+    final image = AssociativeModelState(
       keyWidth: 4,
       entryCount: 3,
       entries: {
@@ -1096,7 +1095,7 @@ endmodule
           await File('${dir.path}/verilog_high_execution.txt').readAsString();
       expect(() => model.restorePortableExecutionImage(highExecution),
           throwsStateError);
-      final state = AssociativeSoftwareState.fromPortableString(returned,
+      final state = AssociativeModelState.fromPortableString(returned,
           keyWidth: 4, entryCount: 3);
       expect(state.entries[0]!.key, LogicValue.ofInt(3, 4));
       expect(state.entries[1]!.key, LogicValue.ofInt(10, 4));
@@ -1193,7 +1192,7 @@ endmodule
     final dir = await Directory.systemTemp.createTemp('assoc_portable_width_');
     try {
       for (final width in [1, 80]) {
-        final description = BehavioralParallelAssociativeDescription(
+        final description = ParallelAssociativeMemoryModelDescription(
           entryCount: 2,
           keyWidth: width,
           indexWidth: 70,
@@ -1204,7 +1203,7 @@ endmodule
           selection: AssociativeMatchSelection.lowestIndex,
           collision: AssociativeUpdateCollisionPolicy.highestPortWins,
         );
-        final image = AssociativeSoftwareState(
+        final image = AssociativeModelState(
           keyWidth: width,
           entryCount: 2,
           entries: {
@@ -1271,13 +1270,13 @@ int sc_main(int, char**) {
               reason: '$width $twoState\n${run.stdout}\n${run.stderr}');
           final returned = await File('${dir.path}/systemc.txt').readAsString();
           expect(
-              AssociativeSoftwareState.fromPortableString(returned,
+              AssociativeModelState.fromPortableString(returned,
                       keyWidth: width, entryCount: 2)
                   .toPortableString(),
               image);
         }
         await File('${dir.path}/model.sv').writeAsString(
-            generateBehavioralParallelSystemVerilog(description, 'Cam'));
+            generateParallelAssociativeMemoryModelVerilog(description, 'Cam'));
         final sv = '''
 module test;
   logic clk=0, reset=0, en=0;
@@ -1302,7 +1301,7 @@ endmodule
         expect(run.exitCode, 0, reason: '$width\n${run.stdout}\n${run.stderr}');
         final returned = await File('${dir.path}/verilog.txt').readAsString();
         expect(
-            AssociativeSoftwareState.fromPortableString(returned,
+            AssociativeModelState.fromPortableString(returned,
                     keyWidth: width, entryCount: 2)
                 .toPortableString(),
             image);
@@ -1329,8 +1328,8 @@ endmodule
       await harness.build();
     }
     await Simulator.tick();
-    final model = dut.memory as BehavioralParallelAssociativeMemory;
-    final other = incompatible.memory as BehavioralParallelAssociativeMemory;
+    final model = dut.memory as ParallelAssociativeMemoryModel;
+    final other = incompatible.memory as ParallelAssociativeMemoryModel;
     final initial = model.snapshot();
     final initialImage = model.portableExecutionImage();
     expect(initialImage, contains(' 0 0\n'));
@@ -1370,7 +1369,7 @@ endmodule
 
   test('two-state SystemC reports unknown outputs at the chosen boundary',
       timeout: const Timeout(Duration(minutes: 2)), () async {
-    final description = BehavioralParallelAssociativeDescription(
+    final description = ParallelAssociativeMemoryModelDescription(
       entryCount: 2,
       keyWidth: 4,
       indexWidth: 1,
@@ -1457,7 +1456,7 @@ int sc_main(int, char**) {
     try {
       for (final keyWidth in [1, 80]) {
         for (final twoState in [false, true]) {
-          final description = BehavioralParallelAssociativeDescription(
+          final description = ParallelAssociativeMemoryModelDescription(
             entryCount: 2,
             keyWidth: keyWidth,
             indexWidth: 70,

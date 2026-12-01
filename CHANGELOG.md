@@ -39,6 +39,7 @@
 
 ### Compatibility
 
+- Standardized behavioral implementations as `<Component>Model`, `<Component>ModelVerilog`, or `<Component>ModelSystemC`; released names and import paths remain deprecated aliases and forwarding shims. CSR models expose `.model` with deprecated `.softwareModel` getters. See [model naming](doc/components/behavioral_models.md#model-naming) and `DEPRECATION_PLAN.md`.
 - Under a model-backed `MemoryConfigurationScope`, released defaults now select behavioral forms: `parallelAssociativeMemoryFunctor` and `synchronousParallelAssociativeMemoryFunctor` build their behavioral memories (`AssociativeMemoryFunctor.modelImplementation`), `Cache` and `MultiPortCache` use behavioral data storage when `dataStorage` is omitted (the parameter is now nullable), and `CsrImplementationScope.current` selects software CSRs with RTL-compatible ports unless a `CsrImplementationScope` is active. Without such a scope, behavior is unchanged.
 - `BehavioralCacheOperation` is deprecated in favor of `CacheBackingOperation`, which `SerializedCache` shares; the alias remains. See `DEPRECATION_PLAN.md`.
 - Removed the five internal payload comparison helpers deprecated in 0.3.5 (`samePayloadShape`, `compatiblePayloadConnection`, `compatiblePayloadSet`, `samePayloadShapeAllowingRenamedClone`, and `compatiblePayloadConnectionAllowingRenamedClone`). They were not exported from the package barrel; call ROHD's `sameRohdPayloadShape` and `rohdPayloadsCompatible` instead, as listed in `DEPRECATION_PLAN.md`.

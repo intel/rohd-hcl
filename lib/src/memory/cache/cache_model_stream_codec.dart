@@ -1,13 +1,13 @@
 // Copyright (C) 2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
-// behavioral_cache_stream_codec.dart
+// cache_model_stream_codec.dart
 // Stream representation of the shared whole-cache image.
 //
 // 2026 November 13
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
-part of 'behavioral_cache.dart';
+part of 'cache_model.dart';
 
 String _cacheJsonToStream(String json) {
   final root = _cacheArray(jsonDecode(json));
@@ -73,7 +73,7 @@ String _cacheJsonToStream(String json) {
 }
 
 String _cacheStreamToJson(
-    BehavioralCache<Logic, Logic, Logic, Logic> cache, String text) {
+    CacheModel<Logic, Logic, Logic, Logic> cache, String text) {
   final tokens = text.trim().split(RegExp(r'\s+'));
   var cursor = 0;
   String take() {
@@ -160,7 +160,7 @@ String _cacheStreamToJson(
   // Every entry consumes at least three tokens, bounding malformed counts.
   final backingCount = number(0, (tokens.length - cursor) ~/ 3);
   final backing = [for (var i = 0; i < backingCount; i++) storedLine()];
-  final serialized = cache.timing == BehavioralCacheTiming.serialized;
+  final serialized = cache.timing == CacheModelTiming.serialized;
   final registers = serialized
       ? [
           number(0, 6),

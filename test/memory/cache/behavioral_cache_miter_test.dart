@@ -265,8 +265,8 @@ class _BackedCache extends MiterDevice {
 
 /// A backing store holding a known block at every address the stimulus uses,
 /// which the generated models start with too.
-BehavioralCacheBackingStore _preloadedBackingStore() {
-  final store = BehavioralCacheBackingStore(
+CacheModelBackingStore _preloadedBackingStore() {
+  final store = CacheModelBackingStore(
       addressWidth: _addressWidth,
       dataWidth: _dataWidth,
       metadataWidth: _metadataWidth);
@@ -295,7 +295,7 @@ class _BehavioralCacheDevice extends MiterDevice {
       port.responses.ready <= stimulate('rr$i', 1);
       port.evictions.ready <= stimulate('er$i', 1);
     }
-    BehavioralCache<Logic, Logic, Logic, Logic>(
+    CacheModel<Logic, Logic, Logic, Logic>(
       clk: clk,
       reset: reset,
       ports: ports,
@@ -342,7 +342,7 @@ class _SerializedDevice extends MiterDevice {
       port.evictions.ready <= stimulate('er$i', 1);
     }
     if (model) {
-      BehavioralCache<Logic, Logic, Logic, Logic>.serialized(
+      CacheModel<Logic, Logic, Logic, Logic>.serialized(
         clk: clk,
         reset: reset,
         ports: ports,
@@ -483,7 +483,7 @@ Future<void> _compare(
     for (var address = 0; address < 16; address++)
       random.nextInt(1 << (_dataWidth + _metadataWidth))
   ];
-  final backingStore = BehavioralCacheBackingStore(
+  final backingStore = CacheModelBackingStore(
       addressWidth: _addressWidth,
       dataWidth: _dataWidth,
       metadataWidth: _metadataWidth);
@@ -502,7 +502,7 @@ Future<void> _compare(
   if (backingPorts != null) {
     _backingStore(clk, reset, backingPorts, contents);
   }
-  final behavioral = BehavioralCache<Logic, Logic, Logic, Logic>(
+  final behavioral = CacheModel<Logic, Logic, Logic, Logic>(
     clk: clk,
     reset: reset,
     ports: behavioralPorts,
@@ -656,7 +656,7 @@ void main() {
     expect(vectors.any((vector) => vector.expectedOutputValues['rv0'] == 1),
         isTrue);
     await checkMiterSystemC(device, vectors,
-        select: (module) => module is BehavioralCache);
+        select: (module) => module is CacheModel);
   });
 
   for (final (dataLatency, backingLatency) in [
@@ -679,11 +679,11 @@ void main() {
             model: true,
             dataLatency: dataLatency,
             backingLatency: backingLatency),
-        select: (module) => module is BehavioralCache,
+        select: (module) => module is CacheModel,
         expectations: _serializedExpectations,
         verify: (device) => expect(
-            device.subModules.whereType<BehavioralCache>().single.timing,
-            BehavioralCacheTiming.serialized),
+            device.subModules.whereType<CacheModel>().single.timing,
+            CacheModelTiming.serialized),
         cycles: 400,
       );
     });

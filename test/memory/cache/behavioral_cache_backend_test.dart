@@ -29,7 +29,7 @@ class _Rig {
   final int latency;
   final int operations;
   final bool serialized;
-  late final backing = BehavioralCacheBackingStore(
+  late final backing = CacheModelBackingStore(
       addressWidth: addressWidth, dataWidth: dataWidth, metadataWidth: 3);
   late final ports = [
     for (var i = 0; i < 2; i++)
@@ -45,7 +45,7 @@ class _Rig {
       )
   ];
   late final cache = serialized
-      ? BehavioralCache<Logic, Logic, Logic, Logic>.serialized(
+      ? CacheModel<Logic, Logic, Logic, Logic>.serialized(
           clk: clk,
           reset: reset,
           ports: ports,
@@ -55,7 +55,7 @@ class _Rig {
           dataReadLatency: latency,
           backingReadLatency: operations,
         )
-      : BehavioralCache<Logic, Logic, Logic, Logic>(
+      : CacheModel<Logic, Logic, Logic, Logic>(
           clk: clk,
           reset: reset,
           ports: ports,

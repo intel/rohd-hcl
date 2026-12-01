@@ -224,7 +224,7 @@ void main() {
         ..en.put(1)
         ..addr.put(0)
         ..data.put(2);
-      final model = CsrSoftwareModel(
+      final model = CsrModel(
           description: description,
           clk: clk,
           reset: Logic()..put(0),

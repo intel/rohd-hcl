@@ -59,7 +59,7 @@ class _CommitHarness extends Module {
     final factory =
         tree ? CacheReplacement.treePseudoLru : CacheReplacement.roundRobin;
     final policy = behavioral
-        ? BehavioralReplacementPolicy(
+        ? ReplacementPolicyModel(
             clk: clk,
             reset: reset,
             validMask: valid,
@@ -69,8 +69,8 @@ class _CommitHarness extends Module {
             commits: [commit],
             entryCount: count,
             kind: tree
-                ? BehavioralReplacementKind.treePseudoLru
-                : BehavioralReplacementKind.roundRobin,
+                ? ReplacementPolicyModelKind.treePseudoLru
+                : ReplacementPolicyModelKind.roundRobin,
           )
         : factory.buildWithCommits!(
             clk: clk,

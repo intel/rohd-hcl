@@ -56,7 +56,7 @@ class _AssociativeBenchmarkCase extends MemoryBenchmarkCase {
       lookups[p].key <= pin('lookupKey$p', width: 32);
     }
     final factory = software
-        ? behavioralParallelAssociativeMemoryFunctor
+        ? parallelAssociativeMemoryModelFunctor
         : parallelAssociativeMemoryFunctor;
     final memory = factory(
       clk: pin('clk'),
@@ -165,7 +165,7 @@ class _CacheBenchmarkCase extends MemoryBenchmarkCase {
       port.responses.ready <= pin('responseReady$p');
       port.evictions.ready <= pin('evictionReady$p');
     }
-    final cache = BehavioralCache<Logic, Logic, Logic, Logic>(
+    final cache = CacheModel<Logic, Logic, Logic, Logic>(
       clk: pin('clk'),
       reset: pin('reset'),
       ports: ports,
@@ -173,7 +173,7 @@ class _CacheBenchmarkCase extends MemoryBenchmarkCase {
       waysPerSet: 1,
       maxOutstanding: 8,
       operationsPerCycle: 2,
-      backingStore: BehavioralCacheBackingStore(
+      backingStore: CacheModelBackingStore(
           addressWidth: addressWidth, dataWidth: 32, metadataWidth: 2),
     );
     if (software) {
@@ -292,7 +292,7 @@ class _CsrBenchmarkCase extends MemoryBenchmarkCase {
           : const CsrImplementationConfiguration(),
     );
     if (software) {
-      modelCandidate = top.softwareModel;
+      modelCandidate = top.model;
     }
     addOutput('readData', width: 32) <= read.data;
     mapPorts({

@@ -17,7 +17,7 @@ the `CsrImplementationConfiguration`. Separate instances can use the same
 configuration for comparison:
 
 - `CsrImplementationConfiguration.software` builds no RTL blocks. The top
-  exposes `softwareModel`, which supports `poke`, `peek`, `snapshot`, and `load`
+  exposes `model`, which supports `poke`, `peek`, `snapshot`, and `load`
   without driving ports. It can export a SystemC software model with
   `generateModelSystemC`, or standalone behavioral Verilog with
   `generateBehavioralSystemVerilog(top, 'DeviceCsrs')`. Calling
@@ -36,7 +36,7 @@ final top = CsrTop(
 );
 await top.build();
 
-final state = top.softwareModel!;
+final state = top.model!;
 final command = state.addressOf('control', 'command');
 state.pokeBigInt(command, LogicValue.ofInt(0xbeef, 16));
 print(state.peekBigInt(command)); // 16'hbeef
@@ -59,7 +59,7 @@ register behavior, see [Behavioral Models](./behavioral_models.md).
 ## Using a CSR Block in Simulation
 
 `CsrBlockBinding` constructs either the existing synthesizable `CsrBlock` or a
-simulation-only `CsrSoftwareBlock`, with a common backdoor lookup API. It uses
+simulation-only `CsrBlockModel`, with a common backdoor lookup API. It uses
 an explicit `implementationConfiguration`, or `CsrImplementationScope.current`
 when omitted. Outside a `CsrImplementationScope`, a model-backed
 `MemoryConfigurationScope` selects software with every hardware register
@@ -83,7 +83,7 @@ final block = CsrBlockBinding(
 );
 await block.module.build();
 final command = block.getBackdoorPortsByName('command');
-final state = block.softwareModel!;
+final state = block.model!;
 final address = state.addressOf('control', 'command');
 ```
 
@@ -93,8 +93,8 @@ selections use `block/register` names: `null` exposes all accessible backdoors,
 an empty set exposes none, and invalid or inaccessible selections are rejected.
 RTL exposes all accessible backdoors and rejects selective exposure. The
 software block supports the same frontdoor widths, reset mode, chunk increment
-and address extent as RTL. `block.softwareModel` is non-null only when the
-binding constructs a software block. `CsrSoftwareBlock.generateModelSystemC` exports its
+and address extent as RTL. `block.model` is non-null only when the
+binding constructs a software block. `CsrBlockModel.generateModelSystemC` exports its
 behavioral SystemC model; `generateBehavioralSystemVerilog` exports its
 standalone behavioral Verilog model.
 
@@ -660,11 +660,11 @@ Only selected hardware views allocate `CsrBackdoorInterface`/`Csr` signals and
 input listeners. Their cost scales with exposure, not the complete register map.
 Selective exposure is not supported by the RTL implementation.
 
-`top.softwareModel` is non-null only for software tops. Its raw state API does
+`top.model` is non-null only for software tops. Its raw state API does
 not allocate signals:
 
 ```dart
-final state = top.softwareModel!;
+final state = top.model!;
 final address = state.addressOf('control', 'command');
 final value = state.peekBigInt(address);
 final saved = state.snapshot();
@@ -755,7 +755,7 @@ substitute the selected CSR's port-compatible behavioral SystemC implementation:
 ```dart
 final hierarchy = generateBehavioralSystemCHierarchy(
   parent,
-  select: (module) => module is CsrTop && module.softwareModel != null,
+  select: (module) => module is CsrTop && module.model != null,
   unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset,
 );
 // Include hierarchy.source and instantiate hierarchy.topClassName in SystemC.
@@ -851,7 +851,7 @@ architectural configuration, without constructing a top, signals, runtime state,
 or simulator listeners. It captures frontdoor `MemoryPortGeometry`, reset mode,
 chunk addresses, selected hardware-port names, and deep-copied register/field
 configuration. Custom `transformIllegalValue` callbacks are evaluated once and
-frozen as four-state values. Both `CsrSoftwareModel` and the description's
+frozen as four-state values. Both `CsrModel` and the description's
 `generateSystemC` use that same metadata; export does not capture runtime state
 or reevaluate callbacks. A description can be shared by independent runtimes or
 exported without ever creating a ROHD module.

@@ -38,7 +38,7 @@ class _Harness extends Module {
     final eligible = addInput('eligible', Logic(width: count), width: count);
     final ReplacementPolicy policy;
     if (behavioral) {
-      policy = BehavioralReplacementPolicy(
+      policy = ReplacementPolicyModel(
           clk: clk,
           reset: reset,
           validMask: valid,
@@ -47,8 +47,8 @@ class _Harness extends Module {
           allocations: allocations,
           entryCount: count,
           kind: tree
-              ? BehavioralReplacementKind.treePseudoLru
-              : BehavioralReplacementKind.roundRobin);
+              ? ReplacementPolicyModelKind.treePseudoLru
+              : ReplacementPolicyModelKind.roundRobin);
     } else if (tree) {
       policy = TreePseudoLruReplacement(
           clk: clk,
@@ -275,8 +275,8 @@ class _DeferredMiterHarness extends Module {
     final eligible = addInput('eligible', Logic(width: count), width: count);
     final factory = behavioral
         ? CacheReplacement.behavioral(tree
-            ? BehavioralReplacementKind.treePseudoLru
-            : BehavioralReplacementKind.roundRobin)
+            ? ReplacementPolicyModelKind.treePseudoLru
+            : ReplacementPolicyModelKind.roundRobin)
         : tree
             ? CacheReplacement.treePseudoLru
             : CacheReplacement.roundRobin;

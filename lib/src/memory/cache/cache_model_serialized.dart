@@ -1,13 +1,13 @@
 // Copyright (C) 2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
-// behavioral_cache_serialized.dart
+// cache_model_serialized.dart
 // Serialized-timing engine of the behavioral cache.
 //
 // 2026 November 29
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
-part of 'behavioral_cache.dart';
+part of 'cache_model.dart';
 
 enum _SerializedState { idle, probe, waitData, evict, fetch, write, respond }
 
@@ -17,7 +17,7 @@ enum _SerializedState { idle, probe, waitData, evict, fetch, write, respond }
 /// RTL's flops are, and the combinational ready and token-conflict outputs
 /// follow the request inputs.
 class _SerializedCacheEngine {
-  final BehavioralCache<Logic, Logic, Logic, Logic> cache;
+  final CacheModel<Logic, Logic, Logic, Logic> cache;
   final Logic clk;
   final Logic reset;
   final List<CacheTransactionPort<Logic, Logic, Logic, Logic>> ports;

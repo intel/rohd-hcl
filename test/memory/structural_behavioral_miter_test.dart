@@ -71,7 +71,7 @@ class _Device extends Module {
     lookup.en <= addInput('qe', Logic());
     lookup.key <= addInput('qk', Logic(width: 8), width: 8);
     final factory = behavioralCam
-        ? behavioralParallelAssociativeMemoryFunctor
+        ? parallelAssociativeMemoryModelFunctor
         : parallelAssociativeMemoryFunctor;
     factory(
       clk: clk,
@@ -97,8 +97,8 @@ Future<void> _checkSystemC(_Device device, List<Vector> vectors) async {
   final hierarchy = generateBehavioralSystemCHierarchy(
     device,
     select: (module) =>
-        (module is CsrTop && module.softwareModel != null) ||
-        module is BehavioralParallelAssociativeMemory,
+        (module is CsrTop && module.model != null) ||
+        module is ParallelAssociativeMemoryModel,
     unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset,
   );
   final cpp = StringBuffer('''

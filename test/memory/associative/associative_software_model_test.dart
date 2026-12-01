@@ -54,10 +54,10 @@ AssociativeMemoryRequest _config({
     );
 
 LogicValue _v(int value) => LogicValue.ofInt(value, 4);
-AssociativeSoftwareLookup _query(int key) =>
-    AssociativeSoftwareLookup(key: _v(key));
-AssociativeSoftwareUpdate _write(int index, int key, {bool valid = true}) =>
-    AssociativeSoftwareUpdate(
+AssociativeModelLookup _query(int key) =>
+    AssociativeModelLookup(key: _v(key));
+AssociativeModelUpdate _write(int index, int key, {bool valid = true}) =>
+    AssociativeModelUpdate(
         index: index, key: _v(key), valid: LogicValue.ofBool(valid));
 
 class _Key extends LogicStructure {
@@ -531,7 +531,7 @@ void main() {
         final high = wide((BigInt.one << 79) | (BigInt.one << 64) | BigInt.one);
         final low = wide(BigInt.one);
         final fullMask = wide((BigInt.one << width) - BigInt.one);
-        final model = AssociativeSoftwareModel(_config(
+        final model = AssociativeModel(_config(
           keyWidth: width,
           indexWidth: width,
           lookupLatency: 1,
@@ -544,17 +544,17 @@ void main() {
             null,
             null
           ], updates: [
-            AssociativeSoftwareUpdate(
+            AssociativeModelUpdate(
                 index: 1, key: high, valid: LogicValue.one),
-            AssociativeSoftwareUpdate(
+            AssociativeModelUpdate(
                 index: 1, key: low, valid: LogicValue.one),
           ]);
         final saved = model.snapshotExecution();
         final lookups = [
-          AssociativeSoftwareLookup(key: high, mask: fullMask),
-          AssociativeSoftwareLookup(key: low, mask: fullMask),
+          AssociativeModelLookup(key: high, mask: fullMask),
+          AssociativeModelLookup(key: low, mask: fullMask),
         ];
-        List<AssociativeSoftwareResult?> complete() {
+        List<AssociativeModelResult?> complete() {
           expect(model.step(lookups: lookups, updates: [null, null]),
               [null, null]);
           return model.step(lookups: [null, null], updates: [null, null]);
@@ -574,7 +574,7 @@ void main() {
 
         model.restoreExecution(saved);
         expect(complete(), results);
-        final masked = AssociativeSoftwareLookup(key: low, mask: low);
+        final masked = AssociativeModelLookup(key: low, mask: low);
         model.step(lookups: [masked, null], updates: [null, null]);
         final match =
             model.step(lookups: [null, null], updates: [null, null]).first!;
@@ -587,7 +587,7 @@ void main() {
 
   for (final selection in AssociativeMatchSelection.values) {
     test('four-state exact selection agrees with RTL: ${selection.name}', () {
-      final model = AssociativeSoftwareModel(_config(selection: selection));
+      final model = AssociativeModel(_config(selection: selection));
       final keys = List.generate(3, (_) => Logic(width: 4));
       final valid = Logic(width: 3);
       final query = Logic(width: 4);
@@ -624,7 +624,7 @@ void main() {
         final key = values[random.nextInt(values.length)];
         query.put(key);
         final result = model.step(
-            lookups: [AssociativeSoftwareLookup(key: key), null],
+            lookups: [AssociativeModelLookup(key: key), null],
             updates: [null, null])[0]!;
         expect(result.matchVector, matcher.matchVector.value,
             reason: '$sample');
@@ -676,7 +676,7 @@ void main() {
       ),
     );
     await memory.build();
-    final model = AssociativeSoftwareModel(
+    final model = AssociativeModel(
         _config(selection: AssociativeMatchSelection.highestIndex));
     final random = Random(444);
     final values = [
@@ -688,18 +688,18 @@ void main() {
     Simulator.registerAction(3, () => clk.put(0));
     Simulator.registerAction(4, () => reset.put(0));
     for (var cycle = 0; cycle < 100; cycle++) {
-      final requests = List<AssociativeSoftwareUpdate?>.generate(2, (_) {
+      final requests = List<AssociativeModelUpdate?>.generate(2, (_) {
         if (random.nextBool()) {
           return null;
         }
-        return AssociativeSoftwareUpdate(
+        return AssociativeModelUpdate(
             index: random.nextInt(3),
             key: values[random.nextInt(values.length)],
             valid: LogicValue.ofBool(random.nextBool()));
       });
       final queries = List.generate(
           2,
-          (_) => AssociativeSoftwareLookup(
+          (_) => AssociativeModelLookup(
               key: values[random.nextInt(values.length)]));
       final time = 5 + cycle * 4;
       Simulator.registerAction(time, () {
@@ -737,7 +737,7 @@ void main() {
       AssociativeLookupUpdatePolicy.lookupBeforeUpdate,
       AssociativeLookupUpdatePolicy.lookupAfterUpdate
     ]) {
-      final model = AssociativeSoftwareModel(_config(visibility: policy));
+      final model = AssociativeModel(_config(visibility: policy));
       final result = model.step(
           lookups: [_query(5), _query(6)],
           updates: [_write(1, 5), _write(1, 6)]);
@@ -758,11 +758,11 @@ void main() {
 
   test('masked and context-qualified matching are explicit', () {
     final model =
-        AssociativeSoftwareModel(_config(mode: AssociativeMatchMode.masked))
+        AssociativeModel(_config(mode: AssociativeMatchMode.masked))
           ..poke(2, _v(0xa));
     final result = model.step(lookups: [
-      AssociativeSoftwareLookup(key: _v(0xb), mask: _v(0xe)),
-      AssociativeSoftwareLookup(
+      AssociativeModelLookup(key: _v(0xb), mask: _v(0xe)),
+      AssociativeModelLookup(
           key: LogicValue.ofString('10x0'), mask: _v(0xd)),
     ], updates: [
       null,
@@ -773,17 +773,17 @@ void main() {
     expect(() => model.step(lookups: [_query(1), null], updates: [null, null]),
         throwsArgumentError);
     expect(
-        () => AssociativeSoftwareModel(
+        () => AssociativeModel(
             _config(mode: AssociativeMatchMode.contextQualified)),
         throwsArgumentError);
-    final qualified = AssociativeSoftwareModel(
+    final qualified = AssociativeModel(
         _config(mode: AssociativeMatchMode.contextQualified),
         matcher: ({required lookup, required storedKey, required index}) =>
             lookup.key.eq(storedKey) & lookup.context!)
       ..poke(0, _v(3));
     final denied = qualified.step(lookups: [
-      AssociativeSoftwareLookup(key: _v(3), context: LogicValue.zero),
-      AssociativeSoftwareLookup(key: _v(3), context: LogicValue.one),
+      AssociativeModelLookup(key: _v(3), context: LogicValue.zero),
+      AssociativeModelLookup(key: _v(3), context: LogicValue.one),
     ], updates: [
       null,
       null
@@ -794,11 +794,11 @@ void main() {
 
   test('masked equality retains definite mismatches despite unknown bits', () {
     final model =
-        AssociativeSoftwareModel(_config(mode: AssociativeMatchMode.masked))
+        AssociativeModel(_config(mode: AssociativeMatchMode.masked))
           ..poke(0, _v(0));
-    AssociativeSoftwareResult lookup(String key, String mask) =>
+    AssociativeModelResult lookup(String key, String mask) =>
         model.step(lookups: [
-          AssociativeSoftwareLookup(
+          AssociativeModelLookup(
               key: LogicValue.ofString(key), mask: LogicValue.ofString(mask)),
           null
         ], updates: [
@@ -812,7 +812,7 @@ void main() {
 
   test('duplicate validation distinguishes definite and possible mismatches',
       () {
-    final model = AssociativeSoftwareModel(
+    final model = AssociativeModel(
         _config(duplicates: AssociativeDuplicateKeyPolicy.disallow))
       ..poke(0, LogicValue.ofString('0x00'))
       ..poke(1, LogicValue.ofString('1000'))
@@ -825,7 +825,7 @@ void main() {
   test('snapshots replay delayed reads and writes across compatible models',
       () {
     final config = _config(lookupLatency: 2, updateLatency: 2);
-    final model = AssociativeSoftwareModel(config)
+    final model = AssociativeModel(config)
       ..poke(0, _v(1))
       ..step(lookups: [_query(1), null], updates: [_write(1, 2), null]);
     final image = model.snapshotExecution();
@@ -835,19 +835,19 @@ void main() {
     final result = model.step(lookups: [null, null], updates: [null, null]);
     expect(result[0]!.hit, LogicValue.one);
     expect(model.peek(1), _v(2));
-    final restored = AssociativeSoftwareModel(config)..restoreExecution(image);
+    final restored = AssociativeModel(config)..restoreExecution(image);
     expect(restored.step(lookups: [null, null], updates: [null, null]),
         [null, null]);
     expect(restored.step(lookups: [null, null], updates: [null, null]), result);
     expect(restored.snapshot().entries, model.snapshot().entries);
-    final incompatible = AssociativeSoftwareModel(_config(lookupLatency: 1));
+    final incompatible = AssociativeModel(_config(lookupLatency: 1));
     expect(() => incompatible.restoreExecution(image), throwsArgumentError);
     expect(incompatible.cycle, 0);
   });
 
   test('duplicate and collision failures are atomic even for delayed writes',
       () {
-    final model = AssociativeSoftwareModel(_config(
+    final model = AssociativeModel(_config(
         updateLatency: 2,
         duplicates: AssociativeDuplicateKeyPolicy.disallow,
         collision: AssociativeUpdateCollisionPolicy.disallow));
@@ -871,11 +871,11 @@ void main() {
   });
 
   test('raw image validation is atomic and reset cancels in-flight work', () {
-    final model = AssociativeSoftwareModel(_config(lookupLatency: 3))
+    final model = AssociativeModel(_config(lookupLatency: 3))
       ..poke(1, _v(7));
     final image = model.snapshot();
     expect(image.entries.clear, throwsUnsupportedError);
-    final invalid = AssociativeSoftwareState(
+    final invalid = AssociativeModelState(
         keyWidth: 4,
         entryCount: 3,
         entries: {
@@ -895,10 +895,10 @@ void main() {
   });
 
   test('raw overlay, replacement, and state transaction endpoint', () {
-    final model = AssociativeSoftwareModel(_config())
+    final model = AssociativeModel(_config())
       ..poke(0, _v(3))
       ..poke(2, _v(9));
-    final partial = AssociativeSoftwareState(
+    final partial = AssociativeModelState(
         keyWidth: 4,
         entryCount: 3,
         entries: {1: (key: _v(7), valid: LogicValue.one)});
@@ -907,12 +907,12 @@ void main() {
         [model.peek(0), model.peek(1), model.peek(2)], [_v(3), _v(7), _v(9)]);
     final endpoint = model.stateTransactions;
     final completion = endpoint.transact(
-        StateTransactionRequest<AssociativeSoftwareExecutionImage>.snapshot(
+        StateTransactionRequest<AssociativeModelExecutionImage>.snapshot(
             transactionId: 7));
     model.load(partial, replace: true);
     expect([model.peek(0), model.peek(1), model.peek(2)], [null, _v(7), null]);
     endpoint.transact(
-        StateTransactionRequest<AssociativeSoftwareExecutionImage>.restore(
+        StateTransactionRequest<AssociativeModelExecutionImage>.restore(
             transactionId: 8, image: completion.image!));
     expect(
         [model.peek(0), model.peek(1), model.peek(2)], [_v(3), _v(7), _v(9)]);

@@ -194,7 +194,7 @@ stable, distinct `identity` and a `build` callback matching
 validity, eligibility, access, and allocation ports. The factory must return a
 `ReplacementPolicy` for the supplied entry count and connect the given ports.
 
-`BehavioralReplacementPolicy` implements the same access, allocation, and
+`ReplacementPolicyModel` implements the same access, allocation, and
 deferred-commit ports in software, with round-robin and tree pseudo-LRU
 algorithms. `CacheReplacement.behavioral(...)` supplies it to caches using the
 normal replacement factory. It is simulation-only and rejects RTL export. It
@@ -259,10 +259,10 @@ constructing a cache; the cache controller and caller-owned ports do not change:
 final cache = Cache<Logic>.fullyAssociative(
   clk: clk, reset: reset, lookup: lookup, fill: fill, entryCount: 4,
   tagMemory: useBehavioral
-      ? behavioralParallelAssociativeMemoryFunctor
+      ? parallelAssociativeMemoryModelFunctor
       : parallelAssociativeMemoryFunctor,
   replacement: useBehavioral
-      ? CacheReplacement.behavioral(BehavioralReplacementKind.roundRobin)
+      ? CacheReplacement.behavioral(ReplacementPolicyModelKind.roundRobin)
       : CacheReplacement.roundRobin,
 );
 ```
@@ -275,8 +275,8 @@ explicitly select those behavioral instances:
 final hierarchy = generateBehavioralSystemCHierarchy(
   parent,
   select: (module) =>
-      module is BehavioralParallelAssociativeMemory ||
-      module is BehavioralReplacementPolicy,
+      module is ParallelAssociativeMemoryModel ||
+      module is ReplacementPolicyModel,
   unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset,
 );
 // Include hierarchy.source and instantiate hierarchy.topClassName in SystemC.
@@ -412,7 +412,7 @@ each demanding `[1, 1]`, request 0 is granted and request 1 waits because the
 first resource is exhausted. If request 1 instead needs `[0, 1]`, both can be
 granted on the same edge. These grants do not reserve next-cycle resources.
 
-`BehavioralFixedPriorityCacheScheduler` is a stateless Dart implementation of
+`FixedPriorityCacheSchedulerModel` is a stateless Dart implementation of
 the same interface and priority rule. It has no internal state to snapshot and
 cannot be synthesized as RTL. It provides a SystemC behavioral definition
 with either four-state or two-state ports, and a standalone simulation-only
@@ -620,7 +620,7 @@ Measured RTL/model runtime and process-memory comparisons, including parallel
 associative memory and the concurrent cache, are available in the
 [memory backend benchmark report](../benchmarks/memory_backends.md).
 
-`BehavioralCache<T, M, C, R>` implements `CacheTransactionCore` for ROHD
+`CacheModel<T, M, C, R>` implements `CacheTransactionCore` for ROHD
 functional simulation. It is not synthesizable. Supported configurations also
 export standalone behavioral Verilog and four-state SystemC models, described
 below; these are not implementations of the serialized RTL cache.
@@ -634,7 +634,7 @@ when an eviction is stalled. Each port can present one eviction at a time;
 responses and evictions remain stable under backpressure.
 
 The default replacement policy is round robin with invalid-way preference.
-Supply a `BehavioralCacheReplacement` to model another policy. Its `select`
+Supply a `CacheModelReplacement` to model another policy. Its `select`
 method must not change policy state; `access` and `allocate` are called when the
 corresponding operation takes effect. Use independent replacement state for each
 cache. This concurrent model still uses its callback-based replacement
@@ -653,7 +653,7 @@ bits:
   response carries the pre-update block and metadata. The request's metadata
   replaces the line metadata, including when its mask is zero.
 
-`BehavioralCacheBackingStore` holds block data and opaque metadata; unwritten
+`CacheModelBackingStore` holds block data and opaque metadata; unwritten
 addresses read as unknown. Initialize it explicitly where known values are
 needed. Each replacement or invalidation still emits an eviction event, and the
 model writes the complete evicted block and metadata to the backing store when
@@ -665,7 +665,7 @@ models start with the backing contents present when the cache was constructed.
 
 #### Serialized timing
 
-`BehavioralCache.serialized` reproduces the cycle timing of a `SerializedCache`
+`CacheModel.serialized` reproduces the cycle timing of a `SerializedCache`
 with a `backing` store and round-robin replacement: the same request
 acceptance, token conflicts, data-array read latency (`dataReadLatency`),
 eviction handshake, backing fetch latency (`backingReadLatency`) and response
@@ -679,7 +679,7 @@ Dart, Verilog (`save_execution`/`load_execution`) or SystemC
 (`portable_execution_image`/`restore_portable_execution_image`).
 
 ```dart
-final model = BehavioralCache<Logic, Logic, Logic, Logic>.serialized(
+final model = CacheModel<Logic, Logic, Logic, Logic>.serialized(
   clk: clk, reset: reset, ports: [port], setCount: 16, waysPerSet: 4,
   backingStore: backingStore, dataReadLatency: 1, backingReadLatency: 2,
 );
@@ -703,7 +703,7 @@ order. The same operations are exposed through `stateTransactions`. These images
 do not capture external channel peers or reverse already transferred effects: a
 caller restoring in-flight state must coordinate the rest of the simulation. The
 default round-robin policy supports snapshots. A custom policy must implement
-`SnapshotableBehavioralCacheReplacement`; custom backing-store subclasses are
+`SnapshotableCacheModelReplacement`; custom backing-store subclasses are
 not yet supported by full cache snapshots. Unsupported configurations report
 that capability explicitly.
 
@@ -760,10 +760,10 @@ Cycle and eligibility counters use nonnegative signed 64-bit values; overflow
 reports an error rather than wrapping.
 
 ```dart
-final backing = BehavioralCacheBackingStore(
+final backing = CacheModelBackingStore(
   addressWidth: 32, dataWidth: 128, metadataWidth: 2,
 );
-final core = BehavioralCache<Logic, Logic, Logic, Logic>(
+final core = CacheModel<Logic, Logic, Logic, Logic>(
   clk: clk, reset: reset, ports: [port],
   setCount: 16, waysPerSet: 4, maxOutstanding: 8,
   operationsPerCycle: 2, operationLatency: 1, backingStore: backing,
@@ -881,7 +881,7 @@ build a scheduled associative memory from a synchronous key store:
 | --- | --- |
 | `synchronousParallelAssociativeMemoryFunctor` | Parallel flop storage with a fixed positive lookup latency through `SynchronousAssociativeLookupPortInterface`. Lookup-after-update registers the request so that updates on that edge are visible; each lookup port still accepts one request per cycle. |
 | `externalAssociativeMemoryFunctor`, `parallelSramAssociativeMemoryFunctor`, `hashedProbedAssociativeMemoryFunctor` | `ExternalAssociativeMemory` instantiates a macro supplied by the target flow, with explicit timing and a declared parallel or bounded hashed/probed search contract. |
-| `behavioralSynchronousAssociativeMemoryFunctor` | `BehavioralSynchronousAssociativeMemory`, a simulation-only module with the `SynchronousAssociativeLookupPortInterface` ports of the synchronous parallel memory, backed by the generic `AssociativeSoftwareModel`. It exports SystemC and behavioral Verilog under its own port names, can be selected as a SystemC hierarchy leaf, and is compared with the RTL, Icarus Verilog and SystemC in the [associative miter tests](../../test/memory/associative/behavioral_synchronous_associative_miter_test.dart). |
+| `synchronousAssociativeMemoryModelFunctor` | `SynchronousAssociativeMemoryModel`, a simulation-only module with the `SynchronousAssociativeLookupPortInterface` ports of the synchronous parallel memory, backed by the generic `AssociativeModel`. It exports SystemC and behavioral Verilog under its own port names, can be selected as a SystemC hierarchy leaf, and is compared with the RTL, Icarus Verilog and SystemC in the [associative miter tests](../../test/memory/associative/behavioral_synchronous_associative_miter_test.dart). |
 | `SramScanAssociativeMemoryCore` | A deterministic full scan of a synchronous 1R1W key store; see below. |
 
 ### Scheduled scan and invalidation cores
@@ -907,9 +907,9 @@ actions; `KvCacheBlockTableCore` composes both cores directly.
 
 ## Port-Compatible Associative Behavioral Model
 
-`BehavioralParallelAssociativeMemory` is a port-compatible simulation
+`ParallelAssociativeMemoryModel` is a port-compatible simulation
 implementation of `ParallelAssociativeMemory`, selected with
-`behavioralParallelAssociativeMemoryFunctor`. It supports combinational lookup,
+`parallelAssociativeMemoryModelFunctor`. It supports combinational lookup,
 validity tracking, multiple indexed side reads and edge-sampled multiport
 updates with either RTL priority. It uses shared sparse storage and starts
 unknown until synchronous reset. An unknown reset on a rising edge sets all
@@ -994,7 +994,7 @@ bits, and snapshot replay.
 
 ## Clock-Stepped Software Reference
 
-`AssociativeSoftwareModel` is a standalone software reference model, not an
+`AssociativeModel` is a standalone software reference model, not an
 `AssociativeMemory` module or a drop-in ROHD port implementation. Construct it
 with an `AssociativeMemoryRequest` and call `step` once per modeled clock edge,
 passing one lookup and update per configured port. A null request represents a
@@ -1007,7 +1007,7 @@ The model supports exact and masked four-state key matching, multiple
 lookup/update ports, index-priority selection, update collision policies,
 duplicate-key policy, and configurable lookup and update latency. A
 context-qualified request requires an explicit pure, stateless
-`AssociativeSoftwareMatcher`. Undefined lookup/update behavior is rejected. Keys
+`AssociativeModelMatcher`. Undefined lookup/update behavior is rejected. Keys
 and validity preserve X and normalize stored Z to X. The software API uses
 integer update indices and null/enabled requests; it does not model uncertain
 enable or index signals. Under the disallow-duplicates policy, any potentially

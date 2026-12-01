@@ -1,13 +1,13 @@
 // Copyright (C) 2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
-// behavioral_cache_image_codec.dart
+// cache_model_image_codec.dart
 // Portable Dart execution images for the transactional cache.
 //
 // 2026 November 13
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
-part of 'behavioral_cache.dart';
+part of 'cache_model.dart';
 
 const _cacheImageVersion = 'RHCL_CACHE_EXEC_V2';
 const _legacyCacheImageVersion = 'RHCL_CACHE_EXEC_V1';
@@ -16,10 +16,10 @@ final _cacheMaxSafeInteger = BigInt.from(0x1fffffffffffff);
 Object _cacheCycleJsonValue(BigInt cycle) =>
     cycle <= _cacheMaxSafeInteger ? cycle.toInt() : cycle.toString();
 
-BehavioralCacheRoundRobin _portableCachePolicy(
-    BehavioralCache<Logic, Logic, Logic, Logic> cache) {
+CacheModelRoundRobin _portableCachePolicy(
+    CacheModel<Logic, Logic, Logic, Logic> cache) {
   final policy = cache.replacement;
-  if (policy is! BehavioralCacheRoundRobin || !cache._portableConfiguration) {
+  if (policy is! CacheModelRoundRobin || !cache._portableConfiguration) {
     throw UnsupportedError('Portable cache images require built-in round-robin '
         'and backing store, with plain Logic payloads.');
   }
@@ -38,7 +38,7 @@ Object? _encodeCacheLine(_Line? line) => line == null
         MemoryValueCodec.binary(line.metadata),
       ];
 
-String _encodeCacheImage(BehavioralCache<Logic, Logic, Logic, Logic> cache) {
+String _encodeCacheImage(CacheModel<Logic, Logic, Logic, Logic> cache) {
   _portableCachePolicy(cache);
   final image = cache.snapshot();
   final replacement = image._replacementState;
@@ -160,7 +160,7 @@ LogicValue _cacheBits(Object? value, int width, {bool stored = false}) {
   return LogicValue.ofString(value.toLowerCase());
 }
 
-_Line? _decodeCacheLine(Object? value, BehavioralCacheBackingStore backing) {
+_Line? _decodeCacheLine(Object? value, CacheModelBackingStore backing) {
   if (value == null) {
     return null;
   }
@@ -172,9 +172,9 @@ _Line? _decodeCacheLine(Object? value, BehavioralCacheBackingStore backing) {
 }
 
 void _decodeCacheImage(
-    BehavioralCache<Logic, Logic, Logic, Logic> cache, String text) {
+    CacheModel<Logic, Logic, Logic, Logic> cache, String text) {
   final policy = _portableCachePolicy(cache);
-  final serialized = cache.timing == BehavioralCacheTiming.serialized;
+  final serialized = cache.timing == CacheModelTiming.serialized;
   final root = _cacheArray(jsonDecode(text), serialized ? 10 : 9);
   if ((root[0] != _cacheImageVersion && root[0] != _legacyCacheImageVersion) ||
       root[1] != cache._configuration ||
@@ -327,7 +327,7 @@ void _decodeCacheImage(
       (entry) => (entry.$2.eviction != null) != offered.contains(entry.$1))) {
     throw const FormatException('Missing cache eviction offer.');
   }
-  final entries = <BigInt, BehavioralCacheBlock>{};
+  final entries = <BigInt, CacheModelBlock>{};
   for (final value in _cacheArray(root[8])) {
     final line = _decodeCacheLine(value, backing);
     if (line == null || entries.containsKey(line.address)) {
@@ -335,7 +335,7 @@ void _decodeCacheImage(
     }
     entries[line.address] = (data: line.data, metadata: line.metadata);
   }
-  cache.restore(BehavioralCacheImage._(
+  cache.restore(CacheModelImage._(
     configuration: cache._configuration,
     portSchemas: [
       for (final schema in cache._portSchemas) cloneTypedPayload(schema),
@@ -346,7 +346,7 @@ void _decodeCacheImage(
     transactions: transactions,
     evictionOffers: offers,
     cycle: cycle,
-    backing: BehavioralCacheBackingStoreImage(
+    backing: CacheModelBackingStoreImage(
       addressWidth: backing.addressWidth,
       dataWidth: backing.dataWidth,
       metadataWidth: backing.metadataWidth,

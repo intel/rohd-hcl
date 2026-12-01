@@ -21,7 +21,7 @@ import 'package:test/test.dart';
 import '../../systemc_test_utils.dart';
 
 class _Harness extends Module {
-  BehavioralFixedPriorityCacheScheduler? scheduler;
+  FixedPriorityCacheSchedulerModel? scheduler;
 
   _Harness({bool behavioral = false}) {
     final ports = CacheSchedulerPorts(requestCount: 3, capacities: [2, 3]);
@@ -40,7 +40,7 @@ class _Harness extends Module {
     final clk = addInput('clk', Logic());
     final reset = addInput('reset', Logic());
     if (behavioral) {
-      scheduler = BehavioralFixedPriorityCacheScheduler(
+      scheduler = FixedPriorityCacheSchedulerModel(
           clk: clk, reset: reset, ports: ports);
     } else {
       FixedPriorityCacheScheduler(clk: clk, reset: reset, ports: ports);
@@ -66,7 +66,7 @@ String _bit(LogicValue bit) {
 }
 
 Future<void> _checkBehavioralVerilog(
-    BehavioralFixedPriorityCacheScheduler model, List<Vector> vectors) async {
+    FixedPriorityCacheSchedulerModel model, List<Vector> vectors) async {
   final dir = await Directory.systemTemp.createTemp('scheduler_verilog_');
   try {
     final source = generateBehavioralSystemVerilog(model, 'Scheduler');
@@ -148,10 +148,11 @@ Future<void> _checkBehavioralSystemC(
   final twoState = portType == SystemCModelPortType.twoState;
   final dir = await Directory.systemTemp.createTemp('scheduler_miter_');
   try {
-    final model = CacheSchedulerDescription(requestCount: 3, capacities: [2, 3])
-        .generateSystemC(
-            className: 'Scheduler',
-            options: SystemCModelOptions(portType: portType));
+    final model =
+        CacheSchedulerModelDescription(requestCount: 3, capacities: [2, 3])
+            .generateSystemC(
+                className: 'Scheduler',
+                options: SystemCModelOptions(portType: portType));
     await File('${dir.path}/model.h').writeAsString(model);
     // The signals driven for each vector, with the name of the input that
     // drives each and its width.
@@ -422,7 +423,7 @@ void main() {
     final dir = await Directory.systemTemp.createTemp('scheduler_geometry_');
     try {
       for (final requestCount in [1, 65]) {
-        final description = CacheSchedulerDescription(
+        final description = CacheSchedulerModelDescription(
             requestCount: requestCount, capacities: [1]);
         for (final portType in SystemCModelPortType.values) {
           final twoState = portType == SystemCModelPortType.twoState;

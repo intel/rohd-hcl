@@ -10,7 +10,7 @@
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_memory.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_memory_contract.dart';
-import 'package:rohd_hcl/src/memory/associative/behavioral_synchronous_associative_memory.dart';
+import 'package:rohd_hcl/src/memory/associative/synchronous_associative_memory_model.dart';
 import 'package:rohd_hcl/src/memory/associative/typed_parallel_associative_memory.dart'
     as typed;
 
@@ -190,7 +190,7 @@ AssociativeMemory synchronousParallelAssociativeMemoryBuilder({
 /// Synthesizable fixed-latency parallel-flop associative-memory functor.
 const synchronousParallelAssociativeMemoryFunctor = AssociativeMemoryFunctor(
   identity: 'synchronousParallelFlops',
-  modelImplementation: behavioralSynchronousAssociativeMemoryFunctor,
+  modelImplementation: synchronousAssociativeMemoryModelFunctor,
   capabilities: AssociativeMemoryCapabilities.immutable(
     minimumLookupLatency: 1,
     supportedDuplicateKeyPolicies: {AssociativeDuplicateKeyPolicy.allow},

@@ -9,8 +9,8 @@
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/flow_control/storage/behavioral_async_fifo_systemc.dart';
-import 'package:rohd_hcl/src/flow_control/storage/behavioral_async_fifo_verilog.dart';
+import 'package:rohd_hcl/src/flow_control/storage/async_fifo_model_systemc.dart';
+import 'package:rohd_hcl/src/flow_control/storage/async_fifo_model_verilog.dart';
 import 'package:rohd_hcl/src/flow_control/storage/fifo_execution_state.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
@@ -78,7 +78,7 @@ class AsyncFifo<T extends Logic> extends Module
         depth < 2) {
       return null;
     }
-    return BehavioralAsyncFifoSystemC(
+    return AsyncFifoModelSystemC(
       identity: _executionState.portableIdentity,
       depth: depth,
       dataWidth: dataWidth,
@@ -93,7 +93,7 @@ class AsyncFifo<T extends Logic> extends Module
         depth < 2) {
       return null;
     }
-    return BehavioralAsyncFifoVerilog(
+    return AsyncFifoModelVerilog(
       identity: _executionState.portableIdentity,
       depth: depth,
       dataWidth: dataWidth,

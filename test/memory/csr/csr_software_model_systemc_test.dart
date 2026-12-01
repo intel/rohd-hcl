@@ -116,7 +116,7 @@ void main() {
       frontWrite: null,
       implementationConfiguration: CsrImplementationConfiguration.software,
     );
-    final model = top.softwareModel!
+    final model = top.model!
       ..load({}, replace: true)
       ..poke(4, LogicValue.ofString('1x01010101010101'));
     final dartImage = model.portableSnapshot();
@@ -170,7 +170,7 @@ int sc_main(int,char**) {
       frontWrite: null,
       implementationConfiguration: CsrImplementationConfiguration.software,
     );
-    final model = top.softwareModel!
+    final model = top.model!
       ..pokeBigInt(address, LogicValue.ofString('10x01101'));
     final image = model.portableSnapshot();
     await _compileAndRun(model.generateSystemC(className: 'WidePortable'), '''
@@ -205,7 +205,7 @@ int sc_main(int,char**) {
     clk.inject(0);
     reset.inject(0);
     await Simulator.tick();
-    final model = top.softwareModel!
+    final model = top.model!
       ..load({}, replace: true)
       ..poke(4, LogicValue.ofString('1x01010101010101'));
     final dartImage = model.portableExecutionImage();
@@ -250,7 +250,7 @@ int sc_main(int,char**) {
 
   test('block SystemC binds local ports and prioritizes frontdoor writes',
       timeout: _compileTimeout, () async {
-    final block = CsrSoftwareBlock(
+    final block = CsrBlockModel(
       config: CsrBlockConfig(name: 'b', baseAddr: 64, registers: [
         CsrInstanceConfig(
             arch: CsrConfig(
@@ -440,7 +440,7 @@ int sc_main(int, char**) {
       ]),
       instanceName: 'shared',
     );
-    final associative = AssociativeSoftwareModel(AssociativeMemoryRequest(
+    final associative = AssociativeModel(AssociativeMemoryRequest(
       keyWidth: 4,
       indexWidth: 2,
       entryCount: 3,

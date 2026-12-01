@@ -163,7 +163,7 @@ void main() {
       await Simulator.tick();
       final hardware = tops.first.getBackdoorPortsByName('b', 'r').rdData!;
       expect(hardware.value.toBigInt(), expected);
-      expect(tops.last.softwareModel!.peek(0).toBigInt(), expected);
+      expect(tops.last.model!.peek(0).toBigInt(), expected);
       clock.inject(0);
       await Simulator.tick();
     }
@@ -237,7 +237,7 @@ void main() {
       }
       final rtl = tops.first;
       final software = tops.last;
-      final model = software.softwareModel!;
+      final model = software.model!;
       expect(model.addressOf('high', 'r2'), highBase + highOffset);
       expect(software.getBackdoorPortsByBigIntAddr(highBase, highOffset),
           same(software.getBackdoorPortsByName('high', 'r2')));

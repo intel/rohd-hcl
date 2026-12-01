@@ -18,8 +18,8 @@ import 'package:rohd_hcl/src/memory/associative/parallel_associative_memory.dart
 import 'package:rohd_hcl/src/memory/contracts/memory.dart';
 import 'package:rohd_hcl/src/memory/contracts/memory_array.dart';
 import 'package:rohd_hcl/src/memory/contracts/memory_backing.dart';
-import 'package:rohd_hcl/src/memory/replacement/behavioral_replacement.dart';
 import 'package:rohd_hcl/src/memory/replacement/replacement_policy.dart';
+import 'package:rohd_hcl/src/memory/replacement/replacement_policy_model.dart';
 import 'package:rohd_hcl/src/memory/replacement/replacement_reservations.dart';
 import 'package:rohd_hcl/src/memory/replacement/round_robin_replacement.dart';
 import 'package:rohd_hcl/src/memory/replacement/tree_pseudo_lru_replacement.dart';
@@ -86,7 +86,7 @@ class CacheReplacement {
       buildWithCommits: TreePseudoLruReplacement.new);
 
   /// Simulation-only policy using the standard replacement port protocol.
-  factory CacheReplacement.behavioral(BehavioralReplacementKind kind) {
+  factory CacheReplacement.behavioral(ReplacementPolicyModelKind kind) {
     ReplacementPolicy build({
       required Logic clk,
       required Logic reset,
@@ -98,7 +98,7 @@ class CacheReplacement {
       required String name,
       List<ReplacementCommitInterface> commits = const [],
     }) =>
-        BehavioralReplacementPolicy(
+        ReplacementPolicyModel(
           clk: clk,
           reset: reset,
           validMask: validMask,

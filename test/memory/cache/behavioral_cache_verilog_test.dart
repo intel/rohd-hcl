@@ -15,14 +15,14 @@ import 'dart:math';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/memory/cache/behavioral_cache_description.dart';
-import 'package:rohd_hcl/src/memory/cache/behavioral_cache_verilog.dart';
+import 'package:rohd_hcl/src/memory/cache/cache_model_description.dart';
+import 'package:rohd_hcl/src/memory/cache/cache_model_verilog.dart';
 import 'package:test/test.dart';
 
-BehavioralCacheDescription _description(
+CacheModelDescription _description(
         {int operationLatency = 0,
-        Map<BigInt, BehavioralCacheBlock> initialBacking = const {}}) =>
-    BehavioralCacheDescription(
+        Map<BigInt, CacheModelBlock> initialBacking = const {}}) =>
+    CacheModelDescription(
       initialBacking: initialBacking,
       identity: 'cache_verilog_test',
       setCount: 2,
@@ -58,7 +58,7 @@ BehavioralCacheDescription _description(
       },
     );
 
-String _testbench(BehavioralCacheDescription d, String body) => '''
+String _testbench(CacheModelDescription d, String body) => '''
 module tb;
 ${[
       ...d.inputPorts.entries
@@ -92,7 +92,7 @@ endmodule
 
 void main() {
   late Directory work;
-  late BehavioralCacheDescription d;
+  late CacheModelDescription d;
   setUp(() {
     work = Directory('build/cache_verilog_backend_test')
       ..createSync(recursive: true);
@@ -108,7 +108,7 @@ void main() {
   Future<ProcessResult> run(String body) async {
     final source = File('${work.path}/model.sv')
       ..writeAsStringSync(
-          BehavioralCacheVerilog(d).generateBehavioralSystemVerilog(
+          CacheModelVerilog(d).generateBehavioralSystemVerilog(
                 moduleName: 'cache',
               ) +
               _testbench(d, body));
@@ -354,9 +354,9 @@ void main() {
           resultSchema: Logic(width: 2),
         ),
     ];
-    final backing = BehavioralCacheBackingStore(
+    final backing = CacheModelBackingStore(
         addressWidth: 80, dataWidth: 80, metadataWidth: 2);
-    final cache = BehavioralCache<Logic, Logic, Logic, Logic>(
+    final cache = CacheModel<Logic, Logic, Logic, Logic>(
       clk: clk,
       reset: reset,
       ports: ports,
@@ -401,7 +401,7 @@ void main() {
           data: LogicValue.ofInt(i * 19, 80),
           metadata: LogicValue.ofInt(i % 4, 2));
     }
-    d = cache.behavioralModel!.description as BehavioralCacheDescription;
+    d = cache.behavioralModel!.description as CacheModelDescription;
     String image() =>
         cache.portableExecutionImage(format: CacheExecutionImageFormat.stream);
     File('${work.path}/initial.txt').writeAsStringSync(image());

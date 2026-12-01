@@ -21,6 +21,15 @@ behavioral implementation runs in place in simulation; a software reference can
 also be used independently to predict and inspect behavior. Models do not
 replace RTL verification; they are checked against it.
 
+## Model naming
+
+Behavioral implementations use `<Component>Model` for the ROHD/Dart model,
+`<Component>ModelVerilog` for a Verilog adapter, and
+`<Component>ModelSystemC` for a SystemC model. For example, use `CacheModel`,
+`FifoModelVerilog`, or `AsyncFifoModelSystemC`. “Model” identifies the
+behavioral implementation; the suffix identifies its backend. Released names
+remain available as deprecated aliases and forwarding imports during migration.
+
 ## Using memory models
 
 Choose a model at construction time when a simulation needs the component's
@@ -40,8 +49,8 @@ model synchronized with a separately constructed RTL instance.
 | FIFO payload storage | `memoryConfiguration` or `storageImplementation: registerFileModelFunctor` | [Synchronous FIFO](fifo.md#software-backed-storage) and [asynchronous FIFO](async_fifo.md#software-backed-storage); do not specify both overrides |
 | Read-only memory, head metadata cache, cache sidecars, KV-cache block table, allocators | `memoryConfiguration` | [Memory guide](memory.md); control logic remains RTL |
 | CSR block or top | `CsrBlockBinding` or `CsrTop` with `CsrImplementationConfiguration.software` | [CSR block example](csr.md#using-a-csr-block-in-simulation) and [top-level example](csr.md#using-a-csr-top-in-simulation); preserve any backdoors required by surrounding hardware |
-| Parallel associative memory | `behavioralParallelAssociativeMemoryFunctor` | [Port-compatible associative model](associative_memory.md#port-compatible-associative-behavioral-model); this is not a drop-in model of the legacy CAM interface |
-| A concurrent transactional cache model | `BehavioralCache` | [Cache model usage](associative_memory.md#concurrent-behavioral-cache); do not assume cycle equivalence with a serialized cache controller |
+| Parallel associative memory | `parallelAssociativeMemoryModelFunctor` | [Port-compatible associative model](associative_memory.md#port-compatible-associative-behavioral-model); this is not a drop-in model of the legacy CAM interface |
+| A concurrent transactional cache model | `CacheModel` | [Cache model usage](associative_memory.md#concurrent-behavioral-cache); do not assume cycle equivalence with a serialized cache controller |
 
 ### Explicit selection versus scoped defaults
 
@@ -111,16 +120,16 @@ parallel contract and cache mode boundaries.
 | Component | ROHD implementation choice | SystemC hierarchy | Scope |
 | --- | --- | --- | --- |
 | `CsrTop` | RTL or software configuration | Select software `CsrTop` instances as behavioral leaves | Frontdoor and selected hardware backdoors; preserve the required backdoors when configuring software |
-| `CsrBlockBinding` | Constructs an RTL `CsrBlock` or software `CsrSoftwareBlock` | The software block exposes a behavioral model; selected ports are validated by the hierarchy exporter | Block-relative frontdoor and selected hardware backdoors; separately constructed instances have independent state |
-| `ParallelAssociativeMemory` | RTL or `behavioralParallelAssociativeMemoryFunctor` | Select `BehavioralParallelAssociativeMemory` instances as behavioral leaves | Exact-match parallel memory with the supported timing, reset and priority contract |
-| Synchronous parallel associative memory | RTL or `behavioralSynchronousAssociativeMemoryFunctor` | Select `BehavioralSynchronousAssociativeMemory` instances as behavioral leaves | Generic `AssociativeSoftwareModel` with fixed positive lookup latency; also exports behavioral Verilog |
+| `CsrBlockBinding` | Constructs an RTL `CsrBlock` or software `CsrBlockModel` | The software block exposes a behavioral model; selected ports are validated by the hierarchy exporter | Block-relative frontdoor and selected hardware backdoors; separately constructed instances have independent state |
+| `ParallelAssociativeMemory` | RTL or `parallelAssociativeMemoryModelFunctor` | Select `ParallelAssociativeMemoryModel` instances as behavioral leaves | Exact-match parallel memory with the supported timing, reset and priority contract |
+| Synchronous parallel associative memory | RTL or `synchronousAssociativeMemoryModelFunctor` | Select `SynchronousAssociativeMemoryModel` instances as behavioral leaves | Generic `AssociativeModel` with fixed positive lookup latency; also exports behavioral Verilog |
 | Basic synchronous memory | RTL or `synchronousMemoryModelFunctor` | Sparse `MemoryModel` supports SystemC export | Finite sparse words, synchronous data/valid pipelines, reset and read-first or write-first collisions; see the clock-scheduling caveat in the [memory guide](memory.md#synchronous-memory-software-backing) |
 | Generalized multi-port synchronous memory | RTL or `multiPortSynchronousMemoryModelFunctor` | Select its `MemoryModel` storage leaf | Sparse word storage with the portable arbitration and read pipeline |
 | True dual-port synchronous memory | RTL or `trueDualPortMemoryModelFunctor` | Select its `MemoryModel` storage leaf | Sparse word storage with the portable grant and read pipeline |
 | Read-only memory, head metadata cache, cache sidecars, KV-cache block table, allocators | RTL or `memoryConfiguration` | Select their `MemoryModel` storage leaves | Control logic remains structural RTL |
 | Legacy `Cam` | RTL | No port-compatible behavioral replacement for the legacy interface | Deprecated; see [migration differences](associative_memory.md#migrating-from-legacy-cam) |
 | Cache controllers | RTL controllers, with selected behavioral components | Supported behavioral leaves can be substituted in a generated structural hierarchy | A complete behavioral replacement is not available for every controller |
-| `BehavioralCache` | Concurrent timing, or `BehavioralCache.serialized` with the cycle timing of `SerializedCache` | Standalone four-state SystemC, or a two-state hierarchy leaf through `generateTwoStateSystemCAdapter` | Built-in round-robin policy/backing store and plain `Logic` payloads; also exports behavioral Verilog and whole-cache execution streams |
+| `CacheModel` | Concurrent timing, or `CacheModel.serialized` with the cycle timing of `SerializedCache` | Standalone four-state SystemC, or a two-state hierarchy leaf through `generateTwoStateSystemCAdapter` | Built-in round-robin policy/backing store and plain `Logic` payloads; also exports behavioral Verilog and whole-cache execution streams |
 
 Hierarchy substitution currently uses two-state SystemC ports. Four-state
 behavior and known limitations, including invalid clock and asynchronous CSR
@@ -203,7 +212,7 @@ other models. The generated RAM, CSR, and associative SystemC models also share
 a sparse four-state storage implementation, with family-specific logic for
 timing and access.
 
-`BehavioralCache`, the concurrent transactional cache model, exports standalone
+`CacheModel`, the concurrent transactional cache model, exports standalone
 behavioral Verilog and four-state SystemC for its built-in round-robin/backing
 configuration with plain `Logic` payloads. Its V2 whole-cache execution streams
 support Dart/Verilog/SystemC replay with in-flight requests and backpressure.
@@ -243,7 +252,7 @@ final top = CsrTop(
 );
 await top.build();
 
-final state = top.softwareModel!;
+final state = top.model!;
 final command = state.addressOf('control', 'command');
 
 state.pokeBigInt(command, LogicValue.ofInt(0xbeef, 16));
@@ -296,7 +305,7 @@ SystemC RAM provides its own `snapshot()` and `restore()` images including
 storage, sampled inputs, outputs, and pending reads. Coordinate external signals
 and simulator events when restoring; those events, including the model's
 delta-cycle notifications, are not part of the image. Take and restore images
-after the relevant delta cycles have settled. `AssociativeSoftwareModel`
+after the relevant delta cycles have settled. `AssociativeModel`
 provides raw entry images and separate execution snapshots with pending lookups
 and updates. Its currently supported SystemC configuration and clock-stepped
 boundary are described in [Associative
@@ -305,7 +314,7 @@ state, `snapshotExecution`, `restoreExecution`, and `stateTransactions`
 additionally capture sampled inputs and pending simulator-edge bookkeeping. They
 must be called between simulator ticks; images can only be restored to the
 originating model. External signals and scheduled events are not included and
-must be coordinated by the caller. `BehavioralCacheBackingStore` also implements
+must be coordinated by the caller. `CacheModelBackingStore` also implements
 this contract with an image containing data and opaque metadata. The cache
 itself exposes a separate full-state image and `stateTransactions`, including
 in-flight transactions and replacement state; see [Concurrent behavioral
@@ -316,7 +325,7 @@ similarly offers raw `peek`/`poke` and a complete execution image through
 These APIs do not imply that every model is interchangeable with every RTL
 configuration. The parallel associative RTL has a matching port-level behavioral
 model; the separate clock-stepped associative software model does not expose
-that four-state port protocol. `BehavioralCache.serialized` matches
+that four-state port protocol. `CacheModel.serialized` matches
 `SerializedCache` cycle for cycle in Dart, Verilog and SystemC. The concurrent
 behavioral cache is not cycle-equivalent to it, but with round-robin
 replacement the

@@ -10,13 +10,21 @@
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 
+/// Legacy name for [CsrBlockModel].
+@Deprecated('Use CsrBlockModel instead.')
+typedef CsrSoftwareBlock = CsrBlockModel;
+
 /// A CSR block and its implementation-independent backdoor access.
 class CsrBlockBinding {
   /// The constructed RTL or software block.
   final CsrContainer module;
 
-  /// Software state, or null for RTL.
-  final CsrSoftwareModel? softwareModel;
+  /// Model state, or null for RTL.
+  final CsrModel? model;
+
+  /// Legacy name for [model].
+  @Deprecated('Use model instead.')
+  CsrModel? get softwareModel => model;
 
   final CsrBackdoorInterface Function(String) _byName;
   final CsrBackdoorInterface Function(BigInt) _byAddress;
@@ -67,7 +75,7 @@ class CsrBlockBinding {
       return CsrBlockBinding._(block, null, block.getBackdoorPortsByName,
           block.getBackdoorPortsByBigIntAddr);
     }
-    final block = CsrSoftwareBlock(
+    final block = CsrBlockModel(
       config: config,
       clk: clk,
       reset: reset,
@@ -83,12 +91,12 @@ class CsrBlockBinding {
       reserveDefinitionName: reserveDefinitionName,
       definitionName: definitionName,
     );
-    return CsrBlockBinding._(block, block.softwareModel,
+    return CsrBlockBinding._(block, block.model,
         block.getBackdoorPortsByName, block.getBackdoorPortsByBigIntAddr);
   }
 
   CsrBlockBinding._(
-      this.module, this.softwareModel, this._byName, this._byAddress);
+      this.module, this.model, this._byName, this._byAddress);
 
   /// Returns a live backdoor for an exposed register.
   CsrBackdoorInterface getBackdoorPortsByName(String register) =>
@@ -104,21 +112,25 @@ class CsrBlockBinding {
 }
 
 /// Simulation-only CSR block with indexed software storage and live backdoors.
-class CsrSoftwareBlock extends CsrContainer
+class CsrBlockModel extends CsrContainer
     with SystemVerilog
     implements BehavioralModelProvider {
-  /// The block's software state and snapshot operations.
-  late final CsrSoftwareModel softwareModel;
+  /// The block's state model and snapshot operations.
+  late final CsrModel model;
+
+  /// Legacy name for [model].
+  @Deprecated('Use model instead.')
+  CsrModel get softwareModel => model;
 
   @override
-  CsrSoftwareModel get behavioralModel => softwareModel;
+  CsrModel get behavioralModel => model;
 
   /// Exports the software block as a standalone behavioral SystemC class.
   String generateModelSystemC({
     required String className,
     SystemCModelOptions options = const SystemCModelOptions(),
   }) =>
-      softwareModel.generateSystemC(className: className, options: options);
+      model.generateSystemC(className: className, options: options);
 
   @override
   CsrBlockConfig get config => super.config as CsrBlockConfig;
@@ -131,7 +143,7 @@ class CsrSoftwareBlock extends CsrContainer
   ///
   /// `hardwareRegisters` is null to expose all accessible backdoors, or a
   /// set of `block/register` names. An empty set exposes none.
-  CsrSoftwareBlock({
+  CsrBlockModel({
     required CsrBlockConfig super.config,
     required super.clk,
     required super.reset,
@@ -176,7 +188,7 @@ class CsrSoftwareBlock extends CsrContainer
     if (remaining.isNotEmpty) {
       throw ArgumentError('Unknown hardware CSR selection: $remaining.');
     }
-    softwareModel = CsrSoftwareModel(
+    model = CsrModel(
       description: CsrModelDescription.fromBlock(
         config,
         instanceName: name,

@@ -185,7 +185,7 @@ class _TypedHarness<T extends Logic> extends Module {
       waysPerSet: 2,
       dataMemory: factory,
       tagMemory: behavioralTags
-          ? behavioralParallelAssociativeMemoryFunctor
+          ? parallelAssociativeMemoryModelFunctor
           : parallelAssociativeMemoryFunctor,
     );
     addOutput('ir') <= external.requests.ready;
@@ -208,8 +208,8 @@ class _Harness extends Module {
   _Harness(int latency,
       {required bool behavioral,
       bool behavioralReplacement = false,
-      BehavioralReplacementKind replacementKind =
-          BehavioralReplacementKind.roundRobin,
+      ReplacementPolicyModelKind replacementKind =
+          ReplacementPolicyModelKind.roundRobin,
       bool behavioralMetadata = false,
       bool behavioralTags = false,
       bool synchronousMetadata = false,
@@ -334,7 +334,7 @@ class _Harness extends Module {
       waysPerSet: 2,
       dataMemory: factory,
       tagMemory: behavioralTags
-          ? behavioralParallelAssociativeMemoryFunctor
+          ? parallelAssociativeMemoryModelFunctor
           : parallelAssociativeMemoryFunctor,
       metadataMemory: behavioralMetadata
           ? behavioralRegisterFileArray<Logic>()
@@ -343,7 +343,7 @@ class _Harness extends Module {
               : null,
       replacement: behavioralReplacement
           ? CacheReplacement.behavioral(replacementKind)
-          : replacementKind == BehavioralReplacementKind.roundRobin
+          : replacementKind == ReplacementPolicyModelKind.roundRobin
               ? CacheReplacement.roundRobin
               : CacheReplacement.treePseudoLru,
     );
@@ -483,8 +483,8 @@ Future<void> _checkBehavioralHierarchy(Module dut, List<Vector> vectors) async {
     dut,
     select: (module) =>
         module is InferredSram ||
-        module is BehavioralParallelAssociativeMemory ||
-        module is BehavioralReplacementPolicy,
+        module is ParallelAssociativeMemoryModel ||
+        module is ReplacementPolicyModel,
     unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset,
   );
   printOnFailure('SystemC generation completed after ${timing.elapsed}.');
@@ -1129,7 +1129,7 @@ void main() {
     expect(() => generateBehavioralSystemCHierarchy(dut, select: (_) => true),
         throwsStateError);
   });
-  for (final kind in BehavioralReplacementKind.values) {
+  for (final kind in ReplacementPolicyModelKind.values) {
     test('SRAM cache and Dart behavioral replacement match RTL backends: $kind',
         timeout: _compileTimeout, () async {
       final rtl = _Harness(1,

@@ -21,7 +21,7 @@ import 'package:test/test.dart';
 import '../../systemc_test_utils.dart';
 
 class _Harness extends Module {
-  _Harness(int count, BehavioralReplacementKind kind,
+  _Harness(int count, ReplacementPolicyModelKind kind,
       {required bool software}) {
     final width = max(1, (count - 1).bitLength);
     final hits = List.generate(2, (_) => ReplacementAccessInterface(count));
@@ -45,7 +45,7 @@ class _Harness extends Module {
         addInput('eligibleMask', Logic(width: count), width: count);
     final ReplacementPolicy policy;
     if (software) {
-      policy = BehavioralReplacementPolicy(
+      policy = ReplacementPolicyModel(
           clk: clk,
           reset: reset,
           validMask: valid,
@@ -55,7 +55,7 @@ class _Harness extends Module {
           allocations: allocations,
           entryCount: count,
           kind: kind);
-    } else if (kind == BehavioralReplacementKind.roundRobin) {
+    } else if (kind == ReplacementPolicyModelKind.roundRobin) {
       policy = RoundRobinReplacement(
           clk: clk,
           reset: reset,
@@ -103,7 +103,7 @@ String _binary(LogicValue value) =>
     [for (var bit = value.width - 1; bit >= 0; bit--) _bit(value[bit])].join();
 
 Future<void> _checkSystemC(
-  BehavioralReplacementDescription description,
+  ReplacementPolicyModelDescription description,
   List<Vector> vectors, {
   required SystemCModelPortType portType,
 }) async {
@@ -268,8 +268,8 @@ void main() {
       timeout: const Timeout(Duration(minutes: 2)), () async {
     final directory = await Directory.systemTemp.createTemp('replacement_x_');
     try {
-      final description = BehavioralReplacementDescription(
-          replacementKind: BehavioralReplacementKind.roundRobin,
+      final description = ReplacementPolicyModelDescription(
+          replacementKind: ReplacementPolicyModelKind.roundRobin,
           entryCount: 3,
           accessCount: 0,
           commitCount: 0,
@@ -342,8 +342,8 @@ int sc_main(int, char**) {
     final directory =
         await Directory.systemTemp.createTemp('replacement_wide_');
     try {
-      final description = BehavioralReplacementDescription(
-          replacementKind: BehavioralReplacementKind.roundRobin,
+      final description = ReplacementPolicyModelDescription(
+          replacementKind: ReplacementPolicyModelKind.roundRobin,
           entryCount: 70,
           accessCount: 0,
           commitCount: 0,
@@ -408,10 +408,10 @@ int sc_main(int, char**) {
   });
 
   for (final (kind, count) in [
-    (BehavioralReplacementKind.roundRobin, 1),
-    (BehavioralReplacementKind.roundRobin, 3),
-    (BehavioralReplacementKind.treePseudoLru, 1),
-    (BehavioralReplacementKind.treePseudoLru, 4)
+    (ReplacementPolicyModelKind.roundRobin, 1),
+    (ReplacementPolicyModelKind.roundRobin, 3),
+    (ReplacementPolicyModelKind.treePseudoLru, 1),
+    (ReplacementPolicyModelKind.treePseudoLru, 4)
   ]) {
     test('$kind $count four-state Dart, Verilog and SystemC miter',
         timeout: const Timeout(Duration(minutes: 3)), () async {
@@ -474,7 +474,7 @@ int sc_main(int, char**) {
       await Simulator.run();
       expect(vectors.length, 240);
       SimCompare.checkIverilogVector(rtl, vectors);
-      final description = BehavioralReplacementDescription(
+      final description = ReplacementPolicyModelDescription(
           replacementKind: kind,
           entryCount: count,
           accessCount: 2,

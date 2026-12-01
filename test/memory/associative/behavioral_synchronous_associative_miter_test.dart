@@ -46,7 +46,7 @@ class _AssociativeDevice extends MiterDevice {
           ..key.gets(stimulate('lk$i', 3)),
     ];
     final functor = model
-        ? behavioralSynchronousAssociativeMemoryFunctor
+        ? synchronousAssociativeMemoryModelFunctor
         : synchronousParallelAssociativeMemoryFunctor;
     functor(
       clk: clk,
@@ -126,11 +126,11 @@ void main() {
       await checkBackendMiter(
         rtl: _AssociativeDevice(configuration, model: false),
         model: () => _AssociativeDevice(configuration, model: true),
-        select: (module) => module is BehavioralSynchronousAssociativeMemory,
+        select: (module) => module is SynchronousAssociativeMemoryModel,
         expectations: _completedResults,
         verify: (device) => expect(
             device.subModules
-                .whereType<BehavioralSynchronousAssociativeMemory>(),
+                .whereType<SynchronousAssociativeMemoryModel>(),
             hasLength(1)),
         cycles: 60,
       );
@@ -147,10 +147,10 @@ void main() {
       model: () => MemoryConfigurationScope.run(
           const MemoryConfiguration(backing: MemoryBacking.model),
           () => _AssociativeDevice(configuration, model: false)),
-      select: (module) => module is BehavioralSynchronousAssociativeMemory,
+      select: (module) => module is SynchronousAssociativeMemoryModel,
       expectations: _completedResults,
       verify: (device) => expect(
-          device.subModules.whereType<BehavioralSynchronousAssociativeMemory>(),
+          device.subModules.whereType<SynchronousAssociativeMemoryModel>(),
           hasLength(1)),
       cycles: 60,
     );
@@ -177,17 +177,17 @@ void main() {
           requiredResetBehavior: AssociativeMemoryResetBehavior.clearValidity,
           name: 'tags',
         );
-    expect(bind().memory, isNot(isA<BehavioralParallelAssociativeMemory>()));
+    expect(bind().memory, isNot(isA<ParallelAssociativeMemoryModel>()));
     expect(
         MemoryConfigurationScope.run(
                 const MemoryConfiguration(backing: MemoryBacking.model), bind)
             .memory,
-        isA<BehavioralParallelAssociativeMemory>());
+        isA<ParallelAssociativeMemoryModel>());
   });
 
   test('generic associative model Verilog compiles with its own port names',
       () async {
-    final model = AssociativeSoftwareModel(AssociativeMemoryRequest(
+    final model = AssociativeModel(AssociativeMemoryRequest(
       keyWidth: 4,
       indexWidth: 2,
       entryCount: 3,

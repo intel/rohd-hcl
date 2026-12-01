@@ -118,7 +118,7 @@ void main() {
 
   for (final functor in [
     synchronousParallelAssociativeMemoryFunctor,
-    behavioralSynchronousAssociativeMemoryFunctor,
+    synchronousAssociativeMemoryModelFunctor,
   ]) {
     test('${functor.identity} conforms for pipelined lookup-after-update',
         () async {

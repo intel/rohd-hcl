@@ -25,12 +25,16 @@ class CsrTop extends CsrContainer
   /// Resolved construction policy. Existing callers default to RTL.
   late final CsrImplementationConfiguration implementationConfiguration;
 
-  /// Whole-top software state, or `null` for the RTL implementation.
-  CsrSoftwareModel? get softwareModel => _softwareModel;
-  CsrSoftwareModel? _softwareModel;
+  /// Whole-top model state, or `null` for the RTL implementation.
+  CsrModel? get model => _model;
+  CsrModel? _model;
+
+  /// Legacy name for [model].
+  @Deprecated('Use model instead.')
+  CsrModel? get softwareModel => _model;
 
   @override
-  CsrSoftwareModel? get behavioralModel => _softwareModel;
+  CsrModel? get behavioralModel => _model;
 
   /// Exports the software implementation as a compact behavioral SystemC class.
   ///
@@ -43,7 +47,7 @@ class CsrTop extends CsrContainer
     required String className,
     SystemCModelOptions options = const SystemCModelOptions(),
   }) {
-    final model = _softwareModel;
+    final model = _model;
     if (model == null) {
       throw StateError('Behavioral SystemC export requires software CSRs.');
     }
@@ -149,7 +153,7 @@ class CsrTop extends CsrContainer
         implementationConfiguration ?? CsrImplementationScope.current;
     if (this.implementationConfiguration.implementation ==
         CsrImplementation.software) {
-      _buildSoftwareModel();
+      _buildModel();
       return;
     }
     if (this.implementationConfiguration.hardwareRegisters != null) {
@@ -208,7 +212,7 @@ class CsrTop extends CsrContainer
     _buildLogic();
   }
 
-  void _buildSoftwareModel() {
+  void _buildModel() {
     final selected = implementationConfiguration.hardwareRegisters;
     final remaining = selected == null ? <String>{} : Set<String>.of(selected);
     final hardware = <BigInt, CsrBackdoorInterface>{};
@@ -246,7 +250,7 @@ class CsrTop extends CsrContainer
     if (remaining.isNotEmpty) {
       throw ArgumentError('Unknown hardware CSR selection: $remaining.');
     }
-    _softwareModel = CsrSoftwareModel(
+    _model = CsrModel(
       description: CsrModelDescription.fromConfig(
         config,
         instanceName: name,
@@ -277,7 +281,7 @@ class CsrTop extends CsrContainer
   /// Classify without invoking an unsupported Verilog exporter: other
   /// backends query this property when instantiating their parent hierarchy.
   @override
-  DefinitionGenerationType get generatedDefinitionType => _softwareModel != null
+  DefinitionGenerationType get generatedDefinitionType => _model != null
       ? DefinitionGenerationType.custom
       : super.generatedDefinitionType;
 
