@@ -3,6 +3,7 @@
 export 'counted_queue_core.dart';
 export 'fifo_core_functor.dart';
 export 'fixed_latency_tracker.dart';
+export 'framed_resource_owner_core.dart';
 export 'hardware_core_functor.dart';
 export 'in_flight_window_core.dart';
 export 'policy_mux_core.dart';

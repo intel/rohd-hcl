@@ -9,6 +9,13 @@
 
 import 'package:rohd/rohd.dart';
 
+/// Identifies the first beat of a framed ready/valid transaction.
+///
+/// The predicate is interpreted only while no resource is owned. It must be a
+/// pure projection of [data] and must not advance state while traffic stalls.
+typedef TransactionStartPredicate<LogicType extends Logic> = Logic Function(
+    LogicType data);
+
 /// Identifies the final accepted beat of a transaction lifecycle.
 ///
 /// The predicate is interpreted only when the channel carrying [data] is
