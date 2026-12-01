@@ -8,6 +8,7 @@ export 'hardware_core_functor.dart';
 export 'in_flight_window_core.dart';
 export 'policy_mux_core.dart';
 export 'ram_lifo_core.dart';
+export 'recovery_barrier_core.dart';
 export 'recovery_participant_boundary.dart';
 export 'selective_fork_core.dart';
 export 'storage_queue_core.dart';

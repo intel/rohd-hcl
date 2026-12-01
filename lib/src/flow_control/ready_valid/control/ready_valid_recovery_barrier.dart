@@ -23,6 +23,9 @@ import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 /// The barrier deliberately does not define participant actions. A backend can
 /// compose cancellation, order-window rewind, map replay, allocator restore,
 /// cache invalidation, or other independently implemented recovery mechanisms.
+///
+/// The sequencing is the protocol-neutral `RecoveryBarrier` core, attached
+/// here to ready/valid request and completion boundaries.
 /// {@category Flow Control}
 class ReadyValidRecoveryBarrier<ContextType extends Logic> extends Module {
   /// Number of coordinated participants.
@@ -71,10 +74,7 @@ class ReadyValidRecoveryBarrier<ContextType extends Logic> extends Module {
                 'P${participantReady.width}_W${request.data.width}_'
                 '${request.data.name}_'
                 '${payloadShapesIdentity([request.data, completion.data])}') {
-    if (participantCount < 1 ||
-        participantDone.width != participantCount ||
-        participantFailed.width != participantCount ||
-        completion.data.width != request.data.width) {
+    if (completion.data.width != request.data.width) {
       throw ArgumentError(
           'Participant vectors and request/completion contexts must match.');
     }
@@ -92,11 +92,11 @@ class ReadyValidRecoveryBarrier<ContextType extends Logic> extends Module {
     final localReset = addInput('reset', reset);
     final localParticipantReady =
         addInput('participantReady', participantReady, width: participantCount);
-    final localParticipantDone =
-        addInput('participantDone', participantDone, width: participantCount);
+    final localParticipantDone = addInput('participantDone', participantDone,
+        width: participantDone.width);
     final localParticipantFailed = addInput(
         'participantFailed', participantFailed,
-        width: participantCount);
+        width: participantFailed.width);
     this.request = addPairInterface(request, PairRole.consumer,
         uniquify: (original) => 'request_$original');
     this.completion = addPairInterfaceFrom(
@@ -114,63 +114,52 @@ class ReadyValidRecoveryBarrier<ContextType extends Logic> extends Module {
     addOutput('failedParticipants', width: participantCount);
     addOutput('completedParticipants', width: participantCount);
 
-    const idle = 0;
-    const quiescing = 1;
-    const recovering = 2;
-    const completing = 3;
-    final phase = Logic(name: '${name}_phase', width: 2);
-    final retainedContext =
-        this.request.data.cloneTyped(name: '${name}_retained_context');
-    final failures = Logic(name: '${name}_failures', width: participantCount);
-    final completed = Logic(name: '${name}_completed', width: participantCount);
-    final isIdle = phase.eq(idle);
-    final isQuiescing = phase.eq(quiescing);
-    final isRecovering = phase.eq(recovering);
-    final isCompleting = phase.eq(completing);
-    final allReady = localParticipantReady.and();
-    final completedAfterUpdates = completed | localParticipantDone;
-    final allDone = completedAfterUpdates.and();
-    final startNow = isQuiescing & allReady;
+    final requestTaken = Logic(name: '${name}_request');
+    final completionTaken = Logic(name: '${name}_complete');
+    final requestContext =
+        this.request.data.cloneTyped(name: '${name}_request_context');
+    final core = RecoveryBarrier<ContextType>(
+      clk: localClk,
+      reset: localReset,
+      request: requestTaken,
+      requestContext: requestContext,
+      participantReady: localParticipantReady,
+      participantDone: localParticipantDone,
+      participantFailed: localParticipantFailed,
+      complete: completionTaken,
+      name: '${name}_core',
+    );
+    ReadyValidIngressAttachmentPolicy<ContextType>(
+      supportsSameCycleReplacement: false,
+      storageDepth: 1,
+    ).attach(
+      upstream: this.request,
+      canAccept: core.canRequest,
+      accept: requestTaken,
+      payload: requestContext,
+    );
+    // The boundary may be a packed bridge of the request context schema, so
+    // the retained context is carried to it as packed bits.
+    final completionContext = this
+        .completion
+        .data
+        .cloneTyped(name: '${name}_completion_context')
+      ..gets(core.context);
+    ReadyValidEgressAttachmentPolicy<ContextType>().attach(
+      downstream: this.completion,
+      offerValid: core.completionValid,
+      payload: completionContext,
+      transfer: completionTaken,
+    );
 
-    this.request.ready <= isIdle;
-    this.completion.valid <= isCompleting;
-    this.completion.data <= retainedContext;
-    context <= retainedContext;
-    quiesce <= ~isIdle | this.request.valid;
-    start <= startNow;
-    active <= isRecovering;
-    busy <= ~isIdle;
-    failedParticipants <=
-        mux(isIdle, Const(0, width: participantCount),
-            failures | localParticipantFailed);
-    completedParticipants <=
-        mux(isIdle, Const(0, width: participantCount), completedAfterUpdates);
-
-    Sequential(localClk, reset: localReset, resetValues: {
-      phase: idle,
-      retainedContext: 0,
-      failures: 0,
-      completed: 0
-    }, [
-      If(this.request.accepted, then: [
-        retainedContext < this.request.data,
-        failures < localParticipantFailed,
-        completed < 0,
-        phase < quiescing
-      ]),
-      If(isQuiescing, then: [
-        failures < failures | localParticipantFailed,
-        If(allReady,
-            then: [completed < localParticipantDone, phase < recovering])
-      ]),
-      If(isRecovering, then: [
-        failures < failures | localParticipantFailed,
-        completed < completedAfterUpdates,
-        If(allDone, then: [phase < completing])
-      ]),
-      If(isCompleting, then: [failures < failures | localParticipantFailed]),
-      If(this.completion.accepted,
-          then: [phase < idle, failures < 0, completed < 0])
-    ]);
+    context <= core.context;
+    // The offered request drives quiesce directly: the gated action would
+    // make quiesce unknown, instead of high, while the phase is unknown.
+    quiesce <= core.busy | this.request.valid;
+    start <= core.start;
+    active <= core.active;
+    busy <= core.busy;
+    failedParticipants <= core.failedParticipants;
+    completedParticipants <= core.completedParticipants;
   }
 }
