@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
-// behavioral_replacement_test.dart
+// replacement_policy_model_test.dart
 // State and wide-mask tests for software replacement policies.
 //
 // 2026 November 7

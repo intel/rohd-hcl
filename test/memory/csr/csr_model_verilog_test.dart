@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
-// csr_behavioral_verilog_test.dart
+// csr_model_verilog_test.dart
 // Behavioral Verilog replay and portable image interchange.
 //
 // 2026 November 13
@@ -15,7 +15,7 @@ import 'package:test/test.dart';
 
 import '../../systemc_test_utils.dart';
 
-import 'csr_software_model_test.dart' show csrSoftwareTestConfig;
+import 'csr_model_test.dart' show csrSoftwareTestConfig;
 
 Future<void> _run(
     String directory, String executable, List<String> args) async {

@@ -42,7 +42,7 @@ Future<void> csrSoftwareModelExample() async {
   );
   await top.build();
 
-  final state = top.softwareModel!;
+  final state = top.model!;
   final command = state.addressOf('control', 'command');
 
   // Raw access does not allocate signals or apply write side effects.

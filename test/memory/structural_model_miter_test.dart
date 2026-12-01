@@ -1,11 +1,11 @@
 // Copyright (C) 2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
-// structural_behavioral_miter_test.dart
+// structural_model_miter_test.dart
 // Structural CSR and associative-memory substitution across backends.
 //
 // 2026 November
-// Author: ROHD-HCL contributors
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 @TestOn('vm')
 library;

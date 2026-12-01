@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
-// csr_software_model_systemc_test.dart
+// csr_model_systemc_test.dart
 // Tests for CSR software model SystemC export.
 //
 // 2026 October 16
@@ -16,7 +16,7 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
 import '../../systemc_test_utils.dart';
-import 'csr_software_model_test.dart' show csrSoftwareTestConfig;
+import 'csr_model_test.dart' show csrSoftwareTestConfig;
 
 class _PortableFallbackField extends CsrFieldConfig {
   final List<int> fallback = [1];

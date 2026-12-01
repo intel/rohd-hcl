@@ -14,10 +14,6 @@ import 'package:rohd/src/utilities/sanitizer.dart';
 import 'package:rohd_hcl/src/flow_control/storage/fifo_verilog_image.dart';
 import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 
-/// Legacy name for [FifoModelVerilog].
-@Deprecated('Use FifoModelVerilog instead.')
-typedef BehavioralFifoVerilog = FifoModelVerilog;
-
 /// Verilog adapter for a model-backed synchronous FIFO with no initial entries.
 class FifoModelVerilog implements BehavioralSystemVerilogModel {
   /// Portable FIFO configuration identity.

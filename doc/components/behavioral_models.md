@@ -28,7 +28,8 @@ Behavioral implementations use `<Component>Model` for the ROHD/Dart model,
 `<Component>ModelSystemC` for a SystemC model. For example, use `CacheModel`,
 `FifoModelVerilog`, or `AsyncFifoModelSystemC`. “Model” identifies the
 behavioral implementation; the suffix identifies its backend. Released names
-remain available as deprecated aliases and forwarding imports during migration.
+remain available as deprecated aliases and forwarding imports during migration;
+unreleased names and paths use the canonical naming directly.
 
 ## Using memory models
 
@@ -329,7 +330,7 @@ that four-state port protocol. `CacheModel.serialized` matches
 `SerializedCache` cycle for cycle in Dart, Verilog and SystemC. The concurrent
 behavioral cache is not cycle-equivalent to it, but with round-robin
 replacement the
-[cache miter tests](../../test/memory/cache/behavioral_cache_miter_test.dart)
+[cache miter tests](../../test/memory/cache/cache_model_miter_test.dart)
 check that both produce the same per-port ordered responses and evictions under
 random workloads and backpressure. This covers the four built-in operations
 and, with a preloaded `SerializedCache` backing store, read-through,

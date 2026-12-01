@@ -170,8 +170,7 @@ void main() {
         model.step(lookups: [
           null
         ], updates: [
-          AssociativeModelUpdate(
-              index: index, key: key, valid: LogicValue.one)
+          AssociativeModelUpdate(index: index, key: key, valid: LogicValue.one)
         ]);
       }
       final results = [

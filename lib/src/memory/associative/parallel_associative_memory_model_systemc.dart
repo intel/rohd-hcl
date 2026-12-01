@@ -15,8 +15,8 @@ import 'package:rohd_hcl/src/memory/behavioral/systemc_storage.dart';
 
 /// Legacy name for [ParallelAssociativeMemoryModelDescription].
 @Deprecated('Use ParallelAssociativeMemoryModelDescription instead.')
-typedef BehavioralParallelAssociativeDescription =
-    ParallelAssociativeMemoryModelDescription;
+typedef BehavioralParallelAssociativeDescription
+    = ParallelAssociativeMemoryModelDescription;
 
 /// Frozen port geometry for a parallel associative behavioral model.
 class ParallelAssociativeMemoryModelDescription

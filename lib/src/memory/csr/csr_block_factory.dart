@@ -10,10 +10,6 @@
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 
-/// Legacy name for [CsrBlockModel].
-@Deprecated('Use CsrBlockModel instead.')
-typedef CsrSoftwareBlock = CsrBlockModel;
-
 /// A CSR block and its implementation-independent backdoor access.
 class CsrBlockBinding {
   /// The constructed RTL or software block.
@@ -21,10 +17,6 @@ class CsrBlockBinding {
 
   /// Model state, or null for RTL.
   final CsrModel? model;
-
-  /// Legacy name for [model].
-  @Deprecated('Use model instead.')
-  CsrModel? get softwareModel => model;
 
   final CsrBackdoorInterface Function(String) _byName;
   final CsrBackdoorInterface Function(BigInt) _byAddress;
@@ -91,12 +83,11 @@ class CsrBlockBinding {
       reserveDefinitionName: reserveDefinitionName,
       definitionName: definitionName,
     );
-    return CsrBlockBinding._(block, block.model,
-        block.getBackdoorPortsByName, block.getBackdoorPortsByBigIntAddr);
+    return CsrBlockBinding._(block, block.model, block.getBackdoorPortsByName,
+        block.getBackdoorPortsByBigIntAddr);
   }
 
-  CsrBlockBinding._(
-      this.module, this.model, this._byName, this._byAddress);
+  CsrBlockBinding._(this.module, this.model, this._byName, this._byAddress);
 
   /// Returns a live backdoor for an exposed register.
   CsrBackdoorInterface getBackdoorPortsByName(String register) =>
@@ -117,10 +108,6 @@ class CsrBlockModel extends CsrContainer
     implements BehavioralModelProvider {
   /// The block's state model and snapshot operations.
   late final CsrModel model;
-
-  /// Legacy name for [model].
-  @Deprecated('Use model instead.')
-  CsrModel get softwareModel => model;
 
   @override
   CsrModel get behavioralModel => model;
@@ -160,7 +147,7 @@ class CsrBlockModel extends CsrContainer
     String? definitionName,
   }) : super(
             definitionName:
-                definitionName ?? 'CsrSoftwareBlock_${config.name}_block') {
+                definitionName ?? 'CsrBlockModel_${config.name}_block') {
     final remaining = Set<String>.of(hardwareRegisters ?? const {});
     final hardware = <BigInt, CsrBackdoorInterface>{};
     for (final register in config.registers) {

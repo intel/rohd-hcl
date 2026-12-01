@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
-// behavioral_cache_miter_test.dart
+// cache_model_miter_test.dart
 // Transaction-level comparison of the behavioral and serialized RTL caches.
 //
 // 2026 November 7

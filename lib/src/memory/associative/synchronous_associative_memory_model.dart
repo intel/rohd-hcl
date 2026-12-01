@@ -14,11 +14,6 @@ import 'package:rohd_hcl/src/memory/associative/associative_model.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_model_verilog.dart';
 import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 
-/// Legacy name for [SynchronousAssociativeMemoryModel].
-@Deprecated('Use SynchronousAssociativeMemoryModel instead.')
-typedef BehavioralSynchronousAssociativeMemory<KeyType extends Logic> =
-    SynchronousAssociativeMemoryModel<KeyType>;
-
 /// A simulation-only, positive-latency associative memory.
 ///
 /// Each rising clock edge steps an [AssociativeModel] with the sampled
@@ -67,9 +62,9 @@ class SynchronousAssociativeMemoryModel<KeyType extends Logic>
     required super.lookups,
     required super.entryCount,
     required super.contract,
-    super.name = 'behavioral_synchronous_associative_memory',
+    super.name = 'synchronous_associative_memory_model',
   }) : super(
-          definitionName: 'BehavioralSynchronousAssociativeMemory'
+          definitionName: 'SynchronousAssociativeMemoryModel'
               '_U${updates.length}_Q${lookups.length}_E$entryCount'
               '_K${lookups.first.keyWidth}_L${contract.lookupLatency}'
               '_W${contract.updateLatency}_${contract.matchSelection.name}'
@@ -304,8 +299,7 @@ class _ModuleVerilog implements BehavioralSystemVerilogModel {
 
   @override
   String generateBehavioralSystemVerilog({required String moduleName}) =>
-      generateAssociativeModelVerilog(
-          memory.model.description, moduleName,
+      generateAssociativeModelVerilog(memory.model.description, moduleName,
           portName: SynchronousAssociativeMemoryModel._portName,
           omittedOutputs: memory._omittedOutputs);
 }
@@ -343,11 +337,6 @@ const synchronousAssociativeMemoryModelFunctor = AssociativeMemoryFunctor(
   ),
   build: _buildBehavioralSynchronous,
 );
-
-/// Legacy name for [synchronousAssociativeMemoryModelFunctor].
-@Deprecated('Use synchronousAssociativeMemoryModelFunctor instead.')
-const behavioralSynchronousAssociativeMemoryFunctor =
-    synchronousAssociativeMemoryModelFunctor;
 
 AssociativeMemory _buildBehavioralSynchronous({
   required Logic clk,

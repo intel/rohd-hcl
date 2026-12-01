@@ -15,10 +15,6 @@ import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 import 'package:rohd_hcl/src/memory/cache/cache_model_description.dart';
 import 'package:rohd_hcl/src/memory/cache/cache_model_serialized_backends.dart';
 
-/// Legacy name for [CacheModelVerilog].
-@Deprecated('Use CacheModelVerilog instead.')
-typedef BehavioralCacheVerilog = CacheModelVerilog;
-
 /// Simulation-only transactional cache with portable execution state.
 class CacheModelVerilog implements BehavioralSystemVerilogModel {
   /// Frozen elaboration geometry.

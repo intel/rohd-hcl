@@ -612,7 +612,7 @@ configuration for data latencies one through three. This is not yet a standalone
 software or SystemC implementation of the serialized cache. Its transactions are
 compared with the concurrent behavioral cache, including the backing-store
 operations, in the
-[cache miter tests](../../test/memory/cache/behavioral_cache_miter_test.dart).
+[cache miter tests](../../test/memory/cache/cache_model_miter_test.dart).
 
 ### Concurrent behavioral cache
 
@@ -685,7 +685,7 @@ final model = CacheModel<Logic, Logic, Logic, Logic>.serialized(
 );
 ```
 
-The [cache miter tests](../../test/memory/cache/behavioral_cache_miter_test.dart)
+The [cache miter tests](../../test/memory/cache/cache_model_miter_test.dart)
 compare it with `SerializedCache` cycle for cycle in Dart, Icarus Verilog and a
 generated SystemC hierarchy.
 
@@ -881,7 +881,7 @@ build a scheduled associative memory from a synchronous key store:
 | --- | --- |
 | `synchronousParallelAssociativeMemoryFunctor` | Parallel flop storage with a fixed positive lookup latency through `SynchronousAssociativeLookupPortInterface`. Lookup-after-update registers the request so that updates on that edge are visible; each lookup port still accepts one request per cycle. |
 | `externalAssociativeMemoryFunctor`, `parallelSramAssociativeMemoryFunctor`, `hashedProbedAssociativeMemoryFunctor` | `ExternalAssociativeMemory` instantiates a macro supplied by the target flow, with explicit timing and a declared parallel or bounded hashed/probed search contract. |
-| `synchronousAssociativeMemoryModelFunctor` | `SynchronousAssociativeMemoryModel`, a simulation-only module with the `SynchronousAssociativeLookupPortInterface` ports of the synchronous parallel memory, backed by the generic `AssociativeModel`. It exports SystemC and behavioral Verilog under its own port names, can be selected as a SystemC hierarchy leaf, and is compared with the RTL, Icarus Verilog and SystemC in the [associative miter tests](../../test/memory/associative/behavioral_synchronous_associative_miter_test.dart). |
+| `synchronousAssociativeMemoryModelFunctor` | `SynchronousAssociativeMemoryModel`, a simulation-only module with the `SynchronousAssociativeLookupPortInterface` ports of the synchronous parallel memory, backed by the generic `AssociativeModel`. It exports SystemC and behavioral Verilog under its own port names, can be selected as a SystemC hierarchy leaf, and is compared with the RTL, Icarus Verilog and SystemC in the [associative miter tests](../../test/memory/associative/synchronous_associative_memory_model_miter_test.dart). |
 | `SramScanAssociativeMemoryCore` | A deterministic full scan of a synchronous 1R1W key store; see below. |
 
 ### Scheduled scan and invalidation cores

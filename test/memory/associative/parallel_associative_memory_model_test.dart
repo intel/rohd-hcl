@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
-// behavioral_parallel_associative_test.dart
+// parallel_associative_memory_model_test.dart
 // Cycle and four-state comparisons for parallel associative memories.
 //
 // 2026 November 8
@@ -702,8 +702,9 @@ void main() {
     ];
     Simulator.registerAction(35, () {
       image = memory.stateTransactions
-          .transact(StateTransactionRequest<
-              AssociativeModelExecutionImage>.snapshot(transactionId: 1))
+          .transact(
+              StateTransactionRequest<AssociativeModelExecutionImage>.snapshot(
+                  transactionId: 1))
           .image!;
     });
     Simulator.registerAction(55, () {

@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
-// behavioral_cache_backend_test.dart
+// cache_model_backend_test.dart
 // Whole-cache execution and image equivalence across simulation backends.
 //
 // 2026 November 13

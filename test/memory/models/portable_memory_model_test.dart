@@ -13,7 +13,7 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../csr/csr_software_model_test.dart' show csrSoftwareTestConfig;
+import '../csr/csr_model_test.dart' show csrSoftwareTestConfig;
 
 class _FallbackField extends CsrFieldConfig {
   final List<int> state = [1, 0];

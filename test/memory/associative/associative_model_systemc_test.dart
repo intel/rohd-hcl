@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
-// associative_software_systemc_test.dart
+// associative_model_systemc_test.dart
 // Tests compiled SystemC associative software exports.
 //
 // 2026 November 7
@@ -69,19 +69,19 @@ void main() {
     final all = LogicValue.ofBigInt((BigInt.one << width) - BigInt.one, width);
     final cases = [
       (
-        update: AssociativeModelUpdate(
-            index: 1, key: high, valid: LogicValue.one),
+        update:
+            AssociativeModelUpdate(index: 1, key: high, valid: LogicValue.one),
         query: AssociativeModelLookup(key: high, mask: all)
       ),
       (
-        update: AssociativeModelUpdate(
-            index: 0, key: low, valid: LogicValue.one),
+        update:
+            AssociativeModelUpdate(index: 0, key: low, valid: LogicValue.one),
         query: AssociativeModelLookup(key: low, mask: all)
       ),
       (update: null, query: AssociativeModelLookup(key: low, mask: low)),
       (
-        update: AssociativeModelUpdate(
-            index: 1, key: high, valid: LogicValue.zero),
+        update:
+            AssociativeModelUpdate(index: 1, key: high, valid: LogicValue.zero),
         query: AssociativeModelLookup(key: high, mask: all)
       ),
     ];

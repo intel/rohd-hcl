@@ -12,10 +12,6 @@ import 'package:rohd_hcl/src/memory/cache/cache_model_description.dart';
 import 'package:rohd_hcl/src/memory/cache/cache_model_systemc.dart';
 import 'package:rohd_hcl/src/memory/cache/cache_model_verilog.dart';
 
-/// Legacy name for [CacheModelBackends].
-@Deprecated('Use CacheModelBackends instead.')
-typedef BehavioralCacheBackends = CacheModelBackends;
-
 /// Backend capability for the built-in transactional cache contract.
 class CacheModelBackends
     implements BehavioralModel, BehavioralSystemVerilogModel {

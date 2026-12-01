@@ -57,8 +57,7 @@ typedef AssociativeSoftwareModel = AssociativeModel;
 
 /// Legacy name for [ParallelAssociativeMemoryModel].
 @Deprecated('Use ParallelAssociativeMemoryModel instead.')
-typedef BehavioralParallelAssociativeMemory =
-    ParallelAssociativeMemoryModel;
+typedef BehavioralParallelAssociativeMemory = ParallelAssociativeMemoryModel;
 
 /// One indexed associative entry. Validity may be 0, 1, or unknown.
 typedef AssociativeModelEntry = ({LogicValue key, LogicValue valid});
@@ -484,8 +483,7 @@ class AssociativeModel
       selectLogicValue(select, yes, no);
 
   List<AssociativeModelEntry> _applyUpdates(
-      List<AssociativeModelEntry> entries,
-      Iterable<_PendingUpdate> updates) {
+      List<AssociativeModelEntry> entries, Iterable<_PendingUpdate> updates) {
     final byIndex = <int, _PendingUpdate>{};
     for (final update in updates) {
       final existing = byIndex[update.request.index];
@@ -515,8 +513,8 @@ class AssociativeModel
     return next;
   }
 
-  AssociativeModelResult _lookup(AssociativeModelLookup lookup,
-      List<AssociativeModelEntry> entries) {
+  AssociativeModelResult _lookup(
+      AssociativeModelLookup lookup, List<AssociativeModelEntry> entries) {
     final matches = <LogicValue>[];
     for (var index = 0; index < entries.length; index++) {
       final stored = entries[index];

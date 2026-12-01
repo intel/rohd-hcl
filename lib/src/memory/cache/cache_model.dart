@@ -44,11 +44,6 @@ enum CacheExecutionImageFormat {
 @Deprecated('Use CacheBackingOperation.')
 typedef BehavioralCacheOperation = CacheBackingOperation;
 
-/// Legacy name for [CacheModelTiming].
-@experimental
-@Deprecated('Use CacheModelTiming instead.')
-typedef BehavioralCacheTiming = CacheModelTiming;
-
 /// Legacy name for [CacheModelBlock].
 @experimental
 @Deprecated('Use CacheModelBlock instead.')
@@ -72,8 +67,8 @@ typedef BehavioralCacheReplacement = CacheModelReplacement;
 /// Legacy name for [SnapshotableCacheModelReplacement].
 @experimental
 @Deprecated('Use SnapshotableCacheModelReplacement instead.')
-typedef SnapshotableBehavioralCacheReplacement =
-    SnapshotableCacheModelReplacement;
+typedef SnapshotableBehavioralCacheReplacement
+    = SnapshotableCacheModelReplacement;
 
 /// Legacy name for [CacheModelRoundRobin].
 @experimental
@@ -89,7 +84,8 @@ typedef BehavioralCacheImage = CacheModelImage;
 @experimental
 @Deprecated('Use CacheModel instead.')
 typedef BehavioralCache<T extends Logic, M extends Logic, C extends Logic,
-        R extends Logic> = CacheModel<T, M, C, R>;
+        R extends Logic>
+    = CacheModel<T, M, C, R>;
 
 /// Timing of a [CacheModel].
 @experimental
@@ -228,8 +224,7 @@ class CacheModelBackingStore
 
   /// Captures a detached image of every initialized block and its metadata.
   @override
-  CacheModelBackingStoreImage snapshot() =>
-      CacheModelBackingStoreImage(
+  CacheModelBackingStoreImage snapshot() => CacheModelBackingStoreImage(
         addressWidth: addressWidth,
         dataWidth: dataWidth,
         metadataWidth: metadataWidth,
@@ -303,9 +298,7 @@ abstract interface class SnapshotableCacheModelReplacement {
 /// Round-robin replacement which prefers invalid ways.
 @experimental
 class CacheModelRoundRobin
-    implements
-        CacheModelReplacement,
-        SnapshotableCacheModelReplacement {
+    implements CacheModelReplacement, SnapshotableCacheModelReplacement {
   final List<int> _next;
   final int _ways;
 
@@ -771,8 +764,7 @@ class CacheModel<T extends Logic, M extends Logic, C extends Logic,
     required super.name,
   })  : ports = List.unmodifiable(ports),
         replacement = replacement ??
-            CacheModelRoundRobin(
-                setCount: setCount, waysPerSet: waysPerSet),
+            CacheModelRoundRobin(setCount: setCount, waysPerSet: waysPerSet),
         capabilities = CacheTransactionCapabilities(
           operations: CacheTransactionOperation.values.toSet(),
           extensionOperations:
@@ -1269,8 +1261,8 @@ class CacheModel<T extends Logic, M extends Logic, C extends Logic,
         for (final schema in _portSchemas) cloneTypedPayload(schema)
       ],
       replacementType: policy.runtimeType,
-      replacementState: (policy as SnapshotableCacheModelReplacement)
-          .snapshotReplacement(),
+      replacementState:
+          (policy as SnapshotableCacheModelReplacement).snapshotReplacement(),
       lines: _lines,
       transactions: _transactions,
       evictionOffers: [
@@ -1350,8 +1342,8 @@ class CacheModel<T extends Logic, M extends Logic, C extends Logic,
   }
 }
 
-String _timingSuffix(CacheModelTiming timing, int dataReadLatency,
-        int backingReadLatency) =>
+String _timingSuffix(
+        CacheModelTiming timing, int dataReadLatency, int backingReadLatency) =>
     timing == CacheModelTiming.serialized
         ? 'SER_D${dataReadLatency}_B${backingReadLatency}_'
         : '';

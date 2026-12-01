@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
-// csr_software_model_test.dart
+// csr_model_test.dart
 // Tests for CSR software models.
 //
 // 2026 October 16
@@ -131,8 +131,7 @@ void main() {
           softwareRead,
           softwareWrite);
       expect(software.module, isA<CsrBlockModel>());
-      expect(software.model!.addressOf('control', 'plain'),
-          BigInt.from(4));
+      expect(software.model!.addressOf('control', 'plain'), BigInt.from(4));
       expect(software.model!.description.hardware.keys, [BigInt.zero]);
       final rtlBlock = rtl.module as CsrBlock;
       for (final port in rtlBlock.backdoorInterfaces) {
@@ -586,9 +585,8 @@ void main() {
     expect(other.snapshot(), otherBefore);
     write.data.put(0x1111);
     model.poke(4, LogicValue.ofInt(0x2222, 16));
-    endpoint.transact(
-        StateTransactionRequest<CsrModelExecutionImage>.restore(
-            transactionId: 11, image: captured.image!));
+    endpoint.transact(StateTransactionRequest<CsrModelExecutionImage>.restore(
+        transactionId: 11, image: captured.image!));
     expect(model.peek(4), LogicValue.ofInt(0x1234, 16));
     Simulator.registerAction(1, () {
       expect(model.snapshotExecution, throwsStateError);

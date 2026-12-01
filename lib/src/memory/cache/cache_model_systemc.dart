@@ -16,15 +16,9 @@ import 'package:rohd_hcl/src/memory/behavioral/systemc_two_state_adapter.dart';
 import 'package:rohd_hcl/src/memory/cache/cache_model_description.dart';
 import 'package:rohd_hcl/src/memory/cache/cache_model_serialized_backends.dart';
 
-/// Legacy name for [generateCacheModelSystemC].
-@Deprecated('Use generateCacheModelSystemC instead.')
-String generateCacheSystemC(CacheModelDescription description, String className,
-        SystemCModelOptions options) =>
-    generateCacheModelSystemC(description, className, options);
-
 /// Generates the concurrent round-robin cache, not the serialized RTL cache.
-String generateCacheModelSystemC(CacheModelDescription d, String className,
-    SystemCModelOptions options) {
+String generateCacheModelSystemC(
+    CacheModelDescription d, String className, SystemCModelOptions options) {
   if (!Sanitizer.isSanitary(className)) {
     throw ArgumentError.value(className, 'className', 'Invalid identifier.');
   }
@@ -36,8 +30,8 @@ String generateCacheModelSystemC(CacheModelDescription d, String className,
     return generateTwoStateSystemCAdapter(
       className: className,
       coreClassName: core,
-      coreSource: generateCacheModelSystemC(
-          d, core, const SystemCModelOptions()),
+      coreSource:
+          generateCacheModelSystemC(d, core, const SystemCModelOptions()),
       inputPorts: d.inputPorts,
       outputPorts: d.outputPorts,
       options: options,

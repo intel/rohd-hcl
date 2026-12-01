@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
-// behavioral_cache_test.dart
+// cache_model_test.dart
 // Tests concurrent behavioral cache transactions and backing storage.
 //
 // 2026 November 7
@@ -142,8 +142,8 @@ class _Payload extends LogicStructure {
 }
 
 class _TypedHarness extends Module {
-  final CacheModelBackingStore backing = CacheModelBackingStore(
-      addressWidth: 8, dataWidth: 8, metadataWidth: 8);
+  final CacheModelBackingStore backing =
+      CacheModelBackingStore(addressWidth: 8, dataWidth: 8, metadataWidth: 8);
   late final CacheModel<_Payload, _Payload, _Payload, _Payload> cache;
 
   _TypedHarness() {
@@ -228,8 +228,6 @@ void main() {
   test('legacy cache import and names forward to the canonical model', () {
     const CacheModel<Logic, Logic, Logic, Logic>? current = null;
     expect(_legacyCacheAlias(current), isNull);
-    expect(legacy_cache.BehavioralCacheTiming.concurrent,
-        CacheModelTiming.concurrent);
   });
 
   test('concurrent ports retain ordering while another set stalls', () async {
@@ -869,8 +867,8 @@ void main() {
   });
 
   test('backing store validates widths and retains four-state values', () {
-    final store = CacheModelBackingStore(
-        addressWidth: 8, dataWidth: 8, metadataWidth: 2);
+    final store =
+        CacheModelBackingStore(addressWidth: 8, dataWidth: 8, metadataWidth: 2);
     expect(store.read(BigInt.zero).data, LogicValue.of('xxxxxxxx'));
     store.write(BigInt.one,
         data: LogicValue.of('10z001x1'), metadata: LogicValue.of('1z'));
@@ -884,8 +882,8 @@ void main() {
   });
 
   test('backing snapshots retain metadata and restore atomically', () {
-    final store = CacheModelBackingStore(
-        addressWidth: 8, dataWidth: 8, metadataWidth: 2);
+    final store =
+        CacheModelBackingStore(addressWidth: 8, dataWidth: 8, metadataWidth: 2);
     expect(store.peek(1), isNull);
     store.poke(1, LogicValue.ofInt(0xa5, 8));
     expect(store.read(BigInt.one).metadata, LogicValue.of('xx'));
@@ -1287,8 +1285,7 @@ void main() {
     final endpoint = original.cache.stateTransactions;
     expect(endpoint.capabilities.supportsSnapshot, isTrue);
     final completion = endpoint.transact(
-        StateTransactionRequest<CacheModelImage>.snapshot(
-            transactionId: 7));
+        StateTransactionRequest<CacheModelImage>.snapshot(transactionId: 7));
     expect(completion.transactionId, 7);
     final image = completion.image!;
     original.cache.poke(BigInt.zero,

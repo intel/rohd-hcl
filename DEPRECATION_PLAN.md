@@ -25,28 +25,26 @@ until its replacement and migration instructions are ready.
 
 Behavioral implementations use `<Component>Model` for ROHD/Dart,
 `<Component>ModelVerilog` for Verilog, and
-`<Component>ModelSystemC` for SystemC. The former names remain deprecated
-aliases, and their former `lib/src` import files forward to the canonical
-paths. Internal callers and user-facing examples should use the canonical
-names.
+`<Component>ModelSystemC` for SystemC. Deprecated aliases and forwarding
+imports are retained only for names and paths that were already released.
+Internal callers and user-facing examples should use the canonical names.
 
 | Released name | Canonical name |
 | --- | --- |
 | `AssociativeSoftware*` | `AssociativeModel*` |
-| `BehavioralParallelAssociativeMemory` and its description | `ParallelAssociativeMemoryModel` and its description |
-| `BehavioralSynchronousAssociativeMemory` and `behavioralSynchronousAssociativeMemoryFunctor` | `SynchronousAssociativeMemoryModel` and `synchronousAssociativeMemoryModelFunctor` |
-| `BehavioralCache*` except `BehavioralCacheOperation` | Corresponding `CacheModel*` names |
+| `BehavioralParallelAssociativeMemory`, its description, and its functor | `ParallelAssociativeMemoryModel`, its description, and `parallelAssociativeMemoryModelFunctor` |
+| `BehavioralCache`, `BehavioralCacheBlock`, `BehavioralCacheBackingStore`, `BehavioralCacheBackingStoreImage`, `BehavioralCacheReplacement`, `SnapshotableBehavioralCacheReplacement`, `BehavioralCacheRoundRobin`, and `BehavioralCacheImage` | Corresponding `CacheModel*` names |
 | `CacheSchedulerDescription` and `BehavioralFixedPriorityCacheScheduler` | `CacheSchedulerModelDescription` and `FixedPriorityCacheSchedulerModel` |
 | `BehavioralReplacement*` | Corresponding `ReplacementPolicyModel*` names |
-| `CsrSoftwareModel`, `CsrSoftwareExecutionImage`, and `CsrSoftwareBlock` | `CsrModel`, `CsrModelExecutionImage`, and `CsrBlockModel` |
-| `BehavioralFifo*` and `BehavioralAsyncFifo*` | `FifoModel*` and `AsyncFifoModel*` |
+| `CsrSoftwareModel` and `CsrSoftwareExecutionImage` | `CsrModel` and `CsrModelExecutionImage` |
 
-`CsrTop`, `CsrBlockBinding`, and `CsrBlockModel` expose `model`; their former
-`softwareModel` getters remain deprecated. `BehavioralCacheOperation` remains
-the separately deprecated alias of `CacheBackingOperation`.
+`CsrTop.softwareModel` remains deprecated in favor of `CsrTop.model`.
+`BehavioralCacheOperation` remains the separately deprecated alias of
+`CacheBackingOperation`.
 
-Remove the old names and import shims at the next breaking release after
-downstream migration guidance is available.
+Remove the remaining old names and import shims at the next breaking release
+after downstream migration guidance is available. Unreleased model names and
+paths are changed directly without compatibility aliases or forwarding files.
 
 ## Same-named generic components
 

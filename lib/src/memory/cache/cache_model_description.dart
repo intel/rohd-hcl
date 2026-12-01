@@ -10,10 +10,6 @@
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 
-/// Legacy name for [CacheModelDescription].
-@Deprecated('Use CacheModelDescription instead.')
-typedef BehavioralCacheDescription = CacheModelDescription;
-
 /// Elaboration-time contract for the built-in round-robin behavioral cache.
 class CacheModelDescription implements BehavioralModelDescription {
   /// Complete configuration identity used by execution images.

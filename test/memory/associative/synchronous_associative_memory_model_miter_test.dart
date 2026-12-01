@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
-// behavioral_synchronous_associative_miter_test.dart
+// synchronous_associative_memory_model_miter_test.dart
 // Cross-validates the generic behavioral associative model against RTL.
 //
 // 2026 November 29
@@ -129,8 +129,7 @@ void main() {
         select: (module) => module is SynchronousAssociativeMemoryModel,
         expectations: _completedResults,
         verify: (device) => expect(
-            device.subModules
-                .whereType<SynchronousAssociativeMemoryModel>(),
+            device.subModules.whereType<SynchronousAssociativeMemoryModel>(),
             hasLength(1)),
         cycles: 60,
       );

@@ -10,21 +10,6 @@
 import 'package:rohd_hcl/src/memory/associative/associative_memory_contract.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_model_systemc.dart';
 
-/// Legacy name for [generateAssociativeModelVerilog].
-@Deprecated('Use generateAssociativeModelVerilog instead.')
-String generateAssociativeSoftwareSystemVerilog(
-  AssociativeModelDescription description,
-  String moduleName, {
-  String Function(String port)? portName,
-  Set<String> omittedOutputs = const {},
-}) =>
-    generateAssociativeModelVerilog(
-      description,
-      moduleName,
-      portName: portName,
-      omittedOutputs: omittedOutputs,
-    );
-
 /// Generates simulation-only Verilog matching
 /// [AssociativeModelDescription.generateSystemC].
 ///

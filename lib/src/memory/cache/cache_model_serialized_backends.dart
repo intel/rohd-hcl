@@ -12,12 +12,6 @@ import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 import 'package:rohd_hcl/src/memory/behavioral/systemc_two_state_adapter.dart';
 import 'package:rohd_hcl/src/memory/cache/cache_model_description.dart';
 
-/// Legacy name for [generateSerializedCacheModelSystemC].
-@Deprecated('Use generateSerializedCacheModelSystemC instead.')
-String generateSerializedCacheSystemC(CacheModelDescription description,
-        String className, SystemCModelOptions options) =>
-    generateSerializedCacheModelSystemC(description, className, options);
-
 String _bits(LogicValue value) => value.toString(includeWidth: false);
 
 /// Field widths and offsets shared by both backends.
@@ -46,16 +40,15 @@ class _Layout {
 }
 
 /// Generates the serialized-timing cache as a SystemC module.
-String generateSerializedCacheModelSystemC(CacheModelDescription d,
-    String className, SystemCModelOptions options) {
+String generateSerializedCacheModelSystemC(
+    CacheModelDescription d, String className, SystemCModelOptions options) {
   if (options.portType == SystemCModelPortType.twoState) {
     final core = '${className}__RohdHclSerializedCacheCore';
     return generateTwoStateSystemCAdapter(
       className: className,
       coreClassName: core,
-      coreSource:
-          generateSerializedCacheModelSystemC(
-              d, core, const SystemCModelOptions()),
+      coreSource: generateSerializedCacheModelSystemC(
+          d, core, const SystemCModelOptions()),
       inputPorts: d.inputPorts,
       outputPorts: d.outputPorts,
       options: options,

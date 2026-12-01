@@ -14,13 +14,8 @@ import 'package:rohd/src/utilities/sanitizer.dart';
 import 'package:rohd_hcl/src/flow_control/storage/fifo_systemc_image.dart';
 import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 
-/// Legacy name for [FifoModelSystemC].
-@Deprecated('Use FifoModelSystemC instead.')
-typedef BehavioralFifoSystemC = FifoModelSystemC;
-
 /// Four-state SystemC model for a model-backed synchronous FIFO.
-class FifoModelSystemC
-    implements BehavioralModel, BehavioralModelDescription {
+class FifoModelSystemC implements BehavioralModel, BehavioralModelDescription {
   /// Portable FIFO configuration identity.
   final String identity;
 

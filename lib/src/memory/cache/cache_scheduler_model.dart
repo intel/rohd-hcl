@@ -22,8 +22,8 @@ typedef CacheSchedulerDescription = CacheSchedulerModelDescription;
 
 /// Legacy name for [FixedPriorityCacheSchedulerModel].
 @Deprecated('Use FixedPriorityCacheSchedulerModel instead.')
-typedef BehavioralFixedPriorityCacheScheduler =
-    FixedPriorityCacheSchedulerModel;
+typedef BehavioralFixedPriorityCacheScheduler
+    = FixedPriorityCacheSchedulerModel;
 
 /// Portable geometry of a fixed-priority cache scheduler.
 @experimental

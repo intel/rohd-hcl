@@ -15,13 +15,6 @@ import 'package:rohd/src/utilities/sanitizer.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_memory_contract.dart';
 import 'package:rohd_hcl/src/memory/associative/parallel_associative_memory_model_systemc.dart';
 
-/// Legacy name for [generateParallelAssociativeMemoryModelVerilog].
-@Deprecated('Use generateParallelAssociativeMemoryModelVerilog instead.')
-String generateBehavioralParallelSystemVerilog(
-        ParallelAssociativeMemoryModelDescription description,
-        String moduleName) =>
-    generateParallelAssociativeMemoryModelVerilog(description, moduleName);
-
 /// Generates a simulation-only implementation of the parallel CAM contract.
 String generateParallelAssociativeMemoryModelVerilog(
     ParallelAssociativeMemoryModelDescription description, String moduleName) {

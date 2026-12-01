@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
-// associative_software_model_test.dart
+// associative_model_test.dart
 // Tests clock-stepped associative software models.
 //
 // 2026 November 7
@@ -54,8 +54,7 @@ AssociativeMemoryRequest _config({
     );
 
 LogicValue _v(int value) => LogicValue.ofInt(value, 4);
-AssociativeModelLookup _query(int key) =>
-    AssociativeModelLookup(key: _v(key));
+AssociativeModelLookup _query(int key) => AssociativeModelLookup(key: _v(key));
 AssociativeModelUpdate _write(int index, int key, {bool valid = true}) =>
     AssociativeModelUpdate(
         index: index, key: _v(key), valid: LogicValue.ofBool(valid));
@@ -544,10 +543,8 @@ void main() {
             null,
             null
           ], updates: [
-            AssociativeModelUpdate(
-                index: 1, key: high, valid: LogicValue.one),
-            AssociativeModelUpdate(
-                index: 1, key: low, valid: LogicValue.one),
+            AssociativeModelUpdate(index: 1, key: high, valid: LogicValue.one),
+            AssociativeModelUpdate(index: 1, key: low, valid: LogicValue.one),
           ]);
         final saved = model.snapshotExecution();
         final lookups = [
@@ -757,13 +754,11 @@ void main() {
   });
 
   test('masked and context-qualified matching are explicit', () {
-    final model =
-        AssociativeModel(_config(mode: AssociativeMatchMode.masked))
-          ..poke(2, _v(0xa));
+    final model = AssociativeModel(_config(mode: AssociativeMatchMode.masked))
+      ..poke(2, _v(0xa));
     final result = model.step(lookups: [
       AssociativeModelLookup(key: _v(0xb), mask: _v(0xe)),
-      AssociativeModelLookup(
-          key: LogicValue.ofString('10x0'), mask: _v(0xd)),
+      AssociativeModelLookup(key: LogicValue.ofString('10x0'), mask: _v(0xd)),
     ], updates: [
       null,
       null
@@ -793,9 +788,8 @@ void main() {
   });
 
   test('masked equality retains definite mismatches despite unknown bits', () {
-    final model =
-        AssociativeModel(_config(mode: AssociativeMatchMode.masked))
-          ..poke(0, _v(0));
+    final model = AssociativeModel(_config(mode: AssociativeMatchMode.masked))
+      ..poke(0, _v(0));
     AssociativeModelResult lookup(String key, String mask) =>
         model.step(lookups: [
           AssociativeModelLookup(
@@ -871,17 +865,13 @@ void main() {
   });
 
   test('raw image validation is atomic and reset cancels in-flight work', () {
-    final model = AssociativeModel(_config(lookupLatency: 3))
-      ..poke(1, _v(7));
+    final model = AssociativeModel(_config(lookupLatency: 3))..poke(1, _v(7));
     final image = model.snapshot();
     expect(image.entries.clear, throwsUnsupportedError);
-    final invalid = AssociativeModelState(
-        keyWidth: 4,
-        entryCount: 3,
-        entries: {
-          0: (key: _v(3), valid: LogicValue.one),
-          4: (key: _v(9), valid: LogicValue.one)
-        });
+    final invalid = AssociativeModelState(keyWidth: 4, entryCount: 3, entries: {
+      0: (key: _v(3), valid: LogicValue.one),
+      4: (key: _v(9), valid: LogicValue.one)
+    });
     expect(() => model.load(invalid), throwsRangeError);
     expect(model.snapshot().entries, image.entries);
     model

@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
-// behavioral_cache_verilog_test.dart
+// cache_model_verilog_test.dart
 // Tests behavioral cache Verilog replay.
 //
 // 2026 November 13
@@ -107,11 +107,10 @@ void main() {
 
   Future<ProcessResult> run(String body) async {
     final source = File('${work.path}/model.sv')
-      ..writeAsStringSync(
-          CacheModelVerilog(d).generateBehavioralSystemVerilog(
-                moduleName: 'cache',
-              ) +
-              _testbench(d, body));
+      ..writeAsStringSync(CacheModelVerilog(d).generateBehavioralSystemVerilog(
+            moduleName: 'cache',
+          ) +
+          _testbench(d, body));
     final compile = await Process.run('iverilog',
         ['-g2012', '-s', 'tb', '-o', '${work.path}/sim', source.path]);
     expect(compile.exitCode, 0, reason: '${compile.stdout}\n${compile.stderr}');
