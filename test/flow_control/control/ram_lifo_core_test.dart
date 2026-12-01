@@ -128,6 +128,37 @@ void main() {
     await Simulator.endSimulation();
   });
 
+  test('withholds a push until the refilled top is offered', () async {
+    final bench = _Bench(depth: 4);
+    await bench.start();
+    await bench.step(push: 0x11);
+    await bench.step(push: 0x22);
+    await bench.step(push: 0x33);
+    await bench.step(pop: true);
+
+    // A push offered in every cycle of the refill is taken only afterwards.
+    while (bench.top == null) {
+      expect(bench.stack.canPush.value, LogicValue.zero);
+      await bench.step(push: 0x44);
+      expect(bench.occupancy, 2);
+    }
+    expect(bench.top, 0x22);
+    await bench.step(push: 0x44);
+
+    final popped = <int>[];
+    for (var cycle = 0; cycle < 12 && popped.length < 3; cycle++) {
+      final top = bench.top;
+      if (top != null) {
+        popped.add(top);
+      }
+      await bench.step(pop: top != null);
+    }
+    expect(popped, [0x44, 0x22, 0x11]);
+    expect(bench.occupancy, 0);
+
+    await Simulator.endSimulation();
+  });
+
   test('ignores actions offered while their conditions are low', () async {
     final bench = _Bench(depth: 2);
     await bench.start();

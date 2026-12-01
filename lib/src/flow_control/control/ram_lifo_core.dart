@@ -30,8 +30,8 @@ import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 /// A taken `pop` that is not paired with a taken `push` and leaves at least
 /// one entry issues a memory read. [topValid] then remains low until the
 /// response has been buffered and loaded into the cache, so [topValid] can be
-/// low while [empty] is low. [canPush] and [canReplaceTop] are low while that
-/// read awaits its response.
+/// low while [empty] is low. [canPush] and [canReplaceTop] are low until the
+/// cache has been reloaded.
 ///
 /// [canPush] accounts for the slot a same-cycle `pop` releases, so it depends
 /// combinationally on `pop`. A `push` paired with a `pop` exchanges the top in
@@ -224,7 +224,12 @@ class RamLifo<LogicType extends Logic> extends Module {
       maximumOutstanding: 1,
       name: '${name}_read_limiter',
     );
-    canPush <= readLimiter.requestReady & (occupancy.lt(depth) | popTaken);
+    // Entries remain but none is cached: the next top is still on its way.
+    final refilling = (~cachedTopValid & ~empty).named('${name}_refilling');
+    canPush <=
+        readLimiter.requestReady &
+            ~refilling &
+            (occupancy.lt(depth) | popTaken);
     Logic replaceTaken = Const(0);
     if (localReplaceTop != null) {
       final canReplace = addOutput('canReplaceTop')
