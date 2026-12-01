@@ -69,7 +69,7 @@ Future<void> _checkBehavioralVerilog(
     FixedPriorityCacheSchedulerModel model, List<Vector> vectors) async {
   final dir = await Directory.systemTemp.createTemp('scheduler_verilog_');
   try {
-    final source = generateBehavioralSystemVerilog(model, 'Scheduler');
+    final source = generateModelSystemVerilog(model, 'Scheduler');
     expect(source, isNotNull);
     await File('${dir.path}/model.sv').writeAsString(source!);
     final bench = StringBuffer('''
@@ -484,8 +484,8 @@ int sc_main(int, char**) {
           expect(run.exitCode, 0,
               reason: '$requestCount $portType:\n${run.stdout}\n${run.stderr}');
         }
-        await File('${dir.path}/model.sv').writeAsString(description
-            .generateBehavioralSystemVerilog(moduleName: 'Scheduler'));
+        await File('${dir.path}/model.sv').writeAsString(
+            description.generateModelSystemVerilog(moduleName: 'Scheduler'));
         final sv = StringBuffer('module test;\n');
         for (final port in description.inputPorts.entries) {
           sv.writeln('reg [${port.value - 1}:0] ${port.key};');

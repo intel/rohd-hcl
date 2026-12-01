@@ -62,8 +62,8 @@ class CsrModelExecutionImage {
 /// frontdoor and backdoor writes retain their architectural semantics.
 class CsrModel
     implements
-        BehavioralModel,
-        BehavioralSystemVerilogModel,
+        ComponentModel,
+        ComponentModelVerilog,
         MemoryStateAccess<Map<BigInt, LogicValue>>,
         StateTransactionProvider<CsrModelExecutionImage>,
         StateTransactionCapabilityProvider {
@@ -267,8 +267,8 @@ class CsrModel
       description.generateSystemC(className: className, options: options);
 
   @override
-  String generateBehavioralSystemVerilog({required String moduleName}) =>
-      description.generateBehavioralSystemVerilog(moduleName: moduleName);
+  String generateModelSystemVerilog({required String moduleName}) =>
+      description.generateModelSystemVerilog(moduleName: moduleName);
 
   /// Number of registers held without signal-backed state.
   int get registerCount => _registers.length;

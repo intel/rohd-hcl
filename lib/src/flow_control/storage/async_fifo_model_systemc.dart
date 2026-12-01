@@ -15,7 +15,7 @@ import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 
 /// Four-state SystemC model for a model-backed asynchronous FIFO.
 class AsyncFifoModelSystemC
-    implements BehavioralModel, BehavioralModelDescription {
+    implements ComponentModel, ComponentModelDescription {
   /// Portable FIFO configuration identity.
   final String identity;
 
@@ -37,7 +37,7 @@ class AsyncFifoModelSystemC
   });
 
   @override
-  BehavioralModelDescription get description => this;
+  ComponentModelDescription get description => this;
 
   @override
   String get kind => 'asyncFifo';

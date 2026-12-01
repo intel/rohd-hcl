@@ -570,21 +570,21 @@ void main() {
       4,
       1,
       CacheReplacement.roundRobin,
-      CacheDataStorage.behavioral
+      CacheDataStorage.model
     ),
     (
       'behavioral set associative',
       2,
       2,
       CacheReplacement.roundRobin,
-      CacheDataStorage.behavioral
+      CacheDataStorage.model
     ),
     (
       'behavioral fully associative',
       1,
       4,
       CacheReplacement.treePseudoLru,
-      CacheDataStorage.behavioral
+      CacheDataStorage.model
     ),
   ]) {
     test('$label fills, stalls, evicts, updates, and resets', () async {

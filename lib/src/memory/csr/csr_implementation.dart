@@ -16,8 +16,12 @@ enum CsrImplementation {
   /// Synthesizable register and decode logic (the existing default).
   rtl,
 
-  /// Software state with configurable hardware ports.
-  software,
+  /// Model state with configurable hardware ports.
+  model;
+
+  /// Former name of [model].
+  @Deprecated('Use model instead.')
+  static const software = model;
 }
 
 /// Elaboration policy for a CSR top or block binding.
@@ -37,11 +41,15 @@ class CsrImplementationConfiguration {
     this.hardwareRegisters,
   });
 
-  /// Software implementation with no per-register hardware connections.
-  static const software = CsrImplementationConfiguration(
-    implementation: CsrImplementation.software,
+  /// Model implementation with no per-register hardware connections.
+  static const model = CsrImplementationConfiguration(
+    implementation: CsrImplementation.model,
     hardwareRegisters: {},
   );
+
+  /// Former name of [model].
+  @Deprecated('Use model instead.')
+  static const software = model;
 }
 
 /// Scoped construction policy for CSR tops and block bindings.
@@ -58,7 +66,7 @@ abstract final class CsrImplementationScope {
       Zone.current[_key] as CsrImplementationConfiguration? ??
       (MemoryConfigurationScope.current.backing == MemoryBacking.model
           ? const CsrImplementationConfiguration(
-              implementation: CsrImplementation.software)
+              implementation: CsrImplementation.model)
           : const CsrImplementationConfiguration());
 
   /// Constructs [body] under [configuration], without changing global state.

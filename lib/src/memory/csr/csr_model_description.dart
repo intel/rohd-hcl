@@ -100,7 +100,7 @@ final class CsrModelHardwarePorts {
 ///
 /// Construction uses architectural configuration only. It allocates no Logic,
 /// Module, simulator callback, or mutable register state.
-final class CsrModelDescription implements BehavioralModelDescription {
+final class CsrModelDescription implements ComponentModelDescription {
   @override
   String get kind => 'csr';
 

@@ -38,13 +38,13 @@ class _FallbackField extends CsrFieldConfig {
 
 class _OtherModel
     implements
-        BehavioralModelProvider,
-        BehavioralModel,
-        BehavioralModelDescription {
+        ComponentModelProvider,
+        ComponentModel,
+        ComponentModelDescription {
   @override
-  BehavioralModel get behavioralModel => this;
+  ComponentModel get componentModel => this;
   @override
-  BehavioralModelDescription get description => this;
+  ComponentModelDescription get description => this;
   @override
   String get kind => 'test-family';
   @override
@@ -63,9 +63,9 @@ class _OtherModel
   }
 }
 
-class _VerilogOnlyModel implements BehavioralSystemVerilogModel {
+class _VerilogOnlyModel implements ComponentModelVerilog {
   @override
-  String generateBehavioralSystemVerilog({required String moduleName}) {
+  String generateModelSystemVerilog({required String moduleName}) {
     if (moduleName == 'Invalid') {
       throw UnsupportedError('Test export failure');
     }
@@ -73,29 +73,91 @@ class _VerilogOnlyModel implements BehavioralSystemVerilogModel {
   }
 }
 
+// Exercise the provider contract that was published before the rename.
+// ignore: deprecated_member_use_from_same_package
+class _LegacyProvider extends Module implements BehavioralModelProvider {
+  @override
+  ComponentModel get behavioralModel => _OtherModel();
+}
+
 void main() {
   tearDown(Simulator.reset);
 
   test('portable discovery has no CSR dependency and propagates errors', () {
     final provider = _OtherModel();
-    expect(generateBehavioralSystemC(provider, 'Other'), 'Other:fourState');
+    expect(generateModelSystemC(provider, 'Other'), 'Other:fourState');
     expect(
-        generateBehavioralSystemC(provider, 'Other',
+        generateModelSystemC(provider, 'Other',
             options: const SystemCModelOptions(
                 portType: SystemCModelPortType.twoState)),
         'Other:twoState');
-    expect(() => generateBehavioralSystemC(provider, 'Invalid'),
+    expect(() => generateModelSystemC(provider, 'Invalid'),
         throwsUnsupportedError);
   });
 
   test('behavioral Verilog discovery is independent of SystemC', () {
     final model = _VerilogOnlyModel();
-    expect(
-        generateBehavioralSystemVerilog(model, 'Ram'), 'module Ram; endmodule');
-    expect(generateBehavioralSystemVerilog(_OtherModel(), 'Ram'), isNull);
-    expect(generateBehavioralSystemC(model, 'Ram'), isNull);
-    expect(() => generateBehavioralSystemVerilog(model, 'Invalid'),
+    expect(generateModelSystemVerilog(model, 'Ram'), 'module Ram; endmodule');
+    expect(generateModelSystemVerilog(_OtherModel(), 'Ram'), isNull);
+    expect(generateModelSystemC(model, 'Ram'), isNull);
+    expect(() => generateModelSystemVerilog(model, 'Invalid'),
         throwsUnsupportedError);
+  });
+
+  test('legacy providers remain discoverable by both exporter names', () async {
+    final provider = _LegacyProvider();
+    expect(generateModelSystemC(provider, 'Legacy'), 'Legacy:fourState');
+    // Exercise the released discovery function.
+    // ignore: deprecated_member_use_from_same_package
+    expect(generateBehavioralSystemC(provider, 'Legacy'), 'Legacy:fourState');
+    await provider.build();
+    final hierarchy =
+        generateModelSystemCHierarchy(provider, select: (_) => true);
+    expect(hierarchy.source, contains(':twoState'));
+    final oldHierarchy =
+        // Exercise the released hierarchy exporter.
+        // ignore: deprecated_member_use_from_same_package
+        generateBehavioralSystemCHierarchy(provider, select: (_) => true);
+    expect(oldHierarchy.source, hierarchy.source);
+  });
+
+  test('released selection names forward to model choices', () {
+    // Exercise the released selection APIs.
+    // ignore: deprecated_member_use_from_same_package
+    expect(CsrImplementation.software, CsrImplementation.model);
+    // Exercise the released configuration.
+    // ignore: deprecated_member_use_from_same_package
+    expect(CsrImplementationConfiguration.software,
+        CsrImplementationConfiguration.model);
+    // Exercise the released cache storage selection.
+    // ignore: deprecated_member_use_from_same_package
+    expect(CacheDataStorage.behavioral, CacheDataStorage.model);
+    // Exercise the released model capability preset.
+    // ignore: deprecated_member_use_from_same_package
+    expect(MemoryStateAccessCapabilities.softwareModel,
+        MemoryStateAccessCapabilities.model);
+    // Exercise the released array factory.
+    // ignore: deprecated_member_use_from_same_package
+    expect(behavioralRegisterFileArray<Logic>().identity,
+        registerFileModelArray<Logic>().identity);
+    expect(
+        // Exercise the released replacement factory.
+        // ignore: deprecated_member_use_from_same_package
+        CacheReplacement.behavioral(ReplacementPolicyModelKind.roundRobin)
+            .identity,
+        CacheReplacement.model(ReplacementPolicyModelKind.roundRobin).identity);
+  });
+
+  test('model selections expose consistent identifiers', () {
+    expect(CsrImplementation.model.name, 'model');
+    expect(CacheDataStorage.model.name, 'model');
+    expect(registerFileModelArray<Logic>().identity, 'model');
+    expect(
+        CacheReplacement.model(ReplacementPolicyModelKind.roundRobin).identity,
+        'model_roundRobin');
+    expect(parallelAssociativeMemoryModelFunctor.identity, 'parallelModel');
+    expect(
+        synchronousAssociativeMemoryModelFunctor.identity, 'synchronousModel');
   });
 
   test('four-state image codec is lossless beyond native integer widths', () {
@@ -256,27 +318,33 @@ void main() {
         allowLargerRegisters: true,
         implementationConfiguration: CsrImplementationConfiguration(
             implementation:
-                software ? CsrImplementation.software : CsrImplementation.rtl,
+                software ? CsrImplementation.model : CsrImplementation.rtl,
             hardwareRegisters: software ? {'control/mixed'} : null),
       );
       await top.build();
-      final BehavioralModelProvider provider = top;
+      final ComponentModelProvider provider = top;
+      // Released providers retain their original interface.
+      // ignore: deprecated_member_use_from_same_package
+      expect(top, isA<BehavioralModelProvider>());
+      // Exercise the released getter.
+      // ignore: deprecated_member_use_from_same_package
+      expect(top.behavioralModel, same(provider.componentModel));
       if (!software) {
-        expect(provider.behavioralModel, isNull);
-        expect(generateBehavioralSystemC(top, 'Rtl'), isNull);
+        expect(provider.componentModel, isNull);
+        expect(generateModelSystemC(top, 'Rtl'), isNull);
         continue;
       }
-      final model = provider.behavioralModel!;
+      final model = provider.componentModel!;
       expect(model.description.kind, 'csr');
       expect(model.description.inputPorts,
           top.inputs.map((key, value) => MapEntry(key, value.width)));
       expect(model.description.outputPorts,
           top.outputs.map((key, value) => MapEntry(key, value.width)));
-      expect(generateBehavioralSystemC(top, 'Portable'),
+      expect(generateModelSystemC(top, 'Portable'),
           model.generateSystemC(className: 'Portable'));
       expect(top.dumpSystemVerilog, throwsUnsupportedError);
     }
-    expect(generateBehavioralSystemC(Object(), 'Unrelated'), isNull);
+    expect(generateModelSystemC(Object(), 'Unrelated'), isNull);
   });
 
   test('standalone descriptions validate geometry and requested exposure', () {

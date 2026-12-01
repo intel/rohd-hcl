@@ -17,7 +17,7 @@ import 'package:rohd_hcl/src/memory/replacement/replacement_policy_model.dart';
 typedef BehavioralReplacementDescription = ReplacementPolicyModelDescription;
 
 /// Immutable configuration for a portable replacement policy.
-class ReplacementPolicyModelDescription implements BehavioralModelDescription {
+class ReplacementPolicyModelDescription implements ComponentModelDescription {
   /// Replacement algorithm.
   final ReplacementPolicyModelKind replacementKind;
 

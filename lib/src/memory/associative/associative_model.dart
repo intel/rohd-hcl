@@ -237,9 +237,12 @@ class AssociativeModelExecutionImage {
 class AssociativeModel
     implements
         MemoryStateAccess<AssociativeModelState>,
-        BehavioralModel,
+        ComponentModel,
+        ComponentModelProvider,
+        // Preserve compatibility with released model providers.
+        // ignore: deprecated_member_use_from_same_package
         BehavioralModelProvider,
-        BehavioralSystemVerilogModelProvider,
+        ComponentModelVerilogProvider,
         StateTransactionProvider<AssociativeModelExecutionImage>,
         StateTransactionCapabilityProvider {
   /// Requested geometry and behavior.
@@ -309,10 +312,14 @@ class AssociativeModel
       AssociativeModelDescription(configuration);
 
   @override
-  BehavioralModel get behavioralModel => this;
+  ComponentModel get componentModel => this;
 
   @override
-  BehavioralSystemVerilogModel get behavioralSystemVerilogModel => description;
+  @Deprecated('Use componentModel instead.')
+  ComponentModel get behavioralModel => componentModel;
+
+  @override
+  ComponentModelVerilog get componentModelVerilog => description;
 
   @override
   String generateSystemC({
@@ -683,13 +690,17 @@ class AssociativeModel
 /// Lookup, validity and indexed side-read outputs react combinationally.
 /// Updates and synchronous reset are sampled on the rising edge.
 class ParallelAssociativeMemoryModel extends AssociativeMemory
-    with SystemVerilog
+    with
+        SystemVerilog
     implements
         AssociativeIndexedSideReadProvider,
         AssociativeMultiIndexedSideReadProvider,
         AssociativeValidityMaskProvider,
-        BehavioralModel,
-        BehavioralSystemVerilogModel,
+        ComponentModel,
+        ComponentModelVerilog,
+        ComponentModelProvider,
+        // Preserve compatibility with released model providers.
+        // ignore: deprecated_member_use_from_same_package
         BehavioralModelProvider,
         StateTransactionProvider<AssociativeModelExecutionImage>,
         StateTransactionCapabilityProvider {
@@ -705,7 +716,11 @@ class ParallelAssociativeMemoryModel extends AssociativeMemory
   late final ParallelAssociativeMemoryModelDescription description;
 
   @override
-  BehavioralModel get behavioralModel => this;
+  ComponentModel get componentModel => this;
+
+  @override
+  @Deprecated('Use componentModel instead.')
+  ComponentModel get behavioralModel => componentModel;
 
   @override
   String generateSystemC({
@@ -715,16 +730,18 @@ class ParallelAssociativeMemoryModel extends AssociativeMemory
       description.generateSystemC(className: className, options: options);
 
   @override
-  String generateBehavioralSystemVerilog({required String moduleName}) =>
+  String generateModelSystemVerilog({required String moduleName}) =>
       generateParallelAssociativeMemoryModelVerilog(description, moduleName);
 
   @override
   // Retain the packed provider interface for existing consumers.
+  // Preserve compatibility with released model providers.
   // ignore: deprecated_member_use_from_same_package
   final List<AssociativeIndexedSideReadResponse> sideReadResponses;
 
   @override
   // Retain the packed provider interface for existing consumers.
+  // Preserve compatibility with released model providers.
   // ignore: deprecated_member_use_from_same_package
   AssociativeIndexedSideReadResponse? get sideReadResponse =>
       sideReadResponses.isEmpty ? null : sideReadResponses.first;
@@ -760,11 +777,12 @@ class ParallelAssociativeMemoryModel extends AssociativeMemory
     required super.contract,
     this.enableValidTracking = false,
     List<AssociativeIndexedSideReadRequest> sideReadRequests = const [],
-    super.name = 'behavioral_parallel_associative_memory',
+    super.name = 'parallel_associative_memory_model',
   })  : _sideReads = List.unmodifiable(sideReadRequests),
         sideReadResponses = List.unmodifiable([
           for (final _ in sideReadRequests)
             // Retain packed responses on the compatibility provider.
+            // Preserve compatibility with released model providers.
             // ignore: deprecated_member_use_from_same_package
             AssociativeIndexedSideReadResponse(keyWidth: lookups.first.keyWidth)
         ]),
@@ -1049,7 +1067,7 @@ class ParallelAssociativeMemoryModel extends AssociativeMemory
 
 /// Simulation-only parallel associative storage for cache tag factories.
 const parallelAssociativeMemoryModelFunctor = AssociativeMemoryFunctor(
-  identity: 'behavioralParallel',
+  identity: 'parallelModel',
   capabilities: AssociativeMemoryCapabilities.immutable(
     maximumLookupLatency: 0,
     supportedDuplicateKeyPolicies: {AssociativeDuplicateKeyPolicy.allow},

@@ -224,7 +224,7 @@ void main() {
 Future<void> _checkBehavioralSystemC(List<Vector> vectors) async {
   final harness = _PackedSystemCScratchpadHarness();
   await harness.build();
-  final hierarchy = generateBehavioralSystemCHierarchy(
+  final hierarchy = generateModelSystemCHierarchy(
     harness,
     select: (module) => module is InferredSram,
     unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset,

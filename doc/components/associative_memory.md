@@ -14,7 +14,7 @@ surrounding ROHD logic drives and observes the same ports in functional
 simulation. Behavioral components are simulation models, not hardware to
 synthesize: construct the RTL variants when generating SystemVerilog.
 
-For SystemC, `generateBehavioralSystemCHierarchy` uses ROHD's SystemC
+For SystemC, `generateModelSystemCHierarchy` uses ROHD's SystemC
 synthesizer for the surrounding hierarchy and emits a behavioral SystemC
 implementation for each explicitly selected, supported component. The generated
 model is connected at that component's port boundary. The exporter checks names
@@ -164,7 +164,7 @@ The set count must be a power of two and fit in the block address. Round robin
 supports any positive way count; tree pseudo-LRU requires a power of two.
 Invalid ways are preferred. Hits and fill hits update tree pseudo-LRU; round
 robin advances on new allocations. The default data storage is a synthesizable
-`RegisterFile`. Set `dataStorage: CacheDataStorage.behavioral` to use a
+`RegisterFile`. Set `dataStorage: CacheDataStorage.model` to use a
 simulation-only, zero-latency `MemoryModel` instead. A typed `fill.data` retains
 its type on the lookup and eviction outputs. The lookup and fill ports must have
 matching address widths and payload shapes. Both ports are `PairInterface`s: the
@@ -196,7 +196,7 @@ validity, eligibility, access, and allocation ports. The factory must return a
 
 `ReplacementPolicyModel` implements the same access, allocation, and
 deferred-commit ports in software, with round-robin and tree pseudo-LRU
-algorithms. `CacheReplacement.behavioral(...)` supplies it to caches using the
+algorithms. `CacheReplacement.model(...)` supplies it to caches using the
 normal replacement factory. It is simulation-only and rejects RTL export. It
 follows the RTL policy's cycle and port ordering, including four-state selection
 and state updates. State starts unknown and synchronous reset clears it. An
@@ -262,7 +262,7 @@ final cache = Cache<Logic>.fullyAssociative(
       ? parallelAssociativeMemoryModelFunctor
       : parallelAssociativeMemoryFunctor,
   replacement: useBehavioral
-      ? CacheReplacement.behavioral(ReplacementPolicyModelKind.roundRobin)
+      ? CacheReplacement.model(ReplacementPolicyModelKind.roundRobin)
       : CacheReplacement.roundRobin,
 );
 ```
@@ -272,7 +272,7 @@ SystemC, build the enclosing `parent` module containing this cache, then
 explicitly select those behavioral instances:
 
 ```dart
-final hierarchy = generateBehavioralSystemCHierarchy(
+final hierarchy = generateModelSystemCHierarchy(
   parent,
   select: (module) =>
       module is ParallelAssociativeMemoryModel ||
@@ -416,7 +416,7 @@ granted on the same edge. These grants do not reserve next-cycle resources.
 the same interface and priority rule. It has no internal state to snapshot and
 cannot be synthesized as RTL. It provides a SystemC behavioral definition
 with either four-state or two-state ports, and a standalone simulation-only
-SystemVerilog definition via `generateBehavioralSystemVerilog`. Both use the
+SystemVerilog definition via `generateModelSystemVerilog`. Both use the
 same scheduler geometry as the Dart implementation. Tests compare all three
 against RTL, including invalid inputs, asymmetric conflicts, reset, and X/Z
 inputs. This covers the scheduler itself, not an entire cache controller.
@@ -606,7 +606,7 @@ data and metadata intermediates, masked updates, and storage normalization
 operate on packed bits.
 
 The serialized RTL controller can be exercised with both a behavioral data array
-and `CacheReplacement.behavioral(...)`; the controller itself remains RTL. Its
+and `CacheReplacement.model(...)`; the controller itself remains RTL. Its
 outputs are compared each cycle against the flop-array and RTL-policy
 configuration for data latencies one through three. This is not yet a standalone
 software or SystemC implementation of the serialized cache. Its transactions are
@@ -724,13 +724,13 @@ coordinated by the caller. Structured payloads and custom policies or backing
 stores are not supported by these formats.
 
 The same supported configurations advertise both backend capabilities through
-`BehavioralModelProvider`. The exporters use an immutable elaborated description,
+`ComponentModelProvider`. The exporters use an immutable elaborated description,
 not the cache's live state. Initialize the exported model with an execution
 image when its state should match an existing simulation:
 
 ```dart
-final verilog = generateBehavioralSystemVerilog(core, 'CacheModel')!;
-final systemc = generateBehavioralSystemC(core, 'CacheModel')!;
+final verilog = generateModelSystemVerilog(core, 'CacheModel')!;
+final systemc = generateModelSystemC(core, 'CacheModel')!;
 final image = core.portableExecutionImage(
   format: CacheExecutionImageFormat.stream,
 );
@@ -934,7 +934,7 @@ collisions and both match priorities. This does not provide a behavioral model
 of the entire cache controller: cache-level snapshot and controller equivalence
 remain separate work.
 
-`generateBehavioralSystemVerilog(model, 'Cam')` emits an independent,
+`generateModelSystemVerilog(model, 'Cam')` emits an independent,
 simulation-only behavioral definition. It does not change RTL generation or
 the default synthesizable implementation. Inputs must settle before clock
 edges; same-timestamp races are not portable.
@@ -1024,7 +1024,7 @@ cancels pending operations when clear-validity reset is configured. External
 clients and their state are not part of an execution image.
 
 `generateSystemC` exports a clock-stepped SystemC module, discoverable through
-`generateBehavioralSystemC`. It samples all requests on rising clock edges,
+`generateModelSystemC`. It samples all requests on rising clock edges,
 including zero-latency lookups; it is **not** a combinational replacement for
 `ParallelAssociativeMemory`. Its ports have the names in the model description:
 four-state scalar ports use `sc_logic`, and key, index, mask, and match-vector
@@ -1034,7 +1034,7 @@ lookup result. The generated `snapshot()`/`restore()` methods include pending
 work, outputs, and clock-edge bookkeeping; external signals and events must be
 coordinated separately.
 
-`generateBehavioralSystemVerilog` emits an equivalent clock-stepped behavioral
+`generateModelSystemVerilog` emits an equivalent clock-stepped behavioral
 SystemVerilog module with the same port names; unknown enables, invalid indices
 and duplicate violations stop simulation with `$fatal`.
 

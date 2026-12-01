@@ -107,7 +107,7 @@ void main() {
 
   Future<ProcessResult> run(String body) async {
     final source = File('${work.path}/model.sv')
-      ..writeAsStringSync(CacheModelVerilog(d).generateBehavioralSystemVerilog(
+      ..writeAsStringSync(CacheModelVerilog(d).generateModelSystemVerilog(
             moduleName: 'cache',
           ) +
           _testbench(d, body));
@@ -400,7 +400,7 @@ void main() {
           data: LogicValue.ofInt(i * 19, 80),
           metadata: LogicValue.ofInt(i % 4, 2));
     }
-    d = cache.behavioralModel!.description as CacheModelDescription;
+    d = cache.componentModel!.description as CacheModelDescription;
     String image() =>
         cache.portableExecutionImage(format: CacheExecutionImageFormat.stream);
     File('${work.path}/initial.txt').writeAsStringSync(image());

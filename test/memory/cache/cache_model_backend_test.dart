@@ -326,7 +326,7 @@ void main() {
         await File('${dir.path}/high.txt').writeAsString(highStream);
         await File('${dir.path}/checkpoint.txt')
             .writeAsString(images[checkpoint]);
-        final systemc = generateBehavioralSystemC(rig.cache, 'CacheModel');
+        final systemc = generateModelSystemC(rig.cache, 'CacheModel');
         expect(systemc, isNotNull);
         await File('${dir.path}/model.h').writeAsString(systemc!);
         await File('${dir.path}/test.cpp')
@@ -353,8 +353,7 @@ void main() {
             reason: '${replay.stdout}\n${replay.stderr}');
         expect(_trace(replay.stdout as String),
             expected.skip(checkpoint + 1).toList());
-        final verilog =
-            generateBehavioralSystemVerilog(rig.cache, 'CacheModel');
+        final verilog = generateModelSystemVerilog(rig.cache, 'CacheModel');
         expect(verilog, isNotNull);
         await File('${dir.path}/model.sv').writeAsString(verilog!);
         await File('${dir.path}/test.sv')

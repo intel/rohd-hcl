@@ -203,7 +203,7 @@ void main() {
       requiredResetBehavior: AssociativeMemoryResetBehavior.clearValidity,
       requiredResetTiming: AssociativeMemoryResetTiming.asynchronous,
     ));
-    final verilog = generateBehavioralSystemVerilog(model, 'associative_model');
+    final verilog = generateModelSystemVerilog(model, 'associative_model');
     expect(verilog, isNotNull);
     for (final port in [
       ...model.description.inputPorts.keys,

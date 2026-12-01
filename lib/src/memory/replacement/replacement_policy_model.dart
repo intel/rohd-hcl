@@ -60,9 +60,13 @@ class ReplacementPolicyModelImage {
 /// committed allocations update state at the rising edge, in that order.
 /// State starts unknown and is synchronously cleared by reset, as in RTL.
 class ReplacementPolicyModel extends ReplacementPolicy
-    with SystemVerilog
+    with
+        SystemVerilog
     implements
-        BehavioralModel,
+        ComponentModel,
+        ComponentModelProvider,
+        // Preserve compatibility with released model providers.
+        // ignore: deprecated_member_use_from_same_package
         BehavioralModelProvider,
         StateTransactionProvider<ReplacementPolicyModelImage>,
         StateTransactionCapabilityProvider {
@@ -73,7 +77,11 @@ class ReplacementPolicyModel extends ReplacementPolicy
   late final ReplacementPolicyModelDescription description;
 
   @override
-  BehavioralModel get behavioralModel => this;
+  ComponentModel get componentModel => this;
+
+  @override
+  @Deprecated('Use componentModel instead.')
+  ComponentModel get behavioralModel => componentModel;
 
   @override
   StateTransactionCapabilities get stateTransactionCapabilities =>
@@ -98,7 +106,7 @@ class ReplacementPolicyModel extends ReplacementPolicy
     required super.entryCount,
     required this.kind,
     super.commits,
-    super.name = 'behavioral_replacement',
+    super.name = 'replacement_policy_model',
   }) : super(
             definitionName: 'BehavioralReplacement_${kind.name}_E${entryCount}_'
                 'H${accesses.length}_A${allocations.length}_'

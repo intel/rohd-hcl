@@ -50,7 +50,7 @@ class _Device extends Module {
         frontWrite: write,
         implementationConfiguration: CsrImplementationConfiguration(
             implementation: behavioralCsr
-                ? CsrImplementation.software
+                ? CsrImplementation.model
                 : CsrImplementation.rtl),
       );
       final hardware = csr.getBackdoorPortsByName('block', 'value');
@@ -94,7 +94,7 @@ class _Device extends Module {
 }
 
 Future<void> _checkSystemC(_Device device, List<Vector> vectors) async {
-  final hierarchy = generateBehavioralSystemCHierarchy(
+  final hierarchy = generateModelSystemCHierarchy(
     device,
     select: (module) =>
         (module is CsrTop && module.model != null) ||

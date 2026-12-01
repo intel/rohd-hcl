@@ -22,7 +22,7 @@ import 'package:rohd_hcl/src/models/sparse_memory_storage.dart';
 ///
 /// Inputs must settle before a clock edge. ROHD-specific same-timestamp races
 /// and derived-clock scheduling are not reproduced by this native backend.
-class MemoryModelVerilog implements BehavioralSystemVerilogModel {
+class MemoryModelVerilog implements ComponentModelVerilog {
   /// Frozen port geometry and memory behavior.
   final MemoryModelDescription description;
 
@@ -30,7 +30,7 @@ class MemoryModelVerilog implements BehavioralSystemVerilogModel {
   const MemoryModelVerilog(this.description);
 
   @override
-  String generateBehavioralSystemVerilog({required String moduleName}) {
+  String generateModelSystemVerilog({required String moduleName}) {
     if (!Sanitizer.isSanitary(moduleName)) {
       throw ArgumentError.value(
           moduleName, 'moduleName', 'Invalid identifier.');

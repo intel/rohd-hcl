@@ -25,26 +25,52 @@ until its replacement and migration instructions are ready.
 
 Behavioral implementations use `<Component>Model` for ROHD/Dart,
 `<Component>ModelVerilog` for Verilog, and
-`<Component>ModelSystemC` for SystemC. Deprecated aliases and forwarding
-imports are retained only for names and paths that were already released.
-Internal callers and user-facing examples should use the canonical names.
+`<Component>ModelSystemC` for SystemC. The released names below are deprecated
+and retained for compatibility until the next breaking release.
+Use only canonical names in new code, internal callers, documentation, and
+examples; compatibility tests may exercise deprecated names.
 
-| Released name | Canonical name |
+| Deprecated released name | Canonical name |
 | --- | --- |
 | `AssociativeSoftware*` | `AssociativeModel*` |
-| `BehavioralParallelAssociativeMemory`, its description, and its functor | `ParallelAssociativeMemoryModel`, its description, and `parallelAssociativeMemoryModelFunctor` |
-| `BehavioralCache`, `BehavioralCacheBlock`, `BehavioralCacheBackingStore`, `BehavioralCacheBackingStoreImage`, `BehavioralCacheReplacement`, `SnapshotableBehavioralCacheReplacement`, `BehavioralCacheRoundRobin`, and `BehavioralCacheImage` | Corresponding `CacheModel*` names |
+| `BehavioralParallelAssociativeMemory`, `BehavioralParallelAssociativeDescription`, `behavioralParallelAssociativeMemoryFunctor` | `ParallelAssociativeMemoryModel`, `ParallelAssociativeMemoryModelDescription`, `parallelAssociativeMemoryModelFunctor` |
+| `BehavioralCache`, `BehavioralCacheBlock`, `BehavioralCacheBackingStore`, `BehavioralCacheBackingStoreImage`, `BehavioralCacheReplacement`, `BehavioralCacheRoundRobin`, `BehavioralCacheImage` | Corresponding `CacheModel*` names |
+| `SnapshotableBehavioralCacheReplacement` | `SnapshotableCacheModelReplacement` |
 | `CacheSchedulerDescription` and `BehavioralFixedPriorityCacheScheduler` | `CacheSchedulerModelDescription` and `FixedPriorityCacheSchedulerModel` |
 | `BehavioralReplacement*` | Corresponding `ReplacementPolicyModel*` names |
 | `CsrSoftwareModel` and `CsrSoftwareExecutionImage` | `CsrModel` and `CsrModelExecutionImage` |
+| `BehavioralModel`, `BehavioralModelDescription`, `BehavioralModelProvider.behavioralModel` | `ComponentModel`, `ComponentModelDescription`, `ComponentModelProvider.componentModel` |
+| `generateBehavioralSystemC`, `generateBehavioralSystemCHierarchy`, `BehavioralSystemCHierarchy`, `BehavioralSystemCSelector` | `generateModelSystemC`, `generateModelSystemCHierarchy`, `ModelSystemCHierarchy`, `ModelSystemCSelector` |
+| `CsrImplementation.software`, `CsrImplementationConfiguration.software` | `CsrImplementation.model`, `CsrImplementationConfiguration.model` |
+| `CacheDataStorage.behavioral`, `CacheReplacement.behavioral`, `behavioralRegisterFileArray` | `CacheDataStorage.model`, `CacheReplacement.model`, `registerFileModelArray` |
+| `MemoryStateAccessCapabilities.softwareModel` | `MemoryStateAccessCapabilities.model` |
 
 `CsrTop.softwareModel` remains deprecated in favor of `CsrTop.model`.
 `BehavioralCacheOperation` remains the separately deprecated alias of
 `CacheBackingOperation`.
+Legacy providers remain discoverable by the new model exporters. Enum names,
+model identities and generated default module names now use the new spelling;
+the aliases preserve source compatibility but not serialized names.
 
-Remove the remaining old names and import shims at the next breaking release
-after downstream migration guidance is available. Unreleased model names and
-paths are changed directly without compatibility aliases or forwarding files.
+The following released internal import paths are deprecated forwarding
+libraries. Prefer the public `package:rohd_hcl/rohd_hcl.dart` barrel when it
+exports the needed declaration; otherwise use the replacement path.
+
+| Deprecated path under `lib/src/memory/` | Replacement under `lib/src/memory/` |
+| --- | --- |
+| `associative/associative_software_model.dart` | `associative/associative_model.dart` |
+| `associative/associative_software_systemc.dart` | `associative/associative_model_systemc.dart` |
+| `associative/behavioral_parallel_systemc.dart` | `associative/parallel_associative_memory_model_systemc.dart` |
+| `cache/behavioral_cache.dart` | `cache/cache_model.dart` |
+| `cache/behavioral_cache_scheduler.dart` | `cache/cache_scheduler_model.dart` |
+| `csr/csr_software_model.dart` | `csr/csr_model.dart` |
+| `replacement/behavioral_replacement.dart` | `replacement/replacement_policy_model.dart` |
+| `replacement/behavioral_replacement_systemc.dart` | `replacement/replacement_policy_model_systemc.dart` |
+
+At the next breaking release, remove the deprecated names and forwarding
+libraries after downstream migration guidance is available; retain only the
+canonical names. Unreleased model names and paths change directly without
+compatibility aliases or forwarding files.
 
 ## Same-named generic components
 

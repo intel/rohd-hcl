@@ -106,8 +106,8 @@ Future<List<Vector>> goldenMiterVectors(
 /// Runs [vectors] against a two-state SystemC hierarchy of [device] whose
 /// [select]ed leaves use their behavioral models.
 Future<void> checkMiterSystemC(MiterDevice device, List<Vector> vectors,
-    {required BehavioralSystemCSelector select}) async {
-  final hierarchy = generateBehavioralSystemCHierarchy(
+    {required ModelSystemCSelector select}) async {
+  final hierarchy = generateModelSystemCHierarchy(
     device,
     select: select,
     unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset,
@@ -171,7 +171,7 @@ int sc_main(int, char**) {
 Future<void> checkBackendMiter({
   required MiterDevice rtl,
   required MiterDevice Function() model,
-  required BehavioralSystemCSelector select,
+  required ModelSystemCSelector select,
   Map<String, Object> Function(int step, Map<String, LogicValue> outputs)?
       expectations,
   void Function(MiterDevice built)? verify,

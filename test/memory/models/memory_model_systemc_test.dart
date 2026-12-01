@@ -109,7 +109,7 @@ void main() {
       () {
     final read = DataPortInterface<Logic>(8, 3);
     final model = MemoryModel<Logic>(Logic(), Logic(), [], [read]);
-    expect(generateBehavioralSystemC(model, 'Ram'), contains('SC_MODULE(Ram)'));
+    expect(generateModelSystemC(model, 'Ram'), contains('SC_MODULE(Ram)'));
     final compatible = MemoryModel<Logic>(
         Logic(), Logic(), [], [DataPortInterface<Logic>(8, 3)],
         storage: SparseMemoryStorage(addrWidth: 3, dataWidth: 8));
@@ -592,7 +592,7 @@ int sc_main(int, char**) {
       timeout: const Timeout(Duration(minutes: 3)), () async {
     final device = _TypedMemoryDevice();
     await device.build();
-    final hierarchy = generateBehavioralSystemCHierarchy(
+    final hierarchy = generateModelSystemCHierarchy(
       device,
       select: (module) => module is MemoryModel,
       unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset,
@@ -844,7 +844,7 @@ int sc_main(int, char**) {
       timeout: const Timeout(Duration(minutes: 3)), () async {
     final device = _MemoryDevice();
     await device.build();
-    final hierarchy = generateBehavioralSystemCHierarchy(
+    final hierarchy = generateModelSystemCHierarchy(
       device,
       select: (module) => module is MemoryModel,
       unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset,

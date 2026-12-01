@@ -18,7 +18,7 @@ typedef AssociativeSoftwareDescription = AssociativeModelDescription;
 
 /// Portable port geometry for a clock-stepped associative software model.
 class AssociativeModelDescription
-    implements BehavioralModelDescription, BehavioralSystemVerilogModel {
+    implements ComponentModelDescription, ComponentModelVerilog {
   /// Frozen associative-memory request.
   final AssociativeMemoryRequest configuration;
 
@@ -64,7 +64,7 @@ class AssociativeModelDescription
   /// Generates simulation-only Verilog with the semantics of
   /// [generateSystemC]; see [generateAssociativeModelVerilog].
   @override
-  String generateBehavioralSystemVerilog({required String moduleName}) =>
+  String generateModelSystemVerilog({required String moduleName}) =>
       generateAssociativeModelVerilog(this, moduleName);
 
   /// Generates the supported SystemC implementation.

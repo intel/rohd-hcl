@@ -260,7 +260,7 @@ Future<void> _checkBehavioralVerilog(
   final dir = await Directory.systemTemp.createTemp('parallel_assoc_verilog_');
   try {
     await File('${dir.path}/model.sv')
-        .writeAsString(generateBehavioralSystemVerilog(model, 'Cam')!);
+        .writeAsString(generateModelSystemVerilog(model, 'Cam')!);
     await File('${dir.path}/test.sv').writeAsString(testbench.toString());
     final compile = await Process.run(
         'iverilog', ['-g2012', '-o', 'test', 'model.sv', 'test.sv'],
@@ -1041,7 +1041,7 @@ int sc_main(int, char**) {
           reason: '${systemc.stdout}\n${systemc.stderr}');
 
       await File('${dir.path}/model.sv')
-          .writeAsString(generateBehavioralSystemVerilog(model, 'Cam')!);
+          .writeAsString(generateModelSystemVerilog(model, 'Cam')!);
       final sv = StringBuffer('module test;\n');
       for (final port in model.description.inputPorts.entries) {
         sv.writeln('logic [${port.value - 1}:0] ${port.key};');

@@ -38,7 +38,7 @@ Future<void> csrSoftwareModelExample() async {
     reset: Logic(name: 'reset'),
     frontRead: DataPortInterface(16, 8),
     frontWrite: DataPortInterface(16, 8),
-    implementationConfiguration: CsrImplementationConfiguration.software,
+    implementationConfiguration: CsrImplementationConfiguration.model,
   );
   await top.build();
 

@@ -143,7 +143,7 @@ class MemoryConfiguration {
   MemoryArrayFunctor<T> selectRegisterFileArray<T extends Logic>() {
     selectRegisterFileFunctor();
     return backing == MemoryBacking.model
-        ? behavioralRegisterFileArray<T>()
+        ? registerFileModelArray<T>()
         : registerFileArray<T>();
   }
 }

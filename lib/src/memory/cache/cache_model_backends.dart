@@ -13,8 +13,7 @@ import 'package:rohd_hcl/src/memory/cache/cache_model_systemc.dart';
 import 'package:rohd_hcl/src/memory/cache/cache_model_verilog.dart';
 
 /// Backend capability for the built-in transactional cache contract.
-class CacheModelBackends
-    implements BehavioralModel, BehavioralSystemVerilogModel {
+class CacheModelBackends implements ComponentModel, ComponentModelVerilog {
   @override
   final CacheModelDescription description;
 
@@ -29,7 +28,7 @@ class CacheModelBackends
       generateCacheModelSystemC(description, className, options);
 
   @override
-  String generateBehavioralSystemVerilog({required String moduleName}) =>
+  String generateModelSystemVerilog({required String moduleName}) =>
       CacheModelVerilog(description)
-          .generateBehavioralSystemVerilog(moduleName: moduleName);
+          .generateModelSystemVerilog(moduleName: moduleName);
 }

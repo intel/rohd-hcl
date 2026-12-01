@@ -11,7 +11,7 @@ import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 import 'package:rohd_hcl/src/memory/behavioral/systemc_storage.dart';
 
 /// Immutable port geometry and capacity for a single-port SRAM.
-class InferredSramDescription implements BehavioralModelDescription {
+class InferredSramDescription implements ComponentModelDescription {
   /// Address width.
   final int addressWidth;
 

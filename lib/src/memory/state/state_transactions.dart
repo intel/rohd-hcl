@@ -39,14 +39,18 @@ enum StateTransactionCompletionMode {
 
 /// Capabilities for direct memory-state access operations.
 class MemoryStateAccessCapabilities {
-  /// Capabilities for a software memory model with logical image access.
-  static const softwareModel = MemoryStateAccessCapabilities(
+  /// Capabilities for a memory model with logical image access.
+  static const model = MemoryStateAccessCapabilities(
     supportsReset: true,
     supportsInitialization: true,
     supportsLoad: true,
     supportsDump: true,
     supportsInspection: true,
   );
+
+  /// Former name of [model].
+  @Deprecated('Use model instead.')
+  static const softwareModel = model;
 
   /// Creates a direct memory-state capability declaration.
   const MemoryStateAccessCapabilities({

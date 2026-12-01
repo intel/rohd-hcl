@@ -131,7 +131,7 @@ same factory can be used by any compatible memory consumer; it does not itself
 arbitrate requests.
 
 The supplied factories are `registerFileArray<T>()`,
-`behavioralRegisterFileArray<T>()`, and `inferredSramArray<T>()`. The first two
+`registerFileModelArray<T>()`, and `inferredSramArray<T>()`. The first two
 have matching register-file semantics and combinational reads. The SRAM factory
 emits a synthesizable Verilog array intended for single-port SRAM inference; the
 synthesis flow determines whether it maps to a particular physical macro. Its
@@ -182,7 +182,7 @@ read as zero. The model is simulation-only.
 Designs containing a finite register-file or synchronous `MemoryModel` generate
 its behavioral Verilog as that leaf's module definition, so `dumpSystemVerilog`
 of a model-backed multi-port, true dual-port, banked, or read-only memory
-simulates in a Verilog simulator. `generateBehavioralSystemCHierarchy` with a
+simulates in a Verilog simulator. `generateModelSystemCHierarchy` with a
 selector for `MemoryModel` leaves exports the same designs to SystemC. These
 generated designs remain simulation-only.
 
@@ -205,7 +205,7 @@ text to `restorePortableSnapshot()` to restore it. A four-state generated
 SystemC model, or a two-state model using the `error` unknown-output policy,
 exposes `portable_snapshot()` and
 `restore_portable_snapshot(text)`. A standalone simulation-only SystemVerilog
-model is available through `generateBehavioralSystemVerilog(sram, 'Sram')`;
+model is available through `generateModelSystemVerilog(sram, 'Sram')`;
 its testbench can call `dut.save_state(path)` and `dut.load_state(path)`.
 The Verilog tasks use files; Dart and SystemC callers choose their own file IO.
 Choosing this export does not change the normal synthesizable SRAM behavior.
@@ -515,7 +515,7 @@ out-of-range reads return zero; invalid controls propagate X. Unknown write
 addresses affect all words, matching ROHD's equality behavior. Before reset,
 unwritten words are Z. Images include the default word and in-flight pipelines.
 In an enclosing design, `dumpSystemVerilog` emits this model's behavioral
-Verilog as the leaf definition; `generateBehavioralSystemVerilog(model,
+Verilog as the leaf definition; `generateModelSystemVerilog(model,
 moduleName)` produces the same simulation-only four-state implementation
 standalone. It uses a behavioral word array rather than constructing flop RTL.
 
@@ -590,7 +590,7 @@ Four-state transactions are additionally compared with ROHD's RTL simulation.
 The register-file model and its native exports use the same compatible-address,
 byte-mask, and raw X/Z preservation rules as the flop implementation.
 
-`generateBehavioralSystemVerilog(model, moduleName)` also supports this finite
+`generateModelSystemVerilog(model, moduleName)` also supports this finite
 register-file configuration, including ordered masked writes, static/dynamic
 reset values, read-first/write-first behavior, and packed typed payloads. Its
 initial state is uninitialized; exporting does not copy an existing instance's

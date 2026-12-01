@@ -204,11 +204,15 @@ class MemoryModelImage {
 /// only a model. Ports preserve payload type [T]; storage retains lossless
 /// four-state bit patterns rather than converting through semantic values.
 class MemoryModel<T extends Logic> extends Memory<T>
-    with SystemVerilog
+    with
+        SystemVerilog
     implements
-        BehavioralModel,
+        ComponentModel,
+        ComponentModelProvider,
+        // Preserve compatibility with released model providers.
+        // ignore: deprecated_member_use_from_same_package
         BehavioralModelProvider,
-        BehavioralSystemVerilogModelProvider,
+        ComponentModelVerilogProvider,
         StateTransactionProvider<MemoryModelImage>,
         StateTransactionCapabilityProvider {
   /// The memory storage underlying this model.
@@ -293,10 +297,14 @@ class MemoryModel<T extends Logic> extends Memory<T>
           : null);
 
   @override
-  BehavioralModel get behavioralModel => this;
+  ComponentModel get componentModel => this;
 
   @override
-  BehavioralSystemVerilogModel? get behavioralSystemVerilogModel =>
+  @Deprecated('Use componentModel instead.')
+  ComponentModel get behavioralModel => componentModel;
+
+  @override
+  ComponentModelVerilog? get componentModelVerilog =>
       registerFile != null || synchronousDepth != null
           ? MemoryModelVerilog(description)
           : null;
@@ -305,7 +313,7 @@ class MemoryModel<T extends Logic> extends Memory<T>
   /// Verilog as the module definition, so enclosing designs simulate them.
   @override
   String? definitionVerilog(String definitionType) {
-    final model = behavioralSystemVerilogModel;
+    final model = componentModelVerilog;
     if (model == null) {
       return null;
     }
@@ -313,7 +321,7 @@ class MemoryModel<T extends Logic> extends Memory<T>
     // valid module identifiers, so the header is renamed after generation.
     const placeholder = 'rohd_hcl_memory_model_definition';
     return model
-        .generateBehavioralSystemVerilog(moduleName: placeholder)
+        .generateModelSystemVerilog(moduleName: placeholder)
         .replaceFirst('module $placeholder', 'module $definitionType');
   }
 

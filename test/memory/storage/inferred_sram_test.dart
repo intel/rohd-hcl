@@ -96,7 +96,7 @@ Future<void> _checkBehavioralVerilog(
   final dir = await Directory.systemTemp.createTemp('inferred_sram_verilog_');
   try {
     await File('${dir.path}/sram.sv')
-        .writeAsString(generateBehavioralSystemVerilog(sram, 'Sram')!);
+        .writeAsString(generateModelSystemVerilog(sram, 'Sram')!);
     final bench = StringBuffer('''
 module test;
   reg clk, reset, we, re;
@@ -321,7 +321,7 @@ void main() {
         [2], ({name}) => Logic(width: 4, name: name),
         numUnpackedDimensions: 1));
     await dut.build();
-    final hierarchy = generateBehavioralSystemCHierarchy(
+    final hierarchy = generateModelSystemCHierarchy(
       dut,
       select: (module) => module is InferredSram,
       unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset,
@@ -371,11 +371,11 @@ int sc_main(int, char**) {
   test('behavioral Verilog snapshots and restores SRAM execution state',
       () async {
     final dut = _Harness();
-    final source = generateBehavioralSystemVerilog(dut.sram, 'Sram')!;
-    expect(generateBehavioralSystemVerilog(Object(), 'Other'), isNull);
-    expect(() => generateBehavioralSystemVerilog(dut.sram, 'bad-name'),
+    final source = generateModelSystemVerilog(dut.sram, 'Sram')!;
+    expect(generateModelSystemVerilog(Object(), 'Other'), isNull);
+    expect(() => generateModelSystemVerilog(dut.sram, 'bad-name'),
         throwsArgumentError);
-    expect(() => generateBehavioralSystemVerilog(dut.sram, 'module'),
+    expect(() => generateModelSystemVerilog(dut.sram, 'module'),
         throwsArgumentError);
     final dir = await Directory.systemTemp.createTemp('sram_verilog_state_');
     try {
@@ -459,7 +459,7 @@ endmodule
     try {
       await File('${dir.path}/dart.txt').writeAsString(saved);
       await File('${dir.path}/sram.sv')
-          .writeAsString(generateBehavioralSystemVerilog(dut.sram, 'Sram')!);
+          .writeAsString(generateModelSystemVerilog(dut.sram, 'Sram')!);
       await File('${dir.path}/test.sv').writeAsString(r'''
 module test;
   reg clk=0, reset=0, we=0, re=0;
@@ -655,7 +655,7 @@ int sc_main(int, char**) {
     try {
       await File('${dir.path}/dart.txt').writeAsString(beforeReset);
       await File('${dir.path}/sram.sv')
-          .writeAsString(generateBehavioralSystemVerilog(dut.sram, 'Sram')!);
+          .writeAsString(generateModelSystemVerilog(dut.sram, 'Sram')!);
       await File('${dir.path}/test.sv').writeAsString(r'''
 module test;
   reg clk=0, reset=0, we=0, re=0;
@@ -863,7 +863,7 @@ int sc_main(int, char**) {
         sram.poke(0, value);
         final expected = sram.portableSnapshot();
         await File('${dir.path}/sram.sv')
-            .writeAsString(generateBehavioralSystemVerilog(sram, 'Sram')!);
+            .writeAsString(generateModelSystemVerilog(sram, 'Sram')!);
         await File('${dir.path}/input.txt').writeAsString(expected);
         await File('${dir.path}/test.sv').writeAsString('''
 module test;

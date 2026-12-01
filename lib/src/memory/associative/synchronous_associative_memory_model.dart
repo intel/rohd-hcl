@@ -33,26 +33,25 @@ class SynchronousAssociativeMemoryModel<KeyType extends Logic>
     extends SynchronousAssociativeMemory<KeyType>
     with SystemVerilog
     implements
-        BehavioralModel,
-        BehavioralModelProvider,
-        BehavioralSystemVerilogModelProvider {
+        ComponentModel,
+        ComponentModelProvider,
+        ComponentModelVerilogProvider {
   /// The generic model holding entries and in-flight requests.
   late final AssociativeModel model;
 
   /// Describes this module's external ports; the generic model's own port
   /// names are in `model.description`.
   @override
-  late final BehavioralModelDescription description = _ModuleDescription(
+  late final ComponentModelDescription description = _ModuleDescription(
     inputPorts: {for (final e in inputs.entries) e.key: e.value.width},
     outputPorts: {for (final e in outputs.entries) e.key: e.value.width},
   );
 
   @override
-  BehavioralModel get behavioralModel => this;
+  ComponentModel get componentModel => this;
 
   @override
-  BehavioralSystemVerilogModel get behavioralSystemVerilogModel =>
-      _ModuleVerilog(this);
+  ComponentModelVerilog get componentModelVerilog => _ModuleVerilog(this);
 
   /// Creates a behavioral memory for a simulation-only synchronous contract.
   SynchronousAssociativeMemoryModel({
@@ -273,13 +272,13 @@ class SynchronousAssociativeMemoryModel<KeyType extends Logic>
     // ROHD also requests definitions under placeholder names, which are not
     // valid module identifiers, so the header is renamed after generation.
     const placeholder = 'rohd_hcl_associative_model_definition';
-    return behavioralSystemVerilogModel
-        .generateBehavioralSystemVerilog(moduleName: placeholder)
+    return componentModelVerilog
+        .generateModelSystemVerilog(moduleName: placeholder)
         .replaceFirst('module $placeholder', 'module $definitionType');
   }
 }
 
-class _ModuleDescription implements BehavioralModelDescription {
+class _ModuleDescription implements ComponentModelDescription {
   @override
   String get kind => 'associative';
 
@@ -292,13 +291,13 @@ class _ModuleDescription implements BehavioralModelDescription {
   _ModuleDescription({required this.inputPorts, required this.outputPorts});
 }
 
-class _ModuleVerilog implements BehavioralSystemVerilogModel {
+class _ModuleVerilog implements ComponentModelVerilog {
   final SynchronousAssociativeMemoryModel<Logic> memory;
 
   _ModuleVerilog(this.memory);
 
   @override
-  String generateBehavioralSystemVerilog({required String moduleName}) =>
+  String generateModelSystemVerilog({required String moduleName}) =>
       generateAssociativeModelVerilog(memory.model.description, moduleName,
           portName: SynchronousAssociativeMemoryModel._portName,
           omittedOutputs: memory._omittedOutputs);
@@ -307,7 +306,7 @@ class _ModuleVerilog implements BehavioralSystemVerilogModel {
 /// Simulation-only, positive-latency associative storage over the generic
 /// software model, with SystemC and Verilog exports.
 const synchronousAssociativeMemoryModelFunctor = AssociativeMemoryFunctor(
-  identity: 'behavioralSynchronous',
+  identity: 'synchronousModel',
   capabilities: AssociativeMemoryCapabilities.immutable(
     minimumLookupLatency: 1,
     supportedDuplicateKeyPolicies: {

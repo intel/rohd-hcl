@@ -15,7 +15,7 @@ import 'package:rohd_hcl/src/flow_control/storage/fifo_systemc_image.dart';
 import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 
 /// Four-state SystemC model for a model-backed synchronous FIFO.
-class FifoModelSystemC implements BehavioralModel, BehavioralModelDescription {
+class FifoModelSystemC implements ComponentModel, ComponentModelDescription {
   /// Portable FIFO configuration identity.
   final String identity;
 
@@ -49,7 +49,7 @@ class FifoModelSystemC implements BehavioralModel, BehavioralModelDescription {
   });
 
   @override
-  BehavioralModelDescription get description => this;
+  ComponentModelDescription get description => this;
 
   @override
   String get kind => 'fifo';

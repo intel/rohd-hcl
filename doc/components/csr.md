@@ -26,11 +26,11 @@ A `CsrTop` instance is built as either RTL or a software model, depending on
 the `CsrImplementationConfiguration`. Separate instances can use the same
 configuration for comparison:
 
-- `CsrImplementationConfiguration.software` builds no RTL blocks. The top
+- `CsrImplementationConfiguration.model` builds no RTL blocks. The top
   exposes `model`, which supports `poke`, `peek`, `snapshot`, and `load`
   without driving ports. It can export a SystemC software model with
   `generateModelSystemC`, or standalone behavioral Verilog with
-  `generateBehavioralSystemVerilog(top, 'DeviceCsrs')`. Calling
+  `generateModelSystemVerilog(top, 'DeviceCsrs')`. Calling
   `dumpSystemVerilog` on it still throws `UnsupportedError`.
 - The default RTL configuration builds hardware. `generateModelSystemC` throws
   `StateError` on an RTL top, so an RTL top is not a software model.
@@ -42,7 +42,7 @@ final top = CsrTop(
   reset: reset,
   frontRead: DataPortInterface(16, 8),
   frontWrite: DataPortInterface(16, 8),
-  implementationConfiguration: CsrImplementationConfiguration.software,
+  implementationConfiguration: CsrImplementationConfiguration.model,
 );
 await top.build();
 
@@ -87,7 +87,7 @@ final block = CsrBlockBinding(
   frontRead: readPort,
   frontWrite: writePort,
   implementationConfiguration: const CsrImplementationConfiguration(
-    implementation: CsrImplementation.software,
+    implementation: CsrImplementation.model,
     hardwareRegisters: {'control/command'},
   ),
 );
@@ -105,7 +105,7 @@ RTL exposes all accessible backdoors and rejects selective exposure. The
 software block supports the same frontdoor widths, reset mode, chunk increment
 and address extent as RTL. `block.model` is non-null only when the
 binding constructs a software block. `CsrBlockModel.generateModelSystemC` exports its
-behavioral SystemC model; `generateBehavioralSystemVerilog` exports its
+behavioral SystemC model; `generateModelSystemVerilog` exports its
 standalone behavioral Verilog model.
 
 Raw state access bypasses architectural write effects and hardware protection.
@@ -633,7 +633,7 @@ final top = CsrTop(
   reset: reset,
   frontRead: readPort,
   frontWrite: writePort,
-  implementationConfiguration: CsrImplementationConfiguration.software,
+  implementationConfiguration: CsrImplementationConfiguration.model,
 );
 await top.build();
 ```
@@ -646,14 +646,14 @@ software state starts unknown, just as RTL does before reset.
 
 ### Hardware exposure versus software inspection
 
-`CsrImplementationConfiguration.software` exposes **no** per-register hardware
+`CsrImplementationConfiguration.model` exposes **no** per-register hardware
 ports. All registers remain available through the frontdoor and software state
 API, subject to their respective semantics. Select hardware-connected registers
 explicitly when parent logic needs live structured reads or hardware writes:
 
 ```dart
 const policy = CsrImplementationConfiguration(
-  implementation: CsrImplementation.software,
+  implementation: CsrImplementation.model,
   hardwareRegisters: {'control/command', 'status/value'},
 );
 ```
@@ -662,7 +662,7 @@ Keys are `block/register` configuration names. Requested names and architectural
 backdoor accessibility are validated. Existing backdoor lookup methods work for
 exposed registers and throw for unexposed registers. An empty set exposes none;
 `null` exposes all architecturally backdoor-accessible registers. In particular,
-selecting `implementation: CsrImplementation.software` without specifying the
+selecting `implementation: CsrImplementation.model` without specifying the
 set retains full hardware exposure; it does not provide the same connectivity
 savings as the `software` convenience constant.
 
@@ -724,7 +724,7 @@ instances or `CsrBlockBinding`s internally:
 
 ```dart
 final system = CsrImplementationScope.run(
-  CsrImplementationConfiguration.software,
+  CsrImplementationConfiguration.model,
   () => buildSystem(),
 );
 ```
@@ -763,7 +763,7 @@ the HCL hierarchy exporter can use ROHD's SystemC synthesizer for the parent and
 substitute the selected CSR's port-compatible behavioral SystemC implementation:
 
 ```dart
-final hierarchy = generateBehavioralSystemCHierarchy(
+final hierarchy = generateModelSystemCHierarchy(
   parent,
   select: (module) => module is CsrTop && module.model != null,
   unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset,
@@ -819,7 +819,7 @@ calls. The callback selects software tops during synthesis:
 
 ```dart
 String? behavioralDefinition(Module module, String className) =>
-    generateBehavioralSystemC(module, className,
+    generateModelSystemC(module, className,
         options: const SystemCModelOptions(
             portType: SystemCModelPortType.twoState,
             unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset));
@@ -849,9 +849,9 @@ SystemCSynthesizer())` bypasses this downstream adapter.
 
 ### Portable memory-model foundation
 
-`CsrTop` implements the opt-in `BehavioralModelProvider` capability. Its
-`behavioralModel` is null for RTL and exposes the selected portable model for
-software instances. Exporters use `generateBehavioralSystemC` instead of CSR
+`CsrTop` implements the opt-in `ComponentModelProvider` capability. Its
+`componentModel` is null for RTL and exposes the selected portable model for
+software instances. Exporters use `generateModelSystemC` instead of CSR
 type checks; unrelated objects and RTL instances return null, while supported
 model export failures propagate. No existing memory class must adopt this
 capability to retain its current behavior.

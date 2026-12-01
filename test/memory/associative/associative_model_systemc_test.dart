@@ -278,7 +278,7 @@ int sc_main(int, char**) {
     final model = AssociativeModel(_config());
     expect(() => model.generateSystemC(className: 'bad-name'),
         throwsArgumentError);
-    expect(generateBehavioralSystemC(model, 'Cam'), contains('SC_MODULE(Cam)'));
+    expect(generateModelSystemC(model, 'Cam'), contains('SC_MODULE(Cam)'));
   });
 
   test('two-state associative SystemC handles scalar ports and snapshots',

@@ -20,7 +20,7 @@ typedef BehavioralParallelAssociativeDescription
 
 /// Frozen port geometry for a parallel associative behavioral model.
 class ParallelAssociativeMemoryModelDescription
-    implements BehavioralModelDescription {
+    implements ComponentModelDescription {
   /// Entry count.
   final int entryCount;
 

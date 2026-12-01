@@ -86,7 +86,7 @@ class CacheReplacement {
       buildWithCommits: TreePseudoLruReplacement.new);
 
   /// Simulation-only policy using the standard replacement port protocol.
-  factory CacheReplacement.behavioral(ReplacementPolicyModelKind kind) {
+  factory CacheReplacement.model(ReplacementPolicyModelKind kind) {
     ReplacementPolicy build({
       required Logic clk,
       required Logic reset,
@@ -111,11 +111,16 @@ class CacheReplacement {
           name: name,
         );
     return CacheReplacement(
-      identity: 'behavioral_${kind.name}',
+      identity: 'model_${kind.name}',
       build: build,
       buildWithCommits: build,
     );
   }
+
+  /// Former name of [CacheReplacement.model].
+  @Deprecated('Use CacheReplacement.model instead.')
+  factory CacheReplacement.behavioral(ReplacementPolicyModelKind kind) =>
+      CacheReplacement.model(kind);
 }
 
 /// Data storage used by a cache set.
@@ -124,8 +129,12 @@ enum CacheDataStorage {
   /// Synthesizable flop-based data storage.
   registerFile,
 
-  /// Simulation-only sparse behavioral data storage.
-  behavioral,
+  /// Simulation-only sparse model data storage.
+  model;
+
+  /// Former name of [model].
+  @Deprecated('Use model instead.')
+  static const behavioral = model;
 }
 
 /// An unspecified data storage follows a model-backed
@@ -133,7 +142,7 @@ enum CacheDataStorage {
 CacheDataStorage _resolveDataStorage(CacheDataStorage? storage) =>
     storage ??
     (MemoryConfigurationScope.current.backing == MemoryBacking.model
-        ? CacheDataStorage.behavioral
+        ? CacheDataStorage.model
         : CacheDataStorage.registerFile);
 
 String _dataIdentity(
@@ -145,7 +154,7 @@ MemoryArrayFunctor<T> _cacheDataMemory<T extends Logic>(
     MemoryConfiguration(
       backing: switch (_resolveDataStorage(storage)) {
         CacheDataStorage.registerFile => MemoryBacking.flop,
-        CacheDataStorage.behavioral => MemoryBacking.model,
+        CacheDataStorage.model => MemoryBacking.model,
       },
     ).selectRegisterFileArray<T>();
 
@@ -382,7 +391,7 @@ class Cache<T extends Logic> extends Module {
   ///
   /// This selects the default when no `dataMemory` factory is supplied. When
   /// it is not specified, a model-backed [MemoryConfigurationScope] selects
-  /// [CacheDataStorage.behavioral]; otherwise it is
+  /// [CacheDataStorage.model]; otherwise it is
   /// [CacheDataStorage.registerFile].
   final CacheDataStorage dataStorage;
 

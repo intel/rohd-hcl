@@ -627,10 +627,10 @@ Map<String, Object?> _emit(
     if (candidate == null) {
       throw StateError('Missing model candidate.');
     }
-    verilog = generateBehavioralSystemVerilog(candidate, nativeName);
-    systemc = candidate is BehavioralModel
+    verilog = generateModelSystemVerilog(candidate, nativeName);
+    systemc = candidate is ComponentModel
         ? candidate.generateSystemC(className: nativeName)
-        : generateBehavioralSystemC(candidate, nativeName);
+        : generateModelSystemC(candidate, nativeName);
   }
   if (verilog != null) {
     File('$directory/verilog_$kind.sv').writeAsStringSync(

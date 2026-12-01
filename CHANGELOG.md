@@ -26,6 +26,7 @@
 
 ### Behavioral models
 
+- Model discovery, export and implementation-selection APIs now use consistent model terminology; released names remain deprecated aliases, while enum names, model identities and generated default module names use the new spelling.
 - Extended `MemoryModel` with latency-aligned synchronous read validity, configurable clear-or-retain reset behavior, configurable invalid-write handling, a finite synchronous configuration (`synchronousMemoryModelFunctor`), behavioral Verilog for finite register-file and synchronous configurations, two-state SystemC ports, dynamic reset values, optional power-on `initialValues` for register files, and portable sparse storage and execution images.
 - `SparseMemoryStorage` now defaults to marking affected data unknown for invalid writes; `clearAll` and `ignore` policies are available, including for direct `invalidWrite()` calls. Base `MemoryStorage` subclasses retain their clear-all default.
 - Fixed a register-file `MemoryModel` inside a generated design producing a module whose read outputs were undriven; it now emits its behavioral Verilog as the module definition.

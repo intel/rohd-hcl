@@ -11,7 +11,7 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 
 /// Elaboration-time contract for the built-in round-robin behavioral cache.
-class CacheModelDescription implements BehavioralModelDescription {
+class CacheModelDescription implements ComponentModelDescription {
   /// Complete configuration identity used by execution images.
   final String identity;
 
@@ -96,7 +96,7 @@ class CacheModelDescription implements BehavioralModelDescription {
   }
 
   @override
-  String get kind => 'behavioralCache';
+  String get kind => 'cache';
 
   @override
   Map<String, int> get inputPorts => {

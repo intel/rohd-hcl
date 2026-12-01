@@ -274,7 +274,7 @@ class _DeferredMiterHarness extends Module {
     final valid = addInput('valid', Logic(width: count), width: count);
     final eligible = addInput('eligible', Logic(width: count), width: count);
     final factory = behavioral
-        ? CacheReplacement.behavioral(tree
+        ? CacheReplacement.model(tree
             ? ReplacementPolicyModelKind.treePseudoLru
             : ReplacementPolicyModelKind.roundRobin)
         : tree

@@ -32,13 +32,13 @@ String _fifoDefinitionName(
 class Fifo<LogicType extends Logic> extends Module
     implements
         StateTransactionProvider<FifoExecutionImage>,
-        BehavioralSystemVerilogModelProvider,
-        BehavioralModelProvider {
+        ComponentModelVerilogProvider,
+        ComponentModelProvider {
   MemoryModel? _payloadModel;
   late final FifoExecutionState _executionState;
 
   @override
-  BehavioralModel? get behavioralModel {
+  ComponentModel? get componentModel {
     if (_payloadModel == null ||
         _writeData.runtimeType != Logic ||
         _initialValues.isNotEmpty) {
@@ -56,7 +56,7 @@ class Fifo<LogicType extends Logic> extends Module
   }
 
   @override
-  BehavioralSystemVerilogModel? get behavioralSystemVerilogModel {
+  ComponentModelVerilog? get componentModelVerilog {
     if (_payloadModel == null ||
         _writeData.runtimeType != Logic ||
         _initialValues.isNotEmpty) {

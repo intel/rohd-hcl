@@ -126,7 +126,7 @@ void main() {
           create(const CsrImplementationConfiguration(), rtlRead, rtlWrite);
       final software = create(
           const CsrImplementationConfiguration(
-              implementation: CsrImplementation.software,
+              implementation: CsrImplementation.model,
               hardwareRegisters: {'control/mixed'}),
           softwareRead,
           softwareWrite);
@@ -205,9 +205,8 @@ void main() {
           implementationConfiguration: override,
         );
     final software = CsrImplementationScope.run(
-        CsrImplementationConfiguration.software, create);
-    final rtl = CsrImplementationScope.run(
-        CsrImplementationConfiguration.software,
+        CsrImplementationConfiguration.model, create);
+    final rtl = CsrImplementationScope.run(CsrImplementationConfiguration.model,
         () => create(const CsrImplementationConfiguration()));
     expect(software.module, isA<CsrBlockModel>());
     expect(rtl.module, isA<CsrBlock>());
@@ -232,7 +231,7 @@ void main() {
     expect(() => software.getBackdoorPortsByName('mixed'), throwsArgumentError);
     expect(
         () => create(const CsrImplementationConfiguration(
-            implementation: CsrImplementation.software,
+            implementation: CsrImplementation.model,
             hardwareRegisters: {'control/missing'})),
         throwsArgumentError);
     expect(
@@ -257,7 +256,7 @@ void main() {
             frontRead: null,
             frontWrite: null,
             implementationConfiguration: const CsrImplementationConfiguration(
-                implementation: CsrImplementation.software,
+                implementation: CsrImplementation.model,
                 hardwareRegisters: {'hidden/r'})),
         throwsArgumentError);
     for (final implementation in CsrImplementation.values) {
@@ -275,7 +274,7 @@ void main() {
           throwsA(isA<CsrValidationException>()));
     }
     final exposed = create(const CsrImplementationConfiguration(
-        implementation: CsrImplementation.software,
+        implementation: CsrImplementation.model,
         hardwareRegisters: {'control/mixed'}));
     await exposed.module.build();
     expect(exposed.module.subModules.whereType<CsrTop>(), isEmpty);
@@ -327,7 +326,7 @@ void main() {
           logicalRegisterIncrement: increment,
           allowLargerRegisters: true,
           implementationConfiguration: const CsrImplementationConfiguration(
-              implementation: CsrImplementation.software));
+              implementation: CsrImplementation.model));
       final rtlHardware = rtl.getBackdoorPortsByName('control', 'mixed');
       final modelHardware = model.getBackdoorPortsByName('control', 'mixed');
       for (final top in [rtl, model]) {
@@ -406,7 +405,7 @@ void main() {
         reset: Logic(),
         frontRead: read,
         frontWrite: null,
-        implementationConfiguration: CsrImplementationConfiguration.software);
+        implementationConfiguration: CsrImplementationConfiguration.model);
     await top.build();
     final state = top.model!;
     expect(state.hardwareRegisterCount, 0);
@@ -440,7 +439,7 @@ void main() {
         reset: Logic(),
         frontRead: null,
         frontWrite: null,
-        implementationConfiguration: CsrImplementationConfiguration.software);
+        implementationConfiguration: CsrImplementationConfiguration.model);
     await top.build();
     final model = top.model!
       ..poke(4, LogicValue.ofString('1z01010101010101'))
@@ -464,7 +463,7 @@ void main() {
           reset: Logic(),
           frontRead: null,
           frontWrite: null,
-          implementationConfiguration: CsrImplementationConfiguration.software,
+          implementationConfiguration: CsrImplementationConfiguration.model,
         ).model!;
     final source = makeModel()
       ..poke(4, LogicValue.ofString('1x01010101010101'))
@@ -495,7 +494,7 @@ void main() {
           reset: Logic()..put(0),
           frontRead: null,
           frontWrite: null,
-          implementationConfiguration: CsrImplementationConfiguration.software,
+          implementationConfiguration: CsrImplementationConfiguration.model,
         ).model!;
     final clk = Logic()..put(0);
     final source = makeModel(clk)..poke(4, LogicValue.ofInt(0xbeef, 16));
@@ -536,7 +535,7 @@ void main() {
           reset: reset,
           frontRead: null,
           frontWrite: write,
-          implementationConfiguration: CsrImplementationConfiguration.software,
+          implementationConfiguration: CsrImplementationConfiguration.model,
         ).model!
           ..load({}, replace: true),
     ];
@@ -561,7 +560,7 @@ void main() {
         reset: reset,
         frontWrite: write,
         frontRead: null,
-        implementationConfiguration: CsrImplementationConfiguration.software);
+        implementationConfiguration: CsrImplementationConfiguration.model);
     await top.build();
     final model = top.model!..poke(4, LogicValue.ofInt(0x1234, 16));
     write
@@ -577,7 +576,7 @@ void main() {
         reset: Logic()..put(0),
         frontWrite: null,
         frontRead: null,
-        implementationConfiguration: CsrImplementationConfiguration.software);
+        implementationConfiguration: CsrImplementationConfiguration.model);
     await otherTop.build();
     final other = otherTop.model!;
     final otherBefore = other.snapshot();
@@ -750,7 +749,7 @@ void main() {
         frontRead: null,
         frontWrite: null,
         implementationConfiguration: const CsrImplementationConfiguration(
-            implementation: CsrImplementation.software));
+            implementation: CsrImplementation.model));
     await top.build();
     final state = top.model!;
     final mixed = top.getBackdoorPortsByName('control', 'mixed').rdData!;
@@ -776,7 +775,7 @@ void main() {
 
   test('scope supports indirect concrete CsrTop construction', () {
     final top = CsrImplementationScope.run(
-        CsrImplementationConfiguration.software,
+        CsrImplementationConfiguration.model,
         () => CsrTop(
             config: csrSoftwareTestConfig(),
             clk: Logic(),
@@ -788,7 +787,7 @@ void main() {
     expect(
         CsrImplementationScope.current.implementation, CsrImplementation.rtl);
     final overridden = CsrImplementationScope.run(
-        CsrImplementationConfiguration.software,
+        CsrImplementationConfiguration.model,
         () => CsrTop(
             config: csrSoftwareTestConfig(),
             clk: Logic(),
@@ -830,7 +829,7 @@ void main() {
         implementationConfiguration: CsrImplementationConfiguration(
             implementation: implementation,
             hardwareRegisters:
-                implementation == CsrImplementation.software ? {} : null),
+                implementation == CsrImplementation.model ? {} : null),
       );
       for (final port in top.backdoorInterfaces.expand((ports) => ports)) {
         port.wrEn?.put(0);
@@ -861,7 +860,7 @@ void main() {
         frontRead: null,
         frontWrite: null,
         implementationConfiguration: const CsrImplementationConfiguration(
-            implementation: CsrImplementation.software,
+            implementation: CsrImplementation.model,
             hardwareRegisters: {'control/mixed'}));
     await top.build();
     expect(top.model!.hardwareRegisterCount, 1);
@@ -877,7 +876,7 @@ void main() {
             frontRead: null,
             frontWrite: null,
             implementationConfiguration: const CsrImplementationConfiguration(
-                implementation: CsrImplementation.software,
+                implementation: CsrImplementation.model,
                 hardwareRegisters: {'missing'})),
         throwsArgumentError);
   });
@@ -912,7 +911,7 @@ void main() {
             frontRead: read,
             frontWrite: null,
             implementationConfiguration: CsrImplementationConfiguration(
-                implementation: CsrImplementation.software,
+                implementation: CsrImplementation.model,
                 hardwareRegisters: selected));
         await top.build();
         expect(top.model!.registerCount, count);

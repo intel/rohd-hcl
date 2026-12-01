@@ -47,7 +47,7 @@ void main() {
         unorderedEquals(policy.inputs.keys));
     expect(policy.description.outputPorts.keys,
         unorderedEquals(policy.outputs.keys));
-    expect(generateBehavioralSystemC(policy, 'Replacement'),
+    expect(generateModelSystemC(policy, 'Replacement'),
         contains('SC_MODULE(Replacement)'));
     Simulator.registerAction(1, () => clk.put(1));
     Simulator.registerAction(2, () {

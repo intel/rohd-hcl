@@ -67,12 +67,12 @@ String _asyncFifoDefinitionName(int depth, int syncStages, Logic payload,
 class AsyncFifo<T extends Logic> extends Module
     implements
         StateTransactionProvider<FifoExecutionImage>,
-        BehavioralSystemVerilogModelProvider,
-        BehavioralModelProvider {
+        ComponentModelVerilogProvider,
+        ComponentModelProvider {
   late final FifoExecutionState _executionState;
 
   @override
-  BehavioralModel? get behavioralModel {
+  ComponentModel? get componentModel {
     if (!_executionState.capabilities.supportsSnapshot ||
         _writeData.runtimeType != Logic ||
         depth < 2) {
@@ -87,7 +87,7 @@ class AsyncFifo<T extends Logic> extends Module
   }
 
   @override
-  BehavioralSystemVerilogModel? get behavioralSystemVerilogModel {
+  ComponentModelVerilog? get componentModelVerilog {
     if (!_executionState.capabilities.supportsSnapshot ||
         _writeData.runtimeType != Logic ||
         depth < 2) {

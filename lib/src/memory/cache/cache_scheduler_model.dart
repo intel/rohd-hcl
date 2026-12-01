@@ -27,7 +27,7 @@ typedef BehavioralFixedPriorityCacheScheduler
 
 /// Portable geometry of a fixed-priority cache scheduler.
 @experimental
-class CacheSchedulerModelDescription implements BehavioralModelDescription {
+class CacheSchedulerModelDescription implements ComponentModelDescription {
   /// Number of candidate requests.
   final int requestCount;
 
@@ -69,7 +69,7 @@ class CacheSchedulerModelDescription implements BehavioralModelDescription {
       });
 
   /// Generates a simulation-only combinational SystemVerilog scheduler.
-  String generateBehavioralSystemVerilog({required String moduleName}) {
+  String generateModelSystemVerilog({required String moduleName}) {
     if (!Sanitizer.isSanitary(moduleName)) {
       throw ArgumentError.value(
           moduleName, 'moduleName', 'Invalid identifier.');
@@ -256,23 +256,31 @@ class CacheSchedulerModelDescription implements BehavioralModelDescription {
 /// Software equivalent of the fixed-priority cache scheduler.
 @experimental
 class FixedPriorityCacheSchedulerModel extends Module
-    with SystemVerilog
+    with
+        SystemVerilog
     implements
-        BehavioralModel,
+        ComponentModel,
+        ComponentModelProvider,
+        // Preserve compatibility with released model providers.
+        // ignore: deprecated_member_use_from_same_package
         BehavioralModelProvider,
-        BehavioralSystemVerilogModel {
+        ComponentModelVerilog {
   @override
   final CacheSchedulerModelDescription description;
 
   @override
-  BehavioralModel get behavioralModel => this;
+  ComponentModel get componentModel => this;
+
+  @override
+  @Deprecated('Use componentModel instead.')
+  ComponentModel get behavioralModel => componentModel;
 
   /// Creates a combinational scheduler with the RTL scheduler's ports.
   FixedPriorityCacheSchedulerModel({
     required Logic clk,
     required Logic reset,
     required CacheSchedulerPorts ports,
-    super.name = 'behavioral_cache_scheduler',
+    super.name = 'cache_scheduler_model',
   })  : description = CacheSchedulerModelDescription(
             requestCount: ports.requests.length, capacities: ports.capacities),
         super(
@@ -350,8 +358,8 @@ class FixedPriorityCacheSchedulerModel extends Module
       description.generateSystemC(className: className, options: options);
 
   @override
-  String generateBehavioralSystemVerilog({required String moduleName}) =>
-      description.generateBehavioralSystemVerilog(moduleName: moduleName);
+  String generateModelSystemVerilog({required String moduleName}) =>
+      description.generateModelSystemVerilog(moduleName: moduleName);
 
   @override
   String? definitionVerilog(String definitionType) =>

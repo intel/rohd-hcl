@@ -33,7 +33,7 @@ class _EnumWord extends LogicStructure {
 
 Future<void> _replay(MemoryModel model, List<Map<String, LogicValue>> cycles,
     {Map<String, Logic> drivers = const {}}) async {
-  final verilog = generateBehavioralSystemVerilog(model, 'Ram')!;
+  final verilog = generateModelSystemVerilog(model, 'Ram')!;
   await model.build();
   final values = {
     for (final entry in model.inputs.entries)
@@ -103,11 +103,11 @@ void main() {
   test('only finite models advertise behavioral Verilog', () {
     final model = MemoryModel<Logic>(
         Logic(), Logic(), [DataPortInterface<Logic>(8, 2)], []);
-    expect(generateBehavioralSystemVerilog(model, 'Ram'), isNull);
+    expect(generateModelSystemVerilog(model, 'Ram'), isNull);
     final finite = MemoryModel<Logic>.registerFile(
         Logic(), Logic(), [DataPortInterface<Logic>(8, 2)], [],
         numEntries: 3);
-    expect(() => generateBehavioralSystemVerilog(finite, 'invalid name'),
+    expect(() => generateModelSystemVerilog(finite, 'invalid name'),
         throwsArgumentError);
   });
 

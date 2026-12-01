@@ -120,10 +120,14 @@ class InferredSramImage {
 /// The array declaration is intended for synthesis-tool SRAM inference;
 /// technology-specific macro mapping is determined by the synthesis flow.
 class InferredSram<T extends Logic> extends Memory<T>
-    with SystemVerilog
+    with
+        SystemVerilog
     implements
-        BehavioralModel,
-        BehavioralSystemVerilogModel,
+        ComponentModel,
+        ComponentModelVerilog,
+        ComponentModelProvider,
+        // Preserve compatibility with released model providers.
+        // ignore: deprecated_member_use_from_same_package
         BehavioralModelProvider,
         StateTransactionProvider<InferredSramImage>,
         StateTransactionCapabilityProvider {
@@ -141,7 +145,11 @@ class InferredSram<T extends Logic> extends Memory<T>
       addressWidth: addrWidth, dataWidth: dataWidth, entryCount: entryCount);
 
   @override
-  BehavioralModel get behavioralModel => this;
+  ComponentModel get componentModel => this;
+
+  @override
+  @Deprecated('Use componentModel instead.')
+  ComponentModel get behavioralModel => componentModel;
 
   @override
   String generateSystemC({
@@ -151,7 +159,7 @@ class InferredSram<T extends Logic> extends Memory<T>
       description.generateSystemC(className: className, options: options);
 
   @override
-  String generateBehavioralSystemVerilog({required String moduleName}) {
+  String generateModelSystemVerilog({required String moduleName}) {
     if (!Sanitizer.isSanitary(moduleName)) {
       throw ArgumentError.value(
           moduleName, 'moduleName', 'Invalid identifier.');

@@ -556,8 +556,8 @@ class CacheModel<T extends Logic, M extends Logic, C extends Logic,
         CacheTransactionCore<T, M, C, R>,
         StateTransactionProvider<CacheModelImage>,
         StateTransactionCapabilityProvider,
-        BehavioralModelProvider,
-        BehavioralSystemVerilogModelProvider {
+        ComponentModelProvider,
+        ComponentModelVerilogProvider {
   @override
   final List<CacheTransactionPort<T, M, C, R>> ports;
 
@@ -639,7 +639,7 @@ class CacheModel<T extends Logic, M extends Logic, C extends Logic,
   }
 
   @override
-  BehavioralModel? get behavioralModel {
+  ComponentModel? get componentModel {
     if (!_portableConfiguration) {
       return null;
     }
@@ -664,22 +664,22 @@ class CacheModel<T extends Logic, M extends Logic, C extends Logic,
   }
 
   @override
-  BehavioralSystemVerilogModel? get behavioralSystemVerilogModel =>
-      behavioralModel as CacheModelBackends?;
+  ComponentModelVerilog? get componentModelVerilog =>
+      componentModel as CacheModelBackends?;
 
   /// The behavioral Verilog of a supported configuration, so generated
   /// SystemVerilog simulates this model.
   @override
   String? definitionVerilog(String definitionType) {
-    final model = behavioralSystemVerilogModel;
+    final model = componentModelVerilog;
     if (model == null) {
       return null;
     }
     // ROHD also requests definitions under placeholder names, which are not
     // valid module identifiers, so the header is renamed after generation.
-    const placeholder = 'rohd_hcl_behavioral_cache_definition';
+    const placeholder = 'rohd_hcl_cache_model_definition';
     return model
-        .generateBehavioralSystemVerilog(moduleName: placeholder)
+        .generateModelSystemVerilog(moduleName: placeholder)
         .replaceFirst('module $placeholder', 'module $definitionType');
   }
 
@@ -695,7 +695,7 @@ class CacheModel<T extends Logic, M extends Logic, C extends Logic,
     int operationsPerCycle = 1,
     int operationLatency = 1,
     CacheModelReplacement? replacement,
-    String name = 'behavioral_cache',
+    String name = 'cache_model',
   }) : this._create(
           clk: clk,
           reset: reset,
@@ -729,7 +729,7 @@ class CacheModel<T extends Logic, M extends Logic, C extends Logic,
     required CacheModelBackingStore backingStore,
     int dataReadLatency = 1,
     int backingReadLatency = 1,
-    String name = 'behavioral_cache',
+    String name = 'cache_model',
   }) : this._create(
           clk: clk,
           reset: reset,

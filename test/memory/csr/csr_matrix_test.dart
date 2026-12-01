@@ -424,7 +424,7 @@ Future<_Outcome> _runSystemVerilog(CsrTop top, List<_Op> ops,
   final directory = await Directory.systemTemp.createTemp('hcl_csr_sv_');
   try {
     await File('${directory.path}/dut.sv').writeAsString(behavioral
-        ? generateBehavioralSystemVerilog(top, top.definitionName)!
+        ? generateModelSystemVerilog(top, top.definitionName)!
         : top.dumpSystemVerilog());
     await File('${directory.path}/tb.sv')
         .writeAsString(_verilogTestbench(top, ops));
@@ -636,7 +636,7 @@ Future<Map<bool, _ModeLegs>> _runMatrix() async {
         asyncReset: asyncReset, implementation: CsrImplementation.rtl);
     await rtl.build();
     final software = _buildSynthTop(
-        asyncReset: asyncReset, implementation: CsrImplementation.software);
+        asyncReset: asyncReset, implementation: CsrImplementation.model);
     await software.build();
     pending[asyncReset] = _Pending(
       systemVerilog: haveIverilog ? _runSystemVerilog(rtl, _allOps) : null,
@@ -657,7 +657,7 @@ Future<Map<bool, _ModeLegs>> _runMatrix() async {
     final golden = await _dartTrace(_allOps,
         asyncReset: asyncReset, implementation: CsrImplementation.rtl);
     final software = await _dartTrace(_allOps,
-        asyncReset: asyncReset, implementation: CsrImplementation.software);
+        asyncReset: asyncReset, implementation: CsrImplementation.model);
     final p = pending[asyncReset]!;
     results[asyncReset] = _ModeLegs(
       golden: golden,
@@ -796,11 +796,11 @@ void main() {
 
   test('dumpSystemVerilog rejects a software implementation', () async {
     final top = _buildSynthTop(
-        asyncReset: false, implementation: CsrImplementation.software);
+        asyncReset: false, implementation: CsrImplementation.model);
     await top.build();
     expect(top.dumpSystemVerilog, throwsUnsupportedError);
-    expect(() => generateBehavioralSystemVerilog(top, 'module'),
-        throwsArgumentError);
-    expect(generateBehavioralSystemVerilog(Object(), 'Model'), isNull);
+    expect(
+        () => generateModelSystemVerilog(top, 'module'), throwsArgumentError);
+    expect(generateModelSystemVerilog(Object(), 'Model'), isNull);
   });
 }

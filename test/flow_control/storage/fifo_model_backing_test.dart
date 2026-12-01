@@ -31,32 +31,31 @@ void main() {
 
     const model = MemoryConfiguration(backing: MemoryBacking.model);
     expect(
-        generateBehavioralSystemVerilog(
+        generateModelSystemVerilog(
             makeFifo(Logic(width: 8), configuration: model), 'FifoModel'),
         isNotNull);
     final supported = makeFifo(Logic(width: 8), configuration: model);
-    expect(generateBehavioralSystemC(supported, 'FifoModel'), isNotNull);
+    expect(generateModelSystemC(supported, 'FifoModel'), isNotNull);
     expect(
-        () => generateBehavioralSystemC(supported, 'FifoModel',
+        () => generateModelSystemC(supported, 'FifoModel',
             options: const SystemCModelOptions(
                 portType: SystemCModelPortType.twoState)),
         throwsUnsupportedError);
-    expect(
-        generateBehavioralSystemVerilog(makeFifo(Logic(width: 8)), 'FifoModel'),
-        isNull);
-    expect(generateBehavioralSystemC(makeFifo(Logic(width: 8)), 'FifoModel'),
+    expect(generateModelSystemVerilog(makeFifo(Logic(width: 8)), 'FifoModel'),
         isNull);
     expect(
-        generateBehavioralSystemVerilog(
+        generateModelSystemC(makeFifo(Logic(width: 8)), 'FifoModel'), isNull);
+    expect(
+        generateModelSystemVerilog(
             makeFifo(_Payload(), configuration: model), 'FifoModel'),
         isNull);
     expect(
-        generateBehavioralSystemVerilog(
+        generateModelSystemVerilog(
             makeFifo(Logic(width: 8), configuration: model, initial: [1]),
             'FifoModel'),
         isNull);
     expect(
-        () => generateBehavioralSystemVerilog(
+        () => generateModelSystemVerilog(
             makeFifo(Logic(width: 8), configuration: model), 'module'),
         throwsArgumentError);
     AsyncFifo<T> makeAsyncFifo<T extends Logic>(T data,
@@ -72,29 +71,27 @@ void main() {
             depth: 2,
             memoryConfiguration: configuration);
     expect(
-        generateBehavioralSystemVerilog(
+        generateModelSystemVerilog(
             makeAsyncFifo(Logic(width: 8), configuration: model), 'AsyncFifo'),
         isNotNull);
     expect(
-        generateBehavioralSystemVerilog(
-            makeAsyncFifo(Logic(width: 8)), 'AsyncFifo'),
+        generateModelSystemVerilog(makeAsyncFifo(Logic(width: 8)), 'AsyncFifo'),
         isNull);
     expect(
-        generateBehavioralSystemVerilog(
+        generateModelSystemVerilog(
             makeAsyncFifo(_Payload(), configuration: model), 'AsyncFifo'),
         isNull);
     final asyncModel = makeAsyncFifo(Logic(width: 8), configuration: model);
-    expect(generateBehavioralSystemC(asyncModel, 'AsyncFifo'), isNotNull);
+    expect(generateModelSystemC(asyncModel, 'AsyncFifo'), isNotNull);
     expect(
-        () => generateBehavioralSystemC(asyncModel, 'AsyncFifo',
+        () => generateModelSystemC(asyncModel, 'AsyncFifo',
             options: const SystemCModelOptions(
                 portType: SystemCModelPortType.twoState)),
         throwsUnsupportedError);
-    expect(
-        generateBehavioralSystemC(makeAsyncFifo(Logic(width: 8)), 'AsyncFifo'),
+    expect(generateModelSystemC(makeAsyncFifo(Logic(width: 8)), 'AsyncFifo'),
         isNull);
     expect(
-        generateBehavioralSystemC(
+        generateModelSystemC(
             makeAsyncFifo(_Payload(), configuration: model), 'AsyncFifo'),
         isNull);
   });
@@ -176,7 +173,7 @@ void main() {
       expect(
           normalizedImage.trim().split(RegExp(r'\s+'))[stageIndex + 1][0], 'x');
       fifo.restorePortableExecutionImage(image);
-      final source = generateBehavioralSystemVerilog(fifo, 'AsyncFifoModel');
+      final source = generateModelSystemVerilog(fifo, 'AsyncFifoModel');
       expect(source, isNotNull);
       final expected = <String>[];
       final bench = StringBuffer('''
@@ -325,8 +322,8 @@ int sc_main(int argc, char** argv) {
         expect(actual, expected);
         final returned = await File('${dir.path}/output.txt').readAsString();
         expect(returned.toLowerCase(), expectedImage.toLowerCase());
-        await File('${dir.path}/model.h').writeAsString(
-            generateBehavioralSystemC(fifo, 'AsyncFifoSystemC')!);
+        await File('${dir.path}/model.h')
+            .writeAsString(generateModelSystemC(fifo, 'AsyncFifoSystemC')!);
         await File('${dir.path}/systemc.cpp')
             .writeAsString(systemCBench.toString());
         final systemCCompile = await Process.run(
@@ -551,7 +548,7 @@ endmodule
     await pulse();
     await action(() => write.put(0));
     final saved = fifo.portableExecutionImage();
-    final verilog = generateBehavioralSystemVerilog(fifo, 'FifoModel');
+    final verilog = generateModelSystemVerilog(fifo, 'FifoModel');
     expect(verilog, isNotNull);
     final dir = await Directory.systemTemp.createTemp('fifo_verilog_image_');
     try {
@@ -589,7 +586,7 @@ endmodule
           await Process.run('vvp', ['test'], workingDirectory: dir.path);
       expect(run.exitCode, 0, reason: '${run.stdout}\n${run.stderr}');
       final returned = await File('${dir.path}/output.txt').readAsString();
-      final systemC = generateBehavioralSystemC(fifo, 'FifoSystemC');
+      final systemC = generateModelSystemC(fifo, 'FifoSystemC');
       expect(systemC, isNotNull);
       await File('${dir.path}/model.h').writeAsString(systemC!);
       await File('${dir.path}/systemc.cpp').writeAsString('''
@@ -935,8 +932,8 @@ int sc_main(int, char**) {
           systemCBench.writeln('  return 0;\n}');
           final dir = await Directory.systemTemp.createTemp('fifo_verilog_');
           try {
-            await File('${dir.path}/fifo.sv').writeAsString(
-                generateBehavioralSystemVerilog(fifo, 'FifoModel')!);
+            await File('${dir.path}/fifo.sv')
+                .writeAsString(generateModelSystemVerilog(fifo, 'FifoModel')!);
             await File('${dir.path}/test.sv').writeAsString(bench.toString());
             final compile = await Process.run(
                 'iverilog', ['-g2012', '-o', 'test', 'fifo.sv', 'test.sv'],
@@ -953,7 +950,7 @@ int sc_main(int, char**) {
                 .toList();
             expect(actual, expected);
             await File('${dir.path}/model.h')
-                .writeAsString(generateBehavioralSystemC(fifo, 'FifoSystemC')!);
+                .writeAsString(generateModelSystemC(fifo, 'FifoSystemC')!);
             await File('${dir.path}/systemc.cpp')
                 .writeAsString(systemCBench.toString());
             final systemCCompile = await Process.run('g++',
@@ -994,7 +991,7 @@ int sc_main(int, char**) {
           const MemoryConfiguration(backing: MemoryBacking.model),
     );
     await fifo.build();
-    final hierarchy = generateBehavioralSystemCHierarchy(
+    final hierarchy = generateModelSystemCHierarchy(
       fifo,
       select: (module) => module is MemoryModel,
       unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset,

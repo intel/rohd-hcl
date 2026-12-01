@@ -79,18 +79,18 @@ class _Result extends LogicStructure {
   _Result clone({String? name}) => _Result(name: name ?? this.name);
 }
 
-class _MismatchedProvider extends Module implements BehavioralModelProvider {
+class _MismatchedProvider extends Module implements ComponentModelProvider {
   _MismatchedProvider() {
     addInput('clk', Logic());
   }
 
   @override
-  BehavioralModel get behavioralModel => _MismatchedModel();
+  ComponentModel get componentModel => _MismatchedModel();
 }
 
-class _MismatchedModel implements BehavioralModel {
+class _MismatchedModel implements ComponentModel {
   @override
-  BehavioralModelDescription get description =>
+  ComponentModelDescription get description =>
       InferredSramDescription(addressWidth: 2, dataWidth: 8, entryCount: 4);
 
   @override
@@ -337,12 +337,12 @@ class _Harness extends Module {
           ? parallelAssociativeMemoryModelFunctor
           : parallelAssociativeMemoryFunctor,
       metadataMemory: behavioralMetadata
-          ? behavioralRegisterFileArray<Logic>()
+          ? registerFileModelArray<Logic>()
           : synchronousMetadata
               ? inferredSramArray<Logic>()
               : null,
       replacement: behavioralReplacement
-          ? CacheReplacement.behavioral(replacementKind)
+          ? CacheReplacement.model(replacementKind)
           : replacementKind == ReplacementPolicyModelKind.roundRobin
               ? CacheReplacement.roundRobin
               : CacheReplacement.treePseudoLru,
@@ -479,7 +479,7 @@ List<Vector> _vectors(int latency, {bool useAdapter = false}) {
 
 Future<void> _checkBehavioralHierarchy(Module dut, List<Vector> vectors) async {
   final timing = Stopwatch()..start();
-  final hierarchy = generateBehavioralSystemCHierarchy(
+  final hierarchy = generateModelSystemCHierarchy(
     dut,
     select: (module) =>
         module is InferredSram ||
@@ -1120,13 +1120,13 @@ void main() {
     final observedVectors = observed.map((vector) => vector!).toList();
     SimCompare.checkIverilogVector(dut, observedVectors);
     await _checkBehavioralHierarchy(dut, observedVectors);
-    expect(() => generateBehavioralSystemCHierarchy(dut, select: (_) => true),
+    expect(() => generateModelSystemCHierarchy(dut, select: (_) => true),
         throwsUnsupportedError);
   });
   test('SystemC hierarchy rejects mismatched behavioral ports', () async {
     final dut = _MismatchedProvider();
     await dut.build();
-    expect(() => generateBehavioralSystemCHierarchy(dut, select: (_) => true),
+    expect(() => generateModelSystemCHierarchy(dut, select: (_) => true),
         throwsStateError);
   });
   for (final kind in ReplacementPolicyModelKind.values) {

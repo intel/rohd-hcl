@@ -30,6 +30,10 @@ Behavioral implementations use `<Component>Model` for the ROHD/Dart model,
 behavioral implementation; the suffix identifies its backend. Released names
 remain available as deprecated aliases and forwarding imports during migration;
 unreleased names and paths use the canonical naming directly.
+The released provider, selection and export names also have deprecated
+compatibility aliases; see the [deprecation plan](../../DEPRECATION_PLAN.md#model-naming).
+Model-selection enum names, model identities and generated default module names
+now use the new spelling, so consumers of those strings should update them.
 
 ## Using memory models
 
@@ -49,7 +53,7 @@ model synchronized with a separately constructed RTL instance.
 | Generalized multi-port or true-dual-port storage | `memoryConfiguration`, `multiPortSynchronousMemoryModelFunctor`, or `trueDualPortMemoryModelFunctor` | [Substitution boundaries](#current-substitution-boundaries); grant and pipeline logic remain part of the component |
 | FIFO payload storage | `memoryConfiguration` or `storageImplementation: registerFileModelFunctor` | [Synchronous FIFO](fifo.md#software-backed-storage) and [asynchronous FIFO](async_fifo.md#software-backed-storage); do not specify both overrides |
 | Read-only memory, head metadata cache, cache sidecars, KV-cache block table, allocators | `memoryConfiguration` | [Memory guide](memory.md); control logic remains RTL |
-| CSR block or top | `CsrBlockBinding` or `CsrTop` with `CsrImplementationConfiguration.software` | [CSR block example](csr.md#using-a-csr-block-in-simulation) and [top-level example](csr.md#using-a-csr-top-in-simulation); preserve any backdoors required by surrounding hardware |
+| CSR block or top | `CsrBlockBinding` or `CsrTop` with `CsrImplementationConfiguration.model` | [CSR block example](csr.md#using-a-csr-block-in-simulation) and [top-level example](csr.md#using-a-csr-top-in-simulation); preserve any backdoors required by surrounding hardware |
 | Parallel associative memory | `parallelAssociativeMemoryModelFunctor` | [Port-compatible associative model](associative_memory.md#port-compatible-associative-behavioral-model); this is not a drop-in model of the legacy CAM interface |
 | A concurrent transactional cache model | `CacheModel` | [Cache model usage](associative_memory.md#concurrent-behavioral-cache); do not assume cycle equivalence with a serialized cache controller |
 
@@ -64,7 +68,7 @@ wins, otherwise the scope applies.
 | --- | --- | --- |
 | Synchronous (read latency of at least one) | `BankedSynchronousMemory`, `CircularWindowPayloadMemory`, `MemoryPortArbiter`, `MemoryIndexAllocator`, `FreeIndexQueue`, `SramScanAssociativeMemoryCore`, `KvCacheBlockTableCore` | `synchronousMemoryModelFunctor` |
 | Combinational-read register file | `Fifo`, `AsyncFifo`, `FifoCoreFunctor`, `MultiPortSynchronousMemory`, `TrueDualPortSynchronousMemory`, `HeadMetadataCache`, `SetAssociativeCacheSidecars` tags and payloads, `SerializedCache` metadata | `registerFileModelFunctor` |
-| Cache data | `Cache` and its presets, `MultiPortCache`, when `dataStorage` and `dataMemory` are omitted | `CacheDataStorage.behavioral` |
+| Cache data | `Cache` and its presets, `MultiPortCache`, when `dataStorage` and `dataMemory` are omitted | `CacheDataStorage.model` |
 | Read-only words | `SynchronousReadOnlyMemory` | A register-file `MemoryModel` |
 | Associative | `parallelAssociativeMemoryFunctor`, `synchronousParallelAssociativeMemoryFunctor` | Their behavioral memories, when the request is within the behavioral capabilities |
 | CSR | `CsrTop`, `CsrBlockBinding` | Software with every hardware register connected, unless a `CsrImplementationScope` is active |
@@ -143,26 +147,27 @@ different interface and is not a replacement for the parallel module.
 ## The Behavioral Model Capability
 
 A component that can produce a model implements the opt-in
-`BehavioralModelProvider` interface. Its `behavioralModel` getter returns either
-a `BehavioralModel` or `null`:
+`ComponentModelProvider` interface. Its `componentModel` getter returns either
+a `ComponentModel` or `null`:
 
 - A software instance returns the portable model for its architecture.
 - An RTL instance normally returns `null`, unless it also supplies a matching
   portable behavioral implementation, as `InferredSram` does.
 
-Export code should use `generateBehavioralSystemC(candidate, className, options:
+Export code should use `generateModelSystemC(candidate, className, options:
 ...)` rather than checking concrete types. The function returns `null` for
 unrelated objects and RTL instances without a provider. A supported model that
 fails to export throws, rather than producing silently incomplete output.
 
 Existing components do not need to implement this capability to keep their
-current behavior.
+current behavior. Exporters also discover implementations of the released
+`BehavioralModelProvider` interface during migration.
 
 Behavioral Verilog is a separate capability: use
-`generateBehavioralSystemVerilog(candidate, moduleName)`. It returns `null`
+`generateModelSystemVerilog(candidate, moduleName)`. It returns `null`
 when no Verilog model is advertised; SystemC support alone does not imply
 Verilog support. A model may advertise Verilog independently through
-`BehavioralSystemVerilogModelProvider`. CSR software models and finite
+`ComponentModelVerilogProvider`. CSR software models and finite
 register-file/synchronous `MemoryModel` configurations support standalone
 behavioral Verilog. A finite `MemoryModel` inside a generated design also emits
 that Verilog as its module definition, so the design simulates in a Verilog
@@ -171,7 +176,7 @@ Verilog. See the [memory guide](memory.md#synchronous-memory-software-backing)
 for native clock-scheduling limits and the [FIFO guide](fifo.md#software-backed-storage)
 for the synchronous FIFO adapter and its image and control limitations.
 
-For a structural hierarchy, `generateBehavioralSystemCHierarchy` explicitly
+For a structural hierarchy, `generateModelSystemCHierarchy` explicitly
 selects modules to replace with their portable implementations. It validates
 their input and output names and widths and uses ROHD's normal SystemC
 generation for the rest. The result contains `source` and the uniquified
@@ -181,7 +186,7 @@ evaluated at most once per visited module. Descendants of selected modules are
 not generated or selected separately.
 
 ```dart
-final hierarchy = generateBehavioralSystemCHierarchy(
+final hierarchy = generateModelSystemCHierarchy(
   top,
   select: (module) => module is InferredSram,
   unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset,
@@ -232,7 +237,7 @@ one-cycle registered read and synchronous reset of the read output; reset does
 not clear stored words. The SystemC hierarchy exporter can select it as a
 behavioral leaf independently of the cache controller.
 
-Each model exposes a `BehavioralModelDescription` with its `kind`, `inputPorts`,
+Each model exposes a `ComponentModelDescription` with its `kind`, `inputPorts`,
 and `outputPorts`. Port widths are validated through `MemoryPortGeometry`, which
 requires positive widths.
 
@@ -249,7 +254,7 @@ final top = CsrTop(
   reset: Logic(name: 'reset'),
   frontRead: DataPortInterface(16, 8),
   frontWrite: DataPortInterface(16, 8),
-  implementationConfiguration: CsrImplementationConfiguration.software,
+  implementationConfiguration: CsrImplementationConfiguration.model,
 );
 await top.build();
 
@@ -396,7 +401,7 @@ same policy; tags and replacement remain separately selected. See
 `InferredSram` already emits an inferable Verilog array and supplies a Dart
 simulation model and SystemC export. It also provides a standalone behavioral
 SystemVerilog export with snapshot tasks. Discover this optional capability with
-`generateBehavioralSystemVerilog(candidate, moduleName)`; `null` means that
+`generateModelSystemVerilog(candidate, moduleName)`; `null` means that
 the candidate does not advertise it. Verilog and SystemC capabilities are
 independent. Behavioral Verilog is not yet available for every model. See
 [Memory](./memory.md#portable-inferred-sram-execution-state) for the SRAM

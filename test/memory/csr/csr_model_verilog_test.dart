@@ -53,7 +53,7 @@ void main() {
       reset: Logic()..put(0),
       frontRead: null,
       frontWrite: null,
-      implementationConfiguration: CsrImplementationConfiguration.software,
+      implementationConfiguration: CsrImplementationConfiguration.model,
     );
     await top.build();
     final model = top.model!
@@ -64,7 +64,7 @@ void main() {
     try {
       await File('${directory.path}/image.txt').writeAsString(image);
       await File('${directory.path}/csr.sv')
-          .writeAsString(generateBehavioralSystemVerilog(top, 'LargeCsr')!);
+          .writeAsString(generateModelSystemVerilog(top, 'LargeCsr')!);
       await File('${directory.path}/test.sv').writeAsString(r'''
 module tb;
   logic clk, reset;
@@ -111,7 +111,7 @@ endmodule
       reset: Logic()..put(0),
       frontRead: null,
       frontWrite: null,
-      implementationConfiguration: CsrImplementationConfiguration.software,
+      implementationConfiguration: CsrImplementationConfiguration.model,
     );
     final value = LogicValue.ofString('10x0' * 20);
     final model = top.model!..pokeBigInt(address, value);
@@ -121,7 +121,7 @@ endmodule
       final path = directory.path;
       await File('$path/image.txt').writeAsString(image);
       await File('$path/csr.sv')
-          .writeAsString(generateBehavioralSystemVerilog(top, 'WideCsr')!);
+          .writeAsString(generateModelSystemVerilog(top, 'WideCsr')!);
       await File('$path/test.sv').writeAsString(r'''
 module tb;
   logic clk, reset;
@@ -168,7 +168,7 @@ endmodule
         frontWrite: write,
         allowLargerRegisters: true,
         implementationConfiguration: const CsrImplementationConfiguration(
-            implementation: CsrImplementation.software),
+            implementation: CsrImplementation.model),
       );
       for (final port in top.backdoorInterfaces.expand((ports) => ports)) {
         port.wrEn?.put(0);
@@ -272,7 +272,7 @@ endmodule
       try {
         final path = directory.path;
         await File('$path/csr.sv')
-            .writeAsString(generateBehavioralSystemVerilog(top, 'CsrModel')!);
+            .writeAsString(generateModelSystemVerilog(top, 'CsrModel')!);
         await File('$path/test.sv').writeAsString(bench.toString());
         await _run(
             path, 'iverilog', ['-g2012', '-o', 'sim', 'csr.sv', 'test.sv']);
@@ -304,7 +304,7 @@ endmodule
       frontRead: read,
       frontWrite: write,
       allowLargerRegisters: true,
-      implementationConfiguration: CsrImplementationConfiguration.software,
+      implementationConfiguration: CsrImplementationConfiguration.model,
     );
     await top.build();
     final model = top.model!
@@ -318,7 +318,7 @@ endmodule
       await File('$path/csr.h')
           .writeAsString(model.generateSystemC(className: 'CsrModel'));
       await File('$path/csr.sv')
-          .writeAsString(generateBehavioralSystemVerilog(top, 'CsrModel')!);
+          .writeAsString(generateModelSystemVerilog(top, 'CsrModel')!);
 
       final cpp = StringBuffer('''
 #include "csr.h"

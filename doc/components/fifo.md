@@ -32,7 +32,7 @@ through `MemoryConfiguration` is rejected rather than silently changing FIFO
 timing. A compatible asynchronous-read external register file may be supplied
 through `storageImplementation`, subject to its reset and interface contract.
 
-For SystemC simulation, `generateBehavioralSystemCHierarchy` can generate the
+For SystemC simulation, `generateModelSystemCHierarchy` can generate the
 FIFO's structural control while substituting its `MemoryModel` payload leaf.
 A two-state regression exercises reset, enqueue, dequeue, occupancy and bypass.
 
@@ -48,8 +48,8 @@ registers and clock phase; reset configuration must match and the receiving
 clock must be at the saved phase.
 
 For a built-in model-backed synchronous FIFO with no initial entries,
-`generateBehavioralSystemVerilog(fifo, moduleName)` and
-`generateBehavioralSystemC(fifo, className)` provide standalone simulation-only
+`generateModelSystemVerilog(fifo, moduleName)` and
+`generateModelSystemC(fifo, className)` provide standalone simulation-only
 behavioral FIFOs. Verilog's `save_execution(path)` and `load_execution(path)`
 tasks and SystemC's `portable_execution_image()` and
 `restore_portable_execution_image(text)` methods exchange the same image with

@@ -114,7 +114,7 @@ void main() {
       reset: Logic(),
       frontRead: null,
       frontWrite: null,
-      implementationConfiguration: CsrImplementationConfiguration.software,
+      implementationConfiguration: CsrImplementationConfiguration.model,
     );
     final model = top.model!
       ..load({}, replace: true)
@@ -168,7 +168,7 @@ int sc_main(int,char**) {
       reset: Logic(),
       frontRead: null,
       frontWrite: null,
-      implementationConfiguration: CsrImplementationConfiguration.software,
+      implementationConfiguration: CsrImplementationConfiguration.model,
     );
     final model = top.model!
       ..pokeBigInt(address, LogicValue.ofString('10x01101'));
@@ -196,7 +196,7 @@ int sc_main(int,char**) {
       reset: reset,
       frontRead: null,
       frontWrite: null,
-      implementationConfiguration: CsrImplementationConfiguration.software,
+      implementationConfiguration: CsrImplementationConfiguration.model,
     );
     reset.inject(1);
     await Simulator.tick();
@@ -384,14 +384,14 @@ int sc_main(int,char**) {
     await SimCompare.checkFunctionalVector(rtl, vectors);
     SimCompare.checkIverilogVector(rtl, vectors);
     await Simulator.reset();
-    final software = _CsrParent(CsrImplementation.software);
+    final software = _CsrParent(CsrImplementation.model);
     await software.build();
     await SimCompare.checkFunctionalVector(software, vectors);
     expect(
-        () => generateBehavioralSystemCHierarchy(rtl,
+        () => generateModelSystemCHierarchy(rtl,
             select: (module) => module is CsrTop),
         throwsUnsupportedError);
-    final hierarchy = generateBehavioralSystemCHierarchy(
+    final hierarchy = generateModelSystemCHierarchy(
       software,
       select: (module) => module is CsrTop,
       unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset,
@@ -586,7 +586,7 @@ int sc_main(int, char**) {
               allowLargerRegisters: true,
               implementationConfiguration: CsrImplementationConfiguration(
                 implementation:
-                    i == 0 ? CsrImplementation.rtl : CsrImplementation.software,
+                    i == 0 ? CsrImplementation.rtl : CsrImplementation.model,
               ),
             ),
         ];
@@ -719,7 +719,7 @@ int sc_main(int, char**) {
         source.writeln('  return 0;\n}');
         await Simulator.run();
         await _compileAndRun(
-            model.behavioralModel!.description
+            model.componentModel!.description
                 .generateSystemC(className: 'BehavioralCsr'),
             source.toString());
       });
@@ -832,7 +832,7 @@ int sc_main(int,char**) {
         frontRead: DataPortInterface(width, 1),
         frontWrite: DataPortInterface(width, 1),
         implementationConfiguration: const CsrImplementationConfiguration(
-            implementation: CsrImplementation.software),
+            implementation: CsrImplementation.model),
       );
       await top.build();
       final hardwareEnable =

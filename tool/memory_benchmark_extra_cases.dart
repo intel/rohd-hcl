@@ -288,7 +288,7 @@ class _CsrBenchmarkCase extends MemoryBenchmarkCase {
       frontRead: read,
       frontWrite: write,
       implementationConfiguration: software
-          ? CsrImplementationConfiguration.software
+          ? CsrImplementationConfiguration.model
           : const CsrImplementationConfiguration(),
     );
     if (software) {

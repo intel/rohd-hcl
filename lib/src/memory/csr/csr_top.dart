@@ -20,8 +20,13 @@ String _incrementName(int increment, BigInt? wideIncrement) =>
 /// MSBs of the incoming address and registers within the given block
 /// are addressable using the remaining LSBs of the incoming address.
 class CsrTop extends CsrContainer
-    with SystemVerilog
-    implements BehavioralModelProvider {
+    with
+        SystemVerilog
+    implements
+        ComponentModelProvider,
+        // Preserve compatibility with released model providers.
+        // ignore: deprecated_member_use_from_same_package
+        BehavioralModelProvider {
   /// Resolved construction policy. Existing callers default to RTL.
   late final CsrImplementationConfiguration implementationConfiguration;
 
@@ -34,7 +39,11 @@ class CsrTop extends CsrContainer
   CsrModel? get softwareModel => _model;
 
   @override
-  CsrModel? get behavioralModel => _model;
+  CsrModel? get componentModel => _model;
+
+  @override
+  @Deprecated('Use componentModel instead.')
+  CsrModel? get behavioralModel => componentModel;
 
   /// Exports the software implementation as a compact behavioral SystemC class.
   ///
@@ -152,7 +161,7 @@ class CsrTop extends CsrContainer
     this.implementationConfiguration =
         implementationConfiguration ?? CsrImplementationScope.current;
     if (this.implementationConfiguration.implementation ==
-        CsrImplementation.software) {
+        CsrImplementation.model) {
       _buildModel();
       return;
     }
@@ -287,8 +296,7 @@ class CsrTop extends CsrContainer
 
   @override
   String? definitionVerilog(String definitionType) {
-    if (implementationConfiguration.implementation ==
-        CsrImplementation.software) {
+    if (implementationConfiguration.implementation == CsrImplementation.model) {
       throw UnsupportedError('Software CSRs require a behavioral simulation '
           'backend; RTL export is not a software-model implementation.');
     }

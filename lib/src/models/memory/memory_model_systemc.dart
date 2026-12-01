@@ -42,7 +42,7 @@ class MemoryModelEnumConstraint {
 }
 
 /// Simulator-independent geometry of an addressed software memory.
-class MemoryModelDescription implements BehavioralModelDescription {
+class MemoryModelDescription implements ComponentModelDescription {
   /// Address width.
   final int addressWidth;
 

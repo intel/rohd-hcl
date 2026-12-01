@@ -462,7 +462,7 @@ int sc_main(int, char**) {
         await File('${directory.path}/dut.sv')
             .writeAsString(rtl.dumpSystemVerilog());
         await File('${directory.path}/behavioral.sv').writeAsString(
-            generateBehavioralSystemVerilog(software, 'WideBehavioral')!);
+            generateModelSystemVerilog(software, 'WideBehavioral')!);
         await File('${directory.path}/tb.sv').writeAsString(verilog.toString());
         await File('${directory.path}/model.h')
             .writeAsString(software.generateModelSystemC(className: 'WideCsr'));

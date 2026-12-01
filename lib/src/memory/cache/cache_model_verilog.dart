@@ -16,7 +16,7 @@ import 'package:rohd_hcl/src/memory/cache/cache_model_description.dart';
 import 'package:rohd_hcl/src/memory/cache/cache_model_serialized_backends.dart';
 
 /// Simulation-only transactional cache with portable execution state.
-class CacheModelVerilog implements BehavioralSystemVerilogModel {
+class CacheModelVerilog implements ComponentModelVerilog {
   /// Frozen elaboration geometry.
   final CacheModelDescription description;
 
@@ -24,7 +24,7 @@ class CacheModelVerilog implements BehavioralSystemVerilogModel {
   CacheModelVerilog(this.description);
 
   @override
-  String generateBehavioralSystemVerilog({required String moduleName}) {
+  String generateModelSystemVerilog({required String moduleName}) {
     if (!Sanitizer.isSanitary(moduleName)) {
       throw ArgumentError.value(
           moduleName, 'moduleName', 'Invalid identifier.');

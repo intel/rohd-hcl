@@ -105,12 +105,12 @@ class CsrBlockBinding {
 /// Simulation-only CSR block with indexed software storage and live backdoors.
 class CsrBlockModel extends CsrContainer
     with SystemVerilog
-    implements BehavioralModelProvider {
+    implements ComponentModelProvider {
   /// The block's state model and snapshot operations.
   late final CsrModel model;
 
   @override
-  CsrModel get behavioralModel => model;
+  CsrModel get componentModel => model;
 
   /// Exports the software block as a standalone behavioral SystemC class.
   String generateModelSystemC({

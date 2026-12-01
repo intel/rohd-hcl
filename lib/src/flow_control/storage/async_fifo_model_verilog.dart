@@ -14,7 +14,7 @@ import 'package:rohd_hcl/src/flow_control/storage/fifo_verilog_image.dart';
 import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 
 /// Verilog adapter for a model-backed asynchronous FIFO.
-class AsyncFifoModelVerilog implements BehavioralSystemVerilogModel {
+class AsyncFifoModelVerilog implements ComponentModelVerilog {
   /// Portable FIFO configuration identity.
   final String identity;
 
@@ -36,7 +36,7 @@ class AsyncFifoModelVerilog implements BehavioralSystemVerilogModel {
   });
 
   @override
-  String generateBehavioralSystemVerilog({required String moduleName}) {
+  String generateModelSystemVerilog({required String moduleName}) {
     if (!Sanitizer.isSanitary(moduleName)) {
       throw ArgumentError.value(
           moduleName, 'moduleName', 'Invalid identifier.');

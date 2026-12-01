@@ -18,7 +18,7 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 /// Behavioral SystemVerilog export for CSR model descriptions.
 extension CsrModelVerilog on CsrModelDescription {
   /// Emits a standalone simulation model, not synthesizable CSR RTL.
-  String generateBehavioralSystemVerilog({required String moduleName}) {
+  String generateModelSystemVerilog({required String moduleName}) {
     for (final name in [moduleName, ...inputPorts.keys, ...outputPorts.keys]) {
       if (!Sanitizer.isSanitary(name)) {
         throw ArgumentError.value(name, 'name', 'Invalid Verilog identifier.');

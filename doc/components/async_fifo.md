@@ -60,7 +60,7 @@ scoped synchronous-memory default; see [FIFO](fifo.md#software-backed-storage)
 for timing and snapshot limitations.
 
 For plain `Logic` payloads with the built-in model backing and depth at least
-two, `generateBehavioralSystemVerilog` and `generateBehavioralSystemC` provide
+two, `generateModelSystemVerilog` and `generateModelSystemC` provide
 standalone dual-clock behavioral FIFOs. Verilog's `save_execution(path)` and
 `load_execution(path)` tasks and SystemC's `portable_execution_image()` and
 `restore_portable_execution_image(text)` methods exchange `RHCL_FIFO_EXEC_V1`

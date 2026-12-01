@@ -51,9 +51,9 @@ void main() {
       expect(hardware.inputs.keys, software.inputs.keys);
       expect(hardware.outputs.keys, software.outputs.keys);
       final candidate = software.modelCandidate!;
-      final model = candidate is BehavioralModel
+      final model = candidate is ComponentModel
           ? candidate
-          : (candidate as BehavioralModelProvider).behavioralModel!;
+          : (candidate as ComponentModelProvider).componentModel!;
       expect(software.modelInputs.keys,
           unorderedEquals(model.description.inputPorts.keys));
       expect(

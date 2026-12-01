@@ -1167,12 +1167,11 @@ void main() {
     expect(custom.cache.portableExecutionImage, throwsUnsupportedError);
     expect(typed.cache.portableExecutionImage, throwsUnsupportedError);
     for (final unsupported in [custom.cache, typed.cache]) {
-      expect(
-          generateBehavioralSystemVerilog(unsupported, 'CacheModel'), isNull);
-      expect(generateBehavioralSystemC(unsupported, 'CacheModel'), isNull);
+      expect(generateModelSystemVerilog(unsupported, 'CacheModel'), isNull);
+      expect(generateModelSystemC(unsupported, 'CacheModel'), isNull);
     }
     expect(
-        generateBehavioralSystemC(dut.cache, 'CacheModel',
+        generateModelSystemC(dut.cache, 'CacheModel',
             options: const SystemCModelOptions(
                 portType: SystemCModelPortType.twoState)),
         contains('sc_core::sc_in<bool> clk'),
