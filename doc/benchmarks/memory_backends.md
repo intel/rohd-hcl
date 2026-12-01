@@ -80,11 +80,6 @@ verify that Dart, Verilog and SystemC reject mismatches.
 
 ### Current backend availability
 
-Register-file and finite synchronous-memory behavioral Verilog are now
-implemented; CSR behavioral Verilog was brought in with the NVDLA model changes.
-The historical sweep below predates these legs; its measurements are preserved
-separately rather than filled with estimates.
-
 - ROHD/Dart model: all eight families.
 - ROHD RTL: all listed families except the concurrent cache, which has no
   cycle-equivalent RTL.
@@ -147,7 +142,7 @@ increment cannot be resolved reliably, not that it consumes negative memory.
 The same caveat applies to startup-dominated runtime differences. No fixed
 40-MiB deduction is assumed. Baseline compilation is recorded separately as
 `baseline_compile`; execution and compilation peaks are never added or mixed.
-Summarizing historical runs without baselines leaves adjusted fields empty.
+Summarizing runs without baselines leaves adjusted fields empty.
 
 The host is shared, with no CPU pinning or exclusive allocation. Trial medians
 and minimum/maximum runtime are retained. Results demonstrate behavior for this
@@ -161,9 +156,7 @@ The [baseline-aware CSV](memory_backends_2026-11-30_baselined.csv) contains
 baseline groups / 216 passing trials**. Each group has three repetitions.
 All eight families have ROHD/Dart, Verilog, and SystemC model measurements at
 16, 64, and 256 entries. Matching RTL is also measured except for the
-concurrent cache, which has no equivalent RTL boundary. The earlier
-[2026-11-13 baseline-aware CSV](memory_backends_2026-11-13_baselined.csv) is
-retained for historical comparison.
+concurrent cache, which has no equivalent RTL boundary.
 
 The sweep was run on commit
 `95ef34bb5e00d39799a9a1e69a6a9ed6433e32d5` with Dart 3.13.2, g++ 13.3.0,
@@ -243,133 +236,3 @@ Native model RSS increments remain small: SystemC estimates ranged from −0.01
 to +0.98 MiB; Verilog ranged from −0.10 to +4.92 MiB. Across the complete CSV,
 six time deltas and 21 RSS deltas were negative. These are retained as evidence
 of measurement resolution and shared-host noise.
-
-## Historical results without baselines: 2026-11-13
-
-Host: Intel Core i7-1185G7, 8 logical CPUs; Linux x86-64.
-Dart 3.13.2, g++ 13.3.0, Icarus 12.0, SystemC 2.3.4.
-Base commit: `30907a722d8982ca699ef02c6c1de8b042a86832`, with the local memory-model
-and benchmark changes present. This was not an exclusive-host run.
-
-**312 execution trials completed with matching outputs.** The 256-entry ROHD
-RTL associative case exceeded the 180-second cap; subsequent trials for that
-combination were not attempted. Its peak RSS was captured on a bounded retry.
-There were no functional mismatches. Only finalized legal traffic is included:
-FIFO/cache measurements were rerun after strengthening their drivers' protocol
-legality checks; initial exploratory measurements were discarded.
-
-The [complete successful-case CSV](memory_backends_2026-11-13.csv) contains all
-three sizes, trial counts, runtime ranges, internal timing and compilation
-measurements. Per-trial JSON and environment metadata are supplied as separate
-benchmark deliverables. Missing CSV simulation-only fields are deliberate;
-unsupported or censored cases are not given success-shaped numeric rows.
-
-### ROHD: RTL versus software backing/model
-
-Each cell is **median process runtime in ms / median peak RSS in MiB** over
-three fresh-process trials. Runtime includes startup, construction, build,
-simulation and checking, but excludes AOT compilation and source export.
-
-| Family | Entries | ROHD RTL: ms / MiB | ROHD model: ms / MiB |
-| --- | ---: | ---: | ---: |
-| Register file | 16 | 233.63 / 46.14 | 112.28 / 44.48 |
-| Register file | 64 | 545.60 / 47.89 | 197.68 / 45.38 |
-| Register file | 256 | 1935.15 / 59.40 | 399.92 / 45.89 |
-| Synchronous memory | 16 | 185.51 / 46.12 | 101.53 / 44.73 |
-| Synchronous memory | 64 | 334.50 / 47.23 | 114.38 / 44.71 |
-| Synchronous memory | 256 | 3232.83 / 57.76 | 184.11 / 45.49 |
-| Inferred SRAM* | 16 | 199.49 / 44.62 | 138.20 / 44.50 |
-| Inferred SRAM* | 64 | 116.42 / 44.50 | 136.41 / 44.60 |
-| Inferred SRAM* | 256 | 150.73 / 44.66 | 129.27 / 44.79 |
-| FIFO | 16 | 204.57 / 46.88 | 187.76 / 46.06 |
-| FIFO | 64 | 430.26 / 49.14 | 188.57 / 46.33 |
-| FIFO | 256 | 1538.01 / 61.02 | 376.22 / 47.04 |
-| Async FIFO | 16 | 176.91 / 46.89 | 162.15 / 45.52 |
-| Async FIFO | 64 | 376.17 / 48.65 | 189.69 / 46.13 |
-| Async FIFO | 256 | 1389.64 / 59.80 | 430.31 / 46.72 |
-| Associative | 16 | 12543.57 / 74.76 | 1371.24 / 48.79 |
-| Associative | 64 | 74320.16 / 183.50 | 6255.70 / 51.57 |
-| Associative | 256 | >180000 / >=614.98† | 27551.94 / 63.25 |
-| Concurrent cache | 16 | Not comparable | 153.56 / 50.19 |
-| Concurrent cache | 64 | Not comparable | 242.61 / 50.64 |
-| Concurrent cache | 256 | Not comparable | 193.25 / 51.43 |
-| CSR | 16 | 469.50 / 47.25 | 180.48 / 44.55 |
-| CSR | 64 | 1660.14 / 49.81 | 130.17 / 44.74 |
-| CSR | 256 | 12139.39 / 60.95 | 203.53 / 45.79 |
-
-*Both SRAM rows use the **same Dart sparse implementation**. Their differences
-are measurement noise, not evidence that selecting a second ROHD SRAM mode
-improves performance.
-
-†Censored, not a median: the retry observed 614.98 MiB peak RSS before timeout.
-The eventual completed-run runtime and peak RSS are unknown; both table values
-are lower bounds. CPU time can exceed wall time because the Dart runtime can
-use additional threads.
-
-### Native backends at 256 entries
-
-Cells again show **median whole-process ms / peak RSS MiB**. The CSV includes
-the 16- and 64-entry measurements as well.
-
-| Family | Verilog RTL | Behavioral Verilog | Behavioral SystemC |
-| --- | ---: | ---: | ---: |
-| Register file | 175.66 / 8.56 | Not advertised | 198.43 / 10.91 |
-| Synchronous memory | 382.37 / 8.45 | Not advertised | 36.60 / 10.17 |
-| Inferred SRAM | 51.61 / 8.13 | 39.30 / 8.22 | 35.11 / 10.14 |
-| FIFO | 156.02 / 8.75 | 470.56 / 8.32 | 139.73 / 9.34 |
-| Async FIFO | 120.40 / 8.58 | 380.95 / 8.39 | 66.55 / 9.33 |
-| Associative | 16718.50 / 54.20 | 8109.64 / 10.20 | 6121.68 / 16.52 |
-| Concurrent cache | Not comparable | 773.80 / 9.23 | 36.23 / 10.91 |
-| CSR | 435.88 / 9.63 | Not advertised | 38.48 / 10.27 |
-
-### Compilation is not free
-
-The common Dart AOT executable took **14.42 s**, peaking at **365.26 MiB**.
-It is reused across the entire sweep. Native compile costs are per generated
-configuration and can likewise be amortized when reusing an executable.
-The following are single compile measurements, not three-trial medians:
-
-| SystemC model, 256 entries | Compile seconds | Compile peak MiB |
-| --- | ---: | ---: |
-| Register file | 70.77 | 894.5 |
-| Synchronous memory | 6.85 | 221.0 |
-| Inferred SRAM | 5.37 | 218.8 |
-| FIFO | 4.37 | 204.1 |
-| Async FIFO | 3.84 | 201.6 |
-| Associative | 5.84 | 230.3 |
-| Concurrent cache | 5.14 | 266.3 |
-| CSR | 6.44 | 234.1 |
-
-The register-file SystemC compile peak is particularly important: its smaller
-execution footprint does **not** make its one-off compilation cheaper.
-Icarus compile time/peak RSS and source-export costs are retained in the raw
-results; compile measurements are also included in the CSV.
-
-## Historical conclusions (unadjusted run)
-
-- **Software models are useful inside ROHD already.** At 256 entries, measured
-  whole-process speedups versus ROHD RTL were 4.84x for register files, 17.56x
-  for synchronous memory, 4.09x for FIFO, 3.23x for async FIFO and 59.64x for CSR.
-  Corresponding process memory dropped from roughly 58–61 MiB to 45–47 MiB.
-  Small 16-entry FIFOs offered much less benefit.
-- **Associative circuitry is the strongest memory-scaling signal.** At 64
-  entries, ROHD model versus RTL was 6.26 versus 74.32 seconds and 51.57 versus
-  183.50 MiB. At 256 entries, the model finished in 27.55 seconds/63.25 MiB;
-  RTL exceeded 180 seconds and had already reached 614.98 MiB.
-- **SystemC is attractive for repeated runs of several models**, particularly
-  synchronous RAM, CSR, and the concurrent cache, provided compilation is
-  amortized. It is not always faster than RTL Verilog: the register-file
-  SystemC run here was slightly slower.
-- **Behavioral Verilog is not automatically a performance optimization.**
-  Its FIFO, async FIFO and concurrent-cache models were slower than the
-  alternatives in this workload. Their simulation algorithms are useful
-  optimization targets, but benchmark results alone do not establish the
-  implementation-level cause.
-- **Native process memory is much smaller here**, around 8–17 MiB for most
-  model runs, versus roughly 45–63 MiB for the ROHD model runs. This includes
-  different runtime/driver overheads; it must not be interpreted as a
-  storage-only compression ratio.
-- **Do not choose a backend from runtime alone.** Include construction/build,
-  export, compilation, expected executable reuse, protocol compatibility and
-  required four-state/image semantics. These microbenchmarks do not measure
-  full-system integration, snapshot throughput or hardware resource usage.

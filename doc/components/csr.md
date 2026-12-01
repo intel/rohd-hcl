@@ -10,6 +10,16 @@ granularities. These granularities are:
 
 Each granularity will be discussed herein.
 
+## CSR configurator
+
+The **CSR Example** configurator generates an RTL block or top. Its register
+list can be resized, and each register has its own name, block-relative address,
+read-only or read/write access, reset value, and frontdoor/backdoor permissions.
+An optional per-register width defaults to the shared frontdoor width and must
+not exceed it. The configurator sizes the address ports and block from the
+largest register address. It uses an implicit full-width field; define explicit
+fields in Dart for field-level access policies.
+
 ## Using a CSR Top in Simulation
 
 A `CsrTop` instance is built as either RTL or a software model, depending on

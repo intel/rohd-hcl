@@ -77,6 +77,83 @@ void main() {
     );
   });
 
+  test('CSR configurator builds and restores individually configured registers',
+      () async {
+    final config = CsrExampleConfigurator()
+      ..widthKnob.value = 12
+      ..asyncResetKnob.value = true
+      ..registersKnob.count = 3;
+    final registers = config.registersKnob.knobs.cast<CsrExampleRegisterKnob>();
+    registers[0]
+      ..nameKnob.value = 'status'
+      ..accessKnob.value = CsrAccess.readOnly
+      ..widthKnob.value = 4
+      ..resetValueKnob.value = 9
+      ..backdoorWriteKnob.value = true;
+    registers[1]
+      ..nameKnob.value = 'control'
+      ..addressKnob.value = 3
+      ..frontdoorReadKnob.value = false
+      ..backdoorReadKnob.value = false;
+    registers[2]
+      ..nameKnob.value = 'command'
+      ..addressKnob.value = 6
+      ..widthKnob.value = 6
+      ..resetValueKnob.value = 17;
+
+    final restored = CsrExampleConfigurator()..loadJson(config.toJson());
+    expect(restored.toJson(), config.toJson());
+    for (final boundary in CsrExampleBoundary.values) {
+      restored.boundaryKnob.value = boundary;
+      final module = restored.createModule();
+      final block = switch (module) {
+        CsrBlock() => module.config,
+        CsrTop() => module.config.blocks.single,
+        _ => throw StateError('Unexpected CSR module: $module'),
+      };
+      expect(block.registers.map((reg) => reg.name),
+          ['status', 'control', 'command']);
+      expect(block.registers.map((reg) => reg.addr),
+          [BigInt.zero, BigInt.from(3), BigInt.from(6)]);
+      expect(block.registers.map((reg) => reg.width), [4, 12, 6]);
+      expect(block.registers.map((reg) => reg.resetValue), [9, 1, 17]);
+      expect(block.registers.first.access, CsrAccess.readOnly);
+      expect(block.registers.first.isBackdoorWritable, isTrue);
+      expect(block.registers[1].isFrontdoorReadable, isFalse);
+      expect(block.registers[1].isBackdoorReadable, isFalse);
+      expect((module as CsrContainer).addrWidth, 3);
+      if (module is CsrTop) {
+        expect(module.config.blockSize, BigInt.from(7));
+        expect(module.config.asyncReset, isTrue);
+      } else {
+        expect((module as CsrBlock).asyncReset, isTrue);
+      }
+      expect(await restored.generateSV(), contains('module '));
+    }
+
+    restored.registersKnob.count = 1;
+    final single = restored.createModule() as CsrTop;
+    expect(single.config.blockSize, BigInt.one);
+    expect(single.addrWidth, 1);
+    expect(await restored.generateSV(), contains('module '));
+  });
+
+  test('CSR configurator rejects invalid register settings', () {
+    final config = CsrExampleConfigurator();
+    final registers = config.registersKnob.knobs.cast<CsrExampleRegisterKnob>();
+    expect(() => config.registersKnob.count = 0, throwsArgumentError);
+    registers.first.widthKnob.value = 0;
+    expect(config.createModule, throwsA(isA<CsrValidationException>()));
+    registers.first.widthKnob.value = 9;
+    expect(config.createModule, throwsA(isA<CsrValidationException>()));
+    registers.first.widthKnob.value = 2;
+    registers.first.resetValueKnob.value = 4;
+    expect(config.createModule, throwsA(isA<CsrValidationException>()));
+    registers.first.resetValueKnob.value = 0;
+    registers[1].addressKnob.value = 0;
+    expect(config.createModule, throwsA(isA<CsrValidationException>()));
+  });
+
   test('compute and binary configurators round-trip and generate', () async {
     final configs = <Configurator>[
       AccumulatorConfigurator(),
