@@ -26,6 +26,9 @@ import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 /// This component intentionally provides private storage. Use
 /// `ReadyValidSharedMultiQueue` when logical queues must dynamically share one
 /// physical slot pool.
+///
+/// The bank mechanism is the protocol-neutral [QueueBank] core, to which this
+/// module attaches its ready/valid boundaries.
 /// {@category Memory}
 class ReadyValidQueueBank<LogicType extends Logic> extends Module
     implements ReadyValidStorageStatus {
@@ -247,79 +250,52 @@ class ReadyValidQueueBank<LogicType extends Logic> extends Module
         ),
     ]);
 
-    final selections = [
-      for (var queue = 0; queue < queueCount; queue++)
-        this
-            .enqueue
-            .data
-            .pool
-            .eq(Const(queue, width: queueIndexWidth))
-            .named('${name}_selected_queue_$queue'),
-    ];
-    final selectionValid =
-        selections.rconcat().or().named('${name}_selection_valid');
-    final queueInputs = [
-      for (var queue = 0; queue < queueCount; queue++)
-        ReadyAndValidInterface<LogicType>(
-          this
-              .enqueue
-              .data
-              .data
-              .cloneTyped(name: '${name}_queue_${queue}_input'),
-        ),
-    ];
-    final queues = [
-      for (var queue = 0; queue < queueCount; queue++)
-        ReadyValidStorageQueue<LogicType>(
-          clk: this.clk,
-          reset: this.reset,
-          flush: this.flush,
-          upstream: queueInputs[queue],
-          downstream: this.downstreams[queue],
-          storageDepth: this.storageDepths[queue],
-          requestedStorageLatency: requestedStorageLatency,
-          outputBufferDepth: outputBufferDepth,
-          storageImplementation: storageImplementation,
-          name: '${name}_queue_$queue',
-        ),
-    ];
-
+    final enqueueAction = Logic(name: '${name}_enqueue');
+    final request =
+        this.enqueue.data.cloneTyped(name: '${name}_enqueue_request');
+    final core = QueueBank<LogicType>.fromBindings(
+      clk: this.clk,
+      reset: this.reset,
+      flush: flush == null ? null : this.flush,
+      enqueue: enqueueAction,
+      enqueueQueue: request.pool,
+      enqueueData: request.data,
+      dequeue: [
+        for (final downstream in this.downstreams) downstream.ready,
+      ].rconcat(),
+      storageBindings: this.storageBindings,
+      outputBufferDepth: outputBufferDepth,
+      name: '${name}_core',
+    );
+    // Whether a dequeue admits a replacement depends on the bound storage.
+    ReadyValidIngressAttachmentPolicy<PoolRequest<LogicType>>(
+      supportsSameCycleReplacement: false,
+      storageDepth: capacity,
+    ).attach(
+      upstream: this.enqueue,
+      canAccept: core.canEnqueue,
+      accept: enqueueAction,
+      payload: request,
+    );
+    // Each queue's output stages take the boundary's ready themselves: gating
+    // it with the offer would hide a known ready behind an unknown offer.
     for (var queue = 0; queue < queueCount; queue++) {
-      queueInputs[queue].valid <= this.enqueue.valid & selections[queue];
-      queueInputs[queue].data <= this.enqueue.data.data;
-      queueOccupancies[queue] <= queues[queue].occupancy;
+      this.downstreams[queue].valid <= core.headValid[queue];
+      this.downstreams[queue].data <= core.heads[queue];
+      queueOccupancies[queue] <= core.queueOccupancies[queue];
     }
 
-    Logic selectedReady = Const(0);
-    for (var queue = queueCount - 1; queue >= 0; queue--) {
-      selectedReady =
-          mux(selections[queue], queueInputs[queue].ready, selectedReady);
-    }
-    this.enqueue.ready <= selectionValid & selectedReady;
-
-    final nonEmptyBits = [
-      for (final queue in queues) ~queue.empty,
-    ];
-    final fullBits = [
-      for (final queue in queues) queue.full,
-    ];
-    final dequeueBits = [
-      for (final downstream in this.downstreams) downstream.accepted,
-    ];
-    nonEmptyQueues <= nonEmptyBits.rconcat();
-    fullQueues <= fullBits.rconcat();
-    dequeueAccepted <= dequeueBits.rconcat();
-    empty <= ~nonEmptyBits.rconcat().or();
-    full <= fullBits.rconcat().and();
-    invalidEnqueueQueue <= this.enqueue.valid & ~selectionValid;
-    enqueueBlocked <= this.enqueue.valid & selectionValid & ~selectedReady;
-
-    Logic aggregateOccupancy = Const(0, width: countWidth);
-    for (final queue in queues) {
-      aggregateOccupancy =
-          (aggregateOccupancy + queue.occupancy.zeroExtend(countWidth))
-              .named('${name}_aggregate_occupancy');
-    }
-    occupancy <= aggregateOccupancy;
+    nonEmptyQueues <= core.nonEmptyQueues;
+    fullQueues <= core.fullQueues;
+    dequeueAccepted <=
+        [
+          for (final downstream in this.downstreams) downstream.accepted,
+        ].rconcat();
+    occupancy <= core.occupancy;
+    empty <= core.empty;
+    full <= core.full;
+    invalidEnqueueQueue <= this.enqueue.valid & ~core.enqueueQueueValid;
+    enqueueBlocked <=
+        this.enqueue.valid & core.enqueueQueueValid & ~core.canEnqueue;
   }
 }
