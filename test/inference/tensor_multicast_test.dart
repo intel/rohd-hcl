@@ -11,8 +11,6 @@ import 'dart:async';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/inference/tensor_multicast.dart'
-    show TensorTileMulticast;
 import 'package:test/test.dart';
 
 void main() {

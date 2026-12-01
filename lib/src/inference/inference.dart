@@ -28,7 +28,7 @@ export 'tensor_dma.dart';
 export 'tensor_layout_ready_valid.dart';
 export 'tensor_layout_transform.dart';
 export 'tensor_masked_sram_bank.dart';
-export 'tensor_multicast.dart' show TensorTileMulticastCore;
+export 'tensor_multicast.dart';
 export 'tensor_scratchpad.dart';
 export 'tensor_strided_address.dart';
 export 'tensor_strided_address_generator.dart';

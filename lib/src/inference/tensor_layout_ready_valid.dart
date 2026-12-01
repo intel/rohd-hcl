@@ -9,12 +9,64 @@
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/flow_control/attachments/directional_attachments.dart';
+import 'package:rohd_hcl/src/flow_control/ready_valid/buffers/ready_valid_register_slice.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/payloads/ready_valid_frame.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/transport/ready_valid_interface.dart';
 import 'package:rohd_hcl/src/inference/inference_tensor_tile.dart';
 import 'package:rohd_hcl/src/inference/tensor_layout_transform.dart';
 import 'package:rohd_hcl/src/interfaces/interface_port_helpers.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
+
+/// Registered ready/valid wrapper around [TensorTileTranspose].
+///
+/// The register slice retains the transposed tile during backpressure.
+/// {@category Inference}
+class ReadyValidTensorTileTranspose<TLogic extends Logic, TValue>
+    extends Module {
+  /// Creates a buffered ready/valid tile transpose.
+  ReadyValidTensorTileTranspose({
+    required Logic clk,
+    required Logic reset,
+    required ReadyValidInterface<InferenceTensorTile<TLogic, TValue>> upstream,
+    required ReadyValidInterface<InferenceTensorTile<TLogic, TValue>>
+        downstream,
+    Logic? flush,
+    super.name = 'ready_valid_tensor_tile_transpose',
+  }) : super(
+          definitionName: 'ReadyValidTensorTileTranspose_'
+              'R${upstream.data.rowCount}_C${upstream.data.columnCount}_'
+              '${upstream.data.format.configurationSignature}',
+        ) {
+    clk = addInput('clk', clk);
+    reset = addInput('reset', reset);
+    final localFlush = flush == null ? null : addInput('flush', flush);
+    final input = addPairInterface(upstream, PairRole.consumer,
+        uniquify: (original) => 'upstream_$original');
+    final output = addPairInterfaceFrom(
+      IrrevocableReadyValidInterface(downstream.data.clone()),
+      downstream,
+      PairRole.provider,
+      uniquify: (original) => 'downstream_$original',
+    );
+    final transpose = TensorTileTranspose<TLogic, TValue>(input.data);
+    if (!sameRohdPayloadShape(transpose.result, output.data,
+        allowRenamedClones: true)) {
+      throw ArgumentError('Tensor transpose interface schemas do not match.');
+    }
+    final transformed = ReadyValidInterface(output.data.clone());
+    transformed.valid <= input.valid;
+    input.ready <= transformed.ready;
+    transformed.data <= transpose.result;
+    ReadyValidRegisterSlice<InferenceTensorTile<TLogic, TValue>>(
+      clk: clk,
+      reset: reset,
+      upstream: transformed,
+      downstream: output,
+      flush: localFlush,
+      name: '${name}_storage',
+    );
+  }
+}
 
 /// Adds ready/valid transport to [TensorTileUntiler].
 ///

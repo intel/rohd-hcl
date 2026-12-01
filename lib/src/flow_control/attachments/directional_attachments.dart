@@ -9,6 +9,10 @@
 
 import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';
+import 'package:rohd_hcl/src/flow_control/credit/accounting/credit_counter.dart';
+import 'package:rohd_hcl/src/flow_control/credit/accounting/credit_same_cycle_policy.dart';
+import 'package:rohd_hcl/src/flow_control/credit/control/credit_admission_calculation.dart';
+import 'package:rohd_hcl/src/flow_control/credit/transport/credit_interface.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/transport/ready_valid_interface.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
@@ -219,5 +223,159 @@ class ReadyValidEgressAttachmentPolicy<LogicType extends Logic> {
     downstream.valid <= offerValid;
     downstream.data <= payload;
     return ReadyValidEgressAttachmentBinding(transfer: transfer);
+  }
+}
+
+/// Returned credited-ingress action mapping.
+@immutable
+class CreditIngressAttachmentBinding<LogicType extends Logic> {
+  /// Accepted input action.
+  final Logic accept;
+
+  /// Wrapper-owned payload.
+  final LogicType payload;
+
+  /// Protocol-overflow indication.
+  final Logic overflow;
+
+  /// Creates a typed credited ingress binding.
+  const CreditIngressAttachmentBinding({
+    required this.accept,
+    required this.payload,
+    required this.overflow,
+  });
+}
+
+/// Maps unbackpressured credited ingress onto explicit admission.
+@immutable
+class CreditIngressAttachmentPolicy<LogicType extends Logic> {
+  /// Advertised receiver capacity.
+  final int capacity;
+
+  /// Whether unspecified legacy contracts are accepted.
+  final bool allowUnspecifiedContract;
+
+  /// Static ingress behavior.
+  final DirectionalAttachmentCapabilities capabilities;
+
+  /// Creates a credited ingress policy.
+  CreditIngressAttachmentPolicy({
+    required this.capacity,
+    this.allowUnspecifiedContract = false,
+    bool supportsSameCycleReplacement = true,
+  }) : capabilities = DirectionalAttachmentCapabilities(
+          storageDepth: capacity,
+          addedLatency: 0,
+          requiresRetention: true,
+          supportsSameCycleReplacement: supportsSameCycleReplacement,
+          supportsSameCycleCreditReuse: supportsSameCycleReplacement,
+          requiresCreditContract: !allowUnspecifiedContract,
+          hasBackwardCombinationalDependency: false,
+        ) {
+    if (capacity < 1) {
+      throw ArgumentError.value(capacity, 'capacity', 'Must be positive.');
+    }
+  }
+
+  /// Validates provisioning and connects credited ingress actions.
+  CreditIngressAttachmentBinding<LogicType> attach({
+    required CreditInterface<LogicType> upstream,
+    required Logic canAccept,
+    required Logic slotReleased,
+    required Logic accept,
+    required LogicType payload,
+    required Logic overflow,
+    required String name,
+  }) {
+    if (!allowUnspecifiedContract && !upstream.contract.isSpecified) {
+      throw ArgumentError('$name requires a specified CreditContract.');
+    }
+    upstream.contract.requireConfiguration(
+      initialCredits: capacity,
+      maximumCredits: capacity,
+      context: name,
+    );
+    accept <= upstream.valid & canAccept;
+    payload <= upstream.data;
+    overflow <= upstream.valid & ~canAccept;
+    upstream.creditReturn <= slotReleased;
+    return CreditIngressAttachmentBinding(
+      accept: accept,
+      payload: payload,
+      overflow: overflow,
+    );
+  }
+}
+
+/// Returned credited-egress mapping and accounting status.
+@immutable
+class CreditEgressAttachmentBinding {
+  /// Emission action.
+  final Logic emit;
+
+  /// Credit accounting child Module.
+  final CreditCounter counter;
+
+  /// Creates a credited egress binding.
+  const CreditEgressAttachmentBinding({
+    required this.emit,
+    required this.counter,
+  });
+}
+
+/// Maps retained output onto credited egress with bounded accounting.
+@immutable
+class CreditEgressAttachmentPolicy<LogicType extends Logic> {
+  /// Resolved static egress contract.
+  final ResolvedCreditContract contract;
+
+  /// Static egress behavior.
+  DirectionalAttachmentCapabilities get capabilities =>
+      DirectionalAttachmentCapabilities(
+        storageDepth: 0,
+        addedLatency: 0,
+        requiresRetention: true,
+        supportsSameCycleReplacement: true,
+        supportsSameCycleCreditReuse:
+            contract.sameCyclePolicy == CreditSameCyclePolicy.atomicNet,
+        requiresCreditContract: true,
+        hasBackwardCombinationalDependency: true,
+      );
+
+  /// Creates a credited egress policy.
+  const CreditEgressAttachmentPolicy({required this.contract});
+
+  /// Connects a retained offer to [downstream] and constructs accounting.
+  CreditEgressAttachmentBinding attach({
+    required Logic clk,
+    required Logic reset,
+    required CreditInterface<LogicType> downstream,
+    required Logic offerValid,
+    required LogicType payload,
+    required Logic emit,
+    required String name,
+  }) {
+    final counter = CreditCounter(
+      clk: clk,
+      reset: reset,
+      debit: emit,
+      creditReturn: downstream.creditReturn,
+      maximumCredits: contract.maximumCredits,
+      initialCredits: contract.initialCredits,
+      sameCyclePolicy: contract.sameCyclePolicy,
+      name: '${name}_credit_counter',
+    );
+    final eligible = creditRequirementIsMet(
+      currentCredits: counter.count,
+      requirement: Const(1),
+      returnsThisCycle: downstream.creditReturn,
+      maximumCredits: contract.maximumCredits,
+      sameCyclePolicy: contract.sameCyclePolicy,
+      name: '${name}_eligible',
+    );
+    emit <= offerValid & eligible;
+    downstream.valid <= emit;
+    downstream.data <= payload;
+    return CreditEgressAttachmentBinding(emit: emit, counter: counter);
   }
 }
