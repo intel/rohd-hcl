@@ -7,8 +7,6 @@
 // 2026 September 22
 // Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
-import 'dart:math';
-
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
@@ -221,9 +219,6 @@ class ReadyValidCountedQueue<LogicType extends Logic> extends Module
               'D${dequeueCount.width}_${flush == null ? 'NoFlush' : 'Flush'}_'
               '${payloadShapesIdentity([upstream.data, downstream.data])}',
         ) {
-    if (capacity < 1) {
-      throw ArgumentError.value(capacity, 'capacity', 'Must be positive.');
-    }
     if (downstream.data.laneCount != laneCount ||
         downstream.data.lanes.elementWidth !=
             upstream.data.lanes.elementWidth ||
@@ -237,25 +232,6 @@ class ReadyValidCountedQueue<LogicType extends Logic> extends Module
                 ignoreConstantNames: true)))) {
       throw ArgumentError('Routed lane payloads must be compatible.');
     }
-    if (dequeueCount.width < upstream.data.countWidth) {
-      throw ArgumentError(
-          'dequeueCount must represent every offered lane count.');
-    }
-    if (this.almostFullThreshold < 0 ||
-        this.almostFullThreshold > capacity ||
-        this.almostEmptyThreshold < 0 ||
-        this.almostEmptyThreshold > capacity) {
-      throw ArgumentError(
-          'Queue thresholds must be between zero and capacity inclusive.');
-    }
-    if (bankingTopology != null) {
-      if (bankingTopology!.capacity != capacity ||
-          bankingTopology!.laneCount != laneCount) {
-        throw ArgumentError(
-            'Banking topology capacity and lane count must match the queue.');
-      }
-      bankingTopology!.requireCompatible();
-    }
     upstream.requireProviderComposableWith(ReadyValidContract.readyAndValid,
         consumerName: name);
     downstream.requireConsumerComposableWith(ReadyValidContract.irrevocable,
@@ -263,7 +239,7 @@ class ReadyValidCountedQueue<LogicType extends Logic> extends Module
 
     final localClk = addInput('clk', clk);
     final localReset = addInput('reset', reset);
-    final localFlush = flush == null ? Const(0) : addInput('flush', flush);
+    final localFlush = flush == null ? null : addInput('flush', flush);
     this.upstream = addPairInterface(
       upstream,
       PairRole.consumer,
@@ -280,350 +256,62 @@ class ReadyValidCountedQueue<LogicType extends Logic> extends Module
     final localDequeueCount =
         addInput('dequeueCount', dequeueCount, width: dequeueCount.width);
 
-    final occupancyWidth = max(1, (capacity + 1).log2Ceil);
-    final pointerWidth = max(1, capacity.log2Ceil);
-    final arithmeticWidth = [
-          occupancyWidth,
-          pointerWidth,
-          this.upstream.data.validCount.width,
-          localDequeueCount.width,
-        ].reduce(max) +
-        1;
-    addOutput('occupancy', width: occupancyWidth);
-    addOutput('availableCount', width: occupancyWidth);
-    addOutput('empty');
-    addOutput('full');
-    addOutput('almostFull');
-    addOutput('almostEmpty');
-    addOutput('acceptedEnqueueCount',
-        width: this.upstream.data.validCount.width);
-    addOutput('acceptedDequeueCount',
-        width: this.downstream.data.validCount.width);
-    addOutput('invalidEnqueueCount');
-    addOutput('invalidDequeueCount');
-
-    final readPointer =
-        Logic(name: '${name}_read_pointer', width: pointerWidth);
-    final writePointer =
-        Logic(name: '${name}_write_pointer', width: pointerWidth);
-    final offerLocked = Logic(name: '${name}_offer_locked');
-    final lockedOfferCount = Logic(
-      name: '${name}_locked_offer_count',
-      width: this.downstream.data.validCount.width,
+    final enqueue = Logic(name: '${name}_enqueue');
+    final dequeue = Logic(name: '${name}_dequeue');
+    final payload = this.upstream.data.cloneTyped(name: '${name}_enqueue_data');
+    final core = CountedQueue<LogicType>(
+      clk: localClk,
+      reset: localReset,
+      enqueue: enqueue,
+      enqueueData: payload,
+      dequeue: dequeue,
+      dequeueCount: localDequeueCount,
+      capacity: capacity,
+      almostFullThreshold: this.almostFullThreshold,
+      almostEmptyThreshold: this.almostEmptyThreshold,
+      bankingTopology: bankingTopology,
+      flush: localFlush,
+      name: '${name}_core',
     );
-    final slots = [
-      for (var slot = 0; slot < capacity; slot++)
-        this
-            .upstream
-            .data
-            .lanes
-            .arrayElements
-            .first
-            .cloneTyped(name: _slotName(name, slot, bankingTopology)),
-    ];
-    final current = occupancy.zeroExtend(arithmeticWidth);
-    final inputCount =
-        this.upstream.data.validCount.zeroExtend(arithmeticWidth);
-    final requestedDequeue = localDequeueCount.zeroExtend(arithmeticWidth);
-    final maximumBundle = min(laneCount, capacity);
-    final inputCountValid = inputCount.neq(0) &
-        inputCount.lte(Const(maximumBundle, width: arithmeticWidth));
-    final offeredWide = mux(
-      current.lte(Const(laneCount, width: arithmeticWidth)),
-      current,
-      Const(laneCount, width: arithmeticWidth),
+    ReadyValidIngressAttachmentPolicy<CompactedLanes<LogicType>>(
+      supportsSameCycleReplacement: true,
+      storageDepth: capacity,
+    ).attach(
+      upstream: this.upstream,
+      canAccept: core.canEnqueue,
+      accept: enqueue,
+      payload: payload,
     );
-    final currentOutputCount = offeredWide.getRange(
-      0,
-      this.downstream.data.validCount.width,
-    );
-    final outputCount = mux(offerLocked, lockedOfferCount, currentOutputCount);
-    final outputCountWide = outputCount.zeroExtend(arithmeticWidth);
-
-    this.downstream.valid <= occupancy.neq(0) & ~localFlush & ~localReset;
-    this.downstream.data.validCount <= outputCount;
-    this.downstream.data.consumedMask <=
-        [
-          for (var lane = 0; lane < laneCount; lane++)
-            Const(lane, width: arithmeticWidth).lt(outputCountWide),
-        ].reversed.toList(growable: false).concat();
-    final visibleLaneData = bankingTopology == null
-        ? [
-            for (var lane = 0; lane < laneCount; lane++)
-              _flatReadLane(
-                slots: slots,
-                readPointer: readPointer,
-                lane: lane,
-                capacity: capacity,
-              ),
-          ]
-        : _bankedReadLanes(
-            slots: slots,
-            readPointer: readPointer,
-            laneCount: laneCount,
-            topology: bankingTopology!,
-          );
+    // The boundary may be a packed bridge of the stored lane schema, so the
+    // head is carried to it field by field.
+    final head = this.downstream.data.cloneTyped(name: '${name}_head');
     for (var lane = 0; lane < laneCount; lane++) {
-      this.downstream.data.lanes.arrayElements[lane] <=
-          mux(
-            Const(lane, width: arithmeticWidth).lt(outputCountWide),
-            visibleLaneData[lane],
-            Const(0, width: visibleLaneData[lane].width),
-          );
+      head.lanes.arrayElements[lane] <= core.head.lanes.arrayElements[lane];
     }
-
-    final outputAccepted = this.downstream.accepted;
-    final dequeueCountValid =
-        requestedDequeue.neq(0) & requestedDequeue.lte(outputCountWide);
-    final clampedDequeue = mux(
-      requestedDequeue.eq(0),
-      Const(1, width: arithmeticWidth),
-      mux(
-        requestedDequeue.lte(outputCountWide),
-        requestedDequeue,
-        outputCountWide,
-      ),
+    head.validCount <= core.head.validCount;
+    head.consumedMask <= core.head.consumedMask;
+    ReadyValidEgressAttachmentPolicy<CompactedLanes<LogicType>>().attach(
+      downstream: this.downstream,
+      offerValid: core.headValid,
+      payload: head,
+      transfer: dequeue,
     );
-    final consumedCount = mux(
-      outputAccepted,
-      clampedDequeue,
-      Const(0, width: arithmeticWidth),
-    );
-    final availableAfterDequeue =
-        Const(capacity, width: arithmeticWidth) - current + consumedCount;
-    this.upstream.ready <=
-        ~localFlush &
-            ~localReset &
-            mux(
-              inputCountValid,
-              inputCount.lte(availableAfterDequeue),
-              Const(1),
-            );
-    final inputAccepted = this.upstream.accepted;
-    final enqueuedCount = mux(
-      inputAccepted & inputCountValid,
-      inputCount,
-      Const(0, width: arithmeticWidth),
-    );
-    final nextOccupancy = current - consumedCount + enqueuedCount;
 
-    acceptedEnqueueCount <=
-        enqueuedCount.getRange(
-          0,
-          acceptedEnqueueCount.width,
-        );
-    acceptedDequeueCount <=
-        consumedCount.getRange(
-          0,
-          acceptedDequeueCount.width,
-        );
-    invalidEnqueueCount <= inputAccepted & ~inputCountValid;
-    invalidDequeueCount <= outputAccepted & ~dequeueCountValid;
-    availableCount <= Const(capacity, width: occupancyWidth) - occupancy;
-    empty <= occupancy.eq(0);
-    full <= occupancy.eq(capacity);
-    almostFull <=
-        ~occupancy.lt(Const(this.almostFullThreshold, width: occupancyWidth));
-    almostEmpty <=
-        occupancy.lte(Const(this.almostEmptyThreshold, width: occupancyWidth));
-
-    final storageReset =
-        (localReset | localFlush).named('${name}_storage_reset');
-    final bankWriteEnables = <Logic>[];
-    final bankWriteRows = <Logic>[];
-    final bankWriteData = <Logic>[];
-    if (bankingTopology != null) {
-      final topology = bankingTopology!;
-      final rowWidth = max(
-        1,
-        [
-          for (var bank = 0; bank < topology.bankCount; bank++)
-            topology.layout.bankDepth(bank),
-        ].reduce(max).log2Ceil,
-      );
-      for (var bank = 0; bank < topology.bankCount; bank++) {
-        Logic enable = Const(0);
-        Logic row = Const(0, width: rowWidth);
-        Logic data = this.upstream.data.lanes.arrayElements.first;
-        for (var base = 0; base < capacity; base++) {
-          for (var lane = 0; lane < topology.maximumTransferCount; lane++) {
-            final slot = (base + lane) % capacity;
-            final coordinate = topology.layout.coordinateOf(slot);
-            if (coordinate.bank != bank) {
-              continue;
-            }
-            final selected = inputAccepted &
-                inputCountValid &
-                Const(lane, width: arithmeticWidth).lt(inputCount) &
-                writePointer.eq(base);
-            enable = enable | selected;
-            row = mux(
-              selected,
-              Const(coordinate.row, width: rowWidth),
-              row,
-            );
-            data = mux(
-              selected,
-              this.upstream.data.lanes.arrayElements[lane],
-              data,
-            );
-          }
-        }
-        bankWriteEnables.add(enable);
-        bankWriteRows.add(row);
-        bankWriteData.add(data);
-      }
+    for (final status in [
+      core.occupancy,
+      core.availableCount,
+      core.empty,
+      core.full,
+      core.almostFull,
+      core.almostEmpty,
+      core.acceptedEnqueueCount,
+      core.acceptedDequeueCount,
+      core.invalidEnqueueCount,
+      core.invalidDequeueCount,
+    ]) {
+      addOutput(status.name, width: status.width) <= status;
     }
-    Sequential(localClk, reset: storageReset, resetValues: {
-      occupancy: 0,
-      readPointer: 0,
-      writePointer: 0,
-      offerLocked: 0,
-      lockedOfferCount: 0,
-      for (final slot in slots) slot: 0,
-    }, [
-      occupancy < nextOccupancy.getRange(0, occupancyWidth),
-      If(~offerLocked & this.downstream.stalled, then: [
-        offerLocked < 1,
-        lockedOfferCount < currentOutputCount,
-      ]),
-      If(outputAccepted, then: [
-        offerLocked < 0,
-      ]),
-      readPointer <
-          _advancePointer(
-            readPointer,
-            consumedCount,
-            capacity,
-            pointerWidth,
-          ),
-      writePointer <
-          _advancePointer(
-            writePointer,
-            enqueuedCount,
-            capacity,
-            pointerWidth,
-          ),
-      if (bankingTopology == null)
-        for (var lane = 0; lane < laneCount; lane++)
-          for (var slot = 0; slot < capacity; slot++)
-            If(
-              inputAccepted &
-                  inputCountValid &
-                  Const(lane, width: arithmeticWidth).lt(inputCount) &
-                  _laneTargetsSlot(
-                    pointer: writePointer,
-                    lane: lane,
-                    slot: slot,
-                    capacity: capacity,
-                  ),
-              then: [
-                slots[slot] < this.upstream.data.lanes.arrayElements[lane],
-              ],
-            )
-      else
-        for (var bank = 0; bank < bankingTopology!.bankCount; bank++)
-          for (final slot in bankingTopology!.layout.indicesInBank(bank))
-            If(
-              bankWriteEnables[bank] &
-                  bankWriteRows[bank]
-                      .eq(bankingTopology!.layout.coordinateOf(slot).row),
-              then: [
-                slots[slot] < bankWriteData[bank],
-              ],
-            ),
-    ]);
   }
-
-  static String _slotName(
-    String moduleName,
-    int slot,
-    CountedQueueBankingTopology? topology,
-  ) {
-    if (topology == null) {
-      return '${moduleName}_slot_$slot';
-    }
-    final coordinate = topology.layout.coordinateOf(slot);
-    return '${moduleName}_bank_${coordinate.bank}_row_${coordinate.row}';
-  }
-
-  static Logic _flatReadLane({
-    required List<Logic> slots,
-    required Logic readPointer,
-    required int lane,
-    required int capacity,
-  }) {
-    var selected = slots.first;
-    for (var base = capacity - 1; base >= 0; base--) {
-      selected = mux(
-        readPointer.eq(base),
-        slots[(base + lane) % capacity],
-        selected,
-      );
-    }
-    return selected;
-  }
-
-  static List<Logic> _bankedReadLanes({
-    required List<Logic> slots,
-    required Logic readPointer,
-    required int laneCount,
-    required CountedQueueBankingTopology topology,
-  }) {
-    final bankReadData = <Logic>[];
-    for (var bank = 0; bank < topology.bankCount; bank++) {
-      var selected = slots[topology.layout.indicesInBank(bank).first];
-      for (var base = topology.capacity - 1; base >= 0; base--) {
-        for (var lane = 0; lane < topology.maximumTransferCount; lane++) {
-          final slot = (base + lane) % topology.capacity;
-          if (topology.layout.coordinateOf(slot).bank == bank) {
-            selected = mux(readPointer.eq(base), slots[slot], selected);
-          }
-        }
-      }
-      bankReadData.add(selected);
-    }
-
-    return [
-      for (var lane = 0; lane < laneCount; lane++)
-        () {
-          var selected = bankReadData.first;
-          for (var base = topology.capacity - 1; base >= 0; base--) {
-            final slot = (base + lane) % topology.capacity;
-            final bank = topology.layout.coordinateOf(slot).bank;
-            selected = mux(readPointer.eq(base), bankReadData[bank], selected);
-          }
-          return selected;
-        }(),
-    ];
-  }
-
-  static Logic _advancePointer(
-    Logic pointer,
-    Logic count,
-    int capacity,
-    int pointerWidth,
-  ) {
-    final width = max(pointer.width, count.width) + 1;
-    final sum = pointer.zeroExtend(width) + count.zeroExtend(width);
-    final wrapped = mux(
-      sum.gte(Const(capacity, width: width)),
-      sum - Const(capacity, width: width),
-      sum,
-    );
-    return wrapped.getRange(0, pointerWidth);
-  }
-
-  static Logic _laneTargetsSlot({
-    required Logic pointer,
-    required int lane,
-    required int slot,
-    required int capacity,
-  }) =>
-      [
-        for (var base = 0; base < capacity; base++)
-          pointer.eq(base) & Const((base + lane) % capacity == slot),
-      ].rconcat().or();
 }
 
 /// Creates the portable register-backed counted wide-queue functor.
