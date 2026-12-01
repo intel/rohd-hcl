@@ -384,6 +384,9 @@ ReadyValidStorageQueueFunctor<LogicType>
 /// than a backing architecture. The [storageImplementation] constructor
 /// argument is a late-bound implementation seam whose default is portable
 /// registered RTL.
+///
+/// The queue mechanism is the protocol-neutral [StorageQueue] core, to which
+/// this module attaches its ready/valid boundaries.
 /// {@category Memory}
 class ReadyValidStorageQueue<LogicType extends Logic> extends Module
     implements ReadyValidStorageStatus {
@@ -461,12 +464,6 @@ class ReadyValidStorageQueue<LogicType extends Logic> extends Module
       int? almostEmptyThreshold,
       Logic? flush,
       String name = 'ready_valid_storage_queue'}) {
-    if (storageDepth < 1 ||
-        requestedStorageLatency < 1 ||
-        outputBufferDepth < 0) {
-      throw ArgumentError('storageDepth and requestedStorageLatency must be '
-          'positive; outputBufferDepth must not be negative.');
-    }
     final selectedStorage = storageImplementation ??
         readyValidPortableStorageQueueImplementation<LogicType>();
     final storageBinding = selectedStorage.resolve(
@@ -519,12 +516,6 @@ class ReadyValidStorageQueue<LogicType extends Logic> extends Module
             storageBinding.contract.capacity + outputBufferDepth,
         almostEmptyThreshold = almostEmptyThreshold ?? 0,
         super(definitionName: definitionName, name: name) {
-    if (this.almostFullThreshold < 0 ||
-        this.almostFullThreshold > capacity ||
-        this.almostEmptyThreshold < 0 ||
-        this.almostEmptyThreshold > capacity) {
-      throw ArgumentError('Watermarks must be within the total capacity.');
-    }
     if (!rohdPayloadsCompatible([upstream.data, downstream.data],
         ignoreConstantNames: true)) {
       throw ArgumentError(
@@ -537,9 +528,8 @@ class ReadyValidStorageQueue<LogicType extends Logic> extends Module
 
     final localClk = addInput('clk', clk);
     final localReset = addInput('reset', reset);
-    this.flush = flush == null ? Const(0) : addInput('flush', flush);
-    final storageReset =
-        (localReset | this.flush).named('${name}_storage_reset');
+    final localFlush = flush == null ? null : addInput('flush', flush);
+    this.flush = localFlush ?? Const(0);
     this.upstream = addPairInterface(upstream, PairRole.consumer,
         uniquify: (original) => 'upstream_$original');
     this.downstream = addPairInterfaceFrom(
@@ -549,59 +539,45 @@ class ReadyValidStorageQueue<LogicType extends Logic> extends Module
       PairRole.provider,
       uniquify: (original) => 'downstream_$original',
     );
-    final countWidth = max(1, (capacity + 1).log2Ceil);
-    addOutput('occupancy', width: countWidth);
-    addOutput('empty');
-    addOutput('full');
-    addOutput('almostFull');
-    addOutput('almostEmpty');
 
-    final storageInput =
-        ReadyAndValidInterface<LogicType>(this.upstream.data.cloneTyped());
-    final storageOutput =
-        ReadyAndValidInterface<LogicType>(this.upstream.data.cloneTyped());
-    storageBinding.instantiate(
-        clk: localClk,
-        reset: localReset,
-        flush: this.flush,
-        upstream: storageInput,
-        downstream: storageOutput,
-        name: '${name}_storage');
-    storageInput.valid <= this.upstream.valid & ~this.flush;
-    storageInput.data <= this.upstream.data;
-    this.upstream.ready <= storageInput.ready & ~this.flush;
+    final enqueue = Logic(name: '${name}_enqueue');
+    final payload = this.upstream.data.cloneTyped(name: '${name}_enqueue_data');
+    final core = StorageQueue<LogicType>.fromBinding(
+      clk: localClk,
+      reset: localReset,
+      enqueue: enqueue,
+      enqueueData: payload,
+      dequeue: this.downstream.ready,
+      storageBinding: storageBinding,
+      outputBufferDepth: outputBufferDepth,
+      almostFullThreshold: this.almostFullThreshold,
+      almostEmptyThreshold: this.almostEmptyThreshold,
+      flush: localFlush,
+      name: '${name}_core',
+    );
+    // Whether a dequeue admits a replacement depends on the bound storage.
+    ReadyValidIngressAttachmentPolicy<LogicType>(
+      supportsSameCycleReplacement: false,
+      storageDepth: capacity,
+    ).attach(
+      upstream: this.upstream,
+      canAccept: core.canEnqueue,
+      accept: enqueue,
+      payload: payload,
+    );
+    // The core's output stages take the boundary's ready itself: gating it
+    // with the offer would hide a known ready behind an unknown offer.
+    this.downstream.valid <= core.headValid;
+    this.downstream.data <= core.head;
 
-    if (outputBufferDepth == 0) {
-      this.downstream.valid <= storageOutput.valid;
-      this.downstream.data <= storageOutput.data;
-      storageOutput.ready <= this.downstream.ready;
-    } else {
-      ReadyValidElasticPipeline<LogicType>(
-          clk: localClk,
-          reset: storageReset,
-          upstream: storageOutput,
-          downstream: this.downstream,
-          depth: outputBufferDepth,
-          name: '${name}_front_buffer');
+    for (final status in [
+      core.occupancy,
+      core.empty,
+      core.full,
+      core.almostFull,
+      core.almostEmpty,
+    ]) {
+      addOutput(status.name, width: status.width) <= status;
     }
-
-    final inputAccepted = this.upstream.accepted;
-    final outputAccepted = this.downstream.accepted;
-    final inputOnlyAccepted =
-        (inputAccepted & ~outputAccepted).named('${name}_input_only_accepted');
-    final outputOnlyAccepted =
-        (~inputAccepted & outputAccepted).named('${name}_output_only_accepted');
-    empty <= occupancy.eq(0);
-    full <= occupancy.eq(capacity);
-    almostFull <=
-        occupancy.gte(Const(this.almostFullThreshold, width: countWidth));
-    almostEmpty <=
-        occupancy.lte(Const(this.almostEmptyThreshold, width: countWidth));
-    Sequential(localClk, reset: storageReset, resetValues: {
-      occupancy: 0
-    }, [
-      If(inputOnlyAccepted, then: [occupancy < occupancy + 1]),
-      If(outputOnlyAccepted, then: [occupancy < occupancy - 1]),
-    ]);
   }
 }
