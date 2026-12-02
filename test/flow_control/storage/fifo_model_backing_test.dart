@@ -1012,6 +1012,8 @@ int sc_main(int, char**) {
       generateOccupancy: true,
       memoryConfiguration:
           const MemoryConfiguration(backing: MemoryBacking.model),
+      // The hierarchy path translates structural control only.
+      behavioralControl: false,
     );
     await fifo.build();
     final hierarchy = generateModelSystemCHierarchy(

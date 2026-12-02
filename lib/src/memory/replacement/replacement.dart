@@ -6,4 +6,5 @@ export 'replacement_policy_model.dart';
 export 'replacement_policy_model_systemc.dart';
 export 'replacement_reservations.dart';
 export 'round_robin_replacement.dart';
+export 'tree_pseudo_lru.dart';
 export 'tree_pseudo_lru_replacement.dart';

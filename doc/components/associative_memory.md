@@ -139,6 +139,7 @@ Maturity](behavioral_models.md#api-maturity).
 | --- | --- | --- |
 | Recognize a small set of outstanding IDs | `ParallelAssociativeMemory` | Allocate indices and keep any payload separately |
 | Keep a few blocks with one lookup and one fill | `Cache` | Fetch misses and handle eviction handshakes |
+| Track keyed entries that are dropped or recycled without stalling | `InvalidatingAssociativeCache` | Decide when to remove entries; observe `fillEvicts` if replacing a live entry matters |
 | Share a cache between two requesters | `MultiPortCache` | Retry unaccepted fills and consume buffered evictions |
 | Access a one-cycle SRAM with transactions | `SerializedCache` | Service misses and consume responses and evictions |
 | Arbitrate tag and data resources | `FixedPriorityCacheScheduler` | Supply resource availability and track multi-cycle reservations |
@@ -216,6 +217,39 @@ final cache = Cache<Logic>.fullyAssociative(
   entryCount: 4,
 );
 ```
+
+### Fully associative with invalidation: no eviction handshake
+
+`InvalidatingAssociativeCache` is a fully associative alternative for lookup
+tables and outstanding-request trackers. It replaces entries silently instead
+of offering evictions, and it removes entries by key:
+
+- A lookup with `lookupInvalidate` removes its matching entry at the next
+  edge, for example when a response retires a pending request.
+- A fill with `fillValid` low removes a matching entry; with it high, the fill
+  updates a matching entry or allocates one.
+- Allocation uses invalid entries first, including one being removed by the
+  same cycle's lookup, before asking the replacement policy for a victim.
+  `fillEvicts` reports when a live entry is replaced, and `fillIndex` reports
+  the entry written or removed.
+- If a fill writes the entry that the lookup removes, the fill wins.
+
+```dart
+final tracker = InvalidatingAssociativeCache(
+  clk: clk, reset: reset,
+  lookupEnable: responseValid, lookupKey: responseId,
+  lookupInvalidate: responseAccepted,
+  fillEnable: missForwarded, fillValid: missForwarded,
+  fillKey: requestId, fillData: requestAddress,
+  ways: 8,
+);
+```
+
+Tags use `AssociativeInvalidateMemory` and data a combinational-read register
+file, so a model-backed `memoryConfiguration` or `MemoryConfigurationScope`
+simulates both in Dart. Unless `replacement` is given, model backing also
+selects the software tree pseudo-LRU, and other backings select the RTL one.
+The model-backed form is simulation-only.
 
 ### Using the cache
 
@@ -1331,6 +1365,22 @@ supports them as described above.
 The indexed side read exposes the stored key and validity, not associated
 payload data. An eviction controller must also retrieve that data before
 committing its replacement.
+
+### Tree pseudo-LRU in software
+
+`TreePseudoLru` is the integer form of the same recursive tree. A node covering
+entries `[start, end)` splits at the midpoint, with children `2 * node + 1`
+and `2 * node + 2`. `touch(state, index)` walks one root-to-leaf path, setting
+each node's bit when the index is in its left half. `select(state, candidates)`
+descends the same path, testing each half of the candidate mask for any
+candidate: a set bit prefers the right half when it has one, and a clear bit
+prefers the left half when it has one. Both take time proportional to the tree
+depth and produce the same state and selections as `TreePseudoLruReplacement`.
+
+`ReplacementPolicyModel` uses this formulation, and an equivalent integer form
+of round robin, whenever its state and inputs are known and entries fit in a
+native integer mask (63 bits on the VM, 31 on the web). Unknown values, or
+larger policies, use four-state evaluation with the same results.
 
 ## Matching and Selection Without Storage
 

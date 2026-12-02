@@ -407,6 +407,76 @@ int sc_main(int, char**) {
     }
   });
 
+  // Mostly known random traffic exercises the integer evaluation at sizes up
+  // to the native mask limit and the four-state fallback above it. Brief
+  // unknown inputs force fallback, then reset restores known state.
+  for (final (kind, count) in [
+    (ReplacementPolicyModelKind.treePseudoLru, 2),
+    (ReplacementPolicyModelKind.treePseudoLru, 8),
+    (ReplacementPolicyModelKind.treePseudoLru, 32),
+    (ReplacementPolicyModelKind.treePseudoLru, 64),
+    (ReplacementPolicyModelKind.roundRobin, 5),
+    (ReplacementPolicyModelKind.roundRobin, 32),
+    (ReplacementPolicyModelKind.roundRobin, 64),
+  ]) {
+    test('$kind $count known-value software matches RTL', () async {
+      final rtl = _Harness(count, kind, software: false);
+      final software = _Harness(count, kind, software: true);
+      await rtl.build();
+      await software.build();
+      final random = Random(77 + count);
+      final widths = {
+        for (final port in rtl.inputs.values) port.name: port.width
+      };
+      final outputNames = rtl.outputs.keys.toList();
+      LogicValue mask() => switch (random.nextInt(4)) {
+            0 => LogicValue.filled(count, LogicValue.one),
+            1 => LogicValue.filled(count, LogicValue.zero),
+            _ => LogicValue.of([
+                for (var b = 0; b < count; b++)
+                  LogicValue.ofBool(random.nextInt(4) == 0)
+              ]),
+          };
+      var checks = 0;
+      for (var cycle = 0; cycle < 400; cycle++) {
+        final inputs = <String, LogicValue>{
+          for (final port in widths.entries)
+            if (port.key != 'clk' && port.key != 'reset')
+              port.key: port.key.endsWith('Mask')
+                  ? mask()
+                  : LogicValue.ofInt(
+                      random.nextInt(1 << port.value), port.value),
+          'reset': LogicValue.ofBool(cycle % 97 == 0 || cycle % 97 == 60),
+        };
+        if (cycle % 97 >= 50 && cycle % 97 < 55) {
+          final names = inputs.keys.where((name) => name != 'reset').toList();
+          final name = names[random.nextInt(names.length)];
+          inputs[name] = LogicValue.filled(inputs[name]!.width, LogicValue.x);
+        }
+        for (var phase = 0; phase < 2; phase++) {
+          final step = {...inputs, 'clk': LogicValue.ofInt(phase, 1)};
+          final time = cycle * 8 + phase * 4 + 1;
+          Simulator.registerAction(time, () {
+            for (final input in step.entries) {
+              rtl.input(input.key).put(input.value);
+              software.input(input.key).put(input.value);
+            }
+          });
+          Simulator.registerAction(time + 1, () {
+            for (final name in outputNames) {
+              expect(software.output(name).value, rtl.output(name).value,
+                  reason: '$kind/$count cycle=$cycle phase=$phase '
+                      'output=$name');
+            }
+            checks++;
+          });
+        }
+      }
+      await Simulator.run();
+      expect(checks, 800);
+    });
+  }
+
   for (final (kind, count) in [
     (ReplacementPolicyModelKind.roundRobin, 1),
     (ReplacementPolicyModelKind.roundRobin, 3),

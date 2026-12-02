@@ -30,6 +30,15 @@ String _fifoDefinitionName(int depth, int width,
       '${behavioralControl ? '_BehavioralControl' : ''}';
 }
 
+/// Whether the resolved FIFO payload storage is the built-in register-file
+/// model.
+bool _usesBuiltInModel(MemoryConfiguration? configuration,
+        RegisterFileFunctor? implementation) =>
+    identical(
+        resolveRegisterFileImplementation(
+            configuration: configuration, implementation: implementation),
+        registerFileModelFunctor);
+
 /// A module [Fifo] implementing a simple FIFO (First In, First Out) buffer.
 ///
 /// Supports a bypass if [Fifo] is empty and written & read at the same time.
@@ -183,8 +192,10 @@ class Fifo<LogicType extends Logic> extends Module
 
   /// Whether FIFO control is simulated in Dart instead of structural logic.
   ///
-  /// Requires the built-in register-file model. The resulting FIFO is
-  /// simulation-only and its portable backends have additional limitations.
+  /// Defaults to `true` when the built-in register-file model backs the
+  /// payload and `false` otherwise. Requires the built-in register-file
+  /// model. The resulting FIFO is simulation-only and its portable backends
+  /// have additional limitations.
   final bool behavioralControl;
 
   /// Push signal.
@@ -222,7 +233,9 @@ class Fifo<LogicType extends Logic> extends Module
   /// [storageImplementation] can select simulation-only software storage.
   /// Alternatively, [memoryConfiguration] selects the backing using the
   /// shared memory policy. It cannot be combined with [storageImplementation].
-  /// Set [behavioralControl] to model the control in Dart as well as payload.
+  /// [behavioralControl] models the control in Dart as well as the payload.
+  /// It defaults to `true` with the built-in register-file model; pass
+  /// `false` to keep structural control around model-backed storage.
   Fifo(Logic clk, Logic reset,
       {required Logic writeEnable,
       required LogicType writeData,
@@ -231,7 +244,7 @@ class Fifo<LogicType extends Logic> extends Module
       this.generateError = false,
       this.generateOccupancy = false,
       this.generateBypass = false,
-      this.behavioralControl = false,
+      bool? behavioralControl,
       super.name = 'fifo',
       super.reserveName,
       super.reserveDefinitionName,
@@ -242,6 +255,8 @@ class Fifo<LogicType extends Logic> extends Module
       : storageImplementation = resolveRegisterFileImplementation(
             configuration: memoryConfiguration,
             implementation: storageImplementation),
+        behavioralControl = behavioralControl ??
+            _usesBuiltInModel(memoryConfiguration, storageImplementation),
         dataWidth = writeData.width,
         _addrWidth = widthFor(depth),
         super(
@@ -252,7 +267,9 @@ class Fifo<LogicType extends Logic> extends Module
                     resolveRegisterFileImplementation(
                         configuration: memoryConfiguration,
                         implementation: storageImplementation),
-                    behavioralControl)) {
+                    behavioralControl ??
+                        _usesBuiltInModel(
+                            memoryConfiguration, storageImplementation))) {
     if (depth <= 0) {
       throw RohdHclException('Depth must be at least 1.');
     }

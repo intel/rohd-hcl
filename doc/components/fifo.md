@@ -24,15 +24,17 @@ available; do not specify both. With neither, the original flop backing is
 unchanged unless a flop or model `MemoryConfigurationScope` is active (see
 [scoped defaults](behavioral_models.md#explicit-selection-versus-scoped-defaults)).
 Initial values, including dynamic reset inputs, retain their FIFO semantics.
-By default, pointers and control remain hardware logic. This option is
-simulation-only; omit it for the default synthesizable implementation.
+This option is simulation-only; omit it for the default synthesizable
+implementation.
 
-To simulate synchronous FIFO control as well as payload in Dart, opt in with
-`behavioralControl: true` and select the built-in register-file model. The
-model computes pointer updates, status, error, bypass and read-data selection
-in software; known pointers have integer caches and unknown values retain
-four-state handling. The normal structural-control implementation remains the
-default. Snapshots can be exchanged between the two implementations.
+When the built-in register-file model backs the payload, a synchronous FIFO
+also simulates its control in Dart by default. The model computes pointer
+updates, status, error, bypass and read-data selection in software; known
+pointers have integer caches and unknown values retain four-state handling.
+Pass `behavioralControl: false` to keep structural pointers and control around
+the model-backed payload. Other storage choices always use structural control,
+and `behavioralControl: true` with them is rejected. Snapshots can be exchanged
+between the two control implementations.
 
 ```dart
 final fifo = Fifo<Logic>(clk, reset,
@@ -40,8 +42,7 @@ final fifo = Fifo<Logic>(clk, reset,
     writeData: writeData,
     readEnable: readEnable,
     depth: 8,
-    memoryConfiguration: const MemoryConfiguration(backing: MemoryBacking.model),
-    behavioralControl: true);
+    memoryConfiguration: const MemoryConfiguration(backing: MemoryBacking.model));
 ```
 
 These FIFOs require combinational payload reads. A synchronous SRAM selected
@@ -52,8 +53,9 @@ through `storageImplementation`, subject to its reset and interface contract.
 For SystemC simulation, `generateModelSystemCHierarchy` can generate the
 FIFO's structural control while substituting its `MemoryModel` payload leaf.
 A two-state regression exercises reset, enqueue, dequeue, occupancy and bypass.
-That hierarchy path cannot translate `behavioralControl: true` and rejects it
-instead of emitting undriven control. A behavioral-control FIFO can use the
+That hierarchy path cannot translate behavioral control and rejects it instead
+of emitting undriven control, so construct such FIFOs with
+`behavioralControl: false`. A behavioral-control FIFO can use the
 standalone SystemC adapter subject to the restrictions below. Normal Verilog
 generation uses the standalone behavioral adapter for supported configurations
 and rejects unsupported configurations instead of emitting incomplete RTL.

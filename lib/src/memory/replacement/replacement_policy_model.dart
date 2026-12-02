@@ -11,6 +11,7 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 import 'package:rohd_hcl/src/memory/replacement/replacement_policy.dart';
 import 'package:rohd_hcl/src/memory/replacement/replacement_policy_model_systemc.dart';
+import 'package:rohd_hcl/src/memory/replacement/tree_pseudo_lru.dart';
 import 'package:rohd_hcl/src/memory/state/state_transactions.dart';
 import 'package:rohd_hcl/src/memory/state/stored_value.dart';
 
@@ -43,6 +44,13 @@ typedef _Evaluation = ({
   LogicValue invalidCommit,
   List<_Allocation> allocations,
 });
+typedef _FastAllocation = ({bool valid, int index, bool evict});
+typedef _FastEvaluation = ({
+  int nextState,
+  bool invalidAccess,
+  bool invalidCommit,
+  List<_FastAllocation> allocations,
+});
 
 /// Detached state for a behavioral replacement policy.
 class ReplacementPolicyModelImage {
@@ -59,6 +67,11 @@ class ReplacementPolicyModelImage {
 /// Allocation results are combinational. Accesses, deferred commits, and
 /// committed allocations update state at the rising edge, in that order.
 /// State starts unknown and is synchronously cleared by reset, as in RTL.
+///
+/// When the state and every input are known and masks fit in a native
+/// integer, the policy is evaluated with integer operations, using
+/// [TreePseudoLru] for tree pseudo-LRU. Otherwise it falls back to four-state
+/// evaluation with identical results.
 class ReplacementPolicyModel extends ReplacementPolicy
     with
         SystemVerilog
@@ -95,6 +108,22 @@ class ReplacementPolicyModel extends ReplacementPolicy
   late LogicValue _state;
   late final void Function() _refresh;
 
+  /// [_state] as an integer when it is known and fits a native mask.
+  int? _stateBits;
+
+  /// Whether masks and state fit native integers.
+  late final bool _fastCapable = entryCount <= TreePseudoLru.nativeMaskBits;
+
+  late final TreePseudoLru? _tree =
+      kind == ReplacementPolicyModelKind.treePseudoLru && _fastCapable
+          ? TreePseudoLru(entryCount)
+          : null;
+
+  void _setState(LogicValue state) {
+    _state = state;
+    _stateBits = _fastCapable && state.isValid ? state.toInt() : null;
+  }
+
   /// Creates a software implementation of the replacement port protocol.
   ReplacementPolicyModel({
     required super.clk,
@@ -127,10 +156,88 @@ class ReplacementPolicyModel extends ReplacementPolicy
         : entryCount == 1
             ? 1
             : entryCount - 1;
-    _state = LogicValue.filled(stateWidth, LogicValue.x);
+    _setState(LogicValue.filled(stateWidth, LogicValue.x));
 
     LogicValue value(Logic signal, {required bool previous}) =>
         previous ? signal.previousValue! : signal.value;
+
+    _FastEvaluation? evaluateFast({required bool previous}) {
+      var pending = _stateBits;
+      if (pending == null) {
+        return null;
+      }
+      int? known(Logic signal) {
+        final current = value(signal, previous: previous);
+        return current.isValid ? current.toInt() : null;
+      }
+
+      final valid = known(validMask);
+      final eligible = known(eligibleMask);
+      if (valid == null || eligible == null) {
+        return null;
+      }
+      var invalidHit = false;
+      var badCommit = false;
+      for (final access in localAccesses) {
+        final enable = known(access.en);
+        final index = known(access.index);
+        if (enable == null || index == null) {
+          return null;
+        }
+        if (enable == 1) {
+          if (index < entryCount) {
+            pending = _onAccessBits(pending!, index);
+          } else {
+            invalidHit = true;
+          }
+        }
+      }
+      for (final commit in localCommits) {
+        final enable = known(commit.en);
+        final index = known(commit.index);
+        if (enable == null || index == null) {
+          return null;
+        }
+        if (enable == 1) {
+          if (index < entryCount) {
+            pending = _onAllocationBits(pending!, index);
+          } else {
+            badCommit = true;
+          }
+        }
+      }
+      var reserved = 0;
+      final results = <_FastAllocation>[];
+      for (final allocation in localAllocations) {
+        final enable = known(allocation.en);
+        final commit = known(allocation.commit);
+        if (enable == null || commit == null) {
+          return null;
+        }
+        final available = eligible & ~reserved;
+        final unused = available & ~valid;
+        final choice = _selectBits(pending!, unused != 0 ? unused : available);
+        final granted = enable == 1 && choice != null;
+        badCommit |= commit == 1 && !granted;
+        results.add((
+          valid: granted,
+          index: granted ? choice : 0,
+          evict: granted && (valid >> choice) & 1 == 1,
+        ));
+        if (granted) {
+          reserved |= 1 << choice;
+          if (commit == 1) {
+            pending = _onAllocationBits(pending, choice);
+          }
+        }
+      }
+      return (
+        nextState: pending!,
+        invalidAccess: invalidHit,
+        invalidCommit: badCommit,
+        allocations: results,
+      );
+    }
 
     _Evaluation evaluate({required bool previous}) {
       var pending = _state;
@@ -192,15 +299,35 @@ class ReplacementPolicyModel extends ReplacementPolicy
       );
     }
 
+    final driven = <Logic, LogicValue>{};
+    void drive(Logic port, LogicValue value) {
+      if (driven[port] != value) {
+        driven[port] = value;
+        port.put(value);
+      }
+    }
+
     void refresh() {
+      final fast = evaluateFast(previous: false);
+      if (fast != null) {
+        drive(invalidAccess, LogicValue.ofBool(fast.invalidAccess));
+        drive(invalidCommit, LogicValue.ofBool(fast.invalidCommit));
+        for (final (index, port) in localAllocations.indexed) {
+          final choice = fast.allocations[index];
+          drive(port.valid, LogicValue.ofBool(choice.valid));
+          drive(port.index, LogicValue.ofInt(choice.index, indexWidth));
+          drive(port.evict, LogicValue.ofBool(choice.evict));
+        }
+        return;
+      }
       final result = evaluate(previous: false);
-      invalidAccess.put(result.invalidAccess);
-      invalidCommit.put(result.invalidCommit);
+      drive(invalidAccess, result.invalidAccess);
+      drive(invalidCommit, result.invalidCommit);
       for (final (index, port) in localAllocations.indexed) {
         final choice = result.allocations[index];
-        port.valid.put(choice.valid);
-        port.index.put(choice.index);
-        port.evict.put(choice.evict);
+        drive(port.valid, choice.valid);
+        drive(port.index, choice.index);
+        drive(port.evict, choice.evict);
       }
     }
 
@@ -215,13 +342,59 @@ class ReplacementPolicyModel extends ReplacementPolicy
       signal.glitch.listen((_) => refresh());
     }
     clk.posedge.listen((_) {
-      _state = selectLogicValue(
-          reset.previousValue!,
-          LogicValue.filled(stateWidth, LogicValue.zero),
-          evaluate(previous: true).nextState);
+      final resetValue = reset.previousValue!;
+      if (resetValue == LogicValue.one) {
+        _setState(LogicValue.filled(stateWidth, LogicValue.zero));
+      } else {
+        final fast =
+            resetValue == LogicValue.zero ? evaluateFast(previous: true) : null;
+        _setState(fast != null
+            ? LogicValue.ofInt(fast.nextState, stateWidth)
+            : selectLogicValue(
+                resetValue,
+                LogicValue.filled(stateWidth, LogicValue.zero),
+                evaluate(previous: true).nextState));
+      }
       refresh();
     });
     Simulator.injectAction(refresh);
+  }
+
+  int _onAccessBits(int state, int index) =>
+      _tree == null ? state : _tree.touch(state, index);
+
+  int _onAllocationBits(int state, int index) {
+    final tree = _tree;
+    if (tree != null) {
+      return tree.touch(state, index);
+    }
+    return index == entryCount - 1 ? 0 : (index + 1) & ((1 << indexWidth) - 1);
+  }
+
+  /// Selects among [candidates], or returns `null` if there are none.
+  int? _selectBits(int state, int candidates) {
+    final tree = _tree;
+    if (tree != null) {
+      return tree.select(state, candidates);
+    }
+    // Round robin ranks entries by distance from the pointer, computed in the
+    // same width as the four-state formulation.
+    final rankMask = (1 << entryCount.bitLength) - 1;
+    int? selected;
+    var selectedRank = 0;
+    for (var index = 0; index < entryCount; index++) {
+      if ((candidates >> index) & 1 == 0) {
+        continue;
+      }
+      final rank = index >= state
+          ? index - state
+          : (entryCount - state + index) & rankMask;
+      if (selected == null || rank < selectedRank) {
+        selected = index;
+        selectedRank = rank;
+      }
+    }
+    return selected;
   }
 
   LogicValue _onAccess(LogicValue state, LogicValue index) =>
@@ -319,7 +492,7 @@ class ReplacementPolicyModel extends ReplacementPolicy
     if (image._kind != kind || image._entryCount != entryCount) {
       throw ArgumentError.value(image, 'image', 'Invalid replacement state.');
     }
-    _state = image._state;
+    _setState(image._state);
     _refresh();
   }
 
