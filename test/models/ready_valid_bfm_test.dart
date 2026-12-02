@@ -46,6 +46,8 @@ class ReadyValidBfmTest extends Test {
   final Logic valid = Logic();
   final Logic data = Logic(width: 32);
 
+  // The P00-aligned hosted ROHD-VF lacks the replacement source agent.
+  // ignore: deprecated_member_use_from_same_package
   late final ReadyValidTransmitterAgent transmitter;
   late final ReadyValidReceiverAgent receiver;
   late final ReadyValidMonitor monitor;
@@ -60,6 +62,8 @@ class ReadyValidBfmTest extends Test {
     super.randomSeed = 1234,
     super.printLevel = Level.OFF,
   }) {
+    // The test intentionally exercises the retained legacy compatibility API.
+    // ignore: deprecated_member_use_from_same_package
     transmitter = ReadyValidTransmitterAgent(
       clk: clk,
       reset: reset,
@@ -163,18 +167,6 @@ void main() {
   Future<void> runTest(ReadyValidBfmTest readyValidBfmTest,
       {bool dumpWaves = false}) async {
     Simulator.setMaxSimTime(3000);
-
-    if (dumpWaves) {
-      final mod = DummyReadyValidModule(
-        readyValidBfmTest.clk,
-        readyValidBfmTest.reset,
-        readyValidBfmTest.ready,
-        readyValidBfmTest.valid,
-        readyValidBfmTest.data,
-      );
-      await mod.build();
-      mod.dumpWaves();
-    }
 
     await readyValidBfmTest.start();
   }

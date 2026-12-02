@@ -254,6 +254,102 @@ class _FieldMuxHarness extends Module {
   }
 }
 
+enum _AdapterKind { readyOnly, validOnly, readyValid }
+
+class _AdapterHarness extends Module {
+  _AdapterHarness(_AdapterKind kind) {
+    final data = _Payload()
+      ..gets(addInput('dataIn', Logic(width: 8), width: 8));
+    final ready = addInput('readyOut', Logic());
+    if (kind == _AdapterKind.readyOnly) {
+      final input = ReadyOnlyInterface<_Payload>(data);
+      final output = ReadyAndValidInterface<_Payload>(_Payload());
+      output.ready <= ready;
+      ReadyOnlyToReadyValidAdapter(
+          clk: addInput('clk', Logic()),
+          reset: addInput('reset', Logic()),
+          upstream: input,
+          downstream: output);
+      addOutput('readyIn') <= input.ready;
+      addOutput('validOut') <= output.valid;
+      addOutput('dataOut', width: 8) <= output.data;
+    } else if (kind == _AdapterKind.validOnly) {
+      final input = ValidOnlyInterface<_Payload>(data);
+      input.valid <= addInput('validIn', Logic());
+      final output = ReadyAndValidInterface<_Payload>(_Payload());
+      output.ready <= ready;
+      final adapter = ValidOnlyToReadyValidDropAdapter(
+          clk: addInput('clk', Logic()),
+          reset: addInput('reset', Logic()),
+          upstream: input,
+          downstream: output);
+      addOutput('dropped') <= adapter.dropped;
+      addOutput('validOut') <= output.valid;
+      addOutput('dataOut', width: 8) <= output.data;
+    } else {
+      final input = ReadyAndValidInterface<_Payload>(data);
+      input.valid <= addInput('validIn', Logic());
+      final output = ValidOnlyInterface<_Payload>(_Payload());
+      ReadyValidToValidOnlyAdapter(upstream: input, downstream: output);
+      addOutput('readyIn') <= input.ready;
+      addOutput('validOut') <= output.valid;
+      addOutput('dataOut', width: 8) <= output.data;
+    }
+  }
+}
+
+class _CdcPair extends Module {
+  late final ReadyValidAsyncFifo<_Payload> first;
+  late final ReadyValidAsyncFifo<_Payload> second;
+  late final ReadyValidAsyncFifo<Logic> scalar;
+
+  _CdcPair() {
+    final writeClk = addInput('writeClk', Logic());
+    final readClk = addInput('readClk', Logic());
+    final reset = addInput('reset', Logic());
+    ReadyValidAsyncFifo<_Payload> make(int stages) {
+      final source = ReadyAndValidInterface(_Payload());
+      source.data <= addInput('data$stages', Logic(width: 8), width: 8);
+      source.valid <= addInput('valid$stages', Logic());
+      final destination = ReadyAndValidInterface(_Payload());
+      destination.ready <= addInput('ready$stages', Logic());
+      final fifo = ReadyValidAsyncFifo(
+          writeClk: writeClk,
+          readClk: readClk,
+          writeReset: reset,
+          readReset: reset,
+          upstream: source,
+          downstream: destination,
+          depth: 4,
+          syncStages: stages);
+      addOutput('out$stages', width: 8) <= destination.data;
+      addOutput('validOut$stages') <= destination.valid;
+      addOutput('readyIn$stages') <= source.ready;
+      return fifo;
+    }
+
+    first = make(2);
+    second = make(3);
+    final scalarSource = ReadyAndValidInterface(
+        addInput('dataScalar', Logic(width: 8), width: 8));
+    scalarSource.valid <= addInput('validScalar', Logic());
+    final scalarDestination =
+        ReadyAndValidInterface(Logic(name: 'data', width: 8));
+    scalarDestination.ready <= addInput('readyScalar', Logic());
+    scalar = ReadyValidAsyncFifo(
+        writeClk: writeClk,
+        readClk: readClk,
+        writeReset: reset,
+        readReset: reset,
+        upstream: scalarSource,
+        downstream: scalarDestination,
+        depth: 4);
+    addOutput('outScalar', width: 8) <= scalarDestination.data;
+    addOutput('validOutScalar') <= scalarDestination.valid;
+    addOutput('readyInScalar') <= scalarSource.ready;
+  }
+}
+
 void main() {
   test('flow-control interface clones reject changed packed widths', () {
     expect(() => ValidOnlyInterface<Logic>(_WrongWidthClone()).clone(),
@@ -282,6 +378,194 @@ void main() {
         8);
   });
   tearDown(Simulator.reset);
+
+  test('ready-only and valid-only adapters check payload schemas', () {
+    Logic domain(String tag) => _DomainLogic(tag, name: 'data');
+    Logic packed() => Logic(name: 'data', width: 3);
+    Module create(_AdapterKind kind, Logic source, Logic destination) =>
+        switch (kind) {
+          _AdapterKind.readyOnly => ReadyOnlyToReadyValidAdapter<Logic>(
+              clk: Logic(),
+              reset: Logic(),
+              upstream: ReadyOnlyInterface(source),
+              downstream: ReadyAndValidInterface(destination)),
+          _AdapterKind.validOnly => ValidOnlyToReadyValidDropAdapter<Logic>(
+              clk: Logic(),
+              reset: Logic(),
+              upstream: ValidOnlyInterface(source),
+              downstream: ReadyAndValidInterface(destination)),
+          _AdapterKind.readyValid => ReadyValidToValidOnlyAdapter<Logic>(
+              upstream: ReadyAndValidInterface(source),
+              downstream: ValidOnlyInterface(destination)),
+        };
+    for (final kind in _AdapterKind.values) {
+      expect(() => create(kind, domain('a'), domain('b')), throwsArgumentError);
+      expect(() => create(kind, domain('a'), packed()), returnsNormally);
+      expect(() => create(kind, packed(), domain('a')), returnsNormally);
+      expect(create(kind, domain('a'), packed()).definitionName,
+          isNot(create(kind, domain('b'), packed()).definitionName));
+    }
+    final first =
+        BinaryExtensionField(modulus: BinaryPolynomial(BigInt.from(11)));
+    final second =
+        BinaryExtensionField(modulus: BinaryPolynomial(BigInt.from(13)));
+    expect(
+        () => ReadyOnlyInterface<Logic>(
+                _MisclonedField(first, second, name: 'data'))
+            .clone(),
+        throwsA(isA<LogicConstructionException>()));
+    for (final role in [PairRole.consumer, PairRole.provider]) {
+      expect(
+          () => _RoleRegistration(ReadyOnlyInterface(domain('a')),
+              ReadyOnlyInterface(domain('b')), role),
+          throwsA(isA<PortTypeException>()));
+      expect(
+          () => _RoleRegistration(
+              ReadyOnlyInterface<Logic>(
+                  _MisclonedField(first, second, name: 'data')),
+              ReadyOnlyInterface(packed()),
+              role),
+          throwsA(isA<LogicConstructionException>()));
+    }
+  });
+
+  test('one-sided adapters preserve structured stalled values', () async {
+    final first = LogicValue.ofString('10xz0101');
+    final second = LogicValue.ofString('1z0x1100');
+    final readyOnly = _AdapterHarness(_AdapterKind.readyOnly);
+    await readyOnly.build();
+    final readyVectors = [
+      Vector({'clk': 0, 'reset': 1, 'readyOut': 0, 'dataIn': first}, {}),
+      Vector({'clk': 1}, {}),
+      Vector({'clk': 0, 'reset': 0}, {'dataOut': first, 'validOut': 1}),
+      Vector({'clk': 1}, {'dataOut': first, 'validOut': 1, 'readyIn': 0}),
+      Vector({'clk': 0, 'dataIn': second}, {'dataOut': first, 'readyIn': 0}),
+      Vector({'readyOut': 1}, {'dataOut': first, 'readyIn': 1}),
+      Vector({'clk': 1}, {'dataOut': second, 'validOut': 1}),
+    ];
+    await SimCompare.checkFunctionalVector(readyOnly, readyVectors);
+    SimCompare.checkIverilogVector(readyOnly, readyVectors);
+
+    await Simulator.reset();
+    final validOnly = _AdapterHarness(_AdapterKind.validOnly);
+    await validOnly.build();
+    final validVectors = [
+      Vector(
+          {'clk': 0, 'reset': 1, 'validIn': 0, 'readyOut': 0, 'dataIn': first},
+          {}),
+      Vector({'clk': 1}, {'validOut': 0}),
+      Vector({'clk': 0, 'reset': 0, 'validIn': 1}, {'dropped': 0}),
+      Vector({'clk': 1}, {'dataOut': first, 'validOut': 1, 'dropped': 1}),
+      Vector({'clk': 0, 'dataIn': second}, {'dataOut': first, 'dropped': 1}),
+      Vector({'readyOut': 1}, {'dropped': 0}),
+      Vector({'clk': 1}, {'dataOut': second, 'validOut': 1}),
+    ];
+    await SimCompare.checkFunctionalVector(validOnly, validVectors);
+    SimCompare.checkIverilogVector(validOnly, validVectors);
+
+    await Simulator.reset();
+    final readyValid = _AdapterHarness(_AdapterKind.readyValid);
+    await readyValid.build();
+    final directVectors = [
+      Vector({'readyOut': 0, 'validIn': 1, 'dataIn': first},
+          {'readyIn': 1, 'validOut': 1, 'dataOut': first}),
+      Vector({'validIn': 0, 'dataIn': second},
+          {'readyIn': 1, 'validOut': 0, 'dataOut': second}),
+    ];
+    await SimCompare.checkFunctionalVector(readyValid, directVectors);
+    SimCompare.checkIverilogVector(readyValid, directVectors);
+  });
+
+  test('CDC wrapper preserves schemas and synchronizer identities', () async {
+    ReadyValidAsyncFifo<Logic> create(Logic source, Logic destination) =>
+        ReadyValidAsyncFifo(
+            writeClk: Logic(),
+            readClk: Logic(),
+            writeReset: Logic(),
+            readReset: Logic(),
+            upstream: ReadyAndValidInterface(source),
+            downstream: ReadyAndValidInterface(destination),
+            depth: 4);
+    expect(
+        () => create(
+            _DomainLogic('a', name: 'data'), _DomainLogic('b', name: 'data')),
+        throwsA(isA<PortTypeException>()));
+    expect(
+        () => create(
+            _DomainLogic('a', name: 'data'), Logic(name: 'data', width: 3)),
+        returnsNormally);
+    expect(
+        create(_DomainLogic('a', name: 'data'), Logic(name: 'data', width: 3))
+            .definitionName,
+        isNot(create(
+                _DomainLogic('b', name: 'data'), Logic(name: 'data', width: 3))
+            .definitionName));
+    final dut = _CdcPair();
+    expect(dut.first.definitionName, isNot(dut.second.definitionName));
+    expect(dut.first.definitionName, isNot(dut.scalar.definitionName));
+    await dut.build();
+    final rtl = SynthBuilder(dut, SystemVerilogSynthesizer())
+        .getSynthFileContents()
+        .map((file) => file.contents)
+        .join('\n');
+    expect(rtl, contains('module ${dut.first.definitionName}'));
+    expect(rtl, contains('module ${dut.second.definitionName}'));
+    expect(rtl, contains('module AsyncFifo_D4_S2_'));
+    expect(rtl, contains('module AsyncFifo_D4_S3_'));
+    final first = LogicValue.ofString('10xz0101');
+    final second = LogicValue.ofString('1z0x1100');
+    final vectors = [
+      Vector({
+        'writeClk': 0,
+        'readClk': 0,
+        'reset': 1,
+        'valid2': 0,
+        'valid3': 0,
+        'ready2': 0,
+        'ready3': 0,
+        'readyScalar': 0,
+        'validScalar': 0,
+        'data2': first,
+        'data3': second,
+        'dataScalar': first,
+      }, {}),
+      Vector({'writeClk': 1, 'readClk': 1}, {}),
+      Vector({
+        'writeClk': 0,
+        'readClk': 0,
+        'reset': 0,
+        'valid2': 1,
+        'valid3': 1,
+        'validScalar': 1,
+      }, {
+        'readyIn2': 1,
+        'readyIn3': 1,
+        'readyInScalar': 1,
+      }),
+      Vector({'writeClk': 1, 'readClk': 1}, {}),
+      Vector({
+        'writeClk': 0,
+        'readClk': 0,
+        'valid2': 0,
+        'valid3': 0,
+        'validScalar': 0,
+      }, {}),
+      for (var index = 0; index < 5; index++) ...[
+        Vector({'writeClk': 1, 'readClk': 1}, {}),
+        Vector({'writeClk': 0, 'readClk': 0}, {}),
+      ],
+      Vector({}, {
+        'validOut2': 1,
+        'validOut3': 1,
+        'validOutScalar': 1,
+        'out2': first,
+        'out3': second,
+        'outScalar': first,
+      }),
+    ];
+    await SimCompare.checkFunctionalVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
+  });
 
   final readyValidTypes = <String, ReadyValidInterface<Logic> Function(Logic)?>{
     'valid-only': null,

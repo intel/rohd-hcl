@@ -29,8 +29,9 @@ class _Fixture {
       reset: reset,
       load: load,
       request: request,
-      advance: advance,
-      consumeCompletion: consumeCompletion,
+      advance: StaticOrRuntimeParameter.runtime(advance, name: 'advance'),
+      consumeCompletion: StaticOrRuntimeParameter.runtime(consumeCompletion,
+          name: 'consumeCompletion'),
     );
   }
 

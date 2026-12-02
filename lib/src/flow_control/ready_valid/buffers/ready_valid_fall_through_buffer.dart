@@ -10,6 +10,7 @@
 import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// A one-entry ready/valid buffer with a combinational empty-stage bypass.
 ///
@@ -58,7 +59,9 @@ class ReadyValidFallThroughBuffer<LogicType extends Logic> extends Module
       required ReadyValidInterface<LogicType> downstream,
       String name = 'ready_valid_fall_through_buffer'})
       : super(
-            definitionName: 'ReadyValidFallThroughBuffer_${upstream.data.name}',
+            definitionName: 'ReadyValidFallThroughBuffer_'
+                'I${upstream.data.name}_O${downstream.data.name}_'
+                '${payloadShapesIdentity([upstream.data, downstream.data])}',
             name: name) {
     downstream.validatePayloadCompatibility(upstream.data);
     this.clk = addInput('clk', clk);

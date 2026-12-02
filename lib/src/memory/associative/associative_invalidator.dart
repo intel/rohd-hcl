@@ -44,15 +44,30 @@ class AssociativeInvalidationRequest extends LogicStructure {
 ///
 /// Offer a request with `load`; it is accepted while [canLoad] is high, as
 /// reported by [loadAccepted]. Each selected entry is then offered in
-/// ascending index order through [updateValid] and [updateIndex], which stay
-/// stable until `advance` acknowledges the update. After the last update, or
-/// immediately for an empty request, [completionValid] stays high until
-/// `consumeCompletion` retires it. No new request is accepted while updates
-/// or a completion are pending.
+/// ascending index order through [updateValid] and [updateIndex]. After the
+/// last update, or immediately for an empty request, [completionValid] goes
+/// high. No new request is accepted while updates or a completion are
+/// pending.
+///
+/// How long an update and the completion are presented is chosen when the
+/// core is generated, by `advance` and `consumeCompletion`. With a runtime
+/// control, the update or completion stays stable until that action takes
+/// it. With the control omitted or fixed true, its consumer is scheduled:
+/// each update is presented for one cycle, so updates issue one per cycle,
+/// and the completion is a one-cycle pulse. The core then has no input for
+/// that control. It behaves as the retained form does when the action is
+/// always asserted.
 /// {@category Memory}
 class AssociativeInvalidator extends Module {
   /// Number of addressable associative entries.
   final int entryCount;
+
+  /// Whether each update is retained until a runtime `advance` action.
+  final bool retainsUpdate;
+
+  /// Whether the completion is retained until a runtime `consumeCompletion`
+  /// action.
+  final bool retainsCompletion;
 
   /// Completion semantics implemented by this sequencer.
   final AssociativeBulkOperationCompletion completionMode =
@@ -83,13 +98,19 @@ class AssociativeInvalidator extends Module {
     required Logic reset,
     required Logic load,
     required AssociativeInvalidationRequest request,
-    required Logic advance,
-    required Logic consumeCompletion,
+    StaticOrRuntimeParameter? advance,
+    StaticOrRuntimeParameter? consumeCompletion,
     super.name = 'associative_invalidator',
   })  : entryCount = request.entryMask.width,
+        retainsUpdate = transferIsRetained(advance),
+        retainsCompletion = transferIsRetained(consumeCompletion),
         super(
-            definitionName:
-                'AssociativeInvalidator_E${request.entryMask.width}') {
+            definitionName: 'AssociativeInvalidator_E${request.entryMask.width}'
+                '${scheduledTransferSuffix(advance, 'ScheduledUpdates')}'
+                '${scheduledTransferSuffix(
+          consumeCompletion,
+          'ScheduledCompletion',
+        )}') {
     if (entryCount <= 0) {
       throw ArgumentError.value(entryCount, 'entryCount', 'Must be positive.');
     }
@@ -97,8 +118,12 @@ class AssociativeInvalidator extends Module {
     clk = addInput('clk', clk);
     reset = addInput('reset', reset);
     load = addInput('load', load);
-    advance = addInput('advance', advance);
-    consumeCompletion = addInput('consumeCompletion', consumeCompletion);
+    // Each is null for a scheduled consumer, which is never waited for.
+    final advanceAction =
+        resolveTransferControl(advance, name: 'advance').getRuntimeInput(this);
+    final completionAction =
+        resolveTransferControl(consumeCompletion, name: 'consumeCompletion')
+            .getRuntimeInput(this);
     final localRequest = addTypedInput('request', request);
 
     final pendingMask = Logic(name: '${name}_pending_mask', width: entryCount);
@@ -116,9 +141,12 @@ class AssociativeInvalidator extends Module {
 
     final loadTaken =
         (load & ~active & ~completion & ~reset).named('${name}_load_taken');
-    final advanceTaken = (advance & active).named('${name}_advance_taken');
-    final completionTaken =
-        (consumeCompletion & completion).named('${name}_completion_taken');
+    final advanceTaken = advanceAction == null
+        ? active
+        : (advanceAction & active).named('${name}_advance_taken');
+    final completionTaken = completionAction == null
+        ? completion
+        : (completionAction & completion).named('${name}_completion_taken');
 
     addOutput('canLoad') <= ~active & ~completion & ~reset;
     addOutput('loadAccepted') <= loadTaken;

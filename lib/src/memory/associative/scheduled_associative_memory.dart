@@ -281,13 +281,25 @@ class ScheduledAssociativeMemoryContract {
 /// only while no scan is active and any held response is retiring. An update
 /// has priority, so [canLookup] is low while an update is offered.
 ///
-/// [response] is valid while [responseValid] is high and stays stable until
-/// `consumeResponse` retires it. A new request can be accepted in the cycle
-/// that the previous response retires.
+/// [response] is valid while [responseValid] is high. How long that lasts is
+/// chosen when the core is generated, by `consumeResponse`:
+///
+/// - With a runtime control, [response] stays stable until that action
+///   retires it, and no request is accepted while a response waits. A new
+///   request can be accepted in the cycle that the previous response retires.
+/// - With the control omitted or fixed true, the consumer is scheduled:
+///   [responseValid] is high for exactly one cycle, at the latency that
+///   [contract] reports. The core then has no `consumeResponse` input and
+///   presents the result from its scan registers instead of a separate
+///   response register. It behaves as the retained form does when every
+///   response is consumed in its first cycle.
 /// {@category Memory}
-class SramScanAssociativeMemoryCore<KeyType extends Logic> extends Module {
+class SramScanAssociativeMemory<KeyType extends Logic> extends Module {
   /// Effective behavior and timing.
   final ScheduledAssociativeMemoryContract contract;
+
+  /// Whether [response] is retained until a runtime `consumeResponse` action.
+  final bool retainsResponse;
 
   /// Backing-memory binding selected for this instance.
   late final SynchronousMemoryBinding memoryBinding;
@@ -315,16 +327,16 @@ class SramScanAssociativeMemoryCore<KeyType extends Logic> extends Module {
 
   /// Creates a scan core, selecting the key store from [memoryFunctor] or,
   /// if omitted, from [memoryConfiguration].
-  SramScanAssociativeMemoryCore({
+  SramScanAssociativeMemory({
     required Logic clk,
     required Logic reset,
     required Logic update,
     required AssociativeUpdateRequest<KeyType> updateRequest,
     required Logic lookup,
     required AssociativeLookupRequest<KeyType> lookupRequest,
-    required Logic consumeResponse,
     required int entryCount,
     required int readLatency,
+    StaticOrRuntimeParameter? consumeResponse,
     AssociativeMatchMode matchMode = AssociativeMatchMode.exact,
     AssociativeMatchSelection matchSelection =
         AssociativeMatchSelection.lowestIndex,
@@ -334,7 +346,7 @@ class SramScanAssociativeMemoryCore<KeyType extends Logic> extends Module {
     MemoryConfiguration? memoryConfiguration,
     AssociativeMemoryResetTiming resetTiming =
         AssociativeMemoryResetTiming.synchronous,
-    String name = 'sram_scan_associative_memory_core',
+    String name = 'sram_scan_associative_memory',
   }) : this._resolved(
           clk: clk,
           reset: reset,
@@ -359,14 +371,14 @@ class SramScanAssociativeMemoryCore<KeyType extends Logic> extends Module {
           name: name,
         );
 
-  SramScanAssociativeMemoryCore._resolved({
+  SramScanAssociativeMemory._resolved({
     required Logic clk,
     required Logic reset,
     required Logic update,
     required AssociativeUpdateRequest<KeyType> updateRequest,
     required Logic lookup,
     required AssociativeLookupRequest<KeyType> lookupRequest,
-    required Logic consumeResponse,
+    required StaticOrRuntimeParameter? consumeResponse,
     required int entryCount,
     required int readLatency,
     required AssociativeMatchMode matchMode,
@@ -385,15 +397,17 @@ class SramScanAssociativeMemoryCore<KeyType extends Logic> extends Module {
           resetTiming: resetTiming,
           memoryFunctor: memoryFunctor,
         ),
+        retainsResponse = transferIsRetained(consumeResponse),
         super(
           name: name,
           definitionName: schemaQualifiedDefinitionName(
-              'SramScanAssociativeMemoryCore'
+              'SramScanAssociativeMemory'
               '_${memoryFunctor.identity}'
               '_D$entryCount'
               '_L$readLatency'
               '_${matchSelection.name}'
-              '_${resultShape.name}_',
+              '_${resultShape.name}'
+              '${scheduledTransferSuffix(consumeResponse, 'Scheduled')}_',
               [lookupRequest.key]),
         ) {
     if (readLatency <= 0) {
@@ -401,7 +415,7 @@ class SramScanAssociativeMemoryCore<KeyType extends Logic> extends Module {
           readLatency, 'readLatency', 'Must be positive.');
     }
     if (matchMode != AssociativeMatchMode.exact) {
-      throw UnsupportedError('SramScanAssociativeMemoryCore currently '
+      throw UnsupportedError('SramScanAssociativeMemory currently '
           'supports exact matching only.');
     }
     final indexWidth = contract.indexWidth;
@@ -415,7 +429,10 @@ class SramScanAssociativeMemoryCore<KeyType extends Logic> extends Module {
     reset = addInput('reset', reset);
     update = addInput('update', update);
     lookup = addInput('lookup', lookup);
-    consumeResponse = addInput('consumeResponse', consumeResponse);
+    // Null for a scheduled consumer, which generates no retention below.
+    final consume =
+        resolveTransferControl(consumeResponse, name: 'consumeResponse')
+            .getRuntimeInput(this);
     final localUpdate = addTypedInput('updateRequest', updateRequest);
     final localLookup = addTypedInput('lookupRequest', lookupRequest);
     response = addTypedOutput(
@@ -443,14 +460,13 @@ class SramScanAssociativeMemoryCore<KeyType extends Logic> extends Module {
     final accumulatedMatches =
         Logic(name: '${name}_accumulated_matches', width: entryCount);
     final held = Logic(name: '${name}_response_valid');
-    final responseHit = Logic(name: '${name}_response_hit');
-    final responseIndex =
-        Logic(name: '${name}_response_index', width: indexWidth);
-    final responseMatches =
-        Logic(name: '${name}_response_matches', width: entryCount);
+    final reportsMatches =
+        resultShape == AssociativeResultShape.matchVectorAndSelectedIndex;
 
-    final responseRetiring = held & consumeResponse;
-    final admissionAvailable = (~scanning & (~held | responseRetiring) & ~reset)
+    final responseRetiring = consume == null ? held : held & consume;
+    final admissionAvailable = (consume == null
+            ? ~scanning & ~reset
+            : ~scanning & (~held | responseRetiring) & ~reset)
         .named('${name}_admission_available');
     final updateTaken = (update & admissionAvailable).named('${name}_update');
     final lookupTaken =
@@ -461,9 +477,6 @@ class SramScanAssociativeMemoryCore<KeyType extends Logic> extends Module {
     addOutput('lookupAccepted') <= lookupTaken;
     addOutput('busy') <= scanning;
     addOutput('responseValid') <= held;
-    response.hit <= responseHit;
-    response.index <= responseIndex;
-    response.matchVector <= responseMatches;
 
     memoryWrite.en <= updateTaken & localUpdate.entryValid;
     memoryWrite.addr <= localUpdate.index;
@@ -488,62 +501,100 @@ class SramScanAssociativeMemoryCore<KeyType extends Logic> extends Module {
         .named('${name}_next_index');
     final isLast = scanIndex.eq(entryCount - 1).named('${name}_last_entry');
 
-    Sequential(
-        clk,
-        reset: reset,
-        asyncReset: resetTiming == AssociativeMemoryResetTiming.asynchronous,
-        resetValues: {
-          scanning: 0,
-          readPending: 0,
-          scanIndex: 0,
-          lookupKey: 0,
-          found: 0,
-          selectedIndex: 0,
-          accumulatedMatches: 0,
-          held: 0,
-          responseHit: 0,
-          responseIndex: 0,
-          responseMatches: 0,
-          for (final valid in entryValid) valid: 0,
-        },
-        [
-          If(responseRetiring, then: [held < 0]),
-          If(updateTaken, then: [
-            for (var index = 0; index < entryCount; index++)
-              If(localUpdate.index.eq(index),
-                  then: [entryValid[index] < localUpdate.entryValid])
+    final asyncReset = resetTiming == AssociativeMemoryResetTiming.asynchronous;
+    final scanResetValues = {
+      scanning: 0,
+      readPending: 0,
+      scanIndex: 0,
+      lookupKey: 0,
+      found: 0,
+      selectedIndex: 0,
+      accumulatedMatches: 0,
+      held: 0,
+    };
+    final entryResetValues = {for (final valid in entryValid) valid: 0};
+    final retire = If(responseRetiring, then: [held < 0]);
+    final applyUpdate = If(updateTaken, then: [
+      for (var index = 0; index < entryCount; index++)
+        If(localUpdate.index.eq(index),
+            then: [entryValid[index] < localUpdate.entryValid])
+    ]);
+    final startScan = If(lookupTaken, then: [
+      scanning < 1,
+      readPending < 0,
+      scanIndex < 0,
+      lookupKey < localLookup.key.packed,
+      found < 0,
+      selectedIndex < 0,
+      accumulatedMatches < 0,
+    ]);
+    final issueRead = If(memoryRead.en, then: [readPending < 1]);
+
+    if (consume == null) {
+      // The scan registers keep the completed result through its one cycle,
+      // so no response register is generated. A lookup accepted in that
+      // cycle clears them only at the following edge.
+      response.hit <= found;
+      response.index <= selectedIndex;
+      response.matchVector <=
+          (reportsMatches ? accumulatedMatches : Const(0, width: entryCount));
+      Sequential(clk, reset: reset, asyncReset: asyncReset, resetValues: {
+        ...scanResetValues,
+        ...entryResetValues,
+      }, [
+        retire,
+        applyUpdate,
+        startScan,
+        issueRead,
+        If(memoryRead.valid & scanning, then: [
+          readPending < 0,
+          found < nextFound,
+          selectedIndex < nextSelected,
+          accumulatedMatches < nextMatches,
+          If(isLast,
+              then: [scanning < 0, held < 1],
+              orElse: [scanIndex < scanIndex + 1]),
+        ]),
+      ]);
+    } else {
+      final responseHit = Logic(name: '${name}_response_hit');
+      final responseIndex =
+          Logic(name: '${name}_response_index', width: indexWidth);
+      final responseMatches =
+          Logic(name: '${name}_response_matches', width: entryCount);
+      response.hit <= responseHit;
+      response.index <= responseIndex;
+      response.matchVector <= responseMatches;
+      Sequential(clk, reset: reset, asyncReset: asyncReset, resetValues: {
+        ...scanResetValues,
+        responseHit: 0,
+        responseIndex: 0,
+        responseMatches: 0,
+        ...entryResetValues,
+      }, [
+        retire,
+        applyUpdate,
+        startScan,
+        issueRead,
+        If(memoryRead.valid & scanning, then: [
+          readPending < 0,
+          If(isLast, then: [
+            scanning < 0,
+            held < 1,
+            responseHit < nextFound,
+            responseIndex <
+                mux(nextFound, nextSelected, Const(0, width: indexWidth)),
+            responseMatches <
+                (reportsMatches ? nextMatches : Const(0, width: entryCount)),
+          ], orElse: [
+            scanIndex < scanIndex + 1,
+            found < nextFound,
+            selectedIndex < nextSelected,
+            accumulatedMatches < nextMatches,
           ]),
-          If(lookupTaken, then: [
-            scanning < 1,
-            readPending < 0,
-            scanIndex < 0,
-            lookupKey < localLookup.key.packed,
-            found < 0,
-            selectedIndex < 0,
-            accumulatedMatches < 0,
-          ]),
-          If(memoryRead.en, then: [readPending < 1]),
-          If(memoryRead.valid & scanning, then: [
-            readPending < 0,
-            If(isLast, then: [
-              scanning < 0,
-              held < 1,
-              responseHit < nextFound,
-              responseIndex <
-                  mux(nextFound, nextSelected, Const(0, width: indexWidth)),
-              responseMatches <
-                  (resultShape ==
-                          AssociativeResultShape.matchVectorAndSelectedIndex
-                      ? nextMatches
-                      : Const(0, width: entryCount)),
-            ], orElse: [
-              scanIndex < scanIndex + 1,
-              found < nextFound,
-              selectedIndex < nextSelected,
-              accumulatedMatches < nextMatches,
-            ]),
-          ]),
-        ]);
+        ]),
+      ]);
+    }
 
     memoryBinding = memoryFunctor(
       clk: clk,

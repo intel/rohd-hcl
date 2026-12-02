@@ -287,7 +287,7 @@ SynchronousRegisterFile<Pixel>(clk, reset, [write], [read], depth: 16);
 ```
 
 The same rule applies to `MemoryWriteRequest.typed`,
-`IndexedMemoryWriteBypass`, `MemoryPortArbiter`, `SetAssociativeCacheSidecars`,
+`IndexedMemoryWriteBypass`, `ReadyValidMemoryPortArbiter`, `SetAssociativeCacheSidecars`,
 `HeadMetadataCache`, `SynchronousParallelAssociativeMemory` keys,
 `TappedDelayLine`, and the scan core's `AssociativeLookupRequest.typed` and
 `AssociativeUpdateRequest.typed` keys.
@@ -341,24 +341,32 @@ components make that contract explicit and composable:
 - `ReadResponseTracker<T>` keeps typed request metadata in issue order and
   pairs it with each response. Its `maximumOutstanding` must match the
   limiter. Reset cancels pending requests and suppresses their later responses.
-- `MemoryPortArbiter` shares one 1R1W port among clients. Each client reserves a
-  slot in its own response buffer before its read is issued, so one stalled
+- `MemoryPortArbiter` shares one 1R1W port among clients. Each client reserves
+  a slot in its own response buffer before its read is issued, so one stalled
   client cannot overflow the shared response path. Writes arbitrate
-  independently and can proceed while reads are outstanding. It is the
-  ready/valid shell of `MemoryPortArbiterCore`, whose clients offer reads and
-  writes with explicit `readOffers` and `writeOffers`, observe `readAccepted`
-  and `writeAccepted`, and retire each held response with `consumeResponses`.
+  independently and can proceed while reads are outstanding. Clients offer
+  reads and writes with explicit `readOffers` and `writeOffers`, observe
+  `readAccepted` and `writeAccepted`, and retire each held response with
+  `consumeResponses`. `ReadyValidMemoryPortArbiter` is its ready/valid shell.
+  A client whose `consumeResponses` entry is fixed true, or every client when
+  the list is omitted, is scheduled: it takes each response in the cycle the
+  memory returns it, and the arbiter generates no response buffer or
+  reservation for it. See
+  [scheduled and retained results](./protocol_composition.md#scheduled-and-retained-results).
 - `IndexedMemoryWriteBypass` forwards a pending write that matches a read
   address, choosing among several matches by `matchSelection` (highest index
   by default), and otherwise passes the backing response through.
 
 ## Index Allocation
 
-`IndexAllocator` is the common contract for free-index allocators: an
-irrevocable `allocation` stream of free indices, a `release` stream of
-`TagRelease` events, an `availableCount`, and an `exhausted` flag. Allocation
-order, initialization latency, and same-cycle release-to-reuse are properties
-of each implementation.
+`IndexAllocator` is the action contract of a free-index allocator core. A
+client offers `allocate` to take `allocatedIndex` while `canAllocate` is high,
+and offers `release` with a `releaseIndex`; the core reports
+`allocateAccepted`, `canRelease`, and `releaseAccepted`, with an
+`availableCount` and an `exhausted` flag. Allocation order, initialization
+latency, and same-cycle release-to-reuse are properties of each
+implementation. Use a core directly when allocation is driven by a scheduler,
+or attach it to another protocol.
 
 `MemoryIndexAllocator` keeps a linked free list in synchronous memory with its
 head and tail in flops; it prefetches the next head after each allocation and
@@ -368,12 +376,10 @@ greater than the memory read latency sustains one allocation per cycle; its
 backing must be read-first. Both select their backing through
 `MemoryConfiguration`.
 
-Both allocators are ready/valid shells of protocol-neutral cores,
-`MemoryIndexAllocatorCore` and `FreeIndexQueueCore`, which implement
-`IndexAllocatorCore`. A client offers `allocate` to take `allocatedIndex` while
-`canAllocate` is high, and offers `release` with a `releaseIndex`; the core
-reports `allocateAccepted`, `canRelease`, and `releaseAccepted`. Use a core
-directly when allocation is driven by another protocol or by a scheduler.
+`ReadyValidMemoryIndexAllocator` and `ReadyValidFreeIndexQueue` are their
+ready/valid shells. They implement `ReadyValidIndexAllocator`: an irrevocable
+`allocation` stream of free indices and a `release` stream of `TagRelease`
+events.
 
 `IndexAllocatorModel` is a transaction-level reference for both: it queues free
 indices in FIFO order, applies an accepted allocation before a same-edge
@@ -433,19 +439,21 @@ compare it with the RTL under random updates, lookups and invalidations.
 
 ## Paged KV-Cache Block Table
 
-`KvCacheBlockTableCore` maps a `(sequenceId, logicalBlock)` key to a physical
+`KvCacheBlockTable` maps a `(sequenceId, logicalBlock)` key to a physical
 cache block and reference count. Bindings are installed at caller-chosen entry
 indices; a lookup returns the lowest matching entry and flags
 `duplicateMatch` if more than one entry matched. Bulk invalidation by entry mask
 or `invalidateAll` is sequenced by an `AssociativeInvalidator` and takes priority
 over installs.
 
-It is a protocol-neutral core built on `SramScanAssociativeMemoryCore`. Each
+It is a protocol-neutral core built on `SramScanAssociativeMemory`. Each
 action is an offer accepted when the matching `can` output is high: `install`
 with `canInstall`, `lookup` with `canLookup`, and `invalidate` with
 `canInvalidate`. The lookup `result` and invalidation completion are held until
-`consumeResult` and `consumeInvalidationCompletion`. A transport wrapper maps
-its handshakes onto these actions. `memoryConfiguration`, or the active
+`consumeResult` and `consumeInvalidationCompletion`. Omit either control for a
+[scheduled consumer](./protocol_composition.md#scheduled-and-retained-results),
+which receives a one-cycle result and needs no retention.
+`ReadyValidKvCacheBlockTable` is its ready/valid shell. `memoryConfiguration`, or the active
 `MemoryConfigurationScope`, selects the scan core's synchronous key store.
 
 ## First-In First-Out (FIFO) Buffers

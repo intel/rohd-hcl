@@ -21,7 +21,7 @@ LogicValue _sampled(Logic signal) => signal.previousValue ?? signal.value;
 /// [IndexAllocatorModel].
 Future<void> _compare(
     int capacity,
-    IndexAllocatorCore Function(
+    IndexAllocator Function(
             Logic clk, Logic reset, Logic allocate, Logic release, Logic index)
         create,
     int seed) async {
@@ -125,7 +125,7 @@ void main() {
           'latency $latency', () async {
         await _compare(
             capacity,
-            (clk, reset, allocate, release, index) => MemoryIndexAllocatorCore(
+            (clk, reset, allocate, release, index) => MemoryIndexAllocator(
                   clk: clk,
                   reset: reset,
                   allocate: allocate,
@@ -143,7 +143,7 @@ void main() {
             'latency $latency, prefetch $prefetchDepth', () async {
           await _compare(
               capacity,
-              (clk, reset, allocate, release, index) => FreeIndexQueueCore(
+              (clk, reset, allocate, release, index) => FreeIndexQueue(
                     clk: clk,
                     reset: reset,
                     allocate: allocate,

@@ -36,6 +36,20 @@ SynchronousMemoryFunctor _selectMemoryPortArbiterFunctor(
   return resolveMemoryConfiguration(configuration).selectFunctor(request);
 }
 
+/// Marks the scheduled clients in a definition name, as `S` among `R`.
+String _scheduledClientsSuffix(
+    int clientCount, List<StaticOrRuntimeParameter>? consumeResponses) {
+  final retained = [
+    for (var client = 0; client < clientCount; client++)
+      consumeResponses != null &&
+          client < consumeResponses.length &&
+          transferIsRetained(consumeResponses[client]),
+  ];
+  return retained.contains(false)
+      ? '_T${retained.map((retains) => retains ? 'R' : 'S').join()}'
+      : '';
+}
+
 String _memoryPortArbiterMemoryIdentity(
   SynchronousMemoryFunctor? memoryFunctor,
   MemoryConfiguration? configuration, {
@@ -56,7 +70,7 @@ String _memoryPortArbiterMemoryIdentity(
             ))
         .identity;
 
-/// One logical write request to [MemoryPortArbiter].
+/// One logical write request to [ReadyValidMemoryPortArbiter].
 ///
 /// Use [MemoryWriteRequest.typed] to carry a structured word; [data] then
 /// preserves that schema.
@@ -107,27 +121,36 @@ class MemoryWriteRequest<LogicType extends Logic> extends LogicStructure {
       MemoryWriteRequest<LogicType>._clone(this, name: name);
 }
 
-/// Scheduling policy for [MemoryPortArbiter].
+/// Scheduling policy for [ReadyValidMemoryPortArbiter].
 enum MemoryArbitrationPolicy {
   /// Selects the lowest-index eligible client on each port every cycle.
   fixedPriority
 }
 
-/// Protocol-neutral action core shared by [MemoryPortArbiter].
+/// Protocol-neutral action core shared by [ReadyValidMemoryPortArbiter].
 ///
-/// Each client offers a read with `readOffers` and `readAddresses`, a write
-/// with `writeOffers` and `writeRequests`, and consumes a held response with
-/// `consumeResponses`. [readAccepted] and [writeAccepted] report the offers
-/// that the fixed-priority scheduler accepts this cycle. A read is accepted
-/// only when its client can reserve a slot in its own
-/// [responseBufferDepth]-deep response buffer, so a client that stops
-/// consuming cannot overflow the shared memory response path.
-///
-/// [responseAvailable] and [responseData] hold each client's oldest response
-/// stable until it is consumed. Responses keep the declared schema of
+/// Each client offers a read with `readOffers` and `readAddresses` and a
+/// write with `writeOffers` and `writeRequests`. [readAccepted] and
+/// [writeAccepted] report the offers that the fixed-priority scheduler
+/// accepts this cycle. Responses keep the declared schema of
 /// `responseSchema`; write data must share that schema.
+///
+/// How each client receives its responses is chosen when the core is
+/// generated, by that client's entry in `consumeResponses`:
+///
+/// - With a runtime control, [responseAvailable] and [responseData] hold the
+///   client's oldest response stable until that action consumes it. A read
+///   is accepted only when the client can reserve a slot in its own
+///   [responseBufferDepth]-deep response buffer, so a client that stops
+///   consuming cannot overflow the shared memory response path. A response
+///   is first presented one cycle after the memory returns it.
+/// - With the control fixed true, or `consumeResponses` omitted, the client
+///   is scheduled: it takes every response in the cycle the memory returns
+///   it, [readLatency] cycles after its read is accepted. No response
+///   buffer, reservation, or `consumeResponse` input is generated for that
+///   client, and only [maximumOutstandingReads] bounds its reads.
 /// {@category Memory}
-class MemoryPortArbiterCore<LogicType extends Logic> extends Module {
+class MemoryPortArbiter<LogicType extends Logic> extends Module {
   /// Width of one memory word.
   final int dataWidth;
 
@@ -164,11 +187,15 @@ class MemoryPortArbiterCore<LogicType extends Logic> extends Module {
   /// Per-client write acceptance.
   late final List<Logic> writeAccepted;
 
-  /// High while a client's oldest response is held.
+  /// High while a client's response is presented.
   late final List<Logic> responseAvailable;
 
-  /// Each client's oldest held response.
+  /// Each client's presented response.
   late final List<LogicType> responseData;
+
+  /// For each client, whether its responses are retained until a runtime
+  /// `consumeResponses` action.
+  late final List<bool> retainsResponse;
 
   /// Number of raw reads awaiting a memory response.
   Logic get outstandingReads => output('outstandingReads');
@@ -177,32 +204,34 @@ class MemoryPortArbiterCore<LogicType extends Logic> extends Module {
   Logic get unexpectedResponse => output('unexpectedResponse');
 
   /// High when a client response buffer could not retain its routed response.
-  Logic get responseOverflow => output('responseOverflow');
+  ///
+  /// Null when no client retains its responses, since no buffer exists.
+  Logic? get responseOverflow => tryOutput('responseOverflow');
 
   /// Creates a bounded 1R1W memory port arbitration core.
-  MemoryPortArbiterCore({
+  MemoryPortArbiter({
     required Logic clk,
     required Logic reset,
     required List<Logic> readOffers,
     required List<Logic> readAddresses,
-    required List<Logic> consumeResponses,
     required List<Logic> writeOffers,
     required List<MemoryWriteRequest<LogicType>> writeRequests,
     required LogicType responseSchema,
     required this.depth,
     required this.maximumOutstandingReads,
+    List<StaticOrRuntimeParameter>? consumeResponses,
     SynchronousMemoryFunctor? memoryFunctor,
     MemoryConfiguration? memoryConfiguration,
     this.readLatency = 1,
     this.responseBufferDepth = 1,
     this.policy = MemoryArbitrationPolicy.fixedPriority,
     this.readUnderWrite = SynchronousRamReadUnderWrite.readFirst,
-    super.name = 'memory_port_arbiter_core',
+    super.name = 'memory_port_arbiter',
   })  : dataWidth = responseSchema.width,
         addrWidth = readAddresses.isEmpty ? 0 : readAddresses.first.width,
         super(
           definitionName: schemaQualifiedDefinitionName(
-            'MemoryPortArbiterCore_R${readOffers.length}'
+            'MemoryPortArbiter_R${readOffers.length}'
             '_W${writeOffers.length}_D$depth'
             '_A${readAddresses.isEmpty ? 0 : readAddresses.first.width}'
             '_L${readLatency}_M$maximumOutstandingReads'
@@ -215,7 +244,7 @@ class MemoryPortArbiterCore<LogicType extends Logic> extends Module {
               depth: depth,
               readLatency: readLatency,
               readUnderWrite: readUnderWrite,
-            )}_',
+            )}${_scheduledClientsSuffix(readOffers.length, consumeResponses)}_',
             [responseSchema, ...writeRequests.map((request) => request.data)],
           ),
         ) {
@@ -224,10 +253,17 @@ class MemoryPortArbiterCore<LogicType extends Logic> extends Module {
       throw ArgumentError('At least one read client is required.');
     }
     if (readAddresses.length != clientCount ||
-        consumeResponses.length != clientCount) {
+        (consumeResponses != null && consumeResponses.length != clientCount)) {
       throw ArgumentError(
           'Every read client requires an address and a response consumer.');
     }
+    final consumeControls = [
+      for (var client = 0; client < clientCount; client++)
+        resolveTransferControl(consumeResponses?[client],
+            name: 'consumeResponse_$client'),
+    ];
+    retainsResponse = UnmodifiableListView(
+        consumeControls.map((control) => control.isRuntime).toList());
     if (writeOffers.length != writeRequests.length) {
       throw ArgumentError('Every write offer requires one write request.');
     }
@@ -239,7 +275,10 @@ class MemoryPortArbiterCore<LogicType extends Logic> extends Module {
       throw ArgumentError.value(
           responseBufferDepth, 'responseBufferDepth', 'Must be positive.');
     }
-    if (maximumOutstandingReads > clientCount * responseBufferDepth) {
+    // A scheduled client reserves nothing, so reservations bound the reads
+    // only when every client is retained.
+    if (!retainsResponse.contains(false) &&
+        maximumOutstandingReads > clientCount * responseBufferDepth) {
       throw ArgumentError.value(maximumOutstandingReads,
           'maximumOutstandingReads', 'Exceeds total response reservations.');
     }
@@ -275,9 +314,9 @@ class MemoryPortArbiterCore<LogicType extends Logic> extends Module {
         addInput('readAddress_$client', readAddresses[client],
             width: addrWidth),
     ];
+    // Null for a scheduled client, which generates no response retention.
     final consumes = [
-      for (var client = 0; client < clientCount; client++)
-        addInput('consumeResponse_$client', consumeResponses[client]),
+      for (final control in consumeControls) control.getRuntimeInput(this),
     ];
     final writes = [
       for (var client = 0; client < writeOffers.length; client++)
@@ -314,20 +353,37 @@ class MemoryPortArbiterCore<LogicType extends Logic> extends Module {
     );
 
     final responseBuffers = <MemoryFrontBuffer<LogicType>>[];
-    final clientCanReserve = <Logic>[];
+    // Null for a scheduled client, which reserves nothing.
+    final clientCanReserve = <Logic?>[];
     responseAvailable = [];
     responseData = [];
     for (var client = 0; client < clientCount; client++) {
+      final consume = consumes[client];
+      if (consume == null) {
+        // The client takes the raw memory response in the cycle it returns.
+        final responseForClient = (memoryRead.valid &
+                responseTracker.trackedResponseValid &
+                responseTracker.responseMetadata
+                    .eq(Const(client, width: ownerWidth)))
+            .named('${name}_response_for_$client');
+        responseAvailable.add(
+            addOutput('responseAvailable_$client')..gets(responseForClient));
+        responseData.add(
+            addTypedPayloadOutput(this, 'responseData_$client', responseSchema)
+              ..gets(memoryRead.data));
+        clientCanReserve.add(null);
+        continue;
+      }
       final held = IrrevocableReadyValidInterface<LogicType>(
           responseSchema.cloneTyped(name: '${name}_held_$client'));
-      held.ready <= consumes[client];
-      final responseForClient = memoryRead.valid &
+      held.ready <= consume;
+      final retainedForClient = memoryRead.valid &
           responseTracker.trackedResponseValid &
           responseTracker.responseMetadata.eq(Const(client, width: ownerWidth));
       final buffer = MemoryFrontBuffer<LogicType>(
         clk: localClk,
         reset: localReset,
-        responseValid: responseForClient,
+        responseValid: retainedForClient,
         responseData: memoryRead.data,
         downstream: held,
         depth: responseBufferDepth,
@@ -350,12 +406,18 @@ class MemoryPortArbiterCore<LogicType extends Logic> extends Module {
       Sequential(localClk, reset: localReset, resetValues: {
         outstanding: 0,
       }, [
-        If(issuedForClient & ~responseForClient,
+        If(issuedForClient & ~retainedForClient,
             then: [outstanding < outstanding + 1]),
-        If(~issuedForClient & responseForClient,
+        If(~issuedForClient & retainedForClient,
             then: [outstanding < outstanding - 1]),
       ]);
     }
+    // A scheduled client is eligible whenever it offers a read.
+    Logic eligible(int client) {
+      final canReserve = clientCanReserve[client];
+      return canReserve == null ? offers[client] : offers[client] & canReserve;
+    }
+
     final readSelect = List.generate(
         clientCount, (client) => Logic(name: '${name}_read_select_$client'));
     switch (policy) {
@@ -363,12 +425,8 @@ class MemoryPortArbiterCore<LogicType extends Logic> extends Module {
         Combinational([
           for (var client = 0; client < clientCount; client++)
             readSelect[client] <
-                offers[client] &
-                    clientCanReserve[client] &
-                    List.generate(
-                            client,
-                            (earlier) =>
-                                ~(offers[earlier] & clientCanReserve[earlier]))
+                eligible(client) &
+                    List.generate(client, (earlier) => ~eligible(earlier))
                         .fold<Logic>(
                             Const(1), (allClear, clear) => allClear & clear)
         ]);
@@ -426,12 +484,14 @@ class MemoryPortArbiterCore<LogicType extends Logic> extends Module {
         readLimiter.outstanding;
     addOutput('unexpectedResponse') <=
         readLimiter.unexpectedResponse | responseTracker.unexpectedResponse;
-    addOutput('responseOverflow') <=
-        responseBuffers
-            .map((buffer) => buffer.overflow)
-            .toList()
-            .rconcat()
-            .or();
+    if (responseBuffers.isNotEmpty) {
+      addOutput('responseOverflow') <=
+          responseBuffers
+              .map((buffer) => buffer.overflow)
+              .toList()
+              .rconcat()
+              .or();
+    }
     memoryBinding = this.memoryFunctor(
       clk: localClk,
       reset: localReset,
@@ -447,7 +507,7 @@ class MemoryPortArbiterCore<LogicType extends Logic> extends Module {
 
 /// Shares one synchronous 1R1W memory port among ready/valid clients.
 ///
-/// This is the ready/valid shell of [MemoryPortArbiterCore]. Read requests use
+/// This is the ready/valid shell of [MemoryPortArbiter]. Read requests use
 /// fixed-priority arbitration. Responses return in memory request order, and
 /// the arbiter queues each accepted request's client owner beside the raw
 /// memory response. Each client reserves a slot in its own
@@ -461,7 +521,7 @@ class MemoryPortArbiterCore<LogicType extends Logic> extends Module {
 /// Read responses and write data must share one declared payload schema,
 /// which the backing memory and response buffers preserve.
 /// {@category Memory}
-class MemoryPortArbiter<LogicType extends Logic> extends Module {
+class ReadyValidMemoryPortArbiter<LogicType extends Logic> extends Module {
   /// Width of one memory word.
   final int dataWidth;
 
@@ -493,7 +553,7 @@ class MemoryPortArbiter<LogicType extends Logic> extends Module {
   final SynchronousRamReadUnderWrite readUnderWrite;
 
   /// Protocol-neutral arbitration core.
-  late final MemoryPortArbiterCore<LogicType> core;
+  late final MemoryPortArbiter<LogicType> core;
 
   /// Logical read-address request streams.
   @protected
@@ -518,7 +578,7 @@ class MemoryPortArbiter<LogicType extends Logic> extends Module {
   Logic get responseOverflow => output('responseOverflow');
 
   /// Creates a bounded 1R1W memory port arbiter.
-  MemoryPortArbiter({
+  ReadyValidMemoryPortArbiter({
     required Logic clk,
     required Logic reset,
     required List<ReadyValidInterface<Logic>> readRequests,
@@ -533,12 +593,12 @@ class MemoryPortArbiter<LogicType extends Logic> extends Module {
     this.responseBufferDepth = 1,
     this.policy = MemoryArbitrationPolicy.fixedPriority,
     this.readUnderWrite = SynchronousRamReadUnderWrite.readFirst,
-    super.name = 'memory_port_arbiter',
+    super.name = 'ready_valid_memory_port_arbiter',
   })  : dataWidth = readResponses.isEmpty ? 0 : readResponses.first.data.width,
         addrWidth = readRequests.isEmpty ? 0 : readRequests.first.data.width,
         super(
           definitionName: schemaQualifiedDefinitionName(
-            'MemoryPortArbiter_R${readRequests.length}'
+            'ReadyValidMemoryPortArbiter_R${readRequests.length}'
             '_W${writeRequests.length}_D$depth'
             '_A${readRequests.isEmpty ? 0 : readRequests.first.data.width}'
             '_L${readLatency}_M$maximumOutstandingReads'
@@ -600,16 +660,46 @@ class MemoryPortArbiter<LogicType extends Logic> extends Module {
         ),
     ]);
 
-    core = MemoryPortArbiterCore<LogicType>(
+    final readOffers = [
+      for (var client = 0; client < clientCount; client++)
+        Logic(name: '${name}_read_offer_$client'),
+    ];
+    final readAddresses = [
+      for (var client = 0; client < clientCount; client++)
+        this
+            .readRequests[client]
+            .data
+            .cloneTyped(name: '${name}_read_address_$client'),
+    ];
+    final consumeResponses = [
+      for (var client = 0; client < clientCount; client++)
+        Logic(name: '${name}_consume_response_$client'),
+    ];
+    final writeOffers = [
+      for (var client = 0; client < this.writeRequests.length; client++)
+        Logic(name: '${name}_write_offer_$client'),
+    ];
+    final writePayloads = [
+      for (var client = 0; client < this.writeRequests.length; client++)
+        this
+            .writeRequests[client]
+            .data
+            .cloneTyped(name: '${name}_write_request_$client'),
+    ];
+    final responseEgress =
+        ReadyValidEgressAttachmentPolicy<LogicType>(coreGatesTransfer: true);
+    core = MemoryPortArbiter<LogicType>(
       clk: localClk,
       reset: localReset,
-      readOffers: [for (final request in this.readRequests) request.valid],
-      readAddresses: [for (final request in this.readRequests) request.data],
+      readOffers: readOffers,
+      readAddresses: readAddresses,
       consumeResponses: [
-        for (final response in this.readResponses) response.ready,
+        for (var client = 0; client < clientCount; client++)
+          responseEgress.transferControl(consumeResponses[client],
+              name: 'consumeResponse_$client'),
       ],
-      writeOffers: [for (final request in this.writeRequests) request.valid],
-      writeRequests: [for (final request in this.writeRequests) request.data],
+      writeOffers: writeOffers,
+      writeRequests: writePayloads,
       responseSchema: this.readResponses.first.data,
       depth: depth,
       maximumOutstandingReads: maximumOutstandingReads,
@@ -621,17 +711,45 @@ class MemoryPortArbiter<LogicType extends Logic> extends Module {
       readUnderWrite: readUnderWrite,
       name: '${name}_core',
     );
+    // The core arbitrates the raw offers, so each grant depends on its offer
+    // and the core qualifies every action itself.
     for (var client = 0; client < clientCount; client++) {
-      this.readRequests[client].ready <= core.readAccepted[client];
-      this.readResponses[client].valid <= core.responseAvailable[client];
-      this.readResponses[client].data <= core.responseData[client];
+      ReadyValidIngressAttachmentPolicy<Logic>(
+        supportsSameCycleReplacement: false,
+        coreGatesAccept: true,
+      ).attach(
+        upstream: this.readRequests[client],
+        canAccept: core.readAccepted[client],
+        accept: readOffers[client],
+        payload: readAddresses[client],
+      );
+      // Each response endpoint keeps its own declared schema.
+      final response = this
+          .readResponses[client]
+          .data
+          .cloneTyped(name: '${name}_response_$client')
+        ..gets(core.responseData[client]);
+      responseEgress.attach(
+        downstream: this.readResponses[client],
+        offerValid: core.responseAvailable[client],
+        payload: response,
+        transfer: consumeResponses[client],
+      );
     }
     for (var client = 0; client < this.writeRequests.length; client++) {
-      this.writeRequests[client].ready <= core.writeAccepted[client];
+      ReadyValidIngressAttachmentPolicy<MemoryWriteRequest>(
+        supportsSameCycleReplacement: false,
+        coreGatesAccept: true,
+      ).attach(
+        upstream: this.writeRequests[client],
+        canAccept: core.writeAccepted[client],
+        accept: writeOffers[client],
+        payload: writePayloads[client],
+      );
     }
     addOutput('outstandingReads', width: core.outstandingReads.width) <=
         core.outstandingReads;
     addOutput('unexpectedResponse') <= core.unexpectedResponse;
-    addOutput('responseOverflow') <= core.responseOverflow;
+    addOutput('responseOverflow') <= core.responseOverflow!;
   }
 }

@@ -8,9 +8,11 @@
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
+import 'package:rohd_hcl/src/flow_control/attachments/directional_attachments.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_invalidator.dart';
 import 'package:rohd_hcl/src/memory/associative/scheduled_associative_memory.dart';
 import 'package:rohd_hcl/src/memory/contracts/memory_backing.dart';
+import 'package:rohd_hcl/src/static_or_runtime_control.dart';
 import 'package:rohd_hcl/src/utils.dart';
 
 /// Indexed binding update for one logical KV-cache block.
@@ -233,22 +235,29 @@ class KvCacheBlockLookupResult extends LogicStructure {
 ///
 /// Bindings are installed at caller-selected entry indices. A lookup scans the
 /// associative logical key, a concatenation of the sequence identifier and
-/// logical block, with [SramScanAssociativeMemoryCore], and returns the
+/// logical block, with [SramScanAssociativeMemory], and returns the
 /// selected physical block and reference count. Bulk invalidation is
 /// sequenced by [AssociativeInvalidator]; its entry updates have priority over
 /// binding updates.
 ///
 /// Each action is an offer accepted when its `can` output is high: `install`
 /// with [canInstall], `lookup` with [canLookup], and `invalidate` with
-/// [canInvalidate]. [result] is held while [resultValid] is high until
-/// `consumeResult`, and [invalidationCompletionValid] is held until
-/// `consumeInvalidationCompletion`.
+/// [canInvalidate]. [result] is valid while [resultValid] is high, and a
+/// completed invalidation is reported by [invalidationCompletionValid].
+///
+/// How long each is presented is chosen when the core is generated, by
+/// `consumeResult` and `consumeInvalidationCompletion`. With a runtime
+/// control, the result or completion is held until that action takes it.
+/// With the control omitted or fixed true, its consumer is scheduled: the
+/// result or completion is presented for exactly one cycle, and the core has
+/// no input and no retention for it. The choice passes to the
+/// [SramScanAssociativeMemory] and [AssociativeInvalidator] inside.
 ///
 /// Callers should avoid installing duplicate logical keys. If duplicates
 /// exist, the lowest physical table entry is returned and
 /// [KvCacheBlockLookupResult.duplicateMatch] is asserted.
 /// {@category Memory}
-class KvCacheBlockTableCore extends Module {
+class KvCacheBlockTable extends Module {
   /// Number of associative entries.
   final int entryCount;
 
@@ -295,33 +304,48 @@ class KvCacheBlockTableCore extends Module {
   /// Completed lookup result, meaningful while [resultValid] is high.
   late final KvCacheBlockLookupResult result;
 
+  /// Whether [result] is retained until a runtime `consumeResult` action.
+  final bool retainsResult;
+
+  /// Whether an invalidation completion is retained until a runtime
+  /// `consumeInvalidationCompletion` action.
+  final bool retainsInvalidationCompletion;
+
   /// Creates a paged KV-cache block-table core.
-  KvCacheBlockTableCore({
+  KvCacheBlockTable({
     required Logic clk,
     required Logic reset,
     required Logic install,
     required KvCacheBlockBinding binding,
     required Logic lookup,
     required KvCacheBlockLookup lookupRequest,
-    required Logic consumeResult,
     required Logic invalidate,
     required AssociativeInvalidationRequest invalidation,
-    required Logic consumeInvalidationCompletion,
+    StaticOrRuntimeParameter? consumeResult,
+    StaticOrRuntimeParameter? consumeInvalidationCompletion,
     int lookupReadLatency = 1,
     MemoryConfiguration? memoryConfiguration,
-    super.name = 'kv_cache_block_table_core',
+    super.name = 'kv_cache_block_table',
   })  : entryCount = binding.entryCount,
         sequenceIdWidth = binding.sequenceIdWidth,
         logicalBlockWidth = binding.logicalBlockWidth,
         physicalBlockWidth = binding.physicalBlockWidth,
         referenceCountWidth = binding.referenceCountWidth,
+        retainsResult = transferIsRetained(consumeResult),
+        retainsInvalidationCompletion =
+            transferIsRetained(consumeInvalidationCompletion),
         super(
-          definitionName: 'KvCacheBlockTableCore_'
+          definitionName: 'KvCacheBlockTable_'
               'E${binding.entryCount}_S${binding.sequenceIdWidth}_'
               'L${binding.logicalBlockWidth}_'
               'P${binding.physicalBlockWidth}_'
               'R${binding.referenceCountWidth}_'
-              'T$lookupReadLatency',
+              'T$lookupReadLatency'
+              '${scheduledTransferSuffix(consumeResult, 'ScheduledResult')}'
+              '${scheduledTransferSuffix(
+            consumeInvalidationCompletion,
+            'ScheduledCompletion',
+          )}',
         ) {
     validateKvCacheBlockShape(
       entryCount: entryCount,
@@ -341,10 +365,16 @@ class KvCacheBlockTableCore extends Module {
     reset = addInput('reset', reset);
     install = addInput('install', install);
     lookup = addInput('lookup', lookup);
-    consumeResult = addInput('consumeResult', consumeResult);
+    // A runtime control becomes this core's input here and is handed to the
+    // child that retains for it; a scheduled one stays a generation choice.
+    final resultControl =
+        resolveTransferControl(consumeResult, name: 'consumeResult')
+          ..getRuntimeInput(this);
     invalidate = addInput('invalidate', invalidate);
-    consumeInvalidationCompletion = addInput(
-        'consumeInvalidationCompletion', consumeInvalidationCompletion);
+    final completionControl = resolveTransferControl(
+        consumeInvalidationCompletion,
+        name: 'consumeInvalidationCompletion')
+      ..getRuntimeInput(this);
     final localBinding = addTypedInput('binding', binding);
     final localLookup = addTypedInput('lookupRequest', lookupRequest);
     final localInvalidation = addTypedInput('invalidation', invalidation);
@@ -363,8 +393,10 @@ class KvCacheBlockTableCore extends Module {
       reset: reset,
       load: invalidate,
       request: localInvalidation,
-      advance: invalidationAdvance,
-      consumeCompletion: consumeInvalidationCompletion,
+      advance: StaticOrRuntimeParameter.runtime(invalidationAdvance,
+          name: 'advance'),
+      consumeCompletion:
+          completionControl.forChild(this, name: 'consumeCompletion'),
       name: '${name}_invalidator',
     );
     final invalidating = invalidator.updateValid;
@@ -382,14 +414,14 @@ class KvCacheBlockTableCore extends Module {
     associativeLookup.key <=
         [localLookup.sequenceId, localLookup.logicalBlock].concat();
 
-    final memory = SramScanAssociativeMemoryCore(
+    final memory = SramScanAssociativeMemory(
       clk: clk,
       reset: reset,
       update: invalidating | install,
       updateRequest: update,
       lookup: lookup,
       lookupRequest: associativeLookup,
-      consumeResponse: consumeResult,
+      consumeResponse: resultControl.forChild(this, name: 'consumeResponse'),
       entryCount: entryCount,
       readLatency: lookupReadLatency,
       memoryConfiguration: memoryConfiguration,

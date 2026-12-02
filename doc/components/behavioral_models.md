@@ -67,7 +67,7 @@ wins, otherwise the scope applies.
 
 | Storage | Components | Model-backed scope selects |
 | --- | --- | --- |
-| Synchronous (read latency of at least one) | `BankedSynchronousMemory`, `CircularWindowPayloadMemory`, `MemoryPortArbiter`, `MemoryIndexAllocator`, `FreeIndexQueue`, `SramScanAssociativeMemoryCore`, `KvCacheBlockTableCore` | `synchronousMemoryModelFunctor` |
+| Synchronous (read latency of at least one) | `BankedSynchronousMemory`, `CircularWindowPayloadMemory`, `ReadyValidMemoryPortArbiter`, `ReadyValidMemoryIndexAllocator`, `ReadyValidFreeIndexQueue`, `SramScanAssociativeMemory`, `KvCacheBlockTable` | `synchronousMemoryModelFunctor` |
 | Combinational-read register file | `Fifo`, `AsyncFifo`, `FifoCoreFunctor`, `MultiPortSynchronousMemory`, `TrueDualPortSynchronousMemory`, `HeadMetadataCache`, `SetAssociativeCacheSidecars` tags and payloads, `SerializedCache` metadata | `registerFileModelFunctor` |
 | Cache data | `Cache` and its presets, `MultiPortCache`, when `dataStorage` and `dataMemory` are omitted | `CacheDataStorage.model` |
 | Read-only words | `SynchronousReadOnlyMemory` | A register-file `MemoryModel` |

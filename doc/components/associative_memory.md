@@ -968,11 +968,11 @@ build a scheduled associative memory from a synchronous key store:
 | `synchronousParallelAssociativeMemoryFunctor` | Parallel flop storage with a fixed positive lookup latency through `SynchronousAssociativeLookupPortInterface`. Lookup-after-update registers the request so that updates on that edge are visible; each lookup port still accepts one request per cycle. |
 | `externalAssociativeMemoryFunctor`, `parallelSramAssociativeMemoryFunctor`, `hashedProbedAssociativeMemoryFunctor` | `ExternalAssociativeMemory` instantiates a macro supplied by the target flow, with explicit timing and a declared parallel or bounded hashed/probed search contract. |
 | `synchronousAssociativeMemoryModelFunctor` | `SynchronousAssociativeMemoryModel`, a simulation-only module with the `SynchronousAssociativeLookupPortInterface` ports of the synchronous parallel memory, backed by the generic `AssociativeModel`. It exports SystemC and behavioral Verilog under its own port names, can be selected as a SystemC hierarchy leaf, and is compared with the RTL, Icarus Verilog and SystemC in the [associative miter tests](../../test/memory/associative/synchronous_associative_memory_model_miter_test.dart). |
-| `SramScanAssociativeMemoryCore` | A deterministic full scan of a synchronous 1R1W key store; see below. |
+| `SramScanAssociativeMemory` | A deterministic full scan of a synchronous 1R1W key store; see below. |
 
 ### Scheduled scan and invalidation cores
 
-`SramScanAssociativeMemoryCore` stores keys in a `SynchronousMemoryFunctor`
+`SramScanAssociativeMemory` stores keys in a `SynchronousMemoryFunctor`
 backing selected explicitly or through `MemoryConfiguration`, and keeps entry
 validity in flops so reset invalidates every entry without clearing the array.
 A lookup scans entries in ascending order and returns a held
@@ -988,8 +988,19 @@ completion. An empty request completes without an update.
 Both are protocol-neutral action cores. Each action is an offer accepted while
 its `can` output is high (`canUpdate`, `canLookup`, `canLoad`), and the matching
 `…Accepted` output reports acceptance. Held outputs remain stable until their
-consume input. A ready/valid or credited wrapper maps its handshakes onto these
-actions; `KvCacheBlockTableCore` composes both cores directly.
+consume input. `KvCacheBlockTable` composes both cores directly.
+
+Each consume input (`consumeResponse`, `advance`, `consumeCompletion`) is a
+`StaticOrRuntimeParameter`. Give it a runtime action to have the output held
+until that action. Omit it for a scheduled consumer: the output is then
+presented for one cycle, and the core generates neither the input nor the
+retention, so the scan memory has no separate response register. See
+[scheduled and retained results](./protocol_composition.md#scheduled-and-retained-results).
+
+`ReadyValidSramScanAssociativeMemory` and `ReadyValidAssociativeInvalidator`
+are their ready/valid shells. The invalidator's update stream feeds an
+associative memory's update port; see
+[memory cores and their shells](protocol_composition.md#memory-cores-and-their-shells).
 
 ## Port-Compatible Associative Behavioral Model
 

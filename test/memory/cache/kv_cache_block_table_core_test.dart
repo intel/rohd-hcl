@@ -97,7 +97,7 @@ void main() {
 
   test('rejects mismatched payload shapes', () {
     expect(
-      () => KvCacheBlockTableCore(
+      () => KvCacheBlockTable(
         clk: Logic(),
         reset: Logic(),
         install: Logic(),
@@ -110,10 +110,12 @@ void main() {
         lookup: Logic(),
         lookupRequest:
             KvCacheBlockLookup(sequenceIdWidth: 3, logicalBlockWidth: 2),
-        consumeResult: Logic(),
+        consumeResult:
+            StaticOrRuntimeParameter.runtime(Logic(), name: 'consumeResult'),
         invalidate: Logic(),
         invalidation: AssociativeInvalidationRequest(entryCount: 4),
-        consumeInvalidationCompletion: Logic(),
+        consumeInvalidationCompletion: StaticOrRuntimeParameter.runtime(Logic(),
+            name: 'consumeInvalidationCompletion'),
       ),
       throwsArgumentError,
     );
@@ -138,20 +140,23 @@ class _Fixture {
   final lookupRequest =
       KvCacheBlockLookup(sequenceIdWidth: 2, logicalBlockWidth: 2);
   final invalidation = AssociativeInvalidationRequest(entryCount: 4);
-  late final KvCacheBlockTableCore dut;
+  late final KvCacheBlockTable dut;
 
   _Fixture() {
-    dut = KvCacheBlockTableCore(
+    dut = KvCacheBlockTable(
       clk: clk,
       reset: reset,
       install: bindOffer,
       binding: binding,
       lookup: lookupOffer,
       lookupRequest: lookupRequest,
-      consumeResult: consumeResult,
+      consumeResult: StaticOrRuntimeParameter.runtime(consumeResult,
+          name: 'consumeResult'),
       invalidate: invalidateOffer,
       invalidation: invalidation,
-      consumeInvalidationCompletion: consumeInvalidationCompletion,
+      consumeInvalidationCompletion: StaticOrRuntimeParameter.runtime(
+          consumeInvalidationCompletion,
+          name: 'consumeInvalidationCompletion'),
     );
   }
 

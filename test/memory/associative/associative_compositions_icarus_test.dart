@@ -52,22 +52,24 @@ void main() {
       reset: Logic(),
       load: Logic(),
       request: AssociativeInvalidationRequest(entryCount: 4),
-      advance: Logic(),
-      consumeCompletion: Logic(),
+      advance: StaticOrRuntimeParameter.runtime(Logic(), name: 'advance'),
+      consumeCompletion:
+          StaticOrRuntimeParameter.runtime(Logic(), name: 'consumeCompletion'),
     );
     await dut.build();
     _compile(dut, 'associative_invalidator');
   });
 
   test('SRAM scan associative core compiles in Icarus', () async {
-    final dut = SramScanAssociativeMemoryCore(
+    final dut = SramScanAssociativeMemory(
       clk: Logic(),
       reset: Logic(),
       update: Logic(),
       updateRequest: AssociativeUpdateRequest(keyWidth: 8, indexWidth: 2),
       lookup: Logic(),
       lookupRequest: AssociativeLookupRequest(keyWidth: 8),
-      consumeResponse: Logic(),
+      consumeResponse:
+          StaticOrRuntimeParameter.runtime(Logic(), name: 'consumeResponse'),
       entryCount: 4,
       readLatency: 2,
     );
@@ -76,7 +78,7 @@ void main() {
   });
 
   test('KV-cache block-table core compiles in Icarus', () async {
-    final dut = KvCacheBlockTableCore(
+    final dut = KvCacheBlockTable(
       clk: Logic(),
       reset: Logic(),
       install: Logic(),
@@ -89,10 +91,12 @@ void main() {
       lookup: Logic(),
       lookupRequest:
           KvCacheBlockLookup(sequenceIdWidth: 2, logicalBlockWidth: 3),
-      consumeResult: Logic(),
+      consumeResult:
+          StaticOrRuntimeParameter.runtime(Logic(), name: 'consumeResult'),
       invalidate: Logic(),
       invalidation: AssociativeInvalidationRequest(entryCount: 5),
-      consumeInvalidationCompletion: Logic(),
+      consumeInvalidationCompletion: StaticOrRuntimeParameter.runtime(Logic(),
+          name: 'consumeInvalidationCompletion'),
     );
     await dut.build();
     _compile(dut, 'kv_cache_block_table_core');

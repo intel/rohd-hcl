@@ -159,7 +159,7 @@ class HeadMetadataCacheConfigurator extends Configurator {
   String get name => 'Head Metadata Cache';
 }
 
-/// A [Configurator] for [MemoryIndexAllocator].
+/// A [Configurator] for [ReadyValidMemoryIndexAllocator].
 /// {@category Component Config}
 class MemoryIndexAllocatorConfigurator extends Configurator {
   /// Selects the action core or its ready/valid shell.
@@ -180,7 +180,7 @@ class MemoryIndexAllocatorConfigurator extends Configurator {
     final capacity = max(1, capacityKnob.value);
     final indexWidth = max(1, capacity.log2Ceil);
     if (boundaryKnob.value == ConfiguratorBoundary.actions) {
-      return MemoryIndexAllocatorCore(
+      return MemoryIndexAllocator(
         clk: Logic(name: 'clk'),
         reset: Logic(name: 'reset'),
         allocate: Logic(name: 'allocate'),
@@ -190,7 +190,7 @@ class MemoryIndexAllocatorConfigurator extends Configurator {
         memoryFunctor: synchronousRegisterFileFunctor,
       );
     }
-    return MemoryIndexAllocator(
+    return ReadyValidMemoryIndexAllocator(
       clk: Logic(name: 'clk'),
       reset: Logic(name: 'reset'),
       allocation: ReadyAndValidInterface<Logic>(
@@ -210,7 +210,7 @@ class MemoryIndexAllocatorConfigurator extends Configurator {
   String get name => 'Synchronous Index Allocator';
 }
 
-/// A [Configurator] for [FreeIndexQueue].
+/// A [Configurator] for [ReadyValidFreeIndexQueue].
 /// {@category Component Config}
 class FreeIndexQueueConfigurator extends Configurator {
   /// Selects the action core or its ready/valid shell.
@@ -235,7 +235,7 @@ class FreeIndexQueueConfigurator extends Configurator {
     final indexWidth = max(1, capacity.log2Ceil);
     final prefetchDepth = min(capacity, max(1, prefetchDepthKnob.value));
     if (boundaryKnob.value == ConfiguratorBoundary.actions) {
-      return FreeIndexQueueCore(
+      return FreeIndexQueue(
         clk: Logic(name: 'clk'),
         reset: Logic(name: 'reset'),
         allocate: Logic(name: 'allocate'),
@@ -246,7 +246,7 @@ class FreeIndexQueueConfigurator extends Configurator {
         memoryFunctor: synchronousRegisterFileFunctor,
       );
     }
-    return FreeIndexQueue(
+    return ReadyValidFreeIndexQueue(
       clk: Logic(name: 'clk'),
       reset: Logic(name: 'reset'),
       allocation: ReadyAndValidInterface<Logic>(

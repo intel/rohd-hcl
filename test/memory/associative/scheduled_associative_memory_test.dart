@@ -26,7 +26,7 @@ class _ScanFixture {
   final updateRequest =
       AssociativeUpdateRequest(keyWidth: keyWidth, indexWidth: indexWidth);
   final lookupRequest = AssociativeLookupRequest(keyWidth: keyWidth);
-  late final SramScanAssociativeMemoryCore dut;
+  late final SramScanAssociativeMemory dut;
 
   _ScanFixture({
     AssociativeMatchSelection matchSelection =
@@ -37,14 +37,15 @@ class _ScanFixture {
     AssociativeMemoryResetTiming resetTiming =
         AssociativeMemoryResetTiming.synchronous,
   }) {
-    dut = SramScanAssociativeMemoryCore(
+    dut = SramScanAssociativeMemory(
       clk: clk,
       reset: reset,
       update: update,
       updateRequest: updateRequest,
       lookup: lookup,
       lookupRequest: lookupRequest,
-      consumeResponse: consumeResponse,
+      consumeResponse: StaticOrRuntimeParameter.runtime(consumeResponse,
+          name: 'consumeResponse'),
       entryCount: entryCount,
       readLatency: 1,
       matchSelection: matchSelection,
@@ -144,14 +145,15 @@ void main() {
 
   test('rejects an update shape that does not match the lookup', () {
     expect(
-      () => SramScanAssociativeMemoryCore(
+      () => SramScanAssociativeMemory(
         clk: Logic(),
         reset: Logic(),
         update: Logic(),
         updateRequest: AssociativeUpdateRequest(keyWidth: 4, indexWidth: 2),
         lookup: Logic(),
         lookupRequest: AssociativeLookupRequest(keyWidth: 8),
-        consumeResponse: Logic(),
+        consumeResponse:
+            StaticOrRuntimeParameter.runtime(Logic(), name: 'consumeResponse'),
         entryCount: 4,
         readLatency: 1,
       ),
@@ -160,14 +162,15 @@ void main() {
   });
 
   test('binds to an external SRAM without array reset', () async {
-    final dut = SramScanAssociativeMemoryCore(
+    final dut = SramScanAssociativeMemory(
       clk: Logic(),
       reset: Logic(),
       update: Logic(),
       updateRequest: AssociativeUpdateRequest(keyWidth: 8, indexWidth: 2),
       lookup: Logic(),
       lookupRequest: AssociativeLookupRequest(keyWidth: 8),
-      consumeResponse: Logic(),
+      consumeResponse:
+          StaticOrRuntimeParameter.runtime(Logic(), name: 'consumeResponse'),
       entryCount: 4,
       readLatency: 1,
       memoryFunctor: externalSynchronousRamFunctor(

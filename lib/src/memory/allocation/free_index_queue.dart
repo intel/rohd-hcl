@@ -53,7 +53,7 @@ String _freeIndexQueueMemoryIdentity(
 /// Protocol-neutral FIFO-policy free-index allocator core.
 ///
 /// Free indices live in a synchronous-memory ring. Unlike
-/// [MemoryIndexAllocatorCore], each backing-store read address is independent
+/// [MemoryIndexAllocator], each backing-store read address is independent
 /// of its response. [prefetchDepth] controls the number of raw responses that
 /// may be buffered or outstanding, allowing reads to pipeline. A depth greater
 /// than [memoryReadLatency] sustains one allocation per cycle after warm-up
@@ -61,9 +61,9 @@ String _freeIndexQueueMemoryIdentity(
 ///
 /// A same-cycle read and release may access the same full-ring slot. Therefore
 /// the backing store must provide [SynchronousRamReadUnderWrite.readFirst]
-/// behavior. [FreeIndexQueue] is the ready/valid shell.
+/// behavior. [ReadyValidFreeIndexQueue] is the ready/valid shell.
 /// {@category Memory}
-class FreeIndexQueueCore extends Module implements IndexAllocatorCore {
+class FreeIndexQueue extends Module implements IndexAllocator {
   @override
   final int capacity;
 
@@ -110,7 +110,7 @@ class FreeIndexQueueCore extends Module implements IndexAllocatorCore {
   Logic get exhausted => output('exhausted');
 
   /// Creates a FIFO-policy, prefetching free-index allocator core.
-  FreeIndexQueueCore({
+  FreeIndexQueue({
     required Logic clk,
     required Logic reset,
     required Logic allocate,
@@ -122,10 +122,10 @@ class FreeIndexQueueCore extends Module implements IndexAllocatorCore {
     MemoryConfiguration? memoryConfiguration,
     this.memoryReadLatency = 1,
     this.readUnderWrite = SynchronousRamReadUnderWrite.readFirst,
-    super.name = 'free_index_queue_core',
+    super.name = 'free_index_queue',
   })  : indexWidth = max(1, capacity.log2Ceil),
         super(
-          definitionName: 'FreeIndexQueueCore_C${capacity}_'
+          definitionName: 'FreeIndexQueue_C${capacity}_'
               'L${memoryReadLatency}_P${prefetchDepth}_'
               'U${readUnderWrite.name}_S${_freeIndexQueueMemoryIdentity(
             memoryFunctor,
@@ -295,10 +295,11 @@ class FreeIndexQueueCore extends Module implements IndexAllocatorCore {
 
 /// Allocates free indices in FIFO reuse order from a synchronous-memory ring.
 ///
-/// This is the ready/valid shell of [FreeIndexQueueCore]; see the core for
+/// This is the ready/valid shell of [FreeIndexQueue]; see the core for
 /// ordering, prefetch, and collision requirements.
 /// {@category Memory}
-class FreeIndexQueue extends Module implements IndexAllocator {
+class ReadyValidFreeIndexQueue extends Module
+    implements ReadyValidIndexAllocator {
   /// Number of managed indices.
   @override
   final int capacity;
@@ -311,7 +312,7 @@ class FreeIndexQueue extends Module implements IndexAllocator {
   final int prefetchDepth;
 
   /// Protocol-neutral allocator core.
-  late final FreeIndexQueueCore core;
+  late final FreeIndexQueue core;
 
   /// Backing implementation for the free-index ring.
   SynchronousMemoryFunctor get memoryFunctor => core.memoryFunctor;
@@ -344,7 +345,7 @@ class FreeIndexQueue extends Module implements IndexAllocator {
   Logic get exhausted => output('exhausted');
 
   /// Creates a FIFO-policy, prefetching synchronous free-index allocator.
-  FreeIndexQueue({
+  ReadyValidFreeIndexQueue({
     required Logic clk,
     required Logic reset,
     required ReadyValidInterface<Logic> allocation,
@@ -355,10 +356,10 @@ class FreeIndexQueue extends Module implements IndexAllocator {
     MemoryConfiguration? memoryConfiguration,
     this.memoryReadLatency = 1,
     this.readUnderWrite = SynchronousRamReadUnderWrite.readFirst,
-    super.name = 'free_index_queue',
+    super.name = 'ready_valid_free_index_queue',
   })  : indexWidth = max(1, capacity.log2Ceil),
         super(
-          definitionName: 'FreeIndexQueue_C${capacity}_'
+          definitionName: 'ReadyValidFreeIndexQueue_C${capacity}_'
               'L${memoryReadLatency}_P${prefetchDepth}_'
               'U${readUnderWrite.name}_S${_freeIndexQueueMemoryIdentity(
             memoryFunctor,
@@ -389,12 +390,15 @@ class FreeIndexQueue extends Module implements IndexAllocator {
     );
     this.release = addPairInterface(release, PairRole.consumer,
         uniquify: (original) => 'release_$original');
-    core = FreeIndexQueueCore(
+    final allocate = Logic(name: '${name}_allocate');
+    final returned = Logic(name: '${name}_returned');
+    final released = this.release.data.cloneTyped(name: '${name}_released');
+    core = FreeIndexQueue(
       clk: localClk,
       reset: localReset,
-      allocate: this.allocation.ready,
-      release: this.release.valid,
-      releaseIndex: this.release.data.tag,
+      allocate: allocate,
+      release: returned,
+      releaseIndex: released.tag,
       capacity: capacity,
       prefetchDepth: prefetchDepth,
       memoryFunctor: memoryFunctor,
@@ -403,9 +407,23 @@ class FreeIndexQueue extends Module implements IndexAllocator {
       readUnderWrite: readUnderWrite,
       name: '${name}_core',
     );
-    this.allocation.valid <= core.canAllocate;
-    this.allocation.data <= core.allocatedIndex;
-    this.release.ready <= core.canRelease;
+    // The core qualifies both actions with its own conditions.
+    ReadyValidEgressAttachmentPolicy<Logic>(coreGatesTransfer: true).attach(
+      downstream: this.allocation,
+      offerValid: core.canAllocate,
+      payload: core.allocatedIndex,
+      transfer: allocate,
+    );
+    ReadyValidIngressAttachmentPolicy<TagRelease>(
+      supportsSameCycleReplacement: true,
+      storageDepth: capacity,
+      coreGatesAccept: true,
+    ).attach(
+      upstream: this.release,
+      canAccept: core.canRelease,
+      accept: returned,
+      payload: released,
+    );
     addOutput('availableCount', width: core.availableCount.width) <=
         core.availableCount;
     addOutput('initializing') <= core.initializing;

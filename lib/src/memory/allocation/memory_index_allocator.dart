@@ -38,9 +38,9 @@ SynchronousMemoryFunctor _selectIndexAllocatorMemoryFunctor(
 /// takes the prefetched head immediately; when further entries remain, the
 /// core reads the next index from [memoryFunctor] before offering another
 /// allocation. Reset initializes the free list one entry per cycle.
-/// [MemoryIndexAllocator] is the ready/valid shell.
+/// [ReadyValidMemoryIndexAllocator] is the ready/valid shell.
 /// {@category Memory}
-class MemoryIndexAllocatorCore extends Module implements IndexAllocatorCore {
+class MemoryIndexAllocator extends Module implements IndexAllocator {
   @override
   final int capacity;
 
@@ -84,7 +84,7 @@ class MemoryIndexAllocatorCore extends Module implements IndexAllocatorCore {
   Logic get exhausted => output('exhausted');
 
   /// Creates a synchronous-memory-backed index allocator core.
-  MemoryIndexAllocatorCore({
+  MemoryIndexAllocator({
     required Logic clk,
     required Logic reset,
     required Logic allocate,
@@ -95,10 +95,10 @@ class MemoryIndexAllocatorCore extends Module implements IndexAllocatorCore {
     MemoryConfiguration? memoryConfiguration,
     this.readUnderWrite = SynchronousRamReadUnderWrite.readFirst,
     this.memoryReadLatency = 1,
-    super.name = 'memory_index_allocator_core',
+    super.name = 'memory_index_allocator',
   })  : indexWidth = max(1, capacity.log2Ceil),
         super(
-          definitionName: 'MemoryIndexAllocatorCore_C${capacity}_'
+          definitionName: 'MemoryIndexAllocator_C${capacity}_'
               'L${memoryReadLatency}_U${readUnderWrite.name}_'
               'S${_memoryIndexAllocatorIdentity(
             memoryFunctor,
@@ -246,10 +246,11 @@ String _memoryIndexAllocatorIdentity(
 
 /// Allocates free indices from a synchronous-memory-backed linked free list.
 ///
-/// This is the ready/valid shell of [MemoryIndexAllocatorCore]; see the core
+/// This is the ready/valid shell of [MemoryIndexAllocator]; see the core
 /// for allocation timing and initialization.
 /// {@category Memory}
-class MemoryIndexAllocator extends Module implements IndexAllocator {
+class ReadyValidMemoryIndexAllocator extends Module
+    implements ReadyValidIndexAllocator {
   /// Number of indices managed by this allocator.
   @override
   final int capacity;
@@ -259,7 +260,7 @@ class MemoryIndexAllocator extends Module implements IndexAllocator {
   final int indexWidth;
 
   /// Protocol-neutral allocator core.
-  late final MemoryIndexAllocatorCore core;
+  late final MemoryIndexAllocator core;
 
   /// Backing implementation for linked-list next pointers.
   SynchronousMemoryFunctor get memoryFunctor => core.memoryFunctor;
@@ -292,7 +293,7 @@ class MemoryIndexAllocator extends Module implements IndexAllocator {
   final int memoryReadLatency;
 
   /// Creates a synchronous-memory-backed index allocator.
-  MemoryIndexAllocator({
+  ReadyValidMemoryIndexAllocator({
     required Logic clk,
     required Logic reset,
     required ReadyValidInterface<Logic> allocation,
@@ -302,10 +303,10 @@ class MemoryIndexAllocator extends Module implements IndexAllocator {
     MemoryConfiguration? memoryConfiguration,
     this.readUnderWrite = SynchronousRamReadUnderWrite.readFirst,
     this.memoryReadLatency = 1,
-    super.name = 'memory_index_allocator',
+    super.name = 'ready_valid_memory_index_allocator',
   })  : indexWidth = max(1, capacity.log2Ceil),
         super(
-          definitionName: 'MemoryIndexAllocator_C${capacity}_'
+          definitionName: 'ReadyValidMemoryIndexAllocator_C${capacity}_'
               'L${memoryReadLatency}_U${readUnderWrite.name}_'
               'S${_memoryIndexAllocatorIdentity(
             memoryFunctor,
@@ -335,12 +336,15 @@ class MemoryIndexAllocator extends Module implements IndexAllocator {
     );
     this.release = addPairInterface(release, PairRole.consumer,
         uniquify: (original) => 'release_$original');
-    core = MemoryIndexAllocatorCore(
+    final allocate = Logic(name: '${name}_allocate');
+    final returned = Logic(name: '${name}_returned');
+    final released = this.release.data.cloneTyped(name: '${name}_released');
+    core = MemoryIndexAllocator(
       clk: localClk,
       reset: localReset,
-      allocate: this.allocation.ready,
-      release: this.release.valid,
-      releaseIndex: this.release.data.tag,
+      allocate: allocate,
+      release: returned,
+      releaseIndex: released.tag,
       capacity: capacity,
       memoryFunctor: memoryFunctor,
       memoryConfiguration: memoryConfiguration,
@@ -348,9 +352,23 @@ class MemoryIndexAllocator extends Module implements IndexAllocator {
       memoryReadLatency: memoryReadLatency,
       name: '${name}_core',
     );
-    this.allocation.valid <= core.canAllocate;
-    this.allocation.data <= core.allocatedIndex;
-    this.release.ready <= core.canRelease;
+    // The core qualifies both actions with its own conditions.
+    ReadyValidEgressAttachmentPolicy<Logic>(coreGatesTransfer: true).attach(
+      downstream: this.allocation,
+      offerValid: core.canAllocate,
+      payload: core.allocatedIndex,
+      transfer: allocate,
+    );
+    ReadyValidIngressAttachmentPolicy<TagRelease>(
+      supportsSameCycleReplacement: true,
+      storageDepth: capacity,
+      coreGatesAccept: true,
+    ).attach(
+      upstream: this.release,
+      canAccept: core.canRelease,
+      accept: returned,
+      payload: released,
+    );
     addOutput('availableCount', width: core.availableCount.width) <=
         core.availableCount;
     addOutput('initializing') <= core.initializing;

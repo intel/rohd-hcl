@@ -14,6 +14,14 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 
 int _addressWidth(int depth) => max(1, depth.log2Ceil);
 
+/// A runtime consume action named [name] when [retain] is set, or the
+/// scheduled form, for which a core generates no input.
+StaticOrRuntimeParameter? _consumeControl(
+        ToggleConfigKnob retain, String name) =>
+    retain.value
+        ? StaticOrRuntimeParameter.runtime(Logic(name: name), name: name)
+        : null;
+
 /// A [Configurator] for [BankedSynchronousMemory].
 /// {@category Component Config}
 class BankedSynchronousMemoryConfigurator extends Configurator {
@@ -212,12 +220,16 @@ class BankAddressMapperConfigurator extends Configurator {
   }
 }
 
-/// A [Configurator] for [MemoryPortArbiter] and [MemoryPortArbiterCore].
+/// A [Configurator] for [ReadyValidMemoryPortArbiter] and [MemoryPortArbiter].
 /// {@category Component Config}
 class MemoryPortArbiterConfigurator extends Configurator {
   /// Selects the action core or its ready/valid shell.
   final boundaryKnob = ChoiceConfigKnob(ConfiguratorBoundary.values,
       value: ConfiguratorBoundary.readyValid);
+
+  /// Whether the action core retains each result until it is consumed, or
+  /// presents it for one cycle to a scheduled consumer.
+  final ToggleConfigKnob retainResultsKnob = ToggleConfigKnob(value: true);
 
   /// Number of read clients.
   final IntConfigKnob readClientsKnob = IntConfigKnob(value: 2);
@@ -243,6 +255,7 @@ class MemoryPortArbiterConfigurator extends Configurator {
   @override
   Map<String, ConfigKnob<dynamic>> get knobs => {
         'Boundary': boundaryKnob,
+        'Retain Results': retainResultsKnob,
         'Read Clients': readClientsKnob,
         'Write Clients': writeClientsKnob,
         'Depth': depthKnob,
@@ -257,7 +270,7 @@ class MemoryPortArbiterConfigurator extends Configurator {
     final dataWidth = max(1, dataWidthKnob.value);
     final addrWidth = _addressWidth(depth);
     if (boundaryKnob.value == ConfiguratorBoundary.actions) {
-      return MemoryPortArbiterCore(
+      return MemoryPortArbiter(
         clk: Logic(name: 'clk'),
         reset: Logic(name: 'reset'),
         readOffers: [
@@ -268,10 +281,14 @@ class MemoryPortArbiterConfigurator extends Configurator {
           for (var client = 0; client < readClients; client++)
             Logic(name: 'readAddress_$client', width: addrWidth),
         ],
-        consumeResponses: [
-          for (var client = 0; client < readClients; client++)
-            Logic(name: 'consumeResponse_$client'),
-        ],
+        consumeResponses: retainResultsKnob.value
+            ? [
+                for (var client = 0; client < readClients; client++)
+                  StaticOrRuntimeParameter.runtime(
+                      Logic(name: 'consumeResponse_$client'),
+                      name: 'consumeResponse_$client'),
+              ]
+            : null,
         writeOffers: [
           for (var client = 0; client < writeClients; client++)
             Logic(name: 'writeOffer_$client'),
@@ -286,7 +303,7 @@ class MemoryPortArbiterConfigurator extends Configurator {
         memoryFunctor: synchronousRegisterFileFunctor,
       );
     }
-    return MemoryPortArbiter(
+    return ReadyValidMemoryPortArbiter(
       clk: Logic(name: 'clk'),
       reset: Logic(name: 'reset'),
       readRequests: [
@@ -309,9 +326,17 @@ class MemoryPortArbiterConfigurator extends Configurator {
   }
 }
 
-/// A [Configurator] for [SramScanAssociativeMemoryCore].
+/// A [Configurator] for [SramScanAssociativeMemory].
 /// {@category Component Config}
-class SramScanAssociativeMemoryCoreConfigurator extends Configurator {
+class SramScanAssociativeMemoryConfigurator extends Configurator {
+  /// Selects the action core or its ready/valid shell.
+  final boundaryKnob = ChoiceConfigKnob(ConfiguratorBoundary.values,
+      value: ConfiguratorBoundary.readyValid);
+
+  /// Whether the action core retains each result until it is consumed, or
+  /// presents it for one cycle to a scheduled consumer.
+  final ToggleConfigKnob retainResultsKnob = ToggleConfigKnob(value: true);
+
   /// Number of stored keys.
   final IntConfigKnob entryCountKnob = IntConfigKnob(value: 4);
 
@@ -332,10 +357,12 @@ class SramScanAssociativeMemoryCoreConfigurator extends Configurator {
   String get subcategory => 'associative';
 
   @override
-  String get name => 'SRAM Scan Associative Memory Core';
+  String get name => 'SRAM Scan Associative Memory';
 
   @override
   Map<String, ConfigKnob<dynamic>> get knobs => {
+        'Boundary': boundaryKnob,
+        'Retain Results': retainResultsKnob,
         'Entries': entryCountKnob,
         'Key Width': keyWidthKnob,
         'Read Latency': readLatencyKnob,
@@ -346,16 +373,33 @@ class SramScanAssociativeMemoryCoreConfigurator extends Configurator {
   Module createModule() {
     final entryCount = max(1, entryCountKnob.value);
     final keyWidth = max(1, keyWidthKnob.value);
-    return SramScanAssociativeMemoryCore(
+    final indexWidth = scheduledAssociativeIndexWidth(entryCount);
+    if (boundaryKnob.value == ConfiguratorBoundary.readyValid) {
+      return ReadyValidSramScanAssociativeMemory(
+        clk: Logic(name: 'clk'),
+        reset: Logic(name: 'reset'),
+        lookupRequest:
+            ReadyValidInterface(AssociativeLookupRequest(keyWidth: keyWidth)),
+        updateRequest: ReadyValidInterface(AssociativeUpdateRequest(
+            keyWidth: keyWidth, indexWidth: indexWidth)),
+        lookupResponse: IrrevocableReadyValidInterface(
+            AssociativeLookupResponse(
+                indexWidth: indexWidth, entryCount: entryCount)),
+        entryCount: entryCount,
+        readLatency: max(1, readLatencyKnob.value),
+        matchSelection: selectionKnob.value,
+        memoryFunctor: synchronousRegisterFileFunctor,
+      );
+    }
+    return SramScanAssociativeMemory(
       clk: Logic(name: 'clk'),
       reset: Logic(name: 'reset'),
       update: Logic(name: 'update'),
-      updateRequest: AssociativeUpdateRequest(
-          keyWidth: keyWidth,
-          indexWidth: scheduledAssociativeIndexWidth(entryCount)),
+      updateRequest:
+          AssociativeUpdateRequest(keyWidth: keyWidth, indexWidth: indexWidth),
       lookup: Logic(name: 'lookup'),
       lookupRequest: AssociativeLookupRequest(keyWidth: keyWidth),
-      consumeResponse: Logic(name: 'consumeResponse'),
+      consumeResponse: _consumeControl(retainResultsKnob, 'consumeResponse'),
       entryCount: entryCount,
       readLatency: max(1, readLatencyKnob.value),
       matchSelection: selectionKnob.value,
@@ -367,6 +411,14 @@ class SramScanAssociativeMemoryCoreConfigurator extends Configurator {
 /// A [Configurator] for [AssociativeInvalidator].
 /// {@category Component Config}
 class AssociativeInvalidatorConfigurator extends Configurator {
+  /// Selects the action core or its ready/valid shell.
+  final boundaryKnob = ChoiceConfigKnob(ConfiguratorBoundary.values,
+      value: ConfiguratorBoundary.readyValid);
+
+  /// Whether the action core retains each result until it is consumed, or
+  /// presents it for one cycle to a scheduled consumer.
+  final ToggleConfigKnob retainResultsKnob = ToggleConfigKnob(value: true);
+
   /// Number of entries covered by an invalidation mask.
   final IntConfigKnob entryCountKnob = IntConfigKnob(value: 8);
 
@@ -380,23 +432,52 @@ class AssociativeInvalidatorConfigurator extends Configurator {
   String get name => 'Associative Invalidator';
 
   @override
-  Map<String, ConfigKnob<dynamic>> get knobs => {'Entries': entryCountKnob};
+  Map<String, ConfigKnob<dynamic>> get knobs => {
+        'Boundary': boundaryKnob,
+        'Retain Results': retainResultsKnob,
+        'Entries': entryCountKnob,
+      };
 
   @override
-  Module createModule() => AssociativeInvalidator(
+  Module createModule() {
+    final entryCount = max(1, entryCountKnob.value);
+    if (boundaryKnob.value == ConfiguratorBoundary.readyValid) {
+      return ReadyValidAssociativeInvalidator(
         clk: Logic(name: 'clk'),
         reset: Logic(name: 'reset'),
-        load: Logic(name: 'load'),
-        request: AssociativeInvalidationRequest(
-            entryCount: max(1, entryCountKnob.value)),
-        advance: Logic(name: 'advance'),
-        consumeCompletion: Logic(name: 'consumeCompletion'),
+        request: ReadyValidInterface(
+            AssociativeInvalidationRequest(entryCount: entryCount)),
+        updates: IrrevocableReadyValidInterface(AssociativeUpdateRequest(
+            keyWidth: 1,
+            indexWidth: scheduledAssociativeIndexWidth(entryCount))),
+        completion: IrrevocableReadyValidInterface(Logic(name: 'completion')),
+        entryCount: entryCount,
+        keyWidth: 1,
       );
+    }
+    return AssociativeInvalidator(
+      clk: Logic(name: 'clk'),
+      reset: Logic(name: 'reset'),
+      load: Logic(name: 'load'),
+      request: AssociativeInvalidationRequest(entryCount: entryCount),
+      advance: _consumeControl(retainResultsKnob, 'advance'),
+      consumeCompletion:
+          _consumeControl(retainResultsKnob, 'consumeCompletion'),
+    );
+  }
 }
 
-/// A [Configurator] for [KvCacheBlockTableCore].
+/// A [Configurator] for [KvCacheBlockTable].
 /// {@category Component Config}
-class KvCacheBlockTableCoreConfigurator extends Configurator {
+class KvCacheBlockTableConfigurator extends Configurator {
+  /// Selects the action core or its ready/valid shell.
+  final boundaryKnob = ChoiceConfigKnob(ConfiguratorBoundary.values,
+      value: ConfiguratorBoundary.readyValid);
+
+  /// Whether the action core retains each result until it is consumed, or
+  /// presents it for one cycle to a scheduled consumer.
+  final ToggleConfigKnob retainResultsKnob = ToggleConfigKnob(value: true);
+
   /// Number of block-table entries.
   final IntConfigKnob entryCountKnob = IntConfigKnob(value: 4);
 
@@ -419,10 +500,12 @@ class KvCacheBlockTableCoreConfigurator extends Configurator {
   String get subcategory => 'cache';
 
   @override
-  String get name => 'KV-Cache Block Table Core';
+  String get name => 'KV-Cache Block Table';
 
   @override
   Map<String, ConfigKnob<dynamic>> get knobs => {
+        'Boundary': boundaryKnob,
+        'Retain Results': retainResultsKnob,
         'Entries': entryCountKnob,
         'Sequence ID Width': sequenceIdWidthKnob,
         'Logical Block Width': logicalBlockWidthKnob,
@@ -435,26 +518,50 @@ class KvCacheBlockTableCoreConfigurator extends Configurator {
     final entryCount = max(1, entryCountKnob.value);
     final sequenceIdWidth = max(1, sequenceIdWidthKnob.value);
     final logicalBlockWidth = max(1, logicalBlockWidthKnob.value);
-    return KvCacheBlockTableCore(
-      clk: Logic(name: 'clk'),
-      reset: Logic(name: 'reset'),
-      install: Logic(name: 'install'),
-      binding: KvCacheBlockBinding(
+    final physicalBlockWidth = max(1, physicalBlockWidthKnob.value);
+    final referenceCountWidth = max(1, referenceCountWidthKnob.value);
+    KvCacheBlockBinding binding() => KvCacheBlockBinding(
+          entryCount: entryCount,
+          sequenceIdWidth: sequenceIdWidth,
+          logicalBlockWidth: logicalBlockWidth,
+          physicalBlockWidth: physicalBlockWidth,
+          referenceCountWidth: referenceCountWidth,
+        );
+    KvCacheBlockLookup lookupRequest() => KvCacheBlockLookup(
+        sequenceIdWidth: sequenceIdWidth, logicalBlockWidth: logicalBlockWidth);
+    if (boundaryKnob.value == ConfiguratorBoundary.readyValid) {
+      return ReadyValidKvCacheBlockTable(
+        clk: Logic(name: 'clk'),
+        reset: Logic(name: 'reset'),
+        bindings: ReadyValidInterface(binding()),
+        lookups: ReadyValidInterface(lookupRequest()),
+        lookupResults: ReadyValidInterface(KvCacheBlockLookupResult(
+            entryCount: entryCount,
+            physicalBlockWidth: physicalBlockWidth,
+            referenceCountWidth: referenceCountWidth)),
+        invalidations: ReadyValidInterface(
+            AssociativeInvalidationRequest(entryCount: entryCount)),
+        invalidationCompletions:
+            ReadyValidInterface(Logic(name: 'invalidationCompletion')),
         entryCount: entryCount,
         sequenceIdWidth: sequenceIdWidth,
         logicalBlockWidth: logicalBlockWidth,
-        physicalBlockWidth: max(1, physicalBlockWidthKnob.value),
-        referenceCountWidth: max(1, referenceCountWidthKnob.value),
-      ),
+        physicalBlockWidth: physicalBlockWidth,
+        referenceCountWidth: referenceCountWidth,
+      );
+    }
+    return KvCacheBlockTable(
+      clk: Logic(name: 'clk'),
+      reset: Logic(name: 'reset'),
+      install: Logic(name: 'install'),
+      binding: binding(),
       lookup: Logic(name: 'lookup'),
-      lookupRequest: KvCacheBlockLookup(
-          sequenceIdWidth: sequenceIdWidth,
-          logicalBlockWidth: logicalBlockWidth),
-      consumeResult: Logic(name: 'consumeResult'),
+      lookupRequest: lookupRequest(),
+      consumeResult: _consumeControl(retainResultsKnob, 'consumeResult'),
       invalidate: Logic(name: 'invalidate'),
       invalidation: AssociativeInvalidationRequest(entryCount: entryCount),
       consumeInvalidationCompletion:
-          Logic(name: 'consumeInvalidationCompletion'),
+          _consumeControl(retainResultsKnob, 'consumeInvalidationCompletion'),
     );
   }
 }

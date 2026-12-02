@@ -1,14 +1,12 @@
 // Copyright (C) 2024-2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
+// ignore_for_file: deprecated_member_use_from_same_package
 //
 // ready_valid_fifo_test.dart
 // Tests for ready-valid FIFO behavior.
 //
 // 2025 October 21
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
-
-// Exercise the deprecated FIFO's compatibility behavior.
-// ignore_for_file: deprecated_member_use_from_same_package
 
 import 'dart:async';
 

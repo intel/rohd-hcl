@@ -13,7 +13,9 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-IndexAllocator _asIndexAllocator(IndexAllocator allocator) => allocator;
+ReadyValidIndexAllocator _asIndexAllocator(
+        ReadyValidIndexAllocator allocator) =>
+    allocator;
 
 void main() {
   tearDown(Simulator.reset);
@@ -23,7 +25,7 @@ void main() {
     final reset = Logic();
     final allocation = ReadyAndValidInterface<Logic>(Logic(width: 2));
     final release = ReadyAndValidInterface<TagRelease>(TagRelease(tagWidth: 2));
-    final allocator = MemoryIndexAllocator(
+    final allocator = ReadyValidMemoryIndexAllocator(
       clk: clk,
       reset: reset,
       allocation: allocation,
@@ -65,8 +67,8 @@ void main() {
       final allocate = Logic();
       final release = Logic();
       final releaseIndex = Logic(width: 2);
-      IndexAllocatorCore create() => kind == 'linked list'
-          ? MemoryIndexAllocatorCore(
+      IndexAllocator create() => kind == 'linked list'
+          ? MemoryIndexAllocator(
               clk: clk,
               reset: reset,
               allocate: allocate,
@@ -74,7 +76,7 @@ void main() {
               releaseIndex: releaseIndex,
               capacity: 4,
             )
-          : FreeIndexQueueCore(
+          : FreeIndexQueue(
               clk: clk,
               reset: reset,
               allocate: allocate,
