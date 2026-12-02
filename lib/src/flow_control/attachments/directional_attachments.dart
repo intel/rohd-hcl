@@ -86,7 +86,11 @@ class SynchronousActionAttachmentPolicy {
 /// Returned ReadyValid-ingress action mapping.
 @immutable
 class ReadyValidIngressAttachmentBinding<LogicType extends Logic> {
-  /// Accepted input action.
+  /// Input action offered to the core.
+  ///
+  /// This is the accepted transfer, unless the policy's
+  /// [ReadyValidIngressAttachmentPolicy.coreGatesAccept] is set: it is then
+  /// the upstream `valid` alone, which the core takes only while it can.
   final Logic accept;
 
   /// Wrapper-owned payload signal.
@@ -105,10 +109,22 @@ class ReadyValidIngressAttachmentPolicy<LogicType extends Logic> {
   /// Static ingress behavior.
   final DirectionalAttachmentCapabilities capabilities;
 
+  /// Whether the attached core itself ignores the accept action while it
+  /// cannot accept.
+  ///
+  /// When false, `accept` is `upstream.valid & canAccept`. When true, `accept`
+  /// is `upstream.valid` alone and the core qualifies it with its own
+  /// condition. The two give the same transfers. Set this for a core whose
+  /// `canAccept` depends on the offer itself, as an arbiter's does, or to keep
+  /// a known `valid` known in simulation while the core's condition is
+  /// unknown.
+  final bool coreGatesAccept;
+
   /// Creates a ReadyValid ingress policy.
   ReadyValidIngressAttachmentPolicy({
     required bool supportsSameCycleReplacement,
     int storageDepth = 0,
+    this.coreGatesAccept = false,
   }) : capabilities = DirectionalAttachmentCapabilities(
           storageDepth: _validatedStorageDepth(storageDepth),
           addedLatency: 0,
@@ -138,7 +154,7 @@ class ReadyValidIngressAttachmentPolicy<LogicType extends Logic> {
     required LogicType payload,
   }) {
     _validatePayload(upstream.data, payload);
-    accept <= upstream.valid & canAccept;
+    accept <= (coreGatesAccept ? upstream.valid : upstream.valid & canAccept);
     payload <= upstream.data;
     upstream.ready <= canAccept;
     return ReadyValidIngressAttachmentBinding(accept: accept, payload: payload);
@@ -148,7 +164,11 @@ class ReadyValidIngressAttachmentPolicy<LogicType extends Logic> {
 /// Returned ReadyValid-egress transfer mapping.
 @immutable
 class ReadyValidEgressAttachmentBinding {
-  /// Accepted output action.
+  /// Output action offered to the core.
+  ///
+  /// This is the accepted transfer, unless the policy's
+  /// [ReadyValidEgressAttachmentPolicy.coreGatesTransfer] is set: it is then
+  /// the downstream `ready` alone, which the core takes only while it offers.
   final Logic transfer;
 
   /// Creates a ReadyValid egress binding.
@@ -161,9 +181,22 @@ class ReadyValidEgressAttachmentPolicy<LogicType extends Logic> {
   /// Static egress behavior.
   final DirectionalAttachmentCapabilities capabilities;
 
+  /// Whether the attached core itself ignores the transfer action while it
+  /// has no offer.
+  ///
+  /// When false, `transfer` is `offerValid & downstream.ready`. When true,
+  /// `transfer` is `downstream.ready` alone and the core qualifies it with its
+  /// own offer. The two give the same transfers. They differ only while the
+  /// core's offer is unknown: a known `ready` then reaches the core unchanged
+  /// instead of becoming unknown, so a core that computes
+  /// `~occupied | transfer` still sees a known result.
+  final bool coreGatesTransfer;
+
   /// Creates a ReadyValid egress policy.
-  ReadyValidEgressAttachmentPolicy({bool requiresRetention = true})
-      : capabilities = DirectionalAttachmentCapabilities(
+  ReadyValidEgressAttachmentPolicy({
+    bool requiresRetention = true,
+    this.coreGatesTransfer = false,
+  }) : capabilities = DirectionalAttachmentCapabilities(
           storageDepth: 0,
           addedLatency: 0,
           requiresRetention: requiresRetention,
@@ -181,7 +214,8 @@ class ReadyValidEgressAttachmentPolicy<LogicType extends Logic> {
     required Logic transfer,
   }) {
     _validatePayload(downstream.data, payload);
-    transfer <= offerValid & downstream.ready;
+    transfer <=
+        (coreGatesTransfer ? downstream.ready : offerValid & downstream.ready);
     downstream.valid <= offerValid;
     downstream.data <= payload;
     return ReadyValidEgressAttachmentBinding(transfer: transfer);

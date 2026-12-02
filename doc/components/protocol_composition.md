@@ -97,6 +97,24 @@ downstream.data  = payload
 transfer         = offerValid & downstream.ready
 ```
 
+Some cores qualify an action themselves: they take it only while the matching
+condition is high and ignore it otherwise. For such a core, construct the
+ingress policy with `coreGatesAccept: true` or the egress policy with
+`coreGatesTransfer: true`. The action is then the boundary signal alone:
+
+```text
+accept   = upstream.valid       // coreGatesAccept
+transfer = downstream.ready     // coreGatesTransfer
+```
+
+These give the same transfers as the gated forms. Use `coreGatesAccept` for a
+core whose condition depends on the offer, as an arbiter's grant does. The two
+forms otherwise differ only in simulation while the core's state is unknown,
+for example before reset: a core stage that computes `~occupied | transfer`
+sees a known `ready` directly, where `offerValid & ready` would be unknown.
+This is three-valued logic and is the same in ROHD and in a SystemVerilog
+simulation of the generated design.
+
 The caller supplies the action signals and connects the binding outputs.
 Attachments validate payload widths and declared structured or enum shapes.
 Their `DirectionalAttachmentCapabilities` describe properties such as external
