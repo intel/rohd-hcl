@@ -73,4 +73,38 @@ void main() {
     expect(bucket.tokens.value, LogicValue.ofInt(0, 3));
     await Simulator.endSimulation();
   });
+
+  test('checks payload schemas and allows a packed bridge', () {
+    ReadyValidTokenBucket<Logic> bucket(Logic input, Logic output) =>
+        ReadyValidTokenBucket<Logic>(
+            clk: Logic(),
+            reset: Logic(),
+            upstream: ReadyValidInterface<Logic>(input,
+                contract: ReadyValidContract.validThenReady),
+            downstream: ReadyAndValidInterface<Logic>(output),
+            cost: Logic(width: 2),
+            capacity: 2,
+            refillAmount: 1,
+            refillPeriod: 1);
+    Logic packed() => Logic(name: 'data', width: 8);
+
+    // Same width, different fields.
+    expect(() => bucket(_Fields([4, 4]), _Fields([2, 6])), throwsArgumentError);
+    expect(() => bucket(_Fields([4, 4]), _Fields([4, 4])), returnsNormally);
+    expect(() => bucket(_Fields([4, 4]), packed()), returnsNormally);
+    expect(() => bucket(packed(), _Fields([2, 6])), returnsNormally);
+  });
+}
+
+class _Fields extends LogicStructure {
+  final List<int> widths;
+
+  _Fields(this.widths, {String? name})
+      : super([
+          for (var field = 0; field < widths.length; field++)
+            Logic(name: 'field$field', width: widths[field]),
+        ], name: name ?? 'fields');
+
+  @override
+  _Fields clone({String? name}) => _Fields(widths, name: name);
 }

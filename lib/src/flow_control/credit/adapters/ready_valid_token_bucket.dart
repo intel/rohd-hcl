@@ -63,6 +63,10 @@ class ReadyValidTokenBucket<LogicType extends Logic> extends Module {
             definitionName: 'ReadyValidTokenBucket_C${capacity}_R'
                 '${refillAmount}_P${refillPeriod}_${upstream.data.name}',
             name: name) {
+    if (!rohdPayloadsCompatible([upstream.data, downstream.data],
+        ignoreConstantNames: true)) {
+      throw ArgumentError('Token bucket payload shapes must be compatible.');
+    }
     upstream.requireProviderComposableWith(ReadyValidContract.validThenReady,
         consumerName: '$name upstream');
     downstream.requireConsumerComposableWith(ReadyValidContract.readyAndValid,
@@ -89,13 +93,28 @@ class ReadyValidTokenBucket<LogicType extends Logic> extends Module {
         refillGenerator: refillGenerator,
         name: '${name}_core');
 
-    // The payload is not retained, so one spend is both the upstream and the
-    // downstream transfer and each handshake also depends on the opposite
-    // boundary. Neither side is a plain ingress or egress of the core.
-    spend <= this.upstream.valid & this.downstream.ready;
-    this.downstream.valid <= this.upstream.valid & core.canSpend;
-    this.downstream.data <= this.upstream.data;
-    this.upstream.ready <= this.downstream.ready & core.canSpend;
+    // The payload is not retained: the bucket gates a direct path between the
+    // two boundaries. The consumer's readiness is that path's capacity, and
+    // one spend is both the upstream acceptance and the downstream transfer.
+    final consumerReady = Logic(name: '${name}_consumer_ready');
+    final payload = this.upstream.data.cloneTyped(name: '${name}_payload');
+    ReadyValidEgressAttachmentPolicy<LogicType>(
+      requiresRetention: false,
+      coreGatesTransfer: true,
+    ).attach(
+      downstream: this.downstream,
+      offerValid: this.upstream.valid & core.canSpend,
+      payload: payload,
+      transfer: consumerReady,
+    );
+    ReadyValidIngressAttachmentPolicy<LogicType>(
+      supportsSameCycleReplacement: false,
+    ).attach(
+      upstream: this.upstream,
+      canAccept: consumerReady & core.canSpend,
+      accept: spend,
+      payload: payload,
+    );
 
     addOutput('tokens', width: core.tokens.width) <= core.tokens;
     addOutput('rateLimited') <= this.upstream.valid & ~core.canSpend;
