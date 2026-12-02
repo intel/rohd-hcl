@@ -287,7 +287,7 @@ SynchronousRegisterFile<Pixel>(clk, reset, [write], [read], depth: 16);
 ```
 
 The same rule applies to `MemoryWriteRequest.typed`,
-`IndexedMemoryWriteBypass`, `MemoryPortArbiter`, `SetAssociativeCacheSidecars`,
+`IndexedMemoryWriteBypass`, `ReadyValidMemoryPortArbiter`, `SetAssociativeCacheSidecars`,
 `HeadMetadataCache`, `SynchronousParallelAssociativeMemory` keys,
 `TappedDelayLine`, and the scan core's `AssociativeLookupRequest.typed` and
 `AssociativeUpdateRequest.typed` keys.
@@ -341,11 +341,11 @@ components make that contract explicit and composable:
 - `ReadResponseTracker<T>` keeps typed request metadata in issue order and
   pairs it with each response. Its `maximumOutstanding` must match the
   limiter. Reset cancels pending requests and suppresses their later responses.
-- `MemoryPortArbiter` shares one 1R1W port among clients. Each client reserves a
+- `ReadyValidMemoryPortArbiter` shares one 1R1W port among clients. Each client reserves a
   slot in its own response buffer before its read is issued, so one stalled
   client cannot overflow the shared response path. Writes arbitrate
   independently and can proceed while reads are outstanding. It is the
-  ready/valid shell of `MemoryPortArbiterCore`, whose clients offer reads and
+  ready/valid shell of `MemoryPortArbiter`, whose clients offer reads and
   writes with explicit `readOffers` and `writeOffers`, observe `readAccepted`
   and `writeAccepted`, and retire each held response with `consumeResponses`.
 - `IndexedMemoryWriteBypass` forwards a pending write that matches a read
@@ -354,23 +354,23 @@ components make that contract explicit and composable:
 
 ## Index Allocation
 
-`IndexAllocator` is the common contract for free-index allocators: an
+`ReadyValidIndexAllocator` is the common contract for free-index allocators: an
 irrevocable `allocation` stream of free indices, a `release` stream of
 `TagRelease` events, an `availableCount`, and an `exhausted` flag. Allocation
 order, initialization latency, and same-cycle release-to-reuse are properties
 of each implementation.
 
-`MemoryIndexAllocator` keeps a linked free list in synchronous memory with its
+`ReadyValidMemoryIndexAllocator` keeps a linked free list in synchronous memory with its
 head and tail in flops; it prefetches the next head after each allocation and
-initializes one entry per reset cycle. `FreeIndexQueue` reuses indices in FIFO
+initializes one entry per reset cycle. `ReadyValidFreeIndexQueue` reuses indices in FIFO
 order from a memory ring. Its `prefetchDepth` pipelines reads, so a depth
 greater than the memory read latency sustains one allocation per cycle; its
 backing must be read-first. Both select their backing through
 `MemoryConfiguration`.
 
 Both allocators are ready/valid shells of protocol-neutral cores,
-`MemoryIndexAllocatorCore` and `FreeIndexQueueCore`, which implement
-`IndexAllocatorCore`. A client offers `allocate` to take `allocatedIndex` while
+`MemoryIndexAllocator` and `FreeIndexQueue`, which implement
+`IndexAllocator`. A client offers `allocate` to take `allocatedIndex` while
 `canAllocate` is high, and offers `release` with a `releaseIndex`; the core
 reports `allocateAccepted`, `canRelease`, and `releaseAccepted`. Use a core
 directly when allocation is driven by another protocol or by a scheduler.
@@ -433,14 +433,14 @@ compare it with the RTL under random updates, lookups and invalidations.
 
 ## Paged KV-Cache Block Table
 
-`KvCacheBlockTableCore` maps a `(sequenceId, logicalBlock)` key to a physical
+`KvCacheBlockTable` maps a `(sequenceId, logicalBlock)` key to a physical
 cache block and reference count. Bindings are installed at caller-chosen entry
 indices; a lookup returns the lowest matching entry and flags
 `duplicateMatch` if more than one entry matched. Bulk invalidation by entry mask
 or `invalidateAll` is sequenced by an `AssociativeInvalidator` and takes priority
 over installs.
 
-It is a protocol-neutral core built on `SramScanAssociativeMemoryCore`. Each
+It is a protocol-neutral core built on `SramScanAssociativeMemory`. Each
 action is an offer accepted when the matching `can` output is high: `install`
 with `canInstall`, `lookup` with `canLookup`, and `invalidate` with
 `canInvalidate`. The lookup `result` and invalidation completion are held until

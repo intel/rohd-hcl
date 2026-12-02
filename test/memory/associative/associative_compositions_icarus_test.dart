@@ -60,7 +60,7 @@ void main() {
   });
 
   test('SRAM scan associative core compiles in Icarus', () async {
-    final dut = SramScanAssociativeMemoryCore(
+    final dut = SramScanAssociativeMemory(
       clk: Logic(),
       reset: Logic(),
       update: Logic(),
@@ -76,7 +76,7 @@ void main() {
   });
 
   test('KV-cache block-table core compiles in Icarus', () async {
-    final dut = KvCacheBlockTableCore(
+    final dut = KvCacheBlockTable(
       clk: Logic(),
       reset: Logic(),
       install: Logic(),

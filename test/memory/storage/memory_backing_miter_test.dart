@@ -197,7 +197,7 @@ class _KvTableDevice extends MiterDevice {
     lookup <= stimulate('lookup', lookup.width);
     final invalidation = AssociativeInvalidationRequest(entryCount: 4);
     invalidation <= stimulate('invalidation', invalidation.width);
-    final table = KvCacheBlockTableCore(
+    final table = KvCacheBlockTable(
       clk: clk,
       reset: reset,
       install: stimulate('install', 1),
@@ -232,8 +232,8 @@ class _AllocatorDevice extends MiterDevice {
     final index = stimulate('index', 3);
     // The two cores share only their action interface.
     // ignore: omit_local_variable_types
-    final IndexAllocatorCore core = queue
-        ? FreeIndexQueueCore(
+    final IndexAllocator core = queue
+        ? FreeIndexQueue(
             clk: clk,
             reset: reset,
             allocate: allocate,
@@ -242,7 +242,7 @@ class _AllocatorDevice extends MiterDevice {
             capacity: 6,
             prefetchDepth: 2,
           )
-        : MemoryIndexAllocatorCore(
+        : MemoryIndexAllocator(
             clk: clk,
             reset: reset,
             allocate: allocate,

@@ -336,9 +336,9 @@ void main() {
       HeadMetadataCacheConfigurator(),
       MemoryIndexAllocatorConfigurator(),
       FreeIndexQueueConfigurator(),
-      SramScanAssociativeMemoryCoreConfigurator(),
+      SramScanAssociativeMemoryConfigurator(),
       AssociativeInvalidatorConfigurator(),
-      KvCacheBlockTableCoreConfigurator(),
+      KvCacheBlockTableConfigurator(),
       TappedDelayLineConfigurator(),
     ];
     for (final cfg in memory) {

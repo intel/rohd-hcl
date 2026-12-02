@@ -233,7 +233,7 @@ class KvCacheBlockLookupResult extends LogicStructure {
 ///
 /// Bindings are installed at caller-selected entry indices. A lookup scans the
 /// associative logical key, a concatenation of the sequence identifier and
-/// logical block, with [SramScanAssociativeMemoryCore], and returns the
+/// logical block, with [SramScanAssociativeMemory], and returns the
 /// selected physical block and reference count. Bulk invalidation is
 /// sequenced by [AssociativeInvalidator]; its entry updates have priority over
 /// binding updates.
@@ -248,7 +248,7 @@ class KvCacheBlockLookupResult extends LogicStructure {
 /// exist, the lowest physical table entry is returned and
 /// [KvCacheBlockLookupResult.duplicateMatch] is asserted.
 /// {@category Memory}
-class KvCacheBlockTableCore extends Module {
+class KvCacheBlockTable extends Module {
   /// Number of associative entries.
   final int entryCount;
 
@@ -296,7 +296,7 @@ class KvCacheBlockTableCore extends Module {
   late final KvCacheBlockLookupResult result;
 
   /// Creates a paged KV-cache block-table core.
-  KvCacheBlockTableCore({
+  KvCacheBlockTable({
     required Logic clk,
     required Logic reset,
     required Logic install,
@@ -309,14 +309,14 @@ class KvCacheBlockTableCore extends Module {
     required Logic consumeInvalidationCompletion,
     int lookupReadLatency = 1,
     MemoryConfiguration? memoryConfiguration,
-    super.name = 'kv_cache_block_table_core',
+    super.name = 'kv_cache_block_table',
   })  : entryCount = binding.entryCount,
         sequenceIdWidth = binding.sequenceIdWidth,
         logicalBlockWidth = binding.logicalBlockWidth,
         physicalBlockWidth = binding.physicalBlockWidth,
         referenceCountWidth = binding.referenceCountWidth,
         super(
-          definitionName: 'KvCacheBlockTableCore_'
+          definitionName: 'KvCacheBlockTable_'
               'E${binding.entryCount}_S${binding.sequenceIdWidth}_'
               'L${binding.logicalBlockWidth}_'
               'P${binding.physicalBlockWidth}_'
@@ -382,7 +382,7 @@ class KvCacheBlockTableCore extends Module {
     associativeLookup.key <=
         [localLookup.sequenceId, localLookup.logicalBlock].concat();
 
-    final memory = SramScanAssociativeMemoryCore(
+    final memory = SramScanAssociativeMemory(
       clk: clk,
       reset: reset,
       update: invalidating | install,

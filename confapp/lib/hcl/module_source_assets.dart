@@ -25,19 +25,20 @@ const moduleSourceAssets = <String, String>{
   'BankAddressMapper': 'rohd_src/memory/access/bank_address_mapper.dart',
   'BankedSynchronousMemory':
       'rohd_src/memory/storage/banked_synchronous_memory.dart',
-  'FreeIndexQueue': 'rohd_src/memory/allocation/free_index_queue.dart',
+  'ReadyValidFreeIndexQueue':
+      'rohd_src/memory/allocation/free_index_queue.dart',
   'HeadMetadataCache': 'rohd_src/memory/cache/head_metadata_cache.dart',
-  'KvCacheBlockTableCore':
-      'rohd_src/memory/cache/kv_cache_block_table_core.dart',
+  'KvCacheBlockTable': 'rohd_src/memory/cache/kv_cache_block_table_core.dart',
   'MemoryFrontBuffer': 'rohd_src/memory/access/memory_front_buffer.dart',
-  'MemoryIndexAllocator':
+  'ReadyValidMemoryIndexAllocator':
       'rohd_src/memory/allocation/memory_index_allocator.dart',
-  'MemoryPortArbiter': 'rohd_src/memory/access/memory_port_arbiter.dart',
+  'ReadyValidMemoryPortArbiter':
+      'rohd_src/memory/access/memory_port_arbiter.dart',
   'OutstandingRequestLimiter':
       'rohd_src/memory/access/outstanding_request_limiter.dart',
   'ReadResponseTracker': 'rohd_src/memory/access/read_response_tracker.dart',
   'SlidingWindow': 'rohd_src/memory/sequential/sliding_window.dart',
-  'SramScanAssociativeMemoryCore':
+  'SramScanAssociativeMemory':
       'rohd_src/memory/associative/scheduled_associative_memory.dart',
   'SynchronousReadOnlyMemory':
       'rohd_src/memory/storage/synchronous_read_only_memory.dart',
@@ -265,23 +266,23 @@ String? moduleSourceAsset(Module module) => switch (module) {
       BankAddressMapper() => moduleSourceAssets['BankAddressMapper'],
       BankedSynchronousMemory() =>
         moduleSourceAssets['BankedSynchronousMemory'],
-      FreeIndexQueueCore() ||
-      FreeIndexQueue() =>
-        moduleSourceAssets['FreeIndexQueue'],
+      FreeIndexQueue() ||
+      ReadyValidFreeIndexQueue() =>
+        moduleSourceAssets['ReadyValidFreeIndexQueue'],
       HeadMetadataCache() => moduleSourceAssets['HeadMetadataCache'],
-      KvCacheBlockTableCore() => moduleSourceAssets['KvCacheBlockTableCore'],
+      KvCacheBlockTable() => moduleSourceAssets['KvCacheBlockTable'],
       MemoryFrontBuffer() => moduleSourceAssets['MemoryFrontBuffer'],
-      MemoryIndexAllocatorCore() ||
-      MemoryIndexAllocator() =>
-        moduleSourceAssets['MemoryIndexAllocator'],
-      MemoryPortArbiterCore() ||
-      MemoryPortArbiter() =>
-        moduleSourceAssets['MemoryPortArbiter'],
+      MemoryIndexAllocator() ||
+      ReadyValidMemoryIndexAllocator() =>
+        moduleSourceAssets['ReadyValidMemoryIndexAllocator'],
+      MemoryPortArbiter() ||
+      ReadyValidMemoryPortArbiter() =>
+        moduleSourceAssets['ReadyValidMemoryPortArbiter'],
       OutstandingRequestLimiter() =>
         moduleSourceAssets['OutstandingRequestLimiter'],
       ReadResponseTracker() => moduleSourceAssets['ReadResponseTracker'],
-      SramScanAssociativeMemoryCore() =>
-        moduleSourceAssets['SramScanAssociativeMemoryCore'],
+      SramScanAssociativeMemory() =>
+        moduleSourceAssets['SramScanAssociativeMemory'],
       SynchronousReadOnlyMemory() =>
         moduleSourceAssets['SynchronousReadOnlyMemory'],
       TrueDualPortSynchronousMemory() =>

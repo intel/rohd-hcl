@@ -26,7 +26,7 @@ class _ScanFixture {
   final updateRequest =
       AssociativeUpdateRequest(keyWidth: keyWidth, indexWidth: indexWidth);
   final lookupRequest = AssociativeLookupRequest(keyWidth: keyWidth);
-  late final SramScanAssociativeMemoryCore dut;
+  late final SramScanAssociativeMemory dut;
 
   _ScanFixture({
     AssociativeMatchSelection matchSelection =
@@ -37,7 +37,7 @@ class _ScanFixture {
     AssociativeMemoryResetTiming resetTiming =
         AssociativeMemoryResetTiming.synchronous,
   }) {
-    dut = SramScanAssociativeMemoryCore(
+    dut = SramScanAssociativeMemory(
       clk: clk,
       reset: reset,
       update: update,
@@ -144,7 +144,7 @@ void main() {
 
   test('rejects an update shape that does not match the lookup', () {
     expect(
-      () => SramScanAssociativeMemoryCore(
+      () => SramScanAssociativeMemory(
         clk: Logic(),
         reset: Logic(),
         update: Logic(),
@@ -160,7 +160,7 @@ void main() {
   });
 
   test('binds to an external SRAM without array reset', () async {
-    final dut = SramScanAssociativeMemoryCore(
+    final dut = SramScanAssociativeMemory(
       clk: Logic(),
       reset: Logic(),
       update: Logic(),

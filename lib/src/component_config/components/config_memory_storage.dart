@@ -212,7 +212,7 @@ class BankAddressMapperConfigurator extends Configurator {
   }
 }
 
-/// A [Configurator] for [MemoryPortArbiter] and [MemoryPortArbiterCore].
+/// A [Configurator] for [ReadyValidMemoryPortArbiter] and [MemoryPortArbiter].
 /// {@category Component Config}
 class MemoryPortArbiterConfigurator extends Configurator {
   /// Selects the action core or its ready/valid shell.
@@ -257,7 +257,7 @@ class MemoryPortArbiterConfigurator extends Configurator {
     final dataWidth = max(1, dataWidthKnob.value);
     final addrWidth = _addressWidth(depth);
     if (boundaryKnob.value == ConfiguratorBoundary.actions) {
-      return MemoryPortArbiterCore(
+      return MemoryPortArbiter(
         clk: Logic(name: 'clk'),
         reset: Logic(name: 'reset'),
         readOffers: [
@@ -286,7 +286,7 @@ class MemoryPortArbiterConfigurator extends Configurator {
         memoryFunctor: synchronousRegisterFileFunctor,
       );
     }
-    return MemoryPortArbiter(
+    return ReadyValidMemoryPortArbiter(
       clk: Logic(name: 'clk'),
       reset: Logic(name: 'reset'),
       readRequests: [
@@ -309,9 +309,9 @@ class MemoryPortArbiterConfigurator extends Configurator {
   }
 }
 
-/// A [Configurator] for [SramScanAssociativeMemoryCore].
+/// A [Configurator] for [SramScanAssociativeMemory].
 /// {@category Component Config}
-class SramScanAssociativeMemoryCoreConfigurator extends Configurator {
+class SramScanAssociativeMemoryConfigurator extends Configurator {
   /// Number of stored keys.
   final IntConfigKnob entryCountKnob = IntConfigKnob(value: 4);
 
@@ -346,7 +346,7 @@ class SramScanAssociativeMemoryCoreConfigurator extends Configurator {
   Module createModule() {
     final entryCount = max(1, entryCountKnob.value);
     final keyWidth = max(1, keyWidthKnob.value);
-    return SramScanAssociativeMemoryCore(
+    return SramScanAssociativeMemory(
       clk: Logic(name: 'clk'),
       reset: Logic(name: 'reset'),
       update: Logic(name: 'update'),
@@ -394,9 +394,9 @@ class AssociativeInvalidatorConfigurator extends Configurator {
       );
 }
 
-/// A [Configurator] for [KvCacheBlockTableCore].
+/// A [Configurator] for [KvCacheBlockTable].
 /// {@category Component Config}
-class KvCacheBlockTableCoreConfigurator extends Configurator {
+class KvCacheBlockTableConfigurator extends Configurator {
   /// Number of block-table entries.
   final IntConfigKnob entryCountKnob = IntConfigKnob(value: 4);
 
@@ -435,7 +435,7 @@ class KvCacheBlockTableCoreConfigurator extends Configurator {
     final entryCount = max(1, entryCountKnob.value);
     final sequenceIdWidth = max(1, sequenceIdWidthKnob.value);
     final logicalBlockWidth = max(1, logicalBlockWidthKnob.value);
-    return KvCacheBlockTableCore(
+    return KvCacheBlockTable(
       clk: Logic(name: 'clk'),
       reset: Logic(name: 'reset'),
       install: Logic(name: 'install'),

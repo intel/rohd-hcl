@@ -37,8 +37,8 @@ class IndexAllocatorReleaseResult {
 /// Transaction-level model of FIFO-reuse index allocation.
 ///
 /// Free indices form a queue: allocation takes the head and an accepted
-/// release appends to the tail, as in `MemoryIndexAllocatorCore` and
-/// `FreeIndexQueueCore`. Within one clock edge, apply an accepted allocation
+/// release appends to the tail, as in `MemoryIndexAllocator` and
+/// `FreeIndexQueue`. Within one clock edge, apply an accepted allocation
 /// before an accepted release. The model tracks only public ownership and free
 /// order. It intentionally omits an irrevocable channel's temporarily retained
 /// offer and an implementation's initialization or prefetch latency, which are

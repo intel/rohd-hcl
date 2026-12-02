@@ -285,7 +285,7 @@ class ScheduledAssociativeMemoryContract {
 /// `consumeResponse` retires it. A new request can be accepted in the cycle
 /// that the previous response retires.
 /// {@category Memory}
-class SramScanAssociativeMemoryCore<KeyType extends Logic> extends Module {
+class SramScanAssociativeMemory<KeyType extends Logic> extends Module {
   /// Effective behavior and timing.
   final ScheduledAssociativeMemoryContract contract;
 
@@ -315,7 +315,7 @@ class SramScanAssociativeMemoryCore<KeyType extends Logic> extends Module {
 
   /// Creates a scan core, selecting the key store from [memoryFunctor] or,
   /// if omitted, from [memoryConfiguration].
-  SramScanAssociativeMemoryCore({
+  SramScanAssociativeMemory({
     required Logic clk,
     required Logic reset,
     required Logic update,
@@ -334,7 +334,7 @@ class SramScanAssociativeMemoryCore<KeyType extends Logic> extends Module {
     MemoryConfiguration? memoryConfiguration,
     AssociativeMemoryResetTiming resetTiming =
         AssociativeMemoryResetTiming.synchronous,
-    String name = 'sram_scan_associative_memory_core',
+    String name = 'sram_scan_associative_memory',
   }) : this._resolved(
           clk: clk,
           reset: reset,
@@ -359,7 +359,7 @@ class SramScanAssociativeMemoryCore<KeyType extends Logic> extends Module {
           name: name,
         );
 
-  SramScanAssociativeMemoryCore._resolved({
+  SramScanAssociativeMemory._resolved({
     required Logic clk,
     required Logic reset,
     required Logic update,
@@ -388,7 +388,7 @@ class SramScanAssociativeMemoryCore<KeyType extends Logic> extends Module {
         super(
           name: name,
           definitionName: schemaQualifiedDefinitionName(
-              'SramScanAssociativeMemoryCore'
+              'SramScanAssociativeMemory'
               '_${memoryFunctor.identity}'
               '_D$entryCount'
               '_L$readLatency'
@@ -401,7 +401,7 @@ class SramScanAssociativeMemoryCore<KeyType extends Logic> extends Module {
           readLatency, 'readLatency', 'Must be positive.');
     }
     if (matchMode != AssociativeMatchMode.exact) {
-      throw UnsupportedError('SramScanAssociativeMemoryCore currently '
+      throw UnsupportedError('SramScanAssociativeMemory currently '
           'supports exact matching only.');
     }
     final indexWidth = contract.indexWidth;

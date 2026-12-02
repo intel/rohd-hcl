@@ -56,7 +56,7 @@ String _memoryPortArbiterMemoryIdentity(
             ))
         .identity;
 
-/// One logical write request to [MemoryPortArbiter].
+/// One logical write request to [ReadyValidMemoryPortArbiter].
 ///
 /// Use [MemoryWriteRequest.typed] to carry a structured word; [data] then
 /// preserves that schema.
@@ -107,13 +107,13 @@ class MemoryWriteRequest<LogicType extends Logic> extends LogicStructure {
       MemoryWriteRequest<LogicType>._clone(this, name: name);
 }
 
-/// Scheduling policy for [MemoryPortArbiter].
+/// Scheduling policy for [ReadyValidMemoryPortArbiter].
 enum MemoryArbitrationPolicy {
   /// Selects the lowest-index eligible client on each port every cycle.
   fixedPriority
 }
 
-/// Protocol-neutral action core shared by [MemoryPortArbiter].
+/// Protocol-neutral action core shared by [ReadyValidMemoryPortArbiter].
 ///
 /// Each client offers a read with `readOffers` and `readAddresses`, a write
 /// with `writeOffers` and `writeRequests`, and consumes a held response with
@@ -127,7 +127,7 @@ enum MemoryArbitrationPolicy {
 /// stable until it is consumed. Responses keep the declared schema of
 /// `responseSchema`; write data must share that schema.
 /// {@category Memory}
-class MemoryPortArbiterCore<LogicType extends Logic> extends Module {
+class MemoryPortArbiter<LogicType extends Logic> extends Module {
   /// Width of one memory word.
   final int dataWidth;
 
@@ -180,7 +180,7 @@ class MemoryPortArbiterCore<LogicType extends Logic> extends Module {
   Logic get responseOverflow => output('responseOverflow');
 
   /// Creates a bounded 1R1W memory port arbitration core.
-  MemoryPortArbiterCore({
+  MemoryPortArbiter({
     required Logic clk,
     required Logic reset,
     required List<Logic> readOffers,
@@ -197,12 +197,12 @@ class MemoryPortArbiterCore<LogicType extends Logic> extends Module {
     this.responseBufferDepth = 1,
     this.policy = MemoryArbitrationPolicy.fixedPriority,
     this.readUnderWrite = SynchronousRamReadUnderWrite.readFirst,
-    super.name = 'memory_port_arbiter_core',
+    super.name = 'memory_port_arbiter',
   })  : dataWidth = responseSchema.width,
         addrWidth = readAddresses.isEmpty ? 0 : readAddresses.first.width,
         super(
           definitionName: schemaQualifiedDefinitionName(
-            'MemoryPortArbiterCore_R${readOffers.length}'
+            'MemoryPortArbiter_R${readOffers.length}'
             '_W${writeOffers.length}_D$depth'
             '_A${readAddresses.isEmpty ? 0 : readAddresses.first.width}'
             '_L${readLatency}_M$maximumOutstandingReads'
@@ -447,7 +447,7 @@ class MemoryPortArbiterCore<LogicType extends Logic> extends Module {
 
 /// Shares one synchronous 1R1W memory port among ready/valid clients.
 ///
-/// This is the ready/valid shell of [MemoryPortArbiterCore]. Read requests use
+/// This is the ready/valid shell of [MemoryPortArbiter]. Read requests use
 /// fixed-priority arbitration. Responses return in memory request order, and
 /// the arbiter queues each accepted request's client owner beside the raw
 /// memory response. Each client reserves a slot in its own
@@ -461,7 +461,7 @@ class MemoryPortArbiterCore<LogicType extends Logic> extends Module {
 /// Read responses and write data must share one declared payload schema,
 /// which the backing memory and response buffers preserve.
 /// {@category Memory}
-class MemoryPortArbiter<LogicType extends Logic> extends Module {
+class ReadyValidMemoryPortArbiter<LogicType extends Logic> extends Module {
   /// Width of one memory word.
   final int dataWidth;
 
@@ -493,7 +493,7 @@ class MemoryPortArbiter<LogicType extends Logic> extends Module {
   final SynchronousRamReadUnderWrite readUnderWrite;
 
   /// Protocol-neutral arbitration core.
-  late final MemoryPortArbiterCore<LogicType> core;
+  late final MemoryPortArbiter<LogicType> core;
 
   /// Logical read-address request streams.
   @protected
@@ -518,7 +518,7 @@ class MemoryPortArbiter<LogicType extends Logic> extends Module {
   Logic get responseOverflow => output('responseOverflow');
 
   /// Creates a bounded 1R1W memory port arbiter.
-  MemoryPortArbiter({
+  ReadyValidMemoryPortArbiter({
     required Logic clk,
     required Logic reset,
     required List<ReadyValidInterface<Logic>> readRequests,
@@ -533,12 +533,12 @@ class MemoryPortArbiter<LogicType extends Logic> extends Module {
     this.responseBufferDepth = 1,
     this.policy = MemoryArbitrationPolicy.fixedPriority,
     this.readUnderWrite = SynchronousRamReadUnderWrite.readFirst,
-    super.name = 'memory_port_arbiter',
+    super.name = 'ready_valid_memory_port_arbiter',
   })  : dataWidth = readResponses.isEmpty ? 0 : readResponses.first.data.width,
         addrWidth = readRequests.isEmpty ? 0 : readRequests.first.data.width,
         super(
           definitionName: schemaQualifiedDefinitionName(
-            'MemoryPortArbiter_R${readRequests.length}'
+            'ReadyValidMemoryPortArbiter_R${readRequests.length}'
             '_W${writeRequests.length}_D$depth'
             '_A${readRequests.isEmpty ? 0 : readRequests.first.data.width}'
             '_L${readLatency}_M$maximumOutstandingReads'
@@ -600,7 +600,7 @@ class MemoryPortArbiter<LogicType extends Logic> extends Module {
         ),
     ]);
 
-    core = MemoryPortArbiterCore<LogicType>(
+    core = MemoryPortArbiter<LogicType>(
       clk: localClk,
       reset: localReset,
       readOffers: [for (final request in this.readRequests) request.valid],

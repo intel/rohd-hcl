@@ -220,7 +220,7 @@ void main() {
 
     test('memory port arbiters', () {
       expect(
-          () => MemoryPortArbiter<Logic>(
+          () => ReadyValidMemoryPortArbiter<Logic>(
                 clk: Logic(),
                 reset: Logic(),
                 readRequests: [ReadyValidInterface(Logic(width: 2))],
@@ -238,7 +238,7 @@ void main() {
 
     test('scan associative memory keys', () {
       expect(
-          () => SramScanAssociativeMemoryCore<Logic>(
+          () => SramScanAssociativeMemory<Logic>(
                 clk: Logic(),
                 reset: Logic(),
                 update: Logic(),
@@ -257,7 +257,7 @@ void main() {
 
   test('typed adapters preserve schemas with bounded definition names',
       () async {
-    final arbiter = MemoryPortArbiter<_Word>(
+    final arbiter = ReadyValidMemoryPortArbiter<_Word>(
       clk: Logic(),
       reset: Logic(),
       readRequests: [
@@ -303,7 +303,7 @@ void main() {
     expect(longTaps.definitionName,
         matches(r'^TappedDelayLine_H[0-9a-f]{64}_T0_2$'));
 
-    final packedArbiter = MemoryPortArbiter(
+    final packedArbiter = ReadyValidMemoryPortArbiter(
       clk: Logic(),
       reset: Logic(),
       readRequests: [

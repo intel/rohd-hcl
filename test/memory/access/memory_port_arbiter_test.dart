@@ -28,7 +28,7 @@ void main() {
         2, (index) => ReadyAndValidInterface<Logic>(Logic(width: 8)));
     final writeRequest = ReadyAndValidInterface<MemoryWriteRequest>(
         MemoryWriteRequest(dataWidth: 8, addrWidth: 2));
-    final arbiter = MemoryPortArbiter(
+    final arbiter = ReadyValidMemoryPortArbiter(
         clk: clk,
         reset: reset,
         readRequests: readRequests,
@@ -93,7 +93,7 @@ void main() {
     final readResponse = ReadyAndValidInterface<Logic>(Logic(width: 8));
     final writeRequest = ReadyAndValidInterface<MemoryWriteRequest>(
         MemoryWriteRequest(dataWidth: 8, addrWidth: 2));
-    final arbiter = MemoryPortArbiter(
+    final arbiter = ReadyValidMemoryPortArbiter(
         clk: clk,
         reset: reset,
         readRequests: [readRequest],

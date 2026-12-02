@@ -97,7 +97,7 @@ void main() {
 
   test('rejects mismatched payload shapes', () {
     expect(
-      () => KvCacheBlockTableCore(
+      () => KvCacheBlockTable(
         clk: Logic(),
         reset: Logic(),
         install: Logic(),
@@ -138,10 +138,10 @@ class _Fixture {
   final lookupRequest =
       KvCacheBlockLookup(sequenceIdWidth: 2, logicalBlockWidth: 2);
   final invalidation = AssociativeInvalidationRequest(entryCount: 4);
-  late final KvCacheBlockTableCore dut;
+  late final KvCacheBlockTable dut;
 
   _Fixture() {
-    dut = KvCacheBlockTableCore(
+    dut = KvCacheBlockTable(
       clk: clk,
       reset: reset,
       install: bindOffer,

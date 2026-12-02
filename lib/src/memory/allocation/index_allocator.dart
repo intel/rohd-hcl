@@ -18,7 +18,7 @@ import 'package:rohd_hcl/src/memory/allocation/tag_release.dart';
 /// contracts rather than properties of this interface. Whether a release can
 /// be selected for allocation in the same cycle is also implementation policy.
 /// {@category Memory}
-abstract interface class IndexAllocator {
+abstract interface class ReadyValidIndexAllocator {
   /// Number of independently managed indices.
   int get capacity;
 
@@ -45,10 +45,10 @@ abstract interface class IndexAllocator {
 /// offered index stays stable until it is taken. A client offers to return an
 /// index with `release`; [releaseAccepted] reports that it was accepted, which
 /// requires [canRelease]. [canRelease] may depend on a same-cycle accepted
-/// allocation. A ready/valid [IndexAllocator] shell maps its allocation and
+/// allocation. A ready/valid [ReadyValidIndexAllocator] shell maps its allocation and
 /// release streams directly onto these actions.
 /// {@category Memory}
-abstract interface class IndexAllocatorCore {
+abstract interface class IndexAllocator {
   /// Number of independently managed indices.
   int get capacity;
 
