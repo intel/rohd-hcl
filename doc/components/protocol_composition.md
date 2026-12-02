@@ -125,6 +125,33 @@ storage or prove that a surrounding design is free of combinational loops.
 `SynchronousActionAttachmentPolicy` is available for direct synchronous actions
 and validates that an action is one bit.
 
+## Memory Cores and Their Shells
+
+A memory core is a `Module` with the plain component name. Its parent owns
+one-bit actions and reads the core's conditions and held offers; the core
+takes an action only while the matching condition is high. A shell is named
+for its protocol and attaches each of its boundaries to one action with a
+directional attachment policy.
+
+| Core | Actions | Conditions and offers | Ready/valid shell |
+| --- | --- | --- | --- |
+| `MemoryIndexAllocator`, `FreeIndexQueue` | `allocate`, `release` with `releaseIndex` | `canAllocate` with `allocatedIndex`, `canRelease` | `ReadyValidMemoryIndexAllocator`, `ReadyValidFreeIndexQueue` |
+| `MemoryPortArbiter` | `readOffers` with addresses, `writeOffers` with requests, `consumeResponses` | `readAccepted`, `writeAccepted`, `responseAvailable` with `responseData` | `ReadyValidMemoryPortArbiter` |
+| `SramScanAssociativeMemory` | `update`, `lookup`, `consumeResponse` | `canUpdate`, `canLookup`, `responseValid` with `response` | `ReadyValidSramScanAssociativeMemory` |
+| `AssociativeInvalidator` | `load`, `advance`, `consumeCompletion` | `canLoad`, `updateValid` with `updateIndex`, `completionValid` | `ReadyValidAssociativeInvalidator` |
+| `KvCacheBlockTable` | `install`, `lookup`, `invalidate`, `consumeResult`, `consumeInvalidationCompletion` | `canInstall`, `canLookup`, `canInvalidate`, `resultValid` with `result`, `invalidationCompletionValid` | `ReadyValidKvCacheBlockTable` |
+
+These cores qualify their own actions, so their shells attach with
+`coreGatesAccept` and `coreGatesTransfer`. The arbiter requires it: a grant
+depends on the offer it answers.
+
+A shell for another protocol attaches the same actions with that protocol's
+policies. A protocol whose sender cannot be refused also needs each ingress to
+state its capacity and to report when a slot is released; these cores do not
+report that yet. The invalidator's update stream is a connection to an
+associative memory's update port rather than an external boundary, so it is
+attached directly or with ready/valid.
+
 ## Example: Ready/Valid FIFO Shell
 
 This example shows the seam, not a replacement for the higher-level queue. It

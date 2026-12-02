@@ -360,7 +360,7 @@ void main() {
     final configurations = componentRegistry.where((cfg) =>
         cfg.category == ComponentCategory.memory &&
         cfg.knobs['Boundary'] is ChoiceConfigKnob<ConfiguratorBoundary>);
-    expect(configurations, hasLength(3));
+    expect(configurations, hasLength(6));
     for (final cfg in configurations) {
       final boundary = cfg.knobs['Boundary']!
           as ChoiceConfigKnob<ConfiguratorBoundary>

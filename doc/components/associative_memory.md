@@ -902,8 +902,12 @@ completion. An empty request completes without an update.
 Both are protocol-neutral action cores. Each action is an offer accepted while
 its `can` output is high (`canUpdate`, `canLookup`, `canLoad`), and the matching
 `…Accepted` output reports acceptance. Held outputs remain stable until their
-consume input. A ready/valid or credited wrapper maps its handshakes onto these
-actions; `KvCacheBlockTable` composes both cores directly.
+consume input. `KvCacheBlockTable` composes both cores directly.
+
+`ReadyValidSramScanAssociativeMemory` and `ReadyValidAssociativeInvalidator`
+are their ready/valid shells. The invalidator's update stream feeds an
+associative memory's update port; see
+[memory cores and their shells](protocol_composition.md#memory-cores-and-their-shells).
 
 ## Port-Compatible Associative Behavioral Model
 

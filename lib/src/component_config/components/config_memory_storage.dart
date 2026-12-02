@@ -312,6 +312,10 @@ class MemoryPortArbiterConfigurator extends Configurator {
 /// A [Configurator] for [SramScanAssociativeMemory].
 /// {@category Component Config}
 class SramScanAssociativeMemoryConfigurator extends Configurator {
+  /// Selects the action core or its ready/valid shell.
+  final boundaryKnob = ChoiceConfigKnob(ConfiguratorBoundary.values,
+      value: ConfiguratorBoundary.readyValid);
+
   /// Number of stored keys.
   final IntConfigKnob entryCountKnob = IntConfigKnob(value: 4);
 
@@ -332,10 +336,11 @@ class SramScanAssociativeMemoryConfigurator extends Configurator {
   String get subcategory => 'associative';
 
   @override
-  String get name => 'SRAM Scan Associative Memory Core';
+  String get name => 'SRAM Scan Associative Memory';
 
   @override
   Map<String, ConfigKnob<dynamic>> get knobs => {
+        'Boundary': boundaryKnob,
         'Entries': entryCountKnob,
         'Key Width': keyWidthKnob,
         'Read Latency': readLatencyKnob,
@@ -346,13 +351,30 @@ class SramScanAssociativeMemoryConfigurator extends Configurator {
   Module createModule() {
     final entryCount = max(1, entryCountKnob.value);
     final keyWidth = max(1, keyWidthKnob.value);
+    final indexWidth = scheduledAssociativeIndexWidth(entryCount);
+    if (boundaryKnob.value == ConfiguratorBoundary.readyValid) {
+      return ReadyValidSramScanAssociativeMemory(
+        clk: Logic(name: 'clk'),
+        reset: Logic(name: 'reset'),
+        lookupRequest:
+            ReadyValidInterface(AssociativeLookupRequest(keyWidth: keyWidth)),
+        updateRequest: ReadyValidInterface(AssociativeUpdateRequest(
+            keyWidth: keyWidth, indexWidth: indexWidth)),
+        lookupResponse: IrrevocableReadyValidInterface(
+            AssociativeLookupResponse(
+                indexWidth: indexWidth, entryCount: entryCount)),
+        entryCount: entryCount,
+        readLatency: max(1, readLatencyKnob.value),
+        matchSelection: selectionKnob.value,
+        memoryFunctor: synchronousRegisterFileFunctor,
+      );
+    }
     return SramScanAssociativeMemory(
       clk: Logic(name: 'clk'),
       reset: Logic(name: 'reset'),
       update: Logic(name: 'update'),
-      updateRequest: AssociativeUpdateRequest(
-          keyWidth: keyWidth,
-          indexWidth: scheduledAssociativeIndexWidth(entryCount)),
+      updateRequest:
+          AssociativeUpdateRequest(keyWidth: keyWidth, indexWidth: indexWidth),
       lookup: Logic(name: 'lookup'),
       lookupRequest: AssociativeLookupRequest(keyWidth: keyWidth),
       consumeResponse: Logic(name: 'consumeResponse'),
@@ -367,6 +389,10 @@ class SramScanAssociativeMemoryConfigurator extends Configurator {
 /// A [Configurator] for [AssociativeInvalidator].
 /// {@category Component Config}
 class AssociativeInvalidatorConfigurator extends Configurator {
+  /// Selects the action core or its ready/valid shell.
+  final boundaryKnob = ChoiceConfigKnob(ConfiguratorBoundary.values,
+      value: ConfiguratorBoundary.readyValid);
+
   /// Number of entries covered by an invalidation mask.
   final IntConfigKnob entryCountKnob = IntConfigKnob(value: 8);
 
@@ -380,23 +406,44 @@ class AssociativeInvalidatorConfigurator extends Configurator {
   String get name => 'Associative Invalidator';
 
   @override
-  Map<String, ConfigKnob<dynamic>> get knobs => {'Entries': entryCountKnob};
+  Map<String, ConfigKnob<dynamic>> get knobs =>
+      {'Boundary': boundaryKnob, 'Entries': entryCountKnob};
 
   @override
-  Module createModule() => AssociativeInvalidator(
+  Module createModule() {
+    final entryCount = max(1, entryCountKnob.value);
+    if (boundaryKnob.value == ConfiguratorBoundary.readyValid) {
+      return ReadyValidAssociativeInvalidator(
         clk: Logic(name: 'clk'),
         reset: Logic(name: 'reset'),
-        load: Logic(name: 'load'),
-        request: AssociativeInvalidationRequest(
-            entryCount: max(1, entryCountKnob.value)),
-        advance: Logic(name: 'advance'),
-        consumeCompletion: Logic(name: 'consumeCompletion'),
+        request: ReadyValidInterface(
+            AssociativeInvalidationRequest(entryCount: entryCount)),
+        updates: IrrevocableReadyValidInterface(AssociativeUpdateRequest(
+            keyWidth: 1,
+            indexWidth: scheduledAssociativeIndexWidth(entryCount))),
+        completion: IrrevocableReadyValidInterface(Logic(name: 'completion')),
+        entryCount: entryCount,
+        keyWidth: 1,
       );
+    }
+    return AssociativeInvalidator(
+      clk: Logic(name: 'clk'),
+      reset: Logic(name: 'reset'),
+      load: Logic(name: 'load'),
+      request: AssociativeInvalidationRequest(entryCount: entryCount),
+      advance: Logic(name: 'advance'),
+      consumeCompletion: Logic(name: 'consumeCompletion'),
+    );
+  }
 }
 
 /// A [Configurator] for [KvCacheBlockTable].
 /// {@category Component Config}
 class KvCacheBlockTableConfigurator extends Configurator {
+  /// Selects the action core or its ready/valid shell.
+  final boundaryKnob = ChoiceConfigKnob(ConfiguratorBoundary.values,
+      value: ConfiguratorBoundary.readyValid);
+
   /// Number of block-table entries.
   final IntConfigKnob entryCountKnob = IntConfigKnob(value: 4);
 
@@ -419,10 +466,11 @@ class KvCacheBlockTableConfigurator extends Configurator {
   String get subcategory => 'cache';
 
   @override
-  String get name => 'KV-Cache Block Table Core';
+  String get name => 'KV-Cache Block Table';
 
   @override
   Map<String, ConfigKnob<dynamic>> get knobs => {
+        'Boundary': boundaryKnob,
         'Entries': entryCountKnob,
         'Sequence ID Width': sequenceIdWidthKnob,
         'Logical Block Width': logicalBlockWidthKnob,
@@ -435,21 +483,45 @@ class KvCacheBlockTableConfigurator extends Configurator {
     final entryCount = max(1, entryCountKnob.value);
     final sequenceIdWidth = max(1, sequenceIdWidthKnob.value);
     final logicalBlockWidth = max(1, logicalBlockWidthKnob.value);
+    final physicalBlockWidth = max(1, physicalBlockWidthKnob.value);
+    final referenceCountWidth = max(1, referenceCountWidthKnob.value);
+    KvCacheBlockBinding binding() => KvCacheBlockBinding(
+          entryCount: entryCount,
+          sequenceIdWidth: sequenceIdWidth,
+          logicalBlockWidth: logicalBlockWidth,
+          physicalBlockWidth: physicalBlockWidth,
+          referenceCountWidth: referenceCountWidth,
+        );
+    KvCacheBlockLookup lookupRequest() => KvCacheBlockLookup(
+        sequenceIdWidth: sequenceIdWidth, logicalBlockWidth: logicalBlockWidth);
+    if (boundaryKnob.value == ConfiguratorBoundary.readyValid) {
+      return ReadyValidKvCacheBlockTable(
+        clk: Logic(name: 'clk'),
+        reset: Logic(name: 'reset'),
+        bindings: ReadyValidInterface(binding()),
+        lookups: ReadyValidInterface(lookupRequest()),
+        lookupResults: ReadyValidInterface(KvCacheBlockLookupResult(
+            entryCount: entryCount,
+            physicalBlockWidth: physicalBlockWidth,
+            referenceCountWidth: referenceCountWidth)),
+        invalidations: ReadyValidInterface(
+            AssociativeInvalidationRequest(entryCount: entryCount)),
+        invalidationCompletions:
+            ReadyValidInterface(Logic(name: 'invalidationCompletion')),
+        entryCount: entryCount,
+        sequenceIdWidth: sequenceIdWidth,
+        logicalBlockWidth: logicalBlockWidth,
+        physicalBlockWidth: physicalBlockWidth,
+        referenceCountWidth: referenceCountWidth,
+      );
+    }
     return KvCacheBlockTable(
       clk: Logic(name: 'clk'),
       reset: Logic(name: 'reset'),
       install: Logic(name: 'install'),
-      binding: KvCacheBlockBinding(
-        entryCount: entryCount,
-        sequenceIdWidth: sequenceIdWidth,
-        logicalBlockWidth: logicalBlockWidth,
-        physicalBlockWidth: max(1, physicalBlockWidthKnob.value),
-        referenceCountWidth: max(1, referenceCountWidthKnob.value),
-      ),
+      binding: binding(),
       lookup: Logic(name: 'lookup'),
-      lookupRequest: KvCacheBlockLookup(
-          sequenceIdWidth: sequenceIdWidth,
-          logicalBlockWidth: logicalBlockWidth),
+      lookupRequest: lookupRequest(),
       consumeResult: Logic(name: 'consumeResult'),
       invalidate: Logic(name: 'invalidate'),
       invalidation: AssociativeInvalidationRequest(entryCount: entryCount),

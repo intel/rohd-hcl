@@ -29,6 +29,12 @@ const moduleSourceAssets = <String, String>{
       'rohd_src/memory/allocation/free_index_queue.dart',
   'HeadMetadataCache': 'rohd_src/memory/cache/head_metadata_cache.dart',
   'KvCacheBlockTable': 'rohd_src/memory/cache/kv_cache_block_table_core.dart',
+  'ReadyValidAssociativeInvalidator':
+      'rohd_src/memory/associative/ready_valid_associative_invalidator.dart',
+  'ReadyValidKvCacheBlockTable':
+      'rohd_src/memory/cache/ready_valid_kv_cache_block_table.dart',
+  'ReadyValidSramScanAssociativeMemory':
+      'rohd_src/memory/associative/ready_valid_associative_memory.dart',
   'MemoryFrontBuffer': 'rohd_src/memory/access/memory_front_buffer.dart',
   'ReadyValidMemoryIndexAllocator':
       'rohd_src/memory/allocation/memory_index_allocator.dart',
@@ -271,6 +277,12 @@ String? moduleSourceAsset(Module module) => switch (module) {
         moduleSourceAssets['ReadyValidFreeIndexQueue'],
       HeadMetadataCache() => moduleSourceAssets['HeadMetadataCache'],
       KvCacheBlockTable() => moduleSourceAssets['KvCacheBlockTable'],
+      ReadyValidAssociativeInvalidator() =>
+        moduleSourceAssets['ReadyValidAssociativeInvalidator'],
+      ReadyValidKvCacheBlockTable() =>
+        moduleSourceAssets['ReadyValidKvCacheBlockTable'],
+      ReadyValidSramScanAssociativeMemory() =>
+        moduleSourceAssets['ReadyValidSramScanAssociativeMemory'],
       MemoryFrontBuffer() => moduleSourceAssets['MemoryFrontBuffer'],
       MemoryIndexAllocator() ||
       ReadyValidMemoryIndexAllocator() =>
