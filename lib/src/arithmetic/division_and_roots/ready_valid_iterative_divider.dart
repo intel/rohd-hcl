@@ -5,7 +5,7 @@
 // Ready/valid shell for a variable-latency iterative divider.
 //
 // 2026 September 22
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/arithmetic/division_and_roots/iterative_divider_engine.dart';

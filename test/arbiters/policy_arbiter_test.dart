@@ -5,7 +5,7 @@
 // Tests orthogonal arbitration policy, advancement, and retention.
 //
 // 2026 October 6
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'dart:async';
 

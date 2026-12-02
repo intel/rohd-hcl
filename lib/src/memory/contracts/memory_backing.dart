@@ -5,11 +5,12 @@
 // Backing policy and scoped resolution for synchronous memories.
 //
 // 2026 September 22
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'dart:async';
 
 import 'package:rohd/rohd.dart';
+import 'package:rohd_hcl/src/memory/contracts/memory.dart';
 import 'package:rohd_hcl/src/memory/contracts/memory_array.dart';
 import 'package:rohd_hcl/src/memory/contracts/synchronous_memory.dart';
 import 'package:rohd_hcl/src/memory/storage/banked_memory_layout.dart';
@@ -192,4 +193,37 @@ RegisterFileFunctor? resolveRegisterFileImplementation({
       scoped.selectRegisterFileFunctor(),
     MemoryBacking.automatic || MemoryBacking.sram => null,
   };
+}
+
+/// Builds a combinational-read register file using the resolved storage.
+///
+/// Uses [resolveRegisterFileImplementation] with [configuration] and
+/// [implementation], falling back to a [RegisterFile] with
+/// [RegisterFileReadUnderWrite.readFirst] behavior when neither an explicit
+/// choice nor a flop or model scope applies.
+Memory configuredRegisterFile(
+  Logic clk,
+  Logic reset,
+  List<DataPortInterface> writePorts,
+  List<DataPortInterface> readPorts, {
+  required int numEntries,
+  required String name,
+  MemoryConfiguration? configuration,
+  RegisterFileFunctor? implementation,
+}) {
+  final functor = resolveRegisterFileImplementation(
+      configuration: configuration, implementation: implementation);
+  if (functor == null) {
+    return RegisterFile(clk, reset, writePorts, readPorts,
+        numEntries: numEntries, name: name);
+  }
+  return functor(
+    clk: clk,
+    reset: reset,
+    writePorts: writePorts,
+    readPorts: readPorts,
+    entryCount: numEntries,
+    readUnderWrite: RegisterFileReadUnderWrite.readFirst,
+    name: name,
+  ).memory;
 }

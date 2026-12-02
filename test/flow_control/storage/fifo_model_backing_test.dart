@@ -955,8 +955,8 @@ int sc_main(int, char**) {
             await File('${dir.path}/test.sv').writeAsString(bench
                 .toString()
                 .replaceFirst('FifoModel dut', '${fifo.definitionName} dut'));
-            final generatedCompile = await Process.run('iverilog',
-                ['-g2012', '-o', 'generated', 'fifo.sv', 'test.sv'],
+            final generatedCompile = await Process.run(
+                'iverilog', ['-g2012', '-o', 'generated', 'fifo.sv', 'test.sv'],
                 workingDirectory: dir.path);
             expect(generatedCompile.exitCode, 0,
                 reason:

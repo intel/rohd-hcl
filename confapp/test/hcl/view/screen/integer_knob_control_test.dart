@@ -5,7 +5,7 @@
 // Tests for the integer knob stepper control.
 //
 // 2026 October 23
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:confapp/hcl/view/screen/integer_knob_control.dart';
 import 'package:flutter_test/flutter_test.dart';

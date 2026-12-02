@@ -5,7 +5,7 @@
 // Behavioral Verilog for the clock-stepped associative software model.
 //
 // 2026 November 29
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd_hcl/src/memory/associative/associative_memory_contract.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_model_systemc.dart';

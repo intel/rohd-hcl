@@ -5,7 +5,7 @@
 // Implementation of Set Associative Cache Sidecar Model.
 //
 // 2026 September 19
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd_hcl/src/memory/state/logical_state_images.dart';
 import 'package:rohd_hcl/src/memory/state/state_transactions.dart';

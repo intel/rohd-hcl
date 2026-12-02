@@ -5,7 +5,7 @@
 // Checks generated RTL parity for packet framing and width conversion.
 //
 // 2026 August 29
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 @TestOn('vm')
 library;

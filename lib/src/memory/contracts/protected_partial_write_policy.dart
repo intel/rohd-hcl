@@ -5,7 +5,7 @@
 // Partial-write policy for protected memories.
 //
 // 2026 November 29
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 /// Policy for applying a partial write to protected memory.
 /// {@category Memory}

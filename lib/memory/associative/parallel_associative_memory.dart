@@ -5,7 +5,7 @@
 // Public generic parallel-flop associative memory entry point.
 //
 // 2026 November 29
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 /// Generic parallel-flop associative memory entry point.
 ///

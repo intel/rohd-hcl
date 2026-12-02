@@ -5,6 +5,6 @@
 // Exports FIFO verification utilities for tests.
 //
 // 2026 November
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 export 'package:rohd_hcl/rohd_hcl.dart' show FifoChecker, FifoTracker;

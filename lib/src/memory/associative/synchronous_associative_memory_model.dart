@@ -5,7 +5,7 @@
 // Fixed-latency associative memory backed by the generic software model.
 //
 // 2026 November 29
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_memory.dart';

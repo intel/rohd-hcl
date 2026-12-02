@@ -5,7 +5,7 @@
 // Shared payload layout validation and synthesis identities.
 //
 // 2026 October 21
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'dart:convert';
 

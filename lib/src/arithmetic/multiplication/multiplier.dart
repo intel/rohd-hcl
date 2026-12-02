@@ -6,7 +6,7 @@
 // need to inherit this module to ensure consistency.
 //
 // 2023 May 29
-// Author: Yao Jing Quek <yao.jing.quek@intel.com>, Desmond Kirkpatrick
+// Author: Yao Jing Quek <yao.jing.quek@intel.com>, Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 // <desmond.a.kirkpatrick@intel.com>
 
 import 'package:meta/meta.dart';

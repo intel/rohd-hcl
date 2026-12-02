@@ -5,7 +5,7 @@
 // Tests for ready-valid FIFO behavior.
 //
 // 2025 October 21
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 // Exercise the deprecated FIFO's compatibility behavior.
 // ignore_for_file: deprecated_member_use_from_same_package

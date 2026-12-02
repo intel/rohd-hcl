@@ -5,7 +5,7 @@
 // Valid-only shell for a fixed-latency carry-save multiplier.
 //
 // 2026 September 22
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/arithmetic/multiplication/carry_save_multiplier.dart';

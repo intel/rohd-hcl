@@ -5,7 +5,7 @@
 // Protocol-neutral scheduled selective fan-out core.
 //
 // 2026 October 10
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/flow_control/control/hardware_core_functor.dart';

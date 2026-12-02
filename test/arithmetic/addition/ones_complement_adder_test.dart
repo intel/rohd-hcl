@@ -5,7 +5,7 @@
 // Tests for the OnesComplementAdder.
 //
 // 2025 Mar 4
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'dart:math';
 

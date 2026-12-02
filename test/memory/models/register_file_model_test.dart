@@ -531,8 +531,10 @@ void main() {
       clk.put(0);
       reset.put(0);
     });
-    for (final (cycle, (enable, address, data, maskEnable, maskAddress,
-        maskData, mask)) in scenarios.indexed) {
+    for (final (
+          cycle,
+          (enable, address, data, maskEnable, maskAddress, maskData, mask)
+        ) in scenarios.indexed) {
       final time = 3 + cycle * 4;
       Simulator.registerAction(time, () {
         plain

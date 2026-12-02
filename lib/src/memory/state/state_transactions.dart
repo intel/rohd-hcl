@@ -5,7 +5,7 @@
 // Common snapshot and restore transaction contracts.
 //
 // 2026 September 22
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 /// Transport used to execute a state snapshot or restore transaction.
 enum StateTransactionTransport {

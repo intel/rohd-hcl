@@ -4,6 +4,7 @@
 export 'arbiter.dart';
 export 'arbitration_policy.dart';
 export 'mask_round_robin_arbiter.dart';
+export 'mask_round_robin_arbiter_model.dart';
 export 'policy_arbiter.dart';
 export 'priority_arbiter.dart';
 export 'rotate_round_robin_arbiter.dart';

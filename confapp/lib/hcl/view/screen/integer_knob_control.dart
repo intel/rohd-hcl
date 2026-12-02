@@ -5,7 +5,7 @@
 // Stepper control for integer configuration knobs.
 //
 // 2026 October 23
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';

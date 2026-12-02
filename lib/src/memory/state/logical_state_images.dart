@@ -5,7 +5,7 @@
 // Stable logical state images for memory-domain tables.
 //
 // 2026 September 22
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 /// Encodes one caller-defined state-image value as JSON-compatible data.
 typedef StateValueEncoder<ValueType extends Object> = Object? Function(

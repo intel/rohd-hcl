@@ -5,7 +5,7 @@
 // Tests for the Adder interface.
 //
 // 2024 April 4
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 // These white-box tests drive protected adder signals to verify each topology.
 // ignore_for_file: invalid_use_of_protected_member

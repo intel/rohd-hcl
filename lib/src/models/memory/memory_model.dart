@@ -639,7 +639,8 @@ class MemoryModel<T extends Logic> extends Memory<T>
             final old = wrPorts.length > 1 || mask != null
                 ? (oldValues ??= {}).putIfAbsent(
                     address,
-                    () => storage.getData(address) ??
+                    () =>
+                        storage.getData(address) ??
                         LogicValue.filled(dataWidth, LogicValue.z))
                 : null;
             final data = sample(port.data);

@@ -5,7 +5,7 @@
 // Implementation of one hot codec from one hot to binary via case statements
 //
 // 2023 February 24
-// Author: Desmond Kirkpatrick
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';

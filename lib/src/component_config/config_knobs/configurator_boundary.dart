@@ -5,7 +5,7 @@
 // Boundary choice for components with an action core and protocol shell.
 //
 // 2026 November 30
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 /// Boundary exposed by a component with a protocol-neutral action core and a
 /// ready/valid shell.

@@ -5,7 +5,7 @@
 // Tests protocol-neutral bounded in-flight accounting.
 //
 // 2026 October 10
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'dart:async';
 

@@ -194,8 +194,9 @@ Leave custom tables disabled to retain the built-in timing heuristics.
 ### Flow control
 
 - **Arbitration:** [priority and round-robin arbiters](./components/arbiter.md).
-- **FIFO storage:** [synchronous FIFO](./components/fifo.md) and
-  [asynchronous FIFO](./components/async_fifo.md).
+- **FIFO storage:** [synchronous FIFO](./components/fifo.md),
+  [asynchronous FIFO](./components/async_fifo.md), and
+  [multi-channel shared-storage queue](./components/shared_storage_queue.md).
 - **Ready/valid:** [interfaces and handshaking](./components/ready_valid.md#interfaces-and-handshaking),
   [elastic buffers and pipelines](./components/ready_valid.md#elastic-buffers),
   [queue](./components/ready_valid.md#readyvalidqueue), and

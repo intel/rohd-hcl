@@ -5,7 +5,7 @@
 // Selected outputs from a reusable shift-register delay line.
 //
 // 2026 September 22
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'dart:collection';
 import 'dart:math';

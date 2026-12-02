@@ -5,7 +5,7 @@
 // Configurator for content-addressable memories.
 //
 // 2026 October 11
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 // Preserve the legacy CAM configurator and its existing port behavior.
 // ignore_for_file: deprecated_member_use_from_same_package

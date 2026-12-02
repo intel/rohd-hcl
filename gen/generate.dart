@@ -6,7 +6,7 @@
 // Used by CI to produce schematic pages in doc/api/schematics/.
 //
 // 2023 May 09
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'dart:convert';
 import 'dart:io';

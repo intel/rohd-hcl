@@ -5,7 +5,7 @@
 // Tests late-bound combinational register-file SystemVerilog instantiation.
 //
 // 2026 September 23
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';

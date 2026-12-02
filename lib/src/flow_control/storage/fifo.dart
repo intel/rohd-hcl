@@ -21,11 +21,8 @@ import 'package:rohd_vf/rohd_vf.dart';
 
 export 'fifo_execution_state.dart' show FifoExecutionImage;
 
-String _fifoDefinitionName(
-    int depth,
-    int width,
-    RegisterFileFunctor? storageImplementation,
-    bool behavioralControl) {
+String _fifoDefinitionName(int depth, int width,
+    RegisterFileFunctor? storageImplementation, bool behavioralControl) {
   final suffix = storageImplementation == null
       ? ''
       : '_S${storageImplementation.identity}';
@@ -479,11 +476,8 @@ class Fifo<LogicType extends Logic> extends Module
     );
   }
 
-  void _buildBehavioralControl(
-      DataPortInterface<LogicType> wrPort,
-      DataPortInterface<LogicType> rdPort,
-      Logic wrPointer,
-      Logic rdPointer) {
+  void _buildBehavioralControl(DataPortInterface<LogicType> wrPort,
+      DataPortInterface<LogicType> rdPort, Logic wrPointer, Logic rdPointer) {
     int? writeIndex;
     int? readIndex;
     final matchedPointers = Logic(name: 'matchedPointers');
@@ -515,8 +509,11 @@ class Fifo<LogicType extends Logic> extends Module
         () => matchedPointers.value & ~full.value);
     drive(canEnqueue, [full, _readEnable, empty],
         () => ~full.value | (_readEnable.value & ~empty.value));
-    drive(outputValid, [empty, if (generateBypass) _writeEnable],
-        () => ~empty.value |
+    drive(
+        outputValid,
+        [empty, if (generateBypass) _writeEnable],
+        () =>
+            ~empty.value |
             (generateBypass ? _writeEnable.value : LogicValue.zero));
     drive(slotReleased, [_readEnable, empty],
         () => _readEnable.value & ~empty.value);
