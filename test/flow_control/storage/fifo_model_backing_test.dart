@@ -37,10 +37,10 @@ void main() {
     final supported = makeFifo(Logic(width: 8), configuration: model);
     expect(generateModelSystemC(supported, 'FifoModel'), isNotNull);
     expect(
-        () => generateModelSystemC(supported, 'FifoModel',
+        generateModelSystemC(supported, 'FifoModel',
             options: const SystemCModelOptions(
                 portType: SystemCModelPortType.twoState)),
-        throwsUnsupportedError);
+        contains('SC_MODULE(FifoModel_core)'));
     expect(generateModelSystemVerilog(makeFifo(Logic(width: 8)), 'FifoModel'),
         isNull);
     expect(
