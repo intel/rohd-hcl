@@ -600,16 +600,40 @@ class ReadyValidMemoryPortArbiter<LogicType extends Logic> extends Module {
         ),
     ]);
 
+    final readOffers = [
+      for (var client = 0; client < clientCount; client++)
+        Logic(name: '${name}_read_offer_$client'),
+    ];
+    final readAddresses = [
+      for (var client = 0; client < clientCount; client++)
+        this
+            .readRequests[client]
+            .data
+            .cloneTyped(name: '${name}_read_address_$client'),
+    ];
+    final consumeResponses = [
+      for (var client = 0; client < clientCount; client++)
+        Logic(name: '${name}_consume_response_$client'),
+    ];
+    final writeOffers = [
+      for (var client = 0; client < this.writeRequests.length; client++)
+        Logic(name: '${name}_write_offer_$client'),
+    ];
+    final writePayloads = [
+      for (var client = 0; client < this.writeRequests.length; client++)
+        this
+            .writeRequests[client]
+            .data
+            .cloneTyped(name: '${name}_write_request_$client'),
+    ];
     core = MemoryPortArbiter<LogicType>(
       clk: localClk,
       reset: localReset,
-      readOffers: [for (final request in this.readRequests) request.valid],
-      readAddresses: [for (final request in this.readRequests) request.data],
-      consumeResponses: [
-        for (final response in this.readResponses) response.ready,
-      ],
-      writeOffers: [for (final request in this.writeRequests) request.valid],
-      writeRequests: [for (final request in this.writeRequests) request.data],
+      readOffers: readOffers,
+      readAddresses: readAddresses,
+      consumeResponses: consumeResponses,
+      writeOffers: writeOffers,
+      writeRequests: writePayloads,
       responseSchema: this.readResponses.first.data,
       depth: depth,
       maximumOutstandingReads: maximumOutstandingReads,
@@ -621,13 +645,42 @@ class ReadyValidMemoryPortArbiter<LogicType extends Logic> extends Module {
       readUnderWrite: readUnderWrite,
       name: '${name}_core',
     );
+    // The core arbitrates the raw offers, so each grant depends on its offer
+    // and the core qualifies every action itself.
     for (var client = 0; client < clientCount; client++) {
-      this.readRequests[client].ready <= core.readAccepted[client];
-      this.readResponses[client].valid <= core.responseAvailable[client];
-      this.readResponses[client].data <= core.responseData[client];
+      ReadyValidIngressAttachmentPolicy<Logic>(
+        supportsSameCycleReplacement: false,
+        coreGatesAccept: true,
+      ).attach(
+        upstream: this.readRequests[client],
+        canAccept: core.readAccepted[client],
+        accept: readOffers[client],
+        payload: readAddresses[client],
+      );
+      // Each response endpoint keeps its own declared schema.
+      final response = this
+          .readResponses[client]
+          .data
+          .cloneTyped(name: '${name}_response_$client')
+        ..gets(core.responseData[client]);
+      ReadyValidEgressAttachmentPolicy<LogicType>(coreGatesTransfer: true)
+          .attach(
+        downstream: this.readResponses[client],
+        offerValid: core.responseAvailable[client],
+        payload: response,
+        transfer: consumeResponses[client],
+      );
     }
     for (var client = 0; client < this.writeRequests.length; client++) {
-      this.writeRequests[client].ready <= core.writeAccepted[client];
+      ReadyValidIngressAttachmentPolicy<MemoryWriteRequest>(
+        supportsSameCycleReplacement: false,
+        coreGatesAccept: true,
+      ).attach(
+        upstream: this.writeRequests[client],
+        canAccept: core.writeAccepted[client],
+        accept: writeOffers[client],
+        payload: writePayloads[client],
+      );
     }
     addOutput('outstandingReads', width: core.outstandingReads.width) <=
         core.outstandingReads;

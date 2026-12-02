@@ -336,12 +336,15 @@ class ReadyValidMemoryIndexAllocator extends Module
     );
     this.release = addPairInterface(release, PairRole.consumer,
         uniquify: (original) => 'release_$original');
+    final allocate = Logic(name: '${name}_allocate');
+    final returned = Logic(name: '${name}_returned');
+    final released = this.release.data.cloneTyped(name: '${name}_released');
     core = MemoryIndexAllocator(
       clk: localClk,
       reset: localReset,
-      allocate: this.allocation.ready,
-      release: this.release.valid,
-      releaseIndex: this.release.data.tag,
+      allocate: allocate,
+      release: returned,
+      releaseIndex: released.tag,
       capacity: capacity,
       memoryFunctor: memoryFunctor,
       memoryConfiguration: memoryConfiguration,
@@ -349,9 +352,23 @@ class ReadyValidMemoryIndexAllocator extends Module
       memoryReadLatency: memoryReadLatency,
       name: '${name}_core',
     );
-    this.allocation.valid <= core.canAllocate;
-    this.allocation.data <= core.allocatedIndex;
-    this.release.ready <= core.canRelease;
+    // The core qualifies both actions with its own conditions.
+    ReadyValidEgressAttachmentPolicy<Logic>(coreGatesTransfer: true).attach(
+      downstream: this.allocation,
+      offerValid: core.canAllocate,
+      payload: core.allocatedIndex,
+      transfer: allocate,
+    );
+    ReadyValidIngressAttachmentPolicy<TagRelease>(
+      supportsSameCycleReplacement: true,
+      storageDepth: capacity,
+      coreGatesAccept: true,
+    ).attach(
+      upstream: this.release,
+      canAccept: core.canRelease,
+      accept: returned,
+      payload: released,
+    );
     addOutput('availableCount', width: core.availableCount.width) <=
         core.availableCount;
     addOutput('initializing') <= core.initializing;

@@ -18,6 +18,7 @@ export 'behavioral/behavioral.dart';
 export 'cache/caches.dart';
 export 'cache/head_metadata_cache.dart';
 export 'cache/kv_cache_block_table_core.dart';
+export 'cache/ready_valid_kv_cache_block_table.dart';
 export 'cache/set_associative_cache_layout.dart';
 export 'cache/set_associative_cache_sidecars.dart';
 export 'contracts/byte_masked_write_request.dart';
