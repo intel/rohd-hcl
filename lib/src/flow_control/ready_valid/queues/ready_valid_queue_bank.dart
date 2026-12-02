@@ -251,6 +251,10 @@ class ReadyValidQueueBank<LogicType extends Logic> extends Module
     ]);
 
     final enqueueAction = Logic(name: '${name}_enqueue');
+    final dequeueActions = [
+      for (var queue = 0; queue < queueCount; queue++)
+        Logic(name: '${name}_dequeue_$queue'),
+    ];
     final request =
         this.enqueue.data.cloneTyped(name: '${name}_enqueue_request');
     final core = QueueBank<LogicType>.fromBindings(
@@ -260,9 +264,7 @@ class ReadyValidQueueBank<LogicType extends Logic> extends Module
       enqueue: enqueueAction,
       enqueueQueue: request.pool,
       enqueueData: request.data,
-      dequeue: [
-        for (final downstream in this.downstreams) downstream.ready,
-      ].rconcat(),
+      dequeue: dequeueActions.rconcat(),
       storageBindings: this.storageBindings,
       outputBufferDepth: outputBufferDepth,
       name: '${name}_core',
@@ -277,11 +279,16 @@ class ReadyValidQueueBank<LogicType extends Logic> extends Module
       accept: enqueueAction,
       payload: request,
     );
-    // Each queue's output stages take the boundary's ready themselves: gating
-    // it with the offer would hide a known ready behind an unknown offer.
+    // Each queue's output stages qualify its dequeue themselves.
+    final egress =
+        ReadyValidEgressAttachmentPolicy<LogicType>(coreGatesTransfer: true);
     for (var queue = 0; queue < queueCount; queue++) {
-      this.downstreams[queue].valid <= core.headValid[queue];
-      this.downstreams[queue].data <= core.heads[queue];
+      egress.attach(
+        downstream: this.downstreams[queue],
+        offerValid: core.headValid[queue],
+        payload: core.heads[queue],
+        transfer: dequeueActions[queue],
+      );
       queueOccupancies[queue] <= core.queueOccupancies[queue];
     }
 

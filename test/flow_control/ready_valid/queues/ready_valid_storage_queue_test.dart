@@ -68,6 +68,34 @@ void main() {
     await Simulator.endSimulation();
   });
 
+  test('a ready consumer keeps admission known while state is unknown',
+      () async {
+    final clk = SimpleClockGenerator(10).clk;
+    final reset = Logic();
+    final upstream = ReadyAndValidInterface<Logic>(Logic(width: 8));
+    final downstream = ReadyAndValidInterface<Logic>(Logic(width: 8));
+    final fifo = ReadyValidStorageQueue<Logic>(
+        clk: clk,
+        reset: reset,
+        upstream: upstream,
+        downstream: downstream,
+        storageDepth: 2);
+    await fifo.build();
+    unawaited(Simulator.run());
+
+    // The queue is never reset, so every stage's occupancy is unknown.
+    reset.inject(0);
+    upstream.valid.inject(0);
+    upstream.data.inject(0);
+    downstream.ready.inject(1);
+    await clk.nextPosedge;
+    await clk.nextNegedge;
+    expect(downstream.valid.value.isValid, isFalse);
+    expect(upstream.ready.value, LogicValue.one);
+
+    await Simulator.endSimulation();
+  });
+
   test('uses a synchronous memory builder without changing FIFO ordering',
       () async {
     final clk = SimpleClockGenerator(10).clk;

@@ -541,13 +541,14 @@ class ReadyValidStorageQueue<LogicType extends Logic> extends Module
     );
 
     final enqueue = Logic(name: '${name}_enqueue');
+    final dequeue = Logic(name: '${name}_dequeue');
     final payload = this.upstream.data.cloneTyped(name: '${name}_enqueue_data');
     final core = StorageQueue<LogicType>.fromBinding(
       clk: localClk,
       reset: localReset,
       enqueue: enqueue,
       enqueueData: payload,
-      dequeue: this.downstream.ready,
+      dequeue: dequeue,
       storageBinding: storageBinding,
       outputBufferDepth: outputBufferDepth,
       almostFullThreshold: this.almostFullThreshold,
@@ -565,10 +566,13 @@ class ReadyValidStorageQueue<LogicType extends Logic> extends Module
       accept: enqueue,
       payload: payload,
     );
-    // The core's output stages take the boundary's ready itself: gating it
-    // with the offer would hide a known ready behind an unknown offer.
-    this.downstream.valid <= core.headValid;
-    this.downstream.data <= core.head;
+    // The core's output stages qualify the dequeue themselves.
+    ReadyValidEgressAttachmentPolicy<LogicType>(coreGatesTransfer: true).attach(
+      downstream: this.downstream,
+      offerValid: core.headValid,
+      payload: core.head,
+      transfer: dequeue,
+    );
 
     for (final status in [
       core.occupancy,
