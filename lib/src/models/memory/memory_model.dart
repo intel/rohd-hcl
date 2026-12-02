@@ -619,6 +619,42 @@ class MemoryModel<T extends Logic> extends Memory<T>
             ].rconcat();
             storage.setData(address, result);
           }
+        } else if (wrPorts.every((port) {
+          final enable = sample(port.en);
+          return enable == LogicValue.zero ||
+              (enable == LogicValue.one && sample(port.addr).isValid);
+        })) {
+          // Colliding masked ports all use the pre-edge word.
+          Map<LogicValue, LogicValue>? oldValues;
+          for (final port in wrPorts) {
+            if (sample(port.en) == LogicValue.zero) {
+              continue;
+            }
+            final address = sample(port.addr);
+            if (address.toBigInt() >= BigInt.from(config.numEntries)) {
+              continue;
+            }
+            final mask =
+                port is MaskedDataPortInterface<T> ? sample(port.mask) : null;
+            final old = wrPorts.length > 1 || mask != null
+                ? (oldValues ??= {}).putIfAbsent(
+                    address,
+                    () => storage.getData(address) ??
+                        LogicValue.filled(dataWidth, LogicValue.z))
+                : null;
+            final data = sample(port.data);
+            final result = mask == null
+                ? data
+                : [
+                    for (var byte = 0; byte < mask.width; byte++)
+                      selectLogicValue(
+                        mask[byte],
+                        data.getRange(byte * 8, (byte + 1) * 8),
+                        old!.getRange(byte * 8, (byte + 1) * 8),
+                      )
+                  ].rconcat();
+            storage.setData(address, result);
+          }
         } else {
           for (var index = 0; index < config.numEntries; index++) {
             if (BigInt.from(index) >= BigInt.one << addrWidth) {

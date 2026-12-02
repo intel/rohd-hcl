@@ -145,8 +145,8 @@ class TagInterface<T extends Logic> extends Interface<DataPortGroup> {
 ///
 /// Lookup compares exact tag bit patterns, not domain-specific numeric
 /// equality. Packing is confined to the existing case-comparison boundary.
-@Deprecated(
-    'Use ParallelAssociativeMemory or parallelAssociativeMemoryFunctor.')
+@Deprecated('Use CaseAssociativeMemory for exact CAM behavior, or '
+    'ParallelAssociativeMemory for conventional associative semantics.')
 class Cam<T extends Logic> extends Module {
   /// The number of entries in the Cam.
   final int numEntries;
@@ -211,8 +211,8 @@ class Cam<T extends Logic> extends Module {
   /// );
   /// // Use cam.full, cam.empty, and cam.validCount signals
   /// ```
-  @Deprecated(
-      'Use ParallelAssociativeMemory or parallelAssociativeMemoryFunctor.')
+  @Deprecated('Use CaseAssociativeMemory for exact CAM behavior, or '
+      'ParallelAssociativeMemory for conventional associative semantics.')
   Cam(Logic clk, Logic reset, List<TagInterface<T>> writePorts,
       List<TagInterface<T>> lookupPorts,
       {this.numEntries = 8,

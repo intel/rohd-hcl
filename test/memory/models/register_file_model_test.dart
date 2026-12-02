@@ -493,6 +493,81 @@ void main() {
     });
   }
 
+  test('known writes and uncertain fallback match wide-address RTL', () async {
+    final clk = Logic()..put(0);
+    final reset = Logic()..put(1);
+    final plain = DataPortInterface<Logic>(16, 80)
+      ..en.put(0)
+      ..addr.put(0)
+      ..data.put(0);
+    final masked = MaskedDataPortInterface<Logic>(16, 80)
+      ..en.put(0)
+      ..addr.put(0)
+      ..data.put(0)
+      ..mask.put(0);
+    final resetValues = [
+      LogicValue.ofInt(0x3456, 16),
+      LogicValue.ofInt(0x1234, 16),
+    ];
+    final model = MemoryModel<Logic>.registerFile(
+        clk, reset, [plain, masked], [],
+        numEntries: 2, resetValues: resetValues);
+    final rtl = RegisterFile<Logic>(clk, reset, [plain, masked], [],
+        numEntries: 2, resetValue: resetValues);
+    await model.build();
+    await rtl.build();
+
+    final unknownAddress = LogicValue.ofString('${'0' * 79}x');
+    final outOfRange = LogicValue.ofBigInt((BigInt.one << 75) + BigInt.one, 80);
+    final scenarios = [
+      (1, LogicValue.ofInt(1, 80), 0x5678, 1, 1, 0x9abc, '01'),
+      (0, unknownAddress, 0, 0, 0, 0, '00'),
+      (1, outOfRange, 0xffff, 0, 0, 0, '00'),
+      (1, LogicValue.ofInt(0, 80), 0xaaaa, 1, 1, 0x9a55, 'x1'),
+      (1, unknownAddress, 0xffff, 0, 0, 0, '00'),
+    ];
+    Simulator.registerAction(1, () => clk.put(1));
+    Simulator.registerAction(2, () {
+      clk.put(0);
+      reset.put(0);
+    });
+    for (final (cycle, (enable, address, data, maskEnable, maskAddress,
+        maskData, mask)) in scenarios.indexed) {
+      final time = 3 + cycle * 4;
+      Simulator.registerAction(time, () {
+        plain
+          ..en.put(enable)
+          ..addr.put(address)
+          ..data.put(data);
+        masked
+          ..en.put(maskEnable)
+          ..addr.put(maskAddress)
+          ..data.put(maskData)
+          ..mask.put(LogicValue.ofString(mask));
+      });
+      Simulator.registerAction(time + 1, () => clk.put(1));
+      Simulator.registerAction(time + 2, () {
+        for (var index = 0; index < 2; index++) {
+          final address = LogicValue.ofInt(index, 80);
+          expect(model.storage.getData(address), rtl.getData(address),
+              reason: 'cycle $cycle, address $index');
+        }
+        if (cycle <= 2) {
+          expect(model.storage.getData(LogicValue.ofInt(1, 80)),
+              LogicValue.ofInt(0x12bc, 16));
+        } else if (cycle == 3) {
+          expect(model.storage.getData(LogicValue.ofInt(1, 80)),
+              LogicValue.ofString('x001x01001010101'));
+        } else {
+          expect(model.storage.getData(LogicValue.ofInt(1, 80)),
+              LogicValue.filled(16, LogicValue.x));
+        }
+      });
+      Simulator.registerAction(time + 3, () => clk.put(0));
+    }
+    await Simulator.run();
+  });
+
   test('model functor validates reset values', () {
     MemoryModel build(Object? resetValue) => registerFileModelFunctor(
           clk: Logic(),

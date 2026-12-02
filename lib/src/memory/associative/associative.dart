@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 export 'associative_invalidator.dart';
+export 'associative_invalidate_memory.dart';
 export 'associative_match_selector.dart';
 export 'associative_matcher.dart';
 export 'associative_memory.dart';
@@ -9,6 +10,7 @@ export 'associative_memory_contract.dart';
 export 'associative_model.dart';
 export 'associative_model_systemc.dart';
 export 'cam.dart';
+export 'case_associative_memory.dart';
 export 'external_associative_memory.dart';
 export 'parallel_associative_memory.dart'
     hide

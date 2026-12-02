@@ -798,7 +798,7 @@ endmodule
     }
   });
 
-  for (final depth in [1, 3]) {
+  for (final depth in [1, 3, 8]) {
     for (final bypass in [false, true]) {
       for (final occupancy in [false, true]) {
         test('behavioral FIFO backends match Dart $depth $bypass $occupancy',
@@ -817,7 +817,8 @@ endmodule
               generateOccupancy: occupancy,
               generateError: true,
               memoryConfiguration:
-                  const MemoryConfiguration(backing: MemoryBacking.model));
+                  const MemoryConfiguration(backing: MemoryBacking.model),
+              behavioralControl: true);
           await fifo.build();
           Future<void> action(void Function() fn) async {
             var done = false;
@@ -949,6 +950,28 @@ int sc_main(int, char**) {
                 .map((line) => line.toLowerCase())
                 .toList();
             expect(actual, expected);
+            await File('${dir.path}/fifo.sv')
+                .writeAsString(fifo.dumpSystemVerilog());
+            await File('${dir.path}/test.sv').writeAsString(bench
+                .toString()
+                .replaceFirst('FifoModel dut', '${fifo.definitionName} dut'));
+            final generatedCompile = await Process.run('iverilog',
+                ['-g2012', '-o', 'generated', 'fifo.sv', 'test.sv'],
+                workingDirectory: dir.path);
+            expect(generatedCompile.exitCode, 0,
+                reason:
+                    '${generatedCompile.stdout}\n${generatedCompile.stderr}');
+            final generatedRun = await Process.run('vvp', ['generated'],
+                workingDirectory: dir.path);
+            expect(generatedRun.exitCode, 0,
+                reason: '${generatedRun.stdout}\n${generatedRun.stderr}');
+            expect(
+                (generatedRun.stdout as String)
+                    .split('\n')
+                    .where((line) => line.startsWith('V '))
+                    .map((line) => line.toLowerCase())
+                    .toList(),
+                expected);
             await File('${dir.path}/model.h')
                 .writeAsString(generateModelSystemC(fifo, 'FifoSystemC')!);
             await File('${dir.path}/systemc.cpp')
@@ -1049,7 +1072,9 @@ int sc_main(int, char**) {
       final readEnable = Logic()..put(0);
       final data = Logic(width: 8)..put(0);
       final initial = Logic(width: 8)..put(0x56);
-      Fifo<Logic> build(MemoryConfiguration? configuration) => Fifo<Logic>(
+      Fifo<Logic> build(MemoryConfiguration? configuration,
+              {bool behavioralControl = false}) =>
+          Fifo<Logic>(
             clk,
             reset,
             writeEnable: writeEnable,
@@ -1061,18 +1086,26 @@ int sc_main(int, char**) {
             generateOccupancy: true,
             initialValues: [0x12, initial],
             memoryConfiguration: configuration,
+            behavioralControl: behavioralControl,
           );
       final flop = build(null);
       final selectedFlop =
           build(const MemoryConfiguration(backing: MemoryBacking.flop));
       final model =
           build(const MemoryConfiguration(backing: MemoryBacking.model));
+      final behavioral = build(
+          const MemoryConfiguration(backing: MemoryBacking.model),
+          behavioralControl: true);
       await flop.build();
       await selectedFlop.build();
       await model.build();
+      await behavioral.build();
       expect(model.subModules.whereType<MemoryModel>(), hasLength(1));
+      expect(behavioral.subModules.whereType<Sequential>(), isEmpty);
+      expect(behavioral.subModules.whereType<Mux>(), isEmpty);
       expect(selectedFlop.subModules.whereType<RegisterFile>(), hasLength(1));
       expect(model.definitionName, isNot(flop.definitionName));
+      expect(behavioral.definitionName, isNot(model.definitionName));
 
       var bypassTransfers = 0;
       var fullReplacements = 0;
@@ -1080,6 +1113,7 @@ int sc_main(int, char**) {
         final time = cycle * 4 + 1;
         Simulator.registerAction(time, () {
           _compare(flop, model, cycle);
+          _compare(flop, behavioral, cycle);
           _compare(flop, selectedFlop, cycle);
           reset.put(cycle == 0 || cycle == 28 ? 1 : 0);
           initial.put(cycle < 28 ? 0x56 : 0x9a);
@@ -1104,6 +1138,7 @@ int sc_main(int, char**) {
         Simulator.registerAction(time + 1, () => clk.put(1));
         Simulator.registerAction(time + 2, () {
           _compare(flop, model, cycle);
+          _compare(flop, behavioral, cycle);
           _compare(flop, selectedFlop, cycle);
         });
         Simulator.registerAction(time + 3, () => clk.put(0));
@@ -1117,6 +1152,167 @@ int sc_main(int, char**) {
   }
 
   for (final bypass in [false, true]) {
+    test('behavioral FIFO preserves uncertain controls with bypass $bypass',
+        () async {
+      final clk = Logic()..put(0);
+      final reset = Logic()..put(1);
+      final write = Logic()..put(0);
+      final read = Logic()..put(0);
+      final data = Logic(width: 8)..put(0);
+      Fifo<Logic> build({required bool model}) => Fifo<Logic>(clk, reset,
+          writeEnable: write,
+          readEnable: read,
+          writeData: data,
+          depth: 3,
+          generateBypass: bypass,
+          generateError: true,
+          generateOccupancy: true,
+          initialValues: [0x12],
+          storageImplementation: model ? registerFileModelFunctor : null,
+          behavioralControl: model);
+      final rtl = build(model: false);
+      final model = build(model: true);
+      await rtl.build();
+      await model.build();
+
+      final cases = [
+        (LogicValue.x, LogicValue.zero, LogicValue.zero),
+        (LogicValue.z, LogicValue.zero, LogicValue.zero),
+        (LogicValue.zero, LogicValue.x, LogicValue.zero),
+        (LogicValue.zero, LogicValue.zero, LogicValue.x),
+        (LogicValue.zero, LogicValue.x, LogicValue.one),
+        (LogicValue.zero, LogicValue.one, LogicValue.x),
+        (LogicValue.zero, LogicValue.z, LogicValue.zero),
+      ];
+      for (final (index, (rst, we, re)) in cases.indexed) {
+        final time = index * 10 + 1;
+        Simulator.registerAction(time, () {
+          clk.put(0);
+          reset.put(1);
+          write.put(0);
+          read.put(0);
+        });
+        Simulator.registerAction(time + 1, () => clk.put(1));
+        Simulator.registerAction(time + 2, () {
+          clk.put(0);
+          reset.put(rst);
+          write.put(we);
+          read.put(re);
+          data.put(LogicValue.ofString('10xz0011'));
+        });
+        Simulator.registerAction(time + 3, () => _compare(rtl, model, index));
+        Simulator.registerAction(time + 4, () => clk.put(1));
+        Simulator.registerAction(time + 5, () => _compare(rtl, model, index));
+      }
+      await Simulator.run();
+    });
+  }
+
+  test('behavioral FIFO samples a derived clock like structural control',
+      () async {
+    final clk = Logic()..put(0);
+    final reset = Logic()..put(1);
+    final clockReset = Logic()..put(1);
+    final derivedClock = Logic();
+    final data = Logic(width: 8);
+    Sequential(clk, reset: clockReset, resetValues: {
+      derivedClock: 0,
+      data: 0,
+    }, [
+      derivedClock < ~derivedClock,
+      data < data + Const(1, width: 8),
+    ]);
+    Fifo<Logic> build({required bool model}) => Fifo<Logic>(derivedClock, reset,
+        writeEnable: Const(1),
+        readEnable: Const(0),
+        writeData: data,
+        depth: 2,
+        generateOccupancy: true,
+        storageImplementation: model ? registerFileModelFunctor : null,
+        behavioralControl: model);
+    final rtl = build(model: false);
+    final model = build(model: true);
+    await rtl.build();
+    await model.build();
+
+    Simulator.registerAction(1, () => clk.put(1));
+    Simulator.registerAction(2, () {
+      clk.put(0);
+      clockReset.put(0);
+    });
+    Simulator.registerAction(3, () => clk.put(1));
+    Simulator.registerAction(4, () {
+      clk.put(0);
+      reset.put(0);
+    });
+    Simulator.registerAction(5, () => clk.put(1));
+    Simulator.registerAction(6, () => clk.put(0));
+    Simulator.registerAction(7, () => clk.put(1));
+    Simulator.registerAction(8, () {
+      _compare(rtl, model, 0);
+      expect(model.readData.value, LogicValue.ofInt(3, 8));
+      expect(model.occupancy!.value, LogicValue.ofInt(1, 2));
+    });
+    await Simulator.run();
+  });
+
+  test('behavioral FIFO propagates invalid clocks like structural control',
+      () async {
+    final clk = Logic()..put(0);
+    final reset = Logic()..put(1);
+    Fifo<Logic> build({required bool model}) => Fifo<Logic>(clk, reset,
+        writeEnable: Const(0),
+        readEnable: Const(0),
+        writeData: Const(0, width: 8),
+        depth: 2,
+        generateOccupancy: true,
+        storageImplementation: model ? registerFileModelFunctor : null,
+        behavioralControl: model);
+    final rtl = build(model: false);
+    final model = build(model: true);
+    await rtl.build();
+    await model.build();
+    Simulator.registerAction(1, () => clk.put(1));
+    Simulator.registerAction(2, () {
+      clk.put(0);
+      reset.put(0);
+    });
+    Simulator.registerAction(3, () => clk.put(LogicValue.x));
+    Simulator.registerAction(4, () => _compare(rtl, model, 0));
+    Simulator.registerAction(5, () => clk.put(0));
+    Simulator.registerAction(6, () => _compare(rtl, model, 1));
+    await Simulator.run();
+  });
+
+  test('behavioral FIFO requires model storage and guards structural exports',
+      () async {
+    Fifo<Logic> build(
+            {RegisterFileFunctor? storage,
+            List<dynamic>? initialValues,
+            bool behavioral = true}) =>
+        Fifo<Logic>(Logic(), Logic(),
+            writeEnable: Logic(),
+            readEnable: Logic(),
+            writeData: Logic(width: 8),
+            depth: 2,
+            storageImplementation: storage,
+            initialValues: initialValues,
+            behavioralControl: behavioral);
+    expect(build, throwsArgumentError);
+    final supported = build(storage: registerFileModelFunctor);
+    final unsupported =
+        build(storage: registerFileModelFunctor, initialValues: [1]);
+    await supported.build();
+    await unsupported.build();
+    expect(supported.dumpSystemVerilog(), contains('module Fifo_'));
+    expect(unsupported.dumpSystemVerilog, throwsUnsupportedError);
+    expect(
+        () => generateModelSystemCHierarchy(supported,
+            select: (module) => module is MemoryModel),
+        throwsA(isA<UnsupportedSystemCModuleException>()));
+  });
+
+  for (final bypass in [false, true]) {
     for (final occupancy in [false, true]) {
       test('FIFO execution replay, bypass $bypass occupancy $occupancy',
           () async {
@@ -1126,7 +1322,7 @@ int sc_main(int, char**) {
         final readEnable = Logic()..put(0);
         final data = Logic(width: 8)..put(0);
         final initial = Logic(width: 8)..put(0x56);
-        Fifo<Logic> build() => Fifo<Logic>(
+        Fifo<Logic> build({bool behavioralControl = false}) => Fifo<Logic>(
               clk,
               reset,
               writeEnable: writeEnable,
@@ -1139,8 +1335,9 @@ int sc_main(int, char**) {
               initialValues: [initial],
               memoryConfiguration:
                   const MemoryConfiguration(backing: MemoryBacking.model),
+              behavioralControl: behavioralControl,
             );
-        final fifo = build();
+        final fifo = build(behavioralControl: true);
         final copy = build();
         await fifo.build();
         await copy.build();
@@ -1355,7 +1552,8 @@ int sc_main(int, char**) {
         readEnable: Const(0),
         writeData: data,
         depth: 2,
-        storageImplementation: registerFileModelFunctor);
+        storageImplementation: registerFileModelFunctor,
+        behavioralControl: true);
     await fifo.build();
     Future<void> action(void Function() fn) async {
       var ran = false;

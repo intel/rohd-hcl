@@ -589,6 +589,9 @@ reset, disabled and out-of-range reads, simultaneous writes, and masks.
 Four-state transactions are additionally compared with ROHD's RTL simulation.
 The register-file model and its native exports use the same compatible-address,
 byte-mask, and raw X/Z preservation rules as the flop implementation.
+For the default invalid-write policy, known write enables and addresses use
+direct indexed updates; uncertain write selection uses the per-entry
+four-state path. Disabled writes do not require a valid address.
 
 `generateModelSystemVerilog(model, moduleName)` also supports this finite
 register-file configuration, including ordered masked writes, static/dynamic

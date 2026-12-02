@@ -24,8 +24,25 @@ available; do not specify both. With neither, the original flop backing is
 unchanged unless a flop or model `MemoryConfigurationScope` is active (see
 [scoped defaults](behavioral_models.md#explicit-selection-versus-scoped-defaults)).
 Initial values, including dynamic reset inputs, retain their FIFO semantics.
-Pointers and control remain hardware logic. This option is simulation-only;
-omit it for the default synthesizable implementation.
+By default, pointers and control remain hardware logic. This option is
+simulation-only; omit it for the default synthesizable implementation.
+
+To simulate synchronous FIFO control as well as payload in Dart, opt in with
+`behavioralControl: true` and select the built-in register-file model. The
+model computes pointer updates, status, error, bypass and read-data selection
+in software; known pointers have integer caches and unknown values retain
+four-state handling. The normal structural-control implementation remains the
+default. Snapshots can be exchanged between the two implementations.
+
+```dart
+final fifo = Fifo<Logic>(clk, reset,
+    writeEnable: writeEnable,
+    writeData: writeData,
+    readEnable: readEnable,
+    depth: 8,
+    memoryConfiguration: const MemoryConfiguration(backing: MemoryBacking.model),
+    behavioralControl: true);
+```
 
 These FIFOs require combinational payload reads. A synchronous SRAM selected
 through `MemoryConfiguration` is rejected rather than silently changing FIFO
@@ -35,6 +52,11 @@ through `storageImplementation`, subject to its reset and interface contract.
 For SystemC simulation, `generateModelSystemCHierarchy` can generate the
 FIFO's structural control while substituting its `MemoryModel` payload leaf.
 A two-state regression exercises reset, enqueue, dequeue, occupancy and bypass.
+That hierarchy path cannot translate `behavioralControl: true` and rejects it
+instead of emitting undriven control. A behavioral-control FIFO can use the
+standalone SystemC adapter subject to the restrictions below. Normal Verilog
+generation uses the standalone behavioral adapter for supported configurations
+and rejects unsupported configurations instead of emitting incomplete RTL.
 
 For a synchronous `Fifo` using the built-in `registerFileModelFunctor`,
 `snapshotExecution` and

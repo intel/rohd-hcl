@@ -25,18 +25,104 @@ unsupported modules cause an error rather than a silent substitute. See
 the hierarchy export rules.
 
 Today, the port-compatible parallel associative memory and replacement-policy
-models can be used as cache components. This does **not** yet provide a
-port-compatible behavioral replacement for every complete cache controller or
-for the legacy `Cam`; their limitations are described below.
+models can be used as cache components. They do **not** yet provide a
+port-compatible behavioral replacement for every complete cache controller.
 
 `AssociativeMatcher<T>` retains structured query and stored-key ports and
-passes `T` to custom comparators. Its default comparison is four-state exact
-matching. The older flat-port `AssociativeMatcher` remains in the main barrel
+passes `T` to custom comparators. Its default comparison is four-state logical
+equality, not SystemVerilog case equality. The older flat-port
+`AssociativeMatcher` remains in the main barrel
 for compatibility and is deprecated. See the imports in
 [Matching and Selection Without Storage](#matching-and-selection-without-storage).
 
 Typed associative and cache port schemas must clone with the same declared
 payload type and semantic format.
+
+### Migrating deprecated HCL `Cam`
+
+`CaseAssociativeMemory` replaces deprecated HCL `Cam` when exact legacy
+behavior matters, with flop RTL and a scope-selectable Dart model. It uses
+role-specific associative ports rather than deprecated `TagInterface`:
+
+```dart
+final update = TypedAssociativeUpdatePortInterface(
+  Logic(width: 8), indexWidth: 4);
+final lookup = TypedAssociativeLookupPortInterface(
+  Logic(width: 8), indexWidth: 4);
+final cam = CaseAssociativeMemory(
+  clk, reset, [update], [lookup],
+  entryCount: 16, enableValidTracking: true,
+);
+// Old write en/idx/tag/hit -> update.en/index/key/entryValid.
+// Old lookup tag/idx/hit -> lookup.key/index/hit.
+// As with Cam, lookup.en is ignored; the lookup is always combinational.
+```
+
+Use the same typed key schema on every port. Reset synchronously clears keys
+and validity; writes update validity explicitly, with the highest numbered
+update port winning a collision. Duplicate matches select the lowest index.
+The exact `case` comparison matches X and Z key bits exactly; stored Z bits
+are normalized to X. Unknown update selections and reset follow `Cam`'s
+ROHD four-state behavior. As in `Cam`, generated SystemVerilog `if` and clock
+edge handling can differ from ROHD when reset or clock is X/Z. Optional
+`validCount`, `full`, and `empty` match `Cam`'s
+count-based calculation. Match-vector output is not supported.
+
+The existing `ParallelAssociativeMemory` and its model are suitable for many
+known-value uses, but are **not** exact replacements: their lookup enable is
+effective, their bitwise four-state matcher propagates uncertainty rather than
+case-matching X/Z, and their full/empty reductions can differ when validity is
+unknown. Select lowest-index matching and highest-port-wins updates when
+migrating known-value designs to those components.
+
+The default `MemoryConfigurationScope` selects flop RTL for
+`CaseAssociativeMemory`; a model-backed scope or explicit `configuration`
+selects the Dart model. SRAM is incompatible with its zero-cycle lookup.
+Model-backed hierarchies cannot be emitted as SystemVerilog, and this
+compatibility model does not provide SystemC or behavioral Verilog export.
+The deprecated `Cam` constructor itself does not consult the configuration
+scope: migrate the call site and ports to select the model.
+
+### ATCB invalidate-by-key CAM
+
+`AssociativeInvalidateMemory` provides the ATCB `CamInvalidate` behavior with
+either flop RTL or a Dart functional model:
+
+```dart
+final write = DataPortInterface<Logic>(8, 4);
+final lookup =
+    AssociativeInvalidateLookupPort(indexWidth: 4, keyWidth: 8);
+final cam = AssociativeInvalidateMemory(
+  clk, reset, [write], [lookup],
+  numEntries: 16,
+  enableValidTracking: true,
+);
+// Drive write.en, write.addr, write.data, lookup.key, lookup.invalidate.
+// Consume lookup.hit, lookup.index, cam.validCount, cam.full, cam.empty.
+```
+
+Lookups are combinational and select the lowest matching index. On a rising
+edge, synchronous reset clears all entries; otherwise each asserted invalidate
+clears **all** valid entries matching its key in the pre-edge state. This wins
+over writes to those entries. To match ATCB exactly, any write port targeting an
+entry writes the **first write port's data**, even when that first port is not
+enabled or selects another entry. This is not a conventional multi-write
+arbitration policy.
+
+The default `MemoryConfigurationScope` selects RTL. Use
+`MemoryConfigurationScope.run(const MemoryConfiguration(backing:
+MemoryBacking.model), () => ...)` or the constructor's `configuration`
+override for the behavioral implementation. SRAM is incompatible with the
+zero-cycle lookup. The model is for ROHD functional simulation only; emitting
+SystemVerilog from a model-backed hierarchy is rejected. No behavioral
+SystemVerilog or SystemC export is currently provided.
+
+Functional lookup deliberately uses ROHD's default `Case` semantics: an X/Z
+query or an unknown encountered entry pessimistically produces X. Generated
+SystemVerilog uses ordinary `case`, which compares X/Z exactly, so four-state
+RTL simulation can differ from ROHD in those cases, as with ATCB's original
+CAM. Invalidations and writes retain the original four-state equality and mux
+semantics.
 
 ## Cache Organization Examples
 
