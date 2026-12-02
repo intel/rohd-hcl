@@ -208,8 +208,8 @@ class _AssociativeHarness extends Module {
     final memory = ParallelAssociativeMemory(
       clk: clk,
       reset: reset,
-      updates: [update],
-      lookups: [lookup],
+      updatePorts: [update],
+      lookupPorts: [lookup],
       entryCount: 3,
       enableValidTracking: true,
       contract: const AssociativeMemoryContract(

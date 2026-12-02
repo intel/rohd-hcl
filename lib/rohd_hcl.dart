@@ -19,7 +19,8 @@ export 'src/memory/memories.dart'
         AssociativeMatchSelectorImplementation,
         AssociativeMatcherImplementation,
         ParallelAssociativeMemoryImplementation,
-        SynchronousAssociativeLookupPortInterfaceImplementation;
+        SynchronousAssociativeLookupPortInterfaceImplementation,
+        resolveAssociativePortList;
 export 'src/models/models.dart';
 export 'src/pipeline_timing_contract.dart';
 export 'src/rohd_compatibility.dart';

@@ -361,7 +361,7 @@ void main() {
       clk: Logic(),
       reset: Logic(),
       writes: ReadyValidInterface(TensorAccumulatingWriteRequest(
-        ByteMaskedWriteRequest(addressWidth: 2, dataWidth: 16),
+        ByteMaskedWriteRequest(addrWidth: 2, dataWidth: 16),
       )),
       reads: ReadyValidInterface(
         TensorScratchpadReadRequest(addressWidth: 2, tagWidth: 2),

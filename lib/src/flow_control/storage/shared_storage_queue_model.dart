@@ -7,37 +7,9 @@
 // 2026 December 2
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
-import 'dart:async';
-
 import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-
-/// Selects how a shared-storage queue is implemented.
-enum SharedStorageQueueImplementation {
-  /// Structural ROHD hardware that can be exported.
-  rtl,
-
-  /// A cycle-equivalent Dart model for simulation only.
-  model,
-}
-
-/// Zone-scoped default for [SharedStorageQueueImplementation].
-abstract final class SharedStorageQueueImplementationScope {
-  static final Object _zoneKey = Object();
-
-  /// The implementation selected by the innermost enclosing [run].
-  static SharedStorageQueueImplementation get current =>
-      Zone.current[_zoneKey] as SharedStorageQueueImplementation? ??
-      SharedStorageQueueImplementation.rtl;
-
-  /// Runs [body] with [implementation] as the default.
-  static T run<T>(
-    SharedStorageQueueImplementation implementation,
-    T Function() body,
-  ) =>
-      runZoned(body, zoneValues: {_zoneKey: implementation});
-}
 
 /// A Dart model of `SharedStorageChannelTracking`.
 class SharedStorageChannelTrackingModel {
@@ -143,7 +115,7 @@ class SharedStorageQueueModel {
   final int numChannels;
 
   /// Number of shared entries.
-  final int numEntries;
+  final int entryCount;
 
   /// Width of entry indices.
   final int indexWidth;
@@ -181,16 +153,16 @@ class SharedStorageQueueModel {
 
   /// Free entry indices.
   late final FifoSoftwareModel<int> freeIndices = FifoSoftwareModel<int>(
-    numEntries,
+    entryCount,
     resetFill: 0,
-    initialValues: List.generate(numEntries, (i) => i),
+    initialValues: List.generate(entryCount, (i) => i),
   );
 
   /// Linked-list successor of each entry.
-  late final List<int> nextPointers = List.filled(numEntries, 0);
+  late final List<int> nextPointers = List.filled(entryCount, 0);
 
   /// Stored payloads.
-  late final List<LogicValue> payloads = List.filled(numEntries, _zeroData);
+  late final List<LogicValue> payloads = List.filled(entryCount, _zeroData);
 
   late final LogicValue _zeroData = LogicValue.filled(
     dataWidth,
@@ -214,7 +186,7 @@ class SharedStorageQueueModel {
   /// Creates a queue model.
   SharedStorageQueueModel({
     required this.numChannels,
-    required this.numEntries,
+    required this.entryCount,
     required this.indexWidth,
     required this.channelWidth,
     required this.dataWidth,
@@ -341,8 +313,8 @@ class SharedStorageQueueModel {
   @mustCallSuper
   void resetState() {
     freeIndices.reset();
-    nextPointers.fillRange(0, numEntries, 0);
-    payloads.fillRange(0, numEntries, _zeroData);
+    nextPointers.fillRange(0, entryCount, 0);
+    payloads.fillRange(0, entryCount, _zeroData);
     arbiter.reset();
     for (final channel in channels) {
       channel.reset();
@@ -418,7 +390,7 @@ class SharedStorageQueueModel {
     final pushEntry = freeIndices.readData;
     final popEntry = popIndex;
     final popReplacementIndex =
-        popFromData && popEntry! < numEntries ? nextPointers[popEntry] : 0;
+        popFromData && popEntry! < entryCount ? nextPointers[popEntry] : 0;
 
     for (final channel in channels) {
       channel.prepare(
@@ -445,10 +417,10 @@ class SharedStorageQueueModel {
 
     if (pushChannelIndex != null) {
       final tail = channels[pushChannelIndex];
-      if (!tail.empty && tail.lastIndex < numEntries) {
+      if (!tail.empty && tail.lastIndex < entryCount) {
         nextPointers[tail.lastIndex] = pushEntry;
       }
-      if (pushEntry < numEntries) {
+      if (pushEntry < entryCount) {
         payloads[pushEntry] = pushData;
       }
     }

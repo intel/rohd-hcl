@@ -23,7 +23,7 @@ final schema = TypedLogicArray<Logic, LogicValue>(
 );
 final write = DataPortInterface.typed(schema, 4);
 final read = DataPortInterface.typed(schema, 4);
-final rf = RegisterFile(clk, reset, [write], [read], numEntries: 16);
+final rf = RegisterFile(clk, reset, [write], [read], entryCount: 16);
 write.data.at([1, 2]) <= sourceByte;
 final resultByte = rf.rdData(0).at([1, 2]);
 ```
@@ -63,7 +63,7 @@ with byte-granular total widths.
 A subclass of `Memory` is the
 [`RegisterFile`](https://intel.github.io/rohd-hcl/rohd_hcl/RegisterFile-class.html),
 which inherits the same flexible interface from `Memory`.  It has a configurable
-number of entries via `numEntries`.
+number of entries via `entryCount` (formerly `numEntries`).
 
 The `RegisterFile` accepts masks on writes, but not on reads.
 
@@ -259,7 +259,7 @@ Select an implementation with a `SynchronousMemoryFunctor`:
 | --- | --- |
 | `synchronousRegisterFileFunctor` | Synthesizable flop storage, read-first. Suitable for small memories and portable simulation. |
 | `synchronousMemoryModelFunctor` | Simulation-only sparse backing; see [synchronous memory software backing](#synchronous-memory-software-backing). |
-| `externalSynchronousRamFunctor(...)` | Instantiates a named 1R1W RAM that the target flow supplies, with declared depth, latency and collision limits. |
+| `externalSynchronousRamFunctor(...)` | Instantiates a named 1R1W RAM that the target flow supplies, with declared entry count, latency and collision limits. |
 
 `MemoryConfiguration` and `resolveMemoryConfiguration` let a component choose a
 functor from a requested geometry and an explicit or scoped
@@ -282,7 +282,7 @@ to the declared word.
 ```dart
 final write = DataPortInterface<Pixel>.typed(Pixel(), addrWidth);
 final read = SynchronousReadDataPortInterface<Pixel>.typed(Pixel(), addrWidth);
-SynchronousRegisterFile<Pixel>(clk, reset, [write], [read], depth: 16);
+SynchronousRegisterFile<Pixel>(clk, reset, [write], [read], entryCount: 16);
 // read.data is a Pixel.
 ```
 
@@ -315,13 +315,13 @@ requests, `lowestPortWins` grants the lowest-numbered port per bank, and
 `BankAddressMapper` provides the address split used by both: the bank is the
 address modulo the bank count and the row is the quotient. Power-of-two counts
 use low address bits and a shift; other counts use constant modulo and
-division. Its optional `depth` produces an `inRange` flag. The coordinates match
+division. Its optional `entryCount` produces an `inRange` flag. The coordinates match
 `SynchronousMemoryBankTopology` for either `SynchronousMemoryBankMapping`, so a
 software model and the hardware agree. Use the mapper directly when a design
 needs the same banking outside these components.
 
 ```dart
-final mapper = BankAddressMapper(address, bankCount: 3, depth: 9);
+final mapper = BankAddressMapper(address, bankCount: 3, entryCount: 9);
 // mapper.bank, mapper.row, and mapper.inRange
 ```
 
@@ -572,7 +572,7 @@ To model a specific `RegisterFile`, use its matching configuration:
 
 ```dart
 final model = MemoryModel<Logic>.registerFile(
-  clk, reset, [write], [read], numEntries: 16,
+  clk, reset, [write], [read], entryCount: 16,
   resetValues: List.filled(16, LogicValue.ofInt(0, 32)),
 );
 ```

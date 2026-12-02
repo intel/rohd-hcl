@@ -10,6 +10,8 @@
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_memory.dart';
+import 'package:rohd_hcl/src/memory/associative/case_associative_memory_model_systemc.dart';
+import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 import 'package:rohd_hcl/src/memory/contracts/memory.dart';
 import 'package:rohd_hcl/src/memory/contracts/memory_backing.dart';
 import 'package:rohd_hcl/src/memory/state/stored_value.dart';
@@ -31,8 +33,16 @@ String _backingName(MemoryConfiguration? configuration) =>
 /// This is distinct from `AssociativeInvalidateMemory`: it has indexed
 /// validity updates and no invalidate-by-key operation. The active
 /// [MemoryConfigurationScope] or explicit configuration selects flop RTL
-/// or a Dart functional model. The model cannot be emitted as SystemVerilog.
-class CaseAssociativeMemory extends Module with SystemVerilog {
+/// or a model. A model-backed instance simulates in Dart, provides a
+/// [componentModel] for SystemC export, and emits behavioral SystemVerilog
+/// from [definitionVerilog], so an enclosing generated design simulates the
+/// model in place of the RTL.
+class CaseAssociativeMemory extends Module
+    with SystemVerilog
+    implements
+        ComponentModel,
+        ComponentModelProvider,
+        ComponentModelVerilogProvider {
   /// Number of stored entries.
   final int entryCount;
 
@@ -55,12 +65,29 @@ class CaseAssociativeMemory extends Module with SystemVerilog {
   int get readLatency => 0;
 
   @override
-  String? definitionVerilog(String definitionType) {
-    if (backing == MemoryBacking.model) {
-      throw UnsupportedError('Behavioral CAM cannot be emitted as RTL.');
-    }
-    return null;
-  }
+  late final CaseAssociativeMemoryModelDescription description;
+
+  @override
+  ComponentModel? get componentModel =>
+      backing == MemoryBacking.model ? this : null;
+
+  @override
+  ComponentModelVerilog? get componentModelVerilog =>
+      backing == MemoryBacking.model ? description : null;
+
+  @override
+  String generateSystemC({
+    required String className,
+    SystemCModelOptions options = const SystemCModelOptions(),
+  }) =>
+      description.generateSystemC(className: className, options: options);
+
+  /// Emits behavioral Verilog for a model, so enclosing designs simulate it.
+  @override
+  String? definitionVerilog(String definitionType) =>
+      backing == MemoryBacking.model
+          ? modelVerilogDefinition(description, definitionType)
+          : null;
 
   /// Creates a legacy-compatible CAM with associative role-specific ports.
   CaseAssociativeMemory(
@@ -70,12 +97,12 @@ class CaseAssociativeMemory extends Module with SystemVerilog {
     List<AssociativeLookupPortInterface> lookups, {
     this.entryCount = 8,
     this.enableValidTracking = false,
-    MemoryConfiguration? configuration,
+    MemoryConfiguration? memoryConfiguration,
     super.name = 'case_associative_memory',
     super.reserveName,
     super.reserveDefinitionName,
     String? definitionName,
-  })  : backing = resolveMemoryConfiguration(configuration).backing,
+  })  : backing = resolveMemoryConfiguration(memoryConfiguration).backing,
         super(
           definitionName: definitionName ??
               schemaQualifiedDefinitionName(
@@ -87,14 +114,14 @@ class CaseAssociativeMemory extends Module with SystemVerilog {
                   ...lookups.map((p) => p.indexWidth),
                 ].join('_')}'
                     '_T${enableValidTracking ? 1 : 0}'
-                    '_${_backingName(configuration)}',
+                    '_${_backingName(memoryConfiguration)}',
               ),
         ) {
     if (entryCount < 1 || lookups.isEmpty) {
       throw ArgumentError(
           'Positive entry count and a lookup port are required.');
     }
-    final config = resolveMemoryConfiguration(configuration);
+    final config = resolveMemoryConfiguration(memoryConfiguration);
     if (backing == MemoryBacking.sram ||
         (backing == MemoryBacking.automatic && config.sramFunctor != null)) {
       throw UnsupportedError('Synchronous SRAM cannot provide CAM lookups.');
@@ -110,6 +137,13 @@ class CaseAssociativeMemory extends Module with SystemVerilog {
     if (lookups.any((port) => port.matchVector != null)) {
       throw ArgumentError('Exact-case CAM does not provide a match vector.');
     }
+    description = CaseAssociativeMemoryModelDescription(
+      entryCount: entryCount,
+      keyWidth: keySchema.width,
+      updateIndexWidths: [for (final port in updates) port.indexWidth],
+      lookupIndexWidths: [for (final port in lookups) port.indexWidth],
+      trackValidity: enableValidTracking,
+    );
     final localClk = addInput('clk', clk);
     final localReset = addInput('reset', reset);
     final localUpdates = [

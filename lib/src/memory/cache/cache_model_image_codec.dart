@@ -166,7 +166,7 @@ _Line? _decodeCacheLine(Object? value, CacheModelBackingStore backing) {
   }
   final fields = _cacheArray(value, 3);
   return _Line(
-      _cacheAddress(fields[0], backing.addressWidth),
+      _cacheAddress(fields[0], backing.addrWidth),
       _cacheBits(fields[1], backing.dataWidth, stored: true),
       _cacheBits(fields[2], backing.metadataWidth, stored: true));
 }
@@ -225,7 +225,7 @@ void _decodeCacheImage(
     final txn = _Transaction(
       port: port,
       operation: _cacheInt(fields[1], -1, 5),
-      address: _cacheAddress(fields[2], backing.addressWidth),
+      address: _cacheAddress(fields[2], backing.addrWidth),
       token: token,
       data: _cacheBits(fields[4], backing.dataWidth),
       mask: _cacheBits(fields[5], request.writeMask.width),
@@ -347,7 +347,7 @@ void _decodeCacheImage(
     evictionOffers: offers,
     cycle: cycle,
     backing: CacheModelBackingStoreImage(
-      addressWidth: backing.addressWidth,
+      addrWidth: backing.addrWidth,
       dataWidth: backing.dataWidth,
       metadataWidth: backing.metadataWidth,
       entries: entries,

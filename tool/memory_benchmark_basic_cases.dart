@@ -47,7 +47,7 @@ class _Addressed extends MemoryBenchmarkCase {
         leaf = MemoryModel<Logic>(clk, reset, [write], [read],
             asyncReset: false,
             synchronousReadValidity: true,
-            synchronousDepth: size,
+            synchronousEntryCount: size,
             readBeforeWrites: true);
       } else {
         synchronousRegisterFileFunctor(
@@ -55,7 +55,7 @@ class _Addressed extends MemoryBenchmarkCase {
           reset: reset,
           writePorts: [write],
           readPorts: [synchronousRead],
-          depth: size,
+          entryCount: size,
           readLatency: 1,
           readUnderWrite: SynchronousRamReadUnderWrite.readFirst,
           requiredResetBehavior: SynchronousMemoryResetBehavior.clearToZero,
@@ -72,9 +72,9 @@ class _Addressed extends MemoryBenchmarkCase {
     } else {
       leaf = software
           ? MemoryModel<Logic>.registerFile(clk, reset, [write], [read],
-              numEntries: size)
+              entryCount: size)
           : RegisterFile<Logic>(clk, reset, [write], [read],
-              numEntries: size, resetValue: 0);
+              entryCount: size, resetValue: 0);
     }
     addOutput('data', width: 32) <= read.data;
     modelCandidate = software ? leaf : null;

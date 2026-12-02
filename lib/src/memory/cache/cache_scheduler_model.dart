@@ -361,7 +361,8 @@ class FixedPriorityCacheSchedulerModel extends Module
   String generateModelSystemVerilog({required String moduleName}) =>
       description.generateModelSystemVerilog(moduleName: moduleName);
 
+  /// Emits the behavioral Verilog, so enclosing designs simulate this model.
   @override
   String? definitionVerilog(String definitionType) =>
-      throw UnsupportedError('Behavioral scheduler cannot be exported as RTL.');
+      modelVerilogDefinition(this, definitionType);
 }

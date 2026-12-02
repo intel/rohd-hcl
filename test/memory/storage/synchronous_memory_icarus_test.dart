@@ -24,7 +24,7 @@ void main() {
       Logic(),
       [DataPortInterface(16, 2)],
       [SynchronousReadDataPortInterface(16, 2)],
-      depth: 4,
+      entryCount: 4,
     );
     await dut.build();
 
@@ -48,7 +48,7 @@ void main() {
       Logic(),
       [DataPortInterface(16, 2)],
       [SynchronousReadDataPortInterface(16, 2)],
-      depth: 4,
+      entryCount: 4,
     );
     await dut.build();
 

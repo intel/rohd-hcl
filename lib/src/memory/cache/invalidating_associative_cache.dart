@@ -147,9 +147,9 @@ class InvalidatingAssociativeCache<T extends Logic> extends Module {
     final tagWrite = DataPortInterface(keyWidth, indexWidth);
     final tags = AssociativeInvalidateMemory(
         clk, reset, [tagWrite], [lookupTag, fillTag],
-        numEntries: ways,
+        entryCount: ways,
         enableValidTracking: true,
-        configuration: memoryConfiguration,
+        memoryConfiguration: memoryConfiguration,
         name: 'tags');
     lookupTag.key <= lookupKey;
     fillTag.key <= fillKey;
@@ -220,7 +220,9 @@ class InvalidatingAssociativeCache<T extends Logic> extends Module {
     dataRead.en <= lookupMatch;
     dataRead.addr <= lookupTag.index;
     configuredRegisterFile(clk, reset, [dataWrite], [dataRead],
-        numEntries: ways, configuration: memoryConfiguration, name: 'data');
+        entryCount: ways,
+        memoryConfiguration: memoryConfiguration,
+        name: 'data');
 
     lookupHit <= lookupMatch;
     lookupIndex <=

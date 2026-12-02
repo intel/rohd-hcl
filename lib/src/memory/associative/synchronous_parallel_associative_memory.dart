@@ -30,15 +30,17 @@ class SynchronousParallelAssociativeMemory<KeyType extends Logic>
   SynchronousParallelAssociativeMemory({
     required super.clk,
     required super.reset,
-    required super.updates,
-    required super.lookups,
+    required List<AssociativeUpdatePortInterface> updatePorts,
+    required List<SynchronousAssociativeLookupPortInterface> lookupPorts,
     required super.entryCount,
     required super.contract,
     super.name = 'synchronous_parallel_associative_memory',
   }) : super(
+          updatePorts: updatePorts,
+          lookupPorts: lookupPorts,
           definitionName: 'SynchronousParallelAssociativeMemory_'
-              'U${updates.length}_Q${lookups.length}_E${entryCount}_'
-              'K${lookups.first.keyWidth}_L${contract.lookupLatency}_'
+              'U${updatePorts.length}_Q${lookupPorts.length}_E${entryCount}_'
+              'K${lookupPorts.first.keyWidth}_L${contract.lookupLatency}_'
               '${contract.lookupUpdatePolicy.name}_'
               '${contract.matchSelection.name}_'
               '${contract.updateCollisionPolicy.name}_'
@@ -127,8 +129,8 @@ class SynchronousParallelAssociativeMemory<KeyType extends Logic>
     storage = typed.ParallelAssociativeMemory<KeyType>(
       clk: clk,
       reset: reset,
-      updates: localUpdates,
-      lookups: combinationalLookups,
+      updatePorts: localUpdates,
+      lookupPorts: combinationalLookups,
       entryCount: entryCount,
       contract: combinationalContract,
       name: '${name}_storage',
@@ -179,8 +181,8 @@ AssociativeMemory synchronousParallelAssociativeMemoryBuilder({
   return SynchronousParallelAssociativeMemory(
     clk: clk,
     reset: reset,
-    updates: updatePorts,
-    lookups: lookupPorts.cast<SynchronousAssociativeLookupPortInterface>(),
+    updatePorts: updatePorts,
+    lookupPorts: lookupPorts.cast<SynchronousAssociativeLookupPortInterface>(),
     entryCount: request.entryCount,
     contract: contract,
     name: name,

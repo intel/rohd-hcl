@@ -25,8 +25,8 @@ class ParallelAssociativeMemory<KeyType extends Logic>
   ParallelAssociativeMemory({
     required super.clk,
     required super.reset,
-    required super.updates,
-    required super.lookups,
+    required super.updatePorts,
+    required super.lookupPorts,
     required super.entryCount,
     required super.contract,
     super.enableValidTracking,

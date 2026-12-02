@@ -219,6 +219,27 @@ release.
 `lib/src/static_or_runtime_control.dart`, which the main barrel exports.
 Remove them once no caller depends on their names.
 
+## Memory configuration names
+
+Memory components use `entryCount` for the number of addressable entries,
+`addrWidth` for address width, `writePorts`/`readPorts`,
+`updatePorts`/`lookupPorts` and `lookupPorts`/`fillPorts` for port lists,
+and `memoryConfiguration` for backing and model selection. FIFOs, shift
+registers and other queues keep `depth`. These released names remain as
+deprecated forwards; supplying both a name and its former name is an error:
+
+| Deprecated | Replacement |
+| --- | --- |
+| `numEntries` argument and getter of `RegisterFile`, `MemoryModel.registerFile`, `RegisterFileModelConfiguration`, and `ResettableEntries.makeResetValues` | `entryCount` |
+| `updates` and `lookups` arguments of `AssociativeMemory`, `SynchronousAssociativeMemory`, `ParallelAssociativeMemoryModel`, and the legacy `ParallelAssociativeMemory` | `updatePorts` and `lookupPorts` |
+| `lookups` and `fills` arguments of `MultiPortCache` | `lookupPorts` and `fillPorts` |
+| `addressWidth` argument and getter of `MemoryPortGeometry`, `MemoryModelDescription`, `InferredSramDescription`, `ByteMaskedWriteRequest`, `CacheModelBackingStore`, and `CacheModelBackingStoreImage` | `addrWidth` |
+| `addressWidth` argument of `CacheLookupPort`, `CacheFillPort`, `CacheTransactionRequest`, `CacheTransactionEviction`, and `CacheTransactionPort` | `addrWidth` |
+
+The new names are optional parameters while the deprecated forms remain. At
+the breaking release, remove the deprecated forms and make the new names
+required where the old ones were.
+
 ## Memory model and library imports
 
 - `SparseMemoryStorage.loadMemHex` is deprecated in favor of `loadMemString`.

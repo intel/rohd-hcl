@@ -24,7 +24,7 @@ class _RegisterFileFixture {
   late final RegisterFile<Logic> memory;
 
   _RegisterFileFixture() {
-    memory = RegisterFile<Logic>(clk, reset, [write], [], numEntries: 4);
+    memory = RegisterFile<Logic>(clk, reset, [write], [], entryCount: 4);
   }
 
   Future<void> cycle() async {
@@ -63,7 +63,7 @@ class _RegisterFileHarness extends Module {
       addInput('reset', Logic()),
       [write],
       [...reads, dynamicRead],
-      numEntries: 4,
+      entryCount: 4,
     );
     for (var index = 0; index < reads.length; index++) {
       addOutput('word$index', width: 16) <= reads[index].data;
@@ -121,8 +121,8 @@ class _AssociativeFixture extends Module {
     final memory = ParallelAssociativeMemory(
       clk: addInput('clk', Logic()),
       reset: addInput('reset', Logic()),
-      updates: [update],
-      lookups: [lookup],
+      updatePorts: [update],
+      lookupPorts: [lookup],
       entryCount: 4,
       enableValidTracking: true,
       contract: const AssociativeMemoryContract(
@@ -170,9 +170,9 @@ void main() {
       });
       final model = MemoryModel<Logic>.registerFile(
           clk, reset, [write], modelReads,
-          numEntries: 4);
+          entryCount: 4);
       final rtl =
-          RegisterFile<Logic>(clk, reset, [write], rtlReads, numEntries: 4);
+          RegisterFile<Logic>(clk, reset, [write], rtlReads, entryCount: 4);
       await model.build();
       await rtl.build();
 
@@ -392,7 +392,7 @@ void main() {
     final reset = Logic()..put(0);
     final write = DataPortInterface(4, 1)..en.put(0);
     final registerFile = RegisterFile<Logic>(clk, reset, [write], [],
-        numEntries: 1, resetValue: LogicValue.ofString('10xz'));
+        entryCount: 1, resetValue: LogicValue.ofString('10xz'));
     final shift = ShiftRegister<Logic>(Logic(width: 4),
         clk: clk,
         depth: 1,

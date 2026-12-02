@@ -132,7 +132,7 @@ ${fifoVerilogImageTasks(
       identity: identity,
       depth: depth,
       dataWidth: dataWidth,
-      addressWidth: addressWidth,
+      addrWidth: addressWidth,
       clocks: ['writeClk', 'readClk'],
       registers: registers,
     )}

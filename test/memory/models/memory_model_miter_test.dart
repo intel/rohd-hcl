@@ -169,7 +169,7 @@ void main() {
       final resetValues = List.generate(6, (i) => 0x9000 + i);
       final software = MemoryModel<Logic>.registerFile(
           clk, reset, writes, reads,
-          numEntries: 6,
+          entryCount: 6,
           readUnderWrite: policy,
           resetValues: [
             for (final value in resetValues) LogicValue.ofInt(value, 16)
@@ -182,7 +182,7 @@ void main() {
         Logic(),
         List.generate(2, (_) => MaskedDataPortInterface<Logic>(16, 3)),
         List.generate(2, (_) => DataPortInterface<Logic>(16, 3)),
-        numEntries: 6,
+        entryCount: 6,
         resetValue: resetValues,
         readUnderWrite: policy,
       );

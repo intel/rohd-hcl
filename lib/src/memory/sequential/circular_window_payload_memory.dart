@@ -40,7 +40,7 @@ class CircularWindowPayloadMemory<LogicType extends Logic>
     super.readLatency = 1,
     super.name = 'circular_window_payload_memory',
   }) : super(
-          depth: capacity,
+          entryCount: capacity,
         ) {
     if (capacity < 1 || (BigInt.one << indexWidth) < BigInt.from(capacity)) {
       throw ArgumentError(

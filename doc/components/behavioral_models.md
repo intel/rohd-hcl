@@ -52,7 +52,7 @@ model synchronized with a separately constructed RTL instance.
 | Fixed-latency synchronous memory | `MemoryConfiguration(backing: MemoryBacking.model)` or `synchronousMemoryModelFunctor` through the consumer's supported selection interface | [Synchronous memory software backing](memory.md#synchronous-memory-software-backing); capabilities must satisfy the requested geometry, latency and collision policy |
 | Generalized multi-port or true-dual-port storage | `memoryConfiguration`, `multiPortSynchronousMemoryModelFunctor`, or `trueDualPortMemoryModelFunctor` | [Substitution boundaries](#current-substitution-boundaries); grant and pipeline logic remain part of the component |
 | FIFO payload storage | `memoryConfiguration` or `storageImplementation: registerFileModelFunctor` | [Synchronous FIFO](fifo.md#software-backed-storage) and [asynchronous FIFO](async_fifo.md#software-backed-storage); do not specify both overrides. A synchronous FIFO also models its control unless `behavioralControl: false` |
-| Multi-channel shared-storage queue control and storage | `implementation: SharedStorageQueueImplementation.model` or `SharedStorageQueueImplementationScope` | [Shared-storage queue model](shared_storage_queue.md#behavioral-model); simulation-only, same ports and cycle timing |
+| Multi-channel shared-storage queue control and storage | `memoryConfiguration` with `MemoryBacking.model`, or a model-backed `MemoryConfigurationScope` | [Shared-storage queue model](shared_storage_queue.md#behavioral-model); simulation-only, same ports and cycle timing |
 | Fully associative cache with invalidation | `memoryConfiguration`, which also selects software tree pseudo-LRU unless `replacement` is given | [Invalidating associative cache](associative_memory.md#fully-associative-with-invalidation-no-eviction-handshake); valid-bit and allocation control remain RTL |
 | Read-only memory, head metadata cache, cache sidecars, KV-cache block table, allocators | `memoryConfiguration` | [Memory guide](memory.md); control logic remains RTL |
 | CSR block or top | `CsrBlockBinding` or `CsrTop` with `CsrImplementationConfiguration.model` | [CSR block example](csr.md#using-a-csr-block-in-simulation) and [top-level example](csr.md#using-a-csr-top-in-simulation); preserve any backdoors required by surrounding hardware |
@@ -73,6 +73,8 @@ wins, otherwise the scope applies.
 | Cache data | `Cache` and its presets, `MultiPortCache`, when `dataStorage` and `dataMemory` are omitted | `CacheDataStorage.model` |
 | Read-only words | `SynchronousReadOnlyMemory` | A register-file `MemoryModel` |
 | Associative | `parallelAssociativeMemoryFunctor`, `synchronousParallelAssociativeMemoryFunctor` | Their behavioral memories, when the request is within the behavioral capabilities |
+| Exact-case and invalidate-by-key associative | `CaseAssociativeMemory`, `AssociativeInvalidateMemory` | Their built-in Dart models; an SRAM scope is rejected |
+| Shared-storage queue | `SharedStorageQueue` | `SharedStorageQueueModel`, or model register files under structural control with `behavioralControl: false` |
 | CSR | `CsrTop`, `CsrBlockBinding` | Software with every hardware register connected, unless a `CsrImplementationScope` is active |
 
 Combinational-read storage keeps each component's built-in flops under the
@@ -94,8 +96,17 @@ not silently converted into a different memory contract.
    Observe its settling and quiescence requirements; memory contents alone do
    not capture surrounding control, clocks, or pending simulator events.
 4. For native simulation, select an advertised behavioral Verilog/SystemC
-   export or a supported SystemC hierarchy substitution. Do not call the
-   normal synthesizable exporter on a simulation-only implementation.
+   export or a supported SystemC hierarchy substitution. A model with
+   behavioral Verilog emits it as its module definition, so generated
+   SystemVerilog of an enclosing design simulates the model; that output is
+   simulation-only, not synthesizable.
+
+Every memory model with an RTL counterpart is checked by a four-way miter:
+the model and the RTL are simulated in Dart, in Icarus, and as leaves of a
+two-state SystemC hierarchy against the same recorded RTL vectors. The shared
+harness is `checkBackendMiter` in `test/memory/backend_miter_utils.dart`; see
+[model_replaceability_miter_test.dart](../../test/memory/model_replaceability_miter_test.dart)
+for examples.
 
 The [executable behavioral-model example](../../example/behavioral_model_example.dart)
 demonstrates CSR construction/export and sparse-memory state access. The

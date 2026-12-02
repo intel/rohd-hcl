@@ -572,7 +572,8 @@ class SerializedCache<T extends Logic, M extends Logic, C extends Logic,
 
 MemoryArrayFunctor<M>? _metadataArray<M extends Logic>(
     MemoryConfiguration? configuration) {
-  if (resolveRegisterFileImplementation(configuration: configuration) == null) {
+  if (resolveRegisterFileImplementation(memoryConfiguration: configuration) ==
+      null) {
     return null;
   }
   return resolveMemoryConfiguration(configuration).selectRegisterFileArray<M>();

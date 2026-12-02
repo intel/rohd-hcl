@@ -146,7 +146,7 @@ class TrueDualPortSynchronousMemory<LogicType extends Logic> extends Module {
   final int addrWidth;
 
   /// Number of stored words.
-  final int depth;
+  final int entryCount;
 
   /// Read response latency.
   final int readLatency;
@@ -175,7 +175,7 @@ class TrueDualPortSynchronousMemory<LogicType extends Logic> extends Module {
     required Logic clk,
     required Logic reset,
     required List<TrueDualPortMemoryPort<LogicType>> ports,
-    required this.depth,
+    required this.entryCount,
     this.readLatency = 1,
     this.writeConflictPolicy = TrueDualPortWriteConflictPolicy.disallow,
     this.readUnderWrite = SynchronousRamReadUnderWrite.readFirst,
@@ -186,7 +186,7 @@ class TrueDualPortSynchronousMemory<LogicType extends Logic> extends Module {
         addrWidth = ports.isEmpty ? 0 : ports.first.addrWidth,
         super(
           definitionName: 'TrueDualPortSynchronousMemory'
-              '_D$depth'
+              '_D$entryCount'
               '_W${ports.isEmpty ? 0 : ports.first.dataWidth}'
               '_A${ports.isEmpty ? 0 : ports.first.addrWidth}'
               '_L$readLatency'
@@ -195,16 +195,16 @@ class TrueDualPortSynchronousMemory<LogicType extends Logic> extends Module {
               '${_storageSuffix(storageImplementation, memoryConfiguration)}',
         ) {
     final storageFunctor = resolveRegisterFileImplementation(
-        configuration: memoryConfiguration,
+        memoryConfiguration: memoryConfiguration,
         implementation: storageImplementation);
     if (ports.length != 2) {
       throw ArgumentError('Exactly two true dual-port memory ports required.');
     }
-    if (depth < 1 || dataWidth < 1 || addrWidth < 1 || readLatency < 1) {
+    if (entryCount < 1 || dataWidth < 1 || addrWidth < 1 || readLatency < 1) {
       throw ArgumentError('Memory geometry and latency must be positive.');
     }
-    if ((BigInt.one << addrWidth) < BigInt.from(depth)) {
-      throw ArgumentError('Address width cannot represent memory depth.');
+    if ((BigInt.one << addrWidth) < BigInt.from(entryCount)) {
+      throw ArgumentError('Address width cannot represent memory entry count.');
     }
     if (ports.any((port) => port.addrWidth != addrWidth)) {
       throw ArgumentError(
@@ -258,7 +258,7 @@ class TrueDualPortSynchronousMemory<LogicType extends Logic> extends Module {
 
     final prototype = this.ports.first.writeData;
     final storage = List<Logic>.generate(
-      depth,
+      entryCount,
       (index) => prototype.cloneTyped(name: 'storage_$index'),
     );
     final segmentWidth =
@@ -266,11 +266,11 @@ class TrueDualPortSynchronousMemory<LogicType extends Logic> extends Module {
     final nextStorage = storageFunctor == null
         ? storage
         : [
-            for (var index = 0; index < depth; index++)
+            for (var index = 0; index < entryCount; index++)
               prototype.cloneTyped(name: 'next_storage_$index')
           ];
     final writes = [
-      for (var entry = 0; entry < depth; entry++)
+      for (var entry = 0; entry < entryCount; entry++)
         for (var port = 0; port < 2; port++)
           If(
             this.ports[port].writeEn &
@@ -297,7 +297,7 @@ class TrueDualPortSynchronousMemory<LogicType extends Logic> extends Module {
       ]);
     } else {
       Combinational([
-        for (var entry = 0; entry < depth; entry++)
+        for (var entry = 0; entry < entryCount; entry++)
           nextStorage[entry] < storage[entry],
         ...writes,
       ]);
@@ -306,8 +306,8 @@ class TrueDualPortSynchronousMemory<LogicType extends Logic> extends Module {
         reset: localReset,
         current: storage,
         next: nextStorage,
-        resetValues:
-            List.filled(depth, LogicValue.filled(dataWidth, LogicValue.zero)),
+        resetValues: List.filled(
+            entryCount, LogicValue.filled(dataWidth, LogicValue.zero)),
         implementation: storageFunctor,
         name: '${name}_storage',
       );
@@ -328,7 +328,7 @@ class TrueDualPortSynchronousMemory<LogicType extends Logic> extends Module {
           dataAtRequest < Const(0, width: dataWidth),
         ], orElse: [
           Case(port.addr, [
-            for (var entry = 0; entry < depth; entry++)
+            for (var entry = 0; entry < entryCount; entry++)
               CaseItem(Const(entry, width: addrWidth), [
                 if (readUnderWrite == SynchronousRamReadUnderWrite.noChange)
                   If(
@@ -400,6 +400,6 @@ class TrueDualPortSynchronousMemory<LogicType extends Logic> extends Module {
 String _storageSuffix(
     RegisterFileFunctor? implementation, MemoryConfiguration? configuration) {
   final functor = resolveRegisterFileImplementation(
-      configuration: configuration, implementation: implementation);
+      memoryConfiguration: configuration, implementation: implementation);
   return functor == null ? '' : '_${functor.identity}';
 }

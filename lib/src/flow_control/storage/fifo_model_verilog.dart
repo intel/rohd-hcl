@@ -26,7 +26,7 @@ class FifoModelVerilog implements ComponentModelVerilog {
   final int dataWidth;
 
   /// Pointer width.
-  final int addressWidth;
+  final int addrWidth;
 
   /// Whether bypass is enabled.
   final bool generateBypass;
@@ -42,7 +42,7 @@ class FifoModelVerilog implements ComponentModelVerilog {
     required this.identity,
     required this.depth,
     required this.dataWidth,
-    required this.addressWidth,
+    required this.addrWidth,
     required this.generateBypass,
     required this.generateOccupancy,
     required this.generateError,
@@ -56,8 +56,8 @@ class FifoModelVerilog implements ComponentModelVerilog {
     }
     if (depth < 1 ||
         dataWidth < 1 ||
-        addressWidth < 1 ||
-        BigInt.from(depth) > (BigInt.one << addressWidth) ||
+        addrWidth < 1 ||
+        BigInt.from(depth) > (BigInt.one << addrWidth) ||
         !RegExp(r'^[A-Za-z0-9_=-]+$').hasMatch(identity)) {
       throw ArgumentError('Invalid behavioral FIFO geometry or identity.');
     }
@@ -71,7 +71,7 @@ module $moduleName (
   ${generateError ? ', output logic error' : ''}
   ${generateOccupancy ? ', output logic [${occupancyWidth - 1}:0] occupancy' : ''}
 );
-  logic [${addressWidth - 1}:0] wr_pointer, rd_pointer;
+  logic [${addrWidth - 1}:0] wr_pointer, rd_pointer;
   logic [${dataWidth - 1}:0] words [0:${depth - 1}];
   logic present [0:${depth - 1}];
   logic [${dataWidth - 1}:0] read_word;
@@ -88,7 +88,7 @@ module $moduleName (
     ${generateError ? "error=(full & writeEnable & ~readEnable) | (empty & readEnable${generateBypass ? ' & ~writeEnable' : ''});" : ''}
     read_word='0;
     for (integer i=$depth-1; i>=0; i=i-1)
-      read_word=(rd_pointer == $addressWidth'(i))
+      read_word=(rd_pointer == $addrWidth'(i))
         ? (present[i] ? words[i] : 'z) : read_word;
     readData=${generateBypass ? '(empty & writeEnable) ? writeData : read_word' : 'read_word'};
   end
@@ -107,18 +107,18 @@ module $moduleName (
           \$isunknown(full))
         \$fatal(1,"FIFO control state must be known before an active edge");
       if (!bypass) begin
-        if (writeEnable) wr_pointer <= wr_pointer == $addressWidth'(${depth - 1})
+        if (writeEnable) wr_pointer <= wr_pointer == $addrWidth'(${depth - 1})
             ? '0 : wr_pointer + 1'b1;
-        if (readEnable) rd_pointer <= rd_pointer == $addressWidth'(${depth - 1})
+        if (readEnable) rd_pointer <= rd_pointer == $addrWidth'(${depth - 1})
             ? '0 : rd_pointer + 1'b1;
       end
       full <= (full & (writeEnable == readEnable)) |
-          ((rd_pointer == (wr_pointer == $addressWidth'(${depth - 1})
-              ? $addressWidth'(0) : wr_pointer + 1'b1)) &
+          ((rd_pointer == (wr_pointer == $addrWidth'(${depth - 1})
+              ? $addrWidth'(0) : wr_pointer + 1'b1)) &
            writeEnable & ~readEnable);
       if (writeEnable && !bypass) begin
         for (integer i=0; i<$depth; i=i+1)
-          if (wr_pointer == $addressWidth'(i)) begin
+          if (wr_pointer == $addrWidth'(i)) begin
             words[i] <= writeData; present[i] <= 1;
           end
       end
@@ -136,11 +136,11 @@ ${fifoVerilogImageTasks(
       identity: identity,
       depth: depth,
       dataWidth: dataWidth,
-      addressWidth: addressWidth,
+      addrWidth: addrWidth,
       clocks: ['clk'],
       registers: [
-        (name: 'wr_pointer', width: addressWidth),
-        (name: 'rd_pointer', width: addressWidth),
+        (name: 'wr_pointer', width: addrWidth),
+        (name: 'rd_pointer', width: addrWidth),
         (name: 'full', width: 1),
         if (generateOccupancy) (name: 'occupancy', width: occupancyWidth),
       ],

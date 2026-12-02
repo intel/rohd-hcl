@@ -43,7 +43,7 @@ class _Harness extends Module {
     memory = MemoryConfigurationScope.run(
         MemoryConfiguration(backing: backing),
         () => AssociativeInvalidateMemory(clk, reset, writes, lookups,
-            numEntries: 3, enableValidTracking: true));
+            entryCount: 3, enableValidTracking: true));
     addOutput('count', width: 2) <= memory.validCount!;
     addOutput('full') <= memory.full!;
     addOutput('empty') <= memory.empty!;
@@ -201,21 +201,24 @@ void main() {
     }
     await Simulator.run();
     expect(rtl.dumpSystemVerilog(), contains('module'));
-    expect(model.dumpSystemVerilog, throwsUnsupportedError);
+    final behavioral = model.dumpSystemVerilog();
+    expect(behavioral, contains('always @(clk)'));
+    expect(behavioral, contains('same_tag'));
   });
 
   test('configuration and geometry validation', () {
     final port = AssociativeInvalidateLookupPort(indexWidth: 1, keyWidth: 4);
     expect(
         () => AssociativeInvalidateMemory(Logic(), Logic(), [], [port],
-            numEntries: 3),
+            entryCount: 3),
         throwsArgumentError);
     expect(
         () => AssociativeInvalidateMemory(Logic(), Logic(), [], [],
-            numEntries: 1),
+            entryCount: 1),
         throwsArgumentError);
     final memory = AssociativeInvalidateMemory(Logic(), Logic(), [], [port],
-        numEntries: 1, configuration: MemoryConfiguration.defaultConfiguration);
+        entryCount: 1,
+        memoryConfiguration: MemoryConfiguration.defaultConfiguration);
     expect(memory.validCount, isNull);
   });
 

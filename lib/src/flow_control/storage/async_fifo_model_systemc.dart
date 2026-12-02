@@ -126,7 +126,7 @@ ${fifoSystemCImageHelpers(
       identity: identity,
       depth: depth,
       dataWidth: dataWidth,
-      addressWidth: addressWidth,
+      addrWidth: addressWidth,
       clocks: [
         (name: 'writeClk', previous: 'old_write_clock'),
         (name: 'readClk', previous: 'old_read_clock'),

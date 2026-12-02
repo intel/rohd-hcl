@@ -36,7 +36,7 @@ bool _usesBuiltInModel(MemoryConfiguration? configuration,
         RegisterFileFunctor? implementation) =>
     identical(
         resolveRegisterFileImplementation(
-            configuration: configuration, implementation: implementation),
+            memoryConfiguration: configuration, implementation: implementation),
         registerFileModelFunctor);
 
 /// A module [Fifo] implementing a simple FIFO (First In, First Out) buffer.
@@ -66,10 +66,7 @@ class Fifo<LogicType extends Logic> extends Module
       throw UnsupportedError('Behavioral FIFO Verilog requires a plain Logic '
           'payload and no initial entries.');
     }
-    const placeholder = 'rohd_hcl_fifo_model_definition';
-    return model
-        .generateModelSystemVerilog(moduleName: placeholder)
-        .replaceFirst('module $placeholder', 'module $definitionType');
+    return modelVerilogDefinition(model, definitionType);
   }
 
   @override
@@ -83,7 +80,7 @@ class Fifo<LogicType extends Logic> extends Module
       identity: _executionState.portableIdentity,
       depth: depth,
       dataWidth: dataWidth,
-      addressWidth: _addrWidth,
+      addrWidth: _addrWidth,
       generateBypass: generateBypass,
       generateOccupancy: generateOccupancy,
       generateError: generateError,
@@ -101,7 +98,7 @@ class Fifo<LogicType extends Logic> extends Module
       identity: _executionState.portableIdentity,
       depth: depth,
       dataWidth: dataWidth,
-      addressWidth: _addrWidth,
+      addrWidth: _addrWidth,
       generateBypass: generateBypass,
       generateOccupancy: generateOccupancy,
       generateError: generateError,
@@ -253,7 +250,7 @@ class Fifo<LogicType extends Logic> extends Module
       MemoryConfiguration? memoryConfiguration,
       List<dynamic>? initialValues})
       : storageImplementation = resolveRegisterFileImplementation(
-            configuration: memoryConfiguration,
+            memoryConfiguration: memoryConfiguration,
             implementation: storageImplementation),
         behavioralControl = behavioralControl ??
             _usesBuiltInModel(memoryConfiguration, storageImplementation),
@@ -265,7 +262,7 @@ class Fifo<LogicType extends Logic> extends Module
                     depth,
                     writeData.width,
                     resolveRegisterFileImplementation(
-                        configuration: memoryConfiguration,
+                        memoryConfiguration: memoryConfiguration,
                         implementation: storageImplementation),
                     behavioralControl ??
                         _usesBuiltInModel(
@@ -342,7 +339,7 @@ class Fifo<LogicType extends Logic> extends Module
         _reset,
         [wrPort],
         [rdPort],
-        numEntries: depth,
+        entryCount: depth,
         resetValue: resetValues,
       );
     } else {

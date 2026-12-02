@@ -454,7 +454,7 @@ int sc_main(int, char**) {
       updateCollisionPolicy: AssociativeUpdateCollisionPolicy.highestPortWins,
     ));
     final memory = MemoryModelDescription(
-        addressWidth: 3,
+        addrWidth: 3,
         dataWidth: 8,
         readLatency: 1,
         asyncReset: false,
@@ -524,8 +524,8 @@ int sc_main(int, char**) {
           ]),
         ]),
         instanceName: 'compact',
-        frontRead: MemoryPortGeometry(addressWidth: 10, dataWidth: 32),
-        frontWrite: MemoryPortGeometry(addressWidth: 10, dataWidth: 32),
+        frontRead: MemoryPortGeometry(addrWidth: 10, dataWidth: 32),
+        frontWrite: MemoryPortGeometry(addrWidth: 10, dataWidth: 32),
         hardwareRegisters: null,
       );
       final header = description.generateSystemC(className: 'Compact');
@@ -740,8 +740,8 @@ int sc_main(int, char**) {
         ]),
       ]),
       instanceName: 'frozen',
-      frontRead: MemoryPortGeometry(addressWidth: 1, dataWidth: 4),
-      frontWrite: MemoryPortGeometry(addressWidth: 1, dataWidth: 4),
+      frontRead: MemoryPortGeometry(addrWidth: 1, dataWidth: 4),
+      frontWrite: MemoryPortGeometry(addrWidth: 1, dataWidth: 4),
     );
     field.fallback[0] = 0;
     await _compileAndRun(description.generateSystemC(className: 'Frozen'), '''
@@ -778,7 +778,7 @@ int sc_main(int,char**) {
         ]),
       ]),
       instanceName: 'strict',
-      frontRead: MemoryPortGeometry(addressWidth: 1, dataWidth: 1),
+      frontRead: MemoryPortGeometry(addrWidth: 1, dataWidth: 1),
     );
     await _compileAndRun(
       description.generateSystemC(

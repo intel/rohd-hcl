@@ -235,8 +235,8 @@ class SetAssociativeCacheSidecars<DataType extends Logic> extends Module {
     final tags = <List<Logic>>[];
     final data = <List<Logic>>[];
     final valid = <List<Logic>>[];
-    final storage =
-        resolveRegisterFileImplementation(configuration: memoryConfiguration);
+    final storage = resolveRegisterFileImplementation(
+        memoryConfiguration: memoryConfiguration);
     // With a register file, each way stores packed {data, tag} by set and is
     // read at the lookup set; only that set's entries are compared.
     final wayReads = <Logic>[];
@@ -318,6 +318,6 @@ class SetAssociativeCacheSidecars<DataType extends Logic> extends Module {
 
 String _storageSuffix(MemoryConfiguration? configuration) {
   final storage =
-      resolveRegisterFileImplementation(configuration: configuration);
+      resolveRegisterFileImplementation(memoryConfiguration: configuration);
   return storage == null ? '' : '_${storage.identity}';
 }

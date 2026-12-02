@@ -37,20 +37,20 @@ class MemoryModelVerilog implements ComponentModelVerilog {
     }
     final d = description;
     final rf = d.registerFile;
-    final depth = rf?.numEntries ?? d.synchronousDepth;
-    if (depth == null) {
+    final entryCount = rf?.entryCount ?? d.synchronousEntryCount;
+    if (entryCount == null) {
       throw UnsupportedError(
           'Behavioral Verilog requires a finite memory configuration.');
     }
-    final count = BigInt.from(depth) < (BigInt.one << d.addressWidth)
-        ? depth
-        : (BigInt.one << d.addressWidth).toInt();
+    final count = BigInt.from(entryCount) < (BigInt.one << d.addrWidth)
+        ? entryCount
+        : (BigInt.one << d.addrWidth).toInt();
     final masked = d.writeMasked.contains(true);
     final maskWidth = masked ? d.dataWidth ~/ 8 : 1;
     String literal(LogicValue value) =>
         "${value.width}'b${MemoryValueCodec.binary(value)}";
     String inRange(String address) =>
-        "({1'b0,$address} < ${d.addressWidth + 1}'d$count)";
+        "({1'b0,$address} < ${d.addrWidth + 1}'d$count)";
     String mask(int index) => d.writeMasked[index] ? 'wr_mask_$index' : "'1";
     String writeValue(int index, String old) => d.writeMasked[index]
         ? 'apply_mask(write_data_$index,$old,wr_mask_$index)'
@@ -118,7 +118,7 @@ class MemoryModelVerilog implements ComponentModelVerilog {
       }
       source.writeln('''
   function automatic [${d.dataWidth - 1}:0] read_word(
-      input logic en, input logic [${d.addressWidth - 1}:0] address);
+      input logic en, input logic [${d.addrWidth - 1}:0] address);
     if(en === 1'b0) read_word='0;
     else if(en !== 1'b1 || \$isunknown(address)) read_word='x;
     else if(!${inRange('address')}) read_word='0;
@@ -234,7 +234,7 @@ class MemoryModelVerilog implements ComponentModelVerilog {
         if(wr_en_$index !== 1'b0) begin
           if(\$isunknown(wr_addr_$index)) begin
             for(integer i=0;i<$count;i=i+1)
-              apply_write(i,wr_en_$index & ${rf == null ? "1'bx" : "(wr_addr_$index == ${d.addressWidth}'(i))"},
+              apply_write(i,wr_en_$index & ${rf == null ? "1'bx" : "(wr_addr_$index == ${d.addrWidth}'(i))"},
                   write_data_$index,${mask(index)},${d.writeMasked[index] ? 1 : 0});
           end else if(${inRange('wr_addr_$index')})
             apply_write(wr_addr_$index,wr_en_$index,
@@ -287,7 +287,7 @@ class MemoryModelVerilog implements ComponentModelVerilog {
   always @* begin
     stored_$index='0;
     for(integer i=$count-1;i>=0;i=i-1)
-      stored_$index=(rd_addr_$index == ${d.addressWidth}'(i)) ? words[i] : stored_$index;
+      stored_$index=(rd_addr_$index == ${d.addrWidth}'(i)) ? words[i] : stored_$index;
     result_$index=stored_$index;
 ''');
         if (rf.readUnderWrite == RegisterFileReadUnderWrite.writeFirst) {

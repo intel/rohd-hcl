@@ -170,21 +170,21 @@ MemoryConfiguration resolveMemoryConfiguration(
 
 /// Resolves a combinational-read storage choice for a component.
 ///
-/// An explicit [configuration] or [implementation] wins. Otherwise a scoped
-/// [MemoryBacking.flop] or [MemoryBacking.model] selects the corresponding
-/// register file. Returns null, preserving the component's built-in storage,
-/// for an automatic scope or an SRAM scope, which cannot provide combinational
-/// reads.
+/// An explicit [memoryConfiguration] or [implementation] wins. Otherwise a
+/// scoped [MemoryBacking.flop] or [MemoryBacking.model] selects the
+/// corresponding register file. Returns null, preserving the component's
+/// built-in storage, for an automatic scope or an SRAM scope, which cannot
+/// provide combinational reads.
 RegisterFileFunctor? resolveRegisterFileImplementation({
-  MemoryConfiguration? configuration,
+  MemoryConfiguration? memoryConfiguration,
   RegisterFileFunctor? implementation,
 }) {
-  if (configuration != null && implementation != null) {
+  if (memoryConfiguration != null && implementation != null) {
     throw ArgumentError(
         'Specify either a memory configuration or a register-file functor.');
   }
-  if (configuration != null || implementation != null) {
-    return configuration?.selectRegisterFileFunctor() ?? implementation;
+  if (memoryConfiguration != null || implementation != null) {
+    return memoryConfiguration?.selectRegisterFileFunctor() ?? implementation;
   }
   final scoped = MemoryConfigurationScope.current;
   return switch (scoped.backing) {
@@ -197,7 +197,7 @@ RegisterFileFunctor? resolveRegisterFileImplementation({
 
 /// Builds a combinational-read register file using the resolved storage.
 ///
-/// Uses [resolveRegisterFileImplementation] with [configuration] and
+/// Uses [resolveRegisterFileImplementation] with [memoryConfiguration] and
 /// [implementation], falling back to a [RegisterFile] with
 /// [RegisterFileReadUnderWrite.readFirst] behavior when neither an explicit
 /// choice nor a flop or model scope applies.
@@ -206,23 +206,23 @@ Memory configuredRegisterFile(
   Logic reset,
   List<DataPortInterface> writePorts,
   List<DataPortInterface> readPorts, {
-  required int numEntries,
+  required int entryCount,
   required String name,
-  MemoryConfiguration? configuration,
+  MemoryConfiguration? memoryConfiguration,
   RegisterFileFunctor? implementation,
 }) {
   final functor = resolveRegisterFileImplementation(
-      configuration: configuration, implementation: implementation);
+      memoryConfiguration: memoryConfiguration, implementation: implementation);
   if (functor == null) {
     return RegisterFile(clk, reset, writePorts, readPorts,
-        numEntries: numEntries, name: name);
+        entryCount: entryCount, name: name);
   }
   return functor(
     clk: clk,
     reset: reset,
     writePorts: writePorts,
     readPorts: readPorts,
-    entryCount: numEntries,
+    entryCount: entryCount,
     readUnderWrite: RegisterFileReadUnderWrite.readFirst,
     name: name,
   ).memory;

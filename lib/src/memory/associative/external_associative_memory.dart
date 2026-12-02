@@ -101,14 +101,16 @@ class _ExternalAssociativeBindingMemory extends AssociativeMemory {
   _ExternalAssociativeBindingMemory({
     required super.clk,
     required super.reset,
-    required super.updates,
-    required super.lookups,
+    required List<AssociativeUpdatePortInterface> updatePorts,
+    required List<AssociativeLookupPortInterface> lookupPorts,
     required super.entryCount,
     required super.contract,
     required String definitionName,
     required super.name,
     Map<String, String>? parameters,
   }) : super(
+          updatePorts: updatePorts,
+          lookupPorts: lookupPorts,
           definitionName: '${definitionName}_Binding',
         ) {
     ExternalAssociativeMemory(
@@ -151,8 +153,8 @@ AssociativeMemoryFunctor externalAssociativeMemoryFunctor({
           _ExternalAssociativeBindingMemory(
         clk: clk,
         reset: reset,
-        updates: updatePorts,
-        lookups: lookupPorts,
+        updatePorts: updatePorts,
+        lookupPorts: lookupPorts,
         entryCount: request.entryCount,
         contract: contract,
         definitionName: definitionName,

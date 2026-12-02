@@ -657,8 +657,8 @@ void main() {
     final memory = ParallelAssociativeMemory(
       clk: clk,
       reset: reset,
-      updates: updates,
-      lookups: lookups,
+      updatePorts: updates,
+      lookupPorts: lookups,
       entryCount: 3,
       contract: const AssociativeMemoryContract(
         lookupLatency: 0,

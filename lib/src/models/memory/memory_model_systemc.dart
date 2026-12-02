@@ -10,6 +10,7 @@
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 import 'package:rohd_hcl/src/memory/behavioral/systemc_storage.dart';
+import 'package:rohd_hcl/src/memory/contracts/legacy_names.dart';
 import 'package:rohd_hcl/src/memory/storage/register_file.dart';
 import 'package:rohd_hcl/src/models/memory/memory_model.dart';
 import 'package:rohd_hcl/src/models/sparse_memory_storage.dart';
@@ -44,7 +45,11 @@ class MemoryModelEnumConstraint {
 /// Simulator-independent geometry of an addressed software memory.
 class MemoryModelDescription implements ComponentModelDescription {
   /// Address width.
-  final int addressWidth;
+  final int addrWidth;
+
+  /// Former name of [addrWidth].
+  @Deprecated('Use addrWidth instead.')
+  int get addressWidth => addrWidth;
 
   /// Data width.
   final int dataWidth;
@@ -64,8 +69,9 @@ class MemoryModelDescription implements ComponentModelDescription {
   /// Whether clocked reads sample storage before writes on the same edge.
   final bool readBeforeWrites;
 
-  /// Finite synchronous-memory depth, or null for general memory semantics.
-  final int? synchronousDepth;
+  /// Finite synchronous-memory entry count, or null for general memory
+  /// semantics.
+  final int? synchronousEntryCount;
 
   /// Optional finite register-file semantics.
   final RegisterFileModelConfiguration? registerFile;
@@ -92,25 +98,29 @@ class MemoryModelDescription implements ComponentModelDescription {
   final LogicValue? missingReadValue;
 
   /// Creates frozen memory geometry.
+  ///
+  /// `addressWidth` is the deprecated former name of [addrWidth].
   MemoryModelDescription({
-    required this.addressWidth,
     required this.dataWidth,
     required this.readLatency,
     required this.asyncReset,
     required List<bool> writeMasked,
     required List<bool> readMasked,
+    int? addrWidth,
     this.resetPolicy = MemoryModelResetPolicy.clear,
     this.invalidWritePolicy =
         MemoryStorageInvalidWritePolicy.setAffectedBitsToX,
     this.readBeforeWrites = false,
-    this.synchronousDepth,
+    this.synchronousEntryCount,
     List<bool>? readValid,
     List<List<MemoryModelEnumConstraint>>? writeEnums,
     List<List<MemoryModelEnumConstraint>>? readEnums,
     this.missingReadValue,
     this.registerFile,
     List<bool> dynamicResetValues = const [],
-  })  : writeMasked = List.unmodifiable(writeMasked),
+    @Deprecated('Use addrWidth instead.') int? addressWidth,
+  })  : addrWidth = resolveAddrWidth(addrWidth, addressWidth),
+        writeMasked = List.unmodifiable(writeMasked),
         readMasked = List.unmodifiable(readMasked),
         readValid = List.unmodifiable(
             readValid ?? List<bool>.filled(readMasked.length, false)),
@@ -123,13 +133,14 @@ class MemoryModelDescription implements ComponentModelDescription {
                     readMasked.length, (_) => <MemoryModelEnumConstraint>[]))
             .map(List<MemoryModelEnumConstraint>.unmodifiable)),
         dynamicResetValues = List.unmodifiable(dynamicResetValues) {
-    if (addressWidth < 1 ||
+    if (this.addrWidth < 1 ||
         dataWidth < 1 ||
         readLatency < 0 ||
         (readBeforeWrites && (readLatency == 0 || registerFile != null)) ||
-        (synchronousDepth != null &&
-            (synchronousDepth! < 1 ||
-                BigInt.from(synchronousDepth!) > (BigInt.one << addressWidth) ||
+        (synchronousEntryCount != null &&
+            (synchronousEntryCount! < 1 ||
+                BigInt.from(synchronousEntryCount!) >
+                    (BigInt.one << this.addrWidth) ||
                 readLatency < 1 ||
                 asyncReset ||
                 registerFile != null ||
@@ -145,7 +156,7 @@ class MemoryModelDescription implements ComponentModelDescription {
             dataWidth % 8 != 0) ||
         (dynamicResetValues.isNotEmpty &&
             (registerFile == null ||
-                dynamicResetValues.length != registerFile!.numEntries)) ||
+                dynamicResetValues.length != registerFile!.entryCount)) ||
         (registerFile != null &&
             (readLatency != 0 ||
                 asyncReset ||
@@ -168,13 +179,13 @@ class MemoryModelDescription implements ComponentModelDescription {
           if (dynamicResetValues[i]) 'resetValue_$i': dataWidth,
         for (var i = 0; i < writeMasked.length; i++) ...{
           'wr_en_$i': 1,
-          'wr_addr_$i': addressWidth,
+          'wr_addr_$i': addrWidth,
           'wr_data_$i': dataWidth,
           if (writeMasked[i]) 'wr_mask_$i': dataWidth ~/ 8,
         },
         for (var i = 0; i < readMasked.length; i++) ...{
           'rd_en_$i': 1,
-          'rd_addr_$i': addressWidth,
+          'rd_addr_$i': addrWidth,
           if (readMasked[i]) 'rd_mask_$i': dataWidth ~/ 8,
         },
       });
@@ -244,9 +255,9 @@ class MemoryModelDescription implements ComponentModelDescription {
   }
 
   void _emitSynchronousTick(StringBuffer source) {
-    final limit = BigInt.from(synchronousDepth!);
-    final allAddresses = limit == (BigInt.one << addressWidth);
-    final bound = limit.toRadixString(2).padLeft(addressWidth, '0');
+    final limit = BigInt.from(synchronousEntryCount!);
+    final allAddresses = limit == (BigInt.one << addrWidth);
+    final bound = limit.toRadixString(2).padLeft(addrWidth, '0');
     final maskWidth = dataWidth % 8 == 0 ? dataWidth ~/ 8 : 1;
     source.writeln('''
     auto in_range=[](const address& addr) {
@@ -415,11 +426,11 @@ class MemoryModelDescription implements ComponentModelDescription {
       ..writeln(systemCSparseStorageDefinition)
       ..writeln('SC_MODULE($className) {')
       ..writeln('  using bit=sc_dt::sc_logic;')
-      ..writeln('  using address=sc_dt::sc_lv<$addressWidth>;')
+      ..writeln('  using address=sc_dt::sc_lv<$addrWidth>;')
       ..writeln('  using word=sc_dt::sc_lv<$dataWidth>;')
       ..writeln('  using mask=sc_dt::sc_lv<$maskWidth>;')
       ..writeln('  using storage=RohdHclSystemCSparseStorage<$dataWidth'
-          '${synchronousDepth == null ? '' : ',true'}>;');
+          '${synchronousEntryCount == null ? '' : ',true'}>;');
     for (final (ports, direction) in [
       (inputPorts, 'in'),
       (outputPorts, 'out')
@@ -444,8 +455,8 @@ class MemoryModelDescription implements ComponentModelDescription {
     std::array<word, ${readMasked.length}> outputs;
     std::array<bit, ${readMasked.length}> valid_outputs;
     std::array<std::array<bit, $readLatency>, ${readMasked.length}> valid_pipe;
-    ${synchronousDepth == null ? '' : 'std::array<std::array<word, $readLatency>, ${readMasked.length}> data_pipe;'}
-    ${synchronousDepth == null ? '' : 'word missing=word(sc_dt::SC_LOGIC_Z);'}
+    ${synchronousEntryCount == null ? '' : 'std::array<std::array<word, $readLatency>, ${readMasked.length}> data_pipe;'}
+    ${synchronousEntryCount == null ? '' : 'word missing=word(sc_dt::SC_LOGIC_Z);'}
     std::vector<pending> reads_pending;
     bit reset=sc_dt::SC_LOGIC_X;
     bool resetSeen=false;
@@ -457,12 +468,12 @@ class MemoryModelDescription implements ComponentModelDescription {
   };
   state data;
   sc_core::sc_event sampled, changed, recompute;
-  ${synchronousDepth == null ? '' : 'bit previous_clock=sc_dt::SC_LOGIC_X; bool clock_initialized=false;'}
+  ${synchronousEntryCount == null ? '' : 'bit previous_clock=sc_dt::SC_LOGIC_X; bool clock_initialized=false;'}
   image snapshot() const { return image(data); }
   void restore(const image& saved) {
     data=saved.value;
     changed.notify(sc_core::SC_ZERO_TIME);
-    ${synchronousDepth == null ? '' : 'sampled.notify(sc_core::SC_ZERO_TIME);'}
+    ${synchronousEntryCount == null ? '' : 'sampled.notify(sc_core::SC_ZERO_TIME);'}
   }
   static bool known(bit x) {
     return x==sc_dt::SC_LOGIC_0 || x==sc_dt::SC_LOGIC_1;
@@ -471,7 +482,7 @@ class MemoryModelDescription implements ComponentModelDescription {
   static word scalar_word(bit x) { word v; v[0]=x; return v; }
   static mask scalar_mask(bit x) { mask v; v[0]=x; return v; }
   static void check_address(const std::string& value) {
-    if(value.size()!=$addressWidth ||
+    if(value.size()!=$addrWidth ||
         value.find_first_not_of("01")!=std::string::npos)
       throw std::invalid_argument("Invalid memory address");
   }
@@ -489,15 +500,15 @@ class MemoryModelDescription implements ComponentModelDescription {
   word read_word(const address& addr) const {
     auto key=addr.to_string();
 ''');
-    if (missingReadValue == null && synchronousDepth == null) {
+    if (missingReadValue == null && synchronousEntryCount == null) {
       source.writeln('    if(!data.words.contains(key))\n'
           '      SC_REPORT_WARNING("MEMORY_INVALID_READ", '
           '"Reading unpopulated memory");');
     }
-    source.writeln(synchronousDepth == null
+    source.writeln(synchronousEntryCount == null
         ? '    word missing(sc_dt::SC_LOGIC_X);'
         : '    word missing=data.missing;');
-    if (missingReadValue != null && synchronousDepth == null) {
+    if (missingReadValue != null && synchronousEntryCount == null) {
       for (var bit = 0; bit < dataWidth; bit++) {
         final digit =
             missingReadValue![bit].toString(includeWidth: false).toUpperCase();
@@ -518,12 +529,12 @@ class MemoryModelDescription implements ComponentModelDescription {
       final writeData = _normalizePayload(
           'write', i, readVector('wr_data_$i', dataWidth, 'scalar_word'));
       source.writeln('    data.writes[$i]={wr_en_$i.read(),'
-          '${readVector('wr_addr_$i', addressWidth, 'scalar_address')},'
+          '${readVector('wr_addr_$i', addrWidth, 'scalar_address')},'
           '$writeData,$mask};');
     }
     for (var i = 0; i < readMasked.length; i++) {
       source.writeln('    data.reads[$i]={rd_en_$i.read(),'
-          '${readVector('rd_addr_$i', addressWidth, 'scalar_address')}};');
+          '${readVector('rd_addr_$i', addrWidth, 'scalar_address')}};');
     }
     source.writeln('''
   }
@@ -541,7 +552,7 @@ class MemoryModelDescription implements ComponentModelDescription {
     if (reportReset) {
       source.writeln('    resetObserved.write(data.resetSeen);');
     }
-    if (synchronousDepth != null) {
+    if (synchronousEntryCount != null) {
       source.writeln('''
   }
   void clock_changed() {
@@ -572,7 +583,7 @@ class MemoryModelDescription implements ComponentModelDescription {
   }
   void tick() {
 ''');
-    if (synchronousDepth != null) {
+    if (synchronousEntryCount != null) {
       _emitSynchronousTick(source);
     } else {
       source.writeln('''
@@ -735,7 +746,7 @@ class MemoryModelDescription implements ComponentModelDescription {
         source.writeln('''
     {
       bit en=rd_en_$i.read();
-      address addr=${readVector('rd_addr_$i', addressWidth, 'scalar_address')};
+      address addr=${readVector('rd_addr_$i', addrWidth, 'scalar_address')};
       data.outputs[$i]=(!known(en) || en==sc_dt::SC_LOGIC_0 || !addr.is_01())
           ? word(sc_dt::SC_LOGIC_X) : read_word(addr);
     }
@@ -749,10 +760,10 @@ class MemoryModelDescription implements ComponentModelDescription {
     source.writeln('''
   SC_CTOR($className) {
     for(auto& output:data.outputs) output=word(sc_dt::SC_LOGIC_Z);
-    ${synchronousDepth == null ? '' : 'for(auto& pipeline:data.data_pipe) for(auto& value:pipeline) value=word(sc_dt::SC_LOGIC_Z);'}
-    ${synchronousDepth == null ? '' : 'for(auto& pipeline:data.valid_pipe) for(auto& value:pipeline) value=bit(sc_dt::SC_LOGIC_Z);'}
-    ${synchronousDepth == null ? '' : 'for(auto& value:data.valid_outputs) value=bit(sc_dt::SC_LOGIC_Z);'}
-    ${synchronousDepth == null ? 'SC_METHOD(tick); sensitive << clk.pos(); dont_initialize();' : 'SC_METHOD(clock_changed); sensitive << clk; dont_initialize();'}
+    ${synchronousEntryCount == null ? '' : 'for(auto& pipeline:data.data_pipe) for(auto& value:pipeline) value=word(sc_dt::SC_LOGIC_Z);'}
+    ${synchronousEntryCount == null ? '' : 'for(auto& pipeline:data.valid_pipe) for(auto& value:pipeline) value=bit(sc_dt::SC_LOGIC_Z);'}
+    ${synchronousEntryCount == null ? '' : 'for(auto& value:data.valid_outputs) value=bit(sc_dt::SC_LOGIC_Z);'}
+    ${synchronousEntryCount == null ? 'SC_METHOD(tick); sensitive << clk.pos(); dont_initialize();' : 'SC_METHOD(clock_changed); sensitive << clk; dont_initialize();'}
     SC_METHOD(input_changed); sensitive << reset
 ''');
     for (var i = 0; i < writeMasked.length; i++) {
@@ -879,11 +890,10 @@ class MemoryModelDescription implements ComponentModelDescription {
     String portType(int width) => width == 1 ? 'bit' : 'sc_dt::sc_lv<$width>';
     String readVector(String port, int width, String type) =>
         width == 1 ? '$type($port.read())' : '$port.read()';
-    String address(int index) =>
-        index.toRadixString(2).padLeft(addressWidth, '0');
-    final count = BigInt.from(config.numEntries) < (BigInt.one << addressWidth)
-        ? config.numEntries
-        : (BigInt.one << addressWidth).toInt();
+    String address(int index) => index.toRadixString(2).padLeft(addrWidth, '0');
+    final count = BigInt.from(config.entryCount) < (BigInt.one << addrWidth)
+        ? config.entryCount
+        : (BigInt.one << addrWidth).toInt();
     final maskWidth = dataWidth % 8 == 0 ? dataWidth ~/ 8 : 1;
     final source = StringBuffer()
       ..writeln('#pragma once')
@@ -891,7 +901,7 @@ class MemoryModelDescription implements ComponentModelDescription {
       ..writeln(systemCSparseStorageDefinition)
       ..writeln('SC_MODULE($className) {')
       ..writeln('  using bit=sc_dt::sc_logic;')
-      ..writeln('  using address=sc_dt::sc_lv<$addressWidth>;')
+      ..writeln('  using address=sc_dt::sc_lv<$addrWidth>;')
       ..writeln('  using word=sc_dt::sc_lv<$dataWidth>;')
       ..writeln('  using mask=sc_dt::sc_lv<$maskWidth>;')
       ..writeln(
@@ -915,7 +925,7 @@ class MemoryModelDescription implements ComponentModelDescription {
     storage words;
     std::array<write_sample, ${writeMasked.length}> writes;
     std::array<word, ${readMasked.length}> outputs;
-    std::array<word, ${config.numEntries}> resetValues;
+    std::array<word, ${config.entryCount}> resetValues;
     bit reset=sc_dt::SC_LOGIC_X;
     bool resetSeen=false;
   };
@@ -936,7 +946,7 @@ class MemoryModelDescription implements ComponentModelDescription {
   static mask scalar_mask(bit x) { mask v; v[0]=x; return v; }
   static bit equal_address(const address& left, const address& right) {
     bit result=sc_dt::SC_LOGIC_1;
-    for(int i=0;i<$addressWidth;++i) {
+    for(int i=0;i<$addrWidth;++i) {
       bit a=left[i], b=right[i];
       result=result & (a.is_01() && b.is_01()
           ? bit(a==b ? sc_dt::SC_LOGIC_1 : sc_dt::SC_LOGIC_0)
@@ -945,7 +955,7 @@ class MemoryModelDescription implements ComponentModelDescription {
     return result;
   }
   static void check_address(const std::string& value) {
-    if(value.size()!=$addressWidth ||
+    if(value.size()!=$addrWidth ||
         value.find_first_not_of("01")!=std::string::npos)
       throw std::invalid_argument("Invalid memory address");
   }
@@ -997,7 +1007,7 @@ class MemoryModelDescription implements ComponentModelDescription {
       source.writeln('''
   bit in_range(const address& addr) const {
 ''');
-      if (BigInt.from(count) == (BigInt.one << addressWidth)) {
+      if (BigInt.from(count) == (BigInt.one << addrWidth)) {
         source.writeln('    return bit(sc_dt::SC_LOGIC_1);');
       } else {
         source.writeln('    if(!addr.is_01()) return bit(sc_dt::SC_LOGIC_X);');
@@ -1021,7 +1031,7 @@ class MemoryModelDescription implements ComponentModelDescription {
       final writeData = _normalizePayload(
           'write', i, readVector('wr_data_$i', dataWidth, 'scalar_word'));
       source.writeln('    data.writes[$i]={wr_en_$i.read(),'
-          '${readVector('wr_addr_$i', addressWidth, 'scalar_address')},'
+          '${readVector('wr_addr_$i', addrWidth, 'scalar_address')},'
           '$writeData,$mask,'
           '${writeMasked[i]}};');
     }
@@ -1132,14 +1142,14 @@ class MemoryModelDescription implements ComponentModelDescription {
       source.writeln('''
     {
       bit en=rd_en_$i.read();
-      address addr=${readVector('rd_addr_$i', addressWidth, 'scalar_address')};
+      address addr=${readVector('rd_addr_$i', addrWidth, 'scalar_address')};
       word stored=read_unknown_address(addr);
       word result=stored;
 ''');
       if (config.readUnderWrite == RegisterFileReadUnderWrite.writeFirst) {
         for (var w = 0; w < writeMasked.length; w++) {
           final writeAddress =
-              readVector('wr_addr_$w', addressWidth, 'scalar_address');
+              readVector('wr_addr_$w', addrWidth, 'scalar_address');
           final writeData = _normalizePayload(
               'write', w, readVector('wr_data_$w', dataWidth, 'scalar_word'));
           source.writeln('''

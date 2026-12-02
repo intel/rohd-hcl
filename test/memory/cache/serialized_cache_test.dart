@@ -36,7 +36,7 @@ class _SynchronousArray<T extends Logic> extends Memory<T> {
     final read = DataPortInterface<T>.typed(rdPorts.single.data, addrWidth);
     read.en <= rdPorts.single.en;
     read.addr <= rdPorts.single.addr;
-    RegisterFile<T>(clk, reset, wrPorts, [read], numEntries: entryCount);
+    RegisterFile<T>(clk, reset, wrPorts, [read], entryCount: entryCount);
     Logic result = read.data;
     for (var stage = 0; stage < readLatency; stage++) {
       result = flop(clk, result, reset: reset);
@@ -91,7 +91,7 @@ class _MismatchedProvider extends Module implements ComponentModelProvider {
 class _MismatchedModel implements ComponentModel {
   @override
   ComponentModelDescription get description =>
-      InferredSramDescription(addressWidth: 2, dataWidth: 8, entryCount: 4);
+      InferredSramDescription(addrWidth: 2, dataWidth: 8, entryCount: 4);
 
   @override
   String generateSystemC(
@@ -109,7 +109,7 @@ class _TypedHarness<T extends Logic> extends Module {
       bool behavioralTags = false}) {
     CacheTransactionPort<T, _Metadata, _Context, _Result> port() =>
         CacheTransactionPort(
-          addressWidth: 8,
+          addrWidth: 8,
           tokenWidth: 2,
           operationWidth: 3,
           dataSchema: schema,
@@ -220,7 +220,7 @@ class _Harness extends Module {
       throw ArgumentError('The test harness uses one adapter port.');
     }
     final port = CacheTransactionPort<Logic, Logic, Logic, Logic>(
-      addressWidth: 8,
+      addrWidth: 8,
       tokenWidth: 2,
       operationWidth: 3,
       dataSchema: Logic(width: 8),
@@ -242,7 +242,7 @@ class _Harness extends Module {
     port.evictions.ready <= addInput('er', Logic());
     final internal = useAdapter
         ? CacheTransactionPort<Logic, Logic, Logic, Logic>(
-            addressWidth: 8,
+            addrWidth: 8,
             tokenWidth: 2,
             operationWidth: 3,
             dataSchema: Logic(width: 8),
@@ -254,7 +254,7 @@ class _Harness extends Module {
         : port;
     final other = twoPorts
         ? CacheTransactionPort<Logic, Logic, Logic, Logic>(
-            addressWidth: 8,
+            addrWidth: 8,
             tokenWidth: 2,
             operationWidth: 3,
             dataSchema: Logic(width: 8),
@@ -1218,7 +1218,7 @@ void main() {
         }
       }
       await Simulator.run();
-      expect(software.dumpSystemVerilog, throwsUnsupportedError);
+      expect(software.dumpSystemVerilog(), contains('module '));
     });
   }
 }

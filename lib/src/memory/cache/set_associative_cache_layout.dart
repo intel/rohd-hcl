@@ -26,7 +26,7 @@ int _cacheLog2Ceil(int value) {
 /// pair it with any associative lookup and invalidation controller.
 class SetAssociativeCacheLayout {
   /// Width of the incoming address.
-  final int addressWidth;
+  final int addrWidth;
 
   /// Number of cache sets.
   final int setCount;
@@ -45,17 +45,17 @@ class SetAssociativeCacheLayout {
 
   /// Creates set-associative storage geometry.
   SetAssociativeCacheLayout({
-    required this.addressWidth,
+    required this.addrWidth,
     required this.setCount,
     required this.wayCount,
     required this.lineWidth,
   })  : setWidth = max(1, _cacheLog2Ceil(setCount)),
-        tagWidth = addressWidth - max(1, _cacheLog2Ceil(setCount)),
-        assert(addressWidth > 0, 'Address width must be positive.'),
+        tagWidth = addrWidth - max(1, _cacheLog2Ceil(setCount)),
+        assert(addrWidth > 0, 'Address width must be positive.'),
         assert(setCount > 0, 'Set count must be positive.'),
         assert(wayCount > 0, 'Way count must be positive.'),
         assert(lineWidth > 0, 'Line width must be positive.') {
-    if (addressWidth < 1 ||
+    if (addrWidth < 1 ||
         setCount < 1 ||
         wayCount < 1 ||
         lineWidth < 1 ||

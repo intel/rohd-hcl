@@ -54,7 +54,7 @@ class _MemoryDevice extends Module {
     final read = DataPortInterface<Logic>(8, 1);
     read.en <= Const(1);
     read.addr <= Const(0);
-    MemoryModel<Logic>.registerFile(clk, reset, [write], [read], numEntries: 2);
+    MemoryModel<Logic>.registerFile(clk, reset, [write], [read], entryCount: 2);
     addOutput('rd', width: 8) <= read.data;
   }
 }
@@ -72,7 +72,7 @@ class _TypedMemoryDevice extends Module {
     final read = DataPortInterface.typed(schema, 1);
     read.en <= Const(1);
     read.addr <= Const(0);
-    MemoryModel.registerFile(clk, reset, [write], [read], numEntries: 1);
+    MemoryModel.registerFile(clk, reset, [write], [read], entryCount: 1);
     addOutput('rd', width: 8) <= read.data;
   }
 }
@@ -146,7 +146,7 @@ void main() {
         Logic(),
         [DataPortInterface<Logic>(8, 1)],
         [DataPortInterface<Logic>(8, 1)],
-        numEntries: 1,
+        entryCount: 1,
         resetValues: [LogicValue.ofInt(0x10, 8)],
         initialValues: [LogicValue.ofInt(0x33, 8)],
         resetPolicy: MemoryModelResetPolicy.retain,
@@ -199,7 +199,7 @@ int sc_main(int, char**) {
         [DataPortInterface<Logic>(8, 1)],
         [SynchronousReadDataPortInterface(8, 1)],
         asyncReset: false,
-        synchronousDepth: 1,
+        synchronousEntryCount: 1,
         synchronousReadValidity: true,
         resetPolicy: MemoryModelResetPolicy.retain,
         invalidWritePolicy: policy,
@@ -296,7 +296,7 @@ int sc_main(int, char**) {
       [SynchronousReadDataPortInterface(16, 2)],
       asyncReset: false,
       synchronousReadValidity: true,
-      synchronousDepth: 3,
+      synchronousEntryCount: 3,
       readBeforeWrites: true,
     );
     await _compileAndRun(model.generateSystemC(className: 'Ram'), '''
@@ -348,7 +348,7 @@ int sc_main(int, char**) {
       [SynchronousReadDataPortInterface(8, 2)],
       asyncReset: false,
       synchronousReadValidity: true,
-      synchronousDepth: 3,
+      synchronousEntryCount: 3,
       readBeforeWrites: true,
     );
     await _compileAndRun(
@@ -398,7 +398,7 @@ int sc_main(int, char**) {
           asyncReset: false,
           readLatency: 2,
           synchronousReadValidity: true,
-          synchronousDepth: 3,
+          synchronousEntryCount: 3,
           readBeforeWrites: readFirst);
       final first = readFirst ? 0 : 0x1234;
       await _compileAndRun(model.generateSystemC(className: 'Ram'), '''
@@ -542,7 +542,7 @@ int sc_main(int, char**) {
       ..en.put(1)
       ..addr.put(0);
     final model =
-        MemoryModel.registerFile(clk, reset, [write], [read], numEntries: 1);
+        MemoryModel.registerFile(clk, reset, [write], [read], entryCount: 1);
     await model.build();
     clk.inject(1);
     await Simulator.tick();
@@ -730,7 +730,7 @@ int sc_main(int, char**) {
       Logic(),
       [DataPortInterface<_PackedWord>.typed(_PackedWord(), 1)],
       [DataPortInterface<_PackedWord>.typed(_PackedWord(), 1)],
-      numEntries: 2,
+      entryCount: 2,
     );
     await _compileAndRun(model.generateSystemC(className: 'Ram'), '''
 #include "model.h"
@@ -761,7 +761,7 @@ int sc_main(int, char**) {
         Logic(),
         [DataPortInterface<Logic>(width, 1)],
         [DataPortInterface<Logic>(width, 1)],
-        numEntries: 2,
+        entryCount: 2,
         resetValues: [LogicValue.ofInt(1, width), LogicValue.ofInt(0, width)],
       );
       final type = width == 1
@@ -815,7 +815,7 @@ int sc_main(int, char**) {
       Logic(),
       [],
       [DataPortInterface<Logic>(8, 1)],
-      numEntries: 1,
+      entryCount: 1,
     );
     await _compileAndRun(
         model.generateSystemC(
@@ -913,7 +913,7 @@ int sc_main(int, char**) {
       Logic(),
       [DataPortInterface<Logic>(1, 1)],
       [DataPortInterface<Logic>(1, 1)],
-      numEntries: 1,
+      entryCount: 1,
       resetValues: [LogicValue.one],
     );
     await _compileAndRun(model.generateSystemC(className: 'Ram'), '''
@@ -956,7 +956,7 @@ int sc_main(int, char**) {
       Logic(),
       [DataPortInterface<Logic>(8, 2)],
       [DataPortInterface<Logic>(8, 2)],
-      numEntries: 3,
+      entryCount: 3,
       resetValues: [
         LogicValue.ofInt(0, 8),
         LogicValue.ofInt(0x5a, 8),
@@ -1008,7 +1008,7 @@ int sc_main(int, char**) {
       Logic(),
       [],
       [DataPortInterface<Logic>(1, 1)],
-      numEntries: 1,
+      entryCount: 1,
       resetValueSignals: [Logic()],
     );
     await _compileAndRun(model.generateSystemC(className: 'Ram'), '''
@@ -1035,7 +1035,7 @@ int sc_main(int, char**) {
       Logic(),
       List.generate(2, (_) => MaskedDataPortInterface<Logic>(16, 2)),
       [DataPortInterface<Logic>(16, 2)],
-      numEntries: 4,
+      entryCount: 4,
       resetValues: [
         LogicValue.ofInt(0x1234, 16),
         LogicValue.ofInt(0xabcd, 16),
@@ -1089,7 +1089,7 @@ int sc_main(int, char**) {
       Logic(),
       List.generate(2, (_) => MaskedDataPortInterface<Logic>(16, 2)),
       [DataPortInterface<Logic>(16, 2)],
-      numEntries: 1,
+      entryCount: 1,
       resetValues: [LogicValue.ofInt(0x1234, 16)],
       readUnderWrite: RegisterFileReadUnderWrite.writeFirst,
     );

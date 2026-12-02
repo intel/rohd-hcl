@@ -20,7 +20,7 @@ void main() {
   test('register-file testbench hooks reject wide out-of-range addresses', () {
     final rf = RegisterFile<Logic>(
         Logic(), Logic(), [], [DataPortInterface<Logic>(8, 80)],
-        numEntries: 2);
+        entryCount: 2);
     final low = LogicValue.ofBigInt(BigInt.one, 80);
     final outOfRange = [
       BigInt.from(2),
@@ -54,12 +54,12 @@ void main() {
       LogicValue.ofInt(2, 8),
     ];
     final config =
-        RegisterFileModelConfiguration(numEntries: 2, resetValues: resetValues);
+        RegisterFileModelConfiguration(entryCount: 2, resetValues: resetValues);
     resetValues[0] = LogicValue.ofInt(3, 8);
     expect(config.resetValues.first, LogicValue.ofInt(1, 8));
     expect(
         () => RegisterFileModelConfiguration(
-            numEntries: 3, resetValues: resetValues),
+            entryCount: 3, resetValues: resetValues),
         throwsArgumentError);
     expect(
         () => MemoryModel<Logic>(
@@ -76,7 +76,7 @@ void main() {
               Logic(),
               [],
               [DataPortInterface<Logic>(16, 2)],
-              numEntries: 2,
+              entryCount: 2,
               resetValues: resetValues,
             ),
         throwsArgumentError);
@@ -124,7 +124,7 @@ void main() {
       reset,
       [],
       [read],
-      numEntries: 2,
+      entryCount: 2,
       resetValues: [
         LogicValue.ofInt(0, 8),
         LogicValue.ofInt(0, 8),
@@ -195,7 +195,7 @@ void main() {
         [syncWrite],
         [syncRead],
         asyncReset: false,
-        synchronousDepth: 1,
+        synchronousEntryCount: 1,
         synchronousReadValidity: true,
         invalidWritePolicy: policy,
       );
@@ -228,9 +228,9 @@ void main() {
       ..addr.put(0);
     final model = MemoryModel<Logic>.registerFile(
         clk, reset, [write], [modelRead],
-        numEntries: 1);
+        entryCount: 1);
     final flop =
-        RegisterFile<Logic>(clk, reset, [write], [flopRead], numEntries: 1);
+        RegisterFile<Logic>(clk, reset, [write], [flopRead], entryCount: 1);
     await model.build();
     await flop.build();
 
@@ -289,9 +289,9 @@ void main() {
       ..addr.put(0);
     final model = MemoryModel<Logic>.registerFile(
         derivedClock, reset, [write], [modelRead],
-        numEntries: 1);
+        entryCount: 1);
     final flop = RegisterFile<Logic>(derivedClock, reset, [write], [flopRead],
-        numEntries: 1);
+        entryCount: 1);
     await model.build();
     await flop.build();
 
@@ -334,9 +334,9 @@ void main() {
       ];
       final model = MemoryModel<Logic>.registerFile(
           clk, reset, writes, [softwareRead],
-          numEntries: 3, resetValues: resetValues, readUnderWrite: policy);
+          entryCount: 3, resetValues: resetValues, readUnderWrite: policy);
       final rtl = RegisterFile<Logic>(clk, reset, writes, [rtlRead],
-          numEntries: 3, resetValue: resetValues, readUnderWrite: policy);
+          entryCount: 3, resetValue: resetValues, readUnderWrite: policy);
       await model.build();
       await rtl.build();
 
@@ -468,14 +468,14 @@ void main() {
           Logic(),
           List.generate(2, (_) => MaskedDataPortInterface<Logic>(16, 2)),
           [DataPortInterface<Logic>(16, 2)],
-          numEntries: 2);
+          entryCount: 2);
       expect(() => incompatible.restore(saved), throwsArgumentError);
       final otherReset = MemoryModel<Logic>.registerFile(
         Logic(),
         Logic(),
         List.generate(2, (_) => MaskedDataPortInterface<Logic>(16, 2)),
         [DataPortInterface<Logic>(16, 2)],
-        numEntries: 3,
+        entryCount: 3,
       );
       expect(() => otherReset.restore(saved), throwsArgumentError);
       final otherPolicy = MemoryModel<Logic>.registerFile(
@@ -483,7 +483,7 @@ void main() {
         Logic(),
         List.generate(2, (_) => MaskedDataPortInterface<Logic>(16, 2)),
         [DataPortInterface<Logic>(16, 2)],
-        numEntries: 3,
+        entryCount: 3,
         resetValues: resetValues,
         readUnderWrite: policy == RegisterFileReadUnderWrite.readFirst
             ? RegisterFileReadUnderWrite.writeFirst
@@ -511,9 +511,9 @@ void main() {
     ];
     final model = MemoryModel<Logic>.registerFile(
         clk, reset, [plain, masked], [],
-        numEntries: 2, resetValues: resetValues);
+        entryCount: 2, resetValues: resetValues);
     final rtl = RegisterFile<Logic>(clk, reset, [plain, masked], [],
-        numEntries: 2, resetValue: resetValues);
+        entryCount: 2, resetValue: resetValues);
     await model.build();
     await rtl.build();
 
@@ -626,7 +626,7 @@ void main() {
         name: 'model',
       ).memory as MemoryModel;
       final flop = RegisterFile<Logic>(clk, reset, [write], [flopRead],
-          numEntries: 2, resetValue: values);
+          entryCount: 2, resetValue: values);
       await model.build();
       await flop.build();
       expect(model.generateSystemC(className: 'DynamicReset'),
@@ -682,11 +682,11 @@ void main() {
     rtlRead.en <= read.en;
     rtlRead.addr <= read.addr;
     final model = MemoryModel<Logic>.registerFile(clk, reset, [write], [read],
-        numEntries: 1,
+        entryCount: 1,
         resetValues: [LogicValue.ofString('10zz0011')],
         readUnderWrite: RegisterFileReadUnderWrite.writeFirst);
     final rtl = RegisterFile<Logic>(clk, reset, [write], [rtlRead],
-        numEntries: 1,
+        entryCount: 1,
         resetValue: [LogicValue.ofString('10zz0011')],
         readUnderWrite: RegisterFileReadUnderWrite.writeFirst);
     await model.build();

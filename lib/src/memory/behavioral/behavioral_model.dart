@@ -7,6 +7,8 @@
 // 2026 October 16
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
+import 'package:rohd_hcl/src/memory/contracts/legacy_names.dart';
+
 /// Representation of signals at a behavioral SystemC boundary.
 enum SystemCModelPortType {
   /// sc_logic/sc_lv ports retain X and Z.
@@ -82,6 +84,20 @@ typedef BehavioralModel = ComponentModel;
 abstract interface class ComponentModelVerilog {
   /// Emits a behavioral definition with the requested module name.
   String generateModelSystemVerilog({required String moduleName});
+}
+
+/// Emits [model]'s behavioral Verilog as module definition [definitionType].
+///
+/// Models use this from `definitionVerilog`, so an enclosing generated design
+/// simulates the model in place of its RTL.
+String modelVerilogDefinition(
+    ComponentModelVerilog model, String definitionType) {
+  // ROHD also requests definitions under placeholder names, which are not
+  // valid module identifiers, so the header is renamed after generation.
+  const placeholder = 'rohd_hcl_model_definition';
+  return model
+      .generateModelSystemVerilog(moduleName: placeholder)
+      .replaceFirst('module $placeholder', 'module $definitionType');
 }
 
 /// Optional provider for a Verilog model independent of SystemC support.
@@ -163,14 +179,24 @@ String? generateModelSystemVerilog(Object candidate, String moduleName) {
 /// Addressed data-port geometry, without imposing latency or access rules.
 final class MemoryPortGeometry {
   /// Width of a logical address; address units are defined by the family.
-  final int addressWidth;
+  final int addrWidth;
+
+  /// Former name of [addrWidth].
+  @Deprecated('Use addrWidth instead.')
+  int get addressWidth => addrWidth;
 
   /// Width of the transferred data.
   final int dataWidth;
 
   /// Creates validated port geometry.
-  MemoryPortGeometry({required this.addressWidth, required this.dataWidth}) {
-    if (addressWidth <= 0 || dataWidth <= 0) {
+  ///
+  /// `addressWidth` is the deprecated former name of [addrWidth].
+  MemoryPortGeometry({
+    required this.dataWidth,
+    int? addrWidth,
+    @Deprecated('Use addrWidth instead.') int? addressWidth,
+  }) : addrWidth = resolveAddrWidth(addrWidth, addressWidth) {
+    if (this.addrWidth <= 0 || dataWidth <= 0) {
       throw ArgumentError('Address and data widths must be positive.');
     }
   }

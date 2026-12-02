@@ -33,7 +33,7 @@ class SynchronousReadOnlyMemory<LogicType extends Logic> extends Module {
   final int addrWidth;
 
   /// Number of addressable ROM words.
-  final int depth;
+  final int entryCount;
 
   /// Request-to-response latency in clock cycles.
   final int readLatency;
@@ -50,7 +50,7 @@ class SynchronousReadOnlyMemory<LogicType extends Logic> extends Module {
     required Logic clk,
     required Logic reset,
     required List<SynchronousReadDataPortInterface<LogicType>> readPorts,
-    required this.depth,
+    required this.entryCount,
     required List<int> initialWords,
     this.readLatency = 1,
     MemoryConfiguration? memoryConfiguration,
@@ -63,7 +63,7 @@ class SynchronousReadOnlyMemory<LogicType extends Logic> extends Module {
         super(
           definitionName: 'SynchronousReadOnlyMemory'
               '_R${readPorts.length}'
-              '_D$depth'
+              '_D$entryCount'
               '_W${readPorts.isEmpty ? 0 : readPorts.first.dataWidth}'
               '_A${readPorts.isEmpty ? 0 : readPorts.first.addrWidth}'
               '_L$readLatency'
@@ -75,11 +75,11 @@ class SynchronousReadOnlyMemory<LogicType extends Logic> extends Module {
     if (readPorts.isEmpty) {
       throw ArgumentError('A ROM requires at least one read port.');
     }
-    if (depth < 1 || dataWidth < 1 || addrWidth < 1 || readLatency < 1) {
+    if (entryCount < 1 || dataWidth < 1 || addrWidth < 1 || readLatency < 1) {
       throw ArgumentError('ROM geometry and latency must be positive.');
     }
-    if ((BigInt.one << addrWidth) < BigInt.from(depth)) {
-      throw ArgumentError('Address width cannot represent ROM depth.');
+    if ((BigInt.one << addrWidth) < BigInt.from(entryCount)) {
+      throw ArgumentError('Address width cannot represent ROM entry count.');
     }
     if (readPorts.any((port) => port.addrWidth != addrWidth)) {
       throw ArgumentError('All ROM ports must have matching address widths.');
@@ -87,11 +87,11 @@ class SynchronousReadOnlyMemory<LogicType extends Logic> extends Module {
     if (!rohdPayloadsCompatible(readPorts.map((port) => port.data))) {
       throw ArgumentError('All ROM ports must share one payload schema.');
     }
-    if (initialWords.length > depth) {
+    if (initialWords.length > entryCount) {
       throw ArgumentError.value(
         initialWords,
         'initialWords',
-        'Cannot exceed ROM depth.',
+        'Cannot exceed ROM entry count.',
       );
     }
     final maximumWord = (BigInt.one << dataWidth) - BigInt.one;
@@ -124,7 +124,7 @@ class SynchronousReadOnlyMemory<LogicType extends Logic> extends Module {
             localReset,
             _constantWords([
               ...initialWords,
-              ...List<int>.filled(depth - initialWords.length, 0)
+              ...List<int>.filled(entryCount - initialWords.length, 0)
             ]));
       case MemoryBacking.model:
         _buildPipeline(
@@ -134,7 +134,7 @@ class SynchronousReadOnlyMemory<LogicType extends Logic> extends Module {
           clk: localClk,
           reset: localReset,
           readPorts: this.readPorts,
-          depth: depth,
+          entryCount: entryCount,
           dataWidth: dataWidth,
           addrWidth: addrWidth,
           readLatency: readLatency,
@@ -181,7 +181,7 @@ class SynchronousReadOnlyMemory<LogicType extends Logic> extends Module {
       Case(
         address,
         [
-          for (var entry = 0; entry < depth; entry++)
+          for (var entry = 0; entry < entryCount; entry++)
             CaseItem(
               Const(entry, width: addrWidth),
               [requestedData < Const(words[entry], width: dataWidth)],
@@ -197,7 +197,7 @@ class SynchronousReadOnlyMemory<LogicType extends Logic> extends Module {
   /// power-on and after reset.
   List<Logic> _modelWords(Logic clk, List<int> words) {
     final contents = [
-      for (var entry = 0; entry < depth; entry++)
+      for (var entry = 0; entry < entryCount; entry++)
         LogicValue.ofInt(entry < words.length ? words[entry] : 0, dataWidth),
     ];
     final storagePorts = [
@@ -212,7 +212,7 @@ class SynchronousReadOnlyMemory<LogicType extends Logic> extends Module {
       Const(0),
       const [],
       storagePorts,
-      numEntries: depth,
+      entryCount: entryCount,
       resetValues: contents,
       initialValues: contents,
       name: '${name}_contents',
@@ -242,7 +242,7 @@ class _ExternalSynchronousReadOnlyMemory extends ExternalSystemVerilogModule {
     required Logic clk,
     required Logic reset,
     required List<SynchronousReadDataPortInterface> readPorts,
-    required int depth,
+    required int entryCount,
     required int dataWidth,
     required int addrWidth,
     required int readLatency,
@@ -251,7 +251,7 @@ class _ExternalSynchronousReadOnlyMemory extends ExternalSystemVerilogModule {
     super.name,
   }) : super(
           parameters: {
-            'DEPTH': '$depth',
+            'DEPTH': '$entryCount',
             'WIDTH': '$dataWidth',
             'ADDR_WIDTH': '$addrWidth',
             'READ_PORTS': '${readPorts.length}',

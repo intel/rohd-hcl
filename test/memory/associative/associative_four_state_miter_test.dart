@@ -35,8 +35,8 @@ class _Harness extends Module {
     ParallelAssociativeMemory(
       clk: addInput('clk', Logic()),
       reset: addInput('reset', Logic()),
-      updates: [update],
-      lookups: [lookup],
+      updatePorts: [update],
+      lookupPorts: [lookup],
       entryCount: 3,
       contract: AssociativeMemoryContract(
         lookupLatency: 0,

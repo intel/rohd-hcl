@@ -16,7 +16,7 @@ String _maskedWritePortParameter(List<DataPortInterface> ports) =>
 /// A generalized synchronous memory implemented by an external macro.
 class ExternalMultiPortSynchronousMemory extends ExternalSystemVerilogModule {
   /// Number of addressable words.
-  final int depth;
+  final int entryCount;
 
   /// Stored word width.
   final int dataWidth;
@@ -33,7 +33,7 @@ class ExternalMultiPortSynchronousMemory extends ExternalSystemVerilogModule {
     required Logic reset,
     required List<DataPortInterface> writePorts,
     required List<SynchronousReadDataPortInterface> readPorts,
-    required this.depth,
+    required this.entryCount,
     required super.definitionName,
     this.readLatency = 1,
     SynchronousMemoryBankConflictPolicy bankConflictPolicy =
@@ -46,7 +46,7 @@ class ExternalMultiPortSynchronousMemory extends ExternalSystemVerilogModule {
         addrWidth = [...writePorts, ...readPorts].firstOrNull?.addrWidth ?? 0,
         super(
           parameters: {
-            'DEPTH': '$depth',
+            'DEPTH': '$entryCount',
             'WIDTH':
                 '${[...writePorts, ...readPorts].firstOrNull?.dataWidth ?? 0}',
             'ADDR_WIDTH':
@@ -63,11 +63,11 @@ class ExternalMultiPortSynchronousMemory extends ExternalSystemVerilogModule {
     if (writePorts.isEmpty && readPorts.isEmpty) {
       throw ArgumentError('At least one memory port is required.');
     }
-    if (depth < 1 || dataWidth < 1 || addrWidth < 1 || readLatency < 1) {
+    if (entryCount < 1 || dataWidth < 1 || addrWidth < 1 || readLatency < 1) {
       throw ArgumentError('Memory geometry and latency must be positive.');
     }
-    if ((BigInt.one << addrWidth) < BigInt.from(depth)) {
-      throw ArgumentError('Address width cannot represent memory depth.');
+    if ((BigInt.one << addrWidth) < BigInt.from(entryCount)) {
+      throw ArgumentError('Address width cannot represent memory entry count.');
     }
     final allPorts = <DataPortInterface>[...writePorts, ...readPorts];
     if (allPorts.any((port) => port.addrWidth != addrWidth) ||
@@ -111,7 +111,7 @@ MultiPortSynchronousMemoryFunctor externalMultiPortMemoryFunctor({
         required reset,
         required writePorts,
         required readPorts,
-        required depth,
+        required entryCount,
         required readLatency,
         required writeLatency,
         required readUnderWrite,
@@ -130,7 +130,7 @@ MultiPortSynchronousMemoryFunctor externalMultiPortMemoryFunctor({
           reset: reset,
           writePorts: writePorts,
           readPorts: readPorts,
-          depth: depth,
+          entryCount: entryCount,
           readLatency: readLatency,
           bankConflictPolicy: bankConflictPolicy,
           readUnderWrite: readUnderWrite,

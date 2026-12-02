@@ -266,12 +266,12 @@ class CsrTop extends CsrContainer
         frontRead: frontRead == null
             ? null
             : MemoryPortGeometry(
-                addressWidth: frontRead!.addrWidth,
+                addrWidth: frontRead!.addrWidth,
                 dataWidth: frontRead!.dataWidth),
         frontWrite: frontWrite == null
             ? null
             : MemoryPortGeometry(
-                addressWidth: frontWrite!.addrWidth,
+                addrWidth: frontWrite!.addrWidth,
                 dataWidth: frontWrite!.dataWidth),
         hardwareRegisters: selected,
         wideLogicalRegisterIncrement: logicalRegisterIncrement,
@@ -294,13 +294,12 @@ class CsrTop extends CsrContainer
       ? DefinitionGenerationType.custom
       : super.generatedDefinitionType;
 
+  /// A model top emits the CSR model's behavioral Verilog, so enclosing
+  /// designs simulate it; an RTL top uses its generated hardware.
   @override
   String? definitionVerilog(String definitionType) {
-    if (implementationConfiguration.implementation == CsrImplementation.model) {
-      throw UnsupportedError('Software CSRs require a behavioral simulation '
-          'backend; RTL export is not a software-model implementation.');
-    }
-    return null;
+    final model = _model;
+    return model == null ? null : modelVerilogDefinition(model, definitionType);
   }
 
   /// Accessor to the config of a particular register block

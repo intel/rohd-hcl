@@ -34,7 +34,7 @@ SynchronousMemoryFunctor _selectPrefetchedQueueMemoryFunctor(
   final request = SynchronousMemoryRequest(
     dataWidth: dataWidth,
     addrWidth: max(1, depth.log2Ceil),
-    depth: depth,
+    entryCount: depth,
     writePortCount: 1,
     readPortCount: 1,
     maskedWritePorts: const [false],
@@ -226,7 +226,7 @@ class ReadyValidSynchronousPrefetchedCountedQueue<LogicType extends Logic>
             memoryFunctor,
             memoryConfiguration,
             dataWidth: upstream.data.lanes.elementWidth,
-            depth: bankingTopology.layout.bankDepth(0),
+            depth: bankingTopology.layout.bankEntryCount(0),
             readLatency: memoryReadLatency,
             readUnderWrite: readUnderWrite,
           )}_'
@@ -241,7 +241,7 @@ class ReadyValidSynchronousPrefetchedCountedQueue<LogicType extends Logic>
         _selectPrefetchedQueueMemoryFunctor(
           memoryConfiguration,
           dataWidth: upstream.data.lanes.elementWidth,
-          depth: bankingTopology.layout.bankDepth(0),
+          depth: bankingTopology.layout.bankEntryCount(0),
           readLatency: memoryReadLatency,
           readUnderWrite: readUnderWrite,
         );
@@ -446,7 +446,7 @@ class ReadyValidSynchronousPrefetchedCountedQueue<LogicType extends Logic>
     final bankWrites = <DataPortInterface>[];
     final bankReads = <SynchronousReadDataPortInterface>[];
     for (var bank = 0; bank < bankingTopology.bankCount; bank++) {
-      final bankDepth = bankingTopology.layout.bankDepth(bank);
+      final bankDepth = bankingTopology.layout.bankEntryCount(bank);
       final addressWidth = max(1, bankDepth.log2Ceil);
       bankWrites.add(DataPortInterface(
         this.upstream.data.lanes.elementWidth,
@@ -514,7 +514,7 @@ class ReadyValidSynchronousPrefetchedCountedQueue<LogicType extends Logic>
         reset: localReset,
         writePorts: [bankWrites[bank]],
         readPorts: [bankReads[bank]],
-        depth: bankingTopology.layout.bankDepth(bank),
+        entryCount: bankingTopology.layout.bankEntryCount(bank),
         readLatency: memoryReadLatency,
         readUnderWrite: readUnderWrite,
         name: '${name}_bank_$bank',

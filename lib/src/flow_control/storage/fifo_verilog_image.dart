@@ -12,7 +12,7 @@ String fifoVerilogImageTasks({
   required String identity,
   required int depth,
   required int dataWidth,
-  required int addressWidth,
+  required int addrWidth,
   required List<String> clocks,
   required List<({String name, int width})> registers,
 }) {
@@ -42,7 +42,7 @@ String fifoVerilogImageTasks({
       for (integer i=0; i<$depth; i=i+1) if (present[i]) count=count+1;
       \$fwrite(fd,"RHCL_FIFO_EXEC_V1 $identity ${clocks.map((_) => '%b').join()} %0d\\n",$clockValues,count);
       for (integer i=0; i<$depth; i=i+1)
-        if (present[i]) \$fwrite(fd,"%b %b\\n",$addressWidth'(i),words[i]);
+        if (present[i]) \$fwrite(fd,"%b %b\\n",$addrWidth'(i),words[i]);
       ${registers.map((r) => '\$fwrite(fd,"%b\\n",${r.name});').join('\n      ')}
       error_code=\$ferror(fd,error_message); \$fclose(fd);
       if (error_code!=0) \$fatal(1,"Cannot write FIFO image: %s",error_message);
@@ -52,7 +52,7 @@ String fifoVerilogImageTasks({
   task automatic load_execution(input string path);
     integer fd, status, count, digit, index;
     string magic, cfg, phase, count_text, address_text, data_text, bits, extra;
-    logic [${addressWidth - 1}:0] address_value;
+    logic [${addrWidth - 1}:0] address_value;
     begin
       fd=\$fopen(path,"r");
       if (fd==0) \$fatal(1,"Cannot open FIFO image for reading");
@@ -79,13 +79,13 @@ String fifoVerilogImageTasks({
       end
       for (integer i=0; i<count; i=i+1) begin
         status=\$fscanf(fd,"%s %s",address_text,data_text);
-        if (status!=2 || address_text.len()!=$addressWidth ||
+        if (status!=2 || address_text.len()!=$addrWidth ||
             data_text.len()!=$dataWidth) \$fatal(1,"Invalid FIFO word");
-        for (integer j=0; j<$addressWidth; j=j+1)
+        for (integer j=0; j<$addrWidth; j=j+1)
           if (address_text[j]!="0" && address_text[j]!="1")
             \$fatal(1,"Invalid FIFO address");
         status=\$sscanf(address_text,"%b",address_value);
-        if (status!=1 || address_value > $addressWidth'(${depth - 1}))
+        if (status!=1 || address_value > $addrWidth'(${depth - 1}))
           \$fatal(1,"FIFO address out of range");
         index=address_value;
         if (loaded_present[index]) \$fatal(1,"Duplicate FIFO address");

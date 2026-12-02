@@ -142,7 +142,7 @@ Future<void> _checkSystemC(List<Vector> vectors,
   final dir = await Directory.systemTemp.createTemp('inferred_sram_miter_');
   try {
     final model =
-        InferredSramDescription(addressWidth: 2, dataWidth: 8, entryCount: 3)
+        InferredSramDescription(addrWidth: 2, dataWidth: 8, entryCount: 3)
             .generateSystemC(
                 className: 'Sram',
                 options: SystemCModelOptions(
@@ -1011,7 +1011,7 @@ endmodule
         await Directory.systemTemp.createTemp('inferred_sram_boundary_');
     try {
       final description =
-          InferredSramDescription(addressWidth: 2, dataWidth: 8, entryCount: 3);
+          InferredSramDescription(addrWidth: 2, dataWidth: 8, entryCount: 3);
       for (final policy in SystemCUnknownOutputPolicy.values) {
         await File('${dir.path}/model.h').writeAsString(
             description.generateSystemC(
@@ -1095,7 +1095,7 @@ int sc_main(int, char**) {
         (70, 80, 3)
       ]) {
         final description = InferredSramDescription(
-            addressWidth: addressWidth,
+            addrWidth: addressWidth,
             dataWidth: dataWidth,
             entryCount: entryCount);
         for (final portType in SystemCModelPortType.values) {

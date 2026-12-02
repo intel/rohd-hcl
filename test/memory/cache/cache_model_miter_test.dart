@@ -33,7 +33,7 @@ const _ports = 2;
 typedef _Port = CacheTransactionPort<Logic, Logic, Logic, Logic>;
 
 _Port _port() => CacheTransactionPort(
-      addressWidth: _addressWidth,
+      addrWidth: _addressWidth,
       tokenWidth: _tokenWidth,
       operationWidth: 3,
       dataSchema: Logic(width: _dataWidth),
@@ -211,7 +211,7 @@ void _backingStore(Logic clk, Logic reset,
   read.en <= ports.read.en;
   read.addr <= ports.read.addr;
   RegisterFile<_Line>(clk, reset, [ports.write], [read],
-      numEntries: contents.length, resetValue: contents);
+      entryCount: contents.length, resetValue: contents);
   Logic data = read.data;
   for (var stage = 0; stage < ports.readLatency; stage++) {
     data = flop(clk, data);
@@ -235,7 +235,7 @@ class _BackedCache extends MiterDevice {
     port.responses.ready <= stimulate('rr', 1);
     port.evictions.ready <= stimulate('er', 1);
     final backing = CacheBackingPorts<Logic, Logic>(
-        addressWidth: _addressWidth,
+        addrWidth: _addressWidth,
         dataSchema: Logic(width: _dataWidth),
         lineMetadataSchema: Logic(width: _metadataWidth),
         readLatency: backingLatency);
@@ -267,7 +267,7 @@ class _BackedCache extends MiterDevice {
 /// which the generated models start with too.
 CacheModelBackingStore _preloadedBackingStore() {
   final store = CacheModelBackingStore(
-      addressWidth: _addressWidth,
+      addrWidth: _addressWidth,
       dataWidth: _dataWidth,
       metadataWidth: _metadataWidth);
   for (var address = 0; address < 16; address++) {
@@ -354,7 +354,7 @@ class _SerializedDevice extends MiterDevice {
       );
     } else {
       final backing = CacheBackingPorts<Logic, Logic>(
-          addressWidth: _addressWidth,
+          addrWidth: _addressWidth,
           dataSchema: Logic(width: _dataWidth),
           lineMetadataSchema: Logic(width: _metadataWidth),
           readLatency: backingLatency);
@@ -408,7 +408,7 @@ class _SynchronousArray extends Memory<Logic> {
     final read = DataPortInterface(dataWidth, addrWidth);
     read.en <= rdPorts.single.en;
     read.addr <= rdPorts.single.addr;
-    RegisterFile(clk, reset, wrPorts, [read], numEntries: entryCount);
+    RegisterFile(clk, reset, wrPorts, [read], entryCount: entryCount);
     var result = read.data;
     for (var stage = 0; stage < readLatency; stage++) {
       result = flop(clk, result);
@@ -484,7 +484,7 @@ Future<void> _compare(
       random.nextInt(1 << (_dataWidth + _metadataWidth))
   ];
   final backingStore = CacheModelBackingStore(
-      addressWidth: _addressWidth,
+      addrWidth: _addressWidth,
       dataWidth: _dataWidth,
       metadataWidth: _metadataWidth);
   for (final (address, line) in contents.indexed) {
@@ -494,7 +494,7 @@ Future<void> _compare(
   }
   final backingPorts = backing
       ? CacheBackingPorts<Logic, Logic>(
-          addressWidth: _addressWidth,
+          addrWidth: _addressWidth,
           dataSchema: Logic(width: _dataWidth),
           lineMetadataSchema: Logic(width: _metadataWidth),
           readLatency: backingLatency)

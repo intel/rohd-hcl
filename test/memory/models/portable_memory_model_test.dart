@@ -148,6 +148,101 @@ void main() {
         CacheReplacement.model(ReplacementPolicyModelKind.roundRobin).identity);
   });
 
+  test('released size, width and port-list names forward to new names', () {
+    DataPortInterface port() => DataPortInterface(8, 2);
+    final current =
+        RegisterFile(Logic(), Logic(), [port()], [port()], entryCount: 4);
+    final legacy = RegisterFile(Logic(), Logic(), [port()], [port()],
+        // Released name under test.
+        // ignore: deprecated_member_use_from_same_package
+        numEntries: 4);
+    expect(legacy.entryCount, 4);
+    expect(legacy.definitionName, current.definitionName);
+    expect(
+        () => RegisterFile(Logic(), Logic(), [port()], [port()],
+            entryCount: 4,
+            // Released name under test.
+            // ignore: deprecated_member_use_from_same_package
+            numEntries: 8),
+        throwsArgumentError);
+    final model =
+        MemoryModel<Logic>.registerFile(Logic(), Logic(), [port()], [port()],
+            // Released name under test.
+            // ignore: deprecated_member_use_from_same_package
+            numEntries: 4);
+    expect(model.registerFile!.entryCount, 4);
+
+    final geometry = MemoryPortGeometry(
+        // Released name under test.
+        // ignore: deprecated_member_use_from_same_package
+        addressWidth: 3,
+        dataWidth: 8);
+    expect(geometry.addrWidth, 3);
+    expect(
+        () => MemoryPortGeometry(
+            addrWidth: 3,
+            // Released name under test.
+            // ignore: deprecated_member_use_from_same_package
+            addressWidth: 4,
+            dataWidth: 8),
+        throwsArgumentError);
+    final lookupPort = CacheLookupPort<Logic>(
+        // Released name under test.
+        // ignore: deprecated_member_use_from_same_package
+        addressWidth: 5,
+        dataSchema: Logic(width: 8));
+    expect(lookupPort.address.width, 5);
+
+    const contract = AssociativeMemoryContract(
+      lookupLatency: 0,
+      updateLatency: 0,
+      duplicateKeyPolicy: AssociativeDuplicateKeyPolicy.allow,
+      matchSelection: AssociativeMatchSelection.lowestIndex,
+      resultShape: AssociativeResultShape.matchVectorAndSelectedIndex,
+      lookupUpdatePolicy: AssociativeLookupUpdatePolicy.lookupAfterUpdate,
+      updateCollisionPolicy: AssociativeUpdateCollisionPolicy.highestPortWins,
+      resetBehavior: AssociativeMemoryResetBehavior.clearValidity,
+      implementationKind: AssociativeMemoryImplementationKind.simulationOnly,
+    );
+    TypedAssociativeUpdatePortInterface<Logic> update() =>
+        TypedAssociativeUpdatePortInterface(Logic(width: 4), indexWidth: 2);
+    TypedAssociativeLookupPortInterface<Logic> lookup() =>
+        TypedAssociativeLookupPortInterface(Logic(width: 4),
+            indexWidth: 2, matchEntryCount: 4);
+    final currentMemory = ParallelAssociativeMemoryModel(
+        clk: Logic(),
+        reset: Logic(),
+        updatePorts: [update()],
+        lookupPorts: [lookup()],
+        entryCount: 4,
+        contract: contract);
+    final legacyMemory = ParallelAssociativeMemoryModel(
+        clk: Logic(),
+        reset: Logic(),
+        // Released name under test.
+        // ignore: deprecated_member_use_from_same_package
+        updates: [update()],
+        // Released name under test.
+        // ignore: deprecated_member_use_from_same_package
+        lookups: [lookup()],
+        entryCount: 4,
+        contract: contract);
+    expect(legacyMemory.numUpdates, currentMemory.numUpdates);
+    expect(legacyMemory.numLookups, currentMemory.numLookups);
+    expect(
+        () => ParallelAssociativeMemoryModel(
+            clk: Logic(),
+            reset: Logic(),
+            updatePorts: [update()],
+            // Released name under test.
+            // ignore: deprecated_member_use_from_same_package
+            updates: [update()],
+            lookupPorts: [lookup()],
+            entryCount: 4,
+            contract: contract),
+        throwsArgumentError);
+  });
+
   test('model selections expose consistent identifiers', () {
     expect(CsrImplementation.model.name, 'model');
     expect(CacheDataStorage.model.name, 'model');
@@ -267,8 +362,8 @@ void main() {
         ]),
       ]),
       instanceName: 'frozen',
-      frontRead: MemoryPortGeometry(addressWidth: 1, dataWidth: 4),
-      frontWrite: MemoryPortGeometry(addressWidth: 1, dataWidth: 4),
+      frontRead: MemoryPortGeometry(addrWidth: 1, dataWidth: 4),
+      frontWrite: MemoryPortGeometry(addrWidth: 1, dataWidth: 4),
     );
     final header = description.generateSystemC(className: 'Frozen');
     expect(field.calls, 1);
@@ -342,7 +437,7 @@ void main() {
           top.outputs.map((key, value) => MapEntry(key, value.width)));
       expect(generateModelSystemC(top, 'Portable'),
           model.generateSystemC(className: 'Portable'));
-      expect(top.dumpSystemVerilog, throwsUnsupportedError);
+      expect(top.dumpSystemVerilog(), contains('module ${top.definitionName}'));
     }
     expect(generateModelSystemC(Object(), 'Unrelated'), isNull);
   });
@@ -356,18 +451,18 @@ void main() {
     expect(
         () => CsrModelDescription.fromConfig(config,
             instanceName: 'bad',
-            frontRead: MemoryPortGeometry(addressWidth: 8, dataWidth: 16)),
+            frontRead: MemoryPortGeometry(addrWidth: 8, dataWidth: 16)),
         throwsA(isA<CsrValidationException>()));
     expect(
         () => CsrModelDescription.fromConfig(config,
             instanceName: 'bad',
-            frontRead: MemoryPortGeometry(addressWidth: 1, dataWidth: 32)),
+            frontRead: MemoryPortGeometry(addrWidth: 1, dataWidth: 32)),
         throwsA(isA<CsrValidationException>()));
     expect(
         () => CsrModelDescription.fromConfig(config,
             instanceName: 'bad',
-            frontRead: MemoryPortGeometry(addressWidth: 8, dataWidth: 32),
-            frontWrite: MemoryPortGeometry(addressWidth: 9, dataWidth: 32)),
+            frontRead: MemoryPortGeometry(addrWidth: 8, dataWidth: 32),
+            frontWrite: MemoryPortGeometry(addrWidth: 9, dataWidth: 32)),
         throwsA(isA<CsrValidationException>()));
     for (final increment in [1, 4]) {
       final overlapping = CsrTopConfig(name: 'overlap', blockSize: 16, blocks: [
@@ -388,10 +483,10 @@ void main() {
               instanceName: 'bad',
               allowLargerRegisters: true,
               logicalRegisterIncrement: increment,
-              frontRead: MemoryPortGeometry(addressWidth: 4, dataWidth: 32)),
+              frontRead: MemoryPortGeometry(addrWidth: 4, dataWidth: 32)),
           throwsA(isA<CsrValidationException>()));
     }
-    expect(() => MemoryPortGeometry(addressWidth: 0, dataWidth: 32),
+    expect(() => MemoryPortGeometry(addrWidth: 0, dataWidth: 32),
         throwsArgumentError);
     expect(
         () => CsrModelDescription.fromConfig(config,

@@ -30,7 +30,7 @@ class _Line extends LogicStructure {
 }
 
 final _layout = SetAssociativeCacheLayout(
-  addressWidth: 4,
+  addrWidth: 4,
   setCount: 2,
   wayCount: 2,
   lineWidth: 8,
@@ -174,7 +174,7 @@ void main() {
 
   test('rejects requests that do not match the layout', () {
     final wide = SetAssociativeCacheLayout(
-      addressWidth: 6,
+      addrWidth: 6,
       setCount: 4,
       wayCount: 2,
       lineWidth: 8,

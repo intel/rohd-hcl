@@ -121,7 +121,7 @@ class FifoExecutionState {
     }
     final identity = jsonEncode([
       _configuration,
-      registerFile.numEntries,
+      registerFile.entryCount,
       registerFile.readUnderWrite.name,
       registerFile.resetValues.map(MemoryValueCodec.binary).toList(),
       model.description.dynamicResetValues,
@@ -193,7 +193,7 @@ class FifoExecutionState {
     final count = int.tryParse(tokens[3]);
     final model = _payload!;
     if (count == null ||
-        count > model.registerFile!.numEntries ||
+        count > model.registerFile!.entryCount ||
         tokens.length != 4 + 2 * count + _registers.length) {
       throw const FormatException('Invalid FIFO execution image length.');
     }
@@ -212,7 +212,7 @@ class FifoExecutionState {
         throw const FormatException('Invalid FIFO payload address.');
       }
       final address = BigInt.parse(addressBits, radix: 2);
-      if (address >= BigInt.from(model.registerFile!.numEntries) ||
+      if (address >= BigInt.from(model.registerFile!.entryCount) ||
           entries.containsKey(address)) {
         throw const FormatException('Duplicate or out-of-range FIFO address.');
       }

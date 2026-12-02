@@ -29,7 +29,7 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 /// {@category Memory}
 class ExternalSynchronousRam extends ExternalSystemVerilogModule {
   /// Number of addressable words.
-  final int depth;
+  final int entryCount;
 
   /// Number of cycles between an enabled read and its returned data.
   final int readLatency;
@@ -45,21 +45,21 @@ class ExternalSynchronousRam extends ExternalSystemVerilogModule {
       {required Logic clk,
       required DataPortInterface write,
       required SynchronousReadDataPortInterface read,
-      required this.depth,
+      required this.entryCount,
       required super.definitionName,
       this.readLatency = 1,
       this.readUnderWrite = SynchronousRamReadUnderWrite.undefined,
       Map<String, String>? parameters,
       super.name = 'external_synchronous_ram'})
       : super(parameters: {
-          'DEPTH': '$depth',
+          'DEPTH': '$entryCount',
           'WIDTH': '${write.dataWidth}',
           'READ_LATENCY': '$readLatency',
           'READ_UNDER_WRITE': '"${readUnderWrite.systemVerilogParameter}"',
           ...?parameters,
         }) {
-    if (depth < 1 || readLatency < 1) {
-      throw ArgumentError('depth and readLatency must be positive.');
+    if (entryCount < 1 || readLatency < 1) {
+      throw ArgumentError('Entry count and readLatency must be positive.');
     }
     if (write.addrWidth != read.addrWidth ||
         !rohdPayloadsCompatible([write.data, read.data])) {
@@ -85,8 +85,8 @@ SynchronousMemoryFunctor externalSynchronousRamFunctor({
   required String definitionName,
   required Set<SynchronousRamReadUnderWrite> supportedReadUnderWrite,
   String? identity,
-  int minimumDepth = 1,
-  int? maximumDepth,
+  int minimumEntryCount = 1,
+  int? maximumEntryCount,
   int minimumDataWidth = 1,
   int? maximumDataWidth,
   int minimumReadLatency = 1,
@@ -101,8 +101,8 @@ SynchronousMemoryFunctor externalSynchronousRamFunctor({
             minimumReadPorts: 1,
             maximumReadPorts: 1,
             supportsMaskedWrites: false,
-            minimumDepth: minimumDepth,
-            maximumDepth: maximumDepth,
+            minimumEntryCount: minimumEntryCount,
+            maximumEntryCount: maximumEntryCount,
             minimumDataWidth: minimumDataWidth,
             maximumDataWidth: maximumDataWidth,
             minimumReadLatency: minimumReadLatency,
@@ -115,7 +115,7 @@ SynchronousMemoryFunctor externalSynchronousRamFunctor({
             required reset,
             required writePorts,
             required readPorts,
-            required depth,
+            required entryCount,
             required readLatency,
             required writeLatency,
             required readUnderWrite,
@@ -124,7 +124,7 @@ SynchronousMemoryFunctor externalSynchronousRamFunctor({
             clk: clk,
             write: writePorts.single,
             read: readPorts.single,
-            depth: depth,
+            entryCount: entryCount,
             readLatency: readLatency,
             readUnderWrite: readUnderWrite,
             definitionName: definitionName,

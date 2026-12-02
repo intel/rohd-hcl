@@ -768,23 +768,32 @@ class ParallelAssociativeMemoryModel extends AssociativeMemory
       SoftwareStateTransactionAdapter(snapshot: snapshot, restore: restore);
 
   /// Creates a simulation-only implementation of the parallel RTL contract.
+  ///
+  /// `updates` and `lookups` are deprecated former names of [updatePorts]
+  /// and [lookupPorts].
   ParallelAssociativeMemoryModel({
     required super.clk,
     required super.reset,
-    required super.updates,
-    required super.lookups,
     required super.entryCount,
     required super.contract,
+    super.updatePorts,
+    super.lookupPorts,
     this.enableValidTracking = false,
     List<AssociativeIndexedSideReadRequest> sideReadRequests = const [],
     super.name = 'parallel_associative_memory_model',
+    @Deprecated('Use updatePorts instead.') super.updates,
+    @Deprecated('Use lookupPorts instead.') super.lookups,
   })  : _sideReads = List.unmodifiable(sideReadRequests),
         sideReadResponses = List.unmodifiable([
           for (final _ in sideReadRequests)
             // Retain packed responses on the compatibility provider.
             // Preserve compatibility with released model providers.
             // ignore: deprecated_member_use_from_same_package
-            AssociativeIndexedSideReadResponse(keyWidth: lookups.first.keyWidth)
+            AssociativeIndexedSideReadResponse(
+                keyWidth: resolveAssociativePortList(
+                        lookupPorts, lookups, 'lookupPorts')
+                    .first
+                    .keyWidth)
         ]),
         super(definitionName: 'BehavioralParallelAssociativeMemory') {
     if (contract.implementationKind !=
@@ -1060,9 +1069,10 @@ class ParallelAssociativeMemoryModel extends AssociativeMemory
   DefinitionGenerationType get generatedDefinitionType =>
       DefinitionGenerationType.custom;
 
+  /// Emits the behavioral Verilog, so enclosing designs simulate this model.
   @override
-  String? definitionVerilog(String definitionType) => throw UnsupportedError(
-      'Behavioral parallel associative memory cannot be exported as RTL.');
+  String? definitionVerilog(String definitionType) =>
+      modelVerilogDefinition(this, definitionType);
 }
 
 /// Simulation-only parallel associative storage for cache tag factories.
@@ -1115,8 +1125,8 @@ AssociativeMemory _buildBehavioralParallel({
     ParallelAssociativeMemoryModel(
       clk: clk,
       reset: reset,
-      updates: updatePorts,
-      lookups: lookupPorts,
+      updatePorts: updatePorts,
+      lookupPorts: lookupPorts,
       entryCount: request.entryCount,
       contract: contract,
       enableValidTracking: request.requiresValidityMask,
@@ -1136,8 +1146,8 @@ AssociativeMemory _buildBehavioralParallelWithSideReads({
     ParallelAssociativeMemoryModel(
       clk: clk,
       reset: reset,
-      updates: updatePorts,
-      lookups: lookupPorts,
+      updatePorts: updatePorts,
+      lookupPorts: lookupPorts,
       entryCount: request.entryCount,
       contract: contract,
       sideReadRequests: sideReadRequests,

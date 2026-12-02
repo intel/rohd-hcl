@@ -30,8 +30,9 @@ configuration for comparison:
   exposes `model`, which supports `poke`, `peek`, `snapshot`, and `load`
   without driving ports. It can export a SystemC software model with
   `generateModelSystemC`, or standalone behavioral Verilog with
-  `generateModelSystemVerilog(top, 'DeviceCsrs')`. Calling
-  `dumpSystemVerilog` on it still throws `UnsupportedError`.
+  `generateModelSystemVerilog(top, 'DeviceCsrs')`. Its `dumpSystemVerilog`,
+  and that of an enclosing design, emits this simulation-only behavioral
+  Verilog in place of the RTL; it is not synthesizable.
 - The default RTL configuration builds hardware. `generateModelSystemC` throws
   `StateError` on an RTL top, so an RTL top is not a software model.
 

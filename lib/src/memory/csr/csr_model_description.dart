@@ -170,7 +170,7 @@ final class CsrModelDescription implements ComponentModelDescription {
   }) {
     for (final port in [frontRead, frontWrite]) {
       if (port != null &&
-          (port.addressWidth < config.minAddrBits() ||
+          (port.addrWidth < config.minAddrBits() ||
               (!allowLargerRegisters &&
                   port.dataWidth < config.maxRegWidth()))) {
         throw CsrValidationException(
@@ -215,16 +215,15 @@ final class CsrModelDescription implements ComponentModelDescription {
   }) {
     for (final port in [frontRead, frontWrite]) {
       if (port != null &&
-          (port.addressWidth < config.minAddrBits() ||
+          (port.addrWidth < config.minAddrBits() ||
               (!allowLargerRegisters &&
                   port.dataWidth < config.maxRegWidth()))) {
         throw CsrValidationException(
             'Frontdoor geometry cannot address all CSR registers.');
       }
     }
-    final addressWidth = frontWrite?.addressWidth ??
-        frontRead?.addressWidth ??
-        config.minAddrBits();
+    final addressWidth =
+        frontWrite?.addrWidth ?? frontRead?.addrWidth ?? config.minAddrBits();
     return CsrModelDescription._fromBlocks(
       blocks: [
         (
@@ -269,7 +268,7 @@ final class CsrModelDescription implements ComponentModelDescription {
     }
     if (frontRead != null &&
         frontWrite != null &&
-        frontRead.addressWidth != frontWrite.addressWidth) {
+        frontRead.addrWidth != frontWrite.addrWidth) {
       throw CsrValidationException('CSR frontdoor address widths must match.');
     }
     final registers = <BigInt, CsrModelRegisterDescription>{};
@@ -292,7 +291,7 @@ final class CsrModelDescription implements ComponentModelDescription {
             BigInt.from(offset ~/ port.dataWidth) * increment;
         final address = entry.blockBase + relative;
         if (relative >= entry.blockSize ||
-            address >= BigInt.one << port.addressWidth) {
+            address >= BigInt.one << port.addrWidth) {
           throw CsrValidationException(
               'Wide CSR exceeds its address geometry.');
         }
@@ -310,7 +309,7 @@ final class CsrModelDescription implements ComponentModelDescription {
     ]) {
       if (port != null) {
         inputs['${prefix}_en'] = 1;
-        inputs['${prefix}_addr'] = port.addressWidth;
+        inputs['${prefix}_addr'] = port.addrWidth;
         (prefix == 'frontRead' ? outputs : inputs)['${prefix}_data'] =
             port.dataWidth;
       }
@@ -396,7 +395,7 @@ final class CsrModelDescription implements ComponentModelDescription {
   String get portableExecutionIdentity {
     final addresses = registers.keys.toList()..sort();
     Object? geometry(MemoryPortGeometry? port) =>
-        port == null ? null : [port.addressWidth, port.dataWidth];
+        port == null ? null : [port.addrWidth, port.dataWidth];
     final configuration = [
       asyncReset,
       logicalRegisterIncrement.toString(),

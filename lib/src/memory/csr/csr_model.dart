@@ -125,9 +125,9 @@ class CsrModel
         _frontWrite = frontWrite {
     if (clk.width != 1 ||
         reset.width != 1 ||
-        frontRead?.addrWidth != description.frontRead?.addressWidth ||
+        frontRead?.addrWidth != description.frontRead?.addrWidth ||
         frontRead?.dataWidth != description.frontRead?.dataWidth ||
-        frontWrite?.addrWidth != description.frontWrite?.addressWidth ||
+        frontWrite?.addrWidth != description.frontWrite?.addrWidth ||
         frontWrite?.dataWidth != description.frontWrite?.dataWidth ||
         hardware.length != description.hardware.length ||
         hardware.keys

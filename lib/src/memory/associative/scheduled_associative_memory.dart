@@ -23,7 +23,7 @@ int scheduledAssociativeIndexWidth(int entryCount) {
 
 /// Selects the key-store functor for an SRAM scan of [entryCount] keys.
 SynchronousMemoryFunctor selectAssociativeScanFunctor(
-  MemoryConfiguration? configuration, {
+  MemoryConfiguration? memoryConfiguration, {
   required int keyWidth,
   required int entryCount,
   required int readLatency,
@@ -31,14 +31,14 @@ SynchronousMemoryFunctor selectAssociativeScanFunctor(
   final request = SynchronousMemoryRequest(
     dataWidth: keyWidth,
     addrWidth: scheduledAssociativeIndexWidth(entryCount),
-    depth: entryCount,
+    entryCount: entryCount,
     writePortCount: 1,
     readPortCount: 1,
     maskedWritePorts: const [false],
     readLatency: readLatency,
     readUnderWrite: SynchronousRamReadUnderWrite.readFirst,
   );
-  return resolveMemoryConfiguration(configuration).selectFunctor(request);
+  return resolveMemoryConfiguration(memoryConfiguration).selectFunctor(request);
 }
 
 /// A scheduled associative lookup request.
@@ -601,7 +601,7 @@ class SramScanAssociativeMemory<KeyType extends Logic> extends Module {
       reset: reset,
       writePorts: [memoryWrite],
       readPorts: [memoryRead],
-      depth: entryCount,
+      entryCount: entryCount,
       readLatency: readLatency,
       readUnderWrite: SynchronousRamReadUnderWrite.readFirst,
       name: '${name}_keys',

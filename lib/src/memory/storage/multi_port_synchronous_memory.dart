@@ -25,7 +25,7 @@ class MultiPortSynchronousMemory<LogicType extends Logic> extends Module {
   final int addrWidth;
 
   /// Number of stored words.
-  final int depth;
+  final int entryCount;
 
   /// Read response latency.
   final int readLatency;
@@ -55,7 +55,7 @@ class MultiPortSynchronousMemory<LogicType extends Logic> extends Module {
     required Logic reset,
     required List<DataPortInterface<LogicType>> writePorts,
     required List<SynchronousReadDataPortInterface<LogicType>> readPorts,
-    required this.depth,
+    required this.entryCount,
     this.readLatency = 1,
     this.conflictPolicy = SynchronousMemoryBankConflictPolicy.disallow,
     this.readUnderWrite = SynchronousRamReadUnderWrite.readFirst,
@@ -68,7 +68,7 @@ class MultiPortSynchronousMemory<LogicType extends Logic> extends Module {
           definitionName: 'MultiPortSynchronousMemory'
               '_W${writePorts.length}'
               '_R${readPorts.length}'
-              '_D$depth'
+              '_D$entryCount'
               '_B${_firstPort(writePorts, readPorts).dataWidth}'
               '_A${_firstPort(writePorts, readPorts).addrWidth}'
               '_L$readLatency'
@@ -77,13 +77,13 @@ class MultiPortSynchronousMemory<LogicType extends Logic> extends Module {
               '${_storageSuffix(storageImplementation, memoryConfiguration)}',
         ) {
     final storageFunctor = resolveRegisterFileImplementation(
-        configuration: memoryConfiguration,
+        memoryConfiguration: memoryConfiguration,
         implementation: storageImplementation);
-    if (depth < 1 || dataWidth < 1 || addrWidth < 1 || readLatency < 1) {
+    if (entryCount < 1 || dataWidth < 1 || addrWidth < 1 || readLatency < 1) {
       throw ArgumentError('Memory geometry and latency must be positive.');
     }
-    if ((BigInt.one << addrWidth) < BigInt.from(depth)) {
-      throw ArgumentError('Address width cannot represent memory depth.');
+    if ((BigInt.one << addrWidth) < BigInt.from(entryCount)) {
+      throw ArgumentError('Address width cannot represent memory entry count.');
     }
     final allPorts = <DataPortInterface<LogicType>>[
       ...writePorts,
@@ -164,17 +164,17 @@ class MultiPortSynchronousMemory<LogicType extends Logic> extends Module {
 
     final prototype = allPorts.first.data;
     final storage = [
-      for (var index = 0; index < depth; index++)
+      for (var index = 0; index < entryCount; index++)
         prototype.cloneTyped(name: 'storage_$index')
     ];
     final nextStorage = storageFunctor == null
         ? storage
         : [
-            for (var index = 0; index < depth; index++)
+            for (var index = 0; index < entryCount; index++)
               prototype.cloneTyped(name: 'next_storage_$index')
           ];
     final writes = [
-      for (var entry = 0; entry < depth; entry++)
+      for (var entry = 0; entry < entryCount; entry++)
         for (var port = 0; port < this.writePorts.length; port++)
           If(
             this.writePorts[port].en &
@@ -196,7 +196,7 @@ class MultiPortSynchronousMemory<LogicType extends Logic> extends Module {
       ]);
     } else {
       Combinational([
-        for (var entry = 0; entry < depth; entry++)
+        for (var entry = 0; entry < entryCount; entry++)
           nextStorage[entry] < storage[entry],
         ...writes,
       ]);
@@ -205,8 +205,8 @@ class MultiPortSynchronousMemory<LogicType extends Logic> extends Module {
         reset: localReset,
         current: storage,
         next: nextStorage,
-        resetValues:
-            List.filled(depth, LogicValue.filled(dataWidth, LogicValue.zero)),
+        resetValues: List.filled(
+            entryCount, LogicValue.filled(dataWidth, LogicValue.zero)),
         implementation: storageFunctor,
         name: '${name}_storage',
       );
@@ -227,7 +227,7 @@ class MultiPortSynchronousMemory<LogicType extends Logic> extends Module {
           requestData < Const(0, width: dataWidth),
         ], orElse: [
           Case(read.addr, [
-            for (var entry = 0; entry < depth; entry++)
+            for (var entry = 0; entry < entryCount; entry++)
               CaseItem(Const(entry, width: addrWidth), [
                 if (readUnderWrite == SynchronousRamReadUnderWrite.noChange)
                   If(
@@ -300,6 +300,6 @@ class MultiPortSynchronousMemory<LogicType extends Logic> extends Module {
 String _storageSuffix(
     RegisterFileFunctor? implementation, MemoryConfiguration? configuration) {
   final functor = resolveRegisterFileImplementation(
-      configuration: configuration, implementation: implementation);
+      memoryConfiguration: configuration, implementation: implementation);
   return functor == null ? '' : '_${functor.identity}';
 }

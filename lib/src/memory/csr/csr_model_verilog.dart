@@ -159,7 +159,7 @@ extension CsrModelVerilog on CsrModelDescription {
         final count = min(writePort.dataWidth, entry.config.width - offset);
         out
           ..writeln('            '
-              '${literal(mapping.key, writePort.addressWidth)}: begin')
+              '${literal(mapping.key, writePort.addrWidth)}: begin')
           ..writeln("              touched[$index]=1'b1;")
           ..writeln("              if(frontWrite_en === 1'b1)")
           ..writeln('                ${state(index)}=__rhcl_write_$index('
@@ -201,7 +201,7 @@ extension CsrModelVerilog on CsrModelDescription {
         final (entry, offset) = mapping.value;
         final index = indices[entry.address]!;
         final count = min(readPort.dataWidth, entry.config.width - offset);
-        out.writeln('      ${literal(mapping.key, readPort.addressWidth)}:'
+        out.writeln('      ${literal(mapping.key, readPort.addrWidth)}:'
             ' frontRead_data=${state(index)}[$offset +: $count] &'
             ' ${state(index)}[$offset +: $count];');
       }
@@ -231,13 +231,13 @@ extension CsrModelVerilog on CsrModelDescription {
                 field.start < offset + count &&
                 field.start + field.width > offset;
           }).toList();
-          final compareWidth = max(writePort.addressWidth + 1,
+          final compareWidth = max(writePort.addrWidth + 1,
               (entry.blockBase + entry.blockSize).bitLength + 1);
           final selected = mappings.isEmpty
               ? "1'b0"
               : mappings
                   .map((m) => '(frontWrite_addr == '
-                      '${literal(m.key, writePort.addressWidth)})')
+                      '${literal(m.key, writePort.addrWidth)})')
                   .join(' || ');
           out
             ..writeln('    begin : command_${field.start}')
@@ -269,7 +269,7 @@ extension CsrModelVerilog on CsrModelDescription {
             final start = max(field.start, offset);
             final end = min(field.start + field.width, offset + count);
             out.writeln('        '
-                '${literal(mapping.key, writePort.addressWidth)}: begin');
+                '${literal(mapping.key, writePort.addrWidth)}: begin');
             for (var bit = start; bit < end; bit++) {
               out.writeln('          command_data[${bit - field.start}]= '
                   'frontWrite_data[${bit - offset}] & '

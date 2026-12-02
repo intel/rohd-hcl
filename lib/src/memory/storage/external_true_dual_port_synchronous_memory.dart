@@ -17,7 +17,7 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 class ExternalTrueDualPortSynchronousMemory
     extends ExternalSystemVerilogModule {
   /// Number of addressable words.
-  final int depth;
+  final int entryCount;
 
   /// Stored word width.
   final int dataWidth;
@@ -39,7 +39,7 @@ class ExternalTrueDualPortSynchronousMemory
     required Logic clk,
     required Logic reset,
     required List<TrueDualPortMemoryPort> ports,
-    required this.depth,
+    required this.entryCount,
     required super.definitionName,
     this.readLatency = 1,
     this.writeConflictPolicy = TrueDualPortWriteConflictPolicy.disallow,
@@ -49,7 +49,7 @@ class ExternalTrueDualPortSynchronousMemory
   })  : dataWidth = ports.isEmpty ? 0 : ports.first.dataWidth,
         addrWidth = ports.isEmpty ? 0 : ports.first.addrWidth,
         super(parameters: {
-          'DEPTH': '$depth',
+          'DEPTH': '$entryCount',
           'WIDTH': '${ports.isEmpty ? 0 : ports.first.dataWidth}',
           'ADDR_WIDTH': '${ports.isEmpty ? 0 : ports.first.addrWidth}',
           'READ_LATENCY': '$readLatency',
@@ -60,11 +60,11 @@ class ExternalTrueDualPortSynchronousMemory
     if (ports.length != 2) {
       throw ArgumentError('Exactly two true dual-port memory ports required.');
     }
-    if (depth < 1 || dataWidth < 1 || addrWidth < 1 || readLatency < 1) {
+    if (entryCount < 1 || dataWidth < 1 || addrWidth < 1 || readLatency < 1) {
       throw ArgumentError('Memory geometry and latency must be positive.');
     }
-    if ((BigInt.one << addrWidth) < BigInt.from(depth)) {
-      throw ArgumentError('Address width cannot represent memory depth.');
+    if ((BigInt.one << addrWidth) < BigInt.from(entryCount)) {
+      throw ArgumentError('Address width cannot represent memory entry count.');
     }
     if (ports.any((port) => port.addrWidth != addrWidth)) {
       throw ArgumentError(
@@ -107,7 +107,7 @@ class TrueDualPortMemoryFunctor {
     required Logic clk,
     required Logic reset,
     required List<TrueDualPortMemoryPort> ports,
-    required int depth,
+    required int entryCount,
     required int readLatency,
     required TrueDualPortWriteConflictPolicy writeConflictPolicy,
     required SynchronousRamReadUnderWrite readUnderWrite,
@@ -125,7 +125,7 @@ class TrueDualPortMemoryFunctor {
     required Logic clk,
     required Logic reset,
     required List<TrueDualPortMemoryPort> ports,
-    required int depth,
+    required int entryCount,
     required int readLatency,
     required TrueDualPortWriteConflictPolicy writeConflictPolicy,
     required SynchronousRamReadUnderWrite readUnderWrite,
@@ -135,7 +135,7 @@ class TrueDualPortMemoryFunctor {
         clk: clk,
         reset: reset,
         ports: ports,
-        depth: depth,
+        entryCount: entryCount,
         readLatency: readLatency,
         writeConflictPolicy: writeConflictPolicy,
         readUnderWrite: readUnderWrite,
@@ -153,7 +153,7 @@ Module _buildTrueDualPortMemoryModel({
   required Logic clk,
   required Logic reset,
   required List<TrueDualPortMemoryPort> ports,
-  required int depth,
+  required int entryCount,
   required int readLatency,
   required TrueDualPortWriteConflictPolicy writeConflictPolicy,
   required SynchronousRamReadUnderWrite readUnderWrite,
@@ -163,7 +163,7 @@ Module _buildTrueDualPortMemoryModel({
       clk: clk,
       reset: reset,
       ports: ports,
-      depth: depth,
+      entryCount: entryCount,
       readLatency: readLatency,
       writeConflictPolicy: writeConflictPolicy,
       readUnderWrite: readUnderWrite,
@@ -184,7 +184,7 @@ TrueDualPortMemoryFunctor externalTrueDualPortMemoryFunctor({
         required clk,
         required reset,
         required ports,
-        required depth,
+        required entryCount,
         required readLatency,
         required writeConflictPolicy,
         required readUnderWrite,
@@ -199,7 +199,7 @@ TrueDualPortMemoryFunctor externalTrueDualPortMemoryFunctor({
           clk: clk,
           reset: reset,
           ports: ports,
-          depth: depth,
+          entryCount: entryCount,
           readLatency: readLatency,
           writeConflictPolicy: writeConflictPolicy,
           readUnderWrite: readUnderWrite,

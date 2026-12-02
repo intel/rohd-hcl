@@ -871,7 +871,7 @@ int sc_main(int, char**) {
   sc_signal<sc_logic> clk, reset, we, re, full, empty, canEnqueue,
       outputValid, slotReleased, error;
   sc_signal<sc_lv<8>> wd, rd;
-  ${occupancy ? 'sc_signal<sc_lv<${(depth + 1).log2Ceil}>> occupancy;' : ''}
+  ${occupancy ? 'sc_signal<${(depth + 1).log2Ceil == 1 ? 'sc_logic' : 'sc_lv<${(depth + 1).log2Ceil}>'}> occupancy;' : ''}
   FifoSystemC dut("dut");
   dut.clk(clk); dut.reset(reset); dut.writeEnable(we); dut.readEnable(re);
   dut.writeData(wd); dut.readData(rd); dut.full(full); dut.empty(empty);
@@ -905,8 +905,11 @@ int sc_main(int, char**) {
                 signals.map(MemoryValueCodec.binary).join(' ').toLowerCase();
             expected.add('v $index $bits');
             final occupancyFormat = occupancy ? ' %b' : '';
-            final systemCOccupancy =
-                occupancy ? ' << " " << occupancy.read().to_string()' : '';
+            final systemCOccupancy = !occupancy
+                ? ''
+                : (depth + 1).log2Ceil == 1
+                    ? ' << " " << occupancy.read().to_char()'
+                    : ' << " " << occupancy.read().to_string()';
             bench
               ..writeln('    reset=$rst; we=$wen; re=$ren; '
                   "wd=8'b${MemoryValueCodec.binary(value)}; #1; "

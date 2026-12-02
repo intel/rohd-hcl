@@ -160,7 +160,7 @@ class TensorMaskedSramBankConfigurator extends Configurator {
             addressWidth: depthKnob.value.log2Ceil,
             tagWidth: tagWidthKnob.value)),
         writes: ValidThenReadyInterface(ByteMaskedWriteRequest(
-            addressWidth: depthKnob.value.log2Ceil,
+            addrWidth: depthKnob.value.log2Ceil,
             dataWidth: bytesKnob.value * 8)),
         responses: ReadyValidInterface(TensorScratchpadReadResponse<Logic>(
             data: Logic(width: bytesKnob.value * 8),
@@ -214,7 +214,7 @@ class TensorAccumulatingMemoryBankConfigurator extends Configurator {
         laneWidth: laneWidth,
         writes: ReadyValidInterface(TensorAccumulatingWriteRequest(
             ByteMaskedWriteRequest(
-                addressWidth: addressWidth, dataWidth: dataWidth))),
+                addrWidth: addressWidth, dataWidth: dataWidth))),
         reads: ReadyValidInterface(TensorScratchpadReadRequest(
             addressWidth: addressWidth, tagWidth: tagWidthKnob.value)),
         responses: ReadyValidInterface(TensorScratchpadReadResponse<Logic>(

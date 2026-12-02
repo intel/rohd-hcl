@@ -37,7 +37,7 @@ extension CsrModelSystemC on CsrModelDescription {
           'Behavioral SystemC CSR addresses must be nonnegative.');
     }
     final addressWidth = max(
-        max(frontRead?.addressWidth ?? 1, frontWrite?.addressWidth ?? 1) + 1,
+        max(frontRead?.addrWidth ?? 1, frontWrite?.addrWidth ?? 1) + 1,
         registers.values.fold<int>(
             1,
             (width, entry) =>
@@ -347,8 +347,8 @@ extension CsrModelSystemC on CsrModelDescription {
     final writePort = frontWrite;
     if (writePort != null) {
       final writeData = data('frontWrite_data', writePort.dataWidth);
-      final writeAddress = address('frontWrite_addr', writePort.addressWidth);
-      final writeValid = valid('frontWrite_addr', writePort.addressWidth);
+      final writeAddress = address('frontWrite_addr', writePort.addrWidth);
+      final writeValid = valid('frontWrite_addr', writePort.addrWidth);
       final enable = scalar('frontWrite_en');
       source
         ..writeln('      if($enable!=sc_dt::SC_LOGIC_0) {')
@@ -393,8 +393,8 @@ extension CsrModelSystemC on CsrModelDescription {
       ..writeln('    const auto& reg=registers[index];')
       ..writeln('    word value=get_value(index);');
     if (writePort != null) {
-      final writeValid = valid('frontWrite_addr', writePort.addressWidth);
-      final writeAddress = address('frontWrite_addr', writePort.addressWidth);
+      final writeValid = valid('frontWrite_addr', writePort.addrWidth);
+      final writeAddress = address('frontWrite_addr', writePort.addrWidth);
       final writeData = data('frontWrite_data', writePort.dataWidth);
       final writeOnly = CsrFieldAccess.writeOnly.index;
       source
@@ -442,8 +442,8 @@ extension CsrModelSystemC on CsrModelDescription {
       ..writeln('  void drive() {');
     final readPort = frontRead;
     if (readPort != null) {
-      final readValid = valid('frontRead_addr', readPort.addressWidth);
-      final readAddress = address('frontRead_addr', readPort.addressWidth);
+      final readValid = valid('frontRead_addr', readPort.addrWidth);
+      final readAddress = address('frontRead_addr', readPort.addrWidth);
       source
         ..writeln('    word value(0);')
         ..writeln('    if(!($readValid)) value=word(sc_dt::SC_LOGIC_X);')

@@ -72,7 +72,7 @@ class _MemorySide extends Module {
       reset: reset,
       writePorts: writes,
       readPorts: reads,
-      depth: depth,
+      entryCount: depth,
       readLatency: latency,
       readUnderWrite: SynchronousRamReadUnderWrite.readFirst,
       requiredResetBehavior: SynchronousMemoryResetBehavior.clearToZero,
@@ -452,7 +452,7 @@ void main() {
         readLatency: 3,
         asyncReset: false,
         synchronousReadValidity: true,
-        synchronousDepth: 3,
+        synchronousEntryCount: 3,
         readBeforeWrites: true);
     await model.build();
     expect(model.dumpSystemVerilog(), contains('initial begin'));
@@ -509,7 +509,9 @@ void main() {
       ..en.put(1)
       ..addr.put(0);
     final model = MemoryModel<Logic>(clk, reset, writes, [read],
-        asyncReset: false, synchronousReadValidity: true, synchronousDepth: 3);
+        asyncReset: false,
+        synchronousReadValidity: true,
+        synchronousEntryCount: 3);
     await model.build();
     Future<void> cycle() async {
       await Simulator.tick();

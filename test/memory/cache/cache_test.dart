@@ -24,9 +24,9 @@ class _CacheHarness extends Module {
       MemoryArrayFunctor<Logic>? dataMemory,
       CacheReadDuringFill readDuringFill = CacheReadDuringFill.oldData}) {
     final lookup =
-        CacheLookupPort<Logic>(addressWidth: 8, dataSchema: Logic(width: 8));
+        CacheLookupPort<Logic>(addrWidth: 8, dataSchema: Logic(width: 8));
     final fill =
-        CacheFillPort<Logic>(addressWidth: 8, dataSchema: Logic(width: 8));
+        CacheFillPort<Logic>(addrWidth: 8, dataSchema: Logic(width: 8));
     lookup.valid <= addInput('lookup_valid', Logic());
     lookup.address <= addInput('lookup_address', Logic(width: 8), width: 8);
     fill.valid <= addInput('fill_valid', Logic());
@@ -82,9 +82,9 @@ class _ArrayPortHarness extends Module {
     _Payload buildPayload({String? name}) => _Payload(name: name ?? 'payload');
     final schema = TypedLogicArray<_Payload, LogicValue>([2], buildPayload);
     final lookup = CacheLookupPort<TypedLogicArray<_Payload, LogicValue>>(
-        addressWidth: 8, dataSchema: schema);
+        addrWidth: 8, dataSchema: schema);
     final fill = CacheFillPort<TypedLogicArray<_Payload, LogicValue>>(
-        addressWidth: 8, dataSchema: schema);
+        addrWidth: 8, dataSchema: schema);
     lookup.valid <= addInput('lookup_valid', Logic());
     lookup.address <= addInput('lookup_address', Logic(width: 8), width: 8);
     fill.valid <= addInput('fill_valid', Logic());
@@ -136,9 +136,8 @@ class _ProviderPortModule extends Module {
 class _ProviderPortHarness extends Module {
   _ProviderPortHarness() {
     final lookup =
-        CacheLookupPort<_Payload>(addressWidth: 8, dataSchema: _Payload());
-    final fill =
-        CacheFillPort<_Payload>(addressWidth: 8, dataSchema: _Payload());
+        CacheLookupPort<_Payload>(addrWidth: 8, dataSchema: _Payload());
+    final fill = CacheFillPort<_Payload>(addrWidth: 8, dataSchema: _Payload());
     lookup.ready <= addInput('lookup_ready_in', Logic());
     lookup.hit <= addInput('lookup_hit_in', Logic());
     lookup.data <= addInput('lookup_data_in', Logic(width: 8), width: 8);
@@ -177,8 +176,8 @@ class _TypedHarness extends Module {
 
   _TypedHarness(
       {CacheDataStorage dataStorage = CacheDataStorage.registerFile}) {
-    lookup = CacheLookupPort<_Payload>(addressWidth: 8, dataSchema: _Payload());
-    fill = CacheFillPort<_Payload>(addressWidth: 8, dataSchema: _Payload());
+    lookup = CacheLookupPort<_Payload>(addrWidth: 8, dataSchema: _Payload());
+    fill = CacheFillPort<_Payload>(addrWidth: 8, dataSchema: _Payload());
     lookup.valid <= addInput('lookup_valid', Logic());
     lookup.address <= addInput('lookup_address', Logic(width: 8), width: 8);
     fill.valid <= addInput('fill_valid', Logic());
@@ -209,13 +208,13 @@ class _MixedPayloadHarness extends Module {
     final fill = addInput('fill', Logic());
     final inputData = addInput('input_data', Logic(width: 8), width: 8);
     final scalarLookup =
-        CacheLookupPort<Logic>(addressWidth: 8, dataSchema: Logic(width: 8));
+        CacheLookupPort<Logic>(addrWidth: 8, dataSchema: Logic(width: 8));
     final scalarFill =
-        CacheFillPort<Logic>(addressWidth: 8, dataSchema: Logic(width: 8));
+        CacheFillPort<Logic>(addrWidth: 8, dataSchema: Logic(width: 8));
     final typedLookup =
-        CacheLookupPort<_Payload>(addressWidth: 8, dataSchema: _Payload());
+        CacheLookupPort<_Payload>(addrWidth: 8, dataSchema: _Payload());
     final typedFill =
-        CacheFillPort<_Payload>(addressWidth: 8, dataSchema: _Payload());
+        CacheFillPort<_Payload>(addrWidth: 8, dataSchema: _Payload());
     for (final lookup in [scalarLookup, typedLookup]) {
       lookup.valid <= valid;
       lookup.address <= address;
@@ -298,9 +297,8 @@ void main() {
 
   test('cache ports clone their typed payloads and role directions', () {
     final lookup =
-        CacheLookupPort<_Payload>(addressWidth: 8, dataSchema: _Payload());
-    final fill =
-        CacheFillPort<_Payload>(addressWidth: 8, dataSchema: _Payload());
+        CacheLookupPort<_Payload>(addrWidth: 8, dataSchema: _Payload());
+    final fill = CacheFillPort<_Payload>(addrWidth: 8, dataSchema: _Payload());
     final lookupClone = lookup.clone();
     final fillClone = fill.clone();
     expect(lookupClone.data, isA<_Payload>());
@@ -323,11 +321,11 @@ void main() {
   test('cache construction rejects incompatible typed array shapes', () {
     _Payload buildPayload({String? name}) => _Payload(name: name ?? 'payload');
     final first = CacheLookupPort<Logic>(
-      addressWidth: 8,
+      addrWidth: 8,
       dataSchema: TypedLogicArray<_Payload, LogicValue>([2], buildPayload),
     );
     final second = CacheLookupPort<Logic>(
-      addressWidth: 8,
+      addrWidth: 8,
       dataSchema: TypedLogicArray<_Payload, LogicValue>([1, 2], buildPayload),
     );
     expect(first.clone().data, isA<TypedLogicArray<_Payload, LogicValue>>());
@@ -336,7 +334,7 @@ void main() {
         clk: Logic(),
         reset: Logic(),
         lookup: first,
-        fill: CacheFillPort<Logic>(addressWidth: 8, dataSchema: second.data),
+        fill: CacheFillPort<Logic>(addrWidth: 8, dataSchema: second.data),
         setCount: 1,
         waysPerSet: 1,
       ),
@@ -353,10 +351,9 @@ void main() {
       () => Cache<GfLogic>(
         clk: Logic(),
         reset: Logic(),
-        lookup: CacheLookupPort<GfLogic>(
-            addressWidth: 8, dataSchema: GfLogic(first)),
-        fill: CacheFillPort<GfLogic>(
-            addressWidth: 8, dataSchema: GfLogic(second)),
+        lookup:
+            CacheLookupPort<GfLogic>(addrWidth: 8, dataSchema: GfLogic(first)),
+        fill: CacheFillPort<GfLogic>(addrWidth: 8, dataSchema: GfLogic(second)),
         setCount: 1,
         waysPerSet: 1,
       ),
@@ -403,8 +400,8 @@ void main() {
     expect(dut.cache.output('eviction_data'), isA<_Payload>());
 
     final provider = _ProviderPortModule(
-      CacheLookupPort<_Payload>(addressWidth: 8, dataSchema: _Payload()),
-      CacheFillPort<_Payload>(addressWidth: 8, dataSchema: _Payload()),
+      CacheLookupPort<_Payload>(addrWidth: 8, dataSchema: _Payload()),
+      CacheFillPort<_Payload>(addrWidth: 8, dataSchema: _Payload()),
       Logic(),
       Logic(width: 8),
       Logic(),
@@ -418,10 +415,9 @@ void main() {
   });
 
   test('cache port registration rejects incompatible structured layouts', () {
-    final local =
-        CacheLookupPort<Logic>(addressWidth: 8, dataSchema: _Payload());
+    final local = CacheLookupPort<Logic>(addrWidth: 8, dataSchema: _Payload());
     final source =
-        CacheLookupPort<Logic>(addressWidth: 8, dataSchema: _OtherPayload());
+        CacheLookupPort<Logic>(addrWidth: 8, dataSchema: _OtherPayload());
     expect(
       () => local.connectIO(_PortTestModule(), source,
           inputTags: [PairDirection.fromConsumer]),
@@ -440,10 +436,8 @@ void main() {
       for (final direction in PairDirection.values) {
         for (final asInput in [true, false]) {
           final local = isLookup
-              ? CacheLookupPort<_Payload>(
-                  addressWidth: 8, dataSchema: _Payload())
-              : CacheFillPort<_Payload>(
-                  addressWidth: 8, dataSchema: _Payload());
+              ? CacheLookupPort<_Payload>(addrWidth: 8, dataSchema: _Payload())
+              : CacheFillPort<_Payload>(addrWidth: 8, dataSchema: _Payload());
           final selected = local.getPorts([direction]);
           if (!selected.values.any((port) => port is _Payload)) {
             continue;
@@ -469,8 +463,8 @@ void main() {
   test('cache inout-only registration retains net validation', () {
     for (final isLookup in [true, false]) {
       final local = isLookup
-          ? CacheLookupPort<_Payload>(addressWidth: 8, dataSchema: _Payload())
-          : CacheFillPort<_Payload>(addressWidth: 8, dataSchema: _Payload());
+          ? CacheLookupPort<_Payload>(addrWidth: 8, dataSchema: _Payload())
+          : CacheFillPort<_Payload>(addrWidth: 8, dataSchema: _Payload());
       expect(
         () => local.connectIO(_PortTestModule(), local.clone(),
             inOutTags: [PairDirection.fromConsumer]),
@@ -516,8 +510,8 @@ void main() {
       () => Cache<Logic>(
         clk: Logic(),
         reset: Logic(),
-        lookup: CacheLookupPort(addressWidth: 7, dataSchema: Logic(width: 8)),
-        fill: CacheFillPort(addressWidth: 8, dataSchema: Logic(width: 8)),
+        lookup: CacheLookupPort(addrWidth: 7, dataSchema: Logic(width: 8)),
+        fill: CacheFillPort(addrWidth: 8, dataSchema: Logic(width: 8)),
         setCount: 2,
         waysPerSet: 1,
       ),
@@ -527,8 +521,8 @@ void main() {
       () => Cache<Logic>(
         clk: Logic(),
         reset: Logic(),
-        lookup: CacheLookupPort(addressWidth: 8, dataSchema: Logic(width: 8)),
-        fill: CacheFillPort(addressWidth: 8, dataSchema: _Payload()),
+        lookup: CacheLookupPort(addrWidth: 8, dataSchema: Logic(width: 8)),
+        fill: CacheFillPort(addrWidth: 8, dataSchema: _Payload()),
         setCount: 2,
         waysPerSet: 1,
       ),
@@ -1078,9 +1072,9 @@ void main() {
     final clk = Logic();
     final reset = Logic();
     CacheLookupPort<Logic> lookup() =>
-        CacheLookupPort(addressWidth: 8, dataSchema: Logic(width: 32));
+        CacheLookupPort(addrWidth: 8, dataSchema: Logic(width: 32));
     CacheFillPort<Logic> fill() =>
-        CacheFillPort(addressWidth: 8, dataSchema: Logic(width: 32));
+        CacheFillPort(addrWidth: 8, dataSchema: Logic(width: 32));
     final direct = Cache<Logic>.directMapped(
       clk: clk,
       reset: reset,

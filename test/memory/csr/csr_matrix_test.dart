@@ -794,11 +794,13 @@ void main() {
         () => top.generateModelSystemC(className: 'Model'), throwsStateError);
   });
 
-  test('dumpSystemVerilog rejects a software implementation', () async {
+  test('dumpSystemVerilog emits the model of a software implementation',
+      () async {
     final top = _buildSynthTop(
         asyncReset: false, implementation: CsrImplementation.model);
     await top.build();
-    expect(top.dumpSystemVerilog, throwsUnsupportedError);
+    expect(top.dumpSystemVerilog(),
+        contains(generateModelSystemVerilog(top, top.definitionName)));
     expect(
         () => generateModelSystemVerilog(top, 'module'), throwsArgumentError);
     expect(generateModelSystemVerilog(Object(), 'Model'), isNull);

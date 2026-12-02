@@ -12,7 +12,7 @@ String fifoSystemCImageHelpers({
   required String identity,
   required int depth,
   required int dataWidth,
-  required int addressWidth,
+  required int addrWidth,
   required List<({String name, String previous})> clocks,
   required List<({String name, String type, int width, bool scalar})> registers,
 }) =>
@@ -91,7 +91,7 @@ String fifoSystemCImageHelpers({
     std::array<word,$depth> loaded_words;
     std::array<bool,$depth> loaded_present{};
     for(unsigned i=0;i<n;++i) {
-      if(!(input >> addr >> data) || addr.size()!=$addressWidth ||
+      if(!(input >> addr >> data) || addr.size()!=$addrWidth ||
          addr.find_first_not_of("01")!=std::string::npos)
         throw std::invalid_argument("Invalid FIFO address");
       auto index=std::stoull(addr,nullptr,2);

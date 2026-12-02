@@ -49,6 +49,17 @@ void main() {
         unorderedEquals(policy.outputs.keys));
     expect(generateModelSystemC(policy, 'Replacement'),
         contains('SC_MODULE(Replacement)'));
+    expect(policy.componentModelVerilog, same(policy.description));
+    expect(generateModelSystemVerilog(policy, 'Replacement'),
+        contains('module Replacement ('));
+    expect(() => policy.generateModelSystemVerilog(moduleName: 'module'),
+        throwsArgumentError);
+    expect(
+        SynthBuilder(policy, SystemVerilogSynthesizer())
+            .getSynthFileContents()
+            .map((file) => file.contents)
+            .join(),
+        contains('module ${policy.definitionName} ('));
     Simulator.registerAction(1, () => clk.put(1));
     Simulator.registerAction(2, () {
       clk.put(0);

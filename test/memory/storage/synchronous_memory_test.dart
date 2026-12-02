@@ -23,7 +23,7 @@ void main() {
         SynchronousMemoryRequest(
             dataWidth: 16,
             addrWidth: 2,
-            depth: 4,
+            entryCount: 4,
             writePortCount: 2,
             readPortCount: 3,
             maskedWritePorts: const [true, false],
@@ -67,8 +67,8 @@ void main() {
       () {
     final implementation = externalSynchronousRamFunctor(
         definitionName: 'target_sram_1r1w',
-        minimumDepth: 4,
-        maximumDepth: 64,
+        minimumEntryCount: 4,
+        maximumEntryCount: 64,
         maximumReadLatency: 2,
         supportedReadUnderWrite: const {
           SynchronousRamReadUnderWrite.readFirst
@@ -82,7 +82,7 @@ void main() {
         SynchronousMemoryRequest(
             dataWidth: 32,
             addrWidth: 4,
-            depth: 16,
+            entryCount: 16,
             writePortCount: 1,
             readPortCount: readPortCount,
             maskedWritePorts: const [false],
@@ -129,7 +129,7 @@ void main() {
             required reset,
             required writePorts,
             required readPorts,
-            required depth,
+            required entryCount,
             required readLatency,
             required writeLatency,
             required readUnderWrite,
@@ -139,7 +139,7 @@ void main() {
     final request = SynchronousMemoryRequest(
         dataWidth: 8,
         addrWidth: 2,
-        depth: 4,
+        entryCount: 4,
         writePortCount: 1,
         readPortCount: 1,
         maskedWritePorts: const [false],
@@ -161,7 +161,7 @@ void main() {
             reset: Logic(),
             writePorts: [DataPortInterface(8, 2)],
             readPorts: [SynchronousReadDataPortInterface(8, 2)],
-            depth: 4,
+            entryCount: 4,
             readLatency: 1,
             readUnderWrite: SynchronousRamReadUnderWrite.readFirst,
             name: 'unresolved_memory'),
@@ -178,7 +178,7 @@ void main() {
       reset,
       [write],
       [read],
-      depth: 4,
+      entryCount: 4,
     );
     await memory.build();
     unawaited(Simulator.run());
@@ -219,7 +219,7 @@ void main() {
       reset,
       [write],
       [read],
-      synchronousDepth: 4,
+      synchronousEntryCount: 4,
       asyncReset: false,
       synchronousReadValidity: true,
     );
@@ -257,7 +257,7 @@ void main() {
       reset,
       [write],
       [read],
-      synchronousDepth: 4,
+      synchronousEntryCount: 4,
       asyncReset: false,
       synchronousReadValidity: true,
       readBeforeWrites: true,

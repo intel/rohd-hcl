@@ -17,14 +17,14 @@ import 'package:rohd/rohd.dart';
 /// same coordinates as `SynchronousMemoryBankTopology` for either bank
 /// mapping. A power-of-two bank count uses the low address bits and a shift;
 /// any other count uses constant modulo and division. [inRange] is high when
-/// the address is below the optional `depth`, and always high otherwise.
+/// the address is below the optional `entryCount`, and always high otherwise.
 /// {@category Memory}
 class BankAddressMapper extends Module {
   /// Number of banks.
   final int bankCount;
 
   /// Number of addressable entries, if bounded below the address range.
-  final int? depth;
+  final int? entryCount;
 
   /// Selected bank index.
   Logic get bank => output('bank');
@@ -32,24 +32,24 @@ class BankAddressMapper extends Module {
   /// Row within the selected bank, as wide as the address.
   Logic get row => output('row');
 
-  /// High when the address is below `depth`.
+  /// High when the address is below `entryCount`.
   Logic get inRange => output('inRange');
 
   /// Creates a mapper for [address] across [bankCount] banks.
   BankAddressMapper(
     Logic address, {
     required this.bankCount,
-    this.depth,
+    this.entryCount,
     super.name = 'bank_address_mapper',
   }) : super(
           definitionName: 'BankAddressMapper_A${address.width}_B$bankCount'
-              '${depth == null ? '' : '_D$depth'}',
+              '${entryCount == null ? '' : '_D$entryCount'}',
         ) {
     if (bankCount < 1) {
       throw ArgumentError.value(bankCount, 'bankCount', 'Must be positive.');
     }
-    if (depth != null && depth! < 1) {
-      throw ArgumentError.value(depth, 'depth', 'Must be positive.');
+    if (entryCount != null && entryCount! < 1) {
+      throw ArgumentError.value(entryCount, 'entryCount', 'Must be positive.');
     }
     address = addInput('address', address, width: address.width);
     final bankWidth = max(1, bankCount.log2Ceil);
@@ -78,9 +78,11 @@ class BankAddressMapper extends Module {
           (wide / count).getRange(0, addressWidth);
     }
 
-    final bounded =
-        depth != null && BigInt.from(depth!) < (BigInt.one << addressWidth);
+    final bounded = entryCount != null &&
+        BigInt.from(entryCount!) < (BigInt.one << addressWidth);
     addOutput('inRange') <=
-        (bounded ? address.lt(Const(depth, width: addressWidth)) : Const(1));
+        (bounded
+            ? address.lt(Const(entryCount, width: addressWidth))
+            : Const(1));
   }
 }

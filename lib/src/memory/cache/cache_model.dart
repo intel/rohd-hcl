@@ -19,6 +19,7 @@ import 'package:rohd_hcl/src/memory/behavioral/memory_value_codec.dart';
 import 'package:rohd_hcl/src/memory/cache/cache_model_backends.dart';
 import 'package:rohd_hcl/src/memory/cache/cache_model_description.dart';
 import 'package:rohd_hcl/src/memory/cache/cache_transaction_contract.dart';
+import 'package:rohd_hcl/src/memory/contracts/legacy_names.dart';
 import 'package:rohd_hcl/src/memory/state/state_transactions.dart';
 import 'package:rohd_hcl/src/memory/state/stored_value.dart';
 import 'package:rohd_hcl/src/models/sparse_memory_storage.dart';
@@ -107,7 +108,11 @@ typedef CacheModelBlock = ({LogicValue data, LogicValue metadata});
 @experimental
 class CacheModelBackingStoreImage {
   /// Width of a block address.
-  final int addressWidth;
+  final int addrWidth;
+
+  /// Former name of [addrWidth].
+  @Deprecated('Use addrWidth instead.')
+  int get addressWidth => addrWidth;
 
   /// Width of block data.
   final int dataWidth;
@@ -119,12 +124,16 @@ class CacheModelBackingStoreImage {
   final Map<BigInt, CacheModelBlock> entries;
 
   /// Creates an immutable image.
+  ///
+  /// `addressWidth` is the deprecated former name of [addrWidth].
   CacheModelBackingStoreImage({
-    required this.addressWidth,
     required this.dataWidth,
     required this.metadataWidth,
     required Map<BigInt, CacheModelBlock> entries,
-  }) : entries = Map.unmodifiable(entries);
+    int? addrWidth,
+    @Deprecated('Use addrWidth instead.') int? addressWidth,
+  })  : addrWidth = resolveAddrWidth(addrWidth, addressWidth),
+        entries = Map.unmodifiable(entries);
 }
 
 /// Sparse, persistent backing storage for [CacheModel].
@@ -135,7 +144,11 @@ class CacheModelBackingStoreImage {
 class CacheModelBackingStore
     implements MemoryStateAccess<CacheModelBackingStoreImage> {
   /// Width of a block address.
-  final int addressWidth;
+  final int addrWidth;
+
+  /// Former name of [addrWidth].
+  @Deprecated('Use addrWidth instead.')
+  int get addressWidth => addrWidth;
 
   /// Width of block data.
   final int dataWidth;
@@ -146,27 +159,30 @@ class CacheModelBackingStore
   late final SparseMemoryStorage _storage;
 
   /// Creates an empty backing store.
+  ///
+  /// `addressWidth` is the deprecated former name of [addrWidth].
   CacheModelBackingStore({
-    required this.addressWidth,
     required this.dataWidth,
     required this.metadataWidth,
-  }) {
-    if (addressWidth < 1 || dataWidth < 1 || metadataWidth < 1) {
+    int? addrWidth,
+    @Deprecated('Use addrWidth instead.') int? addressWidth,
+  }) : addrWidth = resolveAddrWidth(addrWidth, addressWidth) {
+    if (this.addrWidth < 1 || dataWidth < 1 || metadataWidth < 1) {
       throw ArgumentError('Backing-store widths must be positive.');
     }
     _storage = SparseMemoryStorage(
-        addrWidth: addressWidth, dataWidth: dataWidth + metadataWidth);
+        addrWidth: this.addrWidth, dataWidth: dataWidth + metadataWidth);
   }
 
   void _validateAddress(BigInt address) {
-    if (address.isNegative || address >= (BigInt.one << addressWidth)) {
+    if (address.isNegative || address >= (BigInt.one << addrWidth)) {
       throw RangeError('Backing-store address does not fit its width.');
     }
   }
 
   LogicValue _address(BigInt address) {
     _validateAddress(address);
-    return LogicValue.ofBigInt(address, addressWidth);
+    return LogicValue.ofBigInt(address, addrWidth);
   }
 
   CacheModelBlock _unpack(LogicValue value) => (
@@ -225,7 +241,7 @@ class CacheModelBackingStore
   /// Captures a detached image of every initialized block and its metadata.
   @override
   CacheModelBackingStoreImage snapshot() => CacheModelBackingStoreImage(
-        addressWidth: addressWidth,
+        addrWidth: addrWidth,
         dataWidth: dataWidth,
         metadataWidth: metadataWidth,
         entries: {
@@ -235,7 +251,7 @@ class CacheModelBackingStore
       );
 
   void _validateImage(CacheModelBackingStoreImage image) {
-    if (image.addressWidth != addressWidth ||
+    if (image.addrWidth != addrWidth ||
         image.dataWidth != dataWidth ||
         image.metadataWidth != metadataWidth) {
       throw ArgumentError('Backing-store image geometry does not match.');
@@ -672,15 +688,7 @@ class CacheModel<T extends Logic, M extends Logic, C extends Logic,
   @override
   String? definitionVerilog(String definitionType) {
     final model = componentModelVerilog;
-    if (model == null) {
-      return null;
-    }
-    // ROHD also requests definitions under placeholder names, which are not
-    // valid module identifiers, so the header is renamed after generation.
-    const placeholder = 'rohd_hcl_cache_model_definition';
-    return model
-        .generateModelSystemVerilog(moduleName: placeholder)
-        .replaceFirst('module $placeholder', 'module $definitionType');
+    return model == null ? null : modelVerilogDefinition(model, definitionType);
   }
 
   /// Creates the model. The port operation width must encode the extensions.
@@ -798,7 +806,7 @@ class CacheModel<T extends Logic, M extends Logic, C extends Logic,
     final response = ports.first.responses.data;
     final eviction = ports.first.evictions.data;
     if (BigInt.from(setCount) > (BigInt.one << request.address.width) ||
-        backingStore.addressWidth != request.address.width ||
+        backingStore.addrWidth != request.address.width ||
         backingStore.dataWidth != request.data.width ||
         backingStore.metadataWidth != request.lineMetadata.width ||
         ports.any((port) =>

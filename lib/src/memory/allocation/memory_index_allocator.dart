@@ -22,7 +22,7 @@ SynchronousMemoryFunctor _selectIndexAllocatorMemoryFunctor(
   final request = SynchronousMemoryRequest(
     dataWidth: indexWidth,
     addrWidth: max(1, capacity.log2Ceil),
-    depth: capacity,
+    entryCount: capacity,
     writePortCount: 1,
     readPortCount: 1,
     maskedWritePorts: const [false],
@@ -177,7 +177,7 @@ class MemoryIndexAllocator extends Module implements IndexAllocator {
       reset: localReset,
       writePorts: [write],
       readPorts: [read],
-      depth: capacity,
+      entryCount: capacity,
       readLatency: memoryReadLatency,
       readUnderWrite: readUnderWrite,
       name: '${name}_free_list',

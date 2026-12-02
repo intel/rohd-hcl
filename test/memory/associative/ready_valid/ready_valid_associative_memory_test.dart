@@ -163,7 +163,7 @@ void main() {
       memoryFunctor: externalSynchronousRamFunctor(
         definitionName: 'scheduled_cam_sram',
         supportedReadUnderWrite: const {SynchronousRamReadUnderWrite.readFirst},
-        maximumDepth: 4,
+        maximumEntryCount: 4,
         maximumReadLatency: 1,
       ),
     );

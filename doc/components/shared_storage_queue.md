@@ -22,7 +22,7 @@ storage.
 - **Reset:** synchronous; all channels empty and every entry free.
 - Pop only when `popValid` is asserted, and push only when `full` is
   deasserted. Other uses corrupt the free-index FIFO.
-- `numEntries` must be at least 2.
+- `entryCount` must be at least 2.
 
 ```dart
 final queue = SharedStorageQueue(
@@ -33,7 +33,7 @@ final queue = SharedStorageQueue(
   pushData: payload,
   pop: popReady & popValid,
   channelEnable: channelEnable,
-  numEntries: 32,
+  entryCount: 32,
 );
 ```
 
@@ -52,14 +52,21 @@ initialized first override `buildLogic` as a no-op and call
 
 ## Behavioral model
 
-Construct with `implementation: SharedStorageQueueImplementation.model`, or
-wrap construction in
-`SharedStorageQueueImplementationScope.run(SharedStorageQueueImplementation.model, ...)`,
-to replace the queue's control and storage with `SharedStorageQueueModel`.
-Ports and cycle timing are unchanged. The default is RTL.
+Construct with
+`memoryConfiguration: const MemoryConfiguration(backing: MemoryBacking.model)`,
+or construct inside a `MemoryConfigurationScope` with that configuration, to
+replace the queue's control and storage with `SharedStorageQueueModel`. Ports
+and cycle timing are unchanged. As with `Fifo`, pass `behavioralControl: false`
+to keep the structural control around model-backed register files. Every other
+backing, including the default, builds RTL.
 
-- The model is simulation-only; generating SystemVerilog throws
-  `UnsupportedError`.
+- The model is simulation-only. It emits a behavioral SystemVerilog
+  definition and a SystemC model (four-state, or two-state through the
+  standard adapter), so the same configuration simulates cycle for cycle in
+  Dart, Icarus and SystemC. These backends support only the base queue and
+  accept structured payloads as packed bits; subclasses that customize the
+  model or its hooks are rejected, and occupancy observers are driven only in
+  Dart.
 - Unknown controls, or an illegal pop with no grant, make all model outputs
   unknown until the next reset. The RTL may only become partly unknown.
 - When a rohd_vf `Test` is running, free-index overflow or underflow is

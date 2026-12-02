@@ -257,8 +257,8 @@ class ParallelAssociativeMemoryImplementation<KeyType extends Logic>
   ParallelAssociativeMemoryImplementation({
     required Logic clk,
     required Logic reset,
-    required List<AssociativeUpdatePortInterface> updates,
-    required List<AssociativeLookupPortInterface> lookups,
+    required List<AssociativeUpdatePortInterface> updatePorts,
+    required List<AssociativeLookupPortInterface> lookupPorts,
     required int entryCount,
     required AssociativeMemoryContract contract,
     bool enableValidTracking = false,
@@ -268,8 +268,8 @@ class ParallelAssociativeMemoryImplementation<KeyType extends Logic>
   }) : this._(
           clk: clk,
           reset: reset,
-          updates: updates,
-          lookups: lookups,
+          updateList: updatePorts,
+          lookupList: lookupPorts,
           entryCount: entryCount,
           contract: contract,
           enableValidTracking: enableValidTracking,
@@ -282,8 +282,8 @@ class ParallelAssociativeMemoryImplementation<KeyType extends Logic>
   ParallelAssociativeMemoryImplementation._({
     required super.clk,
     required super.reset,
-    required super.updates,
-    required super.lookups,
+    required List<AssociativeUpdatePortInterface> updateList,
+    required List<AssociativeLookupPortInterface> lookupList,
     required super.entryCount,
     required super.contract,
     required this.enableValidTracking,
@@ -300,13 +300,16 @@ class ParallelAssociativeMemoryImplementation<KeyType extends Logic>
               i++)
             // Retain packed responses on the compatibility provider.
             // ignore: deprecated_member_use_from_same_package
-            AssociativeIndexedSideReadResponse(keyWidth: lookups.first.keyWidth)
+            AssociativeIndexedSideReadResponse(
+                keyWidth: lookupList.first.keyWidth)
         ],
         super(
+          updatePorts: updateList,
+          lookupPorts: lookupList,
           definitionName: flatPorts
               ? 'ParallelAssociativeMemory_'
-                  'U${updates.length}_Q${lookups.length}_E${entryCount}_'
-                  'K${lookups.isEmpty ? 0 : lookups.first.keyWidth}_'
+                  'U${updateList.length}_Q${lookupList.length}_E${entryCount}_'
+                  'K${lookupList.isEmpty ? 0 : lookupList.first.keyWidth}_'
                   '${contract.matchSelection.name}_'
                   '${contract.updateCollisionPolicy.name}_'
                   '${contract.resultShape.name}_'
@@ -314,8 +317,8 @@ class ParallelAssociativeMemoryImplementation<KeyType extends Logic>
                   'S${_sideReadCount(sideReadRequest, sideReadRequests)}'
               : schemaQualifiedDefinitionName(
                   'ParallelAssociativeMemory_'
-                  'U${updates.length}_Q${lookups.length}_E${entryCount}_',
-                  [_declaredKey<KeyType>(updates, lookups)],
+                  'U${updateList.length}_Q${lookupList.length}_E${entryCount}_',
+                  [_declaredKey<KeyType>(updateList, lookupList)],
                   suffix: '_${contract.matchSelection.name}_'
                       '${contract.updateCollisionPolicy.name}_'
                       '${contract.resultShape.name}_'
@@ -468,18 +471,31 @@ class ParallelAssociativeMemory
   @Deprecated("Use import 'package:rohd_hcl/rohd_hcl.dart' hide "
       'ParallelAssociativeMemory; and import '
       "'package:rohd_hcl/memory/associative/parallel_associative_memory.dart';")
+
+  ///
+  /// `updates` and `lookups` are deprecated former names of `updatePorts`
+  /// and `lookupPorts`.
   ParallelAssociativeMemory({
     required super.clk,
     required super.reset,
-    required super.updates,
-    required super.lookups,
     required super.entryCount,
     required super.contract,
+    List<AssociativeUpdatePortInterface>? updatePorts,
+    List<AssociativeLookupPortInterface>? lookupPorts,
+    @Deprecated('Use updatePorts instead.')
+    List<AssociativeUpdatePortInterface>? updates,
+    @Deprecated('Use lookupPorts instead.')
+    List<AssociativeLookupPortInterface>? lookups,
     super.enableValidTracking = false,
     super.sideReadRequest,
     super.sideReadRequests,
     super.name = 'parallel_associative_memory',
-  }) : super._(flatPorts: true);
+  }) : super._(
+            updateList:
+                resolveAssociativePortList(updatePorts, updates, 'updatePorts'),
+            lookupList:
+                resolveAssociativePortList(lookupPorts, lookups, 'lookupPorts'),
+            flatPorts: true);
 }
 
 KeyType _declaredKey<KeyType extends Logic>(
@@ -506,8 +522,8 @@ AssociativeMemory parallelMultiSideReadBuilder({
     typed.ParallelAssociativeMemory<Logic>(
       clk: clk,
       reset: reset,
-      updates: updatePorts,
-      lookups: lookupPorts,
+      updatePorts: updatePorts,
+      lookupPorts: lookupPorts,
       entryCount: request.entryCount,
       contract: contract,
       sideReadRequests: sideReadRequests,
@@ -528,8 +544,8 @@ AssociativeMemory parallelAssociativeMemoryBuilder({
     typed.ParallelAssociativeMemory<Logic>(
       clk: clk,
       reset: reset,
-      updates: updatePorts,
-      lookups: lookupPorts,
+      updatePorts: updatePorts,
+      lookupPorts: lookupPorts,
       entryCount: request.entryCount,
       contract: contract,
       enableValidTracking: request.requiresValidityMask,

@@ -52,12 +52,12 @@ class ParallelAssociativeMemoryConfigurator extends Configurator {
     return general.ParallelAssociativeMemory<Logic>(
       clk: Logic(name: 'clk'),
       reset: Logic(name: 'reset'),
-      updates: [
+      updatePorts: [
         for (var i = 0; i < updateCountKnob.value; i++)
           TypedAssociativeUpdatePortInterface(Logic(width: keyWidthKnob.value),
               indexWidth: indexWidth),
       ],
-      lookups: [
+      lookupPorts: [
         for (var i = 0; i < lookupCountKnob.value; i++)
           TypedAssociativeLookupPortInterface(Logic(width: keyWidthKnob.value),
               indexWidth: indexWidth),

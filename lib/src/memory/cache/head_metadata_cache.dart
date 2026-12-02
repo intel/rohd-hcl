@@ -126,15 +126,15 @@ class HeadMetadataCache<T extends Logic> extends Module {
     write.data <= localWriteEntry;
     read.en <= Const(1);
     read.addr <= localLookupIndex;
-    final storage =
-        resolveRegisterFileImplementation(configuration: memoryConfiguration);
+    final storage = resolveRegisterFileImplementation(
+        memoryConfiguration: memoryConfiguration);
     if (storage == null) {
       RegisterFile<T>(
         localClk,
         localReset,
         [write],
         [read],
-        numEntries: entryCount,
+        entryCount: entryCount,
         name: '${name}_entries',
       );
     } else {
@@ -154,6 +154,6 @@ class HeadMetadataCache<T extends Logic> extends Module {
 
 String _storageSuffix(MemoryConfiguration? configuration) {
   final storage =
-      resolveRegisterFileImplementation(configuration: configuration);
+      resolveRegisterFileImplementation(memoryConfiguration: configuration);
   return storage == null ? '' : '_${storage.identity}';
 }

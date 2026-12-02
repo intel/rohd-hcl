@@ -142,7 +142,7 @@ class InferredSram<T extends Logic> extends Memory<T>
 
   @override
   late final InferredSramDescription description = InferredSramDescription(
-      addressWidth: addrWidth, dataWidth: dataWidth, entryCount: entryCount);
+      addrWidth: addrWidth, dataWidth: dataWidth, entryCount: entryCount);
 
   @override
   ComponentModel get componentModel => this;

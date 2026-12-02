@@ -15,10 +15,12 @@ import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 /// [inputPorts] and [outputPorts]: `sc_logic` for one-bit ports and `sc_lv`
 /// otherwise. The generated `className` module exposes `bool`, `sc_uint`, or
 /// `sc_biguint` ports and converts at the boundary. An unknown output is
-/// reported as a SystemC error, except before the first rising [clock] edge
-/// that samples [reset] high when [options] selects
-/// [SystemCUnknownOutputPolicy.zeroUntilReset]; a suppressed unknown output is
-/// driven as zero. An output named in [qualifiedBy] is a payload qualified by
+/// reported as a SystemC error, except until the first rising [clock] edge
+/// that samples [reset] high has settled when [options] selects
+/// [SystemCUnknownOutputPolicy.zeroUntilReset]; a suppressed unknown output
+/// is driven as zero. Settling takes one time resolution after that edge, so
+/// a core may update its outputs over any number of delta cycles. An output
+/// named in [qualifiedBy] is a payload qualified by
 /// the named one-bit output: while that output is not one, the payload's
 /// unknown bits are don't-cares and are driven as zero. The core remains
 /// accessible as the `core` member.
@@ -74,9 +76,12 @@ String generateTwoStateSystemCAdapter({
   }
   output
     ..writeln('  }')
+    ..writeln('  sc_core::sc_event resetSettled;')
     ..writeln('  void observe_reset() {')
-    ..writeln('    if($reset.read()) resetObserved.write(true);')
+    ..writeln('    if($reset.read()) '
+        'resetSettled.notify(sc_core::sc_get_time_resolution());')
     ..writeln('  }')
+    ..writeln('  void settle_reset() { resetObserved.write(true); }')
     ..writeln('  void convert_outputs() {');
   for (final port in outputPorts.entries) {
     final conversion = port.value == 1
@@ -103,7 +108,11 @@ String generateTwoStateSystemCAdapter({
   }
   output
     ..writeln('      ;')
+    // Unknown outputs are allowed until the delta cycles of the first edge
+    // sampling reset have settled, however many the core takes to update.
     ..writeln('    SC_METHOD(observe_reset); sensitive << $clock.pos();')
+    ..writeln('    dont_initialize();')
+    ..writeln('    SC_METHOD(settle_reset); sensitive << resetSettled;')
     ..writeln('    dont_initialize();')
     ..writeln('    SC_METHOD(convert_outputs); sensitive << resetObserved');
   for (final port in outputPorts.keys) {

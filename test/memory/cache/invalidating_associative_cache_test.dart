@@ -255,7 +255,7 @@ void main() {
     expect(model.subModules.whereType<ReplacementPolicyModel>(), hasLength(1));
   });
 
-  test('only the RTL cache generates SystemVerilog', () async {
+  test('RTL and model-backed caches generate SystemVerilog', () async {
     InvalidatingAssociativeCache build(MemoryConfiguration configuration) =>
         InvalidatingAssociativeCache(
           clk: Logic(),
@@ -281,7 +281,12 @@ void main() {
     final model =
         build(const MemoryConfiguration(backing: MemoryBacking.model));
     await model.build();
-    expect(() => SynthBuilder(model, SystemVerilogSynthesizer()),
-        throwsUnsupportedError);
+    // Model-backed storage emits its behavioral Verilog definitions.
+    expect(
+        SynthBuilder(model, SystemVerilogSynthesizer())
+            .getSynthFileContents()
+            .map((file) => file.contents)
+            .join(),
+        contains('module InvalidatingAssociativeCache'));
   });
 }

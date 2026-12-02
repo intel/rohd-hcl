@@ -288,7 +288,8 @@ void main() {
     expect(block.input(port.writeEnable!).width, 1);
     expect(block.generateModelSystemC(className: 'BlockCsrs'),
         contains(port.read));
-    expect(block.dumpSystemVerilog, throwsUnsupportedError);
+    expect(
+        block.dumpSystemVerilog(), contains('module ${block.definitionName}'));
     model.poke(4, LogicValue.ofInt(0x1234, 16));
     final image = model.snapshotExecution();
     model
@@ -428,7 +429,7 @@ void main() {
         throwsArgumentError);
     expect(state.snapshot(), before);
     expect(state.addressOf('control', 'plain'), BigInt.from(4));
-    expect(top.dumpSystemVerilog, throwsUnsupportedError);
+    expect(top.dumpSystemVerilog(), contains('module ${top.definitionName}'));
   });
 
   test('raw mixed-width register images preserve independent four-state bits',

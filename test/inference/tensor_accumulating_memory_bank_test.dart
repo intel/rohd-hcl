@@ -122,7 +122,7 @@ void main() {
     final clk = SimpleClockGenerator(10).clk;
     final reset = Logic();
     final writes = ReadyValidInterface(TensorAccumulatingWriteRequest(
-      ByteMaskedWriteRequest(addressWidth: 2, dataWidth: 16),
+      ByteMaskedWriteRequest(addrWidth: 2, dataWidth: 16),
     ));
     final reads = ReadyValidInterface(
       TensorScratchpadReadRequest(addressWidth: 2, tagWidth: 2),

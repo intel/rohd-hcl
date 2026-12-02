@@ -189,7 +189,7 @@ class FifoCoreFunctor<LogicType extends Logic> extends HardwareCoreFunctor<
     RegisterFileFunctor? storageImplementation,
     MemoryConfiguration? memoryConfiguration,
   })  : storageImplementation = resolveRegisterFileImplementation(
-            configuration: memoryConfiguration,
+            memoryConfiguration: memoryConfiguration,
             implementation: storageImplementation),
         capabilities = FifoCoreCapabilities(
           depth: depth,

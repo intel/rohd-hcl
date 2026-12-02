@@ -317,7 +317,7 @@ class CountedQueue<LogicType extends Logic> extends Module {
         1,
         [
           for (var bank = 0; bank < topology.bankCount; bank++)
-            topology.layout.bankDepth(bank),
+            topology.layout.bankEntryCount(bank),
         ].reduce(max).log2Ceil,
       );
       for (var bank = 0; bank < topology.bankCount; bank++) {

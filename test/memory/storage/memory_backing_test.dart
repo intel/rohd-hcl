@@ -58,7 +58,7 @@ class _MemoryFunctorHarness extends Module {
       reset: reset,
       writePorts: [writePort],
       readPorts: [readPort],
-      depth: depth,
+      entryCount: depth,
       readLatency: 1,
       readUnderWrite: SynchronousRamReadUnderWrite.readFirst,
       requiredResetBehavior: SynchronousMemoryResetBehavior.clearToZero,
@@ -74,7 +74,7 @@ SynchronousMemoryRequest _request(
     SynchronousMemoryRequest(
       dataWidth: 16,
       addrWidth: 2,
-      depth: 4,
+      entryCount: 4,
       writePortCount: 1,
       readPortCount: 1,
       maskedWritePorts: const [false],
@@ -323,7 +323,7 @@ void main() {
         MemoryConfigurationScope.run(
             model,
             () => resolveRegisterFileImplementation(
-                configuration:
+                memoryConfiguration:
                     const MemoryConfiguration(backing: MemoryBacking.flop))),
         flopRegisterFileFunctor,
         reason: 'an explicit configuration wins over the scope');
@@ -347,7 +347,7 @@ void main() {
             reset: Logic(),
             ports: [
               CacheTransactionPort(
-                addressWidth: 4,
+                addrWidth: 4,
                 tokenWidth: 1,
                 dataSchema: Logic(width: 4),
                 writeMaskWidth: 1,
@@ -363,9 +363,8 @@ void main() {
       usesModel(() => Cache<Logic>(
             clk: Logic(),
             reset: Logic(),
-            lookup:
-                CacheLookupPort(addressWidth: 4, dataSchema: Logic(width: 8)),
-            fill: CacheFillPort(addressWidth: 4, dataSchema: Logic(width: 8)),
+            lookup: CacheLookupPort(addrWidth: 4, dataSchema: Logic(width: 8)),
+            fill: CacheFillPort(addrWidth: 4, dataSchema: Logic(width: 8)),
             setCount: 2,
             waysPerSet: 2,
           )),
@@ -438,7 +437,7 @@ void main() {
               reset: Logic(),
               writePorts: [DataPortInterface<Logic>(8, 1)],
               readPorts: [SynchronousReadDataPortInterface(8, 1)],
-              depth: 2,
+              entryCount: 2,
               readLatency: 1,
               writeLatency: 0,
               readUnderWrite: SynchronousRamReadUnderWrite.noChange,

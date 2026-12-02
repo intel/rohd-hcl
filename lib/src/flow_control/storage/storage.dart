@@ -9,3 +9,5 @@ export 'lifo.dart';
 export 'shared_storage_channel_tracking.dart';
 export 'shared_storage_queue.dart';
 export 'shared_storage_queue_model.dart';
+export 'shared_storage_queue_model_systemc.dart';
+export 'shared_storage_queue_model_verilog.dart';

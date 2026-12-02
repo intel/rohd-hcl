@@ -196,7 +196,8 @@ void main() {
     }
     await Simulator.run();
     expect(instances[1].dumpSystemVerilog(), contains('case'));
-    expect(instances[2].dumpSystemVerilog, throwsUnsupportedError);
+    final model = instances[2].dumpSystemVerilog();
+    expect(model, contains('always @(clk)'));
   });
 
   test('randomized four-state legacy/RTL/model miter', () async {
@@ -259,7 +260,8 @@ void main() {
       lookup.key.put(0xa5);
       lookup.en.put(0);
       final cam = CaseAssociativeMemory(clk, reset, [update], [lookup],
-          entryCount: 3, configuration: MemoryConfiguration(backing: backing));
+          entryCount: 3,
+          memoryConfiguration: MemoryConfiguration(backing: backing));
       expect(cam.input('update_key_0'), isA<_Key>());
       expect(cam.input('lookup_key_0'), isA<_Key>());
       await cam.build();
@@ -296,7 +298,7 @@ void main() {
         throwsArgumentError);
     expect(
         () => CaseAssociativeMemory(Logic(), Logic(), [], [lookup()],
-            configuration: const MemoryConfiguration(
+            memoryConfiguration: const MemoryConfiguration(
                 backing: MemoryBacking.sram,
                 sramFunctor: synchronousRegisterFileFunctor)),
         throwsUnsupportedError);
@@ -304,7 +306,7 @@ void main() {
         const MemoryConfiguration(backing: MemoryBacking.model),
         () => CaseAssociativeMemory(Logic(), Logic(), [], [lookup()],
             entryCount: 3,
-            configuration:
+            memoryConfiguration:
                 const MemoryConfiguration(backing: MemoryBacking.flop)));
     expect(cam.backing, MemoryBacking.flop);
     expect(cam.validCount, isNull);

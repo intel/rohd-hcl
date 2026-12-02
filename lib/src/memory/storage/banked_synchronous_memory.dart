@@ -13,14 +13,14 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 /// A flat synchronous memory composed from independently addressed banks.
 ///
 /// Requests are admitted by [MemoryBankAdmission]. Each bank uses
-/// the same read latency and read-under-write behavior, while its local depth
-/// is derived from the selected address mapping. [admissionGrants] exposes the
-/// per-port grant boundary so callers can retain denied requests.
+/// the same read latency and read-under-write behavior, while its local entry
+/// count is derived from the selected address mapping. [admissionGrants]
+/// exposes the per-port grant boundary so callers can retain denied requests.
 /// {@category Memory}
 class BankedSynchronousMemory<LogicType extends Logic>
     extends SynchronousMemory<LogicType> {
-  /// Flat logical depth.
-  final int depth;
+  /// Flat logical entry count.
+  final int entryCount;
 
   /// Number of physical banks.
   final int bankCount;
@@ -49,7 +49,7 @@ class BankedSynchronousMemory<LogicType extends Logic>
     Logic reset,
     List<DataPortInterface<LogicType>> writePorts,
     List<SynchronousReadDataPortInterface<LogicType>> readPorts, {
-    required this.depth,
+    required this.entryCount,
     required this.bankCount,
     this.bankConflictPolicy = SynchronousMemoryBankConflictPolicy.disallow,
     this.bankMapping = SynchronousMemoryBankMapping.lowAddressBits,
@@ -68,7 +68,7 @@ class BankedSynchronousMemory<LogicType extends Logic>
           readUnderWrite: readUnderWrite,
           definitionName: 'BankedSynchronousMemory'
               '_WP${writePorts.length}_RP${readPorts.length}'
-              '_D$depth'
+              '_D$entryCount'
               '_B$bankCount'
               '_C${bankConflictPolicy.name}'
               '_M${bankMapping.name}'
@@ -79,7 +79,7 @@ class BankedSynchronousMemory<LogicType extends Logic>
           SynchronousMemoryRequest(
             dataWidth: dataWidth,
             addrWidth: addrWidth,
-            depth: depth,
+            entryCount: entryCount,
             writePortCount: writePorts.length,
             readPortCount: readPorts.length,
             maskedWritePorts: [
@@ -89,9 +89,10 @@ class BankedSynchronousMemory<LogicType extends Logic>
             readUnderWrite: readUnderWrite,
           ),
         );
-    if (depth < 1 || bankCount < 1 || bankCount > depth) {
+    if (entryCount < 1 || bankCount < 1 || bankCount > entryCount) {
       throw ArgumentError(
-          'Depth and bank count must be positive, with banks at most depth.');
+          'Entry and bank counts must be positive, with banks at most '
+          'entries.');
     }
     if (bankMapping == SynchronousMemoryBankMapping.lowAddressBits &&
         (bankCount & (bankCount - 1)) != 0) {
@@ -125,7 +126,7 @@ class BankedSynchronousMemory<LogicType extends Logic>
     }
 
     final layout = BankedMemoryLayout(
-      entryCount: depth,
+      entryCount: entryCount,
       bankCount: bankCount,
     );
     final bankWrites = <List<DataPortInterface<LogicType>>>[
@@ -170,7 +171,7 @@ class BankedSynchronousMemory<LogicType extends Logic>
           reset: this.reset,
           writePorts: bankWrites[bank],
           readPorts: bankReads[bank],
-          depth: layout.bankDepth(bank),
+          entryCount: layout.bankEntryCount(bank),
           readLatency: readLatency,
           readUnderWrite: readUnderWrite,
           name: '${name}_bank_$bank',
@@ -181,7 +182,7 @@ class BankedSynchronousMemory<LogicType extends Logic>
               reset: this.reset,
               writePorts: bankWrites[bank],
               readPorts: bankReads[bank],
-              depth: layout.bankDepth(bank),
+              entryCount: layout.bankEntryCount(bank),
               readLatency: readLatency,
               readUnderWrite: readUnderWrite,
               name: '${name}_bank_$bank',
@@ -218,7 +219,7 @@ class BankedSynchronousMemory<LogicType extends Logic>
       address,
       () => BankAddressMapper(address,
           bankCount: bankCount,
-          depth: depth,
+          entryCount: entryCount,
           name: '${name}_bank_map_${_mappers.length}'));
 
   Logic _selectResponseData(

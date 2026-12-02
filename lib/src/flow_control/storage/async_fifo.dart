@@ -216,7 +216,7 @@ class AsyncFifo<T extends Logic> extends Module
     MemoryConfiguration? memoryConfiguration,
     super.name = 'async_fifo',
   })  : storageImplementation = resolveRegisterFileImplementation(
-            configuration: memoryConfiguration,
+            memoryConfiguration: memoryConfiguration,
             implementation: storageImplementation),
         dataWidth = writeData.width,
         _addrWidth = depth.log2Ceil,
@@ -226,7 +226,7 @@ class AsyncFifo<T extends Logic> extends Module
                 syncStages,
                 writeData,
                 resolveRegisterFileImplementation(
-                    configuration: memoryConfiguration,
+                    memoryConfiguration: memoryConfiguration,
                     implementation: storageImplementation))) {
     if (depth <= 0) {
       throw RohdHclException('Depth must be at least 1.');
@@ -372,7 +372,7 @@ class AsyncFifo<T extends Logic> extends Module
         _writeReset,
         [wrPort],
         [rdPort],
-        numEntries: depth,
+        entryCount: depth,
         name: 'asyncFifoMem',
       );
     } else {

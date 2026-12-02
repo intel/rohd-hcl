@@ -329,6 +329,17 @@ existing component when it already supplies the needed behavior.
 * ROHD owns fundamental signal/value operations, simulation, and backend
   generation. HCL owns configurable components and their behavioral models;
   ROHD-VF owns reusable verification infrastructure.
+* Name memory configuration consistently: `entryCount` for addressable
+  entries (`depth` only for FIFOs, shift registers and other queues),
+  `addrWidth` and `dataWidth` for widths, `...Ports` for port lists such as
+  `writePorts`, `readPorts`, `updatePorts` and `lookupPorts`, and
+  `memoryConfiguration` for flop, model or SRAM selection through
+  `MemoryConfigurationScope`; see the
+  [deprecation plan](DEPRECATION_PLAN.md#memory-configuration-names).
+* A memory model that replaces RTL needs a four-way miter: use
+  `checkBackendMiter` in `test/memory/backend_miter_utils.dart` to compare it
+  with the RTL in Dart, Icarus and a two-state SystemC hierarchy, as in
+  `test/memory/model_replaceability_miter_test.dart`.
 * Preserve existing arithmetic and interface behavior when adopting upstream
   primitives. Define width, signedness, X/Z, reset, and compatibility semantics
   and test relevant reference and generated-RTL behavior. Moving an HCL

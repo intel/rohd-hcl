@@ -100,13 +100,13 @@ void main() {
     test('a synchronous register file', () async {
       await _roundTrip((clk, reset, write, read) =>
           SynchronousRegisterFile<_Word>(clk, reset, [write], [read],
-              depth: 4));
+              entryCount: 4));
     });
 
     test('a banked synchronous memory', () async {
       await _roundTrip((clk, reset, write, read) =>
           BankedSynchronousMemory<_Word>(clk, reset, [write], [read],
-              depth: 4, bankCount: 2));
+              entryCount: 4, bankCount: 2));
     });
 
     test('a circular window over a multi-port backing', () async {
@@ -124,7 +124,7 @@ void main() {
       reset: Logic(),
       writePorts: [DataPortInterface<_Word>.typed(_Word(), 2)],
       readPorts: [SynchronousReadDataPortInterface<_Word>.typed(_Word(), 2)],
-      depth: 4,
+      entryCount: 4,
     );
     await multi.build();
     expect(multi.readPorts.single.data, isA<_Word>());
@@ -138,7 +138,7 @@ void main() {
         for (var port = 0; port < 2; port++)
           TrueDualPortMemoryPort<_Word>.typed(_Word(), 2),
       ],
-      depth: 4,
+      entryCount: 4,
     );
     await dual.build();
     expect(dual.ports.first.readData, isA<_Word>());
@@ -152,7 +152,7 @@ void main() {
               reset: Logic(),
               writePorts: [DataPortInterface<_Word>.typed(_Word(), 2)],
               readPorts: [SynchronousReadDataPortInterface(8, 2)],
-              depth: 4,
+              entryCount: 4,
             ),
         returnsNormally);
   });
@@ -168,7 +168,7 @@ void main() {
                   SynchronousReadDataPortInterface<_OtherWord>.typed(
                       _OtherWord(), 2),
                 ],
-                depth: 4,
+                entryCount: 4,
               ),
           throwsArgumentError);
     });
@@ -182,7 +182,7 @@ void main() {
                   TrueDualPortMemoryPort<_Word>.typed(_Word(), 2),
                   TrueDualPortMemoryPort<_OtherWord>.typed(_OtherWord(), 2),
                 ],
-                depth: 4,
+                entryCount: 4,
               ),
           throwsArgumentError);
     });
@@ -197,7 +197,7 @@ void main() {
                   SynchronousReadDataPortInterface<_OtherWord>.typed(
                       _OtherWord(), 2),
                 ],
-                depth: 4,
+                entryCount: 4,
                 initialWords: const [],
               ),
           throwsArgumentError);

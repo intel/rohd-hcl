@@ -343,7 +343,7 @@ void main() {
     final ports = [
       for (var p = 0; p < 2; p++)
         CacheTransactionPort<Logic, Logic, Logic, Logic>(
-          addressWidth: 80,
+          addrWidth: 80,
           tokenWidth: 3,
           operationWidth: 3,
           dataSchema: Logic(width: 80),
@@ -353,8 +353,8 @@ void main() {
           resultSchema: Logic(width: 2),
         ),
     ];
-    final backing = CacheModelBackingStore(
-        addressWidth: 80, dataWidth: 80, metadataWidth: 2);
+    final backing =
+        CacheModelBackingStore(addrWidth: 80, dataWidth: 80, metadataWidth: 2);
     final cache = CacheModel<Logic, Logic, Logic, Logic>(
       clk: clk,
       reset: reset,

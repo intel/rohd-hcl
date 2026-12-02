@@ -76,17 +76,25 @@ unknown. Select lowest-index matching and highest-port-wins updates when
 migrating known-value designs to those components.
 
 The default `MemoryConfigurationScope` selects flop RTL for
-`CaseAssociativeMemory`; a model-backed scope or explicit `configuration`
+`CaseAssociativeMemory`; a model-backed scope or explicit `memoryConfiguration`
 selects the Dart model. SRAM is incompatible with its zero-cycle lookup.
-Model-backed hierarchies cannot be emitted as SystemVerilog, and this
-compatibility model does not provide SystemC or behavioral Verilog export.
+A model-backed `CaseAssociativeMemory` provides behavioral SystemVerilog and
+SystemC (four-state or two-state ports) through
+`CaseAssociativeMemoryModelDescription`. Generated SystemVerilog of an
+enclosing design simulates the model in place of the RTL, and
+`generateModelSystemCHierarchy` can select it as a SystemC leaf. Both backends
+match the Dart model cycle for cycle, including exact X/Z key matching,
+normalization of stored Z to X, and unknown clock, reset and update handling.
 The deprecated `Cam` constructor itself does not consult the configuration
 scope: migrate the call site and ports to select the model.
 
 ### ATCB invalidate-by-key CAM
 
 `AssociativeInvalidateMemory` provides the ATCB `CamInvalidate` behavior with
-either flop RTL or a Dart functional model:
+either flop RTL or a Dart functional model. A model-backed instance likewise
+emits behavioral SystemVerilog and SystemC through
+`AssociativeInvalidateMemoryModelDescription`, so model-backed hierarchies
+simulate alike in Dart, Icarus and SystemC:
 
 ```dart
 final write = DataPortInterface<Logic>(8, 4);
@@ -94,7 +102,7 @@ final lookup =
     AssociativeInvalidateLookupPort(indexWidth: 4, keyWidth: 8);
 final cam = AssociativeInvalidateMemory(
   clk, reset, [write], [lookup],
-  numEntries: 16,
+  entryCount: 16,
   enableValidTracking: true,
 );
 // Drive write.en, write.addr, write.data, lookup.key, lookup.invalidate.
@@ -160,9 +168,9 @@ caller-owned ports:
 final clk = Logic();
 final reset = Logic();
 final lookup = CacheLookupPort<Logic>(
-  addressWidth: 8, dataSchema: Logic(width: 32));
+  addrWidth: 8, dataSchema: Logic(width: 32));
 final fill = CacheFillPort<Logic>(
-  addressWidth: 8, dataSchema: Logic(width: 32));
+  addrWidth: 8, dataSchema: Logic(width: 32));
 ```
 
 For structured data, use the same payload schema for the lookup and fill ports.
@@ -317,8 +325,9 @@ validity, eligibility, access, and allocation ports. The factory must return a
 `ReplacementPolicyModel` implements the same access, allocation, and
 deferred-commit ports in software, with round-robin and tree pseudo-LRU
 algorithms. `CacheReplacement.model(...)` supplies it to caches using the
-normal replacement factory. It is simulation-only and rejects RTL export. It
-follows the RTL policy's cycle and port ordering, including four-state selection
+normal replacement factory. It is simulation-only; generated SystemVerilog of
+an enclosing design uses its behavioral Verilog, with the RTL policy's ports,
+and SystemC hierarchies can select it as a leaf. It follows the RTL policy's cycle and port ordering, including four-state selection
 and state updates. State starts unknown and synchronous reset clears it. An
 unknown reset merges the reset and next-state bits, preserving bits that agree.
 Policy snapshots preserve unknown state through `snapshot` and `restore`.
@@ -420,11 +429,11 @@ two-set, two-way cache with two ports of each kind can be constructed as:
 
 ```dart
 final lookups = List.generate(2, (_) =>
-    CacheLookupPort<Logic>(addressWidth: 8, dataSchema: Logic(width: 32)));
+    CacheLookupPort<Logic>(addrWidth: 8, dataSchema: Logic(width: 32)));
 final fills = List.generate(2, (_) =>
-    CacheFillPort<Logic>(addressWidth: 8, dataSchema: Logic(width: 32)));
+    CacheFillPort<Logic>(addrWidth: 8, dataSchema: Logic(width: 32)));
 final cache = MultiPortCache<Logic>(
-  clk: clk, reset: reset, lookups: lookups, fills: fills,
+  clk: clk, reset: reset, lookupPorts: lookups, fillPorts: fills,
   setCount: 2, waysPerSet: 2,
   readDuringFill: CacheReadDuringFill.forward,
   evictionConcurrency: CacheEvictionConcurrency.parallel,
@@ -559,7 +568,7 @@ provider; the response and eviction subinterfaces have reversed roles.
 
 ```dart
 final port = CacheTransactionPort<Logic, Logic, Logic, Logic>(
-  addressWidth: 32, tokenWidth: 4,
+  addrWidth: 32, tokenWidth: 4,
   dataSchema: Logic(width: 128), writeMaskWidth: 16,
   lineMetadataSchema: Logic(width: 2), // e.g. dirty and valid protocol state
   contextSchema: Logic(width: 8),
@@ -695,7 +704,7 @@ stalled:
 
 ```dart
 final backing = CacheBackingPorts<Logic, Logic>(
-  addressWidth: 32, dataSchema: Logic(width: 64),
+  addrWidth: 32, dataSchema: Logic(width: 64),
   lineMetadataSchema: Logic(width: 2), readLatency: 2,
 );
 // Connect backing.read and backing.write to memory indexed by block address.
@@ -881,7 +890,7 @@ reports an error rather than wrapping.
 
 ```dart
 final backing = CacheModelBackingStore(
-  addressWidth: 32, dataWidth: 128, metadataWidth: 2,
+  addrWidth: 32, dataWidth: 128, metadataWidth: 2,
 );
 final core = CacheModel<Logic, Logic, Logic, Logic>(
   clk: clk, reset: reset, ports: [port],
@@ -1221,8 +1230,8 @@ final lookup = TypedAssociativeLookupPortInterface(
 final memory = ParallelAssociativeMemory<Logic>(
   clk: clk,
   reset: reset,
-  updates: [update],
-  lookups: [lookup],
+  updatePorts: [update],
+  lookupPorts: [lookup],
   entryCount: 4,
   enableValidTracking: true,
   contract: const AssociativeMemoryContract(

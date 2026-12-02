@@ -42,7 +42,7 @@ class _BenchmarkMemory extends Module {
       reset: reset,
       writePorts: [write],
       readPorts: [read],
-      depth: depth,
+      entryCount: depth,
       readLatency: 1,
       readUnderWrite: SynchronousRamReadUnderWrite.readFirst,
       requiredResetBehavior: SynchronousMemoryResetBehavior.clearToZero,

@@ -9,11 +9,16 @@
 
 import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 import 'package:rohd_hcl/src/memory/behavioral/systemc_storage.dart';
+import 'package:rohd_hcl/src/memory/contracts/legacy_names.dart';
 
 /// Immutable port geometry and capacity for a single-port SRAM.
 class InferredSramDescription implements ComponentModelDescription {
   /// Address width.
-  final int addressWidth;
+  final int addrWidth;
+
+  /// Former name of [addrWidth].
+  @Deprecated('Use addrWidth instead.')
+  int get addressWidth => addrWidth;
 
   /// Word width.
   final int dataWidth;
@@ -22,15 +27,18 @@ class InferredSramDescription implements ComponentModelDescription {
   final int entryCount;
 
   /// Creates a validated SRAM description.
+  ///
+  /// `addressWidth` is the deprecated former name of [addrWidth].
   InferredSramDescription({
-    required this.addressWidth,
     required this.dataWidth,
     required this.entryCount,
-  }) {
-    if (addressWidth < 1 ||
+    int? addrWidth,
+    @Deprecated('Use addrWidth instead.') int? addressWidth,
+  }) : addrWidth = resolveAddrWidth(addrWidth, addressWidth) {
+    if (this.addrWidth < 1 ||
         dataWidth < 1 ||
         entryCount < 1 ||
-        BigInt.from(entryCount) > (BigInt.one << addressWidth)) {
+        BigInt.from(entryCount) > (BigInt.one << this.addrWidth)) {
       throw ArgumentError('Invalid SRAM geometry.');
     }
   }
@@ -43,10 +51,10 @@ class InferredSramDescription implements ComponentModelDescription {
         'clk': 1,
         'reset': 1,
         'wr_en_0': 1,
-        'wr_addr_0': addressWidth,
+        'wr_addr_0': addrWidth,
         'wr_data_0': dataWidth,
         'rd_en_0': 1,
-        'rd_addr_0': addressWidth,
+        'rd_addr_0': addrWidth,
       });
 
   @override
@@ -88,7 +96,7 @@ class InferredSramDescription implements ComponentModelDescription {
       ..writeln('SC_MODULE($className) {')
       ..writeln('  using bit=sc_dt::sc_logic;')
       ..writeln('  using word=sc_dt::sc_lv<$dataWidth>;')
-      ..writeln('  using address=sc_dt::sc_lv<$addressWidth>;')
+      ..writeln('  using address=sc_dt::sc_lv<$addrWidth>;')
       ..writeln(
           '  using storage_type=RohdHclSystemCSparseStorage<$dataWidth>;');
     for (final (ports, direction) in [
@@ -111,7 +119,7 @@ class InferredSramDescription implements ComponentModelDescription {
   static word unknown() { return word(sc_dt::SC_LOGIC_X); }
   static bool inRange(const address& addr) {
     if(!addr.is_01()) return false;
-    sc_dt::sc_biguint<$addressWidth> number(addr);
+    sc_dt::sc_biguint<$addrWidth> number(addr);
     return number < std::uint64_t(${entryCount}ULL);
   }
   bool contains(const address& addr) const {
@@ -133,7 +141,7 @@ class InferredSramDescription implements ComponentModelDescription {
     if(!saved.storage.uncertain.empty())
       throw std::invalid_argument("Invalid SRAM image");
     for(const auto& item:saved.storage.entries) {
-      if(item.first.size()!=$addressWidth ||
+      if(item.first.size()!=$addrWidth ||
           item.first.find_first_not_of("01")!=std::string::npos)
         throw std::invalid_argument("Invalid SRAM image address");
       address addr(item.first.c_str());
@@ -148,7 +156,7 @@ class InferredSramDescription implements ComponentModelDescription {
     if(!saved.storage.uncertain.empty())
       throw std::invalid_argument("Invalid SRAM state");
     std::ostringstream result;
-    result << "RHCL_SRAM_V1 $addressWidth $dataWidth $entryCount "
+    result << "RHCL_SRAM_V1 $addrWidth $dataWidth $entryCount "
            << saved.storage.entries.size() << "\\n"
            << saved.output.to_string() << "\\n";
     for(const auto& entry:saved.storage.entries)
@@ -159,7 +167,7 @@ class InferredSramDescription implements ComponentModelDescription {
     std::istringstream input(text);
     std::string magic, aw, dw, depth, count_text, output_bits, address_bits, data_bits, extra;
     if(!(input >> magic >> aw >> dw >> depth >> count_text) ||
-       magic!="RHCL_SRAM_V1" || aw!="$addressWidth" || dw!="$dataWidth" ||
+       magic!="RHCL_SRAM_V1" || aw!="$addrWidth" || dw!="$dataWidth" ||
        depth!="$entryCount" || count_text.empty() ||
        (count_text.size()>1 && count_text[0]=='0'))
       throw std::invalid_argument("Invalid SRAM state header");
@@ -184,7 +192,7 @@ class InferredSramDescription implements ComponentModelDescription {
     for(int i=0;i<count;++i) {
       if(!(input >> address_bits >> data_bits))
         throw std::invalid_argument("Missing SRAM entry");
-      if(address_bits.size()!=$addressWidth ||
+      if(address_bits.size()!=$addrWidth ||
          address_bits.find_first_not_of("01")!=std::string::npos)
         throw std::invalid_argument("Invalid SRAM address");
       address addr(address_bits.c_str());
@@ -248,10 +256,10 @@ class InferredSramDescription implements ComponentModelDescription {
       resetSeen.write(true);
       output.write(word(0));
     } else if(we==sc_dt::SC_LOGIC_1) {
-      address addr=${vector('wr_addr_0', addressWidth)};
+      address addr=${vector('wr_addr_0', addrWidth)};
       if(inRange(addr)) storage.write(addr.to_string(),${vector('wr_data_0', dataWidth)});
     } else if(re==sc_dt::SC_LOGIC_1) {
-      address addr=${vector('rd_addr_0', addressWidth)};
+      address addr=${vector('rd_addr_0', addrWidth)};
       output.write(inRange(addr) ? storage.read(addr.to_string(),unknown()) : unknown());
     }
   }

@@ -68,6 +68,9 @@ class ReplacementPolicyModelImage {
 /// committed allocations update state at the rising edge, in that order.
 /// State starts unknown and is synchronously cleared by reset, as in RTL.
 ///
+/// SystemVerilog generation emits an equivalent simulation-only behavioral
+/// module, so enclosing designs simulate this model in place of RTL.
+///
 /// When the state and every input are known and masks fit in a native
 /// integer, the policy is evaluated with integer operations, using
 /// [TreePseudoLru] for tree pseudo-LRU. Otherwise it falls back to four-state
@@ -77,7 +80,9 @@ class ReplacementPolicyModel extends ReplacementPolicy
         SystemVerilog
     implements
         ComponentModel,
+        ComponentModelVerilog,
         ComponentModelProvider,
+        ComponentModelVerilogProvider,
         // Preserve compatibility with released model providers.
         // ignore: deprecated_member_use_from_same_package
         BehavioralModelProvider,
@@ -91,6 +96,9 @@ class ReplacementPolicyModel extends ReplacementPolicy
 
   @override
   ComponentModel get componentModel => this;
+
+  @override
+  ComponentModelVerilog get componentModelVerilog => description;
 
   @override
   @Deprecated('Use componentModel instead.')
@@ -504,10 +512,15 @@ class ReplacementPolicyModel extends ReplacementPolicy
       description.generateSystemC(className: className, options: options);
 
   @override
+  String generateModelSystemVerilog({required String moduleName}) =>
+      description.generateModelSystemVerilog(moduleName: moduleName);
+
+  @override
   DefinitionGenerationType get generatedDefinitionType =>
       DefinitionGenerationType.custom;
 
+  /// Emits the behavioral Verilog, so enclosing designs simulate this model.
   @override
-  String? definitionVerilog(String definitionType) => throw UnsupportedError(
-      'Behavioral replacement policies cannot be exported as RTL.');
+  String? definitionVerilog(String definitionType) =>
+      modelVerilogDefinition(this, definitionType);
 }

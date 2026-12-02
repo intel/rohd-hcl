@@ -11,13 +11,15 @@ import 'dart:math';
 
 import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 import 'package:rohd_hcl/src/memory/replacement/replacement_policy_model.dart';
+import 'package:rohd_hcl/src/memory/replacement/replacement_policy_model_verilog.dart';
 
 /// Legacy name for [ReplacementPolicyModelDescription].
 @Deprecated('Use ReplacementPolicyModelDescription instead.')
 typedef BehavioralReplacementDescription = ReplacementPolicyModelDescription;
 
 /// Immutable configuration for a portable replacement policy.
-class ReplacementPolicyModelDescription implements ComponentModelDescription {
+class ReplacementPolicyModelDescription
+    implements ComponentModelDescription, ComponentModelVerilog {
   /// Replacement algorithm.
   final ReplacementPolicyModelKind replacementKind;
 
@@ -92,6 +94,10 @@ class ReplacementPolicyModelDescription implements ComponentModelDescription {
           'allocation_${i}_evict': 1,
         },
       });
+
+  @override
+  String generateModelSystemVerilog({required String moduleName}) =>
+      generateReplacementPolicyModelVerilog(this, moduleName);
 
   /// Generates an independently executable behavioral SystemC policy.
   String generateSystemC({

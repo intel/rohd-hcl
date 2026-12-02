@@ -26,7 +26,7 @@ void main() {
       clk: clk,
       reset: reset,
       readPorts: [read],
-      depth: 4,
+      entryCount: 4,
       initialWords: const [0xa5],
     );
 
@@ -57,7 +57,7 @@ void main() {
       clk: clk,
       reset: reset,
       readPorts: [read],
-      depth: 4,
+      entryCount: 4,
       initialWords: const [0, 0x5a],
       memoryConfiguration:
           const MemoryConfiguration(backing: MemoryBacking.model),
@@ -99,7 +99,7 @@ void main() {
             clk: clk,
             reset: reset,
             readPorts: reads,
-            depth: 3,
+            entryCount: 3,
             initialWords: const [0xa5, 0x5a],
             readLatency: latency,
             memoryConfiguration: MemoryConfiguration(backing: backing),
@@ -187,7 +187,7 @@ void main() {
           clk: derivedClock,
           reset: reset,
           readPorts: [port],
-          depth: 2,
+          entryCount: 2,
           initialWords: const [0xa5, 0x5a],
           memoryConfiguration: MemoryConfiguration(backing: kind),
         );
@@ -215,7 +215,7 @@ void main() {
       clk: Logic(),
       reset: Logic(),
       readPorts: [SynchronousReadDataPortInterface(16, 3)],
-      depth: 8,
+      entryCount: 8,
       initialWords: const [],
       externalDefinitionName: 'target_rom',
       externalParameters: const {'INIT_FILE': '"firmware.hex"'},

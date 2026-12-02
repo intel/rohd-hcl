@@ -57,15 +57,17 @@ class SynchronousAssociativeMemoryModel<KeyType extends Logic>
   SynchronousAssociativeMemoryModel({
     required super.clk,
     required super.reset,
-    required super.updates,
-    required super.lookups,
+    required List<AssociativeUpdatePortInterface> updatePorts,
+    required List<SynchronousAssociativeLookupPortInterface> lookupPorts,
     required super.entryCount,
     required super.contract,
     super.name = 'synchronous_associative_memory_model',
   }) : super(
+          updatePorts: updatePorts,
+          lookupPorts: lookupPorts,
           definitionName: 'SynchronousAssociativeMemoryModel'
-              '_U${updates.length}_Q${lookups.length}_E$entryCount'
-              '_K${lookups.first.keyWidth}_L${contract.lookupLatency}'
+              '_U${updatePorts.length}_Q${lookupPorts.length}_E$entryCount'
+              '_K${lookupPorts.first.keyWidth}_L${contract.lookupLatency}'
               '_W${contract.updateLatency}_${contract.matchSelection.name}'
               '_${contract.duplicateKeyPolicy.name}'
               '_${contract.lookupUpdatePolicy.name}'
@@ -268,14 +270,8 @@ class SynchronousAssociativeMemoryModel<KeyType extends Logic>
   }
 
   @override
-  String? definitionVerilog(String definitionType) {
-    // ROHD also requests definitions under placeholder names, which are not
-    // valid module identifiers, so the header is renamed after generation.
-    const placeholder = 'rohd_hcl_associative_model_definition';
-    return componentModelVerilog
-        .generateModelSystemVerilog(moduleName: placeholder)
-        .replaceFirst('module $placeholder', 'module $definitionType');
-  }
+  String? definitionVerilog(String definitionType) =>
+      modelVerilogDefinition(componentModelVerilog, definitionType);
 }
 
 class _ModuleDescription implements ComponentModelDescription {
@@ -354,8 +350,8 @@ AssociativeMemory _buildBehavioralSynchronous({
   return SynchronousAssociativeMemoryModel(
     clk: clk,
     reset: reset,
-    updates: updatePorts,
-    lookups: lookupPorts.cast(),
+    updatePorts: updatePorts,
+    lookupPorts: lookupPorts.cast(),
     entryCount: request.entryCount,
     contract: contract,
     name: name,

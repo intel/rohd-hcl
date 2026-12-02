@@ -70,11 +70,11 @@ class BankedMemoryLayout {
   }
 
   /// Number of local rows in [bank].
-  int bankDepth(int bank) {
+  int bankEntryCount(int bank) {
     _validateBank(bank);
-    final baseDepth = entryCount ~/ bankCount;
+    final baseEntryCount = entryCount ~/ bankCount;
     final extraBanks = entryCount % bankCount;
-    return baseDepth + (bank < extraBanks ? 1 : 0);
+    return baseEntryCount + (bank < extraBanks ? 1 : 0);
   }
 
   /// Converts one flat [index] into a bank-local coordinate.
@@ -92,8 +92,8 @@ class BankedMemoryLayout {
   /// Converts a [bank] and local [row] back into one flat index.
   int flatIndex({required int bank, required int row}) {
     _validateBank(bank);
-    if (row < 0 || row >= bankDepth(bank)) {
-      throw RangeError.range(row, 0, bankDepth(bank) - 1, 'row');
+    if (row < 0 || row >= bankEntryCount(bank)) {
+      throw RangeError.range(row, 0, bankEntryCount(bank) - 1, 'row');
     }
     return switch (policy) {
       MemoryBankingPolicy.interleaved => row * bankCount + bank,
@@ -103,15 +103,15 @@ class BankedMemoryLayout {
 
   /// Flat indices belonging to [bank], in bank-local row order.
   List<int> indicesInBank(int bank) => [
-        for (var row = 0; row < bankDepth(bank); row++)
+        for (var row = 0; row < bankEntryCount(bank); row++)
           flatIndex(bank: bank, row: row)
       ];
 
   BankedMemoryCoordinate _contiguousCoordinateOf(int index) {
     for (var bank = 0; bank < bankCount; bank++) {
       final base = _contiguousBankBase(bank);
-      final depth = bankDepth(bank);
-      if (index >= base && index < base + depth) {
+      final entryCount = bankEntryCount(bank);
+      if (index >= base && index < base + entryCount) {
         return BankedMemoryCoordinate(bank: bank, row: index - base);
       }
     }
@@ -119,9 +119,9 @@ class BankedMemoryLayout {
   }
 
   int _contiguousBankBase(int bank) {
-    final baseDepth = entryCount ~/ bankCount;
+    final baseEntryCount = entryCount ~/ bankCount;
     final extraBanks = entryCount % bankCount;
-    return bank * baseDepth + (bank < extraBanks ? bank : extraBanks);
+    return bank * baseEntryCount + (bank < extraBanks ? bank : extraBanks);
   }
 
   void _validateBank(int bank) {

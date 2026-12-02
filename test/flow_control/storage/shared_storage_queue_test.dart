@@ -16,6 +16,25 @@ import 'package:test/test.dart';
 
 const _dataWidth = 8;
 
+/// Gates popping from the data queue, which the model backends do not model.
+class _CustomPopQueue extends SharedStorageQueue {
+  _CustomPopQueue({
+    required super.clk,
+    required super.reset,
+    required super.push,
+    required super.pushChannel,
+    required super.pushData,
+    required super.pop,
+    required super.channelEnable,
+    super.entryCount,
+    super.memoryConfiguration,
+  });
+
+  @override
+  Logic get popFromDataQueue => _popFromDataQueue;
+  late final Logic _popFromDataQueue = pop & channelEnable[0];
+}
+
 /// Builds RTL and model queues as children of one parent so every port
 /// crosses a module boundary, and exposes both sets of outputs.
 class _LockstepHarness extends Module {
@@ -23,16 +42,17 @@ class _LockstepHarness extends Module {
   late final SharedStorageQueue model;
   final List<String> compared = [];
 
-  _LockstepHarness(Map<String, Logic> inputs, int numEntries,
+  _LockstepHarness(Map<String, Logic> inputs, int entryCount,
       {SharedStorageOccupancyObserver? occupancyObserver})
       : super(name: 'lockstep_harness') {
     final internal = {
       for (final MapEntry(:key, :value) in inputs.entries)
         key: addInput(key, value, width: value.width),
     };
-    SharedStorageQueue build(SharedStorageQueueImplementation implementation) {
+    SharedStorageQueue build(MemoryBacking backing) {
       // Pop only what is offered, as a ready/valid consumer does.
-      final pop = Logic(name: 'pop_${implementation.name}');
+      final label = backing == MemoryBacking.model ? 'model' : 'rtl';
+      final pop = Logic(name: 'pop_$label');
       final queue = SharedStorageQueue(
         clk: internal['clk']!,
         reset: internal['reset']!,
@@ -41,10 +61,10 @@ class _LockstepHarness extends Module {
         pushData: internal['pushData']!,
         pop: pop,
         channelEnable: internal['channelEnable']!,
-        numEntries: numEntries,
-        implementation: implementation,
+        entryCount: entryCount,
+        memoryConfiguration: MemoryConfiguration(backing: backing),
         occupancyObserver: occupancyObserver,
-        name: 'queue_${implementation.name}',
+        name: 'queue_$label',
       )
         ..full
         ..empty;
@@ -52,8 +72,8 @@ class _LockstepHarness extends Module {
       return queue;
     }
 
-    rtl = build(SharedStorageQueueImplementation.rtl);
-    model = build(SharedStorageQueueImplementation.model);
+    rtl = build(MemoryBacking.flop);
+    model = build(MemoryBacking.model);
     for (final MapEntry(key: name, value: rtlPort) in rtl.outputs.entries) {
       addOutput('rtl_$name', width: rtlPort.width) <= rtlPort;
       addOutput('model_$name', width: rtlPort.width) <= model.output(name);
@@ -84,12 +104,12 @@ Map<String, Logic> _inputs(int numChannels) => {
 /// output after each edge and after each input change.
 Future<Map<String, int>> _runLockstep(
     {required int numChannels,
-    required int numEntries,
+    required int entryCount,
     int cycles = 600,
     int seed = 1}) async {
   final inputs = _inputs(numChannels);
   final clk = inputs['clk']!;
-  final harness = _LockstepHarness(inputs, numEntries);
+  final harness = _LockstepHarness(inputs, entryCount);
   await harness.build();
   final random = Random(seed);
   final rtl = harness.rtl;
@@ -156,7 +176,7 @@ void main() {
     for (final (channels, entries) in [(1, 2), (2, 2), (3, 6), (4, 8)]) {
       test('$channels channels, $entries entries', () async {
         final coverage =
-            await _runLockstep(numChannels: channels, numEntries: entries);
+            await _runLockstep(numChannels: channels, entryCount: entries);
         for (final name in [
           'full',
           'push',
@@ -187,8 +207,9 @@ void main() {
       pushData: inputs['pushData']!,
       pop: pop,
       channelEnable: inputs['channelEnable']!,
-      numEntries: 4,
-      implementation: SharedStorageQueueImplementation.model,
+      entryCount: 4,
+      memoryConfiguration:
+          const MemoryConfiguration(backing: MemoryBacking.model),
     );
     await queue.build();
     for (final signal in [
@@ -243,7 +264,7 @@ void main() {
     expect(names.first, endsWith('ch0_tracking'));
   });
 
-  test('model-backed memory scope builds model register files', () async {
+  test('structural control can keep model-backed register files', () async {
     final inputs = _inputs(4);
     final queue = MemoryConfigurationScope.run(
         const MemoryConfiguration(backing: MemoryBacking.model),
@@ -255,7 +276,8 @@ void main() {
               pushData: inputs['pushData']!,
               pop: inputs['popReady']!,
               channelEnable: inputs['channelEnable']!,
-              numEntries: 4,
+              entryCount: 4,
+              behavioralControl: false,
             ));
     await queue.build();
     Iterable<Module> descendants(Module module) sync* {
@@ -269,9 +291,8 @@ void main() {
     expect(descendants(queue).whereType<MemoryModel>(), hasLength(3));
   });
 
-  test('only the RTL queue generates SystemVerilog', () async {
-    Future<SharedStorageQueue> build(
-        SharedStorageQueueImplementation implementation) async {
+  test('the model queue generates behavioral SystemVerilog', () async {
+    Future<SharedStorageQueue> build(MemoryBacking backing) async {
       final inputs = _inputs(4);
       final queue = SharedStorageQueue(
         clk: inputs['clk']!,
@@ -281,26 +302,77 @@ void main() {
         pushData: inputs['pushData']!,
         pop: inputs['popReady']!,
         channelEnable: inputs['channelEnable']!,
-        numEntries: 4,
-        implementation: implementation,
+        entryCount: 4,
+        memoryConfiguration: MemoryConfiguration(backing: backing),
       );
       await queue.build();
       return queue;
     }
 
-    final rtl = await build(SharedStorageQueueImplementation.rtl);
-    expect(
-        SynthBuilder(rtl, SystemVerilogSynthesizer())
+    String verilog(Module module) =>
+        SynthBuilder(module, SystemVerilogSynthesizer())
             .getSynthFileContents()
             .map((file) => file.contents)
-            .join(),
-        contains('module SharedStorageQueue'));
-    final model = await build(SharedStorageQueueImplementation.model);
-    expect(() => SynthBuilder(model, SystemVerilogSynthesizer()),
-        throwsUnsupportedError);
+            .join();
+
+    final rtl = await build(MemoryBacking.flop);
+    expect(rtl.componentModel, isNull);
+    expect(rtl.componentModelVerilog, isNull);
+    expect(verilog(rtl), contains('available_indices_fifo'));
+    final model = await build(MemoryBacking.model);
+    final generated = verilog(model);
+    expect(generated, contains('module SharedStorageQueue'));
+    expect(generated, contains('known_state'));
+    expect(generated, isNot(contains('available_indices_fifo')));
   });
 
-  test('implementation scope selects the model', () {
+  test('model descriptions match the queue ports', () {
+    for (final (channels, exposeFlags) in [(1, false), (3, true), (4, true)]) {
+      final inputs = _inputs(channels);
+      final queue = SharedStorageQueue(
+        clk: inputs['clk']!,
+        reset: inputs['reset']!,
+        push: inputs['push']!,
+        pushChannel: inputs['pushChannel']!,
+        pushData: inputs['pushData']!,
+        pop: inputs['popReady']!,
+        channelEnable: inputs['channelEnable']!,
+        entryCount: 6,
+        memoryConfiguration:
+            const MemoryConfiguration(backing: MemoryBacking.model),
+      );
+      if (exposeFlags) {
+        queue
+          ..full
+          ..empty;
+      }
+      Map<String, int> widths(Map<String, Logic> ports) =>
+          {for (final port in ports.entries) port.key: port.value.width};
+      final description = queue.componentModel!.description;
+      expect(description.inputPorts, widths(queue.inputs));
+      expect(description.outputPorts, widths(queue.outputs));
+    }
+  });
+
+  test('model backends reject customized queues', () {
+    final inputs = _inputs(2);
+    final queue = _CustomPopQueue(
+      clk: inputs['clk']!,
+      reset: inputs['reset']!,
+      push: inputs['push']!,
+      pushChannel: inputs['pushChannel']!,
+      pushData: inputs['pushData']!,
+      pop: inputs['popReady']!,
+      channelEnable: inputs['channelEnable']!,
+      entryCount: 4,
+      memoryConfiguration:
+          const MemoryConfiguration(backing: MemoryBacking.model),
+    );
+    expect(() => queue.componentModel, throwsUnsupportedError);
+    expect(() => queue.componentModelVerilog, throwsUnsupportedError);
+  });
+
+  test('memory configuration scope selects the model', () {
     SharedStorageQueue build() {
       final inputs = _inputs(4);
       return SharedStorageQueue(
@@ -311,16 +383,16 @@ void main() {
         pushData: inputs['pushData']!,
         pop: inputs['popReady']!,
         channelEnable: inputs['channelEnable']!,
-        numEntries: 4,
+        entryCount: 4,
       );
     }
 
-    expect(build().implementation, SharedStorageQueueImplementation.rtl);
+    expect(build().isModel, isFalse);
     expect(
-        SharedStorageQueueImplementationScope.run(
-                SharedStorageQueueImplementation.model, build)
-            .implementation,
-        SharedStorageQueueImplementation.model);
+        MemoryConfigurationScope.run(
+                const MemoryConfiguration(backing: MemoryBacking.model), build)
+            .isModel,
+        isTrue);
   });
 
   test('rejects queues with fewer than two entries', () {
@@ -334,7 +406,7 @@ void main() {
               pushData: inputs['pushData']!,
               pop: inputs['popReady']!,
               channelEnable: inputs['channelEnable']!,
-              numEntries: 1,
+              entryCount: 1,
             ),
         throwsArgumentError);
   });

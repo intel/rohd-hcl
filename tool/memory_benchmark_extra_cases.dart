@@ -147,7 +147,7 @@ class _CacheBenchmarkCase extends MemoryBenchmarkCase {
     final ports = [
       for (var p = 0; p < 2; p++)
         CacheTransactionPort<Logic, Logic, Logic, Logic>(
-          addressWidth: addressWidth,
+          addrWidth: addressWidth,
           tokenWidth: 4,
           operationWidth: 3,
           dataSchema: Logic(width: 32),
@@ -174,7 +174,7 @@ class _CacheBenchmarkCase extends MemoryBenchmarkCase {
       maxOutstanding: 8,
       operationsPerCycle: 2,
       backingStore: CacheModelBackingStore(
-          addressWidth: addressWidth, dataWidth: 32, metadataWidth: 2),
+          addrWidth: addressWidth, dataWidth: 32, metadataWidth: 2),
     );
     if (software) {
       modelCandidate = cache;

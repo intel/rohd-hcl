@@ -36,7 +36,7 @@ class _MultiPortDevice extends MiterDevice {
       reset: reset,
       writePorts: writes,
       readPorts: reads,
-      depth: 4,
+      entryCount: 4,
       conflictPolicy: SynchronousMemoryBankConflictPolicy.lowestPortWins,
       storageImplementation: model ? registerFileModelFunctor : null,
     );
@@ -63,7 +63,7 @@ class _DualPortDevice extends MiterDevice {
       clk: clk,
       reset: reset,
       ports: ports,
-      depth: 3,
+      entryCount: 3,
       readLatency: 2,
       writeConflictPolicy: TrueDualPortWriteConflictPolicy.port1Wins,
       storageImplementation: model ? registerFileModelFunctor : null,
@@ -93,7 +93,7 @@ class _BankedDevice extends MiterDevice {
       reset,
       [write],
       reads,
-      depth: 8,
+      entryCount: 8,
       bankCount: 2,
       bankConflictPolicy: SynchronousMemoryBankConflictPolicy.lowestPortWins,
       memoryFunctor: model
@@ -123,7 +123,7 @@ class _RomDevice extends MiterDevice {
       clk: clk,
       reset: reset,
       readPorts: reads,
-      depth: 5,
+      entryCount: 5,
       initialWords: const [0x11, 0xa5, 0x5a, 0xff],
       readLatency: 2,
       memoryConfiguration: model
@@ -155,7 +155,7 @@ class _HeadMetadataDevice extends MiterDevice {
 class _SidecarDevice extends MiterDevice {
   _SidecarDevice() : super('sidecar_miter') {
     final layout = SetAssociativeCacheLayout(
-        addressWidth: 4, setCount: 2, wayCount: 2, lineWidth: 8);
+        addrWidth: 4, setCount: 2, wayCount: 2, lineWidth: 8);
     final update = SetAssociativeCacheUpdate<Logic>(layout, Logic(width: 8))
       ..gets(stimulate('update',
           SetAssociativeCacheUpdate<Logic>(layout, Logic(width: 8)).width));

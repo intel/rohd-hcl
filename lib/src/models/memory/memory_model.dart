@@ -23,10 +23,29 @@ enum MemoryModelResetPolicy {
   retain,
 }
 
+int _requireEntryCount(int? entryCount, int? numEntries) {
+  if ((entryCount == null) == (numEntries == null)) {
+    throw ArgumentError('Specify exactly one of entryCount and numEntries.');
+  }
+  return entryCount ?? numEntries!;
+}
+
+int _resolveEntryCount(int? entryCount, int? numEntries) {
+  if (entryCount != null && numEntries != null) {
+    throw ArgumentError('Specify entryCount or its deprecated former name '
+        'numEntries, not both.');
+  }
+  return entryCount ?? numEntries ?? 8;
+}
+
 /// Static configuration for a behavioral model of a [RegisterFile].
 class RegisterFileModelConfiguration {
   /// Number of implemented entries.
-  final int numEntries;
+  final int entryCount;
+
+  /// Former name of [entryCount].
+  @Deprecated('Use entryCount instead.')
+  int get numEntries => entryCount;
 
   /// Reset values in entry order.
   final List<LogicValue> resetValues;
@@ -43,19 +62,23 @@ class RegisterFileModelConfiguration {
   final List<LogicValue>? initialValues;
 
   /// Creates a configuration with one reset value per entry.
+  ///
+  /// `numEntries` is the deprecated former name of [entryCount].
   RegisterFileModelConfiguration({
-    required this.numEntries,
     required Iterable<LogicValue> resetValues,
+    int? entryCount,
     this.readUnderWrite = RegisterFileReadUnderWrite.readFirst,
     Iterable<LogicValue>? initialValues,
-  })  : resetValues = List.unmodifiable(resetValues),
+    @Deprecated('Use entryCount instead.') int? numEntries,
+  })  : entryCount = _requireEntryCount(entryCount, numEntries),
+        resetValues = List.unmodifiable(resetValues),
         initialValues =
             initialValues == null ? null : List.unmodifiable(initialValues) {
-    if (numEntries < 1 || this.resetValues.length != numEntries) {
+    if (this.entryCount < 1 || this.resetValues.length != this.entryCount) {
       throw ArgumentError('Register-file reset values must match its size.');
     }
     if (this.initialValues != null &&
-        this.initialValues!.length != numEntries) {
+        this.initialValues!.length != this.entryCount) {
       throw ArgumentError('Register-file initial values must match its size.');
     }
   }
@@ -244,8 +267,9 @@ class MemoryModel<T extends Logic> extends Memory<T>
   /// Whether clocked reads sample storage before writes on the same edge.
   final bool readBeforeWrites;
 
-  /// Finite synchronous-memory depth, or null for general memory semantics.
-  final int? synchronousDepth;
+  /// Finite synchronous-memory entry count, or null for general memory
+  /// semantics.
+  final int? synchronousEntryCount;
 
   late LogicValue _synchronousDefault =
       LogicValue.filled(dataWidth, LogicValue.z);
@@ -268,12 +292,12 @@ class MemoryModel<T extends Logic> extends Memory<T>
 
   @override
   late final MemoryModelDescription description = MemoryModelDescription(
-      addressWidth: addrWidth,
+      addrWidth: addrWidth,
       dataWidth: dataWidth,
       readLatency: readLatency,
       asyncReset: asyncReset,
       readBeforeWrites: readBeforeWrites,
-      synchronousDepth: synchronousDepth,
+      synchronousEntryCount: synchronousEntryCount,
       registerFile: registerFile,
       resetPolicy: resetPolicy,
       invalidWritePolicy: invalidWritePolicy,
@@ -305,7 +329,7 @@ class MemoryModel<T extends Logic> extends Memory<T>
 
   @override
   ComponentModelVerilog? get componentModelVerilog =>
-      registerFile != null || synchronousDepth != null
+      registerFile != null || synchronousEntryCount != null
           ? MemoryModelVerilog(description)
           : null;
 
@@ -314,15 +338,7 @@ class MemoryModel<T extends Logic> extends Memory<T>
   @override
   String? definitionVerilog(String definitionType) {
     final model = componentModelVerilog;
-    if (model == null) {
-      return null;
-    }
-    // ROHD also requests definitions under placeholder names, which are not
-    // valid module identifiers, so the header is renamed after generation.
-    const placeholder = 'rohd_hcl_memory_model_definition';
-    return model
-        .generateModelSystemVerilog(moduleName: placeholder)
-        .replaceFirst('module $placeholder', 'module $definitionType');
+    return model == null ? null : modelVerilogDefinition(model, definitionType);
   }
 
   @override
@@ -372,7 +388,7 @@ class MemoryModel<T extends Logic> extends Memory<T>
     this.asyncReset = true,
     this.synchronousReadValidity = false,
     this.readBeforeWrites = false,
-    this.synchronousDepth,
+    this.synchronousEntryCount,
     MemoryStorage? storage,
     this.resetPolicy = MemoryModelResetPolicy.clear,
     MemoryStorageInvalidWritePolicy? invalidWritePolicy,
@@ -387,9 +403,9 @@ class MemoryModel<T extends Logic> extends Memory<T>
             definitionName: definitionName ??
                 'MemoryModel_W${writePorts.length}_R${readPorts.length}'
                     '${readBeforeWrites ? '_readFirst' : ''}') {
-    if (synchronousDepth != null &&
-        (synchronousDepth! < 1 ||
-            BigInt.from(synchronousDepth!) > (BigInt.one << addrWidth) ||
+    if (synchronousEntryCount != null &&
+        (synchronousEntryCount! < 1 ||
+            BigInt.from(synchronousEntryCount!) > (BigInt.one << addrWidth) ||
             readLatency < 1 ||
             asyncReset ||
             !synchronousReadValidity ||
@@ -422,20 +438,20 @@ class MemoryModel<T extends Logic> extends Memory<T>
     }
     if (registerFileResetSignals != null &&
         (registerFile == null ||
-            registerFileResetSignals.length != registerFile!.numEntries ||
+            registerFileResetSignals.length != registerFile!.entryCount ||
             registerFileResetSignals.any(
                 (signal) => signal != null && signal.width != dataWidth))) {
       throw ArgumentError('Register-file reset signals must match its size '
           'and data width.');
     }
     _registerFileResetSignals = [
-      for (var index = 0; index < (registerFile?.numEntries ?? 0); index++)
+      for (var index = 0; index < (registerFile?.entryCount ?? 0); index++)
         if (registerFileResetSignals?[index] case final Logic signal)
           addTypedInput('resetValue_$index', signal)
         else
           null,
     ];
-    this.storage = synchronousDepth != null
+    this.storage = synchronousEntryCount != null
         ? SparseMemoryStorage(
             addrWidth: addrWidth,
             dataWidth: dataWidth,
@@ -485,7 +501,8 @@ class MemoryModel<T extends Logic> extends Memory<T>
     Logic reset,
     List<DataPortInterface<T>> writePorts,
     List<DataPortInterface<T>> readPorts, {
-    int numEntries = 8,
+    int? entryCount,
+    @Deprecated('Use entryCount instead.') int? numEntries,
     List<LogicValue>? resetValues,
     List<Logic?>? resetValueSignals,
     RegisterFileReadUnderWrite readUnderWrite =
@@ -507,12 +524,12 @@ class MemoryModel<T extends Logic> extends Memory<T>
           resetPolicy: resetPolicy,
           invalidWritePolicy: invalidWritePolicy,
           registerFile: RegisterFileModelConfiguration(
-            numEntries: numEntries,
+            entryCount: _resolveEntryCount(entryCount, numEntries),
             readUnderWrite: readUnderWrite,
             initialValues: initialValues,
             resetValues: resetValues ??
                 List.filled(
-                    numEntries,
+                    _resolveEntryCount(entryCount, numEntries),
                     LogicValue.filled(
                         writePorts.isNotEmpty
                             ? writePorts.first.dataWidth
@@ -554,7 +571,7 @@ class MemoryModel<T extends Logic> extends Memory<T>
         if (sample(reset) == LogicValue.one) {
           if (resetPolicy == MemoryModelResetPolicy.clear) {
             storage.reset();
-            for (var index = 0; index < config.numEntries; index++) {
+            for (var index = 0; index < config.entryCount; index++) {
               if (BigInt.from(index) < BigInt.one << addrWidth) {
                 final dynamicReset = _registerFileResetSignals[index];
                 storage.setData(
@@ -566,7 +583,7 @@ class MemoryModel<T extends Logic> extends Memory<T>
             }
           }
         } else if (sample(reset) != LogicValue.zero) {
-          for (var index = 0; index < config.numEntries; index++) {
+          for (var index = 0; index < config.entryCount; index++) {
             if (BigInt.from(index) < BigInt.one << addrWidth) {
               storage.setData(LogicValue.ofInt(index, addrWidth),
                   LogicValue.filled(dataWidth, LogicValue.x));
@@ -575,7 +592,7 @@ class MemoryModel<T extends Logic> extends Memory<T>
         } else if (invalidWritePolicy !=
             MemoryStorageInvalidWritePolicy.setAffectedBitsToX) {
           final oldValues = [
-            for (var index = 0; index < config.numEntries; index++)
+            for (var index = 0; index < config.entryCount; index++)
               storage.getData(LogicValue.ofInt(index, addrWidth)) ??
                   LogicValue.filled(dataWidth, LogicValue.z),
           ];
@@ -601,7 +618,7 @@ class MemoryModel<T extends Logic> extends Memory<T>
               }
               continue;
             }
-            if (pattern.toBigInt() >= BigInt.from(config.numEntries)) {
+            if (pattern.toBigInt() >= BigInt.from(config.entryCount)) {
               continue;
             }
             final index = pattern.toBigInt().toInt();
@@ -631,7 +648,7 @@ class MemoryModel<T extends Logic> extends Memory<T>
               continue;
             }
             final address = sample(port.addr);
-            if (address.toBigInt() >= BigInt.from(config.numEntries)) {
+            if (address.toBigInt() >= BigInt.from(config.entryCount)) {
               continue;
             }
             final mask =
@@ -657,7 +674,7 @@ class MemoryModel<T extends Logic> extends Memory<T>
             storage.setData(address, result);
           }
         } else {
-          for (var index = 0; index < config.numEntries; index++) {
+          for (var index = 0; index < config.entryCount; index++) {
             if (BigInt.from(index) >= BigInt.one << addrWidth) {
               continue;
             }
@@ -731,12 +748,12 @@ class MemoryModel<T extends Logic> extends Memory<T>
     final address = port.addr.value;
     var stored = LogicValue.filled(dataWidth, LogicValue.zero);
     if (address.isValid) {
-      if (address.toBigInt() < BigInt.from(registerFile!.numEntries)) {
+      if (address.toBigInt() < BigInt.from(registerFile!.entryCount)) {
         stored = storage.getData(address) ??
             LogicValue.filled(dataWidth, LogicValue.z);
       }
     } else {
-      for (var index = registerFile!.numEntries - 1; index >= 0; index--) {
+      for (var index = registerFile!.entryCount - 1; index >= 0; index--) {
         if (BigInt.from(index) >= BigInt.one << addrWidth) {
           continue;
         }
@@ -751,9 +768,9 @@ class MemoryModel<T extends Logic> extends Memory<T>
     var result = stored;
     if (registerFile!.readUnderWrite == RegisterFileReadUnderWrite.writeFirst) {
       final inRange =
-          BigInt.from(registerFile!.numEntries) >= (BigInt.one << addrWidth)
+          BigInt.from(registerFile!.entryCount) >= (BigInt.one << addrWidth)
               ? LogicValue.one
-              : address < LogicValue.ofInt(registerFile!.numEntries, addrWidth);
+              : address < LogicValue.ofInt(registerFile!.entryCount, addrWidth);
       for (final write in wrPorts) {
         final writeEnable = write.en.value;
         final writeAddress = write.addr.value;
@@ -796,7 +813,7 @@ class MemoryModel<T extends Logic> extends Memory<T>
   }
 
   void _buildLogic() {
-    if (synchronousDepth != null) {
+    if (synchronousEntryCount != null) {
       _buildSynchronousLogic();
       return;
     }
@@ -1142,7 +1159,7 @@ class MemoryModel<T extends Logic> extends Memory<T>
     if (enable != LogicValue.one || !address.isValid) {
       return LogicValue.filled(dataWidth, LogicValue.x);
     }
-    return address.toBigInt() >= BigInt.from(synchronousDepth!)
+    return address.toBigInt() >= BigInt.from(synchronousEntryCount!)
         ? LogicValue.filled(dataWidth, LogicValue.zero)
         : storage.readData(address);
   }
@@ -1181,14 +1198,14 @@ class MemoryModel<T extends Logic> extends Memory<T>
     for (final (index, port) in wrPorts.indexed) {
       final address = sample(port.addr);
       if (address.isValid &&
-          address.toBigInt() < BigInt.from(synchronousDepth!)) {
+          address.toBigInt() < BigInt.from(synchronousEntryCount!)) {
         oldValues.putIfAbsent(address, () => storage.readData(address));
       }
       if (histories.isNotEmpty) {
         for (final write in histories[index]) {
           final address = write.address;
           if (address.isValid &&
-              address.toBigInt() < BigInt.from(synchronousDepth!)) {
+              address.toBigInt() < BigInt.from(synchronousEntryCount!)) {
             oldValues.putIfAbsent(address, () => storage.readData(address));
           }
         }
@@ -1211,18 +1228,18 @@ class MemoryModel<T extends Logic> extends Memory<T>
         final candidates = {
           for (final write in history)
             if (write.address.isValid &&
-                write.address.toBigInt() < BigInt.from(synchronousDepth!))
+                write.address.toBigInt() < BigInt.from(synchronousEntryCount!))
               write.address
         };
         final before = {
           for (final address in candidates) address: storage.readData(address)
         };
         var sentinel = 0;
-        while (sentinel < synchronousDepth! &&
+        while (sentinel < synchronousEntryCount! &&
             candidates.contains(LogicValue.ofInt(sentinel, addrWidth))) {
           sentinel++;
         }
-        final affectsOtherWords = sentinel < synchronousDepth! &&
+        final affectsOtherWords = sentinel < synchronousEntryCount! &&
             _synchronousWriteSelection(
                     history, LogicValue.ofInt(sentinel, addrWidth)) !=
                 LogicValue.zero;
@@ -1288,7 +1305,7 @@ class MemoryModel<T extends Logic> extends Memory<T>
         }
         continue;
       }
-      if (address.toBigInt() >= BigInt.from(synchronousDepth!)) {
+      if (address.toBigInt() >= BigInt.from(synchronousEntryCount!)) {
         continue;
       }
       if (invalidWritePolicy !=
@@ -1368,7 +1385,7 @@ class MemoryModel<T extends Logic> extends Memory<T>
 
   List<String> get _portShapes => [
         'readBeforeWrites:$readBeforeWrites',
-        'synchronousDepth:$synchronousDepth',
+        'synchronousEntryCount:$synchronousEntryCount',
         for (final port in rdPorts) 'r:${payloadShapeIdentity(port.data)}',
         for (final port in wrPorts) _writePortShape(port),
         for (final signal in _registerFileResetSignals)
@@ -1401,10 +1418,12 @@ class MemoryModel<T extends Logic> extends Memory<T>
         readOutputs: [for (final port in rdPorts) _rawValue(port.data)],
         pending: _pendingReads,
         synchronousDefault:
-            synchronousDepth == null ? null : _synchronousDefault,
-        synchronousData: synchronousDepth == null ? [] : _synchronousData,
-        synchronousValid: synchronousDepth == null ? [] : _synchronousValid,
-        synchronousPending: synchronousDepth == null ? [] : _synchronousPending,
+            synchronousEntryCount == null ? null : _synchronousDefault,
+        synchronousData: synchronousEntryCount == null ? [] : _synchronousData,
+        synchronousValid:
+            synchronousEntryCount == null ? [] : _synchronousValid,
+        synchronousPending:
+            synchronousEntryCount == null ? [] : _synchronousPending,
       );
 
   /// Replaces the storage of a zero-latency register-file model.
@@ -1418,7 +1437,7 @@ class MemoryModel<T extends Logic> extends Memory<T>
     }
     if (image.uncertainWrites.isNotEmpty ||
         image.entries.keys
-            .any((address) => address >= BigInt.from(config.numEntries))) {
+            .any((address) => address >= BigInt.from(config.entryCount))) {
       throw ArgumentError('Invalid register-file storage image.');
     }
     MemoryStorageState(storage, preserveHighImpedance: true)
@@ -1443,9 +1462,9 @@ class MemoryModel<T extends Logic> extends Memory<T>
     }
     MemoryStorageState(storage,
             preserveHighImpedance:
-                registerFile != null || synchronousDepth != null)
+                registerFile != null || synchronousEntryCount != null)
         .load(image.storage, replace: true);
-    if (synchronousDepth != null) {
+    if (synchronousEntryCount != null) {
       _synchronousDefault = image._synchronousDefault!;
       for (var i = 0; i < rdPorts.length; i++) {
         _synchronousData[i].setAll(0, image._synchronousData[i]);
@@ -1477,11 +1496,11 @@ class MemoryModel<T extends Logic> extends Memory<T>
     if (current == null || other == null) {
       return current == other;
     }
-    if (current.numEntries != other.numEntries ||
+    if (current.entryCount != other.entryCount ||
         current.readUnderWrite != other.readUnderWrite) {
       return false;
     }
-    for (var i = 0; i < current.numEntries; i++) {
+    for (var i = 0; i < current.entryCount; i++) {
       if (current.resetValues[i] != other.resetValues[i]) {
         return false;
       }
@@ -1491,7 +1510,7 @@ class MemoryModel<T extends Logic> extends Memory<T>
     if (initial == null || otherInitial == null) {
       return initial == otherInitial;
     }
-    for (var i = 0; i < current.numEntries; i++) {
+    for (var i = 0; i < current.entryCount; i++) {
       if (initial[i] != otherInitial[i]) {
         return false;
       }
@@ -1564,7 +1583,7 @@ Memory _buildRegisterFileModel({
     reset,
     writePorts,
     readPorts,
-    numEntries: entryCount,
+    entryCount: entryCount,
     resetValues: resetValues,
     resetValueSignals:
         resetSignals.any((value) => value != null) ? resetSignals : null,
@@ -1598,7 +1617,7 @@ void synchronousMemoryModelBuilder({
   required Logic reset,
   required List<DataPortInterface> writePorts,
   required List<SynchronousReadDataPortInterface> readPorts,
-  required int depth,
+  required int entryCount,
   required int readLatency,
   required int writeLatency,
   required SynchronousRamReadUnderWrite readUnderWrite,
@@ -1625,7 +1644,7 @@ void synchronousMemoryModelBuilder({
     reset,
     writePorts,
     readPorts,
-    synchronousDepth: depth,
+    synchronousEntryCount: entryCount,
     readLatency: readLatency,
     asyncReset: false,
     synchronousReadValidity: true,

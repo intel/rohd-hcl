@@ -20,7 +20,7 @@ Future<void> _compare(
     {required int setCount, required int wayCount, required int seed}) async {
   final random = Random(seed);
   final layout = SetAssociativeCacheLayout(
-    addressWidth: max(1, setCount.log2Ceil) + 2,
+    addrWidth: max(1, setCount.log2Ceil) + 2,
     setCount: setCount,
     wayCount: wayCount,
     lineWidth: 8,

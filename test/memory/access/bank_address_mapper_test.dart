@@ -28,7 +28,7 @@ void main() {
         'every $addressWidth-bit address maps to the same coordinates as the '
         'topology for $bankCount banks', () async {
       final mapper = BankAddressMapper(Logic(width: addressWidth),
-          bankCount: bankCount, depth: depth);
+          bankCount: bankCount, entryCount: depth);
       await mapper.build();
       final topology = SynchronousMemoryBankTopology(
           bankCount: bankCount, mapping: SynchronousMemoryBankMapping.modulo);
@@ -50,7 +50,8 @@ void main() {
   test('rejects non-positive bank counts and depths', () {
     expect(() => BankAddressMapper(Logic(width: 3), bankCount: 0),
         throwsArgumentError);
-    expect(() => BankAddressMapper(Logic(width: 3), bankCount: 2, depth: 0),
+    expect(
+        () => BankAddressMapper(Logic(width: 3), bankCount: 2, entryCount: 0),
         throwsArgumentError);
   });
 }

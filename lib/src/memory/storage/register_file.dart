@@ -92,7 +92,7 @@ class RegisterFileRequest {
   final int dataWidth;
 
   /// Width of each entry address.
-  final int addressWidth;
+  final int addrWidth;
 
   /// Number of independent combinational read ports.
   final int readPortCount;
@@ -117,7 +117,7 @@ class RegisterFileRequest {
     required this.readUnderWrite,
     required this.writeConflictResolution,
   })  : dataWidth = _firstRegisterFilePort(writePorts, readPorts).dataWidth,
-        addressWidth = _firstRegisterFilePort(writePorts, readPorts).addrWidth,
+        addrWidth = _firstRegisterFilePort(writePorts, readPorts).addrWidth,
         readPortCount = readPorts.length,
         writePortCount = writePorts.length,
         usesMaskedWrites = writePorts.any(
@@ -127,11 +127,11 @@ class RegisterFileRequest {
       throw ArgumentError.value(entryCount, 'entryCount', 'Must be positive.');
     }
     if ([...writePorts, ...readPorts].any(
-      (port) => port.dataWidth != dataWidth || port.addrWidth != addressWidth,
+      (port) => port.dataWidth != dataWidth || port.addrWidth != addrWidth,
     )) {
       throw ArgumentError('All register-file ports must have matching widths.');
     }
-    if (entryCount > (1 << addressWidth)) {
+    if (entryCount > (1 << addrWidth)) {
       throw ArgumentError('The address width cannot represent every entry.');
     }
   }
@@ -246,7 +246,7 @@ class RegisterFileFunctor {
         memory.numReads != request.readPortCount ||
         memory.numWrites != request.writePortCount ||
         memory.dataWidth != request.dataWidth ||
-        memory.addrWidth != request.addressWidth) {
+        memory.addrWidth != request.addrWidth) {
       throw StateError(
         '$identity returned a module that violates its request '
         'or declared capabilities.',
@@ -276,7 +276,7 @@ Memory _buildFlopRegisterFile({
       reset,
       writePorts,
       readPorts,
-      numEntries: entryCount,
+      entryCount: entryCount,
       readUnderWrite: readUnderWrite,
       resetValue: resetValue,
       name: name,
@@ -302,6 +302,14 @@ String _registerFileDefinitionName(
       'E$entryCount$policySuffix';
 }
 
+int _resolveEntryCount(int? entryCount, int? numEntries) {
+  if (entryCount != null && numEntries != null) {
+    throw ArgumentError('Specify entryCount or its deprecated former name '
+        'numEntries, not both.');
+  }
+  return entryCount ?? numEntries ?? 8;
+}
+
 /// A flop-based [Memory].
 class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
     with ResettableEntries {
@@ -309,7 +317,11 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
   LogicType rdData(int index) => reads[index].data;
 
   /// The number of entries in the RF.
-  final int numEntries;
+  final int entryCount;
+
+  /// Former name of [entryCount].
+  @Deprecated('Use entryCount instead.')
+  int get numEntries => entryCount;
 
   /// Same-address combinational read/write collision behavior.
   final RegisterFileReadUnderWrite readUnderWrite;
@@ -323,30 +335,33 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
   /// `readPorts`.
   ///
   /// The [resetValue] follows the semantics of [ResettableEntries].
+  /// [entryCount] defaults to 8; `numEntries` is its deprecated former name.
   RegisterFile(
     super.clk,
     super.reset,
     super.writePorts,
     super.readPorts, {
-    this.numEntries = 8,
+    int? entryCount,
+    @Deprecated('Use entryCount instead.') int? numEntries,
     super.name = 'rf',
     super.reserveName,
     super.reserveDefinitionName,
     String? definitionName,
     this.readUnderWrite = RegisterFileReadUnderWrite.readFirst,
     dynamic resetValue,
-  }) : super(
+  })  : entryCount = _resolveEntryCount(entryCount, numEntries),
+        super(
           definitionName: definitionName ??
               _registerFileDefinitionName(
                 writePorts.length,
                 readPorts.length,
-                numEntries,
+                _resolveEntryCount(entryCount, numEntries),
                 readUnderWrite,
               ),
         ) {
     _resetValues = makeResetValues(
       resetValue,
-      numEntries: numEntries,
+      entryCount: this.entryCount,
       entryWidth: dataWidth,
     );
     _buildLogic();
@@ -354,7 +369,7 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
 
   int _indexForAddress(LogicValue addr) {
     final index = addr.toBigInt();
-    if (index >= BigInt.from(numEntries)) {
+    if (index >= BigInt.from(entryCount)) {
       throw RangeError('Address $index is outside register-file geometry.');
     }
     return index.toInt();
@@ -393,7 +408,7 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
     // create local storage bank
     final prototype = (wrPorts.isNotEmpty ? wrPorts.first : rdPorts.first).data;
     _storageBank = TypedLogicArray<LogicType, LogicValue>(
-        [numEntries], prototype.cloneTyped,
+        [entryCount], prototype.cloneTyped,
         name: 'storageBank');
 
     final unknown = Logic(width: dataWidth)
@@ -407,7 +422,7 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
                   .mapIndexed((i, e) => e < _resetValues[i]),
             ]),
             CaseItem(Const(0), [
-              for (var entry = 0; entry < numEntries; entry++)
+              for (var entry = 0; entry < entryCount; entry++)
                 ...wrPorts.map((wrPort) {
                   final stored = _storageBank.at([entry]).packed;
                   return Case(
@@ -438,7 +453,7 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
     for (var readIndex = 0; readIndex < rdPorts.length; readIndex++) {
       final rdPort = rdPorts[readIndex];
       Logic storedValue = Const(0, width: dataWidth);
-      for (var entry = numEntries - 1; entry >= 0; entry--) {
+      for (var entry = entryCount - 1; entry >= 0; entry--) {
         storedValue = mux(
           storedIndexMatches(rdPort.addr, entry),
           _storageBank.at([entry]).packed,
@@ -447,9 +462,9 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
       }
       var readValue = storedValue;
       if (readUnderWrite == RegisterFileReadUnderWrite.writeFirst) {
-        final readAddressInRange = numEntries == (1 << addrWidth)
+        final readAddressInRange = entryCount == (1 << addrWidth)
             ? Const(1)
-            : rdPort.addr.lt(Const(numEntries, width: addrWidth));
+            : rdPort.addr.lt(Const(entryCount, width: addrWidth));
         for (var writeIndex = 0; writeIndex < wrPorts.length; writeIndex++) {
           final wrPort = wrPorts[writeIndex];
           final writeValue =

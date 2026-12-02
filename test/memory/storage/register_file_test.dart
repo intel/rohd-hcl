@@ -26,7 +26,7 @@ class _ReadHarness extends Module {
       addInput('reset', Logic()),
       [write],
       [read],
-      numEntries: 3,
+      entryCount: 3,
       resetValue: [0xaa, 0xa0, 0x0f],
       readUnderWrite: policy,
     );
@@ -90,7 +90,7 @@ void main() {
         Logic(),
         [DataPortInterface(width, 2)],
         [DataPortInterface(width, 2)],
-        numEntries: entries,
+        entryCount: entries,
       );
       await rf.build();
       final sv = rf.dumpSystemVerilog();

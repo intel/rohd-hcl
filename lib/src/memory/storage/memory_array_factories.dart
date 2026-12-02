@@ -32,7 +32,7 @@ MemoryArrayFunctor<T> registerFileArray<T extends Logic>() =>
         required name,
       }) =>
           RegisterFile<T>(clk, reset, writePorts, readPorts,
-              numEntries: entryCount, name: name),
+              entryCount: entryCount, name: name),
     );
 
 /// Creates the behavioral equivalent of [registerFileArray].
@@ -55,7 +55,7 @@ MemoryArrayFunctor<T> registerFileModelArray<T extends Logic>() =>
         required name,
       }) =>
           MemoryModel<T>.registerFile(clk, reset, writePorts, readPorts,
-              numEntries: entryCount, name: name),
+              entryCount: entryCount, name: name),
     );
 
 /// Former name of [registerFileModelArray].

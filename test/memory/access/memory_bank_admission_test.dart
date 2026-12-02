@@ -144,7 +144,7 @@ void main() {
       Logic(),
       [DataPortInterface(8, 3)],
       [SynchronousReadDataPortInterface(8, 3)],
-      depth: 8,
+      entryCount: 8,
       bankCount: 2,
     );
     await dut.build();
@@ -228,7 +228,7 @@ void main() {
       Logic(),
       [DataPortInterface(8, 2)],
       [SynchronousReadDataPortInterface(8, 2)],
-      depth: 4,
+      entryCount: 4,
       bankCount: 1,
     );
     await dut.build();
@@ -312,7 +312,7 @@ void main() {
       Logic(),
       [DataPortInterface(8, 3)],
       [SynchronousReadDataPortInterface(8, 3)],
-      depth: 8,
+      entryCount: 8,
       bankCount: 2,
     );
     await dut.build();
@@ -339,7 +339,7 @@ void main() {
         SynchronousReadDataPortInterface(8, 3),
         SynchronousReadDataPortInterface(8, 3),
       ],
-      depth: 8,
+      entryCount: 8,
       bankCount: 2,
       multiPortMemoryFunctor: multiPortSynchronousMemoryFunctor,
     );
@@ -364,7 +364,7 @@ void main() {
       Logic(),
       [DataPortInterface(8, 4)],
       [SynchronousReadDataPortInterface(8, 4)],
-      depth: 9,
+      entryCount: 9,
       bankCount: 3,
       bankMapping: SynchronousMemoryBankMapping.modulo,
       readUnderWrite: SynchronousRamReadUnderWrite.writeFirst,
@@ -385,7 +385,7 @@ void main() {
         MaskedDataPortInterface(16, 3),
       ],
       [SynchronousReadDataPortInterface(16, 3)],
-      depth: 8,
+      entryCount: 8,
       bankCount: 2,
       bankConflictPolicy: SynchronousMemoryBankConflictPolicy.lowestPortWins,
     );
@@ -407,7 +407,7 @@ void main() {
         SynchronousReadDataPortInterface(16, 4),
         SynchronousReadDataPortInterface(16, 4),
       ],
-      depth: 16,
+      entryCount: 16,
       bankCount: 2,
       bankConflictPolicy: SynchronousMemoryBankConflictPolicy.lowestPortWins,
       multiPortMemoryFunctor: multiPortSynchronousMemoryFunctor,
@@ -430,7 +430,7 @@ void main() {
         SynchronousReadDataPortInterface(8, 3),
         SynchronousReadDataPortInterface(8, 3),
       ],
-      depth: 8,
+      entryCount: 8,
       bankCount: 2,
       multiPortMemoryFunctor: multiPortSynchronousMemoryFunctor,
     );

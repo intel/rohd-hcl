@@ -106,7 +106,7 @@ void main() {
     expect(generateModelSystemVerilog(model, 'Ram'), isNull);
     final finite = MemoryModel<Logic>.registerFile(
         Logic(), Logic(), [DataPortInterface<Logic>(8, 2)], [],
-        numEntries: 3);
+        entryCount: 3);
     expect(() => generateModelSystemVerilog(finite, 'invalid name'),
         throwsArgumentError);
   });
@@ -118,7 +118,7 @@ void main() {
         Logic(),
         List.generate(2, (_) => MaskedDataPortInterface<Logic>(16, 2)),
         [DataPortInterface<Logic>(16, 2)],
-        numEntries: 3,
+        entryCount: 3,
         resetValues: [
           LogicValue.ofInt(0x1234, 16),
           LogicValue.ofString('10xz001100110011'),
@@ -168,7 +168,7 @@ void main() {
         Logic(),
         [DataPortInterface<Logic>(8, 1)],
         [DataPortInterface<Logic>(8, 1)],
-        numEntries: 2,
+        entryCount: 2,
         resetValues: [
           LogicValue.ofInt(0x10, 8),
           LogicValue.ofInt(0x20, 8),
@@ -221,7 +221,7 @@ void main() {
     write.data <= source;
     final model = MemoryModel.registerFile(
         Logic(), Logic(), [write], [DataPortInterface.typed(schema, 1)],
-        numEntries: 1);
+        entryCount: 1);
     await _replay(model, [
       {'reset': LogicValue.one},
       for (final pattern in ['10110001', '11010010', '01zz10zz', '10x01101'])
@@ -239,7 +239,7 @@ void main() {
   test('scalar register-file Verilog clamps unreachable entries', () async {
     final model = MemoryModel<Logic>.registerFile(Logic(), Logic(),
         [DataPortInterface<Logic>(1, 1)], [DataPortInterface<Logic>(1, 1)],
-        numEntries: 3);
+        entryCount: 3);
     await _replay(model, [
       {'reset': LogicValue.one},
       {
@@ -257,7 +257,7 @@ void main() {
   test('register-file Verilog retains wide data and address bounds', () async {
     final model = MemoryModel<Logic>.registerFile(Logic(), Logic(),
         [DataPortInterface<Logic>(80, 80)], [DataPortInterface<Logic>(80, 80)],
-        numEntries: 3);
+        entryCount: 3);
     final value = LogicValue.ofString('10xz' * 20);
     await _replay(model, [
       {'reset': LogicValue.one},
@@ -290,7 +290,7 @@ void main() {
             List.generate(2, (_) => MaskedDataPortInterface<Logic>(16, 2)),
             [SynchronousReadDataPortInterface(16, 2)],
             asyncReset: false,
-            synchronousDepth: 3,
+            synchronousEntryCount: 3,
             synchronousReadValidity: true,
             readLatency: latency,
             readBeforeWrites: readFirst);

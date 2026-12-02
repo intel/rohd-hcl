@@ -63,8 +63,8 @@ class _SingleReadMemory extends AssociativeMemory
         super(
           clk: Logic(),
           reset: Logic(),
-          updates: [],
-          lookups: [lookup],
+          updatePorts: [],
+          lookupPorts: [lookup],
           entryCount: 1,
           contract: _contract(),
         ) {
@@ -78,8 +78,8 @@ class _NoSideReadMemory extends AssociativeMemory {
       : super(
           clk: Logic(),
           reset: Logic(),
-          updates: [],
-          lookups: [lookup],
+          updatePorts: [],
+          lookupPorts: [lookup],
           entryCount: 1,
           contract: _contract(),
         );
@@ -94,7 +94,7 @@ class _SynchronousMemory extends SynchronousAssociativeMemory {
       : super(
           clk: clock,
           reset: resetSignal,
-          lookups: [lookup],
+          lookupPorts: [lookup],
           entryCount: 4,
           contract: _contract(lookupLatency: 1),
         ) {
@@ -265,8 +265,8 @@ class _Harness<T extends Logic> extends Module {
     memory = ParallelAssociativeMemory(
       clk: addInput('clk', Logic()),
       reset: addInput('reset', Logic()),
-      updates: [update],
-      lookups: [lookup],
+      updatePorts: [update],
+      lookupPorts: [lookup],
       entryCount: 3,
       contract: _contract(selection: selection),
       enableValidTracking: true,
@@ -300,8 +300,8 @@ class _CollisionHarness extends Module {
     ParallelAssociativeMemory(
       clk: addInput('clk', Logic()),
       reset: addInput('reset', Logic()),
-      updates: [update0, update1],
-      lookups: [lookup],
+      updatePorts: [update0, update1],
+      lookupPorts: [lookup],
       entryCount: 2,
       contract: AssociativeMemoryContract(
         lookupLatency: 0,
@@ -555,8 +555,8 @@ void main() {
     final memory = ParallelAssociativeMemory(
       clk: Logic(),
       reset: Logic(),
-      updates: [update],
-      lookups: [lookup],
+      updatePorts: [update],
+      lookupPorts: [lookup],
       entryCount: 3,
       contract: _contract(),
       sideReadRequest: AssociativeIndexedSideReadRequest(indexWidth: 2),
@@ -579,8 +579,8 @@ void main() {
     final memory = ParallelAssociativeMemory(
       clk: Logic(),
       reset: Logic(),
-      updates: [update],
-      lookups: [lookup],
+      updatePorts: [update],
+      lookupPorts: [lookup],
       entryCount: 3,
       contract: _contract(),
       sideReadRequest: AssociativeIndexedSideReadRequest(indexWidth: 2),
@@ -899,8 +899,8 @@ void main() {
           ParallelAssociativeMemory(
         clk: clk,
         reset: reset,
-        updates: updatePorts,
-        lookups: lookupPorts,
+        updatePorts: updatePorts,
+        lookupPorts: lookupPorts,
         entryCount: request.entryCount,
         contract: contract,
         name: name,
@@ -1023,8 +1023,10 @@ void main() {
         ParallelAssociativeMemory<T>(
           clk: Logic(),
           reset: Logic(),
-          updates: [TypedAssociativeUpdatePortInterface<T>(key, indexWidth: 2)],
-          lookups: [
+          updatePorts: [
+            TypedAssociativeUpdatePortInterface<T>(key, indexWidth: 2)
+          ],
+          lookupPorts: [
             TypedAssociativeLookupPortInterface<T>(key,
                 indexWidth: 2, matchEntryCount: 4)
           ],
@@ -1055,8 +1057,8 @@ void main() {
     final memory = legacy.ParallelAssociativeMemory(
       clk: Logic(),
       reset: Logic(),
-      updates: [TypedAssociativeUpdatePortInterface(_Key(), indexWidth: 2)],
-      lookups: [
+      updatePorts: [TypedAssociativeUpdatePortInterface(_Key(), indexWidth: 2)],
+      lookupPorts: [
         TypedAssociativeLookupPortInterface(_Key(),
             indexWidth: 2, matchEntryCount: 4)
       ],
@@ -1108,8 +1110,8 @@ void main() {
         ParallelAssociativeMemory(
           clk: Logic(),
           reset: Logic(),
-          updates: [update],
-          lookups: [lookup],
+          updatePorts: [update],
+          lookupPorts: [lookup],
           entryCount: 3,
           contract: contract,
         );

@@ -30,11 +30,11 @@ class _Rig {
   final int operations;
   final bool serialized;
   late final backing = CacheModelBackingStore(
-      addressWidth: addressWidth, dataWidth: dataWidth, metadataWidth: 3);
+      addrWidth: addressWidth, dataWidth: dataWidth, metadataWidth: 3);
   late final ports = [
     for (var i = 0; i < 2; i++)
       CacheTransactionPort<Logic, Logic, Logic, Logic>(
-        addressWidth: addressWidth,
+        addrWidth: addressWidth,
         tokenWidth: 4,
         operationWidth: 4,
         dataSchema: Logic(width: dataWidth),

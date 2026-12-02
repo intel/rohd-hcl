@@ -242,7 +242,7 @@ class SynchronousMemoryRequest {
   final int addrWidth;
 
   /// Number of addressable words.
-  final int depth;
+  final int entryCount;
 
   /// Number of independent write ports.
   final int writePortCount;
@@ -281,7 +281,7 @@ class SynchronousMemoryRequest {
   SynchronousMemoryRequest(
       {required this.dataWidth,
       required this.addrWidth,
-      required this.depth,
+      required this.entryCount,
       required this.writePortCount,
       required this.readPortCount,
       required List<bool> maskedWritePorts,
@@ -294,8 +294,9 @@ class SynchronousMemoryRequest {
       this.bankCount = 1,
       this.bankMapping = SynchronousMemoryBankMapping.lowAddressBits})
       : maskedWritePorts = List.unmodifiable(maskedWritePorts) {
-    if (dataWidth < 1 || addrWidth < 1 || depth < 1) {
-      throw ArgumentError('Memory width, address width, and depth must be '
+    if (dataWidth < 1 || addrWidth < 1 || entryCount < 1) {
+      throw ArgumentError(
+          'Memory width, address width, and entry count must be '
           'positive.');
     }
     if (bankCount < 1) {
@@ -313,9 +314,10 @@ class SynchronousMemoryRequest {
       throw ArgumentError('Read latency must be positive and write latency '
           'must not be negative.');
     }
-    if ((BigInt.one << addrWidth) < BigInt.from(depth)) {
-      throw ArgumentError('Address width $addrWidth cannot represent depth '
-          '$depth.');
+    if ((BigInt.one << addrWidth) < BigInt.from(entryCount)) {
+      throw ArgumentError(
+          'Address width $addrWidth cannot represent entry count '
+          '$entryCount.');
     }
     if (protectedPartialWritePolicy != ProtectedPartialWritePolicy.none &&
         !maskedWritePorts.contains(true)) {
@@ -328,7 +330,7 @@ class SynchronousMemoryRequest {
   factory SynchronousMemoryRequest.fromPorts(
       {required List<DataPortInterface> writePorts,
       required List<SynchronousReadDataPortInterface> readPorts,
-      required int depth,
+      required int entryCount,
       required int readLatency,
       required SynchronousRamReadUnderWrite readUnderWrite,
       int writeLatency = 0,
@@ -354,7 +356,7 @@ class SynchronousMemoryRequest {
     return SynchronousMemoryRequest(
         dataWidth: dataWidth,
         addrWidth: addrWidth,
-        depth: depth,
+        entryCount: entryCount,
         writePortCount: writePorts.length,
         readPortCount: readPorts.length,
         maskedWritePorts: [
@@ -373,7 +375,7 @@ class SynchronousMemoryRequest {
   bool _hasSameShape(SynchronousMemoryRequest other) =>
       dataWidth == other.dataWidth &&
       addrWidth == other.addrWidth &&
-      depth == other.depth &&
+      entryCount == other.entryCount &&
       writePortCount == other.writePortCount &&
       readPortCount == other.readPortCount &&
       _sameElements(maskedWritePorts, other.maskedWritePorts) &&
@@ -412,11 +414,11 @@ class SynchronousMemoryCapabilities {
   /// Whether masked write ports are accepted.
   final bool supportsMaskedWrites;
 
-  /// Smallest supported memory depth.
-  final int minimumDepth;
+  /// Smallest supported memory entry count.
+  final int minimumEntryCount;
 
-  /// Largest supported memory depth, or `null` when unbounded.
-  final int? maximumDepth;
+  /// Largest supported memory entry count, or `null` when unbounded.
+  final int? maximumEntryCount;
 
   /// Smallest supported word width.
   final int minimumDataWidth;
@@ -476,8 +478,8 @@ class SynchronousMemoryCapabilities {
           int? maximumWritePorts,
           int minimumReadPorts = 0,
           int? maximumReadPorts,
-          int minimumDepth = 1,
-          int? maximumDepth,
+          int minimumEntryCount = 1,
+          int? maximumEntryCount,
           int minimumDataWidth = 1,
           int? maximumDataWidth,
           int minimumReadLatency = 1,
@@ -491,8 +493,8 @@ class SynchronousMemoryCapabilities {
           minimumReadPorts: minimumReadPorts,
           maximumReadPorts: maximumReadPorts,
           supportsMaskedWrites: supportsMaskedWrites,
-          minimumDepth: minimumDepth,
-          maximumDepth: maximumDepth,
+          minimumEntryCount: minimumEntryCount,
+          maximumEntryCount: maximumEntryCount,
           minimumDataWidth: minimumDataWidth,
           maximumDataWidth: maximumDataWidth,
           minimumReadLatency: minimumReadLatency,
@@ -527,8 +529,8 @@ class SynchronousMemoryCapabilities {
       this.maximumWritePorts,
       this.minimumReadPorts = 0,
       this.maximumReadPorts,
-      this.minimumDepth = 1,
-      this.maximumDepth,
+      this.minimumEntryCount = 1,
+      this.maximumEntryCount,
       this.minimumDataWidth = 1,
       this.maximumDataWidth,
       this.minimumReadLatency = 1,
@@ -556,10 +558,10 @@ class SynchronousMemoryCapabilities {
     if (!supportsMaskedWrites && request.maskedWritePorts.contains(true)) {
       return 'requires masked writes';
     }
-    if (request.depth < minimumDepth ||
-        maximumDepth != null && request.depth > maximumDepth!) {
-      return 'requires depth ${request.depth}; supported range is '
-          '$minimumDepth..${maximumDepth ?? 'unbounded'}';
+    if (request.entryCount < minimumEntryCount ||
+        maximumEntryCount != null && request.entryCount > maximumEntryCount!) {
+      return 'requires entry count ${request.entryCount}; supported range is '
+          '$minimumEntryCount..${maximumEntryCount ?? 'unbounded'}';
     }
     if (request.dataWidth < minimumDataWidth ||
         maximumDataWidth != null && request.dataWidth > maximumDataWidth!) {
@@ -604,8 +606,8 @@ class SynchronousMemoryCapabilities {
         maximumWritePorts != null && maximumWritePorts! < minimumWritePorts ||
         minimumReadPorts < 0 ||
         maximumReadPorts != null && maximumReadPorts! < minimumReadPorts ||
-        minimumDepth < 1 ||
-        maximumDepth != null && maximumDepth! < minimumDepth ||
+        minimumEntryCount < 1 ||
+        maximumEntryCount != null && maximumEntryCount! < minimumEntryCount ||
         minimumDataWidth < 1 ||
         maximumDataWidth != null && maximumDataWidth! < minimumDataWidth ||
         minimumReadLatency < 1 ||
@@ -670,7 +672,7 @@ typedef SynchronousMemoryBuilder = void Function({
   required Logic reset,
   required List<DataPortInterface> writePorts,
   required List<SynchronousReadDataPortInterface> readPorts,
-  required int depth,
+  required int entryCount,
   required int readLatency,
   required int writeLatency,
   required SynchronousRamReadUnderWrite readUnderWrite,
@@ -707,7 +709,7 @@ class SynchronousMemoryBinding {
     final actualRequest = SynchronousMemoryRequest.fromPorts(
         writePorts: writePorts,
         readPorts: readPorts,
-        depth: request.depth,
+        entryCount: request.entryCount,
         readLatency: request.readLatency,
         writeLatency: request.writeLatency,
         readUnderWrite: request.readUnderWrite,
@@ -725,7 +727,7 @@ class SynchronousMemoryBinding {
         reset: reset,
         writePorts: writePorts,
         readPorts: readPorts,
-        depth: request.depth,
+        entryCount: request.entryCount,
         readLatency: contract.readLatency,
         writeLatency: contract.writeLatency,
         readUnderWrite: contract.readUnderWrite,
@@ -807,7 +809,7 @@ class SynchronousMemoryFunctor {
       required Logic reset,
       required List<DataPortInterface> writePorts,
       required List<SynchronousReadDataPortInterface> readPorts,
-      required int depth,
+      required int entryCount,
       required int readLatency,
       required SynchronousRamReadUnderWrite readUnderWrite,
       required String name,
@@ -824,7 +826,7 @@ class SynchronousMemoryFunctor {
     final request = SynchronousMemoryRequest.fromPorts(
         writePorts: writePorts,
         readPorts: readPorts,
-        depth: depth,
+        entryCount: entryCount,
         readLatency: readLatency,
         writeLatency: writeLatency,
         readUnderWrite: readUnderWrite,
@@ -857,7 +859,7 @@ void synchronousRegisterFileBuilder({
   required Logic reset,
   required List<DataPortInterface> writePorts,
   required List<SynchronousReadDataPortInterface> readPorts,
-  required int depth,
+  required int entryCount,
   required int readLatency,
   required int writeLatency,
   required SynchronousRamReadUnderWrite readUnderWrite,
@@ -868,7 +870,7 @@ void synchronousRegisterFileBuilder({
     reset,
     writePorts,
     readPorts,
-    depth: depth,
+    entryCount: entryCount,
     readLatency: readLatency,
     name: name,
   );
@@ -894,7 +896,7 @@ const synchronousRegisterFileFunctor = SynchronousMemoryFunctor(
 class SynchronousRegisterFile<LogicType extends Logic>
     extends SynchronousMemory<LogicType> {
   /// Number of addressable entries.
-  final int depth;
+  final int entryCount;
 
   @override
   final int readLatency;
@@ -908,17 +910,17 @@ class SynchronousRegisterFile<LogicType extends Logic>
     super.reset,
     super.writePorts,
     super.readPorts, {
-    required this.depth,
+    required this.entryCount,
     this.readLatency = 1,
     super.name = 'synchronous_register_file',
-  })  : assert(depth > 0, 'depth must be positive'),
+  })  : assert(entryCount > 0, 'entry count must be positive'),
         assert(readLatency > 0, 'readLatency must be positive'),
         super(
           readUnderWrite: SynchronousRamReadUnderWrite.readFirst,
           definitionName: 'SynchronousRegisterFile'
               '_WP${writePorts.length}'
               '_RP${readPorts.length}'
-              '_D$depth'
+              '_D$entryCount'
               '_L$readLatency',
         ) {
     _buildLogic();
@@ -927,17 +929,17 @@ class SynchronousRegisterFile<LogicType extends Logic>
   void _buildLogic() {
     final prototype = (wrPorts.isNotEmpty ? wrPorts.first : rdPorts.first).data;
     final storageBank = TypedLogicArray<LogicType, LogicValue>(
-        [depth], prototype.cloneTyped,
+        [entryCount], prototype.cloneTyped,
         name: 'storage');
     final storage = [
-      for (var entry = 0; entry < depth; entry++) storageBank.at([entry]),
+      for (var entry = 0; entry < entryCount; entry++) storageBank.at([entry]),
     ];
 
     Sequential(clk, [
       If(reset, then: [
         ...storage.map((entry) => entry < Const(0, width: dataWidth)),
       ], orElse: [
-        for (var entry = 0; entry < depth; entry++)
+        for (var entry = 0; entry < entryCount; entry++)
           ...wrPorts.map(
             (write) => If(write.en & write.addr.eq(entry), then: [
               storage[entry] <
@@ -975,7 +977,7 @@ class SynchronousRegisterFile<LogicType extends Logic>
           dataAtRequest < Const(0, width: dataWidth),
         ], orElse: [
           Case(read.addr, [
-            for (var entry = 0; entry < depth; entry++)
+            for (var entry = 0; entry < entryCount; entry++)
               CaseItem(Const(entry, width: addrWidth), [
                 dataAtRequest < storage[entry].packed,
               ]),

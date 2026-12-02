@@ -182,12 +182,12 @@ class CsrBlockModel extends CsrContainer
         frontRead: frontRead == null
             ? null
             : MemoryPortGeometry(
-                addressWidth: frontRead!.addrWidth,
+                addrWidth: frontRead!.addrWidth,
                 dataWidth: frontRead!.dataWidth),
         frontWrite: frontWrite == null
             ? null
             : MemoryPortGeometry(
-                addressWidth: frontWrite!.addrWidth,
+                addrWidth: frontWrite!.addrWidth,
                 dataWidth: frontWrite!.dataWidth),
         hardwareRegisters: hardwareRegisters,
         wideLogicalRegisterIncrement: logicalRegisterIncrement,
@@ -221,8 +221,9 @@ class CsrBlockModel extends CsrContainer
   DefinitionGenerationType get generatedDefinitionType =>
       DefinitionGenerationType.custom;
 
+  /// Emits the CSR model's behavioral Verilog, so enclosing designs simulate
+  /// this block.
   @override
-  String? definitionVerilog(String definitionType) => throw UnsupportedError(
-      'Software CSRs require a behavioral simulation backend; '
-      'RTL export is not a software-model implementation.');
+  String? definitionVerilog(String definitionType) =>
+      modelVerilogDefinition(model, definitionType);
 }

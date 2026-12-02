@@ -37,11 +37,11 @@ class _Harness extends Module {
   }) {
     final lookups = [
       for (var i = 0; i < 2; i++)
-        CacheLookupPort<Logic>(addressWidth: 8, dataSchema: Logic(width: 8))
+        CacheLookupPort<Logic>(addrWidth: 8, dataSchema: Logic(width: 8))
     ];
     final fills = [
       for (var i = 0; i < 2; i++)
-        CacheFillPort<Logic>(addressWidth: 8, dataSchema: Logic(width: 8))
+        CacheFillPort<Logic>(addrWidth: 8, dataSchema: Logic(width: 8))
     ];
     for (var i = 0; i < 2; i++) {
       lookups[i].valid <= addInput('lv$i', Logic());
@@ -54,8 +54,8 @@ class _Harness extends Module {
     MultiPortCache<Logic>(
       clk: addInput('clk', Logic()),
       reset: addInput('reset', Logic()),
-      lookups: lookups,
-      fills: fills,
+      lookupPorts: lookups,
+      fillPorts: fills,
       setCount: sets,
       waysPerSet: ways,
       maxFillsPerSet: maxFillsPerSet,
@@ -83,8 +83,8 @@ class _TypedHarness<T extends Logic> extends Module {
   late final MultiPortCache<T> cache;
 
   _TypedHarness(T schema, CacheDataStorage storage) {
-    lookup = CacheLookupPort<T>(addressWidth: 8, dataSchema: schema);
-    fill = CacheFillPort<T>(addressWidth: 8, dataSchema: schema);
+    lookup = CacheLookupPort<T>(addrWidth: 8, dataSchema: schema);
+    fill = CacheFillPort<T>(addrWidth: 8, dataSchema: schema);
     lookup.valid <= addInput('lv', Logic());
     lookup.address <= addInput('la', Logic(width: 8), width: 8);
     fill.valid <= addInput('fv', Logic());
@@ -94,8 +94,8 @@ class _TypedHarness<T extends Logic> extends Module {
     cache = MultiPortCache<T>(
       clk: addInput('clk', Logic()),
       reset: addInput('reset', Logic()),
-      lookups: [lookup],
-      fills: [fill],
+      lookupPorts: [lookup],
+      fillPorts: [fill],
       setCount: 1,
       waysPerSet: 1,
       dataStorage: storage,
@@ -569,7 +569,7 @@ void main() {
       }) {
         builds++;
         return RegisterFile<Logic>(clk, reset, writePorts, readPorts,
-            numEntries: entryCount, name: name);
+            entryCount: entryCount, name: name);
       },
     );
     final dut = _Harness(
@@ -690,10 +690,10 @@ void main() {
       () => MultiPortCache<Logic>(
         clk: Logic(),
         reset: Logic(),
-        lookups: [
-          CacheLookupPort<Logic>(addressWidth: 8, dataSchema: Logic(width: 8))
+        lookupPorts: [
+          CacheLookupPort<Logic>(addrWidth: 8, dataSchema: Logic(width: 8))
         ],
-        fills: [CacheFillPort<Logic>(addressWidth: 8, dataSchema: _Payload())],
+        fillPorts: [CacheFillPort<Logic>(addrWidth: 8, dataSchema: _Payload())],
         setCount: 1,
         waysPerSet: 1,
       ),

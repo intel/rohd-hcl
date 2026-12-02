@@ -16,7 +16,7 @@ typedef MultiPortSynchronousMemoryBuilder = void Function({
   required Logic reset,
   required List<DataPortInterface> writePorts,
   required List<SynchronousReadDataPortInterface> readPorts,
-  required int depth,
+  required int entryCount,
   required int readLatency,
   required int writeLatency,
   required SynchronousRamReadUnderWrite readUnderWrite,
@@ -57,7 +57,7 @@ class MultiPortSynchronousMemoryBinding {
     final actual = SynchronousMemoryRequest.fromPorts(
       writePorts: writePorts,
       readPorts: readPorts,
-      depth: request.depth,
+      entryCount: request.entryCount,
       readLatency: request.readLatency,
       writeLatency: request.writeLatency,
       readUnderWrite: request.readUnderWrite,
@@ -77,7 +77,7 @@ class MultiPortSynchronousMemoryBinding {
       reset: reset,
       writePorts: writePorts,
       readPorts: readPorts,
-      depth: request.depth,
+      entryCount: request.entryCount,
       readLatency: contract.readLatency,
       writeLatency: contract.writeLatency,
       readUnderWrite: contract.readUnderWrite,
@@ -94,7 +94,7 @@ class MultiPortSynchronousMemoryBinding {
   ) {
     if (left.dataWidth != right.dataWidth ||
         left.addrWidth != right.addrWidth ||
-        left.depth != right.depth ||
+        left.entryCount != right.entryCount ||
         left.writePortCount != right.writePortCount ||
         left.readPortCount != right.readPortCount ||
         left.protectedPartialWritePolicy != right.protectedPartialWritePolicy ||
@@ -162,7 +162,7 @@ class MultiPortSynchronousMemoryFunctor {
     required Logic reset,
     required List<DataPortInterface> writePorts,
     required List<SynchronousReadDataPortInterface> readPorts,
-    required int depth,
+    required int entryCount,
     required int readLatency,
     required SynchronousRamReadUnderWrite readUnderWrite,
     required String name,
@@ -180,7 +180,7 @@ class MultiPortSynchronousMemoryFunctor {
     final request = SynchronousMemoryRequest.fromPorts(
       writePorts: writePorts,
       readPorts: readPorts,
-      depth: depth,
+      entryCount: entryCount,
       readLatency: readLatency,
       writeLatency: writeLatency,
       readUnderWrite: readUnderWrite,
@@ -208,7 +208,7 @@ void multiPortSynchronousMemoryBuilder({
   required Logic reset,
   required List<DataPortInterface> writePorts,
   required List<SynchronousReadDataPortInterface> readPorts,
-  required int depth,
+  required int entryCount,
   required int readLatency,
   required int writeLatency,
   required SynchronousRamReadUnderWrite readUnderWrite,
@@ -231,7 +231,7 @@ void multiPortSynchronousMemoryBuilder({
     reset: reset,
     writePorts: writePorts,
     readPorts: readPorts,
-    depth: depth,
+    entryCount: entryCount,
     readLatency: readLatency,
     conflictPolicy: bankConflictPolicy,
     readUnderWrite: readUnderWrite,
@@ -290,7 +290,7 @@ void _multiPortSynchronousMemoryModelBuilder({
   required Logic reset,
   required List<DataPortInterface> writePorts,
   required List<SynchronousReadDataPortInterface> readPorts,
-  required int depth,
+  required int entryCount,
   required int readLatency,
   required int writeLatency,
   required SynchronousRamReadUnderWrite readUnderWrite,
@@ -304,7 +304,7 @@ void _multiPortSynchronousMemoryModelBuilder({
       reset: reset,
       writePorts: writePorts,
       readPorts: readPorts,
-      depth: depth,
+      entryCount: entryCount,
       readLatency: readLatency,
       writeLatency: writeLatency,
       readUnderWrite: readUnderWrite,

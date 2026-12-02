@@ -98,7 +98,7 @@ class RamLifo<LogicType extends Logic> extends Module {
     final request = SynchronousMemoryRequest(
       dataWidth: dataWidth,
       addrWidth: max(1, depth.log2Ceil),
-      depth: depth,
+      entryCount: depth,
       writePortCount: 1,
       readPortCount: 1,
       maskedWritePorts: const [false],
@@ -252,7 +252,7 @@ class RamLifo<LogicType extends Logic> extends Module {
       reset: localReset,
       writePorts: [write],
       readPorts: [read],
-      depth: depth,
+      entryCount: depth,
       readLatency: memoryReadLatency,
       readUnderWrite: readUnderWrite,
       name: '${name}_memory',

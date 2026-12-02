@@ -81,7 +81,7 @@ class BankedSynchronousMemoryConfigurator extends Configurator {
         for (var port = 0; port < max(1, readPortsKnob.value); port++)
           SynchronousReadDataPortInterface(dataWidth, addrWidth),
       ],
-      depth: depth,
+      entryCount: depth,
       bankCount: min(banks, depth),
       bankConflictPolicy: conflictPolicyKnob.value,
       multiPortMemoryFunctor: multiPortSynchronousMemoryFunctor,
@@ -134,7 +134,7 @@ class TrueDualPortSynchronousMemoryConfigurator extends Configurator {
           TrueDualPortMemoryPort(
               max(1, dataWidthKnob.value), _addressWidth(depth)),
       ],
-      depth: depth,
+      entryCount: depth,
       readLatency: max(1, readLatencyKnob.value),
       writeConflictPolicy: conflictPolicyKnob.value,
     );
@@ -181,7 +181,7 @@ class SynchronousReadOnlyMemoryConfigurator extends Configurator {
         for (var port = 0; port < max(1, readPortsKnob.value); port++)
           SynchronousReadDataPortInterface(dataWidth, _addressWidth(depth)),
       ],
-      depth: depth,
+      entryCount: depth,
       initialWords: [for (var word = 0; word < depth; word++) word & mask],
     );
   }
@@ -215,7 +215,7 @@ class BankAddressMapperConfigurator extends Configurator {
     return BankAddressMapper(
       Logic(name: 'address', width: _addressWidth(depth)),
       bankCount: max(1, min(bankCountKnob.value, depth)),
-      depth: depth,
+      entryCount: depth,
     );
   }
 }

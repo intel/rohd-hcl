@@ -8,9 +8,14 @@
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
+import 'package:rohd_hcl/src/memory/associative/associative_invalidate_memory_model_systemc.dart';
+import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 import 'package:rohd_hcl/src/memory/contracts/memory.dart';
 import 'package:rohd_hcl/src/memory/contracts/memory_backing.dart';
 import 'package:rohd_hcl/src/memory/state/stored_value.dart';
+
+String _backingName(MemoryConfiguration? memoryConfiguration) =>
+    resolveMemoryConfiguration(memoryConfiguration).backing.name;
 
 /// A combinational key lookup with synchronous invalidate-by-key.
 class AssociativeInvalidateLookupPort extends Interface<DataPortGroup> {
@@ -61,10 +66,18 @@ class AssociativeInvalidateLookupPort extends Interface<DataPortGroup> {
 ///
 /// [MemoryConfigurationScope] selects flop (default) or behavioral backing.
 /// An explicit configuration overrides the scope; synchronous SRAM is not
-/// compatible with this zero-cycle interface.
-class AssociativeInvalidateMemory extends Module with SystemVerilog {
+/// compatible with this zero-cycle interface. A model-backed instance
+/// simulates in Dart, provides a [componentModel] for SystemC export, and
+/// emits behavioral SystemVerilog from [definitionVerilog], so an enclosing
+/// generated design simulates the model in place of the RTL.
+class AssociativeInvalidateMemory extends Module
+    with SystemVerilog
+    implements
+        ComponentModel,
+        ComponentModelProvider,
+        ComponentModelVerilogProvider {
   /// Number of stored entries.
-  final int numEntries;
+  final int entryCount;
 
   /// Whether validity summary outputs are provided.
   final bool enableValidTracking;
@@ -85,12 +98,29 @@ class AssociativeInvalidateMemory extends Module with SystemVerilog {
   int get readLatency => 0;
 
   @override
-  String? definitionVerilog(String definitionType) {
-    if (backing == MemoryBacking.model) {
-      throw UnsupportedError('Behavioral CAM cannot be emitted as RTL.');
-    }
-    return null;
-  }
+  late final AssociativeInvalidateMemoryModelDescription description;
+
+  @override
+  ComponentModel? get componentModel =>
+      backing == MemoryBacking.model ? this : null;
+
+  @override
+  ComponentModelVerilog? get componentModelVerilog =>
+      backing == MemoryBacking.model ? description : null;
+
+  @override
+  String generateSystemC({
+    required String className,
+    SystemCModelOptions options = const SystemCModelOptions(),
+  }) =>
+      description.generateSystemC(className: className, options: options);
+
+  /// Emits behavioral Verilog for a model, so enclosing designs simulate it.
+  @override
+  String? definitionVerilog(String definitionType) =>
+      backing == MemoryBacking.model
+          ? modelVerilogDefinition(description, definitionType)
+          : null;
 
   /// Creates the memory using indexed writes and invalidate lookup ports.
   AssociativeInvalidateMemory(
@@ -98,35 +128,35 @@ class AssociativeInvalidateMemory extends Module with SystemVerilog {
     Logic reset,
     List<DataPortInterface> writePorts,
     List<AssociativeInvalidateLookupPort> lookupPorts, {
-    this.numEntries = 8,
+    this.entryCount = 8,
     this.enableValidTracking = false,
-    MemoryConfiguration? configuration,
+    MemoryConfiguration? memoryConfiguration,
     super.name = 'associative_invalidate_memory',
     super.reserveName,
     super.reserveDefinitionName,
     String? definitionName,
-  })  : backing = resolveMemoryConfiguration(configuration).backing,
+  })  : backing = resolveMemoryConfiguration(memoryConfiguration).backing,
         super(
           definitionName: definitionName ??
               'AssociativeInvalidate_W${writePorts.length}'
-                  '_L${lookupPorts.length}_E$numEntries'
+                  '_L${lookupPorts.length}_E$entryCount'
                   '_K${lookupPorts.isEmpty ? 0 : lookupPorts.first.keyWidth}'
                   '_I${lookupPorts.isEmpty ? 0 : lookupPorts.first.indexWidth}'
                   '_T${enableValidTracking ? 1 : 0}'
-                  '_${resolveMemoryConfiguration(configuration).backing.name}',
+                  '_${_backingName(memoryConfiguration)}',
         ) {
-    if (numEntries < 1 || lookupPorts.isEmpty) {
+    if (entryCount < 1 || lookupPorts.isEmpty) {
       throw ArgumentError(
           'Positive entry count and a lookup port are required.');
     }
-    final config = resolveMemoryConfiguration(configuration);
+    final config = resolveMemoryConfiguration(memoryConfiguration);
     if (backing == MemoryBacking.sram ||
         (backing == MemoryBacking.automatic && config.sramFunctor != null)) {
       throw UnsupportedError('Synchronous SRAM cannot provide CAM lookups.');
     }
     final keyWidth = lookupPorts.first.keyWidth;
     final indexWidth = lookupPorts.first.indexWidth;
-    if (indexWidth < (numEntries - 1).bitLength ||
+    if (indexWidth < (entryCount - 1).bitLength ||
         lookupPorts
             .any((p) => p.keyWidth != keyWidth || p.indexWidth != indexWidth) ||
         writePorts
@@ -134,6 +164,14 @@ class AssociativeInvalidateMemory extends Module with SystemVerilog {
       throw ArgumentError(
           'CAM port widths must match and address all entries.');
     }
+    description = AssociativeInvalidateMemoryModelDescription(
+      entryCount: entryCount,
+      keyWidth: keyWidth,
+      indexWidth: indexWidth,
+      writeCount: writePorts.length,
+      lookupCount: lookupPorts.length,
+      trackValidity: enableValidTracking,
+    );
     final localClk = addInput('clk', clk);
     final localReset = addInput('reset', reset);
     final writes = [
@@ -150,7 +188,7 @@ class AssociativeInvalidateMemory extends Module with SystemVerilog {
             uniquify: (s) => 'lookup_${s}_$i'),
     ];
     if (enableValidTracking) {
-      addOutput('valid_count', width: (numEntries + 1).log2Ceil);
+      addOutput('valid_count', width: (entryCount + 1).log2Ceil);
       addOutput('full');
       addOutput('empty');
     }
@@ -169,11 +207,11 @@ class AssociativeInvalidateMemory extends Module with SystemVerilog {
       int keyWidth,
       int indexWidth) {
     final entries = List.generate(
-        numEntries, (i) => Logic(name: 'entry_$i', width: keyWidth + 1));
+        entryCount, (i) => Logic(name: 'entry_$i', width: keyWidth + 1));
     for (final lookup in lookups) {
       Combinational([
         Case([Const(1), lookup.key].concat(), [
-          for (var i = 0; i < numEntries; i++)
+          for (var i = 0; i < entryCount; i++)
             CaseItem(entries[i], [
               lookup.index < Const(i, width: indexWidth),
               lookup.hit < Const(1),
@@ -189,11 +227,11 @@ class AssociativeInvalidateMemory extends Module with SystemVerilog {
           entries
               .map((e) => e[keyWidth].zeroExtend(validCount!.width))
               .reduce((a, b) => a + b);
-      full! <= validCount!.eq(numEntries);
+      full! <= validCount!.eq(entryCount);
       empty! <= validCount!.eq(0);
     }
     final next = <Logic>[];
-    for (var i = 0; i < numEntries; i++) {
+    for (var i = 0; i < entryCount; i++) {
       final writeConditions = [
         for (final w in writes) w.en & w.addr.eq(i),
       ];
@@ -216,7 +254,7 @@ class AssociativeInvalidateMemory extends Module with SystemVerilog {
       If(reset, then: [
         for (final entry in entries) entry < Const(0, width: keyWidth + 1),
       ], orElse: [
-        for (var i = 0; i < numEntries; i++) entries[i] < next[i],
+        for (var i = 0; i < entryCount; i++) entries[i] < next[i],
       ]),
     ]);
   }
@@ -229,7 +267,7 @@ class AssociativeInvalidateMemory extends Module with SystemVerilog {
       int keyWidth,
       int indexWidth) {
     final unknown = LogicValue.filled(keyWidth + 1, LogicValue.x);
-    var entries = List.filled(numEntries, unknown);
+    var entries = List.filled(entryCount, unknown);
     LogicValue tagValue(LogicValue valid, LogicValue key) =>
         LogicValue.of([...List.generate(keyWidth, (i) => key[i]), valid]);
 
@@ -241,7 +279,7 @@ class AssociativeInvalidateMemory extends Module with SystemVerilog {
         index = LogicValue.filled(indexWidth, LogicValue.x);
         hit = LogicValue.x;
       } else {
-        for (var i = 0; i < numEntries; i++) {
+        for (var i = 0; i < entryCount; i++) {
           if (!entries[i].isValid) {
             index = LogicValue.filled(indexWidth, LogicValue.x);
             hit = LogicValue.x;
@@ -266,7 +304,7 @@ class AssociativeInvalidateMemory extends Module with SystemVerilog {
           count += entry[keyWidth].zeroExtend(validCount!.width);
         }
         validCount!.put(count);
-        full!.put(count.eq(LogicValue.ofInt(numEntries, count.width)));
+        full!.put(count.eq(LogicValue.ofInt(entryCount, count.width)));
         empty!.put(count.eq(LogicValue.ofInt(0, count.width)));
       }
     }
@@ -276,7 +314,7 @@ class AssociativeInvalidateMemory extends Module with SystemVerilog {
     }
     clk.changed.listen((event) {
       if (!event.previousValue.isValid || !event.newValue.isValid) {
-        entries = List.filled(numEntries, unknown);
+        entries = List.filled(entryCount, unknown);
         refresh();
         return;
       }
@@ -286,12 +324,12 @@ class AssociativeInvalidateMemory extends Module with SystemVerilog {
       }
       final resetValue = reset.previousValue!;
       if (resetValue == LogicValue.one) {
-        entries = List.filled(numEntries, LogicValue.ofInt(0, keyWidth + 1));
+        entries = List.filled(entryCount, LogicValue.ofInt(0, keyWidth + 1));
       } else if (resetValue != LogicValue.zero) {
-        entries = List.filled(numEntries, unknown);
+        entries = List.filled(entryCount, unknown);
       } else {
         final next = <LogicValue>[];
-        for (var i = 0; i < numEntries; i++) {
+        for (var i = 0; i < entryCount; i++) {
           var write = LogicValue.zero;
           for (final w in writes) {
             write |= w.en.previousValue! &

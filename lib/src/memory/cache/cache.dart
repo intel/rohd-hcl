@@ -15,6 +15,7 @@ import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_memory.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_memory_contract.dart';
 import 'package:rohd_hcl/src/memory/associative/parallel_associative_memory.dart';
+import 'package:rohd_hcl/src/memory/contracts/legacy_names.dart';
 import 'package:rohd_hcl/src/memory/contracts/memory.dart';
 import 'package:rohd_hcl/src/memory/contracts/memory_array.dart';
 import 'package:rohd_hcl/src/memory/contracts/memory_backing.dart';
@@ -278,11 +279,16 @@ class CacheLookupPort<T extends Logic> extends PairInterface
   Iterable<T> get _payloads => [data];
 
   /// Creates a lookup port with a typed data schema.
-  CacheLookupPort({required int addressWidth, required T dataSchema})
-      : super(
+  ///
+  /// `addressWidth` is the deprecated former name of `addrWidth`.
+  CacheLookupPort({
+    required T dataSchema,
+    int? addrWidth,
+    @Deprecated('Use addrWidth instead.') int? addressWidth,
+  }) : super(
           portsFromProvider: [
             Logic.port('valid'),
-            Logic.port('address', addressWidth),
+            Logic.port('address', resolveAddrWidth(addrWidth, addressWidth)),
           ],
           portsFromConsumer: [
             Logic.port('ready'),
@@ -293,7 +299,7 @@ class CacheLookupPort<T extends Logic> extends PairInterface
 
   @override
   CacheLookupPort<T> clone() =>
-      CacheLookupPort<T>(addressWidth: address.width, dataSchema: data);
+      CacheLookupPort<T>(addrWidth: address.width, dataSchema: data);
 }
 
 /// One caller-owned fill port and its associated eviction response.
@@ -328,25 +334,31 @@ class CacheFillPort<T extends Logic> extends PairInterface
   Iterable<T> get _payloads => [data, evictionData];
 
   /// Creates a fill port with a typed data schema.
-  CacheFillPort({required int addressWidth, required T dataSchema})
-      : super(
+  ///
+  /// `addressWidth` is the deprecated former name of `addrWidth`.
+  CacheFillPort({
+    required T dataSchema,
+    int? addrWidth,
+    @Deprecated('Use addrWidth instead.') int? addressWidth,
+  }) : super(
           portsFromProvider: [
             Logic.port('valid'),
-            Logic.port('address', addressWidth),
+            Logic.port('address', resolveAddrWidth(addrWidth, addressWidth)),
             cloneTypedPayload(dataSchema, name: 'data'),
             Logic.port('evictionReady'),
           ],
           portsFromConsumer: [
             Logic.port('ready'),
             Logic.port('evictionValid'),
-            Logic.port('evictionAddress', addressWidth),
+            Logic.port(
+                'evictionAddress', resolveAddrWidth(addrWidth, addressWidth)),
             cloneTypedPayload(dataSchema, name: 'evictionData'),
           ],
         );
 
   @override
   CacheFillPort<T> clone() =>
-      CacheFillPort<T>(addressWidth: address.width, dataSchema: data);
+      CacheFillPort<T>(addrWidth: address.width, dataSchema: data);
 }
 
 String _cacheFillSignalName(String signal, {String index = ''}) =>
@@ -717,14 +729,17 @@ class MultiPortCache<T extends Logic> extends Module {
   final int maxFillsPerSet;
 
   /// Creates a cache with multiple lookup and fill ports.
+  ///
+  /// [lookupPorts] and [fillPorts] are required; `lookups` and `fills` are
+  /// their deprecated former names.
   MultiPortCache({
     required Logic clk,
     required Logic reset,
-    required List<CacheLookupPort<T>> lookups,
-    required List<CacheFillPort<T>> fills,
-    required this.setCount,
-    required this.waysPerSet,
-    this.maxFillsPerSet = 1,
+    required int setCount,
+    required int waysPerSet,
+    List<CacheLookupPort<T>>? lookupPorts,
+    List<CacheFillPort<T>>? fillPorts,
+    int maxFillsPerSet = 1,
     CacheReplacement replacement = CacheReplacement.roundRobin,
     CacheDataStorage? dataStorage,
     MemoryArrayFunctor<T>? dataMemory,
@@ -732,7 +747,42 @@ class MultiPortCache<T extends Logic> extends Module {
     CacheEvictionConcurrency evictionConcurrency =
         CacheEvictionConcurrency.parallel,
     AssociativeMemoryFunctor tagMemory = parallelAssociativeMemoryFunctor,
-    super.name = 'multi_port_cache',
+    String name = 'multi_port_cache',
+    @Deprecated('Use lookupPorts instead.') List<CacheLookupPort<T>>? lookups,
+    @Deprecated('Use fillPorts instead.') List<CacheFillPort<T>>? fills,
+  }) : this._(
+          clk: clk,
+          reset: reset,
+          lookups:
+              resolveAssociativePortList(lookupPorts, lookups, 'lookupPorts'),
+          fills: resolveAssociativePortList(fillPorts, fills, 'fillPorts'),
+          setCount: setCount,
+          waysPerSet: waysPerSet,
+          maxFillsPerSet: maxFillsPerSet,
+          replacement: replacement,
+          dataStorage: dataStorage,
+          dataMemory: dataMemory,
+          readDuringFill: readDuringFill,
+          evictionConcurrency: evictionConcurrency,
+          tagMemory: tagMemory,
+          name: name,
+        );
+
+  MultiPortCache._({
+    required Logic clk,
+    required Logic reset,
+    required List<CacheLookupPort<T>> lookups,
+    required List<CacheFillPort<T>> fills,
+    required this.setCount,
+    required this.waysPerSet,
+    required this.maxFillsPerSet,
+    required CacheReplacement replacement,
+    required CacheDataStorage? dataStorage,
+    required MemoryArrayFunctor<T>? dataMemory,
+    required CacheReadDuringFill readDuringFill,
+    required CacheEvictionConcurrency evictionConcurrency,
+    required AssociativeMemoryFunctor tagMemory,
+    required super.name,
   }) : super(
           definitionName: 'MultiPortCache_S${setCount}_W${waysPerSet}_'
               'R${lookups.length}_F${fills.length}_'

@@ -195,7 +195,7 @@ ReadyValidStorageQueueFunctor<LogicType>
         final memoryRequest = SynchronousMemoryRequest(
             dataWidth: request.dataWidth,
             addrWidth: addressWidth,
-            depth: request.depth,
+            entryCount: request.depth,
             writePortCount: 1,
             readPortCount: 1,
             maskedWritePorts: const [false],
@@ -275,7 +275,7 @@ ReadyValidStorageQueueFunctor<LogicType>
         final memoryRequest = SynchronousMemoryRequest(
             dataWidth: upstream.data.width,
             addrWidth: addressWidth,
-            depth: depth,
+            entryCount: depth,
             writePortCount: 1,
             readPortCount: 1,
             maskedWritePorts: const [false],

@@ -31,11 +31,20 @@ typedef SharedStorageOccupancyObserver = void Function(
 /// selects among occupied channels whose [channelEnable] bit is set; its
 /// priority advances on every clock edge with a grant, even without a pop.
 ///
-/// With [SharedStorageQueueImplementation.model], ports and timing are
-/// unchanged but the behavior is computed by a [SharedStorageQueueModel].
-/// That form is simulation-only and cannot generate SystemVerilog.
+/// With a [MemoryBacking.model] [MemoryConfiguration], explicit or scoped,
+/// ports and timing are unchanged but the behavior is computed by a
+/// [SharedStorageQueueModel], as with [Fifo]'s behavioral control.
+/// That form is simulation-only: [definitionVerilog] emits a behavioral
+/// SystemVerilog model, [componentModel] provides a SystemC model, and both
+/// follow the Dart model cycle for cycle. These backends support only the
+/// base queue; a subclass that overrides the model or its hooks
+/// ([additionalReadDataPorts], [popFromDataQueue],
+/// [modelCombinationalInputs]) or changes the ports is rejected with an
+/// [UnsupportedError]. An [occupancyObserver] is driven only in Dart
+/// simulation.
 class SharedStorageQueue<LogicType extends Logic> extends Module
-    with SystemVerilog {
+    with SystemVerilog
+    implements ComponentModelProvider, ComponentModelVerilogProvider {
   /// The next index to be used when something is added to the queue.
   Logic get pushIndex => output('pushIndex');
 
@@ -58,7 +67,7 @@ class SharedStorageQueue<LogicType extends Logic> extends Module
   final int numChannels;
 
   /// The number of entries shared in the queue.
-  final int numEntries;
+  final int entryCount;
 
   /// The width of the index.
   final int indexWidth;
@@ -135,8 +144,11 @@ class SharedStorageQueue<LogicType extends Logic> extends Module
   /// The [channelEnable] should be a [numChannels]-wide bit-vector where
   /// each bit indicates whether that channel is allowed to be selected from.
   ///
-  /// [implementation] selects RTL or the cycle-equivalent model, defaulting
-  /// to [SharedStorageQueueImplementationScope.current].
+  /// [memoryConfiguration] selects the storage backing, defaulting to
+  /// [MemoryConfigurationScope.current]. [behavioralControl] replaces the
+  /// control and storage with the cycle-equivalent model; it defaults to
+  /// `true` with a [MemoryBacking.model] backing. Pass `false` to keep the
+  /// structural control around model-backed register files.
   SharedStorageQueue({
     required Logic clk,
     required Logic reset,
@@ -145,18 +157,20 @@ class SharedStorageQueue<LogicType extends Logic> extends Module
     required LogicType pushData,
     required Logic pop,
     required Logic channelEnable,
-    this.numEntries = 32,
-    SharedStorageQueueImplementation? implementation,
+    this.entryCount = 32,
+    this.memoryConfiguration,
+    bool? behavioralControl,
     this.occupancyObserver,
     super.name = 'shared_storage_queue',
   })  : numChannels = channelEnable.width,
-        indexWidth = numEntries.log2Ceil,
-        implementation =
-            implementation ?? SharedStorageQueueImplementationScope.current {
-    if (numEntries < 2) {
+        indexWidth = entryCount.log2Ceil,
+        behavioralControl = behavioralControl ??
+            resolveMemoryConfiguration(memoryConfiguration).backing ==
+                MemoryBacking.model {
+    if (entryCount < 2) {
       throw ArgumentError.value(
-        numEntries,
-        'numEntries',
+        entryCount,
+        'entryCount',
         'Must be at least 2.',
       );
     }
@@ -224,11 +238,15 @@ class SharedStorageQueue<LogicType extends Logic> extends Module
         occupancyObserver: occupancyObserver,
       );
 
-  /// How this queue is implemented.
-  final SharedStorageQueueImplementation implementation;
+  /// Explicit storage backing, or null to follow the active
+  /// [MemoryConfigurationScope].
+  final MemoryConfiguration? memoryConfiguration;
+
+  /// Whether a [SharedStorageQueueModel] computes the control and storage.
+  final bool behavioralControl;
 
   /// Whether this queue is backed by a [SharedStorageQueueModel].
-  bool get isModel => implementation == SharedStorageQueueImplementation.model;
+  bool get isModel => behavioralControl;
 
   @override
   DefinitionGenerationType get generatedDefinitionType => isModel
@@ -240,11 +258,65 @@ class SharedStorageQueue<LogicType extends Logic> extends Module
     if (!isModel) {
       return null;
     }
-    throw UnsupportedError(
-      '$name uses the simulation-only SharedStorageQueue model; construct it '
-      'with SharedStorageQueueImplementation.rtl to generate hardware.',
-    );
+    return modelVerilogDefinition(componentModelVerilog!, definitionType);
   }
+
+  @override
+  ComponentModel? get componentModel {
+    final description = _modelDescription;
+    return description == null
+        ? null
+        : SharedStorageQueueModelSystemC(description);
+  }
+
+  @override
+  ComponentModelVerilog? get componentModelVerilog {
+    final description = _modelDescription;
+    return description == null
+        ? null
+        : SharedStorageQueueModelVerilog(description);
+  }
+
+  /// The base queue's model ports, or null for the RTL implementation.
+  ///
+  /// Throws if this queue's model differs from the base configuration that
+  /// the SystemC and SystemVerilog backends implement.
+  SharedStorageQueueModelDescription? get _modelDescription {
+    if (!isModel) {
+      return null;
+    }
+    final description = SharedStorageQueueModelDescription(
+      numChannels: numChannels,
+      entryCount: entryCount,
+      indexWidth: indexWidth,
+      channelWidth: pushChannel.width,
+      dataWidth: pushData.width,
+      generateFull: outputs.containsKey('full'),
+      generateEmpty: outputs.containsKey('empty'),
+    );
+    bool matches(Map<String, int> expected, Map<String, Logic> actual) =>
+        expected.length == actual.length &&
+        expected.entries
+            .every((entry) => actual[entry.key]?.width == entry.value);
+    final combinational = modelCombinationalInputs;
+    if (_builtModel.runtimeType != SharedStorageQueueModel ||
+        additionalReadDataPorts != null ||
+        !identical(popFromDataQueue, pop) ||
+        combinational.length != 2 ||
+        !identical(combinational[0], pop) ||
+        !identical(combinational[1], channelEnable) ||
+        inOuts.isNotEmpty ||
+        !matches(description.inputPorts, inputs) ||
+        !matches(description.outputPorts, outputs)) {
+      throw UnsupportedError(
+        '$name customizes the SharedStorageQueue model; its SystemC and '
+        'SystemVerilog backends support only the base queue.',
+      );
+    }
+    return description;
+  }
+
+  SharedStorageQueueModel? _builtModel;
 
   /// Creates the model mirroring this module class.
   @protected
@@ -252,7 +324,7 @@ class SharedStorageQueue<LogicType extends Logic> extends Module
   SharedStorageQueueModel createModel(void Function(String) onError) =>
       SharedStorageQueueModel(
         numChannels: numChannels,
-        numEntries: numEntries,
+        entryCount: entryCount,
         indexWidth: indexWidth,
         channelWidth: pushChannel.width,
         dataWidth: pushData.width,
@@ -384,6 +456,7 @@ class SharedStorageQueue<LogicType extends Logic> extends Module
     final model = createModel(
       (message) => Test.instance?.logger.severe('$name: $message'),
     );
+    _builtModel = model;
     final occupancySignals = [
       for (var i = 0; i < numChannels; i++)
         createModelOccupancy('ch${i}_tracking', 1 << indexWidth),
@@ -476,8 +549,9 @@ class SharedStorageQueue<LogicType extends Logic> extends Module
       readEnable: push,
       writeEnable: popFromDataQueue,
       writeData: popIndex,
-      depth: numEntries,
-      initialValues: List.generate(numEntries, (i) => i),
+      depth: entryCount,
+      initialValues: List.generate(entryCount, (i) => i),
+      memoryConfiguration: memoryConfiguration,
       name: 'available_indices_fifo',
     );
     if (Test.instance != null) {
@@ -539,7 +613,8 @@ class SharedStorageQueue<LogicType extends Logic> extends Module
       reset,
       [pointerWritePort],
       [pointerReadPort],
-      numEntries: numEntries,
+      entryCount: entryCount,
+      memoryConfiguration: memoryConfiguration,
       name: 'pointer_storage',
     );
 
@@ -554,11 +629,18 @@ class SharedStorageQueue<LogicType extends Logic> extends Module
 
     popValid <= popSelectArbiter.grants.concat().or();
 
+    // An explicit unknown default keeps popIndex unknown without a grant in
+    // generated SystemVerilog too, rather than an unmatched unique case.
     popIndex <=
-        cases(Const(1), conditionalType: ConditionalType.unique, {
-          for (final (i, grant) in popSelectArbiter.grants.indexed)
-            grant: channelTrackers[i].firstIndex,
-        });
+        cases(
+          Const(1),
+          conditionalType: ConditionalType.unique,
+          {
+            for (final (i, grant) in popSelectArbiter.grants.indexed)
+              grant: channelTrackers[i].firstIndex,
+          },
+          defaultValue: Const(LogicValue.filled(indexWidth, LogicValue.x)),
+        );
 
     popChannel <=
         OneHotToBinary(
@@ -584,7 +666,7 @@ class SharedStorageQueue<LogicType extends Logic> extends Module
       reset,
       [pushWritePort],
       [popReadPort, ...?additionalReadDataPorts],
-      numEntries: numEntries,
+      entryCount: entryCount,
       name: 'main_storage',
     );
   }

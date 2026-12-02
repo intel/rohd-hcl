@@ -26,7 +26,7 @@ SynchronousMemoryFunctor _selectMemoryPortArbiterFunctor(
   final request = SynchronousMemoryRequest(
     dataWidth: dataWidth,
     addrWidth: addrWidth,
-    depth: depth,
+    entryCount: depth,
     writePortCount: 1,
     readPortCount: 1,
     maskedWritePorts: const [false],
@@ -497,7 +497,7 @@ class MemoryPortArbiter<LogicType extends Logic> extends Module {
       reset: localReset,
       writePorts: [memoryWrite],
       readPorts: [memoryRead],
-      depth: depth,
+      entryCount: depth,
       readLatency: readLatency,
       readUnderWrite: readUnderWrite,
       name: '${name}_memory',

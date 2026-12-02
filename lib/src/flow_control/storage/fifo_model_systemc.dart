@@ -13,6 +13,7 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd/src/utilities/sanitizer.dart';
 import 'package:rohd_hcl/src/flow_control/storage/fifo_systemc_image.dart';
 import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
+import 'package:rohd_hcl/src/memory/behavioral/systemc_two_state_adapter.dart';
 
 /// Four-state SystemC model for a model-backed synchronous FIFO.
 class FifoModelSystemC implements ComponentModel, ComponentModelDescription {
@@ -26,7 +27,7 @@ class FifoModelSystemC implements ComponentModel, ComponentModelDescription {
   final int dataWidth;
 
   /// Pointer width.
-  final int addressWidth;
+  final int addrWidth;
 
   /// Whether bypass is enabled.
   final bool generateBypass;
@@ -42,7 +43,7 @@ class FifoModelSystemC implements ComponentModel, ComponentModelDescription {
     required this.identity,
     required this.depth,
     required this.dataWidth,
-    required this.addressWidth,
+    required this.addrWidth,
     required this.generateBypass,
     required this.generateOccupancy,
     required this.generateError,
@@ -88,13 +89,23 @@ class FifoModelSystemC implements ComponentModel, ComponentModelDescription {
     }
     if (depth < 1 ||
         dataWidth < 1 ||
-        addressWidth < 1 ||
-        BigInt.from(depth) > (BigInt.one << addressWidth) ||
+        addrWidth < 1 ||
+        BigInt.from(depth) > (BigInt.one << addrWidth) ||
         !RegExp(r'^[A-Za-z0-9_=-]+$').hasMatch(identity)) {
       throw ArgumentError('Invalid behavioral FIFO geometry or identity.');
     }
-    if (options.portType != SystemCModelPortType.fourState) {
-      throw UnsupportedError('Standalone FIFO SystemC uses four-state ports.');
+    if (options.portType == SystemCModelPortType.twoState) {
+      // Unknown bits of data that is not being presented are don't-cares.
+      final core = '${className}_core';
+      return generateTwoStateSystemCAdapter(
+        className: className,
+        coreClassName: core,
+        coreSource: generateSystemC(className: core),
+        inputPorts: inputPorts,
+        outputPorts: outputPorts,
+        options: options,
+        qualifiedBy: const {'readData': 'outputValid'},
+      );
     }
     final occupancyWidth = (depth + 1).log2Ceil;
     return '''
@@ -110,7 +121,7 @@ class FifoModelSystemC implements ComponentModel, ComponentModelDescription {
 SC_MODULE($className) {
   using bit=sc_dt::sc_logic;
   using word=sc_dt::sc_lv<$dataWidth>;
-  using pointer=sc_dt::sc_lv<$addressWidth>;
+  using pointer=sc_dt::sc_lv<$addrWidth>;
   using address_type=pointer;
   using count_type=sc_dt::sc_lv<$occupancyWidth>;
   sc_core::sc_in<bit> clk{"clk"}, reset{"reset"}, writeEnable{"writeEnable"},
@@ -120,7 +131,7 @@ SC_MODULE($className) {
   sc_core::sc_out<bit> full{"full"}, empty{"empty"}, canEnqueue{"canEnqueue"},
       outputValid{"outputValid"}, slotReleased{"slotReleased"};
   ${generateError ? 'sc_core::sc_out<bit> error{"error"};' : ''}
-  ${generateOccupancy ? 'sc_core::sc_out<count_type> occupancy{"occupancy"};' : ''}
+  ${generateOccupancy ? 'sc_core::sc_out<${occupancyWidth == 1 ? 'bit' : 'count_type'}> occupancy{"occupancy"};' : ''}
   std::array<word,$depth> words;
   std::array<bool,$depth> present{};
   pointer wr_pointer{sc_dt::SC_LOGIC_X}, rd_pointer{sc_dt::SC_LOGIC_X};
@@ -132,21 +143,11 @@ ${fifoSystemCImageHelpers(
       identity: identity,
       depth: depth,
       dataWidth: dataWidth,
-      addressWidth: addressWidth,
+      addrWidth: addrWidth,
       clocks: [(name: 'clk', previous: 'old_clock')],
       registers: [
-        (
-          name: 'wr_pointer',
-          type: 'pointer',
-          width: addressWidth,
-          scalar: false
-        ),
-        (
-          name: 'rd_pointer',
-          type: 'pointer',
-          width: addressWidth,
-          scalar: false
-        ),
+        (name: 'wr_pointer', type: 'pointer', width: addrWidth, scalar: false),
+        (name: 'rd_pointer', type: 'pointer', width: addrWidth, scalar: false),
         (name: 'full_state', type: 'bit', width: 1, scalar: true),
         if (generateOccupancy)
           (
@@ -205,7 +206,7 @@ ${fifoSystemCImageHelpers(
     outputValid.write(~is_empty | ${generateBypass ? 'we' : 'bit(false)'});
     slotReleased.write(re & ~is_empty);
     ${generateError ? 'error.write((full_state & we & ~re) | (is_empty & re${generateBypass ? ' & ~we' : ''}));' : ''}
-    ${generateOccupancy ? 'occupancy.write(occupancy_state);' : ''}
+    ${generateOccupancy ? 'occupancy.write(${occupancyWidth == 1 ? 'bit(occupancy_state.get_bit(0))' : 'occupancy_state'});' : ''}
     word value(0), absent(sc_dt::SC_LOGIC_Z);
     for(int i=$depth-1;i>=0;--i)
       value=choose(equal(rd_pointer,pointer(i)),present[i] ? words[i] : absent,value);
