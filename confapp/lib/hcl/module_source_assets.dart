@@ -183,6 +183,28 @@ const moduleSourceAssets = <String, String>{
       'rohd_src/flow_control/ready_valid/queues/ready_valid_fifo.dart',
   'ReadyValidQueue':
       'rohd_src/flow_control/ready_valid/queues/ready_valid_queue.dart',
+  'CountedQueue': 'rohd_src/flow_control/control/counted_queue_core.dart',
+  'FramedResourceOwner':
+      'rohd_src/flow_control/control/framed_resource_owner_core.dart',
+  'QueueBank': 'rohd_src/flow_control/control/queue_bank_core.dart',
+  'RamLifo': 'rohd_src/flow_control/control/ram_lifo_core.dart',
+  'ReadyValidCountedQueue':
+      'rohd_src/flow_control/ready_valid/queues/ready_valid_counted_queue.dart',
+  'ReadyValidFramedResourceOwner':
+      'rohd_src/flow_control/ready_valid/control/ready_valid_framed_resource_owner.dart',
+  'ReadyValidQueueBank':
+      'rohd_src/flow_control/ready_valid/queues/ready_valid_queue_bank.dart',
+  'ReadyValidRamLifo':
+      'rohd_src/flow_control/ready_valid/stacks/ready_valid_lifo.dart',
+  'ReadyValidRecoveryBarrier':
+      'rohd_src/flow_control/ready_valid/control/ready_valid_recovery_barrier.dart',
+  'ReadyValidStorageQueue':
+      'rohd_src/flow_control/ready_valid/queues/ready_valid_storage_queue.dart',
+  'ReadyValidTokenBucket':
+      'rohd_src/flow_control/credit/adapters/ready_valid_token_bucket.dart',
+  'RecoveryBarrier': 'rohd_src/flow_control/control/recovery_barrier_core.dart',
+  'StorageQueue': 'rohd_src/flow_control/control/storage_queue_core.dart',
+  'TokenBucket': 'rohd_src/flow_control/credit/accounting/token_bucket.dart',
   'RecursiveModulePriorityEncoder':
       'rohd_src/encodings/priority/priority_encoder.dart',
   'RecursivePriorityEncoder':
@@ -417,6 +439,22 @@ String? moduleSourceAsset(Module module) => switch (module) {
       ReadyValidIterativeDivider() =>
         moduleSourceAssets['ReadyValidIterativeDivider'],
       ReadyValidQueue() => moduleSourceAssets['ReadyValidQueue'],
+      CountedQueue() => moduleSourceAssets['CountedQueue'],
+      FramedResourceOwner() => moduleSourceAssets['FramedResourceOwner'],
+      QueueBank() => moduleSourceAssets['QueueBank'],
+      RamLifo() => moduleSourceAssets['RamLifo'],
+      ReadyValidCountedQueue() => moduleSourceAssets['ReadyValidCountedQueue'],
+      ReadyValidFramedResourceOwner() =>
+        moduleSourceAssets['ReadyValidFramedResourceOwner'],
+      ReadyValidQueueBank() => moduleSourceAssets['ReadyValidQueueBank'],
+      ReadyValidRamLifo() => moduleSourceAssets['ReadyValidRamLifo'],
+      ReadyValidRecoveryBarrier() =>
+        moduleSourceAssets['ReadyValidRecoveryBarrier'],
+      ReadyValidStorageQueue() => moduleSourceAssets['ReadyValidStorageQueue'],
+      ReadyValidTokenBucket() => moduleSourceAssets['ReadyValidTokenBucket'],
+      RecoveryBarrier() => moduleSourceAssets['RecoveryBarrier'],
+      StorageQueue() => moduleSourceAssets['StorageQueue'],
+      TokenBucket() => moduleSourceAssets['TokenBucket'],
       general.ParallelAssociativeMemory() ||
       ParallelAssociativeMemory() =>
         moduleSourceAssets['ParallelAssociativeMemory'],

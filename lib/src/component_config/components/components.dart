@@ -69,3 +69,4 @@ export 'config_spi.dart';
 export 'config_summation.dart';
 export 'config_synchronizer.dart';
 export 'config_thermometer.dart';
+export 'config_transport_cores.dart';

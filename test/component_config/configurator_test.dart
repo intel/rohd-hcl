@@ -381,6 +381,37 @@ void main() {
     }
   }, timeout: const Timeout(Duration(minutes: 3)));
 
+  test('transport boundaries generate action cores and ready/valid shells',
+      () async {
+    final configurations = componentRegistry.where((cfg) =>
+        cfg.category == ComponentCategory.flowControl &&
+        cfg.knobs['Boundary'] is ChoiceConfigKnob<ConfiguratorBoundary>);
+    expect(configurations, hasLength(7));
+    for (final cfg in configurations) {
+      final boundary = cfg.knobs['Boundary']!
+          as ChoiceConfigKnob<ConfiguratorBoundary>
+        ..value = ConfiguratorBoundary.actions;
+      final core = cfg.createModule();
+      await core.build();
+      expect(core.inputs.keys.where((name) => name.endsWith('_valid')), isEmpty,
+          reason: '${cfg.name} action core must not require ready/valid');
+      SimCompare.checkIverilogVector(core, const [], buildOnly: true);
+      boundary.value = ConfiguratorBoundary.readyValid;
+      final shell = cfg.createModule();
+      await shell.build();
+      expect(shell.inputs.keys.any((name) => name.endsWith('_valid')), isTrue,
+          reason: '${cfg.name} shell must expose its protocol');
+      expect(shell.subModules.map((module) => module.definitionName),
+          contains(core.definitionName),
+          reason: '${cfg.name} shell must wrap its action core');
+      SimCompare.checkIverilogVector(shell, const [], buildOnly: true);
+      final restored = componentRegistry
+          .singleWhere((other) => other.name == cfg.name)
+        ..loadJson(cfg.toJson());
+      expect(restored.toJson(), cfg.toJson(), reason: cfg.name);
+    }
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
   test('inference operation choices generate every supported implementation',
       () async {
     final softmax = OnlineSoftmaxConfigurator();
