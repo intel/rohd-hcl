@@ -14,6 +14,12 @@ any boundary can carry; see
 The components here add the lifecycle around those payloads: who owns a tag,
 which results belong to it, and when it may be reused.
 
+Keep four decisions separate: a **route** chooses the destination; a **tag**
+identifies the live operation; an **order group** says which operations
+cannot overtake one another; and a **credit** promises capacity for a
+specific unit. A particular design can pack several of these into one
+field without making their lifetimes or rules the same.
+
 The APIs are available from `package:rohd_hcl/rohd_hcl.dart`; the source is
 under [`flow_control/tagged`](../../lib/src/flow_control/tagged/).
 
@@ -31,8 +37,10 @@ these mechanisms.
 | Give each request a free tag, or map caller IDs to compact local tags | `ReadyValidIndexPool` with `ReadyValidTagAllocator` for new IDs; `ReadyValidTagTranslator` to restore the caller's ID on the response |
 | Allocate tags for several lanes, or trade flops for synchronous memory | `ReadyValidMultiIndexPool` or `ReadyValidBankedIndexPool` for multiple offers; `ReadyValidPrefetchedIndexPool` for a memory-backed single-offer pool |
 | Admit a bundle only if all of its resources accept it | `ReadyValidMultiResourceAllocationBoundary` to plan and allocate from pools; `AtomicDispatchCoordinator` to combine already computed per-resource readiness |
+| Pair operands from two independently reordered branches | [`ReadyValidTaggedJoin`](#joining-independently-reordered-branches) when each branch returns one operand per reserved tag; `ReadyValidJoin` when position identifies each pair |
 | Record the order of commands and select a follow-on source | `ReadyValidOrderedChannelGate` when there is a separate follow-on input for each channel |
 | Retire keyed responses from one stream in request order | `ReadyValidResponseRetirementGate` if the producer can supply the oldest response first; `ReadyValidBufferedResponseRetirement` to absorb later responses |
+| Order replies within a client or ID, but not across clients or IDs | [One retirement queue per order group](#example-order-replies-within-each-client), using distinct live transaction tags |
 | Hold results per tag until an external policy selects them | `ReadyValidTaggedCompletionBuffer` or `ReadyValidMultiTaggedCompletionTable` |
 | Attribute an out-of-order response or resource return without reordering it | `ReadyValidResourceClassifier` and `ReadyValidResourceTracker` |
 | Queue work for multiple streams or query for duplicate IDs in a FIFO | [Queueing by stream](#queueing-by-stream) |
@@ -44,6 +52,63 @@ these mechanisms.
 | Track which tags are live, canceled, or released | `TaggedLifecycleTracker` or `ReadyValidMultiLifecycleTracker` |
 | Reject results that belong to an earlier use of a tag | `TagGenerationTracker` with `ReadyValidCompletionIdentityValidator` |
 | Keep state at a known tag, or share an entry by looking up a key | [State](#state): `TaggedStateTable`, `MissStatusTable`, and `ReferenceCountedAssociativeTable` |
+
+## Joining independently reordered branches
+
+If the left branch returns tags `0, 2` and the right returns `2, 0`, a
+positional `ReadyValidJoin` pairs the wrong items. Comparing FIFO heads for
+equality instead can stall both inputs. `ReadyValidTaggedJoin<A, B>` reserves
+one slot for each branch per live tag, accepts either arrival order, and
+returns a `Tagged<JoinedPayload<A, B>>` with the original tag and both typed
+operands.
+
+For example, `dispatch` and `work` carry the same `Tagged` request schema,
+and `work.ready` is independent of `work.valid`. Connect `reserve` (a
+`ValidThenReadyInterface<Logic>`) and launch on the same edge:
+
+```dart
+final join = ReadyValidTaggedJoin(
+  clk: clk,
+  reset: reset,
+  reserve: reserve,
+  first: leftResults,
+  second: rightResults,
+  downstream: pairs,
+  capacity: 4,
+);
+reserve.data <= dispatch.data.tag;
+reserve.valid <= dispatch.valid & work.ready;
+work.data <= dispatch.data;
+work.valid <= dispatch.valid & reserve.ready;
+dispatch.ready <= work.ready & reserve.ready;
+```
+
+Give all ports the same tag width, large enough for `capacity` distinct
+tags. `reserve` accepts an in-range free tag; present it without waiting for
+`ready`. Neither branch may return an operand before the cycle after
+reservation. The join can accept one operand on each input per cycle,
+including two for the same tag. `invalidFirst` and `invalidSecond` flag
+unreserved, out-of-range, or duplicate operands, which are consumed without
+overwriting saved data. An out-of-range reservation is blocked and raises
+`invalidReservation`; a live tag simply backpressures reservation.
+
+Completed pairs are selected round-robin, not in reservation order. For the
+crossed arrivals above, pair `2` can transfer first and remains stable if
+stalled, even if pair `0` becomes complete. A reservation becomes reusable
+on the cycle after its pair transfers. Put request-order retirement after
+the join only if that separate ordering contract is needed.
+
+If a branch skips work, send an explicit absence value as its operand, or
+use the optional `TagCancel` input to drop the whole pair. An accepted cancel
+for a live tag clears its reservation and operands, including same-edge
+arrivals, and pulses `cancelApplied`. A cancel for an unreserved or invalid
+tag raises `invalidCancel`; a cancel after the pair has stalled is consumed
+and raises `cancelTooLate` without retracting the offer. If an external pool
+owns tags, release on accepted output or applied cancellation, not merely
+accepted cancellation. A cancel and a transfer for different tags can occur
+on the same edge, so budget release bandwidth for both. On cancel or reset,
+drain old branch traffic or check generations before reusing a tag if stale
+operands can still arrive.
 
 ## Example: In-order replies from variable-latency workers
 
@@ -105,6 +170,41 @@ stalling a later response in front of it. If the caller accepts out-of-order
 responses, skip retirement ordering entirely. If you also allocate tags,
 return the tag to the pool on **accepted final retirement**, not on the
 first completion beat or when a later result enters the buffer.
+
+## Example: Order replies within each client
+
+Two clients share a variable-latency service and both send caller ID `3`.
+A issues `A0` then `A1`; B issues `B0`. A's replies must be in order, but
+B's reply must not wait for A to consume anything. A single order queue
+would enforce more ordering than the callers require.
+
+In the [runnable example](../../example/tagged_client_ordering_example.dart),
+each client port is one order group. A `ReadyValidTagTranslator` per group
+assigns distinct compact tags even when that group's caller ID repeats.
+A source bit prefixes each compact tag at the worker boundary. A
+`ReadyValidRoundRobinMux` arbitrates issued requests, and a
+`ReadyValidDemux` splits replies on the source bit. Each group uses its own
+`ReadyValidBufferedResponseRetirement` to remember issued compact tags and
+absorb early replies. The translator restores the caller ID only **after**
+retirement, so it cannot reuse a compact tag while a reply is still queued.
+
+| Worker event | Client-visible behavior |
+| --- | --- |
+| Completes `A1` before `A0` | A's buffer accepts `A1` but cannot offer it yet. |
+| Completes `A0` while A is stalled | A holds `A0` at its output. |
+| Completes `B0` while A is still stalled | B accepts `B0` with ID `3`. |
+| A resumes | A accepts `A0` then `A1`, both with ID `3`. |
+
+```sh
+dart run example/tagged_client_ordering_example.dart
+```
+
+The service sends one beat per request, so one response slot per live tag
+is enough to absorb every admitted reply. For multibeat responses, budget
+for the maximum reply or ensure the service can select an eligible reply
+without blocking a shared response channel. If one client has several
+independently ordered IDs, use `(client, caller ID)` to choose the group;
+the repeated group ID is not a unique transaction tag.
 
 ## Cores and Shells
 

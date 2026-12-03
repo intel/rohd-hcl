@@ -212,14 +212,17 @@ Leave custom tables disabled to retain the built-in timing heuristics.
 - **Composition:** [protocol-neutral cores](./components/protocol_composition.md#transport-cores-and-their-shells)
   and [directional attachments](./components/protocol_composition.md#directional-attachments)
   for ready/valid and credit boundaries.
-- **Tagged flow:** [allocation, completion and retirement, scheduling, memory
+- **Tagged flow:** [allocation, matching, completion and retirement, scheduling, memory
   ordering, recovery, and tagged state](./components/tagged_flow.md) for
-  operations that are in flight together, with a
-  [worked retirement example](./components/tagged_flow.md#example-in-order-replies-from-variable-latency-workers)
-  and a list of
+  operations that are in flight together, with examples of
+  [joining reordered branches](./components/tagged_flow.md#joining-independently-reordered-branches),
+  [global retirement](./components/tagged_flow.md#example-in-order-replies-from-variable-latency-workers),
+  and [per-client retirement](./components/tagged_flow.md#example-order-replies-within-each-client),
+  plus a list of
   [cores and shells](./components/tagged_flow.md#cores-and-shells).
 - **Credit transport:** [capacity accounting, routing, adapters, and CDC](./components/credit.md),
-  including a [credited link between ready/valid stages](./components/credit.md#example-a-credited-link-between-elastic-stages).
+  including a [credited link between ready/valid stages](./components/credit.md#example-a-credited-link-between-elastic-stages)
+  and [independent streams on a shared link](./components/credit.md#example-two-independent-streams-on-one-link).
   The [LTI BFM](./components/amba/lti.md#validation) models credit-based traffic.
 
 ### Inference
@@ -274,11 +277,9 @@ Leave custom tables disabled to retain the built-in timing heuristics.
 These are possible additions, not a roadmap. Start from an existing building
 block and identify the contract that a new use case actually needs:
 
-- Dataflow: a reusable integration pattern for joining independently reordered
-  streams by tag, and credit shells for tag- or bundle-specific admission
-  where capacity can be reserved explicitly. The [dataflow guide](./components/dataflow.md#how-complete-is-the-layer)
-  distinguishes these gaps from the existing positional joins, credited
-  links, and tagged completion buffers.
+- Dataflow: credit shells for tag- or bundle-specific admission where
+  capacity can be reserved explicitly. The [dataflow guide](./components/dataflow.md#how-complete-is-the-layer)
+  explains why a generic pool credit is not enough for those boundaries.
 - Arithmetic: logarithms beyond [`Log2Ceil`](./components/arithmetic_primitives.md#division-and-logarithms),
   wider or more general inverse-square-root implementations beyond the
   [fixed-point lookup approximations](./components/inference.md#choose-building-blocks),

@@ -64,6 +64,7 @@
 ### Dataflow and tagged flow
 
 - Added a [dataflow pipeline guide](doc/components/dataflow.md) and worked examples for wrapping fixed-latency compute, sizing credited links, and retiring out-of-order replies.
+- Added `ReadyValidTaggedJoin` to reserve and match typed operands from independently reordered branches. The [tagged flow guide](doc/components/tagged_flow.md#joining-independently-reordered-branches) covers reservation and cancellation and links to a runnable example of retirement within each client.
 - Added dataflow layout components: `PackedLanePacker` and `PackedLaneUnpacker` for typed lane arrays, `StaticPermutation`, `SelectablePermutation`, `TypedSelectablePermutation`, `BlockInterleaver`, and the combinational `LaneCompactor`. See the [layout and framing guide](doc/components/layout.md).
 - Added scheduled dataflow engines whose parent drives explicit actions: `ScheduledPermutationEngine`, `ScheduledLaneCompactor`, `ScheduledCountedLaneWindow`, `ScheduledFramedLaneAligner`, `ScheduledFrameUnpacker`, `ScheduledTypedFramePacker`, `ScheduledFragmenterEngine`, and `ScheduledReassemblerEngine`, with the ready/valid shells `ReadyValidBlockInterleaver`, `ReadyValidLaneCompactor`, `ReadyValidFramedLaneCompactor`, `ReadyValidCountedLaneWindow`, `ReadyValidFramedOffsetCountedLaneAligner`, `ReadyValidFramePacker`, `ReadyValidFrameUnpacker`, `ReadyValidTypedFramePacker`, `ReadyValidFragmenter`, and `ReadyValidReassembler`. Each shell attaches its boundaries with the ready/valid attachment policies; fragment and reassembly generators require a stable `generatorName`.
 - Added `ScheduledSerializerCore` and `ScheduledDeserializerCore` with their functors, and the shells `ReadyValidSerializer`, `ReadyValidDeserializer`, `CreditSerializer`, `CreditDeserializer`, `ReadyValidToCreditSerializer`, `ReadyValidToCreditDeserializer`, `CreditToReadyValidSerializer`, and `CreditToReadyValidDeserializer`. A credited frame input returns its credit when the frame's last element transfers. See [serialization](doc/components/serialization.md).
@@ -88,7 +89,7 @@
 
 ### Confapp
 
-- Restored the optional YAML configuration tab after the output format icons. Apply or open a YAML file to validate settings against the selected component's knobs and regenerate, or save a validated draft without applying it.
+- Restored the optional YAML configuration tab after the output format icons. Apply & Generate and Open YAML validate settings, refresh the knobs, and regenerate the enabled outputs. Save YAML validates the draft without applying it.
 - The configuration panel links to the selected component's Markdown guide or its family guide. Code viewers use the available output-pane width and scroll horizontally only for longer lines.
 
 ### Compatibility

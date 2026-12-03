@@ -167,6 +167,35 @@ their destination layouts, while allowing explicit packed bridges. Give a
 custom grant generator a distinct, stable `grantGeneratorName` so generated
 definitions distinguish arbitration policies.
 
+### Example: Two independent streams on one link
+
+Let streams A and B share one physical beat per cycle, but drain into
+different sinks. Give each stream one receive slot and keep a separate
+sender credit balance for each. The sender arbitrates only among streams
+with a queued beat **and** credit in that stream's pool.
+
+```dart
+final link = MultiPoolCreditInterface(Logic(name: 'beat', width: 8),
+    poolCount: 2);
+final sinks = [
+  for (var pool = 0; pool < 2; pool++)
+    IrrevocableReadyValidInterface(Logic(name: 'beat', width: 8)),
+];
+final receiver = MultiPoolCreditToReadyValidAdapter(
+    clk: clk, reset: reset, upstream: link, downstreams: sinks, depthPerPool: 1);
+```
+
+| Event | Capacity and progress |
+| --- | --- |
+| A sends with `pool = 0` while sink A is stalled | A spends its only credit. Its beat stays in A's receive FIFO. |
+| B sends with `pool = 1` | B can send even though A cannot. Sink B consumes the beat and returns `creditReturn[1]`. |
+| A is still stalled and B has received its credit | B can send again. No credit returns to A until A's sink accepts its beat. |
+
+Check `receiver.overflow` and `receiver.invalidPool` for invalid sends. A
+single undifferentiated pool does not guarantee each stream a slot. With
+shared storage, the sender and receiver must agree on any reserved shares so
+that a legal send cannot be rejected.
+
 ## Reset and external links
 
 Static `CreditContract` metadata assumes compatible reset behavior across the

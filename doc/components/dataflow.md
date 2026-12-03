@@ -69,7 +69,7 @@ Choose the next boundary based on what changed:
 | One elastic stage, or low empty-path latency | `ReadyValidRegister` for a registered stage; `ReadyValidFallThroughBuffer` to bypass when empty. |
 | A timing cut or more burst storage | `ReadyValidSkidBuffer` to cut the ready path, `ReadyValidRegisterSlice` to cut both directions, or `ReadyValidQueue` for a configurable FIFO. A deeper FIFO is not necessarily a timing cut. See [elastic buffers](ready_valid.md#elastic-buffers). |
 | Choose one receiver, deliver copies, or arbitrate between senders | `ReadyValidDemux` selects one destination; `ReadyValidSelectiveFork` delivers each item to selected destinations; `ReadyValidRoundRobinMux` arbitrates inputs. Use `ReadyValidFrameLockingRoundRobinMux` when beats from different frames must not interleave. |
-| Recombine two streams | `ReadyValidJoin` pairs the next item from each input, even if they arrive on different cycles. If the branches can reorder items, match by tag or restore order first. If a branch can drop an item, define explicitly what happens to its partner. |
+| Recombine two streams | `ReadyValidJoin` pairs the next item from each input, even if they arrive on different cycles. For independently reordered branches, use [`ReadyValidTaggedJoin`](tagged_flow.md#joining-independently-reordered-branches). If a branch can drop an item, define what happens to its partner. |
 | Keep separate queues for several destinations or classes | Choose a [queue bank or shared multi-queue](tagged_flow.md#queueing-by-stream) based on whether capacity should be isolated or shared and whether scheduling needs all heads at once. |
 | Change data shape rather than transport | [Layout and framing](layout.md) covers permutation, compaction, lane windows, width conversion, and fragmentation. [Serialization](serialization.md#choosing-a-stream-component) covers arrays, beats, and framed packets. |
 | Break a long same-clock ready path with provisioned capacity | Use [credited transport](credit.md#when-to-choose-credits) if the link is better served by sending against reserved receiver slots. For a clock-domain crossing use `ReadyValidAsyncFifo` or a dedicated [credit CDC bridge](credit.md#choosing-a-component), not ordinary ready/valid or credit wires. |
@@ -95,10 +95,11 @@ adopting processor-specific scheduling, memory ordering, or recovery policy.
 This is a set of components, not a complete dataflow fabric. Two places where
 composition still does real work:
 
-- **Reconvergence by key.** Positional joins and per-tag completion storage
-  exist. A graph that joins independently reordered branches still needs to
-  define which tags match, how many partial results it retains, and what a
-  missing or canceled branch means.
+- **Ordering scope.** Joining by tag and retiring in request order are
+  separate operations. Match independent operands first. When replies
+  must be ordered only within a client or ID, use
+  [per-group retirement](tagged_flow.md#example-order-replies-within-each-client)
+  instead of one global order queue.
 - **Admission by tag or bundle.** Credits work where an advertised unit
   guarantees admission. A free slot for one tag is not a free slot for
   another, and a partly free lane window may not accept a whole bundle.

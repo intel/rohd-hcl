@@ -33,9 +33,10 @@ validation, see [DEVELOPER.md](DEVELOPER.md).
 
 Select a component, then toggle **YAML Configuration**, the last output icon
 before the theme and toolbar controls. The **YAML** tab shows the component
-name and its current `knobs` settings. Edit the values and select **Apply**
-to validate them, update the controls, and regenerate the enabled outputs.
-Omitted knobs keep their current values.
+name and its current `knobs` settings. **Apply & Generate** validates your
+edits, fills the configuration knobs, and replaces the generated outputs,
+including any enabled schematics. There is no need to click **Generate**
+again. Omitted knobs keep their current values.
 
 **Open YAML** applies a compatible `.yaml` or `.yml` file to the selected
 component. If a file or edit is invalid, the editor shows the error and keeps
@@ -43,10 +44,10 @@ the current settings and generated outputs. **Save YAML** validates and saves
 the editor text without applying it. The web app downloads the file; a
 desktop build opens a save dialog.
 
-The **Documentation** link next to the configuration knobs opens the selected
-component's guide or its family guide. The ROHD and generated-code editors
-use the available output-pane width; drag the divider to give code more room.
-Only lines longer than the viewport need horizontal scrolling.
+The Markdown filename next to the configuration knobs links to the selected
+component's guide or its family guide. The ROHD and generated-code editors use
+the available output-pane width; drag the divider to give code more room. Only
+lines longer than the viewport need horizontal scrolling.
 
 ## Adding a component to Confapp
 

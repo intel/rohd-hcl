@@ -20,5 +20,6 @@ export 'ready_valid_multi_tagged_completion_table.dart';
 export 'ready_valid_order_window_retirement_adapter.dart';
 export 'ready_valid_retirement_selector.dart';
 export 'ready_valid_tagged_completion_buffer.dart';
+export 'ready_valid_tagged_join.dart';
 export 'retirement_selector_core.dart';
 export 'tagged_completion_buffer_core.dart';

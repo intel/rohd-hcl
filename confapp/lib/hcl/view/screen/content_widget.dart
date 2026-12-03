@@ -2037,6 +2037,7 @@ class _SVGeneratorState extends State<SVGenerator>
   }
 
   void _invalidateGeneratedOutputs() {
+    _generationRequestId++;
     _clearSourceTracer();
     final component = context.read<ComponentCubit>().state;
     context.read<SystemVerilogCubit>().initializeData();
@@ -2115,6 +2116,7 @@ class _SVGeneratorState extends State<SVGenerator>
         return;
       }
       component.loadJson(settings);
+      // Rebuild the fields that read the knobs through initialValue.
       _formKey = GlobalKey<FormState>();
       _invalidateGeneratedOutputs();
       _yamlSyncedText = _yamlController.text;
@@ -2158,7 +2160,7 @@ class _SVGeneratorState extends State<SVGenerator>
                         ? null
                         : () =>
                             _performYamlAction(_YamlAction.apply, component),
-                    child: const Text('Apply'),
+                    child: const Text('Apply & Generate'),
                   ),
                   OutlinedButton(
                     onPressed: busy
@@ -2215,6 +2217,22 @@ class _SVGeneratorState extends State<SVGenerator>
     if (identical(_sourceTracer, tracer)) {
       _sourceTracer = null;
     }
+  }
+
+  Widget _componentDocumentationLink(Configurator component) {
+    final uri = componentDocumentation(component);
+    return Link(
+      key: const Key('componentDocumentation'),
+      uri: uri,
+      target: LinkTarget.blank,
+      builder: (context, follow) => Tooltip(
+        message: 'Open component documentation',
+        child: TextButton(
+          onPressed: follow,
+          child: Text(uri.pathSegments.last),
+        ),
+      ),
+    );
   }
 
   Widget _generateKnobControl(String label, ConfigKnob<dynamic> knob) {
@@ -2643,6 +2661,8 @@ class _SVGeneratorState extends State<SVGenerator>
                                 ),
                               ),
                               schematicJson: _yosysJson!,
+                              isVisible: _visibleTabIndexForLogical(3) ==
+                                  _tabController.index,
                               themeMode: isDark
                                   ? SchematicThemeMode.dark
                                   : SchematicThemeMode.light,
@@ -2758,6 +2778,8 @@ class _SVGeneratorState extends State<SVGenerator>
                                 ),
                               ),
                               schematicJson: _rohdNetlistJson!,
+                              isVisible: _visibleTabIndexForLogical(0) ==
+                                  _tabController.index,
                               themeMode: isDark
                                   ? SchematicThemeMode.dark
                                   : SchematicThemeMode.light,
@@ -3591,19 +3613,8 @@ class _SVGeneratorState extends State<SVGenerator>
                                               fontWeight: FontWeight.bold,
                                             ),
                                           ),
-                                          Link(
-                                            key: const Key(
-                                                'componentDocumentation'),
-                                            uri: componentDocumentation(
-                                                component),
-                                            target: LinkTarget.blank,
-                                            builder: (context, follow) =>
-                                                TextButton(
-                                              onPressed: follow,
-                                              child:
-                                                  const Text('Documentation'),
-                                            ),
-                                          ),
+                                          _componentDocumentationLink(
+                                              component),
                                           for (final knobEntry
                                               in component.knobs.entries)
                                             _generateKnobControl(
@@ -3758,11 +3769,16 @@ class _SVGeneratorState extends State<SVGenerator>
       ),
     );
 
+    final visibleTabs = _visibleTabs;
+    final activeIndex = _tabController.index;
     final body = IndexedStack(
-      index: _tabController.index,
+      index: activeIndex,
       children: [
-        for (final i in _visibleTabs)
-          _tabContentForIndex(i, screenHeight, screenWidth),
+        for (final (index, tab) in visibleTabs.indexed)
+          TickerMode(
+            enabled: index == activeIndex,
+            child: _tabContentForIndex(tab, screenHeight, screenWidth),
+          ),
       ],
     );
 

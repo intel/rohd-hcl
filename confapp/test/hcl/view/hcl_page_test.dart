@@ -25,6 +25,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rohd/rohd.dart' show SourceTracer;
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_hcl/src/component_config/components/component_registry.dart';
+import 'package:rohd_schematic_viewer/schematic_viewer.dart'
+    show EmbeddedSchematicViewer;
 import 'package:url_launcher/link.dart';
 import 'package:yaml/yaml.dart';
 
@@ -184,9 +186,15 @@ void main() {
     components = [rotate];
     addTearDown(() => components = previous);
     await pumpHclPage(tester, assetBundle: _StubSourceAssetBundle());
-    await showOnlyGeneratedSv(tester);
+    await tester.tap(find.byTooltip('ROHD Source'));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(Tab, 'Generated SV'));
+    await tester.pumpAndSettle();
     final toggle = find.byTooltip('YAML Configuration');
     final editor = find.byKey(const Key('configurationYaml'));
+    final schematic = find.byType(EmbeddedSchematicViewer, skipOffstage: false);
+    String? schematicJson() =>
+        tester.widget<EmbeddedSchematicViewer>(schematic).schematicJson;
     expect(
         tester.getTopLeft(toggle).dx,
         greaterThan(
@@ -194,6 +202,8 @@ void main() {
     expect(editor, findsNothing);
     await tester.tap(find.byKey(const Key('generateRTL')));
     await pumpUntilOutputContains(tester, 'module RotateRight');
+    final originalSchematic = schematicJson();
+    expect(originalSchematic, contains('"RotateRight"'));
 
     await tester.tap(toggle);
     await tester.pumpAndSettle();
@@ -216,7 +226,7 @@ knobs:
       ('name: Rotate\nknobs: {', 'Invalid YAML'),
     ]) {
       await tester.enterText(editor, text);
-      await tester.tap(find.text('Apply'));
+      await tester.tap(find.text('Apply & Generate'));
       await tester.pumpAndSettle();
       expect(find.textContaining(message), findsOneWidget);
       expect(rotate.directionKnob.value, RotateDirection.right);
@@ -225,6 +235,7 @@ knobs:
     await tester.tap(find.widgetWithText(Tab, 'Generated SV'));
     await tester.pumpAndSettle();
     expect(observeOutput(tester), contains('module RotateRight'));
+    expect(schematicJson(), originalSchematic);
 
     await tester.tap(find.widgetWithText(Tab, 'YAML'));
     await tester.pumpAndSettle();
@@ -236,8 +247,8 @@ knobs:
   Original Width: {value: 12}
   Direction: {value: RotateDirection.left}
 ''');
-    await tester.tap(find.text('Apply'));
-    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apply & Generate'));
+    await tester.pump();
     expect(rotate.fixedAmountKnob.value, 2);
     expect(rotate.originalWidthKnob.value, 12);
     final width = find.descendant(
@@ -245,9 +256,45 @@ knobs:
       matching: find.byType(EditableText),
     );
     expect(tester.widget<EditableText>(width).controller.text, '12');
+    final fixedAmount = find.descendant(
+      of: find.byKey(const Key('Fixed Rotate Amount')),
+      matching: find.byType(EditableText),
+    );
+    expect(tester.widget<EditableText>(fixedAmount).controller.text, '2');
+    expect(schematic, findsNothing);
+
     await tester.tap(find.widgetWithText(Tab, 'Generated SV'));
     await tester.pumpAndSettle();
     await pumpUntilOutputContains(tester, 'module RotateLeftFixed_W12');
+    expect(schematicJson(), contains('"RotateLeftFixed_W12"'));
+  });
+
+  testWidgets('a knob edit invalidates generation started by YAML Apply',
+      (tester) async {
+    final previous = components;
+    final rotate = RotateConfigurator();
+    components = [rotate];
+    addTearDown(() => components = previous);
+    await pumpHclPage(tester, assetBundle: _StubSourceAssetBundle());
+    await showOnlyGeneratedSv(tester);
+    await tester.tap(find.byTooltip('YAML Configuration'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('configurationYaml')),
+        'name: Rotate\nknobs: {Original Width: {value: 12}}');
+    await tester.tap(find.text('Apply & Generate'));
+    await tester.pump(const Duration(milliseconds: 20));
+
+    final width = find.descendant(
+      of: find.byKey(const Key('Original Width')),
+      matching: find.byType(EditableText),
+    );
+    final outputs = tester.element(width).read<SystemVerilogCubit>();
+    expect(outputs.state.generationState, GenerationState.loading);
+    await tester.enterText(width, '13');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
+    expect(rotate.originalWidthKnob.value, 13);
+    expect(outputs.state.generationState, GenerationState.initial);
   });
 
   testWidgets('YAML file actions validate before applying or saving',
@@ -603,6 +650,8 @@ knobs:
     final link = find.byKey(const Key('componentDocumentation'));
     expect(
         find.ancestor(of: link, matching: find.byType(Form)), findsOneWidget);
+    expect(find.descendant(of: link, matching: find.text('csr.md')),
+        findsOneWidget);
     expect(
       tester.widget<Link>(link).uri.toString(),
       'https://github.com/intel/rohd-hcl/blob/main/doc/components/csr.md'
@@ -611,6 +660,8 @@ knobs:
 
     tester.element(link).read<ComponentCubit>().setSelectedComponent(lfsr);
     await tester.pump();
+    expect(find.descendant(of: link, matching: find.text('binary_math.md')),
+        findsOneWidget);
     expect(
       tester.widget<Link>(link).uri.toString(),
       'https://github.com/intel/rohd-hcl/blob/main/doc/components/binary_math.md',
