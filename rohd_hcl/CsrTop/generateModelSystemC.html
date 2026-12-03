@@ -79,7 +79,7 @@ storage selection and CSR architectural configuration.</p>
   required String className,
   SystemCModelOptions options = const SystemCModelOptions(),
 }) {
-  final model = _softwareModel;
+  final model = _model;
   if (model == null) {
     throw StateError(&#39;Behavioral SystemC export requires software CSRs.&#39;);
   }

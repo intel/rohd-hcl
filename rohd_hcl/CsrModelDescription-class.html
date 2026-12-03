@@ -55,7 +55,7 @@
 
     
 <section class="desc markdown">
-  <p>Portable whole-top CSR metadata shared by ROHD and SystemC execution.</p>
+  <p>Portable CSR metadata shared by ROHD and SystemC execution.</p>
 <p>Construction uses architectural configuration only. It allocates no Logic,
 Module, simulator callback, or mutable register state.</p>
 </section>
@@ -69,7 +69,7 @@ Module, simulator callback, or mutable register state.</p>
   <dt>Implemented types</dt>
   <dd>
     <ul class="comma-separated clazz-relationships">
-        <li><a href="../rohd_hcl/BehavioralModelDescription-class.html">BehavioralModelDescription</a></li>
+        <li><a href="../rohd_hcl/ComponentModelDescription-class.html">ComponentModelDescription</a></li>
     </ul>
   </dd>
         
@@ -79,6 +79,7 @@ Module, simulator callback, or mutable register state.</p>
   <dt>Available extensions</dt>
   <dd><ul class="comma-separated clazz-relationships">
       <li><a href="../rohd_hcl/CsrModelSystemC.html">CsrModelSystemC</a></li>
+      <li><a href="../rohd_hcl/CsrModelVerilog.html">CsrModelVerilog</a></li>
   </ul></dd>
         
 
@@ -90,6 +91,13 @@ Module, simulator callback, or mutable register state.</p>
   <section class="summary offset-anchor" id="constructors">
     <h2>Constructors</h2>
     <dl class="constructor-summary-list">
+        <dt id="CsrModelDescription.fromBlock" class="callable">
+          <span class="name"><a href="../rohd_hcl/CsrModelDescription/CsrModelDescription.fromBlock.html">CsrModelDescription.fromBlock</a></span><span class="signature">(<span class="parameter" id="fromBlock-param-config"><span class="type-annotation"><a href="../rohd_hcl/CsrBlockConfig-class.html">CsrBlockConfig</a></span> <span class="parameter-name">config</span>, {</span><span class="parameter" id="fromBlock-param-instanceName"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">instanceName</span>, </span><span class="parameter" id="fromBlock-param-frontRead"><span class="type-annotation"><a href="../rohd_hcl/MemoryPortGeometry-class.html">MemoryPortGeometry</a>?</span> <span class="parameter-name">frontRead</span>, </span><span class="parameter" id="fromBlock-param-frontWrite"><span class="type-annotation"><a href="../rohd_hcl/MemoryPortGeometry-class.html">MemoryPortGeometry</a>?</span> <span class="parameter-name">frontWrite</span>, </span><span class="parameter" id="fromBlock-param-hardwareRegisters"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Set-class.html">Set</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span>?</span> <span class="parameter-name">hardwareRegisters</span> = <span class="default-value">const {}</span>, </span><span class="parameter" id="fromBlock-param-logicalRegisterIncrement"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">logicalRegisterIncrement</span> = <span class="default-value">1</span>, </span><span class="parameter" id="fromBlock-param-wideLogicalRegisterIncrement"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/BigInt-class.html">BigInt</a>?</span> <span class="parameter-name">wideLogicalRegisterIncrement</span>, </span><span class="parameter" id="fromBlock-param-allowLargerRegisters"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">allowLargerRegisters</span> = <span class="default-value">false</span>, </span><span class="parameter" id="fromBlock-param-addressExtent"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/BigInt-class.html">BigInt</a>?</span> <span class="parameter-name">addressExtent</span>, </span><span class="parameter" id="fromBlock-param-asyncReset"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">asyncReset</span> = <span class="default-value">false</span></span>})</span>
+        </dt>
+        <dd>
+          Elaborates one block using register offsets relative to the block.
+            <div class="constructor-modifier features">factory</div>
+        </dd>
         <dt id="CsrModelDescription.fromConfig" class="callable">
           <span class="name"><a href="../rohd_hcl/CsrModelDescription/CsrModelDescription.fromConfig.html">CsrModelDescription.fromConfig</a></span><span class="signature">(<span class="parameter" id="fromConfig-param-config"><span class="type-annotation"><a href="../rohd_hcl/CsrTopConfig-class.html">CsrTopConfig</a></span> <span class="parameter-name">config</span>, {</span><span class="parameter" id="fromConfig-param-instanceName"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">instanceName</span>, </span><span class="parameter" id="fromConfig-param-frontRead"><span class="type-annotation"><a href="../rohd_hcl/MemoryPortGeometry-class.html">MemoryPortGeometry</a>?</span> <span class="parameter-name">frontRead</span>, </span><span class="parameter" id="fromConfig-param-frontWrite"><span class="type-annotation"><a href="../rohd_hcl/MemoryPortGeometry-class.html">MemoryPortGeometry</a>?</span> <span class="parameter-name">frontWrite</span>, </span><span class="parameter" id="fromConfig-param-hardwareRegisters"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Set-class.html">Set</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span>?</span> <span class="parameter-name">hardwareRegisters</span> = <span class="default-value">const {}</span>, </span><span class="parameter" id="fromConfig-param-logicalRegisterIncrement"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">logicalRegisterIncrement</span> = <span class="default-value">1</span>, </span><span class="parameter" id="fromConfig-param-wideLogicalRegisterIncrement"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/BigInt-class.html">BigInt</a>?</span> <span class="parameter-name">wideLogicalRegisterIncrement</span>, </span><span class="parameter" id="fromConfig-param-allowLargerRegisters"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">allowLargerRegisters</span> = <span class="default-value">false</span></span>})</span>
         </dt>
@@ -237,6 +245,18 @@ Module, simulator callback, or mutable register state.</p>
 
 </dd>
 
+        <dt id="portableExecutionIdentity" class="property">
+  <span class="name"><a href="../rohd_hcl/CsrModelDescription/portableExecutionIdentity.html">portableExecutionIdentity</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd>
+  Complete behavioral configuration identity for portable execution images.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
         <dt id="reads" class="property">
   <span class="name"><a href="../rohd_hcl/CsrModelDescription/reads.html">reads</a></span>
   <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/BigInt-class.html">BigInt</a></span>, <span class="type-parameter">(<span class="field"><span class="type-annotation"><a href="../rohd_hcl/CsrModelRegisterDescription-class.html">CsrModelRegisterDescription</a></span>, </span><span class="field"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span></span>)</span>&gt;</span></span>
@@ -256,7 +276,7 @@ Module, simulator callback, or mutable register state.</p>
 
 </dt>
 <dd>
-  Register descriptions keyed by absolute logical address.
+  Register descriptions keyed by the model's logical address.
   <div class="features"><span class="feature">final</span></div>
 
 </dd>
@@ -294,6 +314,23 @@ Module, simulator callback, or mutable register state.</p>
       id="instance-methods">
     <h2>Methods</h2>
     <dl class="callables">
+        <dt id="generateModelSystemVerilog" class="callable">
+  <span class="name"><a href="../rohd_hcl/CsrModelVerilog/generateModelSystemVerilog.html">generateModelSystemVerilog</a></span><span class="signature">(<wbr>{<span class="parameter" id="generateModelSystemVerilog-param-moduleName"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">moduleName</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../rohd_hcl/CsrModelDescription-class.html">CsrModelDescription</a>,
+        provided by the <a href="../rohd_hcl/CsrModelVerilog.html">CsrModelVerilog</a> extension</span>
+      </p>
+  Emits a standalone simulation model, not synthesizable CSR RTL.
+  
+
+</dd>
+
         <dt id="generateSystemC" class="callable">
   <span class="name"><a href="../rohd_hcl/CsrModelSystemC/generateSystemC.html">generateSystemC</a></span><span class="signature">(<wbr>{<span class="parameter" id="generateSystemC-param-className"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">className</span>, </span><span class="parameter" id="generateSystemC-param-options"><span class="type-annotation"><a href="../rohd_hcl/SystemCModelOptions-class.html">SystemCModelOptions</a></span> <span class="parameter-name">options</span> = <span class="default-value">const SystemCModelOptions()</span></span>})
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>

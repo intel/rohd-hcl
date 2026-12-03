@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ExternalTrueDualPortSynchronousMemory.new constructor from Class ExternalTrueDualPortSynchronousMemory from the rohd_hcl library, for the Dart programming language.">
+  <title>ExternalTrueDualPortSynchronousMemory.new constructor - ExternalTrueDualPortSynchronousMemory - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/ExternalTrueDualPortSynchronousMemory-class.html">ExternalTrueDualPortSynchronousMemory</a></li>
+    <li class="self-crumb">ExternalTrueDualPortSynchronousMemory.new constructor</li>
+  </ol>
+  <div class="self-name">ExternalTrueDualPortSynchronousMemory.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;ExternalTrueDualPortSynchronousMemory-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ExternalTrueDualPortSynchronousMemory</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ExternalTrueDualPortSynchronousMemory</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-ports"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TrueDualPortMemoryPort-class.html">TrueDualPortMemoryPort</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">ports</span>, </span></li>
+<li><span class="parameter" id="param-entryCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">entryCount</span>, </span></li>
+<li><span class="parameter" id="param-definitionName"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">definitionName</span>, </span></li>
+<li><span class="parameter" id="param-readLatency"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">readLatency</span> = <span class="default-value">1</span>, </span></li>
+<li><span class="parameter" id="param-writeConflictPolicy"><span class="type-annotation"><a href="../../rohd_hcl/TrueDualPortWriteConflictPolicy.html">TrueDualPortWriteConflictPolicy</a></span> <span class="parameter-name">writeConflictPolicy</span> = <span class="default-value">TrueDualPortWriteConflictPolicy.disallow</span>, </span></li>
+<li><span class="parameter" id="param-readUnderWrite"><span class="type-annotation"><a href="../../rohd_hcl/SynchronousRamReadUnderWrite.html">SynchronousRamReadUnderWrite</a></span> <span class="parameter-name">readUnderWrite</span> = <span class="default-value">SynchronousRamReadUnderWrite.readFirst</span>, </span></li>
+<li><span class="parameter" id="param-parameters"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span>?</span> <span class="parameter-name">parameters</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;external_true_dual_port_synchronous_memory&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a late-bound true dual-port memory instance.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ExternalTrueDualPortSynchronousMemory({
+  required Logic clk,
+  required Logic reset,
+  required List&lt;TrueDualPortMemoryPort&gt; ports,
+  required this.entryCount,
+  required super.definitionName,
+  this.readLatency = 1,
+  this.writeConflictPolicy = TrueDualPortWriteConflictPolicy.disallow,
+  this.readUnderWrite = SynchronousRamReadUnderWrite.readFirst,
+  Map&lt;String, String&gt;? parameters,
+  super.name = &#39;external_true_dual_port_synchronous_memory&#39;,
+})  : dataWidth = ports.isEmpty ? 0 : ports.first.dataWidth,
+      addrWidth = ports.isEmpty ? 0 : ports.first.addrWidth,
+      super(parameters: {
+        &#39;DEPTH&#39;: &#39;$entryCount&#39;,
+        &#39;WIDTH&#39;: &#39;${ports.isEmpty ? 0 : ports.first.dataWidth}&#39;,
+        &#39;ADDR_WIDTH&#39;: &#39;${ports.isEmpty ? 0 : ports.first.addrWidth}&#39;,
+        &#39;READ_LATENCY&#39;: &#39;$readLatency&#39;,
+        &#39;WRITE_CONFLICT_POLICY&#39;: &#39;&quot;${writeConflictPolicy.name}&quot;&#39;,
+        &#39;READ_UNDER_WRITE&#39;: &#39;&quot;${readUnderWrite.systemVerilogParameter}&quot;&#39;,
+        ...?parameters,
+      }) {
+  if (ports.length != 2) {
+    throw ArgumentError(&#39;Exactly two true dual-port memory ports required.&#39;);
+  }
+  if (entryCount &lt; 1 || dataWidth &lt; 1 || addrWidth &lt; 1 || readLatency &lt; 1) {
+    throw ArgumentError(&#39;Memory geometry and latency must be positive.&#39;);
+  }
+  if ((BigInt.one &lt;&lt; addrWidth) &lt; BigInt.from(entryCount)) {
+    throw ArgumentError(&#39;Address width cannot represent memory entry count.&#39;);
+  }
+  if (ports.any((port) =&gt; port.addrWidth != addrWidth)) {
+    throw ArgumentError(
+        &#39;All true dual-port ports must have matching address widths.&#39;);
+  }
+  if (!rohdPayloadsCompatible([
+    for (final port in ports) ...[port.writeData, port.readData],
+  ])) {
+    throw ArgumentError(
+        &#39;All true dual-port ports must share one payload schema.&#39;);
+  }
+  final maskWidths = ports.map((port) =&gt; port.maskWidth).toSet();
+  if (maskWidths.length != 1) {
+    throw ArgumentError(&#39;All true dual-port ports must have matching masks.&#39;);
+  }
+
+  addInput(&#39;clk&#39;, clk);
+  addInput(&#39;reset&#39;, reset);
+  for (var index = 0; index &lt; 2; index++) {
+    addInterface(
+      ports[index],
+      inputTags: {
+        TrueDualPortMemoryGroup.request,
+        TrueDualPortMemoryGroup.writeData,
+      },
+      outputTags: {TrueDualPortMemoryGroup.response},
+      uniquify: (original) =&gt; &#39;${original}_$index&#39;,
+    );
+  }
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/ExternalTrueDualPortSynchronousMemory-class.html">ExternalTrueDualPortSynchronousMemory</a></li>
+    <li class="self-crumb">ExternalTrueDualPortSynchronousMemory.new constructor</li>
+</ol>
+
+    <h5>ExternalTrueDualPortSynchronousMemory class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

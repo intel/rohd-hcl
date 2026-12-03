@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the generateReplacementPolicyModelVerilog function from the rohd_hcl library, for the Dart programming language.">
+  <title>generateReplacementPolicyModelVerilog function - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">rohd_hcl</a></li>
+    <li><a href="../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li class="self-crumb">generateReplacementPolicyModelVerilog function</li>
+  </ol>
+  <div class="self-name">generateReplacementPolicyModelVerilog</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;rohd_hcl-library-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-function">generateReplacementPolicyModelVerilog</span> function 
+ 
+</h1></div>
+
+    <section class="multi-line-signature">
+        
+<span class="returntype"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+<span class="name ">generateReplacementPolicyModelVerilog</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="generateReplacementPolicyModelVerilog-param-description"><span class="type-annotation"><a href="../rohd_hcl/ReplacementPolicyModelDescription-class.html">ReplacementPolicyModelDescription</a></span> <span class="parameter-name">description</span>, </span></li>
+<li><span class="parameter" id="generateReplacementPolicyModelVerilog-param-moduleName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">moduleName</span></span></li>
+</ol>)
+
+        
+
+    </section>
+    
+<section class="desc markdown">
+  <p>Generates a simulation-only implementation of a replacement policy model.</p>
+<p>The module has the ports of <code>description</code> and reproduces the four-state
+behavior of <a href="../rohd_hcl/ReplacementPolicyModel-class.html">ReplacementPolicyModel</a>: allocation results are
+combinational; accesses, deferred commits, and committed allocations
+update state on a known <code>0</code> to <code>1</code> clock transition, in that order; state
+starts unknown and is cleared by reset, and an unknown reset merges the
+cleared and updated states.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">String generateReplacementPolicyModelVerilog(
+    ReplacementPolicyModelDescription description, String moduleName) {
+  if (!Sanitizer.isSanitary(moduleName)) {
+    throw ArgumentError.value(moduleName, &#39;moduleName&#39;, &#39;Invalid identifier.&#39;);
+  }
+  final d = description;
+  final tree = d.replacementKind == ReplacementPolicyModelKind.treePseudoLru;
+  final e = d.entryCount;
+  final i = d.indexWidth;
+  final s = d.stateWidth;
+  final r = e.bitLength;
+  String declaration(String direction, MapEntry&lt;String, int&gt; port) =&gt;
+      &#39;$direction logic [${port.value - 1}:0] ${port.key}&#39;;
+  final ports = [
+    for (final port in d.inputPorts.entries) declaration(&#39;input&#39;, port),
+    for (final port in d.outputPorts.entries) declaration(&#39;output&#39;, port),
+  ];
+  &#47;&#47; Mirrors `selectLogicValue`: an unknown select keeps only agreeing bits.
+  String choose(String name, int width) =&gt; &#39;&#39;&#39;
+  function automatic [${width - 1}:0] $name(input logic select,
+      input logic [${width - 1}:0] a, input logic [${width - 1}:0] b);
+    if (select === 1&#39;b1) $name = a;
+    else if (select === 1&#39;b0) $name = b;
+    else
+      for (integer k=0;k&lt;$width;k=k+1) $name[k] = a[k] === b[k] ? a[k] : 1&#39;bx;
+  endfunction&#39;&#39;&#39;;
+  final source = StringBuffer(&#39;&#39;&#39;
+module $moduleName (
+  ${ports.join(&#39;,\n  &#39;)}
+);
+  logic [${s - 1}:0] state = &#39;x;
+  logic [${s - 1}:0] next_state;
+  logic old_clock = 1&#39;bx;
+${choose(&#39;choose_bit&#39;, 1)}
+${choose(&#39;choose_index&#39;, i)}
+${choose(&#39;choose_state&#39;, s)}
+${choose(&#39;choose_mask&#39;, e)}
+${choose(&#39;choose_rank&#39;, r)}
+&#39;&#39;&#39;);
+  if (tree) {
+    source.writeln(&#39;&#39;&#39;
+  function automatic [${s - 1}:0] update_policy(input logic [${s - 1}:0] old,
+      input logic [${i - 1}:0] index);
+    logic [$i:0] wide;
+    wide = {1&#39;b0, index};
+    update_policy = old;&#39;&#39;&#39;);
+    void update(int node, int start, int end) {
+      if (end - start == 1) {
+        return;
+      }
+      final middle = (start + end) ~&#47; 2;
+      final range = &quot;(wide &gt;= ${i + 1}&#39;d$start) &amp; (wide &lt; ${i + 1}&#39;d$end)&quot;;
+      final left = &quot;choose_bit(wide &lt; ${i + 1}&#39;d$middle, 1&#39;b1, 1&#39;b0)&quot;;
+      source.writeln(
+          &#39;    update_policy[$node] = choose_bit($range, $left, old[$node]);&#39;);
+      update(node * 2 + 1, start, middle);
+      update(node * 2 + 2, middle, end);
+    }
+
+    update(0, 0, e);
+    source.writeln(&#39;&#39;&#39;
+  endfunction
+
+  function automatic [${s - 1}:0] access_policy(input logic [${s - 1}:0] old,
+      input logic [${i - 1}:0] index);
+    access_policy = update_policy(old, index);
+  endfunction
+
+  function automatic [${s - 1}:0] allocate_policy(input logic [${s - 1}:0] old,
+      input logic [${i - 1}:0] index);
+    allocate_policy = update_policy(old, index);
+  endfunction
+
+  &#47;&#47; Returns the selection&#39;s validity above its index.
+  function automatic [$i:0] select_policy(input logic [${s - 1}:0] policy,
+      input logic [${e - 1}:0] candidates);&#39;&#39;&#39;);
+    final body = StringBuffer();
+    var next = 0;
+    int visit(int node, int start, int end) {
+      final id = next++;
+      body.writeln(&#39;    logic valid_$id; logic [${i - 1}:0] index_$id;&#39;);
+      if (end - start == 1) {
+        return id;
+      }
+      final middle = (start + end) ~&#47; 2;
+      visit(node * 2 + 1, start, middle);
+      visit(node * 2 + 2, middle, end);
+      return id;
+    }
+
+    &#47;&#47; Declarations precede statements, so the tree is walked twice.
+    visit(0, 0, e);
+    source.write(body);
+    next = 0;
+    int assign(int node, int start, int end) {
+      final id = next++;
+      if (end - start == 1) {
+        source.writeln(
+            &quot;    valid_$id = candidates[$start]; index_$id = $i&#39;d$start;&quot;);
+        return id;
+      }
+      final middle = (start + end) ~&#47; 2;
+      final left = assign(node * 2 + 1, start, middle);
+      final right = assign(node * 2 + 2, middle, end);
+      source
+        ..writeln(&#39;    choose_right = choose_bit(policy[$node], valid_$right, &#39;
+            &#39;~valid_$left &amp; valid_$right);&#39;)
+        ..writeln(&#39;    valid_$id = valid_$left | valid_$right;&#39;)
+        ..writeln(&#39;    index_$id = choose_index(choose_right, index_$right, &#39;
+            &#39;index_$left);&#39;);
+      return id;
+    }
+
+    source.writeln(&#39;    logic choose_right;&#39;);
+    final root = assign(0, 0, e);
+    source.writeln(&#39;&#39;&#39;
+    select_policy = {valid_$root, index_$root};
+  endfunction&#39;&#39;&#39;);
+  } else {
+    source.writeln(&#39;&#39;&#39;
+  function automatic [${s - 1}:0] access_policy(input logic [${s - 1}:0] old,
+      input logic [${i - 1}:0] index);
+    access_policy = old;
+  endfunction
+
+  function automatic [${s - 1}:0] allocate_policy(input logic [${s - 1}:0] old,
+      input logic [${i - 1}:0] index);
+    allocate_policy = choose_index(index == $i&#39;d${e - 1}, $i&#39;d0,
+      $i&#39;(index + $i&#39;d1));
+  endfunction
+
+  &#47;&#47; Returns the selection&#39;s validity above its index.
+  function automatic [$i:0] select_policy(input logic [${s - 1}:0] policy,
+      input logic [${e - 1}:0] candidates);
+    logic [${r - 1}:0] pointer, current, rank, selected_rank;
+    logic [${i - 1}:0] selected;
+    logic found, take;
+    pointer = ${r == i ? &#39;policy&#39; : &quot;{{${r - i}{1&#39;b0}}, policy}&quot;};
+    found = 1&#39;b0; selected = &#39;0; selected_rank = &#39;0;
+    for (integer k=0;k&lt;$e;k=k+1) begin
+      current = $r&#39;(k);
+      rank = choose_rank(current &gt;= pointer, $r&#39;(current - pointer),
+        $r&#39;($r&#39;d$e - pointer + current));
+      take = candidates[k] &amp; (~found | (rank &lt; selected_rank));
+      selected = choose_index(take, $i&#39;(k), selected);
+      selected_rank = choose_rank(take, rank, selected_rank);
+      found = found | candidates[k];
+    end
+    select_policy = {found, selected};
+  endfunction&#39;&#39;&#39;);
+  }
+  source.writeln(&#39;&#39;&#39;
+
+  always @* begin : evaluate
+    logic [${s - 1}:0] pending;
+    logic [${e - 1}:0] reserved, available, unused, candidates, reservation;
+    logic [$i:0] choice;
+    logic in_range, granted, committed, selected_valid, entry_match;
+    logic invalid_access, invalid_commit;
+    pending = state;
+    invalid_access = 1&#39;b0;
+    invalid_commit = 1&#39;b0;&#39;&#39;&#39;);
+  for (final (port, invalid, update) in [
+    for (var p = 0; p &lt; d.accessCount; p++)
+      (&#39;access_$p&#39;, &#39;invalid_access&#39;, &#39;access_policy&#39;),
+    for (var p = 0; p &lt; d.commitCount; p++)
+      (&#39;commit_$p&#39;, &#39;invalid_commit&#39;, &#39;allocate_policy&#39;),
+  ]) {
+    source.writeln(&#39;&#39;&#39;
+    in_range = {1&#39;b0, ${port}_index} &lt; ${i + 1}&#39;d$e;
+    $invalid = $invalid | (${port}_en &amp; ~in_range);
+    pending = choose_state(${port}_en &amp; in_range,
+      $update(pending, ${port}_index), pending);&#39;&#39;&#39;);
+  }
+  source.writeln(&quot;    reserved = &#39;0;&quot;);
+  for (var p = 0; p &lt; d.allocationCount; p++) {
+    final port = &#39;allocation_$p&#39;;
+    source.writeln(&#39;&#39;&#39;
+    available = eligibleMask &amp; ~reserved;
+    unused = available &amp; ~validMask;
+    candidates = choose_mask(|unused, unused, available);
+    choice = select_policy(pending, candidates);
+    granted = ${port}_en &amp; choice[$i];
+    committed = granted &amp; ${port}_commit;
+    invalid_commit = invalid_commit | (${port}_commit &amp; ~granted);
+    selected_valid = 1&#39;b0;
+    for (integer k=0;k&lt;$e;k=k+1) begin
+      entry_match = choice[${i - 1}:0] == $i&#39;(k);
+      selected_valid = selected_valid | (validMask[k] &amp; entry_match);
+      reservation[k] = granted &amp; entry_match;
+    end
+    ${port}_valid = granted;
+    ${port}_index = choose_index(granted, choice[${i - 1}:0], &#39;0);
+    ${port}_evict = granted &amp; selected_valid;
+    reserved = reserved | reservation;
+    pending = choose_state(committed,
+      allocate_policy(pending, choice[${i - 1}:0]), pending);&#39;&#39;&#39;);
+  }
+  source.writeln(&#39;&#39;&#39;
+    invalidAccess = invalid_access;
+    invalidCommit = invalid_commit;
+    next_state = pending;
+  end
+
+  &#47;&#47; Only a known rising edge updates state, as with the model&#39;s posedge.
+  always @(clk) begin
+    if (old_clock === 1&#39;b0 &amp;&amp; clk === 1&#39;b1)
+      state &lt;= choose_state(reset, &#39;0, next_state);
+    old_clock = clk;
+  end
+endmodule&#39;&#39;&#39;);
+  return source.toString();
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">rohd_hcl</a></li>
+    <li><a href="../rohd_hcl/">rohd_hcl</a></li>
+    <li class="self-crumb">generateReplacementPolicyModelVerilog function</li>
+</ol>
+
+    <h5>rohd_hcl library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

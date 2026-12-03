@@ -84,7 +84,7 @@
     <h2>Constructors</h2>
     <dl class="constructor-summary-list">
         <dt id="ReadyValidIngressAttachmentPolicy.new" class="callable">
-          <span class="name"><a href="../rohd_hcl/ReadyValidIngressAttachmentPolicy/ReadyValidIngressAttachmentPolicy.html">ReadyValidIngressAttachmentPolicy</a></span><span class="signature">({<span class="parameter" id="param-supportsSameCycleReplacement"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">supportsSameCycleReplacement</span>, </span><span class="parameter" id="param-storageDepth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">storageDepth</span> = <span class="default-value">0</span></span>})</span>
+          <span class="name"><a href="../rohd_hcl/ReadyValidIngressAttachmentPolicy/ReadyValidIngressAttachmentPolicy.html">ReadyValidIngressAttachmentPolicy</a></span><span class="signature">({<span class="parameter" id="param-supportsSameCycleReplacement"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">supportsSameCycleReplacement</span>, </span><span class="parameter" id="param-storageDepth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">storageDepth</span> = <span class="default-value">0</span>, </span><span class="parameter" id="param-coreGatesAccept"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">coreGatesAccept</span> = <span class="default-value">false</span></span>})</span>
         </dt>
         <dd>
           Creates a ReadyValid ingress policy.
@@ -105,6 +105,19 @@
 </dt>
 <dd>
   Static ingress behavior.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="coreGatesAccept" class="property">
+  <span class="name"><a href="../rohd_hcl/ReadyValidIngressAttachmentPolicy/coreGatesAccept.html">coreGatesAccept</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd>
+  Whether the attached core itself ignores the accept action while it
+cannot accept.
   <div class="features"><span class="feature">final</span></div>
 
 </dd>

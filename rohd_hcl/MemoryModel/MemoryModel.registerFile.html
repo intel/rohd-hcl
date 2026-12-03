@@ -58,8 +58,14 @@
 <li><span class="parameter" id="registerFile-param-reset"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="registerFile-param-writePorts"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">writePorts</span>, </span></li>
 <li><span class="parameter" id="registerFile-param-readPorts"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">readPorts</span>, {</span></li>
-<li><span class="parameter" id="registerFile-param-numEntries"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">numEntries</span> = <span class="default-value">8</span>, </span></li>
+<li><span class="parameter" id="registerFile-param-entryCount"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">entryCount</span>, </span></li>
+<li><span class="parameter" id="registerFile-param-numEntries"><span>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use entryCount instead.&#39;)</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">numEntries</span>, </span></li>
 <li><span class="parameter" id="registerFile-param-resetValues"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span>&gt;</span>?</span> <span class="parameter-name">resetValues</span>, </span></li>
+<li><span class="parameter" id="registerFile-param-resetValueSignals"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span>&gt;</span>?</span> <span class="parameter-name">resetValueSignals</span>, </span></li>
+<li><span class="parameter" id="registerFile-param-readUnderWrite"><span class="type-annotation"><a href="../../rohd_hcl/RegisterFileReadUnderWrite.html">RegisterFileReadUnderWrite</a></span> <span class="parameter-name">readUnderWrite</span> = <span class="default-value">RegisterFileReadUnderWrite.readFirst</span>, </span></li>
+<li><span class="parameter" id="registerFile-param-initialValues"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span>&gt;</span>?</span> <span class="parameter-name">initialValues</span>, </span></li>
+<li><span class="parameter" id="registerFile-param-resetPolicy"><span class="type-annotation"><a href="../../rohd_hcl/MemoryModelResetPolicy.html">MemoryModelResetPolicy</a></span> <span class="parameter-name">resetPolicy</span> = <span class="default-value">MemoryModelResetPolicy.clear</span>, </span></li>
+<li><span class="parameter" id="registerFile-param-invalidWritePolicy"><span class="type-annotation"><a href="../../rohd_hcl/MemoryStorageInvalidWritePolicy.html">MemoryStorageInvalidWritePolicy</a>?</span> <span class="parameter-name">invalidWritePolicy</span>, </span></li>
 <li><span class="parameter" id="registerFile-param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;memory_model&#39;</span>, </span></li>
 <li><span class="parameter" id="registerFile-param-reserveName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">reserveName</span> = <span class="default-value">false</span>, </span></li>
 <li><span class="parameter" id="registerFile-param-reserveDefinitionName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">reserveDefinitionName</span> = <span class="default-value">false</span>, </span></li>
@@ -69,7 +75,11 @@
     
 <section class="desc markdown">
   <p>Models the finite, synchronously reset, combinational-read <a href="../../rohd_hcl/RegisterFile-class.html">RegisterFile</a>.</p>
-<p>Reset values are static and given per entry. A null list resets to zero.</p>
+<p>Reset values are static and given per entry. A null list resets to zero.
+<code>resetValueSignals</code> optionally overrides entries with sampled signals;
+null entries use the corresponding static reset value. <code>resetPolicy</code>
+defaults to clearing and reinitializing entries on reset.
+Reads default to <a href="../../rohd_hcl/RegisterFileReadUnderWrite.html">RegisterFileReadUnderWrite.readFirst</a>.</p>
 </section>
 
 
@@ -81,8 +91,15 @@
   Logic reset,
   List&lt;DataPortInterface&lt;T&gt;&gt; writePorts,
   List&lt;DataPortInterface&lt;T&gt;&gt; readPorts, {
-  int numEntries = 8,
+  int? entryCount,
+  @Deprecated(&#39;Use entryCount instead.&#39;) int? numEntries,
   List&lt;LogicValue&gt;? resetValues,
+  List&lt;Logic?&gt;? resetValueSignals,
+  RegisterFileReadUnderWrite readUnderWrite =
+      RegisterFileReadUnderWrite.readFirst,
+  List&lt;LogicValue&gt;? initialValues,
+  MemoryModelResetPolicy resetPolicy = MemoryModelResetPolicy.clear,
+  MemoryStorageInvalidWritePolicy? invalidWritePolicy,
   String name = &#39;memory_model&#39;,
   bool reserveName = false,
   bool reserveDefinitionName = false,
@@ -94,11 +111,15 @@
         readPorts,
         readLatency: 0,
         asyncReset: false,
+        resetPolicy: resetPolicy,
+        invalidWritePolicy: invalidWritePolicy,
         registerFile: RegisterFileModelConfiguration(
-          numEntries: numEntries,
+          entryCount: _resolveEntryCount(entryCount, numEntries),
+          readUnderWrite: readUnderWrite,
+          initialValues: initialValues,
           resetValues: resetValues ??
               List.filled(
-                  numEntries,
+                  _resolveEntryCount(entryCount, numEntries),
                   LogicValue.filled(
                       writePorts.isNotEmpty
                           ? writePorts.first.dataWidth
@@ -107,10 +128,13 @@
                               : 1,
                       LogicValue.zero)),
         ),
+        registerFileResetSignals: resetValueSignals,
         name: name,
         reserveName: reserveName,
         reserveDefinitionName: reserveDefinitionName,
-        definitionName: definitionName,
+        definitionName: definitionName ??
+            _registerFileModelDefinitionName(readUnderWrite,
+                writePorts.length, readPorts.length, resetValueSignals),
       );</code></pre>
 </section>
 

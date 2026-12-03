@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the reclaimableQuotaAdmissionGenerator function from the rohd_hcl library, for the Dart programming language.">
+  <title>reclaimableQuotaAdmissionGenerator function - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">rohd_hcl</a></li>
+    <li><a href="../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li class="self-crumb">reclaimableQuotaAdmissionGenerator function</li>
+  </ol>
+  <div class="self-name">reclaimableQuotaAdmissionGenerator</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;rohd_hcl-library-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-function">reclaimableQuotaAdmissionGenerator</span> function 
+ 
+</h1></div>
+
+    <section class="multi-line-signature">
+        
+<span class="returntype"><a href="../rohd_hcl/SharedPoolAdmissionGenerator.html">SharedPoolAdmissionGenerator</a></span>
+<span class="name ">reclaimableQuotaAdmissionGenerator</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="reclaimableQuotaAdmissionGenerator-param-quotas"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span> <span class="parameter-name">quotas</span>, {</span></li>
+<li><span class="parameter" id="reclaimableQuotaAdmissionGenerator-param-leaseTransfers"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">leaseTransfers</span>, </span></li>
+</ol>})
+
+        
+
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates quota reservations that inactive pools release to active borrowers.</p>
+<p>A pool refreshes its reservation lease on an accepted transfer. Every other
+accepted transfer ages that lease by one. Once <code>leaseTransfers</code> accepted
+transfers have occurred without a pool refresh, another pool may borrow its
+unoccupied quota. This deterministic, transfer-aged lease deliberately
+keeps policy state transfer-gated.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">SharedPoolAdmissionGenerator reclaimableQuotaAdmissionGenerator(
+        List&lt;int&gt; quotas,
+        {required int leaseTransfers}) =&gt;
+    (
+        {required poolSelected,
+        required poolOccupancies,
+        required capacityAvailable,
+        required accepted,
+        required clk,
+        required reset,
+        required name}) {
+      if (quotas.length != poolSelected.length ||
+          quotas.length != poolOccupancies.length ||
+          quotas.any((quota) =&gt; quota &lt; 1)) {
+        throw ArgumentError.value(quotas, &#39;quotas&#39;,
+            &#39;Must provide one positive quota for every pool.&#39;);
+      }
+      if (leaseTransfers &lt; 1) {
+        throw ArgumentError.value(
+            leaseTransfers, &#39;leaseTransfers&#39;, &#39;Must be at least one.&#39;);
+      }
+
+      final leaseWidth = max(1, (leaseTransfers + 1).log2Ceil);
+      final leaseRemaining = List.generate(
+          quotas.length,
+          (pool) =&gt;
+              Logic(name: &#39;${name}_lease_remaining_$pool&#39;, width: leaseWidth));
+      Logic admitted = Const(0);
+      for (var pool = 0; pool &lt; quotas.length; pool++) {
+        Logic otherReservationsReleased = Const(1);
+        for (var other = 0; other &lt; quotas.length; other++) {
+          if (other == pool) {
+            continue;
+          }
+          final otherHasUnusedQuota = poolOccupancies[other]
+              .lt(Const(quotas[other], width: poolOccupancies[other].width))
+              .named(&#39;${name}_other_has_unused_quota_${pool}_$other&#39;);
+          final otherQuotaReleased =
+              (~otherHasUnusedQuota | leaseRemaining[other].eq(0))
+                  .named(&#39;${name}_other_quota_released_${pool}_$other&#39;);
+          otherReservationsReleased =
+              (otherReservationsReleased &amp; otherQuotaReleased)
+                  .named(&#39;${name}_other_reservations_released_${pool}_$other&#39;);
+        }
+        final withinQuota = poolOccupancies[pool]
+            .lt(Const(quotas[pool], width: poolOccupancies[pool].width))
+            .named(&#39;${name}_within_quota_$pool&#39;);
+        final poolMayBorrowQuota = (withinQuota | otherReservationsReleased)
+            .named(&#39;${name}_pool_may_borrow_quota_$pool&#39;);
+        admitted = (admitted | (poolSelected[pool] &amp; poolMayBorrowQuota))
+            .named(&#39;${name}_admitted_through_pool_$pool&#39;);
+      }
+
+      Sequential(clk, reset: reset, resetValues: {
+        for (final remaining in leaseRemaining) remaining: 0
+      }, [
+        If(accepted, then: [
+          for (var pool = 0; pool &lt; quotas.length; pool++)
+            If(poolSelected[pool], then: [
+              leaseRemaining[pool] &lt; Const(leaseTransfers, width: leaseWidth),
+            ], orElse: [
+              If(~leaseRemaining[pool].eq(0), then: [
+                leaseRemaining[pool] &lt;
+                    leaseRemaining[pool] - Const(1, width: leaseWidth),
+              ])
+            ])
+        ])
+      ]);
+      return admitted.named(&#39;${name}_reclaimable_quota_admitted&#39;);
+    };</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">rohd_hcl</a></li>
+    <li><a href="../rohd_hcl/">rohd_hcl</a></li>
+    <li class="self-crumb">reclaimableQuotaAdmissionGenerator function</li>
+</ol>
+
+    <h5>rohd_hcl library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

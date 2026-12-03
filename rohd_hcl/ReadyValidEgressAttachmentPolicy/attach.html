@@ -80,7 +80,8 @@
   required Logic transfer,
 }) {
   _validatePayload(downstream.data, payload);
-  transfer &lt;= offerValid &amp; downstream.ready;
+  transfer &lt;=
+      (coreGatesTransfer ? downstream.ready : offerValid &amp; downstream.ready);
   downstream.valid &lt;= offerValid;
   downstream.data &lt;= payload;
   return ReadyValidEgressAttachmentBinding(transfer: transfer);

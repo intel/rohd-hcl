@@ -63,10 +63,13 @@
 <li><span class="parameter" id="param-generateError"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">generateError</span> = <span class="default-value">false</span>, </span></li>
 <li><span class="parameter" id="param-generateOccupancy"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">generateOccupancy</span> = <span class="default-value">false</span>, </span></li>
 <li><span class="parameter" id="param-generateBypass"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">generateBypass</span> = <span class="default-value">false</span>, </span></li>
+<li><span class="parameter" id="param-behavioralControl"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a>?</span> <span class="parameter-name">behavioralControl</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;fifo&#39;</span>, </span></li>
 <li><span class="parameter" id="param-reserveName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">reserveName</span> = <span class="default-value">false</span>, </span></li>
 <li><span class="parameter" id="param-reserveDefinitionName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">reserveDefinitionName</span> = <span class="default-value">false</span>, </span></li>
 <li><span class="parameter" id="param-definitionName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">definitionName</span>, </span></li>
+<li><span class="parameter" id="param-storageImplementation"><span class="type-annotation"><a href="../../rohd_hcl/RegisterFileFunctor-class.html">RegisterFileFunctor</a>?</span> <span class="parameter-name">storageImplementation</span>, </span></li>
+<li><span class="parameter" id="param-memoryConfiguration"><span class="type-annotation"><a href="../../rohd_hcl/MemoryConfiguration-class.html">MemoryConfiguration</a>?</span> <span class="parameter-name">memoryConfiguration</span>, </span></li>
 <li><span class="parameter" id="param-initialValues"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a>?</span> <span class="parameter-name">initialValues</span>, </span></li>
 </ol>})
     </section>
@@ -75,7 +78,13 @@
   <p>Constructs a <a href="../../rohd_hcl/Fifo-class.html">Fifo</a> with <a href="../../rohd_hcl/RegisterFile-class.html">RegisterFile</a>-based storage.</p>
 <p>If <code>initialValues</code> is provided, the <a href="../../rohd_hcl/Fifo-class.html">Fifo</a> will contain those values after
 <code>reset</code>. The length of <code>initialValues</code> must fit in the <code>depth</code>. The values
-may be either <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>s or constants compatible with <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue/of.html">LogicValue.of</a>.</p>
+may be either <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>s or constants compatible with <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue/of.html">LogicValue.of</a>.
+<code>storageImplementation</code> can select simulation-only software storage.
+Alternatively, <code>memoryConfiguration</code> selects the backing using the
+shared memory policy. It cannot be combined with <code>storageImplementation</code>.
+<code>behavioralControl</code> models the control in Dart as well as the payload.
+It defaults to <code>true</code> with the built-in register-file model; pass
+<code>false</code> to keep structural control around model-backed storage.</p>
 </section>
 
 
@@ -90,16 +99,32 @@ may be either <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class
     this.generateError = false,
     this.generateOccupancy = false,
     this.generateBypass = false,
+    bool? behavioralControl,
     super.name = &#39;fifo&#39;,
     super.reserveName,
     super.reserveDefinitionName,
     String? definitionName,
+    RegisterFileFunctor? storageImplementation,
+    MemoryConfiguration? memoryConfiguration,
     List&lt;dynamic&gt;? initialValues})
-    : dataWidth = writeData.width,
+    : storageImplementation = resolveRegisterFileImplementation(
+          memoryConfiguration: memoryConfiguration,
+          implementation: storageImplementation),
+      behavioralControl = behavioralControl ??
+          _usesBuiltInModel(memoryConfiguration, storageImplementation),
+      dataWidth = writeData.width,
       _addrWidth = widthFor(depth),
       super(
-          definitionName:
-              definitionName ?? &#39;Fifo_D${depth}_W${writeData.width}&#39;) {
+          definitionName: definitionName ??
+              _fifoDefinitionName(
+                  depth,
+                  writeData.width,
+                  resolveRegisterFileImplementation(
+                      memoryConfiguration: memoryConfiguration,
+                      implementation: storageImplementation),
+                  behavioralControl ??
+                      _usesBuiltInModel(
+                          memoryConfiguration, storageImplementation))) {
   if (depth &lt;= 0) {
     throw RohdHclException(&#39;Depth must be at least 1.&#39;);
   }

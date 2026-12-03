@@ -68,7 +68,7 @@ and compose around the returned binding before invoking
     <h2>Constructors</h2>
     <dl class="constructor-summary-list">
         <dt id="AssociativeMemoryFunctor.new" class="callable">
-          <span class="name"><a href="../rohd_hcl/AssociativeMemoryFunctor/AssociativeMemoryFunctor.html">AssociativeMemoryFunctor</a></span><span class="signature">({<span class="parameter" id="param-identity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">identity</span>, </span><span class="parameter" id="param-capabilities"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryCapabilities-class.html">AssociativeMemoryCapabilities</a></span> <span class="parameter-name">capabilities</span>, </span><span class="parameter" id="param-build"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryBuilder.html">AssociativeMemoryBuilder</a></span> <span class="parameter-name">build</span>, </span><span class="parameter" id="param-buildMultipleSideReads"><span class="type-annotation"><a href="../rohd_hcl/AssociativeMultiSideReadBuilder.html">AssociativeMultiSideReadBuilder</a>?</span> <span class="parameter-name">buildMultipleSideReads</span>, </span><span class="parameter" id="param-resolve"><span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryContractResolver.html">AssociativeMemoryContractResolver</a>?</span> <span class="parameter-name">resolve</span></span>})</span>
+          <span class="name"><a href="../rohd_hcl/AssociativeMemoryFunctor/AssociativeMemoryFunctor.html">AssociativeMemoryFunctor</a></span><span class="signature">({<span class="parameter" id="param-identity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">identity</span>, </span><span class="parameter" id="param-capabilities"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryCapabilities-class.html">AssociativeMemoryCapabilities</a></span> <span class="parameter-name">capabilities</span>, </span><span class="parameter" id="param-build"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryBuilder.html">AssociativeMemoryBuilder</a></span> <span class="parameter-name">build</span>, </span><span class="parameter" id="param-buildMultipleSideReads"><span class="type-annotation"><a href="../rohd_hcl/AssociativeMultiSideReadBuilder.html">AssociativeMultiSideReadBuilder</a>?</span> <span class="parameter-name">buildMultipleSideReads</span>, </span><span class="parameter" id="param-resolve"><span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryContractResolver.html">AssociativeMemoryContractResolver</a>?</span> <span class="parameter-name">resolve</span>, </span><span class="parameter" id="param-modelImplementation"><span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryFunctor-class.html">AssociativeMemoryFunctor</a>?</span> <span class="parameter-name">modelImplementation</span></span>})</span>
         </dt>
         <dd>
           Creates an associative-memory implementation functor.
@@ -114,6 +114,20 @@ and compose around the returned binding before invoking
 </dt>
 <dd>
   Stable SystemVerilog-safe implementation identity.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="modelImplementation" class="property">
+  <span class="name"><a href="../rohd_hcl/AssociativeMemoryFunctor/modelImplementation.html">modelImplementation</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/AssociativeMemoryFunctor-class.html">AssociativeMemoryFunctor</a>?</span>
+  
+
+</dt>
+<dd>
+  Behavioral implementation selected in place of this one while the
+active <a href="../rohd_hcl/MemoryConfigurationScope-class.html">MemoryConfigurationScope</a> requests <a href="../rohd_hcl/MemoryBacking.html">MemoryBacking.model</a> and the
+request is within its capabilities.
   <div class="features"><span class="feature">final</span></div>
 
 </dd>

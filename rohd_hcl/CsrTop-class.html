@@ -70,6 +70,7 @@ are addressable using the remaining LSBs of the incoming address.</p>
     <ul class="gt-separated dark clazz-relationships">
       <li><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></li>
         <li><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a></li>
+        <li><a href="../rohd_hcl/CsrContainer-class.html">CsrContainer</a></li>
       <li>CsrTop</li>
     </ul>
   </dd>
@@ -78,7 +79,8 @@ are addressable using the remaining LSBs of the incoming address.</p>
   <dt>Implemented types</dt>
   <dd>
     <ul class="comma-separated clazz-relationships">
-        <li><a href="../rohd_hcl/BehavioralModelProvider-class.html">BehavioralModelProvider</a></li>
+        <li><a href="../rohd_hcl/ComponentModelProvider-class.html">ComponentModelProvider</a></li>
+        <li><a class="deprecated" href="../rohd_hcl/BehavioralModelProvider-class.html">BehavioralModelProvider</a></li>
     </ul>
   </dd>
         
@@ -94,6 +96,7 @@ are addressable using the remaining LSBs of the incoming address.</p>
   <dt>Available extensions</dt>
   <dd><ul class="comma-separated clazz-relationships">
       <li><a href="../rohd_hcl/RohdHclModuleInterfacePorts.html">RohdHclModuleInterfacePorts</a></li>
+      <li><a href="../rohd_hcl/RohdModuleCompatibility.html">RohdModuleCompatibility</a></li>
   </ul></dd>
         
 
@@ -133,7 +136,7 @@ instantiated in SystemVerilog.
 </dd>
 
         <dt id="addrWidth" class="property inherited">
-  <span class="name"><a href="../rohd_hcl/CsrTop/addrWidth.html">addrWidth</a></span>
+  <span class="name"><a href="../rohd_hcl/CsrContainer/addrWidth.html">addrWidth</a></span>
   <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
   
 
@@ -145,7 +148,7 @@ instantiated in SystemVerilog.
 </dd>
 
         <dt id="allowLargerRegisters" class="property inherited">
-  <span class="name"><a href="../rohd_hcl/CsrTop/allowLargerRegisters.html">allowLargerRegisters</a></span>
+  <span class="name"><a href="../rohd_hcl/CsrContainer/allowLargerRegisters.html">allowLargerRegisters</a></span>
   <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
   
 
@@ -170,13 +173,13 @@ greater than the data width of the frontdoor interfaces.
 </dd>
 
         <dt id="behavioralModel" class="property">
-  <span class="name"><a href="../rohd_hcl/CsrTop/behavioralModel.html">behavioralModel</a></span>
-  <span class="signature">&#8594; <a href="../rohd_hcl/CsrSoftwareModel-class.html">CsrSoftwareModel</a>?</span>
+  <span class="name"><a class="deprecated" href="../rohd_hcl/CsrTop/behavioralModel.html">behavioralModel</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/CsrModel-class.html">CsrModel</a>?</span>
   
 
 </dt>
 <dd>
-  The selected portable model, or null when this is an RTL implementation.
+  The selected portable model, or null when unavailable.
   <div class="features"><span class="feature">no setter</span><span class="feature">override</span></div>
 
 </dd>
@@ -206,7 +209,7 @@ greater than the data width of the frontdoor interfaces.
 </dd>
 
         <dt id="clk" class="property inherited">
-  <span class="name"><a href="../rohd_hcl/CsrTop/clk.html">clk</a></span>
+  <span class="name"><a href="../rohd_hcl/CsrContainer/clk.html">clk</a></span>
   <span class="signature">&#8596; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>
   
 
@@ -214,6 +217,18 @@ greater than the data width of the frontdoor interfaces.
 <dd class="inherited">
   Clock for the module.
   <div class="features"><span class="feature">late</span><span class="feature">final</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="componentModel" class="property">
+  <span class="name"><a href="../rohd_hcl/CsrTop/componentModel.html">componentModel</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/CsrModel-class.html">CsrModel</a>?</span>
+  
+
+</dt>
+<dd>
+  The selected portable model, or null when this is an RTL implementation.
+  <div class="features"><span class="feature">no setter</span><span class="feature">override</span></div>
 
 </dd>
 
@@ -225,7 +240,7 @@ greater than the data width of the frontdoor interfaces.
 </dt>
 <dd>
   Configuration for the CSR Top module.
-  <div class="features"><span class="feature">no setter</span></div>
+  <div class="features"><span class="feature">no setter</span><span class="feature">override</span></div>
 
 </dd>
 
@@ -271,7 +286,7 @@ will be fed into these.
 </dd>
 
         <dt id="frontRead" class="property inherited">
-  <span class="name"><a href="../rohd_hcl/CsrTop/frontRead.html">frontRead</a></span>
+  <span class="name"><a href="../rohd_hcl/CsrContainer/frontRead.html">frontRead</a></span>
   <span class="signature">&#8596; <a href="../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span>?</span>
   
 
@@ -283,7 +298,7 @@ will be fed into these.
 </dd>
 
         <dt id="frontReadPresent" class="property inherited">
-  <span class="name"><a href="../rohd_hcl/CsrTop/frontReadPresent.html">frontReadPresent</a></span>
+  <span class="name"><a href="../rohd_hcl/CsrContainer/frontReadPresent.html">frontReadPresent</a></span>
   <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
   
 
@@ -295,7 +310,7 @@ will be fed into these.
 </dd>
 
         <dt id="frontWrite" class="property inherited">
-  <span class="name"><a href="../rohd_hcl/CsrTop/frontWrite.html">frontWrite</a></span>
+  <span class="name"><a href="../rohd_hcl/CsrContainer/frontWrite.html">frontWrite</a></span>
   <span class="signature">&#8596; <a href="../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span>?</span>
   
 
@@ -307,7 +322,7 @@ will be fed into these.
 </dd>
 
         <dt id="frontWritePresent" class="property inherited">
-  <span class="name"><a href="../rohd_hcl/CsrTop/frontWritePresent.html">frontWritePresent</a></span>
+  <span class="name"><a href="../rohd_hcl/CsrContainer/frontWritePresent.html">frontWritePresent</a></span>
   <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
   
 
@@ -420,7 +435,7 @@ signals.
 </dd>
 
         <dt id="logicalRegisterIncrement" class="property inherited">
-  <span class="name"><a href="../rohd_hcl/CsrTop/logicalRegisterIncrement.html">logicalRegisterIncrement</a></span>
+  <span class="name"><a href="../rohd_hcl/CsrContainer/logicalRegisterIncrement.html">logicalRegisterIncrement</a></span>
   <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/BigInt-class.html">BigInt</a></span>
   
 
@@ -429,6 +444,18 @@ signals.
   What increment value to use when deriving logical addresses
 for registers that are wider than the frontdoor data width.
   <div class="features"><span class="feature">final</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="model" class="property">
+  <span class="name"><a href="../rohd_hcl/CsrTop/model.html">model</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/CsrModel-class.html">CsrModel</a>?</span>
+  
+
+</dt>
+<dd>
+  Whole-top model state, or <code>null</code> for the RTL implementation.
+  <div class="features"><span class="feature">no setter</span></div>
 
 </dd>
 
@@ -496,7 +523,7 @@ or else it will fail.
 </dd>
 
         <dt id="reset" class="property inherited">
-  <span class="name"><a href="../rohd_hcl/CsrTop/reset.html">reset</a></span>
+  <span class="name"><a href="../rohd_hcl/CsrContainer/reset.html">reset</a></span>
   <span class="signature">&#8596; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>
   
 
@@ -533,13 +560,13 @@ inputs, outputs, and internal signals of this <a href="https://pub.dev/documenta
 </dd>
 
         <dt id="softwareModel" class="property">
-  <span class="name"><a href="../rohd_hcl/CsrTop/softwareModel.html">softwareModel</a></span>
-  <span class="signature">&#8594; <a href="../rohd_hcl/CsrSoftwareModel-class.html">CsrSoftwareModel</a>?</span>
+  <span class="name"><a class="deprecated" href="../rohd_hcl/CsrTop/softwareModel.html">softwareModel</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/CsrModel-class.html">CsrModel</a>?</span>
   
 
 </dt>
 <dd>
-  Whole-top software state, or <code>null</code> for the RTL implementation.
+  Legacy name for <a href="../rohd_hcl/CsrTop/model.html">model</a>.
   <div class="features"><span class="feature">no setter</span></div>
 
 </dd>
@@ -937,7 +964,8 @@ properly update the <code>name</code> of the generated <code>LogicType</code> as
 
 </dt>
 <dd>
-  A custom SystemVerilog definition to be produced for this <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a>.
+  A model top emits the CSR model's behavioral Verilog, so enclosing
+designs simulate it; an RTL top uses its generated hardware.
   <div class="features"><span class="feature">override</span></div>
 
 </dd>
@@ -955,6 +983,23 @@ properly update the <code>name</code> of the generated <code>LogicType</code> as
 
 </dd>
 
+        <dt id="dumpSystemVerilog" class="callable">
+  <span class="name"><a href="../rohd_hcl/RohdModuleCompatibility/dumpSystemVerilog.html">dumpSystemVerilog</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a>,
+        provided by the <a href="../rohd_hcl/RohdModuleCompatibility.html">RohdModuleCompatibility</a> extension</span>
+      </p>
+  Generates in-memory SystemVerilog for this module.
+  
+
+</dd>
+
         <dt id="dumpWaves" class="callable inherited">
   <span class="name"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module/dumpWaves.html">dumpWaves</a></span><span class="signature">(<wbr>{<span class="parameter" id="dumpWaves-param-outputPath"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">outputPath</span> = <span class="default-value">&#39;waves.vcd&#39;</span></span>})
     <span class="returntype parameter">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/WaveformService-class.html">WaveformService</a></span>
@@ -968,6 +1013,23 @@ properly update the <code>name</code> of the generated <code>LogicType</code> as
 
 </dd>
 
+        <dt id="dumpWaves" class="callable">
+  <span class="name"><a href="../rohd_hcl/RohdModuleCompatibility/dumpWaves.html">dumpWaves</a></span><span class="signature">(<wbr>{<span class="parameter" id="dumpWaves-param-outputPath"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">outputPath</span> = <span class="default-value">&#39;waves.vcd&#39;</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/WaveformService-class.html">WaveformService</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a>,
+        provided by the <a href="../rohd_hcl/RohdModuleCompatibility.html">RohdModuleCompatibility</a> extension</span>
+      </p>
+  Attaches VCD waveform dumping to this module.
+  
+
+</dd>
+
         <dt id="generateModelSystemC" class="callable">
   <span class="name"><a href="../rohd_hcl/CsrTop/generateModelSystemC.html">generateModelSystemC</a></span><span class="signature">(<wbr>{<span class="parameter" id="generateModelSystemC-param-className"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">className</span>, </span><span class="parameter" id="generateModelSystemC-param-options"><span class="type-annotation"><a href="../rohd_hcl/SystemCModelOptions-class.html">SystemCModelOptions</a></span> <span class="parameter-name">options</span> = <span class="default-value">const SystemCModelOptions()</span></span>})
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
@@ -977,6 +1039,23 @@ properly update the <code>name</code> of the generated <code>LogicType</code> as
 </dt>
 <dd>
   Exports the software implementation as a compact behavioral SystemC class.
+  
+
+</dd>
+
+        <dt id="generateNetlist" class="callable">
+  <span class="name"><a href="../rohd_hcl/RohdModuleCompatibility/generateNetlist.html">generateNetlist</a></span><span class="signature">(<wbr>{<span class="parameter" id="generateNetlist-param-configuration"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/NetlistSynthesizerConfiguration-class.html">NetlistSynthesizerConfiguration</a></span> <span class="parameter-name">configuration</span> = <span class="default-value">const NetlistSynthesizerConfiguration()</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a>,
+        provided by the <a href="../rohd_hcl/RohdModuleCompatibility.html">RohdModuleCompatibility</a> extension</span>
+      </p>
+  Generates the complete netlist JSON for this module.
   
 
 </dd>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the CreditCounter.new constructor from Class CreditCounter from the rohd_hcl library, for the Dart programming language.">
+  <title>CreditCounter.new constructor - CreditCounter - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/CreditCounter-class.html">CreditCounter</a></li>
+    <li class="self-crumb">CreditCounter.new constructor</li>
+  </ol>
+  <div class="self-name">CreditCounter.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;CreditCounter-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">CreditCounter</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">CreditCounter</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-debit"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">debit</span>, </span></li>
+<li><span class="parameter" id="param-creditReturn"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">creditReturn</span>, </span></li>
+<li><span class="parameter" id="param-maximumCredits"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maximumCredits</span>, </span></li>
+<li><span class="parameter" id="param-initialCredits"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">initialCredits</span>, </span></li>
+<li><span class="parameter" id="param-criticalThreshold"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">criticalThreshold</span>, </span></li>
+<li><span class="parameter" id="param-clear"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">clear</span>, </span></li>
+<li><span class="parameter" id="param-load"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">load</span>, </span></li>
+<li><span class="parameter" id="param-loadValue"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">loadValue</span>, </span></li>
+<li><span class="parameter" id="param-sameCyclePolicy"><span class="type-annotation"><a href="../../rohd_hcl/CreditSameCyclePolicy.html">CreditSameCyclePolicy</a></span> <span class="parameter-name">sameCyclePolicy</span> = <span class="default-value">CreditSameCyclePolicy.debitThenReturn</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;credit_counter&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a single-pool credit counter.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">CreditCounter(
+    {required Logic clk,
+    required Logic reset,
+    required Logic debit,
+    required Logic creditReturn,
+    required this.maximumCredits,
+    required this.initialCredits,
+    this.criticalThreshold,
+    Logic? clear,
+    Logic? load,
+    Logic? loadValue,
+    this.sameCyclePolicy = CreditSameCyclePolicy.debitThenReturn,
+    super.name = &#39;credit_counter&#39;})
+    : super(
+          definitionName: _definitionName(maximumCredits, initialCredits,
+              criticalThreshold, sameCyclePolicy, clear, load, loadValue)) {
+  if (maximumCredits &lt; 1) {
+    throw ArgumentError.value(
+        maximumCredits, &#39;maximumCredits&#39;, &#39;Must be at least one.&#39;);
+  }
+  if (initialCredits &lt; 0 || initialCredits &gt; maximumCredits) {
+    throw ArgumentError.value(
+        initialCredits,
+        &#39;initialCredits&#39;
+        &#39;Must be between zero and maximumCredits.&#39;);
+  }
+  final configuredCriticalThreshold = criticalThreshold;
+  if (configuredCriticalThreshold != null &amp;&amp;
+      (configuredCriticalThreshold &lt; 0 ||
+          configuredCriticalThreshold &gt; maximumCredits)) {
+    throw ArgumentError.value(criticalThreshold, &#39;criticalThreshold&#39;,
+        &#39;Must be between zero and maximumCredits.&#39;);
+  }
+  if ((load == null) != (loadValue == null)) {
+    throw ArgumentError(
+        &#39;load and loadValue must either both be provided or both omitted.&#39;);
+  }
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localDebit = addInput(&#39;debit&#39;, debit);
+  final localCreditReturn = addInput(&#39;creditReturn&#39;, creditReturn);
+  final localClear = clear == null ? null : addInput(&#39;clear&#39;, clear);
+  final localLoad = load == null ? null : addInput(&#39;load&#39;, load);
+  final localLoadValue = loadValue == null
+      ? null
+      : addInput(&#39;loadValue&#39;, loadValue, width: loadValue.width);
+  final implementation = CountedCreditCounter(
+    clk: localClk,
+    reset: localReset,
+    clear: localClear,
+    load: localLoad,
+    loadValue: localLoadValue,
+    debitCount: localDebit,
+    creditReturnCount: localCreditReturn,
+    maximumCredits: maximumCredits,
+    initialCredits: initialCredits,
+    criticalThreshold: criticalThreshold,
+    sameCyclePolicy: sameCyclePolicy,
+    name: &#39;${name}_accounting&#39;,
+  );
+
+  addOutput(&#39;count&#39;, width: implementation.count.width) &lt;=
+      implementation.count;
+  addOutput(&#39;available&#39;) &lt;= implementation.available;
+  addOutput(&#39;critical&#39;) &lt;= implementation.critical;
+  addOutput(&#39;underflow&#39;) &lt;= implementation.underflow;
+  addOutput(&#39;overflow&#39;) &lt;= implementation.overflow;
+  addOutput(&#39;loadOutOfRange&#39;) &lt;= implementation.loadOutOfRange;
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/CreditCounter-class.html">CreditCounter</a></li>
+    <li class="self-crumb">CreditCounter.new constructor</li>
+</ol>
+
+    <h5>CreditCounter class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

@@ -27,7 +27,7 @@
     <li><a href="../../index.html">rohd_hcl</a></li>
     <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
     <li><a href="../../rohd_hcl/CacheReplacement-class.html">CacheReplacement</a></li>
-    <li class="self-crumb">CacheReplacement.behavioral factory constructor</li>
+    <li class="self-crumb"><span class="deprecated">CacheReplacement.behavioral</span> factory constructor</li>
   </ol>
   <div class="self-name">CacheReplacement.behavioral</div>
   <form class="search navbar-right" role="search">
@@ -54,48 +54,26 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">CacheReplacement.behavioral</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="behavioral-param-kind"><span class="type-annotation"><a href="../../rohd_hcl/BehavioralReplacementKind.html">BehavioralReplacementKind</a></span> <span class="parameter-name">kind</span></span></li>
+  <div>
+    <ol class="annotation-list">
+        <li>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use CacheReplacement.model instead.&#39;)</li>
+    </ol>
+  </div>
+      <span class="name deprecated">CacheReplacement.behavioral</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="behavioral-param-kind"><span class="type-annotation"><a href="../../rohd_hcl/ReplacementPolicyModelKind.html">ReplacementPolicyModelKind</a></span> <span class="parameter-name">kind</span></span></li>
 </ol>)
     </section>
     
 <section class="desc markdown">
-  <p>Simulation-only policy using the standard replacement port protocol.</p>
+  <p>Former name of <a href="../../rohd_hcl/CacheReplacement/CacheReplacement.model.html">CacheReplacement.model</a>.</p>
 </section>
 
 
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">factory CacheReplacement.behavioral(BehavioralReplacementKind kind) {
-  ReplacementPolicy build({
-    required Logic clk,
-    required Logic reset,
-    required Logic validMask,
-    required Logic eligibleMask,
-    required List&lt;ReplacementAccessInterface&gt; accesses,
-    required List&lt;ReplacementAllocationInterface&gt; allocations,
-    required int entryCount,
-    required String name,
-    List&lt;ReplacementCommitInterface&gt; commits = const [],
-  }) =&gt;
-      BehavioralReplacementPolicy(
-        clk: clk,
-        reset: reset,
-        validMask: validMask,
-        eligibleMask: eligibleMask,
-        accesses: accesses,
-        allocations: allocations,
-        commits: commits,
-        entryCount: entryCount,
-        kind: kind,
-        name: name,
-      );
-  return CacheReplacement(
-    identity: &#39;behavioral_${kind.name}&#39;,
-    build: build,
-    buildWithCommits: build,
-  );
-}</code></pre>
+  <pre class="language-dart"><code class="language-dart">@Deprecated(&#39;Use CacheReplacement.model instead.&#39;)
+factory CacheReplacement.behavioral(ReplacementPolicyModelKind kind) =&gt;
+    CacheReplacement.model(kind);</code></pre>
 </section>
 
 
@@ -111,7 +89,7 @@
     <li><a href="../../index.html">rohd_hcl</a></li>
     <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
     <li><a href="../../rohd_hcl/CacheReplacement-class.html">CacheReplacement</a></li>
-    <li class="self-crumb">CacheReplacement.behavioral factory constructor</li>
+    <li class="self-crumb"><span class="deprecated">CacheReplacement.behavioral</span> factory constructor</li>
 </ol>
 
     <h5>CacheReplacement class</h5>

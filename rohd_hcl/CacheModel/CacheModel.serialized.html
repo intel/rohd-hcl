@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the CacheModel.serialized constructor from Class CacheModel from the rohd_hcl library, for the Dart programming language.">
+  <title>CacheModel.serialized constructor - CacheModel - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/CacheModel-class.html">CacheModel<span class="signature">&lt;<wbr><span class="type-parameter">T extends Logic</span>, <span class="type-parameter">M extends Logic</span>, <span class="type-parameter">C extends Logic</span>, <span class="type-parameter">R extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">CacheModel.serialized constructor</li>
+  </ol>
+  <div class="self-name">CacheModel.serialized</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;CacheModel-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">CacheModel&lt;<wbr><span class="type-parameter">T extends Logic</span>, <span class="type-parameter">M extends Logic</span>, <span class="type-parameter">C extends Logic</span>, <span class="type-parameter">R extends Logic</span>&gt;.serialized</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">CacheModel&lt;<wbr><span class="type-parameter">T extends Logic</span>, <span class="type-parameter">M extends Logic</span>, <span class="type-parameter">C extends Logic</span>, <span class="type-parameter">R extends Logic</span>&gt;.serialized</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="serialized-param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="serialized-param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="serialized-param-ports"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CacheTransactionPort-class.html">CacheTransactionPort</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>, <span class="type-parameter">M</span>, <span class="type-parameter">C</span>, <span class="type-parameter">R</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">ports</span>, </span></li>
+<li><span class="parameter" id="serialized-param-setCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">setCount</span>, </span></li>
+<li><span class="parameter" id="serialized-param-waysPerSet"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">waysPerSet</span>, </span></li>
+<li><span class="parameter" id="serialized-param-backingStore"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CacheModelBackingStore-class.html">CacheModelBackingStore</a></span> <span class="parameter-name">backingStore</span>, </span></li>
+<li><span class="parameter" id="serialized-param-dataReadLatency"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">dataReadLatency</span> = <span class="default-value">1</span>, </span></li>
+<li><span class="parameter" id="serialized-param-backingReadLatency"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">backingReadLatency</span> = <span class="default-value">1</span>, </span></li>
+<li><span class="parameter" id="serialized-param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;cache_model&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a model with the cycle timing of a <code>SerializedCache</code> that has a
+<code>backing</code> store, round-robin replacement, a data array of
+<code>dataReadLatency</code> and a backing store of <code>backingReadLatency</code>.</p>
+<p>Ports, responses, evictions and storage match that RTL cycle for cycle;
+payloads are defined while their valid is high. Snapshots and portable
+execution images include the controller registers.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">CacheModel.serialized({
+  required Logic clk,
+  required Logic reset,
+  required List&lt;CacheTransactionPort&lt;T, M, C, R&gt;&gt; ports,
+  required int setCount,
+  required int waysPerSet,
+  required CacheModelBackingStore backingStore,
+  int dataReadLatency = 1,
+  int backingReadLatency = 1,
+  String name = &#39;cache_model&#39;,
+}) : this._create(
+        clk: clk,
+        reset: reset,
+        ports: ports,
+        setCount: setCount,
+        waysPerSet: waysPerSet,
+        maxOutstanding: 1,
+        backingStore: backingStore,
+        operationsPerCycle: 1,
+        operationLatency: 1,
+        replacement: null,
+        timing: CacheModelTiming.serialized,
+        dataReadLatency: dataReadLatency,
+        backingReadLatency: backingReadLatency,
+        name: name,
+      );</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/CacheModel-class.html">CacheModel<span class="signature">&lt;<wbr><span class="type-parameter">T extends Logic</span>, <span class="type-parameter">M extends Logic</span>, <span class="type-parameter">C extends Logic</span>, <span class="type-parameter">R extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">CacheModel.serialized constructor</li>
+</ol>
+
+    <h5>CacheModel class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

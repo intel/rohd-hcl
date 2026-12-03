@@ -26,7 +26,7 @@
   <ol class="breadcrumbs gt-separated dark hidden-xs">
     <li><a href="../index.html">rohd_hcl</a></li>
     <li><a href="../rohd_hcl/">rohd_hcl.dart</a></li>
-    <li class="self-crumb">generateBehavioralSystemC function</li>
+    <li class="self-crumb"><span class="deprecated">generateBehavioralSystemC</span> function</li>
   </ol>
   <div class="self-name">generateBehavioralSystemC</div>
   <form class="search navbar-right" role="search">
@@ -54,8 +54,13 @@
 
     <section class="multi-line-signature">
         
+  <div>
+    <ol class="annotation-list">
+        <li>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use generateModelSystemC instead.&#39;)</li>
+    </ol>
+  </div>
 <span class="returntype"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span>
-<span class="name ">generateBehavioralSystemC</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="generateBehavioralSystemC-param-candidate"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">candidate</span>, </span></li>
+<span class="name deprecated">generateBehavioralSystemC</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="generateBehavioralSystemC-param-candidate"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">candidate</span>, </span></li>
 <li><span class="parameter" id="generateBehavioralSystemC-param-className"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">className</span>, {</span></li>
 <li><span class="parameter" id="generateBehavioralSystemC-param-options"><span class="type-annotation"><a href="../rohd_hcl/SystemCModelOptions-class.html">SystemCModelOptions</a></span> <span class="parameter-name">options</span> = <span class="default-value">const SystemCModelOptions()</span>, </span></li>
 </ol>})
@@ -65,24 +70,20 @@
     </section>
     
 <section class="desc markdown">
-  <p>Generic discovery callback for external exporters, without family checks.</p>
-<p>Null means the object has no selected portable model. Errors from a
-supported model propagate; unsupported exports never fall back silently.</p>
+  <p>Former name of <a href="../rohd_hcl/generateModelSystemC.html">generateModelSystemC</a>.</p>
 </section>
 
 
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">String? generateBehavioralSystemC(
+  <pre class="language-dart"><code class="language-dart">@Deprecated(&#39;Use generateModelSystemC instead.&#39;)
+String? generateBehavioralSystemC(
   Object candidate,
   String className, {
   SystemCModelOptions options = const SystemCModelOptions(),
 }) =&gt;
-    candidate is BehavioralModelProvider
-        ? candidate.behavioralModel
-            ?.generateSystemC(className: className, options: options)
-        : null;</code></pre>
+    generateModelSystemC(candidate, className, options: options);</code></pre>
 </section>
 
 
@@ -97,7 +98,7 @@ supported model propagate; unsupported exports never fall back silently.</p>
 <ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
     <li><a href="../index.html">rohd_hcl</a></li>
     <li><a href="../rohd_hcl/">rohd_hcl</a></li>
-    <li class="self-crumb">generateBehavioralSystemC function</li>
+    <li class="self-crumb"><span class="deprecated">generateBehavioralSystemC</span> function</li>
 </ol>
 
     <h5>rohd_hcl library</h5>

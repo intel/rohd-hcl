@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the SharedPoolCreditAsyncFifoBridge.new constructor from Class SharedPoolCreditAsyncFifoBridge from the rohd_hcl library, for the Dart programming language.">
+  <title>SharedPoolCreditAsyncFifoBridge.new constructor - SharedPoolCreditAsyncFifoBridge - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/SharedPoolCreditAsyncFifoBridge-class.html">SharedPoolCreditAsyncFifoBridge<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">SharedPoolCreditAsyncFifoBridge.new constructor</li>
+  </ol>
+  <div class="self-name">SharedPoolCreditAsyncFifoBridge.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;SharedPoolCreditAsyncFifoBridge-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">SharedPoolCreditAsyncFifoBridge&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">SharedPoolCreditAsyncFifoBridge&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-writeClk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writeClk</span>, </span></li>
+<li><span class="parameter" id="param-readClk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">readClk</span>, </span></li>
+<li><span class="parameter" id="param-writeReset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writeReset</span>, </span></li>
+<li><span class="parameter" id="param-readReset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">readReset</span>, </span></li>
+<li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/MultiPoolCreditInterface-class.html">MultiPoolCreditInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
+<li><span class="parameter" id="param-downstreams"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstreams</span>, </span></li>
+<li><span class="parameter" id="param-depth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">depth</span>, </span></li>
+<li><span class="parameter" id="param-returnDepth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">returnDepth</span>, </span></li>
+<li><span class="parameter" id="param-syncStages"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">syncStages</span> = <span class="default-value">2</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;shared_pool_credit_async_fifo_bridge&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a shared-capacity multi-pool CDC bridge.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">SharedPoolCreditAsyncFifoBridge(
+    {required Logic writeClk,
+    required Logic readClk,
+    required Logic writeReset,
+    required Logic readReset,
+    required MultiPoolCreditInterface&lt;LogicType&gt; upstream,
+    required List&lt;ReadyValidInterface&lt;LogicType&gt;&gt; downstreams,
+    required this.depth,
+    int? returnDepth,
+    int syncStages = 2,
+    String name = &#39;shared_pool_credit_async_fifo_bridge&#39;})
+    : poolCount = downstreams.length,
+      returnDepth = returnDepth ?? depth,
+      super(
+          definitionName: &#39;SharedPoolCreditAsyncFifoBridge_P&#39;
+              &#39;${downstreams.length}_D${depth}_R${returnDepth ?? depth}_&#39;
+              &#39;S${syncStages}_W${upstream.data.width}_&#39;
+              &#39;${payloadShapesIdentity([
+                upstream.data,
+                ...downstreams.map((port) =&gt; port.data)
+              ])}&#39;,
+          name: name) {
+  if (poolCount &lt; 1) {
+    throw ArgumentError.value(
+        downstreams, &#39;downstreams&#39;, &#39;Must not be empty.&#39;);
+  }
+  if (upstream.poolCount != poolCount) {
+    throw ArgumentError(&#39;Upstream poolCount (${upstream.poolCount}) must &#39;
+        &#39;match downstream count ($poolCount).&#39;);
+  }
+  if (downstreams.any((port) =&gt; !rohdPayloadsCompatible(
+      [upstream.data, port.data],
+      ignoreConstantNames: true))) {
+    throw ArgumentError(&#39;CDC bridge payload shapes must be compatible.&#39;);
+  }
+  for (final fifoDepth in [depth, this.returnDepth]) {
+    if (fifoDepth &lt; 1) {
+      throw ArgumentError.value(
+          fifoDepth, &#39;depth&#39;, &#39;Async FIFO depths must be positive.&#39;);
+    }
+  }
+
+  final localWriteClk = addInput(&#39;writeClk&#39;, writeClk);
+  final localReadClk = addInput(&#39;readClk&#39;, readClk);
+  final localWriteReset = addInput(&#39;writeReset&#39;, writeReset);
+  final localReadReset = addInput(&#39;readReset&#39;, readReset);
+  addOutput(&#39;overflow&#39;);
+  addOutput(&#39;invalidPool&#39;);
+  this.upstream = addPairInterface(
+    upstream,
+    PairRole.consumer,
+    uniquify: (original) =&gt; &#39;upstream_$original&#39;,
+  );
+  this.downstreams = UnmodifiableListView([
+    for (var pool = 0; pool &lt; poolCount; pool++)
+      addPairInterfaceFrom(
+        IrrevocableReadyValidInterface&lt;LogicType&gt;(
+            downstreams[pool].data.cloneTyped()),
+        downstreams[pool],
+        PairRole.provider,
+        uniquify: (original) =&gt; &#39;downstream_${pool}_$original&#39;,
+      )
+  ]);
+
+  final selectedPool = List.generate(
+      poolCount,
+      (pool) =&gt; this
+          .upstream
+          .pool
+          .eq(Const(pool, width: this.upstream.pool.width))
+          .named(&#39;${name}_selected_pool_$pool&#39;));
+  final poolIsValid =
+      selectedPool.rconcat().or().named(&#39;${name}_pool_is_valid&#39;);
+  final returnWrite = Logic(name: &#39;${name}_return_write&#39;);
+  final returnRead = Logic(name: &#39;${name}_return_read&#39;);
+  final returnWriteData =
+      Logic(name: &#39;${name}_return_pools&#39;, width: poolCount);
+  final returns = AsyncFifo(
+      writeClk: localReadClk,
+      readClk: localWriteClk,
+      writeReset: localReadReset,
+      readReset: localWriteReset,
+      writeEnable: returnWrite,
+      writeData: returnWriteData,
+      readEnable: returnRead,
+      depth: this.returnDepth,
+      syncStages: syncStages,
+      name: &#39;${name}_returns&#39;);
+  final occupancyWidth = max(1, (depth + 1).log2Ceil);
+  final occupancy = Logic(name: &#39;${name}_occupancy&#39;, width: occupancyWidth);
+  final capacityAvailable = occupancy
+      .lt(Const(depth, width: occupancyWidth))
+      .named(&#39;${name}_capacity_available&#39;);
+  final accepted = Logic(name: &#39;${name}_accepted&#39;);
+  final returnAvailable = (~returns.empty).named(&#39;${name}_return_available&#39;);
+  Logic selectedForwardFull = Const(0);
+  final downstreamAccepted = &lt;Logic&gt;[];
+
+  for (var pool = 0; pool &lt; poolCount; pool++) {
+    final poolWrite = Logic(name: &#39;${name}_forward_write_$pool&#39;);
+    final poolRead = Logic(name: &#39;${name}_forward_read_$pool&#39;);
+    final forward = AsyncFifo(
+        writeClk: localWriteClk,
+        readClk: localReadClk,
+        writeReset: localWriteReset,
+        readReset: localReadReset,
+        writeEnable: poolWrite,
+        writeData: this.upstream.data,
+        readEnable: poolRead,
+        depth: depth,
+        syncStages: syncStages,
+        name: &#39;${name}_forward_$pool&#39;);
+    final acceptedForPool =
+        (this.downstreams[pool].ready &amp; ~forward.empty &amp; ~returns.full)
+            .named(&#39;${name}_downstream_accepted_$pool&#39;);
+    final selectedFull = (selectedPool[pool] &amp; forward.full)
+        .named(&#39;${name}_selected_forward_full_$pool&#39;);
+    poolWrite &lt;= accepted &amp; selectedPool[pool];
+    poolRead &lt;= acceptedForPool;
+    this.downstreams[pool].valid &lt;= ~forward.empty &amp; ~returns.full;
+    this.downstreams[pool].data &lt;= forward.readData;
+    selectedForwardFull = (selectedForwardFull | selectedFull)
+        .named(&#39;${name}_selected_forward_full_through_pool_$pool&#39;);
+    downstreamAccepted.add(acceptedForPool);
+  }
+
+  selectedForwardFull =
+      selectedForwardFull.named(&#39;${name}_selected_forward_full&#39;);
+  final acceptedVector =
+      downstreamAccepted.rconcat().named(&#39;${name}_downstream_accepts&#39;);
+  final returnedVector = mux(
+    returnAvailable,
+    returns.readData,
+    Const(0, width: poolCount),
+  ).named(&#39;${name}_returned_pools&#39;);
+  final returnedCount =
+      Count(returnedVector).count.named(&#39;${name}_returned_count&#39;);
+  final occupancyUpdateWidth = max(occupancyWidth, returnedCount.width) + 1;
+  final occupancyAfterAccept = (occupancy.zeroExtend(occupancyUpdateWidth) +
+          accepted.zeroExtend(occupancyUpdateWidth))
+      .named(&#39;${name}_occupancy_after_accept&#39;);
+  final nextOccupancy =
+      (occupancyAfterAccept - returnedCount.zeroExtend(occupancyUpdateWidth))
+          .named(&#39;${name}_next_occupancy&#39;);
+  final blockedByCapacityOrSelection =
+      (~capacityAvailable | selectedForwardFull)
+          .named(&#39;${name}_blocked_by_capacity_or_selection&#39;);
+  returnWriteData &lt;= acceptedVector;
+  accepted &lt;=
+      this.upstream.valid &amp;
+          poolIsValid &amp;
+          capacityAvailable &amp;
+          ~selectedForwardFull;
+  overflow &lt;=
+      this.upstream.valid &amp; poolIsValid &amp; blockedByCapacityOrSelection;
+  invalidPool &lt;= this.upstream.valid &amp; ~poolIsValid;
+  returnWrite &lt;= acceptedVector.or();
+  returnRead &lt;= returnAvailable;
+  this.upstream.creditReturn &lt;= returnedVector;
+
+  Sequential(localWriteClk, reset: localWriteReset, resetValues: {
+    occupancy: 0
+  }, [
+    If(accepted | returnAvailable, then: [
+      occupancy &lt; nextOccupancy.getRange(0, occupancyWidth),
+    ])
+  ]);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/SharedPoolCreditAsyncFifoBridge-class.html">SharedPoolCreditAsyncFifoBridge<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">SharedPoolCreditAsyncFifoBridge.new constructor</li>
+</ol>
+
+    <h5>SharedPoolCreditAsyncFifoBridge class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

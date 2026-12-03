@@ -77,7 +77,9 @@
     required ReadyValidInterface&lt;LogicType&gt; downstream,
     String name = &#39;ready_valid_fall_through_buffer&#39;})
     : super(
-          definitionName: &#39;ReadyValidFallThroughBuffer_${upstream.data.name}&#39;,
+          definitionName: &#39;ReadyValidFallThroughBuffer_&#39;
+              &#39;I${upstream.data.name}_O${downstream.data.name}_&#39;
+              &#39;${payloadShapesIdentity([upstream.data, downstream.data])}&#39;,
           name: name) {
   downstream.validatePayloadCompatibility(upstream.data);
   this.clk = addInput(&#39;clk&#39;, clk);

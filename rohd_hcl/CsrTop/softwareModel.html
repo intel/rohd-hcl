@@ -27,7 +27,7 @@
     <li><a href="../../index.html">rohd_hcl</a></li>
     <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
     <li><a href="../../rohd_hcl/CsrTop-class.html">CsrTop</a></li>
-    <li class="self-crumb">softwareModel property</li>
+    <li class="self-crumb"><span class="deprecated">softwareModel</span> property</li>
   </ol>
   <div class="self-name">softwareModel</div>
   <form class="search navbar-right" role="search">
@@ -59,21 +59,27 @@
   <section id="getter">
     <section class="multi-line-signature">
       
-      <span class="returntype"><a href="../../rohd_hcl/CsrSoftwareModel-class.html">CsrSoftwareModel</a>?</span>
+  <div>
+    <ol class="annotation-list">
+        <li>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use model instead.&#39;)</li>
+    </ol>
+  </div>
+      <span class="returntype"><a href="../../rohd_hcl/CsrModel-class.html">CsrModel</a>?</span>
       get
-      <span class="name ">softwareModel</span>
+      <span class="name deprecated">softwareModel</span>
       
 
     </section>
     
 <section class="desc markdown">
-  <p>Whole-top software state, or <code>null</code> for the RTL implementation.</p>
+  <p>Legacy name for <a href="../../rohd_hcl/CsrTop/model.html">model</a>.</p>
 </section>
 
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">CsrSoftwareModel? get softwareModel =&gt; _softwareModel;</code></pre>
+  <pre class="language-dart"><code class="language-dart">@Deprecated(&#39;Use model instead.&#39;)
+CsrModel? get softwareModel =&gt; _model;</code></pre>
 </section>
 
   </section>
@@ -91,7 +97,7 @@
     <li><a href="../../index.html">rohd_hcl</a></li>
     <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
     <li><a href="../../rohd_hcl/CsrTop-class.html">CsrTop</a></li>
-    <li class="self-crumb">softwareModel property</li>
+    <li class="self-crumb"><span class="deprecated">softwareModel</span> property</li>
 </ol>
 
   <h5>CsrTop class</h5>

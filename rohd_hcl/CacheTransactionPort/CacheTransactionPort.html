@@ -54,20 +54,22 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">CacheTransactionPort&lt;<wbr><span class="type-parameter">T extends Logic</span>, <span class="type-parameter">M extends Logic</span>, <span class="type-parameter">C extends Logic</span>, <span class="type-parameter">R extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-addressWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">addressWidth</span>, </span></li>
-<li><span class="parameter" id="param-tokenWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">tokenWidth</span>, </span></li>
+      <span class="name ">CacheTransactionPort&lt;<wbr><span class="type-parameter">T extends Logic</span>, <span class="type-parameter">M extends Logic</span>, <span class="type-parameter">C extends Logic</span>, <span class="type-parameter">R extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-tokenWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">tokenWidth</span>, </span></li>
 <li><span class="parameter" id="param-dataSchema"><span>required</span> <span class="type-annotation">T</span> <span class="parameter-name">dataSchema</span>, </span></li>
 <li><span class="parameter" id="param-writeMaskWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">writeMaskWidth</span>, </span></li>
 <li><span class="parameter" id="param-lineMetadataSchema"><span>required</span> <span class="type-annotation">M</span> <span class="parameter-name">lineMetadataSchema</span>, </span></li>
 <li><span class="parameter" id="param-contextSchema"><span>required</span> <span class="type-annotation">C</span> <span class="parameter-name">contextSchema</span>, </span></li>
 <li><span class="parameter" id="param-resultSchema"><span>required</span> <span class="type-annotation">R</span> <span class="parameter-name">resultSchema</span>, </span></li>
+<li><span class="parameter" id="param-addrWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">addrWidth</span>, </span></li>
 <li><span class="parameter" id="param-operationWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">operationWidth</span> = <span class="default-value">2</span>, </span></li>
 <li><span class="parameter" id="param-evictionCauseWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">evictionCauseWidth</span> = <span class="default-value">1</span>, </span></li>
+<li><span class="parameter" id="param-addressWidth"><span>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use addrWidth instead.&#39;)</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">addressWidth</span>, </span></li>
 </ol>})
     </section>
     
 <section class="desc markdown">
   <p>Creates matching channel schemas.</p>
+<p><code>addressWidth</code> is the deprecated former name of <code>addrWidth</code>.</p>
 </section>
 
 
@@ -75,18 +77,19 @@
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">CacheTransactionPort({
-  required int addressWidth,
   required int tokenWidth,
   required T dataSchema,
   required int writeMaskWidth,
   required M lineMetadataSchema,
   required C contextSchema,
   required R resultSchema,
+  int? addrWidth,
   int operationWidth = 2,
   int evictionCauseWidth = 1,
+  @Deprecated(&#39;Use addrWidth instead.&#39;) int? addressWidth,
 })  : requests = IrrevocableReadyValidInterface(
         CacheTransactionRequest&lt;T, M, C&gt;(
-          addressWidth: addressWidth,
+          addrWidth: resolveAddrWidth(addrWidth, addressWidth),
           tokenWidth: tokenWidth,
           operationWidth: operationWidth,
           dataSchema: dataSchema,
@@ -106,7 +109,7 @@
       ),
       evictions = IrrevocableReadyValidInterface(
         CacheTransactionEviction&lt;T, M, C&gt;(
-          addressWidth: addressWidth,
+          addrWidth: resolveAddrWidth(addrWidth, addressWidth),
           tokenWidth: tokenWidth,
           causeWidth: evictionCauseWidth,
           dataSchema: dataSchema,

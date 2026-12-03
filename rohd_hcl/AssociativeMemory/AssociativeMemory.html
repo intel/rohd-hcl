@@ -26,7 +26,7 @@
   <ol class="breadcrumbs gt-separated dark hidden-xs">
     <li><a href="../../index.html">rohd_hcl</a></li>
     <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
-    <li><a href="../../rohd_hcl/AssociativeMemory-class.html">AssociativeMemory</a></li>
+    <li><a href="../../rohd_hcl/AssociativeMemory-class.html">AssociativeMemory<span class="signature">&lt;<wbr><span class="type-parameter">KeyType extends Logic</span>&gt;</span></a></li>
     <li class="self-crumb">AssociativeMemory.new constructor</li>
   </ol>
   <div class="self-name">AssociativeMemory.new</div>
@@ -49,17 +49,19 @@
       data-above-sidebar="rohd_hcl&#47;AssociativeMemory-class-sidebar.html"
       data-below-sidebar="">
       <div>
-<h1><span class="kind-constructor">AssociativeMemory</span> constructor 
+<h1><span class="kind-constructor">AssociativeMemory&lt;<wbr><span class="type-parameter">KeyType extends Logic</span>&gt;</span> constructor 
 </h1></div>
 
     <section class="multi-line-signature">
       
-      <span class="name ">AssociativeMemory</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+      <span class="name ">AssociativeMemory&lt;<wbr><span class="type-parameter">KeyType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
 <li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="param-updates"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/AssociativeUpdatePortInterface-class.html">AssociativeUpdatePortInterface</a></span>&gt;</span></span> <span class="parameter-name">updates</span>, </span></li>
-<li><span class="parameter" id="param-lookups"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/AssociativeLookupPortInterface-class.html">AssociativeLookupPortInterface</a></span>&gt;</span></span> <span class="parameter-name">lookups</span>, </span></li>
 <li><span class="parameter" id="param-entryCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">entryCount</span>, </span></li>
 <li><span class="parameter" id="param-contract"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/AssociativeMemoryContract-class.html">AssociativeMemoryContract</a></span> <span class="parameter-name">contract</span>, </span></li>
+<li><span class="parameter" id="param-updatePorts"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/AssociativeUpdatePortInterface-class.html">AssociativeUpdatePortInterface</a></span>&gt;</span>?</span> <span class="parameter-name">updatePorts</span>, </span></li>
+<li><span class="parameter" id="param-lookupPorts"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/AssociativeLookupPortInterface-class.html">AssociativeLookupPortInterface</a></span>&gt;</span>?</span> <span class="parameter-name">lookupPorts</span>, </span></li>
+<li><span class="parameter" id="param-updates"><span>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use updatePorts instead.&#39;)</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/AssociativeUpdatePortInterface-class.html">AssociativeUpdatePortInterface</a></span>&gt;</span>?</span> <span class="parameter-name">updates</span>, </span></li>
+<li><span class="parameter" id="param-lookups"><span>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use lookupPorts instead.&#39;)</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/AssociativeLookupPortInterface-class.html">AssociativeLookupPortInterface</a></span>&gt;</span>?</span> <span class="parameter-name">lookups</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;associative_memory&#39;</span>, </span></li>
 <li><span class="parameter" id="param-reserveName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">reserveName</span> = <span class="default-value">false</span>, </span></li>
 <li><span class="parameter" id="param-reserveDefinitionName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">reserveDefinitionName</span> = <span class="default-value">false</span>, </span></li>
@@ -69,6 +71,8 @@
     
 <section class="desc markdown">
   <p>Creates the common associative-memory port boundary.</p>
+<p><code>updatePorts</code> and <code>lookupPorts</code> are required; <code>updates</code> and <code>lookups</code>
+are their deprecated former names.</p>
 </section>
 
 
@@ -78,58 +82,82 @@
   <pre class="language-dart"><code class="language-dart">AssociativeMemory({
   required Logic clk,
   required Logic reset,
-  required List&lt;AssociativeUpdatePortInterface&gt; updates,
-  required List&lt;AssociativeLookupPortInterface&gt; lookups,
   required this.entryCount,
   required this.contract,
+  List&lt;AssociativeUpdatePortInterface&gt;? updatePorts,
+  List&lt;AssociativeLookupPortInterface&gt;? lookupPorts,
+  @Deprecated(&#39;Use updatePorts instead.&#39;)
+  List&lt;AssociativeUpdatePortInterface&gt;? updates,
+  @Deprecated(&#39;Use lookupPorts instead.&#39;)
+  List&lt;AssociativeLookupPortInterface&gt;? lookups,
   super.name = &#39;associative_memory&#39;,
   super.reserveName,
   super.reserveDefinitionName,
   super.definitionName,
-})  : keyWidth = _keyWidth(updates, lookups),
-      indexWidth = _indexWidth(updates, lookups) {
-  if (lookups.isEmpty) {
+})  : keyWidth = _keyWidth(
+          resolveAssociativePortList(updatePorts, updates, &#39;updatePorts&#39;),
+          resolveAssociativePortList(lookupPorts, lookups, &#39;lookupPorts&#39;)),
+      indexWidth = _indexWidth(
+          resolveAssociativePortList(updatePorts, updates, &#39;updatePorts&#39;),
+          resolveAssociativePortList(lookupPorts, lookups, &#39;lookupPorts&#39;)) {
+  final updateList =
+      resolveAssociativePortList(updatePorts, updates, &#39;updatePorts&#39;);
+  final lookupList =
+      resolveAssociativePortList(lookupPorts, lookups, &#39;lookupPorts&#39;);
+  if (lookupList.isEmpty) {
     throw ArgumentError(&#39;At least one associative lookup port is required.&#39;);
   }
   if (entryCount &lt; 1 ||
       (BigInt.one &lt;&lt; indexWidth) &lt; BigInt.from(entryCount)) {
     throw ArgumentError(&#39;Entry count must be positive and representable.&#39;);
   }
-  for (final port in &lt;AssociativePortInterface&gt;[...updates, ...lookups]) {
+  for (final port in &lt;AssociativePortInterface&gt;[
+    ...updateList,
+    ...lookupList
+  ]) {
     if (port.keyWidth != keyWidth || port.indexWidth != indexWidth) {
       throw ArgumentError(&#39;All associative ports must have matching shapes.&#39;);
     }
   }
-  final ports = &lt;AssociativePortInterface&gt;[...updates, ...lookups];
+  final ports = &lt;AssociativePortInterface&gt;[...updateList, ...lookupList];
   if (!rohdPayloadsCompatible(ports.map((port) =&gt; port.key))) {
     throw ArgumentError(&#39;All associative keys must have compatible &#39;
         &#39;declared layouts.&#39;);
   }
   if (contract.resultShape ==
           AssociativeResultShape.matchVectorAndSelectedIndex &amp;&amp;
-      lookups.any((lookup) =&gt; lookup.matchEntryCount != entryCount)) {
+      lookupList.any((lookup) =&gt; lookup.matchEntryCount != entryCount)) {
     throw ArgumentError(&#39;Every lookup port must carry one match bit per &#39;
         &#39;entry when the contract requests match vectors.&#39;);
   }
 
   addInput(&#39;clk&#39;, clk);
   addInput(&#39;reset&#39;, reset);
-  for (var index = 0; index &lt; updates.length; index++) {
+  for (var index = 0; index &lt; updateList.length; index++) {
     localUpdates.add(addInterfacePorts(
-      updates[index],
+      updateList[index],
       inputTags: {DataPortGroup.control, DataPortGroup.data},
       outputTags: &lt;DataPortGroup&gt;{},
       uniquify: (original) =&gt; &#39;update_${original}_$index&#39;,
     ));
   }
-  for (var index = 0; index &lt; lookups.length; index++) {
+  for (var index = 0; index &lt; lookupList.length; index++) {
     localLookups.add(addInterfacePorts(
-      lookups[index],
+      lookupList[index],
       inputTags: {DataPortGroup.control},
       outputTags: {DataPortGroup.data},
       uniquify: (original) =&gt; &#39;lookup_${original}_$index&#39;,
     ));
   }
+  final schema = &lt;AssociativePortInterface&gt;[...localUpdates, ...localLookups]
+      .map((port) =&gt; port.key)
+      .whereType&lt;KeyType&gt;()
+      .firstOrNull;
+  if (schema == null) {
+    throw ArgumentError(&#39;At least one associative port must declare a &#39;
+        &#39;$KeyType key.&#39;);
+  }
+  keySchema = schema;
 }</code></pre>
 </section>
 
@@ -145,7 +173,7 @@
 <ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
     <li><a href="../../index.html">rohd_hcl</a></li>
     <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
-    <li><a href="../../rohd_hcl/AssociativeMemory-class.html">AssociativeMemory</a></li>
+    <li><a href="../../rohd_hcl/AssociativeMemory-class.html">AssociativeMemory<span class="signature">&lt;<wbr><span class="type-parameter">KeyType extends Logic</span>&gt;</span></a></li>
     <li class="self-crumb">AssociativeMemory.new constructor</li>
 </ol>
 

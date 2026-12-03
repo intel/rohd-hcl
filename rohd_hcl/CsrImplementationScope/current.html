@@ -68,6 +68,10 @@
     
 <section class="desc markdown">
   <p>Policy used when a constructor does not provide an explicit override.</p>
+<p>Without an enclosing <a href="../../rohd_hcl/CsrImplementationScope/run.html">run</a>, a <a href="../../rohd_hcl/MemoryConfigurationScope-class.html">MemoryConfigurationScope</a> requesting
+<a href="../../rohd_hcl/MemoryBacking.html">MemoryBacking.model</a> selects the software implementation with every
+hardware register connected, so ports match the RTL; otherwise the RTL
+implementation is used.</p>
 </section>
 
     
@@ -75,7 +79,10 @@
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">static CsrImplementationConfiguration get current =&gt;
     Zone.current[_key] as CsrImplementationConfiguration? ??
-    const CsrImplementationConfiguration();</code></pre>
+    (MemoryConfigurationScope.current.backing == MemoryBacking.model
+        ? const CsrImplementationConfiguration(
+            implementation: CsrImplementation.model)
+        : const CsrImplementationConfiguration());</code></pre>
 </section>
 
   </section>

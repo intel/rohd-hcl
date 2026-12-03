@@ -26,7 +26,7 @@
   <ol class="breadcrumbs gt-separated dark hidden-xs">
     <li><a href="../index.html">rohd_hcl</a></li>
     <li><a href="../rohd_hcl/">rohd_hcl.dart</a></li>
-    <li class="self-crumb">ReadyValidTransmitterAgent class</li>
+    <li class="self-crumb"><span class="deprecated">ReadyValidTransmitterAgent</span> class</li>
   </ol>
   <div class="self-name">ReadyValidTransmitterAgent</div>
   <form class="search navbar-right" role="search">
@@ -54,7 +54,7 @@
 
     
 <section class="desc markdown">
-  <p>An <a href="https://pub.dev/documentation/rohd_vf/0.7.0/rohd_vf/Agent-class.html">Agent</a> for transmitting over a ready/valid protocol.</p>
+  <p>Legacy ready/valid source agent.</p>
 </section>
 
 
@@ -79,6 +79,12 @@
 
         
         
+  <dt>Annotations</dt>
+  <dd>
+    <ul class="annotation-list clazz-relationships">
+        <li>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use ReadyValidChannelSourceAgent with &#39; &#39;LogicValueReadyValidChannelCodec from package:rohd_vf&#47;rohd_vf.dart.&#39;)</li>
+    </ul>
+  </dd>
 
 
       </dl>
@@ -89,10 +95,10 @@
     <h2>Constructors</h2>
     <dl class="constructor-summary-list">
         <dt id="ReadyValidTransmitterAgent.new" class="callable">
-          <span class="name"><a href="../rohd_hcl/ReadyValidTransmitterAgent/ReadyValidTransmitterAgent.html">ReadyValidTransmitterAgent</a></span><span class="signature">({<span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-ready"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">ready</span>, </span><span class="parameter" id="param-valid"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">valid</span>, </span><span class="parameter" id="param-data"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">data</span>, </span><span class="parameter" id="param-parent"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd_vf/0.7.0/rohd_vf/Component-class.html">Component</a>?</span> <span class="parameter-name">parent</span>, </span><span class="parameter" id="param-blockRate"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a></span> <span class="parameter-name">blockRate</span> = <span class="default-value">0</span>, </span><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;readyValidTransmitterAgent&#39;</span></span>})</span>
+          <span class="name"><a class="deprecated" href="../rohd_hcl/ReadyValidTransmitterAgent/ReadyValidTransmitterAgent.html">ReadyValidTransmitterAgent</a></span><span class="signature">({<span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-ready"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">ready</span>, </span><span class="parameter" id="param-valid"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">valid</span>, </span><span class="parameter" id="param-data"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">data</span>, </span><span class="parameter" id="param-parent"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd_vf/0.7.0/rohd_vf/Component-class.html">Component</a>?</span> <span class="parameter-name">parent</span>, </span><span class="parameter" id="param-blockRate"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a></span> <span class="parameter-name">blockRate</span> = <span class="default-value">0</span>, </span><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;readyValidTransmitterAgent&#39;</span></span>})</span>
         </dt>
         <dd>
-          Creates an <a href="https://pub.dev/documentation/rohd_vf/0.7.0/rohd_vf/Agent-class.html">Agent</a> for transmitting over a ready/valid protocol.
+          Creates a legacy ready/valid source agent.
         </dd>
     </dl>
   </section>
@@ -229,7 +235,7 @@
 
 </dt>
 <dd>
-  The <a href="https://pub.dev/documentation/rohd_vf/0.7.0/rohd_vf/Sequencer-class.html">Sequencer</a> to send <a href="../rohd_hcl/ReadyValidPacket-class.html">ReadyValidPacket</a>s into.
+  Sequencer supplying legacy ready/valid packets.
   <div class="features"><span class="feature">late</span><span class="feature">final</span></div>
 
 </dd>
@@ -387,7 +393,7 @@ as the last element of the <a href="https://api.flutter.dev/flutter/dart-core/Li
 <ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
     <li><a href="../index.html">rohd_hcl</a></li>
     <li><a href="../rohd_hcl/">rohd_hcl</a></li>
-    <li class="self-crumb">ReadyValidTransmitterAgent class</li>
+    <li class="self-crumb"><span class="deprecated">ReadyValidTransmitterAgent</span> class</li>
 </ol>
 
     <h5>rohd_hcl library</h5>

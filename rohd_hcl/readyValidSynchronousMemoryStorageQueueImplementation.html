@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the readyValidSynchronousMemoryStorageQueueImplementation function from the rohd_hcl library, for the Dart programming language.">
+  <title>readyValidSynchronousMemoryStorageQueueImplementation function - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">rohd_hcl</a></li>
+    <li><a href="../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li class="self-crumb">readyValidSynchronousMemoryStorageQueueImplementation&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt; function</li>
+  </ol>
+  <div class="self-name">readyValidSynchronousMemoryStorageQueueImplementation</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;rohd_hcl-library-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-function">readyValidSynchronousMemoryStorageQueueImplementation&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span> function 
+ 
+</h1></div>
+
+    <section class="multi-line-signature">
+        
+<span class="returntype"><a href="../rohd_hcl/ReadyValidStorageQueueFunctor-class.html">ReadyValidStorageQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>
+<span class="name ">readyValidSynchronousMemoryStorageQueueImplementation</span>&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="readyValidSynchronousMemoryStorageQueueImplementation-param-memoryFunctor"><span class="type-annotation"><a href="../rohd_hcl/SynchronousMemoryFunctor-class.html">SynchronousMemoryFunctor</a>?</span> <span class="parameter-name">memoryFunctor</span>, </span></li>
+<li><span class="parameter" id="readyValidSynchronousMemoryStorageQueueImplementation-param-memoryConfiguration"><span class="type-annotation"><a href="../rohd_hcl/MemoryConfiguration-class.html">MemoryConfiguration</a>?</span> <span class="parameter-name">memoryConfiguration</span>, </span></li>
+<li><span class="parameter" id="readyValidSynchronousMemoryStorageQueueImplementation-param-readUnderWrite"><span class="type-annotation"><a href="../rohd_hcl/SynchronousRamReadUnderWrite.html">SynchronousRamReadUnderWrite</a></span> <span class="parameter-name">readUnderWrite</span> = <span class="default-value">SynchronousRamReadUnderWrite.undefined</span>, </span></li>
+<li><span class="parameter" id="readyValidSynchronousMemoryStorageQueueImplementation-param-maximumOutstandingReads"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maximumOutstandingReads</span> = <span class="default-value">1</span>, </span></li>
+</ol>})
+
+        
+
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates queue storage selected by <a href="../rohd_hcl/MemoryConfiguration-class.html">MemoryConfiguration</a>.</p>
+<p>The response buffer turns raw unbackpressured memory responses into an
+irrevocable stream, so this controller works with flop-backed storage,
+behavioral SRAM models, inferred memories, and external macros.
+<code>maximumOutstandingReads</code> selects a bounded read-ahead window and defaults
+to one for conservative compatibility.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ReadyValidStorageQueueFunctor&lt;LogicType&gt;
+    readyValidSynchronousMemoryStorageQueueImplementation&lt;
+            LogicType extends Logic&gt;(
+        {SynchronousMemoryFunctor? memoryFunctor,
+
+        &#47;&#47;&#47; Logical backing policy used when an implementation is omitted.
+        MemoryConfiguration? memoryConfiguration,
+
+        &#47;&#47;&#47; Same-address collision behavior required from the memory.
+        SynchronousRamReadUnderWrite readUnderWrite =
+            SynchronousRamReadUnderWrite.undefined,
+
+        &#47;&#47;&#47; Maximum raw reads that may await a response or remain buffered.
+        int maximumOutstandingReads = 1}) {
+  if (maximumOutstandingReads &lt; 1) {
+    throw ArgumentError.value(maximumOutstandingReads,
+        &#39;maximumOutstandingReads&#39;, &#39;Must be positive.&#39;);
+  }
+  final configuration = resolveMemoryConfiguration(memoryConfiguration);
+  final implementationIdentity =
+      memoryFunctor?.identity ?? configuration.implementationIdentity;
+  return ReadyValidStorageQueueFunctor&lt;LogicType&gt;(
+      identity: &#39;synchronous_${implementationIdentity}_&#39;
+          &#39;O${maximumOutstandingReads}_U${readUnderWrite.name}&#39;,
+      resolve: (request) {
+        final addressWidth = max(1, request.depth.log2Ceil);
+        final memoryRequest = SynchronousMemoryRequest(
+            dataWidth: request.dataWidth,
+            addrWidth: addressWidth,
+            entryCount: request.depth,
+            writePortCount: 1,
+            readPortCount: 1,
+            maskedWritePorts: const [false],
+            readLatency: request.requestedOutputLatency,
+            readUnderWrite: readUnderWrite);
+        final memoryBinding = memoryFunctor?.resolve(memoryRequest) ??
+            configuration.resolve(memoryRequest);
+        return ReadyValidStorageQueueContract(
+            capacity: request.depth + maximumOutstandingReads,
+            minimumOutputLatency: memoryBinding.contract.readLatency + 1,
+            implementationDetails: memoryBinding.contract);
+      },
+      build: (
+          {required clk,
+          required reset,
+          required flush,
+          required upstream,
+          required downstream,
+          required depth,
+          required requestedOutputLatency,
+          required name}) {
+        final storageReset = (reset | flush).named(&#39;${name}_storage_reset&#39;);
+        final addressWidth = max(1, depth.log2Ceil);
+        final write = DataPortInterface(upstream.data.width, addressWidth);
+        final read = SynchronousReadDataPortInterface(
+          upstream.data.width,
+          addressWidth,
+        );
+        final responseData = cloneInterfacePayload(upstream.data);
+        responseData &lt;= read.data;
+        final responseBuffer = MemoryFrontBuffer&lt;LogicType&gt;(
+          clk: clk,
+          reset: storageReset,
+          responseValid: read.valid,
+          responseData: responseData,
+          downstream: downstream,
+          depth: maximumOutstandingReads,
+          name: &#39;${name}_response_buffer&#39;,
+        );
+        final countWidth = max(1, (depth + 1).log2Ceil);
+        final memoryCount =
+            Logic(name: &#39;${name}_memory_count&#39;, width: countWidth);
+        final readPointer =
+            Logic(name: &#39;${name}_read_pointer&#39;, width: addressWidth);
+        final writePointer =
+            Logic(name: &#39;${name}_write_pointer&#39;, width: addressWidth);
+        final readRequest = Logic(name: &#39;${name}_read_request&#39;);
+        final readLimiter = OutstandingRequestLimiter(
+          clk: clk,
+          reset: storageReset,
+          requestRequested: readRequest,
+          responseValid: read.valid,
+          maximumOutstanding: maximumOutstandingReads,
+          name: &#39;${name}_read_limiter&#39;,
+        );
+        final responseCountWidth = max(
+          responseBuffer.occupancy.width,
+          readLimiter.outstanding.width,
+        );
+        final bufferedOrOutstanding =
+            (responseBuffer.occupancy.zeroExtend(responseCountWidth + 1) +
+                    readLimiter.outstanding.zeroExtend(responseCountWidth + 1))
+                .named(&#39;${name}_buffered_or_outstanding&#39;);
+        final canReserveResponse =
+            (bufferedOrOutstanding.lt(maximumOutstandingReads) |
+                    downstream.accepted)
+                .named(&#39;${name}_can_reserve_response&#39;);
+        readRequest &lt;= memoryCount.neq(0) &amp; canReserveResponse;
+        final readIssue = readLimiter.requestIssued;
+        upstream.ready &lt;= memoryCount.lt(Const(depth, width: countWidth));
+        write.en &lt;= upstream.accepted;
+        write.addr &lt;= writePointer;
+        write.data &lt;= upstream.data;
+        read.en &lt;= readIssue;
+        read.addr &lt;= readPointer;
+
+        final memoryRequest = SynchronousMemoryRequest(
+            dataWidth: upstream.data.width,
+            addrWidth: addressWidth,
+            entryCount: depth,
+            writePortCount: 1,
+            readPortCount: 1,
+            maskedWritePorts: const [false],
+            readLatency: requestedOutputLatency,
+            readUnderWrite: readUnderWrite);
+        final memoryBinding = memoryFunctor?.resolve(memoryRequest) ??
+            configuration.resolve(memoryRequest);
+        final instantiateMemory = memoryBinding.instantiate;
+        instantiateMemory(
+            clk: clk,
+            reset: storageReset,
+            writePorts: [write],
+            readPorts: [read],
+            name: &#39;${name}_memory&#39;);
+
+        final lastAddress = Const(depth - 1, width: addressWidth);
+        final nextReadPointer = mux(
+          readPointer.eq(lastAddress),
+          Const(0, width: addressWidth),
+          readPointer + 1,
+        ).named(&#39;${name}_next_read_pointer&#39;);
+        final nextWritePointer = mux(
+          writePointer.eq(lastAddress),
+          Const(0, width: addressWidth),
+          writePointer + 1,
+        ).named(&#39;${name}_next_write_pointer&#39;);
+        Sequential(clk, reset: storageReset, resetValues: {
+          memoryCount: 0,
+          readPointer: 0,
+          writePointer: 0,
+        }, [
+          If(upstream.accepted &amp; ~readIssue, then: [
+            memoryCount &lt; memoryCount + 1,
+          ]),
+          If(~upstream.accepted &amp; readIssue, then: [
+            memoryCount &lt; memoryCount - 1,
+          ]),
+          If(upstream.accepted, then: [writePointer &lt; nextWritePointer]),
+          If(readIssue, then: [readPointer &lt; nextReadPointer]),
+        ]);
+      });
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">rohd_hcl</a></li>
+    <li><a href="../rohd_hcl/">rohd_hcl</a></li>
+    <li class="self-crumb">readyValidSynchronousMemoryStorageQueueImplementation&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt; function</li>
+</ol>
+
+    <h5>rohd_hcl library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

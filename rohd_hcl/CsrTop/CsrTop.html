@@ -104,8 +104,8 @@
   this.implementationConfiguration =
       implementationConfiguration ?? CsrImplementationScope.current;
   if (this.implementationConfiguration.implementation ==
-      CsrImplementation.software) {
-    _buildSoftwareModel();
+      CsrImplementation.model) {
+    _buildModel();
     return;
   }
   if (this.implementationConfiguration.hardwareRegisters != null) {

@@ -77,15 +77,15 @@
   <pre class="language-dart"><code class="language-dart">@override
 Module createModule() {
   final indexWidth = max(1, entryCountKnob.value.log2Ceil);
-  return ParallelAssociativeMemory(
+  return general.ParallelAssociativeMemory&lt;Logic&gt;(
     clk: Logic(name: &#39;clk&#39;),
     reset: Logic(name: &#39;reset&#39;),
-    updates: [
+    updatePorts: [
       for (var i = 0; i &lt; updateCountKnob.value; i++)
         TypedAssociativeUpdatePortInterface(Logic(width: keyWidthKnob.value),
             indexWidth: indexWidth),
     ],
-    lookups: [
+    lookupPorts: [
       for (var i = 0; i &lt; lookupCountKnob.value; i++)
         TypedAssociativeLookupPortInterface(Logic(width: keyWidthKnob.value),
             indexWidth: indexWidth),

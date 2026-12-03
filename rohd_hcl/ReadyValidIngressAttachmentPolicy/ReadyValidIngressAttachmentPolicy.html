@@ -56,6 +56,7 @@
       
       <span class="name ">ReadyValidIngressAttachmentPolicy&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-supportsSameCycleReplacement"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">supportsSameCycleReplacement</span>, </span></li>
 <li><span class="parameter" id="param-storageDepth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">storageDepth</span> = <span class="default-value">0</span>, </span></li>
+<li><span class="parameter" id="param-coreGatesAccept"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">coreGatesAccept</span> = <span class="default-value">false</span>, </span></li>
 </ol>})
     </section>
     
@@ -70,6 +71,7 @@
   <pre class="language-dart"><code class="language-dart">ReadyValidIngressAttachmentPolicy({
   required bool supportsSameCycleReplacement,
   int storageDepth = 0,
+  this.coreGatesAccept = false,
 }) : capabilities = DirectionalAttachmentCapabilities(
         storageDepth: _validatedStorageDepth(storageDepth),
         addedLatency: 0,

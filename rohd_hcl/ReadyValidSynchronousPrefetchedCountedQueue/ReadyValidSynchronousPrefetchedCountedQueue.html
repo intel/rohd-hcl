@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ReadyValidSynchronousPrefetchedCountedQueue.new constructor from Class ReadyValidSynchronousPrefetchedCountedQueue from the rohd_hcl library, for the Dart programming language.">
+  <title>ReadyValidSynchronousPrefetchedCountedQueue.new constructor - ReadyValidSynchronousPrefetchedCountedQueue - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidSynchronousPrefetchedCountedQueue-class.html">ReadyValidSynchronousPrefetchedCountedQueue<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidSynchronousPrefetchedCountedQueue.new constructor</li>
+  </ol>
+  <div class="self-name">ReadyValidSynchronousPrefetchedCountedQueue.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;ReadyValidSynchronousPrefetchedCountedQueue-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ReadyValidSynchronousPrefetchedCountedQueue&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ReadyValidSynchronousPrefetchedCountedQueue&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
+<li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
+<li><span class="parameter" id="param-dequeueCount"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeueCount</span>, </span></li>
+<li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
+<li><span class="parameter" id="param-bankingTopology"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CountedQueueBankingTopology-class.html">CountedQueueBankingTopology</a></span> <span class="parameter-name">bankingTopology</span>, </span></li>
+<li><span class="parameter" id="param-memoryFunctor"><span class="type-annotation"><a href="../../rohd_hcl/SynchronousMemoryFunctor-class.html">SynchronousMemoryFunctor</a>?</span> <span class="parameter-name">memoryFunctor</span>, </span></li>
+<li><span class="parameter" id="param-memoryConfiguration"><span class="type-annotation"><a href="../../rohd_hcl/MemoryConfiguration-class.html">MemoryConfiguration</a>?</span> <span class="parameter-name">memoryConfiguration</span>, </span></li>
+<li><span class="parameter" id="param-memoryReadLatency"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">memoryReadLatency</span> = <span class="default-value">1</span>, </span></li>
+<li><span class="parameter" id="param-readUnderWrite"><span class="type-annotation"><a href="../../rohd_hcl/SynchronousRamReadUnderWrite.html">SynchronousRamReadUnderWrite</a></span> <span class="parameter-name">readUnderWrite</span> = <span class="default-value">SynchronousRamReadUnderWrite.readFirst</span>, </span></li>
+<li><span class="parameter" id="param-prefetchDepth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">prefetchDepth</span>, </span></li>
+<li><span class="parameter" id="param-almostFullThreshold"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">almostFullThreshold</span>, </span></li>
+<li><span class="parameter" id="param-almostEmptyThreshold"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">almostEmptyThreshold</span>, </span></li>
+<li><span class="parameter" id="param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_synchronous_prefetched_counted_queue&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a banked synchronous-memory counted queue.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ReadyValidSynchronousPrefetchedCountedQueue({
+  required Logic clk,
+  required Logic reset,
+  required ReadyValidInterface&lt;CompactedLanes&lt;LogicType&gt;&gt; upstream,
+  required ReadyValidInterface&lt;CompactedLanes&lt;LogicType&gt;&gt; downstream,
+  required Logic dequeueCount,
+  required this.capacity,
+  required this.bankingTopology,
+  SynchronousMemoryFunctor? memoryFunctor,
+  MemoryConfiguration? memoryConfiguration,
+  this.memoryReadLatency = 1,
+  this.readUnderWrite = SynchronousRamReadUnderWrite.readFirst,
+  int? prefetchDepth,
+  int? almostFullThreshold,
+  int? almostEmptyThreshold,
+  Logic? flush,
+  super.name = &#39;ready_valid_synchronous_prefetched_counted_queue&#39;,
+})  : laneCount = upstream.data.laneCount,
+      prefetchDepth = _resolvedPrefetchDepth(
+        prefetchDepth,
+        capacity,
+        upstream.data.laneCount,
+        memoryReadLatency,
+      ),
+      almostFullThreshold = almostFullThreshold ?? capacity,
+      almostEmptyThreshold = almostEmptyThreshold ?? 0,
+      super(
+        definitionName: &#39;ReadyValidSynchronousPrefetchedCountedQueue_&#39;
+            &#39;L${upstream.data.laneCount}_C${capacity}_&#39;
+            &#39;P${_resolvedPrefetchDepth(
+          prefetchDepth,
+          capacity,
+          upstream.data.laneCount,
+          memoryReadLatency,
+        )}_&#39;
+            &#39;M${memoryReadLatency}_${bankingTopology.identity}_&#39;
+            &#39;U${readUnderWrite.name}_${_prefetchedQueueMemoryIdentity(
+          memoryFunctor,
+          memoryConfiguration,
+          dataWidth: upstream.data.lanes.elementWidth,
+          depth: bankingTopology.layout.bankEntryCount(0),
+          readLatency: memoryReadLatency,
+          readUnderWrite: readUnderWrite,
+        )}_&#39;
+            &#39;W${upstream.data.lanes.elementWidth}_&#39;
+            &#39;D${dequeueCount.width}_&#39;
+            &#39;AF${almostFullThreshold ?? capacity}_&#39;
+            &#39;AE${almostEmptyThreshold ?? 0}_&#39;
+            &#39;${flush == null ? &#39;NoFlush&#39; : &#39;Flush&#39;}_&#39;
+            &#39;${payloadShapesIdentity([upstream.data, downstream.data])}&#39;,
+      ) {
+  this.memoryFunctor = memoryFunctor ??
+      _selectPrefetchedQueueMemoryFunctor(
+        memoryConfiguration,
+        dataWidth: upstream.data.lanes.elementWidth,
+        depth: bankingTopology.layout.bankEntryCount(0),
+        readLatency: memoryReadLatency,
+        readUnderWrite: readUnderWrite,
+      );
+  if (capacity &lt; 1 || memoryReadLatency &lt; 1) {
+    throw ArgumentError(&#39;Capacity and memory read latency must be positive.&#39;);
+  }
+  if (bankingTopology.capacity != capacity ||
+      bankingTopology.laneCount != laneCount) {
+    throw ArgumentError(
+        &#39;Banking topology capacity and lane count must match the queue.&#39;);
+  }
+  bankingTopology.requireCompatible();
+  final maximumTransferCount = min(capacity, laneCount);
+  if (this.prefetchDepth &lt; maximumTransferCount ||
+      this.prefetchDepth &gt; capacity) {
+    throw ArgumentError(&#39;Prefetch depth must be between &#39;
+        &#39;$maximumTransferCount and $capacity.&#39;);
+  }
+  if (downstream.data.laneCount != laneCount ||
+      downstream.data.lanes.elementWidth !=
+          upstream.data.lanes.elementWidth ||
+      downstream.data.countWidth != upstream.data.countWidth) {
+    throw ArgumentError(&#39;Input and output counted-lane shapes must match.&#39;);
+  }
+  final inputs = upstream.data.lanes.arrayElements;
+  if (!rohdPayloadsCompatible(inputs, ignoreConstantNames: true) ||
+      inputs.any((input) =&gt; downstream.data.lanes.arrayElements.any(
+          (output) =&gt; !rohdPayloadsCompatible([input, output],
+              ignoreConstantNames: true)))) {
+    throw ArgumentError(&#39;Routed lane payloads must be compatible.&#39;);
+  }
+  if (dequeueCount.width &lt; upstream.data.countWidth) {
+    throw ArgumentError(
+        &#39;dequeueCount must represent every offered lane count.&#39;);
+  }
+  if (this.almostFullThreshold &lt; 0 ||
+      this.almostFullThreshold &gt; capacity ||
+      this.almostEmptyThreshold &lt; 0 ||
+      this.almostEmptyThreshold &gt; capacity) {
+    throw ArgumentError(
+        &#39;Queue thresholds must be between zero and capacity inclusive.&#39;);
+  }
+  upstream.requireProviderComposableWith(ReadyValidContract.readyAndValid,
+      consumerName: name);
+  downstream.requireConsumerComposableWith(ReadyValidContract.irrevocable,
+      providerName: name);
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localFlush = flush == null ? Const(0) : addInput(&#39;flush&#39;, flush);
+  this.upstream = addPairInterface(
+    upstream,
+    PairRole.consumer,
+    uniquify: (original) =&gt; &#39;upstream_$original&#39;,
+  );
+  this.downstream = addPairInterfaceFrom(
+    IrrevocableReadyValidInterface&lt;CompactedLanes&lt;LogicType&gt;&gt;(
+      downstream.data.cloneTyped(),
+    ),
+    downstream,
+    PairRole.provider,
+    uniquify: (original) =&gt; &#39;downstream_$original&#39;,
+  );
+  final localDequeueCount =
+      addInput(&#39;dequeueCount&#39;, dequeueCount, width: dequeueCount.width);
+  final storageReset =
+      (localReset | localFlush).named(&#39;${name}_storage_reset&#39;);
+
+  final occupancyWidth = max(1, (capacity + 1).log2Ceil);
+  final cacheCountWidth = max(1, (this.prefetchDepth + 1).log2Ceil);
+  final pointerWidth = max(1, capacity.log2Ceil);
+  final arithmeticWidth = [
+        occupancyWidth,
+        cacheCountWidth,
+        pointerWidth,
+        this.upstream.data.validCount.width,
+        localDequeueCount.width,
+      ].reduce(max) +
+      1;
+  addOutput(&#39;occupancy&#39;, width: occupancyWidth);
+  addOutput(&#39;availableCount&#39;, width: occupancyWidth);
+  addOutput(&#39;empty&#39;);
+  addOutput(&#39;full&#39;);
+  addOutput(&#39;almostFull&#39;);
+  addOutput(&#39;almostEmpty&#39;);
+  addOutput(&#39;acceptedEnqueueCount&#39;,
+      width: this.upstream.data.validCount.width);
+  addOutput(&#39;acceptedDequeueCount&#39;,
+      width: this.downstream.data.validCount.width);
+  addOutput(&#39;invalidEnqueueCount&#39;);
+  addOutput(&#39;invalidDequeueCount&#39;);
+  addOutput(&#39;cachedCount&#39;, width: cacheCountWidth);
+  addOutput(&#39;prefetchPendingCount&#39;, width: cacheCountWidth);
+  addOutput(&#39;headRefillPending&#39;);
+  addOutput(&#39;mismatchedMemoryResponse&#39;);
+  addOutput(&#39;unexpectedMemoryResponse&#39;);
+  addOutput(&#39;staleResponse&#39;);
+  addOutput(&#39;responseOverflow&#39;);
+
+  final currentOccupancy =
+      Logic(name: &#39;${name}_occupancy&#39;, width: occupancyWidth);
+  final writePointer =
+      Logic(name: &#39;${name}_write_pointer&#39;, width: pointerWidth);
+  final prefetchPointer =
+      Logic(name: &#39;${name}_prefetch_pointer&#39;, width: pointerWidth);
+  final outstandingCount =
+      Logic(name: &#39;${name}_outstanding_count&#39;, width: cacheCountWidth);
+
+  final cacheInput = ReadyAndValidInterface(
+    this.upstream.data.cloneTyped(name: &#39;${name}_cache_input&#39;),
+  );
+  final cacheOutput = ReadyAndValidInterface(
+    this.downstream.data.cloneTyped(name: &#39;${name}_cache_output&#39;),
+  );
+  final cache = ReadyValidCountedQueue&lt;LogicType&gt;(
+    clk: localClk,
+    reset: storageReset,
+    upstream: cacheInput,
+    downstream: cacheOutput,
+    dequeueCount: localDequeueCount,
+    capacity: this.prefetchDepth,
+    name: &#39;${name}_head_cache&#39;,
+  );
+
+  this.downstream.valid &lt;= cacheOutput.valid;
+  this.downstream.data.validCount &lt;= cacheOutput.data.validCount;
+  this.downstream.data.consumedMask &lt;= cacheOutput.data.consumedMask;
+  for (var lane = 0; lane &lt; laneCount; lane++) {
+    this.downstream.data.lanes.arrayElements[lane] &lt;=
+        cacheOutput.data.lanes.arrayElements[lane];
+  }
+  cacheOutput.ready &lt;= this.downstream.ready;
+
+  final current = currentOccupancy.zeroExtend(arithmeticWidth);
+  final inputCount =
+      this.upstream.data.validCount.zeroExtend(arithmeticWidth);
+  final inputCountValid = inputCount.neq(0) &amp;
+      inputCount.lte(Const(maximumTransferCount, width: arithmeticWidth));
+  final consumedCount =
+      cache.acceptedDequeueCount.zeroExtend(arithmeticWidth);
+  final availableAfterDequeue =
+      Const(capacity, width: arithmeticWidth) - current + consumedCount;
+  this.upstream.ready &lt;=
+      ~storageReset &amp;
+          mux(
+            inputCountValid,
+            inputCount.lte(availableAfterDequeue),
+            Const(1),
+          );
+  final enqueueAccepted =
+      this.upstream.accepted.named(&#39;${name}_enqueue_accepted&#39;);
+  final enqueuedCount = mux(
+    enqueueAccepted &amp; inputCountValid,
+    inputCount,
+    Const(0, width: arithmeticWidth),
+  );
+
+  occupancy &lt;= currentOccupancy;
+  availableCount &lt;= Const(capacity, width: occupancyWidth) - currentOccupancy;
+  empty &lt;= currentOccupancy.eq(0);
+  full &lt;= currentOccupancy.eq(capacity);
+  almostFull &lt;=
+      ~currentOccupancy
+          .lt(Const(this.almostFullThreshold, width: occupancyWidth));
+  almostEmpty &lt;=
+      currentOccupancy
+          .lte(Const(this.almostEmptyThreshold, width: occupancyWidth));
+  acceptedEnqueueCount &lt;=
+      enqueuedCount.getRange(
+        0,
+        acceptedEnqueueCount.width,
+      );
+  acceptedDequeueCount &lt;= cache.acceptedDequeueCount;
+  invalidEnqueueCount &lt;= enqueueAccepted &amp; ~inputCountValid;
+  invalidDequeueCount &lt;= cache.invalidDequeueCount;
+  cachedCount &lt;= cache.occupancy;
+  prefetchPendingCount &lt;= outstandingCount;
+  headRefillPending &lt;= currentOccupancy.neq(0) &amp; cache.occupancy.eq(0);
+
+  final cacheOccupancy = cache.occupancy.zeroExtend(arithmeticWidth);
+  final outstanding = outstandingCount.zeroExtend(arithmeticWidth);
+  final reservedAfterDequeue = cacheOccupancy + outstanding - consumedCount;
+  final availableReservation =
+      Const(this.prefetchDepth, width: arithmeticWidth) -
+          reservedAfterDequeue;
+  final unprefetched = current - cacheOccupancy - outstanding;
+  final issueCountWide = _minimum(
+    _minimum(
+      unprefetched,
+      availableReservation,
+      arithmeticWidth,
+    ),
+    Const(maximumTransferCount, width: arithmeticWidth),
+    arithmeticWidth,
+  );
+  final issueCount = issueCountWide.getRange(
+    0,
+    this.upstream.data.validCount.width,
+  );
+  final issueValid = issueCountWide.neq(0) &amp; ~storageReset;
+
+  final bankWrites = &lt;DataPortInterface&gt;[];
+  final bankReads = &lt;SynchronousReadDataPortInterface&gt;[];
+  for (var bank = 0; bank &lt; bankingTopology.bankCount; bank++) {
+    final bankDepth = bankingTopology.layout.bankEntryCount(bank);
+    final addressWidth = max(1, bankDepth.log2Ceil);
+    bankWrites.add(DataPortInterface(
+      this.upstream.data.lanes.elementWidth,
+      addressWidth,
+    ));
+    bankReads.add(SynchronousReadDataPortInterface(
+      this.upstream.data.lanes.elementWidth,
+      addressWidth,
+    ));
+  }
+
+  for (var bank = 0; bank &lt; bankingTopology.bankCount; bank++) {
+    final write = bankWrites[bank];
+    final read = bankReads[bank];
+    final addressWidth = write.addrWidth;
+    Logic writeEnable = Const(0);
+    Logic writeAddress = Const(0, width: addressWidth);
+    Logic writeData = this.upstream.data.lanes.arrayElements.first;
+    Logic readEnable = Const(0);
+    Logic readAddress = Const(0, width: addressWidth);
+    for (var base = 0; base &lt; capacity; base++) {
+      for (var lane = 0; lane &lt; maximumTransferCount; lane++) {
+        final slot = (base + lane) % capacity;
+        final coordinate = bankingTopology.layout.coordinateOf(slot);
+        if (coordinate.bank != bank) {
+          continue;
+        }
+        final writeSelected = enqueueAccepted &amp;
+            inputCountValid &amp;
+            Const(lane, width: arithmeticWidth).lt(inputCount) &amp;
+            writePointer.eq(base);
+        writeEnable = writeEnable | writeSelected;
+        writeAddress = mux(
+          writeSelected,
+          Const(coordinate.row, width: addressWidth),
+          writeAddress,
+        );
+        writeData = mux(
+          writeSelected,
+          this.upstream.data.lanes.arrayElements[lane],
+          writeData,
+        );
+        final readSelected = issueValid &amp;
+            Const(lane, width: arithmeticWidth).lt(issueCountWide) &amp;
+            prefetchPointer.eq(base);
+        readEnable = readEnable | readSelected;
+        readAddress = mux(
+          readSelected,
+          Const(coordinate.row, width: addressWidth),
+          readAddress,
+        );
+      }
+    }
+    write.en &lt;= writeEnable;
+    write.addr &lt;= writeAddress;
+    write.data &lt;= writeData;
+    read.en &lt;= readEnable;
+    read.addr &lt;= readAddress;
+  }
+
+  final bindings = &lt;SynchronousMemoryBinding&gt;[];
+  for (var bank = 0; bank &lt; bankingTopology.bankCount; bank++) {
+    bindings.add(this.memoryFunctor(
+      clk: localClk,
+      reset: localReset,
+      writePorts: [bankWrites[bank]],
+      readPorts: [bankReads[bank]],
+      entryCount: bankingTopology.layout.bankEntryCount(bank),
+      readLatency: memoryReadLatency,
+      readUnderWrite: readUnderWrite,
+      name: &#39;${name}_bank_$bank&#39;,
+    ));
+  }
+  memoryBindings = List.unmodifiable(bindings);
+
+  final responseTagValid = List.generate(
+    memoryReadLatency,
+    (stage) =&gt; Logic(name: &#39;${name}_response_tag_valid_$stage&#39;),
+  );
+  final responseTagBase = List.generate(
+    memoryReadLatency,
+    (stage) =&gt; Logic(
+      name: &#39;${name}_response_tag_base_$stage&#39;,
+      width: pointerWidth,
+    ),
+  );
+  final responseTagCount = List.generate(
+    memoryReadLatency,
+    (stage) =&gt; Logic(
+      name: &#39;${name}_response_tag_count_$stage&#39;,
+      width: this.upstream.data.validCount.width,
+    ),
+  );
+  final scheduledResponse = responseTagValid.last;
+  final responseBase = responseTagBase.last;
+  final responseCount = responseTagCount.last;
+  final responseCountWide = responseCount.zeroExtend(arithmeticWidth);
+
+  final expectedBanks = &lt;Logic&gt;[];
+  for (var bank = 0; bank &lt; bankingTopology.bankCount; bank++) {
+    Logic expected = Const(0);
+    for (var base = 0; base &lt; capacity; base++) {
+      for (var lane = 0; lane &lt; maximumTransferCount; lane++) {
+        final slot = (base + lane) % capacity;
+        if (bankingTopology.layout.coordinateOf(slot).bank != bank) {
+          continue;
+        }
+        expected = expected |
+            (responseBase.eq(base) &amp;
+                Const(lane, width: arithmeticWidth).lt(responseCountWide));
+      }
+    }
+    expectedBanks.add(expected);
+  }
+  final allExpectedValid = [
+    for (var bank = 0; bank &lt; bankingTopology.bankCount; bank++)
+      ~expectedBanks[bank] | bankReads[bank].valid,
+  ].rconcat().and();
+  final anyUnexpected = [
+    for (var bank = 0; bank &lt; bankingTopology.bankCount; bank++)
+      bankReads[bank].valid &amp; ~expectedBanks[bank],
+  ].rconcat().or();
+  final anyMemoryResponse = bankReads
+      .map((read) =&gt; read.valid)
+      .toList(growable: false)
+      .rconcat()
+      .or();
+  final completeResponse =
+      scheduledResponse &amp; allExpectedValid &amp; ~anyUnexpected;
+
+  cacheInput.valid &lt;= completeResponse &amp; ~localReset &amp; ~localFlush;
+  cacheInput.data.validCount &lt;= responseCount;
+  cacheInput.data.consumedMask &lt;=
+      [
+        for (var lane = 0; lane &lt; laneCount; lane++)
+          Const(lane, width: arithmeticWidth).lt(responseCountWide),
+      ].reversed.toList(growable: false).concat();
+  for (var lane = 0; lane &lt; laneCount; lane++) {
+    Logic selected = Const(
+      0,
+      width: cacheInput.data.lanes.arrayElements[lane].width,
+    );
+    for (var base = capacity - 1; base &gt;= 0; base--) {
+      final slot = (base + lane) % capacity;
+      final bank = bankingTopology.layout.coordinateOf(slot).bank;
+      selected = mux(responseBase.eq(base), bankReads[bank].data, selected);
+    }
+    cacheInput.data.lanes.arrayElements[lane] &lt;=
+        mux(
+          Const(lane, width: arithmeticWidth).lt(responseCountWide),
+          selected,
+          Const(0, width: selected.width),
+        );
+  }
+  mismatchedMemoryResponse &lt;= scheduledResponse &amp; ~allExpectedValid;
+  unexpectedMemoryResponse &lt;= scheduledResponse &amp; anyUnexpected;
+  staleResponse &lt;=
+      anyMemoryResponse &amp; (~scheduledResponse | localReset | localFlush);
+  responseOverflow &lt;= cacheInput.valid &amp; ~cacheInput.ready;
+
+  final scheduledResponseCount = mux(
+    scheduledResponse,
+    responseCountWide,
+    Const(0, width: arithmeticWidth),
+  );
+  final nextOccupancy = current - consumedCount + enqueuedCount;
+  final nextOutstanding =
+      outstanding + issueCountWide - scheduledResponseCount;
+  Sequential(localClk, reset: storageReset, resetValues: {
+    currentOccupancy: 0,
+    writePointer: 0,
+    prefetchPointer: 0,
+    outstandingCount: 0,
+    for (final valid in responseTagValid) valid: 0,
+    for (final base in responseTagBase) base: 0,
+    for (final count in responseTagCount) count: 0,
+  }, [
+    currentOccupancy &lt; nextOccupancy.getRange(0, occupancyWidth),
+    writePointer &lt;
+        _advancePointer(
+          writePointer,
+          enqueuedCount,
+          capacity,
+          pointerWidth,
+        ),
+    prefetchPointer &lt;
+        _advancePointer(
+          prefetchPointer,
+          issueCountWide,
+          capacity,
+          pointerWidth,
+        ),
+    outstandingCount &lt; nextOutstanding.getRange(0, outstandingCount.width),
+    responseTagValid.first &lt; issueValid,
+    responseTagBase.first &lt; prefetchPointer,
+    responseTagCount.first &lt; issueCount,
+    for (var stage = 1; stage &lt; memoryReadLatency; stage++) ...[
+      responseTagValid[stage] &lt; responseTagValid[stage - 1],
+      responseTagBase[stage] &lt; responseTagBase[stage - 1],
+      responseTagCount[stage] &lt; responseTagCount[stage - 1],
+    ],
+  ]);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidSynchronousPrefetchedCountedQueue-class.html">ReadyValidSynchronousPrefetchedCountedQueue<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidSynchronousPrefetchedCountedQueue.new constructor</li>
+</ol>
+
+    <h5>ReadyValidSynchronousPrefetchedCountedQueue class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

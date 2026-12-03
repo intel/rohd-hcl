@@ -26,7 +26,7 @@
   <ol class="breadcrumbs gt-separated dark hidden-xs">
     <li><a href="../index.html">rohd_hcl</a></li>
     <li><a href="../rohd_hcl/">rohd_hcl.dart</a></li>
-    <li class="self-crumb">BehavioralModelProvider class</li>
+    <li class="self-crumb"><span class="deprecated">BehavioralModelProvider</span> class</li>
   </ol>
   <div class="self-name">BehavioralModelProvider</div>
   <form class="search navbar-right" role="search">
@@ -56,9 +56,7 @@
 
     
 <section class="desc markdown">
-  <p>Optional capability for modules with a portable behavioral implementation.</p>
-<p>RTL instances return null. Existing memory base classes need not implement
-this interface, and unsupported custom modules are not silently substituted.</p>
+  <p>Legacy provider contract, retained for existing implementations.</p>
 </section>
 
 
@@ -71,17 +69,23 @@ this interface, and unsupported custom modules are not silently substituted.</p>
 
           <dt>Implementers</dt>
           <dd><ul class="comma-separated clazz-relationships">
-              <li><a href="../rohd_hcl/AssociativeSoftwareModel-class.html">AssociativeSoftwareModel</a></li>
-              <li><a href="../rohd_hcl/BehavioralFixedPriorityCacheScheduler-class.html">BehavioralFixedPriorityCacheScheduler</a></li>
-              <li><a href="../rohd_hcl/BehavioralParallelAssociativeMemory-class.html">BehavioralParallelAssociativeMemory</a></li>
-              <li><a href="../rohd_hcl/BehavioralReplacementPolicy-class.html">BehavioralReplacementPolicy</a></li>
+              <li><a href="../rohd_hcl/AssociativeModel-class.html">AssociativeModel</a></li>
               <li><a href="../rohd_hcl/CsrTop-class.html">CsrTop</a></li>
+              <li><a href="../rohd_hcl/FixedPriorityCacheSchedulerModel-class.html">FixedPriorityCacheSchedulerModel</a></li>
               <li><a href="../rohd_hcl/InferredSram-class.html">InferredSram</a></li>
               <li><a href="../rohd_hcl/MemoryModel-class.html">MemoryModel</a></li>
+              <li><a href="../rohd_hcl/ParallelAssociativeMemoryModel-class.html">ParallelAssociativeMemoryModel</a></li>
+              <li><a href="../rohd_hcl/ReplacementPolicyModel-class.html">ReplacementPolicyModel</a></li>
           </ul></dd>
 
         
         
+  <dt>Annotations</dt>
+  <dd>
+    <ul class="annotation-list clazz-relationships">
+        <li>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Implement ComponentModelProvider instead.&#39;)</li>
+    </ul>
+  </dd>
 
 
       </dl>
@@ -96,12 +100,12 @@ this interface, and unsupported custom modules are not silently substituted.</p>
     <dl class="properties">
         <dt id="behavioralModel" class="property">
   <span class="name"><a href="../rohd_hcl/BehavioralModelProvider/behavioralModel.html">behavioralModel</a></span>
-  <span class="signature">&#8594; <a href="../rohd_hcl/BehavioralModel-class.html">BehavioralModel</a>?</span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/ComponentModel-class.html">ComponentModel</a>?</span>
   
 
 </dt>
 <dd>
-  The selected portable model, or null when this is an RTL implementation.
+  The selected portable model, or null when unavailable.
   <div class="features"><span class="feature">no setter</span></div>
 
 </dd>
@@ -203,7 +207,7 @@ this interface, and unsupported custom modules are not silently substituted.</p>
 <ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
     <li><a href="../index.html">rohd_hcl</a></li>
     <li><a href="../rohd_hcl/">rohd_hcl</a></li>
-    <li class="self-crumb">BehavioralModelProvider class</li>
+    <li class="self-crumb"><span class="deprecated">BehavioralModelProvider</span> class</li>
 </ol>
 
     <h5>rohd_hcl library</h5>

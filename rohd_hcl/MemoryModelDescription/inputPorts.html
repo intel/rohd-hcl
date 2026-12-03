@@ -82,15 +82,17 @@
 Map&lt;String, int&gt; get inputPorts =&gt; Map.unmodifiable({
       &#39;clk&#39;: 1,
       &#39;reset&#39;: 1,
+      for (var i = 0; i &lt; dynamicResetValues.length; i++)
+        if (dynamicResetValues[i]) &#39;resetValue_$i&#39;: dataWidth,
       for (var i = 0; i &lt; writeMasked.length; i++) ...{
         &#39;wr_en_$i&#39;: 1,
-        &#39;wr_addr_$i&#39;: addressWidth,
+        &#39;wr_addr_$i&#39;: addrWidth,
         &#39;wr_data_$i&#39;: dataWidth,
         if (writeMasked[i]) &#39;wr_mask_$i&#39;: dataWidth ~&#47; 8,
       },
       for (var i = 0; i &lt; readMasked.length; i++) ...{
         &#39;rd_en_$i&#39;: 1,
-        &#39;rd_addr_$i&#39;: addressWidth,
+        &#39;rd_addr_$i&#39;: addrWidth,
         if (readMasked[i]) &#39;rd_mask_$i&#39;: dataWidth ~&#47; 8,
       },
     });</code></pre>

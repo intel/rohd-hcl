@@ -76,6 +76,8 @@
       readLatency: readLatency,
       writePortCount: wrPorts.length,
       asyncReset: asyncReset,
+      resetPolicy: resetPolicy,
+      invalidWritePolicy: invalidWritePolicy,
       registerFile: registerFile,
       portShapes: _portShapes,
       portSchemas: [
@@ -83,6 +85,13 @@
       ],
       readOutputs: [for (final port in rdPorts) _rawValue(port.data)],
       pending: _pendingReads,
+      synchronousDefault:
+          synchronousEntryCount == null ? null : _synchronousDefault,
+      synchronousData: synchronousEntryCount == null ? [] : _synchronousData,
+      synchronousValid:
+          synchronousEntryCount == null ? [] : _synchronousValid,
+      synchronousPending:
+          synchronousEntryCount == null ? [] : _synchronousPending,
     );</code></pre>
 </section>
 

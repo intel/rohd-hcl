@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ModuloCreditTracker.new constructor from Class ModuloCreditTracker from the rohd_hcl library, for the Dart programming language.">
+  <title>ModuloCreditTracker.new constructor - ModuloCreditTracker - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/ModuloCreditTracker-class.html">ModuloCreditTracker</a></li>
+    <li class="self-crumb">ModuloCreditTracker.new constructor</li>
+  </ol>
+  <div class="self-name">ModuloCreditTracker.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;ModuloCreditTracker-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ModuloCreditTracker</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ModuloCreditTracker</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-consumeCount"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">consumeCount</span>, </span></li>
+<li><span class="parameter" id="param-updateValid"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">updateValid</span>, </span></li>
+<li><span class="parameter" id="param-advertisedLimit"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">advertisedLimit</span>, </span></li>
+<li><span class="parameter" id="param-infiniteCredits"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">infiniteCredits</span>, </span></li>
+<li><span class="parameter" id="param-counterWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">counterWidth</span>, </span></li>
+<li><span class="parameter" id="param-clear"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">clear</span>, </span></li>
+<li><span class="parameter" id="param-initialConsumed"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">initialConsumed</span> = <span class="default-value">0</span>, </span></li>
+<li><span class="parameter" id="param-initialAdvertisedLimit"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">initialAdvertisedLimit</span> = <span class="default-value">0</span>, </span></li>
+<li><span class="parameter" id="param-initiallyInitialized"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">initiallyInitialized</span> = <span class="default-value">false</span>, </span></li>
+<li><span class="parameter" id="param-initialInfinite"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">initialInfinite</span> = <span class="default-value">false</span>, </span></li>
+<li><span class="parameter" id="param-allowSameCycleUpdate"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">allowSameCycleUpdate</span> = <span class="default-value">true</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;modulo_credit_tracker&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a cumulative modulo credit tracker.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ModuloCreditTracker(
+    {required Logic clk,
+    required Logic reset,
+    required Logic consumeCount,
+    required Logic updateValid,
+    required Logic advertisedLimit,
+    required Logic infiniteCredits,
+    required this.counterWidth,
+    Logic? clear,
+    this.initialConsumed = 0,
+    this.initialAdvertisedLimit = 0,
+    this.initiallyInitialized = false,
+    this.initialInfinite = false,
+    this.allowSameCycleUpdate = true,
+    super.name = &#39;modulo_credit_tracker&#39;})
+    : super(
+          definitionName: &#39;ModuloCreditTracker_W$counterWidth&#39;
+              &#39;_C$initialConsumed&#39;
+              &#39;_L$initialAdvertisedLimit&#39;
+              &#39;_I${initiallyInitialized ? 1 : 0}&#39;
+              &#39;_F${initialInfinite ? 1 : 0}&#39;
+              &#39;_S${allowSameCycleUpdate ? 1 : 0}&#39;) {
+  if (counterWidth &lt; 2) {
+    throw ArgumentError.value(
+        counterWidth, &#39;counterWidth&#39;, &#39;Must be at least two.&#39;);
+  }
+  final modulus = 1 &lt;&lt; counterWidth;
+  if (initialConsumed &lt; 0 || initialConsumed &gt;= modulus) {
+    throw ArgumentError.value(initialConsumed, &#39;initialConsumed&#39;,
+        &#39;Must fit the modulo counter width.&#39;);
+  }
+  if (initialAdvertisedLimit &lt; 0 || initialAdvertisedLimit &gt;= modulus) {
+    throw ArgumentError.value(initialAdvertisedLimit,
+        &#39;initialAdvertisedLimit&#39;, &#39;Must fit the modulo counter width.&#39;);
+  }
+  if (advertisedLimit.width != counterWidth) {
+    throw ArgumentError.value(advertisedLimit.width, &#39;advertisedLimit.width&#39;,
+        &#39;Must equal counterWidth.&#39;);
+  }
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localClear = clear == null ? Const(0) : addInput(&#39;clear&#39;, clear);
+  final localConsume =
+      addInput(&#39;consumeCount&#39;, consumeCount, width: consumeCount.width);
+  final localUpdateValid = addInput(&#39;updateValid&#39;, updateValid);
+  final localAdvertisedLimit =
+      addInput(&#39;advertisedLimitUpdate&#39;, advertisedLimit, width: counterWidth);
+  final localInfiniteCredits = addInput(&#39;infiniteCredits&#39;, infiniteCredits);
+
+  final consumedRegister =
+      Logic(name: &#39;${name}_consumed&#39;, width: counterWidth);
+  final limitRegister = Logic(name: &#39;${name}_limit&#39;, width: counterWidth);
+  final initializedRegister = Logic(name: &#39;${name}_initialized&#39;);
+  final infiniteRegister = Logic(name: &#39;${name}_infinite&#39;);
+  final reinitializing =
+      (localReset | localClear).named(&#39;${name}_reinitializing&#39;);
+  final activeUpdate =
+      (localUpdateValid &amp; ~reinitializing).named(&#39;${name}_active_update&#39;);
+  final updateDistance = (localAdvertisedLimit - consumedRegister)
+      .named(&#39;${name}_update_distance&#39;);
+  final limitAdvance =
+      (localAdvertisedLimit - limitRegister).named(&#39;${name}_limit_advance&#39;);
+  final finiteUpdate =
+      (activeUpdate &amp; ~localInfiniteCredits).named(&#39;${name}_finite_update&#39;);
+  final updateDistanceAmbiguous =
+      (finiteUpdate &amp; updateDistance[counterWidth - 1])
+          .named(&#39;${name}_update_distance_ambiguous&#39;);
+  final updateMovesBackward = (finiteUpdate &amp;
+          initializedRegister &amp;
+          ~infiniteRegister &amp;
+          limitAdvance[counterWidth - 1])
+      .named(&#39;${name}_update_moves_backward&#39;);
+  final validUpdate =
+      (activeUpdate &amp; ~updateDistanceAmbiguous &amp; ~updateMovesBackward)
+          .named(&#39;${name}_valid_update&#39;);
+  final useUpdateNow = (allowSameCycleUpdate ? validUpdate : Const(0))
+      .named(&#39;${name}_use_update_now&#39;);
+  final effectiveInitialized = (initializedRegister | useUpdateNow)
+      .named(&#39;${name}_effective_initialized&#39;);
+  final effectiveInfinite =
+      mux(useUpdateNow, localInfiniteCredits, infiniteRegister)
+          .named(&#39;${name}_effective_infinite&#39;);
+  final effectiveLimit =
+      mux(useUpdateNow, localAdvertisedLimit, limitRegister)
+          .named(&#39;${name}_effective_limit&#39;);
+  final available =
+      (effectiveLimit - consumedRegister).named(&#39;${name}_available&#39;);
+  final calculationWidth = max(counterWidth, localConsume.width) + 1;
+  final consumeFits = (~available
+          .zeroExtend(calculationWidth)
+          .lt(localConsume.zeroExtend(calculationWidth)))
+      .named(&#39;${name}_consume_fits&#39;);
+  final creditsAvailableForConsume = (effectiveInfinite | consumeFits)
+      .named(&#39;${name}_credits_available_for_consume&#39;);
+  final consumptionAllowed =
+      (~reinitializing &amp; effectiveInitialized &amp; creditsAvailableForConsume)
+          .named(&#39;${name}_consumption_allowed&#39;);
+  final acceptedConsume = mux(consumptionAllowed, localConsume,
+          Const(0, width: localConsume.width))
+      .named(&#39;${name}_accepted_consume&#39;);
+  final nextConsumed = (consumedRegister.zeroExtend(calculationWidth) +
+          acceptedConsume.zeroExtend(calculationWidth))
+      .named(&#39;${name}_next_consumed&#39;);
+
+  addOutput(&#39;consumed&#39;, width: counterWidth) &lt;= consumedRegister;
+  addOutput(&#39;advertisedLimit&#39;, width: counterWidth) &lt;= limitRegister;
+  addOutput(&#39;availableCredits&#39;, width: counterWidth) &lt;=
+      mux(effectiveInfinite, Const(modulus - 1, width: counterWidth),
+          available);
+  addOutput(&#39;canConsume&#39;) &lt;= consumptionAllowed;
+  addOutput(&#39;acceptedConsumeCount&#39;, width: localConsume.width) &lt;=
+      acceptedConsume;
+  addOutput(&#39;initialized&#39;) &lt;= initializedRegister;
+  addOutput(&#39;infinite&#39;) &lt;= infiniteRegister;
+  addOutput(&#39;underflow&#39;) &lt;=
+      ~reinitializing &amp; localConsume.neq(0) &amp; ~consumptionAllowed;
+  addOutput(&#39;updateOutOfWindow&#39;) &lt;= updateDistanceAmbiguous;
+  addOutput(&#39;staleUpdate&#39;) &lt;= updateMovesBackward;
+
+  Sequential(localClk, reset: localReset, resetValues: {
+    consumedRegister: initialConsumed,
+    limitRegister: initialAdvertisedLimit,
+    initializedRegister: initiallyInitialized ? 1 : 0,
+    infiniteRegister: initialInfinite ? 1 : 0,
+  }, [
+    If(localClear, then: [
+      consumedRegister &lt; initialConsumed,
+      limitRegister &lt; initialAdvertisedLimit,
+      initializedRegister &lt; (initiallyInitialized ? 1 : 0),
+      infiniteRegister &lt; (initialInfinite ? 1 : 0),
+    ], orElse: [
+      consumedRegister &lt; nextConsumed.getRange(0, counterWidth),
+      If(validUpdate, then: [
+        limitRegister &lt; localAdvertisedLimit,
+        initializedRegister &lt; 1,
+        infiniteRegister &lt; localInfiniteCredits,
+      ])
+    ])
+  ]);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/ModuloCreditTracker-class.html">ModuloCreditTracker</a></li>
+    <li class="self-crumb">ModuloCreditTracker.new constructor</li>
+</ol>
+
+    <h5>ModuloCreditTracker class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

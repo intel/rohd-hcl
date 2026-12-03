@@ -59,7 +59,7 @@
 <li><span class="parameter" id="directMapped-param-lookup"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CacheLookupPort-class.html">CacheLookupPort</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">lookup</span>, </span></li>
 <li><span class="parameter" id="directMapped-param-fill"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CacheFillPort-class.html">CacheFillPort</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">fill</span>, </span></li>
 <li><span class="parameter" id="directMapped-param-entryCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">entryCount</span>, </span></li>
-<li><span class="parameter" id="directMapped-param-dataStorage"><span class="type-annotation"><a href="../../rohd_hcl/CacheDataStorage.html">CacheDataStorage</a></span> <span class="parameter-name">dataStorage</span> = <span class="default-value">CacheDataStorage.registerFile</span>, </span></li>
+<li><span class="parameter" id="directMapped-param-dataStorage"><span class="type-annotation"><a href="../../rohd_hcl/CacheDataStorage.html">CacheDataStorage</a>?</span> <span class="parameter-name">dataStorage</span>, </span></li>
 <li><span class="parameter" id="directMapped-param-dataMemory"><span class="type-annotation"><a href="../../rohd_hcl/MemoryArrayFunctor-class.html">MemoryArrayFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>?</span> <span class="parameter-name">dataMemory</span>, </span></li>
 <li><span class="parameter" id="directMapped-param-readDuringFill"><span class="type-annotation"><a href="../../rohd_hcl/CacheReadDuringFill.html">CacheReadDuringFill</a></span> <span class="parameter-name">readDuringFill</span> = <span class="default-value">CacheReadDuringFill.oldData</span>, </span></li>
 <li><span class="parameter" id="directMapped-param-tagMemory"><span class="type-annotation"><a href="../../rohd_hcl/AssociativeMemoryFunctor-class.html">AssociativeMemoryFunctor</a></span> <span class="parameter-name">tagMemory</span> = <span class="default-value">parallelAssociativeMemoryFunctor</span>, </span></li>
@@ -81,7 +81,7 @@
   required CacheLookupPort&lt;T&gt; lookup,
   required CacheFillPort&lt;T&gt; fill,
   required int entryCount,
-  CacheDataStorage dataStorage = CacheDataStorage.registerFile,
+  CacheDataStorage? dataStorage,
   MemoryArrayFunctor&lt;T&gt;? dataMemory,
   CacheReadDuringFill readDuringFill = CacheReadDuringFill.oldData,
   AssociativeMemoryFunctor tagMemory = parallelAssociativeMemoryFunctor,

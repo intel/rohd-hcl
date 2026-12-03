@@ -58,6 +58,8 @@
 <li><span class="parameter" id="param-generateOccupancy"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">generateOccupancy</span> = <span class="default-value">false</span>, </span></li>
 <li><span class="parameter" id="param-generateError"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">generateError</span> = <span class="default-value">false</span>, </span></li>
 <li><span class="parameter" id="param-generateBypass"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">generateBypass</span> = <span class="default-value">false</span>, </span></li>
+<li><span class="parameter" id="param-storageImplementation"><span class="type-annotation"><a href="../../rohd_hcl/RegisterFileFunctor-class.html">RegisterFileFunctor</a>?</span> <span class="parameter-name">storageImplementation</span>, </span></li>
+<li><span class="parameter" id="param-memoryConfiguration"><span class="type-annotation"><a href="../../rohd_hcl/MemoryConfiguration-class.html">MemoryConfiguration</a>?</span> <span class="parameter-name">memoryConfiguration</span>, </span></li>
 </ol>})
     </section>
     
@@ -74,7 +76,12 @@
   this.generateOccupancy = false,
   this.generateError = false,
   bool generateBypass = false,
-}) : capabilities = FifoCoreCapabilities(
+  RegisterFileFunctor? storageImplementation,
+  MemoryConfiguration? memoryConfiguration,
+})  : storageImplementation = resolveRegisterFileImplementation(
+          memoryConfiguration: memoryConfiguration,
+          implementation: storageImplementation),
+      capabilities = FifoCoreCapabilities(
         depth: depth,
         supportsEmptyBypass: generateBypass,
         generatesOccupancy: generateOccupancy,

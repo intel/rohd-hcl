@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the OutstandingRequestLimiter.new constructor from Class OutstandingRequestLimiter from the rohd_hcl library, for the Dart programming language.">
+  <title>OutstandingRequestLimiter.new constructor - OutstandingRequestLimiter - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/OutstandingRequestLimiter-class.html">OutstandingRequestLimiter</a></li>
+    <li class="self-crumb">OutstandingRequestLimiter.new constructor</li>
+  </ol>
+  <div class="self-name">OutstandingRequestLimiter.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;OutstandingRequestLimiter-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">OutstandingRequestLimiter</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">OutstandingRequestLimiter</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-requestRequested"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">requestRequested</span>, </span></li>
+<li><span class="parameter" id="param-responseValid"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">responseValid</span>, </span></li>
+<li><span class="parameter" id="param-maximumOutstanding"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maximumOutstanding</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;outstanding_request_limiter&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates raw-response request admission control.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">OutstandingRequestLimiter({
+  required Logic clk,
+  required Logic reset,
+  required Logic requestRequested,
+  required Logic responseValid,
+  required this.maximumOutstanding,
+  super.name = &#39;outstanding_request_limiter&#39;,
+}) : super(
+        definitionName: &#39;OutstandingRequestLimiter_M$maximumOutstanding&#39;,
+      ) {
+  if (maximumOutstanding &lt; 1) {
+    throw ArgumentError.value(
+      maximumOutstanding,
+      &#39;maximumOutstanding&#39;,
+      &#39;Must be positive.&#39;,
+    );
+  }
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localRequestRequested =
+      addInput(&#39;requestRequested&#39;, requestRequested);
+  final localResponseValid = addInput(&#39;responseValid&#39;, responseValid);
+  final issue = Logic(name: &#39;${name}_issue&#39;);
+  final window = InFlightWindowCore(
+    clk: localClk,
+    reset: localReset,
+    issue: issue,
+    retireCount: localResponseValid,
+    maximumInFlight: maximumOutstanding,
+    name: &#39;${name}_window&#39;,
+  );
+  final issued =
+      (localRequestRequested &amp; window.canAccept).named(&#39;${name}_issued&#39;);
+  issue &lt;= issued;
+
+  addOutput(&#39;requestReady&#39;) &lt;= window.canAccept;
+  addOutput(&#39;requestIssued&#39;) &lt;= issued;
+  addOutput(&#39;outstanding&#39;, width: window.occupancy.width) &lt;= window.occupancy;
+  addOutput(&#39;unexpectedResponse&#39;) &lt;= window.invalidRetire;
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/OutstandingRequestLimiter-class.html">OutstandingRequestLimiter</a></li>
+    <li class="self-crumb">OutstandingRequestLimiter.new constructor</li>
+</ol>
+
+    <h5>OutstandingRequestLimiter class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

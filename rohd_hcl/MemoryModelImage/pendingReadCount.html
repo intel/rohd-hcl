@@ -73,7 +73,16 @@
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">int get pendingReadCount =&gt; _pending.length;</code></pre>
+  <pre class="language-dart"><code class="language-dart">int get pendingReadCount =&gt;
+    _pending.length +
+    _synchronousPending.fold&lt;int&gt;(
+        0,
+        (total, pipeline) =&gt;
+            total +
+            pipeline
+                .take(pipeline.length - 1)
+                .where((pending) =&gt; pending)
+                .length);</code></pre>
 </section>
 
   </section>

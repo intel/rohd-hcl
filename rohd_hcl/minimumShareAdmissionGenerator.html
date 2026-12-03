@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the minimumShareAdmissionGenerator function from the rohd_hcl library, for the Dart programming language.">
+  <title>minimumShareAdmissionGenerator function - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">rohd_hcl</a></li>
+    <li><a href="../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li class="self-crumb">minimumShareAdmissionGenerator function</li>
+  </ol>
+  <div class="self-name">minimumShareAdmissionGenerator</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;rohd_hcl-library-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-function">minimumShareAdmissionGenerator</span> function 
+ 
+</h1></div>
+
+    <section class="multi-line-signature">
+        
+<span class="returntype"><a href="../rohd_hcl/SharedPoolAdmissionGenerator.html">SharedPoolAdmissionGenerator</a></span>
+<span class="name ">minimumShareAdmissionGenerator</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="minimumShareAdmissionGenerator-param-minimumShares"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span> <span class="parameter-name">minimumShares</span>, {</span></li>
+<li><span class="parameter" id="minimumShareAdmissionGenerator-param-totalCapacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">totalCapacity</span>, </span></li>
+</ol>})
+
+        
+
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a minimum-share policy with reclaimable capacity above each share.</p>
+<p><code>minimumShares</code> reserves only the entries still needed for another pool to
+reach its minimum occupancy. A selected pool below its own minimum is
+always admitted when aggregate capacity is available. A pool already at its
+minimum may borrow only capacity beyond every other pool's remaining
+minimum-share deficit.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">SharedPoolAdmissionGenerator minimumShareAdmissionGenerator(
+        List&lt;int&gt; minimumShares,
+        {required int totalCapacity}) =&gt;
+    (
+        {required poolSelected,
+        required poolOccupancies,
+        required capacityAvailable,
+        required accepted,
+        required clk,
+        required reset,
+        required name}) {
+      if (minimumShares.length != poolSelected.length ||
+          minimumShares.length != poolOccupancies.length ||
+          minimumShares.any((share) =&gt; share &lt; 0) ||
+          minimumShares.fold(0, (sum, share) =&gt; sum + share) &gt; totalCapacity) {
+        throw ArgumentError.value(minimumShares, &#39;minimumShares&#39;,
+            &#39;Must fit capacity and provide one non-negative share per pool.&#39;);
+      }
+
+      Logic totalOccupancy = Const(0, width: poolOccupancies.first.width);
+      for (final occupancy in poolOccupancies) {
+        totalOccupancy =
+            (totalOccupancy + occupancy).zeroExtend(totalOccupancy.width);
+      }
+      final freeSlots =
+          Const(totalCapacity, width: totalOccupancy.width) - totalOccupancy;
+      &#47;&#47; With same-cycle refill enabled, a full adapter has one newly freed
+      &#47;&#47; slot even though the registered occupancy still reports full.
+      final refillOnlyCapacity = (capacityAvailable &amp; freeSlots.eq(0))
+          .named(&#39;${name}_refill_only_capacity&#39;);
+      final availableSlots =
+          mux(refillOnlyCapacity, Const(1, width: freeSlots.width), freeSlots)
+              .named(&#39;${name}_available_slots&#39;);
+      Logic admitted = Const(0);
+      for (var pool = 0; pool &lt; minimumShares.length; pool++) {
+        Logic otherDeficits = Const(0, width: availableSlots.width);
+        for (var other = 0; other &lt; minimumShares.length; other++) {
+          if (other == pool) {
+            continue;
+          }
+          final occupancy = poolOccupancies[other];
+          final belowMinimum = occupancy
+              .lt(Const(minimumShares[other], width: occupancy.width))
+              .named(&#39;${name}_below_minimum_${pool}_$other&#39;);
+          final missingMinimumShare =
+              (Const(minimumShares[other], width: occupancy.width) - occupancy)
+                  .named(&#39;${name}_missing_minimum_share_${pool}_$other&#39;);
+          final deficit = mux(belowMinimum, missingMinimumShare,
+                  Const(0, width: occupancy.width))
+              .named(&#39;${name}_deficit_${pool}_$other&#39;);
+          otherDeficits =
+              (otherDeficits + deficit).zeroExtend(otherDeficits.width);
+        }
+        final belowOwnMinimum = poolOccupancies[pool]
+            .lt(Const(minimumShares[pool], width: poolOccupancies[pool].width))
+            .named(&#39;${name}_below_own_minimum_$pool&#39;);
+        final poolMayUseSharedCapacity =
+            (belowOwnMinimum | availableSlots.gt(otherDeficits))
+                .named(&#39;${name}_pool_may_use_shared_capacity_$pool&#39;);
+        admitted = (admitted | (poolSelected[pool] &amp; poolMayUseSharedCapacity))
+            .named(&#39;${name}_admitted_through_pool_$pool&#39;);
+      }
+      return admitted.named(&#39;${name}_minimum_share_admitted&#39;);
+    };</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">rohd_hcl</a></li>
+    <li><a href="../rohd_hcl/">rohd_hcl</a></li>
+    <li class="self-crumb">minimumShareAdmissionGenerator function</li>
+</ol>
+
+    <h5>rohd_hcl library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

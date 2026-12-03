@@ -89,7 +89,7 @@ Module createModule() {
       laneWidth: laneWidth,
       writes: ReadyValidInterface(TensorAccumulatingWriteRequest(
           ByteMaskedWriteRequest(
-              addressWidth: addressWidth, dataWidth: dataWidth))),
+              addrWidth: addressWidth, dataWidth: dataWidth))),
       reads: ReadyValidInterface(TensorScratchpadReadRequest(
           addressWidth: addressWidth, tagWidth: tagWidthKnob.value)),
       responses: ReadyValidInterface(TensorScratchpadReadResponse&lt;Logic&gt;(

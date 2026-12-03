@@ -59,6 +59,7 @@
 <li><span class="parameter" id="param-build"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/AssociativeMemoryBuilder.html">AssociativeMemoryBuilder</a></span> <span class="parameter-name">build</span>, </span></li>
 <li><span class="parameter" id="param-buildMultipleSideReads"><span class="type-annotation"><a href="../../rohd_hcl/AssociativeMultiSideReadBuilder.html">AssociativeMultiSideReadBuilder</a>?</span> <span class="parameter-name">buildMultipleSideReads</span>, </span></li>
 <li><span class="parameter" id="param-resolve"><span class="type-annotation"><a href="../../rohd_hcl/AssociativeMemoryContractResolver.html">AssociativeMemoryContractResolver</a>?</span> <span class="parameter-name">resolve</span>, </span></li>
+<li><span class="parameter" id="param-modelImplementation"><span class="type-annotation"><a href="../../rohd_hcl/AssociativeMemoryFunctor-class.html">AssociativeMemoryFunctor</a>?</span> <span class="parameter-name">modelImplementation</span>, </span></li>
 </ol>})
     </section>
     
@@ -79,6 +80,7 @@ legacy capability-only indexed-side-read requests.</p>
   required AssociativeMemoryBuilder build,
   AssociativeMultiSideReadBuilder? buildMultipleSideReads,
   AssociativeMemoryContractResolver? resolve,
+  this.modelImplementation,
 })  : _build = build,
       _buildMultiple = buildMultipleSideReads,
       _resolve = resolve;</code></pre>

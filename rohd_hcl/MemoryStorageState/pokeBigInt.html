@@ -79,7 +79,7 @@
   <pre class="language-dart"><code class="language-dart">@override
 void pokeBigInt(BigInt address, LogicValue value) {
   _validate(address, value);
-  storage.setData(_address(address), normalizeStoredValue(value));
+  storage.setData(_address(address), _storedValue(value));
 }</code></pre>
 </section>
 

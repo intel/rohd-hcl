@@ -78,7 +78,7 @@ returns the same type as itself.</p>
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@override
 CacheTransactionPort&lt;T, M, C, R&gt; clone() =&gt; CacheTransactionPort&lt;T, M, C, R&gt;(
-      addressWidth: requests.data.address.width,
+      addrWidth: requests.data.address.width,
       tokenWidth: requests.data.token.width,
       operationWidth: requests.data.operation.width,
       dataSchema: requests.data.data,

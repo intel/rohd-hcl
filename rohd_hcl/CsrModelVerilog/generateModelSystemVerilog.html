@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the generateModelSystemVerilog method from the CsrModelVerilog extension, for the Dart programming language.">
+  <title>generateModelSystemVerilog method - CsrModelVerilog extension - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/CsrModelVerilog.html">CsrModelVerilog</a></li>
+    <li class="self-crumb">generateModelSystemVerilog method</li>
+  </ol>
+  <div class="self-name">generateModelSystemVerilog</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="rohd_hcl&#47;CsrModelVerilog-extension-sidebar.html"
+    data-below-sidebar="">
+    <div>
+<h1><span class="kind-method">generateModelSystemVerilog</span> method 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+<span class="returntype"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+<span class="name ">generateModelSystemVerilog</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="generateModelSystemVerilog-param-moduleName"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">moduleName</span>, </span></li>
+</ol>})
+
+      
+
+    </section>
+    
+<section class="desc markdown">
+  <p>Emits a standalone simulation model, not synthesizable CSR RTL.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">String generateModelSystemVerilog({required String moduleName}) {
+  for (final name in [moduleName, ...inputPorts.keys, ...outputPorts.keys]) {
+    if (!Sanitizer.isSanitary(name)) {
+      throw ArgumentError.value(name, &#39;name&#39;, &#39;Invalid Verilog identifier.&#39;);
+    }
+  }
+
+  final addresses = registers.keys.toList()..sort();
+  final indices = {
+    for (var i = 0; i &lt; addresses.length; i++) addresses[i]: i,
+  };
+  String state(int index) =&gt; &#39;__rhcl_csr_$index&#39;;
+  String literal(BigInt value, int width) =&gt; &quot;$width&#39;d$value&quot;;
+  String binary(LogicValue value) =&gt;
+      &quot;${value.width}&#39;b${MemoryValueCodec.binary(value)}&quot;;
+  String port(String direction, MapEntry&lt;String, int&gt; entry) =&gt;
+      &#39;$direction logic [${entry.value - 1}:0] ${entry.key}&#39;;
+  final ports = [
+    for (final entry in inputPorts.entries) port(&#39;input&#39;, entry),
+    for (final entry in outputPorts.entries) port(&#39;output&#39;, entry),
+  ];
+  final out = StringBuffer()
+    ..writeln(&#39;module $moduleName (\n  ${ports.join(&#39;,\n  &#39;)}\n);&#39;)
+    ..writeln(&quot;  logic __rhcl_old_clk = 1&#39;bx;&quot;)
+    ..writeln(&quot;  logic __rhcl_old_reset = 1&#39;bx;&quot;)
+    ..writeln(&quot;  logic __rhcl_reset_seen = 1&#39;b0;&quot;);
+  for (var i = 0; i &lt; addresses.length; i++) {
+    final config = registers[addresses[i]]!.config;
+    out
+      ..writeln(&#39;  logic [${config.width - 1}:0] ${state(i)};&#39;)
+      ..writeln(&#39;  logic [${config.width - 1}:0] __rhcl_loaded_$i;&#39;);
+  }
+
+  for (var i = 0; i &lt; addresses.length; i++) {
+    final entry = registers[addresses[i]]!;
+    final config = entry.config;
+    final width = config.width;
+    out
+      ..writeln(&#39;  function automatic [$width-1:0] __rhcl_write_$i( &#39;
+          &#39;input [$width-1:0] current, input [$width-1:0] data,&#39;
+          &#39; input integer offset, input integer count,&#39;
+          &#39; input logic backdoor);&#39;)
+      ..writeln(&#39;    logic [$width-1:0] proposed, candidate, result;&#39;)
+      ..writeln(&#39;    begin&#39;)
+      ..writeln(&#39;      proposed=current; candidate=current; result=current;&#39;)
+      ..writeln(&#39;      for(integer bit_index=0;bit_index&lt;count; &#39;
+          &#39;bit_index=bit_index+1)&#39;)
+      ..writeln(&#39;        proposed[offset+bit_index]=data[bit_index];&#39;);
+    if (config.access == CsrAccess.readOnly) {
+      out.writeln(&#39;      if(!backdoor) proposed=current;&#39;);
+    }
+    if (config.fields.isEmpty) {
+      out.writeln(&#39;      candidate=proposed;&#39;);
+    } else {
+      for (final field in config.fields) {
+        final slice = &#39;[${field.start} +: ${field.width}]&#39;;
+        switch (field.access) {
+          case CsrFieldAccess.readOnly:
+          case CsrFieldAccess.writeOnly:
+            break;
+          case CsrFieldAccess.readWrite:
+            out.writeln(&#39;      candidate$slice=proposed$slice;&#39;);
+          case CsrFieldAccess.writeOnesClear:
+            out.writeln(&#39;      candidate$slice=backdoor ?&#39;
+                &#39; (current$slice | proposed$slice) :&#39;
+                &#39; (current$slice &amp; ~proposed$slice);&#39;);
+          case CsrFieldAccess.readWriteLegal:
+            final legal = field.legalValues
+                .map((value) =&gt; &#39;(proposed$slice === &#39;
+                    &#39;${binary(LogicValue.ofInt(value, field.width))})&#39;)
+                .join(&#39; || &#39;);
+            final fallback = binary(entry.illegalValues[field]!);
+            out.writeln(&#39;      candidate$slice=($legal) ?&#39;
+                &#39; proposed$slice : $fallback;&#39;);
+        }
+      }
+    }
+    if (config.access == CsrAccess.readOnly) {
+      out.writeln(&#39;      if(!backdoor) candidate=current;&#39;);
+    }
+    out
+      ..writeln(&#39;      for(integer bit_index=0;bit_index&lt;count; &#39;
+          &#39;bit_index=bit_index+1)&#39;)
+      ..writeln(
+          &#39;        result[offset+bit_index]=candidate[offset+bit_index];&#39;)
+      ..writeln(&#39;      __rhcl_write_$i=result &amp; result;&#39;)
+      ..writeln(&#39;    end&#39;)
+      ..writeln(&#39;  endfunction&#39;);
+  }
+
+  final resetChanged = asyncReset ? &#39;(reset !== __rhcl_old_reset)&#39; : &quot;1&#39;b0&quot;;
+  out
+    ..writeln(&#39;  always @(clk${asyncReset ? &#39; or reset&#39; : &#39;&#39;}) begin&#39;
+        &#39; : __rhcl_tick&#39;)
+    ..writeln(&#39;    logic clock_changed, reset_changed, invalid, edge_seen;&#39;)
+    ..writeln(&#39;    logic [${addresses.length - 1}:0] touched;&#39;)
+    ..writeln(&#39;    clock_changed=(clk !== __rhcl_old_clk);&#39;)
+    ..writeln(&#39;    reset_changed=$resetChanged;&#39;)
+    ..writeln(&#39;    invalid=(clock_changed &amp;&amp;&#39;
+        &quot; ((^clk === 1&#39;bx) || (^__rhcl_old_clk === 1&#39;bx))) ||&quot;
+        &#39; (reset_changed &amp;&amp;&#39;
+        &quot; ((^reset === 1&#39;bx) || (^__rhcl_old_reset === 1&#39;bx)));&quot;)
+    ..writeln(&quot;    edge_seen=(clock_changed &amp;&amp; __rhcl_old_clk === 1&#39;b0&quot;
+        &quot; &amp;&amp; clk === 1&#39;b1) ||&quot;
+        &quot; (reset_changed &amp;&amp; __rhcl_old_reset === 1&#39;b0&quot;
+        &quot; &amp;&amp; reset === 1&#39;b1);&quot;)
+    ..writeln(&#39;    __rhcl_old_clk=clk; __rhcl_old_reset=reset;&#39;)
+    ..writeln(&quot;    if(invalid || (edge_seen &amp;&amp; (^reset === 1&#39;bx))) begin&quot;);
+  for (var i = 0; i &lt; addresses.length; i++) {
+    out.writeln(&quot;      ${state(i)}=&#39;x;&quot;);
+  }
+  out
+    ..writeln(&quot;    end else if(edge_seen &amp;&amp; reset === 1&#39;b1) begin&quot;)
+    ..writeln(&quot;      __rhcl_reset_seen=1&#39;b1;&quot;);
+  for (var i = 0; i &lt; addresses.length; i++) {
+    final config = registers[addresses[i]]!.config;
+    out.writeln(&#39;      ${state(i)}=&#39;
+        &#39;${binary(LogicValue.ofInt(config.resetValue, config.width))};&#39;);
+  }
+  out
+    ..writeln(&#39;    end else if(edge_seen) begin&#39;)
+    ..writeln(&quot;      touched=&#39;0;&quot;);
+  final writePort = frontWrite;
+  if (writePort != null &amp;&amp; writes.isNotEmpty) {
+    out
+      ..writeln(&quot;      if(frontWrite_en !== 1&#39;b0) begin&quot;)
+      ..writeln(&quot;        if(^frontWrite_addr === 1&#39;bx) begin&quot;);
+    for (final index in {
+      for (final target in writes.values) indices[target.$1.address]!,
+    }) {
+      out.writeln(&quot;          ${state(index)}=&#39;x; touched[$index]=1&#39;b1;&quot;);
+    }
+    out
+      ..writeln(&#39;        end else begin&#39;)
+      ..writeln(&#39;          case(frontWrite_addr)&#39;);
+    for (final mapping in writes.entries) {
+      final (entry, offset) = mapping.value;
+      final index = indices[entry.address]!;
+      final count = min(writePort.dataWidth, entry.config.width - offset);
+      out
+        ..writeln(&#39;            &#39;
+            &#39;${literal(mapping.key, writePort.addrWidth)}: begin&#39;)
+        ..writeln(&quot;              touched[$index]=1&#39;b1;&quot;)
+        ..writeln(&quot;              if(frontWrite_en === 1&#39;b1)&quot;)
+        ..writeln(&#39;                ${state(index)}=__rhcl_write_$index(&#39;
+            &quot;${state(index)}, frontWrite_data, $offset, $count, 1&#39;b0);&quot;)
+        ..writeln(&quot;              else ${state(index)}=&#39;x;&quot;)
+        ..writeln(&#39;            end&#39;);
+    }
+    out
+      ..writeln(&#39;          endcase&#39;)
+      ..writeln(&#39;        end&#39;)
+      ..writeln(&#39;      end&#39;);
+  }
+  for (final exposed in hardware.entries) {
+    final port = exposed.value;
+    if (!port.hasWrite) {
+      continue;
+    }
+    final index = indices[exposed.key]!;
+    final width = registers[exposed.key]!.config.width;
+    out
+      ..writeln(&quot;      if(!touched[$index] &amp;&amp; ${port.writeEnable} !== 1&#39;b0)&quot;)
+      ..writeln(&quot;        if(${port.writeEnable} === 1&#39;b1)&quot;)
+      ..writeln(&#39;          ${state(index)}=__rhcl_write_$index(&#39;
+          &quot;${state(index)}, ${port.writeData}, 0, $width, 1&#39;b1);&quot;)
+      ..writeln(&quot;        else ${state(index)}=&#39;x;&quot;);
+  }
+  out
+    ..writeln(&#39;    end&#39;)
+    ..writeln(&#39;  end&#39;);
+
+  final readPort = frontRead;
+  if (readPort != null) {
+    out
+      ..writeln(&#39;  always @* begin&#39;)
+      ..writeln(&quot;    frontRead_data=&#39;0;&quot;)
+      ..writeln(&quot;    if(^frontRead_addr === 1&#39;bx) frontRead_data=&#39;x;&quot;)
+      ..writeln(&#39;    else case(frontRead_addr)&#39;);
+    for (final mapping in reads.entries) {
+      final (entry, offset) = mapping.value;
+      final index = indices[entry.address]!;
+      final count = min(readPort.dataWidth, entry.config.width - offset);
+      out.writeln(&#39;      ${literal(mapping.key, readPort.addrWidth)}:&#39;
+          &#39; frontRead_data=${state(index)}[$offset +: $count] &amp;&#39;
+          &#39; ${state(index)}[$offset +: $count];&#39;);
+    }
+    out
+      ..writeln(&#39;    endcase&#39;)
+      ..writeln(&#39;  end&#39;);
+  }
+
+  for (final exposed in hardware.entries) {
+    final port = exposed.value;
+    if (!port.hasRead) {
+      continue;
+    }
+    final entry = registers[exposed.key]!;
+    final index = indices[exposed.key]!;
+    final commands = entry.config.fields
+        .where((field) =&gt; field.access == CsrFieldAccess.writeOnly);
+    out
+      ..writeln(&#39;  always @* begin : __rhcl_output_$index&#39;)
+      ..writeln(&#39;    ${port.read}=${state(index)};&#39;);
+    if (writePort != null &amp;&amp; entry.config.isFrontdoorWritable) {
+      for (final field in commands) {
+        final mappings = writes.entries.where((mapping) {
+          final (target, offset) = mapping.value;
+          final count = min(writePort.dataWidth, entry.config.width - offset);
+          return target.address == entry.address &amp;&amp;
+              field.start &lt; offset + count &amp;&amp;
+              field.start + field.width &gt; offset;
+        }).toList();
+        final compareWidth = max(writePort.addrWidth + 1,
+            (entry.blockBase + entry.blockSize).bitLength + 1);
+        final selected = mappings.isEmpty
+            ? &quot;1&#39;b0&quot;
+            : mappings
+                .map((m) =&gt; &#39;(frontWrite_addr == &#39;
+                    &#39;${literal(m.key, writePort.addrWidth)})&#39;)
+                .join(&#39; || &#39;);
+        out
+          ..writeln(&#39;    begin : command_${field.start}&#39;)
+          ..writeln(&#39;      logic select_command;&#39;)
+          ..writeln(&#39;      logic [${field.width - 1}:0] command_data;&#39;)
+          ..writeln(&#39;      select_command=frontWrite_en &amp;&#39;
+              &quot; ((^frontWrite_addr === 1&#39;bx) ? 1&#39;bx :&quot;
+              &#39; ((frontWrite_addr &gt;= &#39;
+              &#39;${literal(entry.blockBase, compareWidth)})&#39;
+              &#39; &amp;&amp; (frontWrite_addr &lt; &#39;
+              &#39;${literal(entry.blockBase + entry.blockSize, compareWidth)})&#39;
+              &#39;)) &amp;&#39;
+              &quot; ((^frontWrite_addr === 1&#39;bx) ? 1&#39;bx : ($selected));&quot;)
+          ..writeln(&quot;      command_data=&#39;0;&quot;)
+          ..writeln(&quot;      if(^frontWrite_addr === 1&#39;bx) begin&quot;);
+        if (entry.config.width &gt; writePort.dataWidth) {
+          out.writeln(&quot;        command_data=&#39;x;&quot;);
+        } else {
+          final end = min(field.start + field.width, writePort.dataWidth);
+          for (var bit = field.start; bit &lt; end; bit++) {
+            out.writeln(&#39;        command_data[${bit - field.start}]= &#39;
+                &#39;frontWrite_data[$bit] &amp; frontWrite_data[$bit];&#39;);
+          }
+        }
+        out.writeln(&#39;      end else case(frontWrite_addr)&#39;);
+        for (final mapping in mappings) {
+          final offset = mapping.value.$2;
+          final count = min(writePort.dataWidth, entry.config.width - offset);
+          final start = max(field.start, offset);
+          final end = min(field.start + field.width, offset + count);
+          out.writeln(&#39;        &#39;
+              &#39;${literal(mapping.key, writePort.addrWidth)}: begin&#39;);
+          for (var bit = start; bit &lt; end; bit++) {
+            out.writeln(&#39;          command_data[${bit - field.start}]= &#39;
+                &#39;frontWrite_data[${bit - offset}] &amp; &#39;
+                &#39;frontWrite_data[${bit - offset}];&#39;);
+          }
+          out.writeln(&#39;        end&#39;);
+        }
+        out
+          ..writeln(&#39;      endcase&#39;)
+          ..writeln(&#39;      ${port.read}[${field.start} +: ${field.width}]= &#39;
+              &#39;select_command ? command_data :&#39;
+              &#39; ${state(index)}[${field.start} +: ${field.width}];&#39;)
+          ..writeln(&#39;    end&#39;);
+      }
+    }
+    out.writeln(&#39;  end&#39;);
+  }
+
+  _writePortableTasks(out, addresses, registers, portableExecutionIdentity,
+      asyncReset: asyncReset);
+  out.writeln(&#39;endmodule&#39;);
+  return out.toString();
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/CsrModelVerilog.html">CsrModelVerilog</a></li>
+    <li class="self-crumb">generateModelSystemVerilog method</li>
+</ol>
+
+    <h5>CsrModelVerilog extension on <a href="../../rohd_hcl/CsrModelDescription-class.html">CsrModelDescription</a></h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+</div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

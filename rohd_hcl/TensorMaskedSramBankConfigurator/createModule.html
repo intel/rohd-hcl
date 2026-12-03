@@ -83,7 +83,7 @@ Module createModule() =&gt; TensorMaskedSramBank(
           addressWidth: depthKnob.value.log2Ceil,
           tagWidth: tagWidthKnob.value)),
       writes: ValidThenReadyInterface(ByteMaskedWriteRequest(
-          addressWidth: depthKnob.value.log2Ceil,
+          addrWidth: depthKnob.value.log2Ceil,
           dataWidth: bytesKnob.value * 8)),
       responses: ReadyValidInterface(TensorScratchpadReadResponse&lt;Logic&gt;(
           data: Logic(width: bytesKnob.value * 8),

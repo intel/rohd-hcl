@@ -5229,7 +5229,7 @@
         }
       }
     },
-    "ReadyValidFallThroughBuffer_divisionResult": {
+    "ReadyValidFallThroughBuffer_IdivisionResult_OdivisionResult_113_S3_N00710075006f007400690065006e0074_L8_N00720065006d00610069006e006400650072_L8_N006400690076005a00650072006f_L1_113_S3_N00710075006f007400690065006e0074_L8_N00720065006d00610069006e006400650072_L8_N006400690076005a00650072006f_L1": {
       "attributes": {
         "src": "generated"
       },
@@ -7617,7 +7617,7 @@
         },
         "ready_valid_iterative_divider_result_buffer": {
           "hide_name": 0,
-          "type": "ReadyValidFallThroughBuffer_divisionResult",
+          "type": "ReadyValidFallThroughBuffer_IdivisionResult_OdivisionResult_113_S3_N00710075006f007400690065006e0074_L8_N00720065006d00610069006e006400650072_L8_N006400690076005a00650072006f_L1_113_S3_N00710075006f007400690065006e0074_L8_N00720065006d00610069006e006400650072_L8_N006400690076005a00650072006f_L1",
           "parameters": {},
           "attributes": {},
           "port_directions": {

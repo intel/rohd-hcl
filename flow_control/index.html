@@ -91,12 +91,252 @@
   An asynchronous FIFO for safely passing data between two clock domains.
 </dd>
 
+          <dt id="BipartiteArbiter">
+  <span class="name "><a href="../rohd_hcl/BipartiteArbiter-class.html">BipartiteArbiter</a></span> 
+
+</dt>
+<dd>
+  Produces a legal input-to-output matching from a request matrix.
+</dd>
+
+          <dt id="CodecDecodeStatus">
+  <span class="name "><a href="../rohd_hcl/CodecDecodeStatus-class.html">CodecDecodeStatus</a></span> 
+
+</dt>
+<dd>
+  Decoder status carried alongside the final response beat.
+</dd>
+
+          <dt id="CodecFrame">
+  <span class="name "><a href="../rohd_hcl/CodecFrame-class.html">CodecFrame</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A payload beat with explicit frame boundaries for a streaming codec.
+</dd>
+
+          <dt id="CompactedLaneRetentionBuffer">
+  <span class="name "><a href="../rohd_hcl/CompactedLaneRetentionBuffer-class.html">CompactedLaneRetentionBuffer</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Retains dense lanes while allowing independent per-lane consumption.
+</dd>
+
+          <dt id="CompactedLanes">
+  <span class="name "><a href="../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A stable-order dense lane vector and its number of valid leading lanes.
+</dd>
+
+          <dt id="CountedCreditCounter">
+  <span class="name "><a href="../rohd_hcl/CountedCreditCounter-class.html">CountedCreditCounter</a></span> 
+
+</dt>
+<dd>
+  Tracks a credit pool with counted debit and return events.
+</dd>
+
           <dt id="CountedFrame">
   <span class="name "><a href="../rohd_hcl/CountedFrame-class.html">CountedFrame</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
 </dt>
 <dd>
   A framed payload whose final beat declares its valid sub-element count.
+</dd>
+
+          <dt id="CountedQueue">
+  <span class="name "><a href="../rohd_hcl/CountedQueue-class.html">CountedQueue</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A protocol-neutral, register-backed queue of dense counted lane bundles.
+</dd>
+
+          <dt id="CountedQueueBankingTopology">
+  <span class="name "><a href="../rohd_hcl/CountedQueueBankingTopology-class.html">CountedQueueBankingTopology</a></span> 
+
+</dt>
+<dd>
+  Physical banking geometry for a counted queue with one read and write port.
+</dd>
+
+          <dt id="CountedWideQueue">
+  <span class="name "><a href="../rohd_hcl/CountedWideQueue-class.html">CountedWideQueue</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Contract for an ordered queue that accepts and removes dense lane prefixes.
+</dd>
+
+          <dt id="CountedWideQueueFunctor">
+  <span class="name "><a href="../rohd_hcl/CountedWideQueueFunctor-class.html">CountedWideQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Late-bound implementation of a counted wide queue.
+</dd>
+
+          <dt id="CreditAsyncFifoBridge">
+  <span class="name "><a href="../rohd_hcl/CreditAsyncFifoBridge-class.html">CreditAsyncFifoBridge</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Crosses a credit-controlled channel between independent clock domains.
+</dd>
+
+          <dt id="CreditContract">
+  <span class="name "><a href="../rohd_hcl/CreditContract-class.html">CreditContract</a></span> 
+
+</dt>
+<dd>
+  Static provisioning contract for one credit-controlled channel.
+</dd>
+
+          <dt id="CreditCounter">
+  <span class="name "><a href="../rohd_hcl/CreditCounter-class.html">CreditCounter</a></span> 
+
+</dt>
+<dd>
+  Tracks available capacity for one credit-controlled sender.
+</dd>
+
+          <dt id="CreditEgressAttachmentBinding">
+  <span class="name "><a href="../rohd_hcl/CreditEgressAttachmentBinding-class.html">CreditEgressAttachmentBinding</a></span> 
+
+</dt>
+<dd>
+  Returned credited-egress mapping and accounting status.
+</dd>
+
+          <dt id="CreditEgressAttachmentPolicy">
+  <span class="name "><a href="../rohd_hcl/CreditEgressAttachmentPolicy-class.html">CreditEgressAttachmentPolicy</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Maps retained output onto credited egress with bounded accounting.
+</dd>
+
+          <dt id="CreditFifo">
+  <span class="name "><a href="../rohd_hcl/CreditFifo-class.html">CreditFifo</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A stored credit-channel FIFO with credited ingress and egress.
+</dd>
+
+          <dt id="CreditFlowControl">
+  <span class="name "><a href="../rohd_hcl/CreditFlowControl-class.html">CreditFlowControl</a></span> 
+
+</dt>
+<dd>
+  A payload-independent view of unit-credit flow control.
+</dd>
+
+          <dt id="CreditIngressAttachmentBinding">
+  <span class="name "><a href="../rohd_hcl/CreditIngressAttachmentBinding-class.html">CreditIngressAttachmentBinding</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Returned credited-ingress action mapping.
+</dd>
+
+          <dt id="CreditIngressAttachmentPolicy">
+  <span class="name "><a href="../rohd_hcl/CreditIngressAttachmentPolicy-class.html">CreditIngressAttachmentPolicy</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Maps unbackpressured credited ingress onto explicit admission.
+</dd>
+
+          <dt id="CreditInterface">
+  <span class="name "><a href="../rohd_hcl/CreditInterface-class.html">CreditInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A typed single-pool channel controlled by returned credits.
+</dd>
+
+          <dt id="CreditPolicyMux">
+  <span class="name "><a href="../rohd_hcl/CreditPolicyMux-class.html">CreditPolicyMux</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A buffered credited N-to-1 mux with injected arbitration policy.
+</dd>
+
+          <dt id="CreditPoolStatus">
+  <span class="name "><a href="../rohd_hcl/CreditPoolStatus-class.html">CreditPoolStatus</a></span> 
+
+</dt>
+<dd>
+  Common status exposed by bounded available-slot credit ledgers.
+</dd>
+
+          <dt id="CreditReturnCoalescer">
+  <span class="name "><a href="../rohd_hcl/CreditReturnCoalescer-class.html">CreditReturnCoalescer</a></span> 
+
+</dt>
+<dd>
+  Coalesces individual returned-credit events into accepted counted releases.
+</dd>
+
+          <dt id="CreditReturnEvent">
+  <span class="name "><a href="../rohd_hcl/CreditReturnEvent-class.html">CreditReturnEvent</a></span> 
+
+</dt>
+<dd>
+  A counted, pool-attributed credit return carried by ready/valid.
+</dd>
+
+          <dt id="CreditRoundRobinMux">
+  <span class="name "><a href="../rohd_hcl/CreditRoundRobinMux-class.html">CreditRoundRobinMux</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A buffered fair credited mux that advances only on emitted transfers.
+</dd>
+
+          <dt id="CreditSelectiveFork">
+  <span class="name "><a href="../rohd_hcl/CreditSelectiveFork-class.html">CreditSelectiveFork</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A one-slot credited selective fork with independent output credits.
+</dd>
+
+          <dt id="CreditToReadyValidAdapter">
+  <span class="name "><a href="../rohd_hcl/CreditToReadyValidAdapter-class.html">CreditToReadyValidAdapter</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Converts a single-pool credit channel to a buffered ready/valid channel.
+</dd>
+
+          <dt id="CreditToReadyValidPolicyMux">
+  <span class="name "><a href="../rohd_hcl/CreditToReadyValidPolicyMux-class.html">CreditToReadyValidPolicyMux</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Buffered credited inputs feeding a ReadyValid policy mux.
+</dd>
+
+          <dt id="CreditToReadyValidRoundRobinMux">
+  <span class="name "><a href="../rohd_hcl/CreditToReadyValidRoundRobinMux-class.html">CreditToReadyValidRoundRobinMux</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Round-robin credited-input ReadyValid-output mux.
+</dd>
+
+          <dt id="CreditToReadyValidSelectiveFork">
+  <span class="name "><a href="../rohd_hcl/CreditToReadyValidSelectiveFork-class.html">CreditToReadyValidSelectiveFork</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  One credited input selectively delivered to ReadyValid outputs.
 </dd>
 
           <dt id="DirectionalAttachmentCapabilities">
@@ -164,6 +404,22 @@ dangerous conditions.
   Capabilities required by a FIFO construction request.
 </dd>
 
+          <dt id="FifoExecutionImage">
+  <span class="name "><a href="../rohd_hcl/FifoExecutionImage-class.html">FifoExecutionImage</a></span> 
+
+</dt>
+<dd>
+  A detached execution image for a compatible software-backed FIFO.
+</dd>
+
+          <dt id="FifoSoftwareModel">
+  <span class="name "><a href="../rohd_hcl/FifoSoftwareModel-class.html">FifoSoftwareModel</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A software model of a <code>Fifo</code> without bypass.
+</dd>
+
           <dt id="FifoTracker">
   <span class="name "><a href="../rohd_hcl/FifoTracker-class.html">FifoTracker</a></span> 
 
@@ -186,6 +442,39 @@ dangerous conditions.
 </dt>
 <dd>
   A typed payload with an explicit end-of-frame marker.
+</dd>
+
+          <dt id="FramedResourceOwner">
+  <span class="name "><a href="../rohd_hcl/FramedResourceOwner-class.html">FramedResourceOwner</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A protocol-neutral owner of one externally allocated resource for the
+length of a framed transaction.
+</dd>
+
+          <dt id="GrantRetainer">
+  <span class="name "><a href="../rohd_hcl/GrantRetainer-class.html">GrantRetainer</a></span> 
+
+</dt>
+<dd>
+  Retains an arbitration owner independently of the selection policy.
+</dd>
+
+          <dt id="GrayCumulativeCreditCdc">
+  <span class="name "><a href="../rohd_hcl/GrayCumulativeCreditCdc-class.html">GrayCumulativeCreditCdc</a></span> 
+
+</dt>
+<dd>
+  Crosses unit credit events as a Gray-coded cumulative total.
+</dd>
+
+          <dt id="GroupedBipartiteArbiter">
+  <span class="name "><a href="../rohd_hcl/GroupedBipartiteArbiter-class.html">GroupedBipartiteArbiter</a></span> 
+
+</dt>
+<dd>
+  Matches requester lanes to outputs with one grant per requester group.
 </dd>
 
           <dt id="HardwareCoreBinding">
@@ -212,6 +501,14 @@ dangerous conditions.
   Constructs a hardware core from a typed <code>Request</code> and returns its <code>Binding</code>.
 </dd>
 
+          <dt id="InFlightWindowCore">
+  <span class="name "><a href="../rohd_hcl/InFlightWindowCore-class.html">InFlightWindowCore</a></span> 
+
+</dt>
+<dd>
+  Tracks bounded in-flight work with explicit issue and retirement actions.
+</dd>
+
           <dt id="IrrevocableReadyValidInterface">
   <span class="name "><a href="../rohd_hcl/IrrevocableReadyValidInterface-class.html">IrrevocableReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
@@ -221,12 +518,100 @@ dangerous conditions.
 accepted.
 </dd>
 
+          <dt id="IterativeBipartiteArbiter">
+  <span class="name "><a href="../rohd_hcl/IterativeBipartiteArbiter-class.html">IterativeBipartiteArbiter</a></span> 
+
+</dt>
+<dd>
+  Produces a legal bipartite matching through repeated grant/accept phases.
+</dd>
+
+          <dt id="JoinedPayload">
+  <span class="name "><a href="../rohd_hcl/JoinedPayload-class.html">JoinedPayload</a><span class="signature">&lt;<wbr><span class="type-parameter">FirstLogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">SecondLogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Typed payload emitted by <a href="../rohd_hcl/ReadyValidJoin-class.html">ReadyValidJoin</a> after both inputs arrive.
+</dd>
+
+          <dt id="Lifo">
+  <span class="name "><a href="../rohd_hcl/Lifo-class.html">Lifo</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A register-backed last-in, first-out storage stack.
+</dd>
+
+          <dt id="MaskedLanes">
+  <span class="name "><a href="../rohd_hcl/MaskedLanes-class.html">MaskedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A typed lane vector accompanied by one validity bit per lane.
+</dd>
+
           <dt id="MaskRoundRobinArbiter">
   <span class="name "><a href="../rohd_hcl/MaskRoundRobinArbiter-class.html">MaskRoundRobinArbiter</a></span> 
 
 </dt>
 <dd>
   A <a href="../rohd_hcl/RoundRobinArbiter-class.html">RoundRobinArbiter</a> implemented using request and grant masks.
+</dd>
+
+          <dt id="MaskRoundRobinArbiterModel">
+  <span class="name "><a href="../rohd_hcl/MaskRoundRobinArbiterModel-class.html">MaskRoundRobinArbiterModel</a></span> 
+
+</dt>
+<dd>
+  A software model of a <code>MaskRoundRobinArbiter</code>.
+</dd>
+
+          <dt id="ModuloCreditTracker">
+  <span class="name "><a href="../rohd_hcl/ModuloCreditTracker-class.html">ModuloCreditTracker</a></span> 
+
+</dt>
+<dd>
+  Tracks a consumed total against a cumulative modulo advertised limit.
+</dd>
+
+          <dt id="MultiPoolCreditAdmissionController">
+  <span class="name "><a href="../rohd_hcl/MultiPoolCreditAdmissionController-class.html">MultiPoolCreditAdmissionController</a></span> 
+
+</dt>
+<dd>
+  Atomically admits and accounts for requirements across multiple pools.
+</dd>
+
+          <dt id="MultiPoolCreditAsyncFifoBridge">
+  <span class="name "><a href="../rohd_hcl/MultiPoolCreditAsyncFifoBridge-class.html">MultiPoolCreditAsyncFifoBridge</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Crosses independently credited pools through independent async FIFO paths.
+</dd>
+
+          <dt id="MultiPoolCreditInterface">
+  <span class="name "><a href="../rohd_hcl/MultiPoolCreditInterface-class.html">MultiPoolCreditInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A typed credit-controlled channel with independently returned pools.
+</dd>
+
+          <dt id="MultiPoolCreditToReadyValidAdapter">
+  <span class="name "><a href="../rohd_hcl/MultiPoolCreditToReadyValidAdapter-class.html">MultiPoolCreditToReadyValidAdapter</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Converts independent credit pools into independently buffered channels.
+</dd>
+
+          <dt id="OrderedBipartiteCapacityArbiter">
+  <span class="name "><a href="../rohd_hcl/OrderedBipartiteCapacityArbiter-class.html">OrderedBipartiteCapacityArbiter</a></span> 
+
+</dt>
+<dd>
+  Matches ordered input lanes to outputs with explicit per-port capacity.
 </dd>
 
           <dt id="PolicyArbiter">
@@ -277,6 +662,14 @@ accepted.
   Wrapper-owned signals used to construct an action-driven policy mux.
 </dd>
 
+          <dt id="PoolRequest">
+  <span class="name "><a href="../rohd_hcl/PoolRequest-class.html">PoolRequest</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A payload that selects one of a fixed number of resource pools.
+</dd>
+
           <dt id="PriorityArbiter">
   <span class="name "><a href="../rohd_hcl/PriorityArbiter-class.html">PriorityArbiter</a></span> 
 
@@ -285,12 +678,46 @@ accepted.
   An <a href="../rohd_hcl/Arbiter-class.html">Arbiter</a> which always picks the lowest-indexed request.
 </dd>
 
+          <dt id="QueueBank">
+  <span class="name "><a href="../rohd_hcl/QueueBank-class.html">QueueBank</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A protocol-neutral bank of private first-in, first-out queues that share
+one enqueue action and are read independently.
+</dd>
+
+          <dt id="RamLifo">
+  <span class="name "><a href="../rohd_hcl/RamLifo-class.html">RamLifo</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A protocol-neutral stack with a registered top-of-stack cache and
+synchronous backing memory.
+</dd>
+
           <dt id="ReadyAndValidInterface">
   <span class="name "><a href="../rohd_hcl/ReadyAndValidInterface-class.html">ReadyAndValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
 </dt>
 <dd>
   A ready/valid interface where ready and valid assert independently.
+</dd>
+
+          <dt id="ReadyOnlyInterface">
+  <span class="name "><a href="../rohd_hcl/ReadyOnlyInterface-class.html">ReadyOnlyInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A payload channel whose consumer marks accepted cycles with ready.
+</dd>
+
+          <dt id="ReadyOnlyToReadyValidAdapter">
+  <span class="name "><a href="../rohd_hcl/ReadyOnlyToReadyValidAdapter-class.html">ReadyOnlyToReadyValidAdapter</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Adapts a ready-only source to a one-entry ready/valid channel.
 </dd>
 
           <dt id="ReadyThenValidInterface">
@@ -302,6 +729,38 @@ accepted.
 computed.
 </dd>
 
+          <dt id="ReadyValidAsyncFifo">
+  <span class="name "><a href="../rohd_hcl/ReadyValidAsyncFifo-class.html">ReadyValidAsyncFifo</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A ready/valid clock-domain crossing bridge backed by an <a href="../rohd_hcl/AsyncFifo-class.html">AsyncFifo</a>.
+</dd>
+
+          <dt id="ReadyValidBroadcastFork">
+  <span class="name "><a href="../rohd_hcl/ReadyValidBroadcastFork-class.html">ReadyValidBroadcastFork</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A combinational all-or-nothing broadcast ready/valid fork.
+</dd>
+
+          <dt id="ReadyValidBufferedMetadataAdapter">
+  <span class="name "><a href="../rohd_hcl/ReadyValidBufferedMetadataAdapter-class.html">ReadyValidBufferedMetadataAdapter</a><span class="signature">&lt;<wbr><span class="type-parameter">InputLogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">OutputLogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Applies a typed payload transformation and retains the transformed offer.
+</dd>
+
+          <dt id="ReadyValidCodecInterface">
+  <span class="name "><a href="../rohd_hcl/ReadyValidCodecInterface-class.html">ReadyValidCodecInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A ready/valid channel for framed codec input or output.
+</dd>
+
           <dt id="ReadyValidContract">
   <span class="name "><a href="../rohd_hcl/ReadyValidContract-class.html">ReadyValidContract</a></span> 
 
@@ -309,6 +768,38 @@ computed.
 <dd>
   Static behavioral promises and dependency permissions for a ready/valid
 channel.
+</dd>
+
+          <dt id="ReadyValidCountedQueue">
+  <span class="name "><a href="../rohd_hcl/ReadyValidCountedQueue-class.html">ReadyValidCountedQueue</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A portable register-backed counted wide queue.
+</dd>
+
+          <dt id="ReadyValidCreditGate">
+  <span class="name "><a href="../rohd_hcl/ReadyValidCreditGate-class.html">ReadyValidCreditGate</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Admits ready/valid transfers only when their complete credit cost is met.
+</dd>
+
+          <dt id="ReadyValidCrossbar">
+  <span class="name "><a href="../rohd_hcl/ReadyValidCrossbar-class.html">ReadyValidCrossbar</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A combinational ready/valid crossbar with externally supplied grants.
+</dd>
+
+          <dt id="ReadyValidDemux">
+  <span class="name "><a href="../rohd_hcl/ReadyValidDemux-class.html">ReadyValidDemux</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A combinational ready/valid demux controlled by <code>select</code>.
 </dd>
 
           <dt id="ReadyValidEgressAttachmentBinding">
@@ -361,6 +852,31 @@ channel.
   Ready/valid admission and result retention around a fixed-latency core.
 </dd>
 
+          <dt id="ReadyValidFramedResourceOwner">
+  <span class="name "><a href="../rohd_hcl/ReadyValidFramedResourceOwner-class.html">ReadyValidFramedResourceOwner</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Owns one externally allocated resource for a complete framed transaction.
+</dd>
+
+          <dt id="ReadyValidFrameLockingRoundRobinMux">
+  <span class="name "><a href="../rohd_hcl/ReadyValidFrameLockingRoundRobinMux-class.html">ReadyValidFrameLockingRoundRobinMux</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A fair framed mux that retains ownership of an accepted multi-beat frame.
+</dd>
+
+          <dt id="ReadyValidFrameSwitch">
+  <span class="name "><a href="../rohd_hcl/ReadyValidFrameSwitch-class.html">ReadyValidFrameSwitch</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A destination-routed switch that retains input-to-output ownership per
+frame.
+</dd>
+
           <dt id="ReadyValidIngressAttachmentBinding">
   <span class="name "><a href="../rohd_hcl/ReadyValidIngressAttachmentBinding-class.html">ReadyValidIngressAttachmentBinding</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
@@ -385,12 +901,109 @@ channel.
   A ready/valid interface with associated data of type <code>LogicType</code>.
 </dd>
 
+          <dt id="ReadyValidJoin">
+  <span class="name "><a href="../rohd_hcl/ReadyValidJoin-class.html">ReadyValidJoin</a><span class="signature">&lt;<wbr><span class="type-parameter">FirstLogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">SecondLogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A buffered two-input ready/valid rendezvous.
+</dd>
+
+          <dt id="ReadyValidLifo">
+  <span class="name "><a href="../rohd_hcl/ReadyValidLifo-class.html">ReadyValidLifo</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Adapts a register-backed <a href="../rohd_hcl/Lifo-class.html">Lifo</a> to ready/valid transport.
+</dd>
+
+          <dt id="ReadyValidMetadataAdapter">
+  <span class="name "><a href="../rohd_hcl/ReadyValidMetadataAdapter-class.html">ReadyValidMetadataAdapter</a><span class="signature">&lt;<wbr><span class="type-parameter">InputLogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">OutputLogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Applies a protocol-neutral typed payload or metadata transformation.
+</dd>
+
+          <dt id="ReadyValidMultiPoolCreditGate">
+  <span class="name "><a href="../rohd_hcl/ReadyValidMultiPoolCreditGate-class.html">ReadyValidMultiPoolCreditGate</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Atomically reserves credits from multiple pools for one ready/valid item.
+</dd>
+
+          <dt id="ReadyValidOrderedChannelGate">
+  <span class="name "><a href="../rohd_hcl/ReadyValidOrderedChannelGate-class.html">ReadyValidOrderedChannelGate</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Gates follow-on traffic according to FIFO-preserved command channel order.
+</dd>
+
+          <dt id="ReadyValidOutstandingWindow">
+  <span class="name "><a href="../rohd_hcl/ReadyValidOutstandingWindow-class.html">ReadyValidOutstandingWindow</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Limits a ready/valid stream to a bounded number of incomplete requests.
+</dd>
+
+          <dt id="ReadyValidPolicyMux">
+  <span class="name "><a href="../rohd_hcl/ReadyValidPolicyMux-class.html">ReadyValidPolicyMux</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A ready/valid mux with orthogonal arbitration and ownership retention.
+</dd>
+
+          <dt id="ReadyValidPriorityMux">
+  <span class="name "><a href="../rohd_hcl/ReadyValidPriorityMux-class.html">ReadyValidPriorityMux</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A combinational lowest-index-wins ready/valid mux.
+</dd>
+
           <dt id="ReadyValidQueue">
   <span class="name "><a href="../rohd_hcl/ReadyValidQueue-class.html">ReadyValidQueue</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
 </dt>
 <dd>
   A configurable ready/valid queue assembled from elastic storage stages.
+</dd>
+
+          <dt id="ReadyValidQueueBank">
+  <span class="name "><a href="../rohd_hcl/ReadyValidQueueBank-class.html">ReadyValidQueueBank</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A bank of private queues selected by one tagged enqueue stream.
+</dd>
+
+          <dt id="ReadyValidQuiesceGate">
+  <span class="name "><a href="../rohd_hcl/ReadyValidQuiesceGate-class.html">ReadyValidQuiesceGate</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Stops ready/valid admissions and reports when accepted work has drained.
+</dd>
+
+          <dt id="ReadyValidRamLifo">
+  <span class="name "><a href="../rohd_hcl/ReadyValidRamLifo-class.html">ReadyValidRamLifo</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A ready/valid LIFO with a registered top cache and synchronous backing
+memory.
+</dd>
+
+          <dt id="ReadyValidRecoveryBarrier">
+  <span class="name "><a href="../rohd_hcl/ReadyValidRecoveryBarrier-class.html">ReadyValidRecoveryBarrier</a><span class="signature">&lt;<wbr><span class="type-parameter">ContextType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Coordinates a multi-participant recovery transaction.
 </dd>
 
           <dt id="ReadyValidRegister">
@@ -401,12 +1014,188 @@ channel.
   A one-entry ready/valid register with no fall-through path.
 </dd>
 
+          <dt id="ReadyValidRegisterSlice">
+  <span class="name "><a href="../rohd_hcl/ReadyValidRegisterSlice-class.html">ReadyValidRegisterSlice</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A two-entry ready/valid register slice that cuts both timing directions.
+</dd>
+
+          <dt id="ReadyValidRoundRobinMux">
+  <span class="name "><a href="../rohd_hcl/ReadyValidRoundRobinMux-class.html">ReadyValidRoundRobinMux</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A fair ready/valid mux that rotates only after an accepted transfer.
+</dd>
+
+          <dt id="ReadyValidSelectiveFork">
+  <span class="name "><a href="../rohd_hcl/ReadyValidSelectiveFork-class.html">ReadyValidSelectiveFork</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A buffered ready/valid fork that delivers an item to selected outputs.
+</dd>
+
+          <dt id="ReadyValidSkidBuffer">
+  <span class="name "><a href="../rohd_hcl/ReadyValidSkidBuffer-class.html">ReadyValidSkidBuffer</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A one-entry ready/valid skid buffer with no ready combinational path.
+</dd>
+
+          <dt id="ReadyValidStorageQueue">
+  <span class="name "><a href="../rohd_hcl/ReadyValidStorageQueue-class.html">ReadyValidStorageQueue</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A ready/valid queue with late-bound core storage and output staging.
+</dd>
+
+          <dt id="ReadyValidStorageQueueBinding">
+  <span class="name "><a href="../rohd_hcl/ReadyValidStorageQueueBinding-class.html">ReadyValidStorageQueueBinding</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A resolved storage queue implementation.
+</dd>
+
+          <dt id="ReadyValidStorageQueueContract">
+  <span class="name "><a href="../rohd_hcl/ReadyValidStorageQueueContract-class.html">ReadyValidStorageQueueContract</a></span> 
+
+</dt>
+<dd>
+  Effective capacity and timing of a storage queue implementation.
+</dd>
+
+          <dt id="ReadyValidStorageQueueFunctor">
+  <span class="name "><a href="../rohd_hcl/ReadyValidStorageQueueFunctor-class.html">ReadyValidStorageQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A late-bound storage queue implementation.
+</dd>
+
+          <dt id="ReadyValidStorageQueueRequest">
+  <span class="name "><a href="../rohd_hcl/ReadyValidStorageQueueRequest-class.html">ReadyValidStorageQueueRequest</a></span> 
+
+</dt>
+<dd>
+  Requested shape and behavior for <a href="../rohd_hcl/ReadyValidStorageQueue-class.html">ReadyValidStorageQueue</a> storage.
+</dd>
+
           <dt id="ReadyValidStorageStatus">
   <span class="name "><a href="../rohd_hcl/ReadyValidStorageStatus-class.html">ReadyValidStorageStatus</a></span> 
 
 </dt>
 <dd>
   Common retained-storage status exposed by ready/valid storage components.
+</dd>
+
+          <dt id="ReadyValidSwitch">
+  <span class="name "><a href="../rohd_hcl/ReadyValidSwitch-class.html">ReadyValidSwitch</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A destination-routed ready/valid switch with per-output arbitration.
+</dd>
+
+          <dt id="ReadyValidSynchronousPrefetchedCountedQueue">
+  <span class="name "><a href="../rohd_hcl/ReadyValidSynchronousPrefetchedCountedQueue-class.html">ReadyValidSynchronousPrefetchedCountedQueue</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A counted wide queue with banked synchronous storage and a prefetched head.
+</dd>
+
+          <dt id="ReadyValidThermometerPopFifo">
+  <span class="name "><a href="../rohd_hcl/ReadyValidThermometerPopFifo-class.html">ReadyValidThermometerPopFifo</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A scalar-ingress FIFO with an N-entry direct head window.
+</dd>
+
+          <dt id="ReadyValidToCreditAdapter">
+  <span class="name "><a href="../rohd_hcl/ReadyValidToCreditAdapter-class.html">ReadyValidToCreditAdapter</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Buffers ReadyValid ingress and emits only with legal downstream credit.
+</dd>
+
+          <dt id="ReadyValidToCreditPolicyMux">
+  <span class="name "><a href="../rohd_hcl/ReadyValidToCreditPolicyMux-class.html">ReadyValidToCreditPolicyMux</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Unbuffered ReadyValid inputs feeding a credited policy mux.
+</dd>
+
+          <dt id="ReadyValidToCreditRoundRobinMux">
+  <span class="name "><a href="../rohd_hcl/ReadyValidToCreditRoundRobinMux-class.html">ReadyValidToCreditRoundRobinMux</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Round-robin ReadyValid-input credited-output mux.
+</dd>
+
+          <dt id="ReadyValidToCreditSelectiveFork">
+  <span class="name "><a href="../rohd_hcl/ReadyValidToCreditSelectiveFork-class.html">ReadyValidToCreditSelectiveFork</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  One ReadyValid input selectively delivered to credited outputs.
+</dd>
+
+          <dt id="ReadyValidTokenBucket">
+  <span class="name "><a href="../rohd_hcl/ReadyValidTokenBucket-class.html">ReadyValidTokenBucket</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Gates a typed ready/valid channel with a periodically refilled token bucket.
+</dd>
+
+          <dt id="ReadyValidToValidOnlyAdapter">
+  <span class="name "><a href="../rohd_hcl/ReadyValidToValidOnlyAdapter-class.html">ReadyValidToValidOnlyAdapter</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Adapts a ready/valid source to a valid-only consumer.
+</dd>
+
+          <dt id="RecoveryBarrier">
+  <span class="name "><a href="../rohd_hcl/RecoveryBarrier-class.html">RecoveryBarrier</a><span class="signature">&lt;<wbr><span class="type-parameter">ContextType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A protocol-neutral sequencer for a multi-participant recovery transaction.
+</dd>
+
+          <dt id="RecoveryBarrierParticipantStatus">
+  <span class="name "><a href="../rohd_hcl/RecoveryBarrierParticipantStatus-class.html">RecoveryBarrierParticipantStatus</a></span> 
+
+</dt>
+<dd>
+  One participant's status for a recovery barrier.
+</dd>
+
+          <dt id="RecoveryParticipantBoundary">
+  <span class="name "><a href="../rohd_hcl/RecoveryParticipantBoundary-class.html">RecoveryParticipantBoundary</a></span> 
+
+</dt>
+<dd>
+  Packs typed recovery participant statuses into ordered masks.
+</dd>
+
+          <dt id="ResolvedCreditContract">
+  <span class="name "><a href="../rohd_hcl/ResolvedCreditContract-class.html">ResolvedCreditContract</a></span> 
+
+</dt>
+<dd>
+  Fully resolved reset, capacity, and same-cycle credit configuration.
 </dd>
 
           <dt id="RotateRoundRobinArbiter">
@@ -423,6 +1212,14 @@ channel.
 </dt>
 <dd>
   A <a href="../rohd_hcl/StatefulArbiter-class.html">StatefulArbiter</a> which fairly arbitrates between requests.
+</dd>
+
+          <dt id="RoundRobinSharedPoolAdapter">
+  <span class="name "><a href="../rohd_hcl/RoundRobinSharedPoolAdapter-class.html">RoundRobinSharedPoolAdapter</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Arbitrates backpressured pool-tagged sources into shared capacity.
 </dd>
 
           <dt id="SelectiveForkCore">
@@ -465,12 +1262,96 @@ channel.
   Wrapper-owned actions and payload for a selective fork construction.
 </dd>
 
+          <dt id="SharedPoolCreditAsyncFifoBridge">
+  <span class="name "><a href="../rohd_hcl/SharedPoolCreditAsyncFifoBridge-class.html">SharedPoolCreditAsyncFifoBridge</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Crosses pool-tagged traffic through independent egress FIFO paths.
+</dd>
+
+          <dt id="SharedPoolCreditToReadyValidAdapter">
+  <span class="name "><a href="../rohd_hcl/SharedPoolCreditToReadyValidAdapter-class.html">SharedPoolCreditToReadyValidAdapter</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Converts pool-tagged credits into channels with one shared capacity budget.
+</dd>
+
+          <dt id="SharedStorageChannelTracking">
+  <span class="name "><a href="../rohd_hcl/SharedStorageChannelTracking-class.html">SharedStorageChannelTracking</a></span> 
+
+</dt>
+<dd>
+  Tracks the head and tail indices of a single channel in a
+<a href="../rohd_hcl/SharedStorageQueue-class.html">SharedStorageQueue</a>.
+</dd>
+
+          <dt id="SharedStorageChannelTrackingModel">
+  <span class="name "><a href="../rohd_hcl/SharedStorageChannelTrackingModel-class.html">SharedStorageChannelTrackingModel</a></span> 
+
+</dt>
+<dd>
+  A Dart model of <code>SharedStorageChannelTracking</code>.
+</dd>
+
+          <dt id="SharedStorageQueue">
+  <span class="name "><a href="../rohd_hcl/SharedStorageQueue-class.html">SharedStorageQueue</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A queue that allows multiple independent channels to share storage space
+while still tracking which channel each entry belongs to.
+</dd>
+
+          <dt id="SharedStorageQueueModel">
+  <span class="name "><a href="../rohd_hcl/SharedStorageQueueModel-class.html">SharedStorageQueueModel</a></span> 
+
+</dt>
+<dd>
+  A cycle-equivalent Dart model of <code>SharedStorageQueue</code>.
+</dd>
+
+          <dt id="SharedStorageQueueModelDescription">
+  <span class="name "><a href="../rohd_hcl/SharedStorageQueueModelDescription-class.html">SharedStorageQueueModelDescription</a></span> 
+
+</dt>
+<dd>
+  Frozen configuration and ports of a base <code>SharedStorageQueue</code> model.
+</dd>
+
+          <dt id="SharedStorageQueueModelSystemC">
+  <span class="name "><a href="../rohd_hcl/SharedStorageQueueModelSystemC-class.html">SharedStorageQueueModelSystemC</a></span> 
+
+</dt>
+<dd>
+  SystemC backend of the base <code>SharedStorageQueueModel</code>.
+</dd>
+
+          <dt id="SharedStorageQueueModelVerilog">
+  <span class="name "><a href="../rohd_hcl/SharedStorageQueueModelVerilog-class.html">SharedStorageQueueModelVerilog</a></span> 
+
+</dt>
+<dd>
+  Simulation-only SystemVerilog backend of the base
+<code>SharedStorageQueueModel</code>.
+</dd>
+
           <dt id="StatefulArbiter">
   <span class="name "><a href="../rohd_hcl/StatefulArbiter-class.html">StatefulArbiter</a></span> 
 
 </dt>
 <dd>
   An <a href="../rohd_hcl/Arbiter-class.html">Arbiter</a> which holds state in order to arbitrate.
+</dd>
+
+          <dt id="StorageQueue">
+  <span class="name "><a href="../rohd_hcl/StorageQueue-class.html">StorageQueue</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A protocol-neutral first-in, first-out queue with late-bound storage and
+optional output staging.
 </dd>
 
           <dt id="SynchronousActionAttachmentPolicy">
@@ -481,12 +1362,36 @@ channel.
   Validates direct caller-owned synchronous action controls.
 </dd>
 
+          <dt id="TokenBucket">
+  <span class="name "><a href="../rohd_hcl/TokenBucket-class.html">TokenBucket</a></span> 
+
+</dt>
+<dd>
+  A protocol-neutral, saturating token bucket for costed rate limiting.
+</dd>
+
+          <dt id="ValidOnlyDelay">
+  <span class="name "><a href="../rohd_hcl/ValidOnlyDelay-class.html">ValidOnlyDelay</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Delays a valid-only payload and its validity by a fixed number of clocks.
+</dd>
+
           <dt id="ValidOnlyInterface">
   <span class="name "><a href="../rohd_hcl/ValidOnlyInterface-class.html">ValidOnlyInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
 </dt>
 <dd>
   A payload channel whose provider marks available data with valid.
+</dd>
+
+          <dt id="ValidOnlyToReadyValidDropAdapter">
+  <span class="name "><a href="../rohd_hcl/ValidOnlyToReadyValidDropAdapter-class.html">ValidOnlyToReadyValidDropAdapter</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Adapts a valid-only source to a one-entry ready/valid channel.
 </dd>
 
           <dt id="ValidThenReadyInterface">
@@ -517,6 +1422,38 @@ channel.
 </dt>
 <dd>
   Determines how ownership is retained independently of selection policy.
+</dd>
+
+          <dt id="BipartiteArbiterPolicy">
+  <span class="name "><a href="../rohd_hcl/BipartiteArbiterPolicy.html">BipartiteArbiterPolicy</a></span> 
+
+</dt>
+<dd>
+  Arbitration policy used for each phase of a bipartite allocation.
+</dd>
+
+          <dt id="CountedCreditViolationPolicy">
+  <span class="name "><a href="../rohd_hcl/CountedCreditViolationPolicy.html">CountedCreditViolationPolicy</a></span> 
+
+</dt>
+<dd>
+  Handling policy for counted credit requests that cross a pool boundary.
+</dd>
+
+          <dt id="CreditSameCyclePolicy">
+  <span class="name "><a href="../rohd_hcl/CreditSameCyclePolicy.html">CreditSameCyclePolicy</a></span> 
+
+</dt>
+<dd>
+  Determines how same-cycle credit debits and returns establish eligibility.
+</dd>
+
+          <dt id="IterativeBipartiteArbiterPolicy">
+  <span class="name "><a href="../rohd_hcl/IterativeBipartiteArbiterPolicy.html">IterativeBipartiteArbiterPolicy</a></span> 
+
+</dt>
+<dd>
+  Selection policy used by <a href="../rohd_hcl/IterativeBipartiteArbiter-class.html">IterativeBipartiteArbiter</a>.
 </dd>
 
           <dt id="ReadyValidQueuePolicy">
@@ -619,6 +1556,19 @@ channel.
     <section class="summary offset-anchor" id="functions">
       <h2>Functions</h2>
       <dl class="callables">
+          <dt id="completesTransactionOnEveryBeat" class="callable">
+  <span class="name"><a href="../rohd_hcl/completesTransactionOnEveryBeat.html">completesTransactionOnEveryBeat</a></span><span class="signature">(<wbr><span class="parameter" id="completesTransactionOnEveryBeat-param-data"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">data</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Treats every accepted beat as the end of its transaction lifecycle.
+  
+
+</dd>
+
           <dt id="configureSingleEntryBuffer" class="callable">
   <span class="name"><a href="../rohd_hcl/configureSingleEntryBuffer.html">configureSingleEntryBuffer</a></span><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span><span class="signature">(<wbr>{<span class="parameter" id="configureSingleEntryBuffer-param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="configureSingleEntryBuffer-param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="configureSingleEntryBuffer-param-occupied"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">occupied</span>, </span><span class="parameter" id="configureSingleEntryBuffer-param-upstream"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span><span class="parameter" id="configureSingleEntryBuffer-param-downstream"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/IrrevocableReadyValidInterface-class.html">IrrevocableReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span><span class="parameter" id="configureSingleEntryBuffer-param-storedData"><span>required</span> <span class="type-annotation">LogicType</span> <span class="parameter-name">storedData</span>, </span><span class="parameter" id="configureSingleEntryBuffer-param-mode"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/SingleEntryBufferMode.html">SingleEntryBufferMode</a></span> <span class="parameter-name">mode</span>, </span><span class="parameter" id="configureSingleEntryBuffer-param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="configureSingleEntryBuffer-param-admission"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">admission</span></span>})
     <span class="returntype parameter">&#8594; void</span>
@@ -628,6 +1578,241 @@ channel.
 </dt>
 <dd>
   Configures the shared state machine used by both one-entry buffer wrappers.
+  
+
+</dd>
+
+          <dt id="minimumShareAdmissionGenerator" class="callable">
+  <span class="name"><a href="../rohd_hcl/minimumShareAdmissionGenerator.html">minimumShareAdmissionGenerator</a></span><span class="signature">(<wbr><span class="parameter" id="minimumShareAdmissionGenerator-param-minimumShares"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span> <span class="parameter-name">minimumShares</span>, {</span><span class="parameter" id="minimumShareAdmissionGenerator-param-totalCapacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">totalCapacity</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/SharedPoolAdmissionGenerator.html">SharedPoolAdmissionGenerator</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates a minimum-share policy with reclaimable capacity above each share.
+  
+
+</dd>
+
+          <dt id="periodicCreditReturnReleaseGenerator" class="callable">
+  <span class="name"><a href="../rohd_hcl/periodicCreditReturnReleaseGenerator.html">periodicCreditReturnReleaseGenerator</a></span><span class="signature">(<wbr>{<span class="parameter" id="periodicCreditReturnReleaseGenerator-param-releasePeriod"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">releasePeriod</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/CreditReturnReleaseGenerator.html">CreditReturnReleaseGenerator</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates a policy that permits one batch every <code>releasePeriod</code> cycles.
+  
+
+</dd>
+
+          <dt id="periodicTokenBucketRefillGenerator" class="callable">
+  <span class="name"><a href="../rohd_hcl/periodicTokenBucketRefillGenerator.html">periodicTokenBucketRefillGenerator</a></span><span class="signature">(<wbr>{<span class="parameter" id="periodicTokenBucketRefillGenerator-param-refillAmount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">refillAmount</span>, </span><span class="parameter" id="periodicTokenBucketRefillGenerator-param-refillPeriod"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">refillPeriod</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/TokenBucketRefillGenerator.html">TokenBucketRefillGenerator</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates a periodically refilled token-supply policy.
+  
+
+</dd>
+
+          <dt id="perPoolQuotaAdmissionGenerator" class="callable">
+  <span class="name"><a href="../rohd_hcl/perPoolQuotaAdmissionGenerator.html">perPoolQuotaAdmissionGenerator</a></span><span class="signature">(<wbr><span class="parameter" id="perPoolQuotaAdmissionGenerator-param-quotas"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span> <span class="parameter-name">quotas</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/SharedPoolAdmissionGenerator.html">SharedPoolAdmissionGenerator</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates a policy that limits each pool to its corresponding occupancy quota.
+  
+
+</dd>
+
+          <dt id="priorityReadyValidSwitchGrantGenerator" class="callable">
+  <span class="name"><a href="../rohd_hcl/priorityReadyValidSwitchGrantGenerator.html">priorityReadyValidSwitchGrantGenerator</a></span><span class="signature">(<wbr>{<span class="parameter" id="priorityReadyValidSwitchGrantGenerator-param-requests"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">requests</span>, </span><span class="parameter" id="priorityReadyValidSwitchGrantGenerator-param-transferReady"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">transferReady</span>, </span><span class="parameter" id="priorityReadyValidSwitchGrantGenerator-param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="priorityReadyValidSwitchGrantGenerator-param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="priorityReadyValidSwitchGrantGenerator-param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates fixed-priority, lowest-index-first switch grants.
+  
+
+</dd>
+
+          <dt id="readyValidBankedCountedQueueFunctor" class="callable">
+  <span class="name"><a href="../rohd_hcl/readyValidBankedCountedQueueFunctor.html">readyValidBankedCountedQueueFunctor</a></span><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="readyValidBankedCountedQueueFunctor-param-topology"><span class="type-annotation"><a href="../rohd_hcl/CountedQueueBankingTopology-class.html">CountedQueueBankingTopology</a></span> <span class="parameter-name">topology</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/CountedWideQueueFunctor-class.html">CountedWideQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates counted queues backed by the conflict-free register banks in
+<code>topology</code>.
+  
+
+</dd>
+
+          <dt id="readyValidCountedQueueFunctor" class="callable">
+  <span class="name"><a href="../rohd_hcl/readyValidCountedQueueFunctor.html">readyValidCountedQueueFunctor</a></span><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/CountedWideQueueFunctor-class.html">CountedWideQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates the portable register-backed counted wide-queue functor.
+  
+
+</dd>
+
+          <dt id="readyValidPortableStorageQueueImplementation" class="callable">
+  <span class="name"><a href="../rohd_hcl/readyValidPortableStorageQueueImplementation.html">readyValidPortableStorageQueueImplementation</a></span><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/ReadyValidStorageQueueFunctor-class.html">ReadyValidStorageQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates portable register-backed FIFO storage.
+  
+
+</dd>
+
+          <dt id="readyValidSynchronousMemoryStorageQueueImplementation" class="callable">
+  <span class="name"><a href="../rohd_hcl/readyValidSynchronousMemoryStorageQueueImplementation.html">readyValidSynchronousMemoryStorageQueueImplementation</a></span><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span><span class="signature">(<wbr>{<span class="parameter" id="readyValidSynchronousMemoryStorageQueueImplementation-param-memoryFunctor"><span class="type-annotation"><a href="../rohd_hcl/SynchronousMemoryFunctor-class.html">SynchronousMemoryFunctor</a>?</span> <span class="parameter-name">memoryFunctor</span>, </span><span class="parameter" id="readyValidSynchronousMemoryStorageQueueImplementation-param-memoryConfiguration"><span class="type-annotation"><a href="../rohd_hcl/MemoryConfiguration-class.html">MemoryConfiguration</a>?</span> <span class="parameter-name">memoryConfiguration</span>, </span><span class="parameter" id="readyValidSynchronousMemoryStorageQueueImplementation-param-readUnderWrite"><span class="type-annotation"><a href="../rohd_hcl/SynchronousRamReadUnderWrite.html">SynchronousRamReadUnderWrite</a></span> <span class="parameter-name">readUnderWrite</span> = <span class="default-value">SynchronousRamReadUnderWrite.undefined</span>, </span><span class="parameter" id="readyValidSynchronousMemoryStorageQueueImplementation-param-maximumOutstandingReads"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maximumOutstandingReads</span> = <span class="default-value">1</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/ReadyValidStorageQueueFunctor-class.html">ReadyValidStorageQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates queue storage selected by <a href="../rohd_hcl/MemoryConfiguration-class.html">MemoryConfiguration</a>.
+  
+
+</dd>
+
+          <dt id="readyValidSynchronousPrefetchedCountedQueueFunctor" class="callable">
+  <span class="name"><a href="../rohd_hcl/readyValidSynchronousPrefetchedCountedQueueFunctor.html">readyValidSynchronousPrefetchedCountedQueueFunctor</a></span><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span><span class="signature">(<wbr>{<span class="parameter" id="readyValidSynchronousPrefetchedCountedQueueFunctor-param-bankingTopology"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/CountedQueueBankingTopology-class.html">CountedQueueBankingTopology</a></span> <span class="parameter-name">bankingTopology</span>, </span><span class="parameter" id="readyValidSynchronousPrefetchedCountedQueueFunctor-param-memoryFunctor"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/SynchronousMemoryFunctor-class.html">SynchronousMemoryFunctor</a></span> <span class="parameter-name">memoryFunctor</span>, </span><span class="parameter" id="readyValidSynchronousPrefetchedCountedQueueFunctor-param-memoryReadLatency"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">memoryReadLatency</span> = <span class="default-value">1</span>, </span><span class="parameter" id="readyValidSynchronousPrefetchedCountedQueueFunctor-param-prefetchDepth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">prefetchDepth</span>, </span><span class="parameter" id="readyValidSynchronousPrefetchedCountedQueueFunctor-param-readUnderWrite"><span class="type-annotation"><a href="../rohd_hcl/SynchronousRamReadUnderWrite.html">SynchronousRamReadUnderWrite</a></span> <span class="parameter-name">readUnderWrite</span> = <span class="default-value">SynchronousRamReadUnderWrite.readFirst</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/CountedWideQueueFunctor-class.html">CountedWideQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates a banked synchronous-memory counted queue implementation.
+  
+
+</dd>
+
+          <dt id="reclaimableQuotaAdmissionGenerator" class="callable">
+  <span class="name"><a href="../rohd_hcl/reclaimableQuotaAdmissionGenerator.html">reclaimableQuotaAdmissionGenerator</a></span><span class="signature">(<wbr><span class="parameter" id="reclaimableQuotaAdmissionGenerator-param-quotas"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span> <span class="parameter-name">quotas</span>, {</span><span class="parameter" id="reclaimableQuotaAdmissionGenerator-param-leaseTransfers"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">leaseTransfers</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/SharedPoolAdmissionGenerator.html">SharedPoolAdmissionGenerator</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates quota reservations that inactive pools release to active borrowers.
+  
+
+</dd>
+
+          <dt id="resolveTransferControl" class="callable">
+  <span class="name"><a href="../rohd_hcl/resolveTransferControl.html">resolveTransferControl</a></span><span class="signature">(<wbr><span class="parameter" id="resolveTransferControl-param-control"><span class="type-annotation"><a href="../rohd_hcl/StaticOrRuntimeParameter-class.html">StaticOrRuntimeParameter</a>?</span> <span class="parameter-name">control</span>, {</span><span class="parameter" id="resolveTransferControl-param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/StaticOrRuntimeParameter-class.html">StaticOrRuntimeParameter</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Resolves how a consumer takes a result that a core produces.
+  
+
+</dd>
+
+          <dt id="roundRobinReadyValidSwitchGrantGenerator" class="callable">
+  <span class="name"><a href="../rohd_hcl/roundRobinReadyValidSwitchGrantGenerator.html">roundRobinReadyValidSwitchGrantGenerator</a></span><span class="signature">(<wbr>{<span class="parameter" id="roundRobinReadyValidSwitchGrantGenerator-param-requests"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">requests</span>, </span><span class="parameter" id="roundRobinReadyValidSwitchGrantGenerator-param-transferReady"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">transferReady</span>, </span><span class="parameter" id="roundRobinReadyValidSwitchGrantGenerator-param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="roundRobinReadyValidSwitchGrantGenerator-param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="roundRobinReadyValidSwitchGrantGenerator-param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates transfer-gated round-robin switch grants.
+  
+
+</dd>
+
+          <dt id="roundRobinSharedPoolGrantGenerator" class="callable">
+  <span class="name"><a href="../rohd_hcl/roundRobinSharedPoolGrantGenerator.html">roundRobinSharedPoolGrantGenerator</a></span><span class="signature">(<wbr>{<span class="parameter" id="roundRobinSharedPoolGrantGenerator-param-requests"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">requests</span>, </span><span class="parameter" id="roundRobinSharedPoolGrantGenerator-param-accepted"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">accepted</span>, </span><span class="parameter" id="roundRobinSharedPoolGrantGenerator-param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="roundRobinSharedPoolGrantGenerator-param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="roundRobinSharedPoolGrantGenerator-param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates transfer-gated round-robin grants for shared-pool ingress.
+  
+
+</dd>
+
+          <dt id="roundRobinSharedPoolStarvationBound" class="callable">
+  <span class="name"><a href="../rohd_hcl/roundRobinSharedPoolStarvationBound.html">roundRobinSharedPoolStarvationBound</a></span><span class="signature">(<wbr><span class="parameter" id="roundRobinSharedPoolStarvationBound-param-sourceCount"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">sourceCount</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Returns the accepted-transfer bound for the default round-robin policy.
+  
+
+</dd>
+
+          <dt id="scheduledTransferSuffix" class="callable">
+  <span class="name"><a href="../rohd_hcl/scheduledTransferSuffix.html">scheduledTransferSuffix</a></span><span class="signature">(<wbr><span class="parameter" id="scheduledTransferSuffix-param-control"><span class="type-annotation"><a href="../rohd_hcl/StaticOrRuntimeParameter-class.html">StaticOrRuntimeParameter</a>?</span> <span class="parameter-name">control</span>, </span><span class="parameter" id="scheduledTransferSuffix-param-label"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">label</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  The definition-name suffix that marks a scheduled <code>control</code>.
+  
+
+</dd>
+
+          <dt id="sharedCapacityAdmissionGenerator" class="callable">
+  <span class="name"><a href="../rohd_hcl/sharedCapacityAdmissionGenerator.html">sharedCapacityAdmissionGenerator</a></span><span class="signature">(<wbr>{<span class="parameter" id="sharedCapacityAdmissionGenerator-param-poolSelected"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">poolSelected</span>, </span><span class="parameter" id="sharedCapacityAdmissionGenerator-param-poolOccupancies"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">poolOccupancies</span>, </span><span class="parameter" id="sharedCapacityAdmissionGenerator-param-capacityAvailable"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">capacityAvailable</span>, </span><span class="parameter" id="sharedCapacityAdmissionGenerator-param-accepted"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">accepted</span>, </span><span class="parameter" id="sharedCapacityAdmissionGenerator-param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="sharedCapacityAdmissionGenerator-param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="sharedCapacityAdmissionGenerator-param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Admits every valid pool selection with available aggregate capacity.
+  
+
+</dd>
+
+          <dt id="transferIsRetained" class="callable">
+  <span class="name"><a href="../rohd_hcl/transferIsRetained.html">transferIsRetained</a></span><span class="signature">(<wbr><span class="parameter" id="transferIsRetained-param-control"><span class="type-annotation"><a href="../rohd_hcl/StaticOrRuntimeParameter-class.html">StaticOrRuntimeParameter</a>?</span> <span class="parameter-name">control</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Whether <code>control</code> makes a core retain its result for a runtime consumer.
   
 
 </dd>
@@ -666,6 +1851,34 @@ channel.
   </dd>
 
           
+  <dt id="CountedWideQueueBuilder" class="callable">
+    <span class="name"><a href="../rohd_hcl/CountedWideQueueBuilder.html">CountedWideQueueBuilder</a></span>&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;<span class="signature">
+      <span class="returntype parameter">= <a href="../rohd_hcl/CountedWideQueue-class.html">CountedWideQueue</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span> Function<span class="signature">({<span class="parameter" id="param-almostEmptyThreshold"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">almostEmptyThreshold</span>, </span><span class="parameter" id="param-almostFullThreshold"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">almostFullThreshold</span>, </span><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-dequeueCount"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeueCount</span>, </span><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span><span class="parameter" id="param-flush"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">flush</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstream</span></span>})</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Builds one counted wide-queue implementation.
+    
+
+  </dd>
+
+          
+  <dt id="CreditReturnReleaseGenerator" class="callable">
+    <span class="name"><a href="../rohd_hcl/CreditReturnReleaseGenerator.html">CreditReturnReleaseGenerator</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a> Function<span class="signature">({<span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-creditReturned"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">creditReturned</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-pending"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">pending</span>, </span><span class="parameter" id="param-released"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">released</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span></span>})</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Generates when a pending credit batch may be released.
+    
+
+  </dd>
+
+          
   <dt id="FixedLatencyCoreGenerator" class="callable">
     <span class="name"><a href="../rohd_hcl/FixedLatencyCoreGenerator.html">FixedLatencyCoreGenerator</a></span>&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;<span class="signature">
       <span class="returntype parameter">= Output Function<span class="signature">({<span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-data"><span>required</span> <span class="type-annotation">Input</span> <span class="parameter-name">data</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-start"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">start</span></span>})</span></span>
@@ -675,6 +1888,188 @@ channel.
   </dt>
   <dd>
     Builds an in-order fixed-latency core from wrapper-owned signals.
+    
+
+  </dd>
+
+          
+  <dt id="ReadyValidCreditCostGenerator" class="callable">
+    <span class="name"><a href="../rohd_hcl/ReadyValidCreditCostGenerator.html">ReadyValidCreditCostGenerator</a></span>&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;<span class="signature">
+      <span class="returntype parameter">= <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a> Function<span class="signature">(<span class="parameter" id="param-data"><span class="type-annotation">LogicType</span> <span class="parameter-name">data</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Derives the credit cost of the current ready/valid payload.
+    
+
+  </dd>
+
+          
+  <dt id="ReadyValidDestinationGenerator" class="callable">
+    <span class="name"><a href="../rohd_hcl/ReadyValidDestinationGenerator.html">ReadyValidDestinationGenerator</a></span>&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;<span class="signature">
+      <span class="returntype parameter">= <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a> Function<span class="signature">(<span class="parameter" id="param-data"><span class="type-annotation">LogicType</span> <span class="parameter-name">data</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Extracts an output destination from one switch input payload.
+    
+
+  </dd>
+
+          
+  <dt id="ReadyValidMultiPoolCreditRequirementGenerator" class="callable">
+    <span class="name"><a href="../rohd_hcl/ReadyValidMultiPoolCreditRequirementGenerator.html">ReadyValidMultiPoolCreditRequirementGenerator</a></span>&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;<span class="signature">
+      <span class="returntype parameter">= <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span> Function<span class="signature">(<span class="parameter" id="param-data"><span class="type-annotation">LogicType</span> <span class="parameter-name">data</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Derives one credit requirement for every pool from a ready/valid payload.
+    
+
+  </dd>
+
+          
+  <dt id="ReadyValidPayloadTransform" class="callable">
+    <span class="name"><a href="../rohd_hcl/ReadyValidPayloadTransform.html">ReadyValidPayloadTransform</a></span>&lt;<wbr><span class="type-parameter">InputLogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">OutputLogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;<span class="signature">
+      <span class="returntype parameter">= OutputLogicType Function<span class="signature">(<span class="parameter" id="param-input"><span class="type-annotation">InputLogicType</span> <span class="parameter-name">input</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Converts an input payload into an output payload using hardware logic.
+    
+
+  </dd>
+
+          
+  <dt id="ReadyValidStorageQueueBuilder" class="callable">
+    <span class="name"><a href="../rohd_hcl/ReadyValidStorageQueueBuilder.html">ReadyValidStorageQueueBuilder</a></span>&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;<span class="signature">
+      <span class="returntype parameter">= void Function<span class="signature">({<span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-depth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">depth</span>, </span><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span><span class="parameter" id="param-flush"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">flush</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-requestedOutputLatency"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">requestedOutputLatency</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">upstream</span></span>})</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Builds the storage portion of a <a href="../rohd_hcl/ReadyValidStorageQueue-class.html">ReadyValidStorageQueue</a>.
+    
+
+  </dd>
+
+          
+  <dt id="ReadyValidStorageQueueResolver" class="callable">
+    <span class="name"><a href="../rohd_hcl/ReadyValidStorageQueueResolver.html">ReadyValidStorageQueueResolver</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="../rohd_hcl/ReadyValidStorageQueueContract-class.html">ReadyValidStorageQueueContract</a> Function<span class="signature">(<span class="parameter" id="param-request"><span class="type-annotation"><a href="../rohd_hcl/ReadyValidStorageQueueRequest-class.html">ReadyValidStorageQueueRequest</a></span> <span class="parameter-name">request</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Resolves the effective contract for a storage queue request.
+    
+
+  </dd>
+
+          
+  <dt id="ReadyValidSwitchGrantGenerator" class="callable">
+    <span class="name"><a href="../rohd_hcl/ReadyValidSwitchGrantGenerator.html">ReadyValidSwitchGrantGenerator</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span> Function<span class="signature">({<span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-requests"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">requests</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-transferReady"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">transferReady</span></span>})</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Generates one-hot input grants for one output of <a href="../rohd_hcl/ReadyValidSwitch-class.html">ReadyValidSwitch</a>.
+    
+
+  </dd>
+
+          
+  <dt id="SharedPoolAdmissionGenerator" class="callable">
+    <span class="name"><a href="../rohd_hcl/SharedPoolAdmissionGenerator.html">SharedPoolAdmissionGenerator</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a> Function<span class="signature">({<span class="parameter" id="param-accepted"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">accepted</span>, </span><span class="parameter" id="param-capacityAvailable"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">capacityAvailable</span>, </span><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-poolOccupancies"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">poolOccupancies</span>, </span><span class="parameter" id="param-poolSelected"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">poolSelected</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span></span>})</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Elaborates whether a selected pool may consume shared capacity.
+    
+
+  </dd>
+
+          
+  <dt id="SharedPoolGrantGenerator" class="callable">
+    <span class="name"><a href="../rohd_hcl/SharedPoolGrantGenerator.html">SharedPoolGrantGenerator</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span> Function<span class="signature">({<span class="parameter" id="param-accepted"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">accepted</span>, </span><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-requests"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">requests</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span></span>})</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Elaborates a one-hot source grant for a shared-pool ingress.
+    
+
+  </dd>
+
+          
+  <dt id="SharedStorageOccupancyObserver" class="callable">
+    <span class="name"><a href="../rohd_hcl/SharedStorageOccupancyObserver.html">SharedStorageOccupancyObserver</a></span><span class="signature">
+      <span class="returntype parameter">= void Function<span class="signature">(<span class="parameter" id="param-occupancy"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">occupancy</span>, </span><span class="parameter" id="param-capacity"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Receives an occupancy signal and the capacity it counts up to.
+    
+
+  </dd>
+
+          
+  <dt id="TokenBucketRefillGenerator" class="callable">
+    <span class="name"><a href="../rohd_hcl/TokenBucketRefillGenerator.html">TokenBucketRefillGenerator</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a> Function<span class="signature">({<span class="parameter" id="param-accepted"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">accepted</span>, </span><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-tokenWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">tokenWidth</span>, </span><span class="parameter" id="param-tokens"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">tokens</span></span>})</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Generates the number of tokens supplied to a bucket in the current cycle.
+    
+
+  </dd>
+
+          
+  <dt id="TransactionCompletionPredicate" class="callable">
+    <span class="name"><a href="../rohd_hcl/TransactionCompletionPredicate.html">TransactionCompletionPredicate</a></span>&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;<span class="signature">
+      <span class="returntype parameter">= <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a> Function<span class="signature">(<span class="parameter" id="param-data"><span class="type-annotation">LogicType</span> <span class="parameter-name">data</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Identifies the final accepted beat of a transaction lifecycle.
+    
+
+  </dd>
+
+          
+  <dt id="TransactionStartPredicate" class="callable">
+    <span class="name"><a href="../rohd_hcl/TransactionStartPredicate.html">TransactionStartPredicate</a></span>&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;<span class="signature">
+      <span class="returntype parameter">= <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a> Function<span class="signature">(<span class="parameter" id="param-data"><span class="type-annotation">LogicType</span> <span class="parameter-name">data</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Identifies the first beat of a framed ready/valid transaction.
     
 
   </dd>
@@ -717,6 +2112,7 @@ channel.
         <li class="section-subitem"><a href="../interfaces_spi_endpoints_spi_sub/">interfaces/spi/endpoints/spi_sub</a></li>
         <li class="section-subitem"><a href="../memory_associative_associative_match_selector/">memory/associative/associative_match_selector</a></li>
         <li class="section-subitem"><a href="../memory_associative_associative_matcher/">memory/associative/associative_matcher</a></li>
+        <li class="section-subitem"><a href="../memory_associative_parallel_associative_memory/">memory/associative/parallel_associative_memory</a></li>
         <li class="section-subitem"><a href="../memory_associative_synchronous_associative_lookup_port_interface/">memory/associative/synchronous_associative_lookup_port_interface</a></li>
 </ol>
 

@@ -81,13 +81,24 @@ String generateSystemC({
   required String className,
   SystemCModelOptions options = const SystemCModelOptions(),
 }) {
-  if (!_usesDefaultStorage ||
-      T != Logic ||
-      [...wrPorts, ...rdPorts]
-          .any((port) =&gt; port.data.runtimeType != Logic)) {
-    throw UnsupportedError(&#39;MemoryModel SystemC requires default storage and &#39;
-        &#39;plain Logic payloads; custom behavior requires a portable &#39;
-        &#39;provider.&#39;);
+  final compatibleStorage = storage.runtimeType == SparseMemoryStorage &amp;&amp;
+      storage.hasDefaultPortableBehavior &amp;&amp;
+      !(storage as SparseMemoryStorage).preserveHighImpedance;
+  if (!_usesDefaultStorage &amp;&amp;
+      !compatibleStorage &amp;&amp;
+      storage is! PortableSparseMemoryStorage) {
+    throw UnsupportedError(&#39;MemoryModel SystemC requires default storage; &#39;
+        &#39;custom behavior requires a portable provider.&#39;);
+  }
+  if ([...wrPorts, ...rdPorts]
+      .any((port) =&gt; !_hasPortablePackedPayload(port.data))) {
+    throw UnsupportedError(
+        &#39;MemoryModel SystemC does not support custom signal semantics.&#39;);
+  }
+  if (!synchronousReadValidity &amp;&amp;
+      rdPorts.any((port) =&gt; port is SynchronousReadDataPortInterface)) {
+    throw UnsupportedError(&#39;MemoryModel SystemC does not yet support &#39;
+        &#39;undriven synchronous read-valid ports.&#39;);
   }
   return description.generateSystemC(className: className, options: options);
 }</code></pre>

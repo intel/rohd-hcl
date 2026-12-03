@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the MemoryPortArbiter.new constructor from Class MemoryPortArbiter from the rohd_hcl library, for the Dart programming language.">
+  <title>MemoryPortArbiter.new constructor - MemoryPortArbiter - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/MemoryPortArbiter-class.html">MemoryPortArbiter<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">MemoryPortArbiter.new constructor</li>
+  </ol>
+  <div class="self-name">MemoryPortArbiter.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;MemoryPortArbiter-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">MemoryPortArbiter&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">MemoryPortArbiter&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-readOffers"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">readOffers</span>, </span></li>
+<li><span class="parameter" id="param-readAddresses"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">readAddresses</span>, </span></li>
+<li><span class="parameter" id="param-writeOffers"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">writeOffers</span>, </span></li>
+<li><span class="parameter" id="param-writeRequests"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/MemoryWriteRequest-class.html">MemoryWriteRequest</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">writeRequests</span>, </span></li>
+<li><span class="parameter" id="param-responseSchema"><span>required</span> <span class="type-annotation">LogicType</span> <span class="parameter-name">responseSchema</span>, </span></li>
+<li><span class="parameter" id="param-depth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">depth</span>, </span></li>
+<li><span class="parameter" id="param-maximumOutstandingReads"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maximumOutstandingReads</span>, </span></li>
+<li><span class="parameter" id="param-consumeResponses"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/StaticOrRuntimeParameter-class.html">StaticOrRuntimeParameter</a></span>&gt;</span>?</span> <span class="parameter-name">consumeResponses</span>, </span></li>
+<li><span class="parameter" id="param-memoryFunctor"><span class="type-annotation"><a href="../../rohd_hcl/SynchronousMemoryFunctor-class.html">SynchronousMemoryFunctor</a>?</span> <span class="parameter-name">memoryFunctor</span>, </span></li>
+<li><span class="parameter" id="param-memoryConfiguration"><span class="type-annotation"><a href="../../rohd_hcl/MemoryConfiguration-class.html">MemoryConfiguration</a>?</span> <span class="parameter-name">memoryConfiguration</span>, </span></li>
+<li><span class="parameter" id="param-readLatency"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">readLatency</span> = <span class="default-value">1</span>, </span></li>
+<li><span class="parameter" id="param-responseBufferDepth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">responseBufferDepth</span> = <span class="default-value">1</span>, </span></li>
+<li><span class="parameter" id="param-policy"><span class="type-annotation"><a href="../../rohd_hcl/MemoryArbitrationPolicy.html">MemoryArbitrationPolicy</a></span> <span class="parameter-name">policy</span> = <span class="default-value">MemoryArbitrationPolicy.fixedPriority</span>, </span></li>
+<li><span class="parameter" id="param-readUnderWrite"><span class="type-annotation"><a href="../../rohd_hcl/SynchronousRamReadUnderWrite.html">SynchronousRamReadUnderWrite</a></span> <span class="parameter-name">readUnderWrite</span> = <span class="default-value">SynchronousRamReadUnderWrite.readFirst</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;memory_port_arbiter&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a bounded 1R1W memory port arbitration core.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">MemoryPortArbiter({
+  required Logic clk,
+  required Logic reset,
+  required List&lt;Logic&gt; readOffers,
+  required List&lt;Logic&gt; readAddresses,
+  required List&lt;Logic&gt; writeOffers,
+  required List&lt;MemoryWriteRequest&lt;LogicType&gt;&gt; writeRequests,
+  required LogicType responseSchema,
+  required this.depth,
+  required this.maximumOutstandingReads,
+  List&lt;StaticOrRuntimeParameter&gt;? consumeResponses,
+  SynchronousMemoryFunctor? memoryFunctor,
+  MemoryConfiguration? memoryConfiguration,
+  this.readLatency = 1,
+  this.responseBufferDepth = 1,
+  this.policy = MemoryArbitrationPolicy.fixedPriority,
+  this.readUnderWrite = SynchronousRamReadUnderWrite.readFirst,
+  super.name = &#39;memory_port_arbiter&#39;,
+})  : dataWidth = responseSchema.width,
+      addrWidth = readAddresses.isEmpty ? 0 : readAddresses.first.width,
+      super(
+        definitionName: schemaQualifiedDefinitionName(
+          &#39;MemoryPortArbiter_R${readOffers.length}&#39;
+          &#39;_W${writeOffers.length}_D$depth&#39;
+          &#39;_A${readAddresses.isEmpty ? 0 : readAddresses.first.width}&#39;
+          &#39;_L${readLatency}_M$maximumOutstandingReads&#39;
+          &#39;_B${responseBufferDepth}_P${policy.name}&#39;
+          &#39;_U${readUnderWrite.name}_S${_memoryPortArbiterMemoryIdentity(
+            memoryFunctor,
+            memoryConfiguration,
+            dataWidth: responseSchema.width,
+            addrWidth: readAddresses.isEmpty ? 0 : readAddresses.first.width,
+            depth: depth,
+            readLatency: readLatency,
+            readUnderWrite: readUnderWrite,
+          )}${_scheduledClientsSuffix(readOffers.length, consumeResponses)}_&#39;,
+          [responseSchema, ...writeRequests.map((request) =&gt; request.data)],
+        ),
+      ) {
+  final clientCount = readOffers.length;
+  if (clientCount == 0) {
+    throw ArgumentError(&#39;At least one read client is required.&#39;);
+  }
+  if (readAddresses.length != clientCount ||
+      (consumeResponses != null &amp;&amp; consumeResponses.length != clientCount)) {
+    throw ArgumentError(
+        &#39;Every read client requires an address and a response consumer.&#39;);
+  }
+  final consumeControls = [
+    for (var client = 0; client &lt; clientCount; client++)
+      resolveTransferControl(consumeResponses?[client],
+          name: &#39;consumeResponse_$client&#39;),
+  ];
+  retainsResponse = UnmodifiableListView(
+      consumeControls.map((control) =&gt; control.isRuntime).toList());
+  if (writeOffers.length != writeRequests.length) {
+    throw ArgumentError(&#39;Every write offer requires one write request.&#39;);
+  }
+  if (depth &lt; 1 || readLatency &lt; 1 || maximumOutstandingReads &lt; 1) {
+    throw ArgumentError(
+        &#39;depth, readLatency, and maximumOutstandingReads must be positive.&#39;);
+  }
+  if (responseBufferDepth &lt; 1) {
+    throw ArgumentError.value(
+        responseBufferDepth, &#39;responseBufferDepth&#39;, &#39;Must be positive.&#39;);
+  }
+  &#47;&#47; A scheduled client reserves nothing, so reservations bound the reads
+  &#47;&#47; only when every client is retained.
+  if (!retainsResponse.contains(false) &amp;&amp;
+      maximumOutstandingReads &gt; clientCount * responseBufferDepth) {
+    throw ArgumentError.value(maximumOutstandingReads,
+        &#39;maximumOutstandingReads&#39;, &#39;Exceeds total response reservations.&#39;);
+  }
+  if (readAddresses.any((address) =&gt; address.width != addrWidth) ||
+      writeRequests.any((request) =&gt; request.addr.width != addrWidth)) {
+    throw ArgumentError(&#39;Read and write addresses must be $addrWidth bits.&#39;);
+  }
+  if (!rohdPayloadsCompatible([
+    responseSchema,
+    ...writeRequests.map((request) =&gt; request.data),
+  ])) {
+    throw ArgumentError(
+        &#39;Write data and read responses must share one payload schema.&#39;);
+  }
+  this.memoryFunctor = memoryFunctor ??
+      _selectMemoryPortArbiterFunctor(
+        memoryConfiguration,
+        dataWidth: dataWidth,
+        addrWidth: addrWidth,
+        depth: depth,
+        readLatency: readLatency,
+        readUnderWrite: readUnderWrite,
+      );
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final offers = [
+    for (var client = 0; client &lt; clientCount; client++)
+      addInput(&#39;readOffer_$client&#39;, readOffers[client]),
+  ];
+  final addresses = [
+    for (var client = 0; client &lt; clientCount; client++)
+      addInput(&#39;readAddress_$client&#39;, readAddresses[client],
+          width: addrWidth),
+  ];
+  &#47;&#47; Null for a scheduled client, which generates no response retention.
+  final consumes = [
+    for (final control in consumeControls) control.getRuntimeInput(this),
+  ];
+  final writes = [
+    for (var client = 0; client &lt; writeOffers.length; client++)
+      addInput(&#39;writeOffer_$client&#39;, writeOffers[client]),
+  ];
+  final writeData = [
+    for (var client = 0; client &lt; writeRequests.length; client++)
+      addTypedInput(&#39;writeRequest_$client&#39;, writeRequests[client]),
+  ];
+  final ownerWidth = max(1, clientCount.log2Ceil);
+
+  final memoryRead = SynchronousReadDataPortInterface&lt;LogicType&gt;.typed(
+      responseSchema, addrWidth);
+  final memoryWrite =
+      DataPortInterface&lt;LogicType&gt;.typed(responseSchema, addrWidth);
+  final readRequested = Logic(name: &#39;${name}_read_requested&#39;);
+  final requestOwner = Logic(name: &#39;${name}_read_owner&#39;, width: ownerWidth);
+  final readLimiter = OutstandingRequestLimiter(
+    clk: localClk,
+    reset: localReset,
+    requestRequested: readRequested,
+    responseValid: memoryRead.valid,
+    maximumOutstanding: maximumOutstandingReads,
+    name: &#39;${name}_read_limiter&#39;,
+  );
+  final responseTracker = ReadResponseTracker&lt;Logic&gt;(
+    clk: localClk,
+    reset: localReset,
+    requestIssued: readLimiter.requestIssued,
+    requestMetadata: requestOwner,
+    responseValid: memoryRead.valid,
+    maximumOutstanding: maximumOutstandingReads,
+    name: &#39;${name}_response_tracker&#39;,
+  );
+
+  final responseBuffers = &lt;MemoryFrontBuffer&lt;LogicType&gt;&gt;[];
+  &#47;&#47; Null for a scheduled client, which reserves nothing.
+  final clientCanReserve = &lt;Logic?&gt;[];
+  responseAvailable = [];
+  responseData = [];
+  for (var client = 0; client &lt; clientCount; client++) {
+    final consume = consumes[client];
+    if (consume == null) {
+      &#47;&#47; The client takes the raw memory response in the cycle it returns.
+      final responseForClient = (memoryRead.valid &amp;
+              responseTracker.trackedResponseValid &amp;
+              responseTracker.responseMetadata
+                  .eq(Const(client, width: ownerWidth)))
+          .named(&#39;${name}_response_for_$client&#39;);
+      responseAvailable.add(
+          addOutput(&#39;responseAvailable_$client&#39;)..gets(responseForClient));
+      responseData.add(
+          addTypedPayloadOutput(this, &#39;responseData_$client&#39;, responseSchema)
+            ..gets(memoryRead.data));
+      clientCanReserve.add(null);
+      continue;
+    }
+    final held = IrrevocableReadyValidInterface&lt;LogicType&gt;(
+        responseSchema.cloneTyped(name: &#39;${name}_held_$client&#39;));
+    held.ready &lt;= consume;
+    final retainedForClient = memoryRead.valid &amp;
+        responseTracker.trackedResponseValid &amp;
+        responseTracker.responseMetadata.eq(Const(client, width: ownerWidth));
+    final buffer = MemoryFrontBuffer&lt;LogicType&gt;(
+      clk: localClk,
+      reset: localReset,
+      responseValid: retainedForClient,
+      responseData: memoryRead.data,
+      downstream: held,
+      depth: responseBufferDepth,
+      name: &#39;${name}_response_$client&#39;,
+    );
+    responseBuffers.add(buffer);
+    responseAvailable
+        .add(addOutput(&#39;responseAvailable_$client&#39;)..gets(held.valid));
+    responseData.add(
+        addTypedPayloadOutput(this, &#39;responseData_$client&#39;, responseSchema)
+          ..gets(held.data));
+    final countWidth = max(1, (responseBufferDepth + 1).log2Ceil);
+    final outstanding = Logic(
+        name: &#39;${name}_client_${client}_outstanding&#39;, width: countWidth);
+    final reserved = buffer.occupancy.zeroExtend(countWidth + 1) +
+        outstanding.zeroExtend(countWidth + 1);
+    clientCanReserve.add(reserved.lt(responseBufferDepth));
+    final issuedForClient = readLimiter.requestIssued &amp;
+        requestOwner.eq(Const(client, width: ownerWidth));
+    Sequential(localClk, reset: localReset, resetValues: {
+      outstanding: 0,
+    }, [
+      If(issuedForClient &amp; ~retainedForClient,
+          then: [outstanding &lt; outstanding + 1]),
+      If(~issuedForClient &amp; retainedForClient,
+          then: [outstanding &lt; outstanding - 1]),
+    ]);
+  }
+  &#47;&#47; A scheduled client is eligible whenever it offers a read.
+  Logic eligible(int client) {
+    final canReserve = clientCanReserve[client];
+    return canReserve == null ? offers[client] : offers[client] &amp; canReserve;
+  }
+
+  final readSelect = List.generate(
+      clientCount, (client) =&gt; Logic(name: &#39;${name}_read_select_$client&#39;));
+  switch (policy) {
+    case MemoryArbitrationPolicy.fixedPriority:
+      Combinational([
+        for (var client = 0; client &lt; clientCount; client++)
+          readSelect[client] &lt;
+              eligible(client) &amp;
+                  List.generate(client, (earlier) =&gt; ~eligible(earlier))
+                      .fold&lt;Logic&gt;(
+                          Const(1), (allClear, clear) =&gt; allClear &amp; clear)
+      ]);
+  }
+  readRequested &lt;= readSelect.rconcat().or();
+  readAccepted = [
+    for (var client = 0; client &lt; clientCount; client++)
+      addOutput(&#39;readAccepted_$client&#39;)
+        ..gets(readSelect[client] &amp; readLimiter.requestReady),
+  ];
+  memoryRead.en &lt;= readLimiter.requestIssued;
+  var selectedReadAddress = addresses.last;
+  Logic selectedOwner = Const(clientCount - 1, width: ownerWidth);
+  for (var client = clientCount - 2; client &gt;= 0; client--) {
+    selectedReadAddress =
+        mux(readSelect[client], addresses[client], selectedReadAddress);
+    selectedOwner = mux(
+        readSelect[client], Const(client, width: ownerWidth), selectedOwner);
+  }
+  memoryRead.addr &lt;= selectedReadAddress;
+  requestOwner &lt;= selectedOwner;
+
+  final writeSelect = List.generate(
+      writes.length, (client) =&gt; Logic(name: &#39;${name}_write_select_$client&#39;));
+  Combinational([
+    for (var client = 0; client &lt; writes.length; client++)
+      writeSelect[client] &lt;
+          writes[client] &amp;
+              List.generate(client, (earlier) =&gt; ~writes[earlier])
+                  .fold&lt;Logic&gt;(
+                      Const(1), (allClear, clear) =&gt; allClear &amp; clear)
+  ]);
+  memoryWrite.en &lt;=
+      (writes.isEmpty ? Const(0) : writeSelect.rconcat().or()) &amp; ~localReset;
+  var selectedWriteAddress =
+      writes.isEmpty ? Const(0, width: addrWidth) : writeData.last.addr;
+  var selectedWriteData = writes.isEmpty
+      ? Const(0, width: dataWidth)
+      : writeData.last.data.packed;
+  for (var client = writes.length - 2; client &gt;= 0; client--) {
+    selectedWriteAddress = mux(
+        writeSelect[client], writeData[client].addr, selectedWriteAddress);
+    selectedWriteData = mux(writeSelect[client],
+        writeData[client].data.packed, selectedWriteData);
+  }
+  memoryWrite.addr &lt;= selectedWriteAddress;
+  connectPackedPayload(memoryWrite.data, selectedWriteData);
+  writeAccepted = [
+    for (var client = 0; client &lt; writes.length; client++)
+      addOutput(&#39;writeAccepted_$client&#39;)
+        ..gets(writeSelect[client] &amp; ~localReset),
+  ];
+
+  addOutput(&#39;outstandingReads&#39;, width: readLimiter.outstanding.width) &lt;=
+      readLimiter.outstanding;
+  addOutput(&#39;unexpectedResponse&#39;) &lt;=
+      readLimiter.unexpectedResponse | responseTracker.unexpectedResponse;
+  if (responseBuffers.isNotEmpty) {
+    addOutput(&#39;responseOverflow&#39;) &lt;=
+        responseBuffers
+            .map((buffer) =&gt; buffer.overflow)
+            .toList()
+            .rconcat()
+            .or();
+  }
+  memoryBinding = this.memoryFunctor(
+    clk: localClk,
+    reset: localReset,
+    writePorts: [memoryWrite],
+    readPorts: [memoryRead],
+    entryCount: depth,
+    readLatency: readLatency,
+    readUnderWrite: readUnderWrite,
+    name: &#39;${name}_memory&#39;,
+  );
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/MemoryPortArbiter-class.html">MemoryPortArbiter<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">MemoryPortArbiter.new constructor</li>
+</ol>
+
+    <h5>MemoryPortArbiter class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

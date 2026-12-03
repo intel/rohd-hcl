@@ -79,10 +79,10 @@ Module createModule() =&gt; Cache&lt;Logic&gt;(
       clk: Logic(name: &#39;clk&#39;),
       reset: Logic(name: &#39;reset&#39;),
       lookup: CacheLookupPort&lt;Logic&gt;(
-          addressWidth: addressWidthKnob.value,
+          addrWidth: addressWidthKnob.value,
           dataSchema: Logic(width: dataWidthKnob.value)),
       fill: CacheFillPort&lt;Logic&gt;(
-          addressWidth: addressWidthKnob.value,
+          addrWidth: addressWidthKnob.value,
           dataSchema: Logic(width: dataWidthKnob.value)),
       setCount: setCountKnob.value,
       waysPerSet: waysPerSetKnob.value,

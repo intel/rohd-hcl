@@ -60,8 +60,14 @@
 <li><span class="parameter" id="param-readPorts"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">readPorts</span>, {</span></li>
 <li><span class="parameter" id="param-readLatency"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">readLatency</span> = <span class="default-value">1</span>, </span></li>
 <li><span class="parameter" id="param-asyncReset"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">asyncReset</span> = <span class="default-value">true</span>, </span></li>
+<li><span class="parameter" id="param-synchronousReadValidity"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">synchronousReadValidity</span> = <span class="default-value">false</span>, </span></li>
+<li><span class="parameter" id="param-readBeforeWrites"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">readBeforeWrites</span> = <span class="default-value">false</span>, </span></li>
+<li><span class="parameter" id="param-synchronousEntryCount"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">synchronousEntryCount</span>, </span></li>
 <li><span class="parameter" id="param-storage"><span class="type-annotation"><a href="../../rohd_hcl/MemoryStorage-class.html">MemoryStorage</a>?</span> <span class="parameter-name">storage</span>, </span></li>
+<li><span class="parameter" id="param-resetPolicy"><span class="type-annotation"><a href="../../rohd_hcl/MemoryModelResetPolicy.html">MemoryModelResetPolicy</a></span> <span class="parameter-name">resetPolicy</span> = <span class="default-value">MemoryModelResetPolicy.clear</span>, </span></li>
+<li><span class="parameter" id="param-invalidWritePolicy"><span class="type-annotation"><a href="../../rohd_hcl/MemoryStorageInvalidWritePolicy.html">MemoryStorageInvalidWritePolicy</a>?</span> <span class="parameter-name">invalidWritePolicy</span>, </span></li>
 <li><span class="parameter" id="param-registerFile"><span class="type-annotation"><a href="../../rohd_hcl/RegisterFileModelConfiguration-class.html">RegisterFileModelConfiguration</a>?</span> <span class="parameter-name">registerFile</span>, </span></li>
+<li><span class="parameter" id="param-registerFileResetSignals"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span>&gt;</span>?</span> <span class="parameter-name">registerFileResetSignals</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;memory_model&#39;</span>, </span></li>
 <li><span class="parameter" id="param-reserveName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">reserveName</span> = <span class="default-value">false</span>, </span></li>
 <li><span class="parameter" id="param-reserveDefinitionName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">reserveDefinitionName</span> = <span class="default-value">false</span>, </span></li>
@@ -85,8 +91,14 @@
   super.readPorts, {
   this.readLatency = 1,
   this.asyncReset = true,
+  this.synchronousReadValidity = false,
+  this.readBeforeWrites = false,
+  this.synchronousEntryCount,
   MemoryStorage? storage,
+  this.resetPolicy = MemoryModelResetPolicy.clear,
+  MemoryStorageInvalidWritePolicy? invalidWritePolicy,
   this.registerFile,
+  List&lt;Logic?&gt;? registerFileResetSignals,
   super.name = &#39;memory_model&#39;,
   super.reserveName,
   super.reserveDefinitionName,
@@ -94,7 +106,22 @@
 })  : _usesDefaultStorage = storage == null,
       super(
           definitionName: definitionName ??
-              &#39;MemoryModel_W${writePorts.length}_R${readPorts.length}&#39;) {
+              &#39;MemoryModel_W${writePorts.length}_R${readPorts.length}&#39;
+                  &#39;${readBeforeWrites ? &#39;_readFirst&#39; : &#39;&#39;}&#39;) {
+  if (synchronousEntryCount != null &amp;&amp;
+      (synchronousEntryCount! &lt; 1 ||
+          BigInt.from(synchronousEntryCount!) &gt; (BigInt.one &lt;&lt; addrWidth) ||
+          readLatency &lt; 1 ||
+          asyncReset ||
+          !synchronousReadValidity ||
+          registerFile != null ||
+          storage != null)) {
+    throw ArgumentError(&#39;Invalid finite synchronous-memory configuration.&#39;);
+  }
+  if (readBeforeWrites &amp;&amp; (readLatency == 0 || registerFile != null)) {
+    throw ArgumentError(&#39;Read-before-write sampling requires a clocked &#39;
+        &#39;general memory model.&#39;);
+  }
   if (registerFile != null) {
     if (readLatency != 0 || asyncReset || storage != null) {
       throw ArgumentError(
@@ -104,12 +131,65 @@
     if (registerFile!.resetValues.any((value) =&gt; value.width != dataWidth)) {
       throw ArgumentError(&#39;Register-file reset value width does not match.&#39;);
     }
+    if (registerFile!.initialValues
+            ?.any((value) =&gt; value.width != dataWidth) ??
+        false) {
+      throw ArgumentError(
+          &#39;Register-file initial value width does not match.&#39;);
+    }
     if (rdPorts.any((port) =&gt; port is MaskedDataPortInterface&lt;T&gt;)) {
       throw ArgumentError(&#39;RegisterFile does not support masked read ports.&#39;);
     }
   }
-  this.storage = storage ??
-      SparseMemoryStorage(addrWidth: addrWidth, dataWidth: dataWidth);
+  if (registerFileResetSignals != null &amp;&amp;
+      (registerFile == null ||
+          registerFileResetSignals.length != registerFile!.entryCount ||
+          registerFileResetSignals.any(
+              (signal) =&gt; signal != null &amp;&amp; signal.width != dataWidth))) {
+    throw ArgumentError(&#39;Register-file reset signals must match its size &#39;
+        &#39;and data width.&#39;);
+  }
+  _registerFileResetSignals = [
+    for (var index = 0; index &lt; (registerFile?.entryCount ?? 0); index++)
+      if (registerFileResetSignals?[index] case final Logic signal)
+        addTypedInput(&#39;resetValue_$index&#39;, signal)
+      else
+        null,
+  ];
+  this.storage = synchronousEntryCount != null
+      ? SparseMemoryStorage(
+          addrWidth: addrWidth,
+          dataWidth: dataWidth,
+          preserveHighImpedance: true,
+          invalidWritePolicy: invalidWritePolicy ??
+              MemoryStorageInvalidWritePolicy.setAffectedBitsToX,
+          onInvalidRead: (_, __) =&gt; _synchronousDefault,
+        )
+      : storage ??
+          SparseMemoryStorage(
+            addrWidth: addrWidth,
+            dataWidth: dataWidth,
+            preserveHighImpedance: registerFile != null,
+            invalidWritePolicy: invalidWritePolicy ??
+                MemoryStorageInvalidWritePolicy.setAffectedBitsToX,
+          );
+  this.invalidWritePolicy = this.storage.invalidWritePolicy;
+  if (storage != null &amp;&amp;
+      invalidWritePolicy != null &amp;&amp;
+      storage.invalidWritePolicy != invalidWritePolicy) {
+    throw ArgumentError(
+        &#39;MemoryModel and supplied storage invalid-write policies &#39;
+        &#39;must match.&#39;);
+  }
+  final initialValues = registerFile?.initialValues;
+  if (initialValues != null) {
+    for (var index = 0; index &lt; initialValues.length; index++) {
+      if (BigInt.from(index) &lt; BigInt.one &lt;&lt; addrWidth) {
+        this.storage.setData(
+            LogicValue.ofInt(index, addrWidth), initialValues[index]);
+      }
+    }
+  }
 
   _buildLogic();
 }</code></pre>

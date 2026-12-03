@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the InvalidatingAssociativeCache.new constructor from Class InvalidatingAssociativeCache from the rohd_hcl library, for the Dart programming language.">
+  <title>InvalidatingAssociativeCache.new constructor - InvalidatingAssociativeCache - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/InvalidatingAssociativeCache-class.html">InvalidatingAssociativeCache<span class="signature">&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">InvalidatingAssociativeCache.new constructor</li>
+  </ol>
+  <div class="self-name">InvalidatingAssociativeCache.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;InvalidatingAssociativeCache-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">InvalidatingAssociativeCache&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">InvalidatingAssociativeCache&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-lookupEnable"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">lookupEnable</span>, </span></li>
+<li><span class="parameter" id="param-lookupKey"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">lookupKey</span>, </span></li>
+<li><span class="parameter" id="param-fillEnable"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">fillEnable</span>, </span></li>
+<li><span class="parameter" id="param-fillValid"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">fillValid</span>, </span></li>
+<li><span class="parameter" id="param-fillKey"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">fillKey</span>, </span></li>
+<li><span class="parameter" id="param-fillData"><span>required</span> <span class="type-annotation">T</span> <span class="parameter-name">fillData</span>, </span></li>
+<li><span class="parameter" id="param-ways"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">ways</span>, </span></li>
+<li><span class="parameter" id="param-lookupInvalidate"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">lookupInvalidate</span>, </span></li>
+<li><span class="parameter" id="param-replacement"><span class="type-annotation"><a href="../../rohd_hcl/CacheReplacement-class.html">CacheReplacement</a>?</span> <span class="parameter-name">replacement</span>, </span></li>
+<li><span class="parameter" id="param-memoryConfiguration"><span class="type-annotation"><a href="../../rohd_hcl/MemoryConfiguration-class.html">MemoryConfiguration</a>?</span> <span class="parameter-name">memoryConfiguration</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;invalidating_associative_cache&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a cache with <code>ways</code> entries.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">InvalidatingAssociativeCache({
+  required Logic clk,
+  required Logic reset,
+  required Logic lookupEnable,
+  required Logic lookupKey,
+  required Logic fillEnable,
+  required Logic fillValid,
+  required Logic fillKey,
+  required T fillData,
+  required this.ways,
+  Logic? lookupInvalidate,
+  CacheReplacement? replacement,
+  MemoryConfiguration? memoryConfiguration,
+  super.name = &#39;invalidating_associative_cache&#39;,
+})  : replacement = _resolveReplacement(replacement, memoryConfiguration),
+      super(
+          definitionName: &#39;InvalidatingAssociativeCache_W${ways}_&#39;
+              &#39;K${lookupKey.width}_${payloadShapeIdentity(fillData)}_&#39;
+              &#39;${_replacementIdentity(replacement, memoryConfiguration)}&#39;
+              &#39;${lookupInvalidate == null ? &#39;&#39; : &#39;_LI&#39;}_&#39;
+              &#39;${_backingIdentity(memoryConfiguration)}&#39;) {
+  if (ways &lt; 1) {
+    throw ArgumentError.value(ways, &#39;ways&#39;, &#39;Must be positive.&#39;);
+  }
+  if (lookupKey.width != fillKey.width || lookupKey.width &lt; 1) {
+    throw ArgumentError(&#39;Lookup and fill keys must have the same width.&#39;);
+  }
+  for (final signal in [
+    clk,
+    reset,
+    lookupEnable,
+    fillEnable,
+    fillValid,
+    if (lookupInvalidate != null) lookupInvalidate,
+  ]) {
+    if (signal.width != 1) {
+      throw ArgumentError(&#39;Clock, reset, and controls must be bits.&#39;);
+    }
+  }
+
+  final keyWidth = lookupKey.width;
+  final indexWidth = max(1, (ways - 1).bitLength);
+  clk = addInput(&#39;clk&#39;, clk);
+  reset = addInput(&#39;reset&#39;, reset);
+  lookupEnable = addInput(&#39;lookupEnable&#39;, lookupEnable);
+  lookupKey = addInput(&#39;lookupKey&#39;, lookupKey, width: keyWidth);
+  final localInvalidate = lookupInvalidate == null
+      ? Const(0)
+      : addInput(&#39;lookupInvalidate&#39;, lookupInvalidate);
+  fillEnable = addInput(&#39;fillEnable&#39;, fillEnable);
+  fillValid = addInput(&#39;fillValid&#39;, fillValid);
+  fillKey = addInput(&#39;fillKey&#39;, fillKey, width: keyWidth);
+  fillData = addTypedInput(&#39;fillData&#39;, fillData);
+
+  addOutput(&#39;lookupHit&#39;);
+  addOutput(&#39;lookupIndex&#39;, width: indexWidth);
+  lookupData = addTypedPayloadOutput&lt;T&gt;(this, &#39;lookupData&#39;, fillData);
+  addOutput(&#39;fillIndex&#39;, width: indexWidth);
+  addOutput(&#39;fillEvicts&#39;);
+  addOutput(&#39;occupancy&#39;, width: (ways + 1).log2Ceil);
+  addOutput(&#39;full&#39;);
+  addOutput(&#39;empty&#39;);
+
+  final lookupTag = AssociativeInvalidateLookupPort(
+      indexWidth: indexWidth, keyWidth: keyWidth);
+  final fillTag = AssociativeInvalidateLookupPort(
+      indexWidth: indexWidth, keyWidth: keyWidth);
+  final tagWrite = DataPortInterface(keyWidth, indexWidth);
+  final tags = AssociativeInvalidateMemory(
+      clk, reset, [tagWrite], [lookupTag, fillTag],
+      entryCount: ways,
+      enableValidTracking: true,
+      memoryConfiguration: memoryConfiguration,
+      name: &#39;tags&#39;);
+  lookupTag.key &lt;= lookupKey;
+  fillTag.key &lt;= fillKey;
+
+  final lookupMatch = (lookupEnable &amp; lookupTag.hit).named(&#39;lookupMatch&#39;);
+  final lookupRemoves =
+      (lookupMatch &amp; localInvalidate).named(&#39;lookupRemoves&#39;);
+  final fillMatch = (fillEnable &amp; fillTag.hit).named(&#39;fillMatch&#39;);
+  final fillUpdate = (fillMatch &amp; fillValid).named(&#39;fillUpdate&#39;);
+  final fillAllocate =
+      (fillEnable &amp; fillValid &amp; ~fillTag.hit).named(&#39;fillAllocate&#39;);
+  final fillRemove = (fillMatch &amp; ~fillValid).named(&#39;fillRemove&#39;);
+
+  final valid = Logic(name: &#39;valid&#39;, width: ways);
+  final lookupFreed = [
+    for (var i = 0; i &lt; ways; i++) lookupRemoves &amp; lookupTag.index.eq(i),
+  ].rconcat().named(&#39;lookupFreed&#39;);
+
+  final lookupAccess = ReplacementAccessInterface(ways);
+  lookupAccess.en &lt;= lookupMatch;
+  lookupAccess.index &lt;= lookupTag.index;
+  final fillAccess = ReplacementAccessInterface(ways);
+  fillAccess.en &lt;= fillUpdate;
+  fillAccess.index &lt;= fillTag.index;
+  final allocation = ReplacementAllocationInterface(ways);
+  allocation.en &lt;= fillAllocate;
+  allocation.commit &lt;= fillAllocate;
+  this.replacement.build(
+        clk: clk,
+        reset: reset,
+        validMask: (valid &amp; ~lookupFreed).named(&#39;allocatableValid&#39;),
+        eligibleMask: Const(1, width: ways, fill: true),
+        accesses: [lookupAccess, fillAccess],
+        allocations: [allocation],
+        entryCount: ways,
+        name: &#39;replacement&#39;,
+      );
+
+  final writeIndex =
+      mux(fillTag.hit, fillTag.index, allocation.index).named(&#39;writeIndex&#39;);
+  final fillWrites = (fillUpdate | fillAllocate).named(&#39;fillWrites&#39;);
+  final lookupInvalidates =
+      (lookupRemoves &amp; ~(fillWrites &amp; writeIndex.eq(lookupTag.index)))
+          .named(&#39;lookupInvalidates&#39;);
+  lookupTag.invalidate &lt;= lookupInvalidates;
+  fillTag.invalidate &lt;= fillRemove;
+  tagWrite.en &lt;= fillAllocate;
+  tagWrite.addr &lt;= allocation.index;
+  tagWrite.data &lt;= fillKey;
+
+  valid &lt;=
+      [
+        for (var i = 0; i &lt; ways; i++)
+          flop(
+              clk,
+              (fillWrites &amp; writeIndex.eq(i)) |
+                  (valid[i] &amp;
+                      ~(lookupInvalidates &amp; lookupTag.index.eq(i)) &amp;
+                      ~(fillRemove &amp; fillTag.index.eq(i))),
+              reset: reset),
+      ].rconcat();
+
+  final dataWrite = DataPortInterface(fillData.width, indexWidth);
+  dataWrite.en &lt;= fillWrites;
+  dataWrite.addr &lt;= writeIndex;
+  dataWrite.data &lt;= fillData;
+  final dataRead = DataPortInterface(fillData.width, indexWidth);
+  dataRead.en &lt;= lookupMatch;
+  dataRead.addr &lt;= lookupTag.index;
+  configuredRegisterFile(clk, reset, [dataWrite], [dataRead],
+      entryCount: ways,
+      memoryConfiguration: memoryConfiguration,
+      name: &#39;data&#39;);
+
+  lookupHit &lt;= lookupMatch;
+  lookupIndex &lt;=
+      mux(lookupMatch, lookupTag.index, Const(0, width: indexWidth));
+  lookupData &lt;= dataRead.data;
+  fillIndex &lt;= writeIndex;
+  fillEvicts &lt;= fillAllocate &amp; allocation.evict;
+  occupancy &lt;= tags.validCount!;
+  full &lt;= tags.full!;
+  empty &lt;= tags.empty!;
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/InvalidatingAssociativeCache-class.html">InvalidatingAssociativeCache<span class="signature">&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">InvalidatingAssociativeCache.new constructor</li>
+</ol>
+
+    <h5>InvalidatingAssociativeCache class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

@@ -56,7 +56,7 @@
       
   <div>
     <ol class="annotation-list">
-        <li>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use ParallelAssociativeMemory or parallelAssociativeMemoryFunctor.&#39;)</li>
+        <li>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use CaseAssociativeMemory for exact CAM behavior, or &#39; &#39;ParallelAssociativeMemory for conventional associative semantics.&#39;)</li>
     </ol>
   </div>
       <span class="name deprecated">Cam&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
@@ -97,8 +97,8 @@ valid entries and provide <a href="../../rohd_hcl/Cam/full.html">full</a>, <a hr
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">@Deprecated(
-    &#39;Use ParallelAssociativeMemory or parallelAssociativeMemoryFunctor.&#39;)
+  <pre class="language-dart"><code class="language-dart">@Deprecated(&#39;Use CaseAssociativeMemory for exact CAM behavior, or &#39;
+    &#39;ParallelAssociativeMemory for conventional associative semantics.&#39;)
 Cam(Logic clk, Logic reset, List&lt;TagInterface&lt;T&gt;&gt; writePorts,
     List&lt;TagInterface&lt;T&gt;&gt; lookupPorts,
     {this.numEntries = 8,

@@ -76,28 +76,19 @@
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@override
 Module createModule() {
+  final registers = [
+    for (final knob in registersKnob.knobs)
+      _registerConfig(knob as CsrExampleRegisterKnob),
+  ];
   final block = CsrBlockConfig(
     name: &#39;control&#39;,
     baseAddr: 0,
-    registers: [
-      for (var i = 0; i &lt; 2; i++)
-        CsrInstanceConfig(
-          arch: CsrConfig(
-            name: &#39;reg$i&#39;,
-            access: CsrAccess.readWrite,
-            fields: const [],
-            isBackdoorWritable: false,
-          ),
-          addr: i,
-          width: widthKnob.value,
-          resetValue: i,
-        ),
-    ],
+    registers: registers,
   );
   final clk = Logic(name: &#39;clk&#39;);
   final reset = Logic(name: &#39;reset&#39;);
-  final read = DataPortInterface(widthKnob.value, 1);
-  final write = DataPortInterface(widthKnob.value, 1);
+  final read = DataPortInterface(widthKnob.value, block.minAddrBits());
+  final write = DataPortInterface(widthKnob.value, block.minAddrBits());
   return switch (boundaryKnob.value) {
     CsrExampleBoundary.block =&gt; CsrBlock(
         config: block,
@@ -110,7 +101,7 @@ Module createModule() {
     CsrExampleBoundary.top =&gt; CsrTop(
         config: CsrTopConfig(
           name: &#39;example&#39;,
-          blockSize: 2,
+          blockSize: block.minBlockSize().toInt(),
           blocks: [block],
           asyncReset: asyncResetKnob.value,
         ),

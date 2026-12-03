@@ -79,7 +79,9 @@
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@override
-String get identity =&gt; &#39;fifo_core&#39;;</code></pre>
+String get identity =&gt; storageImplementation == null
+    ? &#39;fifo_core&#39;
+    : &#39;fifo_core_${storageImplementation!.identity}&#39;;</code></pre>
 </section>
 
   </section>

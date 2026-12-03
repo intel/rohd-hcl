@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the StorageQueue.fromBinding constructor from Class StorageQueue from the rohd_hcl library, for the Dart programming language.">
+  <title>StorageQueue.fromBinding constructor - StorageQueue - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/StorageQueue-class.html">StorageQueue<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">StorageQueue.fromBinding constructor</li>
+  </ol>
+  <div class="self-name">StorageQueue.fromBinding</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;StorageQueue-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">StorageQueue&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;.fromBinding</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">StorageQueue&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;.fromBinding</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="fromBinding-param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="fromBinding-param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="fromBinding-param-enqueue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">enqueue</span>, </span></li>
+<li><span class="parameter" id="fromBinding-param-enqueueData"><span>required</span> <span class="type-annotation">LogicType</span> <span class="parameter-name">enqueueData</span>, </span></li>
+<li><span class="parameter" id="fromBinding-param-dequeue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeue</span>, </span></li>
+<li><span class="parameter" id="fromBinding-param-storageBinding"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidStorageQueueBinding-class.html">ReadyValidStorageQueueBinding</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">storageBinding</span>, </span></li>
+<li><span class="parameter" id="fromBinding-param-outputBufferDepth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">outputBufferDepth</span> = <span class="default-value">1</span>, </span></li>
+<li><span class="parameter" id="fromBinding-param-almostFullThreshold"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">almostFullThreshold</span>, </span></li>
+<li><span class="parameter" id="fromBinding-param-almostEmptyThreshold"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">almostEmptyThreshold</span>, </span></li>
+<li><span class="parameter" id="fromBinding-param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
+<li><span class="parameter" id="fromBinding-param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;storage_queue&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a queue from a storage implementation that a parent has already
+resolved for the width of <code>enqueueData</code>.</p>
+<p><a href="../../rohd_hcl/StorageQueue/storageDepth.html">storageDepth</a> and <a href="../../rohd_hcl/StorageQueue/requestedStorageLatency.html">requestedStorageLatency</a> are those of the request
+from which <code>storageBinding</code> was resolved.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">StorageQueue.fromBinding({
+  required Logic clk,
+  required Logic reset,
+  required Logic enqueue,
+  required LogicType enqueueData,
+  required Logic dequeue,
+  required this.storageBinding,
+  this.outputBufferDepth = 1,
+  int? almostFullThreshold,
+  int? almostEmptyThreshold,
+  Logic? flush,
+  super.name = &#39;storage_queue&#39;,
+})  : storageDepth = storageBinding.request.depth,
+      requestedStorageLatency = storageBinding.request.requestedOutputLatency,
+      capacity = storageBinding.contract.capacity + outputBufferDepth,
+      almostFullThreshold = almostFullThreshold ??
+          storageBinding.contract.capacity + outputBufferDepth,
+      almostEmptyThreshold = almostEmptyThreshold ?? 0,
+      super(
+        definitionName: _definitionName(
+          storageBinding,
+          outputBufferDepth: outputBufferDepth,
+          almostFullThreshold: almostFullThreshold,
+          almostEmptyThreshold: almostEmptyThreshold,
+          hasFlush: flush != null,
+          payload: enqueueData,
+        ),
+      ) {
+  if (outputBufferDepth &lt; 0) {
+    throw ArgumentError.value(
+        outputBufferDepth, &#39;outputBufferDepth&#39;, &#39;Must not be negative.&#39;);
+  }
+  if (this.almostFullThreshold &lt; 0 ||
+      this.almostFullThreshold &gt; capacity ||
+      this.almostEmptyThreshold &lt; 0 ||
+      this.almostEmptyThreshold &gt; capacity) {
+    throw ArgumentError(&#39;Watermarks must be within the total capacity.&#39;);
+  }
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localFlush = flush == null ? Const(0) : addInput(&#39;flush&#39;, flush);
+  final localEnqueue = addInput(&#39;enqueue&#39;, enqueue);
+  final localData = addTypedInput(&#39;enqueueData&#39;, enqueueData);
+  final localDequeue = addInput(&#39;dequeue&#39;, dequeue);
+  addOutput(&#39;canEnqueue&#39;);
+  addOutput(&#39;headValid&#39;);
+  head = addTypedPayloadOutput(this, &#39;head&#39;, localData);
+  final countWidth = max(1, (capacity + 1).log2Ceil);
+  addOutput(&#39;occupancy&#39;, width: countWidth);
+  addOutput(&#39;empty&#39;);
+  addOutput(&#39;full&#39;);
+  addOutput(&#39;almostFull&#39;);
+  addOutput(&#39;almostEmpty&#39;);
+
+  &#47;&#47; The late-bound storage and the output stages are built on handshakes,
+  &#47;&#47; so each action is presented to them as one side of an internal one.
+  final storageReset =
+      (localReset | localFlush).named(&#39;${name}_storage_reset&#39;);
+  final storageInput =
+      ReadyAndValidInterface&lt;LogicType&gt;(localData.cloneTyped());
+  final storageOutput =
+      ReadyAndValidInterface&lt;LogicType&gt;(localData.cloneTyped());
+  storageBinding.instantiate(
+      clk: localClk,
+      reset: localReset,
+      flush: localFlush,
+      upstream: storageInput,
+      downstream: storageOutput,
+      name: &#39;${name}_storage&#39;);
+  storageInput.valid &lt;= localEnqueue &amp; ~localFlush;
+  storageInput.data &lt;= localData;
+  canEnqueue &lt;= storageInput.ready &amp; ~localFlush;
+
+  final ReadyValidInterface&lt;LogicType&gt; offer;
+  if (outputBufferDepth == 0) {
+    offer = storageOutput;
+  } else {
+    offer = IrrevocableReadyValidInterface&lt;LogicType&gt;(localData.cloneTyped());
+    ReadyValidElasticPipeline&lt;LogicType&gt;(
+        clk: localClk,
+        reset: storageReset,
+        upstream: storageOutput,
+        downstream: offer,
+        depth: outputBufferDepth,
+        name: &#39;${name}_front_buffer&#39;);
+  }
+  headValid &lt;= offer.valid;
+  head &lt;= offer.data;
+  offer.ready &lt;= localDequeue;
+
+  final enqueueTaken =
+      (localEnqueue &amp; canEnqueue).named(&#39;${name}_enqueue_taken&#39;);
+  final dequeueTaken =
+      (localDequeue &amp; headValid).named(&#39;${name}_dequeue_taken&#39;);
+  final enqueueOnlyTaken =
+      (enqueueTaken &amp; ~dequeueTaken).named(&#39;${name}_enqueue_only_taken&#39;);
+  final dequeueOnlyTaken =
+      (~enqueueTaken &amp; dequeueTaken).named(&#39;${name}_dequeue_only_taken&#39;);
+  empty &lt;= occupancy.eq(0);
+  full &lt;= occupancy.eq(capacity);
+  almostFull &lt;=
+      occupancy.gte(Const(this.almostFullThreshold, width: countWidth));
+  almostEmpty &lt;=
+      occupancy.lte(Const(this.almostEmptyThreshold, width: countWidth));
+  Sequential(localClk, reset: storageReset, resetValues: {
+    occupancy: 0
+  }, [
+    If(enqueueOnlyTaken, then: [occupancy &lt; occupancy + 1]),
+    If(dequeueOnlyTaken, then: [occupancy &lt; occupancy - 1]),
+  ]);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/StorageQueue-class.html">StorageQueue<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">StorageQueue.fromBinding constructor</li>
+</ol>
+
+    <h5>StorageQueue class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

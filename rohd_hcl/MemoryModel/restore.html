@@ -76,13 +76,31 @@
       image._readLatency != readLatency ||
       image._writePortCount != wrPorts.length ||
       image._asyncReset != asyncReset ||
+      image._resetPolicy != resetPolicy ||
+      image._invalidWritePolicy != invalidWritePolicy ||
       !_sameRegisterFile(image._registerFile) ||
       image._readOutputs.length != rdPorts.length ||
       !_samePortShapes(image._portShapes) ||
       !samePayloadSchemas(image._portSchemas, _portSchemas)) {
     throw ArgumentError(&#39;Memory model image configuration does not match.&#39;);
   }
-  MemoryStorageState(storage).load(image.storage, replace: true);
+  MemoryStorageState(storage,
+          preserveHighImpedance:
+              registerFile != null || synchronousEntryCount != null)
+      .load(image.storage, replace: true);
+  if (synchronousEntryCount != null) {
+    _synchronousDefault = image._synchronousDefault!;
+    for (var i = 0; i &lt; rdPorts.length; i++) {
+      _synchronousData[i].setAll(0, image._synchronousData[i]);
+      _synchronousValid[i].setAll(0, image._synchronousValid[i]);
+      _synchronousPending[i].setAll(0, image._synchronousPending[i]);
+      _synchronousRequests[i] =
+          _synchronousRead(rdPorts[i].en.value, rdPorts[i].addr.value);
+      (rdPorts[i] as SynchronousReadDataPortInterface)
+          .valid
+          .put(_synchronousValid[i].last);
+    }
+  }
   _readGeneration++;
   _pendingReads
     ..clear()

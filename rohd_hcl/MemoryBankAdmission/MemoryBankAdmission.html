@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the MemoryBankAdmission.new constructor from Class MemoryBankAdmission from the rohd_hcl library, for the Dart programming language.">
+  <title>MemoryBankAdmission.new constructor - MemoryBankAdmission - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/MemoryBankAdmission-class.html">MemoryBankAdmission</a></li>
+    <li class="self-crumb">MemoryBankAdmission.new constructor</li>
+  </ol>
+  <div class="self-name">MemoryBankAdmission.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;MemoryBankAdmission-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">MemoryBankAdmission</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">MemoryBankAdmission</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-requestValid"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">requestValid</span>, </span></li>
+<li><span class="parameter" id="param-addresses"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">addresses</span>, </span></li>
+<li><span class="parameter" id="param-bankCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">bankCount</span>, </span></li>
+<li><span class="parameter" id="param-policy"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/SynchronousMemoryBankConflictPolicy.html">SynchronousMemoryBankConflictPolicy</a></span> <span class="parameter-name">policy</span>, </span></li>
+<li><span class="parameter" id="param-mapping"><span class="type-annotation"><a href="../../rohd_hcl/SynchronousMemoryBankMapping.html">SynchronousMemoryBankMapping</a></span> <span class="parameter-name">mapping</span> = <span class="default-value">SynchronousMemoryBankMapping.lowAddressBits</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;memory_bank_admission&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a bank-admission grant generator.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">MemoryBankAdmission({
+  required Logic clk,
+  required Logic reset,
+  required List&lt;Logic&gt; requestValid,
+  required List&lt;Logic&gt; addresses,
+  required this.bankCount,
+  required this.policy,
+  this.mapping = SynchronousMemoryBankMapping.lowAddressBits,
+  super.name = &#39;memory_bank_admission&#39;,
+})  : portCount = requestValid.length,
+      super(
+        definitionName: &#39;MemoryBankAdmission&#39;
+            &#39;_P${requestValid.length}_B$bankCount&#39;
+            &#39;_M${mapping.name}_C${policy.name}&#39;,
+      ) {
+  if (requestValid.isEmpty) {
+    throw ArgumentError(&#39;At least one request port is required.&#39;);
+  }
+  if (requestValid.length != addresses.length) {
+    throw ArgumentError(&#39;Every request port requires one address.&#39;);
+  }
+  if (bankCount &lt; 1) {
+    throw ArgumentError.value(bankCount, &#39;bankCount&#39;, &#39;Must be positive.&#39;);
+  }
+  if (requestValid.any((valid) =&gt; valid.width != 1)) {
+    throw ArgumentError(&#39;Request-valid signals must be one bit wide.&#39;);
+  }
+  final addressWidth = addresses.first.width;
+  if (addresses.any((address) =&gt; address.width != addressWidth)) {
+    throw ArgumentError(&#39;All request addresses must have the same width.&#39;);
+  }
+
+  addInput(&#39;clk&#39;, clk);
+  addInput(&#39;reset&#39;, reset);
+  final localValid = [
+    for (var index = 0; index &lt; portCount; index++)
+      addInput(&#39;requestValid_$index&#39;, requestValid[index]),
+  ];
+  final localAddresses = [
+    for (var index = 0; index &lt; portCount; index++)
+      addInput(&#39;address_$index&#39;, addresses[index], width: addressWidth),
+  ];
+  grants = [
+    for (var index = 0; index &lt; portCount; index++) addOutput(&#39;grant_$index&#39;),
+  ];
+
+  final banks = [
+    for (var index = 0; index &lt; portCount; index++)
+      BankAddressMapper(localAddresses[index],
+              bankCount: bankCount, name: &#39;${name}_bank_$index&#39;)
+          .bank,
+  ];
+  final conflicts = [
+    for (var index = 0; index &lt; portCount; index++)
+      [
+        for (var other = 0; other &lt; portCount; other++)
+          if (other != index)
+            localValid[other] &amp; banks[index].eq(banks[other])
+      ],
+  ];
+  final noConflicts = [
+    for (var index = 0; index &lt; portCount; index++)
+      ~localValid[index] |
+          (conflicts[index].isEmpty
+              ? Const(1)
+              : ~conflicts[index].concat().or()),
+  ];
+
+  for (var index = 0; index &lt; portCount; index++) {
+    final earlierConflicts = [
+      for (var other = 0; other &lt; index; other++)
+        localValid[other] &amp; banks[index].eq(banks[other])
+    ];
+    final grant = switch (policy) {
+      SynchronousMemoryBankConflictPolicy.disallow =&gt;
+        localValid[index] &amp; noConflicts[index],
+      &#47;&#47; Port zero has no earlier competitor; reducing an empty list would
+      &#47;&#47; produce a constant reduction that the SystemC backend cannot emit.
+      SynchronousMemoryBankConflictPolicy.lowestPortWins =&gt;
+        earlierConflicts.isEmpty
+            ? localValid[index]
+            : localValid[index] &amp; ~earlierConflicts.concat().or(),
+      SynchronousMemoryBankConflictPolicy.stall =&gt;
+        localValid[index] &amp; noConflicts.concat().and(),
+    };
+    grants[index] &lt;= grant;
+  }
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/MemoryBankAdmission-class.html">MemoryBankAdmission</a></li>
+    <li class="self-crumb">MemoryBankAdmission.new constructor</li>
+</ol>
+
+    <h5>MemoryBankAdmission class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

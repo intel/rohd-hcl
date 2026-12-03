@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the SynchronousMemoryRequest class from the rohd_hcl library, for the Dart programming language.">
+  <title>SynchronousMemoryRequest class - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">rohd_hcl</a></li>
+    <li><a href="../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li class="self-crumb">SynchronousMemoryRequest class</li>
+  </ol>
+  <div class="self-name">SynchronousMemoryRequest</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="rohd_hcl&#47;rohd_hcl-library-sidebar.html"
+    data-below-sidebar="rohd_hcl&#47;SynchronousMemoryRequest-class-sidebar.html">
+    <div>
+<h1><span class="kind-class">SynchronousMemoryRequest</span> class 
+ 
+</h1></div>
+
+    
+<section class="desc markdown">
+  <p>An immutable requested synchronous-memory shape and timing contract.</p>
+</section>
+
+
+
+    
+  <section class="summary offset-anchor" id="constructors">
+    <h2>Constructors</h2>
+    <dl class="constructor-summary-list">
+        <dt id="SynchronousMemoryRequest.new" class="callable">
+          <span class="name"><a href="../rohd_hcl/SynchronousMemoryRequest/SynchronousMemoryRequest.html">SynchronousMemoryRequest</a></span><span class="signature">({<span class="parameter" id="param-dataWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">dataWidth</span>, </span><span class="parameter" id="param-addrWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">addrWidth</span>, </span><span class="parameter" id="param-entryCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">entryCount</span>, </span><span class="parameter" id="param-writePortCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">writePortCount</span>, </span><span class="parameter" id="param-readPortCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">readPortCount</span>, </span><span class="parameter" id="param-maskedWritePorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>&gt;</span></span> <span class="parameter-name">maskedWritePorts</span>, </span><span class="parameter" id="param-readLatency"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">readLatency</span>, </span><span class="parameter" id="param-readUnderWrite"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/SynchronousRamReadUnderWrite.html">SynchronousRamReadUnderWrite</a></span> <span class="parameter-name">readUnderWrite</span>, </span><span class="parameter" id="param-writeLatency"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">writeLatency</span> = <span class="default-value">0</span>, </span><span class="parameter" id="param-requiredResetBehavior"><span class="type-annotation"><a href="../rohd_hcl/SynchronousMemoryResetBehavior.html">SynchronousMemoryResetBehavior</a></span> <span class="parameter-name">requiredResetBehavior</span> = <span class="default-value">SynchronousMemoryResetBehavior.none</span>, </span><span class="parameter" id="param-protectedPartialWritePolicy"><span class="type-annotation"><a href="../rohd_hcl/ProtectedPartialWritePolicy.html">ProtectedPartialWritePolicy</a></span> <span class="parameter-name">protectedPartialWritePolicy</span> = <span class="default-value">ProtectedPartialWritePolicy.none</span>, </span><span class="parameter" id="param-bankConflictPolicy"><span class="type-annotation"><a href="../rohd_hcl/SynchronousMemoryBankConflictPolicy.html">SynchronousMemoryBankConflictPolicy</a></span> <span class="parameter-name">bankConflictPolicy</span> = <span class="default-value">SynchronousMemoryBankConflictPolicy.disallow</span>, </span><span class="parameter" id="param-bankCount"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">bankCount</span> = <span class="default-value">1</span>, </span><span class="parameter" id="param-bankMapping"><span class="type-annotation"><a href="../rohd_hcl/SynchronousMemoryBankMapping.html">SynchronousMemoryBankMapping</a></span> <span class="parameter-name">bankMapping</span> = <span class="default-value">SynchronousMemoryBankMapping.lowAddressBits</span></span>})</span>
+        </dt>
+        <dd>
+          Creates a synchronous-memory request.
+        </dd>
+        <dt id="SynchronousMemoryRequest.fromPorts" class="callable">
+          <span class="name"><a href="../rohd_hcl/SynchronousMemoryRequest/SynchronousMemoryRequest.fromPorts.html">SynchronousMemoryRequest.fromPorts</a></span><span class="signature">({<span class="parameter" id="fromPorts-param-writePorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">writePorts</span>, </span><span class="parameter" id="fromPorts-param-readPorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/SynchronousReadDataPortInterface-class.html">SynchronousReadDataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">readPorts</span>, </span><span class="parameter" id="fromPorts-param-entryCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">entryCount</span>, </span><span class="parameter" id="fromPorts-param-readLatency"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">readLatency</span>, </span><span class="parameter" id="fromPorts-param-readUnderWrite"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/SynchronousRamReadUnderWrite.html">SynchronousRamReadUnderWrite</a></span> <span class="parameter-name">readUnderWrite</span>, </span><span class="parameter" id="fromPorts-param-writeLatency"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">writeLatency</span> = <span class="default-value">0</span>, </span><span class="parameter" id="fromPorts-param-requiredResetBehavior"><span class="type-annotation"><a href="../rohd_hcl/SynchronousMemoryResetBehavior.html">SynchronousMemoryResetBehavior</a></span> <span class="parameter-name">requiredResetBehavior</span> = <span class="default-value">SynchronousMemoryResetBehavior.none</span>, </span><span class="parameter" id="fromPorts-param-bankConflictPolicy"><span class="type-annotation"><a href="../rohd_hcl/SynchronousMemoryBankConflictPolicy.html">SynchronousMemoryBankConflictPolicy</a></span> <span class="parameter-name">bankConflictPolicy</span> = <span class="default-value">SynchronousMemoryBankConflictPolicy.disallow</span>, </span><span class="parameter" id="fromPorts-param-bankCount"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">bankCount</span> = <span class="default-value">1</span>, </span><span class="parameter" id="fromPorts-param-bankMapping"><span class="type-annotation"><a href="../rohd_hcl/SynchronousMemoryBankMapping.html">SynchronousMemoryBankMapping</a></span> <span class="parameter-name">bankMapping</span> = <span class="default-value">SynchronousMemoryBankMapping.lowAddressBits</span>, </span><span class="parameter" id="fromPorts-param-protectedPartialWritePolicy"><span class="type-annotation"><a href="../rohd_hcl/ProtectedPartialWritePolicy.html">ProtectedPartialWritePolicy</a></span> <span class="parameter-name">protectedPartialWritePolicy</span> = <span class="default-value">ProtectedPartialWritePolicy.none</span></span>})</span>
+        </dt>
+        <dd>
+          Creates a request from concrete memory ports.
+            <div class="constructor-modifier features">factory</div>
+        </dd>
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor"
+      id="instance-properties">
+    <h2>Properties</h2>
+    <dl class="properties">
+        <dt id="addrWidth" class="property">
+  <span class="name"><a href="../rohd_hcl/SynchronousMemoryRequest/addrWidth.html">addrWidth</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+  Width of each memory address.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="bankConflictPolicy" class="property">
+  <span class="name"><a href="../rohd_hcl/SynchronousMemoryRequest/bankConflictPolicy.html">bankConflictPolicy</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/SynchronousMemoryBankConflictPolicy.html">SynchronousMemoryBankConflictPolicy</a></span>
+  
+
+</dt>
+<dd>
+  Required behavior for concurrent requests targeting one bank.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="bankCount" class="property">
+  <span class="name"><a href="../rohd_hcl/SynchronousMemoryRequest/bankCount.html">bankCount</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+  Number of physical banks required by the request.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="bankMapping" class="property">
+  <span class="name"><a href="../rohd_hcl/SynchronousMemoryRequest/bankMapping.html">bankMapping</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/SynchronousMemoryBankMapping.html">SynchronousMemoryBankMapping</a></span>
+  
+
+</dt>
+<dd>
+  Address-to-bank mapping required by the request.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="dataWidth" class="property">
+  <span class="name"><a href="../rohd_hcl/SynchronousMemoryRequest/dataWidth.html">dataWidth</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+  Width of one stored word.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="entryCount" class="property">
+  <span class="name"><a href="../rohd_hcl/SynchronousMemoryRequest/entryCount.html">entryCount</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+  Number of addressable words.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="hashCode" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/hashCode.html">hashCode</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  The hash code for this object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="maskedWritePorts" class="property">
+  <span class="name"><a href="../rohd_hcl/SynchronousMemoryRequest/maskedWritePorts.html">maskedWritePorts</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  One entry per write port indicating whether it carries a write mask.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="protectedPartialWritePolicy" class="property">
+  <span class="name"><a href="../rohd_hcl/SynchronousMemoryRequest/protectedPartialWritePolicy.html">protectedPartialWritePolicy</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/ProtectedPartialWritePolicy.html">ProtectedPartialWritePolicy</a></span>
+  
+
+</dt>
+<dd>
+  How partial writes are applied when the stored word is protected.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="readLatency" class="property">
+  <span class="name"><a href="../rohd_hcl/SynchronousMemoryRequest/readLatency.html">readLatency</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+  Requested enabled-read to response-valid latency.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="readPortCount" class="property">
+  <span class="name"><a href="../rohd_hcl/SynchronousMemoryRequest/readPortCount.html">readPortCount</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+  Number of independent read ports.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="readUnderWrite" class="property">
+  <span class="name"><a href="../rohd_hcl/SynchronousMemoryRequest/readUnderWrite.html">readUnderWrite</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/SynchronousRamReadUnderWrite.html">SynchronousRamReadUnderWrite</a></span>
+  
+
+</dt>
+<dd>
+  Required same-address read/write behavior.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="requiredResetBehavior" class="property">
+  <span class="name"><a href="../rohd_hcl/SynchronousMemoryRequest/requiredResetBehavior.html">requiredResetBehavior</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/SynchronousMemoryResetBehavior.html">SynchronousMemoryResetBehavior</a></span>
+  
+
+</dt>
+<dd>
+  Minimum reset behavior required by the controller.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="runtimeType" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/runtimeType.html">runtimeType</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Type-class.html">Type</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  A representation of the runtime type of the object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="writeLatency" class="property">
+  <span class="name"><a href="../rohd_hcl/SynchronousMemoryRequest/writeLatency.html">writeLatency</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+  Requested write sampling-edge to commit latency.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="writePortCount" class="property">
+  <span class="name"><a href="../rohd_hcl/SynchronousMemoryRequest/writePortCount.html">writePortCount</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+  Number of independent write ports.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+
+    
+  <section
+      class="summary offset-anchor"
+      id="instance-methods">
+    <h2>Methods</h2>
+    <dl class="callables">
+        <dt id="noSuchMethod" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/noSuchMethod.html">noSuchMethod</a></span><span class="signature">(<wbr><span class="parameter" id="noSuchMethod-param-invocation"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Invocation-class.html">Invocation</a></span> <span class="parameter-name">invocation</span></span>)
+    <span class="returntype parameter">&#8594; dynamic</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Invoked when a nonexistent method or property is accessed.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="toString" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/toString.html">toString</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  A string representation of this object.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="operators">
+    <h2>Operators</h2>
+    <dl class="callables">
+        <dt id="operator ==" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/operator_equals.html">operator ==</a></span><span class="signature">(<wbr><span class="parameter" id="==-param-other"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">other</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  The equality operator.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+    
+    
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">rohd_hcl</a></li>
+    <li><a href="../rohd_hcl/">rohd_hcl</a></li>
+    <li class="self-crumb">SynchronousMemoryRequest class</li>
+</ol>
+
+    <h5>rohd_hcl library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div>
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

@@ -58,11 +58,13 @@
 <li><span class="parameter" id="param-reset"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-writePorts"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">writePorts</span>, </span></li>
 <li><span class="parameter" id="param-readPorts"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">readPorts</span>, {</span></li>
-<li><span class="parameter" id="param-numEntries"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">numEntries</span> = <span class="default-value">8</span>, </span></li>
+<li><span class="parameter" id="param-entryCount"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">entryCount</span>, </span></li>
+<li><span class="parameter" id="param-numEntries"><span>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use entryCount instead.&#39;)</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">numEntries</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;rf&#39;</span>, </span></li>
 <li><span class="parameter" id="param-reserveName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">reserveName</span> = <span class="default-value">false</span>, </span></li>
 <li><span class="parameter" id="param-reserveDefinitionName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">reserveDefinitionName</span> = <span class="default-value">false</span>, </span></li>
 <li><span class="parameter" id="param-definitionName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">definitionName</span>, </span></li>
+<li><span class="parameter" id="param-readUnderWrite"><span class="type-annotation"><a href="../../rohd_hcl/RegisterFileReadUnderWrite.html">RegisterFileReadUnderWrite</a></span> <span class="parameter-name">readUnderWrite</span> = <span class="default-value">RegisterFileReadUnderWrite.readFirst</span>, </span></li>
 <li><span class="parameter" id="param-resetValue"><span class="type-annotation">dynamic</span> <span class="parameter-name">resetValue</span>, </span></li>
 </ol>})
     </section>
@@ -71,26 +73,42 @@
   <p>Constructs a new RF.</p>
 <p><a href="../../rohd_hcl/MaskedDataPortInterface-class.html">MaskedDataPortInterface</a>s are supported on <code>writePorts</code>, but not on
 <code>readPorts</code>.</p>
-<p>The <code>resetValue</code> follows the semantics of <a href="../../rohd_hcl/ResettableEntries-mixin.html">ResettableEntries</a>.</p>
+<p>The <code>resetValue</code> follows the semantics of <a href="../../rohd_hcl/ResettableEntries-mixin.html">ResettableEntries</a>.
+<code>entryCount</code> defaults to 8; <code>numEntries</code> is its deprecated former name.</p>
 </section>
 
 
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">RegisterFile(super.clk, super.reset, super.writePorts, super.readPorts,
-    {this.numEntries = 8,
-    super.name = &#39;rf&#39;,
-    super.reserveName,
-    super.reserveDefinitionName,
-    String? definitionName,
-    dynamic resetValue})
-    : super(
-          definitionName: definitionName ??
-              &#39;RegisterFile_WP${writePorts.length}&#39;
-                  &#39;_RP${readPorts.length}_E$numEntries&#39;) {
-  _resetValues = makeResetValues(resetValue,
-      numEntries: numEntries, entryWidth: dataWidth);
+  <pre class="language-dart"><code class="language-dart">RegisterFile(
+  super.clk,
+  super.reset,
+  super.writePorts,
+  super.readPorts, {
+  int? entryCount,
+  @Deprecated(&#39;Use entryCount instead.&#39;) int? numEntries,
+  super.name = &#39;rf&#39;,
+  super.reserveName,
+  super.reserveDefinitionName,
+  String? definitionName,
+  this.readUnderWrite = RegisterFileReadUnderWrite.readFirst,
+  dynamic resetValue,
+})  : entryCount = _resolveEntryCount(entryCount, numEntries),
+      super(
+        definitionName: definitionName ??
+            _registerFileDefinitionName(
+              writePorts.length,
+              readPorts.length,
+              _resolveEntryCount(entryCount, numEntries),
+              readUnderWrite,
+            ),
+      ) {
+  _resetValues = makeResetValues(
+    resetValue,
+    entryCount: this.entryCount,
+    entryWidth: dataWidth,
+  );
   _buildLogic();
 }</code></pre>
 </section>

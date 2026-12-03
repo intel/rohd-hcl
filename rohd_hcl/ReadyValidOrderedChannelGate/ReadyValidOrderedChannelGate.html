@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ReadyValidOrderedChannelGate.new constructor from Class ReadyValidOrderedChannelGate from the rohd_hcl library, for the Dart programming language.">
+  <title>ReadyValidOrderedChannelGate.new constructor - ReadyValidOrderedChannelGate - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidOrderedChannelGate-class.html">ReadyValidOrderedChannelGate<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidOrderedChannelGate.new constructor</li>
+  </ol>
+  <div class="self-name">ReadyValidOrderedChannelGate.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;ReadyValidOrderedChannelGate-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ReadyValidOrderedChannelGate&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ReadyValidOrderedChannelGate&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-commandValid"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">commandValid</span>, </span></li>
+<li><span class="parameter" id="param-commandChannel"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">commandChannel</span>, </span></li>
+<li><span class="parameter" id="param-upstreams"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstreams</span>, </span></li>
+<li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
+<li><span class="parameter" id="param-tokenDepth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">tokenDepth</span>, </span></li>
+<li><span class="parameter" id="param-followOnCompletion"><span class="type-annotation"><a href="../../rohd_hcl/TransactionCompletionPredicate.html">TransactionCompletionPredicate</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">followOnCompletion</span> = <span class="default-value">completesTransactionOnEveryBeat</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_ordered_channel_gate&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates an ordered follow-on channel gate.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ReadyValidOrderedChannelGate(
+    {required Logic clk,
+    required Logic reset,
+    required Logic commandValid,
+    required Logic commandChannel,
+    required List&lt;ReadyValidInterface&lt;LogicType&gt;&gt; upstreams,
+    required ReadyValidInterface&lt;LogicType&gt; downstream,
+    required this.tokenDepth,
+    TransactionCompletionPredicate&lt;LogicType&gt; followOnCompletion =
+        completesTransactionOnEveryBeat,
+    String name = &#39;ready_valid_ordered_channel_gate&#39;})
+    : channelCount = upstreams.length,
+      super(
+          definitionName: &#39;ReadyValidOrderedChannelGate_N${upstreams.length}_&#39;
+              &#39;D${tokenDepth}_&#39;
+              &#39;${upstreams.isEmpty ? &#39;empty&#39; : upstreams.first.data.name}&#39;,
+          name: name) {
+  if (channelCount &lt; 1) {
+    throw ArgumentError.value(upstreams, &#39;upstreams&#39;, &#39;Must not be empty.&#39;);
+  }
+  if (tokenDepth &lt; 1) {
+    throw ArgumentError.value(tokenDepth, &#39;tokenDepth&#39;, &#39;Must be positive.&#39;);
+  }
+  final channelWidth = max(1, channelCount.log2Ceil);
+  if (commandChannel.width &lt; channelWidth) {
+    throw ArgumentError.value(commandChannel, &#39;commandChannel&#39;,
+        &#39;Must represent every configured channel.&#39;);
+  }
+  for (var index = 0; index &lt; channelCount; index++) {
+    upstreams[index].requireProviderComposableWith(
+        ReadyValidContract.validThenReady,
+        consumerName: &#39;$name upstream $index&#39;);
+  }
+  downstream.requireConsumerComposableWith(ReadyValidContract.readyAndValid,
+      providerName: name);
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localCommandValid = addInput(&#39;commandValid&#39;, commandValid);
+  final localCommandChannel =
+      addInput(&#39;commandChannel&#39;, commandChannel, width: commandChannel.width);
+  this.upstreams = UnmodifiableListView([
+    for (var index = 0; index &lt; channelCount; index++)
+      addPairInterface(upstreams[index], PairRole.consumer,
+          uniquify: (original) =&gt; &#39;upstream_${index}_$original&#39;)
+  ]);
+  this.downstream = addPairInterface(downstream, PairRole.provider,
+      uniquify: (original) =&gt; &#39;downstream_$original&#39;);
+  addOutput(&#39;commandReady&#39;);
+  addOutput(&#39;commandAccepted&#39;);
+  addOutput(&#39;invalidCommandChannel&#39;);
+  addOutput(&#39;empty&#39;);
+  addOutput(&#39;full&#39;);
+  addOutput(&#39;headChannel&#39;, width: commandChannel.width);
+
+  final commandMatches = List.generate(
+      channelCount,
+      (index) =&gt; localCommandChannel
+          .eq(Const(index, width: localCommandChannel.width))
+          .named(&#39;${name}_command_matches_$index&#39;));
+  final commandChannelValid =
+      commandMatches.rconcat().or().named(&#39;${name}_command_channel_valid&#39;);
+  final followOnAccepted = Logic(name: &#39;${name}_follow_on_accepted&#39;);
+  final followOnComplete = followOnCompletion(this.downstream.data)
+      .named(&#39;${name}_follow_on_complete&#39;);
+  if (followOnComplete.width != 1) {
+    throw ArgumentError.value(followOnCompletion, &#39;followOnCompletion&#39;,
+        &#39;Must produce a one-bit completion predicate.&#39;);
+  }
+  final followOnCompleted = (followOnAccepted &amp; followOnComplete)
+      .named(&#39;${name}_follow_on_completed&#39;);
+  final localCommandReady = Logic(name: &#39;${name}_command_ready&#39;);
+  final localCommandAccepted = Logic(name: &#39;${name}_command_accepted&#39;);
+  final tokenFifo = Fifo(localClk, localReset,
+      writeEnable: localCommandAccepted,
+      writeData: localCommandChannel,
+      readEnable: followOnCompleted,
+      depth: tokenDepth,
+      name: &#39;${name}_token_fifo&#39;);
+  final headMatches = List.generate(
+      channelCount,
+      (index) =&gt; (~tokenFifo.empty &amp;
+              tokenFifo.readData
+                  .eq(Const(index, width: tokenFifo.readData.width)))
+          .named(&#39;${name}_head_matches_$index&#39;));
+
+  localCommandReady &lt;=
+      (~tokenFifo.full | followOnCompleted) &amp; commandChannelValid;
+  localCommandAccepted &lt;= localCommandValid &amp; localCommandReady;
+  commandReady &lt;= localCommandReady;
+  commandAccepted &lt;= localCommandAccepted;
+  invalidCommandChannel &lt;= localCommandValid &amp; ~commandChannelValid;
+  empty &lt;= tokenFifo.empty;
+  full &lt;= tokenFifo.full;
+  headChannel &lt;= tokenFifo.readData;
+
+  this.downstream.valid &lt;=
+      List.generate(channelCount,
+              (index) =&gt; headMatches[index] &amp; this.upstreams[index].valid)
+          .rconcat()
+          .or();
+  Logic selectedData = this.upstreams.last.data;
+  for (var index = channelCount - 2; index &gt;= 0; index--) {
+    selectedData =
+        mux(headMatches[index], this.upstreams[index].data, selectedData)
+            .named(&#39;${name}_selected_data_$index&#39;);
+  }
+  this.downstream.data &lt;= selectedData;
+  for (var index = 0; index &lt; channelCount; index++) {
+    this.upstreams[index].ready &lt;= headMatches[index] &amp; this.downstream.ready;
+  }
+  followOnAccepted &lt;= this.downstream.valid &amp; this.downstream.ready;
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidOrderedChannelGate-class.html">ReadyValidOrderedChannelGate<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidOrderedChannelGate.new constructor</li>
+</ol>
+
+    <h5>ReadyValidOrderedChannelGate class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

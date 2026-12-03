@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ReadResponseTracker.new constructor from Class ReadResponseTracker from the rohd_hcl library, for the Dart programming language.">
+  <title>ReadResponseTracker.new constructor - ReadResponseTracker - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/ReadResponseTracker-class.html">ReadResponseTracker<span class="signature">&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadResponseTracker.new constructor</li>
+  </ol>
+  <div class="self-name">ReadResponseTracker.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;ReadResponseTracker-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ReadResponseTracker&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ReadResponseTracker&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-requestIssued"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">requestIssued</span>, </span></li>
+<li><span class="parameter" id="param-requestMetadata"><span>required</span> <span class="type-annotation">T</span> <span class="parameter-name">requestMetadata</span>, </span></li>
+<li><span class="parameter" id="param-responseValid"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">responseValid</span>, </span></li>
+<li><span class="parameter" id="param-maximumOutstanding"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maximumOutstanding</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;read_response_tracker&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates an ordered read-response metadata tracker.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ReadResponseTracker({
+  required Logic clk,
+  required Logic reset,
+  required Logic requestIssued,
+  required T requestMetadata,
+  required Logic responseValid,
+  required this.maximumOutstanding,
+  super.name = &#39;read_response_tracker&#39;,
+}) : super(
+        definitionName: schemaQualifiedDefinitionName(
+            &#39;ReadResponseTracker_M${maximumOutstanding}_&#39;, [requestMetadata]),
+      ) {
+  if (maximumOutstanding &lt; 1) {
+    throw ArgumentError.value(
+      maximumOutstanding,
+      &#39;maximumOutstanding&#39;,
+      &#39;Must be positive.&#39;,
+    );
+  }
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localRequestIssued = addInput(&#39;requestIssued&#39;, requestIssued);
+  final localRequestMetadata =
+      addTypedInput&lt;T&gt;(&#39;requestMetadata&#39;, requestMetadata);
+  final localResponseValid = addInput(&#39;responseValid&#39;, responseValid);
+  final countWidth = max(1, (maximumOutstanding + 1).log2Ceil);
+  final pointerWidth = max(1, maximumOutstanding.log2Ceil);
+  final outstandingRegister =
+      Logic(name: &#39;${name}_outstanding&#39;, width: countWidth);
+  final readPointer =
+      Logic(name: &#39;${name}_read_pointer&#39;, width: pointerWidth);
+  final writePointer =
+      Logic(name: &#39;${name}_write_pointer&#39;, width: pointerWidth);
+  final metadata = List.generate(
+    maximumOutstanding,
+    (index) =&gt;
+        localRequestMetadata.cloneTyped(name: &#39;${name}_metadata_$index&#39;),
+    growable: false,
+  );
+  final hasOutstanding = outstandingRegister.neq(0);
+  final responseRetiresRequest = localResponseValid &amp; hasOutstanding;
+  final full = outstandingRegister.eq(maximumOutstanding);
+  final requestTracked =
+      localRequestIssued &amp; (~full | responseRetiresRequest);
+
+  var selectedMetadata = localRequestMetadata.cloneTyped(
+      name: &#39;${name}_metadata_default&#39;)
+    ..gets(Const(0, width: requestMetadata.width));
+  for (var index = maximumOutstanding - 1; index &gt;= 0; index--) {
+    selectedMetadata = mux&lt;T&gt;(
+      readPointer.eq(index),
+      metadata[index],
+      selectedMetadata,
+      outputGenerator: localRequestMetadata.cloneTyped,
+    );
+  }
+  addOutput(&#39;trackedResponseValid&#39;) &lt;=
+      localResponseValid &amp; hasOutstanding &amp; ~localReset;
+  responseMetadata =
+      addTypedPayloadOutput(this, &#39;responseMetadata&#39;, localRequestMetadata);
+  responseMetadata &lt;= selectedMetadata;
+  addOutput(&#39;outstanding&#39;, width: countWidth) &lt;= outstandingRegister;
+  addOutput(&#39;unexpectedResponse&#39;) &lt;=
+      localResponseValid &amp; ~hasOutstanding &amp; ~localReset;
+  addOutput(&#39;overflowRequest&#39;) &lt;=
+      localRequestIssued &amp; full &amp; ~responseRetiresRequest;
+
+  final lastIndex = Const(maximumOutstanding - 1, width: pointerWidth);
+  final nextReadPointer = mux(
+    readPointer.eq(lastIndex),
+    Const(0, width: pointerWidth),
+    readPointer + 1,
+  );
+  final nextWritePointer = mux(
+    writePointer.eq(lastIndex),
+    Const(0, width: pointerWidth),
+    writePointer + 1,
+  );
+  Sequential(localClk, reset: localReset, resetValues: {
+    outstandingRegister: 0,
+    readPointer: 0,
+    writePointer: 0,
+    for (final entry in metadata) entry: 0,
+  }, [
+    If(requestTracked, then: [
+      for (var index = 0; index &lt; maximumOutstanding; index++)
+        If(writePointer.eq(index), then: [
+          metadata[index] &lt; localRequestMetadata,
+        ]),
+      writePointer &lt; nextWritePointer,
+    ]),
+    If(responseRetiresRequest, then: [readPointer &lt; nextReadPointer]),
+    If(requestTracked &amp; ~responseRetiresRequest, then: [
+      outstandingRegister &lt; outstandingRegister + 1,
+    ]),
+    If(~requestTracked &amp; responseRetiresRequest, then: [
+      outstandingRegister &lt; outstandingRegister - 1,
+    ]),
+  ]);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/ReadResponseTracker-class.html">ReadResponseTracker<span class="signature">&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadResponseTracker.new constructor</li>
+</ol>
+
+    <h5>ReadResponseTracker class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

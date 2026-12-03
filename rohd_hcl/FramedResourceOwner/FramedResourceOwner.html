@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the FramedResourceOwner.new constructor from Class FramedResourceOwner from the rohd_hcl library, for the Dart programming language.">
+  <title>FramedResourceOwner.new constructor - FramedResourceOwner - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/FramedResourceOwner-class.html">FramedResourceOwner<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">FramedResourceOwner.new constructor</li>
+  </ol>
+  <div class="self-name">FramedResourceOwner.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;FramedResourceOwner-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">FramedResourceOwner&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">FramedResourceOwner&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-beatValid"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">beatValid</span>, </span></li>
+<li><span class="parameter" id="param-beat"><span>required</span> <span class="type-annotation">LogicType</span> <span class="parameter-name">beat</span>, </span></li>
+<li><span class="parameter" id="param-transfer"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">transfer</span>, </span></li>
+<li><span class="parameter" id="param-allocate"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">allocate</span>, </span></li>
+<li><span class="parameter" id="param-allocatedResource"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">allocatedResource</span>, </span></li>
+<li><span class="parameter" id="param-takeRelease"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">takeRelease</span>, </span></li>
+<li><span class="parameter" id="param-resourceCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">resourceCount</span>, </span></li>
+<li><span class="parameter" id="param-isFirst"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/TransactionStartPredicate.html">TransactionStartPredicate</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">isFirst</span>, </span></li>
+<li><span class="parameter" id="param-isFinal"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/TransactionCompletionPredicate.html">TransactionCompletionPredicate</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">isFinal</span>, </span></li>
+<li><span class="parameter" id="param-cancel"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">cancel</span>, </span></li>
+<li><span class="parameter" id="param-completion"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">completion</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;framed_resource_owner&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a resource owner driven by <code>transfer</code>, <code>allocate</code>, and
+<code>takeRelease</code> actions.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">FramedResourceOwner({
+  required Logic clk,
+  required Logic reset,
+  required Logic beatValid,
+  required LogicType beat,
+  required Logic transfer,
+  required Logic allocate,
+  required Logic allocatedResource,
+  required Logic takeRelease,
+  required this.resourceCount,
+  required TransactionStartPredicate&lt;LogicType&gt; isFirst,
+  required TransactionCompletionPredicate&lt;LogicType&gt; isFinal,
+  Logic? cancel,
+  Logic? completion,
+  super.name = &#39;framed_resource_owner&#39;,
+})  : resourceWidth = max(1, resourceCount.log2Ceil),
+      super(
+        definitionName: &#39;FramedResourceOwner_R${resourceCount}_&#39;
+            &#39;${cancel == null ? &#39;NoCancel&#39; : &#39;Cancel&#39;}_&#39;
+            &#39;${completion == null ? &#39;Immediate&#39; : &#39;Deferred&#39;}_&#39;
+            &#39;${payloadShapesIdentity([beat])}&#39;,
+      ) {
+  if (resourceCount &lt; 1) {
+    throw ArgumentError.value(
+        resourceCount, &#39;resourceCount&#39;, &#39;Must be positive.&#39;);
+  }
+  if (allocatedResource.width != resourceWidth) {
+    throw ArgumentError(
+        &#39;allocatedResource must be $resourceWidth bits wide.&#39;);
+  }
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localCancel = cancel == null ? Const(0) : addInput(&#39;cancel&#39;, cancel);
+  final deferredCompletion = completion != null;
+  final localCompletion =
+      completion == null ? Const(0) : addInput(&#39;completion&#39;, completion);
+  final localBeatValid = addInput(&#39;beatValid&#39;, beatValid);
+  final localBeat = addTypedInput(&#39;beat&#39;, beat);
+  final localTransfer = addInput(&#39;transfer&#39;, transfer);
+  final localAllocate = addInput(&#39;allocate&#39;, allocate);
+  final localResource =
+      addInput(&#39;allocatedResource&#39;, allocatedResource, width: resourceWidth);
+  final localTakeRelease = addInput(&#39;takeRelease&#39;, takeRelease);
+  addOutput(&#39;canTransfer&#39;);
+  addOutput(&#39;transferValid&#39;);
+  addOutput(&#39;canAllocate&#39;);
+  addOutput(&#39;releaseValid&#39;);
+  addOutput(&#39;releaseResource&#39;, width: resourceWidth);
+  addOutput(&#39;resource&#39;, width: resourceWidth);
+  addOutput(&#39;ownershipActive&#39;);
+  addOutput(&#39;acquireAccepted&#39;);
+  addOutput(&#39;finalAccepted&#39;);
+  addOutput(&#39;releaseAccepted&#39;);
+  addOutput(&#39;cancelled&#39;);
+  addOutput(&#39;bodyWithoutOwnership&#39;);
+  addOutput(&#39;nestedFirst&#39;);
+
+  &#47;&#47; State encoding: 0 idle, 1 forwarding, 2 draining, 3 releasing.
+  final state = Logic(name: &#39;${name}_state&#39;, width: 2);
+  final retainedResource =
+      Logic(name: &#39;${name}_retained_resource&#39;, width: resourceWidth);
+  final idle = state.eq(0).named(&#39;${name}_idle&#39;);
+  final forwarding = state.eq(1).named(&#39;${name}_forwarding&#39;);
+  final draining = state.eq(2).named(&#39;${name}_draining&#39;);
+  final releasing = state.eq(3).named(&#39;${name}_releasing&#39;);
+  final first = isFirst(localBeat).named(&#39;${name}_first&#39;);
+  final finalBeat = isFinal(localBeat).named(&#39;${name}_final&#39;);
+  if (first.width != 1 || finalBeat.width != 1) {
+    throw ArgumentError(&#39;Framing predicates must return one-bit logic.&#39;);
+  }
+
+  final idleMayForward =
+      (idle &amp; first &amp; localAllocate).named(&#39;${name}_idle_may_forward&#39;);
+  final ownedMayForward =
+      (forwarding &amp; ~first).named(&#39;${name}_owned_may_forward&#39;);
+  final mayForward = ((idleMayForward | ownedMayForward) &amp; ~localCancel)
+      .named(&#39;${name}_may_forward&#39;);
+  canTransfer &lt;= mayForward;
+  transferValid &lt;= localBeatValid &amp; mayForward;
+  canAllocate &lt;= idle &amp; first &amp; localBeatValid &amp; ~localCancel;
+  releaseValid &lt;= releasing;
+  releaseResource &lt;= retainedResource;
+
+  final transferTaken =
+      (localTransfer &amp; transferValid).named(&#39;${name}_transfer_taken&#39;);
+  final releaseTaken =
+      (localTakeRelease &amp; releaseValid).named(&#39;${name}_release_taken&#39;);
+  acquireAccepted &lt;= localAllocate &amp; canAllocate &amp; transferTaken;
+  finalAccepted &lt;= transferTaken &amp; finalBeat;
+  releaseAccepted &lt;= releaseTaken;
+  cancelled &lt;= localCancel &amp; (forwarding | draining);
+  ownershipActive &lt;= forwarding | draining | releasing;
+  resource &lt;= mux(idle, localResource, retainedResource);
+  bodyWithoutOwnership &lt;= localBeatValid &amp; idle &amp; ~first;
+  nestedFirst &lt;= localBeatValid &amp; forwarding &amp; first;
+
+  Logic encoded(int value) =&gt; Logic.from(Const(value, width: 2));
+  final afterFinal = deferredCompletion
+      ? mux(localCompletion, encoded(3), encoded(2))
+      : encoded(3);
+  Sequential(localClk, reset: localReset, resetValues: {
+    state: 0,
+    retainedResource: 0,
+  }, [
+    If(localCancel &amp; (forwarding | draining), then: [
+      state &lt; 3,
+    ], orElse: [
+      If(idle &amp; transferTaken, then: [
+        retainedResource &lt; localResource,
+        state &lt; mux(finalBeat, afterFinal, encoded(1)),
+      ]),
+      If(forwarding &amp; transferTaken &amp; finalBeat, then: [
+        state &lt; afterFinal,
+      ]),
+      If(draining &amp; localCompletion, then: [
+        state &lt; 3,
+      ]),
+    ]),
+    If(releasing &amp; releaseTaken, then: [
+      state &lt; 0,
+    ]),
+  ]);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/FramedResourceOwner-class.html">FramedResourceOwner<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">FramedResourceOwner.new constructor</li>
+</ol>
+
+    <h5>FramedResourceOwner class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

@@ -107,7 +107,9 @@ void loadSymbolicState(
     nextWrites.add(write);
   }
   for (final entry in entries.entries) {
-    nextMemory[entry.key] = normalizeStoredValue(entry.value);
+    nextMemory[entry.key] = preserveHighImpedance
+        ? entry.value
+        : normalizeStoredValue(entry.value);
   }
   _memory
     ..clear()

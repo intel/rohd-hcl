@@ -26,7 +26,7 @@
   <ol class="breadcrumbs gt-separated dark hidden-xs">
     <li><a href="../index.html">rohd_hcl</a></li>
     <li><a href="../rohd_hcl/">rohd_hcl.dart</a></li>
-    <li class="self-crumb">ParallelAssociativeMemory class</li>
+    <li class="self-crumb"><span class="deprecated">ParallelAssociativeMemory</span> class</li>
   </ol>
   <div class="self-name">ParallelAssociativeMemory</div>
   <form class="search navbar-right" role="search">
@@ -54,10 +54,10 @@
 
     
 <section class="desc markdown">
-  <p>A synthesizable associative memory using parallel flop storage and matching.</p>
-<p>Every lookup compares all valid entries in parallel. Updates commit on the
-sampling edge and combinational lookups immediately observe the new state.
-This architecture is intended for small, highly ported structures.</p>
+  <p>Compatibility parallel-flop associative memory with packed key storage.</p>
+<p>Import <code>package:rohd_hcl/memory/associative/parallel_associative_memory.dart</code>
+for the generic memory, which preserves declared key types in storage,
+matching, and side reads.</p>
 </section>
 
 
@@ -69,20 +69,13 @@ This architecture is intended for small, highly ported structures.</p>
     <ul class="gt-separated dark clazz-relationships">
       <li><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></li>
         <li><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a></li>
-        <li><a href="../rohd_hcl/AssociativeMemory-class.html">AssociativeMemory</a></li>
+        <li><a href="../rohd_hcl/AssociativeMemory-class.html">AssociativeMemory</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></li>
+        <li><a href="../memories/ParallelAssociativeMemoryImplementation-class.html">ParallelAssociativeMemoryImplementation</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></li>
       <li>ParallelAssociativeMemory</li>
     </ul>
   </dd>
 
         
-  <dt>Implemented types</dt>
-  <dd>
-    <ul class="comma-separated clazz-relationships">
-        <li><a href="../rohd_hcl/AssociativeIndexedSideReadProvider-class.html">AssociativeIndexedSideReadProvider</a></li>
-        <li><a href="../rohd_hcl/AssociativeMultiIndexedSideReadProvider-class.html">AssociativeMultiIndexedSideReadProvider</a></li>
-        <li><a href="../rohd_hcl/AssociativeValidityMaskProvider-class.html">AssociativeValidityMaskProvider</a></li>
-    </ul>
-  </dd>
         
 
 
@@ -90,8 +83,15 @@ This architecture is intended for small, highly ported structures.</p>
   <dt>Available extensions</dt>
   <dd><ul class="comma-separated clazz-relationships">
       <li><a href="../rohd_hcl/RohdHclModuleInterfacePorts.html">RohdHclModuleInterfacePorts</a></li>
+      <li><a href="../rohd_hcl/RohdModuleCompatibility.html">RohdModuleCompatibility</a></li>
   </ul></dd>
         
+  <dt>Annotations</dt>
+  <dd>
+    <ul class="annotation-list clazz-relationships">
+        <li>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&quot;Use import &#39;package:rohd_hcl&#47;rohd_hcl.dart&#39; hide &quot; &#39;ParallelAssociativeMemory; and import &#39; &quot;&#39;package:rohd_hcl&#47;memory&#47;associative&#47;parallel_associative_memory.dart&#39;;&quot;)</li>
+    </ul>
+  </dd>
 
 
       </dl>
@@ -102,16 +102,17 @@ This architecture is intended for small, highly ported structures.</p>
     <h2>Constructors</h2>
     <dl class="constructor-summary-list">
         <dt id="ParallelAssociativeMemory.new" class="callable">
-          <span class="name"><a href="../rohd_hcl/ParallelAssociativeMemory/ParallelAssociativeMemory.html">ParallelAssociativeMemory</a></span><span class="signature">({<span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-updates"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/AssociativeUpdatePortInterface-class.html">AssociativeUpdatePortInterface</a></span>&gt;</span></span> <span class="parameter-name">updates</span>, </span><span class="parameter" id="param-lookups"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/AssociativeLookupPortInterface-class.html">AssociativeLookupPortInterface</a></span>&gt;</span></span> <span class="parameter-name">lookups</span>, </span><span class="parameter" id="param-entryCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">entryCount</span>, </span><span class="parameter" id="param-contract"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryContract-class.html">AssociativeMemoryContract</a></span> <span class="parameter-name">contract</span>, </span><span class="parameter" id="param-enableValidTracking"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">enableValidTracking</span> = <span class="default-value">false</span>, </span><span class="parameter" id="param-sideReadRequest"><span class="type-annotation"><a href="../rohd_hcl/AssociativeIndexedSideReadRequest-class.html">AssociativeIndexedSideReadRequest</a>?</span> <span class="parameter-name">sideReadRequest</span>, </span><span class="parameter" id="param-sideReadRequests"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/AssociativeIndexedSideReadRequest-class.html">AssociativeIndexedSideReadRequest</a></span>&gt;</span>?</span> <span class="parameter-name">sideReadRequests</span>, </span><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;parallel_associative_memory&#39;</span></span>})</span>
+          <span class="name"><a class="deprecated" href="../rohd_hcl/ParallelAssociativeMemory/ParallelAssociativeMemory.html">ParallelAssociativeMemory</a></span><span class="signature">({<span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-entryCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">entryCount</span>, </span><span class="parameter" id="param-contract"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryContract-class.html">AssociativeMemoryContract</a></span> <span class="parameter-name">contract</span>, </span><span class="parameter" id="param-updatePorts"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/AssociativeUpdatePortInterface-class.html">AssociativeUpdatePortInterface</a></span>&gt;</span>?</span> <span class="parameter-name">updatePorts</span>, </span><span class="parameter" id="param-lookupPorts"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/AssociativeLookupPortInterface-class.html">AssociativeLookupPortInterface</a></span>&gt;</span>?</span> <span class="parameter-name">lookupPorts</span>, </span><span class="parameter" id="param-updates"><span>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use updatePorts instead.&#39;)</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/AssociativeUpdatePortInterface-class.html">AssociativeUpdatePortInterface</a></span>&gt;</span>?</span> <span class="parameter-name">updates</span>, </span><span class="parameter" id="param-lookups"><span>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use lookupPorts instead.&#39;)</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/AssociativeLookupPortInterface-class.html">AssociativeLookupPortInterface</a></span>&gt;</span>?</span> <span class="parameter-name">lookups</span>, </span><span class="parameter" id="param-enableValidTracking"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">enableValidTracking</span> = <span class="default-value">false</span>, </span><span class="parameter" id="param-sideReadRequest"><span class="type-annotation"><a href="../rohd_hcl/AssociativeIndexedSideReadRequest-class.html">AssociativeIndexedSideReadRequest</a>?</span> <span class="parameter-name">sideReadRequest</span>, </span><span class="parameter" id="param-sideReadRequests"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/AssociativeIndexedSideReadRequest-class.html">AssociativeIndexedSideReadRequest</a></span>&gt;</span>?</span> <span class="parameter-name">sideReadRequests</span>, </span><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;parallel_associative_memory&#39;</span></span>})</span>
         </dt>
         <dd>
-          Creates a parallel-flop associative memory.
+          <code>updates</code> and <code>lookups</code> are deprecated former names of <code>updatePorts</code>
+and <code>lookupPorts</code>.
         </dd>
     </dl>
   </section>
     
   <section
-      class="summary offset-anchor"
+      class="summary offset-anchor inherited"
       id="instance-properties">
     <h2>Properties</h2>
     <dl class="properties">
@@ -152,27 +153,27 @@ generated code.
 
 </dd>
 
-        <dt id="empty" class="property">
-  <span class="name"><a href="../rohd_hcl/ParallelAssociativeMemory/empty.html">empty</a></span>
+        <dt id="empty" class="property inherited">
+  <span class="name"><a href="../memories/ParallelAssociativeMemoryImplementation/empty.html">empty</a></span>
   <span class="signature">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span>
   
 
 </dt>
-<dd>
-  Whether no entries are valid, when <a href="../rohd_hcl/ParallelAssociativeMemory/enableValidTracking.html">enableValidTracking</a> is true.
-  <div class="features"><span class="feature">no setter</span></div>
+<dd class="inherited">
+  Whether no entries are valid, when <a href="../memories/ParallelAssociativeMemoryImplementation/enableValidTracking.html">enableValidTracking</a> is true.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
 
 </dd>
 
-        <dt id="enableValidTracking" class="property">
-  <span class="name"><a href="../rohd_hcl/ParallelAssociativeMemory/enableValidTracking.html">enableValidTracking</a></span>
+        <dt id="enableValidTracking" class="property inherited">
+  <span class="name"><a href="../memories/ParallelAssociativeMemoryImplementation/enableValidTracking.html">enableValidTracking</a></span>
   <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
   
 
 </dt>
-<dd>
+<dd class="inherited">
   Whether validity count, full, and empty outputs are generated.
-  <div class="features"><span class="feature">final</span></div>
+  <div class="features"><span class="feature">final</span><span class="feature">inherited</span></div>
 
 </dd>
 
@@ -188,15 +189,15 @@ generated code.
 
 </dd>
 
-        <dt id="full" class="property">
-  <span class="name"><a href="../rohd_hcl/ParallelAssociativeMemory/full.html">full</a></span>
+        <dt id="full" class="property inherited">
+  <span class="name"><a href="../memories/ParallelAssociativeMemoryImplementation/full.html">full</a></span>
   <span class="signature">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span>
   
 
 </dt>
-<dd>
-  Whether every entry is valid, when <a href="../rohd_hcl/ParallelAssociativeMemory/enableValidTracking.html">enableValidTracking</a> is true.
-  <div class="features"><span class="feature">no setter</span></div>
+<dd class="inherited">
+  Whether every entry is valid, when <a href="../memories/ParallelAssociativeMemoryImplementation/enableValidTracking.html">enableValidTracking</a> is true.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
 
 </dd>
 
@@ -286,6 +287,18 @@ signals.
   An <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a> of all <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>s contained within this <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a> which are
 <em>not</em> an input or output port of this <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a>.
   <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="keySchema" class="property inherited">
+  <span class="name"><a href="../rohd_hcl/AssociativeMemory/keySchema.html">keySchema</a></span>
+  <span class="signature">&#8596; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  The internal key of the first port declaring <code>KeyType</code>.
+  <div class="features"><span class="feature">late</span><span class="feature">final</span><span class="feature">inherited</span></div>
 
 </dd>
 
@@ -448,27 +461,27 @@ or else it will fail.
 
 </dd>
 
-        <dt id="sideReadResponse" class="property">
-  <span class="name"><a href="../rohd_hcl/ParallelAssociativeMemory/sideReadResponse.html">sideReadResponse</a></span>
+        <dt id="sideReadResponse" class="property inherited">
+  <span class="name"><a href="../memories/ParallelAssociativeMemoryImplementation/sideReadResponse.html">sideReadResponse</a></span>
   <span class="signature">&#8594; <a class="deprecated" href="../rohd_hcl/AssociativeIndexedSideReadResponse-class.html">AssociativeIndexedSideReadResponse</a>?</span>
   
 
 </dt>
-<dd>
+<dd class="inherited">
   Response to the supplied side-read request, or null when not enabled.
-  <div class="features"><span class="feature">no setter</span><span class="feature">override</span></div>
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
 
 </dd>
 
-        <dt id="sideReadResponses" class="property">
-  <span class="name"><a href="../rohd_hcl/ParallelAssociativeMemory/sideReadResponses.html">sideReadResponses</a></span>
+        <dt id="sideReadResponses" class="property inherited">
+  <span class="name"><a href="../memories/ParallelAssociativeMemoryImplementation/sideReadResponses.html">sideReadResponses</a></span>
   <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a class="deprecated" href="../rohd_hcl/AssociativeIndexedSideReadResponse-class.html">AssociativeIndexedSideReadResponse</a></span>&gt;</span></span>
   
 
 </dt>
-<dd>
+<dd class="inherited">
   Responses corresponding to the indexed side-read requests, in order.
-  <div class="features"><span class="feature">final</span></div>
+  <div class="features"><span class="feature">final</span><span class="feature">inherited</span></div>
 
 </dd>
 
@@ -534,27 +547,27 @@ unique name within its scope.
 
 </dd>
 
-        <dt id="validCount" class="property">
-  <span class="name"><a href="../rohd_hcl/ParallelAssociativeMemory/validCount.html">validCount</a></span>
+        <dt id="validCount" class="property inherited">
+  <span class="name"><a href="../memories/ParallelAssociativeMemoryImplementation/validCount.html">validCount</a></span>
   <span class="signature">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span>
   
 
 </dt>
-<dd>
-  Number of currently valid entries, when <a href="../rohd_hcl/ParallelAssociativeMemory/enableValidTracking.html">enableValidTracking</a> is true.
-  <div class="features"><span class="feature">no setter</span></div>
+<dd class="inherited">
+  Number of currently valid entries, when <a href="../memories/ParallelAssociativeMemoryImplementation/enableValidTracking.html">enableValidTracking</a> is true.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
 
 </dd>
 
-        <dt id="validMask" class="property">
-  <span class="name"><a href="../rohd_hcl/ParallelAssociativeMemory/validMask.html">validMask</a></span>
+        <dt id="validMask" class="property inherited">
+  <span class="name"><a href="../memories/ParallelAssociativeMemoryImplementation/validMask.html">validMask</a></span>
   <span class="signature">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span>
   
 
 </dt>
-<dd>
+<dd class="inherited">
   Stored entry validity, one bit per entry, when tracking is enabled.
-  <div class="features"><span class="feature">no setter</span><span class="feature">override</span></div>
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
 
 </dd>
 
@@ -563,7 +576,7 @@ unique name within its scope.
 
     
   <section
-      class="summary offset-anchor"
+      class="summary offset-anchor inherited"
       id="instance-methods">
     <h2>Methods</h2>
     <dl class="callables">
@@ -906,6 +919,23 @@ properly update the <code>name</code> of the generated <code>LogicType</code> as
 
 </dd>
 
+        <dt id="dumpSystemVerilog" class="callable">
+  <span class="name"><a href="../rohd_hcl/RohdModuleCompatibility/dumpSystemVerilog.html">dumpSystemVerilog</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a>,
+        provided by the <a href="../rohd_hcl/RohdModuleCompatibility.html">RohdModuleCompatibility</a> extension</span>
+      </p>
+  Generates in-memory SystemVerilog for this module.
+  
+
+</dd>
+
         <dt id="dumpSystemVerilog" class="callable inherited">
   <span class="name"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module/dumpSystemVerilog.html">dumpSystemVerilog</a></span><span class="signature">(<wbr>{<span class="parameter" id="dumpSystemVerilog-param-configuration"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/SystemVerilogSynthesizerConfiguration-class.html">SystemVerilogSynthesizerConfiguration</a></span> <span class="parameter-name">configuration</span> = <span class="default-value">const SystemVerilogSynthesizerConfiguration()</span></span>})
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
@@ -919,6 +949,23 @@ properly update the <code>name</code> of the generated <code>LogicType</code> as
 
 </dd>
 
+        <dt id="dumpWaves" class="callable">
+  <span class="name"><a href="../rohd_hcl/RohdModuleCompatibility/dumpWaves.html">dumpWaves</a></span><span class="signature">(<wbr>{<span class="parameter" id="dumpWaves-param-outputPath"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">outputPath</span> = <span class="default-value">&#39;waves.vcd&#39;</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/WaveformService-class.html">WaveformService</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a>,
+        provided by the <a href="../rohd_hcl/RohdModuleCompatibility.html">RohdModuleCompatibility</a> extension</span>
+      </p>
+  Attaches VCD waveform dumping to this module.
+  
+
+</dd>
+
         <dt id="dumpWaves" class="callable inherited">
   <span class="name"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module/dumpWaves.html">dumpWaves</a></span><span class="signature">(<wbr>{<span class="parameter" id="dumpWaves-param-outputPath"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">outputPath</span> = <span class="default-value">&#39;waves.vcd&#39;</span></span>})
     <span class="returntype parameter">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/WaveformService-class.html">WaveformService</a></span>
@@ -929,6 +976,23 @@ properly update the <code>name</code> of the generated <code>LogicType</code> as
 <dd class="inherited">
   Attaches waveform dumping for this <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a> to a VCD at <code>outputPath</code>.
   <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="generateNetlist" class="callable">
+  <span class="name"><a href="../rohd_hcl/RohdModuleCompatibility/generateNetlist.html">generateNetlist</a></span><span class="signature">(<wbr>{<span class="parameter" id="generateNetlist-param-configuration"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/NetlistSynthesizerConfiguration-class.html">NetlistSynthesizerConfiguration</a></span> <span class="parameter-name">configuration</span> = <span class="default-value">const NetlistSynthesizerConfiguration()</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a>,
+        provided by the <a href="../rohd_hcl/RohdModuleCompatibility.html">RohdModuleCompatibility</a> extension</span>
+      </p>
+  Generates the complete netlist JSON for this module.
+  
 
 </dd>
 
@@ -1215,7 +1279,7 @@ named <code>name</code>.
 <ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
     <li><a href="../index.html">rohd_hcl</a></li>
     <li><a href="../rohd_hcl/">rohd_hcl</a></li>
-    <li class="self-crumb">ParallelAssociativeMemory class</li>
+    <li class="self-crumb"><span class="deprecated">ParallelAssociativeMemory</span> class</li>
 </ol>
 
     <h5>rohd_hcl library</h5>

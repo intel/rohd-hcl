@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the generateParallelAssociativeMemoryModelVerilog function from the rohd_hcl library, for the Dart programming language.">
+  <title>generateParallelAssociativeMemoryModelVerilog function - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">rohd_hcl</a></li>
+    <li><a href="../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li class="self-crumb">generateParallelAssociativeMemoryModelVerilog function</li>
+  </ol>
+  <div class="self-name">generateParallelAssociativeMemoryModelVerilog</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;rohd_hcl-library-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-function">generateParallelAssociativeMemoryModelVerilog</span> function 
+ 
+</h1></div>
+
+    <section class="multi-line-signature">
+        
+<span class="returntype"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+<span class="name ">generateParallelAssociativeMemoryModelVerilog</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="generateParallelAssociativeMemoryModelVerilog-param-description"><span class="type-annotation"><a href="../rohd_hcl/ParallelAssociativeMemoryModelDescription-class.html">ParallelAssociativeMemoryModelDescription</a></span> <span class="parameter-name">description</span>, </span></li>
+<li><span class="parameter" id="generateParallelAssociativeMemoryModelVerilog-param-moduleName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">moduleName</span></span></li>
+</ol>)
+
+        
+
+    </section>
+    
+<section class="desc markdown">
+  <p>Generates a simulation-only implementation of the parallel CAM contract.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">String generateParallelAssociativeMemoryModelVerilog(
+    ParallelAssociativeMemoryModelDescription description, String moduleName) {
+  if (!Sanitizer.isSanitary(moduleName)) {
+    throw ArgumentError.value(moduleName, &#39;moduleName&#39;, &#39;Invalid identifier.&#39;);
+  }
+  final d = description;
+  final selectWidth = max(1, (d.entryCount - 1).bitLength);
+  final countWidth = d.entryCount.bitLength;
+  String declaration(String direction, MapEntry&lt;String, int&gt; port) =&gt;
+      &#39;$direction logic [${port.value - 1}:0] ${port.key}&#39;;
+  final ports = [
+    for (final port in d.inputPorts.entries) declaration(&#39;input&#39;, port),
+    for (final port in d.outputPorts.entries) declaration(&#39;output&#39;, port),
+  ];
+  final source = StringBuffer(&#39;&#39;&#39;
+module $moduleName (
+  ${ports.join(&#39;,\n  &#39;)}
+);
+  logic [${d.keyWidth - 1}:0] keys [0:${d.entryCount - 1}];
+  logic valid [0:${d.entryCount - 1}];
+  logic old_clock;
+  logic reset_seen = 1&#39;b0;
+  initial old_clock=clk;
+  function automatic [${d.keyWidth - 1}:0] normalize_key(input [${d.keyWidth - 1}:0] value);
+    for (integer b=0;b&lt;${d.keyWidth};b=b+1)
+      normalize_key[b] = value[b] === 1&#39;bz ? 1&#39;bx : value[b];
+  endfunction
+  function automatic normalize_bit(input logic value);
+    normalize_bit = value === 1&#39;bz ? 1&#39;bx : value;
+  endfunction
+
+  always @(clk) begin : update_state
+    logic [${d.keyWidth - 1}:0] next_key;
+    logic next_valid, selected;
+    if (\$isunknown(old_clock) || \$isunknown(clk)) begin
+      for (integer i=0;i&lt;${d.entryCount};i=i+1) begin
+        keys[i]=&#39;x; valid[i]=1&#39;bx;
+      end
+    end else if (old_clock == 1&#39;b0 &amp;&amp; clk == 1&#39;b1) begin
+      if (reset === 1&#39;b1) begin
+        reset_seen=1&#39;b1;
+        for (integer i=0;i&lt;${d.entryCount};i=i+1) begin
+          keys[i]=&#39;0; valid[i]=1&#39;b0;
+        end
+      end else if (reset !== 1&#39;b0) begin
+        for (integer i=0;i&lt;${d.entryCount};i=i+1) begin
+          keys[i]=&#39;x; valid[i]=1&#39;bx;
+        end
+      end else begin
+        for (integer i=0;i&lt;${d.entryCount};i=i+1) begin
+          next_key=keys[i]; next_valid=valid[i];
+&#39;&#39;&#39;);
+  final order = d.collision == AssociativeUpdateCollisionPolicy.lowestPortWins
+      ? List.generate(d.updateCount, (i) =&gt; d.updateCount - i - 1)
+      : List.generate(d.updateCount, (i) =&gt; i);
+  for (final port in order) {
+    source.writeln(&#39;&#39;&#39;
+          selected=update_en_$port &amp; (update_index_$port == ${d.indexWidth}&#39;(i));
+          if (selected === 1&#39;b1) begin
+            next_key=normalize_key(update_key_$port);
+            next_valid=normalize_bit(update_entryValid_$port);
+          end else if (selected !== 1&#39;b0) begin
+            next_key=&#39;x; next_valid=1&#39;bx;
+          end
+&#39;&#39;&#39;);
+  }
+  source.writeln(&#39;&#39;&#39;
+          keys[i]=next_key; valid[i]=next_valid;
+        end
+      end
+    end
+    old_clock=clk;
+  end
+&#39;&#39;&#39;);
+  if (d.trackValidity) {
+    source.writeln(&#39;&#39;&#39;
+  always @* begin
+    valid_count=&#39;0;
+    for (integer i=0;i&lt;${d.entryCount};i=i+1) begin
+      valid_mask[i]=valid[i];
+      valid_count=valid_count + {{${countWidth - 1}{1&#39;b0}},valid[i]};
+    end
+    full=&amp;valid_mask;
+    empty=~|valid_mask;
+  end
+&#39;&#39;&#39;);
+  }
+  for (var port = 0; port &lt; d.matchVectors.length; port++) {
+    final comparison =
+        d.selection == AssociativeMatchSelection.lowestIndex ? &#39;&lt;&#39; : &#39;&gt;&#39;;
+    source.writeln(&#39;&#39;&#39;
+  always @* begin : lookup_$port
+    logic [${d.entryCount - 1}:0] match_bits;
+    logic [${selectWidth - 1}:0] chosen, candidate;
+    logic found, matched;
+    match_bits=&#39;0; chosen=&#39;0; found=1&#39;b0;
+    for (integer i=0;i&lt;${d.entryCount};i=i+1) begin
+      candidate=$selectWidth&#39;(i);
+      matched=valid[i] &amp; (lookup_key_$port == keys[i]);
+      match_bits[i]=matched;
+      chosen=(matched &amp; (~found | (candidate $comparison chosen))) ? candidate : chosen;
+      found=found | matched;
+    end
+    lookup_hit_$port=lookup_en_$port &amp; found;
+    lookup_index_$port=lookup_hit_$port ? ${d.indexWidth}&#39;(chosen) : &#39;0;
+    ${d.matchVectors[port] ? &quot;lookup_matchVector_$port=lookup_en_$port ? match_bits : &#39;0;&quot; : &#39;&#39;}
+  end
+&#39;&#39;&#39;);
+  }
+  for (var port = 0; port &lt; d.sideReadCount; port++) {
+    final suffix = port == 0 ? &#39;&#39; : &#39;_$port&#39;;
+    source.writeln(&#39;&#39;&#39;
+  always @* begin
+    if (\$isunknown(side_read_index$suffix)) begin
+      side_read_key$suffix=&#39;x; side_read_valid$suffix=1&#39;bx;
+    end else if (side_read_index$suffix &gt;= ${d.indexWidth + 1}&#39;(${d.entryCount})) begin
+      side_read_key$suffix=&#39;0; side_read_valid$suffix=1&#39;b0;
+    end else begin
+      side_read_key$suffix=keys[side_read_index$suffix];
+      side_read_valid$suffix=valid[side_read_index$suffix];
+    end
+  end
+&#39;&#39;&#39;);
+  }
+  source.writeln(&#39;&#39;&#39;
+  logic [${d.keyWidth - 1}:0] loaded_keys [0:${d.entryCount - 1}];
+  logic loaded_valid [0:${d.entryCount - 1}];
+  task automatic write_storage(input integer fd);
+    begin
+      \$fwrite(fd,&quot;RHCL_ASSOC_STORAGE_V1 ${d.keyWidth} ${d.entryCount}\\n&quot;);
+      for (integer i=0;i&lt;${d.entryCount};i=i+1)
+        \$fwrite(fd,&quot;%b %b\\n&quot;,valid[i],keys[i]);
+    end
+  endtask
+
+  task automatic read_storage(input integer fd);
+    integer status;
+    string magic, width_text, count_text, valid_text, key_text, extra;
+    begin
+      status=\$fscanf(fd,&quot;%s %s %s&quot;,magic,width_text,count_text);
+      if (status!=3 || magic!=&quot;RHCL_ASSOC_STORAGE_V1&quot; ||
+          width_text!=&quot;${d.keyWidth}&quot; || count_text!=&quot;${d.entryCount}&quot;)
+        \$fatal(1,&quot;Invalid associative storage header&quot;);
+      for (integer i=0;i&lt;${d.entryCount};i=i+1) begin
+        status=\$fscanf(fd,&quot;%s %s&quot;,valid_text,key_text);
+        if (status!=2 || valid_text.len()!=1 || key_text.len()!=${d.keyWidth})
+          \$fatal(1,&quot;Invalid associative storage entry&quot;);
+        for (integer b=0;b&lt;valid_text.len();b=b+1)
+          if (valid_text[b]!=&quot;0&quot; &amp;&amp; valid_text[b]!=&quot;1&quot; &amp;&amp;
+              valid_text[b]!=&quot;x&quot; &amp;&amp; valid_text[b]!=&quot;X&quot;)
+            \$fatal(1,&quot;Invalid associative validity&quot;);
+        for (integer b=0;b&lt;key_text.len();b=b+1)
+          if (key_text[b]!=&quot;0&quot; &amp;&amp; key_text[b]!=&quot;1&quot; &amp;&amp;
+              key_text[b]!=&quot;x&quot; &amp;&amp; key_text[b]!=&quot;X&quot;)
+            \$fatal(1,&quot;Invalid associative key&quot;);
+        status=\$sscanf(valid_text,&quot;%b&quot;,loaded_valid[i]);
+        if (status!=1) \$fatal(1,&quot;Invalid associative validity&quot;);
+        status=\$sscanf(key_text,&quot;%b&quot;,loaded_keys[i]);
+        if (status!=1) \$fatal(1,&quot;Invalid associative key&quot;);
+      end
+      status=\$fscanf(fd,&quot;%s&quot;,extra);
+      if (status==1) \$fatal(1,&quot;Trailing associative storage data&quot;);
+    end
+  endtask
+
+  task automatic commit_storage;
+    begin
+      for (integer i=0;i&lt;${d.entryCount};i=i+1) begin
+        keys[i]=loaded_keys[i]; valid[i]=loaded_valid[i];
+      end
+    end
+  endtask
+
+  task automatic save_storage(input string path);
+    integer fd;
+    begin
+      fd=\$fopen(path,&quot;w&quot;);
+      if (fd==0) \$fatal(1,&quot;Cannot open associative storage file&quot;);
+      write_storage(fd);
+      \$fclose(fd);
+    end
+  endtask
+  task automatic load_storage(input string path);
+    integer fd;
+    begin
+      fd=\$fopen(path,&quot;r&quot;);
+      if (fd==0) \$fatal(1,&quot;Cannot open associative storage file&quot;);
+      read_storage(fd);
+      \$fclose(fd);
+      commit_storage();
+    end
+  endtask
+  task automatic save_execution(input string path);
+    integer fd;
+    begin
+      if (\$isunknown(clk) || old_clock !== clk)
+        \$fatal(1,&quot;Execution image requires a settled known clock&quot;);
+      fd=\$fopen(path,&quot;w&quot;);
+      if (fd==0) \$fatal(1,&quot;Cannot open associative execution file&quot;);
+      \$fwrite(fd,&quot;${d.portableExecutionIdentity} %b %b\\n&quot;,clk,reset_seen);
+      write_storage(fd);
+      \$fclose(fd);
+    end
+  endtask
+  task automatic load_execution(input string path);
+    integer fd, status;
+    string identity, phase, reset_history;
+    begin
+      fd=\$fopen(path,&quot;r&quot;);
+      if (fd==0) \$fatal(1,&quot;Cannot open associative execution file&quot;);
+      status=\$fscanf(fd,&quot;%s %s %s&quot;,identity,phase,reset_history);
+      if (status!=3 || identity!=&quot;${d.portableExecutionIdentity}&quot; ||
+          (phase!=&quot;0&quot; &amp;&amp; phase!=&quot;1&quot;) ||
+          (reset_history!=&quot;0&quot; &amp;&amp; reset_history!=&quot;1&quot;))
+        \$fatal(1,&quot;Invalid associative execution header&quot;);
+      if (\$isunknown(clk) || old_clock !== clk ||
+          (phase==&quot;0&quot; &amp;&amp; clk !== 1&#39;b0) ||
+          (phase==&quot;1&quot; &amp;&amp; clk !== 1&#39;b1))
+        \$fatal(1,&quot;Execution image clock does not match&quot;);
+      read_storage(fd);
+      \$fclose(fd);
+      commit_storage();
+      reset_seen=(reset_history==&quot;1&quot;);
+    end
+  endtask
+endmodule
+&#39;&#39;&#39;);
+  return source.toString();
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">rohd_hcl</a></li>
+    <li><a href="../rohd_hcl/">rohd_hcl</a></li>
+    <li class="self-crumb">generateParallelAssociativeMemoryModelVerilog function</li>
+</ol>
+
+    <h5>rohd_hcl library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

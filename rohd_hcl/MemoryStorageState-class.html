@@ -87,7 +87,7 @@ It does not provide RAM timing or a behavioral SystemC memory engine.</p>
     <h2>Constructors</h2>
     <dl class="constructor-summary-list">
         <dt id="MemoryStorageState.new" class="callable">
-          <span class="name"><a href="../rohd_hcl/MemoryStorageState/MemoryStorageState.html">MemoryStorageState</a></span><span class="signature">(<span class="parameter" id="param-storage"><span class="type-annotation"><a href="../rohd_hcl/MemoryStorage-class.html">MemoryStorage</a></span> <span class="parameter-name">storage</span></span>)</span>
+          <span class="name"><a href="../rohd_hcl/MemoryStorageState/MemoryStorageState.html">MemoryStorageState</a></span><span class="signature">(<span class="parameter" id="param-storage"><span class="type-annotation"><a href="../rohd_hcl/MemoryStorage-class.html">MemoryStorage</a></span> <span class="parameter-name">storage</span>, {</span><span class="parameter" id="param-preserveHighImpedance"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">preserveHighImpedance</span> = <span class="default-value">false</span></span>})</span>
         </dt>
         <dd>
           Wraps <code>storage</code> without constructing or modifying hardware.
@@ -109,6 +109,18 @@ It does not provide RAM timing or a behavioral SystemC memory engine.</p>
 <dd class="inherited">
   The hash code for this object.
   <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="preserveHighImpedance" class="property">
+  <span class="name"><a href="../rohd_hcl/MemoryStorageState/preserveHighImpedance.html">preserveHighImpedance</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd>
+  Whether raw state writes pass high-impedance bits through to <a href="../rohd_hcl/MemoryStorageState/storage.html">storage</a>.
+  <div class="features"><span class="feature">final</span></div>
 
 </dd>
 

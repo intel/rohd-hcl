@@ -27,7 +27,7 @@
     <li><a href="../../index.html">rohd_hcl</a></li>
     <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
     <li><a href="../../rohd_hcl/ReadyValidTransmitterAgent-class.html">ReadyValidTransmitterAgent</a></li>
-    <li class="self-crumb">ReadyValidTransmitterAgent.new constructor</li>
+    <li class="self-crumb"><span class="deprecated">ReadyValidTransmitterAgent.new</span> constructor</li>
   </ol>
   <div class="self-name">ReadyValidTransmitterAgent.new</div>
   <form class="search navbar-right" role="search">
@@ -54,7 +54,12 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidTransmitterAgent</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+  <div>
+    <ol class="annotation-list">
+        <li>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use ReadyValidChannelSourceAgent with &#39; &#39;LogicValueReadyValidChannelCodec from package:rohd_vf&#47;rohd_vf.dart.&#39;)</li>
+    </ol>
+  </div>
+      <span class="name deprecated">ReadyValidTransmitterAgent</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
 <li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-ready"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">ready</span>, </span></li>
 <li><span class="parameter" id="param-valid"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">valid</span>, </span></li>
@@ -66,16 +71,16 @@
     </section>
     
 <section class="desc markdown">
-  <p>Creates an <a href="https://pub.dev/documentation/rohd_vf/0.7.0/rohd_vf/Agent-class.html">Agent</a> for transmitting over a ready/valid protocol.</p>
-<p>The <code>blockRate</code> is the probability (from 0 to 1) of blocking a valid from
-being driven.</p>
+  <p>Creates a legacy ready/valid source agent.</p>
 </section>
 
 
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">ReadyValidTransmitterAgent({
+  <pre class="language-dart"><code class="language-dart">@Deprecated(&#39;Use ReadyValidChannelSourceAgent with &#39;
+    &#39;LogicValueReadyValidChannelCodec from package:rohd_vf&#47;rohd_vf.dart.&#39;)
+ReadyValidTransmitterAgent({
   required super.clk,
   required super.reset,
   required super.ready,
@@ -86,7 +91,6 @@ being driven.</p>
   super.name = &#39;readyValidTransmitterAgent&#39;,
 }) {
   sequencer = Sequencer&lt;ReadyValidPacket&gt;(&#39;sequencer&#39;, this);
-
   ReadyValidTransmitterDriver(
     clk: clk,
     reset: reset,
@@ -113,7 +117,7 @@ being driven.</p>
     <li><a href="../../index.html">rohd_hcl</a></li>
     <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
     <li><a href="../../rohd_hcl/ReadyValidTransmitterAgent-class.html">ReadyValidTransmitterAgent</a></li>
-    <li class="self-crumb">ReadyValidTransmitterAgent.new constructor</li>
+    <li class="self-crumb"><span class="deprecated">ReadyValidTransmitterAgent.new</span> constructor</li>
 </ol>
 
     <h5>ReadyValidTransmitterAgent class</h5>

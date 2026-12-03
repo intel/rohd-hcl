@@ -64,13 +64,15 @@
     
 <section class="desc markdown">
   <p>A testbench hook to access data at a given address.</p>
+<p>Throws a <a href="https://api.flutter.dev/flutter/dart-core/RangeError-class.html">RangeError</a> when the address is outside the register file.</p>
 </section>
 
 
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">LogicValue? getData(LogicValue addr) =&gt; _storageBank.at([_index(addr)]).value;</code></pre>
+  <pre class="language-dart"><code class="language-dart">LogicValue? getData(LogicValue addr) =&gt;
+    _storageBank.at([_indexForAddress(addr)]).value;</code></pre>
 </section>
 
 

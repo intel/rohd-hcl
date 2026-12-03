@@ -108,32 +108,11 @@
           "parameters": {},
           "attributes": {},
           "port_directions": {
-            "rd_en_0": "input",
-            "_addr_xor_addr": "input",
-            "rd_addr_0": "input",
-            "storageBank[0]": "input",
-            "storageBank[1]": "input",
-            "storageBank[2]": "input",
-            "storageBank[3]": "input",
+            "rf_read_0_value": "input",
             "data": "output"
           },
           "connections": {
-            "rd_en_0": [
-              4
-            ],
-            "_addr_xor_addr": [
-              120,
-              121,
-              122,
-              123
-            ],
-            "rd_addr_0": [
-              5,
-              6,
-              7,
-              8
-            ],
-            "storageBank[0]": [
+            "rf_read_0_value": [
               38,
               39,
               40,
@@ -142,36 +121,6 @@
               43,
               44,
               45
-            ],
-            "storageBank[1]": [
-              78,
-              79,
-              80,
-              81,
-              82,
-              83,
-              84,
-              85
-            ],
-            "storageBank[2]": [
-              94,
-              95,
-              96,
-              97,
-              98,
-              99,
-              100,
-              101
-            ],
-            "storageBank[3]": [
-              102,
-              103,
-              104,
-              105,
-              106,
-              107,
-              108,
-              109
             ],
             "data": [
               30,
@@ -185,93 +134,44 @@
             ]
           }
         },
-        "xor_": {
+        "mux": {
           "hide_name": 0,
-          "type": "$xor",
+          "type": "$mux",
           "parameters": {
-            "A_SIGNED": 0,
-            "A_WIDTH": 4,
-            "B_SIGNED": 0,
-            "B_WIDTH": 4,
-            "Y_WIDTH": 4
+            "WIDTH": 8
           },
           "attributes": {},
           "port_directions": {
+            "S": "input",
             "A": "input",
             "B": "input",
             "Y": "output"
           },
           "connections": {
+            "S": [
+              4
+            ],
             "A": [
-              5,
-              6,
-              7,
-              8
+              150,
+              151,
+              152,
+              153,
+              154,
+              155,
+              156,
+              157
             ],
             "B": [
-              5,
-              6,
-              7,
-              8
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53
             ],
             "Y": [
-              120,
-              121,
-              122,
-              123
-            ]
-          }
-        },
-        "sequential": {
-          "hide_name": 0,
-          "type": "Sequential",
-          "parameters": {},
-          "attributes": {},
-          "port_directions": {
-            "_in14__data_xor_const_0": "input",
-            "_in19__data_xor_const_0": "input",
-            "_in24__data_xor_const_0": "input",
-            "storageBank": "output",
-            "reset": "input",
-            "_en_and__subset_0_0_addr_equals_const_0_and__subset_1_1_addr_equals_const_0_and__subset_2_2_addr_equals_const_0_and__subset_3_3_addr_equals_const_0": "input",
-            "_data_xor_const_0": "input",
-            "_en_and__subset_0_0_addr_equals__subset_0_0_const_1_and__subset_1_1_addr_equals__subset_1_1_const_1_and__subset_2_2_addr_equals__subset_2_2_const_1_and__subset_3_3_addr_equals__subset_3_3_const_1": "input",
-            "_en_and__subset_0_0_addr_equals__subset_0_0_const_2_and__subset_1_1_addr_equals__subset_1_1_const_2_and__subset_2_2_addr_equals__subset_2_2_const_2_and__subset_3_3_addr_equals__subset_3_3_const_2": "input",
-            "_en_and__subset_0_0_addr_equals__subset_0_0_const_3_and__subset_1_1_addr_equals__subset_1_1_const_3_and__subset_2_2_addr_equals__subset_2_2_const_3_and__subset_3_3_addr_equals__subset_3_3_const_3": "input",
-            "clk": "input"
-          },
-          "connections": {
-            "_in14__data_xor_const_0": [
-              215,
-              216,
-              217,
-              218,
-              219,
-              220,
-              221,
-              222
-            ],
-            "_in19__data_xor_const_0": [
-              234,
-              235,
-              236,
-              237,
-              238,
-              239,
-              240,
-              241
-            ],
-            "_in24__data_xor_const_0": [
-              253,
-              254,
-              255,
-              256,
-              257,
-              258,
-              259,
-              260
-            ],
-            "storageBank": [
               38,
               39,
               40,
@@ -279,59 +179,56 @@
               42,
               43,
               44,
-              45,
-              78,
-              79,
-              80,
-              81,
-              82,
-              83,
-              84,
-              85,
-              94,
-              95,
-              96,
-              97,
-              98,
-              99,
-              100,
-              101,
-              102,
-              103,
-              104,
-              105,
-              106,
-              107,
-              108,
-              109
+              45
+            ]
+          }
+        },
+        "mux_0": {
+          "hide_name": 0,
+          "type": "$mux",
+          "parameters": {
+            "WIDTH": 8
+          },
+          "attributes": {},
+          "port_directions": {
+            "S": "input",
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "S": [
+              158
             ],
-            "reset": [
-              3
+            "A": [
+              70,
+              71,
+              72,
+              73,
+              74,
+              75,
+              76,
+              77
             ],
-            "_en_and__subset_0_0_addr_equals_const_0_and__subset_1_1_addr_equals_const_0_and__subset_2_2_addr_equals_const_0_and__subset_3_3_addr_equals_const_0": [
-              193
+            "B": [
+              118,
+              119,
+              120,
+              121,
+              122,
+              123,
+              124,
+              125
             ],
-            "_data_xor_const_0": [
-              196,
-              197,
-              198,
-              199,
-              200,
-              201,
-              202,
-              203
-            ],
-            "_en_and__subset_0_0_addr_equals__subset_0_0_const_1_and__subset_1_1_addr_equals__subset_1_1_const_1_and__subset_2_2_addr_equals__subset_2_2_const_1_and__subset_3_3_addr_equals__subset_3_3_const_1": [
-              212
-            ],
-            "_en_and__subset_0_0_addr_equals__subset_0_0_const_2_and__subset_1_1_addr_equals__subset_1_1_const_2_and__subset_2_2_addr_equals__subset_2_2_const_2_and__subset_3_3_addr_equals__subset_3_3_const_2": [
-              231
-            ],
-            "_en_and__subset_0_0_addr_equals__subset_0_0_const_3_and__subset_1_1_addr_equals__subset_1_1_const_3_and__subset_2_2_addr_equals__subset_2_2_const_3_and__subset_3_3_addr_equals__subset_3_3_const_3": [
-              250
-            ],
-            "clk": [
-              2
+            "Y": [
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53
             ]
           }
         },
@@ -353,13 +250,13 @@
           },
           "connections": {
             "A": [
-              17
+              159
             ],
             "B": [
-              269
+              160
             ],
             "Y": [
-              193
+              158
             ]
           }
         },
@@ -381,13 +278,13 @@
           },
           "connections": {
             "A": [
-              17
+              161
             ],
             "B": [
-              270
+              162
             ],
             "Y": [
-              212
+              159
             ]
           }
         },
@@ -409,69 +306,13 @@
           },
           "connections": {
             "A": [
-              271
+              163
             ],
             "B": [
-              272
+              164
             ],
             "Y": [
-              270
-            ]
-          }
-        },
-        "and__2": {
-          "hide_name": 0,
-          "type": "$and",
-          "parameters": {
-            "A_SIGNED": 0,
-            "A_WIDTH": 1,
-            "B_SIGNED": 0,
-            "B_WIDTH": 1,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "B": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              273
-            ],
-            "B": [
-              274
-            ],
-            "Y": [
-              271
-            ]
-          }
-        },
-        "and__3": {
-          "hide_name": 0,
-          "type": "$and",
-          "parameters": {
-            "A_SIGNED": 0,
-            "A_WIDTH": 1,
-            "B_SIGNED": 0,
-            "B_WIDTH": 1,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "B": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              275
-            ],
-            "B": [
-              276
-            ],
-            "Y": [
-              273
+              161
             ]
           }
         },
@@ -493,13 +334,13 @@
           },
           "connections": {
             "A": [
-              277
+              165
             ],
             "B": [
-              278
+              166
             ],
             "Y": [
-              275
+              163
             ]
           }
         },
@@ -518,13 +359,13 @@
           },
           "connections": {
             "A": [
-              18,
-              19,
-              20,
-              21
+              5,
+              6,
+              7,
+              8
             ],
             "Y": [
-              277
+              165
             ]
           }
         },
@@ -543,13 +384,13 @@
           },
           "connections": {
             "A": [
-              18,
-              19,
-              20,
-              21
+              5,
+              6,
+              7,
+              8
             ],
             "Y": [
-              279
+              167
             ]
           }
         },
@@ -571,13 +412,69 @@
           },
           "connections": {
             "A": [
-              279
+              167
             ],
             "B": [
-              280
+              168
             ],
             "Y": [
-              281
+              169
+            ]
+          }
+        },
+        "and__2": {
+          "hide_name": 0,
+          "type": "$and",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              169
+            ],
+            "B": [
+              170
+            ],
+            "Y": [
+              171
+            ]
+          }
+        },
+        "and__3": {
+          "hide_name": 0,
+          "type": "$and",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              171
+            ],
+            "B": [
+              172
+            ],
+            "Y": [
+              173
             ]
           }
         },
@@ -599,13 +496,160 @@
           },
           "connections": {
             "A": [
-              281
+              173
             ],
             "B": [
-              282
+              174
             ],
             "Y": [
-              283
+              175
+            ]
+          }
+        },
+        "mux_1": {
+          "hide_name": 0,
+          "type": "$mux",
+          "parameters": {
+            "WIDTH": 8
+          },
+          "attributes": {},
+          "port_directions": {
+            "S": "input",
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "S": [
+              175
+            ],
+            "A": [
+              176,
+              177,
+              178,
+              179,
+              180,
+              181,
+              182,
+              183
+            ],
+            "B": [
+              142,
+              143,
+              144,
+              145,
+              146,
+              147,
+              148,
+              149
+            ],
+            "Y": [
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              61
+            ]
+          }
+        },
+        "mux_2": {
+          "hide_name": 0,
+          "type": "$mux",
+          "parameters": {
+            "WIDTH": 8
+          },
+          "attributes": {},
+          "port_directions": {
+            "S": "input",
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "S": [
+              184
+            ],
+            "A": [
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              61
+            ],
+            "B": [
+              134,
+              135,
+              136,
+              137,
+              138,
+              139,
+              140,
+              141
+            ],
+            "Y": [
+              62,
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69
+            ]
+          }
+        },
+        "mux_3": {
+          "hide_name": 0,
+          "type": "$mux",
+          "parameters": {
+            "WIDTH": 8
+          },
+          "attributes": {},
+          "port_directions": {
+            "S": "input",
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "S": [
+              185
+            ],
+            "A": [
+              62,
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69
+            ],
+            "B": [
+              78,
+              79,
+              80,
+              81,
+              82,
+              83,
+              84,
+              85
+            ],
+            "Y": [
+              70,
+              71,
+              72,
+              73,
+              74,
+              75,
+              76,
+              77
             ]
           }
         },
@@ -627,13 +671,13 @@
           },
           "connections": {
             "A": [
-              283
+              186
             ],
             "B": [
-              284
+              187
             ],
             "Y": [
-              285
+              185
             ]
           }
         },
@@ -655,484 +699,13 @@
           },
           "connections": {
             "A": [
-              285
+              188
             ],
             "B": [
-              286
+              189
             ],
             "Y": [
-              269
-            ]
-          }
-        },
-        "equals_1": {
-          "hide_name": 0,
-          "type": "$eq",
-          "parameters": {
-            "A_SIGNED": 0,
-            "A_WIDTH": 1,
-            "B_SIGNED": 0,
-            "B_WIDTH": 1,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "B": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              287
-            ],
-            "B": [
-              288
-            ],
-            "Y": [
-              286
-            ]
-          }
-        },
-        "bussubset_1": {
-          "hide_name": 0,
-          "type": "$slice",
-          "parameters": {
-            "OFFSET": 3,
-            "A_WIDTH": 4,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              18,
-              19,
-              20,
-              21
-            ],
-            "Y": [
-              287
-            ]
-          }
-        },
-        "equals_2": {
-          "hide_name": 0,
-          "type": "$eq",
-          "parameters": {
-            "A_SIGNED": 0,
-            "A_WIDTH": 1,
-            "B_SIGNED": 0,
-            "B_WIDTH": 1,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "B": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              289
-            ],
-            "B": [
-              290
-            ],
-            "Y": [
-              284
-            ]
-          }
-        },
-        "bussubset_2": {
-          "hide_name": 0,
-          "type": "$slice",
-          "parameters": {
-            "OFFSET": 2,
-            "A_WIDTH": 4,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              18,
-              19,
-              20,
-              21
-            ],
-            "Y": [
-              289
-            ]
-          }
-        },
-        "equals_3": {
-          "hide_name": 0,
-          "type": "$eq",
-          "parameters": {
-            "A_SIGNED": 0,
-            "A_WIDTH": 1,
-            "B_SIGNED": 0,
-            "B_WIDTH": 1,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "B": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              291
-            ],
-            "B": [
-              292
-            ],
-            "Y": [
-              282
-            ]
-          }
-        },
-        "bussubset_3": {
-          "hide_name": 0,
-          "type": "$slice",
-          "parameters": {
-            "OFFSET": 1,
-            "A_WIDTH": 4,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              18,
-              19,
-              20,
-              21
-            ],
-            "Y": [
-              291
-            ]
-          }
-        },
-        "bussubset_4": {
-          "hide_name": 0,
-          "type": "$slice",
-          "parameters": {
-            "OFFSET": 1,
-            "A_WIDTH": 4,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              18,
-              19,
-              20,
-              21
-            ],
-            "Y": [
-              293
-            ]
-          }
-        },
-        "equals_4": {
-          "hide_name": 0,
-          "type": "$eq",
-          "parameters": {
-            "A_SIGNED": 0,
-            "A_WIDTH": 1,
-            "B_SIGNED": 0,
-            "B_WIDTH": 1,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "B": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              293
-            ],
-            "B": [
-              294
-            ],
-            "Y": [
-              276
-            ]
-          }
-        },
-        "bussubset_5": {
-          "hide_name": 0,
-          "type": "$slice",
-          "parameters": {
-            "OFFSET": 1,
-            "A_WIDTH": 4,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              373,
-              374,
-              375,
-              376
-            ],
-            "Y": [
-              294
-            ]
-          }
-        },
-        "bussubset_6": {
-          "hide_name": 0,
-          "type": "$slice",
-          "parameters": {
-            "OFFSET": 0,
-            "A_WIDTH": 4,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              373,
-              374,
-              375,
-              376
-            ],
-            "Y": [
-              278
-            ]
-          }
-        },
-        "bussubset_7": {
-          "hide_name": 0,
-          "type": "$slice",
-          "parameters": {
-            "OFFSET": 2,
-            "A_WIDTH": 4,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              373,
-              374,
-              375,
-              376
-            ],
-            "Y": [
-              299
-            ]
-          }
-        },
-        "equals_5": {
-          "hide_name": 0,
-          "type": "$eq",
-          "parameters": {
-            "A_SIGNED": 0,
-            "A_WIDTH": 1,
-            "B_SIGNED": 0,
-            "B_WIDTH": 1,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "B": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              300
-            ],
-            "B": [
-              299
-            ],
-            "Y": [
-              274
-            ]
-          }
-        },
-        "bussubset_8": {
-          "hide_name": 0,
-          "type": "$slice",
-          "parameters": {
-            "OFFSET": 2,
-            "A_WIDTH": 4,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              18,
-              19,
-              20,
-              21
-            ],
-            "Y": [
-              300
-            ]
-          }
-        },
-        "bussubset_9": {
-          "hide_name": 0,
-          "type": "$slice",
-          "parameters": {
-            "OFFSET": 3,
-            "A_WIDTH": 4,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              373,
-              374,
-              375,
-              376
-            ],
-            "Y": [
-              301
-            ]
-          }
-        },
-        "equals_6": {
-          "hide_name": 0,
-          "type": "$eq",
-          "parameters": {
-            "A_SIGNED": 0,
-            "A_WIDTH": 1,
-            "B_SIGNED": 0,
-            "B_WIDTH": 1,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "B": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              302
-            ],
-            "B": [
-              301
-            ],
-            "Y": [
-              272
-            ]
-          }
-        },
-        "bussubset_10": {
-          "hide_name": 0,
-          "type": "$slice",
-          "parameters": {
-            "OFFSET": 3,
-            "A_WIDTH": 4,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              18,
-              19,
-              20,
-              21
-            ],
-            "Y": [
-              302
-            ]
-          }
-        },
-        "bussubset_11": {
-          "hide_name": 0,
-          "type": "$slice",
-          "parameters": {
-            "OFFSET": 0,
-            "A_WIDTH": 4,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              18,
-              19,
-              20,
-              21
-            ],
-            "Y": [
-              303
-            ]
-          }
-        },
-        "equals_7": {
-          "hide_name": 0,
-          "type": "$eq",
-          "parameters": {
-            "A_SIGNED": 0,
-            "A_WIDTH": 1,
-            "B_SIGNED": 0,
-            "B_WIDTH": 1,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "B": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              303
-            ],
-            "B": [
-              304
-            ],
-            "Y": [
-              305
+              186
             ]
           }
         },
@@ -1154,13 +727,438 @@
           },
           "connections": {
             "A": [
-              305
+              190
             ],
             "B": [
-              306
+              191
             ],
             "Y": [
-              307
+              188
+            ]
+          }
+        },
+        "equals_1": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              192
+            ],
+            "B": [
+              193
+            ],
+            "Y": [
+              190
+            ]
+          }
+        },
+        "bussubset_1": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 0,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "Y": [
+              192
+            ]
+          }
+        },
+        "bussubset_2": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 0,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              364,
+              365,
+              366,
+              367
+            ],
+            "Y": [
+              193
+            ]
+          }
+        },
+        "bussubset_3": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 1,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              364,
+              365,
+              366,
+              367
+            ],
+            "Y": [
+              198
+            ]
+          }
+        },
+        "equals_2": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              199
+            ],
+            "B": [
+              198
+            ],
+            "Y": [
+              191
+            ]
+          }
+        },
+        "bussubset_4": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 1,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "Y": [
+              199
+            ]
+          }
+        },
+        "bussubset_5": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 2,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              364,
+              365,
+              366,
+              367
+            ],
+            "Y": [
+              200
+            ]
+          }
+        },
+        "equals_3": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              201
+            ],
+            "B": [
+              200
+            ],
+            "Y": [
+              189
+            ]
+          }
+        },
+        "bussubset_6": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 2,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "Y": [
+              201
+            ]
+          }
+        },
+        "bussubset_7": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 3,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              364,
+              365,
+              366,
+              367
+            ],
+            "Y": [
+              202
+            ]
+          }
+        },
+        "equals_4": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              203
+            ],
+            "B": [
+              202
+            ],
+            "Y": [
+              187
+            ]
+          }
+        },
+        "bussubset_8": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 3,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "Y": [
+              203
+            ]
+          }
+        },
+        "sequential": {
+          "hide_name": 0,
+          "type": "Sequential",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "storageBank": "output",
+            "reset": "input",
+            "_en_and__subset_0_0_addr_equals_const_0_and__subset_1_1_addr_equals_const_0_and__subset_2_2_addr_equals_const_0_and__subset_3_3_addr_equals_const_0": "input",
+            "data_0": "input",
+            "_en_and__subset_0_0_addr_equals__subset_0_0_const_1_and__subset_1_1_addr_equals__subset_1_1_const_1_and__subset_2_2_addr_equals__subset_2_2_const_1_and__subset_3_3_addr_equals__subset_3_3_const_1": "input",
+            "_en_and__subset_0_0_addr_equals__subset_0_0_const_2_and__subset_1_1_addr_equals__subset_1_1_const_2_and__subset_2_2_addr_equals__subset_2_2_const_2_and__subset_3_3_addr_equals__subset_3_3_const_2": "input",
+            "_en_and__subset_0_0_addr_equals__subset_0_0_const_3_and__subset_1_1_addr_equals__subset_1_1_const_3_and__subset_2_2_addr_equals__subset_2_2_const_3_and__subset_3_3_addr_equals__subset_3_3_const_3": "input",
+            "data_0__in10_data_0": "input",
+            "data_0__in10_data_1": "input",
+            "data_0__in10_data_2": "input",
+            "clk": "input"
+          },
+          "connections": {
+            "storageBank": [
+              118,
+              119,
+              120,
+              121,
+              122,
+              123,
+              124,
+              125,
+              78,
+              79,
+              80,
+              81,
+              82,
+              83,
+              84,
+              85,
+              134,
+              135,
+              136,
+              137,
+              138,
+              139,
+              140,
+              141,
+              142,
+              143,
+              144,
+              145,
+              146,
+              147,
+              148,
+              149
+            ],
+            "reset": [
+              3
+            ],
+            "_en_and__subset_0_0_addr_equals_const_0_and__subset_1_1_addr_equals_const_0_and__subset_2_2_addr_equals_const_0_and__subset_3_3_addr_equals_const_0": [
+              238
+            ],
+            "data_0": [
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16
+            ],
+            "_en_and__subset_0_0_addr_equals__subset_0_0_const_1_and__subset_1_1_addr_equals__subset_1_1_const_1_and__subset_2_2_addr_equals__subset_2_2_const_1_and__subset_3_3_addr_equals__subset_3_3_const_1": [
+              249
+            ],
+            "_en_and__subset_0_0_addr_equals__subset_0_0_const_2_and__subset_1_1_addr_equals__subset_1_1_const_2_and__subset_2_2_addr_equals__subset_2_2_const_2_and__subset_3_3_addr_equals__subset_3_3_const_2": [
+              252
+            ],
+            "_en_and__subset_0_0_addr_equals__subset_0_0_const_3_and__subset_1_1_addr_equals__subset_1_1_const_3_and__subset_2_2_addr_equals__subset_2_2_const_3_and__subset_3_3_addr_equals__subset_3_3_const_3": [
+              255
+            ],
+            "data_0__in10_data_0": [
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16
+            ],
+            "data_0__in10_data_1": [
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16
+            ],
+            "data_0__in10_data_2": [
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16
+            ],
+            "clk": [
+              2
             ]
           }
         },
@@ -1182,13 +1180,13 @@
           },
           "connections": {
             "A": [
-              307
+              17
             ],
             "B": [
-              308
+              258
             ],
             "Y": [
-              309
+              238
             ]
           }
         },
@@ -1210,13 +1208,13 @@
           },
           "connections": {
             "A": [
-              309
+              17
             ],
             "B": [
-              310
+              259
             ],
             "Y": [
-              311
+              249
             ]
           }
         },
@@ -1238,13 +1236,312 @@
           },
           "connections": {
             "A": [
-              17
+              260
             ],
             "B": [
-              311
+              261
             ],
             "Y": [
-              231
+              259
+            ]
+          }
+        },
+        "and__11": {
+          "hide_name": 0,
+          "type": "$and",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              262
+            ],
+            "B": [
+              263
+            ],
+            "Y": [
+              260
+            ]
+          }
+        },
+        "and__12": {
+          "hide_name": 0,
+          "type": "$and",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              264
+            ],
+            "B": [
+              265
+            ],
+            "Y": [
+              262
+            ]
+          }
+        },
+        "equals_5": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              266
+            ],
+            "B": [
+              267
+            ],
+            "Y": [
+              264
+            ]
+          }
+        },
+        "bussubset_9": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 0,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              18,
+              19,
+              20,
+              21
+            ],
+            "Y": [
+              266
+            ]
+          }
+        },
+        "bussubset_10": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 0,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              18,
+              19,
+              20,
+              21
+            ],
+            "Y": [
+              268
+            ]
+          }
+        },
+        "equals_6": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              268
+            ],
+            "B": [
+              269
+            ],
+            "Y": [
+              270
+            ]
+          }
+        },
+        "and__13": {
+          "hide_name": 0,
+          "type": "$and",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              270
+            ],
+            "B": [
+              271
+            ],
+            "Y": [
+              272
+            ]
+          }
+        },
+        "and__14": {
+          "hide_name": 0,
+          "type": "$and",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              272
+            ],
+            "B": [
+              273
+            ],
+            "Y": [
+              274
+            ]
+          }
+        },
+        "and__15": {
+          "hide_name": 0,
+          "type": "$and",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              274
+            ],
+            "B": [
+              275
+            ],
+            "Y": [
+              258
+            ]
+          }
+        },
+        "equals_7": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              276
+            ],
+            "B": [
+              277
+            ],
+            "Y": [
+              275
+            ]
+          }
+        },
+        "bussubset_11": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 3,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              18,
+              19,
+              20,
+              21
+            ],
+            "Y": [
+              276
             ]
           }
         },
@@ -1266,13 +1563,13 @@
           },
           "connections": {
             "A": [
-              312
+              278
             ],
             "B": [
-              313
+              279
             ],
             "Y": [
-              310
+              273
             ]
           }
         },
@@ -1280,7 +1577,7 @@
           "hide_name": 0,
           "type": "$slice",
           "parameters": {
-            "OFFSET": 3,
+            "OFFSET": 2,
             "A_WIDTH": 4,
             "Y_WIDTH": 1
           },
@@ -1297,82 +1594,7 @@
               21
             ],
             "Y": [
-              312
-            ]
-          }
-        },
-        "bussubset_13": {
-          "hide_name": 0,
-          "type": "$slice",
-          "parameters": {
-            "OFFSET": 3,
-            "A_WIDTH": 4,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              377,
-              378,
-              379,
-              380
-            ],
-            "Y": [
-              313
-            ]
-          }
-        },
-        "bussubset_14": {
-          "hide_name": 0,
-          "type": "$slice",
-          "parameters": {
-            "OFFSET": 0,
-            "A_WIDTH": 4,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              377,
-              378,
-              379,
-              380
-            ],
-            "Y": [
-              304
-            ]
-          }
-        },
-        "bussubset_15": {
-          "hide_name": 0,
-          "type": "$slice",
-          "parameters": {
-            "OFFSET": 1,
-            "A_WIDTH": 4,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              377,
-              378,
-              379,
-              380
-            ],
-            "Y": [
-              318
+              278
             ]
           }
         },
@@ -1394,17 +1616,17 @@
           },
           "connections": {
             "A": [
-              319
+              280
             ],
             "B": [
-              318
+              281
             ],
             "Y": [
-              306
+              271
             ]
           }
         },
-        "bussubset_16": {
+        "bussubset_13": {
           "hide_name": 0,
           "type": "$slice",
           "parameters": {
@@ -1425,15 +1647,15 @@
               21
             ],
             "Y": [
-              319
+              280
             ]
           }
         },
-        "bussubset_17": {
+        "bussubset_14": {
           "hide_name": 0,
           "type": "$slice",
           "parameters": {
-            "OFFSET": 2,
+            "OFFSET": 1,
             "A_WIDTH": 4,
             "Y_WIDTH": 1
           },
@@ -1444,13 +1666,13 @@
           },
           "connections": {
             "A": [
-              377,
-              378,
-              379,
-              380
+              18,
+              19,
+              20,
+              21
             ],
             "Y": [
-              320
+              282
             ]
           }
         },
@@ -1472,13 +1694,116 @@
           },
           "connections": {
             "A": [
-              321
+              282
             ],
             "B": [
-              320
+              283
             ],
             "Y": [
-              308
+              265
+            ]
+          }
+        },
+        "bussubset_15": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 1,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              368,
+              369,
+              370,
+              371
+            ],
+            "Y": [
+              283
+            ]
+          }
+        },
+        "bussubset_16": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 0,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              368,
+              369,
+              370,
+              371
+            ],
+            "Y": [
+              267
+            ]
+          }
+        },
+        "bussubset_17": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 2,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              368,
+              369,
+              370,
+              371
+            ],
+            "Y": [
+              288
+            ]
+          }
+        },
+        "equals_11": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              289
+            ],
+            "B": [
+              288
+            ],
+            "Y": [
+              263
             ]
           }
         },
@@ -1503,7 +1828,7 @@
               21
             ],
             "Y": [
-              321
+              289
             ]
           }
         },
@@ -1511,7 +1836,7 @@
           "hide_name": 0,
           "type": "$slice",
           "parameters": {
-            "OFFSET": 0,
+            "OFFSET": 3,
             "A_WIDTH": 4,
             "Y_WIDTH": 1
           },
@@ -1522,153 +1847,13 @@
           },
           "connections": {
             "A": [
-              18,
-              19,
-              20,
-              21
+              368,
+              369,
+              370,
+              371
             ],
             "Y": [
-              322
-            ]
-          }
-        },
-        "equals_11": {
-          "hide_name": 0,
-          "type": "$eq",
-          "parameters": {
-            "A_SIGNED": 0,
-            "A_WIDTH": 1,
-            "B_SIGNED": 0,
-            "B_WIDTH": 1,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "B": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              322
-            ],
-            "B": [
-              323
-            ],
-            "Y": [
-              324
-            ]
-          }
-        },
-        "and__11": {
-          "hide_name": 0,
-          "type": "$and",
-          "parameters": {
-            "A_SIGNED": 0,
-            "A_WIDTH": 1,
-            "B_SIGNED": 0,
-            "B_WIDTH": 1,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "B": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              324
-            ],
-            "B": [
-              325
-            ],
-            "Y": [
-              326
-            ]
-          }
-        },
-        "and__12": {
-          "hide_name": 0,
-          "type": "$and",
-          "parameters": {
-            "A_SIGNED": 0,
-            "A_WIDTH": 1,
-            "B_SIGNED": 0,
-            "B_WIDTH": 1,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "B": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              326
-            ],
-            "B": [
-              327
-            ],
-            "Y": [
-              328
-            ]
-          }
-        },
-        "and__13": {
-          "hide_name": 0,
-          "type": "$and",
-          "parameters": {
-            "A_SIGNED": 0,
-            "A_WIDTH": 1,
-            "B_SIGNED": 0,
-            "B_WIDTH": 1,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "B": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              328
-            ],
-            "B": [
-              329
-            ],
-            "Y": [
-              330
-            ]
-          }
-        },
-        "and__14": {
-          "hide_name": 0,
-          "type": "$and",
-          "parameters": {
-            "A_SIGNED": 0,
-            "A_WIDTH": 1,
-            "B_SIGNED": 0,
-            "B_WIDTH": 1,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "B": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              17
-            ],
-            "B": [
-              330
-            ],
-            "Y": [
-              250
+              290
             ]
           }
         },
@@ -1690,13 +1875,13 @@
           },
           "connections": {
             "A": [
-              331
+              291
             ],
             "B": [
-              332
+              290
             ],
             "Y": [
-              329
+              261
             ]
           }
         },
@@ -1721,36 +1906,11 @@
               21
             ],
             "Y": [
-              331
+              291
             ]
           }
         },
         "bussubset_21": {
-          "hide_name": 0,
-          "type": "$slice",
-          "parameters": {
-            "OFFSET": 3,
-            "A_WIDTH": 4,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              381,
-              382,
-              383,
-              384
-            ],
-            "Y": [
-              332
-            ]
-          }
-        },
-        "bussubset_22": {
           "hide_name": 0,
           "type": "$slice",
           "parameters": {
@@ -1765,38 +1925,13 @@
           },
           "connections": {
             "A": [
-              381,
-              382,
-              383,
-              384
+              18,
+              19,
+              20,
+              21
             ],
             "Y": [
-              323
-            ]
-          }
-        },
-        "bussubset_23": {
-          "hide_name": 0,
-          "type": "$slice",
-          "parameters": {
-            "OFFSET": 1,
-            "A_WIDTH": 4,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              381,
-              382,
-              383,
-              384
-            ],
-            "Y": [
-              337
+              292
             ]
           }
         },
@@ -1818,63 +1953,125 @@
           },
           "connections": {
             "A": [
-              338
+              292
             ],
             "B": [
-              337
+              293
             ],
             "Y": [
-              325
+              294
             ]
           }
         },
-        "bussubset_24": {
+        "and__16": {
           "hide_name": 0,
-          "type": "$slice",
+          "type": "$and",
           "parameters": {
-            "OFFSET": 1,
-            "A_WIDTH": 4,
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
             "Y_WIDTH": 1
           },
           "attributes": {},
           "port_directions": {
             "A": "input",
+            "B": "input",
             "Y": "output"
           },
           "connections": {
             "A": [
-              18,
-              19,
-              20,
-              21
+              294
+            ],
+            "B": [
+              295
             ],
             "Y": [
-              338
+              296
             ]
           }
         },
-        "bussubset_25": {
+        "and__17": {
           "hide_name": 0,
-          "type": "$slice",
+          "type": "$and",
           "parameters": {
-            "OFFSET": 2,
-            "A_WIDTH": 4,
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
             "Y_WIDTH": 1
           },
           "attributes": {},
           "port_directions": {
             "A": "input",
+            "B": "input",
             "Y": "output"
           },
           "connections": {
             "A": [
-              381,
-              382,
-              383,
-              384
+              296
+            ],
+            "B": [
+              297
             ],
             "Y": [
-              339
+              298
+            ]
+          }
+        },
+        "and__18": {
+          "hide_name": 0,
+          "type": "$and",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              298
+            ],
+            "B": [
+              299
+            ],
+            "Y": [
+              300
+            ]
+          }
+        },
+        "and__19": {
+          "hide_name": 0,
+          "type": "$and",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              17
+            ],
+            "B": [
+              300
+            ],
+            "Y": [
+              252
             ]
           }
         },
@@ -1896,17 +2093,223 @@
           },
           "connections": {
             "A": [
-              340
+              301
             ],
             "B": [
-              339
+              302
             ],
             "Y": [
-              327
+              299
+            ]
+          }
+        },
+        "bussubset_22": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 3,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              18,
+              19,
+              20,
+              21
+            ],
+            "Y": [
+              301
+            ]
+          }
+        },
+        "bussubset_23": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 3,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              372,
+              373,
+              374,
+              375
+            ],
+            "Y": [
+              302
+            ]
+          }
+        },
+        "bussubset_24": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 0,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              372,
+              373,
+              374,
+              375
+            ],
+            "Y": [
+              293
+            ]
+          }
+        },
+        "bussubset_25": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 1,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              372,
+              373,
+              374,
+              375
+            ],
+            "Y": [
+              307
+            ]
+          }
+        },
+        "equals_15": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              308
+            ],
+            "B": [
+              307
+            ],
+            "Y": [
+              295
             ]
           }
         },
         "bussubset_26": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 1,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              18,
+              19,
+              20,
+              21
+            ],
+            "Y": [
+              308
+            ]
+          }
+        },
+        "bussubset_27": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 2,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              372,
+              373,
+              374,
+              375
+            ],
+            "Y": [
+              309
+            ]
+          }
+        },
+        "equals_16": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              310
+            ],
+            "B": [
+              309
+            ],
+            "Y": [
+              297
+            ]
+          }
+        },
+        "bussubset_28": {
           "hide_name": 0,
           "type": "$slice",
           "parameters": {
@@ -1927,68 +2330,44 @@
               21
             ],
             "Y": [
-              340
+              310
             ]
           }
         },
-        "xor__0": {
+        "bussubset_29": {
           "hide_name": 0,
-          "type": "$xor",
+          "type": "$slice",
           "parameters": {
-            "A_SIGNED": 0,
-            "A_WIDTH": 8,
-            "B_SIGNED": 0,
-            "B_WIDTH": 8,
-            "Y_WIDTH": 8
+            "OFFSET": 0,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
           },
           "attributes": {},
           "port_directions": {
             "A": "input",
-            "B": "input",
             "Y": "output"
           },
           "connections": {
             "A": [
-              9,
-              10,
-              11,
-              12,
-              13,
-              14,
-              15,
-              16
-            ],
-            "B": [
-              341,
-              342,
-              343,
-              344,
-              345,
-              346,
-              347,
-              348
+              18,
+              19,
+              20,
+              21
             ],
             "Y": [
-              196,
-              197,
-              198,
-              199,
-              200,
-              201,
-              202,
-              203
+              311
             ]
           }
         },
-        "xor__1": {
+        "equals_17": {
           "hide_name": 0,
-          "type": "$xor",
+          "type": "$eq",
           "parameters": {
             "A_SIGNED": 0,
-            "A_WIDTH": 8,
+            "A_WIDTH": 1,
             "B_SIGNED": 0,
-            "B_WIDTH": 8,
-            "Y_WIDTH": 8
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
           },
           "attributes": {},
           "port_directions": {
@@ -1998,46 +2377,1076 @@
           },
           "connections": {
             "A": [
-              9,
-              10,
-              11,
-              12,
-              13,
-              14,
-              15,
-              16
+              311
             ],
             "B": [
-              349,
-              350,
-              351,
-              352,
-              353,
-              354,
-              355,
+              312
+            ],
+            "Y": [
+              313
+            ]
+          }
+        },
+        "and__20": {
+          "hide_name": 0,
+          "type": "$and",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              313
+            ],
+            "B": [
+              314
+            ],
+            "Y": [
+              315
+            ]
+          }
+        },
+        "and__21": {
+          "hide_name": 0,
+          "type": "$and",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              315
+            ],
+            "B": [
+              316
+            ],
+            "Y": [
+              317
+            ]
+          }
+        },
+        "and__22": {
+          "hide_name": 0,
+          "type": "$and",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              317
+            ],
+            "B": [
+              318
+            ],
+            "Y": [
+              319
+            ]
+          }
+        },
+        "and__23": {
+          "hide_name": 0,
+          "type": "$and",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              17
+            ],
+            "B": [
+              319
+            ],
+            "Y": [
+              255
+            ]
+          }
+        },
+        "equals_18": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              320
+            ],
+            "B": [
+              321
+            ],
+            "Y": [
+              318
+            ]
+          }
+        },
+        "bussubset_30": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 3,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              18,
+              19,
+              20,
+              21
+            ],
+            "Y": [
+              320
+            ]
+          }
+        },
+        "bussubset_31": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 3,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              376,
+              377,
+              378,
+              379
+            ],
+            "Y": [
+              321
+            ]
+          }
+        },
+        "bussubset_32": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 0,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              376,
+              377,
+              378,
+              379
+            ],
+            "Y": [
+              312
+            ]
+          }
+        },
+        "bussubset_33": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 1,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              376,
+              377,
+              378,
+              379
+            ],
+            "Y": [
+              326
+            ]
+          }
+        },
+        "equals_19": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              327
+            ],
+            "B": [
+              326
+            ],
+            "Y": [
+              314
+            ]
+          }
+        },
+        "bussubset_34": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 1,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              18,
+              19,
+              20,
+              21
+            ],
+            "Y": [
+              327
+            ]
+          }
+        },
+        "bussubset_35": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 2,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              376,
+              377,
+              378,
+              379
+            ],
+            "Y": [
+              328
+            ]
+          }
+        },
+        "equals_20": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              329
+            ],
+            "B": [
+              328
+            ],
+            "Y": [
+              316
+            ]
+          }
+        },
+        "bussubset_36": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 2,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              18,
+              19,
+              20,
+              21
+            ],
+            "Y": [
+              329
+            ]
+          }
+        },
+        "and__24": {
+          "hide_name": 0,
+          "type": "$and",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              330
+            ],
+            "B": [
+              331
+            ],
+            "Y": [
+              184
+            ]
+          }
+        },
+        "and__25": {
+          "hide_name": 0,
+          "type": "$and",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              332
+            ],
+            "B": [
+              333
+            ],
+            "Y": [
+              330
+            ]
+          }
+        },
+        "and__26": {
+          "hide_name": 0,
+          "type": "$and",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              334
+            ],
+            "B": [
+              335
+            ],
+            "Y": [
+              332
+            ]
+          }
+        },
+        "equals_21": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              336
+            ],
+            "B": [
+              337
+            ],
+            "Y": [
+              334
+            ]
+          }
+        },
+        "bussubset_37": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 0,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "Y": [
+              336
+            ]
+          }
+        },
+        "bussubset_38": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 0,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              380,
+              381,
+              382,
+              383
+            ],
+            "Y": [
+              337
+            ]
+          }
+        },
+        "bussubset_39": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 1,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              380,
+              381,
+              382,
+              383
+            ],
+            "Y": [
+              342
+            ]
+          }
+        },
+        "equals_22": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              343
+            ],
+            "B": [
+              342
+            ],
+            "Y": [
+              335
+            ]
+          }
+        },
+        "bussubset_40": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 1,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "Y": [
+              343
+            ]
+          }
+        },
+        "bussubset_41": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 2,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              380,
+              381,
+              382,
+              383
+            ],
+            "Y": [
+              344
+            ]
+          }
+        },
+        "equals_23": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              345
+            ],
+            "B": [
+              344
+            ],
+            "Y": [
+              333
+            ]
+          }
+        },
+        "bussubset_42": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 2,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "Y": [
+              345
+            ]
+          }
+        },
+        "bussubset_43": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 3,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              380,
+              381,
+              382,
+              383
+            ],
+            "Y": [
+              346
+            ]
+          }
+        },
+        "equals_24": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              347
+            ],
+            "B": [
+              346
+            ],
+            "Y": [
+              331
+            ]
+          }
+        },
+        "bussubset_44": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 3,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "Y": [
+              347
+            ]
+          }
+        },
+        "equals_25": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              348
+            ],
+            "B": [
+              349
+            ],
+            "Y": [
+              174
+            ]
+          }
+        },
+        "bussubset_45": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 3,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "Y": [
+              348
+            ]
+          }
+        },
+        "bussubset_46": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 3,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              384,
+              385,
+              386,
+              387
+            ],
+            "Y": [
+              349
+            ]
+          }
+        },
+        "bussubset_47": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 0,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              384,
+              385,
+              386,
+              387
+            ],
+            "Y": [
+              168
+            ]
+          }
+        },
+        "bussubset_48": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 1,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              384,
+              385,
+              386,
+              387
+            ],
+            "Y": [
+              354
+            ]
+          }
+        },
+        "equals_26": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              355
+            ],
+            "B": [
+              354
+            ],
+            "Y": [
+              170
+            ]
+          }
+        },
+        "bussubset_49": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 1,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "Y": [
+              355
+            ]
+          }
+        },
+        "bussubset_50": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 2,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              384,
+              385,
+              386,
+              387
+            ],
+            "Y": [
+              356
+            ]
+          }
+        },
+        "equals_27": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              357
+            ],
+            "B": [
               356
             ],
             "Y": [
-              215,
-              216,
-              217,
-              218,
-              219,
-              220,
-              221,
-              222
+              172
             ]
           }
         },
-        "xor__2": {
+        "bussubset_51": {
           "hide_name": 0,
-          "type": "$xor",
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 2,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "Y": [
+              357
+            ]
+          }
+        },
+        "bussubset_52": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 1,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "Y": [
+              358
+            ]
+          }
+        },
+        "equals_28": {
+          "hide_name": 0,
+          "type": "$eq",
           "parameters": {
             "A_SIGNED": 0,
-            "A_WIDTH": 8,
+            "A_WIDTH": 1,
             "B_SIGNED": 0,
-            "B_WIDTH": 8,
-            "Y_WIDTH": 8
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
           },
           "attributes": {},
           "port_directions": {
@@ -2047,46 +3456,50 @@
           },
           "connections": {
             "A": [
-              9,
-              10,
-              11,
-              12,
-              13,
-              14,
-              15,
-              16
+              358
             ],
             "B": [
-              357,
-              358,
-              359,
-              360,
-              361,
-              362,
-              363,
-              364
+              359
             ],
             "Y": [
-              234,
-              235,
-              236,
-              237,
-              238,
-              239,
-              240,
-              241
+              164
             ]
           }
         },
-        "xor__3": {
+        "bussubset_53": {
           "hide_name": 0,
-          "type": "$xor",
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 2,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "Y": [
+              360
+            ]
+          }
+        },
+        "equals_29": {
+          "hide_name": 0,
+          "type": "$eq",
           "parameters": {
             "A_SIGNED": 0,
-            "A_WIDTH": 8,
+            "A_WIDTH": 1,
             "B_SIGNED": 0,
-            "B_WIDTH": 8,
-            "Y_WIDTH": 8
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
           },
           "attributes": {},
           "port_directions": {
@@ -2096,48 +3509,87 @@
           },
           "connections": {
             "A": [
-              9,
-              10,
-              11,
-              12,
-              13,
-              14,
-              15,
-              16
+              360
             ],
             "B": [
-              365,
-              366,
-              367,
-              368,
-              369,
-              370,
-              371,
-              372
+              361
             ],
             "Y": [
-              253,
-              254,
-              255,
-              256,
-              257,
-              258,
-              259,
-              260
+              162
             ]
           }
         },
-        "const_0_1_h0_driver": {
+        "bussubset_54": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 3,
+            "A_WIDTH": 4,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "Y": [
+              362
+            ]
+          }
+        },
+        "equals_30": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              362
+            ],
+            "B": [
+              363
+            ],
+            "Y": [
+              160
+            ]
+          }
+        },
+        "const_0_8_h0_driver": {
           "hide_name": 0,
           "type": "$const",
           "parameters": {},
           "attributes": {},
           "port_directions": {
-            "1'h0": "output"
+            "8'h0": "output"
           },
           "connections": {
-            "1'h0": [
-              280
+            "8'h0": [
+              150,
+              151,
+              152,
+              153,
+              154,
+              155,
+              156,
+              157
             ]
           }
         },
@@ -2151,39 +3603,32 @@
           },
           "connections": {
             "1'h0": [
-              288
+              166
             ]
           }
         },
-        "const_2_1_h0_driver": {
+        "const_2_8_h0_driver": {
           "hide_name": 0,
           "type": "$const",
           "parameters": {},
           "attributes": {},
           "port_directions": {
-            "1'h0": "output"
+            "8'h0": "output"
           },
           "connections": {
-            "1'h0": [
-              290
+            "8'h0": [
+              176,
+              177,
+              178,
+              179,
+              180,
+              181,
+              182,
+              183
             ]
           }
         },
-        "const_3_1_h0_driver": {
-          "hide_name": 0,
-          "type": "$const",
-          "parameters": {},
-          "attributes": {},
-          "port_directions": {
-            "1'h0": "output"
-          },
-          "connections": {
-            "1'h0": [
-              292
-            ]
-          }
-        },
-        "const_4_4_h1_driver": {
+        "const_3_4_h1_driver": {
           "hide_name": 0,
           "type": "$const",
           "parameters": {},
@@ -2193,14 +3638,87 @@
           },
           "connections": {
             "4'h1": [
-              373,
-              374,
-              375,
-              376
+              364,
+              365,
+              366,
+              367
             ]
           }
         },
-        "const_5_4_h2_driver": {
+        "const_4_1_h0_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "1'h0": "output"
+          },
+          "connections": {
+            "1'h0": [
+              269
+            ]
+          }
+        },
+        "const_5_1_h0_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "1'h0": "output"
+          },
+          "connections": {
+            "1'h0": [
+              277
+            ]
+          }
+        },
+        "const_6_1_h0_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "1'h0": "output"
+          },
+          "connections": {
+            "1'h0": [
+              279
+            ]
+          }
+        },
+        "const_7_1_h0_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "1'h0": "output"
+          },
+          "connections": {
+            "1'h0": [
+              281
+            ]
+          }
+        },
+        "const_8_4_h1_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "4'h1": "output"
+          },
+          "connections": {
+            "4'h1": [
+              368,
+              369,
+              370,
+              371
+            ]
+          }
+        },
+        "const_9_4_h2_driver": {
           "hide_name": 0,
           "type": "$const",
           "parameters": {},
@@ -2210,14 +3728,14 @@
           },
           "connections": {
             "4'h2": [
-              377,
-              378,
-              379,
-              380
+              372,
+              373,
+              374,
+              375
             ]
           }
         },
-        "const_6_4_h3_driver": {
+        "const_10_4_h3_driver": {
           "hide_name": 0,
           "type": "$const",
           "parameters": {},
@@ -2227,94 +3745,86 @@
           },
           "connections": {
             "4'h3": [
+              376,
+              377,
+              378,
+              379
+            ]
+          }
+        },
+        "const_11_4_h2_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "4'h2": "output"
+          },
+          "connections": {
+            "4'h2": [
+              380,
               381,
               382,
-              383,
-              384
+              383
             ]
           }
         },
-        "const_7_8_h0_driver": {
+        "const_12_4_h3_driver": {
           "hide_name": 0,
           "type": "$const",
           "parameters": {},
           "attributes": {},
           "port_directions": {
-            "8'h0": "output"
+            "4'h3": "output"
           },
           "connections": {
-            "8'h0": [
-              341,
-              342,
-              343,
-              344,
-              345,
-              346,
-              347,
-              348
+            "4'h3": [
+              384,
+              385,
+              386,
+              387
             ]
           }
         },
-        "const_8_8_h0_driver": {
+        "const_13_1_h0_driver": {
           "hide_name": 0,
           "type": "$const",
           "parameters": {},
           "attributes": {},
           "port_directions": {
-            "8'h0": "output"
+            "1'h0": "output"
           },
           "connections": {
-            "8'h0": [
-              349,
-              350,
-              351,
-              352,
-              353,
-              354,
-              355,
-              356
+            "1'h0": [
+              359
             ]
           }
         },
-        "const_9_8_h0_driver": {
+        "const_14_1_h0_driver": {
           "hide_name": 0,
           "type": "$const",
           "parameters": {},
           "attributes": {},
           "port_directions": {
-            "8'h0": "output"
+            "1'h0": "output"
           },
           "connections": {
-            "8'h0": [
-              357,
-              358,
-              359,
-              360,
-              361,
-              362,
-              363,
-              364
+            "1'h0": [
+              361
             ]
           }
         },
-        "const_10_8_h0_driver": {
+        "const_15_1_h0_driver": {
           "hide_name": 0,
           "type": "$const",
           "parameters": {},
           "attributes": {},
           "port_directions": {
-            "8'h0": "output"
+            "1'h0": "output"
           },
           "connections": {
-            "8'h0": [
-              365,
-              366,
-              367,
-              368,
-              369,
-              370,
-              371,
-              372
+            "1'h0": [
+              363
             ]
           }
         }
@@ -2430,7 +3940,7 @@
             "preserved_name": 1
           }
         },
-        "storageBank[0]": {
+        "rf_read_0_value": {
           "bits": [
             38,
             39,
@@ -2440,6 +3950,78 @@
             43,
             44,
             45
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "rf_read_0_stored_0": {
+          "bits": [
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "rf_read_0_stored_3": {
+          "bits": [
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "rf_read_0_stored_2": {
+          "bits": [
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "rf_read_0_stored_1": {
+          "bits": [
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77
           ],
           "logic_type": {
             "width": 8
@@ -2458,6 +4040,24 @@
             83,
             84,
             85
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "storageBank[0]": {
+          "bits": [
+            118,
+            119,
+            120,
+            121,
+            122,
+            123,
+            124,
+            125
           ],
           "logic_type": {
             "width": 8
@@ -2486,14 +4086,14 @@
         },
         "storageBank[2]": {
           "bits": [
-            94,
-            95,
-            96,
-            97,
-            98,
-            99,
-            100,
-            101
+            134,
+            135,
+            136,
+            137,
+            138,
+            139,
+            140,
+            141
           ],
           "logic_type": {
             "width": 8
@@ -2504,14 +4104,14 @@
         },
         "storageBank[3]": {
           "bits": [
-            102,
-            103,
-            104,
-            105,
-            106,
-            107,
-            108,
-            109
+            142,
+            143,
+            144,
+            145,
+            146,
+            147,
+            148,
+            149
           ],
           "logic_type": {
             "width": 8
@@ -2520,247 +4120,9 @@
             "preserved_name": 1
           }
         },
-        "_addr_xor_addr": {
-          "bits": [
-            120,
-            121,
-            122,
-            123
-          ],
-          "logic_type": {
-            "width": 4
-          },
-          "attributes": {}
-        },
-        "_en_and__subset_0_0_addr_equals_const_0_and__subset_1_1_addr_equals_const_0_and__subset_2_2_addr_equals_const_0_and__subset_3_3_addr_equals_const_0": {
-          "bits": [
-            193
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_data_xor_const_0": {
-          "bits": [
-            196,
-            197,
-            198,
-            199,
-            200,
-            201,
-            202,
-            203
-          ],
-          "logic_type": {
-            "width": 8
-          },
-          "attributes": {}
-        },
-        "_en_and__subset_0_0_addr_equals__subset_0_0_const_1_and__subset_1_1_addr_equals__subset_1_1_const_1_and__subset_2_2_addr_equals__subset_2_2_const_1_and__subset_3_3_addr_equals__subset_3_3_const_1": {
-          "bits": [
-            212
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_in14__data_xor_const_0": {
-          "bits": [
-            215,
-            216,
-            217,
-            218,
-            219,
-            220,
-            221,
-            222
-          ],
-          "logic_type": {
-            "width": 8
-          },
-          "attributes": {}
-        },
-        "_en_and__subset_0_0_addr_equals__subset_0_0_const_2_and__subset_1_1_addr_equals__subset_1_1_const_2_and__subset_2_2_addr_equals__subset_2_2_const_2_and__subset_3_3_addr_equals__subset_3_3_const_2": {
-          "bits": [
-            231
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_in19__data_xor_const_0": {
-          "bits": [
-            234,
-            235,
-            236,
-            237,
-            238,
-            239,
-            240,
-            241
-          ],
-          "logic_type": {
-            "width": 8
-          },
-          "attributes": {}
-        },
-        "_en_and__subset_0_0_addr_equals__subset_0_0_const_3_and__subset_1_1_addr_equals__subset_1_1_const_3_and__subset_2_2_addr_equals__subset_2_2_const_3_and__subset_3_3_addr_equals__subset_3_3_const_3": {
-          "bits": [
-            250
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_in24__data_xor_const_0": {
-          "bits": [
-            253,
-            254,
-            255,
-            256,
-            257,
-            258,
-            259,
-            260
-          ],
-          "logic_type": {
-            "width": 8
-          },
-          "attributes": {}
-        },
         "_subset_0_0_addr_equals_const_0_and__subset_1_1_addr_equals_const_0_and__subset_2_2_addr_equals_const_0_and__subset_3_3_addr_equals_const_0": {
           "bits": [
-            269
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_0_0_addr_equals__subset_0_0_const_1_and__subset_1_1_addr_equals__subset_1_1_const_1_and__subset_2_2_addr_equals__subset_2_2_const_1_and__subset_3_3_addr_equals__subset_3_3_const_1": {
-          "bits": [
-            270
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_0_0_addr_equals__subset_0_0_const_1_and__subset_1_1_addr_equals__subset_1_1_const_1_and__subset_2_2_addr_equals__subset_2_2_const_1": {
-          "bits": [
-            271
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_3_3_addr_equals__subset_3_3_const_1": {
-          "bits": [
-            272
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_0_0_addr_equals__subset_0_0_const_1_and__subset_1_1_addr_equals__subset_1_1_const_1": {
-          "bits": [
-            273
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_2_2_addr_equals__subset_2_2_const_1": {
-          "bits": [
-            274
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_0_0_addr_equals__subset_0_0_const_1": {
-          "bits": [
-            275
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_1_1_addr_equals__subset_1_1_const_1": {
-          "bits": [
-            276
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_0_0_addr": {
-          "bits": [
-            277
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_0_0_const_1": {
-          "bits": [
-            278
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_in0__subset_0_0_addr": {
-          "bits": [
-            279
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_0_0_addr_equals_const_0": {
-          "bits": [
-            281
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_1_1_addr_equals_const_0": {
-          "bits": [
-            282
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_0_0_addr_equals_const_0_and__subset_1_1_addr_equals_const_0": {
-          "bits": [
-            283
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_2_2_addr_equals_const_0": {
-          "bits": [
-            284
+            158
           ],
           "logic_type": {
             "width": 1
@@ -2769,7 +4131,7 @@
         },
         "_subset_0_0_addr_equals_const_0_and__subset_1_1_addr_equals_const_0_and__subset_2_2_addr_equals_const_0": {
           "bits": [
-            285
+            159
           ],
           "logic_type": {
             "width": 1
@@ -2778,232 +4140,61 @@
         },
         "_subset_3_3_addr_equals_const_0": {
           "bits": [
-            286
+            160
           ],
           "logic_type": {
             "width": 1
           },
           "attributes": {}
         },
-        "_subset_3_3_addr": {
+        "_subset_0_0_addr_equals_const_0_and__subset_1_1_addr_equals_const_0": {
           "bits": [
-            287
+            161
           ],
           "logic_type": {
             "width": 1
           },
           "attributes": {}
         },
-        "_subset_2_2_addr": {
+        "_subset_2_2_addr_equals_const_0": {
           "bits": [
-            289
+            162
           ],
           "logic_type": {
             "width": 1
           },
           "attributes": {}
         },
-        "_subset_1_1_addr": {
+        "_subset_0_0_addr_equals_const_0": {
           "bits": [
-            291
+            163
           ],
           "logic_type": {
             "width": 1
           },
           "attributes": {}
         },
-        "_in0__subset_1_1_addr": {
+        "_subset_1_1_addr_equals_const_0": {
           "bits": [
-            293
+            164
           ],
           "logic_type": {
             "width": 1
           },
           "attributes": {}
         },
-        "_subset_1_1_const_1": {
+        "_subset_0_0_addr": {
           "bits": [
-            294
+            165
           ],
           "logic_type": {
             "width": 1
           },
           "attributes": {}
         },
-        "_subset_2_2_const_1": {
+        "_in0__subset_0_0_addr": {
           "bits": [
-            299
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_in0__subset_2_2_addr": {
-          "bits": [
-            300
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_3_3_const_1": {
-          "bits": [
-            301
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_in0__subset_3_3_addr": {
-          "bits": [
-            302
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_0_0_addr_0": {
-          "bits": [
-            303
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_0_0_const_2": {
-          "bits": [
-            304
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_0_0_addr_equals__subset_0_0_const_2": {
-          "bits": [
-            305
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_1_1_addr_equals__subset_1_1_const_2": {
-          "bits": [
-            306
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_0_0_addr_equals__subset_0_0_const_2_and__subset_1_1_addr_equals__subset_1_1_const_2": {
-          "bits": [
-            307
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_2_2_addr_equals__subset_2_2_const_2": {
-          "bits": [
-            308
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_0_0_addr_equals__subset_0_0_const_2_and__subset_1_1_addr_equals__subset_1_1_const_2_and__subset_2_2_addr_equals__subset_2_2_const_2": {
-          "bits": [
-            309
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_3_3_addr_equals__subset_3_3_const_2": {
-          "bits": [
-            310
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_0_0_addr_equals__subset_0_0_const_2_and__subset_1_1_addr_equals__subset_1_1_const_2_and__subset_2_2_addr_equals__subset_2_2_const_2_and__subset_3_3_addr_equals__subset_3_3_const_2": {
-          "bits": [
-            311
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_3_3_addr_0": {
-          "bits": [
-            312
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_3_3_const_2": {
-          "bits": [
-            313
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_1_1_const_2": {
-          "bits": [
-            318
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_1_1_addr_0": {
-          "bits": [
-            319
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_2_2_const_2": {
-          "bits": [
-            320
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_2_2_addr_0": {
-          "bits": [
-            321
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_0_0_addr_1": {
-          "bits": [
-            322
+            167
           ],
           "logic_type": {
             "width": 1
@@ -3012,7 +4203,7 @@
         },
         "_subset_0_0_const_3": {
           "bits": [
-            323
+            168
           ],
           "logic_type": {
             "width": 1
@@ -3021,7 +4212,7 @@
         },
         "_subset_0_0_addr_equals__subset_0_0_const_3": {
           "bits": [
-            324
+            169
           ],
           "logic_type": {
             "width": 1
@@ -3030,7 +4221,7 @@
         },
         "_subset_1_1_addr_equals__subset_1_1_const_3": {
           "bits": [
-            325
+            170
           ],
           "logic_type": {
             "width": 1
@@ -3039,7 +4230,7 @@
         },
         "_subset_0_0_addr_equals__subset_0_0_const_3_and__subset_1_1_addr_equals__subset_1_1_const_3": {
           "bits": [
-            326
+            171
           ],
           "logic_type": {
             "width": 1
@@ -3048,7 +4239,7 @@
         },
         "_subset_2_2_addr_equals__subset_2_2_const_3": {
           "bits": [
-            327
+            172
           ],
           "logic_type": {
             "width": 1
@@ -3057,7 +4248,7 @@
         },
         "_subset_0_0_addr_equals__subset_0_0_const_3_and__subset_1_1_addr_equals__subset_1_1_const_3_and__subset_2_2_addr_equals__subset_2_2_const_3": {
           "bits": [
-            328
+            173
           ],
           "logic_type": {
             "width": 1
@@ -3066,7 +4257,7 @@
         },
         "_subset_3_3_addr_equals__subset_3_3_const_3": {
           "bits": [
-            329
+            174
           ],
           "logic_type": {
             "width": 1
@@ -3075,7 +4266,502 @@
         },
         "_subset_0_0_addr_equals__subset_0_0_const_3_and__subset_1_1_addr_equals__subset_1_1_const_3_and__subset_2_2_addr_equals__subset_2_2_const_3_and__subset_3_3_addr_equals__subset_3_3_const_3": {
           "bits": [
-            330
+            175
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_0_0_addr_equals__subset_0_0_const_2_and__subset_1_1_addr_equals__subset_1_1_const_2_and__subset_2_2_addr_equals__subset_2_2_const_2_and__subset_3_3_addr_equals__subset_3_3_const_2": {
+          "bits": [
+            184
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_0_0_addr_equals__subset_0_0_const_1_and__subset_1_1_addr_equals__subset_1_1_const_1_and__subset_2_2_addr_equals__subset_2_2_const_1_and__subset_3_3_addr_equals__subset_3_3_const_1": {
+          "bits": [
+            185
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_0_0_addr_equals__subset_0_0_const_1_and__subset_1_1_addr_equals__subset_1_1_const_1_and__subset_2_2_addr_equals__subset_2_2_const_1": {
+          "bits": [
+            186
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_3_3_addr_equals__subset_3_3_const_1": {
+          "bits": [
+            187
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_0_0_addr_equals__subset_0_0_const_1_and__subset_1_1_addr_equals__subset_1_1_const_1": {
+          "bits": [
+            188
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_2_2_addr_equals__subset_2_2_const_1": {
+          "bits": [
+            189
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_0_0_addr_equals__subset_0_0_const_1": {
+          "bits": [
+            190
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_1_1_addr_equals__subset_1_1_const_1": {
+          "bits": [
+            191
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_0_0_addr_0": {
+          "bits": [
+            192
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_0_0_const_1": {
+          "bits": [
+            193
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_1_1_const_1": {
+          "bits": [
+            198
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_1_1_addr": {
+          "bits": [
+            199
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_2_2_const_1": {
+          "bits": [
+            200
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_2_2_addr": {
+          "bits": [
+            201
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_3_3_const_1": {
+          "bits": [
+            202
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_3_3_addr": {
+          "bits": [
+            203
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_en_and__subset_0_0_addr_equals_const_0_and__subset_1_1_addr_equals_const_0_and__subset_2_2_addr_equals_const_0_and__subset_3_3_addr_equals_const_0": {
+          "bits": [
+            238
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_en_and__subset_0_0_addr_equals__subset_0_0_const_1_and__subset_1_1_addr_equals__subset_1_1_const_1_and__subset_2_2_addr_equals__subset_2_2_const_1_and__subset_3_3_addr_equals__subset_3_3_const_1": {
+          "bits": [
+            249
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_en_and__subset_0_0_addr_equals__subset_0_0_const_2_and__subset_1_1_addr_equals__subset_1_1_const_2_and__subset_2_2_addr_equals__subset_2_2_const_2_and__subset_3_3_addr_equals__subset_3_3_const_2": {
+          "bits": [
+            252
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_en_and__subset_0_0_addr_equals__subset_0_0_const_3_and__subset_1_1_addr_equals__subset_1_1_const_3_and__subset_2_2_addr_equals__subset_2_2_const_3_and__subset_3_3_addr_equals__subset_3_3_const_3": {
+          "bits": [
+            255
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__subset_0_0_addr_equals_const_0_and__subset_1_1_addr_equals_const_0_and__subset_2_2_addr_equals_const_0_and__subset_3_3_addr_equals_const_0": {
+          "bits": [
+            258
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__subset_0_0_addr_equals__subset_0_0_const_1_and__subset_1_1_addr_equals__subset_1_1_const_1_and__subset_2_2_addr_equals__subset_2_2_const_1_and__subset_3_3_addr_equals__subset_3_3_const_1": {
+          "bits": [
+            259
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in0__subset_0_0_addr_equals__subset_0_0_const_1_and__subset_1_1_addr_equals__subset_1_1_const_1_and__subset_2_2_addr_equals__subset_2_2_const_1": {
+          "bits": [
+            260
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__subset_3_3_addr_equals__subset_3_3_const_1": {
+          "bits": [
+            261
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in0__subset_0_0_addr_equals__subset_0_0_const_1_and__subset_1_1_addr_equals__subset_1_1_const_1": {
+          "bits": [
+            262
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__subset_2_2_addr_equals__subset_2_2_const_1": {
+          "bits": [
+            263
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in0__subset_0_0_addr_equals__subset_0_0_const_1": {
+          "bits": [
+            264
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__subset_1_1_addr_equals__subset_1_1_const_1": {
+          "bits": [
+            265
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_0_0_addr_1": {
+          "bits": [
+            266
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__subset_0_0_const_1": {
+          "bits": [
+            267
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_0_0_addr_2": {
+          "bits": [
+            268
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in0__subset_0_0_addr_equals_const_0": {
+          "bits": [
+            270
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__subset_1_1_addr_equals_const_0": {
+          "bits": [
+            271
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in0__subset_0_0_addr_equals_const_0_and__subset_1_1_addr_equals_const_0": {
+          "bits": [
+            272
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__subset_2_2_addr_equals_const_0": {
+          "bits": [
+            273
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in0__subset_0_0_addr_equals_const_0_and__subset_1_1_addr_equals_const_0_and__subset_2_2_addr_equals_const_0": {
+          "bits": [
+            274
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__subset_3_3_addr_equals_const_0": {
+          "bits": [
+            275
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in0__subset_3_3_addr": {
+          "bits": [
+            276
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in0__subset_2_2_addr": {
+          "bits": [
+            278
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in0__subset_1_1_addr": {
+          "bits": [
+            280
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_1_1_addr_0": {
+          "bits": [
+            282
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__subset_1_1_const_1": {
+          "bits": [
+            283
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__subset_2_2_const_1": {
+          "bits": [
+            288
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_2_2_addr_0": {
+          "bits": [
+            289
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__subset_3_3_const_1": {
+          "bits": [
+            290
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_3_3_addr_0": {
+          "bits": [
+            291
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_0_0_addr_3": {
+          "bits": [
+            292
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_0_0_const_2": {
+          "bits": [
+            293
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_0_0_addr_equals__subset_0_0_const_2": {
+          "bits": [
+            294
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_1_1_addr_equals__subset_1_1_const_2": {
+          "bits": [
+            295
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_0_0_addr_equals__subset_0_0_const_2_and__subset_1_1_addr_equals__subset_1_1_const_2": {
+          "bits": [
+            296
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_2_2_addr_equals__subset_2_2_const_2": {
+          "bits": [
+            297
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_0_0_addr_equals__subset_0_0_const_2_and__subset_1_1_addr_equals__subset_1_1_const_2_and__subset_2_2_addr_equals__subset_2_2_const_2": {
+          "bits": [
+            298
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_3_3_addr_equals__subset_3_3_const_2": {
+          "bits": [
+            299
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__subset_0_0_addr_equals__subset_0_0_const_2_and__subset_1_1_addr_equals__subset_1_1_const_2_and__subset_2_2_addr_equals__subset_2_2_const_2_and__subset_3_3_addr_equals__subset_3_3_const_2": {
+          "bits": [
+            300
           ],
           "logic_type": {
             "width": 1
@@ -3084,25 +4770,25 @@
         },
         "_subset_3_3_addr_1": {
           "bits": [
-            331
+            301
           ],
           "logic_type": {
             "width": 1
           },
           "attributes": {}
         },
-        "_subset_3_3_const_3": {
+        "_subset_3_3_const_2": {
           "bits": [
-            332
+            302
           ],
           "logic_type": {
             "width": 1
           },
           "attributes": {}
         },
-        "_subset_1_1_const_3": {
+        "_subset_1_1_const_2": {
           "bits": [
-            337
+            307
           ],
           "logic_type": {
             "width": 1
@@ -3111,16 +4797,16 @@
         },
         "_subset_1_1_addr_1": {
           "bits": [
-            338
+            308
           ],
           "logic_type": {
             "width": 1
           },
           "attributes": {}
         },
-        "_subset_2_2_const_3": {
+        "_subset_2_2_const_2": {
           "bits": [
-            339
+            309
           ],
           "logic_type": {
             "width": 1
@@ -3129,16 +4815,365 @@
         },
         "_subset_2_2_addr_1": {
           "bits": [
-            340
+            310
           ],
           "logic_type": {
             "width": 1
           },
           "attributes": {}
         },
-        "const_0_1_h0": {
+        "_subset_0_0_addr_4": {
           "bits": [
-            280
+            311
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__subset_0_0_const_3": {
+          "bits": [
+            312
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in0__subset_0_0_addr_equals__subset_0_0_const_3": {
+          "bits": [
+            313
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__subset_1_1_addr_equals__subset_1_1_const_3": {
+          "bits": [
+            314
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in0__subset_0_0_addr_equals__subset_0_0_const_3_and__subset_1_1_addr_equals__subset_1_1_const_3": {
+          "bits": [
+            315
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__subset_2_2_addr_equals__subset_2_2_const_3": {
+          "bits": [
+            316
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in0__subset_0_0_addr_equals__subset_0_0_const_3_and__subset_1_1_addr_equals__subset_1_1_const_3_and__subset_2_2_addr_equals__subset_2_2_const_3": {
+          "bits": [
+            317
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__subset_3_3_addr_equals__subset_3_3_const_3": {
+          "bits": [
+            318
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__subset_0_0_addr_equals__subset_0_0_const_3_and__subset_1_1_addr_equals__subset_1_1_const_3_and__subset_2_2_addr_equals__subset_2_2_const_3_and__subset_3_3_addr_equals__subset_3_3_const_3": {
+          "bits": [
+            319
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_3_3_addr_2": {
+          "bits": [
+            320
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_3_3_const_3": {
+          "bits": [
+            321
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_1_1_const_3": {
+          "bits": [
+            326
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_1_1_addr_2": {
+          "bits": [
+            327
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_2_2_const_3": {
+          "bits": [
+            328
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_2_2_addr_2": {
+          "bits": [
+            329
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in0__subset_0_0_addr_equals__subset_0_0_const_2_and__subset_1_1_addr_equals__subset_1_1_const_2_and__subset_2_2_addr_equals__subset_2_2_const_2": {
+          "bits": [
+            330
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__subset_3_3_addr_equals__subset_3_3_const_2": {
+          "bits": [
+            331
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in0__subset_0_0_addr_equals__subset_0_0_const_2_and__subset_1_1_addr_equals__subset_1_1_const_2": {
+          "bits": [
+            332
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__subset_2_2_addr_equals__subset_2_2_const_2": {
+          "bits": [
+            333
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in0__subset_0_0_addr_equals__subset_0_0_const_2": {
+          "bits": [
+            334
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__subset_1_1_addr_equals__subset_1_1_const_2": {
+          "bits": [
+            335
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_0_0_addr_5": {
+          "bits": [
+            336
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__subset_0_0_const_2": {
+          "bits": [
+            337
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__subset_1_1_const_2": {
+          "bits": [
+            342
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_1_1_addr_3": {
+          "bits": [
+            343
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__subset_2_2_const_2": {
+          "bits": [
+            344
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_2_2_addr_3": {
+          "bits": [
+            345
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__subset_3_3_const_2": {
+          "bits": [
+            346
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_3_3_addr_3": {
+          "bits": [
+            347
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_3_3_addr_4": {
+          "bits": [
+            348
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__subset_3_3_const_3": {
+          "bits": [
+            349
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__subset_1_1_const_3": {
+          "bits": [
+            354
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_1_1_addr_4": {
+          "bits": [
+            355
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__subset_2_2_const_3": {
+          "bits": [
+            356
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_2_2_addr_4": {
+          "bits": [
+            357
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_1_1_addr_5": {
+          "bits": [
+            358
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_2_2_addr_5": {
+          "bits": [
+            360
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_3_3_addr_5": {
+          "bits": [
+            362
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "const_0_8_h0": {
+          "bits": [
+            150,
+            151,
+            152,
+            153,
+            154,
+            155,
+            156,
+            157
           ],
           "attributes": {
             "computed": 1
@@ -3146,116 +5181,144 @@
         },
         "const_1_1_h0": {
           "bits": [
-            288
+            166
           ],
           "attributes": {
             "computed": 1
           }
         },
-        "const_2_1_h0": {
+        "const_2_8_h0": {
           "bits": [
-            290
+            176,
+            177,
+            178,
+            179,
+            180,
+            181,
+            182,
+            183
           ],
           "attributes": {
             "computed": 1
           }
         },
-        "const_3_1_h0": {
+        "const_3_4_h1": {
           "bits": [
-            292
-          ],
-          "attributes": {
-            "computed": 1
-          }
-        },
-        "const_4_4_h1": {
-          "bits": [
-            373,
-            374,
-            375,
-            376
-          ],
-          "attributes": {
-            "computed": 1
-          }
-        },
-        "const_5_4_h2": {
-          "bits": [
-            377,
-            378,
-            379,
-            380
-          ],
-          "attributes": {
-            "computed": 1
-          }
-        },
-        "const_6_4_h3": {
-          "bits": [
-            381,
-            382,
-            383,
-            384
-          ],
-          "attributes": {
-            "computed": 1
-          }
-        },
-        "const_7_8_h0": {
-          "bits": [
-            341,
-            342,
-            343,
-            344,
-            345,
-            346,
-            347,
-            348
-          ],
-          "attributes": {
-            "computed": 1
-          }
-        },
-        "const_8_8_h0": {
-          "bits": [
-            349,
-            350,
-            351,
-            352,
-            353,
-            354,
-            355,
-            356
-          ],
-          "attributes": {
-            "computed": 1
-          }
-        },
-        "const_9_8_h0": {
-          "bits": [
-            357,
-            358,
-            359,
-            360,
-            361,
-            362,
-            363,
-            364
-          ],
-          "attributes": {
-            "computed": 1
-          }
-        },
-        "const_10_8_h0": {
-          "bits": [
+            364,
             365,
             366,
-            367,
+            367
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_4_1_h0": {
+          "bits": [
+            269
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_5_1_h0": {
+          "bits": [
+            277
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_6_1_h0": {
+          "bits": [
+            279
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_7_1_h0": {
+          "bits": [
+            281
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_8_4_h1": {
+          "bits": [
             368,
             369,
             370,
-            371,
-            372
+            371
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_9_4_h2": {
+          "bits": [
+            372,
+            373,
+            374,
+            375
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_10_4_h3": {
+          "bits": [
+            376,
+            377,
+            378,
+            379
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_11_4_h2": {
+          "bits": [
+            380,
+            381,
+            382,
+            383
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_12_4_h3": {
+          "bits": [
+            384,
+            385,
+            386,
+            387
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_13_1_h0": {
+          "bits": [
+            359
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_14_1_h0": {
+          "bits": [
+            361
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_15_1_h0": {
+          "bits": [
+            363
           ],
           "attributes": {
             "computed": 1

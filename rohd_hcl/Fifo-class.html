@@ -72,13 +72,28 @@
   </dd>
 
         
+  <dt>Implemented types</dt>
+  <dd>
+    <ul class="comma-separated clazz-relationships">
+        <li><a href="../rohd_hcl/StateTransactionProvider-class.html">StateTransactionProvider</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/FifoExecutionImage-class.html">FifoExecutionImage</a></span>&gt;</span></li>
+        <li><a href="../rohd_hcl/ComponentModelVerilogProvider-class.html">ComponentModelVerilogProvider</a></li>
+        <li><a href="../rohd_hcl/ComponentModelProvider-class.html">ComponentModelProvider</a></li>
+    </ul>
+  </dd>
         
+  <dt>Mixed-in types</dt>
+  <dd>
+    <ul class="comma-separated clazz-relationships">
+        <li><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/SystemVerilog-mixin.html">SystemVerilog</a></li>
+    </ul>
+  </dd>
 
 
         
   <dt>Available extensions</dt>
   <dd><ul class="comma-separated clazz-relationships">
       <li><a href="../rohd_hcl/RohdHclModuleInterfacePorts.html">RohdHclModuleInterfacePorts</a></li>
+      <li><a href="../rohd_hcl/RohdModuleCompatibility.html">RohdModuleCompatibility</a></li>
   </ul></dd>
         
 
@@ -91,7 +106,7 @@
     <h2>Constructors</h2>
     <dl class="constructor-summary-list">
         <dt id="Fifo.new" class="callable">
-          <span class="name"><a href="../rohd_hcl/Fifo/Fifo.html">Fifo</a></span><span class="signature">(<span class="parameter" id="param-clk"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-reset"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, {</span><span class="parameter" id="param-writeEnable"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writeEnable</span>, </span><span class="parameter" id="param-writeData"><span>required</span> <span class="type-annotation">LogicType</span> <span class="parameter-name">writeData</span>, </span><span class="parameter" id="param-readEnable"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">readEnable</span>, </span><span class="parameter" id="param-depth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">depth</span>, </span><span class="parameter" id="param-generateError"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">generateError</span> = <span class="default-value">false</span>, </span><span class="parameter" id="param-generateOccupancy"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">generateOccupancy</span> = <span class="default-value">false</span>, </span><span class="parameter" id="param-generateBypass"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">generateBypass</span> = <span class="default-value">false</span>, </span><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;fifo&#39;</span>, </span><span class="parameter" id="param-reserveName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">reserveName</span> = <span class="default-value">false</span>, </span><span class="parameter" id="param-reserveDefinitionName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">reserveDefinitionName</span> = <span class="default-value">false</span>, </span><span class="parameter" id="param-definitionName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">definitionName</span>, </span><span class="parameter" id="param-initialValues"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a>?</span> <span class="parameter-name">initialValues</span></span>})</span>
+          <span class="name"><a href="../rohd_hcl/Fifo/Fifo.html">Fifo</a></span><span class="signature">(<span class="parameter" id="param-clk"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-reset"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, {</span><span class="parameter" id="param-writeEnable"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writeEnable</span>, </span><span class="parameter" id="param-writeData"><span>required</span> <span class="type-annotation">LogicType</span> <span class="parameter-name">writeData</span>, </span><span class="parameter" id="param-readEnable"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">readEnable</span>, </span><span class="parameter" id="param-depth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">depth</span>, </span><span class="parameter" id="param-generateError"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">generateError</span> = <span class="default-value">false</span>, </span><span class="parameter" id="param-generateOccupancy"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">generateOccupancy</span> = <span class="default-value">false</span>, </span><span class="parameter" id="param-generateBypass"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">generateBypass</span> = <span class="default-value">false</span>, </span><span class="parameter" id="param-behavioralControl"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a>?</span> <span class="parameter-name">behavioralControl</span>, </span><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;fifo&#39;</span>, </span><span class="parameter" id="param-reserveName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">reserveName</span> = <span class="default-value">false</span>, </span><span class="parameter" id="param-reserveDefinitionName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">reserveDefinitionName</span> = <span class="default-value">false</span>, </span><span class="parameter" id="param-definitionName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">definitionName</span>, </span><span class="parameter" id="param-storageImplementation"><span class="type-annotation"><a href="../rohd_hcl/RegisterFileFunctor-class.html">RegisterFileFunctor</a>?</span> <span class="parameter-name">storageImplementation</span>, </span><span class="parameter" id="param-memoryConfiguration"><span class="type-annotation"><a href="../rohd_hcl/MemoryConfiguration-class.html">MemoryConfiguration</a>?</span> <span class="parameter-name">memoryConfiguration</span>, </span><span class="parameter" id="param-initialValues"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a>?</span> <span class="parameter-name">initialValues</span></span>})</span>
         </dt>
         <dd>
           Constructs a <a href="../rohd_hcl/Fifo-class.html">Fifo</a> with <a href="../rohd_hcl/RegisterFile-class.html">RegisterFile</a>-based storage.
@@ -104,6 +119,31 @@
       id="instance-properties">
     <h2>Properties</h2>
     <dl class="properties">
+        <dt id="acceptsEmptyPortConnections" class="property inherited">
+  <span class="name"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/SystemVerilog/acceptsEmptyPortConnections.html">acceptsEmptyPortConnections</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Indicates whether this module accepts empty port connections when being
+instantiated in SystemVerilog.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="behavioralControl" class="property">
+  <span class="name"><a href="../rohd_hcl/Fifo/behavioralControl.html">behavioralControl</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd>
+  Whether FIFO control is simulated in Dart instead of structural logic.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
         <dt id="canEnqueue" class="property">
   <span class="name"><a href="../rohd_hcl/Fifo/canEnqueue.html">canEnqueue</a></span>
   <span class="signature">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>
@@ -113,6 +153,30 @@
 <dd>
   High when an enqueue action can be performed in the current cycle.
   <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="componentModel" class="property">
+  <span class="name"><a href="../rohd_hcl/Fifo/componentModel.html">componentModel</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/ComponentModel-class.html">ComponentModel</a>?</span>
+  
+
+</dt>
+<dd>
+  The selected portable model, or null when this is an RTL implementation.
+  <div class="features"><span class="feature">no setter</span><span class="feature">override</span></div>
+
+</dd>
+
+        <dt id="componentModelVerilog" class="property">
+  <span class="name"><a href="../rohd_hcl/Fifo/componentModelVerilog.html">componentModelVerilog</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/ComponentModelVerilog-class.html">ComponentModelVerilog</a>?</span>
+  
+
+</dt>
+<dd>
+  The selected Verilog model, or null if unavailable.
+  <div class="features"><span class="feature">no setter</span><span class="feature">override</span></div>
 
 </dd>
 
@@ -137,6 +201,20 @@
 <dd class="inherited">
   The definition name of this <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a> used when instantiating instances in
 generated code.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="definitionParameters" class="property inherited">
+  <span class="name"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/SystemVerilog/definitionParameters.html">definitionParameters</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/SystemVerilogParameterDefinition-class.html">SystemVerilogParameterDefinition</a></span>&gt;</span>?</span>
+  
+
+</dt>
+<dd class="inherited">
+  A collection of SystemVerilog <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/SystemVerilogParameterDefinition-class.html">SystemVerilogParameterDefinition</a>s to be
+declared on the definition when generating SystemVerilog for this <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a>
+if <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/SystemVerilog/generatedDefinitionType.html">generatedDefinitionType</a> is <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/DefinitionGenerationType.html">DefinitionGenerationType.standard</a>.
   <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
 
 </dd>
@@ -177,6 +255,20 @@ generated code.
 
 </dd>
 
+        <dt id="expressionlessInputs" class="property inherited">
+  <span class="name"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/SystemVerilog/expressionlessInputs.html">expressionlessInputs</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span></span>
+  
+
+</dt>
+<dd class="inherited">
+  A list of names of <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module/input.html">input</a>s which should not have any SystemVerilog
+expressions (including constants) in-lined into them. Only signal names
+will be fed into these.
+  <div class="features"><span class="feature">final</span><span class="feature">inherited</span></div>
+
+</dd>
+
         <dt id="full" class="property">
   <span class="name"><a href="../rohd_hcl/Fifo/full.html">full</a></span>
   <span class="signature">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>
@@ -199,6 +291,19 @@ generated code.
   If <code>true</code>, then it is possible to bypass through <a href="../rohd_hcl/Fifo-class.html">Fifo</a> by writing
 and reading at the same time while <a href="../rohd_hcl/Fifo/empty.html">empty</a>.
   <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="generatedDefinitionType" class="property">
+  <span class="name"><a href="../rohd_hcl/Fifo/generatedDefinitionType.html">generatedDefinitionType</a></span>
+  <span class="signature">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/DefinitionGenerationType.html">DefinitionGenerationType</a></span>
+  
+
+</dt>
+<dd>
+  What kind of SystemVerilog definition this <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a> generates, or whether
+it does at all.
+  <div class="features"><span class="feature">no setter</span><span class="feature">override</span></div>
 
 </dd>
 
@@ -436,6 +541,30 @@ inputs, outputs, and internal signals of this <a href="https://pub.dev/documenta
 <dd>
   High when a dequeue releases an entry retained in storage.
   <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="stateTransactions" class="property">
+  <span class="name"><a href="../rohd_hcl/Fifo/stateTransactions.html">stateTransactions</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/StateTransactionEndpoint-class.html">StateTransactionEndpoint</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/FifoExecutionImage-class.html">FifoExecutionImage</a></span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  Execution-state transactions require the built-in model backing.
+  <div class="features"><span class="feature">no setter</span><span class="feature">override</span></div>
+
+</dd>
+
+        <dt id="storageImplementation" class="property">
+  <span class="name"><a href="../rohd_hcl/Fifo/storageImplementation.html">storageImplementation</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/RegisterFileFunctor-class.html">RegisterFileFunctor</a>?</span>
+  
+
+</dt>
+<dd>
+  Optional backing for the FIFO payload. Null selects the original flops.
+  <div class="features"><span class="feature">final</span></div>
 
 </dd>
 
@@ -824,6 +953,36 @@ properly update the <code>name</code> of the generated <code>LogicType</code> as
 
 </dd>
 
+        <dt id="definitionVerilog" class="callable">
+  <span class="name"><a href="../rohd_hcl/Fifo/definitionVerilog.html">definitionVerilog</a></span><span class="signature">(<wbr><span class="parameter" id="definitionVerilog-param-definitionType"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">definitionType</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span>
+  </span>
+  
+
+</dt>
+<dd>
+  A custom SystemVerilog definition to be produced for this <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a>.
+  <div class="features"><span class="feature">override</span></div>
+
+</dd>
+
+        <dt id="dumpSystemVerilog" class="callable">
+  <span class="name"><a href="../rohd_hcl/RohdModuleCompatibility/dumpSystemVerilog.html">dumpSystemVerilog</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a>,
+        provided by the <a href="../rohd_hcl/RohdModuleCompatibility.html">RohdModuleCompatibility</a> extension</span>
+      </p>
+  Generates in-memory SystemVerilog for this module.
+  
+
+</dd>
+
         <dt id="dumpSystemVerilog" class="callable inherited">
   <span class="name"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module/dumpSystemVerilog.html">dumpSystemVerilog</a></span><span class="signature">(<wbr>{<span class="parameter" id="dumpSystemVerilog-param-configuration"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/SystemVerilogSynthesizerConfiguration-class.html">SystemVerilogSynthesizerConfiguration</a></span> <span class="parameter-name">configuration</span> = <span class="default-value">const SystemVerilogSynthesizerConfiguration()</span></span>})
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
@@ -847,6 +1006,40 @@ properly update the <code>name</code> of the generated <code>LogicType</code> as
 <dd class="inherited">
   Attaches waveform dumping for this <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a> to a VCD at <code>outputPath</code>.
   <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="dumpWaves" class="callable">
+  <span class="name"><a href="../rohd_hcl/RohdModuleCompatibility/dumpWaves.html">dumpWaves</a></span><span class="signature">(<wbr>{<span class="parameter" id="dumpWaves-param-outputPath"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">outputPath</span> = <span class="default-value">&#39;waves.vcd&#39;</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/WaveformService-class.html">WaveformService</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a>,
+        provided by the <a href="../rohd_hcl/RohdModuleCompatibility.html">RohdModuleCompatibility</a> extension</span>
+      </p>
+  Attaches VCD waveform dumping to this module.
+  
+
+</dd>
+
+        <dt id="generateNetlist" class="callable">
+  <span class="name"><a href="../rohd_hcl/RohdModuleCompatibility/generateNetlist.html">generateNetlist</a></span><span class="signature">(<wbr>{<span class="parameter" id="generateNetlist-param-configuration"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/NetlistSynthesizerConfiguration-class.html">NetlistSynthesizerConfiguration</a></span> <span class="parameter-name">configuration</span> = <span class="default-value">const NetlistSynthesizerConfiguration()</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a>,
+        provided by the <a href="../rohd_hcl/RohdModuleCompatibility.html">RohdModuleCompatibility</a> extension</span>
+      </p>
+  Generates the complete netlist JSON for this module.
+  
 
 </dd>
 
@@ -934,6 +1127,20 @@ via <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module/addInput.html"
 
 </dd>
 
+        <dt id="instantiationVerilog" class="callable inherited">
+  <span class="name"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/SystemVerilog/instantiationVerilog.html">instantiationVerilog</a></span><span class="signature">(<wbr><span class="parameter" id="instantiationVerilog-param-instanceType"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">instanceType</span>, </span><span class="parameter" id="instantiationVerilog-param-instanceName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">instanceName</span>, </span><span class="parameter" id="instantiationVerilog-param-ports"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span></span> <span class="parameter-name">ports</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Generates custom SystemVerilog to be injected in place of a <code>module</code>
+instantiation.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
         <dt id="isInOut" class="callable inherited">
   <span class="name"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module/isInOut.html">isInOut</a></span><span class="signature">(<wbr><span class="parameter" id="isInOut-param-signal"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">signal</span></span>)
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
@@ -1014,6 +1221,58 @@ via <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module/addInput.html"
   Accesses the <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a> associated with this <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a>s output port
 named <code>name</code>.
   <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="portableExecutionImage" class="callable">
+  <span class="name"><a href="../rohd_hcl/Fifo/portableExecutionImage.html">portableExecutionImage</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Encodes the complete model-backed FIFO state as a versioned text image.
+  
+
+</dd>
+
+        <dt id="restoreExecution" class="callable">
+  <span class="name"><a href="../rohd_hcl/Fifo/restoreExecution.html">restoreExecution</a></span><span class="signature">(<wbr><span class="parameter" id="restoreExecution-param-image"><span class="type-annotation"><a href="../rohd_hcl/FifoExecutionImage-class.html">FifoExecutionImage</a></span> <span class="parameter-name">image</span></span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Restores a compatible FIFO image at a settled tick boundary.
+  
+
+</dd>
+
+        <dt id="restorePortableExecutionImage" class="callable">
+  <span class="name"><a href="../rohd_hcl/Fifo/restorePortableExecutionImage.html">restorePortableExecutionImage</a></span><span class="signature">(<wbr><span class="parameter" id="restorePortableExecutionImage-param-text"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">text</span></span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Restores a compatible text image with the same external clock phase.
+  
+
+</dd>
+
+        <dt id="snapshotExecution" class="callable">
+  <span class="name"><a href="../rohd_hcl/Fifo/snapshotExecution.html">snapshotExecution</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/FifoExecutionImage-class.html">FifoExecutionImage</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Captures payload and FIFO control registers at a settled tick boundary.
+  
 
 </dd>
 

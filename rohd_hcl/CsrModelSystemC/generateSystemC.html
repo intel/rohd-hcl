@@ -91,7 +91,7 @@ RTL. The returned class can replace the CSR top at an external boundary.
         &#39;Behavioral SystemC CSR addresses must be nonnegative.&#39;);
   }
   final addressWidth = max(
-      max(frontRead?.addressWidth ?? 1, frontWrite?.addressWidth ?? 1) + 1,
+      max(frontRead?.addrWidth ?? 1, frontWrite?.addrWidth ?? 1) + 1,
       registers.values.fold&lt;int&gt;(
           1,
           (width, entry) =&gt;
@@ -156,13 +156,13 @@ RTL. The returned class can replace the CSR top at an external boundary.
           &#39;  sc_core::sc_$direction&lt;$type&gt; ${port.key}{&quot;${port.key}&quot;};&#39;);
     }
   }
+  source.writeln(&#39;  bool has_reset=false;&#39;);
   if (twoStatePorts) {
     final unknownIsError =
         options.unknownOutputs == SystemCUnknownOutputPolicy.error
             ? &#39;true&#39;
             : &#39;has_reset&#39;;
     source
-      ..writeln(&#39;  bool has_reset=false;&#39;)
       ..writeln(&#39;  template&lt;int W&gt; bool prepare_output( &#39;
           &#39;sc_dt::sc_lv&lt;W&gt;&amp; value, const char* port) {&#39;)
       ..writeln(&#39;    if(value.is_01()) return true;&#39;)
@@ -233,11 +233,11 @@ RTL. The returned class can replace the CSR top at an external boundary.
         &#39; : values(std::move(v)),clk(c),reset(r),reset_seen(seen) {}&#39;)
     ..writeln(&#39;  };&#39;)
     ..writeln(&#39;  image snapshot() const { return image(values.snapshot(),&#39;
-        &#39; old_clk,old_reset,${twoStatePorts ? &#39;has_reset&#39; : &#39;false&#39;}); }&#39;)
+        &#39; old_clk,old_reset,has_reset); }&#39;)
     ..writeln(&#39;  void restore(const image&amp; saved) {&#39;)
     ..writeln(&#39;    values.restore(saved.values); old_clk=saved.clk;&#39;
         &#39; old_reset=saved.reset;&#39;)
-    ..writeln(twoStatePorts ? &#39;    has_reset=saved.reset_seen;&#39; : &#39;&#39;)
+    ..writeln(&#39;    has_reset=saved.reset_seen;&#39;)
     ..writeln(&#39;    changed.notify(sc_core::SC_ZERO_TIME);&#39;)
     ..writeln(&#39;  }&#39;)
     ..writeln(&#39;  static bool known(sc_dt::sc_logic v) {&#39;
@@ -255,6 +255,95 @@ RTL. The returned class can replace the CSR top at an external boundary.
     ..writeln(&#39;  void poke(const address_type&amp; address, const word&amp; value) {&#39;
         &#39; set_value(addresses.at(address),value);&#39;
         &#39; changed.notify(sc_core::SC_ZERO_TIME); }&#39;)
+    ..writeln(&#39;  std::string portable_snapshot() const {&#39;)
+    ..writeln(&#39;    std::ostringstream result;&#39;)
+    ..writeln(&#39;    result &lt;&lt; &quot;RHCL_CSR_STORAGE_V1 &quot; &lt;&lt; addresses.size()&#39;
+        r&#39; &lt;&lt; &quot;\n&quot;;&#39;)
+    ..writeln(&#39;    for(const auto&amp; entry:addresses) {&#39;)
+    ..writeln(&#39;      const int width=registers[entry.second].width;&#39;)
+    ..writeln(&#39;      const word value=get_value(entry.second);&#39;)
+    ..writeln(&#39;      result &lt;&lt; entry.first.to_string(sc_dt::SC_DEC,false)&#39;
+        &#39; &lt;&lt; &quot; &quot; &lt;&lt; width &lt;&lt; &quot; &quot;;&#39;)
+    ..writeln(&#39;      for(int bit=width-1;bit&gt;=0;--bit) {&#39;)
+    ..writeln(&#39;        char c=sc_dt::sc_logic(value[bit]).to_char();&#39;)
+    ..writeln(&quot;        if(c==&#39;Z&#39;) throw std::runtime_error( &quot;
+        &#39;&quot;CSR storage contains Z&quot;);&#39;)
+    ..writeln(&quot;        result &lt;&lt; (c==&#39;X&#39; ? &#39;x&#39; : c);&quot;)
+    ..writeln(&#39;      }&#39;)
+    ..writeln(r&#39;      result &lt;&lt; &quot;\n&quot;;&#39;)
+    ..writeln(&#39;    }&#39;)
+    ..writeln(&#39;    return result.str();&#39;)
+    ..writeln(&#39;  }&#39;)
+    ..writeln(&#39;  void restore_portable_snapshot(const std::string&amp; image) {&#39;)
+    ..writeln(&#39;    std::istringstream input(image);&#39;)
+    ..writeln(&#39;    std::string magic,count,address,width,bits,extra;&#39;)
+    ..writeln(&#39;    if(!(input &gt;&gt; magic &gt;&gt; count) ||&#39;
+        &#39; magic!=&quot;RHCL_CSR_STORAGE_V1&quot; ||&#39;
+        &#39; count!=std::to_string(addresses.size()))&#39;)
+    ..writeln(
+        &#39;      throw std::invalid_argument(&quot;Invalid CSR image header&quot;);&#39;)
+    ..writeln(&#39;    std::vector&lt;std::pair&lt;size_t,word&gt;&gt; pending;&#39;)
+    ..writeln(&#39;    for(const auto&amp; entry:addresses) {&#39;)
+    ..writeln(&#39;      const int expected=registers[entry.second].width;&#39;)
+    ..writeln(&#39;      if(!(input &gt;&gt; address &gt;&gt; width &gt;&gt; bits) ||&#39;
+        &#39; address!=entry.first.to_string(sc_dt::SC_DEC,false) ||&#39;
+        &#39; width!=std::to_string(expected) ||&#39;
+        &#39; bits.size()!=static_cast&lt;size_t&gt;(expected))&#39;)
+    ..writeln(
+        &#39;        throw std::invalid_argument(&quot;Invalid CSR image entry&quot;);&#39;)
+    ..writeln(&#39;      word value(0);&#39;)
+    ..writeln(&#39;      for(int bit=0;bit&lt;expected;++bit) {&#39;)
+    ..writeln(&#39;        char c=bits[expected-bit-1];&#39;)
+    ..writeln(&quot;        if(c!=&#39;0&#39; &amp;&amp; c!=&#39;1&#39; &amp;&amp; c!=&#39;x&#39; &amp;&amp; c!=&#39;X&#39;)&quot;)
+    ..writeln(
+        &#39;          throw std::invalid_argument(&quot;Invalid CSR image bit&quot;);&#39;)
+    ..writeln(&quot;        value[bit]=sc_dt::sc_logic(c==&#39;x&#39; ? &#39;X&#39; : c);&quot;)
+    ..writeln(&#39;      }&#39;)
+    ..writeln(&#39;      pending.emplace_back(entry.second,value);&#39;)
+    ..writeln(&#39;    }&#39;)
+    ..writeln(&#39;    if(input &gt;&gt; extra)&#39;
+        &#39; throw std::invalid_argument(&quot;Trailing CSR image data&quot;);&#39;)
+    ..writeln(&#39;    for(const auto&amp; entry:pending)&#39;
+        &#39; set_value(entry.first,entry.second);&#39;)
+    ..writeln(&#39;    changed.notify(sc_core::SC_ZERO_TIME);&#39;)
+    ..writeln(&#39;  }&#39;)
+    ..writeln(&#39;  void require_portable_boundary() const {&#39;)
+    ..writeln(&#39;    auto clock=${scalar(&#39;clk&#39;)};&#39;)
+    ..writeln(&#39;    if(!known(clock) || old_clk!=clock&#39;
+        &#39;${asyncReset ? &quot; || old_reset!=${scalar(&#39;reset&#39;)}&quot; : &quot;&quot;})&#39;)
+    ..writeln(&#39;      throw std::logic_error(&quot;CSR execution requires &#39;
+        &#39;a settled known clock&quot;);&#39;)
+    ..writeln(&#39;  }&#39;)
+    ..writeln(&#39;  std::string portable_execution_image() const {&#39;)
+    ..writeln(&#39;    require_portable_boundary();&#39;)
+    ..writeln(&#39;    std::ostringstream result;&#39;)
+    ..writeln(&#39;    result &lt;&lt; &quot;RHCL_CSR_EXEC_V1 &#39;
+        &#39;$portableExecutionIdentity &quot;&#39;
+        &#39; &lt;&lt; ${scalar(&#39;clk&#39;)}.to_char() &lt;&lt; &quot; &quot;&#39;
+        r&#39; &lt;&lt; (has_reset ? &quot;1&quot; : &quot;0&quot;) &lt;&lt; &quot;\n&quot; &lt;&lt; portable_snapshot();&#39;)
+    ..writeln(&#39;    return result.str();&#39;)
+    ..writeln(&#39;  }&#39;)
+    ..writeln(&#39;  void restore_portable_execution_image( &#39;
+        &#39;const std::string&amp; image) {&#39;)
+    ..writeln(&#39;    require_portable_boundary();&#39;)
+    ..writeln(&#39;    std::istringstream input(image);&#39;)
+    ..writeln(&#39;    std::string header,magic,identity,phase,seen,extra;&#39;)
+    ..writeln(&#39;    if(!std::getline(input,header)) &#39;
+        &#39; throw std::invalid_argument(&quot;Invalid CSR execution image&quot;);&#39;)
+    ..writeln(&#39;    std::istringstream fields(header);&#39;)
+    ..writeln(&#39;    if(!(fields &gt;&gt; magic &gt;&gt; identity &gt;&gt; phase &gt;&gt; seen) ||&#39;
+        &#39; (fields &gt;&gt; extra) || magic!=&quot;RHCL_CSR_EXEC_V1&quot; ||&#39;
+        &#39; identity!=&quot;$portableExecutionIdentity&quot; ||&#39;
+        &#39; (phase!=&quot;0&quot; &amp;&amp; phase!=&quot;1&quot;) ||&#39;
+        &#39; (seen!=&quot;0&quot; &amp;&amp; seen!=&quot;1&quot;))&#39;)
+    ..writeln(&#39;      throw std::invalid_argument( &#39;
+        &#39;&quot;Invalid CSR execution header&quot;);&#39;)
+    ..writeln(&#39;    if(phase[0]!=${scalar(&#39;clk&#39;)}.to_char())&#39;)
+    ..writeln(&#39;      throw std::logic_error(&quot;CSR clock phase mismatch&quot;);&#39;)
+    ..writeln(&#39;    std::ostringstream storage; storage &lt;&lt; input.rdbuf();&#39;)
+    ..writeln(&#39;    restore_portable_snapshot(storage.str());&#39;)
+    ..writeln(&#39;    has_reset=seen==&quot;1&quot;;&#39;)
+    ..writeln(&#39;  }&#39;)
     ..writeln(&#39;  word transform(size_t index, const word&amp; data, int offset,&#39;
         &#39; int count, bool backdoor) {&#39;)
     ..writeln(&#39;    const auto&amp; r=registers[index];&#39;)
@@ -304,7 +393,7 @@ RTL. The returned class can replace the CSR top at an external boundary.
     ..writeln(&#39;      for(size_t i=0;i&lt;registers.size();++i)&#39;
         &#39; set_value(i,word(sc_dt::SC_LOGIC_X));&#39;)
     ..writeln(&#39;    } else if(edge &amp;&amp; r==sc_dt::SC_LOGIC_1) {&#39;)
-    ..writeln(twoStatePorts ? &#39;      has_reset=true;&#39; : &#39;&#39;)
+    ..writeln(&#39;      has_reset=true;&#39;)
     ..writeln(&#39;      for(size_t i=0;i&lt;registers.size();++i)&#39;
         &#39; set_value(i,registers[i].reset);&#39;)
     ..writeln(&#39;    } else if(edge) {&#39;)
@@ -312,8 +401,8 @@ RTL. The returned class can replace the CSR top at an external boundary.
   final writePort = frontWrite;
   if (writePort != null) {
     final writeData = data(&#39;frontWrite_data&#39;, writePort.dataWidth);
-    final writeAddress = address(&#39;frontWrite_addr&#39;, writePort.addressWidth);
-    final writeValid = valid(&#39;frontWrite_addr&#39;, writePort.addressWidth);
+    final writeAddress = address(&#39;frontWrite_addr&#39;, writePort.addrWidth);
+    final writeValid = valid(&#39;frontWrite_addr&#39;, writePort.addrWidth);
     final enable = scalar(&#39;frontWrite_en&#39;);
     source
       ..writeln(&#39;      if($enable!=sc_dt::SC_LOGIC_0) {&#39;)
@@ -358,8 +447,8 @@ RTL. The returned class can replace the CSR top at an external boundary.
     ..writeln(&#39;    const auto&amp; reg=registers[index];&#39;)
     ..writeln(&#39;    word value=get_value(index);&#39;);
   if (writePort != null) {
-    final writeValid = valid(&#39;frontWrite_addr&#39;, writePort.addressWidth);
-    final writeAddress = address(&#39;frontWrite_addr&#39;, writePort.addressWidth);
+    final writeValid = valid(&#39;frontWrite_addr&#39;, writePort.addrWidth);
+    final writeAddress = address(&#39;frontWrite_addr&#39;, writePort.addrWidth);
     final writeData = data(&#39;frontWrite_data&#39;, writePort.dataWidth);
     final writeOnly = CsrFieldAccess.writeOnly.index;
     source
@@ -407,8 +496,8 @@ RTL. The returned class can replace the CSR top at an external boundary.
     ..writeln(&#39;  void drive() {&#39;);
   final readPort = frontRead;
   if (readPort != null) {
-    final readValid = valid(&#39;frontRead_addr&#39;, readPort.addressWidth);
-    final readAddress = address(&#39;frontRead_addr&#39;, readPort.addressWidth);
+    final readValid = valid(&#39;frontRead_addr&#39;, readPort.addrWidth);
+    final readAddress = address(&#39;frontRead_addr&#39;, readPort.addrWidth);
     source
       ..writeln(&#39;    word value(0);&#39;)
       ..writeln(&#39;    if(!($readValid)) value=word(sc_dt::SC_LOGIC_X);&#39;)

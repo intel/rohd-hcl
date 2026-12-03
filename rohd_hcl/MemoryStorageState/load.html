@@ -107,7 +107,7 @@ void load(MemoryStorageImage image, {bool replace = false}) {
     storage.reset();
   }
   for (final entry in image.entries.entries) {
-    storage.setData(_address(entry.key), normalizeStoredValue(entry.value));
+    storage.setData(_address(entry.key), _storedValue(entry.value));
   }
 }</code></pre>
 </section>

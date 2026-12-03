@@ -27,7 +27,7 @@
     <li><a href="../../index.html">rohd_hcl</a></li>
     <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
     <li><a href="../../rohd_hcl/ParallelAssociativeMemory-class.html">ParallelAssociativeMemory</a></li>
-    <li class="self-crumb">ParallelAssociativeMemory.new constructor</li>
+    <li class="self-crumb"><span class="deprecated">ParallelAssociativeMemory.new</span> constructor</li>
   </ol>
   <div class="self-name">ParallelAssociativeMemory.new</div>
   <form class="search navbar-right" role="search">
@@ -54,12 +54,19 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ParallelAssociativeMemory</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+  <div>
+    <ol class="annotation-list">
+        <li>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&quot;Use import &#39;package:rohd_hcl&#47;rohd_hcl.dart&#39; hide &quot; &#39;ParallelAssociativeMemory; and import &#39; &quot;&#39;package:rohd_hcl&#47;memory&#47;associative&#47;parallel_associative_memory.dart&#39;;&quot;)</li>
+    </ol>
+  </div>
+      <span class="name deprecated">ParallelAssociativeMemory</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
 <li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="param-updates"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/AssociativeUpdatePortInterface-class.html">AssociativeUpdatePortInterface</a></span>&gt;</span></span> <span class="parameter-name">updates</span>, </span></li>
-<li><span class="parameter" id="param-lookups"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/AssociativeLookupPortInterface-class.html">AssociativeLookupPortInterface</a></span>&gt;</span></span> <span class="parameter-name">lookups</span>, </span></li>
 <li><span class="parameter" id="param-entryCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">entryCount</span>, </span></li>
 <li><span class="parameter" id="param-contract"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/AssociativeMemoryContract-class.html">AssociativeMemoryContract</a></span> <span class="parameter-name">contract</span>, </span></li>
+<li><span class="parameter" id="param-updatePorts"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/AssociativeUpdatePortInterface-class.html">AssociativeUpdatePortInterface</a></span>&gt;</span>?</span> <span class="parameter-name">updatePorts</span>, </span></li>
+<li><span class="parameter" id="param-lookupPorts"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/AssociativeLookupPortInterface-class.html">AssociativeLookupPortInterface</a></span>&gt;</span>?</span> <span class="parameter-name">lookupPorts</span>, </span></li>
+<li><span class="parameter" id="param-updates"><span>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use updatePorts instead.&#39;)</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/AssociativeUpdatePortInterface-class.html">AssociativeUpdatePortInterface</a></span>&gt;</span>?</span> <span class="parameter-name">updates</span>, </span></li>
+<li><span class="parameter" id="param-lookups"><span>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use lookupPorts instead.&#39;)</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/AssociativeLookupPortInterface-class.html">AssociativeLookupPortInterface</a></span>&gt;</span>?</span> <span class="parameter-name">lookups</span>, </span></li>
 <li><span class="parameter" id="param-enableValidTracking"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">enableValidTracking</span> = <span class="default-value">false</span>, </span></li>
 <li><span class="parameter" id="param-sideReadRequest"><span class="type-annotation"><a href="../../rohd_hcl/AssociativeIndexedSideReadRequest-class.html">AssociativeIndexedSideReadRequest</a>?</span> <span class="parameter-name">sideReadRequest</span>, </span></li>
 <li><span class="parameter" id="param-sideReadRequests"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/AssociativeIndexedSideReadRequest-class.html">AssociativeIndexedSideReadRequest</a></span>&gt;</span>?</span> <span class="parameter-name">sideReadRequests</span>, </span></li>
@@ -68,85 +75,42 @@
     </section>
     
 <section class="desc markdown">
-  <p>Creates a parallel-flop associative memory.</p>
+  <p><code>updates</code> and <code>lookups</code> are deprecated former names of <code>updatePorts</code>
+and <code>lookupPorts</code>.</p>
 </section>
 
 
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">ParallelAssociativeMemory({
+  <pre class="language-dart"><code class="language-dart">@Deprecated(&quot;Use import &#39;package:rohd_hcl&#47;rohd_hcl.dart&#39; hide &quot;
+    &#39;ParallelAssociativeMemory; and import &#39;
+    &quot;&#39;package:rohd_hcl&#47;memory&#47;associative&#47;parallel_associative_memory.dart&#39;;&quot;)
+
+&#47;&#47;&#47;
+&#47;&#47;&#47; `updates` and `lookups` are deprecated former names of `updatePorts`
+&#47;&#47;&#47; and `lookupPorts`.
+ParallelAssociativeMemory({
   required super.clk,
   required super.reset,
-  required super.updates,
-  required super.lookups,
   required super.entryCount,
   required super.contract,
-  this.enableValidTracking = false,
-  AssociativeIndexedSideReadRequest? sideReadRequest,
-  List&lt;AssociativeIndexedSideReadRequest&gt;? sideReadRequests,
+  List&lt;AssociativeUpdatePortInterface&gt;? updatePorts,
+  List&lt;AssociativeLookupPortInterface&gt;? lookupPorts,
+  @Deprecated(&#39;Use updatePorts instead.&#39;)
+  List&lt;AssociativeUpdatePortInterface&gt;? updates,
+  @Deprecated(&#39;Use lookupPorts instead.&#39;)
+  List&lt;AssociativeLookupPortInterface&gt;? lookups,
+  super.enableValidTracking = false,
+  super.sideReadRequest,
+  super.sideReadRequests,
   super.name = &#39;parallel_associative_memory&#39;,
-})  : _sideReadRequests = sideReadRequests ??
-          (sideReadRequest == null ? [] : [sideReadRequest]),
-      sideReadResponses = [
-        for (var i = 0;
-            i &lt; _sideReadCount(sideReadRequest, sideReadRequests);
-            i++)
-          &#47;&#47; Retain packed responses on the compatibility provider.
-          &#47;&#47; ignore: deprecated_member_use_from_same_package
-          AssociativeIndexedSideReadResponse(keyWidth: lookups.first.keyWidth)
-      ],
-      super(
-        definitionName: &#39;ParallelAssociativeMemory_&#39;
-            &#39;U${updates.length}_Q${lookups.length}_E${entryCount}_&#39;
-            &#39;K${lookups.isEmpty ? 0 : lookups.first.keyWidth}_&#39;
-            &#39;${contract.matchSelection.name}_&#39;
-            &#39;${contract.updateCollisionPolicy.name}_&#39;
-            &#39;${contract.resultShape.name}_&#39;
-            &#39;T${enableValidTracking ? 1 : 0}_&#39;
-            &#39;S${_sideReadCount(sideReadRequest, sideReadRequests)}&#39;,
-      ) {
-  if (sideReadRequest != null &amp;&amp; sideReadRequests != null) {
-    throw ArgumentError(&#39;Use either sideReadRequest or sideReadRequests.&#39;);
-  }
-  if (contract.implementationKind !=
-      AssociativeMemoryImplementationKind.synthesizable) {
-    throw ArgumentError(
-        &#39;ParallelAssociativeMemory requires a synthesizable contract.&#39;);
-  }
-  if (lookupLatency != 0 || updateLatency != 0) {
-    throw ArgumentError(
-        &#39;ParallelAssociativeMemory has zero lookup and update latency.&#39;);
-  }
-  if (contract.duplicateKeyPolicy != AssociativeDuplicateKeyPolicy.allow) {
-    throw ArgumentError(
-        &#39;ParallelAssociativeMemory does not enforce unique keys.&#39;);
-  }
-  if (contract.lookupUpdatePolicy !=
-      AssociativeLookupUpdatePolicy.lookupAfterUpdate) {
-    throw ArgumentError(
-        &#39;ParallelAssociativeMemory provides lookup-after-update behavior.&#39;);
-  }
-  if (contract.updateCollisionPolicy ==
-      AssociativeUpdateCollisionPolicy.disallow) {
-    throw ArgumentError(&#39;ParallelAssociativeMemory requires deterministic &#39;
-        &#39;update-port precedence.&#39;);
-  }
-  if (contract.resetBehavior !=
-      AssociativeMemoryResetBehavior.clearValidity) {
-    throw ArgumentError(
-        &#39;ParallelAssociativeMemory clears entry validity on reset.&#39;);
-  }
-  if (contract.resetTiming != AssociativeMemoryResetTiming.synchronous) {
-    throw ArgumentError(
-        &#39;ParallelAssociativeMemory requires synchronous reset timing.&#39;);
-  }
-  if (_sideReadRequests.any((request) =&gt; request.index.width != indexWidth)) {
-    throw ArgumentError(&#39;Indexed side-read index width must be $indexWidth.&#39;);
-  }
-
-  _buildLogic();
-}</code></pre>
+}) : super._(
+          updateList:
+              resolveAssociativePortList(updatePorts, updates, &#39;updatePorts&#39;),
+          lookupList:
+              resolveAssociativePortList(lookupPorts, lookups, &#39;lookupPorts&#39;),
+          flatPorts: true);</code></pre>
 </section>
 
 
@@ -162,7 +126,7 @@
     <li><a href="../../index.html">rohd_hcl</a></li>
     <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
     <li><a href="../../rohd_hcl/ParallelAssociativeMemory-class.html">ParallelAssociativeMemory</a></li>
-    <li class="self-crumb">ParallelAssociativeMemory.new constructor</li>
+    <li class="self-crumb"><span class="deprecated">ParallelAssociativeMemory.new</span> constructor</li>
 </ol>
 
     <h5>ParallelAssociativeMemory class</h5>

@@ -71,6 +71,12 @@
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">AssociativeMemoryBinding resolve(AssociativeMemoryRequest request) {
+  final model = modelImplementation;
+  if (model != null &amp;&amp;
+      MemoryConfigurationScope.current.backing == MemoryBacking.model &amp;&amp;
+      model.capabilities.incompatibilityReason(request) == null) {
+    return model.resolve(request);
+  }
   if (!RegExp(r&#39;^[A-Za-z][A-Za-z0-9_]*$&#39;).hasMatch(identity)) {
     throw ArgumentError.value(identity, &#39;identity&#39;,
         &#39;Must be a valid SystemVerilog identifier fragment.&#39;);

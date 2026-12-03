@@ -27,7 +27,7 @@
     <li><a href="../../index.html">rohd_hcl</a></li>
     <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
     <li><a href="../../rohd_hcl/InferredSram-class.html">InferredSram<span class="signature">&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span></a></li>
-    <li class="self-crumb">behavioralModel property</li>
+    <li class="self-crumb"><span class="deprecated">behavioralModel</span> property</li>
   </ol>
   <div class="self-name">behavioralModel</div>
   <form class="search navbar-right" role="search">
@@ -62,24 +62,26 @@
   <div>
     <ol class="annotation-list">
         <li>@<a href="https://api.flutter.dev/flutter/dart-core/override-constant.html">override</a></li>
+        <li>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use componentModel instead.&#39;)</li>
     </ol>
   </div>
-      <span class="returntype"><a href="../../rohd_hcl/BehavioralModel-class.html">BehavioralModel</a></span>
+      <span class="returntype"><a href="../../rohd_hcl/ComponentModel-class.html">ComponentModel</a></span>
       get
-      <span class="name ">behavioralModel</span>
+      <span class="name deprecated">behavioralModel</span>
       <div class="features"><span class="feature">override</span></div>
 
     </section>
     
 <section class="desc markdown">
-  <p>The selected portable model, or null when this is an RTL implementation.</p>
+  <p>The selected portable model, or null when unavailable.</p>
 </section>
 
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@override
-BehavioralModel get behavioralModel =&gt; this;</code></pre>
+@Deprecated(&#39;Use componentModel instead.&#39;)
+ComponentModel get behavioralModel =&gt; componentModel;</code></pre>
 </section>
 
   </section>
@@ -97,7 +99,7 @@ BehavioralModel get behavioralModel =&gt; this;</code></pre>
     <li><a href="../../index.html">rohd_hcl</a></li>
     <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
     <li><a href="../../rohd_hcl/InferredSram-class.html">InferredSram<span class="signature">&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span></a></li>
-    <li class="self-crumb">behavioralModel property</li>
+    <li class="self-crumb"><span class="deprecated">behavioralModel</span> property</li>
 </ol>
 
   <h5>InferredSram class</h5>

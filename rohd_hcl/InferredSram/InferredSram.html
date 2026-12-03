@@ -98,6 +98,7 @@
   putPackedLogicValue(_readValue, LogicValue.filled(dataWidth, LogicValue.x));
   clk.posedge.listen((_) {
     if (reset.previousValue == LogicValue.one) {
+      _resetSeen = true;
       putPackedLogicValue(
           _readValue, LogicValue.filled(dataWidth, LogicValue.zero));
       return;

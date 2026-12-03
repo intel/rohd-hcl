@@ -79,19 +79,28 @@ four-state bit patterns rather than converting through semantic values.</p>
   <dt>Implemented types</dt>
   <dd>
     <ul class="comma-separated clazz-relationships">
-        <li><a href="../rohd_hcl/BehavioralModel-class.html">BehavioralModel</a></li>
-        <li><a href="../rohd_hcl/BehavioralModelProvider-class.html">BehavioralModelProvider</a></li>
+        <li><a href="../rohd_hcl/ComponentModel-class.html">ComponentModel</a></li>
+        <li><a href="../rohd_hcl/ComponentModelProvider-class.html">ComponentModelProvider</a></li>
+        <li><a class="deprecated" href="../rohd_hcl/BehavioralModelProvider-class.html">BehavioralModelProvider</a></li>
+        <li><a href="../rohd_hcl/ComponentModelVerilogProvider-class.html">ComponentModelVerilogProvider</a></li>
         <li><a href="../rohd_hcl/StateTransactionProvider-class.html">StateTransactionProvider</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/MemoryModelImage-class.html">MemoryModelImage</a></span>&gt;</span></li>
         <li><a href="../rohd_hcl/StateTransactionCapabilityProvider-class.html">StateTransactionCapabilityProvider</a></li>
     </ul>
   </dd>
         
+  <dt>Mixed-in types</dt>
+  <dd>
+    <ul class="comma-separated clazz-relationships">
+        <li><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/SystemVerilog-mixin.html">SystemVerilog</a></li>
+    </ul>
+  </dd>
 
 
         
   <dt>Available extensions</dt>
   <dd><ul class="comma-separated clazz-relationships">
       <li><a href="../rohd_hcl/RohdHclModuleInterfacePorts.html">RohdHclModuleInterfacePorts</a></li>
+      <li><a href="../rohd_hcl/RohdModuleCompatibility.html">RohdModuleCompatibility</a></li>
   </ul></dd>
         
 
@@ -104,13 +113,13 @@ four-state bit patterns rather than converting through semantic values.</p>
     <h2>Constructors</h2>
     <dl class="constructor-summary-list">
         <dt id="MemoryModel.new" class="callable">
-          <span class="name"><a href="../rohd_hcl/MemoryModel/MemoryModel.html">MemoryModel</a></span><span class="signature">(<span class="parameter" id="param-clk"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-reset"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-writePorts"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">writePorts</span>, </span><span class="parameter" id="param-readPorts"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">readPorts</span>, {</span><span class="parameter" id="param-readLatency"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">readLatency</span> = <span class="default-value">1</span>, </span><span class="parameter" id="param-asyncReset"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">asyncReset</span> = <span class="default-value">true</span>, </span><span class="parameter" id="param-storage"><span class="type-annotation"><a href="../rohd_hcl/MemoryStorage-class.html">MemoryStorage</a>?</span> <span class="parameter-name">storage</span>, </span><span class="parameter" id="param-registerFile"><span class="type-annotation"><a href="../rohd_hcl/RegisterFileModelConfiguration-class.html">RegisterFileModelConfiguration</a>?</span> <span class="parameter-name">registerFile</span>, </span><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;memory_model&#39;</span>, </span><span class="parameter" id="param-reserveName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">reserveName</span> = <span class="default-value">false</span>, </span><span class="parameter" id="param-reserveDefinitionName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">reserveDefinitionName</span> = <span class="default-value">false</span>, </span><span class="parameter" id="param-definitionName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">definitionName</span></span>})</span>
+          <span class="name"><a href="../rohd_hcl/MemoryModel/MemoryModel.html">MemoryModel</a></span><span class="signature">(<span class="parameter" id="param-clk"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-reset"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-writePorts"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">writePorts</span>, </span><span class="parameter" id="param-readPorts"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">readPorts</span>, {</span><span class="parameter" id="param-readLatency"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">readLatency</span> = <span class="default-value">1</span>, </span><span class="parameter" id="param-asyncReset"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">asyncReset</span> = <span class="default-value">true</span>, </span><span class="parameter" id="param-synchronousReadValidity"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">synchronousReadValidity</span> = <span class="default-value">false</span>, </span><span class="parameter" id="param-readBeforeWrites"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">readBeforeWrites</span> = <span class="default-value">false</span>, </span><span class="parameter" id="param-synchronousEntryCount"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">synchronousEntryCount</span>, </span><span class="parameter" id="param-storage"><span class="type-annotation"><a href="../rohd_hcl/MemoryStorage-class.html">MemoryStorage</a>?</span> <span class="parameter-name">storage</span>, </span><span class="parameter" id="param-resetPolicy"><span class="type-annotation"><a href="../rohd_hcl/MemoryModelResetPolicy.html">MemoryModelResetPolicy</a></span> <span class="parameter-name">resetPolicy</span> = <span class="default-value">MemoryModelResetPolicy.clear</span>, </span><span class="parameter" id="param-invalidWritePolicy"><span class="type-annotation"><a href="../rohd_hcl/MemoryStorageInvalidWritePolicy.html">MemoryStorageInvalidWritePolicy</a>?</span> <span class="parameter-name">invalidWritePolicy</span>, </span><span class="parameter" id="param-registerFile"><span class="type-annotation"><a href="../rohd_hcl/RegisterFileModelConfiguration-class.html">RegisterFileModelConfiguration</a>?</span> <span class="parameter-name">registerFile</span>, </span><span class="parameter" id="param-registerFileResetSignals"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span>&gt;</span>?</span> <span class="parameter-name">registerFileResetSignals</span>, </span><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;memory_model&#39;</span>, </span><span class="parameter" id="param-reserveName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">reserveName</span> = <span class="default-value">false</span>, </span><span class="parameter" id="param-reserveDefinitionName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">reserveDefinitionName</span> = <span class="default-value">false</span>, </span><span class="parameter" id="param-definitionName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">definitionName</span></span>})</span>
         </dt>
         <dd>
           Creates a new <a href="../rohd_hcl/MemoryModel-class.html">MemoryModel</a>.
         </dd>
         <dt id="MemoryModel.registerFile" class="callable">
-          <span class="name"><a href="../rohd_hcl/MemoryModel/MemoryModel.registerFile.html">MemoryModel.registerFile</a></span><span class="signature">(<span class="parameter" id="registerFile-param-clk"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="registerFile-param-reset"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="registerFile-param-writePorts"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">writePorts</span>, </span><span class="parameter" id="registerFile-param-readPorts"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">readPorts</span>, {</span><span class="parameter" id="registerFile-param-numEntries"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">numEntries</span> = <span class="default-value">8</span>, </span><span class="parameter" id="registerFile-param-resetValues"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span>&gt;</span>?</span> <span class="parameter-name">resetValues</span>, </span><span class="parameter" id="registerFile-param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;memory_model&#39;</span>, </span><span class="parameter" id="registerFile-param-reserveName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">reserveName</span> = <span class="default-value">false</span>, </span><span class="parameter" id="registerFile-param-reserveDefinitionName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">reserveDefinitionName</span> = <span class="default-value">false</span>, </span><span class="parameter" id="registerFile-param-definitionName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">definitionName</span></span>})</span>
+          <span class="name"><a href="../rohd_hcl/MemoryModel/MemoryModel.registerFile.html">MemoryModel.registerFile</a></span><span class="signature">(<span class="parameter" id="registerFile-param-clk"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="registerFile-param-reset"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="registerFile-param-writePorts"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">writePorts</span>, </span><span class="parameter" id="registerFile-param-readPorts"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">readPorts</span>, {</span><span class="parameter" id="registerFile-param-entryCount"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">entryCount</span>, </span><span class="parameter" id="registerFile-param-numEntries"><span>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use entryCount instead.&#39;)</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">numEntries</span>, </span><span class="parameter" id="registerFile-param-resetValues"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span>&gt;</span>?</span> <span class="parameter-name">resetValues</span>, </span><span class="parameter" id="registerFile-param-resetValueSignals"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span>&gt;</span>?</span> <span class="parameter-name">resetValueSignals</span>, </span><span class="parameter" id="registerFile-param-readUnderWrite"><span class="type-annotation"><a href="../rohd_hcl/RegisterFileReadUnderWrite.html">RegisterFileReadUnderWrite</a></span> <span class="parameter-name">readUnderWrite</span> = <span class="default-value">RegisterFileReadUnderWrite.readFirst</span>, </span><span class="parameter" id="registerFile-param-initialValues"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span>&gt;</span>?</span> <span class="parameter-name">initialValues</span>, </span><span class="parameter" id="registerFile-param-resetPolicy"><span class="type-annotation"><a href="../rohd_hcl/MemoryModelResetPolicy.html">MemoryModelResetPolicy</a></span> <span class="parameter-name">resetPolicy</span> = <span class="default-value">MemoryModelResetPolicy.clear</span>, </span><span class="parameter" id="registerFile-param-invalidWritePolicy"><span class="type-annotation"><a href="../rohd_hcl/MemoryStorageInvalidWritePolicy.html">MemoryStorageInvalidWritePolicy</a>?</span> <span class="parameter-name">invalidWritePolicy</span>, </span><span class="parameter" id="registerFile-param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;memory_model&#39;</span>, </span><span class="parameter" id="registerFile-param-reserveName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">reserveName</span> = <span class="default-value">false</span>, </span><span class="parameter" id="registerFile-param-reserveDefinitionName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">reserveDefinitionName</span> = <span class="default-value">false</span>, </span><span class="parameter" id="registerFile-param-definitionName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">definitionName</span></span>})</span>
         </dt>
         <dd>
           Models the finite, synchronously reset, combinational-read <a href="../rohd_hcl/RegisterFile-class.html">RegisterFile</a>.
@@ -123,6 +132,19 @@ four-state bit patterns rather than converting through semantic values.</p>
       id="instance-properties">
     <h2>Properties</h2>
     <dl class="properties">
+        <dt id="acceptsEmptyPortConnections" class="property inherited">
+  <span class="name"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/SystemVerilog/acceptsEmptyPortConnections.html">acceptsEmptyPortConnections</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Indicates whether this module accepts empty port connections when being
+instantiated in SystemVerilog.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
         <dt id="addrWidth" class="property inherited">
   <span class="name"><a href="../rohd_hcl/Memory/addrWidth.html">addrWidth</a></span>
   <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
@@ -142,19 +164,19 @@ four-state bit patterns rather than converting through semantic values.</p>
 
 </dt>
 <dd>
-  If <code>true</code>, a positive edge on reset will reset the memory asynchronously.
+  If <code>true</code>, reset policy is applied asynchronously on a positive edge.
   <div class="features"><span class="feature">final</span></div>
 
 </dd>
 
         <dt id="behavioralModel" class="property">
-  <span class="name"><a href="../rohd_hcl/MemoryModel/behavioralModel.html">behavioralModel</a></span>
-  <span class="signature">&#8594; <a href="../rohd_hcl/BehavioralModel-class.html">BehavioralModel</a></span>
+  <span class="name"><a class="deprecated" href="../rohd_hcl/MemoryModel/behavioralModel.html">behavioralModel</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/ComponentModel-class.html">ComponentModel</a></span>
   
 
 </dt>
 <dd>
-  The selected portable model, or null when this is an RTL implementation.
+  The selected portable model, or null when unavailable.
   <div class="features"><span class="feature">no setter</span><span class="feature">override</span></div>
 
 </dd>
@@ -168,6 +190,30 @@ four-state bit patterns rather than converting through semantic values.</p>
 <dd class="inherited">
   Internal clock.
   <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="componentModel" class="property">
+  <span class="name"><a href="../rohd_hcl/MemoryModel/componentModel.html">componentModel</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/ComponentModel-class.html">ComponentModel</a></span>
+  
+
+</dt>
+<dd>
+  The selected portable model, or null when this is an RTL implementation.
+  <div class="features"><span class="feature">no setter</span><span class="feature">override</span></div>
+
+</dd>
+
+        <dt id="componentModelVerilog" class="property">
+  <span class="name"><a href="../rohd_hcl/MemoryModel/componentModelVerilog.html">componentModelVerilog</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/ComponentModelVerilog-class.html">ComponentModelVerilog</a>?</span>
+  
+
+</dt>
+<dd>
+  The selected Verilog model, or null if unavailable.
+  <div class="features"><span class="feature">no setter</span><span class="feature">override</span></div>
 
 </dd>
 
@@ -196,6 +242,20 @@ generated code.
 
 </dd>
 
+        <dt id="definitionParameters" class="property inherited">
+  <span class="name"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/SystemVerilog/definitionParameters.html">definitionParameters</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/SystemVerilogParameterDefinition-class.html">SystemVerilogParameterDefinition</a></span>&gt;</span>?</span>
+  
+
+</dt>
+<dd class="inherited">
+  A collection of SystemVerilog <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/SystemVerilogParameterDefinition-class.html">SystemVerilogParameterDefinition</a>s to be
+declared on the definition when generating SystemVerilog for this <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a>
+if <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/SystemVerilog/generatedDefinitionType.html">generatedDefinitionType</a> is <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/DefinitionGenerationType.html">DefinitionGenerationType.standard</a>.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
         <dt id="description" class="property">
   <span class="name"><a href="../rohd_hcl/MemoryModel/description.html">description</a></span>
   <span class="signature">&#8594; <a href="../rohd_hcl/MemoryModelDescription-class.html">MemoryModelDescription</a></span>
@@ -205,6 +265,33 @@ generated code.
 <dd>
   Immutable configuration shared by execution backends.
   <div class="features"><span class="feature">late</span><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="expressionlessInputs" class="property inherited">
+  <span class="name"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/SystemVerilog/expressionlessInputs.html">expressionlessInputs</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span></span>
+  
+
+</dt>
+<dd class="inherited">
+  A list of names of <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module/input.html">input</a>s which should not have any SystemVerilog
+expressions (including constants) in-lined into them. Only signal names
+will be fed into these.
+  <div class="features"><span class="feature">final</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="generatedDefinitionType" class="property inherited">
+  <span class="name"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/SystemVerilog/generatedDefinitionType.html">generatedDefinitionType</a></span>
+  <span class="signature">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/DefinitionGenerationType.html">DefinitionGenerationType</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  What kind of SystemVerilog definition this <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a> generates, or whether
+it does at all.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
 
 </dd>
 
@@ -285,6 +372,18 @@ signals.
 
 </dd>
 
+        <dt id="invalidWritePolicy" class="property">
+  <span class="name"><a href="../rohd_hcl/MemoryModel/invalidWritePolicy.html">invalidWritePolicy</a></span>
+  <span class="signature">&#8596; <a href="../rohd_hcl/MemoryStorageInvalidWritePolicy.html">MemoryStorageInvalidWritePolicy</a></span>
+  
+
+</dt>
+<dd>
+  Effective invalid-write policy from the selected storage.
+  <div class="features"><span class="feature">late</span><span class="feature">final</span></div>
+
+</dd>
+
         <dt id="name" class="property inherited">
   <span class="name"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module/name.html">name</a></span>
   <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
@@ -355,6 +454,18 @@ signals.
 <dd class="inherited">
   Internal read ports.
   <div class="features"><span class="feature">final</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="readBeforeWrites" class="property">
+  <span class="name"><a href="../rohd_hcl/MemoryModel/readBeforeWrites.html">readBeforeWrites</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd>
+  Whether clocked reads sample storage before writes on the same edge.
+  <div class="features"><span class="feature">final</span></div>
 
 </dd>
 
@@ -429,6 +540,19 @@ or else it will fail.
 <dd class="inherited">
   Internal reset.
   <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="resetPolicy" class="property">
+  <span class="name"><a href="../rohd_hcl/MemoryModel/resetPolicy.html">resetPolicy</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/MemoryModelResetPolicy.html">MemoryModelResetPolicy</a></span>
+  
+
+</dt>
+<dd>
+  Policy for stored words when reset is asserted. Read and control state
+still resets with either policy.
+  <div class="features"><span class="feature">final</span></div>
 
 </dd>
 
@@ -514,6 +638,31 @@ inputs, outputs, and internal signals of this <a href="https://pub.dev/documenta
 <dd class="inherited">
   An <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a> of all <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a>s contained within this <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a>.
   <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="synchronousEntryCount" class="property">
+  <span class="name"><a href="../rohd_hcl/MemoryModel/synchronousEntryCount.html">synchronousEntryCount</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span>
+  
+
+</dt>
+<dd>
+  Finite synchronous-memory entry count, or null for general memory
+semantics.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="synchronousReadValidity" class="property">
+  <span class="name"><a href="../rohd_hcl/MemoryModel/synchronousReadValidity.html">synchronousReadValidity</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd>
+  Whether synchronous read ports drive a latency-aligned valid response.
+  <div class="features"><span class="feature">final</span></div>
 
 </dd>
 
@@ -902,6 +1051,37 @@ properly update the <code>name</code> of the generated <code>LogicType</code> as
 
 </dd>
 
+        <dt id="definitionVerilog" class="callable">
+  <span class="name"><a href="../rohd_hcl/MemoryModel/definitionVerilog.html">definitionVerilog</a></span><span class="signature">(<wbr><span class="parameter" id="definitionVerilog-param-definitionType"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">definitionType</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Finite register-file and synchronous models generate their behavioral
+Verilog as the module definition, so enclosing designs simulate them.
+  <div class="features"><span class="feature">override</span></div>
+
+</dd>
+
+        <dt id="dumpSystemVerilog" class="callable">
+  <span class="name"><a href="../rohd_hcl/RohdModuleCompatibility/dumpSystemVerilog.html">dumpSystemVerilog</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a>,
+        provided by the <a href="../rohd_hcl/RohdModuleCompatibility.html">RohdModuleCompatibility</a> extension</span>
+      </p>
+  Generates in-memory SystemVerilog for this module.
+  
+
+</dd>
+
         <dt id="dumpSystemVerilog" class="callable inherited">
   <span class="name"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module/dumpSystemVerilog.html">dumpSystemVerilog</a></span><span class="signature">(<wbr>{<span class="parameter" id="dumpSystemVerilog-param-configuration"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/SystemVerilogSynthesizerConfiguration-class.html">SystemVerilogSynthesizerConfiguration</a></span> <span class="parameter-name">configuration</span> = <span class="default-value">const SystemVerilogSynthesizerConfiguration()</span></span>})
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
@@ -925,6 +1105,40 @@ properly update the <code>name</code> of the generated <code>LogicType</code> as
 <dd class="inherited">
   Attaches waveform dumping for this <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a> to a VCD at <code>outputPath</code>.
   <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="dumpWaves" class="callable">
+  <span class="name"><a href="../rohd_hcl/RohdModuleCompatibility/dumpWaves.html">dumpWaves</a></span><span class="signature">(<wbr>{<span class="parameter" id="dumpWaves-param-outputPath"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">outputPath</span> = <span class="default-value">&#39;waves.vcd&#39;</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/WaveformService-class.html">WaveformService</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a>,
+        provided by the <a href="../rohd_hcl/RohdModuleCompatibility.html">RohdModuleCompatibility</a> extension</span>
+      </p>
+  Attaches VCD waveform dumping to this module.
+  
+
+</dd>
+
+        <dt id="generateNetlist" class="callable">
+  <span class="name"><a href="../rohd_hcl/RohdModuleCompatibility/generateNetlist.html">generateNetlist</a></span><span class="signature">(<wbr>{<span class="parameter" id="generateNetlist-param-configuration"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/NetlistSynthesizerConfiguration-class.html">NetlistSynthesizerConfiguration</a></span> <span class="parameter-name">configuration</span> = <span class="default-value">const NetlistSynthesizerConfiguration()</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a>,
+        provided by the <a href="../rohd_hcl/RohdModuleCompatibility.html">RohdModuleCompatibility</a> extension</span>
+      </p>
+  Generates the complete netlist JSON for this module.
+  
 
 </dd>
 
@@ -1025,6 +1239,20 @@ via <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module/addInput.html"
 
 </dd>
 
+        <dt id="instantiationVerilog" class="callable inherited">
+  <span class="name"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/SystemVerilog/instantiationVerilog.html">instantiationVerilog</a></span><span class="signature">(<wbr><span class="parameter" id="instantiationVerilog-param-instanceType"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">instanceType</span>, </span><span class="parameter" id="instantiationVerilog-param-instanceName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">instanceName</span>, </span><span class="parameter" id="instantiationVerilog-param-ports"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span></span> <span class="parameter-name">ports</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Generates custom SystemVerilog to be injected in place of a <code>module</code>
+instantiation.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
         <dt id="isInOut" class="callable inherited">
   <span class="name"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module/isInOut.html">isInOut</a></span><span class="signature">(<wbr><span class="parameter" id="isInOut-param-signal"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">signal</span></span>)
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
@@ -1117,6 +1345,19 @@ named <code>name</code>.
 </dt>
 <dd>
   Restores an image with matching schemas; external inputs are not saved.
+  
+
+</dd>
+
+        <dt id="restoreRegisterFileStorage" class="callable">
+  <span class="name"><a href="../rohd_hcl/MemoryModel/restoreRegisterFileStorage.html">restoreRegisterFileStorage</a></span><span class="signature">(<wbr><span class="parameter" id="restoreRegisterFileStorage-param-image"><span class="type-annotation"><a href="../rohd_hcl/MemoryStorageImage-class.html">MemoryStorageImage</a></span> <span class="parameter-name">image</span></span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Replaces the storage of a zero-latency register-file model.
   
 
 </dd>

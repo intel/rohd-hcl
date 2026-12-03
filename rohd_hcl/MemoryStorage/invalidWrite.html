@@ -63,7 +63,7 @@
     
 <section class="desc markdown">
   <p>Triggers behavior associated with an invalid write, including calling
-<a href="../../rohd_hcl/MemoryStorage/onInvalidWrite.html">onInvalidWrite</a> and <a href="../../rohd_hcl/MemoryStorage/reset.html">reset</a>ting all of memory.</p>
+<a href="../../rohd_hcl/MemoryStorage/onInvalidWrite.html">onInvalidWrite</a>. Its effect is controlled by <a href="../../rohd_hcl/MemoryStorage/invalidWritePolicy.html">invalidWritePolicy</a>.</p>
 </section>
 
 
@@ -71,8 +71,18 @@
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">void invalidWrite() {
-  onInvalidWrite();
-  reset();
+  switch (invalidWritePolicy) {
+    case MemoryStorageInvalidWritePolicy.setAffectedBitsToX:
+      writeUncertainAddress(
+        LogicValue.filled(addrWidth, LogicValue.x),
+        LogicValue.filled(dataWidth, LogicValue.one),
+      );
+    case MemoryStorageInvalidWritePolicy.clearAll:
+      onInvalidWrite();
+      reset();
+    case MemoryStorageInvalidWritePolicy.ignore:
+      onInvalidWrite();
+  }
 }</code></pre>
 </section>
 

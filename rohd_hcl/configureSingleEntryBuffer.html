@@ -137,7 +137,7 @@ an equal-width plain <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logi
     occupied: 0
   }, [
     If(capture, then: [storedData &lt; upstream.data]),
-    occupied &lt; capture,
+    occupied &lt; (capture | (occupied &amp; ~readAccepted)),
   ]);
 }</code></pre>
 </section>

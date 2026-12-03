@@ -54,14 +54,16 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">InferredSramDescription</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-addressWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">addressWidth</span>, </span></li>
-<li><span class="parameter" id="param-dataWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">dataWidth</span>, </span></li>
+      <span class="name ">InferredSramDescription</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-dataWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">dataWidth</span>, </span></li>
 <li><span class="parameter" id="param-entryCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">entryCount</span>, </span></li>
+<li><span class="parameter" id="param-addrWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">addrWidth</span>, </span></li>
+<li><span class="parameter" id="param-addressWidth"><span>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use addrWidth instead.&#39;)</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">addressWidth</span>, </span></li>
 </ol>})
     </section>
     
 <section class="desc markdown">
   <p>Creates a validated SRAM description.</p>
+<p><code>addressWidth</code> is the deprecated former name of <code>addrWidth</code>.</p>
 </section>
 
 
@@ -69,14 +71,15 @@
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">InferredSramDescription({
-  required this.addressWidth,
   required this.dataWidth,
   required this.entryCount,
-}) {
-  if (addressWidth &lt; 1 ||
+  int? addrWidth,
+  @Deprecated(&#39;Use addrWidth instead.&#39;) int? addressWidth,
+}) : addrWidth = resolveAddrWidth(addrWidth, addressWidth) {
+  if (this.addrWidth &lt; 1 ||
       dataWidth &lt; 1 ||
       entryCount &lt; 1 ||
-      BigInt.from(entryCount) &gt; (BigInt.one &lt;&lt; addressWidth)) {
+      BigInt.from(entryCount) &gt; (BigInt.one &lt;&lt; this.addrWidth)) {
     throw ArgumentError(&#39;Invalid SRAM geometry.&#39;);
   }
 }</code></pre>

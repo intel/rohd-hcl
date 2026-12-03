@@ -69,6 +69,7 @@
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">const parallelAssociativeMemoryFunctor = AssociativeMemoryFunctor(
   identity: &#39;parallelFlops&#39;,
+  modelImplementation: parallelAssociativeMemoryModelFunctor,
   capabilities: AssociativeMemoryCapabilities.immutable(
     maximumLookupLatency: 0,
     supportedDuplicateKeyPolicies: {AssociativeDuplicateKeyPolicy.allow},

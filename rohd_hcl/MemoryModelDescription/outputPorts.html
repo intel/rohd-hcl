@@ -79,8 +79,12 @@
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@override
-Map&lt;String, int&gt; get outputPorts =&gt; Map.unmodifiable(
-    {for (var i = 0; i &lt; readMasked.length; i++) &#39;rd_data_$i&#39;: dataWidth});</code></pre>
+Map&lt;String, int&gt; get outputPorts =&gt; Map.unmodifiable({
+      for (var i = 0; i &lt; readMasked.length; i++) ...{
+        &#39;rd_data_$i&#39;: dataWidth,
+        if (readValid[i]) &#39;rd_valid_$i&#39;: 1,
+      }
+    });</code></pre>
 </section>
 
   </section>

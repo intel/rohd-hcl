@@ -2,7 +2,7 @@
   "creator": "NetlistSynthesizer (rohd)",
   "version": "0.1.0",
   "modules": {
-    "ReadyValidRegister_input_": {
+    "ReadyValidRegister_Iinput__Oinput__2_L8_2_L8": {
       "attributes": {
         "src": "generated"
       },
@@ -573,7 +573,7 @@
         }
       }
     },
-    "ReadyValidRegister_input__0": {
+    "ReadyValidRegister_Iinput__Oinput__2_L8_2_L8_0": {
       "attributes": {
         "src": "generated"
       },
@@ -1144,7 +1144,7 @@
         }
       }
     },
-    "ReadyValidRegister_input__1": {
+    "ReadyValidRegister_Iinput__Oinput__2_L8_2_L8_1": {
       "attributes": {
         "src": "generated"
       },
@@ -1715,7 +1715,7 @@
         }
       }
     },
-    "ReadyValidRegister_input__2": {
+    "ReadyValidRegister_Iinput__Ooutput__2_L8_2_L8": {
       "attributes": {
         "src": "generated"
       },
@@ -2286,7 +2286,7 @@
         }
       }
     },
-    "ReadyValidElasticPipeline_D4_R_input_": {
+    "ReadyValidElasticPipeline_D4_R_Iinput__Ooutput__2_L8_2_L8": {
       "attributes": {
         "src": "generated"
       },
@@ -2643,7 +2643,7 @@
         },
         "ready_valid_queue_storage_stage_3": {
           "hide_name": 0,
-          "type": "ReadyValidRegister_input__2",
+          "type": "ReadyValidRegister_Iinput__Ooutput__2_L8_2_L8",
           "parameters": {},
           "attributes": {},
           "port_directions": {
@@ -2715,7 +2715,7 @@
         },
         "ready_valid_queue_storage_stage_2": {
           "hide_name": 0,
-          "type": "ReadyValidRegister_input__1",
+          "type": "ReadyValidRegister_Iinput__Oinput__2_L8_2_L8_1",
           "parameters": {},
           "attributes": {},
           "port_directions": {
@@ -2787,7 +2787,7 @@
         },
         "ready_valid_queue_storage_stage_1": {
           "hide_name": 0,
-          "type": "ReadyValidRegister_input__0",
+          "type": "ReadyValidRegister_Iinput__Oinput__2_L8_2_L8_0",
           "parameters": {},
           "attributes": {},
           "port_directions": {
@@ -2859,7 +2859,7 @@
         },
         "ready_valid_queue_storage_stage_0": {
           "hide_name": 0,
-          "type": "ReadyValidRegister_input_",
+          "type": "ReadyValidRegister_Iinput__Oinput__2_L8_2_L8",
           "parameters": {},
           "attributes": {},
           "port_directions": {
@@ -3824,7 +3824,7 @@
         },
         "ready_valid_queue_storage": {
           "hide_name": 0,
-          "type": "ReadyValidElasticPipeline_D4_R_input_",
+          "type": "ReadyValidElasticPipeline_D4_R_Iinput__Ooutput__2_L8_2_L8",
           "parameters": {},
           "attributes": {},
           "port_directions": {

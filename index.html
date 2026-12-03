@@ -106,7 +106,7 @@ configurator. Examples include:</p>
 <li><strong>Flow Control:</strong> arbiters, FIFOs, and ready/valid queues.</li>
 <li><strong>Inference:</strong> <a href="doc/components/inference.md">fixed-point attention, tensor movement, storage, and layout</a>, with a runnable <a href="example/attention_engine_example.dart">attention engine example</a>.</li>
 <li><strong>Interfaces:</strong> AMBA and SPI interfaces and endpoints.</li>
-<li><strong>Memory:</strong> register files, associative memories, shift registers, and CSRs.</li>
+<li><strong>Memory:</strong> register files, synchronous and banked memories, memory access and index allocation, associative memories and caches, shift registers, and CSRs.</li>
 <li><strong>Models:</strong> memory models and protocol bus functional models.</li>
 </ul>
 <p>The <a href="doc/README.md">component list</a> describes the source layout, links to
@@ -247,6 +247,13 @@ SPDX-License-Identifier: BSD-3-Clause</p>
 <dd>Generic associative-memory matcher entry point.
 </dd>
 
+            <dt id="parallel_associative_memory">
+  <span class="name"><a href="memory_associative_parallel_associative_memory/">memory/associative/parallel_associative_memory</a></span> 
+
+</dt>
+<dd>Generic parallel-flop associative memory entry point.
+</dd>
+
             <dt id="synchronous_associative_lookup_port_interface">
   <span class="name"><a href="memory_associative_synchronous_associative_lookup_port_interface/">memory/associative/synchronous_associative_lookup_port_interface</a></span> 
 
@@ -290,6 +297,7 @@ SPDX-License-Identifier: BSD-3-Clause</p>
         <li class="section-subitem"><a href="interfaces_spi_endpoints_spi_sub/">interfaces/spi/endpoints/spi_sub</a></li>
         <li class="section-subitem"><a href="memory_associative_associative_match_selector/">memory/associative/associative_match_selector</a></li>
         <li class="section-subitem"><a href="memory_associative_associative_matcher/">memory/associative/associative_matcher</a></li>
+        <li class="section-subitem"><a href="memory_associative_parallel_associative_memory/">memory/associative/parallel_associative_memory</a></li>
         <li class="section-subitem"><a href="memory_associative_synchronous_associative_lookup_port_interface/">memory/associative/synchronous_associative_lookup_port_interface</a></li>
 </ol>
 

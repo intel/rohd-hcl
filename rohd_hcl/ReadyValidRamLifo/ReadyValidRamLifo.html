@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ReadyValidRamLifo.new constructor from Class ReadyValidRamLifo from the rohd_hcl library, for the Dart programming language.">
+  <title>ReadyValidRamLifo.new constructor - ReadyValidRamLifo - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidRamLifo-class.html">ReadyValidRamLifo<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidRamLifo.new constructor</li>
+  </ol>
+  <div class="self-name">ReadyValidRamLifo.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;ReadyValidRamLifo-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ReadyValidRamLifo&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ReadyValidRamLifo&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
+<li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
+<li><span class="parameter" id="param-depth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">depth</span>, </span></li>
+<li><span class="parameter" id="param-memoryFunctor"><span class="type-annotation"><a href="../../rohd_hcl/SynchronousMemoryFunctor-class.html">SynchronousMemoryFunctor</a>?</span> <span class="parameter-name">memoryFunctor</span>, </span></li>
+<li><span class="parameter" id="param-memoryConfiguration"><span class="type-annotation"><a href="../../rohd_hcl/MemoryConfiguration-class.html">MemoryConfiguration</a>?</span> <span class="parameter-name">memoryConfiguration</span>, </span></li>
+<li><span class="parameter" id="param-replaceTop"><span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span>?</span> <span class="parameter-name">replaceTop</span>, </span></li>
+<li><span class="parameter" id="param-readUnderWrite"><span class="type-annotation"><a href="../../rohd_hcl/SynchronousRamReadUnderWrite.html">SynchronousRamReadUnderWrite</a></span> <span class="parameter-name">readUnderWrite</span> = <span class="default-value">SynchronousRamReadUnderWrite.readFirst</span>, </span></li>
+<li><span class="parameter" id="param-memoryReadLatency"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">memoryReadLatency</span> = <span class="default-value">1</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_ram_lifo&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a synchronous-memory-backed ready/valid LIFO.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ReadyValidRamLifo({
+  required Logic clk,
+  required Logic reset,
+  required ReadyValidInterface&lt;LogicType&gt; upstream,
+  required ReadyValidInterface&lt;LogicType&gt; downstream,
+  required this.depth,
+  SynchronousMemoryFunctor? memoryFunctor,
+  MemoryConfiguration? memoryConfiguration,
+  ReadyValidInterface&lt;LogicType&gt;? replaceTop,
+  this.readUnderWrite = SynchronousRamReadUnderWrite.readFirst,
+  this.memoryReadLatency = 1,
+  String name = &#39;ready_valid_ram_lifo&#39;,
+}) : super(
+        definitionName: &#39;ReadyValidRamLifo_D${depth}_&#39;
+            &#39;L${memoryReadLatency}_U${readUnderWrite.name}_&#39;
+            &#39;S${(memoryFunctor ?? RamLifo.selectMemoryFunctor(
+                  memoryConfiguration,
+                  dataWidth: upstream.data.width,
+                  depth: depth,
+                  memoryReadLatency: memoryReadLatency,
+                  readUnderWrite: readUnderWrite,
+                )).identity}_&#39;
+            &#39;${payloadShapesIdentity([
+              upstream.data,
+              downstream.data,
+              if (replaceTop != null) replaceTop.data,
+            ])}_R${replaceTop == null ? 0 : 1}&#39;,
+        name: name,
+      ) {
+  if (!rohdPayloadsCompatible([
+    upstream.data,
+    downstream.data,
+    if (replaceTop != null) replaceTop.data,
+  ], ignoreConstantNames: true)) {
+    throw ArgumentError(&#39;Push, output, and replacement payloads must be &#39;
+        &#39;compatible.&#39;);
+  }
+  upstream.requireProviderComposableWith(ReadyValidContract.readyAndValid,
+      consumerName: name);
+  downstream.requireConsumerComposableWith(ReadyValidContract.irrevocable,
+      providerName: name);
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  this.upstream = addPairInterface(upstream, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;upstream_$original&#39;);
+  this.downstream = addPairInterfaceFrom(
+    IrrevocableReadyValidInterface&lt;LogicType&gt;(
+      downstream.data.cloneTyped(),
+    ),
+    downstream,
+    PairRole.provider,
+    uniquify: (original) =&gt; &#39;downstream_$original&#39;,
+  );
+  if (replaceTop != null) {
+    replaceTop.requireProviderComposableWith(ReadyValidContract.readyAndValid,
+        consumerName: name);
+    this.replaceTop = addPairInterface(replaceTop, PairRole.consumer,
+        uniquify: (original) =&gt; &#39;replace_top_$original&#39;);
+  } else {
+    this.replaceTop = null;
+  }
+
+  final push = Logic(name: &#39;${name}_push&#39;);
+  final pop = Logic(name: &#39;${name}_pop&#39;);
+  final pushData = this.upstream.data.cloneTyped(name: &#39;${name}_push_data&#39;);
+  final replaceTopInterface = this.replaceTop;
+  final replace =
+      replaceTopInterface == null ? null : Logic(name: &#39;${name}_replace_top&#39;);
+  final replaceData =
+      replaceTopInterface?.data.cloneTyped(name: &#39;${name}_replace_top_data&#39;);
+  final core = RamLifo&lt;LogicType&gt;(
+    clk: localClk,
+    reset: localReset,
+    push: push,
+    pushData: pushData,
+    pop: pop,
+    replaceTop: replace,
+    replaceTopData: replaceData,
+    depth: depth,
+    memoryFunctor: memoryFunctor,
+    memoryConfiguration: memoryConfiguration,
+    readUnderWrite: readUnderWrite,
+    memoryReadLatency: memoryReadLatency,
+    name: &#39;${name}_core&#39;,
+  );
+  this.memoryFunctor = core.memoryFunctor;
+  memoryBinding = core.memoryBinding;
+
+  ReadyValidIngressAttachmentPolicy&lt;LogicType&gt;(
+    supportsSameCycleReplacement: true,
+    storageDepth: depth,
+  ).attach(
+    upstream: this.upstream,
+    canAccept: core.canPush,
+    accept: push,
+    payload: pushData,
+  );
+  ReadyValidEgressAttachmentPolicy&lt;LogicType&gt;().attach(
+    downstream: this.downstream,
+    offerValid: core.topValid,
+    payload: core.topData,
+    transfer: pop,
+  );
+  if (replaceTopInterface != null) {
+    &#47;&#47; Replacement yields to an offered push, even one stalled at capacity,
+    &#47;&#47; and to a ready downstream.
+    ReadyValidIngressAttachmentPolicy&lt;LogicType&gt;(
+      supportsSameCycleReplacement: false,
+    ).attach(
+      upstream: replaceTopInterface,
+      canAccept:
+          core.canReplaceTop! &amp; ~this.downstream.ready &amp; ~this.upstream.valid,
+      accept: replace!,
+      payload: replaceData!,
+    );
+  }
+
+  addOutput(&#39;occupancy&#39;, width: core.occupancy.width) &lt;= core.occupancy;
+  addOutput(&#39;empty&#39;) &lt;= core.empty;
+  addOutput(&#39;full&#39;) &lt;= core.full;
+  addOutput(&#39;peekValid&#39;) &lt;= core.topValid;
+  peekData = addTypedPayloadOutput(this, &#39;peekData&#39;, upstream.data);
+  peekData &lt;= core.topData;
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidRamLifo-class.html">ReadyValidRamLifo<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidRamLifo.new constructor</li>
+</ol>
+
+    <h5>ReadyValidRamLifo class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

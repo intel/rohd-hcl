@@ -26,7 +26,7 @@
   <ol class="breadcrumbs gt-separated dark hidden-xs">
     <li><a href="../index.html">rohd_hcl</a></li>
     <li><a href="../rohd_hcl/">rohd_hcl.dart</a></li>
-    <li class="self-crumb">behavioralParallelAssociativeMemoryFunctor constant</li>
+    <li class="self-crumb"><span class="deprecated">behavioralParallelAssociativeMemoryFunctor</span> constant</li>
   </ol>
   <div class="self-name">behavioralParallelAssociativeMemoryFunctor</div>
   <form class="search navbar-right" role="search">
@@ -54,50 +54,27 @@
 
         <section class="multi-line-signature">
           
+  <div>
+    <ol class="annotation-list">
+        <li>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use parallelAssociativeMemoryModelFunctor instead.&#39;)</li>
+    </ol>
+  </div>
           <a href="../rohd_hcl/AssociativeMemoryFunctor-class.html">AssociativeMemoryFunctor</a>
-          const <span class="name ">behavioralParallelAssociativeMemoryFunctor</span>
+          const <span class="name deprecated">behavioralParallelAssociativeMemoryFunctor</span>
           
 
         </section>
         
 <section class="desc markdown">
-  <p>Simulation-only parallel associative storage for cache tag factories.</p>
+  <p>Legacy name for <a href="../rohd_hcl/parallelAssociativeMemoryModelFunctor-constant.html">parallelAssociativeMemoryModelFunctor</a>.</p>
 </section>
 
         
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">const behavioralParallelAssociativeMemoryFunctor = AssociativeMemoryFunctor(
-  identity: &#39;behavioralParallel&#39;,
-  capabilities: AssociativeMemoryCapabilities.immutable(
-    maximumLookupLatency: 0,
-    supportedDuplicateKeyPolicies: {AssociativeDuplicateKeyPolicy.allow},
-    supportedMatchSelections: {
-      AssociativeMatchSelection.lowestIndex,
-      AssociativeMatchSelection.highestIndex
-    },
-    supportedResultShapes: {
-      AssociativeResultShape.selectedIndex,
-      AssociativeResultShape.matchVectorAndSelectedIndex
-    },
-    supportedLookupUpdatePolicies: {
-      AssociativeLookupUpdatePolicy.lookupAfterUpdate
-    },
-    supportedUpdateCollisionPolicies: {
-      AssociativeUpdateCollisionPolicy.lowestPortWins,
-      AssociativeUpdateCollisionPolicy.highestPortWins
-    },
-    resetBehavior: AssociativeMemoryResetBehavior.clearValidity,
-    implementationKind: AssociativeMemoryImplementationKind.simulationOnly,
-    sustainsOneLookupPerPortPerCycle: true,
-    supportsIndexedSideRead: true,
-    maximumIndexedSideReads: null,
-    supportsValidityMask: true,
-    stateTransactions: StateTransactionCapabilities.software,
-  ),
-  build: _buildBehavioralParallel,
-  buildMultipleSideReads: _buildBehavioralParallelWithSideReads,
-);</code></pre>
+  <pre class="language-dart"><code class="language-dart">@Deprecated(&#39;Use parallelAssociativeMemoryModelFunctor instead.&#39;)
+const behavioralParallelAssociativeMemoryFunctor =
+    parallelAssociativeMemoryModelFunctor;</code></pre>
 </section>
 
 
@@ -113,7 +90,7 @@
 <ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
     <li><a href="../index.html">rohd_hcl</a></li>
     <li><a href="../rohd_hcl/">rohd_hcl</a></li>
-    <li class="self-crumb">behavioralParallelAssociativeMemoryFunctor constant</li>
+    <li class="self-crumb"><span class="deprecated">behavioralParallelAssociativeMemoryFunctor</span> constant</li>
 </ol>
 
     <h5>rohd_hcl library</h5>

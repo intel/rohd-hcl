@@ -83,137 +83,33 @@
   BigInt? wideLogicalRegisterIncrement,
   bool allowLargerRegisters = false,
 }) {
-  if (wideLogicalRegisterIncrement != null &amp;&amp; logicalRegisterIncrement != 1) {
-    throw ArgumentError(&#39;Specify only one logical register increment.&#39;);
-  }
-  final increment =
-      wideLogicalRegisterIncrement ?? BigInt.from(logicalRegisterIncrement);
-  if (increment &lt;= BigInt.zero) {
-    throw ArgumentError.value(
-        increment, &#39;logicalRegisterIncrement&#39;, &#39;Must be positive.&#39;);
-  }
   for (final port in [frontRead, frontWrite]) {
     if (port != null &amp;&amp;
-        (port.addressWidth &lt; config.minAddrBits() ||
+        (port.addrWidth &lt; config.minAddrBits() ||
             (!allowLargerRegisters &amp;&amp;
                 port.dataWidth &lt; config.maxRegWidth()))) {
       throw CsrValidationException(
           &#39;Frontdoor geometry cannot address all CSR registers and blocks.&#39;);
     }
   }
-  if (frontRead != null &amp;&amp;
-      frontWrite != null &amp;&amp;
-      frontRead.addressWidth != frontWrite.addressWidth) {
-    throw CsrValidationException(&#39;CSR frontdoor address widths must match.&#39;);
-  }
-  final registers = &lt;BigInt, CsrModelRegisterDescription&gt;{};
-  final names = &lt;String, BigInt&gt;{};
-  final reads = &lt;BigInt, (CsrModelRegisterDescription, int)&gt;{};
-  final writes = &lt;BigInt, (CsrModelRegisterDescription, int)&gt;{};
-  final hardware = &lt;BigInt, CsrModelHardwarePorts&gt;{};
-  final inputs = &lt;String, int&gt;{&#39;clk&#39;: 1, &#39;reset&#39;: 1};
-  final outputs = &lt;String, int&gt;{};
-  final remaining = Set&lt;String&gt;.of(hardwareRegisters ?? const {});
-  void index(Map&lt;BigInt, (CsrModelRegisterDescription, int)&gt; target,
-      CsrModelRegisterDescription entry, MemoryPortGeometry port) {
-    if (!allowLargerRegisters &amp;&amp; entry.config.width &gt; port.dataWidth) {
-      throw CsrValidationException(&#39;CSR width exceeds frontdoor data width.&#39;);
-    }
-    for (var offset = 0;
-        offset &lt; entry.config.width;
-        offset += port.dataWidth) {
-      final relative = entry.config.addr +
-          BigInt.from(offset ~&#47; port.dataWidth) * increment;
-      final address = entry.blockBase + relative;
-      if (relative &gt;= entry.blockSize ||
-          address &gt;= BigInt.one &lt;&lt; port.addressWidth) {
-        throw CsrValidationException(
-            &#39;Wide CSR exceeds its address geometry.&#39;);
-      }
-      if (target.containsKey(address)) {
-        throw CsrValidationException(
-            &#39;Overlapping logical CSR address $address.&#39;);
-      }
-      target[address] = (entry, offset);
-    }
-  }
-
-  for (final (prefix, port) in [
-    (&#39;frontRead&#39;, frontRead),
-    (&#39;frontWrite&#39;, frontWrite),
-  ]) {
-    if (port != null) {
-      inputs[&#39;${prefix}_en&#39;] = 1;
-      inputs[&#39;${prefix}_addr&#39;] = port.addressWidth;
-      (prefix == &#39;frontRead&#39; ? outputs : inputs)[&#39;${prefix}_data&#39;] =
-          port.dataWidth;
-    }
-  }
-  for (final block in config.blocks) {
-    for (final original in block.registers) {
-      final address = block.baseAddr + original.addr;
-      if (registers.containsKey(address)) {
-        throw CsrValidationException(&#39;Duplicate CSR address $address.&#39;);
-      }
-      final entry = CsrModelRegisterDescription._(
-          address, block.baseAddr, config.blockSizeForBlock(block), original);
-      final register = entry.config;
-      registers[address] = entry;
-      final key = &#39;${block.name}&#47;${register.name}&#39;;
-      names[key] = address;
-      if (frontRead != null &amp;&amp; register.isFrontdoorReadable) {
-        index(reads, entry, frontRead);
-      }
-      if (frontWrite != null &amp;&amp; register.isFrontdoorWritable) {
-        index(writes, entry, frontWrite);
-      }
-      if (hardwareRegisters != null &amp;&amp; !hardwareRegisters.contains(key)) {
-        continue;
-      }
-      remaining.remove(key);
-      if (!register.backdoorAccessible) {
-        if (hardwareRegisters != null) {
-          throw ArgumentError(&#39;CSR $key has no hardware backdoor access.&#39;);
-        }
-        continue;
-      }
-      final prefix = &#39;${instanceName}_${block.name}_${register.name}&#39;
-          &#39;_backdoor_${register.name}&#39;;
-      final ports = CsrModelHardwarePorts._(
-        read: register.isBackdoorReadable ? prefix : null,
-        writeEnable: register.isBackdoorWritable ? &#39;${prefix}_wrEn&#39; : null,
-        writeData: register.isBackdoorWritable ? &#39;${prefix}_wrData&#39; : null,
-      );
-      hardware[address] = ports;
-      if (ports.hasRead) {
-        outputs[ports.read!] = register.width;
-      }
-      if (ports.hasWrite) {
-        inputs[ports.writeEnable!] = 1;
-        inputs[ports.writeData!] = register.width;
-      }
-    }
-  }
-  if (remaining.isNotEmpty) {
-    throw ArgumentError(
-        &#39;Unknown hardware CSR names: ${remaining.join(&#39;, &#39;)}.&#39;);
-  }
-  if (registers.isEmpty) {
-    throw CsrValidationException(
-        &#39;A CSR model requires at least one register.&#39;);
-  }
-  return CsrModelDescription._(
+  return CsrModelDescription._fromBlocks(
+    blocks: [
+      for (final block in config.blocks)
+        (
+          config: block,
+          base: block.baseAddr,
+          size: config.blockSizeForBlock(block)
+        ),
+    ],
+    instanceName: instanceName,
     asyncReset: config.asyncReset,
-    logicalRegisterIncrement: increment,
+    blockInPortName: true,
     frontRead: frontRead,
     frontWrite: frontWrite,
-    inputPorts: inputs,
-    outputPorts: outputs,
-    registers: registers,
-    names: names,
-    reads: reads,
-    writes: writes,
-    hardware: hardware,
+    hardwareRegisters: hardwareRegisters,
+    logicalRegisterIncrement: logicalRegisterIncrement,
+    wideLogicalRegisterIncrement: wideLogicalRegisterIncrement,
+    allowLargerRegisters: allowLargerRegisters,
   );
 }</code></pre>
 </section>

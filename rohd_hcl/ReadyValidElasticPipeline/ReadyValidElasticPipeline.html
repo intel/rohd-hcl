@@ -82,7 +82,9 @@
     String name = &#39;ready_valid_pipeline&#39;})
     : super(
           definitionName: &#39;ReadyValidElasticPipeline_D${depth}_&#39;
-              &#39;${fallThrough ? &#39;F&#39; : &#39;R&#39;}_${upstream.data.name}&#39;,
+              &#39;${fallThrough ? &#39;F&#39; : &#39;R&#39;}_&#39;
+              &#39;I${upstream.data.name}_O${downstream.data.name}_&#39;
+              &#39;${payloadShapesIdentity([upstream.data, downstream.data])}&#39;,
           name: name) {
   if (depth &lt; 1) {
     throw ArgumentError.value(depth, &#39;depth&#39;, &#39;Must be at least one.&#39;);

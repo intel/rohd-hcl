@@ -2168,7 +2168,7 @@
         }
       }
     },
-    "AssociativeMatcher_E2_W8_exact": {
+    "AssociativeMatcher_E2_W8_L8_exact": {
       "attributes": {
         "src": "generated"
       },
@@ -5035,7 +5035,7 @@
         }
       }
     },
-    "AssociativeMatcher_E2_W8_exact_0": {
+    "AssociativeMatcher_E2_W8_L8_exact_0": {
       "attributes": {
         "src": "generated"
       },
@@ -11161,7 +11161,7 @@
         }
       }
     },
-    "AssociativeMatcher_E2_W8_exact_1": {
+    "AssociativeMatcher_E2_W8_L8_exact_1": {
       "attributes": {
         "src": "generated"
       },
@@ -14028,7 +14028,7 @@
         }
       }
     },
-    "AssociativeMatcher_E2_W8_exact_2": {
+    "AssociativeMatcher_E2_W8_L8_exact_2": {
       "attributes": {
         "src": "generated"
       },
@@ -16895,7 +16895,7 @@
         }
       }
     },
-    "ParallelAssociativeMemory_U1_Q2_E2_K8_lowestIndex_highestPortWins_selectedIndex_T1_S1": {
+    "ParallelAssociativeMemory_U1_Q2_E2_L8_lowestIndex_highestPortWins_selectedIndex_T1_S1": {
       "attributes": {
         "src": "generated"
       },
@@ -17097,14 +17097,14 @@
         "side_read_key": {
           "direction": "output",
           "bits": [
-            79,
-            80,
-            81,
-            82,
-            83,
-            84,
-            85,
-            86
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110
           ],
           "logic_type": {
             "width": 8
@@ -17113,7 +17113,7 @@
         "side_read_valid": {
           "direction": "output",
           "bits": [
-            87
+            111
           ],
           "logic_type": {
             "width": 1
@@ -17139,10 +17139,10 @@
               35
             ],
             "A": [
-              108
+              140
             ],
             "B": [
-              109
+              141
             ],
             "Y": [
               34
@@ -17170,7 +17170,7 @@
               23
             ],
             "B": [
-              110
+              142
             ],
             "Y": [
               35
@@ -17179,7 +17179,7 @@
         },
         "tags_1_matcher_0": {
           "hide_name": 0,
-          "type": "AssociativeMatcher_E2_W8_exact_0",
+          "type": "AssociativeMatcher_E2_W8_L8_exact_0",
           "parameters": {},
           "attributes": {},
           "port_directions": {
@@ -17203,44 +17203,44 @@
               22
             ],
             "validMask": [
-              61,
-              62
+              69,
+              70
             ],
             "storedKey_0": [
-              71,
-              72,
-              73,
-              74,
-              75,
-              76,
-              77,
-              78
-            ],
-            "storedKey_1": [
+              95,
+              96,
+              97,
+              98,
+              99,
               100,
               101,
-              102,
-              103,
-              104,
-              105,
-              106,
-              107
+              102
+            ],
+            "storedKey_1": [
+              124,
+              125,
+              126,
+              127,
+              128,
+              129,
+              130,
+              131
             ],
             "matchVector": [
-              111,
-              112
+              143,
+              144
             ],
             "hit": [
-              110
+              142
             ],
             "multipleMatches": [
-              113
+              145
             ]
           }
         },
         "tags_1_matcher_1": {
           "hide_name": 0,
-          "type": "AssociativeMatcher_E2_W8_exact",
+          "type": "AssociativeMatcher_E2_W8_L8_exact",
           "parameters": {},
           "attributes": {},
           "port_directions": {
@@ -17264,38 +17264,38 @@
               31
             ],
             "validMask": [
-              61,
-              62
+              69,
+              70
             ],
             "storedKey_0": [
-              71,
-              72,
-              73,
-              74,
-              75,
-              76,
-              77,
-              78
-            ],
-            "storedKey_1": [
+              95,
+              96,
+              97,
+              98,
+              99,
               100,
               101,
-              102,
-              103,
-              104,
-              105,
-              106,
-              107
+              102
+            ],
+            "storedKey_1": [
+              124,
+              125,
+              126,
+              127,
+              128,
+              129,
+              130,
+              131
             ],
             "matchVector": [
-              114,
-              115
+              146,
+              147
             ],
             "hit": [
-              116
+              148
             ],
             "multipleMatches": [
-              117
+              149
             ]
           }
         },
@@ -17312,18 +17312,18 @@
           },
           "connections": {
             "matchVector": [
-              114,
-              115
+              146,
+              147
             ],
             "valid": [
-              118
+              150
             ],
             "selectedIndex": [
-              119
+              151
             ],
             "selectedOneHot": [
-              120,
-              121
+              152,
+              153
             ]
           }
         },
@@ -17345,10 +17345,10 @@
               37
             ],
             "A": [
-              122
+              154
             ],
             "B": [
-              119
+              151
             ],
             "Y": [
               36
@@ -17376,7 +17376,7 @@
               32
             ],
             "B": [
-              116
+              148
             ],
             "Y": [
               37
@@ -17400,49 +17400,49 @@
           },
           "connections": {
             "_concatd_lessthan_const_2": [
-              123
+              155
             ],
             "side_read_index": [
               33
             ],
             "tags_1_storedKey_0": [
-              71,
-              72,
-              73,
-              74,
-              75,
-              76,
-              77,
-              78
-            ],
-            "tags_1_entryValid_0": [
-              88
-            ],
-            "tags_1_storedKey_1": [
+              95,
+              96,
+              97,
+              98,
+              99,
               100,
               101,
-              102,
+              102
+            ],
+            "tags_1_entryValid_0": [
+              112
+            ],
+            "tags_1_storedKey_1": [
+              124,
+              125,
+              126,
+              127,
+              128,
+              129,
+              130,
+              131
+            ],
+            "tags_1_entryValid_1": [
+              113
+            ],
+            "side_read_key_value": [
               103,
               104,
               105,
               106,
-              107
-            ],
-            "tags_1_entryValid_1": [
-              89
-            ],
-            "side_read_key_value": [
-              79,
-              80,
-              81,
-              82,
-              83,
-              84,
-              85,
-              86
+              107,
+              108,
+              109,
+              110
             ],
             "side_read_valid_value": [
-              87
+              111
             ]
           }
         },
@@ -17464,15 +17464,15 @@
           },
           "connections": {
             "A": [
-              155,
-              156
+              187,
+              188
             ],
             "B": [
-              157,
-              158
+              189,
+              190
             ],
             "Y": [
-              123
+              155
             ]
           }
         },
@@ -17494,11 +17494,11 @@
               33
             ],
             "B": [
-              159
+              191
             ],
             "Y": [
-              155,
-              156
+              187,
+              188
             ]
           }
         },
@@ -17517,14 +17517,14 @@
           },
           "connections": {
             "A": [
-              88
+              112
             ],
             "B": [
-              89
+              113
             ],
             "Y": [
-              61,
-              62
+              69,
+              70
             ]
           }
         },
@@ -17543,14 +17543,14 @@
           },
           "connections": {
             "A": [
-              88
+              112
             ],
             "B": [
-              89
+              113
             ],
             "Y": [
-              90,
-              91
+              114,
+              115
             ]
           }
         },
@@ -17569,8 +17569,8 @@
           },
           "connections": {
             "A": [
-              90,
-              91
+              114,
+              115
             ],
             "Y": [
               40
@@ -17592,11 +17592,11 @@
           },
           "connections": {
             "A": [
-              90,
-              91
+              114,
+              115
             ],
             "Y": [
-              160
+              192
             ]
           }
         },
@@ -17615,7 +17615,7 @@
           },
           "connections": {
             "A": [
-              160
+              192
             ],
             "Y": [
               41
@@ -17637,14 +17637,14 @@
           },
           "connections": {
             "A": [
-              89
+              113
             ],
             "B": [
-              161
+              193
             ],
             "Y": [
-              162,
-              163
+              194,
+              195
             ]
           }
         },
@@ -17664,17 +17664,17 @@
           },
           "connections": {
             "A": [
-              164,
-              165
+              196,
+              197
             ],
             "B": [
-              162,
-              163
+              194,
+              195
             ],
             "Y": [
               38,
               39,
-              166
+              198
             ]
           }
         },
@@ -17693,14 +17693,14 @@
           },
           "connections": {
             "A": [
-              88
+              112
             ],
             "B": [
-              167
+              199
             ],
             "Y": [
-              164,
-              165
+              196,
+              197
             ]
           }
         },
@@ -17719,10 +17719,10 @@
           },
           "connections": {
             "A": [
-              88
+              112
             ],
             "B": [
-              89
+              113
             ],
             "Y": [
               42,
@@ -17750,66 +17750,66 @@
           },
           "connections": {
             "_in17__key_xor_const_0": [
-              212,
-              213,
-              214,
-              215,
-              216,
-              217,
-              218,
-              219
+              244,
+              245,
+              246,
+              247,
+              248,
+              249,
+              250,
+              251
             ],
             "_in18__entryValid_xor_const_0": [
-              220
+              252
             ],
             "valid_mask": [
-              88,
-              89
+              112,
+              113
             ],
             "reset": [
               3
             ],
             "_en_and__index_equals_const_0": [
-              188
+              220
             ],
             "_key_xor_const_0": [
-              191,
-              192,
-              193,
-              194,
-              195,
-              196,
-              197,
-              198
+              223,
+              224,
+              225,
+              226,
+              227,
+              228,
+              229,
+              230
             ],
             "_entryValid_xor_const_0": [
-              199
+              231
             ],
             "_en_and__index_equals_const_1": [
-              209
+              241
             ],
             "clk": [
               2
             ],
             "tags_1_storedKey_0": [
-              71,
-              72,
-              73,
-              74,
-              75,
-              76,
-              77,
-              78
-            ],
-            "tags_1_storedKey_1": [
+              95,
+              96,
+              97,
+              98,
+              99,
               100,
               101,
-              102,
-              103,
-              104,
-              105,
-              106,
-              107
+              102
+            ],
+            "tags_1_storedKey_1": [
+              124,
+              125,
+              126,
+              127,
+              128,
+              129,
+              130,
+              131
             ]
           }
         },
@@ -17834,10 +17834,10 @@
               12
             ],
             "B": [
-              248
+              280
             ],
             "Y": [
-              188
+              220
             ]
           }
         },
@@ -17862,10 +17862,10 @@
               12
             ],
             "B": [
-              249
+              281
             ],
             "Y": [
-              209
+              241
             ]
           }
         },
@@ -17890,10 +17890,10 @@
               13
             ],
             "B": [
-              250
+              282
             ],
             "Y": [
-              249
+              281
             ]
           }
         },
@@ -17918,10 +17918,10 @@
               13
             ],
             "B": [
-              251
+              283
             ],
             "Y": [
-              248
+              280
             ]
           }
         },
@@ -17953,24 +17953,24 @@
               11
             ],
             "B": [
-              252,
-              253,
-              254,
-              255,
-              256,
-              257,
-              258,
-              259
+              284,
+              285,
+              286,
+              287,
+              288,
+              289,
+              290,
+              291
             ],
             "Y": [
-              191,
-              192,
-              193,
-              194,
-              195,
-              196,
-              197,
-              198
+              223,
+              224,
+              225,
+              226,
+              227,
+              228,
+              229,
+              230
             ]
           }
         },
@@ -18002,24 +18002,24 @@
               11
             ],
             "B": [
-              260,
-              261,
-              262,
-              263,
-              264,
-              265,
-              266,
-              267
+              292,
+              293,
+              294,
+              295,
+              296,
+              297,
+              298,
+              299
             ],
             "Y": [
-              212,
-              213,
-              214,
-              215,
-              216,
-              217,
-              218,
-              219
+              244,
+              245,
+              246,
+              247,
+              248,
+              249,
+              250,
+              251
             ]
           }
         },
@@ -18044,10 +18044,10 @@
               14
             ],
             "B": [
-              268
+              300
             ],
             "Y": [
-              199
+              231
             ]
           }
         },
@@ -18072,10 +18072,10 @@
               14
             ],
             "B": [
-              269
+              301
             ],
             "Y": [
-              220
+              252
             ]
           }
         },
@@ -18092,18 +18092,18 @@
           },
           "connections": {
             "matchVector": [
-              111,
-              112
+              143,
+              144
             ],
             "valid": [
-              270
+              302
             ],
             "selectedIndex": [
-              109
+              141
             ],
             "selectedOneHot": [
-              271,
-              272
+              303,
+              304
             ]
           }
         },
@@ -18117,7 +18117,7 @@
           },
           "connections": {
             "1'h0": [
-              108
+              140
             ]
           }
         },
@@ -18131,7 +18131,7 @@
           },
           "connections": {
             "1'h0": [
-              122
+              154
             ]
           }
         },
@@ -18145,8 +18145,8 @@
           },
           "connections": {
             "2'h2": [
-              157,
-              158
+              189,
+              190
             ]
           }
         },
@@ -18160,7 +18160,7 @@
           },
           "connections": {
             "1'h0": [
-              159
+              191
             ]
           }
         },
@@ -18174,7 +18174,7 @@
           },
           "connections": {
             "1'h0": [
-              161
+              193
             ]
           }
         },
@@ -18188,7 +18188,7 @@
           },
           "connections": {
             "1'h0": [
-              167
+              199
             ]
           }
         },
@@ -18202,7 +18202,7 @@
           },
           "connections": {
             "1'h1": [
-              250
+              282
             ]
           }
         },
@@ -18216,7 +18216,7 @@
           },
           "connections": {
             "1'h0": [
-              251
+              283
             ]
           }
         },
@@ -18230,14 +18230,14 @@
           },
           "connections": {
             "8'h0": [
-              252,
-              253,
-              254,
-              255,
-              256,
-              257,
-              258,
-              259
+              284,
+              285,
+              286,
+              287,
+              288,
+              289,
+              290,
+              291
             ]
           }
         },
@@ -18251,14 +18251,14 @@
           },
           "connections": {
             "8'h0": [
-              260,
-              261,
-              262,
-              263,
-              264,
-              265,
-              266,
-              267
+              292,
+              293,
+              294,
+              295,
+              296,
+              297,
+              298,
+              299
             ]
           }
         },
@@ -18272,7 +18272,7 @@
           },
           "connections": {
             "1'h0": [
-              268
+              300
             ]
           }
         },
@@ -18286,7 +18286,7 @@
           },
           "connections": {
             "1'h0": [
-              269
+              301
             ]
           }
         }
@@ -18488,14 +18488,14 @@
         },
         "side_read_key": {
           "bits": [
-            79,
-            80,
-            81,
-            82,
-            83,
-            84,
-            85,
-            86
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110
           ],
           "logic_type": {
             "width": 8
@@ -18504,12 +18504,30 @@
         },
         "side_read_valid": {
           "bits": [
-            87
+            111
           ],
           "logic_type": {
             "width": 1
           },
           "attributes": {}
+        },
+        "tags_1_query_0": {
+          "bits": [
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
         },
         "key": {
           "bits": [
@@ -18531,11 +18549,29 @@
         },
         "tags_1_validMask": {
           "bits": [
-            61,
-            62
+            69,
+            70
           ],
           "logic_type": {
             "width": 2
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "tags_1_query_1": {
+          "bits": [
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ],
+          "logic_type": {
+            "width": 8
           },
           "attributes": {
             "preserved_name": 1
@@ -18559,16 +18595,34 @@
             "preserved_name": 1
           }
         },
+        "tags_1_storedKeyView_0": {
+          "bits": [
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
         "tags_1_storedKey_0": {
           "bits": [
-            71,
-            72,
-            73,
-            74,
-            75,
-            76,
-            77,
-            78
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102
           ],
           "logic_type": {
             "width": 8
@@ -18579,14 +18633,14 @@
         },
         "side_read_key_value": {
           "bits": [
-            79,
-            80,
-            81,
-            82,
-            83,
-            84,
-            85,
-            86
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110
           ],
           "logic_type": {
             "width": 8
@@ -18597,7 +18651,7 @@
         },
         "side_read_valid_value": {
           "bits": [
-            87
+            111
           ],
           "logic_type": {
             "width": 1
@@ -18608,7 +18662,7 @@
         },
         "tags_1_entryValid_0": {
           "bits": [
-            88
+            112
           ],
           "logic_type": {
             "width": 1
@@ -18619,7 +18673,7 @@
         },
         "tags_1_entryValid_1": {
           "bits": [
-            89
+            113
           ],
           "logic_type": {
             "width": 1
@@ -18630,8 +18684,8 @@
         },
         "tags_1_storedValidMask": {
           "bits": [
-            90,
-            91
+            114,
+            115
           ],
           "logic_type": {
             "width": 2
@@ -18660,14 +18714,32 @@
         },
         "tags_1_storedKey_1": {
           "bits": [
-            100,
-            101,
-            102,
-            103,
-            104,
-            105,
-            106,
-            107
+            124,
+            125,
+            126,
+            127,
+            128,
+            129,
+            130,
+            131
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "tags_1_storedKeyView_1": {
+          "bits": [
+            124,
+            125,
+            126,
+            127,
+            128,
+            129,
+            130,
+            131
           ],
           "logic_type": {
             "width": 8
@@ -18678,7 +18750,7 @@
         },
         "selectedIndex": {
           "bits": [
-            109
+            141
           ],
           "logic_type": {
             "width": 1
@@ -18687,7 +18759,7 @@
         },
         "hit": {
           "bits": [
-            110
+            142
           ],
           "logic_type": {
             "width": 1
@@ -18696,8 +18768,8 @@
         },
         "matchVector_0": {
           "bits": [
-            111,
-            112
+            143,
+            144
           ],
           "logic_type": {
             "width": 2
@@ -18706,8 +18778,8 @@
         },
         "matchVector": {
           "bits": [
-            114,
-            115
+            146,
+            147
           ],
           "logic_type": {
             "width": 2
@@ -18716,7 +18788,7 @@
         },
         "hit_0": {
           "bits": [
-            116
+            148
           ],
           "logic_type": {
             "width": 1
@@ -18725,7 +18797,7 @@
         },
         "selectedIndex_0": {
           "bits": [
-            119
+            151
           ],
           "logic_type": {
             "width": 1
@@ -18734,7 +18806,7 @@
         },
         "_concatd_lessthan_const_2": {
           "bits": [
-            123
+            155
           ],
           "logic_type": {
             "width": 1
@@ -18743,8 +18815,8 @@
         },
         "_concatd": {
           "bits": [
-            155,
-            156
+            187,
+            188
           ],
           "logic_type": {
             "width": 2
@@ -18753,7 +18825,7 @@
         },
         "_uor_tags_1_storedValidMask": {
           "bits": [
-            160
+            192
           ],
           "logic_type": {
             "width": 1
@@ -18762,8 +18834,8 @@
         },
         "_in1__concatd": {
           "bits": [
-            162,
-            163
+            194,
+            195
           ],
           "logic_type": {
             "width": 2
@@ -18772,8 +18844,8 @@
         },
         "_in0__concatd": {
           "bits": [
-            164,
-            165
+            196,
+            197
           ],
           "logic_type": {
             "width": 2
@@ -18782,7 +18854,7 @@
         },
         "_concatd_add__concatd_carry": {
           "bits": [
-            166
+            198
           ],
           "logic_type": {
             "width": 1
@@ -18791,7 +18863,7 @@
         },
         "_en_and__index_equals_const_0": {
           "bits": [
-            188
+            220
           ],
           "logic_type": {
             "width": 1
@@ -18800,14 +18872,14 @@
         },
         "_key_xor_const_0": {
           "bits": [
-            191,
-            192,
-            193,
-            194,
-            195,
-            196,
-            197,
-            198
+            223,
+            224,
+            225,
+            226,
+            227,
+            228,
+            229,
+            230
           ],
           "logic_type": {
             "width": 8
@@ -18816,7 +18888,7 @@
         },
         "_entryValid_xor_const_0": {
           "bits": [
-            199
+            231
           ],
           "logic_type": {
             "width": 1
@@ -18825,7 +18897,7 @@
         },
         "_en_and__index_equals_const_1": {
           "bits": [
-            209
+            241
           ],
           "logic_type": {
             "width": 1
@@ -18834,14 +18906,14 @@
         },
         "_in17__key_xor_const_0": {
           "bits": [
-            212,
-            213,
-            214,
-            215,
-            216,
-            217,
-            218,
-            219
+            244,
+            245,
+            246,
+            247,
+            248,
+            249,
+            250,
+            251
           ],
           "logic_type": {
             "width": 8
@@ -18850,7 +18922,7 @@
         },
         "_in18__entryValid_xor_const_0": {
           "bits": [
-            220
+            252
           ],
           "logic_type": {
             "width": 1
@@ -18859,7 +18931,7 @@
         },
         "_index_equals_const_0": {
           "bits": [
-            248
+            280
           ],
           "logic_type": {
             "width": 1
@@ -18868,7 +18940,7 @@
         },
         "_index_equals_const_1": {
           "bits": [
-            249
+            281
           ],
           "logic_type": {
             "width": 1
@@ -18877,7 +18949,7 @@
         },
         "const_0_1_h0": {
           "bits": [
-            108
+            140
           ],
           "attributes": {
             "computed": 1
@@ -18885,7 +18957,7 @@
         },
         "const_1_1_h0": {
           "bits": [
-            122
+            154
           ],
           "attributes": {
             "computed": 1
@@ -18893,8 +18965,8 @@
         },
         "const_2_2_h2": {
           "bits": [
-            157,
-            158
+            189,
+            190
           ],
           "attributes": {
             "computed": 1
@@ -18902,7 +18974,7 @@
         },
         "const_3_1_h0": {
           "bits": [
-            159
+            191
           ],
           "attributes": {
             "computed": 1
@@ -18910,7 +18982,7 @@
         },
         "const_4_1_h0": {
           "bits": [
-            161
+            193
           ],
           "attributes": {
             "computed": 1
@@ -18918,7 +18990,7 @@
         },
         "const_5_1_h0": {
           "bits": [
-            167
+            199
           ],
           "attributes": {
             "computed": 1
@@ -18926,7 +18998,7 @@
         },
         "const_6_1_h1": {
           "bits": [
-            250
+            282
           ],
           "attributes": {
             "computed": 1
@@ -18934,7 +19006,7 @@
         },
         "const_7_1_h0": {
           "bits": [
-            251
+            283
           ],
           "attributes": {
             "computed": 1
@@ -18942,14 +19014,14 @@
         },
         "const_8_8_h0": {
           "bits": [
-            252,
-            253,
-            254,
-            255,
-            256,
-            257,
-            258,
-            259
+            284,
+            285,
+            286,
+            287,
+            288,
+            289,
+            290,
+            291
           ],
           "attributes": {
             "computed": 1
@@ -18957,14 +19029,14 @@
         },
         "const_9_8_h0": {
           "bits": [
-            260,
-            261,
-            262,
-            263,
-            264,
-            265,
-            266,
-            267
+            292,
+            293,
+            294,
+            295,
+            296,
+            297,
+            298,
+            299
           ],
           "attributes": {
             "computed": 1
@@ -18972,7 +19044,7 @@
         },
         "const_10_1_h0": {
           "bits": [
-            268
+            300
           ],
           "attributes": {
             "computed": 1
@@ -18980,7 +19052,7 @@
         },
         "const_11_1_h0": {
           "bits": [
-            269
+            301
           ],
           "attributes": {
             "computed": 1
@@ -18988,44 +19060,44 @@
         },
         "tags_1_matcher_0_multipleMatches": {
           "bits": [
-            113
+            145
           ],
           "hide_name": 1,
           "attributes": {}
         },
         "tags_1_matcher_1_multipleMatches": {
           "bits": [
-            117
+            149
           ],
           "hide_name": 1,
           "attributes": {}
         },
         "tags_1_selector_1_valid": {
           "bits": [
-            118
+            150
           ],
           "hide_name": 1,
           "attributes": {}
         },
         "tags_1_selector_1_selectedOneHot": {
           "bits": [
-            120,
-            121
+            152,
+            153
           ],
           "hide_name": 1,
           "attributes": {}
         },
         "tags_1_selector_0_valid": {
           "bits": [
-            270
+            302
           ],
           "hide_name": 1,
           "attributes": {}
         },
         "tags_1_selector_0_selectedOneHot": {
           "bits": [
-            271,
-            272
+            303,
+            304
           ],
           "hide_name": 1,
           "attributes": {}
@@ -21864,14 +21936,14 @@
         "rd_data_1": {
           "direction": "output",
           "bits": [
-            74,
-            75,
-            76,
-            77,
-            78,
-            79,
-            80,
-            81
+            130,
+            131,
+            132,
+            133,
+            134,
+            135,
+            136,
+            137
           ],
           "logic_type": {
             "width": 8
@@ -21885,24 +21957,13 @@
           "parameters": {},
           "attributes": {},
           "port_directions": {
-            "rd_en_0": "input",
-            "_addr_xor_addr": "input",
-            "rd_addr_0": "input",
-            "storageBank[0]": "input",
-            "storageBank[1]": "input",
-            "data": "output"
+            "data_1_read_0_value": "input",
+            "data_1_read_1_value": "input",
+            "data": "output",
+            "data_1": "output"
           },
           "connections": {
-            "rd_en_0": [
-              4
-            ],
-            "_addr_xor_addr": [
-              100
-            ],
-            "rd_addr_0": [
-              5
-            ],
-            "storageBank[0]": [
+            "data_1_read_0_value": [
               42,
               43,
               44,
@@ -21912,15 +21973,15 @@
               48,
               49
             ],
-            "storageBank[1]": [
-              66,
-              67,
-              68,
-              69,
-              70,
-              71,
-              72,
-              73
+            "data_1_read_1_value": [
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113
             ],
             "data": [
               34,
@@ -21931,12 +21992,120 @@
               39,
               40,
               41
+            ],
+            "data_1": [
+              130,
+              131,
+              132,
+              133,
+              134,
+              135,
+              136,
+              137
             ]
           }
         },
-        "xor_": {
+        "mux": {
           "hide_name": 0,
-          "type": "$xor",
+          "type": "$mux",
+          "parameters": {
+            "WIDTH": 8
+          },
+          "attributes": {},
+          "port_directions": {
+            "S": "input",
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "S": [
+              4
+            ],
+            "A": [
+              138,
+              139,
+              140,
+              141,
+              142,
+              143,
+              144,
+              145
+            ],
+            "B": [
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57
+            ],
+            "Y": [
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49
+            ]
+          }
+        },
+        "mux_0": {
+          "hide_name": 0,
+          "type": "$mux",
+          "parameters": {
+            "WIDTH": 8
+          },
+          "attributes": {},
+          "port_directions": {
+            "S": "input",
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "S": [
+              146
+            ],
+            "A": [
+              58,
+              59,
+              60,
+              61,
+              62,
+              63,
+              64,
+              65
+            ],
+            "B": [
+              90,
+              91,
+              92,
+              93,
+              94,
+              95,
+              96,
+              97
+            ],
+            "Y": [
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57
+            ]
+          }
+        },
+        "equals": {
+          "hide_name": 0,
+          "type": "$eq",
           "parameters": {
             "A_SIGNED": 0,
             "A_WIDTH": 1,
@@ -21955,47 +22124,69 @@
               5
             ],
             "B": [
-              5
+              147
             ],
             "Y": [
-              100
+              146
             ]
           }
         },
-        "combinational_0": {
+        "equals_0": {
           "hide_name": 0,
-          "type": "Combinational",
-          "parameters": {},
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
           "attributes": {},
           "port_directions": {
-            "_in4__addr_xor_addr": "input",
-            "rd_en_1": "input",
-            "rd_addr_1": "input",
-            "storageBank[0]": "input",
-            "storageBank[1]": "input",
-            "data_0": "output"
+            "A": "input",
+            "B": "input",
+            "Y": "output"
           },
           "connections": {
-            "_in4__addr_xor_addr": [
-              130
+            "A": [
+              5
             ],
-            "rd_en_1": [
-              6
+            "B": [
+              148
             ],
-            "rd_addr_1": [
-              7
+            "Y": [
+              149
+            ]
+          }
+        },
+        "mux_1": {
+          "hide_name": 0,
+          "type": "$mux",
+          "parameters": {
+            "WIDTH": 8
+          },
+          "attributes": {},
+          "port_directions": {
+            "S": "input",
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "S": [
+              149
             ],
-            "storageBank[0]": [
-              42,
-              43,
-              44,
-              45,
-              46,
-              47,
-              48,
-              49
+            "A": [
+              150,
+              151,
+              152,
+              153,
+              154,
+              155,
+              156,
+              157
             ],
-            "storageBank[1]": [
+            "B": [
               66,
               67,
               68,
@@ -22005,21 +22196,119 @@
               72,
               73
             ],
-            "data_0": [
-              74,
-              75,
-              76,
-              77,
-              78,
-              79,
-              80,
-              81
+            "Y": [
+              58,
+              59,
+              60,
+              61,
+              62,
+              63,
+              64,
+              65
             ]
           }
         },
-        "xor__0": {
+        "mux_2": {
           "hide_name": 0,
-          "type": "$xor",
+          "type": "$mux",
+          "parameters": {
+            "WIDTH": 8
+          },
+          "attributes": {},
+          "port_directions": {
+            "S": "input",
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "S": [
+              158
+            ],
+            "A": [
+              114,
+              115,
+              116,
+              117,
+              118,
+              119,
+              120,
+              121
+            ],
+            "B": [
+              90,
+              91,
+              92,
+              93,
+              94,
+              95,
+              96,
+              97
+            ],
+            "Y": [
+              98,
+              99,
+              100,
+              101,
+              102,
+              103,
+              104,
+              105
+            ]
+          }
+        },
+        "mux_3": {
+          "hide_name": 0,
+          "type": "$mux",
+          "parameters": {
+            "WIDTH": 8
+          },
+          "attributes": {},
+          "port_directions": {
+            "S": "input",
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "S": [
+              6
+            ],
+            "A": [
+              159,
+              160,
+              161,
+              162,
+              163,
+              164,
+              165,
+              166
+            ],
+            "B": [
+              98,
+              99,
+              100,
+              101,
+              102,
+              103,
+              104,
+              105
+            ],
+            "Y": [
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113
+            ]
+          }
+        },
+        "equals_1": {
+          "hide_name": 0,
+          "type": "$eq",
           "parameters": {
             "A_SIGNED": 0,
             "A_WIDTH": 1,
@@ -22038,10 +22327,87 @@
               7
             ],
             "B": [
-              7
+              167
             ],
             "Y": [
-              130
+              158
+            ]
+          }
+        },
+        "equals_2": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              7
+            ],
+            "B": [
+              168
+            ],
+            "Y": [
+              169
+            ]
+          }
+        },
+        "mux_4": {
+          "hide_name": 0,
+          "type": "$mux",
+          "parameters": {
+            "WIDTH": 8
+          },
+          "attributes": {},
+          "port_directions": {
+            "S": "input",
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "S": [
+              169
+            ],
+            "A": [
+              170,
+              171,
+              172,
+              173,
+              174,
+              175,
+              176,
+              177
+            ],
+            "B": [
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73
+            ],
+            "Y": [
+              114,
+              115,
+              116,
+              117,
+              118,
+              119,
+              120,
+              121
             ]
           }
         },
@@ -22051,34 +22417,24 @@
           "parameters": {},
           "attributes": {},
           "port_directions": {
-            "_in12__data_xor_const_0": "input",
             "storageBank": "output",
             "reset": "input",
             "_en_and__addr_equals_const_0": "input",
-            "_data_xor_const_0": "input",
+            "data_0": "input",
             "_en_and__addr_equals_const_1": "input",
+            "data_0__in8_data_0": "input",
             "clk": "input"
           },
           "connections": {
-            "_in12__data_xor_const_0": [
-              189,
-              190,
-              191,
-              192,
-              193,
-              194,
-              195,
-              196
-            ],
             "storageBank": [
-              42,
-              43,
-              44,
-              45,
-              46,
-              47,
-              48,
-              49,
+              90,
+              91,
+              92,
+              93,
+              94,
+              95,
+              96,
+              97,
               66,
               67,
               68,
@@ -22092,20 +22448,30 @@
               3
             ],
             "_en_and__addr_equals_const_0": [
-              167
+              196
             ],
-            "_data_xor_const_0": [
-              170,
-              171,
-              172,
-              173,
-              174,
-              175,
-              176,
-              177
+            "data_0": [
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
             ],
             "_en_and__addr_equals_const_1": [
-              186
+              207
+            ],
+            "data_0__in8_data_0": [
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
             ],
             "clk": [
               2
@@ -22133,10 +22499,10 @@
               16
             ],
             "B": [
-              205
+              210
             ],
             "Y": [
-              167
+              196
             ]
           }
         },
@@ -22161,42 +22527,14 @@
               16
             ],
             "B": [
-              206
+              211
             ],
             "Y": [
-              186
-            ]
-          }
-        },
-        "equals": {
-          "hide_name": 0,
-          "type": "$eq",
-          "parameters": {
-            "A_SIGNED": 0,
-            "A_WIDTH": 1,
-            "B_SIGNED": 0,
-            "B_WIDTH": 1,
-            "Y_WIDTH": 1
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "B": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              17
-            ],
-            "B": [
               207
-            ],
-            "Y": [
-              206
             ]
           }
         },
-        "equals_0": {
+        "equals_3": {
           "hide_name": 0,
           "type": "$eq",
           "parameters": {
@@ -22217,22 +22555,22 @@
               17
             ],
             "B": [
-              208
+              212
             ],
             "Y": [
-              205
+              211
             ]
           }
         },
-        "xor__1": {
+        "equals_4": {
           "hide_name": 0,
-          "type": "$xor",
+          "type": "$eq",
           "parameters": {
             "A_SIGNED": 0,
-            "A_WIDTH": 8,
+            "A_WIDTH": 1,
             "B_SIGNED": 0,
-            "B_WIDTH": 8,
-            "Y_WIDTH": 8
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
           },
           "attributes": {},
           "port_directions": {
@@ -22242,97 +22580,34 @@
           },
           "connections": {
             "A": [
-              8,
-              9,
-              10,
-              11,
-              12,
-              13,
-              14,
-              15
+              17
             ],
             "B": [
-              209,
-              210,
-              211,
-              212,
-              213,
-              214,
-              215,
-              216
+              213
             ],
             "Y": [
-              170,
-              171,
-              172,
-              173,
-              174,
-              175,
-              176,
-              177
+              210
             ]
           }
         },
-        "xor__2": {
-          "hide_name": 0,
-          "type": "$xor",
-          "parameters": {
-            "A_SIGNED": 0,
-            "A_WIDTH": 8,
-            "B_SIGNED": 0,
-            "B_WIDTH": 8,
-            "Y_WIDTH": 8
-          },
-          "attributes": {},
-          "port_directions": {
-            "A": "input",
-            "B": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [
-              8,
-              9,
-              10,
-              11,
-              12,
-              13,
-              14,
-              15
-            ],
-            "B": [
-              217,
-              218,
-              219,
-              220,
-              221,
-              222,
-              223,
-              224
-            ],
-            "Y": [
-              189,
-              190,
-              191,
-              192,
-              193,
-              194,
-              195,
-              196
-            ]
-          }
-        },
-        "const_0_1_h1_driver": {
+        "const_0_8_h0_driver": {
           "hide_name": 0,
           "type": "$const",
           "parameters": {},
           "attributes": {},
           "port_directions": {
-            "1'h1": "output"
+            "8'h0": "output"
           },
           "connections": {
-            "1'h1": [
-              207
+            "8'h0": [
+              138,
+              139,
+              140,
+              141,
+              142,
+              143,
+              144,
+              145
             ]
           }
         },
@@ -22346,28 +22621,21 @@
           },
           "connections": {
             "1'h0": [
-              208
+              147
             ]
           }
         },
-        "const_2_8_h0_driver": {
+        "const_2_1_h1_driver": {
           "hide_name": 0,
           "type": "$const",
           "parameters": {},
           "attributes": {},
           "port_directions": {
-            "8'h0": "output"
+            "1'h1": "output"
           },
           "connections": {
-            "8'h0": [
-              209,
-              210,
-              211,
-              212,
-              213,
-              214,
-              215,
-              216
+            "1'h1": [
+              148
             ]
           }
         },
@@ -22381,14 +22649,112 @@
           },
           "connections": {
             "8'h0": [
-              217,
-              218,
-              219,
-              220,
-              221,
-              222,
-              223,
-              224
+              150,
+              151,
+              152,
+              153,
+              154,
+              155,
+              156,
+              157
+            ]
+          }
+        },
+        "const_4_8_h0_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "8'h0": "output"
+          },
+          "connections": {
+            "8'h0": [
+              159,
+              160,
+              161,
+              162,
+              163,
+              164,
+              165,
+              166
+            ]
+          }
+        },
+        "const_5_1_h0_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "1'h0": "output"
+          },
+          "connections": {
+            "1'h0": [
+              167
+            ]
+          }
+        },
+        "const_6_1_h1_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "1'h1": "output"
+          },
+          "connections": {
+            "1'h1": [
+              168
+            ]
+          }
+        },
+        "const_7_8_h0_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "8'h0": "output"
+          },
+          "connections": {
+            "8'h0": [
+              170,
+              171,
+              172,
+              173,
+              174,
+              175,
+              176,
+              177
+            ]
+          }
+        },
+        "const_8_1_h1_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "1'h1": "output"
+          },
+          "connections": {
+            "1'h1": [
+              212
+            ]
+          }
+        },
+        "const_9_1_h0_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "1'h0": "output"
+          },
+          "connections": {
+            "1'h0": [
+              213
             ]
           }
         }
@@ -22500,14 +22866,14 @@
         },
         "rd_data_1": {
           "bits": [
-            74,
-            75,
-            76,
-            77,
-            78,
-            79,
-            80,
-            81
+            130,
+            131,
+            132,
+            133,
+            134,
+            135,
+            136,
+            137
           ],
           "logic_type": {
             "width": 8
@@ -22532,7 +22898,7 @@
             "preserved_name": 1
           }
         },
-        "storageBank[0]": {
+        "data_1_read_0_value": {
           "bits": [
             42,
             43,
@@ -22542,6 +22908,42 @@
             47,
             48,
             49
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "data_1_read_0_stored_0": {
+          "bits": [
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "data_1_read_0_stored_1": {
+          "bits": [
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65
           ],
           "logic_type": {
             "width": 8
@@ -22568,16 +22970,16 @@
             "preserved_name": 1
           }
         },
-        "data_0": {
+        "storageBank[0]": {
           "bits": [
-            74,
-            75,
-            76,
-            77,
-            78,
-            79,
-            80,
-            81
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            97
           ],
           "logic_type": {
             "width": 8
@@ -22586,7 +22988,61 @@
             "preserved_name": 1
           }
         },
-        "data_1": {
+        "data_1_read_1_stored_0": {
+          "bits": [
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "data_1_read_1_value": {
+          "bits": [
+            106,
+            107,
+            108,
+            109,
+            110,
+            111,
+            112,
+            113
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "data_1_read_1_stored_1": {
+          "bits": [
+            114,
+            115,
+            116,
+            117,
+            118,
+            119,
+            120,
+            121
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "data_0": {
           "bits": [
             8,
             9,
@@ -22604,18 +23060,54 @@
             "preserved_name": 1
           }
         },
-        "_addr_xor_addr": {
+        "data_1": {
           "bits": [
-            100
+            130,
+            131,
+            132,
+            133,
+            134,
+            135,
+            136,
+            137
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "_addr_equals_const_0": {
+          "bits": [
+            146
           ],
           "logic_type": {
             "width": 1
           },
           "attributes": {}
         },
-        "_in4__addr_xor_addr": {
+        "_addr_equals_const_1": {
           "bits": [
-            130
+            149
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_control__addr_equals_const_0": {
+          "bits": [
+            158
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_control__addr_equals_const_1": {
+          "bits": [
+            169
           ],
           "logic_type": {
             "width": 1
@@ -22624,14 +23116,118 @@
         },
         "_en_and__addr_equals_const_0": {
           "bits": [
-            167
+            196
           ],
           "logic_type": {
             "width": 1
           },
           "attributes": {}
         },
-        "_data_xor_const_0": {
+        "_en_and__addr_equals_const_1": {
+          "bits": [
+            207
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__addr_equals_const_0": {
+          "bits": [
+            210
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__addr_equals_const_1": {
+          "bits": [
+            211
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "const_0_8_h0": {
+          "bits": [
+            138,
+            139,
+            140,
+            141,
+            142,
+            143,
+            144,
+            145
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_1_1_h0": {
+          "bits": [
+            147
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_2_1_h1": {
+          "bits": [
+            148
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_3_8_h0": {
+          "bits": [
+            150,
+            151,
+            152,
+            153,
+            154,
+            155,
+            156,
+            157
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_4_8_h0": {
+          "bits": [
+            159,
+            160,
+            161,
+            162,
+            163,
+            164,
+            165,
+            166
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_5_1_h0": {
+          "bits": [
+            167
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_6_1_h1": {
+          "bits": [
+            168
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_7_8_h0": {
           "bits": [
             170,
             171,
@@ -22642,39 +23238,1285 @@
             176,
             177
           ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_8_1_h1": {
+          "bits": [
+            212
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_9_1_h0": {
+          "bits": [
+            213
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        }
+      }
+    },
+    "RegisterFile_WP1_RP2_E2_0": {
+      "attributes": {
+        "src": "generated"
+      },
+      "ports": {
+        "clk": {
+          "direction": "input",
+          "bits": [
+            2
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "reset": {
+          "direction": "input",
+          "bits": [
+            3
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "rd_en_0": {
+          "direction": "input",
+          "bits": [
+            4
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "rd_addr_0": {
+          "direction": "input",
+          "bits": [
+            5
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "rd_en_1": {
+          "direction": "input",
+          "bits": [
+            6
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "rd_addr_1": {
+          "direction": "input",
+          "bits": [
+            7
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "wr_data_0": {
+          "direction": "input",
+          "bits": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
           "logic_type": {
             "width": 8
-          },
-          "attributes": {}
+          }
         },
-        "_en_and__addr_equals_const_1": {
+        "wr_en_0": {
+          "direction": "input",
           "bits": [
-            186
+            16
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "wr_addr_0": {
+          "direction": "input",
+          "bits": [
+            17
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "rd_data_0": {
+          "direction": "output",
+          "bits": [
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41
+          ],
+          "logic_type": {
+            "width": 8
+          }
+        },
+        "rd_data_1": {
+          "direction": "output",
+          "bits": [
+            130,
+            131,
+            132,
+            133,
+            134,
+            135,
+            136,
+            137
+          ],
+          "logic_type": {
+            "width": 8
+          }
+        }
+      },
+      "cells": {
+        "combinational": {
+          "hide_name": 0,
+          "type": "Combinational",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "data_0_read_0_value": "input",
+            "data_0_read_1_value": "input",
+            "data": "output",
+            "data_1": "output"
+          },
+          "connections": {
+            "data_0_read_0_value": [
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49
+            ],
+            "data_0_read_1_value": [
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113
+            ],
+            "data": [
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41
+            ],
+            "data_1": [
+              130,
+              131,
+              132,
+              133,
+              134,
+              135,
+              136,
+              137
+            ]
+          }
+        },
+        "mux": {
+          "hide_name": 0,
+          "type": "$mux",
+          "parameters": {
+            "WIDTH": 8
+          },
+          "attributes": {},
+          "port_directions": {
+            "S": "input",
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "S": [
+              4
+            ],
+            "A": [
+              138,
+              139,
+              140,
+              141,
+              142,
+              143,
+              144,
+              145
+            ],
+            "B": [
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57
+            ],
+            "Y": [
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49
+            ]
+          }
+        },
+        "mux_0": {
+          "hide_name": 0,
+          "type": "$mux",
+          "parameters": {
+            "WIDTH": 8
+          },
+          "attributes": {},
+          "port_directions": {
+            "S": "input",
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "S": [
+              146
+            ],
+            "A": [
+              58,
+              59,
+              60,
+              61,
+              62,
+              63,
+              64,
+              65
+            ],
+            "B": [
+              90,
+              91,
+              92,
+              93,
+              94,
+              95,
+              96,
+              97
+            ],
+            "Y": [
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57
+            ]
+          }
+        },
+        "equals": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              5
+            ],
+            "B": [
+              147
+            ],
+            "Y": [
+              146
+            ]
+          }
+        },
+        "equals_0": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              5
+            ],
+            "B": [
+              148
+            ],
+            "Y": [
+              149
+            ]
+          }
+        },
+        "mux_1": {
+          "hide_name": 0,
+          "type": "$mux",
+          "parameters": {
+            "WIDTH": 8
+          },
+          "attributes": {},
+          "port_directions": {
+            "S": "input",
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "S": [
+              149
+            ],
+            "A": [
+              150,
+              151,
+              152,
+              153,
+              154,
+              155,
+              156,
+              157
+            ],
+            "B": [
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73
+            ],
+            "Y": [
+              58,
+              59,
+              60,
+              61,
+              62,
+              63,
+              64,
+              65
+            ]
+          }
+        },
+        "mux_2": {
+          "hide_name": 0,
+          "type": "$mux",
+          "parameters": {
+            "WIDTH": 8
+          },
+          "attributes": {},
+          "port_directions": {
+            "S": "input",
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "S": [
+              158
+            ],
+            "A": [
+              114,
+              115,
+              116,
+              117,
+              118,
+              119,
+              120,
+              121
+            ],
+            "B": [
+              90,
+              91,
+              92,
+              93,
+              94,
+              95,
+              96,
+              97
+            ],
+            "Y": [
+              98,
+              99,
+              100,
+              101,
+              102,
+              103,
+              104,
+              105
+            ]
+          }
+        },
+        "mux_3": {
+          "hide_name": 0,
+          "type": "$mux",
+          "parameters": {
+            "WIDTH": 8
+          },
+          "attributes": {},
+          "port_directions": {
+            "S": "input",
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "S": [
+              6
+            ],
+            "A": [
+              159,
+              160,
+              161,
+              162,
+              163,
+              164,
+              165,
+              166
+            ],
+            "B": [
+              98,
+              99,
+              100,
+              101,
+              102,
+              103,
+              104,
+              105
+            ],
+            "Y": [
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113
+            ]
+          }
+        },
+        "equals_1": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              7
+            ],
+            "B": [
+              167
+            ],
+            "Y": [
+              158
+            ]
+          }
+        },
+        "equals_2": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              7
+            ],
+            "B": [
+              168
+            ],
+            "Y": [
+              169
+            ]
+          }
+        },
+        "mux_4": {
+          "hide_name": 0,
+          "type": "$mux",
+          "parameters": {
+            "WIDTH": 8
+          },
+          "attributes": {},
+          "port_directions": {
+            "S": "input",
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "S": [
+              169
+            ],
+            "A": [
+              170,
+              171,
+              172,
+              173,
+              174,
+              175,
+              176,
+              177
+            ],
+            "B": [
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73
+            ],
+            "Y": [
+              114,
+              115,
+              116,
+              117,
+              118,
+              119,
+              120,
+              121
+            ]
+          }
+        },
+        "sequential": {
+          "hide_name": 0,
+          "type": "Sequential",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "storageBank": "output",
+            "reset": "input",
+            "_en_and__addr_equals_const_0": "input",
+            "data_0": "input",
+            "_en_and__addr_equals_const_1": "input",
+            "data_0__in8_data_0": "input",
+            "clk": "input"
+          },
+          "connections": {
+            "storageBank": [
+              90,
+              91,
+              92,
+              93,
+              94,
+              95,
+              96,
+              97,
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73
+            ],
+            "reset": [
+              3
+            ],
+            "_en_and__addr_equals_const_0": [
+              196
+            ],
+            "data_0": [
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "_en_and__addr_equals_const_1": [
+              207
+            ],
+            "data_0__in8_data_0": [
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "clk": [
+              2
+            ]
+          }
+        },
+        "and_": {
+          "hide_name": 0,
+          "type": "$and",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              16
+            ],
+            "B": [
+              210
+            ],
+            "Y": [
+              196
+            ]
+          }
+        },
+        "and__0": {
+          "hide_name": 0,
+          "type": "$and",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              16
+            ],
+            "B": [
+              211
+            ],
+            "Y": [
+              207
+            ]
+          }
+        },
+        "equals_3": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              17
+            ],
+            "B": [
+              212
+            ],
+            "Y": [
+              211
+            ]
+          }
+        },
+        "equals_4": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              17
+            ],
+            "B": [
+              213
+            ],
+            "Y": [
+              210
+            ]
+          }
+        },
+        "const_0_8_h0_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "8'h0": "output"
+          },
+          "connections": {
+            "8'h0": [
+              138,
+              139,
+              140,
+              141,
+              142,
+              143,
+              144,
+              145
+            ]
+          }
+        },
+        "const_1_1_h0_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "1'h0": "output"
+          },
+          "connections": {
+            "1'h0": [
+              147
+            ]
+          }
+        },
+        "const_2_1_h1_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "1'h1": "output"
+          },
+          "connections": {
+            "1'h1": [
+              148
+            ]
+          }
+        },
+        "const_3_8_h0_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "8'h0": "output"
+          },
+          "connections": {
+            "8'h0": [
+              150,
+              151,
+              152,
+              153,
+              154,
+              155,
+              156,
+              157
+            ]
+          }
+        },
+        "const_4_8_h0_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "8'h0": "output"
+          },
+          "connections": {
+            "8'h0": [
+              159,
+              160,
+              161,
+              162,
+              163,
+              164,
+              165,
+              166
+            ]
+          }
+        },
+        "const_5_1_h0_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "1'h0": "output"
+          },
+          "connections": {
+            "1'h0": [
+              167
+            ]
+          }
+        },
+        "const_6_1_h1_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "1'h1": "output"
+          },
+          "connections": {
+            "1'h1": [
+              168
+            ]
+          }
+        },
+        "const_7_8_h0_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "8'h0": "output"
+          },
+          "connections": {
+            "8'h0": [
+              170,
+              171,
+              172,
+              173,
+              174,
+              175,
+              176,
+              177
+            ]
+          }
+        },
+        "const_8_1_h1_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "1'h1": "output"
+          },
+          "connections": {
+            "1'h1": [
+              212
+            ]
+          }
+        },
+        "const_9_1_h0_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "1'h0": "output"
+          },
+          "connections": {
+            "1'h0": [
+              213
+            ]
+          }
+        }
+      },
+      "netnames": {
+        "clk": {
+          "bits": [
+            2
           ],
           "logic_type": {
             "width": 1
           },
           "attributes": {}
         },
-        "_in12__data_xor_const_0": {
+        "reset": {
           "bits": [
-            189,
-            190,
-            191,
-            192,
-            193,
-            194,
-            195,
-            196
+            3
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "rd_en_0": {
+          "bits": [
+            4
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "rd_addr_0": {
+          "bits": [
+            5
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "rd_en_1": {
+          "bits": [
+            6
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "rd_addr_1": {
+          "bits": [
+            7
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "wr_data_0": {
+          "bits": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
           ],
           "logic_type": {
             "width": 8
           },
           "attributes": {}
         },
+        "wr_en_0": {
+          "bits": [
+            16
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "wr_addr_0": {
+          "bits": [
+            17
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "rd_data_0": {
+          "bits": [
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "rd_data_1": {
+          "bits": [
+            130,
+            131,
+            132,
+            133,
+            134,
+            135,
+            136,
+            137
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "data": {
+          "bits": [
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "data_0_read_0_value": {
+          "bits": [
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "data_0_read_0_stored_0": {
+          "bits": [
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "data_0_read_0_stored_1": {
+          "bits": [
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "storageBank[1]": {
+          "bits": [
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "storageBank[0]": {
+          "bits": [
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            97
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "data_0_read_1_stored_0": {
+          "bits": [
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "data_0_read_1_value": {
+          "bits": [
+            106,
+            107,
+            108,
+            109,
+            110,
+            111,
+            112,
+            113
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "data_0_read_1_stored_1": {
+          "bits": [
+            114,
+            115,
+            116,
+            117,
+            118,
+            119,
+            120,
+            121
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "data_0": {
+          "bits": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "data_1": {
+          "bits": [
+            130,
+            131,
+            132,
+            133,
+            134,
+            135,
+            136,
+            137
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
         "_addr_equals_const_0": {
           "bits": [
-            205
+            146
           ],
           "logic_type": {
             "width": 1
@@ -22683,16 +24525,77 @@
         },
         "_addr_equals_const_1": {
           "bits": [
-            206
+            149
           ],
           "logic_type": {
             "width": 1
           },
           "attributes": {}
         },
-        "const_0_1_h1": {
+        "_control__addr_equals_const_0": {
+          "bits": [
+            158
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_control__addr_equals_const_1": {
+          "bits": [
+            169
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_en_and__addr_equals_const_0": {
+          "bits": [
+            196
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_en_and__addr_equals_const_1": {
           "bits": [
             207
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__addr_equals_const_0": {
+          "bits": [
+            210
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__addr_equals_const_1": {
+          "bits": [
+            211
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "const_0_8_h0": {
+          "bits": [
+            138,
+            139,
+            140,
+            141,
+            142,
+            143,
+            144,
+            145
           ],
           "attributes": {
             "computed": 1
@@ -22700,22 +24603,15 @@
         },
         "const_1_1_h0": {
           "bits": [
-            208
+            147
           ],
           "attributes": {
             "computed": 1
           }
         },
-        "const_2_8_h0": {
+        "const_2_1_h1": {
           "bits": [
-            209,
-            210,
-            211,
-            212,
-            213,
-            214,
-            215,
-            216
+            148
           ],
           "attributes": {
             "computed": 1
@@ -22723,14 +24619,76 @@
         },
         "const_3_8_h0": {
           "bits": [
-            217,
-            218,
-            219,
-            220,
-            221,
-            222,
-            223,
-            224
+            150,
+            151,
+            152,
+            153,
+            154,
+            155,
+            156,
+            157
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_4_8_h0": {
+          "bits": [
+            159,
+            160,
+            161,
+            162,
+            163,
+            164,
+            165,
+            166
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_5_1_h0": {
+          "bits": [
+            167
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_6_1_h1": {
+          "bits": [
+            168
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_7_8_h0": {
+          "bits": [
+            170,
+            171,
+            172,
+            173,
+            174,
+            175,
+            176,
+            177
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_8_1_h1": {
+          "bits": [
+            212
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_9_1_h0": {
+          "bits": [
+            213
           ],
           "attributes": {
             "computed": 1
@@ -22738,7 +24696,7 @@
         }
       }
     },
-    "ParallelAssociativeMemory_U1_Q2_E2_K8_lowestIndex_highestPortWins_selectedIndex_T1_S1_0": {
+    "ParallelAssociativeMemory_U1_Q2_E2_L8_lowestIndex_highestPortWins_selectedIndex_T1_S1_0": {
       "attributes": {
         "src": "generated"
       },
@@ -22940,14 +24898,14 @@
         "side_read_key": {
           "direction": "output",
           "bits": [
-            79,
-            80,
-            81,
-            82,
-            83,
-            84,
-            85,
-            86
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110
           ],
           "logic_type": {
             "width": 8
@@ -22956,7 +24914,7 @@
         "side_read_valid": {
           "direction": "output",
           "bits": [
-            87
+            111
           ],
           "logic_type": {
             "width": 1
@@ -22982,10 +24940,10 @@
               35
             ],
             "A": [
-              108
+              140
             ],
             "B": [
-              109
+              141
             ],
             "Y": [
               34
@@ -23013,7 +24971,7 @@
               23
             ],
             "B": [
-              110
+              142
             ],
             "Y": [
               35
@@ -23022,7 +24980,7 @@
         },
         "tags_0_matcher_0": {
           "hide_name": 0,
-          "type": "AssociativeMatcher_E2_W8_exact_2",
+          "type": "AssociativeMatcher_E2_W8_L8_exact_2",
           "parameters": {},
           "attributes": {},
           "port_directions": {
@@ -23046,44 +25004,44 @@
               22
             ],
             "validMask": [
-              61,
-              62
+              69,
+              70
             ],
             "storedKey_0": [
-              71,
-              72,
-              73,
-              74,
-              75,
-              76,
-              77,
-              78
-            ],
-            "storedKey_1": [
+              95,
+              96,
+              97,
+              98,
+              99,
               100,
               101,
-              102,
-              103,
-              104,
-              105,
-              106,
-              107
+              102
+            ],
+            "storedKey_1": [
+              124,
+              125,
+              126,
+              127,
+              128,
+              129,
+              130,
+              131
             ],
             "matchVector": [
-              111,
-              112
+              143,
+              144
             ],
             "hit": [
-              110
+              142
             ],
             "multipleMatches": [
-              113
+              145
             ]
           }
         },
         "tags_0_matcher_1": {
           "hide_name": 0,
-          "type": "AssociativeMatcher_E2_W8_exact_1",
+          "type": "AssociativeMatcher_E2_W8_L8_exact_1",
           "parameters": {},
           "attributes": {},
           "port_directions": {
@@ -23107,38 +25065,38 @@
               31
             ],
             "validMask": [
-              61,
-              62
+              69,
+              70
             ],
             "storedKey_0": [
-              71,
-              72,
-              73,
-              74,
-              75,
-              76,
-              77,
-              78
-            ],
-            "storedKey_1": [
+              95,
+              96,
+              97,
+              98,
+              99,
               100,
               101,
-              102,
-              103,
-              104,
-              105,
-              106,
-              107
+              102
+            ],
+            "storedKey_1": [
+              124,
+              125,
+              126,
+              127,
+              128,
+              129,
+              130,
+              131
             ],
             "matchVector": [
-              114,
-              115
+              146,
+              147
             ],
             "hit": [
-              116
+              148
             ],
             "multipleMatches": [
-              117
+              149
             ]
           }
         },
@@ -23155,18 +25113,18 @@
           },
           "connections": {
             "matchVector": [
-              114,
-              115
+              146,
+              147
             ],
             "valid": [
-              118
+              150
             ],
             "selectedIndex": [
-              119
+              151
             ],
             "selectedOneHot": [
-              120,
-              121
+              152,
+              153
             ]
           }
         },
@@ -23188,10 +25146,10 @@
               37
             ],
             "A": [
-              122
+              154
             ],
             "B": [
-              119
+              151
             ],
             "Y": [
               36
@@ -23219,7 +25177,7 @@
               32
             ],
             "B": [
-              116
+              148
             ],
             "Y": [
               37
@@ -23243,49 +25201,49 @@
           },
           "connections": {
             "_concatd_lessthan_const_2": [
-              123
+              155
             ],
             "side_read_index": [
               33
             ],
             "tags_0_storedKey_0": [
-              71,
-              72,
-              73,
-              74,
-              75,
-              76,
-              77,
-              78
-            ],
-            "tags_0_entryValid_0": [
-              88
-            ],
-            "tags_0_storedKey_1": [
+              95,
+              96,
+              97,
+              98,
+              99,
               100,
               101,
-              102,
+              102
+            ],
+            "tags_0_entryValid_0": [
+              112
+            ],
+            "tags_0_storedKey_1": [
+              124,
+              125,
+              126,
+              127,
+              128,
+              129,
+              130,
+              131
+            ],
+            "tags_0_entryValid_1": [
+              113
+            ],
+            "side_read_key_value": [
               103,
               104,
               105,
               106,
-              107
-            ],
-            "tags_0_entryValid_1": [
-              89
-            ],
-            "side_read_key_value": [
-              79,
-              80,
-              81,
-              82,
-              83,
-              84,
-              85,
-              86
+              107,
+              108,
+              109,
+              110
             ],
             "side_read_valid_value": [
-              87
+              111
             ]
           }
         },
@@ -23307,15 +25265,15 @@
           },
           "connections": {
             "A": [
-              155,
-              156
+              187,
+              188
             ],
             "B": [
-              157,
-              158
+              189,
+              190
             ],
             "Y": [
-              123
+              155
             ]
           }
         },
@@ -23337,11 +25295,11 @@
               33
             ],
             "B": [
-              159
+              191
             ],
             "Y": [
-              155,
-              156
+              187,
+              188
             ]
           }
         },
@@ -23360,14 +25318,14 @@
           },
           "connections": {
             "A": [
-              88
+              112
             ],
             "B": [
-              89
+              113
             ],
             "Y": [
-              61,
-              62
+              69,
+              70
             ]
           }
         },
@@ -23386,14 +25344,14 @@
           },
           "connections": {
             "A": [
-              88
+              112
             ],
             "B": [
-              89
+              113
             ],
             "Y": [
-              90,
-              91
+              114,
+              115
             ]
           }
         },
@@ -23412,8 +25370,8 @@
           },
           "connections": {
             "A": [
-              90,
-              91
+              114,
+              115
             ],
             "Y": [
               40
@@ -23435,11 +25393,11 @@
           },
           "connections": {
             "A": [
-              90,
-              91
+              114,
+              115
             ],
             "Y": [
-              160
+              192
             ]
           }
         },
@@ -23458,7 +25416,7 @@
           },
           "connections": {
             "A": [
-              160
+              192
             ],
             "Y": [
               41
@@ -23480,14 +25438,14 @@
           },
           "connections": {
             "A": [
-              89
+              113
             ],
             "B": [
-              161
+              193
             ],
             "Y": [
-              162,
-              163
+              194,
+              195
             ]
           }
         },
@@ -23507,17 +25465,17 @@
           },
           "connections": {
             "A": [
-              164,
-              165
+              196,
+              197
             ],
             "B": [
-              162,
-              163
+              194,
+              195
             ],
             "Y": [
               38,
               39,
-              166
+              198
             ]
           }
         },
@@ -23536,14 +25494,14 @@
           },
           "connections": {
             "A": [
-              88
+              112
             ],
             "B": [
-              167
+              199
             ],
             "Y": [
-              164,
-              165
+              196,
+              197
             ]
           }
         },
@@ -23562,10 +25520,10 @@
           },
           "connections": {
             "A": [
-              88
+              112
             ],
             "B": [
-              89
+              113
             ],
             "Y": [
               42,
@@ -23593,66 +25551,66 @@
           },
           "connections": {
             "_in17__key_xor_const_0": [
-              212,
-              213,
-              214,
-              215,
-              216,
-              217,
-              218,
-              219
+              244,
+              245,
+              246,
+              247,
+              248,
+              249,
+              250,
+              251
             ],
             "_in18__entryValid_xor_const_0": [
-              220
+              252
             ],
             "valid_mask": [
-              88,
-              89
+              112,
+              113
             ],
             "reset": [
               3
             ],
             "_en_and__index_equals_const_0": [
-              188
+              220
             ],
             "_key_xor_const_0": [
-              191,
-              192,
-              193,
-              194,
-              195,
-              196,
-              197,
-              198
+              223,
+              224,
+              225,
+              226,
+              227,
+              228,
+              229,
+              230
             ],
             "_entryValid_xor_const_0": [
-              199
+              231
             ],
             "_en_and__index_equals_const_1": [
-              209
+              241
             ],
             "clk": [
               2
             ],
             "tags_0_storedKey_0": [
-              71,
-              72,
-              73,
-              74,
-              75,
-              76,
-              77,
-              78
-            ],
-            "tags_0_storedKey_1": [
+              95,
+              96,
+              97,
+              98,
+              99,
               100,
               101,
-              102,
-              103,
-              104,
-              105,
-              106,
-              107
+              102
+            ],
+            "tags_0_storedKey_1": [
+              124,
+              125,
+              126,
+              127,
+              128,
+              129,
+              130,
+              131
             ]
           }
         },
@@ -23677,10 +25635,10 @@
               12
             ],
             "B": [
-              248
+              280
             ],
             "Y": [
-              188
+              220
             ]
           }
         },
@@ -23705,10 +25663,10 @@
               12
             ],
             "B": [
-              249
+              281
             ],
             "Y": [
-              209
+              241
             ]
           }
         },
@@ -23733,10 +25691,10 @@
               13
             ],
             "B": [
-              250
+              282
             ],
             "Y": [
-              249
+              281
             ]
           }
         },
@@ -23761,10 +25719,10 @@
               13
             ],
             "B": [
-              251
+              283
             ],
             "Y": [
-              248
+              280
             ]
           }
         },
@@ -23796,24 +25754,24 @@
               11
             ],
             "B": [
-              252,
-              253,
-              254,
-              255,
-              256,
-              257,
-              258,
-              259
+              284,
+              285,
+              286,
+              287,
+              288,
+              289,
+              290,
+              291
             ],
             "Y": [
-              191,
-              192,
-              193,
-              194,
-              195,
-              196,
-              197,
-              198
+              223,
+              224,
+              225,
+              226,
+              227,
+              228,
+              229,
+              230
             ]
           }
         },
@@ -23845,24 +25803,24 @@
               11
             ],
             "B": [
-              260,
-              261,
-              262,
-              263,
-              264,
-              265,
-              266,
-              267
+              292,
+              293,
+              294,
+              295,
+              296,
+              297,
+              298,
+              299
             ],
             "Y": [
-              212,
-              213,
-              214,
-              215,
-              216,
-              217,
-              218,
-              219
+              244,
+              245,
+              246,
+              247,
+              248,
+              249,
+              250,
+              251
             ]
           }
         },
@@ -23887,10 +25845,10 @@
               14
             ],
             "B": [
-              268
+              300
             ],
             "Y": [
-              199
+              231
             ]
           }
         },
@@ -23915,10 +25873,10 @@
               14
             ],
             "B": [
-              269
+              301
             ],
             "Y": [
-              220
+              252
             ]
           }
         },
@@ -23935,18 +25893,18 @@
           },
           "connections": {
             "matchVector": [
-              111,
-              112
+              143,
+              144
             ],
             "valid": [
-              270
+              302
             ],
             "selectedIndex": [
-              109
+              141
             ],
             "selectedOneHot": [
-              271,
-              272
+              303,
+              304
             ]
           }
         },
@@ -23960,7 +25918,7 @@
           },
           "connections": {
             "1'h0": [
-              108
+              140
             ]
           }
         },
@@ -23974,7 +25932,7 @@
           },
           "connections": {
             "1'h0": [
-              122
+              154
             ]
           }
         },
@@ -23988,8 +25946,8 @@
           },
           "connections": {
             "2'h2": [
-              157,
-              158
+              189,
+              190
             ]
           }
         },
@@ -24003,7 +25961,7 @@
           },
           "connections": {
             "1'h0": [
-              159
+              191
             ]
           }
         },
@@ -24017,7 +25975,7 @@
           },
           "connections": {
             "1'h0": [
-              161
+              193
             ]
           }
         },
@@ -24031,7 +25989,7 @@
           },
           "connections": {
             "1'h0": [
-              167
+              199
             ]
           }
         },
@@ -24045,7 +26003,7 @@
           },
           "connections": {
             "1'h1": [
-              250
+              282
             ]
           }
         },
@@ -24059,7 +26017,7 @@
           },
           "connections": {
             "1'h0": [
-              251
+              283
             ]
           }
         },
@@ -24073,14 +26031,14 @@
           },
           "connections": {
             "8'h0": [
-              252,
-              253,
-              254,
-              255,
-              256,
-              257,
-              258,
-              259
+              284,
+              285,
+              286,
+              287,
+              288,
+              289,
+              290,
+              291
             ]
           }
         },
@@ -24094,14 +26052,14 @@
           },
           "connections": {
             "8'h0": [
-              260,
-              261,
-              262,
-              263,
-              264,
-              265,
-              266,
-              267
+              292,
+              293,
+              294,
+              295,
+              296,
+              297,
+              298,
+              299
             ]
           }
         },
@@ -24115,7 +26073,7 @@
           },
           "connections": {
             "1'h0": [
-              268
+              300
             ]
           }
         },
@@ -24129,7 +26087,7 @@
           },
           "connections": {
             "1'h0": [
-              269
+              301
             ]
           }
         }
@@ -24331,14 +26289,14 @@
         },
         "side_read_key": {
           "bits": [
-            79,
-            80,
-            81,
-            82,
-            83,
-            84,
-            85,
-            86
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110
           ],
           "logic_type": {
             "width": 8
@@ -24347,12 +26305,30 @@
         },
         "side_read_valid": {
           "bits": [
-            87
+            111
           ],
           "logic_type": {
             "width": 1
           },
           "attributes": {}
+        },
+        "tags_0_query_0": {
+          "bits": [
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
         },
         "key": {
           "bits": [
@@ -24374,11 +26350,29 @@
         },
         "tags_0_validMask": {
           "bits": [
-            61,
-            62
+            69,
+            70
           ],
           "logic_type": {
             "width": 2
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "tags_0_query_1": {
+          "bits": [
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ],
+          "logic_type": {
+            "width": 8
           },
           "attributes": {
             "preserved_name": 1
@@ -24402,16 +26396,34 @@
             "preserved_name": 1
           }
         },
+        "tags_0_storedKeyView_0": {
+          "bits": [
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
         "tags_0_storedKey_0": {
           "bits": [
-            71,
-            72,
-            73,
-            74,
-            75,
-            76,
-            77,
-            78
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102
           ],
           "logic_type": {
             "width": 8
@@ -24422,14 +26434,14 @@
         },
         "side_read_key_value": {
           "bits": [
-            79,
-            80,
-            81,
-            82,
-            83,
-            84,
-            85,
-            86
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110
           ],
           "logic_type": {
             "width": 8
@@ -24440,7 +26452,7 @@
         },
         "side_read_valid_value": {
           "bits": [
-            87
+            111
           ],
           "logic_type": {
             "width": 1
@@ -24451,7 +26463,7 @@
         },
         "tags_0_entryValid_0": {
           "bits": [
-            88
+            112
           ],
           "logic_type": {
             "width": 1
@@ -24462,7 +26474,7 @@
         },
         "tags_0_entryValid_1": {
           "bits": [
-            89
+            113
           ],
           "logic_type": {
             "width": 1
@@ -24473,8 +26485,8 @@
         },
         "tags_0_storedValidMask": {
           "bits": [
-            90,
-            91
+            114,
+            115
           ],
           "logic_type": {
             "width": 2
@@ -24503,14 +26515,32 @@
         },
         "tags_0_storedKey_1": {
           "bits": [
-            100,
-            101,
-            102,
-            103,
-            104,
-            105,
-            106,
-            107
+            124,
+            125,
+            126,
+            127,
+            128,
+            129,
+            130,
+            131
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "tags_0_storedKeyView_1": {
+          "bits": [
+            124,
+            125,
+            126,
+            127,
+            128,
+            129,
+            130,
+            131
           ],
           "logic_type": {
             "width": 8
@@ -24521,7 +26551,7 @@
         },
         "selectedIndex": {
           "bits": [
-            109
+            141
           ],
           "logic_type": {
             "width": 1
@@ -24530,7 +26560,7 @@
         },
         "hit": {
           "bits": [
-            110
+            142
           ],
           "logic_type": {
             "width": 1
@@ -24539,8 +26569,8 @@
         },
         "matchVector_0": {
           "bits": [
-            111,
-            112
+            143,
+            144
           ],
           "logic_type": {
             "width": 2
@@ -24549,8 +26579,8 @@
         },
         "matchVector": {
           "bits": [
-            114,
-            115
+            146,
+            147
           ],
           "logic_type": {
             "width": 2
@@ -24559,7 +26589,7 @@
         },
         "hit_0": {
           "bits": [
-            116
+            148
           ],
           "logic_type": {
             "width": 1
@@ -24568,7 +26598,7 @@
         },
         "selectedIndex_0": {
           "bits": [
-            119
+            151
           ],
           "logic_type": {
             "width": 1
@@ -24577,7 +26607,7 @@
         },
         "_concatd_lessthan_const_2": {
           "bits": [
-            123
+            155
           ],
           "logic_type": {
             "width": 1
@@ -24586,8 +26616,8 @@
         },
         "_concatd": {
           "bits": [
-            155,
-            156
+            187,
+            188
           ],
           "logic_type": {
             "width": 2
@@ -24596,7 +26626,7 @@
         },
         "_uor_tags_0_storedValidMask": {
           "bits": [
-            160
+            192
           ],
           "logic_type": {
             "width": 1
@@ -24605,8 +26635,8 @@
         },
         "_in1__concatd": {
           "bits": [
-            162,
-            163
+            194,
+            195
           ],
           "logic_type": {
             "width": 2
@@ -24615,8 +26645,8 @@
         },
         "_in0__concatd": {
           "bits": [
-            164,
-            165
+            196,
+            197
           ],
           "logic_type": {
             "width": 2
@@ -24625,7 +26655,7 @@
         },
         "_concatd_add__concatd_carry": {
           "bits": [
-            166
+            198
           ],
           "logic_type": {
             "width": 1
@@ -24634,7 +26664,7 @@
         },
         "_en_and__index_equals_const_0": {
           "bits": [
-            188
+            220
           ],
           "logic_type": {
             "width": 1
@@ -24643,14 +26673,14 @@
         },
         "_key_xor_const_0": {
           "bits": [
-            191,
-            192,
-            193,
-            194,
-            195,
-            196,
-            197,
-            198
+            223,
+            224,
+            225,
+            226,
+            227,
+            228,
+            229,
+            230
           ],
           "logic_type": {
             "width": 8
@@ -24659,7 +26689,7 @@
         },
         "_entryValid_xor_const_0": {
           "bits": [
-            199
+            231
           ],
           "logic_type": {
             "width": 1
@@ -24668,7 +26698,7 @@
         },
         "_en_and__index_equals_const_1": {
           "bits": [
-            209
+            241
           ],
           "logic_type": {
             "width": 1
@@ -24677,14 +26707,14 @@
         },
         "_in17__key_xor_const_0": {
           "bits": [
-            212,
-            213,
-            214,
-            215,
-            216,
-            217,
-            218,
-            219
+            244,
+            245,
+            246,
+            247,
+            248,
+            249,
+            250,
+            251
           ],
           "logic_type": {
             "width": 8
@@ -24693,7 +26723,7 @@
         },
         "_in18__entryValid_xor_const_0": {
           "bits": [
-            220
+            252
           ],
           "logic_type": {
             "width": 1
@@ -24702,7 +26732,7 @@
         },
         "_index_equals_const_0": {
           "bits": [
-            248
+            280
           ],
           "logic_type": {
             "width": 1
@@ -24711,7 +26741,7 @@
         },
         "_index_equals_const_1": {
           "bits": [
-            249
+            281
           ],
           "logic_type": {
             "width": 1
@@ -24720,7 +26750,7 @@
         },
         "const_0_1_h0": {
           "bits": [
-            108
+            140
           ],
           "attributes": {
             "computed": 1
@@ -24728,7 +26758,7 @@
         },
         "const_1_1_h0": {
           "bits": [
-            122
+            154
           ],
           "attributes": {
             "computed": 1
@@ -24736,8 +26766,8 @@
         },
         "const_2_2_h2": {
           "bits": [
-            157,
-            158
+            189,
+            190
           ],
           "attributes": {
             "computed": 1
@@ -24745,7 +26775,7 @@
         },
         "const_3_1_h0": {
           "bits": [
-            159
+            191
           ],
           "attributes": {
             "computed": 1
@@ -24753,7 +26783,7 @@
         },
         "const_4_1_h0": {
           "bits": [
-            161
+            193
           ],
           "attributes": {
             "computed": 1
@@ -24761,7 +26791,7 @@
         },
         "const_5_1_h0": {
           "bits": [
-            167
+            199
           ],
           "attributes": {
             "computed": 1
@@ -24769,7 +26799,7 @@
         },
         "const_6_1_h1": {
           "bits": [
-            250
+            282
           ],
           "attributes": {
             "computed": 1
@@ -24777,7 +26807,7 @@
         },
         "const_7_1_h0": {
           "bits": [
-            251
+            283
           ],
           "attributes": {
             "computed": 1
@@ -24785,14 +26815,14 @@
         },
         "const_8_8_h0": {
           "bits": [
-            252,
-            253,
-            254,
-            255,
-            256,
-            257,
-            258,
-            259
+            284,
+            285,
+            286,
+            287,
+            288,
+            289,
+            290,
+            291
           ],
           "attributes": {
             "computed": 1
@@ -24800,14 +26830,14 @@
         },
         "const_9_8_h0": {
           "bits": [
-            260,
-            261,
-            262,
-            263,
-            264,
-            265,
-            266,
-            267
+            292,
+            293,
+            294,
+            295,
+            296,
+            297,
+            298,
+            299
           ],
           "attributes": {
             "computed": 1
@@ -24815,7 +26845,7 @@
         },
         "const_10_1_h0": {
           "bits": [
-            268
+            300
           ],
           "attributes": {
             "computed": 1
@@ -24823,7 +26853,7 @@
         },
         "const_11_1_h0": {
           "bits": [
-            269
+            301
           ],
           "attributes": {
             "computed": 1
@@ -24831,44 +26861,44 @@
         },
         "tags_0_matcher_0_multipleMatches": {
           "bits": [
-            113
+            145
           ],
           "hide_name": 1,
           "attributes": {}
         },
         "tags_0_matcher_1_multipleMatches": {
           "bits": [
-            117
+            149
           ],
           "hide_name": 1,
           "attributes": {}
         },
         "tags_0_selector_1_valid": {
           "bits": [
-            118
+            150
           ],
           "hide_name": 1,
           "attributes": {}
         },
         "tags_0_selector_1_selectedOneHot": {
           "bits": [
-            120,
-            121
+            152,
+            153
           ],
           "hide_name": 1,
           "attributes": {}
         },
         "tags_0_selector_0_valid": {
           "bits": [
-            270
+            302
           ],
           "hide_name": 1,
           "attributes": {}
         },
         "tags_0_selector_0_selectedOneHot": {
           "bits": [
-            271,
-            272
+            303,
+            304
           ],
           "hide_name": 1,
           "attributes": {}
@@ -25078,24 +27108,24 @@
           },
           "connections": {
             "A": [
-              272,
-              273,
-              274,
-              275,
-              276,
-              277,
-              278,
-              279
+              288,
+              289,
+              290,
+              291,
+              292,
+              293,
+              294,
+              295
             ],
             "B": [
-              280,
-              281,
-              282,
-              283,
-              284,
-              285,
-              286,
-              287
+              296,
+              297,
+              298,
+              299,
+              300,
+              301,
+              302,
+              303
             ],
             "Y": [
               59,
@@ -25127,14 +27157,14 @@
               67
             ],
             "A": [
-              288,
-              289,
-              290,
-              291,
-              292,
-              293,
-              294,
-              295
+              304,
+              305,
+              306,
+              307,
+              308,
+              309,
+              310,
+              311
             ],
             "B": [
               75,
@@ -25147,14 +27177,14 @@
               82
             ],
             "Y": [
-              272,
-              273,
-              274,
-              275,
-              276,
-              277,
-              278,
-              279
+              288,
+              289,
+              290,
+              291,
+              292,
+              293,
+              294,
+              295
             ]
           }
         },
@@ -25188,12 +27218,12 @@
               3
             ],
             "validMask": [
-              296,
-              297
+              312,
+              313
             ],
             "eligibleMask": [
-              298,
-              299
+              314,
+              315
             ],
             "access_0_en": [
               67
@@ -25205,7 +27235,7 @@
               71
             ],
             "access_1_index": [
-              271
+              287
             ],
             "allocation_0_en": [
               72
@@ -25214,16 +27244,16 @@
               70
             ],
             "invalidAccess": [
-              300
+              316
             ],
             "invalidCommit": [
-              301
+              317
             ],
             "allocation_0_valid": [
               68
             ],
             "allocation_0_index": [
-              269
+              285
             ],
             "allocation_0_evict": [
               160
@@ -25251,10 +27281,10 @@
               68
             ],
             "B": [
-              302
+              318
             ],
             "Y": [
-              303
+              319
             ]
           }
         },
@@ -25279,10 +27309,10 @@
               71
             ],
             "B": [
-              303
+              319
             ],
             "Y": [
-              304
+              320
             ]
           }
         },
@@ -25304,13 +27334,13 @@
           },
           "connections": {
             "A": [
-              305
+              321
             ],
             "B": [
-              304
+              320
             ],
             "Y": [
-              306
+              322
             ]
           }
         },
@@ -25332,13 +27362,13 @@
           },
           "connections": {
             "A": [
-              306
+              322
             ],
             "B": [
-              307
+              323
             ],
             "Y": [
-              308
+              324
             ]
           }
         },
@@ -25360,10 +27390,10 @@
           },
           "connections": {
             "A": [
-              309
+              325
             ],
             "B": [
-              308
+              324
             ],
             "Y": [
               49
@@ -25419,10 +27449,10 @@
               69
             ],
             "B": [
-              305
+              321
             ],
             "Y": [
-              310
+              326
             ]
           }
         },
@@ -25444,10 +27474,10 @@
           },
           "connections": {
             "A": [
-              310
+              326
             ],
             "B": [
-              311
+              327
             ],
             "Y": [
               70
@@ -25472,7 +27502,7 @@
               71
             ],
             "Y": [
-              311
+              327
             ]
           }
         },
@@ -25494,7 +27524,7 @@
               71
             ],
             "Y": [
-              312
+              328
             ]
           }
         },
@@ -25519,7 +27549,7 @@
               73
             ],
             "B": [
-              312
+              328
             ],
             "Y": [
               72
@@ -25528,7 +27558,7 @@
         },
         "tags_0": {
           "hide_name": 0,
-          "type": "ParallelAssociativeMemory_U1_Q2_E2_K8_lowestIndex_highestPortWins_selectedIndex_T1_S1_0",
+          "type": "ParallelAssociativeMemory_U1_Q2_E2_L8_lowestIndex_highestPortWins_selectedIndex_T1_S1_0",
           "parameters": {},
           "attributes": {},
           "port_directions": {
@@ -25575,10 +27605,10 @@
               204
             ],
             "update_index_0": [
-              270
+              286
             ],
             "update_entryValid_0": [
-              313
+              329
             ],
             "lookup_key_0": [
               5,
@@ -25607,7 +27637,7 @@
               73
             ],
             "side_read_index": [
-              269
+              285
             ],
             "lookup_index_0": [
               74
@@ -25616,24 +27646,24 @@
               67
             ],
             "lookup_index_1": [
-              271
+              287
             ],
             "lookup_hit_1": [
               71
             ],
             "valid_count": [
-              314,
-              315
+              330,
+              331
             ],
             "full": [
-              316
+              332
             ],
             "empty": [
-              317
+              333
             ],
             "valid_mask": [
-              296,
-              297
+              312,
+              313
             ],
             "side_read_key": [
               161,
@@ -25652,7 +27682,7 @@
         },
         "data_0": {
           "hide_name": 0,
-          "type": "RegisterFile_WP1_RP2_E2",
+          "type": "RegisterFile_WP1_RP2_E2_0",
           "parameters": {},
           "attributes": {},
           "port_directions": {
@@ -25685,23 +27715,23 @@
               160
             ],
             "rd_addr_1": [
-              269
+              285
             ],
             "wr_data_0": [
-              13,
-              14,
-              15,
-              16,
-              17,
-              18,
-              19,
-              20
+              269,
+              270,
+              271,
+              272,
+              273,
+              274,
+              275,
+              276
             ],
             "wr_en_0": [
               204
             ],
             "wr_addr_0": [
-              270
+              286
             ],
             "rd_data_0": [
               75,
@@ -25743,14 +27773,14 @@
               160
             ],
             "A": [
-              318,
-              319,
-              320,
-              321,
-              322,
-              323,
-              324,
-              325
+              334,
+              335,
+              336,
+              337,
+              338,
+              339,
+              340,
+              341
             ],
             "B": [
               83,
@@ -25763,14 +27793,14 @@
               90
             ],
             "Y": [
-              326,
-              327,
-              328,
-              329,
-              330,
-              331,
-              332,
-              333
+              342,
+              343,
+              344,
+              345,
+              346,
+              347,
+              348,
+              349
             ]
           }
         },
@@ -25792,24 +27822,24 @@
           },
           "connections": {
             "A": [
-              326,
-              327,
-              328,
-              329,
-              330,
-              331,
-              332,
-              333
+              342,
+              343,
+              344,
+              345,
+              346,
+              347,
+              348,
+              349
             ],
             "B": [
-              334,
-              335,
-              336,
-              337,
-              338,
-              339,
-              340,
-              341
+              350,
+              351,
+              352,
+              353,
+              354,
+              355,
+              356,
+              357
             ],
             "Y": [
               91,
@@ -25841,14 +27871,14 @@
               99
             ],
             "A": [
-              342,
-              343,
-              344,
-              345,
-              346,
-              347,
-              348,
-              349
+              358,
+              359,
+              360,
+              361,
+              362,
+              363,
+              364,
+              365
             ],
             "B": [
               237,
@@ -25861,14 +27891,14 @@
               244
             ],
             "Y": [
-              334,
-              335,
-              336,
-              337,
-              338,
-              339,
-              340,
-              341
+              350,
+              351,
+              352,
+              353,
+              354,
+              355,
+              356,
+              357
             ]
           }
         },
@@ -25910,14 +27940,14 @@
               203
             ],
             "wr_data_0": [
-              13,
-              14,
-              15,
-              16,
-              17,
-              18,
-              19,
-              20
+              253,
+              254,
+              255,
+              256,
+              257,
+              258,
+              259,
+              260
             ],
             "wr_en_0": [
               186
@@ -25965,14 +27995,14 @@
               108
             ],
             "A": [
-              350,
-              351,
-              352,
-              353,
-              354,
-              355,
-              356,
-              357
+              366,
+              367,
+              368,
+              369,
+              370,
+              371,
+              372,
+              373
             ],
             "B": [
               100,
@@ -25985,14 +28015,14 @@
               107
             ],
             "Y": [
-              280,
-              281,
-              282,
-              283,
-              284,
-              285,
-              286,
-              287
+              296,
+              297,
+              298,
+              299,
+              300,
+              301,
+              302,
+              303
             ]
           }
         },
@@ -26026,12 +28056,12 @@
               3
             ],
             "validMask": [
-              358,
-              359
+              374,
+              375
             ],
             "eligibleMask": [
-              360,
-              361
+              376,
+              377
             ],
             "access_0_en": [
               108
@@ -26052,10 +28082,10 @@
               113
             ],
             "invalidAccess": [
-              362
+              378
             ],
             "invalidCommit": [
-              363
+              379
             ],
             "allocation_0_valid": [
               109
@@ -26089,10 +28119,10 @@
               109
             ],
             "B": [
-              364
+              380
             ],
             "Y": [
-              365
+              381
             ]
           }
         },
@@ -26117,10 +28147,10 @@
               112
             ],
             "B": [
-              365
+              381
             ],
             "Y": [
-              366
+              382
             ]
           }
         },
@@ -26142,13 +28172,13 @@
           },
           "connections": {
             "A": [
-              367
+              383
             ],
             "B": [
-              366
+              382
             ],
             "Y": [
-              307
+              323
             ]
           }
         },
@@ -26170,13 +28200,13 @@
           },
           "connections": {
             "A": [
-              368
+              384
             ],
             "B": [
-              369
+              385
             ],
             "Y": [
-              367
+              383
             ]
           }
         },
@@ -26205,7 +28235,7 @@
               29
             ],
             "Y": [
-              368
+              384
             ]
           }
         },
@@ -26234,7 +28264,7 @@
               29
             ],
             "Y": [
-              370
+              386
             ]
           }
         },
@@ -26256,13 +28286,13 @@
           },
           "connections": {
             "A": [
-              370
+              386
             ],
             "B": [
-              371
+              387
             ],
             "Y": [
-              305
+              321
             ]
           }
         },
@@ -26284,10 +28314,10 @@
           },
           "connections": {
             "A": [
-              372
+              388
             ],
             "B": [
-              305
+              321
             ],
             "Y": [
               73
@@ -26315,10 +28345,10 @@
               21
             ],
             "B": [
-              373
+              389
             ],
             "Y": [
-              372
+              388
             ]
           }
         },
@@ -26343,10 +28373,10 @@
               21
             ],
             "B": [
-              374
+              390
             ],
             "Y": [
-              375
+              391
             ]
           }
         },
@@ -26368,10 +28398,10 @@
           },
           "connections": {
             "A": [
-              375
+              391
             ],
             "B": [
-              367
+              383
             ],
             "Y": [
               110
@@ -26399,7 +28429,7 @@
               110
             ],
             "B": [
-              376
+              392
             ],
             "Y": [
               111
@@ -26424,7 +28454,7 @@
               112
             ],
             "Y": [
-              376
+              392
             ]
           }
         },
@@ -26446,7 +28476,7 @@
               112
             ],
             "Y": [
-              377
+              393
             ]
           }
         },
@@ -26468,10 +28498,10 @@
           },
           "connections": {
             "A": [
-              378
+              394
             ],
             "B": [
-              377
+              393
             ],
             "Y": [
               113
@@ -26499,10 +28529,10 @@
               69
             ],
             "B": [
-              367
+              383
             ],
             "Y": [
-              378
+              394
             ]
           }
         },
@@ -26536,7 +28566,7 @@
         },
         "tags_1": {
           "hide_name": 0,
-          "type": "ParallelAssociativeMemory_U1_Q2_E2_K8_lowestIndex_highestPortWins_selectedIndex_T1_S1",
+          "type": "ParallelAssociativeMemory_U1_Q2_E2_L8_lowestIndex_highestPortWins_selectedIndex_T1_S1",
           "parameters": {},
           "attributes": {},
           "port_directions": {
@@ -26586,7 +28616,7 @@
               114
             ],
             "update_entryValid_0": [
-              379
+              395
             ],
             "lookup_key_0": [
               5,
@@ -26630,18 +28660,18 @@
               112
             ],
             "valid_count": [
-              380,
-              381
+              396,
+              397
             ],
             "full": [
-              382
+              398
             ],
             "empty": [
-              383
+              399
             ],
             "valid_mask": [
-              358,
-              359
+              374,
+              375
             ],
             "side_read_key": [
               151,
@@ -26673,11 +28703,11 @@
           },
           "connections": {
             "A": [
-              358,
-              359
+              374,
+              375
             ],
             "Y": [
-              384
+              400
             ]
           }
         },
@@ -26699,13 +28729,13 @@
           },
           "connections": {
             "A": [
-              385
+              401
             ],
             "B": [
-              384
+              400
             ],
             "Y": [
-              386
+              402
             ]
           }
         },
@@ -26727,13 +28757,13 @@
           },
           "connections": {
             "A": [
-              387
+              403
             ],
             "B": [
-              386
+              402
             ],
             "Y": [
-              388
+              404
             ]
           }
         },
@@ -26752,10 +28782,10 @@
           },
           "connections": {
             "A": [
-              388
+              404
             ],
             "Y": [
-              389
+              405
             ]
           }
         },
@@ -26777,10 +28807,10 @@
           },
           "connections": {
             "A": [
-              390
+              406
             ],
             "B": [
-              389
+              405
             ],
             "Y": [
               39
@@ -26811,7 +28841,7 @@
               4
             ],
             "Y": [
-              391
+              407
             ]
           }
         },
@@ -26833,10 +28863,10 @@
           },
           "connections": {
             "A": [
-              391
+              407
             ],
             "B": [
-              392
+              408
             ],
             "Y": [
               117
@@ -26861,13 +28891,13 @@
           },
           "connections": {
             "A": [
-              393
+              409
             ],
             "B": [
-              394
+              410
             ],
             "Y": [
-              392
+              408
             ]
           }
         },
@@ -26896,7 +28926,7 @@
               12
             ],
             "Y": [
-              393
+              409
             ]
           }
         },
@@ -26925,7 +28955,7 @@
               12
             ],
             "Y": [
-              395
+              411
             ]
           }
         },
@@ -26947,13 +28977,13 @@
           },
           "connections": {
             "A": [
-              395
+              411
             ],
             "B": [
-              396
+              412
             ],
             "Y": [
-              397
+              413
             ]
           }
         },
@@ -26975,10 +29005,10 @@
           },
           "connections": {
             "A": [
-              398
+              414
             ],
             "B": [
-              397
+              413
             ],
             "Y": [
               134
@@ -27009,7 +29039,7 @@
               4
             ],
             "Y": [
-              398
+              414
             ]
           }
         },
@@ -27031,7 +29061,7 @@
               3
             ],
             "Y": [
-              390
+              406
             ]
           }
         },
@@ -27053,13 +29083,13 @@
           },
           "connections": {
             "A": [
-              399
+              415
             ],
             "B": [
-              400
+              416
             ],
             "Y": [
-              387
+              403
             ]
           }
         },
@@ -27084,10 +29114,10 @@
               73
             ],
             "B": [
-              401
+              417
             ],
             "Y": [
-              399
+              415
             ]
           }
         },
@@ -27109,7 +29139,7 @@
               71
             ],
             "Y": [
-              401
+              417
             ]
           }
         },
@@ -27128,11 +29158,11 @@
           },
           "connections": {
             "A": [
-              296,
-              297
+              312,
+              313
             ],
             "Y": [
-              400
+              416
             ]
           }
         },
@@ -27157,10 +29187,10 @@
               110
             ],
             "B": [
-              402
+              418
             ],
             "Y": [
-              385
+              401
             ]
           }
         },
@@ -27182,7 +29212,7 @@
               112
             ],
             "Y": [
-              402
+              418
             ]
           }
         },
@@ -27204,14 +29234,14 @@
               99
             ],
             "A": [
-              403,
-              404,
-              405,
-              406,
-              407,
-              408,
-              409,
-              410
+              419,
+              420,
+              421,
+              422,
+              423,
+              424,
+              425,
+              426
             ],
             "B": [
               151,
@@ -27224,14 +29254,14 @@
               158
             ],
             "Y": [
-              411,
-              412,
-              413,
-              414,
-              415,
-              416,
-              417,
-              418
+              427,
+              428,
+              429,
+              430,
+              431,
+              432,
+              433,
+              434
             ]
           }
         },
@@ -27253,24 +29283,24 @@
           },
           "connections": {
             "A": [
-              419,
-              420,
-              421,
-              422,
-              423,
-              424,
-              425,
-              426
+              435,
+              436,
+              437,
+              438,
+              439,
+              440,
+              441,
+              442
             ],
             "B": [
-              411,
-              412,
-              413,
-              414,
-              415,
-              416,
-              417,
-              418
+              427,
+              428,
+              429,
+              430,
+              431,
+              432,
+              433,
+              434
             ],
             "Y": [
               51,
@@ -27302,14 +29332,14 @@
               160
             ],
             "A": [
-              427,
-              428,
-              429,
-              430,
-              431,
-              432,
-              433,
-              434
+              443,
+              444,
+              445,
+              446,
+              447,
+              448,
+              449,
+              450
             ],
             "B": [
               161,
@@ -27322,14 +29352,14 @@
               168
             ],
             "Y": [
-              419,
-              420,
-              421,
-              422,
-              423,
-              424,
-              425,
-              426
+              435,
+              436,
+              437,
+              438,
+              439,
+              440,
+              441,
+              442
             ]
           }
         },
@@ -27351,7 +29381,7 @@
               160
             ],
             "Y": [
-              435
+              451
             ]
           }
         },
@@ -27373,13 +29403,13 @@
           },
           "connections": {
             "A": [
-              435
+              451
             ],
             "B": [
               30
             ],
             "Y": [
-              302
+              318
             ]
           }
         },
@@ -27401,13 +29431,13 @@
           },
           "connections": {
             "A": [
-              436
+              452
             ],
             "B": [
               30
             ],
             "Y": [
-              364
+              380
             ]
           }
         },
@@ -27429,7 +29459,7 @@
               99
             ],
             "Y": [
-              436
+              452
             ]
           }
         },
@@ -27482,7 +29512,7 @@
               69
             ],
             "B": [
-              367
+              383
             ],
             "Y": [
               186
@@ -27507,7 +29537,7 @@
               3
             ],
             "Y": [
-              374
+              390
             ]
           }
         },
@@ -27529,7 +29559,7 @@
               3
             ],
             "Y": [
-              373
+              389
             ]
           }
         },
@@ -27554,7 +29584,7 @@
               69
             ],
             "B": [
-              305
+              321
             ],
             "Y": [
               204
@@ -27585,7 +29615,7 @@
               108
             ],
             "Y": [
-              437
+              453
             ]
           }
         },
@@ -27607,13 +29637,111 @@
           },
           "connections": {
             "A": [
-              438
+              454
             ],
             "B": [
-              437
+              453
             ],
             "Y": [
               40
+            ]
+          }
+        },
+        "xor_": {
+          "hide_name": 0,
+          "type": "$xor",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 8,
+            "B_SIGNED": 0,
+            "B_WIDTH": 8,
+            "Y_WIDTH": 8
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20
+            ],
+            "B": [
+              455,
+              456,
+              457,
+              458,
+              459,
+              460,
+              461,
+              462
+            ],
+            "Y": [
+              253,
+              254,
+              255,
+              256,
+              257,
+              258,
+              259,
+              260
+            ]
+          }
+        },
+        "xor__0": {
+          "hide_name": 0,
+          "type": "$xor",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 8,
+            "B_SIGNED": 0,
+            "B_WIDTH": 8,
+            "Y_WIDTH": 8
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20
+            ],
+            "B": [
+              463,
+              464,
+              465,
+              466,
+              467,
+              468,
+              469,
+              470
+            ],
+            "Y": [
+              269,
+              270,
+              271,
+              272,
+              273,
+              274,
+              275,
+              276
             ]
           }
         },
@@ -27635,13 +29763,13 @@
               71
             ],
             "A": [
-              269
+              285
             ],
             "B": [
-              271
+              287
             ],
             "Y": [
-              270
+              286
             ]
           }
         },
@@ -27663,7 +29791,7 @@
               3
             ],
             "Y": [
-              309
+              325
             ]
           }
         },
@@ -27677,14 +29805,14 @@
           },
           "connections": {
             "8'h0": [
-              288,
-              289,
-              290,
-              291,
-              292,
-              293,
-              294,
-              295
+              304,
+              305,
+              306,
+              307,
+              308,
+              309,
+              310,
+              311
             ]
           }
         },
@@ -27698,8 +29826,8 @@
           },
           "connections": {
             "2'h3": [
-              298,
-              299
+              314,
+              315
             ]
           }
         },
@@ -27713,7 +29841,7 @@
           },
           "connections": {
             "1'h1": [
-              313
+              329
             ]
           }
         },
@@ -27727,14 +29855,14 @@
           },
           "connections": {
             "8'h0": [
-              318,
-              319,
-              320,
-              321,
-              322,
-              323,
-              324,
-              325
+              334,
+              335,
+              336,
+              337,
+              338,
+              339,
+              340,
+              341
             ]
           }
         },
@@ -27748,14 +29876,14 @@
           },
           "connections": {
             "8'h0": [
-              342,
-              343,
-              344,
-              345,
-              346,
-              347,
-              348,
-              349
+              358,
+              359,
+              360,
+              361,
+              362,
+              363,
+              364,
+              365
             ]
           }
         },
@@ -27769,14 +29897,14 @@
           },
           "connections": {
             "8'h0": [
-              350,
-              351,
-              352,
-              353,
-              354,
-              355,
-              356,
-              357
+              366,
+              367,
+              368,
+              369,
+              370,
+              371,
+              372,
+              373
             ]
           }
         },
@@ -27790,8 +29918,8 @@
           },
           "connections": {
             "2'h3": [
-              360,
-              361
+              376,
+              377
             ]
           }
         },
@@ -27805,7 +29933,7 @@
           },
           "connections": {
             "1'h1": [
-              369
+              385
             ]
           }
         },
@@ -27819,7 +29947,7 @@
           },
           "connections": {
             "1'h0": [
-              371
+              387
             ]
           }
         },
@@ -27833,7 +29961,7 @@
           },
           "connections": {
             "1'h1": [
-              379
+              395
             ]
           }
         },
@@ -27847,7 +29975,7 @@
           },
           "connections": {
             "1'h0": [
-              394
+              410
             ]
           }
         },
@@ -27861,7 +29989,7 @@
           },
           "connections": {
             "1'h1": [
-              396
+              412
             ]
           }
         },
@@ -27875,14 +30003,14 @@
           },
           "connections": {
             "8'h0": [
-              403,
-              404,
-              405,
-              406,
-              407,
-              408,
-              409,
-              410
+              419,
+              420,
+              421,
+              422,
+              423,
+              424,
+              425,
+              426
             ]
           }
         },
@@ -27896,14 +30024,14 @@
           },
           "connections": {
             "8'h0": [
-              427,
-              428,
-              429,
-              430,
-              431,
-              432,
-              433,
-              434
+              443,
+              444,
+              445,
+              446,
+              447,
+              448,
+              449,
+              450
             ]
           }
         },
@@ -27917,7 +30045,49 @@
           },
           "connections": {
             "1'h0": [
-              438
+              454
+            ]
+          }
+        },
+        "const_15_8_h0_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "8'h0": "output"
+          },
+          "connections": {
+            "8'h0": [
+              455,
+              456,
+              457,
+              458,
+              459,
+              460,
+              461,
+              462
+            ]
+          }
+        },
+        "const_16_8_h0_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "8'h0": "output"
+          },
+          "connections": {
+            "8'h0": [
+              463,
+              464,
+              465,
+              466,
+              467,
+              468,
+              469,
+              470
             ]
           }
         }
@@ -28704,14 +30874,14 @@
         },
         "data_input_bridge": {
           "bits": [
-            13,
-            14,
-            15,
-            16,
-            17,
-            18,
-            19,
-            20
+            253,
+            254,
+            255,
+            256,
+            257,
+            258,
+            259,
+            260
           ],
           "logic_type": {
             "width": 8
@@ -28722,6 +30892,24 @@
         },
         "data_6": {
           "bits": [
+            253,
+            254,
+            255,
+            256,
+            257,
+            258,
+            259,
+            260
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "data_7": {
+          "bits": [
             13,
             14,
             15,
@@ -28730,6 +30918,24 @@
             18,
             19,
             20
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "data_8": {
+          "bits": [
+            269,
+            270,
+            271,
+            272,
+            273,
+            274,
+            275,
+            276
           ],
           "logic_type": {
             "width": 8
@@ -28740,14 +30946,14 @@
         },
         "data_input_bridge_0": {
           "bits": [
-            13,
-            14,
-            15,
-            16,
-            17,
-            18,
-            19,
-            20
+            269,
+            270,
+            271,
+            272,
+            273,
+            274,
+            275,
+            276
           ],
           "logic_type": {
             "width": 8
@@ -28758,7 +30964,7 @@
         },
         "associativeIndexedSideReadRequest_index_0": {
           "bits": [
-            269
+            285
           ],
           "logic_type": {
             "width": 1
@@ -28769,7 +30975,7 @@
         },
         "wr_addr_0": {
           "bits": [
-            270
+            286
           ],
           "logic_type": {
             "width": 1
@@ -28778,7 +30984,7 @@
         },
         "access_1_index": {
           "bits": [
-            271
+            287
           ],
           "logic_type": {
             "width": 1
@@ -28786,518 +30992,6 @@
           "attributes": {}
         },
         "_out": {
-          "bits": [
-            272,
-            273,
-            274,
-            275,
-            276,
-            277,
-            278,
-            279
-          ],
-          "logic_type": {
-            "width": 8
-          },
-          "attributes": {}
-        },
-        "_in1__out": {
-          "bits": [
-            280,
-            281,
-            282,
-            283,
-            284,
-            285,
-            286,
-            287
-          ],
-          "logic_type": {
-            "width": 8
-          },
-          "attributes": {}
-        },
-        "validMask": {
-          "bits": [
-            296,
-            297
-          ],
-          "logic_type": {
-            "width": 2
-          },
-          "attributes": {}
-        },
-        "_evict_b_or_evictionReady": {
-          "bits": [
-            302
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_valid_and__evict_b_or_evictionReady": {
-          "bits": [
-            303
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_hit_or__valid_and__evict_b_or_evictionReady": {
-          "bits": [
-            304
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_0_0_address_equals_const_0": {
-          "bits": [
-            305
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_0_0_address_equals_const_0_and__hit_or__valid_and__evict_b_or_evictionReady": {
-          "bits": [
-            306
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_0_0_address_equals_const_1_and__hit_or__valid_and__evict_b_or_evictionReady": {
-          "bits": [
-            307
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_0_0_address_equals_const_0_and__hit_or__valid_and__evict_b_or_evictionReady_or__subset_0_0_address_equals_const_1_and__hit_or__valid_and__evict_b_or_evictionReady": {
-          "bits": [
-            308
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_reset_b": {
-          "bits": [
-            309
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_fill_accepted_and__subset_0_0_address_equals_const_0": {
-          "bits": [
-            310
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_hit_b": {
-          "bits": [
-            311
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_in1__hit_b": {
-          "bits": [
-            312
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_in0__out": {
-          "bits": [
-            326,
-            327,
-            328,
-            329,
-            330,
-            331,
-            332,
-            333
-          ],
-          "logic_type": {
-            "width": 8
-          },
-          "attributes": {}
-        },
-        "_out_0": {
-          "bits": [
-            334,
-            335,
-            336,
-            337,
-            338,
-            339,
-            340,
-            341
-          ],
-          "logic_type": {
-            "width": 8
-          },
-          "attributes": {}
-        },
-        "valid_mask": {
-          "bits": [
-            358,
-            359
-          ],
-          "logic_type": {
-            "width": 2
-          },
-          "attributes": {}
-        },
-        "_in1__evict_b_or_evictionReady": {
-          "bits": [
-            364
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_in1__valid_and__evict_b_or_evictionReady": {
-          "bits": [
-            365
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_in1__hit_or__valid_and__evict_b_or_evictionReady": {
-          "bits": [
-            366
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_0_0_address_equals_const_1": {
-          "bits": [
-            367
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_0_0_address": {
-          "bits": [
-            368
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_in0__subset_0_0_address": {
-          "bits": [
-            370
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_valid_and__reset_b": {
-          "bits": [
-            372
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_in1__reset_b": {
-          "bits": [
-            373
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_reset_b_0": {
-          "bits": [
-            374
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_in0__valid_and__reset_b": {
-          "bits": [
-            375
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_hit_b_0": {
-          "bits": [
-            376
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_hit_b_1": {
-          "bits": [
-            377
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_fill_accepted_and__subset_0_0_address_equals_const_1": {
-          "bits": [
-            378
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_uand_valid_mask": {
-          "bits": [
-            384
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_en_and__hit_b": {
-          "bits": [
-            385
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_in1__en_and__hit_b_and__uand_valid_mask": {
-          "bits": [
-            386
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_en_and__hit_b_and__uand_valid_mask": {
-          "bits": [
-            387
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_en_and__hit_b_and__uand_valid_mask_or__en_and__hit_b_and__uand_valid_mask": {
-          "bits": [
-            388
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_en_and__hit_b_and__uand_valid_mask_or__en_and__hit_b_and__uand_valid_mask_b": {
-          "bits": [
-            389
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_in0__reset_b": {
-          "bits": [
-            390
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_ready_and_valid": {
-          "bits": [
-            391
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_in1__subset_0_0_address_equals_const_0": {
-          "bits": [
-            392
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_0_0_address_0": {
-          "bits": [
-            393
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_subset_0_0_address_1": {
-          "bits": [
-            395
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_in1__subset_0_0_address_equals_const_1": {
-          "bits": [
-            397
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_in0__ready_and_valid": {
-          "bits": [
-            398
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_in0__en_and__hit_b": {
-          "bits": [
-            399
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_in1__uand_valid_mask": {
-          "bits": [
-            400
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_hit_b_2": {
-          "bits": [
-            401
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_hit_b_3": {
-          "bits": [
-            402
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_out_2": {
-          "bits": [
-            411,
-            412,
-            413,
-            414,
-            415,
-            416,
-            417,
-            418
-          ],
-          "logic_type": {
-            "width": 8
-          },
-          "attributes": {}
-        },
-        "_out_1": {
-          "bits": [
-            419,
-            420,
-            421,
-            422,
-            423,
-            424,
-            425,
-            426
-          ],
-          "logic_type": {
-            "width": 8
-          },
-          "attributes": {}
-        },
-        "_evict_b": {
-          "bits": [
-            435
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_in0__evict_b": {
-          "bits": [
-            436
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_hit_or_hit": {
-          "bits": [
-            437
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "const_0_8_h0": {
           "bits": [
             288,
             289,
@@ -29308,43 +31002,137 @@
             294,
             295
           ],
-          "attributes": {
-            "computed": 1
-          }
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
         },
-        "const_1_2_h3": {
+        "_in1__out": {
           "bits": [
+            296,
+            297,
             298,
-            299
+            299,
+            300,
+            301,
+            302,
+            303
           ],
-          "attributes": {
-            "computed": 1
-          }
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
         },
-        "const_2_1_h1": {
+        "validMask": {
           "bits": [
+            312,
             313
           ],
-          "attributes": {
-            "computed": 1
-          }
+          "logic_type": {
+            "width": 2
+          },
+          "attributes": {}
         },
-        "const_3_8_h0": {
+        "_evict_b_or_evictionReady": {
           "bits": [
-            318,
-            319,
-            320,
-            321,
-            322,
-            323,
-            324,
+            318
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_valid_and__evict_b_or_evictionReady": {
+          "bits": [
+            319
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_hit_or__valid_and__evict_b_or_evictionReady": {
+          "bits": [
+            320
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_0_0_address_equals_const_0": {
+          "bits": [
+            321
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_0_0_address_equals_const_0_and__hit_or__valid_and__evict_b_or_evictionReady": {
+          "bits": [
+            322
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_0_0_address_equals_const_1_and__hit_or__valid_and__evict_b_or_evictionReady": {
+          "bits": [
+            323
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_0_0_address_equals_const_0_and__hit_or__valid_and__evict_b_or_evictionReady_or__subset_0_0_address_equals_const_1_and__hit_or__valid_and__evict_b_or_evictionReady": {
+          "bits": [
+            324
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_reset_b": {
+          "bits": [
             325
           ],
-          "attributes": {
-            "computed": 1
-          }
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
         },
-        "const_4_8_h0": {
+        "_fill_accepted_and__subset_0_0_address_equals_const_0": {
+          "bits": [
+            326
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_hit_b": {
+          "bits": [
+            327
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__hit_b": {
+          "bits": [
+            328
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in0__out": {
           "bits": [
             342,
             343,
@@ -29355,11 +31143,12 @@
             348,
             349
           ],
-          "attributes": {
-            "computed": 1
-          }
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
         },
-        "const_5_8_h0": {
+        "_out_0": {
           "bits": [
             350,
             351,
@@ -29370,75 +31159,292 @@
             356,
             357
           ],
-          "attributes": {
-            "computed": 1
-          }
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
         },
-        "const_6_2_h3": {
+        "valid_mask": {
           "bits": [
-            360,
-            361
+            374,
+            375
           ],
-          "attributes": {
-            "computed": 1
-          }
+          "logic_type": {
+            "width": 2
+          },
+          "attributes": {}
         },
-        "const_7_1_h1": {
+        "_in1__evict_b_or_evictionReady": {
           "bits": [
-            369
+            380
           ],
-          "attributes": {
-            "computed": 1
-          }
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
         },
-        "const_8_1_h0": {
+        "_in1__valid_and__evict_b_or_evictionReady": {
           "bits": [
-            371
+            381
           ],
-          "attributes": {
-            "computed": 1
-          }
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
         },
-        "const_9_1_h1": {
+        "_in1__hit_or__valid_and__evict_b_or_evictionReady": {
           "bits": [
-            379
+            382
           ],
-          "attributes": {
-            "computed": 1
-          }
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
         },
-        "const_10_1_h0": {
+        "_subset_0_0_address_equals_const_1": {
+          "bits": [
+            383
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_0_0_address": {
+          "bits": [
+            384
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in0__subset_0_0_address": {
+          "bits": [
+            386
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_valid_and__reset_b": {
+          "bits": [
+            388
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__reset_b": {
+          "bits": [
+            389
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_reset_b_0": {
+          "bits": [
+            390
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in0__valid_and__reset_b": {
+          "bits": [
+            391
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_hit_b_0": {
+          "bits": [
+            392
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_hit_b_1": {
+          "bits": [
+            393
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_fill_accepted_and__subset_0_0_address_equals_const_1": {
           "bits": [
             394
           ],
-          "attributes": {
-            "computed": 1
-          }
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
         },
-        "const_11_1_h1": {
+        "_uand_valid_mask": {
           "bits": [
-            396
+            400
           ],
-          "attributes": {
-            "computed": 1
-          }
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
         },
-        "const_12_8_h0": {
+        "_en_and__hit_b": {
           "bits": [
-            403,
-            404,
-            405,
-            406,
-            407,
-            408,
-            409,
-            410
+            401
           ],
-          "attributes": {
-            "computed": 1
-          }
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
         },
-        "const_13_8_h0": {
+        "_in1__en_and__hit_b_and__uand_valid_mask": {
+          "bits": [
+            402
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_en_and__hit_b_and__uand_valid_mask": {
+          "bits": [
+            403
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_en_and__hit_b_and__uand_valid_mask_or__en_and__hit_b_and__uand_valid_mask": {
+          "bits": [
+            404
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_en_and__hit_b_and__uand_valid_mask_or__en_and__hit_b_and__uand_valid_mask_b": {
+          "bits": [
+            405
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in0__reset_b": {
+          "bits": [
+            406
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_ready_and_valid": {
+          "bits": [
+            407
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__subset_0_0_address_equals_const_0": {
+          "bits": [
+            408
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_0_0_address_0": {
+          "bits": [
+            409
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_subset_0_0_address_1": {
+          "bits": [
+            411
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__subset_0_0_address_equals_const_1": {
+          "bits": [
+            413
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in0__ready_and_valid": {
+          "bits": [
+            414
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in0__en_and__hit_b": {
+          "bits": [
+            415
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__uand_valid_mask": {
+          "bits": [
+            416
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_hit_b_2": {
+          "bits": [
+            417
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_hit_b_3": {
+          "bits": [
+            418
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_out_2": {
           "bits": [
             427,
             428,
@@ -29449,13 +31455,243 @@
             433,
             434
           ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "_out_1": {
+          "bits": [
+            435,
+            436,
+            437,
+            438,
+            439,
+            440,
+            441,
+            442
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "_evict_b": {
+          "bits": [
+            451
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in0__evict_b": {
+          "bits": [
+            452
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_hit_or_hit": {
+          "bits": [
+            453
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "const_0_8_h0": {
+          "bits": [
+            304,
+            305,
+            306,
+            307,
+            308,
+            309,
+            310,
+            311
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_1_2_h3": {
+          "bits": [
+            314,
+            315
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_2_1_h1": {
+          "bits": [
+            329
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_3_8_h0": {
+          "bits": [
+            334,
+            335,
+            336,
+            337,
+            338,
+            339,
+            340,
+            341
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_4_8_h0": {
+          "bits": [
+            358,
+            359,
+            360,
+            361,
+            362,
+            363,
+            364,
+            365
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_5_8_h0": {
+          "bits": [
+            366,
+            367,
+            368,
+            369,
+            370,
+            371,
+            372,
+            373
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_6_2_h3": {
+          "bits": [
+            376,
+            377
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_7_1_h1": {
+          "bits": [
+            385
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_8_1_h0": {
+          "bits": [
+            387
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_9_1_h1": {
+          "bits": [
+            395
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_10_1_h0": {
+          "bits": [
+            410
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_11_1_h1": {
+          "bits": [
+            412
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_12_8_h0": {
+          "bits": [
+            419,
+            420,
+            421,
+            422,
+            423,
+            424,
+            425,
+            426
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_13_8_h0": {
+          "bits": [
+            443,
+            444,
+            445,
+            446,
+            447,
+            448,
+            449,
+            450
+          ],
           "attributes": {
             "computed": 1
           }
         },
         "const_14_1_h0": {
           "bits": [
-            438
+            454
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_15_8_h0": {
+          "bits": [
+            455,
+            456,
+            457,
+            458,
+            459,
+            460,
+            461,
+            462
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_16_8_h0": {
+          "bits": [
+            463,
+            464,
+            465,
+            466,
+            467,
+            468,
+            469,
+            470
           ],
           "attributes": {
             "computed": 1
@@ -29463,72 +31699,72 @@
         },
         "replacement_0_invalidAccess": {
           "bits": [
-            300
+            316
           ],
           "hide_name": 1,
           "attributes": {}
         },
         "replacement_0_invalidCommit": {
           "bits": [
-            301
+            317
           ],
           "hide_name": 1,
           "attributes": {}
         },
         "tags_0_valid_count": {
           "bits": [
-            314,
-            315
+            330,
+            331
           ],
           "hide_name": 1,
           "attributes": {}
         },
         "tags_0_full": {
           "bits": [
-            316
+            332
           ],
           "hide_name": 1,
           "attributes": {}
         },
         "tags_0_empty": {
           "bits": [
-            317
+            333
           ],
           "hide_name": 1,
           "attributes": {}
         },
         "replacement_1_invalidAccess": {
           "bits": [
-            362
+            378
           ],
           "hide_name": 1,
           "attributes": {}
         },
         "replacement_1_invalidCommit": {
           "bits": [
-            363
+            379
           ],
           "hide_name": 1,
           "attributes": {}
         },
         "tags_1_valid_count": {
           "bits": [
-            380,
-            381
+            396,
+            397
           ],
           "hide_name": 1,
           "attributes": {}
         },
         "tags_1_full": {
           "bits": [
-            382
+            398
           ],
           "hide_name": 1,
           "attributes": {}
         },
         "tags_1_empty": {
           "bits": [
-            383
+            399
           ],
           "hide_name": 1,
           "attributes": {}

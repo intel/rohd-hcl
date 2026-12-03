@@ -61,7 +61,7 @@
 <li><span class="parameter" id="param-setCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">setCount</span>, </span></li>
 <li><span class="parameter" id="param-waysPerSet"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">waysPerSet</span>, </span></li>
 <li><span class="parameter" id="param-replacement"><span class="type-annotation"><a href="../../rohd_hcl/CacheReplacement-class.html">CacheReplacement</a></span> <span class="parameter-name">replacement</span> = <span class="default-value">CacheReplacement.roundRobin</span>, </span></li>
-<li><span class="parameter" id="param-dataStorage"><span class="type-annotation"><a href="../../rohd_hcl/CacheDataStorage.html">CacheDataStorage</a></span> <span class="parameter-name">dataStorage</span> = <span class="default-value">CacheDataStorage.registerFile</span>, </span></li>
+<li><span class="parameter" id="param-dataStorage"><span class="type-annotation"><a href="../../rohd_hcl/CacheDataStorage.html">CacheDataStorage</a>?</span> <span class="parameter-name">dataStorage</span>, </span></li>
 <li><span class="parameter" id="param-dataMemory"><span class="type-annotation"><a href="../../rohd_hcl/MemoryArrayFunctor-class.html">MemoryArrayFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>?</span> <span class="parameter-name">dataMemory</span>, </span></li>
 <li><span class="parameter" id="param-readDuringFill"><span class="type-annotation"><a href="../../rohd_hcl/CacheReadDuringFill.html">CacheReadDuringFill</a></span> <span class="parameter-name">readDuringFill</span> = <span class="default-value">CacheReadDuringFill.oldData</span>, </span></li>
 <li><span class="parameter" id="param-tagMemory"><span class="type-annotation"><a href="../../rohd_hcl/AssociativeMemoryFunctor-class.html">AssociativeMemoryFunctor</a></span> <span class="parameter-name">tagMemory</span> = <span class="default-value">parallelAssociativeMemoryFunctor</span>, </span></li>
@@ -85,16 +85,17 @@
   required this.setCount,
   required this.waysPerSet,
   this.replacement = CacheReplacement.roundRobin,
-  this.dataStorage = CacheDataStorage.registerFile,
+  CacheDataStorage? dataStorage,
   MemoryArrayFunctor&lt;T&gt;? dataMemory,
   this.readDuringFill = CacheReadDuringFill.oldData,
   AssociativeMemoryFunctor tagMemory = parallelAssociativeMemoryFunctor,
   super.name = &#39;cache&#39;,
-}) : super(
+})  : dataStorage = _resolveDataStorage(dataStorage),
+      super(
         definitionName: &#39;Cache_S${setCount}_W${waysPerSet}_&#39;
             &#39;A${fill.address.width}_${payloadShapeIdentity(fill.data)}_&#39;
             &#39;${replacement.identity}_&#39;
-            &#39;${dataMemory?.identity ?? dataStorage.name}_&#39;
+            &#39;${_dataIdentity(dataMemory, dataStorage)}_&#39;
             &#39;${readDuringFill.name}_&#39;
             &#39;${tagMemory.identity}&#39;,
       ) {
@@ -230,7 +231,7 @@
 
     dataWrite.en &lt;= update.en;
     dataWrite.addr &lt;= selectedWay;
-    dataWrite.data &lt;= localFillData;
+    dataWrite.data &lt;= normalizeStoredLogic(localFillData);
     dataLookup.en &lt;= lookup.hit;
     dataLookup.addr &lt;= lookup.index;
     dataEviction.en &lt;= allocation.evict;

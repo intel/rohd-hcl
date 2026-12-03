@@ -26,7 +26,7 @@
   <ol class="breadcrumbs gt-separated dark hidden-xs">
     <li><a href="../index.html">rohd_hcl</a></li>
     <li><a href="../rohd_hcl/">rohd_hcl.dart</a></li>
-    <li class="self-crumb">generateBehavioralSystemCHierarchy function</li>
+    <li class="self-crumb"><span class="deprecated">generateBehavioralSystemCHierarchy</span> function</li>
   </ol>
   <div class="self-name">generateBehavioralSystemCHierarchy</div>
   <form class="search navbar-right" role="search">
@@ -54,9 +54,14 @@
 
     <section class="multi-line-signature">
         
-<span class="returntype"><a href="../rohd_hcl/BehavioralSystemCHierarchy-class.html">BehavioralSystemCHierarchy</a></span>
-<span class="name ">generateBehavioralSystemCHierarchy</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="generateBehavioralSystemCHierarchy-param-top"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a></span> <span class="parameter-name">top</span>, {</span></li>
-<li><span class="parameter" id="generateBehavioralSystemCHierarchy-param-select"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/BehavioralSystemCSelector.html">BehavioralSystemCSelector</a></span> <span class="parameter-name">select</span>, </span></li>
+  <div>
+    <ol class="annotation-list">
+        <li>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use generateModelSystemCHierarchy instead.&#39;)</li>
+    </ol>
+  </div>
+<span class="returntype"><a href="../rohd_hcl/ModelSystemCHierarchy-class.html">ModelSystemCHierarchy</a></span>
+<span class="name deprecated">generateBehavioralSystemCHierarchy</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="generateBehavioralSystemCHierarchy-param-top"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a></span> <span class="parameter-name">top</span>, {</span></li>
+<li><span class="parameter" id="generateBehavioralSystemCHierarchy-param-select"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ModelSystemCSelector.html">ModelSystemCSelector</a></span> <span class="parameter-name">select</span>, </span></li>
 <li><span class="parameter" id="generateBehavioralSystemCHierarchy-param-unknownOutputs"><span class="type-annotation"><a href="../rohd_hcl/SystemCUnknownOutputPolicy.html">SystemCUnknownOutputPolicy</a></span> <span class="parameter-name">unknownOutputs</span> = <span class="default-value">SystemCUnknownOutputPolicy.error</span>, </span></li>
 </ol>})
 
@@ -65,34 +70,21 @@
     </section>
     
 <section class="desc markdown">
-  <p>Generates a two-state SystemC hierarchy with explicit behavioral leaves.</p>
-<p>Every selected module must expose a portable model with exactly matching
-input and output names and widths. Unselected modules use ROHD's normal
-SystemC synthesizer and its normal unsupported-module checks.</p>
+  <p>Former name of <a href="../rohd_hcl/generateModelSystemCHierarchy.html">generateModelSystemCHierarchy</a>.</p>
 </section>
 
 
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">BehavioralSystemCHierarchy generateBehavioralSystemCHierarchy(
+  <pre class="language-dart"><code class="language-dart">@Deprecated(&#39;Use generateModelSystemCHierarchy instead.&#39;)
+ModelSystemCHierarchy generateBehavioralSystemCHierarchy(
   Module top, {
-  required BehavioralSystemCSelector select,
+  required ModelSystemCSelector select,
   SystemCUnknownOutputPolicy unknownOutputs = SystemCUnknownOutputPolicy.error,
-}) {
-  final synthesizer = _BehavioralSystemCSynthesizer(select, unknownOutputs);
-  final builder = SynthBuilder(top, synthesizer);
-  final topClassName = builder.instanceTypeOf(top);
-  if (topClassName == null) {
-    throw UnsupportedError(&#39;Top module ${top.uniqueInstanceName} does not &#39;
-        &#39;produce a SystemC definition.&#39;);
-  }
-  return BehavioralSystemCHierarchy._(
-    topClassName,
-    &#39;#include &lt;systemc.h&gt;\n&#39;
-    &#39;${builder.getSynthFileContents().map((file) =&gt; file.contents).join(&#39;\n&#39;)}&#39;,
-  );
-}</code></pre>
+}) =&gt;
+    generateModelSystemCHierarchy(top,
+        select: select, unknownOutputs: unknownOutputs);</code></pre>
 </section>
 
 
@@ -107,7 +99,7 @@ SystemC synthesizer and its normal unsupported-module checks.</p>
 <ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
     <li><a href="../index.html">rohd_hcl</a></li>
     <li><a href="../rohd_hcl/">rohd_hcl</a></li>
-    <li class="self-crumb">generateBehavioralSystemCHierarchy function</li>
+    <li class="self-crumb"><span class="deprecated">generateBehavioralSystemCHierarchy</span> function</li>
 </ol>
 
     <h5>rohd_hcl library</h5>

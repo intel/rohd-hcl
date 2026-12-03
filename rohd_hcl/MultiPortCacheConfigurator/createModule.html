@@ -78,16 +78,16 @@
 Module createModule() =&gt; MultiPortCache&lt;Logic&gt;(
       clk: Logic(name: &#39;clk&#39;),
       reset: Logic(name: &#39;reset&#39;),
-      lookups: [
+      lookupPorts: [
         for (var i = 0; i &lt; lookupCountKnob.value; i++)
           CacheLookupPort&lt;Logic&gt;(
-              addressWidth: addressWidthKnob.value,
+              addrWidth: addressWidthKnob.value,
               dataSchema: Logic(width: dataWidthKnob.value)),
       ],
-      fills: [
+      fillPorts: [
         for (var i = 0; i &lt; fillCountKnob.value; i++)
           CacheFillPort&lt;Logic&gt;(
-              addressWidth: addressWidthKnob.value,
+              addrWidth: addressWidthKnob.value,
               dataSchema: Logic(width: dataWidthKnob.value)),
       ],
       setCount: setCountKnob.value,

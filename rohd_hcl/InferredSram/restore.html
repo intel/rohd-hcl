@@ -83,6 +83,7 @@
     throw ArgumentError.value(image, &#39;image&#39;, &#39;Incompatible SRAM state.&#39;);
   }
   _raw.load(image._storage, replace: true);
+  _resetSeen = image._resetSeen;
   putPackedLogicValue(_readValue, image._output);
 }</code></pre>
 </section>

@@ -61,8 +61,9 @@
   </div>
 <span class="returntype"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>
 <span class="name ">makeResetValues</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="makeResetValues-param-resetValue"><span class="type-annotation">dynamic</span> <span class="parameter-name">resetValue</span>, {</span></li>
-<li><span class="parameter" id="makeResetValues-param-numEntries"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">numEntries</span>, </span></li>
 <li><span class="parameter" id="makeResetValues-param-entryWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">entryWidth</span>, </span></li>
+<li><span class="parameter" id="makeResetValues-param-entryCount"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">entryCount</span>, </span></li>
+<li><span class="parameter" id="makeResetValues-param-numEntries"><span>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use entryCount instead.&#39;)</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">numEntries</span>, </span></li>
 </ol>})
 
       
@@ -70,21 +71,7 @@
     </section>
     
 <section class="desc markdown">
-  <p>Accepts multiple types to provide a mapping to reset all entries of a
-structure with the same or various reset values.</p>
-<p>Accepted types include:</p>
-<ul>
-<li><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>: all reset values are the same, based on that signal.</li>
-<li>Other <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue/of.html">LogicValue.of</a>-compatible types: all reset values are the same,
-based on that static value.</li>
-<li><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a>: each entry can have a different reset value, corresponding to
-the index in the list.</li>
-<li><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map&lt;int, dynamic&gt;</a>: each entry can have a different reset value,
-specified by the key-value (key is index) pairs in the map. Unspecified
-entries will get the default of <code>0</code>.</li>
-<li><code>null</code>: all reset values are the same with the default of <code>0</code>.</li>
-</ul>
-<p>For types that include a <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>, proper <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module/input.html">input</a> ports are created.</p>
+  <p><code>numEntries</code> is the deprecated former name of <code>entryCount</code>.</p>
 </section>
 
 
@@ -92,49 +79,18 @@ entries will get the default of <code>0</code>.</li>
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@protected
+
+&#47;&#47;&#47;
+&#47;&#47;&#47; `numEntries` is the deprecated former name of [entryCount].
 List&lt;Logic&gt; makeResetValues(dynamic resetValue,
-    {required int numEntries, required int entryWidth}) {
-  if (resetValue == null) {
-    return List.generate(numEntries, (_) =&gt; Const(0, width: entryWidth));
-  } else if (resetValue is Logic) {
-    _validateResetValue(resetValue, entryWidth: entryWidth);
-    final resetValueInput = _makeResetValue(resetValue,
-        name: &#39;resetValue&#39;, entryWidth: entryWidth);
-    return List.generate(numEntries, (_) =&gt; resetValueInput);
-  } else if (resetValue is List) {
-    if (resetValue.length != numEntries) {
-      throw RohdHclException(&#39;resetValue list length (${resetValue.length})&#39;
-          &#39; does not match numEntries ($numEntries)&#39;);
-    }
-
-    for (final resetVal in resetValue) {
-      _validateResetValue(resetVal, entryWidth: entryWidth);
-    }
-
-    return [
-      for (final (i, resetVal) in resetValue.indexed)
-        _makeResetValue(resetVal,
-            name: &#39;resetValue_$i&#39;, entryWidth: entryWidth)
-    ];
-  } else if (resetValue is Map&lt;int, dynamic&gt;) {
-    if (resetValue.keys.any((key) =&gt; key &lt; 0 || key &gt;= numEntries)) {
-      throw RohdHclException(&#39;resetValue map has keys outside of valid&#39;
-          &#39; range (0 to ${numEntries - 1})&#39;);
-    }
-
-    for (final resetVal in resetValue.values) {
-      _validateResetValue(resetVal, entryWidth: entryWidth);
-    }
-
-    return [
-      for (var i = 0; i &lt; numEntries; i++)
-        _makeResetValue(resetValue[i],
-            name: &#39;resetValue_$i&#39;, entryWidth: entryWidth)
-    ];
-  } else {
-    return List.generate(
-        numEntries, (_) =&gt; Const(resetValue, width: entryWidth));
+    {required int entryWidth,
+    int? entryCount,
+    @Deprecated(&#39;Use entryCount instead.&#39;) int? numEntries}) {
+  if ((entryCount == null) == (numEntries == null)) {
+    throw ArgumentError(&#39;Specify exactly one of entryCount and numEntries.&#39;);
   }
+  return _makeResetValues(resetValue,
+      entryCount: entryCount ?? numEntries!, entryWidth: entryWidth);
 }</code></pre>
 </section>
 

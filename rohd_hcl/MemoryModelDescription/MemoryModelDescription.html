@@ -54,18 +54,29 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">MemoryModelDescription</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-addressWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">addressWidth</span>, </span></li>
-<li><span class="parameter" id="param-dataWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">dataWidth</span>, </span></li>
+      <span class="name ">MemoryModelDescription</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-dataWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">dataWidth</span>, </span></li>
 <li><span class="parameter" id="param-readLatency"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">readLatency</span>, </span></li>
 <li><span class="parameter" id="param-asyncReset"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">asyncReset</span>, </span></li>
 <li><span class="parameter" id="param-writeMasked"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>&gt;</span></span> <span class="parameter-name">writeMasked</span>, </span></li>
 <li><span class="parameter" id="param-readMasked"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>&gt;</span></span> <span class="parameter-name">readMasked</span>, </span></li>
+<li><span class="parameter" id="param-addrWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">addrWidth</span>, </span></li>
+<li><span class="parameter" id="param-resetPolicy"><span class="type-annotation"><a href="../../rohd_hcl/MemoryModelResetPolicy.html">MemoryModelResetPolicy</a></span> <span class="parameter-name">resetPolicy</span> = <span class="default-value">MemoryModelResetPolicy.clear</span>, </span></li>
+<li><span class="parameter" id="param-invalidWritePolicy"><span class="type-annotation"><a href="../../rohd_hcl/MemoryStorageInvalidWritePolicy.html">MemoryStorageInvalidWritePolicy</a></span> <span class="parameter-name">invalidWritePolicy</span> = <span class="default-value">MemoryStorageInvalidWritePolicy.setAffectedBitsToX</span>, </span></li>
+<li><span class="parameter" id="param-readBeforeWrites"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">readBeforeWrites</span> = <span class="default-value">false</span>, </span></li>
+<li><span class="parameter" id="param-synchronousEntryCount"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">synchronousEntryCount</span>, </span></li>
+<li><span class="parameter" id="param-readValid"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>&gt;</span>?</span> <span class="parameter-name">readValid</span>, </span></li>
+<li><span class="parameter" id="param-writeEnums"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/MemoryModelEnumConstraint-class.html">MemoryModelEnumConstraint</a></span>&gt;</span></span>&gt;</span>?</span> <span class="parameter-name">writeEnums</span>, </span></li>
+<li><span class="parameter" id="param-readEnums"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/MemoryModelEnumConstraint-class.html">MemoryModelEnumConstraint</a></span>&gt;</span></span>&gt;</span>?</span> <span class="parameter-name">readEnums</span>, </span></li>
+<li><span class="parameter" id="param-missingReadValue"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a>?</span> <span class="parameter-name">missingReadValue</span>, </span></li>
 <li><span class="parameter" id="param-registerFile"><span class="type-annotation"><a href="../../rohd_hcl/RegisterFileModelConfiguration-class.html">RegisterFileModelConfiguration</a>?</span> <span class="parameter-name">registerFile</span>, </span></li>
+<li><span class="parameter" id="param-dynamicResetValues"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>&gt;</span></span> <span class="parameter-name">dynamicResetValues</span> = <span class="default-value">const []</span>, </span></li>
+<li><span class="parameter" id="param-addressWidth"><span>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use addrWidth instead.&#39;)</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">addressWidth</span>, </span></li>
 </ol>})
     </section>
     
 <section class="desc markdown">
   <p>Creates frozen memory geometry.</p>
+<p><code>addressWidth</code> is the deprecated former name of <code>addrWidth</code>.</p>
 </section>
 
 
@@ -73,25 +84,67 @@
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">MemoryModelDescription({
-  required this.addressWidth,
   required this.dataWidth,
   required this.readLatency,
   required this.asyncReset,
   required List&lt;bool&gt; writeMasked,
   required List&lt;bool&gt; readMasked,
+  int? addrWidth,
+  this.resetPolicy = MemoryModelResetPolicy.clear,
+  this.invalidWritePolicy =
+      MemoryStorageInvalidWritePolicy.setAffectedBitsToX,
+  this.readBeforeWrites = false,
+  this.synchronousEntryCount,
+  List&lt;bool&gt;? readValid,
+  List&lt;List&lt;MemoryModelEnumConstraint&gt;&gt;? writeEnums,
+  List&lt;List&lt;MemoryModelEnumConstraint&gt;&gt;? readEnums,
+  this.missingReadValue,
   this.registerFile,
-})  : writeMasked = List.unmodifiable(writeMasked),
-      readMasked = List.unmodifiable(readMasked) {
-  if (addressWidth &lt; 1 ||
+  List&lt;bool&gt; dynamicResetValues = const [],
+  @Deprecated(&#39;Use addrWidth instead.&#39;) int? addressWidth,
+})  : addrWidth = resolveAddrWidth(addrWidth, addressWidth),
+      writeMasked = List.unmodifiable(writeMasked),
+      readMasked = List.unmodifiable(readMasked),
+      readValid = List.unmodifiable(
+          readValid ?? List&lt;bool&gt;.filled(readMasked.length, false)),
+      writeEnums = List.unmodifiable((writeEnums ??
+              List.generate(
+                  writeMasked.length, (_) =&gt; &lt;MemoryModelEnumConstraint&gt;[]))
+          .map(List&lt;MemoryModelEnumConstraint&gt;.unmodifiable)),
+      readEnums = List.unmodifiable((readEnums ??
+              List.generate(
+                  readMasked.length, (_) =&gt; &lt;MemoryModelEnumConstraint&gt;[]))
+          .map(List&lt;MemoryModelEnumConstraint&gt;.unmodifiable)),
+      dynamicResetValues = List.unmodifiable(dynamicResetValues) {
+  if (this.addrWidth &lt; 1 ||
       dataWidth &lt; 1 ||
       readLatency &lt; 0 ||
+      (readBeforeWrites &amp;&amp; (readLatency == 0 || registerFile != null)) ||
+      (synchronousEntryCount != null &amp;&amp;
+          (synchronousEntryCount! &lt; 1 ||
+              BigInt.from(synchronousEntryCount!) &gt;
+                  (BigInt.one &lt;&lt; this.addrWidth) ||
+              readLatency &lt; 1 ||
+              asyncReset ||
+              registerFile != null ||
+              this.readValid.contains(false))) ||
+      this.readValid.length != readMasked.length ||
+      this.writeEnums.length != writeMasked.length ||
+      this.readEnums.length != readMasked.length ||
+      (missingReadValue != null &amp;&amp; missingReadValue!.width != dataWidth) ||
+      [...this.writeEnums, ...this.readEnums].any((constraints) =&gt;
+          constraints.any((item) =&gt; item.offset + item.width &gt; dataWidth)) ||
       (writeMasked.isEmpty &amp;&amp; readMasked.isEmpty) ||
       ([...writeMasked, ...readMasked].contains(true) &amp;&amp;
           dataWidth % 8 != 0) ||
+      (dynamicResetValues.isNotEmpty &amp;&amp;
+          (registerFile == null ||
+              dynamicResetValues.length != registerFile!.entryCount)) ||
       (registerFile != null &amp;&amp;
           (readLatency != 0 ||
               asyncReset ||
               readMasked.contains(true) ||
+              this.readValid.contains(true) ||
               registerFile!.resetValues
                   .any((value) =&gt; value.width != dataWidth)))) {
     throw ArgumentError(&#39;Invalid memory model geometry.&#39;);

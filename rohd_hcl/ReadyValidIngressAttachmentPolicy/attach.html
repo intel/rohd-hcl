@@ -80,7 +80,7 @@
   required LogicType payload,
 }) {
   _validatePayload(upstream.data, payload);
-  accept &lt;= upstream.valid &amp; canAccept;
+  accept &lt;= (coreGatesAccept ? upstream.valid : upstream.valid &amp; canAccept);
   payload &lt;= upstream.data;
   upstream.ready &lt;= canAccept;
   return ReadyValidIngressAttachmentBinding(accept: accept, payload: payload);

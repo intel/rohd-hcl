@@ -91,12 +91,68 @@
   Compatibility response with a flat packed key.
 </dd>
 
+          <dt id="AssociativeInvalidateLookupPort">
+  <span class="name "><a href="../rohd_hcl/AssociativeInvalidateLookupPort-class.html">AssociativeInvalidateLookupPort</a></span> 
+
+</dt>
+<dd>
+  A combinational key lookup with synchronous invalidate-by-key.
+</dd>
+
+          <dt id="AssociativeInvalidateMemory">
+  <span class="name "><a href="../rohd_hcl/AssociativeInvalidateMemory-class.html">AssociativeInvalidateMemory</a></span> 
+
+</dt>
+<dd>
+  Parallel, zero-cycle associative lookup with invalidate-by-key.
+</dd>
+
+          <dt id="AssociativeInvalidateMemoryModelDescription">
+  <span class="name "><a href="../rohd_hcl/AssociativeInvalidateMemoryModelDescription-class.html">AssociativeInvalidateMemoryModelDescription</a></span> 
+
+</dt>
+<dd>
+  Frozen port geometry of a model-backed <code>AssociativeInvalidateMemory</code>.
+</dd>
+
+          <dt id="AssociativeInvalidationRequest">
+  <span class="name "><a href="../rohd_hcl/AssociativeInvalidationRequest-class.html">AssociativeInvalidationRequest</a></span> 
+
+</dt>
+<dd>
+  A request to invalidate selected associative-memory entries.
+</dd>
+
+          <dt id="AssociativeInvalidator">
+  <span class="name "><a href="../rohd_hcl/AssociativeInvalidator-class.html">AssociativeInvalidator</a></span> 
+
+</dt>
+<dd>
+  Converts an entry mask into ordered indexed invalidations.
+</dd>
+
           <dt id="AssociativeLookupPortInterface">
   <span class="name "><a href="../rohd_hcl/AssociativeLookupPortInterface-class.html">AssociativeLookupPortInterface</a></span> 
 
 </dt>
 <dd>
   A combinational associative-memory lookup port.
+</dd>
+
+          <dt id="AssociativeLookupRequest">
+  <span class="name "><a href="../rohd_hcl/AssociativeLookupRequest-class.html">AssociativeLookupRequest</a><span class="signature">&lt;<wbr><span class="type-parameter">KeyType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A scheduled associative lookup request.
+</dd>
+
+          <dt id="AssociativeLookupResponse">
+  <span class="name "><a href="../rohd_hcl/AssociativeLookupResponse-class.html">AssociativeLookupResponse</a></span> 
+
+</dt>
+<dd>
+  A scheduled associative lookup response.
 </dd>
 
           <dt id="AssociativeMatcher">
@@ -116,7 +172,7 @@
 </dd>
 
           <dt id="AssociativeMemory">
-  <span class="name "><a href="../rohd_hcl/AssociativeMemory-class.html">AssociativeMemory</a></span> 
+  <span class="name "><a href="../rohd_hcl/AssociativeMemory-class.html">AssociativeMemory</a><span class="signature">&lt;<wbr><span class="type-parameter">KeyType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
 </dt>
 <dd>
@@ -163,6 +219,55 @@
   An immutable requested associative-memory shape and behavior.
 </dd>
 
+          <dt id="AssociativeModel">
+  <span class="name "><a href="../rohd_hcl/AssociativeModel-class.html">AssociativeModel</a></span> 
+
+</dt>
+<dd>
+  Clock-stepped software model for indexed CAM updates and associative lookup.
+</dd>
+
+          <dt id="AssociativeModelDescription">
+  <span class="name "><a href="../rohd_hcl/AssociativeModelDescription-class.html">AssociativeModelDescription</a></span> 
+
+</dt>
+<dd>
+  Portable port geometry for a clock-stepped associative software model.
+</dd>
+
+          <dt id="AssociativeModelExecutionImage">
+  <span class="name "><a href="../rohd_hcl/AssociativeModelExecutionImage-class.html">AssociativeModelExecutionImage</a></span> 
+
+</dt>
+<dd>
+  Detached execution state, including in-flight updates and lookups.
+</dd>
+
+          <dt id="AssociativeModelLookup">
+  <span class="name "><a href="../rohd_hcl/AssociativeModelLookup-class.html">AssociativeModelLookup</a></span> 
+
+</dt>
+<dd>
+  A sampled lookup. A null lookup means its port is disabled.
+</dd>
+
+          <dt id="AssociativeModelState">
+  <span class="name "><a href="../rohd_hcl/AssociativeModelState-class.html">AssociativeModelState</a></span> 
+
+</dt>
+<dd>
+  Detached raw associative state. Entries omitted during load are unchanged,
+or reset when <code>replace</code> is requested.
+</dd>
+
+          <dt id="AssociativeModelUpdate">
+  <span class="name "><a href="../rohd_hcl/AssociativeModelUpdate-class.html">AssociativeModelUpdate</a></span> 
+
+</dt>
+<dd>
+  A sampled update. A null update means its port is disabled.
+</dd>
+
           <dt id="AssociativeMultiIndexedSideReadProvider">
   <span class="name "><a href="../rohd_hcl/AssociativeMultiIndexedSideReadProvider-class.html">AssociativeMultiIndexedSideReadProvider</a></span> 
 
@@ -179,61 +284,20 @@
   Common shape shared by associative update and lookup ports.
 </dd>
 
-          <dt id="AssociativeSoftwareDescription">
-  <span class="name "><a href="../rohd_hcl/AssociativeSoftwareDescription-class.html">AssociativeSoftwareDescription</a></span> 
-
-</dt>
-<dd>
-  Portable port geometry for a clock-stepped associative software model.
-</dd>
-
-          <dt id="AssociativeSoftwareExecutionImage">
-  <span class="name "><a href="../rohd_hcl/AssociativeSoftwareExecutionImage-class.html">AssociativeSoftwareExecutionImage</a></span> 
-
-</dt>
-<dd>
-  Detached execution state, including in-flight updates and lookups.
-</dd>
-
-          <dt id="AssociativeSoftwareLookup">
-  <span class="name "><a href="../rohd_hcl/AssociativeSoftwareLookup-class.html">AssociativeSoftwareLookup</a></span> 
-
-</dt>
-<dd>
-  A sampled lookup. A null lookup means its port is disabled.
-</dd>
-
-          <dt id="AssociativeSoftwareModel">
-  <span class="name "><a href="../rohd_hcl/AssociativeSoftwareModel-class.html">AssociativeSoftwareModel</a></span> 
-
-</dt>
-<dd>
-  Clock-stepped software model for indexed CAM updates and associative lookup.
-</dd>
-
-          <dt id="AssociativeSoftwareState">
-  <span class="name "><a href="../rohd_hcl/AssociativeSoftwareState-class.html">AssociativeSoftwareState</a></span> 
-
-</dt>
-<dd>
-  Detached raw associative state. Entries omitted during load are unchanged,
-or reset when <code>replace</code> is requested.
-</dd>
-
-          <dt id="AssociativeSoftwareUpdate">
-  <span class="name "><a href="../rohd_hcl/AssociativeSoftwareUpdate-class.html">AssociativeSoftwareUpdate</a></span> 
-
-</dt>
-<dd>
-  A sampled update. A null update means its port is disabled.
-</dd>
-
           <dt id="AssociativeUpdatePortInterface">
   <span class="name "><a href="../rohd_hcl/AssociativeUpdatePortInterface-class.html">AssociativeUpdatePortInterface</a></span> 
 
 </dt>
 <dd>
   A port that updates one indexed associative-memory entry.
+</dd>
+
+          <dt id="AssociativeUpdateRequest">
+  <span class="name "><a href="../rohd_hcl/AssociativeUpdateRequest-class.html">AssociativeUpdateRequest</a><span class="signature">&lt;<wbr><span class="type-parameter">KeyType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A scheduled indexed associative-memory update.
 </dd>
 
           <dt id="AssociativeValidityMaskProvider">
@@ -244,132 +308,44 @@ or reset when <code>replace</code> is requested.
   Optional combinational access to all stored validity bits.
 </dd>
 
-          <dt id="BehavioralCache">
-  <span class="name "><a href="../rohd_hcl/BehavioralCache-class.html">BehavioralCache</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">M extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">C extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">R extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+          <dt id="BankAddressMapper">
+  <span class="name "><a href="../rohd_hcl/BankAddressMapper-class.html">BankAddressMapper</a></span> 
 
 </dt>
 <dd>
-  Simulation-only transactional cache with concurrent outstanding requests.
+  Splits a flat address into a bank index and a bank-local row.
 </dd>
 
-          <dt id="BehavioralCacheBackingStore">
-  <span class="name "><a href="../rohd_hcl/BehavioralCacheBackingStore-class.html">BehavioralCacheBackingStore</a></span> 
+          <dt id="BankedMemoryCoordinate">
+  <span class="name "><a href="../rohd_hcl/BankedMemoryCoordinate-class.html">BankedMemoryCoordinate</a></span> 
 
 </dt>
 <dd>
-  Sparse, persistent backing storage for <a href="../rohd_hcl/BehavioralCache-class.html">BehavioralCache</a>.
+  One bank-local coordinate in a <a href="../rohd_hcl/BankedMemoryLayout-class.html">BankedMemoryLayout</a>.
 </dd>
 
-          <dt id="BehavioralCacheBackingStoreImage">
-  <span class="name "><a href="../rohd_hcl/BehavioralCacheBackingStoreImage-class.html">BehavioralCacheBackingStoreImage</a></span> 
+          <dt id="BankedMemoryLayout">
+  <span class="name "><a href="../rohd_hcl/BankedMemoryLayout-class.html">BankedMemoryLayout</a></span> 
 
 </dt>
 <dd>
-  Detached sparse backing-store state, including opaque line metadata.
+  Compile-time geometry for a flat address space partitioned into banks.
 </dd>
 
-          <dt id="BehavioralCacheImage">
-  <span class="name "><a href="../rohd_hcl/BehavioralCacheImage-class.html">BehavioralCacheImage</a></span> 
+          <dt id="BankedSynchronousMemory">
+  <span class="name "><a href="../rohd_hcl/BankedSynchronousMemory-class.html">BankedSynchronousMemory</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
 </dt>
 <dd>
-  Detached full behavioral-cache state, including in-flight transactions.
-</dd>
-
-          <dt id="BehavioralCacheReplacement">
-  <span class="name "><a href="../rohd_hcl/BehavioralCacheReplacement-class.html">BehavioralCacheReplacement</a></span> 
-
-</dt>
-<dd>
-  Software replacement state used by a <a href="../rohd_hcl/BehavioralCache-class.html">BehavioralCache</a>.
-</dd>
-
-          <dt id="BehavioralCacheRoundRobin">
-  <span class="name "><a href="../rohd_hcl/BehavioralCacheRoundRobin-class.html">BehavioralCacheRoundRobin</a></span> 
-
-</dt>
-<dd>
-  Round-robin replacement which prefers invalid ways.
-</dd>
-
-          <dt id="BehavioralFixedPriorityCacheScheduler">
-  <span class="name "><a href="../rohd_hcl/BehavioralFixedPriorityCacheScheduler-class.html">BehavioralFixedPriorityCacheScheduler</a></span> 
-
-</dt>
-<dd>
-  Software equivalent of the fixed-priority cache scheduler.
-</dd>
-
-          <dt id="BehavioralModel">
-  <span class="name "><a href="../rohd_hcl/BehavioralModel-class.html">BehavioralModel</a></span> 
-
-</dt>
-<dd>
-  A portable behavioral implementation, not a synthesized RTL graph.
-</dd>
-
-          <dt id="BehavioralModelDescription">
-  <span class="name "><a href="../rohd_hcl/BehavioralModelDescription-class.html">BehavioralModelDescription</a></span> 
-
-</dt>
-<dd>
-  Simulator-independent elaborated metadata for a behavioral component.
+  A flat synchronous memory composed from independently addressed banks.
 </dd>
 
           <dt id="BehavioralModelProvider">
-  <span class="name "><a href="../rohd_hcl/BehavioralModelProvider-class.html">BehavioralModelProvider</a></span> 
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/BehavioralModelProvider-class.html">BehavioralModelProvider</a></span> 
 
 </dt>
 <dd>
-  Optional capability for modules with a portable behavioral implementation.
-</dd>
-
-          <dt id="BehavioralParallelAssociativeDescription">
-  <span class="name "><a href="../rohd_hcl/BehavioralParallelAssociativeDescription-class.html">BehavioralParallelAssociativeDescription</a></span> 
-
-</dt>
-<dd>
-  Frozen port geometry for a parallel associative behavioral model.
-</dd>
-
-          <dt id="BehavioralParallelAssociativeMemory">
-  <span class="name "><a href="../rohd_hcl/BehavioralParallelAssociativeMemory-class.html">BehavioralParallelAssociativeMemory</a></span> 
-
-</dt>
-<dd>
-  Software equivalent of the combinational-lookup parallel-flop memory.
-</dd>
-
-          <dt id="BehavioralReplacementDescription">
-  <span class="name "><a href="../rohd_hcl/BehavioralReplacementDescription-class.html">BehavioralReplacementDescription</a></span> 
-
-</dt>
-<dd>
-  Immutable configuration for a portable replacement policy.
-</dd>
-
-          <dt id="BehavioralReplacementImage">
-  <span class="name "><a href="../rohd_hcl/BehavioralReplacementImage-class.html">BehavioralReplacementImage</a></span> 
-
-</dt>
-<dd>
-  Detached state for a behavioral replacement policy.
-</dd>
-
-          <dt id="BehavioralReplacementPolicy">
-  <span class="name "><a href="../rohd_hcl/BehavioralReplacementPolicy-class.html">BehavioralReplacementPolicy</a></span> 
-
-</dt>
-<dd>
-  Software replacement policy using the same ports as <a href="../rohd_hcl/ReplacementPolicy-class.html">ReplacementPolicy</a>.
-</dd>
-
-          <dt id="BehavioralSystemCHierarchy">
-  <span class="name "><a href="../rohd_hcl/BehavioralSystemCHierarchy-class.html">BehavioralSystemCHierarchy</a></span> 
-
-</dt>
-<dd>
-  Generated SystemC source and the actual class name of its top module.
+  Legacy provider contract, retained for existing implementations.
 </dd>
 
           <dt id="ByteMaskedWriteRequest">
@@ -388,6 +364,22 @@ or reset when <code>replace</code> is requested.
   A blocking cache with caller-managed fills and evictions.
 </dd>
 
+          <dt id="CacheBackingLine">
+  <span class="name "><a href="../rohd_hcl/CacheBackingLine-class.html">CacheBackingLine</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">M extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A backing-store block: data and its opaque line metadata.
+</dd>
+
+          <dt id="CacheBackingPorts">
+  <span class="name "><a href="../rohd_hcl/CacheBackingPorts-class.html">CacheBackingPorts</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">M extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Ports from a cache to a block-addressed backing store.
+</dd>
+
           <dt id="CacheFillPort">
   <span class="name "><a href="../rohd_hcl/CacheFillPort-class.html">CacheFillPort</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
@@ -402,6 +394,54 @@ or reset when <code>replace</code> is requested.
 </dt>
 <dd>
   One caller-owned cache lookup interface.
+</dd>
+
+          <dt id="CacheModel">
+  <span class="name "><a href="../rohd_hcl/CacheModel-class.html">CacheModel</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">M extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">C extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">R extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Simulation-only transactional cache.
+</dd>
+
+          <dt id="CacheModelBackingStore">
+  <span class="name "><a href="../rohd_hcl/CacheModelBackingStore-class.html">CacheModelBackingStore</a></span> 
+
+</dt>
+<dd>
+  Sparse, persistent backing storage for <a href="../rohd_hcl/CacheModel-class.html">CacheModel</a>.
+</dd>
+
+          <dt id="CacheModelBackingStoreImage">
+  <span class="name "><a href="../rohd_hcl/CacheModelBackingStoreImage-class.html">CacheModelBackingStoreImage</a></span> 
+
+</dt>
+<dd>
+  Detached sparse backing-store state, including opaque line metadata.
+</dd>
+
+          <dt id="CacheModelImage">
+  <span class="name "><a href="../rohd_hcl/CacheModelImage-class.html">CacheModelImage</a></span> 
+
+</dt>
+<dd>
+  Detached full behavioral-cache state, including in-flight transactions.
+</dd>
+
+          <dt id="CacheModelReplacement">
+  <span class="name "><a href="../rohd_hcl/CacheModelReplacement-class.html">CacheModelReplacement</a></span> 
+
+</dt>
+<dd>
+  Software replacement state used by a <a href="../rohd_hcl/CacheModel-class.html">CacheModel</a>.
+</dd>
+
+          <dt id="CacheModelRoundRobin">
+  <span class="name "><a href="../rohd_hcl/CacheModelRoundRobin-class.html">CacheModelRoundRobin</a></span> 
+
+</dt>
+<dd>
+  Round-robin replacement which prefers invalid ways.
 </dd>
 
           <dt id="CacheProtocolAdapter">
@@ -420,20 +460,20 @@ or reset when <code>replace</code> is requested.
   Factory for the replacement policy used independently in each cache set.
 </dd>
 
-          <dt id="CacheSchedulerDescription">
-  <span class="name "><a href="../rohd_hcl/CacheSchedulerDescription-class.html">CacheSchedulerDescription</a></span> 
-
-</dt>
-<dd>
-  Portable geometry of a fixed-priority cache scheduler.
-</dd>
-
           <dt id="CacheScheduleRequest">
   <span class="name "><a href="../rohd_hcl/CacheScheduleRequest-class.html">CacheScheduleRequest</a></span> 
 
 </dt>
 <dd>
   One candidate for an atomic grant from a cache scheduler.
+</dd>
+
+          <dt id="CacheSchedulerModelDescription">
+  <span class="name "><a href="../rohd_hcl/CacheSchedulerModelDescription-class.html">CacheSchedulerModelDescription</a></span> 
+
+</dt>
+<dd>
+  Portable geometry of a fixed-priority cache scheduler.
 </dd>
 
           <dt id="CacheSchedulerPorts">
@@ -508,6 +548,70 @@ or reset when <code>replace</code> is requested.
   A content-addressable memory (CAM) preserving tag type <code>T</code>.
 </dd>
 
+          <dt id="CaseAssociativeMemory">
+  <span class="name "><a href="../rohd_hcl/CaseAssociativeMemory-class.html">CaseAssociativeMemory</a></span> 
+
+</dt>
+<dd>
+  Indexed updates and exact-case associative lookups compatible with <code>Cam</code>.
+</dd>
+
+          <dt id="CaseAssociativeMemoryModelDescription">
+  <span class="name "><a href="../rohd_hcl/CaseAssociativeMemoryModelDescription-class.html">CaseAssociativeMemoryModelDescription</a></span> 
+
+</dt>
+<dd>
+  Frozen port geometry of a model-backed <code>CaseAssociativeMemory</code>.
+</dd>
+
+          <dt id="CircularWindowPayloadMemory">
+  <span class="name "><a href="../rohd_hcl/CircularWindowPayloadMemory-class.html">CircularWindowPayloadMemory</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Banked payload storage addressed by a wrapping circular-window index.
+</dd>
+
+          <dt id="ComponentModel">
+  <span class="name "><a href="../rohd_hcl/ComponentModel-class.html">ComponentModel</a></span> 
+
+</dt>
+<dd>
+  A portable behavioral implementation, not a synthesized RTL graph.
+</dd>
+
+          <dt id="ComponentModelDescription">
+  <span class="name "><a href="../rohd_hcl/ComponentModelDescription-class.html">ComponentModelDescription</a></span> 
+
+</dt>
+<dd>
+  Simulator-independent elaborated metadata for a behavioral component.
+</dd>
+
+          <dt id="ComponentModelProvider">
+  <span class="name "><a href="../rohd_hcl/ComponentModelProvider-class.html">ComponentModelProvider</a></span> 
+
+</dt>
+<dd>
+  Optional capability for modules with a portable behavioral implementation.
+</dd>
+
+          <dt id="ComponentModelVerilog">
+  <span class="name "><a href="../rohd_hcl/ComponentModelVerilog-class.html">ComponentModelVerilog</a></span> 
+
+</dt>
+<dd>
+  Optional standalone SystemVerilog simulation model.
+</dd>
+
+          <dt id="ComponentModelVerilogProvider">
+  <span class="name "><a href="../rohd_hcl/ComponentModelVerilogProvider-class.html">ComponentModelVerilogProvider</a></span> 
+
+</dt>
+<dd>
+  Optional provider for a Verilog model independent of SystemC support.
+</dd>
+
           <dt id="Csr">
   <span class="name "><a href="../rohd_hcl/Csr-class.html">Csr</a></span> 
 
@@ -532,6 +636,14 @@ or reset when <code>replace</code> is requested.
   <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a> representation of a block of registers.
 </dd>
 
+          <dt id="CsrBlockBinding">
+  <span class="name "><a href="../rohd_hcl/CsrBlockBinding-class.html">CsrBlockBinding</a></span> 
+
+</dt>
+<dd>
+  A CSR block and its implementation-independent backdoor access.
+</dd>
+
           <dt id="CsrBlockConfig">
   <span class="name "><a href="../rohd_hcl/CsrBlockConfig-class.html">CsrBlockConfig</a></span> 
 
@@ -540,12 +652,28 @@ or reset when <code>replace</code> is requested.
   Definition for a coherent block of registers.
 </dd>
 
+          <dt id="CsrBlockModel">
+  <span class="name "><a href="../rohd_hcl/CsrBlockModel-class.html">CsrBlockModel</a></span> 
+
+</dt>
+<dd>
+  Simulation-only CSR block with indexed software storage and live backdoors.
+</dd>
+
           <dt id="CsrConfig">
   <span class="name "><a href="../rohd_hcl/CsrConfig-class.html">CsrConfig</a></span> 
 
 </dt>
 <dd>
   Configuration for an architectural register.
+</dd>
+
+          <dt id="CsrContainer">
+  <span class="name "><a href="../rohd_hcl/CsrContainer-class.html">CsrContainer</a></span> 
+
+</dt>
+<dd>
+  A base class for things that a bunch of CSRs inside.
 </dd>
 
           <dt id="CsrFieldConfig">
@@ -561,7 +689,7 @@ or reset when <code>replace</code> is requested.
 
 </dt>
 <dd>
-  Elaboration policy for a CSR top.
+  Elaboration policy for a CSR top or block binding.
 </dd>
 
           <dt id="CsrImplementationScope">
@@ -569,7 +697,7 @@ or reset when <code>replace</code> is requested.
 
 </dt>
 <dd>
-  Scoped construction policy, including indirectly constructed CSR tops.
+  Scoped construction policy for CSR tops and block bindings.
 </dd>
 
           <dt id="CsrInstanceConfig">
@@ -580,12 +708,28 @@ or reset when <code>replace</code> is requested.
   Configuration for a register instance.
 </dd>
 
+          <dt id="CsrModel">
+  <span class="name "><a href="../rohd_hcl/CsrModel-class.html">CsrModel</a></span> 
+
+</dt>
+<dd>
+  Software-held state for a CSR top or block.
+</dd>
+
           <dt id="CsrModelDescription">
   <span class="name "><a href="../rohd_hcl/CsrModelDescription-class.html">CsrModelDescription</a></span> 
 
 </dt>
 <dd>
-  Portable whole-top CSR metadata shared by ROHD and SystemC execution.
+  Portable CSR metadata shared by ROHD and SystemC execution.
+</dd>
+
+          <dt id="CsrModelExecutionImage">
+  <span class="name "><a href="../rohd_hcl/CsrModelExecutionImage-class.html">CsrModelExecutionImage</a></span> 
+
+</dt>
+<dd>
+  Detached CSR execution state, including sampled inputs and pending edges.
 </dd>
 
           <dt id="CsrModelHardwarePorts">
@@ -602,22 +746,6 @@ or reset when <code>replace</code> is requested.
 </dt>
 <dd>
   Frozen configuration of one register, with no runtime signals or callbacks.
-</dd>
-
-          <dt id="CsrSoftwareExecutionImage">
-  <span class="name "><a href="../rohd_hcl/CsrSoftwareExecutionImage-class.html">CsrSoftwareExecutionImage</a></span> 
-
-</dt>
-<dd>
-  Detached CSR execution state, including sampled inputs and pending edges.
-</dd>
-
-          <dt id="CsrSoftwareModel">
-  <span class="name "><a href="../rohd_hcl/CsrSoftwareModel-class.html">CsrSoftwareModel</a></span> 
-
-</dt>
-<dd>
-  Software-held state for an entire CSR top.
 </dd>
 
           <dt id="CsrTop">
@@ -644,12 +772,108 @@ or reset when <code>replace</code> is requested.
   An interface to a simple memory that only needs enable, address, and data.
 </dd>
 
+          <dt id="ExternalAssociativeMemory">
+  <span class="name "><a href="../rohd_hcl/ExternalAssociativeMemory-class.html">ExternalAssociativeMemory</a></span> 
+
+</dt>
+<dd>
+  An external associative-memory macro with explicit timing parameters.
+</dd>
+
+          <dt id="ExternalMultiPortSynchronousMemory">
+  <span class="name "><a href="../rohd_hcl/ExternalMultiPortSynchronousMemory-class.html">ExternalMultiPortSynchronousMemory</a></span> 
+
+</dt>
+<dd>
+  A generalized synchronous memory implemented by an external macro.
+</dd>
+
+          <dt id="ExternalRegisterFile">
+  <span class="name "><a href="../rohd_hcl/ExternalRegisterFile-class.html">ExternalRegisterFile</a></span> 
+
+</dt>
+<dd>
+  A combinational-read register file implemented outside generated RTL.
+</dd>
+
+          <dt id="ExternalSynchronousRam">
+  <span class="name "><a href="../rohd_hcl/ExternalSynchronousRam-class.html">ExternalSynchronousRam</a></span> 
+
+</dt>
+<dd>
+  A parameterized 1R1W synchronous RAM implemented outside generated RTL.
+</dd>
+
+          <dt id="ExternalTrueDualPortSynchronousMemory">
+  <span class="name "><a href="../rohd_hcl/ExternalTrueDualPortSynchronousMemory-class.html">ExternalTrueDualPortSynchronousMemory</a></span> 
+
+</dt>
+<dd>
+  A true dual-port synchronous memory implemented by an external macro.
+</dd>
+
           <dt id="FixedPriorityCacheScheduler">
   <span class="name "><a href="../rohd_hcl/FixedPriorityCacheScheduler-class.html">FixedPriorityCacheScheduler</a></span> 
 
 </dt>
 <dd>
   Greedily grants feasible requests in ascending port order.
+</dd>
+
+          <dt id="FixedPriorityCacheSchedulerModel">
+  <span class="name "><a href="../rohd_hcl/FixedPriorityCacheSchedulerModel-class.html">FixedPriorityCacheSchedulerModel</a></span> 
+
+</dt>
+<dd>
+  Software equivalent of the fixed-priority cache scheduler.
+</dd>
+
+          <dt id="FreeIndexQueue">
+  <span class="name "><a href="../rohd_hcl/FreeIndexQueue-class.html">FreeIndexQueue</a></span> 
+
+</dt>
+<dd>
+  Protocol-neutral FIFO-policy free-index allocator core.
+</dd>
+
+          <dt id="HeadMetadataCache">
+  <span class="name "><a href="../rohd_hcl/HeadMetadataCache-class.html">HeadMetadataCache</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Flop-backed per-entry metadata for single-cycle arbitration decisions.
+</dd>
+
+          <dt id="HeadMetadataEntry">
+  <span class="name "><a href="../rohd_hcl/HeadMetadataEntry-class.html">HeadMetadataEntry</a></span> 
+
+</dt>
+<dd>
+  Per-entry queue-head metadata used for single-cycle arbitration.
+</dd>
+
+          <dt id="IndexAllocator">
+  <span class="name "><a href="../rohd_hcl/IndexAllocator-class.html">IndexAllocator</a></span> 
+
+</dt>
+<dd>
+  Protocol-neutral action contract of a free-index allocator core.
+</dd>
+
+          <dt id="IndexAllocatorOwnershipImage">
+  <span class="name "><a href="../rohd_hcl/IndexAllocatorOwnershipImage-class.html">IndexAllocatorOwnershipImage</a></span> 
+
+</dt>
+<dd>
+  Logical ownership state of a bounded index allocator.
+</dd>
+
+          <dt id="IndexedMemoryWriteBypass">
+  <span class="name "><a href="../rohd_hcl/IndexedMemoryWriteBypass-class.html">IndexedMemoryWriteBypass</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Selects a pending write that bypasses an indexed-memory read.
 </dd>
 
           <dt id="InferredSram">
@@ -674,6 +898,47 @@ or reset when <code>replace</code> is requested.
 </dt>
 <dd>
   A detached SRAM execution image, including the registered read output.
+</dd>
+
+          <dt id="InvalidatingAssociativeCache">
+  <span class="name "><a href="../rohd_hcl/InvalidatingAssociativeCache-class.html">InvalidatingAssociativeCache</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A fully associative cache with one lookup, one fill, invalidation by key,
+and silent replacement.
+</dd>
+
+          <dt id="KvCacheBlockBinding">
+  <span class="name "><a href="../rohd_hcl/KvCacheBlockBinding-class.html">KvCacheBlockBinding</a></span> 
+
+</dt>
+<dd>
+  Indexed binding update for one logical KV-cache block.
+</dd>
+
+          <dt id="KvCacheBlockLookup">
+  <span class="name "><a href="../rohd_hcl/KvCacheBlockLookup-class.html">KvCacheBlockLookup</a></span> 
+
+</dt>
+<dd>
+  Logical KV-cache block lookup request.
+</dd>
+
+          <dt id="KvCacheBlockLookupResult">
+  <span class="name "><a href="../rohd_hcl/KvCacheBlockLookupResult-class.html">KvCacheBlockLookupResult</a></span> 
+
+</dt>
+<dd>
+  Physical KV-cache block binding returned by a lookup.
+</dd>
+
+          <dt id="KvCacheBlockTable">
+  <span class="name "><a href="../rohd_hcl/KvCacheBlockTable-class.html">KvCacheBlockTable</a></span> 
+
+</dt>
+<dd>
+  Protocol-neutral paged KV-cache logical-to-physical block table.
 </dd>
 
           <dt id="MaskedDataPortInterface">
@@ -706,6 +971,62 @@ or reset when <code>replace</code> is requested.
 </dt>
 <dd>
   A capability-checked factory for typed, fixed-timing memory arrays.
+</dd>
+
+          <dt id="MemoryBankAdmission">
+  <span class="name "><a href="../rohd_hcl/MemoryBankAdmission-class.html">MemoryBankAdmission</a></span> 
+
+</dt>
+<dd>
+  Produces one-cycle admission grants for requests targeting banked memory.
+</dd>
+
+          <dt id="MemoryBindingIdentity">
+  <span class="name "><a href="../rohd_hcl/MemoryBindingIdentity-class.html">MemoryBindingIdentity</a></span> 
+
+</dt>
+<dd>
+  Physical technology and banking identity for a logical memory binding.
+</dd>
+
+          <dt id="MemoryConfiguration">
+  <span class="name "><a href="../rohd_hcl/MemoryConfiguration-class.html">MemoryConfiguration</a></span> 
+
+</dt>
+<dd>
+  Selects a memory backing without changing the logical component.
+</dd>
+
+          <dt id="MemoryConfigurationScope">
+  <span class="name "><a href="../rohd_hcl/MemoryConfigurationScope-class.html">MemoryConfigurationScope</a></span> 
+
+</dt>
+<dd>
+  Provides a scoped default <a href="../rohd_hcl/MemoryConfiguration-class.html">MemoryConfiguration</a> during elaboration.
+</dd>
+
+          <dt id="MemoryFrontBuffer">
+  <span class="name "><a href="../rohd_hcl/MemoryFrontBuffer-class.html">MemoryFrontBuffer</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Converts raw memory responses into an irrevocable elastic output stream.
+</dd>
+
+          <dt id="MemoryIndexAllocator">
+  <span class="name "><a href="../rohd_hcl/MemoryIndexAllocator-class.html">MemoryIndexAllocator</a></span> 
+
+</dt>
+<dd>
+  Protocol-neutral linked-free-list index allocator core.
+</dd>
+
+          <dt id="MemoryPortArbiter">
+  <span class="name "><a href="../rohd_hcl/MemoryPortArbiter-class.html">MemoryPortArbiter</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Protocol-neutral action core shared by <a href="../rohd_hcl/ReadyValidMemoryPortArbiter-class.html">ReadyValidMemoryPortArbiter</a>.
 </dd>
 
           <dt id="MemoryPortGeometry">
@@ -748,6 +1069,22 @@ or reset when <code>replace</code> is requested.
   Lossless four-state values for images and generated behavioral metadata.
 </dd>
 
+          <dt id="MemoryWriteRequest">
+  <span class="name "><a href="../rohd_hcl/MemoryWriteRequest-class.html">MemoryWriteRequest</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  One logical write request to <a href="../rohd_hcl/ReadyValidMemoryPortArbiter-class.html">ReadyValidMemoryPortArbiter</a>.
+</dd>
+
+          <dt id="ModelSystemCHierarchy">
+  <span class="name "><a href="../rohd_hcl/ModelSystemCHierarchy-class.html">ModelSystemCHierarchy</a></span> 
+
+</dt>
+<dd>
+  Generated SystemC source and the actual class name of its top module.
+</dd>
+
           <dt id="MultiPortCache">
   <span class="name "><a href="../rohd_hcl/MultiPortCache-class.html">MultiPortCache</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
@@ -756,12 +1093,150 @@ or reset when <code>replace</code> is requested.
   A multi-port cache with independently buffered eviction responses.
 </dd>
 
-          <dt id="ParallelAssociativeMemory">
-  <span class="name "><a href="../rohd_hcl/ParallelAssociativeMemory-class.html">ParallelAssociativeMemory</a></span> 
+          <dt id="MultiPortSynchronousMemory">
+  <span class="name "><a href="../rohd_hcl/MultiPortSynchronousMemory-class.html">MultiPortSynchronousMemory</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
 </dt>
 <dd>
-  A synthesizable associative memory using parallel flop storage and matching.
+  Portable register-backed memory with independently connected read and write
+ports.
+</dd>
+
+          <dt id="MultiPortSynchronousMemoryBinding">
+  <span class="name "><a href="../rohd_hcl/MultiPortSynchronousMemoryBinding-class.html">MultiPortSynchronousMemoryBinding</a></span> 
+
+</dt>
+<dd>
+  A resolved generalized multi-port memory binding.
+</dd>
+
+          <dt id="MultiPortSynchronousMemoryFunctor">
+  <span class="name "><a href="../rohd_hcl/MultiPortSynchronousMemoryFunctor-class.html">MultiPortSynchronousMemoryFunctor</a></span> 
+
+</dt>
+<dd>
+  Capability-aware generalized multi-port memory implementation.
+</dd>
+
+          <dt id="OutstandingRequestLimiter">
+  <span class="name "><a href="../rohd_hcl/OutstandingRequestLimiter-class.html">OutstandingRequestLimiter</a></span> 
+
+</dt>
+<dd>
+  Limits requests whose responses cannot be backpressured.
+</dd>
+
+          <dt id="ParallelAssociativeMemory">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/ParallelAssociativeMemory-class.html">ParallelAssociativeMemory</a></span> 
+
+</dt>
+<dd>
+  Compatibility parallel-flop associative memory with packed key storage.
+</dd>
+
+          <dt id="ParallelAssociativeMemoryImplementation">
+  <span class="name "><a href="../memories/ParallelAssociativeMemoryImplementation-class.html">ParallelAssociativeMemoryImplementation</a><span class="signature">&lt;<wbr><span class="type-parameter">KeyType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Parallel-flop associative memory shared by the compatibility
+<code>ParallelAssociativeMemory</code> and its generic same-named entry point.
+</dd>
+
+          <dt id="ParallelAssociativeMemoryModel">
+  <span class="name "><a href="../rohd_hcl/ParallelAssociativeMemoryModel-class.html">ParallelAssociativeMemoryModel</a></span> 
+
+</dt>
+<dd>
+  Software equivalent of the combinational-lookup parallel-flop memory.
+</dd>
+
+          <dt id="ParallelAssociativeMemoryModelDescription">
+  <span class="name "><a href="../rohd_hcl/ParallelAssociativeMemoryModelDescription-class.html">ParallelAssociativeMemoryModelDescription</a></span> 
+
+</dt>
+<dd>
+  Frozen port geometry for a parallel associative behavioral model.
+</dd>
+
+          <dt id="ReadResponseBuffer">
+  <span class="name "><a href="../rohd_hcl/ReadResponseBuffer-class.html">ReadResponseBuffer</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Converts an unbackpressured memory response into an irrevocable stream.
+</dd>
+
+          <dt id="ReadResponseTracker">
+  <span class="name "><a href="../rohd_hcl/ReadResponseTracker-class.html">ReadResponseTracker</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Associates issued read metadata with ordered raw-memory responses.
+</dd>
+
+          <dt id="ReadyValidAssociativeInvalidator">
+  <span class="name "><a href="../rohd_hcl/ReadyValidAssociativeInvalidator-class.html">ReadyValidAssociativeInvalidator</a></span> 
+
+</dt>
+<dd>
+  A ready/valid shell around <a href="../rohd_hcl/AssociativeInvalidator-class.html">AssociativeInvalidator</a>.
+</dd>
+
+          <dt id="ReadyValidAssociativeMemory">
+  <span class="name "><a href="../rohd_hcl/ReadyValidAssociativeMemory-class.html">ReadyValidAssociativeMemory</a></span> 
+
+</dt>
+<dd>
+  Base API for an ordered ready/valid associative memory.
+</dd>
+
+          <dt id="ReadyValidFreeIndexQueue">
+  <span class="name "><a href="../rohd_hcl/ReadyValidFreeIndexQueue-class.html">ReadyValidFreeIndexQueue</a></span> 
+
+</dt>
+<dd>
+  Allocates free indices in FIFO reuse order from a synchronous-memory ring.
+</dd>
+
+          <dt id="ReadyValidIndexAllocator">
+  <span class="name "><a href="../rohd_hcl/ReadyValidIndexAllocator-class.html">ReadyValidIndexAllocator</a></span> 
+
+</dt>
+<dd>
+  Common contract implemented by ready/valid free-index allocators.
+</dd>
+
+          <dt id="ReadyValidKvCacheBlockTable">
+  <span class="name "><a href="../rohd_hcl/ReadyValidKvCacheBlockTable-class.html">ReadyValidKvCacheBlockTable</a></span> 
+
+</dt>
+<dd>
+  Ready/valid shell around <a href="../rohd_hcl/KvCacheBlockTable-class.html">KvCacheBlockTable</a>.
+</dd>
+
+          <dt id="ReadyValidMemoryIndexAllocator">
+  <span class="name "><a href="../rohd_hcl/ReadyValidMemoryIndexAllocator-class.html">ReadyValidMemoryIndexAllocator</a></span> 
+
+</dt>
+<dd>
+  Allocates free indices from a synchronous-memory-backed linked free list.
+</dd>
+
+          <dt id="ReadyValidMemoryPortArbiter">
+  <span class="name "><a href="../rohd_hcl/ReadyValidMemoryPortArbiter-class.html">ReadyValidMemoryPortArbiter</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Shares one synchronous 1R1W memory port among ready/valid clients.
+</dd>
+
+          <dt id="ReadyValidSramScanAssociativeMemory">
+  <span class="name "><a href="../rohd_hcl/ReadyValidSramScanAssociativeMemory-class.html">ReadyValidSramScanAssociativeMemory</a></span> 
+
+</dt>
+<dd>
+  A ready/valid shell around <a href="../rohd_hcl/SramScanAssociativeMemory-class.html">SramScanAssociativeMemory</a>.
 </dd>
 
           <dt id="RegisterFile">
@@ -770,6 +1245,38 @@ or reset when <code>replace</code> is requested.
 </dt>
 <dd>
   A flop-based <a href="../rohd_hcl/Memory-class.html">Memory</a>.
+</dd>
+
+          <dt id="RegisterFileBinding">
+  <span class="name "><a href="../rohd_hcl/RegisterFileBinding-class.html">RegisterFileBinding</a></span> 
+
+</dt>
+<dd>
+  A register-file module paired with its validated request and capabilities.
+</dd>
+
+          <dt id="RegisterFileCapabilities">
+  <span class="name "><a href="../rohd_hcl/RegisterFileCapabilities-class.html">RegisterFileCapabilities</a></span> 
+
+</dt>
+<dd>
+  Static capabilities of a combinational register-file implementation.
+</dd>
+
+          <dt id="RegisterFileFunctor">
+  <span class="name "><a href="../rohd_hcl/RegisterFileFunctor-class.html">RegisterFileFunctor</a></span> 
+
+</dt>
+<dd>
+  Capability-checked constructor for combinational register-file storage.
+</dd>
+
+          <dt id="RegisterFileRequest">
+  <span class="name "><a href="../rohd_hcl/RegisterFileRequest-class.html">RegisterFileRequest</a></span> 
+
+</dt>
+<dd>
+  Requested topology and behavior for one register-file instance.
 </dd>
 
           <dt id="ReplacementAccessInterface">
@@ -804,6 +1311,30 @@ or reset when <code>replace</code> is requested.
   Common interface for independently selectable replacement policies.
 </dd>
 
+          <dt id="ReplacementPolicyModel">
+  <span class="name "><a href="../rohd_hcl/ReplacementPolicyModel-class.html">ReplacementPolicyModel</a></span> 
+
+</dt>
+<dd>
+  Software replacement policy using the same ports as <a href="../rohd_hcl/ReplacementPolicy-class.html">ReplacementPolicy</a>.
+</dd>
+
+          <dt id="ReplacementPolicyModelDescription">
+  <span class="name "><a href="../rohd_hcl/ReplacementPolicyModelDescription-class.html">ReplacementPolicyModelDescription</a></span> 
+
+</dt>
+<dd>
+  Immutable configuration for a portable replacement policy.
+</dd>
+
+          <dt id="ReplacementPolicyModelImage">
+  <span class="name "><a href="../rohd_hcl/ReplacementPolicyModelImage-class.html">ReplacementPolicyModelImage</a></span> 
+
+</dt>
+<dd>
+  Detached state for a behavioral replacement policy.
+</dd>
+
           <dt id="ReplacementReservations">
   <span class="name "><a href="../rohd_hcl/ReplacementReservations-class.html">ReplacementReservations</a></span> 
 
@@ -820,12 +1351,76 @@ or reset when <code>replace</code> is requested.
   Chooses eligible entries cyclically, advancing after each allocation.
 </dd>
 
+          <dt id="ScheduledAssociativeMemoryContract">
+  <span class="name "><a href="../rohd_hcl/ScheduledAssociativeMemoryContract-class.html">ScheduledAssociativeMemoryContract</a></span> 
+
+</dt>
+<dd>
+  Throughput and behavior of a scheduled associative-memory implementation.
+</dd>
+
           <dt id="SerializedCache">
   <span class="name "><a href="../rohd_hcl/SerializedCache-class.html">SerializedCache</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">M extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">C extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">R extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
 </dt>
 <dd>
   A serialized transactional cache using a fixed-latency data array.
+</dd>
+
+          <dt id="SetAssociativeCacheLayout">
+  <span class="name "><a href="../rohd_hcl/SetAssociativeCacheLayout-class.html">SetAssociativeCacheLayout</a></span> 
+
+</dt>
+<dd>
+  Immutable geometry and address mapping for set-associative storage.
+</dd>
+
+          <dt id="SetAssociativeCacheLookup">
+  <span class="name "><a href="../rohd_hcl/SetAssociativeCacheLookup-class.html">SetAssociativeCacheLookup</a></span> 
+
+</dt>
+<dd>
+  A tag lookup within one set of a <a href="../rohd_hcl/SetAssociativeCacheLayout-class.html">SetAssociativeCacheLayout</a>.
+</dd>
+
+          <dt id="SetAssociativeCacheLookupResult">
+  <span class="name "><a href="../rohd_hcl/SetAssociativeCacheLookupResult-class.html">SetAssociativeCacheLookupResult</a><span class="signature">&lt;<wbr><span class="type-parameter">DataType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  The result of a <a href="../rohd_hcl/SetAssociativeCacheLookup-class.html">SetAssociativeCacheLookup</a>.
+</dd>
+
+          <dt id="SetAssociativeCacheSidecarImage">
+  <span class="name "><a href="../rohd_hcl/SetAssociativeCacheSidecarImage-class.html">SetAssociativeCacheSidecarImage</a><span class="signature">&lt;<wbr><span class="type-parameter">DataType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A logical image of set-associative tags, payloads, and validity sidecars.
+</dd>
+
+          <dt id="SetAssociativeCacheSidecars">
+  <span class="name "><a href="../rohd_hcl/SetAssociativeCacheSidecars-class.html">SetAssociativeCacheSidecars</a><span class="signature">&lt;<wbr><span class="type-parameter">DataType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Set-associative tag/data/valid sidecar storage.
+</dd>
+
+          <dt id="SetAssociativeCacheSlot">
+  <span class="name "><a href="../rohd_hcl/SetAssociativeCacheSlot-class.html">SetAssociativeCacheSlot</a></span> 
+
+</dt>
+<dd>
+  One <code>[set, way]</code> slot of a <a href="../rohd_hcl/SetAssociativeCacheLayout-class.html">SetAssociativeCacheLayout</a>.
+</dd>
+
+          <dt id="SetAssociativeCacheUpdate">
+  <span class="name "><a href="../rohd_hcl/SetAssociativeCacheUpdate-class.html">SetAssociativeCacheUpdate</a><span class="signature">&lt;<wbr><span class="type-parameter">DataType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A write of one <code>[set, way]</code> slot's tag, payload, and validity.
 </dd>
 
           <dt id="ShiftRegister">
@@ -837,8 +1432,16 @@ or reset when <code>replace</code> is requested.
 reset, preserving the payload type <code>T</code> at every stage.
 </dd>
 
-          <dt id="SnapshotableBehavioralCacheReplacement">
-  <span class="name "><a href="../rohd_hcl/SnapshotableBehavioralCacheReplacement-class.html">SnapshotableBehavioralCacheReplacement</a></span> 
+          <dt id="SlidingWindow">
+  <span class="name "><a href="../rohd_hcl/SlidingWindow-class.html">SlidingWindow</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A newest-to-oldest contiguous window of the current and delayed samples.
+</dd>
+
+          <dt id="SnapshotableCacheModelReplacement">
+  <span class="name "><a href="../rohd_hcl/SnapshotableCacheModelReplacement-class.html">SnapshotableCacheModelReplacement</a></span> 
 
 </dt>
 <dd>
@@ -851,6 +1454,14 @@ reset, preserving the payload type <code>T</code> at every stage.
 </dt>
 <dd>
   Adapts snapshot and restore callbacks to the software transaction contract.
+</dd>
+
+          <dt id="SramScanAssociativeMemory">
+  <span class="name "><a href="../rohd_hcl/SramScanAssociativeMemory-class.html">SramScanAssociativeMemory</a><span class="signature">&lt;<wbr><span class="type-parameter">KeyType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Protocol-neutral deterministic full-scan associative memory.
 </dd>
 
           <dt id="StateTransactionCapabilities">
@@ -949,6 +1560,14 @@ reset, preserving the payload type <code>T</code> at every stage.
   One correlated snapshot or restore request.
 </dd>
 
+          <dt id="StructExpressionProbe">
+  <span class="name "><a href="../rohd_hcl/StructExpressionProbe-class.html">StructExpressionProbe</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicStructure-class.html">LogicStructure</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Evaluates a hardware expression of a structure against a stored value.
+</dd>
+
           <dt id="SynchronousAssociativeLookupPortInterface">
   <span class="name "><a href="../rohd_hcl/SynchronousAssociativeLookupPortInterface-class.html">SynchronousAssociativeLookupPortInterface</a></span> 
 
@@ -958,11 +1577,123 @@ reset, preserving the payload type <code>T</code> at every stage.
 </dd>
 
           <dt id="SynchronousAssociativeMemory">
-  <span class="name "><a href="../rohd_hcl/SynchronousAssociativeMemory-class.html">SynchronousAssociativeMemory</a></span> 
+  <span class="name "><a href="../rohd_hcl/SynchronousAssociativeMemory-class.html">SynchronousAssociativeMemory</a><span class="signature">&lt;<wbr><span class="type-parameter">KeyType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
 </dt>
 <dd>
   A raw associative memory with positive fixed lookup latency.
+</dd>
+
+          <dt id="SynchronousAssociativeMemoryModel">
+  <span class="name "><a href="../rohd_hcl/SynchronousAssociativeMemoryModel-class.html">SynchronousAssociativeMemoryModel</a><span class="signature">&lt;<wbr><span class="type-parameter">KeyType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A simulation-only, positive-latency associative memory.
+</dd>
+
+          <dt id="SynchronousMemory">
+  <span class="name "><a href="../rohd_hcl/SynchronousMemory-class.html">SynchronousMemory</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A <a href="../rohd_hcl/Memory-class.html">Memory</a> with explicit valid signals on all read responses.
+</dd>
+
+          <dt id="SynchronousMemoryBankConflictResolver">
+  <span class="name "><a href="../rohd_hcl/SynchronousMemoryBankConflictResolver-class.html">SynchronousMemoryBankConflictResolver</a></span> 
+
+</dt>
+<dd>
+  Resolves one cycle of banked requests according to a declared policy.
+</dd>
+
+          <dt id="SynchronousMemoryBankedRequestPlan">
+  <span class="name "><a href="../rohd_hcl/SynchronousMemoryBankedRequestPlan-class.html">SynchronousMemoryBankedRequestPlan</a></span> 
+
+</dt>
+<dd>
+  A validated one-cycle routing and admission plan for a banked memory.
+</dd>
+
+          <dt id="SynchronousMemoryBankTopology">
+  <span class="name "><a href="../rohd_hcl/SynchronousMemoryBankTopology-class.html">SynchronousMemoryBankTopology</a></span> 
+
+</dt>
+<dd>
+  Resolves flat addresses into physical bank and row coordinates.
+</dd>
+
+          <dt id="SynchronousMemoryBinding">
+  <span class="name "><a href="../rohd_hcl/SynchronousMemoryBinding-class.html">SynchronousMemoryBinding</a></span> 
+
+</dt>
+<dd>
+  A resolved implementation that can be instantiated on matching ports.
+</dd>
+
+          <dt id="SynchronousMemoryCapabilities">
+  <span class="name "><a href="../rohd_hcl/SynchronousMemoryCapabilities-class.html">SynchronousMemoryCapabilities</a></span> 
+
+</dt>
+<dd>
+  Static capabilities advertised by a synchronous-memory implementation.
+</dd>
+
+          <dt id="SynchronousMemoryContract">
+  <span class="name "><a href="../rohd_hcl/SynchronousMemoryContract-class.html">SynchronousMemoryContract</a></span> 
+
+</dt>
+<dd>
+  Timing and behavior actually selected for one memory binding.
+</dd>
+
+          <dt id="SynchronousMemoryFunctor">
+  <span class="name "><a href="../rohd_hcl/SynchronousMemoryFunctor-class.html">SynchronousMemoryFunctor</a></span> 
+
+</dt>
+<dd>
+  A callable backing-store implementation for a synchronous memory.
+</dd>
+
+          <dt id="SynchronousMemoryRequest">
+  <span class="name "><a href="../rohd_hcl/SynchronousMemoryRequest-class.html">SynchronousMemoryRequest</a></span> 
+
+</dt>
+<dd>
+  An immutable requested synchronous-memory shape and timing contract.
+</dd>
+
+          <dt id="SynchronousParallelAssociativeMemory">
+  <span class="name "><a href="../rohd_hcl/SynchronousParallelAssociativeMemory-class.html">SynchronousParallelAssociativeMemory</a><span class="signature">&lt;<wbr><span class="type-parameter">KeyType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A fixed-latency associative memory backed by parallel flop storage.
+</dd>
+
+          <dt id="SynchronousReadDataPortInterface">
+  <span class="name "><a href="../rohd_hcl/SynchronousReadDataPortInterface-class.html">SynchronousReadDataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A read port whose data is accompanied by an explicit response-valid bit.
+</dd>
+
+          <dt id="SynchronousReadOnlyMemory">
+  <span class="name "><a href="../rohd_hcl/SynchronousReadOnlyMemory-class.html">SynchronousReadOnlyMemory</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A synchronous, read-only word memory.
+</dd>
+
+          <dt id="SynchronousRegisterFile">
+  <span class="name "><a href="../rohd_hcl/SynchronousRegisterFile-class.html">SynchronousRegisterFile</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A synthesizable flop-backed synchronous memory.
 </dd>
 
           <dt id="SystemCModelOptions">
@@ -982,12 +1713,60 @@ reset, preserving the payload type <code>T</code> at every stage.
 for tags and returns the index of the matching tag if found.
 </dd>
 
+          <dt id="TagRelease">
+  <span class="name "><a href="../rohd_hcl/TagRelease-class.html">TagRelease</a></span> 
+
+</dt>
+<dd>
+  Releases ownership of a live <a href="../rohd_hcl/TagRelease/tag.html">tag</a>.
+</dd>
+
+          <dt id="TappedDelayLine">
+  <span class="name "><a href="../rohd_hcl/TappedDelayLine-class.html">TappedDelayLine</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A shift-register delay line exposing selected sample delays.
+</dd>
+
+          <dt id="TreePseudoLru">
+  <span class="name "><a href="../rohd_hcl/TreePseudoLru-class.html">TreePseudoLru</a></span> 
+
+</dt>
+<dd>
+  Tree pseudo-LRU replacement over integer state and masks.
+</dd>
+
           <dt id="TreePseudoLruReplacement">
   <span class="name "><a href="../rohd_hcl/TreePseudoLruReplacement-class.html">TreePseudoLruReplacement</a></span> 
 
 </dt>
 <dd>
   A binary-tree pseudo-LRU policy for a power-of-two number of entries.
+</dd>
+
+          <dt id="TrueDualPortMemoryFunctor">
+  <span class="name "><a href="../rohd_hcl/TrueDualPortMemoryFunctor-class.html">TrueDualPortMemoryFunctor</a></span> 
+
+</dt>
+<dd>
+  A late-bound external true dual-port memory implementation.
+</dd>
+
+          <dt id="TrueDualPortMemoryPort">
+  <span class="name "><a href="../rohd_hcl/TrueDualPortMemoryPort-class.html">TrueDualPortMemoryPort</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A port that can independently issue reads and writes.
+</dd>
+
+          <dt id="TrueDualPortSynchronousMemory">
+  <span class="name "><a href="../rohd_hcl/TrueDualPortSynchronousMemory-class.html">TrueDualPortSynchronousMemory</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Portable flop-backed true dual-port synchronous memory.
 </dd>
 
           <dt id="TypedAssociativeIndexedSideReadResponse">
@@ -1100,20 +1879,12 @@ for tags and returns the index of the matching tag if found.
   Resolution of simultaneous updates targeting the same entry index.
 </dd>
 
-          <dt id="BehavioralCacheOperation">
-  <span class="name "><a href="../rohd_hcl/BehavioralCacheOperation.html">BehavioralCacheOperation</a></span> 
+          <dt id="CacheBackingOperation">
+  <span class="name "><a href="../rohd_hcl/CacheBackingOperation.html">CacheBackingOperation</a></span> 
 
 </dt>
 <dd>
-  Additional operations implemented by <a href="../rohd_hcl/BehavioralCache-class.html">BehavioralCache</a>.
-</dd>
-
-          <dt id="BehavioralReplacementKind">
-  <span class="name "><a href="../rohd_hcl/BehavioralReplacementKind.html">BehavioralReplacementKind</a></span> 
-
-</dt>
-<dd>
-  Built-in replacement algorithms available in the software policy.
+  Extension operations of a cache with a backing store.
 </dd>
 
           <dt id="CacheDataStorage">
@@ -1130,6 +1901,22 @@ for tags and returns the index of the matching tag if found.
 </dt>
 <dd>
   Arbitration for independently buffered eviction responses.
+</dd>
+
+          <dt id="CacheExecutionImageFormat">
+  <span class="name "><a href="../rohd_hcl/CacheExecutionImageFormat.html">CacheExecutionImageFormat</a></span> 
+
+</dt>
+<dd>
+  Portable whole-cache image representations.
+</dd>
+
+          <dt id="CacheModelTiming">
+  <span class="name "><a href="../rohd_hcl/CacheModelTiming.html">CacheModelTiming</a></span> 
+
+</dt>
+<dd>
+  Timing of a <a href="../rohd_hcl/CacheModel-class.html">CacheModel</a>.
 </dd>
 
           <dt id="CacheReadDuringFill">
@@ -1217,7 +2004,7 @@ for tags and returns the index of the matching tag if found.
 
 </dt>
 <dd>
-  Implementation of a CSR top, independent of its architectural register map.
+  Implementation of a CSR container, independent of its register map.
 </dd>
 
           <dt id="DataPortGroup">
@@ -1226,6 +2013,14 @@ for tags and returns the index of the matching tag if found.
 </dt>
 <dd>
   A grouping for interface signals of <a href="../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a>s.
+</dd>
+
+          <dt id="MemoryArbitrationPolicy">
+  <span class="name "><a href="../rohd_hcl/MemoryArbitrationPolicy.html">MemoryArbitrationPolicy</a></span> 
+
+</dt>
+<dd>
+  Scheduling policy for <a href="../rohd_hcl/ReadyValidMemoryPortArbiter-class.html">ReadyValidMemoryPortArbiter</a>.
 </dd>
 
           <dt id="MemoryArrayImplementation">
@@ -1250,6 +2045,62 @@ for tags and returns the index of the matching tag if found.
 </dt>
 <dd>
   Resolution of writes to the same entry and overlapping bits.
+</dd>
+
+          <dt id="MemoryBacking">
+  <span class="name "><a href="../rohd_hcl/MemoryBacking.html">MemoryBacking</a></span> 
+
+</dt>
+<dd>
+  Logical storage implementation selected for a memory component.
+</dd>
+
+          <dt id="MemoryBankingPolicy">
+  <span class="name "><a href="../rohd_hcl/MemoryBankingPolicy.html">MemoryBankingPolicy</a></span> 
+
+</dt>
+<dd>
+  Policy mapping a flat entry index into a memory bank and bank-local row.
+</dd>
+
+          <dt id="ProtectedPartialWritePolicy">
+  <span class="name "><a href="../rohd_hcl/ProtectedPartialWritePolicy.html">ProtectedPartialWritePolicy</a></span> 
+
+</dt>
+<dd>
+  Policy for applying a partial write to protected memory.
+</dd>
+
+          <dt id="RegisterFileReadUnderWrite">
+  <span class="name "><a href="../rohd_hcl/RegisterFileReadUnderWrite.html">RegisterFileReadUnderWrite</a></span> 
+
+</dt>
+<dd>
+  Behavior for a combinational read colliding with an enabled write.
+</dd>
+
+          <dt id="RegisterFileWriteConflictResolution">
+  <span class="name "><a href="../rohd_hcl/RegisterFileWriteConflictResolution.html">RegisterFileWriteConflictResolution</a></span> 
+
+</dt>
+<dd>
+  Resolution of simultaneous writes to the same register-file entry.
+</dd>
+
+          <dt id="ReplacementPolicyModelKind">
+  <span class="name "><a href="../rohd_hcl/ReplacementPolicyModelKind.html">ReplacementPolicyModelKind</a></span> 
+
+</dt>
+<dd>
+  Built-in replacement algorithms available in the software policy.
+</dd>
+
+          <dt id="ScheduledAssociativeUpdateAdmission">
+  <span class="name "><a href="../rohd_hcl/ScheduledAssociativeUpdateAdmission.html">ScheduledAssociativeUpdateAdmission</a></span> 
+
+</dt>
+<dd>
+  Admission policy for updates to a scheduled associative memory.
 </dd>
 
           <dt id="StateTransactionChunkOperation">
@@ -1292,6 +2143,46 @@ for tags and returns the index of the matching tag if found.
   Transport used to execute a state snapshot or restore transaction.
 </dd>
 
+          <dt id="SynchronousMemoryBankConflictPolicy">
+  <span class="name "><a href="../rohd_hcl/SynchronousMemoryBankConflictPolicy.html">SynchronousMemoryBankConflictPolicy</a></span> 
+
+</dt>
+<dd>
+  Resolution required when concurrent ports target one physical bank.
+</dd>
+
+          <dt id="SynchronousMemoryBankMapping">
+  <span class="name "><a href="../rohd_hcl/SynchronousMemoryBankMapping.html">SynchronousMemoryBankMapping</a></span> 
+
+</dt>
+<dd>
+  Address mapping used to select a physical memory bank.
+</dd>
+
+          <dt id="SynchronousMemoryImplementationKind">
+  <span class="name "><a href="../rohd_hcl/SynchronousMemoryImplementationKind.html">SynchronousMemoryImplementationKind</a></span> 
+
+</dt>
+<dd>
+  How a synchronous-memory implementation participates in generated RTL.
+</dd>
+
+          <dt id="SynchronousMemoryResetBehavior">
+  <span class="name "><a href="../rohd_hcl/SynchronousMemoryResetBehavior.html">SynchronousMemoryResetBehavior</a></span> 
+
+</dt>
+<dd>
+  Reset behavior provided or required by synchronous memory storage.
+</dd>
+
+          <dt id="SynchronousRamReadUnderWrite">
+  <span class="name "><a href="../rohd_hcl/SynchronousRamReadUnderWrite.html">SynchronousRamReadUnderWrite</a></span> 
+
+</dt>
+<dd>
+  Behavior requested for a read and write of the same address on one edge.
+</dd>
+
           <dt id="SystemCModelPortType">
   <span class="name "><a href="../rohd_hcl/SystemCModelPortType.html">SystemCModelPortType</a></span> 
 
@@ -1306,6 +2197,22 @@ for tags and returns the index of the matching tag if found.
 </dt>
 <dd>
   Explicit treatment of unknown outputs at a two-state boundary.
+</dd>
+
+          <dt id="TrueDualPortMemoryGroup">
+  <span class="name "><a href="../rohd_hcl/TrueDualPortMemoryGroup.html">TrueDualPortMemoryGroup</a></span> 
+
+</dt>
+<dd>
+  Signal groups on a true dual-port memory port.
+</dd>
+
+          <dt id="TrueDualPortWriteConflictPolicy">
+  <span class="name "><a href="../rohd_hcl/TrueDualPortWriteConflictPolicy.html">TrueDualPortWriteConflictPolicy</a></span> 
+
+</dt>
+<dd>
+  Policy for two writes accepted on the same address in one cycle.
 </dd>
 
       </dl>
@@ -1348,6 +2255,46 @@ reset capabilities.
   Behavioral SystemC export for whole-top software CSRs.
 </dd>
 
+          <dt id="CsrModelVerilog">
+  <span class="name "><a href="../rohd_hcl/CsrModelVerilog.html">CsrModelVerilog</a></span>
+  on <a href="../rohd_hcl/CsrModelDescription-class.html">CsrModelDescription</a>
+  
+
+</dt>
+<dd>
+  Behavioral SystemVerilog export for CSR model descriptions.
+</dd>
+
+          <dt id="LogicValueKnownBool">
+  <span class="name "><a href="../rohd_hcl/LogicValueKnownBool.html">LogicValueKnownBool</a></span>
+  on <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a>
+  
+
+</dt>
+<dd>
+  Interprets a one-bit <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a> as a three-valued boolean.
+</dd>
+
+          <dt id="SynchronousRamReadUnderWriteParameter">
+  <span class="name "><a href="../rohd_hcl/SynchronousRamReadUnderWriteParameter.html">SynchronousRamReadUnderWriteParameter</a></span>
+  on <a href="../rohd_hcl/SynchronousRamReadUnderWrite.html">SynchronousRamReadUnderWrite</a>
+  
+
+</dt>
+<dd>
+  SystemVerilog parameter spelling for <a href="../rohd_hcl/SynchronousRamReadUnderWrite.html">SynchronousRamReadUnderWrite</a>.
+</dd>
+
+          <dt id="ThreeValuedBool">
+  <span class="name "><a href="../rohd_hcl/ThreeValuedBool.html">ThreeValuedBool</a></span>
+  on <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a>?
+  
+
+</dt>
+<dd>
+  Three-valued logic where <code>null</code> represents an unknown value.
+</dd>
+
       </dl>
     </section>
 
@@ -1355,13 +2302,49 @@ reset capabilities.
       <h2>Constants</h2>
       <dl class="properties">
           <dt id="behavioralParallelAssociativeMemoryFunctor" class="constant">
-    <span class="name "><a href="../rohd_hcl/behavioralParallelAssociativeMemoryFunctor-constant.html">behavioralParallelAssociativeMemoryFunctor</a></span>
+    <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/behavioralParallelAssociativeMemoryFunctor-constant.html">behavioralParallelAssociativeMemoryFunctor</a></span>
   <span class="signature">&#8594; const <a href="../rohd_hcl/AssociativeMemoryFunctor-class.html">AssociativeMemoryFunctor</a></span>
   
 
 </dt>
 <dd>
-  Simulation-only parallel associative storage for cache tag factories.
+  Legacy name for <a href="../rohd_hcl/parallelAssociativeMemoryModelFunctor-constant.html">parallelAssociativeMemoryModelFunctor</a>.
+  
+
+</dd>
+
+          <dt id="flopRegisterFileFunctor" class="constant">
+    <span class="name "><a href="../rohd_hcl/flopRegisterFileFunctor-constant.html">flopRegisterFileFunctor</a></span>
+  <span class="signature">&#8594; const <a href="../rohd_hcl/RegisterFileFunctor-class.html">RegisterFileFunctor</a></span>
+  
+
+</dt>
+<dd>
+  Standard direct-flop register-file implementation.
+  
+
+</dd>
+
+          <dt id="multiPortSynchronousMemoryFunctor" class="constant">
+    <span class="name "><a href="../rohd_hcl/multiPortSynchronousMemoryFunctor-constant.html">multiPortSynchronousMemoryFunctor</a></span>
+  <span class="signature">&#8594; const <a href="../rohd_hcl/MultiPortSynchronousMemoryFunctor-class.html">MultiPortSynchronousMemoryFunctor</a></span>
+  
+
+</dt>
+<dd>
+  Capability declaration for the portable generalized multi-port backing.
+  
+
+</dd>
+
+          <dt id="multiPortSynchronousMemoryModelFunctor" class="constant">
+    <span class="name "><a href="../rohd_hcl/multiPortSynchronousMemoryModelFunctor-constant.html">multiPortSynchronousMemoryModelFunctor</a></span>
+  <span class="signature">&#8594; const <a href="../rohd_hcl/MultiPortSynchronousMemoryFunctor-class.html">MultiPortSynchronousMemoryFunctor</a></span>
+  
+
+</dt>
+<dd>
+  Generalized multi-port memory with simulation-only sparse word storage.
   
 
 </dd>
@@ -1378,6 +2361,67 @@ reset capabilities.
 
 </dd>
 
+          <dt id="parallelAssociativeMemoryModelFunctor" class="constant">
+    <span class="name "><a href="../rohd_hcl/parallelAssociativeMemoryModelFunctor-constant.html">parallelAssociativeMemoryModelFunctor</a></span>
+  <span class="signature">&#8594; const <a href="../rohd_hcl/AssociativeMemoryFunctor-class.html">AssociativeMemoryFunctor</a></span>
+  
+
+</dt>
+<dd>
+  Simulation-only parallel associative storage for cache tag factories.
+  
+
+</dd>
+
+          <dt id="synchronousAssociativeMemoryModelFunctor" class="constant">
+    <span class="name "><a href="../rohd_hcl/synchronousAssociativeMemoryModelFunctor-constant.html">synchronousAssociativeMemoryModelFunctor</a></span>
+  <span class="signature">&#8594; const <a href="../rohd_hcl/AssociativeMemoryFunctor-class.html">AssociativeMemoryFunctor</a></span>
+  
+
+</dt>
+<dd>
+  Simulation-only, positive-latency associative storage over the generic
+software model, with SystemC and Verilog exports.
+  
+
+</dd>
+
+          <dt id="synchronousParallelAssociativeMemoryFunctor" class="constant">
+    <span class="name "><a href="../rohd_hcl/synchronousParallelAssociativeMemoryFunctor-constant.html">synchronousParallelAssociativeMemoryFunctor</a></span>
+  <span class="signature">&#8594; const <a href="../rohd_hcl/AssociativeMemoryFunctor-class.html">AssociativeMemoryFunctor</a></span>
+  
+
+</dt>
+<dd>
+  Synthesizable fixed-latency parallel-flop associative-memory functor.
+  
+
+</dd>
+
+          <dt id="synchronousRegisterFileFunctor" class="constant">
+    <span class="name "><a href="../rohd_hcl/synchronousRegisterFileFunctor-constant.html">synchronousRegisterFileFunctor</a></span>
+  <span class="signature">&#8594; const <a href="../rohd_hcl/SynchronousMemoryFunctor-class.html">SynchronousMemoryFunctor</a></span>
+  
+
+</dt>
+<dd>
+  Flop-backed backing-store functor.
+  
+
+</dd>
+
+          <dt id="trueDualPortMemoryModelFunctor" class="constant">
+    <span class="name "><a href="../rohd_hcl/trueDualPortMemoryModelFunctor-constant.html">trueDualPortMemoryModelFunctor</a></span>
+  <span class="signature">&#8594; const <a href="../rohd_hcl/TrueDualPortMemoryFunctor-class.html">TrueDualPortMemoryFunctor</a></span>
+  
+
+</dt>
+<dd>
+  True dual-port memory with simulation-only sparse word storage.
+  
+
+</dd>
+
       </dl>
     </section>
 
@@ -1386,14 +2430,40 @@ reset capabilities.
       <h2>Functions</h2>
       <dl class="callables">
           <dt id="behavioralRegisterFileArray" class="callable">
-  <span class="name"><a href="../rohd_hcl/behavioralRegisterFileArray.html">behavioralRegisterFileArray</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span><span class="signature">(<wbr>)
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/behavioralRegisterFileArray.html">behavioralRegisterFileArray</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span><span class="signature">(<wbr>)
     <span class="returntype parameter">&#8594; <a href="../rohd_hcl/MemoryArrayFunctor-class.html">MemoryArrayFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
   </span>
   
 
 </dt>
 <dd>
-  Creates the behavioral equivalent of <a href="../rohd_hcl/registerFileArray.html">registerFileArray</a>.
+  Former name of <a href="../rohd_hcl/registerFileModelArray.html">registerFileModelArray</a>.
+  
+
+</dd>
+
+          <dt id="componentModelOf" class="callable">
+  <span class="name"><a href="../rohd_hcl/componentModelOf.html">componentModelOf</a></span><span class="signature">(<wbr><span class="parameter" id="componentModelOf-param-candidate"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">candidate</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/ComponentModel-class.html">ComponentModel</a>?</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Finds a portable model from either the current or legacy provider contract.
+  
+
+</dd>
+
+          <dt id="configuredRegisterFile" class="callable">
+  <span class="name"><a href="../rohd_hcl/configuredRegisterFile.html">configuredRegisterFile</a></span><span class="signature">(<wbr><span class="parameter" id="configuredRegisterFile-param-clk"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="configuredRegisterFile-param-reset"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="configuredRegisterFile-param-writePorts"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">writePorts</span>, </span><span class="parameter" id="configuredRegisterFile-param-readPorts"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">readPorts</span>, {</span><span class="parameter" id="configuredRegisterFile-param-entryCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">entryCount</span>, </span><span class="parameter" id="configuredRegisterFile-param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="configuredRegisterFile-param-memoryConfiguration"><span class="type-annotation"><a href="../rohd_hcl/MemoryConfiguration-class.html">MemoryConfiguration</a>?</span> <span class="parameter-name">memoryConfiguration</span>, </span><span class="parameter" id="configuredRegisterFile-param-implementation"><span class="type-annotation"><a href="../rohd_hcl/RegisterFileFunctor-class.html">RegisterFileFunctor</a>?</span> <span class="parameter-name">implementation</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/Memory-class.html">Memory</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Builds a combinational-read register file using the resolved storage.
   
 
 </dd>
@@ -1411,8 +2481,125 @@ reset capabilities.
 
 </dd>
 
+          <dt id="externalAssociativeMemoryFunctor" class="callable">
+  <span class="name"><a href="../rohd_hcl/externalAssociativeMemoryFunctor.html">externalAssociativeMemoryFunctor</a></span><span class="signature">(<wbr>{<span class="parameter" id="externalAssociativeMemoryFunctor-param-definitionName"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">definitionName</span>, </span><span class="parameter" id="externalAssociativeMemoryFunctor-param-capabilities"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryCapabilities-class.html">AssociativeMemoryCapabilities</a></span> <span class="parameter-name">capabilities</span>, </span><span class="parameter" id="externalAssociativeMemoryFunctor-param-identity"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">identity</span>, </span><span class="parameter" id="externalAssociativeMemoryFunctor-param-parameters"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span>?</span> <span class="parameter-name">parameters</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/AssociativeMemoryFunctor-class.html">AssociativeMemoryFunctor</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates a capability-aware external associative-memory binding.
+  
+
+</dd>
+
+          <dt id="externalMultiPortMemoryFunctor" class="callable">
+  <span class="name"><a href="../rohd_hcl/externalMultiPortMemoryFunctor.html">externalMultiPortMemoryFunctor</a></span><span class="signature">(<wbr>{<span class="parameter" id="externalMultiPortMemoryFunctor-param-definitionName"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">definitionName</span>, </span><span class="parameter" id="externalMultiPortMemoryFunctor-param-capabilities"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/SynchronousMemoryCapabilities-class.html">SynchronousMemoryCapabilities</a></span> <span class="parameter-name">capabilities</span>, </span><span class="parameter" id="externalMultiPortMemoryFunctor-param-identity"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">identity</span>, </span><span class="parameter" id="externalMultiPortMemoryFunctor-param-parameters"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span>?</span> <span class="parameter-name">parameters</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/MultiPortSynchronousMemoryFunctor-class.html">MultiPortSynchronousMemoryFunctor</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates a capability-aware external generalized multi-port macro binding.
+  
+
+</dd>
+
+          <dt id="externalRegisterFileFunctor" class="callable">
+  <span class="name"><a href="../rohd_hcl/externalRegisterFileFunctor.html">externalRegisterFileFunctor</a></span><span class="signature">(<wbr>{<span class="parameter" id="externalRegisterFileFunctor-param-definitionName"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">definitionName</span>, </span><span class="parameter" id="externalRegisterFileFunctor-param-supportedReadUnderWrite"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Set-class.html">Set</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/RegisterFileReadUnderWrite.html">RegisterFileReadUnderWrite</a></span>&gt;</span></span> <span class="parameter-name">supportedReadUnderWrite</span>, </span><span class="parameter" id="externalRegisterFileFunctor-param-identity"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">identity</span>, </span><span class="parameter" id="externalRegisterFileFunctor-param-parameters"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span>?</span> <span class="parameter-name">parameters</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/RegisterFileFunctor-class.html">RegisterFileFunctor</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates an external combinational-read register-file implementation.
+  
+
+</dd>
+
+          <dt id="externalSynchronousRamFunctor" class="callable">
+  <span class="name"><a href="../rohd_hcl/externalSynchronousRamFunctor.html">externalSynchronousRamFunctor</a></span><span class="signature">(<wbr>{<span class="parameter" id="externalSynchronousRamFunctor-param-definitionName"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">definitionName</span>, </span><span class="parameter" id="externalSynchronousRamFunctor-param-supportedReadUnderWrite"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Set-class.html">Set</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/SynchronousRamReadUnderWrite.html">SynchronousRamReadUnderWrite</a></span>&gt;</span></span> <span class="parameter-name">supportedReadUnderWrite</span>, </span><span class="parameter" id="externalSynchronousRamFunctor-param-identity"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">identity</span>, </span><span class="parameter" id="externalSynchronousRamFunctor-param-minimumEntryCount"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">minimumEntryCount</span> = <span class="default-value">1</span>, </span><span class="parameter" id="externalSynchronousRamFunctor-param-maximumEntryCount"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">maximumEntryCount</span>, </span><span class="parameter" id="externalSynchronousRamFunctor-param-minimumDataWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">minimumDataWidth</span> = <span class="default-value">1</span>, </span><span class="parameter" id="externalSynchronousRamFunctor-param-maximumDataWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">maximumDataWidth</span>, </span><span class="parameter" id="externalSynchronousRamFunctor-param-minimumReadLatency"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">minimumReadLatency</span> = <span class="default-value">1</span>, </span><span class="parameter" id="externalSynchronousRamFunctor-param-maximumReadLatency"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">maximumReadLatency</span>, </span><span class="parameter" id="externalSynchronousRamFunctor-param-parameters"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span>?</span> <span class="parameter-name">parameters</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/SynchronousMemoryFunctor-class.html">SynchronousMemoryFunctor</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates a 1R1W <a href="../rohd_hcl/SynchronousMemoryFunctor-class.html">SynchronousMemoryFunctor</a> for a named technology SRAM macro.
+  
+
+</dd>
+
+          <dt id="externalTrueDualPortMemoryFunctor" class="callable">
+  <span class="name"><a href="../rohd_hcl/externalTrueDualPortMemoryFunctor.html">externalTrueDualPortMemoryFunctor</a></span><span class="signature">(<wbr>{<span class="parameter" id="externalTrueDualPortMemoryFunctor-param-definitionName"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">definitionName</span>, </span><span class="parameter" id="externalTrueDualPortMemoryFunctor-param-identity"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">identity</span>, </span><span class="parameter" id="externalTrueDualPortMemoryFunctor-param-maskWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">maskWidth</span>, </span><span class="parameter" id="externalTrueDualPortMemoryFunctor-param-parameters"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span>?</span> <span class="parameter-name">parameters</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/TrueDualPortMemoryFunctor-class.html">TrueDualPortMemoryFunctor</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates a descriptor for an external true dual-port macro.
+  
+
+</dd>
+
+          <dt id="generateAssociativeInvalidateMemoryModelVerilog" class="callable">
+  <span class="name"><a href="../rohd_hcl/generateAssociativeInvalidateMemoryModelVerilog.html">generateAssociativeInvalidateMemoryModelVerilog</a></span><span class="signature">(<wbr><span class="parameter" id="generateAssociativeInvalidateMemoryModelVerilog-param-description"><span class="type-annotation"><a href="../rohd_hcl/AssociativeInvalidateMemoryModelDescription-class.html">AssociativeInvalidateMemoryModelDescription</a></span> <span class="parameter-name">description</span>, </span><span class="parameter" id="generateAssociativeInvalidateMemoryModelVerilog-param-moduleName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">moduleName</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Generates a simulation-only implementation of <code>AssociativeInvalidateMemory</code>.
+  
+
+</dd>
+
           <dt id="generateBehavioralSystemC" class="callable">
-  <span class="name"><a href="../rohd_hcl/generateBehavioralSystemC.html">generateBehavioralSystemC</a></span><span class="signature">(<wbr><span class="parameter" id="generateBehavioralSystemC-param-candidate"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">candidate</span>, </span><span class="parameter" id="generateBehavioralSystemC-param-className"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">className</span>, {</span><span class="parameter" id="generateBehavioralSystemC-param-options"><span class="type-annotation"><a href="../rohd_hcl/SystemCModelOptions-class.html">SystemCModelOptions</a></span> <span class="parameter-name">options</span> = <span class="default-value">const SystemCModelOptions()</span></span>})
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/generateBehavioralSystemC.html">generateBehavioralSystemC</a></span><span class="signature">(<wbr><span class="parameter" id="generateBehavioralSystemC-param-candidate"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">candidate</span>, </span><span class="parameter" id="generateBehavioralSystemC-param-className"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">className</span>, {</span><span class="parameter" id="generateBehavioralSystemC-param-options"><span class="type-annotation"><a href="../rohd_hcl/SystemCModelOptions-class.html">SystemCModelOptions</a></span> <span class="parameter-name">options</span> = <span class="default-value">const SystemCModelOptions()</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Former name of <a href="../rohd_hcl/generateModelSystemC.html">generateModelSystemC</a>.
+  
+
+</dd>
+
+          <dt id="generateBehavioralSystemCHierarchy" class="callable">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/generateBehavioralSystemCHierarchy.html">generateBehavioralSystemCHierarchy</a></span><span class="signature">(<wbr><span class="parameter" id="generateBehavioralSystemCHierarchy-param-top"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a></span> <span class="parameter-name">top</span>, {</span><span class="parameter" id="generateBehavioralSystemCHierarchy-param-select"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ModelSystemCSelector.html">ModelSystemCSelector</a></span> <span class="parameter-name">select</span>, </span><span class="parameter" id="generateBehavioralSystemCHierarchy-param-unknownOutputs"><span class="type-annotation"><a href="../rohd_hcl/SystemCUnknownOutputPolicy.html">SystemCUnknownOutputPolicy</a></span> <span class="parameter-name">unknownOutputs</span> = <span class="default-value">SystemCUnknownOutputPolicy.error</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/ModelSystemCHierarchy-class.html">ModelSystemCHierarchy</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Former name of <a href="../rohd_hcl/generateModelSystemCHierarchy.html">generateModelSystemCHierarchy</a>.
+  
+
+</dd>
+
+          <dt id="generateCaseAssociativeMemoryModelVerilog" class="callable">
+  <span class="name"><a href="../rohd_hcl/generateCaseAssociativeMemoryModelVerilog.html">generateCaseAssociativeMemoryModelVerilog</a></span><span class="signature">(<wbr><span class="parameter" id="generateCaseAssociativeMemoryModelVerilog-param-description"><span class="type-annotation"><a href="../rohd_hcl/CaseAssociativeMemoryModelDescription-class.html">CaseAssociativeMemoryModelDescription</a></span> <span class="parameter-name">description</span>, </span><span class="parameter" id="generateCaseAssociativeMemoryModelVerilog-param-moduleName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">moduleName</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Generates a simulation-only implementation of <code>CaseAssociativeMemory</code>.
+  
+
+</dd>
+
+          <dt id="generateModelSystemC" class="callable">
+  <span class="name"><a href="../rohd_hcl/generateModelSystemC.html">generateModelSystemC</a></span><span class="signature">(<wbr><span class="parameter" id="generateModelSystemC-param-candidate"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">candidate</span>, </span><span class="parameter" id="generateModelSystemC-param-className"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">className</span>, {</span><span class="parameter" id="generateModelSystemC-param-options"><span class="type-annotation"><a href="../rohd_hcl/SystemCModelOptions-class.html">SystemCModelOptions</a></span> <span class="parameter-name">options</span> = <span class="default-value">const SystemCModelOptions()</span></span>})
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span>
   </span>
   
@@ -1424,15 +2611,80 @@ reset capabilities.
 
 </dd>
 
-          <dt id="generateBehavioralSystemCHierarchy" class="callable">
-  <span class="name"><a href="../rohd_hcl/generateBehavioralSystemCHierarchy.html">generateBehavioralSystemCHierarchy</a></span><span class="signature">(<wbr><span class="parameter" id="generateBehavioralSystemCHierarchy-param-top"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a></span> <span class="parameter-name">top</span>, {</span><span class="parameter" id="generateBehavioralSystemCHierarchy-param-select"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/BehavioralSystemCSelector.html">BehavioralSystemCSelector</a></span> <span class="parameter-name">select</span>, </span><span class="parameter" id="generateBehavioralSystemCHierarchy-param-unknownOutputs"><span class="type-annotation"><a href="../rohd_hcl/SystemCUnknownOutputPolicy.html">SystemCUnknownOutputPolicy</a></span> <span class="parameter-name">unknownOutputs</span> = <span class="default-value">SystemCUnknownOutputPolicy.error</span></span>})
-    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/BehavioralSystemCHierarchy-class.html">BehavioralSystemCHierarchy</a></span>
+          <dt id="generateModelSystemCHierarchy" class="callable">
+  <span class="name"><a href="../rohd_hcl/generateModelSystemCHierarchy.html">generateModelSystemCHierarchy</a></span><span class="signature">(<wbr><span class="parameter" id="generateModelSystemCHierarchy-param-top"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a></span> <span class="parameter-name">top</span>, {</span><span class="parameter" id="generateModelSystemCHierarchy-param-select"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ModelSystemCSelector.html">ModelSystemCSelector</a></span> <span class="parameter-name">select</span>, </span><span class="parameter" id="generateModelSystemCHierarchy-param-unknownOutputs"><span class="type-annotation"><a href="../rohd_hcl/SystemCUnknownOutputPolicy.html">SystemCUnknownOutputPolicy</a></span> <span class="parameter-name">unknownOutputs</span> = <span class="default-value">SystemCUnknownOutputPolicy.error</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/ModelSystemCHierarchy-class.html">ModelSystemCHierarchy</a></span>
   </span>
   
 
 </dt>
 <dd>
   Generates a two-state SystemC hierarchy with explicit behavioral leaves.
+  
+
+</dd>
+
+          <dt id="generateModelSystemVerilog" class="callable">
+  <span class="name"><a href="../rohd_hcl/generateModelSystemVerilog.html">generateModelSystemVerilog</a></span><span class="signature">(<wbr><span class="parameter" id="generateModelSystemVerilog-param-candidate"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">candidate</span>, </span><span class="parameter" id="generateModelSystemVerilog-param-moduleName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">moduleName</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Discovers an explicitly supported behavioral SystemVerilog implementation.
+  
+
+</dd>
+
+          <dt id="generateParallelAssociativeMemoryModelVerilog" class="callable">
+  <span class="name"><a href="../rohd_hcl/generateParallelAssociativeMemoryModelVerilog.html">generateParallelAssociativeMemoryModelVerilog</a></span><span class="signature">(<wbr><span class="parameter" id="generateParallelAssociativeMemoryModelVerilog-param-description"><span class="type-annotation"><a href="../rohd_hcl/ParallelAssociativeMemoryModelDescription-class.html">ParallelAssociativeMemoryModelDescription</a></span> <span class="parameter-name">description</span>, </span><span class="parameter" id="generateParallelAssociativeMemoryModelVerilog-param-moduleName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">moduleName</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Generates a simulation-only implementation of the parallel CAM contract.
+  
+
+</dd>
+
+          <dt id="generateReplacementPolicyModelVerilog" class="callable">
+  <span class="name"><a href="../rohd_hcl/generateReplacementPolicyModelVerilog.html">generateReplacementPolicyModelVerilog</a></span><span class="signature">(<wbr><span class="parameter" id="generateReplacementPolicyModelVerilog-param-description"><span class="type-annotation"><a href="../rohd_hcl/ReplacementPolicyModelDescription-class.html">ReplacementPolicyModelDescription</a></span> <span class="parameter-name">description</span>, </span><span class="parameter" id="generateReplacementPolicyModelVerilog-param-moduleName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">moduleName</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Generates a simulation-only implementation of a replacement policy model.
+  
+
+</dd>
+
+          <dt id="generateTwoStateSystemCAdapter" class="callable">
+  <span class="name"><a href="../rohd_hcl/generateTwoStateSystemCAdapter.html">generateTwoStateSystemCAdapter</a></span><span class="signature">(<wbr>{<span class="parameter" id="generateTwoStateSystemCAdapter-param-className"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">className</span>, </span><span class="parameter" id="generateTwoStateSystemCAdapter-param-coreClassName"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">coreClassName</span>, </span><span class="parameter" id="generateTwoStateSystemCAdapter-param-coreSource"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">coreSource</span>, </span><span class="parameter" id="generateTwoStateSystemCAdapter-param-inputPorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span> <span class="parameter-name">inputPorts</span>, </span><span class="parameter" id="generateTwoStateSystemCAdapter-param-outputPorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span> <span class="parameter-name">outputPorts</span>, </span><span class="parameter" id="generateTwoStateSystemCAdapter-param-options"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/SystemCModelOptions-class.html">SystemCModelOptions</a></span> <span class="parameter-name">options</span>, </span><span class="parameter" id="generateTwoStateSystemCAdapter-param-qualifiedBy"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span></span> <span class="parameter-name">qualifiedBy</span> = <span class="default-value">const {}</span>, </span><span class="parameter" id="generateTwoStateSystemCAdapter-param-clock"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">clock</span> = <span class="default-value">&#39;clk&#39;</span>, </span><span class="parameter" id="generateTwoStateSystemCAdapter-param-reset"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">reset</span> = <span class="default-value">&#39;reset&#39;</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Wraps a four-state SystemC model with two-state ports of the same names.
+  
+
+</dd>
+
+          <dt id="hashedProbedAssociativeMemoryFunctor" class="callable">
+  <span class="name"><a href="../rohd_hcl/hashedProbedAssociativeMemoryFunctor.html">hashedProbedAssociativeMemoryFunctor</a></span><span class="signature">(<wbr>{<span class="parameter" id="hashedProbedAssociativeMemoryFunctor-param-definitionName"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">definitionName</span>, </span><span class="parameter" id="hashedProbedAssociativeMemoryFunctor-param-capabilities"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryCapabilities-class.html">AssociativeMemoryCapabilities</a></span> <span class="parameter-name">capabilities</span>, </span><span class="parameter" id="hashedProbedAssociativeMemoryFunctor-param-maximumProbeCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maximumProbeCount</span>, </span><span class="parameter" id="hashedProbedAssociativeMemoryFunctor-param-fullTableBehavior"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">fullTableBehavior</span>, </span><span class="parameter" id="hashedProbedAssociativeMemoryFunctor-param-identity"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">identity</span>, </span><span class="parameter" id="hashedProbedAssociativeMemoryFunctor-param-parameters"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span>?</span> <span class="parameter-name">parameters</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/AssociativeMemoryFunctor-class.html">AssociativeMemoryFunctor</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates an external bounded hashed/probed associative-memory binding.
   
 
 </dd>
@@ -1476,28 +2728,67 @@ reset capabilities.
 
 </dd>
 
-          <dt id="parallelAssociativeMemoryBuilder" class="callable">
-  <span class="name"><a href="../rohd_hcl/parallelAssociativeMemoryBuilder.html">parallelAssociativeMemoryBuilder</a></span><span class="signature">(<wbr>{<span class="parameter" id="parallelAssociativeMemoryBuilder-param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="parallelAssociativeMemoryBuilder-param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="parallelAssociativeMemoryBuilder-param-updatePorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/AssociativeUpdatePortInterface-class.html">AssociativeUpdatePortInterface</a></span>&gt;</span></span> <span class="parameter-name">updatePorts</span>, </span><span class="parameter" id="parallelAssociativeMemoryBuilder-param-lookupPorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/AssociativeLookupPortInterface-class.html">AssociativeLookupPortInterface</a></span>&gt;</span></span> <span class="parameter-name">lookupPorts</span>, </span><span class="parameter" id="parallelAssociativeMemoryBuilder-param-request"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryRequest-class.html">AssociativeMemoryRequest</a></span> <span class="parameter-name">request</span>, </span><span class="parameter" id="parallelAssociativeMemoryBuilder-param-contract"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryContract-class.html">AssociativeMemoryContract</a></span> <span class="parameter-name">contract</span>, </span><span class="parameter" id="parallelAssociativeMemoryBuilder-param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span></span>})
-    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/AssociativeMemory-class.html">AssociativeMemory</a></span>
+          <dt id="modelVerilogDefinition" class="callable">
+  <span class="name"><a href="../rohd_hcl/modelVerilogDefinition.html">modelVerilogDefinition</a></span><span class="signature">(<wbr><span class="parameter" id="modelVerilogDefinition-param-model"><span class="type-annotation"><a href="../rohd_hcl/ComponentModelVerilog-class.html">ComponentModelVerilog</a></span> <span class="parameter-name">model</span>, </span><span class="parameter" id="modelVerilogDefinition-param-definitionType"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">definitionType</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
   </span>
   
 
 </dt>
 <dd>
-  Builds a <a href="../rohd_hcl/ParallelAssociativeMemory-class.html">ParallelAssociativeMemory</a> for a resolved contract.
+  Emits <code>model</code>'s behavioral Verilog as module definition <code>definitionType</code>.
+  
+
+</dd>
+
+          <dt id="multiPortSynchronousMemoryBuilder" class="callable">
+  <span class="name"><a href="../rohd_hcl/multiPortSynchronousMemoryBuilder.html">multiPortSynchronousMemoryBuilder</a></span><span class="signature">(<wbr>{<span class="parameter" id="multiPortSynchronousMemoryBuilder-param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="multiPortSynchronousMemoryBuilder-param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="multiPortSynchronousMemoryBuilder-param-writePorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">writePorts</span>, </span><span class="parameter" id="multiPortSynchronousMemoryBuilder-param-readPorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/SynchronousReadDataPortInterface-class.html">SynchronousReadDataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">readPorts</span>, </span><span class="parameter" id="multiPortSynchronousMemoryBuilder-param-entryCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">entryCount</span>, </span><span class="parameter" id="multiPortSynchronousMemoryBuilder-param-readLatency"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">readLatency</span>, </span><span class="parameter" id="multiPortSynchronousMemoryBuilder-param-writeLatency"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">writeLatency</span>, </span><span class="parameter" id="multiPortSynchronousMemoryBuilder-param-readUnderWrite"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/SynchronousRamReadUnderWrite.html">SynchronousRamReadUnderWrite</a></span> <span class="parameter-name">readUnderWrite</span>, </span><span class="parameter" id="multiPortSynchronousMemoryBuilder-param-bankConflictPolicy"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/SynchronousMemoryBankConflictPolicy.html">SynchronousMemoryBankConflictPolicy</a></span> <span class="parameter-name">bankConflictPolicy</span>, </span><span class="parameter" id="multiPortSynchronousMemoryBuilder-param-bankCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">bankCount</span>, </span><span class="parameter" id="multiPortSynchronousMemoryBuilder-param-bankMapping"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/SynchronousMemoryBankMapping.html">SynchronousMemoryBankMapping</a></span> <span class="parameter-name">bankMapping</span>, </span><span class="parameter" id="multiPortSynchronousMemoryBuilder-param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="multiPortSynchronousMemoryBuilder-param-storageImplementation"><span class="type-annotation"><a href="../rohd_hcl/RegisterFileFunctor-class.html">RegisterFileFunctor</a>?</span> <span class="parameter-name">storageImplementation</span></span>})
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Functor for the portable generalized multi-port register-backed memory.
+  
+
+</dd>
+
+          <dt id="parallelAssociativeMemoryBuilder" class="callable">
+  <span class="name"><a href="../rohd_hcl/parallelAssociativeMemoryBuilder.html">parallelAssociativeMemoryBuilder</a></span><span class="signature">(<wbr>{<span class="parameter" id="parallelAssociativeMemoryBuilder-param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="parallelAssociativeMemoryBuilder-param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="parallelAssociativeMemoryBuilder-param-updatePorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/AssociativeUpdatePortInterface-class.html">AssociativeUpdatePortInterface</a></span>&gt;</span></span> <span class="parameter-name">updatePorts</span>, </span><span class="parameter" id="parallelAssociativeMemoryBuilder-param-lookupPorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/AssociativeLookupPortInterface-class.html">AssociativeLookupPortInterface</a></span>&gt;</span></span> <span class="parameter-name">lookupPorts</span>, </span><span class="parameter" id="parallelAssociativeMemoryBuilder-param-request"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryRequest-class.html">AssociativeMemoryRequest</a></span> <span class="parameter-name">request</span>, </span><span class="parameter" id="parallelAssociativeMemoryBuilder-param-contract"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryContract-class.html">AssociativeMemoryContract</a></span> <span class="parameter-name">contract</span>, </span><span class="parameter" id="parallelAssociativeMemoryBuilder-param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/AssociativeMemory-class.html">AssociativeMemory</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Builds a generic <code>ParallelAssociativeMemory</code> for a resolved contract.
   
 
 </dd>
 
           <dt id="parallelMultiSideReadBuilder" class="callable">
   <span class="name"><a href="../rohd_hcl/parallelMultiSideReadBuilder.html">parallelMultiSideReadBuilder</a></span><span class="signature">(<wbr>{<span class="parameter" id="parallelMultiSideReadBuilder-param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="parallelMultiSideReadBuilder-param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="parallelMultiSideReadBuilder-param-updatePorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/AssociativeUpdatePortInterface-class.html">AssociativeUpdatePortInterface</a></span>&gt;</span></span> <span class="parameter-name">updatePorts</span>, </span><span class="parameter" id="parallelMultiSideReadBuilder-param-lookupPorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/AssociativeLookupPortInterface-class.html">AssociativeLookupPortInterface</a></span>&gt;</span></span> <span class="parameter-name">lookupPorts</span>, </span><span class="parameter" id="parallelMultiSideReadBuilder-param-sideReadRequests"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/AssociativeIndexedSideReadRequest-class.html">AssociativeIndexedSideReadRequest</a></span>&gt;</span></span> <span class="parameter-name">sideReadRequests</span>, </span><span class="parameter" id="parallelMultiSideReadBuilder-param-request"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryRequest-class.html">AssociativeMemoryRequest</a></span> <span class="parameter-name">request</span>, </span><span class="parameter" id="parallelMultiSideReadBuilder-param-contract"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryContract-class.html">AssociativeMemoryContract</a></span> <span class="parameter-name">contract</span>, </span><span class="parameter" id="parallelMultiSideReadBuilder-param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span></span>})
-    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/AssociativeMemory-class.html">AssociativeMemory</a></span>
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/AssociativeMemory-class.html">AssociativeMemory</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>
   </span>
   
 
 </dt>
 <dd>
   Builds parallel-flop associative memory with multiple indexed reads.
+  
+
+</dd>
+
+          <dt id="parallelSramAssociativeMemoryFunctor" class="callable">
+  <span class="name"><a href="../rohd_hcl/parallelSramAssociativeMemoryFunctor.html">parallelSramAssociativeMemoryFunctor</a></span><span class="signature">(<wbr>{<span class="parameter" id="parallelSramAssociativeMemoryFunctor-param-definitionName"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">definitionName</span>, </span><span class="parameter" id="parallelSramAssociativeMemoryFunctor-param-capabilities"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryCapabilities-class.html">AssociativeMemoryCapabilities</a></span> <span class="parameter-name">capabilities</span>, </span><span class="parameter" id="parallelSramAssociativeMemoryFunctor-param-identity"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">identity</span>, </span><span class="parameter" id="parallelSramAssociativeMemoryFunctor-param-parameters"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span>?</span> <span class="parameter-name">parameters</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/AssociativeMemoryFunctor-class.html">AssociativeMemoryFunctor</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates an external parallel-search associative-memory binding.
   
 
 </dd>
@@ -1511,6 +2802,123 @@ reset capabilities.
 </dt>
 <dd>
   Creates the zero-latency, flop-backed register-file array factory.
+  
+
+</dd>
+
+          <dt id="registerFileModelArray" class="callable">
+  <span class="name"><a href="../rohd_hcl/registerFileModelArray.html">registerFileModelArray</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/MemoryArrayFunctor-class.html">MemoryArrayFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates the behavioral equivalent of <a href="../rohd_hcl/registerFileArray.html">registerFileArray</a>.
+  
+
+</dd>
+
+          <dt id="resolveMemoryConfiguration" class="callable">
+  <span class="name"><a href="../rohd_hcl/resolveMemoryConfiguration.html">resolveMemoryConfiguration</a></span><span class="signature">(<wbr>[<span class="parameter" id="resolveMemoryConfiguration-param-configuration"><span class="type-annotation"><a href="../rohd_hcl/MemoryConfiguration-class.html">MemoryConfiguration</a>?</span> <span class="parameter-name">configuration</span></span>])
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/MemoryConfiguration-class.html">MemoryConfiguration</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Resolves an optional component override against the active scope.
+  
+
+</dd>
+
+          <dt id="resolveRegisterFileImplementation" class="callable">
+  <span class="name"><a href="../rohd_hcl/resolveRegisterFileImplementation.html">resolveRegisterFileImplementation</a></span><span class="signature">(<wbr>{<span class="parameter" id="resolveRegisterFileImplementation-param-memoryConfiguration"><span class="type-annotation"><a href="../rohd_hcl/MemoryConfiguration-class.html">MemoryConfiguration</a>?</span> <span class="parameter-name">memoryConfiguration</span>, </span><span class="parameter" id="resolveRegisterFileImplementation-param-implementation"><span class="type-annotation"><a href="../rohd_hcl/RegisterFileFunctor-class.html">RegisterFileFunctor</a>?</span> <span class="parameter-name">implementation</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/RegisterFileFunctor-class.html">RegisterFileFunctor</a>?</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Resolves a combinational-read storage choice for a component.
+  
+
+</dd>
+
+          <dt id="scheduledAssociativeIndexWidth" class="callable">
+  <span class="name"><a href="../rohd_hcl/scheduledAssociativeIndexWidth.html">scheduledAssociativeIndexWidth</a></span><span class="signature">(<wbr><span class="parameter" id="scheduledAssociativeIndexWidth-param-entryCount"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">entryCount</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Index width for a scheduled associative memory of <code>entryCount</code> entries.
+  
+
+</dd>
+
+          <dt id="selectAssociativeScanFunctor" class="callable">
+  <span class="name"><a href="../rohd_hcl/selectAssociativeScanFunctor.html">selectAssociativeScanFunctor</a></span><span class="signature">(<wbr><span class="parameter" id="selectAssociativeScanFunctor-param-memoryConfiguration"><span class="type-annotation"><a href="../rohd_hcl/MemoryConfiguration-class.html">MemoryConfiguration</a>?</span> <span class="parameter-name">memoryConfiguration</span>, {</span><span class="parameter" id="selectAssociativeScanFunctor-param-keyWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">keyWidth</span>, </span><span class="parameter" id="selectAssociativeScanFunctor-param-entryCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">entryCount</span>, </span><span class="parameter" id="selectAssociativeScanFunctor-param-readLatency"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">readLatency</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/SynchronousMemoryFunctor-class.html">SynchronousMemoryFunctor</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Selects the key-store functor for an SRAM scan of <code>entryCount</code> keys.
+  
+
+</dd>
+
+          <dt id="sramScanAssociativeMemoryContract" class="callable">
+  <span class="name"><a href="../rohd_hcl/sramScanAssociativeMemoryContract.html">sramScanAssociativeMemoryContract</a></span><span class="signature">(<wbr>{<span class="parameter" id="sramScanAssociativeMemoryContract-param-keyWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">keyWidth</span>, </span><span class="parameter" id="sramScanAssociativeMemoryContract-param-entryCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">entryCount</span>, </span><span class="parameter" id="sramScanAssociativeMemoryContract-param-readLatency"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">readLatency</span>, </span><span class="parameter" id="sramScanAssociativeMemoryContract-param-memoryFunctor"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/SynchronousMemoryFunctor-class.html">SynchronousMemoryFunctor</a></span> <span class="parameter-name">memoryFunctor</span>, </span><span class="parameter" id="sramScanAssociativeMemoryContract-param-matchMode"><span class="type-annotation"><a href="../rohd_hcl/AssociativeMatchMode.html">AssociativeMatchMode</a></span> <span class="parameter-name">matchMode</span> = <span class="default-value">AssociativeMatchMode.exact</span>, </span><span class="parameter" id="sramScanAssociativeMemoryContract-param-matchSelection"><span class="type-annotation"><a href="../rohd_hcl/AssociativeMatchSelection.html">AssociativeMatchSelection</a></span> <span class="parameter-name">matchSelection</span> = <span class="default-value">AssociativeMatchSelection.lowestIndex</span>, </span><span class="parameter" id="sramScanAssociativeMemoryContract-param-resultShape"><span class="type-annotation"><a href="../rohd_hcl/AssociativeResultShape.html">AssociativeResultShape</a></span> <span class="parameter-name">resultShape</span> = <span class="default-value">AssociativeResultShape.matchVectorAndSelectedIndex</span>, </span><span class="parameter" id="sramScanAssociativeMemoryContract-param-resetTiming"><span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryResetTiming.html">AssociativeMemoryResetTiming</a></span> <span class="parameter-name">resetTiming</span> = <span class="default-value">AssociativeMemoryResetTiming.synchronous</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/ScheduledAssociativeMemoryContract-class.html">ScheduledAssociativeMemoryContract</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  The contract of an SRAM scan over <code>entryCount</code> keys of <code>keyWidth</code> bits.
+  
+
+</dd>
+
+          <dt id="synchronousParallelAssociativeMemoryBuilder" class="callable">
+  <span class="name"><a href="../rohd_hcl/synchronousParallelAssociativeMemoryBuilder.html">synchronousParallelAssociativeMemoryBuilder</a></span><span class="signature">(<wbr>{<span class="parameter" id="synchronousParallelAssociativeMemoryBuilder-param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="synchronousParallelAssociativeMemoryBuilder-param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="synchronousParallelAssociativeMemoryBuilder-param-updatePorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/AssociativeUpdatePortInterface-class.html">AssociativeUpdatePortInterface</a></span>&gt;</span></span> <span class="parameter-name">updatePorts</span>, </span><span class="parameter" id="synchronousParallelAssociativeMemoryBuilder-param-lookupPorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/AssociativeLookupPortInterface-class.html">AssociativeLookupPortInterface</a></span>&gt;</span></span> <span class="parameter-name">lookupPorts</span>, </span><span class="parameter" id="synchronousParallelAssociativeMemoryBuilder-param-request"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryRequest-class.html">AssociativeMemoryRequest</a></span> <span class="parameter-name">request</span>, </span><span class="parameter" id="synchronousParallelAssociativeMemoryBuilder-param-contract"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryContract-class.html">AssociativeMemoryContract</a></span> <span class="parameter-name">contract</span>, </span><span class="parameter" id="synchronousParallelAssociativeMemoryBuilder-param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/AssociativeMemory-class.html">AssociativeMemory</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Builds a <a href="../rohd_hcl/SynchronousParallelAssociativeMemory-class.html">SynchronousParallelAssociativeMemory</a> for a resolved contract.
+  
+
+</dd>
+
+          <dt id="synchronousRegisterFileBuilder" class="callable">
+  <span class="name"><a href="../rohd_hcl/synchronousRegisterFileBuilder.html">synchronousRegisterFileBuilder</a></span><span class="signature">(<wbr>{<span class="parameter" id="synchronousRegisterFileBuilder-param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="synchronousRegisterFileBuilder-param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="synchronousRegisterFileBuilder-param-writePorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">writePorts</span>, </span><span class="parameter" id="synchronousRegisterFileBuilder-param-readPorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/SynchronousReadDataPortInterface-class.html">SynchronousReadDataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">readPorts</span>, </span><span class="parameter" id="synchronousRegisterFileBuilder-param-entryCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">entryCount</span>, </span><span class="parameter" id="synchronousRegisterFileBuilder-param-readLatency"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">readLatency</span>, </span><span class="parameter" id="synchronousRegisterFileBuilder-param-writeLatency"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">writeLatency</span>, </span><span class="parameter" id="synchronousRegisterFileBuilder-param-readUnderWrite"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/SynchronousRamReadUnderWrite.html">SynchronousRamReadUnderWrite</a></span> <span class="parameter-name">readUnderWrite</span>, </span><span class="parameter" id="synchronousRegisterFileBuilder-param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span></span>})
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Builds a <a href="../rohd_hcl/SynchronousRegisterFile-class.html">SynchronousRegisterFile</a> through <a href="../rohd_hcl/SynchronousMemoryBuilder.html">SynchronousMemoryBuilder</a>.
+  
+
+</dd>
+
+          <dt id="validateKvCacheBlockShape" class="callable">
+  <span class="name"><a href="../rohd_hcl/validateKvCacheBlockShape.html">validateKvCacheBlockShape</a></span><span class="signature">(<wbr>{<span class="parameter" id="validateKvCacheBlockShape-param-entryCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">entryCount</span>, </span><span class="parameter" id="validateKvCacheBlockShape-param-sequenceIdWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">sequenceIdWidth</span>, </span><span class="parameter" id="validateKvCacheBlockShape-param-logicalBlockWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">logicalBlockWidth</span>, </span><span class="parameter" id="validateKvCacheBlockShape-param-physicalBlockWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">physicalBlockWidth</span>, </span><span class="parameter" id="validateKvCacheBlockShape-param-referenceCountWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">referenceCountWidth</span></span>})
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Validates positive KV-cache block-table dimensions.
   
 
 </dd>
@@ -1552,7 +2960,7 @@ reset capabilities.
           
   <dt id="AssociativeMemoryBuilder" class="callable">
     <span class="name"><a href="../rohd_hcl/AssociativeMemoryBuilder.html">AssociativeMemoryBuilder</a></span><span class="signature">
-      <span class="returntype parameter">= <a href="../rohd_hcl/AssociativeMemory-class.html">AssociativeMemory</a> Function<span class="signature">({<span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-contract"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryContract-class.html">AssociativeMemoryContract</a></span> <span class="parameter-name">contract</span>, </span><span class="parameter" id="param-lookupPorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/AssociativeLookupPortInterface-class.html">AssociativeLookupPortInterface</a></span>&gt;</span></span> <span class="parameter-name">lookupPorts</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-request"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryRequest-class.html">AssociativeMemoryRequest</a></span> <span class="parameter-name">request</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-updatePorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/AssociativeUpdatePortInterface-class.html">AssociativeUpdatePortInterface</a></span>&gt;</span></span> <span class="parameter-name">updatePorts</span></span>})</span></span>
+      <span class="returntype parameter">= <a href="../rohd_hcl/AssociativeMemory-class.html">AssociativeMemory</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span> Function<span class="signature">({<span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-contract"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryContract-class.html">AssociativeMemoryContract</a></span> <span class="parameter-name">contract</span>, </span><span class="parameter" id="param-lookupPorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/AssociativeLookupPortInterface-class.html">AssociativeLookupPortInterface</a></span>&gt;</span></span> <span class="parameter-name">lookupPorts</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-request"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryRequest-class.html">AssociativeMemoryRequest</a></span> <span class="parameter-name">request</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-updatePorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/AssociativeUpdatePortInterface-class.html">AssociativeUpdatePortInterface</a></span>&gt;</span></span> <span class="parameter-name">updatePorts</span></span>})</span></span>
     </span>
     
 
@@ -1578,22 +2986,8 @@ reset capabilities.
   </dd>
 
           
-  <dt id="AssociativeMultiSideReadBuilder" class="callable">
-    <span class="name"><a href="../rohd_hcl/AssociativeMultiSideReadBuilder.html">AssociativeMultiSideReadBuilder</a></span><span class="signature">
-      <span class="returntype parameter">= <a href="../rohd_hcl/AssociativeMemory-class.html">AssociativeMemory</a> Function<span class="signature">({<span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-contract"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryContract-class.html">AssociativeMemoryContract</a></span> <span class="parameter-name">contract</span>, </span><span class="parameter" id="param-lookupPorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/AssociativeLookupPortInterface-class.html">AssociativeLookupPortInterface</a></span>&gt;</span></span> <span class="parameter-name">lookupPorts</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-request"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryRequest-class.html">AssociativeMemoryRequest</a></span> <span class="parameter-name">request</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-sideReadRequests"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/AssociativeIndexedSideReadRequest-class.html">AssociativeIndexedSideReadRequest</a></span>&gt;</span></span> <span class="parameter-name">sideReadRequests</span>, </span><span class="parameter" id="param-updatePorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/AssociativeUpdatePortInterface-class.html">AssociativeUpdatePortInterface</a></span>&gt;</span></span> <span class="parameter-name">updatePorts</span></span>})</span></span>
-    </span>
-    
-
-  </dt>
-  <dd>
-    Builds an associative memory with one or more indexed side reads.
-    
-
-  </dd>
-
-          
-  <dt id="AssociativeSoftwareEntry" class="">
-  <span class="name"><a href="../rohd_hcl/AssociativeSoftwareEntry.html">AssociativeSoftwareEntry</a></span>
+  <dt id="AssociativeModelEntry" class="">
+  <span class="name"><a href="../rohd_hcl/AssociativeModelEntry.html">AssociativeModelEntry</a></span>
     = (<span class="field">{<span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span> <span class="field-name">key</span>, </span><span class="field"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span> <span class="field-name">valid</span>}</span>)
   </span>
   
@@ -1607,9 +3001,9 @@ reset capabilities.
 
 
           
-  <dt id="AssociativeSoftwareMatcher" class="callable">
-    <span class="name"><a href="../rohd_hcl/AssociativeSoftwareMatcher.html">AssociativeSoftwareMatcher</a></span><span class="signature">
-      <span class="returntype parameter">= <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a> Function<span class="signature">({<span class="parameter" id="param-index"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">index</span>, </span><span class="parameter" id="param-lookup"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/AssociativeSoftwareLookup-class.html">AssociativeSoftwareLookup</a></span> <span class="parameter-name">lookup</span>, </span><span class="parameter" id="param-storedKey"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span> <span class="parameter-name">storedKey</span></span>})</span></span>
+  <dt id="AssociativeModelMatcher" class="callable">
+    <span class="name"><a href="../rohd_hcl/AssociativeModelMatcher.html">AssociativeModelMatcher</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a> Function<span class="signature">({<span class="parameter" id="param-index"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">index</span>, </span><span class="parameter" id="param-lookup"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/AssociativeModelLookup-class.html">AssociativeModelLookup</a></span> <span class="parameter-name">lookup</span>, </span><span class="parameter" id="param-storedKey"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span> <span class="parameter-name">storedKey</span></span>})</span></span>
     </span>
     
 
@@ -1621,8 +3015,8 @@ reset capabilities.
   </dd>
 
           
-  <dt id="AssociativeSoftwareResult" class="">
-  <span class="name"><a href="../rohd_hcl/AssociativeSoftwareResult.html">AssociativeSoftwareResult</a></span>
+  <dt id="AssociativeModelResult" class="">
+  <span class="name"><a href="../rohd_hcl/AssociativeModelResult.html">AssociativeModelResult</a></span>
     = (<span class="field">{<span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span> <span class="field-name">hit</span>, </span><span class="field"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span> <span class="field-name">index</span>, </span><span class="field"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span> <span class="field-name">matchVector</span>}</span>)
   </span>
   
@@ -1636,8 +3030,440 @@ reset capabilities.
 
 
           
+  <dt id="AssociativeMultiSideReadBuilder" class="callable">
+    <span class="name"><a href="../rohd_hcl/AssociativeMultiSideReadBuilder.html">AssociativeMultiSideReadBuilder</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="../rohd_hcl/AssociativeMemory-class.html">AssociativeMemory</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span> Function<span class="signature">({<span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-contract"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryContract-class.html">AssociativeMemoryContract</a></span> <span class="parameter-name">contract</span>, </span><span class="parameter" id="param-lookupPorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/AssociativeLookupPortInterface-class.html">AssociativeLookupPortInterface</a></span>&gt;</span></span> <span class="parameter-name">lookupPorts</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-request"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryRequest-class.html">AssociativeMemoryRequest</a></span> <span class="parameter-name">request</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-sideReadRequests"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/AssociativeIndexedSideReadRequest-class.html">AssociativeIndexedSideReadRequest</a></span>&gt;</span></span> <span class="parameter-name">sideReadRequests</span>, </span><span class="parameter" id="param-updatePorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/AssociativeUpdatePortInterface-class.html">AssociativeUpdatePortInterface</a></span>&gt;</span></span> <span class="parameter-name">updatePorts</span></span>})</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Builds an associative memory with one or more indexed side reads.
+    
+
+  </dd>
+
+          
+  <dt id="AssociativeSoftwareDescription" class="">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/AssociativeSoftwareDescription.html">AssociativeSoftwareDescription</a></span>
+    = <a href="../rohd_hcl/AssociativeModelDescription-class.html">AssociativeModelDescription</a>
+  </span>
+  
+
+</dt>
+<dd>
+  Legacy name for <a href="../rohd_hcl/AssociativeModelDescription-class.html">AssociativeModelDescription</a>.
+  
+
+</dd>
+
+
+          
+  <dt id="AssociativeSoftwareEntry" class="">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/AssociativeSoftwareEntry.html">AssociativeSoftwareEntry</a></span>
+    = <a href="../rohd_hcl/AssociativeModelEntry.html">AssociativeModelEntry</a>
+  </span>
+  
+
+</dt>
+<dd>
+  Legacy name for <a href="../rohd_hcl/AssociativeModelEntry.html">AssociativeModelEntry</a>.
+  
+
+</dd>
+
+
+          
+  <dt id="AssociativeSoftwareExecutionImage" class="">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/AssociativeSoftwareExecutionImage.html">AssociativeSoftwareExecutionImage</a></span>
+    = <a href="../rohd_hcl/AssociativeModelExecutionImage-class.html">AssociativeModelExecutionImage</a>
+  </span>
+  
+
+</dt>
+<dd>
+  Legacy name for <a href="../rohd_hcl/AssociativeModelExecutionImage-class.html">AssociativeModelExecutionImage</a>.
+  
+
+</dd>
+
+
+          
+  <dt id="AssociativeSoftwareLookup" class="">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/AssociativeSoftwareLookup.html">AssociativeSoftwareLookup</a></span>
+    = <a href="../rohd_hcl/AssociativeModelLookup-class.html">AssociativeModelLookup</a>
+  </span>
+  
+
+</dt>
+<dd>
+  Legacy name for <a href="../rohd_hcl/AssociativeModelLookup-class.html">AssociativeModelLookup</a>.
+  
+
+</dd>
+
+
+          
+  <dt id="AssociativeSoftwareMatcher" class="callable">
+    <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/AssociativeSoftwareMatcher.html">AssociativeSoftwareMatcher</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="../rohd_hcl/AssociativeModelMatcher.html">AssociativeModelMatcher</a></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Legacy name for <a href="../rohd_hcl/AssociativeModelMatcher.html">AssociativeModelMatcher</a>.
+    
+
+  </dd>
+
+          
+  <dt id="AssociativeSoftwareModel" class="">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/AssociativeSoftwareModel.html">AssociativeSoftwareModel</a></span>
+    = <a href="../rohd_hcl/AssociativeModel-class.html">AssociativeModel</a>
+  </span>
+  
+
+</dt>
+<dd>
+  Legacy name for <a href="../rohd_hcl/AssociativeModel-class.html">AssociativeModel</a>.
+  
+
+</dd>
+
+
+          
+  <dt id="AssociativeSoftwareResult" class="">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/AssociativeSoftwareResult.html">AssociativeSoftwareResult</a></span>
+    = <a href="../rohd_hcl/AssociativeModelResult.html">AssociativeModelResult</a>
+  </span>
+  
+
+</dt>
+<dd>
+  Legacy name for <a href="../rohd_hcl/AssociativeModelResult.html">AssociativeModelResult</a>.
+  
+
+</dd>
+
+
+          
+  <dt id="AssociativeSoftwareState" class="">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/AssociativeSoftwareState.html">AssociativeSoftwareState</a></span>
+    = <a href="../rohd_hcl/AssociativeModelState-class.html">AssociativeModelState</a>
+  </span>
+  
+
+</dt>
+<dd>
+  Legacy name for <a href="../rohd_hcl/AssociativeModelState-class.html">AssociativeModelState</a>.
+  
+
+</dd>
+
+
+          
+  <dt id="AssociativeSoftwareUpdate" class="">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/AssociativeSoftwareUpdate.html">AssociativeSoftwareUpdate</a></span>
+    = <a href="../rohd_hcl/AssociativeModelUpdate-class.html">AssociativeModelUpdate</a>
+  </span>
+  
+
+</dt>
+<dd>
+  Legacy name for <a href="../rohd_hcl/AssociativeModelUpdate-class.html">AssociativeModelUpdate</a>.
+  
+
+</dd>
+
+
+          
+  <dt id="BehavioralCache" class="">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/BehavioralCache.html">BehavioralCache</a></span>&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">M extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">C extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">R extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;
+    = <a href="../rohd_hcl/CacheModel-class.html">CacheModel</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>, <span class="type-parameter">M</span>, <span class="type-parameter">C</span>, <span class="type-parameter">R</span>&gt;</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Legacy name for <a href="../rohd_hcl/CacheModel-class.html">CacheModel</a>.
+  
+
+</dd>
+
+
+          
+  <dt id="BehavioralCacheBackingStore" class="">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/BehavioralCacheBackingStore.html">BehavioralCacheBackingStore</a></span>
+    = <a href="../rohd_hcl/CacheModelBackingStore-class.html">CacheModelBackingStore</a>
+  </span>
+  
+
+</dt>
+<dd>
+  Legacy name for <a href="../rohd_hcl/CacheModelBackingStore-class.html">CacheModelBackingStore</a>.
+  
+
+</dd>
+
+
+          
+  <dt id="BehavioralCacheBackingStoreImage" class="">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/BehavioralCacheBackingStoreImage.html">BehavioralCacheBackingStoreImage</a></span>
+    = <a href="../rohd_hcl/CacheModelBackingStoreImage-class.html">CacheModelBackingStoreImage</a>
+  </span>
+  
+
+</dt>
+<dd>
+  Legacy name for <a href="../rohd_hcl/CacheModelBackingStoreImage-class.html">CacheModelBackingStoreImage</a>.
+  
+
+</dd>
+
+
+          
   <dt id="BehavioralCacheBlock" class="">
-  <span class="name"><a href="../rohd_hcl/BehavioralCacheBlock.html">BehavioralCacheBlock</a></span>
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/BehavioralCacheBlock.html">BehavioralCacheBlock</a></span>
+    = <a href="../rohd_hcl/CacheModelBlock.html">CacheModelBlock</a>
+  </span>
+  
+
+</dt>
+<dd>
+  Legacy name for <a href="../rohd_hcl/CacheModelBlock.html">CacheModelBlock</a>.
+  
+
+</dd>
+
+
+          
+  <dt id="BehavioralCacheImage" class="">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/BehavioralCacheImage.html">BehavioralCacheImage</a></span>
+    = <a href="../rohd_hcl/CacheModelImage-class.html">CacheModelImage</a>
+  </span>
+  
+
+</dt>
+<dd>
+  Legacy name for <a href="../rohd_hcl/CacheModelImage-class.html">CacheModelImage</a>.
+  
+
+</dd>
+
+
+          
+  <dt id="BehavioralCacheOperation" class="">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/BehavioralCacheOperation.html">BehavioralCacheOperation</a></span>
+    = <a href="../rohd_hcl/CacheBackingOperation.html">CacheBackingOperation</a>
+  </span>
+  
+
+</dt>
+<dd>
+  Former name of <a href="../rohd_hcl/CacheBackingOperation.html">CacheBackingOperation</a>.
+  
+
+</dd>
+
+
+          
+  <dt id="BehavioralCacheReplacement" class="">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/BehavioralCacheReplacement.html">BehavioralCacheReplacement</a></span>
+    = <a href="../rohd_hcl/CacheModelReplacement-class.html">CacheModelReplacement</a>
+  </span>
+  
+
+</dt>
+<dd>
+  Legacy name for <a href="../rohd_hcl/CacheModelReplacement-class.html">CacheModelReplacement</a>.
+  
+
+</dd>
+
+
+          
+  <dt id="BehavioralCacheRoundRobin" class="">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/BehavioralCacheRoundRobin.html">BehavioralCacheRoundRobin</a></span>
+    = <a href="../rohd_hcl/CacheModelRoundRobin-class.html">CacheModelRoundRobin</a>
+  </span>
+  
+
+</dt>
+<dd>
+  Legacy name for <a href="../rohd_hcl/CacheModelRoundRobin-class.html">CacheModelRoundRobin</a>.
+  
+
+</dd>
+
+
+          
+  <dt id="BehavioralFixedPriorityCacheScheduler" class="">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/BehavioralFixedPriorityCacheScheduler.html">BehavioralFixedPriorityCacheScheduler</a></span>
+    = <a href="../rohd_hcl/FixedPriorityCacheSchedulerModel-class.html">FixedPriorityCacheSchedulerModel</a>
+  </span>
+  
+
+</dt>
+<dd>
+  Legacy name for <a href="../rohd_hcl/FixedPriorityCacheSchedulerModel-class.html">FixedPriorityCacheSchedulerModel</a>.
+  
+
+</dd>
+
+
+          
+  <dt id="BehavioralModel" class="">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/BehavioralModel.html">BehavioralModel</a></span>
+    = <a href="../rohd_hcl/ComponentModel-class.html">ComponentModel</a>
+  </span>
+  
+
+</dt>
+<dd>
+  Former name of <a href="../rohd_hcl/ComponentModel-class.html">ComponentModel</a>.
+  
+
+</dd>
+
+
+          
+  <dt id="BehavioralModelDescription" class="">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/BehavioralModelDescription.html">BehavioralModelDescription</a></span>
+    = <a href="../rohd_hcl/ComponentModelDescription-class.html">ComponentModelDescription</a>
+  </span>
+  
+
+</dt>
+<dd>
+  Former name of <a href="../rohd_hcl/ComponentModelDescription-class.html">ComponentModelDescription</a>.
+  
+
+</dd>
+
+
+          
+  <dt id="BehavioralParallelAssociativeDescription" class="">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/BehavioralParallelAssociativeDescription.html">BehavioralParallelAssociativeDescription</a></span>
+    = <a href="../rohd_hcl/ParallelAssociativeMemoryModelDescription-class.html">ParallelAssociativeMemoryModelDescription</a>
+  </span>
+  
+
+</dt>
+<dd>
+  Legacy name for <a href="../rohd_hcl/ParallelAssociativeMemoryModelDescription-class.html">ParallelAssociativeMemoryModelDescription</a>.
+  
+
+</dd>
+
+
+          
+  <dt id="BehavioralParallelAssociativeMemory" class="">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/BehavioralParallelAssociativeMemory.html">BehavioralParallelAssociativeMemory</a></span>
+    = <a href="../rohd_hcl/ParallelAssociativeMemoryModel-class.html">ParallelAssociativeMemoryModel</a>
+  </span>
+  
+
+</dt>
+<dd>
+  Legacy name for <a href="../rohd_hcl/ParallelAssociativeMemoryModel-class.html">ParallelAssociativeMemoryModel</a>.
+  
+
+</dd>
+
+
+          
+  <dt id="BehavioralReplacementDescription" class="">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/BehavioralReplacementDescription.html">BehavioralReplacementDescription</a></span>
+    = <a href="../rohd_hcl/ReplacementPolicyModelDescription-class.html">ReplacementPolicyModelDescription</a>
+  </span>
+  
+
+</dt>
+<dd>
+  Legacy name for <a href="../rohd_hcl/ReplacementPolicyModelDescription-class.html">ReplacementPolicyModelDescription</a>.
+  
+
+</dd>
+
+
+          
+  <dt id="BehavioralReplacementImage" class="">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/BehavioralReplacementImage.html">BehavioralReplacementImage</a></span>
+    = <a href="../rohd_hcl/ReplacementPolicyModelImage-class.html">ReplacementPolicyModelImage</a>
+  </span>
+  
+
+</dt>
+<dd>
+  Legacy name for <a href="../rohd_hcl/ReplacementPolicyModelImage-class.html">ReplacementPolicyModelImage</a>.
+  
+
+</dd>
+
+
+          
+  <dt id="BehavioralReplacementKind" class="">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/BehavioralReplacementKind.html">BehavioralReplacementKind</a></span>
+    = <a href="../rohd_hcl/ReplacementPolicyModelKind.html">ReplacementPolicyModelKind</a>
+  </span>
+  
+
+</dt>
+<dd>
+  Legacy name for <a href="../rohd_hcl/ReplacementPolicyModelKind.html">ReplacementPolicyModelKind</a>.
+  
+
+</dd>
+
+
+          
+  <dt id="BehavioralReplacementPolicy" class="">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/BehavioralReplacementPolicy.html">BehavioralReplacementPolicy</a></span>
+    = <a href="../rohd_hcl/ReplacementPolicyModel-class.html">ReplacementPolicyModel</a>
+  </span>
+  
+
+</dt>
+<dd>
+  Legacy name for <a href="../rohd_hcl/ReplacementPolicyModel-class.html">ReplacementPolicyModel</a>.
+  
+
+</dd>
+
+
+          
+  <dt id="BehavioralSystemCHierarchy" class="">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/BehavioralSystemCHierarchy.html">BehavioralSystemCHierarchy</a></span>
+    = <a href="../rohd_hcl/ModelSystemCHierarchy-class.html">ModelSystemCHierarchy</a>
+  </span>
+  
+
+</dt>
+<dd>
+  Former name of <a href="../rohd_hcl/ModelSystemCHierarchy-class.html">ModelSystemCHierarchy</a>.
+  
+
+</dd>
+
+
+          
+  <dt id="BehavioralSystemCSelector" class="callable">
+    <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/BehavioralSystemCSelector.html">BehavioralSystemCSelector</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="../rohd_hcl/ModelSystemCSelector.html">ModelSystemCSelector</a></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Former name of <a href="../rohd_hcl/ModelSystemCSelector.html">ModelSystemCSelector</a>.
+    
+
+  </dd>
+
+          
+  <dt id="CacheModelBlock" class="">
+  <span class="name"><a href="../rohd_hcl/CacheModelBlock.html">CacheModelBlock</a></span>
     = (<span class="field">{<span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span> <span class="field-name">data</span>, </span><span class="field"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span> <span class="field-name">metadata</span>}</span>)
   </span>
   
@@ -1649,20 +3475,6 @@ reset capabilities.
 
 </dd>
 
-
-          
-  <dt id="BehavioralSystemCSelector" class="callable">
-    <span class="name"><a href="../rohd_hcl/BehavioralSystemCSelector.html">BehavioralSystemCSelector</a></span><span class="signature">
-      <span class="returntype parameter">= <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a> Function<span class="signature">(<span class="parameter" id="param-module"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a></span> <span class="parameter-name">module</span></span>)</span></span>
-    </span>
-    
-
-  </dt>
-  <dd>
-    Selects a module whose portable implementation should replace its RTL.
-    
-
-  </dd>
 
           
   <dt id="CacheProtocolAdapterBuilder" class="callable">
@@ -1721,6 +3533,21 @@ reset capabilities.
   </dd>
 
           
+  <dt id="CacheSchedulerDescription" class="">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/CacheSchedulerDescription.html">CacheSchedulerDescription</a></span>
+    = <a href="../rohd_hcl/CacheSchedulerModelDescription-class.html">CacheSchedulerModelDescription</a>
+  </span>
+  
+
+</dt>
+<dd>
+  Legacy name for <a href="../rohd_hcl/CacheSchedulerModelDescription-class.html">CacheSchedulerModelDescription</a>.
+  
+
+</dd>
+
+
+          
   <dt id="CacheTransactionCoreBuilder" class="callable">
     <span class="name"><a href="../rohd_hcl/CacheTransactionCoreBuilder.html">CacheTransactionCoreBuilder</a></span>&lt;<wbr><span class="type-parameter">O</span>, <span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">M extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">C extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">R extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;<span class="signature">
       <span class="returntype parameter">= (<span class="field">{<span class="type-annotation"><a href="../rohd_hcl/CacheTransactionCore-class.html">CacheTransactionCore</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>, <span class="type-parameter">M</span>, <span class="type-parameter">C</span>, <span class="type-parameter">R</span>&gt;</span></span> <span class="field-name">core</span>, </span><span class="field"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a></span> <span class="field-name">module</span>}</span>) Function<span class="signature">({<span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-options"><span>required</span> <span class="type-annotation">O</span> <span class="parameter-name">options</span>, </span><span class="parameter" id="param-ports"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/CacheTransactionPort-class.html">CacheTransactionPort</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>, <span class="type-parameter">M</span>, <span class="type-parameter">C</span>, <span class="type-parameter">R</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">ports</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span></span>})</span></span>
@@ -1735,6 +3562,36 @@ reset capabilities.
   </dd>
 
           
+  <dt id="CsrSoftwareExecutionImage" class="">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/CsrSoftwareExecutionImage.html">CsrSoftwareExecutionImage</a></span>
+    = <a href="../rohd_hcl/CsrModelExecutionImage-class.html">CsrModelExecutionImage</a>
+  </span>
+  
+
+</dt>
+<dd>
+  Legacy name for <a href="../rohd_hcl/CsrModelExecutionImage-class.html">CsrModelExecutionImage</a>.
+  
+
+</dd>
+
+
+          
+  <dt id="CsrSoftwareModel" class="">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/CsrSoftwareModel.html">CsrSoftwareModel</a></span>
+    = <a href="../rohd_hcl/CsrModel-class.html">CsrModel</a>
+  </span>
+  
+
+</dt>
+<dd>
+  Legacy name for <a href="../rohd_hcl/CsrModel-class.html">CsrModel</a>.
+  
+
+</dd>
+
+
+          
   <dt id="MemoryArrayBuilder" class="callable">
     <span class="name"><a href="../rohd_hcl/MemoryArrayBuilder.html">MemoryArrayBuilder</a></span>&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;<span class="signature">
       <span class="returntype parameter">= <a href="../rohd_hcl/Memory-class.html">Memory</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span> Function<span class="signature">({<span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-entryCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">entryCount</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-readPorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">readPorts</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-writePorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">writePorts</span></span>})</span></span>
@@ -1744,6 +3601,48 @@ reset capabilities.
   </dt>
   <dd>
     Builds a fixed-timing memory on the supplied typed raw ports.
+    
+
+  </dd>
+
+          
+  <dt id="ModelSystemCSelector" class="callable">
+    <span class="name"><a href="../rohd_hcl/ModelSystemCSelector.html">ModelSystemCSelector</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a> Function<span class="signature">(<span class="parameter" id="param-module"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a></span> <span class="parameter-name">module</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Selects a module whose portable implementation should replace its RTL.
+    
+
+  </dd>
+
+          
+  <dt id="MultiPortSynchronousMemoryBuilder" class="callable">
+    <span class="name"><a href="../rohd_hcl/MultiPortSynchronousMemoryBuilder.html">MultiPortSynchronousMemoryBuilder</a></span><span class="signature">
+      <span class="returntype parameter">= void Function<span class="signature">({<span class="parameter" id="param-bankConflictPolicy"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/SynchronousMemoryBankConflictPolicy.html">SynchronousMemoryBankConflictPolicy</a></span> <span class="parameter-name">bankConflictPolicy</span>, </span><span class="parameter" id="param-bankCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">bankCount</span>, </span><span class="parameter" id="param-bankMapping"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/SynchronousMemoryBankMapping.html">SynchronousMemoryBankMapping</a></span> <span class="parameter-name">bankMapping</span>, </span><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-entryCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">entryCount</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-readLatency"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">readLatency</span>, </span><span class="parameter" id="param-readPorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/SynchronousReadDataPortInterface-class.html">SynchronousReadDataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">readPorts</span>, </span><span class="parameter" id="param-readUnderWrite"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/SynchronousRamReadUnderWrite.html">SynchronousRamReadUnderWrite</a></span> <span class="parameter-name">readUnderWrite</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-writeLatency"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">writeLatency</span>, </span><span class="parameter" id="param-writePorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">writePorts</span></span>})</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Builds a generalized multi-port synchronous memory.
+    
+
+  </dd>
+
+          
+  <dt id="RegisterFileBuilder" class="callable">
+    <span class="name"><a href="../rohd_hcl/RegisterFileBuilder.html">RegisterFileBuilder</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="../rohd_hcl/Memory-class.html">Memory</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span> Function<span class="signature">({<span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-entryCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">entryCount</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-readPorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">readPorts</span>, </span><span class="parameter" id="param-readUnderWrite"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/RegisterFileReadUnderWrite.html">RegisterFileReadUnderWrite</a></span> <span class="parameter-name">readUnderWrite</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-resetValue"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">resetValue</span>, </span><span class="parameter" id="param-writePorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">writePorts</span></span>})</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Builds one register-file implementation.
     
 
   </dd>
@@ -1762,6 +3661,77 @@ reset capabilities.
 
 </dd>
 
+
+          
+  <dt id="SnapshotableBehavioralCacheReplacement" class="">
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/SnapshotableBehavioralCacheReplacement.html">SnapshotableBehavioralCacheReplacement</a></span>
+    = <a href="../rohd_hcl/SnapshotableCacheModelReplacement-class.html">SnapshotableCacheModelReplacement</a>
+  </span>
+  
+
+</dt>
+<dd>
+  Legacy name for <a href="../rohd_hcl/SnapshotableCacheModelReplacement-class.html">SnapshotableCacheModelReplacement</a>.
+  
+
+</dd>
+
+
+          
+  <dt id="StateValueDecoder" class="callable">
+    <span class="name"><a href="../rohd_hcl/StateValueDecoder.html">StateValueDecoder</a></span>&lt;<wbr><span class="type-parameter">ValueType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;<span class="signature">
+      <span class="returntype parameter">= ValueType Function<span class="signature">(<span class="parameter" id="param-encoded"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">encoded</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Decodes one caller-defined image value from JSON-compatible data.
+    
+
+  </dd>
+
+          
+  <dt id="StateValueEncoder" class="callable">
+    <span class="name"><a href="../rohd_hcl/StateValueEncoder.html">StateValueEncoder</a></span>&lt;<wbr><span class="type-parameter">ValueType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;<span class="signature">
+      <span class="returntype parameter">= <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>? Function<span class="signature">(<span class="parameter" id="param-value"><span class="type-annotation">ValueType</span> <span class="parameter-name">value</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Encodes one caller-defined state-image value as JSON-compatible data.
+    
+
+  </dd>
+
+          
+  <dt id="SynchronousMemoryBuilder" class="callable">
+    <span class="name"><a href="../rohd_hcl/SynchronousMemoryBuilder.html">SynchronousMemoryBuilder</a></span><span class="signature">
+      <span class="returntype parameter">= void Function<span class="signature">({<span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-entryCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">entryCount</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-readLatency"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">readLatency</span>, </span><span class="parameter" id="param-readPorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/SynchronousReadDataPortInterface-class.html">SynchronousReadDataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">readPorts</span>, </span><span class="parameter" id="param-readUnderWrite"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/SynchronousRamReadUnderWrite.html">SynchronousRamReadUnderWrite</a></span> <span class="parameter-name">readUnderWrite</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-writeLatency"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">writeLatency</span>, </span><span class="parameter" id="param-writePorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">writePorts</span></span>})</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Builds a synchronous memory implementation for a shared port contract.
+    
+
+  </dd>
+
+          
+  <dt id="SynchronousMemoryContractResolver" class="callable">
+    <span class="name"><a href="../rohd_hcl/SynchronousMemoryContractResolver.html">SynchronousMemoryContractResolver</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="../rohd_hcl/SynchronousMemoryContract-class.html">SynchronousMemoryContract</a> Function<span class="signature">(<span class="parameter" id="param-request"><span class="type-annotation"><a href="../rohd_hcl/SynchronousMemoryRequest-class.html">SynchronousMemoryRequest</a></span> <span class="parameter-name">request</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Resolves the effective timing and behavior for a memory request.
+    
+
+  </dd>
 
           
   <dt id="TypedAssociativeKeyComparator" class="callable">
@@ -1802,7 +3772,7 @@ reset capabilities.
 
 </dt>
 <dd>
-  Targeted Exception type for control status register validation.
+  Exception raised when a CSR configuration is invalid.
 </dd>
 
       </dl>
@@ -1842,6 +3812,7 @@ reset capabilities.
         <li class="section-subitem"><a href="../interfaces_spi_endpoints_spi_sub/">interfaces/spi/endpoints/spi_sub</a></li>
         <li class="section-subitem"><a href="../memory_associative_associative_match_selector/">memory/associative/associative_match_selector</a></li>
         <li class="section-subitem"><a href="../memory_associative_associative_matcher/">memory/associative/associative_matcher</a></li>
+        <li class="section-subitem"><a href="../memory_associative_parallel_associative_memory/">memory/associative/parallel_associative_memory</a></li>
         <li class="section-subitem"><a href="../memory_associative_synchronous_associative_lookup_port_interface/">memory/associative/synchronous_associative_lookup_port_interface</a></li>
 </ol>
 

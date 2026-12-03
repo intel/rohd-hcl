@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the InFlightWindowCore.new constructor from Class InFlightWindowCore from the rohd_hcl library, for the Dart programming language.">
+  <title>InFlightWindowCore.new constructor - InFlightWindowCore - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/InFlightWindowCore-class.html">InFlightWindowCore</a></li>
+    <li class="self-crumb">InFlightWindowCore.new constructor</li>
+  </ol>
+  <div class="self-name">InFlightWindowCore.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;InFlightWindowCore-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">InFlightWindowCore</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">InFlightWindowCore</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-issue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">issue</span>, </span></li>
+<li><span class="parameter" id="param-retireCount"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">retireCount</span>, </span></li>
+<li><span class="parameter" id="param-maximumInFlight"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maximumInFlight</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;in_flight_window_core&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a bounded protocol-neutral in-flight window.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">InFlightWindowCore({
+  required Logic clk,
+  required Logic reset,
+  required Logic issue,
+  required Logic retireCount,
+  required this.maximumInFlight,
+  super.name = &#39;in_flight_window_core&#39;,
+}) : super(
+        definitionName: &#39;InFlightWindowCore_M$maximumInFlight&#39;
+            &#39;_R${retireCount.width}&#39;,
+      ) {
+  if (maximumInFlight &lt; 1) {
+    throw ArgumentError.value(
+      maximumInFlight,
+      &#39;maximumInFlight&#39;,
+      &#39;Must be positive.&#39;,
+    );
+  }
+  if (issue.width != 1) {
+    throw ArgumentError.value(issue.width, &#39;issue.width&#39;, &#39;Must be one.&#39;);
+  }
+  if (retireCount.width &lt; 1) {
+    throw ArgumentError.value(
+      retireCount.width,
+      &#39;retireCount.width&#39;,
+      &#39;Must not be empty.&#39;,
+    );
+  }
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  this.issue = addInput(&#39;issue&#39;, issue);
+  this.retireCount = addInput(
+    &#39;retireCount&#39;,
+    retireCount,
+    width: retireCount.width,
+  );
+
+  final countWidth = max(1, maximumInFlight.bitLength);
+  final arithmeticWidth = max(countWidth, retireCount.width) + 1;
+  final occupancyRegister = Logic(
+    name: &#39;${name}_occupancy_register&#39;,
+    width: countWidth,
+  );
+  final current = occupancyRegister
+      .zeroExtend(arithmeticWidth)
+      .named(&#39;${name}_current_occupancy&#39;);
+  final requestedRetirements = this
+      .retireCount
+      .zeroExtend(arithmeticWidth)
+      .named(&#39;${name}_requested_retirements&#39;);
+  final retirementsExceedCurrent = current
+      .lt(requestedRetirements)
+      .named(&#39;${name}_retirements_exceed_current&#39;);
+  final acceptedRetirements = mux(
+    retirementsExceedCurrent,
+    current,
+    requestedRetirements,
+  ).named(&#39;${name}_accepted_retirements&#39;);
+  final windowFull =
+      occupancyRegister.eq(maximumInFlight).named(&#39;${name}_full&#39;);
+  final capacityAvailable = (~windowFull | acceptedRetirements.neq(0)).named(
+    &#39;${name}_can_accept&#39;,
+  );
+  final acceptedIssue = (this.issue &amp; capacityAvailable).named(
+    &#39;${name}_accepted_issue&#39;,
+  );
+  final afterRetirements = (current - acceptedRetirements).named(
+    &#39;${name}_after_retirements&#39;,
+  );
+  final nextOccupancy =
+      (afterRetirements + acceptedIssue.zeroExtend(arithmeticWidth)).named(
+    &#39;${name}_next_occupancy&#39;,
+  );
+
+  addOutput(&#39;occupancy&#39;, width: countWidth) &lt;= occupancyRegister;
+  addOutput(&#39;canAccept&#39;) &lt;= capacityAvailable;
+  addOutput(&#39;full&#39;) &lt;= windowFull;
+  addOutput(&#39;quiescent&#39;) &lt;= occupancyRegister.eq(0);
+  addOutput(&#39;invalidRetire&#39;) &lt;= retirementsExceedCurrent;
+  addOutput(&#39;acceptedRetireCount&#39;, width: countWidth) &lt;=
+      acceptedRetirements.getRange(0, countWidth);
+
+  Sequential(
+    localClk,
+    reset: localReset,
+    resetValues: {occupancyRegister: 0},
+    [occupancyRegister &lt; nextOccupancy.getRange(0, countWidth)],
+  );
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/InFlightWindowCore-class.html">InFlightWindowCore</a></li>
+    <li class="self-crumb">InFlightWindowCore.new constructor</li>
+</ol>
+
+    <h5>InFlightWindowCore class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

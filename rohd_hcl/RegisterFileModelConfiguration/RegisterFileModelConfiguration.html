@@ -54,13 +54,17 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">RegisterFileModelConfiguration</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-numEntries"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">numEntries</span>, </span></li>
-<li><span class="parameter" id="param-resetValues"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span>&gt;</span></span> <span class="parameter-name">resetValues</span>, </span></li>
+      <span class="name ">RegisterFileModelConfiguration</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-resetValues"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span>&gt;</span></span> <span class="parameter-name">resetValues</span>, </span></li>
+<li><span class="parameter" id="param-entryCount"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">entryCount</span>, </span></li>
+<li><span class="parameter" id="param-readUnderWrite"><span class="type-annotation"><a href="../../rohd_hcl/RegisterFileReadUnderWrite.html">RegisterFileReadUnderWrite</a></span> <span class="parameter-name">readUnderWrite</span> = <span class="default-value">RegisterFileReadUnderWrite.readFirst</span>, </span></li>
+<li><span class="parameter" id="param-initialValues"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span>&gt;</span>?</span> <span class="parameter-name">initialValues</span>, </span></li>
+<li><span class="parameter" id="param-numEntries"><span>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use entryCount instead.&#39;)</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">numEntries</span>, </span></li>
 </ol>})
     </section>
     
 <section class="desc markdown">
   <p>Creates a configuration with one reset value per entry.</p>
+<p><code>numEntries</code> is the deprecated former name of <code>entryCount</code>.</p>
 </section>
 
 
@@ -68,11 +72,21 @@
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">RegisterFileModelConfiguration({
-  required this.numEntries,
   required Iterable&lt;LogicValue&gt; resetValues,
-}) : resetValues = List.unmodifiable(resetValues) {
-  if (numEntries &lt; 1 || this.resetValues.length != numEntries) {
+  int? entryCount,
+  this.readUnderWrite = RegisterFileReadUnderWrite.readFirst,
+  Iterable&lt;LogicValue&gt;? initialValues,
+  @Deprecated(&#39;Use entryCount instead.&#39;) int? numEntries,
+})  : entryCount = _requireEntryCount(entryCount, numEntries),
+      resetValues = List.unmodifiable(resetValues),
+      initialValues =
+          initialValues == null ? null : List.unmodifiable(initialValues) {
+  if (this.entryCount &lt; 1 || this.resetValues.length != this.entryCount) {
     throw ArgumentError(&#39;Register-file reset values must match its size.&#39;);
+  }
+  if (this.initialValues != null &amp;&amp;
+      this.initialValues!.length != this.entryCount) {
+    throw ArgumentError(&#39;Register-file initial values must match its size.&#39;);
   }
 }</code></pre>
 </section>

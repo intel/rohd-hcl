@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the RoundRobinSharedPoolAdapter.new constructor from Class RoundRobinSharedPoolAdapter from the rohd_hcl library, for the Dart programming language.">
+  <title>RoundRobinSharedPoolAdapter.new constructor - RoundRobinSharedPoolAdapter - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/RoundRobinSharedPoolAdapter-class.html">RoundRobinSharedPoolAdapter<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">RoundRobinSharedPoolAdapter.new constructor</li>
+  </ol>
+  <div class="self-name">RoundRobinSharedPoolAdapter.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;RoundRobinSharedPoolAdapter-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">RoundRobinSharedPoolAdapter&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">RoundRobinSharedPoolAdapter&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-sources"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/PoolRequest-class.html">PoolRequest</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">sources</span>, </span></li>
+<li><span class="parameter" id="param-downstreams"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstreams</span>, </span></li>
+<li><span class="parameter" id="param-totalCapacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">totalCapacity</span>, </span></li>
+<li><span class="parameter" id="param-grantGenerator"><span class="type-annotation"><a href="../../rohd_hcl/SharedPoolGrantGenerator.html">SharedPoolGrantGenerator</a></span> <span class="parameter-name">grantGenerator</span> = <span class="default-value">roundRobinSharedPoolGrantGenerator</span>, </span></li>
+<li><span class="parameter" id="param-grantGeneratorName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">grantGeneratorName</span> = <span class="default-value">&#39;roundRobin&#39;</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;round_robin_shared_pool_adapter&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a shared-pool ingress adapter with an injectable grant policy.</p>
+<p>Custom <code>grantGenerator</code> implementations require a distinct, stable
+SystemVerilog-safe <code>grantGeneratorName</code>.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">RoundRobinSharedPoolAdapter(
+    {required Logic clk,
+    required Logic reset,
+    required List&lt;ReadyValidInterface&lt;PoolRequest&lt;LogicType&gt;&gt;&gt; sources,
+    required List&lt;ReadyValidInterface&lt;LogicType&gt;&gt; downstreams,
+    required this.totalCapacity,
+    SharedPoolGrantGenerator grantGenerator =
+        roundRobinSharedPoolGrantGenerator,
+    String grantGeneratorName = &#39;roundRobin&#39;,
+    String name = &#39;round_robin_shared_pool_adapter&#39;})
+    : sourceCount = sources.length,
+      poolCount = downstreams.length,
+      super(
+          definitionName: &#39;RoundRobinSharedPoolAdapter_S${sources.length}&#39;
+              &#39;_P${downstreams.length}_C${totalCapacity}_&#39;
+              &#39;G${grantGeneratorName}_&#39;
+              &#39;${payloadShapesIdentity([
+                for (final source in sources) source.data.data,
+                for (final downstream in downstreams) downstream.data,
+              ])}&#39;,
+          name: name) {
+  if (sourceCount &lt; 1 || poolCount &lt; 1 || totalCapacity &lt; 1) {
+    throw ArgumentError(&#39;Sources, pools, and capacity must be positive.&#39;);
+  }
+  if (sources.any((source) =&gt; source.data.poolCount != poolCount)) {
+    throw ArgumentError(&#39;Every source must select exactly $poolCount pools.&#39;);
+  }
+  if (!RegExp(r&#39;^[A-Za-z][A-Za-z0-9_]*$&#39;).hasMatch(grantGeneratorName)) {
+    throw ArgumentError.value(grantGeneratorName, &#39;grantGeneratorName&#39;,
+        &#39;Must be a valid SystemVerilog identifier fragment.&#39;);
+  }
+  if (!identical(grantGenerator, roundRobinSharedPoolGrantGenerator) &amp;&amp;
+      grantGeneratorName == &#39;roundRobin&#39;) {
+    throw ArgumentError.value(grantGeneratorName, &#39;grantGeneratorName&#39;,
+        &#39;A custom grant generator requires a distinct policy name.&#39;);
+  }
+  final payloads = [for (final source in sources) source.data.data];
+  if (!rohdPayloadsCompatible(payloads, ignoreConstantNames: true) ||
+      downstreams.any((downstream) =&gt; payloads.any((payload) =&gt;
+          !rohdPayloadsCompatible([downstream.data, payload],
+              ignoreConstantNames: true)))) {
+    throw ArgumentError(
+        &#39;Source and destination payloads must be compatible.&#39;);
+  }
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final occupancyWidth = max(1, (totalCapacity + 1).log2Ceil);
+  addOutput(&#39;creditReturn&#39;, width: sourceCount);
+  addOutput(&#39;grant&#39;, width: sourceCount);
+  addOutput(&#39;occupancy&#39;, width: occupancyWidth);
+  this.sources = UnmodifiableListView([
+    for (var source = 0; source &lt; sourceCount; source++)
+      addPairInterface(sources[source], PairRole.consumer,
+          uniquify: (original) =&gt; &#39;source_${source}_$original&#39;)
+  ]);
+  this.downstreams = UnmodifiableListView([
+    for (var pool = 0; pool &lt; poolCount; pool++)
+      addPairInterfaceFrom(
+        IrrevocableReadyValidInterface&lt;LogicType&gt;(
+            downstreams[pool].data.cloneTyped()),
+        downstreams[pool],
+        PairRole.provider,
+        uniquify: (original) =&gt; &#39;downstream_${pool}_$original&#39;,
+      )
+  ]);
+
+  final ingressAccepted = Logic(name: &#39;ingress_accepted&#39;);
+  final hasRequest = this.sources.map((source) =&gt; source.valid).toList();
+  final grantedSources = grantGenerator(
+      requests: hasRequest,
+      accepted: ingressAccepted,
+      clk: localClk,
+      reset: localReset,
+      name: name);
+  if (grantedSources.length != sourceCount ||
+      grantedSources.any((grant) =&gt; grant.width != 1)) {
+    throw ArgumentError.value(grantedSources, &#39;grantGenerator&#39;,
+        &#39;Must produce one grant bit for each source.&#39;);
+  }
+  final selected = List&lt;Logic&gt;.generate(sourceCount,
+      (source) =&gt; grantedSources[source].named(&#39;${name}_grant_$source&#39;));
+  final occupancies = &lt;Logic&gt;[];
+  final returned = List&lt;Logic&gt;.generate(sourceCount, (_) =&gt; Const(0));
+  final selectedPool =
+      List.generate(poolCount, (pool) =&gt; Logic(name: &#39;pool_$pool&#39;));
+  final occupancySum = Logic(name: &#39;occupancy_sum&#39;, width: occupancyWidth);
+  final capacityAvailable = occupancySum
+      .lt(Const(totalCapacity, width: occupancyWidth))
+      .named(&#39;${name}_capacity_available&#39;);
+  ingressAccepted &lt;= selected.rconcat().or() &amp; capacityAvailable;
+  for (var pool = 0; pool &lt; poolCount; pool++) {
+    Logic poolRequest = Const(0);
+    for (var source = 0; source &lt; sourceCount; source++) {
+      final sourceTargetsPool =
+          (selected[source] &amp; this.sources[source].data.pool.eq(pool))
+              .named(&#39;${name}_source_${source}_targets_pool_$pool&#39;);
+      poolRequest = (poolRequest | sourceTargetsPool)
+          .named(&#39;${name}_pool_request_${pool}_through_source_$source&#39;);
+    }
+    selectedPool[pool] &lt;= poolRequest;
+  }
+  for (var source = 0; source &lt; sourceCount; source++) {
+    this.sources[source].ready &lt;= selected[source] &amp; capacityAvailable;
+  }
+
+  for (var pool = 0; pool &lt; poolCount; pool++) {
+    final item = _SharedPoolItem&lt;LogicType&gt;(
+        this.sources.first.data.data.cloneTyped(),
+        sourceCount: sourceCount);
+    final writeEnable = Logic(name: &#39;write_$pool&#39;);
+    final readEnable = Logic(name: &#39;read_$pool&#39;);
+    final fifo = Fifo&lt;_SharedPoolItem&lt;LogicType&gt;&gt;(localClk, localReset,
+        writeEnable: writeEnable,
+        readEnable: readEnable,
+        writeData: item,
+        depth: totalCapacity,
+        generateOccupancy: true,
+        name: &#39;${name}_fifo_$pool&#39;);
+    Logic selectedData = this.sources.last.data.data;
+    Logic selectedSource =
+        Const(sourceCount - 1, width: max(1, sourceCount.log2Ceil));
+    for (var source = sourceCount - 2; source &gt;= 0; source--) {
+      selectedData =
+          mux(selected[source], this.sources[source].data.data, selectedData)
+              .named(&#39;${name}_selected_data_${pool}_through_source_$source&#39;);
+      selectedSource = mux(selected[source],
+              Const(source, width: selectedSource.width), selectedSource)
+          .named(&#39;${name}_selected_source_${pool}_through_source_$source&#39;);
+    }
+    item.data &lt;= selectedData.named(&#39;${name}_selected_data_$pool&#39;);
+    item.source &lt;= selectedSource.named(&#39;${name}_selected_source_$pool&#39;);
+    writeEnable &lt;= selectedPool[pool] &amp; capacityAvailable;
+    readEnable &lt;= this.downstreams[pool].ready &amp; ~fifo.empty;
+    this.downstreams[pool].valid &lt;= ~fifo.empty;
+    this.downstreams[pool].data &lt;= fifo.readData.data;
+    for (var source = 0; source &lt; sourceCount; source++) {
+      returned[source] =
+          returned[source] | (readEnable &amp; fifo.readData.source.eq(source));
+    }
+    occupancies.add(fifo.occupancy!.zeroExtend(occupancyWidth));
+  }
+  occupancySum &lt;=
+      occupancies
+          .reduce((sum, value) =&gt; (sum + value).zeroExtend(occupancyWidth));
+  occupancy &lt;= occupancySum;
+  creditReturn &lt;= returned.rconcat();
+  grant &lt;= selected.rconcat();
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/RoundRobinSharedPoolAdapter-class.html">RoundRobinSharedPoolAdapter<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">RoundRobinSharedPoolAdapter.new constructor</li>
+</ol>
+
+    <h5>RoundRobinSharedPoolAdapter class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

@@ -80,10 +80,18 @@ override this method or explicitly report unsupported operations.</p>
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@override
 void writeUncertainAddress(LogicValue address, LogicValue affectedBits) {
-  final write =
-      UncertainMemoryWrite(address: address, affectedBits: affectedBits);
-  loadSymbolicState({}, [write]);
-  onInvalidWrite();
+  switch (invalidWritePolicy) {
+    case MemoryStorageInvalidWritePolicy.setAffectedBitsToX:
+      final write =
+          UncertainMemoryWrite(address: address, affectedBits: affectedBits);
+      loadSymbolicState({}, [write]);
+      onInvalidWrite();
+    case MemoryStorageInvalidWritePolicy.clearAll:
+      onInvalidWrite();
+      reset();
+    case MemoryStorageInvalidWritePolicy.ignore:
+      onInvalidWrite();
+  }
 }</code></pre>
 </section>
 

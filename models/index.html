@@ -1056,6 +1056,22 @@ AXI Subordinate. Regions can have access modes
 and can be leveraged for wrapping bursts.
 </dd>
 
+          <dt id="IndexAllocatorModel">
+  <span class="name "><a href="../rohd_hcl/IndexAllocatorModel-class.html">IndexAllocatorModel</a></span> 
+
+</dt>
+<dd>
+  Transaction-level model of FIFO-reuse index allocation.
+</dd>
+
+          <dt id="IndexAllocatorReleaseResult">
+  <span class="name "><a href="../rohd_hcl/IndexAllocatorReleaseResult-class.html">IndexAllocatorReleaseResult</a></span> 
+
+</dt>
+<dd>
+  Result of returning an index to <a href="../rohd_hcl/IndexAllocatorModel-class.html">IndexAllocatorModel</a>.
+</dd>
+
           <dt id="LtiCreditDriver">
   <span class="name "><a href="../rohd_hcl/LtiCreditDriver-class.html">LtiCreditDriver</a></span> 
 
@@ -1321,12 +1337,28 @@ store data.
   Simulator-independent geometry of an addressed software memory.
 </dd>
 
+          <dt id="MemoryModelEnumConstraint">
+  <span class="name "><a href="../rohd_hcl/MemoryModelEnumConstraint-class.html">MemoryModelEnumConstraint</a></span> 
+
+</dt>
+<dd>
+  Enum encoding constraints for one packed payload field.
+</dd>
+
           <dt id="MemoryModelImage">
   <span class="name "><a href="../rohd_hcl/MemoryModelImage-class.html">MemoryModelImage</a></span> 
 
 </dt>
 <dd>
   Detached memory state including delayed reads and their output values.
+</dd>
+
+          <dt id="MemoryModelVerilog">
+  <span class="name "><a href="../rohd_hcl/MemoryModelVerilog-class.html">MemoryModelVerilog</a></span> 
+
+</dt>
+<dd>
+  Standalone simulation-only Verilog for finite addressed memory models.
 </dd>
 
           <dt id="MemoryStorage">
@@ -1351,6 +1383,14 @@ store data.
 </dt>
 <dd>
   Raw state adapter for existing storage without changing its legacy API.
+</dd>
+
+          <dt id="PortableSparseMemoryStorage">
+  <span class="name "><a href="../rohd_hcl/PortableSparseMemoryStorage-class.html">PortableSparseMemoryStorage</a></span> 
+
+</dt>
+<dd>
+  Sparse storage with a portable, constant value for unpopulated reads.
 </dd>
 
           <dt id="ReadyValidAgent">
@@ -1394,11 +1434,11 @@ store data.
 </dd>
 
           <dt id="ReadyValidTransmitterAgent">
-  <span class="name "><a href="../rohd_hcl/ReadyValidTransmitterAgent-class.html">ReadyValidTransmitterAgent</a></span> 
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/ReadyValidTransmitterAgent-class.html">ReadyValidTransmitterAgent</a></span> 
 
 </dt>
 <dd>
-  An <a href="https://pub.dev/documentation/rohd_vf/0.7.0/rohd_vf/Agent-class.html">Agent</a> for transmitting over a ready/valid protocol.
+  Legacy ready/valid source agent.
 </dd>
 
           <dt id="ReadyValidTransmitterDriver">
@@ -1415,6 +1455,14 @@ store data.
 </dt>
 <dd>
   Static configuration for a behavioral model of a <a href="../rohd_hcl/RegisterFile-class.html">RegisterFile</a>.
+</dd>
+
+          <dt id="SetAssociativeCacheSidecarModel">
+  <span class="name "><a href="../rohd_hcl/SetAssociativeCacheSidecarModel-class.html">SetAssociativeCacheSidecarModel</a><span class="signature">&lt;<wbr><span class="type-parameter">DataType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Independent logical model of set-associative tag/data/valid sidecars.
 </dd>
 
           <dt id="SparseMemoryStorage">
@@ -1511,6 +1559,22 @@ store data.
     <section class="summary offset-anchor" id="enums">
       <h2>Enums</h2>
       <dl>
+          <dt id="MemoryModelResetPolicy">
+  <span class="name "><a href="../rohd_hcl/MemoryModelResetPolicy.html">MemoryModelResetPolicy</a></span> 
+
+</dt>
+<dd>
+  How a <a href="../rohd_hcl/MemoryModel-class.html">MemoryModel</a> treats stored words when reset is asserted.
+</dd>
+
+          <dt id="MemoryStorageInvalidWritePolicy">
+  <span class="name "><a href="../rohd_hcl/MemoryStorageInvalidWritePolicy.html">MemoryStorageInvalidWritePolicy</a></span> 
+
+</dt>
+<dd>
+  How storage handles a write with an unknown address or control.
+</dd>
+
           <dt id="SpiDirection">
   <span class="name "><a href="../rohd_hcl/SpiDirection.html">SpiDirection</a></span> 
 
@@ -1525,8 +1589,55 @@ store data.
 
 
 
+    <section class="summary offset-anchor" id="constants">
+      <h2>Constants</h2>
+      <dl class="properties">
+          <dt id="registerFileModelFunctor" class="constant">
+    <span class="name "><a href="../rohd_hcl/registerFileModelFunctor-constant.html">registerFileModelFunctor</a></span>
+  <span class="signature">&#8594; const <a href="../rohd_hcl/RegisterFileFunctor-class.html">RegisterFileFunctor</a></span>
+  
+
+</dt>
+<dd>
+  Simulation-only sparse register-file implementation.
+  
+
+</dd>
+
+          <dt id="synchronousMemoryModelFunctor" class="constant">
+    <span class="name "><a href="../rohd_hcl/synchronousMemoryModelFunctor-constant.html">synchronousMemoryModelFunctor</a></span>
+  <span class="signature">&#8594; const <a href="../rohd_hcl/SynchronousMemoryFunctor-class.html">SynchronousMemoryFunctor</a></span>
+  
+
+</dt>
+<dd>
+  Sparse behavioral backing-store functor.
+  
+
+</dd>
+
+      </dl>
+    </section>
 
 
+    <section class="summary offset-anchor" id="functions">
+      <h2>Functions</h2>
+      <dl class="callables">
+          <dt id="synchronousMemoryModelBuilder" class="callable">
+  <span class="name"><a href="../rohd_hcl/synchronousMemoryModelBuilder.html">synchronousMemoryModelBuilder</a></span><span class="signature">(<wbr>{<span class="parameter" id="synchronousMemoryModelBuilder-param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="synchronousMemoryModelBuilder-param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="synchronousMemoryModelBuilder-param-writePorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">writePorts</span>, </span><span class="parameter" id="synchronousMemoryModelBuilder-param-readPorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/SynchronousReadDataPortInterface-class.html">SynchronousReadDataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">readPorts</span>, </span><span class="parameter" id="synchronousMemoryModelBuilder-param-entryCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">entryCount</span>, </span><span class="parameter" id="synchronousMemoryModelBuilder-param-readLatency"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">readLatency</span>, </span><span class="parameter" id="synchronousMemoryModelBuilder-param-writeLatency"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">writeLatency</span>, </span><span class="parameter" id="synchronousMemoryModelBuilder-param-readUnderWrite"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/SynchronousRamReadUnderWrite.html">SynchronousRamReadUnderWrite</a></span> <span class="parameter-name">readUnderWrite</span>, </span><span class="parameter" id="synchronousMemoryModelBuilder-param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span></span>})
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Builds a sparse behavioral SRAM model through <a href="../rohd_hcl/SynchronousMemoryBuilder.html">SynchronousMemoryBuilder</a>.
+  
+
+</dd>
+
+      </dl>
+    </section>
 
     <section class="summary offset-anchor" id="typedefs">
       <h2>Typedefs</h2>
@@ -1584,6 +1695,7 @@ logical address after applying a custom alignment function.
         <li class="section-subitem"><a href="../interfaces_spi_endpoints_spi_sub/">interfaces/spi/endpoints/spi_sub</a></li>
         <li class="section-subitem"><a href="../memory_associative_associative_match_selector/">memory/associative/associative_match_selector</a></li>
         <li class="section-subitem"><a href="../memory_associative_associative_matcher/">memory/associative/associative_matcher</a></li>
+        <li class="section-subitem"><a href="../memory_associative_parallel_associative_memory/">memory/associative/parallel_associative_memory</a></li>
         <li class="section-subitem"><a href="../memory_associative_synchronous_associative_lookup_port_interface/">memory/associative/synchronous_associative_lookup_port_interface</a></li>
 </ol>
 

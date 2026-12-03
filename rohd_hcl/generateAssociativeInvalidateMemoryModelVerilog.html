@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the generateAssociativeInvalidateMemoryModelVerilog function from the rohd_hcl library, for the Dart programming language.">
+  <title>generateAssociativeInvalidateMemoryModelVerilog function - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">rohd_hcl</a></li>
+    <li><a href="../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li class="self-crumb">generateAssociativeInvalidateMemoryModelVerilog function</li>
+  </ol>
+  <div class="self-name">generateAssociativeInvalidateMemoryModelVerilog</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;rohd_hcl-library-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-function">generateAssociativeInvalidateMemoryModelVerilog</span> function 
+ 
+</h1></div>
+
+    <section class="multi-line-signature">
+        
+<span class="returntype"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+<span class="name ">generateAssociativeInvalidateMemoryModelVerilog</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="generateAssociativeInvalidateMemoryModelVerilog-param-description"><span class="type-annotation"><a href="../rohd_hcl/AssociativeInvalidateMemoryModelDescription-class.html">AssociativeInvalidateMemoryModelDescription</a></span> <span class="parameter-name">description</span>, </span></li>
+<li><span class="parameter" id="generateAssociativeInvalidateMemoryModelVerilog-param-moduleName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">moduleName</span></span></li>
+</ol>)
+
+        
+
+    </section>
+    
+<section class="desc markdown">
+  <p>Generates a simulation-only implementation of <code>AssociativeInvalidateMemory</code>.</p>
+<p>The module matches the Dart model, including four-state behavior.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">String generateAssociativeInvalidateMemoryModelVerilog(
+    AssociativeInvalidateMemoryModelDescription description,
+    String moduleName) {
+  if (!Sanitizer.isSanitary(moduleName)) {
+    throw ArgumentError.value(moduleName, &#39;moduleName&#39;, &#39;Invalid identifier.&#39;);
+  }
+  final d = description;
+  final k = d.keyWidth;
+  final e = d.entryCount;
+  final w = d.indexWidth;
+  String declaration(String direction, MapEntry&lt;String, int&gt; port) =&gt;
+      &#39;$direction logic [${port.value - 1}:0] ${port.key}&#39;;
+  final ports = [
+    for (final port in d.inputPorts.entries) declaration(&#39;input&#39;, port),
+    for (final port in d.outputPorts.entries) declaration(&#39;output&#39;, port),
+  ];
+  final source = StringBuffer(&#39;&#39;&#39;
+module $moduleName (
+  ${ports.join(&#39;,\n  &#39;)}
+);
+  logic [$k:0] entries [0:${e - 1}];
+  logic [$k:0] next_entries [0:${e - 1}];
+  logic old_clock;
+  initial old_clock=clk;
+  function automatic [$k:0] choose(input logic control,
+      input [$k:0] yes, input [$k:0] no);
+    if (control === 1&#39;b1) choose=yes;
+    else if (control === 1&#39;b0) choose=no;
+    else
+      for (integer b=0;b&lt;=$k;b=b+1)
+        choose[b] = yes[b] === no[b] ? yes[b] : 1&#39;bx;
+  endfunction
+  function automatic logic same_tag(input [$k:0] a, input [$k:0] b);
+    same_tag = (\$isunknown(a) || \$isunknown(b)) ? 1&#39;bx : a == b;
+  endfunction
+
+  always @(clk) begin : update_state
+    logic wr, inv;
+    if (\$isunknown(old_clock) || \$isunknown(clk)) begin
+      for (integer i=0;i&lt;$e;i=i+1) entries[i]=&#39;x;
+    end else if (old_clock == 1&#39;b0 &amp;&amp; clk == 1&#39;b1) begin
+      if (reset === 1&#39;b1) begin
+        for (integer i=0;i&lt;$e;i=i+1) entries[i]=&#39;0;
+      end else if (reset !== 1&#39;b0) begin
+        for (integer i=0;i&lt;$e;i=i+1) entries[i]=&#39;x;
+      end else begin
+        for (integer i=0;i&lt;$e;i=i+1) begin
+          wr=1&#39;b0; inv=1&#39;b0;
+&#39;&#39;&#39;);
+  for (var p = 0; p &lt; d.writeCount; p++) {
+    source.writeln(&#39;          wr=wr | (write_en_$p &amp; &#39;
+        &quot;(\$isunknown(write_addr_$p) ? 1&#39;bx : write_addr_$p == $w&#39;(i)));&quot;);
+  }
+  for (var p = 0; p &lt; d.lookupCount; p++) {
+    source.writeln(&#39;          inv=inv | (lookup_invalidate_$p &amp; &#39;
+        &quot;same_tag(entries[i], {1&#39;b1, lookup_key_$p}));&quot;);
+  }
+  final writeData = d.writeCount == 0 ? &quot;${k + 1}&#39;(0)&quot; : &quot;{1&#39;b1, write_data_0}&quot;;
+  source.writeln(&#39;&#39;&#39;
+          next_entries[i]=choose(inv, {1&#39;b0, entries[i][${k - 1}:0]},
+              choose(wr, $writeData, entries[i]));
+        end
+        for (integer i=0;i&lt;$e;i=i+1) entries[i]=next_entries[i];
+      end
+    end
+    old_clock=clk;
+  end
+&#39;&#39;&#39;);
+  for (var j = 0; j &lt; d.lookupCount; j++) {
+    source.writeln(&#39;&#39;&#39;
+  always @* begin : lookup_$j
+    logic [$k:0] query;
+    logic done;
+    query={1&#39;b1, lookup_key_$j}; done=1&#39;b0;
+    lookup_index_$j=&#39;0; lookup_hit_$j=1&#39;b0;
+    if (\$isunknown(query)) begin
+      lookup_index_$j=&#39;x; lookup_hit_$j=1&#39;bx;
+    end else begin
+      for (integer i=0;i&lt;$e;i=i+1)
+        if (!done) begin
+          if (\$isunknown(entries[i])) begin
+            lookup_index_$j=&#39;x; lookup_hit_$j=1&#39;bx; done=1&#39;b1;
+          end else if (query == entries[i]) begin
+            lookup_index_$j=$w&#39;(i); lookup_hit_$j=1&#39;b1; done=1&#39;b1;
+          end
+        end
+    end
+  end
+&#39;&#39;&#39;);
+  }
+  if (d.trackValidity) {
+    final c = d.countWidth;
+    source.writeln(&#39;&#39;&#39;
+  always @* begin
+    valid_count=&#39;0;
+    for (integer i=0;i&lt;$e;i=i+1)
+      valid_count=valid_count + $c&#39;(entries[i][$k]);
+    full=valid_count == $c&#39;($e);
+    empty=valid_count == $c&#39;(0);
+  end
+&#39;&#39;&#39;);
+  }
+  source.writeln(&#39;endmodule&#39;);
+  return source.toString();
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">rohd_hcl</a></li>
+    <li><a href="../rohd_hcl/">rohd_hcl</a></li>
+    <li class="self-crumb">generateAssociativeInvalidateMemoryModelVerilog function</li>
+</ol>
+
+    <h5>rohd_hcl library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

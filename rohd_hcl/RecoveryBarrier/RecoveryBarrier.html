@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the RecoveryBarrier.new constructor from Class RecoveryBarrier from the rohd_hcl library, for the Dart programming language.">
+  <title>RecoveryBarrier.new constructor - RecoveryBarrier - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/RecoveryBarrier-class.html">RecoveryBarrier<span class="signature">&lt;<wbr><span class="type-parameter">ContextType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">RecoveryBarrier.new constructor</li>
+  </ol>
+  <div class="self-name">RecoveryBarrier.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;RecoveryBarrier-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">RecoveryBarrier&lt;<wbr><span class="type-parameter">ContextType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">RecoveryBarrier&lt;<wbr><span class="type-parameter">ContextType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-request"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">request</span>, </span></li>
+<li><span class="parameter" id="param-requestContext"><span>required</span> <span class="type-annotation">ContextType</span> <span class="parameter-name">requestContext</span>, </span></li>
+<li><span class="parameter" id="param-participantReady"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">participantReady</span>, </span></li>
+<li><span class="parameter" id="param-participantDone"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">participantDone</span>, </span></li>
+<li><span class="parameter" id="param-participantFailed"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">participantFailed</span>, </span></li>
+<li><span class="parameter" id="param-complete"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">complete</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;recovery_barrier&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a recovery barrier driven by <code>request</code> and <code>complete</code> actions.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">RecoveryBarrier({
+  required Logic clk,
+  required Logic reset,
+  required Logic request,
+  required ContextType requestContext,
+  required Logic participantReady,
+  required Logic participantDone,
+  required Logic participantFailed,
+  required Logic complete,
+  super.name = &#39;recovery_barrier&#39;,
+})  : participantCount = participantReady.width,
+      super(
+        definitionName: &#39;RecoveryBarrier_&#39;
+            &#39;P${participantReady.width}_W${requestContext.width}_&#39;
+            &#39;${payloadShapesIdentity([requestContext])}&#39;,
+      ) {
+  if (participantCount &lt; 1 ||
+      participantDone.width != participantCount ||
+      participantFailed.width != participantCount) {
+    throw ArgumentError(
+        &#39;Participant vectors must have the same positive width.&#39;);
+  }
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localRequest = addInput(&#39;request&#39;, request);
+  final localRequestContext = addTypedInput(&#39;requestContext&#39;, requestContext);
+  final localParticipantReady =
+      addInput(&#39;participantReady&#39;, participantReady, width: participantCount);
+  final localParticipantDone =
+      addInput(&#39;participantDone&#39;, participantDone, width: participantCount);
+  final localParticipantFailed = addInput(
+      &#39;participantFailed&#39;, participantFailed,
+      width: participantCount);
+  final localComplete = addInput(&#39;complete&#39;, complete);
+  addOutput(&#39;canRequest&#39;);
+  addOutput(&#39;completionValid&#39;);
+  context =
+      addTypedPayloadOutput(this, &#39;recoveryContext&#39;, localRequestContext);
+  addOutput(&#39;quiesce&#39;);
+  addOutput(&#39;start&#39;);
+  addOutput(&#39;active&#39;);
+  addOutput(&#39;busy&#39;);
+  addOutput(&#39;failedParticipants&#39;, width: participantCount);
+  addOutput(&#39;completedParticipants&#39;, width: participantCount);
+
+  const idle = 0;
+  const quiescing = 1;
+  const recovering = 2;
+  const completing = 3;
+  final phase = Logic(name: &#39;${name}_phase&#39;, width: 2);
+  final retainedContext =
+      localRequestContext.cloneTyped(name: &#39;${name}_retained_context&#39;);
+  final failures = Logic(name: &#39;${name}_failures&#39;, width: participantCount);
+  final completed = Logic(name: &#39;${name}_completed&#39;, width: participantCount);
+  final isIdle = phase.eq(idle);
+  final isQuiescing = phase.eq(quiescing);
+  final isRecovering = phase.eq(recovering);
+  final isCompleting = phase.eq(completing);
+  final allReady = localParticipantReady.and();
+  final completedAfterUpdates = completed | localParticipantDone;
+  final allDone = completedAfterUpdates.and();
+  final startNow = isQuiescing &amp; allReady;
+  final requestTaken = localRequest &amp; isIdle;
+  final completeTaken = localComplete &amp; isCompleting;
+
+  canRequest &lt;= isIdle;
+  completionValid &lt;= isCompleting;
+  context &lt;= retainedContext;
+  &#47;&#47; A request offered while busy is ignored, and quiesce is already high.
+  quiesce &lt;= ~isIdle | localRequest;
+  start &lt;= startNow;
+  active &lt;= isRecovering;
+  busy &lt;= ~isIdle;
+  failedParticipants &lt;=
+      mux(isIdle, Const(0, width: participantCount),
+          failures | localParticipantFailed);
+  completedParticipants &lt;=
+      mux(isIdle, Const(0, width: participantCount), completedAfterUpdates);
+
+  Sequential(localClk, reset: localReset, resetValues: {
+    phase: idle,
+    retainedContext: 0,
+    failures: 0,
+    completed: 0
+  }, [
+    If(requestTaken, then: [
+      retainedContext &lt; localRequestContext,
+      failures &lt; localParticipantFailed,
+      completed &lt; 0,
+      phase &lt; quiescing
+    ]),
+    If(isQuiescing, then: [
+      failures &lt; failures | localParticipantFailed,
+      If(allReady,
+          then: [completed &lt; localParticipantDone, phase &lt; recovering])
+    ]),
+    If(isRecovering, then: [
+      failures &lt; failures | localParticipantFailed,
+      completed &lt; completedAfterUpdates,
+      If(allDone, then: [phase &lt; completing])
+    ]),
+    If(isCompleting, then: [failures &lt; failures | localParticipantFailed]),
+    If(completeTaken, then: [phase &lt; idle, failures &lt; 0, completed &lt; 0])
+  ]);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/RecoveryBarrier-class.html">RecoveryBarrier<span class="signature">&lt;<wbr><span class="type-parameter">ContextType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">RecoveryBarrier.new constructor</li>
+</ol>
+
+    <h5>RecoveryBarrier class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

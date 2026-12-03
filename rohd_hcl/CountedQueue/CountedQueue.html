@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the CountedQueue.new constructor from Class CountedQueue from the rohd_hcl library, for the Dart programming language.">
+  <title>CountedQueue.new constructor - CountedQueue - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/CountedQueue-class.html">CountedQueue<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">CountedQueue.new constructor</li>
+  </ol>
+  <div class="self-name">CountedQueue.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;CountedQueue-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">CountedQueue&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">CountedQueue&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-enqueue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">enqueue</span>, </span></li>
+<li><span class="parameter" id="param-enqueueData"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">enqueueData</span>, </span></li>
+<li><span class="parameter" id="param-dequeue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeue</span>, </span></li>
+<li><span class="parameter" id="param-dequeueCount"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeueCount</span>, </span></li>
+<li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
+<li><span class="parameter" id="param-almostFullThreshold"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">almostFullThreshold</span>, </span></li>
+<li><span class="parameter" id="param-almostEmptyThreshold"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">almostEmptyThreshold</span>, </span></li>
+<li><span class="parameter" id="param-bankingTopology"><span class="type-annotation"><a href="../../rohd_hcl/CountedQueueBankingTopology-class.html">CountedQueueBankingTopology</a>?</span> <span class="parameter-name">bankingTopology</span>, </span></li>
+<li><span class="parameter" id="param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;counted_queue&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a counted queue driven by <code>enqueue</code> and <code>dequeue</code> actions.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">CountedQueue({
+  required Logic clk,
+  required Logic reset,
+  required Logic enqueue,
+  required CompactedLanes&lt;LogicType&gt; enqueueData,
+  required Logic dequeue,
+  required Logic dequeueCount,
+  required this.capacity,
+  int? almostFullThreshold,
+  int? almostEmptyThreshold,
+  this.bankingTopology,
+  Logic? flush,
+  super.name = &#39;counted_queue&#39;,
+})  : laneCount = enqueueData.laneCount,
+      almostFullThreshold = almostFullThreshold ?? capacity,
+      almostEmptyThreshold = almostEmptyThreshold ?? 0,
+      super(
+        definitionName: &#39;CountedQueue_&#39;
+            &#39;L${enqueueData.laneCount}_C${capacity}_&#39;
+            &#39;AF${almostFullThreshold ?? capacity}_&#39;
+            &#39;AE${almostEmptyThreshold ?? 0}_&#39;
+            &#39;${bankingTopology?.identity ?? &#39;flat&#39;}_&#39;
+            &#39;W${enqueueData.lanes.elementWidth}_&#39;
+            &#39;D${dequeueCount.width}_${flush == null ? &#39;NoFlush&#39; : &#39;Flush&#39;}_&#39;
+            &#39;${payloadShapesIdentity([enqueueData])}&#39;,
+      ) {
+  if (capacity &lt; 1) {
+    throw ArgumentError.value(capacity, &#39;capacity&#39;, &#39;Must be positive.&#39;);
+  }
+  if (!rohdPayloadsCompatible(enqueueData.lanes.arrayElements,
+      ignoreConstantNames: true)) {
+    throw ArgumentError(&#39;Routed lane payloads must be compatible.&#39;);
+  }
+  if (dequeueCount.width &lt; enqueueData.countWidth) {
+    throw ArgumentError(
+        &#39;dequeueCount must represent every offered lane count.&#39;);
+  }
+  if (this.almostFullThreshold &lt; 0 ||
+      this.almostFullThreshold &gt; capacity ||
+      this.almostEmptyThreshold &lt; 0 ||
+      this.almostEmptyThreshold &gt; capacity) {
+    throw ArgumentError(
+        &#39;Queue thresholds must be between zero and capacity inclusive.&#39;);
+  }
+  if (bankingTopology != null) {
+    if (bankingTopology!.capacity != capacity ||
+        bankingTopology!.laneCount != laneCount) {
+      throw ArgumentError(
+          &#39;Banking topology capacity and lane count must match the queue.&#39;);
+    }
+    bankingTopology!.requireCompatible();
+  }
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localFlush = flush == null ? Const(0) : addInput(&#39;flush&#39;, flush);
+  final localEnqueue = addInput(&#39;enqueue&#39;, enqueue);
+  final localData = addTypedInput(&#39;enqueueData&#39;, enqueueData);
+  final localDequeue = addInput(&#39;dequeue&#39;, dequeue);
+  final localDequeueCount =
+      addInput(&#39;dequeueCount&#39;, dequeueCount, width: dequeueCount.width);
+  addOutput(&#39;canEnqueue&#39;);
+  addOutput(&#39;headValid&#39;);
+  head = addTypedPayloadOutput(this, &#39;head&#39;, localData);
+
+  final occupancyWidth = max(1, (capacity + 1).log2Ceil);
+  final pointerWidth = max(1, capacity.log2Ceil);
+  final arithmeticWidth = [
+        occupancyWidth,
+        pointerWidth,
+        localData.validCount.width,
+        localDequeueCount.width,
+      ].reduce(max) +
+      1;
+  addOutput(&#39;occupancy&#39;, width: occupancyWidth);
+  addOutput(&#39;availableCount&#39;, width: occupancyWidth);
+  addOutput(&#39;empty&#39;);
+  addOutput(&#39;full&#39;);
+  addOutput(&#39;almostFull&#39;);
+  addOutput(&#39;almostEmpty&#39;);
+  addOutput(&#39;acceptedEnqueueCount&#39;, width: localData.validCount.width);
+  addOutput(&#39;acceptedDequeueCount&#39;, width: head.validCount.width);
+  addOutput(&#39;invalidEnqueueCount&#39;);
+  addOutput(&#39;invalidDequeueCount&#39;);
+
+  final readPointer =
+      Logic(name: &#39;${name}_read_pointer&#39;, width: pointerWidth);
+  final writePointer =
+      Logic(name: &#39;${name}_write_pointer&#39;, width: pointerWidth);
+  final offerLocked = Logic(name: &#39;${name}_offer_locked&#39;);
+  final lockedOfferCount = Logic(
+    name: &#39;${name}_locked_offer_count&#39;,
+    width: head.validCount.width,
+  );
+  final slots = [
+    for (var slot = 0; slot &lt; capacity; slot++)
+      localData.lanes.arrayElements.first
+          .cloneTyped(name: _slotName(name, slot, bankingTopology)),
+  ];
+  final current = occupancy.zeroExtend(arithmeticWidth);
+  final inputCount = localData.validCount.zeroExtend(arithmeticWidth);
+  final requestedDequeue = localDequeueCount.zeroExtend(arithmeticWidth);
+  final maximumBundle = min(laneCount, capacity);
+  final inputCountValid = inputCount.neq(0) &amp;
+      inputCount.lte(Const(maximumBundle, width: arithmeticWidth));
+  final offeredWide = mux(
+    current.lte(Const(laneCount, width: arithmeticWidth)),
+    current,
+    Const(laneCount, width: arithmeticWidth),
+  );
+  final currentOutputCount = offeredWide.getRange(
+    0,
+    head.validCount.width,
+  );
+  final outputCount = mux(offerLocked, lockedOfferCount, currentOutputCount);
+  final outputCountWide = outputCount.zeroExtend(arithmeticWidth);
+
+  headValid &lt;= occupancy.neq(0) &amp; ~localFlush &amp; ~localReset;
+  head.validCount &lt;= outputCount;
+  head.consumedMask &lt;=
+      [
+        for (var lane = 0; lane &lt; laneCount; lane++)
+          Const(lane, width: arithmeticWidth).lt(outputCountWide),
+      ].reversed.toList(growable: false).concat();
+  final visibleLaneData = bankingTopology == null
+      ? [
+          for (var lane = 0; lane &lt; laneCount; lane++)
+            _flatReadLane(
+              slots: slots,
+              readPointer: readPointer,
+              lane: lane,
+              capacity: capacity,
+            ),
+        ]
+      : _bankedReadLanes(
+          slots: slots,
+          readPointer: readPointer,
+          laneCount: laneCount,
+          topology: bankingTopology!,
+        );
+  for (var lane = 0; lane &lt; laneCount; lane++) {
+    head.lanes.arrayElements[lane] &lt;=
+        mux(
+          Const(lane, width: arithmeticWidth).lt(outputCountWide),
+          visibleLaneData[lane],
+          Const(0, width: visibleLaneData[lane].width),
+        );
+  }
+
+  final outputAccepted =
+      (localDequeue &amp; headValid).named(&#39;${name}_dequeue_taken&#39;);
+  final dequeueCountValid =
+      requestedDequeue.neq(0) &amp; requestedDequeue.lte(outputCountWide);
+  final clampedDequeue = mux(
+    requestedDequeue.eq(0),
+    Const(1, width: arithmeticWidth),
+    mux(
+      requestedDequeue.lte(outputCountWide),
+      requestedDequeue,
+      outputCountWide,
+    ),
+  );
+  final consumedCount = mux(
+    outputAccepted,
+    clampedDequeue,
+    Const(0, width: arithmeticWidth),
+  );
+  final availableAfterDequeue =
+      Const(capacity, width: arithmeticWidth) - current + consumedCount;
+  canEnqueue &lt;=
+      ~localFlush &amp;
+          ~localReset &amp;
+          mux(
+            inputCountValid,
+            inputCount.lte(availableAfterDequeue),
+            Const(1),
+          );
+  final inputAccepted =
+      (localEnqueue &amp; canEnqueue).named(&#39;${name}_enqueue_taken&#39;);
+  final enqueuedCount = mux(
+    inputAccepted &amp; inputCountValid,
+    inputCount,
+    Const(0, width: arithmeticWidth),
+  );
+  final nextOccupancy = current - consumedCount + enqueuedCount;
+
+  acceptedEnqueueCount &lt;=
+      enqueuedCount.getRange(
+        0,
+        acceptedEnqueueCount.width,
+      );
+  acceptedDequeueCount &lt;=
+      consumedCount.getRange(
+        0,
+        acceptedDequeueCount.width,
+      );
+  invalidEnqueueCount &lt;= inputAccepted &amp; ~inputCountValid;
+  invalidDequeueCount &lt;= outputAccepted &amp; ~dequeueCountValid;
+  availableCount &lt;= Const(capacity, width: occupancyWidth) - occupancy;
+  empty &lt;= occupancy.eq(0);
+  full &lt;= occupancy.eq(capacity);
+  almostFull &lt;=
+      ~occupancy.lt(Const(this.almostFullThreshold, width: occupancyWidth));
+  almostEmpty &lt;=
+      occupancy.lte(Const(this.almostEmptyThreshold, width: occupancyWidth));
+
+  final storageReset =
+      (localReset | localFlush).named(&#39;${name}_storage_reset&#39;);
+  final bankWriteEnables = &lt;Logic&gt;[];
+  final bankWriteRows = &lt;Logic&gt;[];
+  final bankWriteData = &lt;Logic&gt;[];
+  if (bankingTopology != null) {
+    final topology = bankingTopology!;
+    final rowWidth = max(
+      1,
+      [
+        for (var bank = 0; bank &lt; topology.bankCount; bank++)
+          topology.layout.bankEntryCount(bank),
+      ].reduce(max).log2Ceil,
+    );
+    for (var bank = 0; bank &lt; topology.bankCount; bank++) {
+      Logic enable = Const(0);
+      Logic row = Const(0, width: rowWidth);
+      Logic data = localData.lanes.arrayElements.first;
+      for (var base = 0; base &lt; capacity; base++) {
+        for (var lane = 0; lane &lt; topology.maximumTransferCount; lane++) {
+          final slot = (base + lane) % capacity;
+          final coordinate = topology.layout.coordinateOf(slot);
+          if (coordinate.bank != bank) {
+            continue;
+          }
+          final selected = inputAccepted &amp;
+              inputCountValid &amp;
+              Const(lane, width: arithmeticWidth).lt(inputCount) &amp;
+              writePointer.eq(base);
+          enable = enable | selected;
+          row = mux(
+            selected,
+            Const(coordinate.row, width: rowWidth),
+            row,
+          );
+          data = mux(
+            selected,
+            localData.lanes.arrayElements[lane],
+            data,
+          );
+        }
+      }
+      bankWriteEnables.add(enable);
+      bankWriteRows.add(row);
+      bankWriteData.add(data);
+    }
+  }
+  Sequential(localClk, reset: storageReset, resetValues: {
+    occupancy: 0,
+    readPointer: 0,
+    writePointer: 0,
+    offerLocked: 0,
+    lockedOfferCount: 0,
+    for (final slot in slots) slot: 0,
+  }, [
+    occupancy &lt; nextOccupancy.getRange(0, occupancyWidth),
+    If(~offerLocked &amp; headValid &amp; ~outputAccepted, then: [
+      offerLocked &lt; 1,
+      lockedOfferCount &lt; currentOutputCount,
+    ]),
+    If(outputAccepted, then: [
+      offerLocked &lt; 0,
+    ]),
+    readPointer &lt;
+        _advancePointer(
+          readPointer,
+          consumedCount,
+          capacity,
+          pointerWidth,
+        ),
+    writePointer &lt;
+        _advancePointer(
+          writePointer,
+          enqueuedCount,
+          capacity,
+          pointerWidth,
+        ),
+    if (bankingTopology == null)
+      for (var lane = 0; lane &lt; laneCount; lane++)
+        for (var slot = 0; slot &lt; capacity; slot++)
+          If(
+            inputAccepted &amp;
+                inputCountValid &amp;
+                Const(lane, width: arithmeticWidth).lt(inputCount) &amp;
+                _laneTargetsSlot(
+                  pointer: writePointer,
+                  lane: lane,
+                  slot: slot,
+                  capacity: capacity,
+                ),
+            then: [
+              slots[slot] &lt; localData.lanes.arrayElements[lane],
+            ],
+          )
+    else
+      for (var bank = 0; bank &lt; bankingTopology!.bankCount; bank++)
+        for (final slot in bankingTopology!.layout.indicesInBank(bank))
+          If(
+            bankWriteEnables[bank] &amp;
+                bankWriteRows[bank]
+                    .eq(bankingTopology!.layout.coordinateOf(slot).row),
+            then: [
+              slots[slot] &lt; bankWriteData[bank],
+            ],
+          ),
+  ]);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/CountedQueue-class.html">CountedQueue<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">CountedQueue.new constructor</li>
+</ol>
+
+    <h5>CountedQueue class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

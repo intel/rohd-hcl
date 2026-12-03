@@ -75,17 +75,33 @@
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@override
 late final MemoryModelDescription description = MemoryModelDescription(
-    addressWidth: addrWidth,
+    addrWidth: addrWidth,
     dataWidth: dataWidth,
     readLatency: readLatency,
     asyncReset: asyncReset,
+    readBeforeWrites: readBeforeWrites,
+    synchronousEntryCount: synchronousEntryCount,
     registerFile: registerFile,
+    resetPolicy: resetPolicy,
+    invalidWritePolicy: invalidWritePolicy,
+    dynamicResetValues: [
+      for (final signal in _registerFileResetSignals) signal != null
+    ],
     writeMasked: [
       for (final port in wrPorts) port is MaskedDataPortInterface&lt;T&gt;
     ],
     readMasked: [
       for (final port in rdPorts) port is MaskedDataPortInterface&lt;T&gt;
-    ]);</code></pre>
+    ],
+    readValid: [
+      for (final port in rdPorts)
+        synchronousReadValidity &amp;&amp; port is SynchronousReadDataPortInterface
+    ],
+    writeEnums: [for (final port in wrPorts) _enumConstraints(port.data)],
+    readEnums: [for (final port in rdPorts) _enumConstraints(port.data)],
+    missingReadValue: storage is PortableSparseMemoryStorage
+        ? (storage as PortableSparseMemoryStorage).missingReadValue
+        : null);</code></pre>
 </section>
 
 

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the buildLogic method from the SharedStorageQueue class, for the Dart programming language.">
+  <title>buildLogic method - SharedStorageQueue class - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/SharedStorageQueue-class.html">SharedStorageQueue<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">buildLogic method</li>
+  </ol>
+  <div class="self-name">buildLogic</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="rohd_hcl&#47;SharedStorageQueue-class-sidebar.html"
+    data-below-sidebar="">
+    <div>
+<h1><span class="kind-method">buildLogic</span> method 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+  <div>
+    <ol class="annotation-list">
+        <li>@<a href="https://pub.dev/documentation/meta/1.19.0/meta/protected-constant.html">protected</a></li>
+        <li>@<a href="https://pub.dev/documentation/meta/1.19.0/meta/visibleForOverriding-constant.html">visibleForOverriding</a></li>
+    </ol>
+  </div>
+<span class="returntype">void</span>
+<span class="name ">buildLogic</span>(<wbr>)
+
+      
+
+    </section>
+    
+<section class="desc markdown">
+  <p>Builds the internal logic of the queue.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">@protected
+@visibleForOverriding
+void buildLogic() {
+  if (isModel) {
+    _buildModel();
+    return;
+  }
+  final availableIndicesFifo = Fifo(
+    clk,
+    reset,
+    readEnable: push,
+    writeEnable: popFromDataQueue,
+    writeData: popIndex,
+    depth: entryCount,
+    initialValues: List.generate(entryCount, (i) =&gt; i),
+    memoryConfiguration: memoryConfiguration,
+    name: &#39;available_indices_fifo&#39;,
+  );
+  if (Test.instance != null) {
+    FifoChecker(
+      availableIndicesFifo,
+      name: &#39;${name}_availableIndicesFifoChecker&#39;,
+      enableEndOfTestEmptyCheck: false, &#47;&#47; since it should be FULL at the end
+      &#47;&#47; TODO(mkorbel1): add a check that this is FULL at the end of a test
+    );
+  }
+
+  _availableIndicesFifoEmpty &lt;= availableIndicesFifo.empty;
+
+  channelTrackers = [
+    for (var i = 0; i &lt; numChannels; i++)
+      buildChannelTracking(
+        i,
+        push: push &amp; pushChannel.eq(i),
+        pop: popFromDataQueue &amp; popChannel.eq(i),
+      ),
+  ];
+
+  final pointerWritePort = DataPortInterface(indexWidth, indexWidth);
+  final pointerReadPort = DataPortInterface(indexWidth, indexWidth);
+
+  &#47;&#47; whenever a push comes, update the last pointer for that channel
+  &#47;&#47;  - the channel tracking needs to update lastIndex
+  &#47;&#47;  - the old lastIndex needs to be updated with nextIndex
+
+  Combinational([
+    If(
+      push,
+      then: [
+        Case(pushChannel, conditionalType: ConditionalType.unique, [
+          for (final channelTracker in channelTrackers)
+            CaseItem(
+              Const(channelTracker.channelId, width: pushChannel.width),
+              [
+                pointerWritePort.en &lt; push &amp; ~channelTracker.empty,
+                pointerWritePort.addr &lt; channelTracker.lastIndex,
+                pointerWritePort.data &lt; pushIndex,
+              ],
+            ),
+        ]),
+      ],
+      orElse: [
+        pointerWritePort.en &lt; 0,
+        pointerWritePort.addr &lt; 0,
+        pointerWritePort.data &lt; 0,
+      ],
+    ),
+  ]);
+
+  pointerReadPort.en &lt;= popFromDataQueue;
+  pointerReadPort.addr &lt;= popIndex;
+
+  configuredRegisterFile(
+    clk,
+    reset,
+    [pointerWritePort],
+    [pointerReadPort],
+    entryCount: entryCount,
+    memoryConfiguration: memoryConfiguration,
+    name: &#39;pointer_storage&#39;,
+  );
+
+  occupiedChannels &lt;= channelTrackers.map((e) =&gt; ~e.empty).toList().rconcat();
+
+  final popSelectArbiter = RoundRobinArbiter(
+    arbitable.elements,
+    clk: clk,
+    reset: reset,
+    name: &#39;popSelectArbiter&#39;,
+  );
+
+  popValid &lt;= popSelectArbiter.grants.concat().or();
+
+  &#47;&#47; An explicit unknown default keeps popIndex unknown without a grant in
+  &#47;&#47; generated SystemVerilog too, rather than an unmatched unique case.
+  popIndex &lt;=
+      cases(
+        Const(1),
+        conditionalType: ConditionalType.unique,
+        {
+          for (final (i, grant) in popSelectArbiter.grants.indexed)
+            grant: channelTrackers[i].firstIndex,
+        },
+        defaultValue: Const(LogicValue.filled(indexWidth, LogicValue.x)),
+      );
+
+  popChannel &lt;=
+      OneHotToBinary(
+        popSelectArbiter.grants.rconcat(),
+      ).binary.zeroExtend(popChannel.width);
+
+  pushIndex &lt;= availableIndicesFifo.readData;
+
+  final pushWritePort = DataPortInterface(pushData.width, indexWidth);
+  pushWritePort.data &lt;= pushData;
+  pushWritePort.addr &lt;= pushIndex;
+  pushWritePort.en &lt;= push;
+
+  final popReadPort = DataPortInterface(pushData.width, indexWidth);
+  popReadPort.addr &lt;= popIndex;
+  popReadPort.en &lt;= popFromDataQueue;
+
+  popReplacementIndex &lt;= pointerReadPort.data;
+  popData &lt;= popReadPort.data;
+
+  configuredRegisterFile(
+    clk,
+    reset,
+    [pushWritePort],
+    [popReadPort, ...?additionalReadDataPorts],
+    entryCount: entryCount,
+    name: &#39;main_storage&#39;,
+  );
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/SharedStorageQueue-class.html">SharedStorageQueue<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">buildLogic method</li>
+</ol>
+
+    <h5>SharedStorageQueue class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+</div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

@@ -26,7 +26,7 @@
   <ol class="breadcrumbs gt-separated dark hidden-xs">
     <li><a href="../index.html">rohd_hcl</a></li>
     <li><a href="../rohd_hcl/">rohd_hcl.dart</a></li>
-    <li class="self-crumb">behavioralRegisterFileArray&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt; function</li>
+    <li class="self-crumb"><span class="deprecated">behavioralRegisterFileArray&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span> function</li>
   </ol>
   <div class="self-name">behavioralRegisterFileArray</div>
   <form class="search navbar-right" role="search">
@@ -54,42 +54,29 @@
 
     <section class="multi-line-signature">
         
+  <div>
+    <ol class="annotation-list">
+        <li>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use registerFileModelArray instead.&#39;)</li>
+    </ol>
+  </div>
 <span class="returntype"><a href="../rohd_hcl/MemoryArrayFunctor-class.html">MemoryArrayFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
-<span class="name ">behavioralRegisterFileArray</span>&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;(<wbr>)
+<span class="name deprecated">behavioralRegisterFileArray</span>&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;(<wbr>)
 
         
 
     </section>
     
 <section class="desc markdown">
-  <p>Creates the behavioral equivalent of <a href="../rohd_hcl/registerFileArray.html">registerFileArray</a>.</p>
+  <p>Former name of <a href="../rohd_hcl/registerFileModelArray.html">registerFileModelArray</a>.</p>
 </section>
 
 
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">MemoryArrayFunctor&lt;T&gt; behavioralRegisterFileArray&lt;T extends Logic&gt;() =&gt;
-    MemoryArrayFunctor&lt;T&gt;(
-      identity: &#39;behavioral&#39;,
-      capabilities: const MemoryArrayCapabilities(
-        readLatency: 0,
-        readCollision: MemoryArrayReadCollision.combinational,
-        writeCollision: MemoryArrayWriteCollision.unspecified,
-        supportsMaskedWrites: true,
-        implementation: MemoryArrayImplementation.simulationOnly,
-      ),
-      build: ({
-        required clk,
-        required reset,
-        required writePorts,
-        required readPorts,
-        required entryCount,
-        required name,
-      }) =&gt;
-          MemoryModel&lt;T&gt;.registerFile(clk, reset, writePorts, readPorts,
-              numEntries: entryCount, name: name),
-    );</code></pre>
+  <pre class="language-dart"><code class="language-dart">@Deprecated(&#39;Use registerFileModelArray instead.&#39;)
+MemoryArrayFunctor&lt;T&gt; behavioralRegisterFileArray&lt;T extends Logic&gt;() =&gt;
+    registerFileModelArray&lt;T&gt;();</code></pre>
 </section>
 
 
@@ -104,7 +91,7 @@
 <ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
     <li><a href="../index.html">rohd_hcl</a></li>
     <li><a href="../rohd_hcl/">rohd_hcl</a></li>
-    <li class="self-crumb">behavioralRegisterFileArray&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt; function</li>
+    <li class="self-crumb"><span class="deprecated">behavioralRegisterFileArray&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span> function</li>
 </ol>
 
     <h5>rohd_hcl library</h5>

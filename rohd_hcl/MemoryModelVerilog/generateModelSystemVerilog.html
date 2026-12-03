@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the generateModelSystemVerilog method from the MemoryModelVerilog class, for the Dart programming language.">
+  <title>generateModelSystemVerilog method - MemoryModelVerilog class - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/MemoryModelVerilog-class.html">MemoryModelVerilog</a></li>
+    <li class="self-crumb">generateModelSystemVerilog method</li>
+  </ol>
+  <div class="self-name">generateModelSystemVerilog</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="rohd_hcl&#47;MemoryModelVerilog-class-sidebar.html"
+    data-below-sidebar="">
+    <div>
+<h1><span class="kind-method">generateModelSystemVerilog</span> method 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+  <div>
+    <ol class="annotation-list">
+        <li>@<a href="https://api.flutter.dev/flutter/dart-core/override-constant.html">override</a></li>
+    </ol>
+  </div>
+<span class="returntype"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+<span class="name ">generateModelSystemVerilog</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="generateModelSystemVerilog-param-moduleName"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">moduleName</span>, </span></li>
+</ol>})
+
+      <div class="features"><span class="feature">override</span></div>
+
+    </section>
+    
+<section class="desc markdown">
+  <p>Emits a behavioral definition with the requested module name.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">@override
+String generateModelSystemVerilog({required String moduleName}) {
+  if (!Sanitizer.isSanitary(moduleName)) {
+    throw ArgumentError.value(
+        moduleName, &#39;moduleName&#39;, &#39;Invalid identifier.&#39;);
+  }
+  final d = description;
+  final rf = d.registerFile;
+  final entryCount = rf?.entryCount ?? d.synchronousEntryCount;
+  if (entryCount == null) {
+    throw UnsupportedError(
+        &#39;Behavioral Verilog requires a finite memory configuration.&#39;);
+  }
+  final count = BigInt.from(entryCount) &lt; (BigInt.one &lt;&lt; d.addrWidth)
+      ? entryCount
+      : (BigInt.one &lt;&lt; d.addrWidth).toInt();
+  final masked = d.writeMasked.contains(true);
+  final maskWidth = masked ? d.dataWidth ~&#47; 8 : 1;
+  String literal(LogicValue value) =&gt;
+      &quot;${value.width}&#39;b${MemoryValueCodec.binary(value)}&quot;;
+  String inRange(String address) =&gt;
+      &quot;({1&#39;b0,$address} &lt; ${d.addrWidth + 1}&#39;d$count)&quot;;
+  String mask(int index) =&gt; d.writeMasked[index] ? &#39;wr_mask_$index&#39; : &quot;&#39;1&quot;;
+  String writeValue(int index, String old) =&gt; d.writeMasked[index]
+      ? &#39;apply_mask(write_data_$index,$old,wr_mask_$index)&#39;
+      : &#39;write_data_$index&#39;;
+
+  final source = StringBuffer(&#39;module $moduleName (\n&#39;)
+    ..writeln([
+      for (final (ports, direction) in [
+        (d.inputPorts, &#39;input&#39;),
+        (d.outputPorts, &#39;output&#39;)
+      ])
+        for (final port in ports.entries)
+          &#39;  $direction logic [${port.value - 1}:0] ${port.key}&#39;
+    ].join(&#39;,\n&#39;))
+    ..writeln(&#39;);&#39;)
+    ..writeln(&#39;  logic [${d.dataWidth - 1}:0] words [0:${count - 1}];&#39;)
+    ..writeln(&quot;  logic old_clk=1&#39;bx;&quot;);
+  if (masked) {
+    source
+      ..writeln(&#39;  logic [${d.dataWidth - 1}:0] old_words [0:${count - 1}];&#39;)
+      ..writeln(&#39;&#39;&#39;
+function automatic [${d.dataWidth - 1}:0] apply_mask(
+    input logic [${d.dataWidth - 1}:0] value, previous,
+    input logic [${maskWidth - 1}:0] bytes);
+  for(integer b=0;b&lt;$maskWidth;b=b+1)
+    apply_mask[b*8 +: 8]=bytes[b] ? value[b*8 +: 8] : previous[b*8 +: 8];
+endfunction
+&#39;&#39;&#39;);
+  }
+  for (final (name, constraints) in [
+    (&#39;write&#39;, d.writeEnums),
+    (&#39;read&#39;, d.readEnums)
+  ]) {
+    for (final (index, fields) in constraints.indexed) {
+      source.writeln(&#39;&#39;&#39;
+function automatic [${d.dataWidth - 1}:0] normalize_${name}_$index(
+    input logic [${d.dataWidth - 1}:0] value);
+  normalize_${name}_$index=value;
+&#39;&#39;&#39;);
+      for (final field in fields) {
+        final slice = &#39;value[${field.offset} +: ${field.width}]&#39;;
+        final legal = field.encodings
+            .map((value) =&gt; &quot;$slice === ${field.width}&#39;d$value&quot;)
+            .join(&#39; || &#39;);
+        source.writeln(&quot;    if($slice !== ${field.width}&#39;bz &amp;&amp; !($legal))\n&quot;
+            &#39;      normalize_${name}_$index &#39;
+            &quot;[${field.offset} +: ${field.width}]=&#39;x;&quot;);
+      }
+      source.writeln(&#39;  endfunction&#39;);
+    }
+  }
+  for (var index = 0; index &lt; d.writeMasked.length; index++) {
+    source.writeln(&#39;  wire [${d.dataWidth - 1}:0] write_data_$index= &#39;
+        &#39;normalize_write_$index(wr_data_$index);&#39;);
+  }
+  if (rf == null) {
+    for (var index = 0; index &lt; d.readMasked.length; index++) {
+      source.writeln(&#39;&#39;&#39;
+logic [${d.dataWidth - 1}:0] data_pipe_$index [0:${d.readLatency - 1}];
+logic valid_pipe_$index [0:${d.readLatency - 1}];
+logic [${d.dataWidth - 1}:0] requested_$index;
+assign rd_data_$index=normalize_read_$index(data_pipe_$index[${d.readLatency - 1}]);
+assign rd_valid_$index=valid_pipe_$index[${d.readLatency - 1}];
+&#39;&#39;&#39;);
+    }
+    source.writeln(&#39;&#39;&#39;
+function automatic [${d.dataWidth - 1}:0] read_word(
+    input logic en, input logic [${d.addrWidth - 1}:0] address);
+  if(en === 1&#39;b0) read_word=&#39;0;
+  else if(en !== 1&#39;b1 || \$isunknown(address)) read_word=&#39;x;
+  else if(!${inRange(&#39;address&#39;)}) read_word=&#39;0;
+  else read_word=words[address];
+endfunction
+&#39;&#39;&#39;);
+  }
+  source.writeln(&#39;&#39;&#39;
+task automatic apply_write(input integer index, input logic selected,
+    input logic [${d.dataWidth - 1}:0] incoming,
+    input logic [${maskWidth - 1}:0] bytes, input bit masked);
+  logic [${d.dataWidth - 1}:0] value;
+  begin
+    if(selected !== 1&#39;b0) begin
+      value=selected === 1&#39;b1 ? incoming : &#39;x;
+      ${masked ? &#39;&#39;&#39;
+      if(masked${rf == null ? &quot; &amp;&amp; selected === 1&#39;b1&quot; : &#39;&#39;})
+        value=apply_mask(value,old_words[index],bytes);
+&#39;&#39;&#39; : &#39;&#39;}
+      words[index]=value;
+    end
+  end
+endtask
+initial begin
+  old_clk=clk;
+  for(integer i=0;i&lt;$count;i=i+1) words[i]=&#39;z;
+&#39;&#39;&#39;);
+  final initialValues = rf?.initialValues;
+  if (initialValues != null) {
+    for (var index = 0; index &lt; count; index++) {
+      source.writeln(&#39;    words[$index]=${literal(initialValues[index])};&#39;);
+    }
+  }
+  if (rf == null) {
+    for (var index = 0; index &lt; d.readMasked.length; index++) {
+      source.writeln(&#39;&#39;&#39;
+  for(integer stage=0;stage&lt;${d.readLatency};stage=stage+1) begin
+    data_pipe_$index[stage]=&#39;z; valid_pipe_$index[stage]=1&#39;bz;
+  end
+&#39;&#39;&#39;);
+    }
+  }
+  source.writeln(&#39;  end\n  always @(clk) begin&#39;);
+  if (rf == null) {
+    source.writeln(&#39;&#39;&#39;
+  if(\$isunknown(old_clk) || \$isunknown(clk)) begin
+    for(integer i=0;i&lt;$count;i=i+1) words[i]=&#39;x;
+&#39;&#39;&#39;);
+    for (var index = 0; index &lt; d.readMasked.length; index++) {
+      source.writeln(&#39;&#39;&#39;
+    for(integer stage=0;stage&lt;${d.readLatency};stage=stage+1) begin
+      data_pipe_$index[stage]=&#39;x; valid_pipe_$index[stage]=1&#39;bx;
+    end
+&#39;&#39;&#39;);
+    }
+    source.writeln(&#39;    end else&#39;);
+  }
+  source.writeln(&quot;    if(old_clk === 1&#39;b0 &amp;&amp; clk === 1&#39;b1) begin\n&quot;
+      &quot;      if(reset !== 1&#39;b0) begin&quot;);
+  if (rf == null) {
+    if (d.resetPolicy == MemoryModelResetPolicy.clear) {
+      source.writeln(&#39;        for(integer i=0;i&lt;$count;i=i+1)\n&#39;
+          &quot;          words[i]=reset === 1&#39;b1 ? &#39;0 : &#39;x;&quot;);
+    } else {
+      source.writeln(&quot;        if(reset !== 1&#39;b1)\n&quot;
+          &quot;          for(integer i=0;i&lt;$count;i=i+1) words[i]=&#39;x;&quot;);
+    }
+    for (var index = 0; index &lt; d.readMasked.length; index++) {
+      source.writeln(&#39;&#39;&#39;
+      for(integer stage=0;stage&lt;${d.readLatency};stage=stage+1) begin
+        data_pipe_$index[stage]=reset === 1&#39;b1 ? &#39;0 : &#39;x;
+        valid_pipe_$index[stage]=reset === 1&#39;b1 ? 1&#39;b0 : 1&#39;bx;
+      end
+&#39;&#39;&#39;);
+    }
+  } else {
+    if (d.resetPolicy == MemoryModelResetPolicy.clear) {
+      final common = rf.resetValues.first;
+      source.writeln(&#39;        for(integer i=0;i&lt;$count;i=i+1)\n&#39;
+          &quot;          words[i]=reset === 1&#39;b1 ? ${literal(common)} : &#39;x;&quot;);
+      for (var index = 0; index &lt; count; index++) {
+        final dynamic =
+            d.dynamicResetValues.isNotEmpty &amp;&amp; d.dynamicResetValues[index];
+        if (dynamic || rf.resetValues[index] != common) {
+          final value =
+              dynamic ? &#39;resetValue_$index&#39; : literal(rf.resetValues[index]);
+          source.writeln(&#39;        words[$index]= &#39;
+              &quot;reset === 1&#39;b1 ? $value : &#39;x;&quot;);
+        }
+      }
+    } else {
+      source.writeln(&quot;        if(reset !== 1&#39;b1)\n&quot;
+          &quot;          for(integer i=0;i&lt;$count;i=i+1) words[i]=&#39;x;&quot;);
+    }
+  }
+  source.writeln(&#39;      end else begin&#39;);
+  if (masked) {
+    source.writeln(&#39;        for(integer i=0;i&lt;$count;i=i+1) &#39;
+        &#39;old_words[i]=words[i];&#39;);
+  }
+  void sampleReads() {
+    for (var index = 0; index &lt; d.readMasked.length; index++) {
+      source.writeln(&#39;        requested_$index= &#39;
+          &#39;read_word(rd_en_$index,rd_addr_$index);&#39;);
+    }
+  }
+
+  if (rf == null &amp;&amp; d.readBeforeWrites) {
+    sampleReads();
+  }
+  for (var index = 0; index &lt; d.writeMasked.length; index++) {
+    final write = &#39;&#39;&#39;
+      if(wr_en_$index !== 1&#39;b0) begin
+        if(\$isunknown(wr_addr_$index)) begin
+          for(integer i=0;i&lt;$count;i=i+1)
+            apply_write(i,wr_en_$index &amp; ${rf == null ? &quot;1&#39;bx&quot; : &quot;(wr_addr_$index == ${d.addrWidth}&#39;(i))&quot;},
+                write_data_$index,${mask(index)},${d.writeMasked[index] ? 1 : 0});
+        end else if(${inRange(&#39;wr_addr_$index&#39;)})
+          apply_write(wr_addr_$index,wr_en_$index,
+              write_data_$index,${mask(index)},${d.writeMasked[index] ? 1 : 0});
+      end
+&#39;&#39;&#39;;
+    if (d.invalidWritePolicy ==
+        MemoryStorageInvalidWritePolicy.setAffectedBitsToX) {
+      source.write(write);
+    } else {
+      final maskActive =
+          d.writeMasked[index] ? &quot;wr_mask_$index !== &#39;0&quot; : &quot;1&#39;b1&quot;;
+      final unknownMask =
+          d.writeMasked[index] ? &#39;\$isunknown(wr_mask_$index)&#39; : &quot;1&#39;b0&quot;;
+      final invalid = &#39;\$isunknown(wr_en_$index) || &#39;
+          &#39;\$isunknown(wr_addr_$index) || $unknownMask&#39;;
+      source.writeln(&#39;&#39;&#39;
+      if(wr_en_$index !== 1&#39;b0 &amp;&amp; $maskActive) begin
+        if($invalid) begin
+          ${d.invalidWritePolicy == MemoryStorageInvalidWritePolicy.clearAll ? &quot;for(integer i=0;i&lt;$count;i=i+1) words[i]=&#39;x;&quot; : &#39;&#39;}
+        end else begin
+          if(${inRange(&#39;wr_addr_$index&#39;)})
+            apply_write(wr_addr_$index,wr_en_$index,
+                write_data_$index,${mask(index)},${d.writeMasked[index] ? 1 : 0});
+        end
+      end
+&#39;&#39;&#39;);
+    }
+  }
+  if (rf == null) {
+    if (!d.readBeforeWrites) {
+      sampleReads();
+    }
+    for (var index = 0; index &lt; d.readMasked.length; index++) {
+      source.writeln(&#39;&#39;&#39;
+      for(integer stage=${d.readLatency - 1};stage&gt;0;stage=stage-1) begin
+        data_pipe_$index[stage]=data_pipe_$index[stage-1];
+        valid_pipe_$index[stage]=valid_pipe_$index[stage-1];
+      end
+      data_pipe_$index[0]=requested_$index;
+      valid_pipe_$index[0]=rd_en_$index;
+&#39;&#39;&#39;);
+    }
+  }
+  source.writeln(&#39;      end\n    end\n    old_clk=clk;\n  end&#39;);
+  if (rf != null) {
+    for (var index = 0; index &lt; d.readMasked.length; index++) {
+      source.writeln(&#39;&#39;&#39;
+logic [${d.dataWidth - 1}:0] stored_$index, result_$index;
+always @* begin
+  stored_$index=&#39;0;
+  for(integer i=$count-1;i&gt;=0;i=i-1)
+    stored_$index=(rd_addr_$index == ${d.addrWidth}&#39;(i)) ? words[i] : stored_$index;
+  result_$index=stored_$index;
+&#39;&#39;&#39;);
+      if (rf.readUnderWrite == RegisterFileReadUnderWrite.writeFirst) {
+        for (var write = 0; write &lt; d.writeMasked.length; write++) {
+          final maskGuard = &#39;&amp; !\$isunknown(wr_mask_$write) &#39;;
+          final invalidWriteGuard = d.invalidWritePolicy ==
+                  MemoryStorageInvalidWritePolicy.setAffectedBitsToX
+              ? &#39;&#39;
+              : &#39; &amp; !\$isunknown(wr_en_$write) &#39;
+                  &#39;&amp; !\$isunknown(wr_addr_$write) &#39;
+                  &#39;${d.writeMasked[write] ? maskGuard : &#39;&#39;}&#39;;
+          source.writeln(&#39;    result_$index=(~reset$invalidWriteGuard &amp; &#39;
+              &#39;wr_en_$write &amp; &#39;
+              &#39;(wr_addr_$write == rd_addr_$index) &amp; &#39;
+              &quot;${inRange(&#39;rd_addr_$index&#39;)}) ? &quot;
+              &#39;${writeValue(write, &#39;stored_$index&#39;)} : result_$index;&#39;);
+        }
+      }
+      source.writeln(&#39;    rd_data_$index= &#39;
+          &quot;normalize_read_$index(rd_en_$index ? result_$index : &#39;0);\n&quot;
+          &#39;  end&#39;);
+    }
+  }
+  source.writeln(&#39;endmodule&#39;);
+  return source.toString();
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/MemoryModelVerilog-class.html">MemoryModelVerilog</a></li>
+    <li class="self-crumb">generateModelSystemVerilog method</li>
+</ol>
+
+    <h5>MemoryModelVerilog class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+</div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

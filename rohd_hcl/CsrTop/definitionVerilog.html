@@ -68,12 +68,8 @@
     </section>
     
 <section class="desc markdown">
-  <p>A custom SystemVerilog definition to be produced for this <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Module-class.html">Module</a>.</p>
-<p>If an empty string is returned (the default behavior), then no definition
-will be generated.</p>
-<p>If <code>null</code> is returned, then a default definition will be generated.</p>
-<p>This function should have no side effects and always return the same thing
-for the same inputs.</p>
+  <p>A model top emits the CSR model's behavioral Verilog, so enclosing
+designs simulate it; an RTL top uses its generated hardware.</p>
 </section>
 
 
@@ -82,12 +78,8 @@ for the same inputs.</p>
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@override
 String? definitionVerilog(String definitionType) {
-  if (implementationConfiguration.implementation ==
-      CsrImplementation.software) {
-    throw UnsupportedError(&#39;Software CSRs require a behavioral simulation &#39;
-        &#39;backend; RTL export is not a software-model implementation.&#39;);
-  }
-  return null;
+  final model = _model;
+  return model == null ? null : modelVerilogDefinition(model, definitionType);
 }</code></pre>
 </section>
 

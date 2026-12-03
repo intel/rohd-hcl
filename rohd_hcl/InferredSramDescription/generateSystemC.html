@@ -99,11 +99,13 @@
   final source = StringBuffer()
     ..writeln(&#39;#pragma once&#39;)
     ..writeln(systemCSparseStorageDefinition)
+    ..writeln(&#39;#include &lt;cctype&gt;&#39;)
     ..writeln(&#39;#include &lt;cstdint&gt;&#39;)
+    ..writeln(&#39;#include &lt;sstream&gt;&#39;)
     ..writeln(&#39;SC_MODULE($className) {&#39;)
     ..writeln(&#39;  using bit=sc_dt::sc_logic;&#39;)
     ..writeln(&#39;  using word=sc_dt::sc_lv&lt;$dataWidth&gt;;&#39;)
-    ..writeln(&#39;  using address=sc_dt::sc_lv&lt;$addressWidth&gt;;&#39;)
+    ..writeln(&#39;  using address=sc_dt::sc_lv&lt;$addrWidth&gt;;&#39;)
     ..writeln(
         &#39;  using storage_type=RohdHclSystemCSparseStorage&lt;$dataWidth&gt;;&#39;);
   for (final (ports, direction) in [
@@ -126,7 +128,7 @@ static sc_dt::sc_lv&lt;1&gt; scalar(bit value) {
 static word unknown() { return word(sc_dt::SC_LOGIC_X); }
 static bool inRange(const address&amp; addr) {
   if(!addr.is_01()) return false;
-  sc_dt::sc_biguint&lt;$addressWidth&gt; number(addr);
+  sc_dt::sc_biguint&lt;$addrWidth&gt; number(addr);
   return number &lt; std::uint64_t(${entryCount}ULL);
 }
 bool contains(const address&amp; addr) const {
@@ -148,7 +150,7 @@ void restore(const image&amp; saved) {
   if(!saved.storage.uncertain.empty())
     throw std::invalid_argument(&quot;Invalid SRAM image&quot;);
   for(const auto&amp; item:saved.storage.entries) {
-    if(item.first.size()!=$addressWidth ||
+    if(item.first.size()!=$addrWidth ||
         item.first.find_first_not_of(&quot;01&quot;)!=std::string::npos)
       throw std::invalid_argument(&quot;Invalid SRAM image address&quot;);
     address addr(item.first.c_str());
@@ -158,6 +160,103 @@ void restore(const image&amp; saved) {
   output.write(saved.output);
   resetSeen.write(saved.resetSeen);
 }
+
+static std::string encode_portable_state(const image&amp; saved) {
+  if(!saved.storage.uncertain.empty())
+    throw std::invalid_argument(&quot;Invalid SRAM state&quot;);
+  std::ostringstream result;
+  result &lt;&lt; &quot;RHCL_SRAM_V1 $addrWidth $dataWidth $entryCount &quot;
+         &lt;&lt; saved.storage.entries.size() &lt;&lt; &quot;\\n&quot;
+         &lt;&lt; saved.output.to_string() &lt;&lt; &quot;\\n&quot;;
+  for(const auto&amp; entry:saved.storage.entries)
+    result &lt;&lt; entry.first &lt;&lt; &quot; &quot; &lt;&lt; entry.second.to_string() &lt;&lt; &quot;\\n&quot;;
+  return result.str();
+}
+image parse_portable_state(const std::string&amp; text, bool reset_seen) const {
+  std::istringstream input(text);
+  std::string magic, aw, dw, depth, count_text, output_bits, address_bits, data_bits, extra;
+  if(!(input &gt;&gt; magic &gt;&gt; aw &gt;&gt; dw &gt;&gt; depth &gt;&gt; count_text) ||
+     magic!=&quot;RHCL_SRAM_V1&quot; || aw!=&quot;$addrWidth&quot; || dw!=&quot;$dataWidth&quot; ||
+     depth!=&quot;$entryCount&quot; || count_text.empty() ||
+     (count_text.size()&gt;1 &amp;&amp; count_text[0]==&#39;0&#39;))
+    throw std::invalid_argument(&quot;Invalid SRAM state header&quot;);
+  int count=0;
+  for(char c:count_text) {
+    if(c&lt;&#39;0&#39; || c&gt;&#39;9&#39; || count&gt;${entryCount ~&#47; 10} ||
+       (count==${entryCount ~&#47; 10} &amp;&amp; c-&#39;0&#39;&gt;${entryCount % 10}))
+      throw std::invalid_argument(&quot;Invalid SRAM state entry count&quot;);
+    count=count*10+c-&#39;0&#39;;
+  }
+  auto validate_bits=[](std::string&amp; bits, std::size_t width, bool allow_z) {
+    if(bits.size()!=width) throw std::invalid_argument(&quot;Invalid SRAM value width&quot;);
+    for(char&amp; c:bits) {
+      c=static_cast&lt;char&gt;(std::toupper(static_cast&lt;unsigned char&gt;(c)));
+      if(c!=&#39;0&#39; &amp;&amp; c!=&#39;1&#39; &amp;&amp; c!=&#39;X&#39; &amp;&amp; !(allow_z &amp;&amp; c==&#39;Z&#39;))
+        throw std::invalid_argument(&quot;Invalid SRAM value bit&quot;);
+    }
+  };
+  if(!(input &gt;&gt; output_bits)) throw std::invalid_argument(&quot;Missing SRAM output&quot;);
+  validate_bits(output_bits,$dataWidth,true);
+  image saved{typename storage_type::image{},word(output_bits.c_str()),reset_seen};
+  for(int i=0;i&lt;count;++i) {
+    if(!(input &gt;&gt; address_bits &gt;&gt; data_bits))
+      throw std::invalid_argument(&quot;Missing SRAM entry&quot;);
+    if(address_bits.size()!=$addrWidth ||
+       address_bits.find_first_not_of(&quot;01&quot;)!=std::string::npos)
+      throw std::invalid_argument(&quot;Invalid SRAM address&quot;);
+    address addr(address_bits.c_str());
+    if(!inRange(addr)) throw std::invalid_argument(&quot;SRAM address out of range&quot;);
+    validate_bits(data_bits,$dataWidth,false);
+    if(!saved.storage.entries.emplace(address_bits,word(data_bits.c_str())).second)
+      throw std::invalid_argument(&quot;Duplicate SRAM address&quot;);
+  }
+  if(input &gt;&gt; extra) throw std::invalid_argument(&quot;Trailing SRAM state data&quot;);
+  if(!input.eof()) throw std::invalid_argument(&quot;Invalid SRAM state input&quot;);
+  return saved;
+}
+std::string portable_execution_image() const {
+  if(sc_core::sc_get_status()==sc_core::SC_RUNNING)
+    throw std::logic_error(&quot;SRAM execution images require a paused simulator&quot;);
+  ${twoState ? &#39;bit clock=bit(clk.read());&#39; : &#39;bit clock=clk.read();&#39;}
+  if(clock!=sc_dt::SC_LOGIC_0 &amp;&amp; clock!=sc_dt::SC_LOGIC_1)
+    throw std::logic_error(&quot;SRAM execution images require a known clock&quot;);
+  auto saved=snapshot();
+  std::ostringstream result;
+  result &lt;&lt; &quot;RHCL_SRAM_EXEC_V1 &quot; &lt;&lt; clock.to_char() &lt;&lt; &quot; &quot;
+         &lt;&lt; (saved.resetSeen ? &quot;1&quot; : &quot;0&quot;) &lt;&lt; &quot;\\n&quot;
+         &lt;&lt; encode_portable_state(saved);
+  return result.str();
+}
+void restore_portable_execution_image(const std::string&amp; text) {
+  if(sc_core::sc_get_status()==sc_core::SC_RUNNING)
+    throw std::logic_error(&quot;SRAM execution images require a paused simulator&quot;);
+  std::istringstream input(text);
+  std::string magic, phase, reset_history;
+  if(!(input &gt;&gt; magic &gt;&gt; phase &gt;&gt; reset_history) ||
+     magic!=&quot;RHCL_SRAM_EXEC_V1&quot; || (phase!=&quot;0&quot; &amp;&amp; phase!=&quot;1&quot;) ||
+     (reset_history!=&quot;0&quot; &amp;&amp; reset_history!=&quot;1&quot;))
+    throw std::invalid_argument(&quot;Invalid SRAM execution header&quot;);
+  ${twoState ? &#39;bit clock=bit(clk.read());&#39; : &#39;bit clock=clk.read();&#39;}
+  if((clock!=sc_dt::SC_LOGIC_0 &amp;&amp; clock!=sc_dt::SC_LOGIC_1) ||
+     clock.to_char()!=phase[0])
+    throw std::logic_error(&quot;SRAM execution image clock does not match&quot;);
+  std::string state((std::istreambuf_iterator&lt;char&gt;(input)),
+                    std::istreambuf_iterator&lt;char&gt;());
+  restore(parse_portable_state(state, reset_history==&quot;1&quot;));
+}
+&#39;&#39;&#39;);
+  if (!twoState ||
+      options.unknownOutputs == SystemCUnknownOutputPolicy.error) {
+    source.writeln(&#39;&#39;&#39;
+std::string portable_snapshot() const {
+  return encode_portable_state(snapshot());
+}
+void restore_portable_snapshot(const std::string&amp; text) {
+  restore(parse_portable_state(text, resetSeen.read()));
+}
+&#39;&#39;&#39;);
+  }
+  source.writeln(&#39;&#39;&#39;
 void tick() {
   bit rst=${twoState ? &#39;bit(reset.read())&#39; : &#39;reset.read()&#39;};
   bit we=${twoState ? &#39;bit(wr_en_0.read())&#39; : &#39;wr_en_0.read()&#39;};
@@ -166,10 +265,10 @@ void tick() {
     resetSeen.write(true);
     output.write(word(0));
   } else if(we==sc_dt::SC_LOGIC_1) {
-    address addr=${vector(&#39;wr_addr_0&#39;, addressWidth)};
+    address addr=${vector(&#39;wr_addr_0&#39;, addrWidth)};
     if(inRange(addr)) storage.write(addr.to_string(),${vector(&#39;wr_data_0&#39;, dataWidth)});
   } else if(re==sc_dt::SC_LOGIC_1) {
-    address addr=${vector(&#39;rd_addr_0&#39;, addressWidth)};
+    address addr=${vector(&#39;rd_addr_0&#39;, addrWidth)};
     output.write(inRange(addr) ? storage.read(addr.to_string(),unknown()) : unknown());
   }
 }

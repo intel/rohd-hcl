@@ -83,7 +83,7 @@
     <h2>Constructors</h2>
     <dl class="constructor-summary-list">
         <dt id="MemoryStorage.new" class="callable">
-          <span class="name"><a href="../rohd_hcl/MemoryStorage/MemoryStorage.html">MemoryStorage</a></span><span class="signature">({<span class="parameter" id="param-addrWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">addrWidth</span>, </span><span class="parameter" id="param-dataWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">dataWidth</span>, </span><span class="parameter" id="param-onInvalidWrite"><span class="type-annotation">void</span> <span class="parameter-name">onInvalidWrite</span>()? = <span class="default-value">_defaultOnInvalidWrite</span>, </span><span class="parameter" id="param-onInvalidRead"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span> <span class="parameter-name">onInvalidRead</span>(<span class="parameter" id="param-addr"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span> <span class="parameter-name">addr</span>, </span><span class="parameter" id="param-dataWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">dataWidth</span></span>)?, </span><span class="parameter" id="param-alignAddress"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span> <span class="parameter-name">alignAddress</span>(<span class="parameter" id="param-addr"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span> <span class="parameter-name">addr</span></span>)?, </span><span class="parameter" id="param-unknownAddressMatcher"><span class="type-annotation"><a href="../rohd_hcl/UnknownAddressMatcher.html">UnknownAddressMatcher</a>?</span> <span class="parameter-name">unknownAddressMatcher</span>, </span><span class="parameter" id="param-unknownAddressMappingId"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">unknownAddressMappingId</span></span>})</span>
+          <span class="name"><a href="../rohd_hcl/MemoryStorage/MemoryStorage.html">MemoryStorage</a></span><span class="signature">({<span class="parameter" id="param-addrWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">addrWidth</span>, </span><span class="parameter" id="param-dataWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">dataWidth</span>, </span><span class="parameter" id="param-invalidWritePolicy"><span class="type-annotation"><a href="../rohd_hcl/MemoryStorageInvalidWritePolicy.html">MemoryStorageInvalidWritePolicy</a></span> <span class="parameter-name">invalidWritePolicy</span> = <span class="default-value">MemoryStorageInvalidWritePolicy.clearAll</span>, </span><span class="parameter" id="param-onInvalidWrite"><span class="type-annotation">void</span> <span class="parameter-name">onInvalidWrite</span>()? = <span class="default-value">_defaultOnInvalidWrite</span>, </span><span class="parameter" id="param-onInvalidRead"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span> <span class="parameter-name">onInvalidRead</span>(<span class="parameter" id="param-addr"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span> <span class="parameter-name">addr</span>, </span><span class="parameter" id="param-dataWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">dataWidth</span></span>)?, </span><span class="parameter" id="param-alignAddress"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span> <span class="parameter-name">alignAddress</span>(<span class="parameter" id="param-addr"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span> <span class="parameter-name">addr</span></span>)?, </span><span class="parameter" id="param-unknownAddressMatcher"><span class="type-annotation"><a href="../rohd_hcl/UnknownAddressMatcher.html">UnknownAddressMatcher</a>?</span> <span class="parameter-name">unknownAddressMatcher</span>, </span><span class="parameter" id="param-unknownAddressMappingId"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">unknownAddressMappingId</span></span>})</span>
         </dt>
         <dd>
           Constrcuts a <a href="../rohd_hcl/MemoryStorage-class.html">MemoryStorage</a> with specified <code>addrWidth</code> and <code>dataWidth</code>.
@@ -156,6 +156,18 @@
 
 </dd>
 
+        <dt id="hasDefaultPortableBehavior" class="property">
+  <span class="name"><a href="../rohd_hcl/MemoryStorage/hasDefaultPortableBehavior.html">hasDefaultPortableBehavior</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd>
+  Whether callbacks and address mapping have their built-in behavior.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
         <dt id="hashCode" class="property inherited">
   <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/hashCode.html">hashCode</a></span>
   <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
@@ -165,6 +177,18 @@
 <dd class="inherited">
   The hash code for this object.
   <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="invalidWritePolicy" class="property">
+  <span class="name"><a href="../rohd_hcl/MemoryStorage/invalidWritePolicy.html">invalidWritePolicy</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/MemoryStorageInvalidWritePolicy.html">MemoryStorageInvalidWritePolicy</a></span>
+  
+
+</dt>
+<dd>
+  Policy used by <a href="../rohd_hcl/MemoryStorage/invalidWrite.html">invalidWrite</a> and uncertain-address writes.
+  <div class="features"><span class="feature">final</span></div>
 
 </dd>
 
@@ -284,7 +308,7 @@
 </dt>
 <dd>
   Triggers behavior associated with an invalid write, including calling
-<a href="../rohd_hcl/MemoryStorage/onInvalidWrite.html">onInvalidWrite</a> and <a href="../rohd_hcl/MemoryStorage/reset.html">reset</a>ting all of memory.
+<a href="../rohd_hcl/MemoryStorage/onInvalidWrite.html">onInvalidWrite</a>. Its effect is controlled by <a href="../rohd_hcl/MemoryStorage/invalidWritePolicy.html">invalidWritePolicy</a>.
   
 
 </dd>

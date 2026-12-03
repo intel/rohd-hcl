@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the MultiPoolCreditAdmissionController.new constructor from Class MultiPoolCreditAdmissionController from the rohd_hcl library, for the Dart programming language.">
+  <title>MultiPoolCreditAdmissionController.new constructor - MultiPoolCreditAdmissionController - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/MultiPoolCreditAdmissionController-class.html">MultiPoolCreditAdmissionController</a></li>
+    <li class="self-crumb">MultiPoolCreditAdmissionController.new constructor</li>
+  </ol>
+  <div class="self-name">MultiPoolCreditAdmissionController.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;MultiPoolCreditAdmissionController-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">MultiPoolCreditAdmissionController</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">MultiPoolCreditAdmissionController</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-requirements"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">requirements</span>, </span></li>
+<li><span class="parameter" id="param-commit"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">commit</span>, </span></li>
+<li><span class="parameter" id="param-creditReturnCounts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">creditReturnCounts</span>, </span></li>
+<li><span class="parameter" id="param-maximumCredits"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span> <span class="parameter-name">maximumCredits</span>, </span></li>
+<li><span class="parameter" id="param-initialCredits"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span> <span class="parameter-name">initialCredits</span>, </span></li>
+<li><span class="parameter" id="param-criticalThresholds"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span>?</span> <span class="parameter-name">criticalThresholds</span>, </span></li>
+<li><span class="parameter" id="param-sameCyclePolicy"><span class="type-annotation"><a href="../../rohd_hcl/CreditSameCyclePolicy.html">CreditSameCyclePolicy</a></span> <span class="parameter-name">sameCyclePolicy</span> = <span class="default-value">CreditSameCyclePolicy.debitThenReturn</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;multi_pool_credit_admission_controller&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates an atomic protocol-neutral multi-pool admission controller.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">MultiPoolCreditAdmissionController({
+  required Logic clk,
+  required Logic reset,
+  required List&lt;Logic&gt; requirements,
+  required Logic commit,
+  required List&lt;Logic&gt; creditReturnCounts,
+  required List&lt;int&gt; maximumCredits,
+  required List&lt;int&gt; initialCredits,
+  List&lt;int&gt;? criticalThresholds,
+  this.sameCyclePolicy = CreditSameCyclePolicy.debitThenReturn,
+  super.name = &#39;multi_pool_credit_admission_controller&#39;,
+})  : maximumCredits = List.unmodifiable(maximumCredits),
+      initialCredits = List.unmodifiable(initialCredits),
+      criticalThresholds = criticalThresholds == null
+          ? null
+          : List.unmodifiable(criticalThresholds),
+      super(
+        definitionName: &#39;MultiPoolCreditAdmissionController_P&#39;
+            &#39;${maximumCredits.length}_M${maximumCredits.join(&#39;x&#39;)}&#39;
+            &#39;_I${initialCredits.join(&#39;x&#39;)}&#39;
+            &#39;_T${_criticalThresholdName(criticalThresholds)}&#39;
+            &#39;_D${requirements.map((signal) =&gt; signal.width).join(&#39;x&#39;)}&#39;
+            &#39;_R${creditReturnCounts.map((signal) =&gt; signal.width).join(&#39;x&#39;)}&#39;
+            &#39;_${_sameCyclePolicyName(sameCyclePolicy)}&#39;,
+      ) {
+  if (this.maximumCredits.isEmpty ||
+      this.maximumCredits.length != this.initialCredits.length) {
+    throw ArgumentError(
+      &#39;maximumCredits and initialCredits must have equal non-zero length.&#39;,
+    );
+  }
+  if (requirements.length != poolCount ||
+      requirements.any((requirement) =&gt; requirement.width &lt; 1)) {
+    throw ArgumentError(
+      &#39;requirements must contain one non-empty count per credit pool.&#39;,
+    );
+  }
+  if (creditReturnCounts.length != poolCount ||
+      creditReturnCounts.any((count) =&gt; count.width &lt; 1)) {
+    throw ArgumentError(
+      &#39;creditReturnCounts must contain one non-empty count per credit pool.&#39;,
+    );
+  }
+  if (commit.width != 1) {
+    throw ArgumentError.value(commit.width, &#39;commit.width&#39;, &#39;Must be one.&#39;);
+  }
+  if (this.criticalThresholds != null &amp;&amp;
+      this.criticalThresholds!.length != poolCount) {
+    throw ArgumentError(
+      &#39;criticalThresholds must have one entry per credit pool.&#39;,
+    );
+  }
+  for (var pool = 0; pool &lt; poolCount; pool++) {
+    if (this.maximumCredits[pool] &lt; 1) {
+      throw ArgumentError.value(
+        this.maximumCredits[pool],
+        &#39;maximumCredits[$pool]&#39;,
+        &#39;Must be at least one.&#39;,
+      );
+    }
+    if (this.initialCredits[pool] &lt; 0 ||
+        this.initialCredits[pool] &gt; this.maximumCredits[pool]) {
+      throw ArgumentError.value(
+        this.initialCredits[pool],
+        &#39;initialCredits[$pool]&#39;,
+        &#39;Must fit the corresponding pool.&#39;,
+      );
+    }
+  }
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  this.requirements = List&lt;Logic&gt;.generate(
+    poolCount,
+    (pool) =&gt; addInput(
+      &#39;requirement_$pool&#39;,
+      requirements[pool],
+      width: requirements[pool].width,
+    ),
+  );
+  this.commit = addInput(&#39;commit&#39;, commit);
+  this.creditReturnCounts = List&lt;Logic&gt;.generate(
+    poolCount,
+    (pool) =&gt; addInput(
+      &#39;creditReturnCount_$pool&#39;,
+      creditReturnCounts[pool],
+      width: creditReturnCounts[pool].width,
+    ),
+  );
+
+  final requirementWidth =
+      this.requirements.map((requirement) =&gt; requirement.width).reduce(max);
+  final balanceWidth = max(
+    1,
+    this.maximumCredits.map((maximum) =&gt; maximum.bitLength).reduce(max),
+  );
+  debitCounts = addOutputArray(
+    &#39;debitCounts&#39;,
+    dimensions: [poolCount],
+    elementWidth: requirementWidth,
+  );
+  credits = addOutputArray(
+    &#39;credits&#39;,
+    dimensions: [poolCount],
+    elementWidth: balanceWidth,
+  );
+  critical = addOutputArray(&#39;critical&#39;, dimensions: [poolCount]);
+  underflow = addOutputArray(
+    &#39;underflow&#39;,
+    dimensions: [poolCount],
+  );
+  overflow = addOutputArray(&#39;overflow&#39;, dimensions: [poolCount]);
+  addOutput(&#39;canCommit&#39;);
+  addOutput(&#39;committed&#39;);
+
+  final debitSignals = List&lt;Logic&gt;.generate(
+    poolCount,
+    (pool) =&gt; Logic(
+      name: &#39;${name}_debit_count_$pool&#39;,
+      width: this.requirements[pool].width,
+    ),
+  );
+  final poolHasCredits = &lt;Logic&gt;[];
+  for (var pool = 0; pool &lt; poolCount; pool++) {
+    final counter = CountedCreditCounter(
+      clk: localClk,
+      reset: localReset,
+      debitCount: debitSignals[pool],
+      creditReturnCount: this.creditReturnCounts[pool],
+      maximumCredits: this.maximumCredits[pool],
+      initialCredits: this.initialCredits[pool],
+      criticalThreshold: this.criticalThresholds?[pool],
+      sameCyclePolicy: sameCyclePolicy,
+      name: &#39;${name}_pool_$pool&#39;,
+    );
+    poolHasCredits.add(
+      creditRequirementIsMet(
+        currentCredits: counter.count,
+        requirement: this.requirements[pool],
+        returnsThisCycle: this.creditReturnCounts[pool],
+        maximumCredits: this.maximumCredits[pool],
+        sameCyclePolicy: sameCyclePolicy,
+        name: &#39;${name}_has_credits_$pool&#39;,
+      ),
+    );
+    debitCounts.elements[pool] &lt;=
+        debitSignals[pool].zeroExtend(requirementWidth);
+    credits.elements[pool] &lt;= counter.count.zeroExtend(balanceWidth);
+    critical.elements[pool] &lt;= counter.critical;
+    underflow.elements[pool] &lt;= counter.underflow;
+    overflow.elements[pool] &lt;= counter.overflow;
+  }
+
+  final allPoolsHaveCredits = poolHasCredits.rconcat().and().named(
+        &#39;${name}_can_commit&#39;,
+      );
+  final acceptedCommit = (this.commit &amp; allPoolsHaveCredits).named(
+    &#39;${name}_committed&#39;,
+  );
+  canCommit &lt;= allPoolsHaveCredits;
+  committed &lt;= acceptedCommit;
+  for (var pool = 0; pool &lt; poolCount; pool++) {
+    debitSignals[pool] &lt;=
+        mux(
+          acceptedCommit,
+          this.requirements[pool],
+          Const(0, width: this.requirements[pool].width),
+        );
+  }
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/MultiPoolCreditAdmissionController-class.html">MultiPoolCreditAdmissionController</a></li>
+    <li class="self-crumb">MultiPoolCreditAdmissionController.new constructor</li>
+</ol>
+
+    <h5>MultiPoolCreditAdmissionController class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

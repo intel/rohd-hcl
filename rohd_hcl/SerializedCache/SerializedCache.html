@@ -63,6 +63,8 @@
 <li><span class="parameter" id="param-metadataMemory"><span class="type-annotation"><a href="../../rohd_hcl/MemoryArrayFunctor-class.html">MemoryArrayFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">M</span>&gt;</span>?</span> <span class="parameter-name">metadataMemory</span>, </span></li>
 <li><span class="parameter" id="param-replacement"><span class="type-annotation"><a href="../../rohd_hcl/CacheReplacement-class.html">CacheReplacement</a></span> <span class="parameter-name">replacement</span> = <span class="default-value">CacheReplacement.roundRobin</span>, </span></li>
 <li><span class="parameter" id="param-tagMemory"><span class="type-annotation"><a href="../../rohd_hcl/AssociativeMemoryFunctor-class.html">AssociativeMemoryFunctor</a></span> <span class="parameter-name">tagMemory</span> = <span class="default-value">parallelAssociativeMemoryFunctor</span>, </span></li>
+<li><span class="parameter" id="param-backing"><span class="type-annotation"><a href="../../rohd_hcl/CacheBackingPorts-class.html">CacheBackingPorts</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>, <span class="type-parameter">M</span>&gt;</span>?</span> <span class="parameter-name">backing</span>, </span></li>
+<li><span class="parameter" id="param-memoryConfiguration"><span class="type-annotation"><a href="../../rohd_hcl/MemoryConfiguration-class.html">MemoryConfiguration</a>?</span> <span class="parameter-name">memoryConfiguration</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;serialized_cache&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -85,10 +87,15 @@
   MemoryArrayFunctor&lt;M&gt;? metadataMemory,
   CacheReplacement replacement = CacheReplacement.roundRobin,
   AssociativeMemoryFunctor tagMemory = parallelAssociativeMemoryFunctor,
+  this.backing,
+  MemoryConfiguration? memoryConfiguration,
   super.name = &#39;serialized_cache&#39;,
 })  : ports = List.unmodifiable(ports),
       capabilities = CacheTransactionCapabilities(
         operations: CacheTransactionOperation.values.toSet(),
+        extensionOperations: backing == null
+            ? const {}
+            : {for (final op in CacheBackingOperation.values) op.code},
         maxOutstanding: 1,
         responseOrdering: CacheTransactionOrdering.inOrder,
         sameBlockOrdering: CacheSameBlockOrdering.acceptanceOrder,
@@ -101,7 +108,8 @@
             &#39;P${ports.length}_${dataMemory.identity}_${replacement.identity}_&#39;
             &#39;${tagMemory.identity}_L${dataMemory.capabilities.readLatency}_&#39;
             &#39;${_portShape(ports)}&#39;
-            &#39;${metadataMemory == null ? &#39;&#39; : &#39;_M${metadataMemory.identity}&#39;}&#39;,
+            &#39;${_metadataSuffix(metadataMemory, memoryConfiguration)}&#39;
+            &#39;${backing == null ? &#39;&#39; : &#39;_B${backing.readLatency}&#39;}&#39;,
       ) {
   if (ports.isEmpty ||
       clk.width != 1 ||
@@ -129,6 +137,17 @@
     throw ArgumentError(&#39;Cache transaction ports must have matching shapes &#39;
         &#39;and addresses must represent every set.&#39;);
   }
+  if (backing != null &amp;&amp;
+      (backing!.read.addrWidth != addressWidth ||
+          backing!.write.addrWidth != addressWidth ||
+          !sameRohdPayloadShape(
+              backing!.read.data.data, requestSchema.data) ||
+          !sameRohdPayloadShape(
+              backing!.read.data.lineMetadata, requestSchema.lineMetadata) ||
+          !sameRohdPayloadShape(backing!.write.data, backing!.read.data))) {
+    throw ArgumentError(&#39;Backing ports must match the request address, data &#39;
+        &#39;and line metadata.&#39;);
+  }
   ports.forEach(capabilities.validatePort);
   final localClk = addInput(&#39;clk&#39;, clk);
   final localReset = addInput(&#39;reset&#39;, reset);
@@ -142,6 +161,18 @@
   final requests = [for (final port in localPorts) port.requests];
   final responses = [for (final port in localPorts) port.responses];
   final evictions = [for (final port in localPorts) port.evictions];
+  final backingPorts = backing;
+  final backingRead = backingPorts == null
+      ? null
+      : addInterfacePorts(backingPorts.read,
+          inputTags: {DataPortGroup.data},
+          outputTags: {DataPortGroup.control},
+          uniquify: (signal) =&gt; &#39;backing_read_$signal&#39;);
+  final backingWrite = backingPorts == null
+      ? null
+      : addInterfacePorts(backingPorts.write,
+          outputTags: {DataPortGroup.control, DataPortGroup.data},
+          uniquify: (signal) =&gt; &#39;backing_write_$signal&#39;);
 
   Logic combine(List&lt;Logic&gt; values) =&gt;
       values.reduce((left, right) =&gt; left | right);
@@ -154,6 +185,7 @@
   final probe = inState(_CacheState.probe);
   final waitData = inState(_CacheState.waitData);
   final evict = inState(_CacheState.evict);
+  final fetch = inState(_CacheState.fetch);
   final write = inState(_CacheState.write);
   final respond = inState(_CacheState.respond);
   final ownerWidth = max(1, (ports.length - 1).bitLength);
@@ -199,7 +231,24 @@
       savedRequest.operation.eq(CacheTransactionOperation.update.code);
   final isInvalidate =
       savedRequest.operation.eq(CacheTransactionOperation.invalidate.code);
-  final supported = isLookup | isFill | isUpdate | isInvalidate;
+  final isReadThrough = backing == null
+      ? Const(0)
+      : savedRequest.operation.eq(CacheBackingOperation.readThrough.code);
+  final isWriteAllocate = backing == null
+      ? Const(0)
+      : savedRequest.operation.eq(CacheBackingOperation.writeAllocate.code);
+  &#47;&#47; Operations that allocate a way on a miss.
+  final allocates = isFill | isReadThrough | isWriteAllocate;
+  &#47;&#47; Operations that read the hit way and respond with it.
+  final readsHit = isLookup | isReadThrough;
+  &#47;&#47; Operations that merge the request into the hit or fetched block.
+  final merges = isUpdate | isWriteAllocate;
+  final supported = isLookup |
+      isFill |
+      isUpdate |
+      isInvalidate |
+      isReadThrough |
+      isWriteAllocate;
   final wayWidth = max(1, (waysPerSet - 1).bitLength);
   final savedWay = Logic(name: &#39;saved_way&#39;, width: wayWidth);
   final savedVictimAddress = Logic(name: &#39;saved_victim&#39;, width: addressWidth);
@@ -230,8 +279,8 @@
         oldData.getRange(unit * writeUnitWidth, (unit + 1) * writeUnitWidth),
       )
   ].rconcat();
-  final writeData =
-      normalizeStoredLogic(mux(isUpdate, updatedData, savedRequest.data));
+  final writeData = normalizeStoredLogic(mux(
+      merges, updatedData, mux(isReadThrough, oldData, savedRequest.data)));
 
   for (var set = 0; set &lt; setCount; set++) {
     final selected = selects(set);
@@ -247,14 +296,15 @@
     final commit = ReplacementCommitInterface(waysPerSet);
     tagLookup.en &lt;= ~localReset &amp; probe &amp; selected &amp; supported;
     tagLookup.key &lt;= savedRequest.address;
-    allocation.en &lt;= tagLookup.en &amp; isFill &amp; ~tagLookup.hit;
+    allocation.en &lt;= tagLookup.en &amp; allocates &amp; ~tagLookup.hit;
     allocation.commit &lt;= Const(0);
     side.index &lt;= allocation.index;
     access.en &lt;= tagLookup.hit;
     access.index &lt;= tagLookup.index;
-    commit.en &lt;= ~localReset &amp; write &amp; selected &amp; isFill &amp; fillMiss;
+    commit.en &lt;= ~localReset &amp; write &amp; selected &amp; allocates &amp; fillMiss;
     commit.index &lt;= savedWay;
-    tagUpdate.en &lt;= ~localReset &amp; write &amp; selected &amp; (isFill | isInvalidate);
+    tagUpdate.en &lt;=
+        ~localReset &amp; write &amp; selected &amp; (allocates | isInvalidate);
     tagUpdate.index &lt;= savedWay;
     tagUpdate.key &lt;= savedRequest.address;
     tagUpdate.entryValid &lt;= ~isInvalidate;
@@ -296,14 +346,14 @@
     }
 
     final way = mux(tagLookup.hit, tagLookup.index, allocation.index);
-    final needsRead = ((isLookup | isUpdate | isInvalidate) &amp; tagLookup.hit) |
-        (isFill &amp; ~tagLookup.hit &amp; allocation.valid &amp; allocation.evict);
+    final needsRead = ((readsHit | merges | isInvalidate) &amp; tagLookup.hit) |
+        (allocates &amp; ~tagLookup.hit &amp; allocation.valid &amp; allocation.evict);
     final dataRead = DataPortInterface&lt;T&gt;.typed(requestSchema.data, wayWidth);
     final dataWrite =
         DataPortInterface&lt;T&gt;.typed(requestSchema.data, wayWidth);
     dataRead.en &lt;= ~localReset &amp; probe &amp; selected &amp; needsRead;
     dataRead.addr &lt;= way;
-    dataWrite.en &lt;= ~localReset &amp; write &amp; selected &amp; (isFill | isUpdate);
+    dataWrite.en &lt;= ~localReset &amp; write &amp; selected &amp; (allocates | merges);
     dataWrite.addr &lt;= savedWay;
     dataWrite.data &lt;= writeData;
     dataMemory(
@@ -326,8 +376,12 @@
     metaRead.addr &lt;= way;
     metaWrite.en &lt;= dataWrite.en;
     metaWrite.addr &lt;= savedWay;
-    metaWrite.data &lt;= normalizeStoredLogic(savedRequest.lineMetadata);
-    (metadataMemory ?? registerFileArray&lt;M&gt;())(
+    metaWrite.data &lt;=
+        normalizeStoredLogic(
+            mux(isReadThrough, oldMetadata, savedRequest.lineMetadata));
+    (metadataMemory ??
+        _metadataArray&lt;M&gt;(memoryConfiguration) ??
+        registerFileArray&lt;M&gt;())(
       clk: localClk,
       reset: localReset,
       writePorts: [metaWrite],
@@ -354,21 +408,48 @@
   final hit = combine(hits);
   final allocationOk = combine(allocationValid);
   final victim = combine(allocationEvict);
-  final needsRead = ((isLookup | isUpdate | isInvalidate) &amp; hit) |
-      (isFill &amp; ~hit &amp; allocationOk &amp; victim);
+  final needsRead = ((readsHit | merges | isInvalidate) &amp; hit) |
+      (allocates &amp; ~hit &amp; allocationOk &amp; victim);
   final canFill = isFill &amp; (hit | allocationOk);
+  final canFetch = (isReadThrough | isWriteAllocate) &amp; ~hit &amp; allocationOk;
   savedWay &lt;=
       flop(localClk, mux(probe, combine(chosenWays), savedWay),
           reset: localReset);
   savedVictimAddress &lt;=
       flop(localClk, mux(probe, combine(victimAddresses), savedVictimAddress),
           reset: localReset);
-  oldMetadata &lt;=
-      flop(localClk,
-          mux(probe &amp; needsRead, combine(readMetadata), oldMetadata),
-          reset: localReset);
   fillMiss &lt;=
-      flop(localClk, mux(probe, isFill &amp; ~hit, fillMiss), reset: localReset);
+      flop(localClk, mux(probe, allocates &amp; ~hit, fillMiss),
+          reset: localReset);
+
+  &#47;&#47; A backing read is held for the whole fetch state; its line is sampled
+  &#47;&#47; readLatency cycles after the state is entered.
+  final fetchLatency = backing?.readLatency ?? 0;
+  final fetchCountWidth = max(1, fetchLatency.bitLength);
+  final fetchCount = Logic(name: &#39;fetch_count&#39;, width: fetchCountWidth);
+  final fetchComplete = fetch &amp; fetchCount.eq(fetchLatency);
+  fetchCount &lt;=
+      flop(
+          localClk,
+          mux(
+              fetch &amp; ~fetchComplete,
+              fetchCount + Const(1, width: fetchCountWidth),
+              Const(0, width: fetchCountWidth)),
+          reset: localReset);
+  final fetchedData = backingRead?.data.data.packed ??
+      Const(0, width: requestSchema.data.width);
+  final fetchedMetadata = backingRead?.data.lineMetadata.packed ??
+      Const(0, width: requestSchema.lineMetadata.width);
+  if (backingRead != null) {
+    backingRead.en &lt;= ~localReset &amp; fetch;
+    backingRead.addr &lt;= savedRequest.address;
+  }
+  oldMetadata &lt;=
+      flop(
+          localClk,
+          mux(probe &amp; needsRead, combine(readMetadata),
+              mux(fetchComplete, fetchedMetadata, oldMetadata)),
+          reset: localReset);
 
   final latency = dataMemory.capabilities.readLatency;
   final countWidth = max(1, (latency - 1).bitLength);
@@ -384,7 +465,10 @@
                   count - Const(1, width: countWidth), count)),
           reset: localReset);
   oldData &lt;=
-      flop(localClk, mux(readComplete, combine(readData), oldData),
+      flop(
+          localClk,
+          mux(readComplete, combine(readData),
+              mux(fetchComplete, fetchedData, oldData)),
           reset: localReset);
 
   Logic statusValue(CacheTransactionStatus value) =&gt;
@@ -402,12 +486,19 @@
             noReadStatus,
             mux(
                 readComplete,
-                mux(isFill, statusValue(CacheTransactionStatus.completed),
-                    statusValue(CacheTransactionStatus.hit)),
+                mux(
+                    isFill,
+                    statusValue(CacheTransactionStatus.completed),
+                    mux(fillMiss, statusValue(CacheTransactionStatus.miss),
+                        statusValue(CacheTransactionStatus.hit))),
                 status),
           ),
           reset: localReset);
 
+  &#47;&#47; A backing-store miss responds with the fetched block.
+  final respondsWithData = status.eq(CacheTransactionStatus.hit.code) |
+      (status.eq(CacheTransactionStatus.miss.code) &amp;
+          (isReadThrough | isWriteAllocate));
   final responseDone = &lt;Logic&gt;[];
   final evictionDone = &lt;Logic&gt;[];
   for (var i = 0; i &lt; ports.length; i++) {
@@ -416,10 +507,9 @@
     responses[i].data.token &lt;= savedRequest.token;
     responses[i].data.status &lt;= status;
     responses[i].data.data &lt;=
-        mux(status.eq(CacheTransactionStatus.hit.code), oldData,
-            Const(0, width: oldData.width));
+        mux(respondsWithData, oldData, Const(0, width: oldData.width));
     responses[i].data.lineMetadata &lt;=
-        mux(status.eq(CacheTransactionStatus.hit.code), oldMetadata,
+        mux(respondsWithData, oldMetadata,
             Const(0, width: oldMetadata.width));
     responses[i].data.context &lt;= savedRequest.context;
     responses[i].data.result &lt;=
@@ -441,25 +531,40 @@
     responseDone.add(responses[i].valid &amp; responses[i].ready);
     evictionDone.add(evictions[i].valid &amp; evictions[i].ready);
   }
+  if (backingWrite != null) {
+    backingWrite.en &lt;= ~localReset &amp; combine(evictionDone);
+    backingWrite.addr &lt;=
+        mux(isInvalidate, savedRequest.address, savedVictimAddress);
+    backingWrite.data.data &lt;= oldData;
+    backingWrite.data.lineMetadata &lt;= oldMetadata;
+  }
   var nextState = state;
   nextState = mux(accept, stateValue(_CacheState.probe), nextState);
   nextState =
       mux(probe &amp; needsRead, stateValue(_CacheState.waitData), nextState);
   nextState = mux(
       probe &amp; ~needsRead,
-      mux(canFill, stateValue(_CacheState.write),
-          stateValue(_CacheState.respond)),
+      mux(
+          canFill,
+          stateValue(_CacheState.write),
+          mux(canFetch, stateValue(_CacheState.fetch),
+              stateValue(_CacheState.respond))),
       nextState);
+  &#47;&#47; After a victim read, a backing-store miss evicts before it fetches.
   nextState = mux(
       readComplete,
       mux(
-          isLookup,
+          readsHit &amp; ~fillMiss,
           stateValue(_CacheState.respond),
-          mux(isUpdate, stateValue(_CacheState.write),
+          mux(merges &amp; ~fillMiss, stateValue(_CacheState.write),
               stateValue(_CacheState.evict))),
       nextState);
-  nextState =
-      mux(combine(evictionDone), stateValue(_CacheState.write), nextState);
+  nextState = mux(
+      combine(evictionDone),
+      mux(fillMiss &amp; ~isFill, stateValue(_CacheState.fetch),
+          stateValue(_CacheState.write)),
+      nextState);
+  nextState = mux(fetchComplete, stateValue(_CacheState.write), nextState);
   nextState = mux(write, stateValue(_CacheState.respond), nextState);
   nextState =
       mux(combine(responseDone), stateValue(_CacheState.idle), nextState);
