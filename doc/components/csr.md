@@ -15,10 +15,12 @@ Each granularity will be discussed herein.
 The **CSR Example** configurator generates an RTL block or top. Its register
 list can be resized, and each register has its own name, block-relative address,
 read-only or read/write access, reset value, and frontdoor/backdoor permissions.
-An optional per-register width defaults to the shared frontdoor width and must
-not exceed it. The configurator sizes the address ports and block from the
-largest register address. It uses an implicit full-width field; define explicit
-fields in Dart for field-level access policies.
+An unset per-register **Width** displays the shared **Register Width**
+(8 bits by default) and follows changes to it. An explicit width must be
+positive and cannot exceed the shared width. Clear the override to inherit
+the shared width again. The configurator sizes the address ports and block
+from the largest register address. It uses an implicit full-width field;
+define explicit fields in Dart for field-level access policies.
 
 ## Using a CSR Top in Simulation
 

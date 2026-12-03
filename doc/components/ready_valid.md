@@ -73,7 +73,8 @@ their endpoint schemas and preserve typed boundaries. The valid-only ingress
 adapter still reports dropped items when its one-entry buffer is blocked.
 `ReadyValidAsyncFifo` also checks endpoint schemas; its generated definition
 and its backing `AsyncFifo` definition distinguish synchronizer depth and
-payload layout.
+payload layout. Its default flop backing normalizes stored Z bits to X, as
+described in the [AsyncFifo guide](async_fifo.md#software-backed-storage).
 
 ## Elastic Buffers
 
@@ -92,6 +93,10 @@ at least one.
 supports a destructive flush. Their generated definitions distinguish payload
 layouts and optional control ports. `ValidOnlyDelay<T>` likewise validates and
 preserves payload schemas across its globally stallable delay.
+
+`ReadyValidRegisterSlice` lowers ingress `ready` during `flush`. An already
+presented output can transfer on the flush edge, which discards any entries
+still held by the slice.
 
 Buffers, pipelines, and queues check that their upstream and downstream payload
 shapes and declared semantic formats match; an explicit plain packed `Logic`
@@ -113,9 +118,11 @@ independently declared output schemas. `ReadyValidJoin` validates each input
 against its corresponding joined output field and preserves those field types.
 Their generated definitions distinguish endpoint schemas and port layouts.
 
-`ReadyValidFramedResourceOwner` validates input and output payload schemas
-while allowing explicit packed bridges. Its generated definition distinguishes
-endpoint layouts and its optional control ports.
+`ReadyValidFramedResourceOwner`, `ReadyValidResponseRetirementGate`, and
+`ReadyValidBufferedResponseRetirement` validate input and output payload
+schemas while allowing explicit packed bridges. Their generated definitions
+distinguish endpoint layouts, the owner's optional control ports, and
+retirement key widths.
 
 `ReadyValidStorageQueue` and its resolved storage bindings validate input and
 output payload schemas. `ReadyValidQueueBank` checks each queue output against
@@ -125,8 +132,12 @@ the tagged enqueue payload independently, allowing packed bridges.
 validate all potentially shared input lane schemas and each routed output
 lane. They retain typed lanes and allow explicit packed bridges.
 
-`ReadyValidThermometerPopFifo` retains typed payload schemas in its direct
-head window and validates its clones.
+`ReadyValidSharedMultiQueue` validates the enqueue and dequeue payload
+schemas. Its parallel cached-head variants preserve typed payloads in their
+head outputs and storage, including the synchronous-memory variant.
+
+`ReadyValidThermometerPopFifo` and `ReadyValidFifoIdTracker` retain typed
+payload schemas in their direct head windows and validate their clones.
 
 For authors building a custom protocol shell around an action-driven core, see
 [protocol composition](protocol_composition.md).
@@ -197,9 +208,12 @@ while `ring` uses a pointer-based FIFO. Both permit a full queue to accept a
 replacement when its current head transfers.
 
 The queue exposes `occupancy`, `empty`, `full`, `almostFull`, and `almostEmpty`.
-An optional synchronous `flush` discards retained items on its active edge;
-coordinate transfers on that edge with the flush, since newly accepted items are
-also discarded.
+An optional synchronous `flush` discards all items retained on that edge.
+By default, transfers may still occur, including an empty-queue bypass;
+newly accepted items that do not bypass are discarded along with the rest of
+the queue. Set `blockIngressOnFlush: true` to suppress ingress `ready` and
+empty-queue bypass while `flush` is high. An already buffered output can
+still transfer.
 
 ```dart
 final queue = ReadyValidQueue<Logic>(

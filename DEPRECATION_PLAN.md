@@ -1,11 +1,12 @@
 # Deprecation Plan
 
-This lists the deprecated APIs that remain and what the next **breaking**
-ROHD-HCL release does with them. Every deprecated name and forwarding library
-below is removed at that release unless its section says otherwise.
-Completed migrations are recorded in the [changelog](CHANGELOG.md), not here.
-Keep each deprecated API and its behavior until its replacement and migration
-instructions are ready.
+Track planned deprecations and removals here, with the replacement and any
+migration prerequisites. A deprecation leaves the released API and behavior
+available. Remove deprecated names and forwarding libraries only in a
+**breaking** release, after the replacement and migration instructions are
+ready. The target is the next breaking release unless the section says
+otherwise; open decisions are not scheduled changes. Record deprecations and
+removals that ship in the [changelog](CHANGELOG.md).
 
 ## When to deprecate
 
@@ -22,6 +23,16 @@ instructions are ready.
   unaffected and nothing is deprecated. A defaulted parameter becomes nullable
   for this, as `Cache.dataStorage` did; `CsrImplementationScope.current`
   likewise follows a model-backed `MemoryConfigurationScope`.
+
+## Compatibility with no scheduled removal
+
+- The 0.3.5 defaults for [queue flush-edge transfers](doc/components/ready_valid.md#readyvalidqueue)
+  and [register-file four-state behavior](doc/components/memory.md#register-files)
+  are not deprecated. The newer behavior is opt-in in each case.
+- `InferenceConfiguratorBoundary` remains a supported alias of
+  `ConfiguratorBoundary` and is not deprecated. Use the general name in new
+  code. Any removal would need a separate migration plan for callers of the
+  inference configurators that use the alias.
 
 ## Model naming
 
@@ -50,9 +61,11 @@ examples; compatibility tests may exercise deprecated names.
 `CsrTop.softwareModel` remains deprecated in favor of `CsrTop.model`.
 `BehavioralCacheOperation` remains the separately deprecated alias of
 `CacheBackingOperation`.
-Legacy providers remain discoverable by the new model exporters. Enum names,
-model identities and generated default module names now use the new spelling;
-the aliases preserve source compatibility but not serialized names.
+Legacy providers remain discoverable by the new model exporters. The
+`CsrImplementation` and `CacheDataStorage` enum values retain their released
+names (`software` and `behavioral`) for `.name` and `values.byName`. Their
+preferred `.model` names are aliases. The deprecated associative, register-file
+array, and cache replacement factories retain their original identities.
 
 The following released internal import paths are deprecated forwarding
 libraries. Prefer the public `package:rohd_hcl/rohd_hcl.dart` barrel when it
@@ -70,9 +83,12 @@ exports the needed declaration; otherwise use the replacement path.
 | `replacement/behavioral_replacement_systemc.dart` | `replacement/replacement_policy_model_systemc.dart` |
 
 At the next breaking release, remove the deprecated names and forwarding
-libraries after downstream migration guidance is available; retain only the
-canonical names. Unreleased model names and paths change directly without
-compatibility aliases or forwarding files.
+libraries and make `model` the enum value in `CsrImplementation` and
+`CacheDataStorage`. Before the change, document how to migrate saved
+`software` and `behavioral` values and any generated definitions or
+configurations that rely on the legacy factory identities. Unreleased model
+names and paths change directly without compatibility aliases or forwarding
+files.
 
 ## Same-named generic components
 
@@ -154,6 +170,10 @@ At the breaking release:
 - Export the generic classes from the main barrel and remove the legacy forms.
 - Migrate internal callers, documentation, examples, and tests, adding
   explicit `<Logic>` type arguments where needed.
+- Move `parallelAssociativeMemoryBuilder` and `parallelMultiSideReadBuilder`
+  to the generic implementation so `parallelAssociativeMemoryFunctor`
+  no longer constructs the packed class. Document the change to the
+  binding's concrete type and generated ports.
 - Keep the entry points working, and test that they and the barrel resolve to
   the same declarations.
 
@@ -202,12 +222,20 @@ it before removal.
 
 ## CAM and ready/valid FIFO
 
-`Cam`, `TagInterface`, and `ReadyValidFifo` are deprecated with their own
-replacements: `CaseAssociativeMemory` reproduces `Cam`'s exact-case lookups
-with associative ports, and `ParallelAssociativeMemory` provides conventional
-associative semantics. Review their remaining consumers and migration guidance before
-scheduling removal; the replacement FIFO does not have identical full-queue
-timing.
+These APIs are deprecated, but removal is not scheduled until their remaining
+consumers and timing or port differences have been reviewed:
+
+- Replace `Cam` and `TagInterface` with `CaseAssociativeMemory` and separate
+  update and lookup ports for exact-case lookups. Use the generic
+  `ParallelAssociativeMemory` for conventional associative matching, not
+  as an exact-case substitute. See [migrating from legacy CAM](doc/components/associative_memory.md#migrating-from-legacy-cam).
+- Replace `ReadyValidFifo` with `ReadyValidQueue` using registered policy and
+  ring storage. The queue can accept a new item on the same edge a full
+  queue drains; the legacy FIFO does not do so by default. See
+  [legacy FIFO timing](doc/components/ready_valid.md#legacy-readyvalidfifo).
+
+Before removing either component, migrate or retire its programmatic
+configurator (`CamConfigurator` or `ReadyValidFifoConfigurator`).
 
 ## Ready/valid BFM
 
@@ -273,10 +301,10 @@ Remove them at the breaking release.
 HCL's payload helpers in
 [`payload_shape.dart`](lib/src/interfaces/payload_shape.dart) are internal;
 only `PayloadShapeMetadata` is exported. The comparison helpers deprecated in
-0.3.5 are removed. Out-of-tree code that imported them from `lib/src` uses ROHD
-0.7.6 directly:
+0.3.5 remain as forwarding shims at the original path until the next breaking
+release. New code should import the replacements from `package:rohd/rohd.dart`:
 
-| Removed helper | ROHD replacement |
+| Deprecated helper | ROHD replacement |
 | --- | --- |
 | `samePayloadShape(first, second)` | `sameRohdPayloadShape(first, second)` |
 | `compatiblePayloadConnection(target, source)` | `rohdPayloadsCompatible([target, source])` |
@@ -284,7 +312,12 @@ only `PayloadShapeMetadata` is exported. The comparison helpers deprecated in
 | `samePayloadShapeAllowingRenamedClone(source, other)` | `sameRohdPayloadShape(source, other, allowRenamedClones: true)` |
 | `compatiblePayloadConnectionAllowingRenamedClone(target, source)` | `rohdPayloadsCompatible([target, source], allowRenamedClones: true)` |
 
-These helpers remain because they differ from ROHD:
+Carry over any explicit `ignoreConstantNames` or `allowRenamedClones` options
+when migrating to ROHD. At the next breaking release, remove only the five
+forwarders above. Keep `payload_shape.dart` and the `PayloadShapeMetadata`
+re-export.
+
+The following helpers are not deprecated because they differ from ROHD:
 
 | Helper | ROHD counterpart | Difference |
 | --- | --- | --- |

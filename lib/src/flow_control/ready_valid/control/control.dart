@@ -12,3 +12,4 @@ export 'ready_valid_ordered_channel_gate.dart';
 export 'ready_valid_outstanding_window.dart';
 export 'ready_valid_quiesce_gate.dart';
 export 'ready_valid_recovery_barrier.dart';
+export 'ready_valid_response_retirement.dart';

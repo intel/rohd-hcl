@@ -280,7 +280,7 @@ class FixedPriorityCacheSchedulerModel extends Module
     required Logic clk,
     required Logic reset,
     required CacheSchedulerPorts ports,
-    super.name = 'cache_scheduler_model',
+    super.name = 'behavioral_cache_scheduler',
   })  : description = CacheSchedulerModelDescription(
             requestCount: ports.requests.length, capacities: ports.capacities),
         super(

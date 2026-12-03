@@ -37,6 +37,8 @@ class MemoryModelVerilog implements ComponentModelVerilog {
     }
     final d = description;
     final rf = d.registerFile;
+    final pessimistic =
+        rf?.fourStatePolicy == RegisterFileFourStatePolicy.pessimistic;
     final entryCount = rf?.entryCount ?? d.synchronousEntryCount;
     if (entryCount == null) {
       throw UnsupportedError(
@@ -49,6 +51,8 @@ class MemoryModelVerilog implements ComponentModelVerilog {
     final maskWidth = masked ? d.dataWidth ~/ 8 : 1;
     String literal(LogicValue value) =>
         "${value.width}'b${MemoryValueCodec.binary(value)}";
+    String storedBits(String expression) =>
+        pessimistic ? "($expression ^ '0)" : expression;
     String inRange(String address) =>
         "({1'b0,$address} < ${d.addrWidth + 1}'d$count)";
     String mask(int index) => d.writeMasked[index] ? 'wr_mask_$index' : "'1";
@@ -69,6 +73,10 @@ class MemoryModelVerilog implements ComponentModelVerilog {
       ..writeln('  logic [${d.dataWidth - 1}:0] words [0:${count - 1}];')
       ..writeln("  logic old_clk=1'bx;");
     if (masked) {
+      final selectedByte = pessimistic
+          ? "bytes[b] === 1'b1 ? value[b*8 +: 8] : "
+              "bytes[b] === 1'b0 ? previous[b*8 +: 8] : 'x"
+          : 'bytes[b] ? value[b*8 +: 8] : previous[b*8 +: 8]';
       source
         ..writeln('  logic [${d.dataWidth - 1}:0] old_words [0:${count - 1}];')
         ..writeln('''
@@ -76,7 +84,7 @@ class MemoryModelVerilog implements ComponentModelVerilog {
       input logic [${d.dataWidth - 1}:0] value, previous,
       input logic [${maskWidth - 1}:0] bytes);
     for(integer b=0;b<$maskWidth;b=b+1)
-      apply_mask[b*8 +: 8]=bytes[b] ? value[b*8 +: 8] : previous[b*8 +: 8];
+      apply_mask[b*8 +: 8]=$selectedByte;
   endfunction
 ''');
     }
@@ -104,7 +112,7 @@ class MemoryModelVerilog implements ComponentModelVerilog {
     }
     for (var index = 0; index < d.writeMasked.length; index++) {
       source.writeln('  wire [${d.dataWidth - 1}:0] write_data_$index= '
-          'normalize_write_$index(wr_data_$index);');
+          "${storedBits('normalize_write_$index(wr_data_$index)')};");
     }
     if (rf == null) {
       for (var index = 0; index < d.readMasked.length; index++) {
@@ -144,12 +152,13 @@ class MemoryModelVerilog implements ComponentModelVerilog {
   endtask
   initial begin
     old_clk=clk;
-    for(integer i=0;i<$count;i=i+1) words[i]='z;
+    for(integer i=0;i<$count;i=i+1) words[i]='${pessimistic ? 'x' : 'z'};
 ''');
     final initialValues = rf?.initialValues;
     if (initialValues != null) {
       for (var index = 0; index < count; index++) {
-        source.writeln('    words[$index]=${literal(initialValues[index])};');
+        source.writeln(
+            '    words[$index]=${storedBits(literal(initialValues[index]))};');
       }
     }
     if (rf == null) {
@@ -198,7 +207,8 @@ class MemoryModelVerilog implements ComponentModelVerilog {
       if (d.resetPolicy == MemoryModelResetPolicy.clear) {
         final common = rf.resetValues.first;
         source.writeln('        for(integer i=0;i<$count;i=i+1)\n'
-            "          words[i]=reset === 1'b1 ? ${literal(common)} : 'x;");
+            "          words[i]=reset === 1'b1 ? "
+            "${storedBits(literal(common))} : 'x;");
         for (var index = 0; index < count; index++) {
           final dynamic =
               d.dynamicResetValues.isNotEmpty && d.dynamicResetValues[index];
@@ -206,7 +216,7 @@ class MemoryModelVerilog implements ComponentModelVerilog {
             final value =
                 dynamic ? 'resetValue_$index' : literal(rf.resetValues[index]);
             source.writeln('        words[$index]= '
-                "reset === 1'b1 ? $value : 'x;");
+                "reset === 1'b1 ? ${storedBits(value)} : 'x;");
           }
         }
       } else {
@@ -306,9 +316,13 @@ class MemoryModelVerilog implements ComponentModelVerilog {
                 '${writeValue(write, 'stored_$index')} : result_$index;');
           }
         }
-        source.writeln('    rd_data_$index= '
-            "normalize_read_$index(rd_en_$index ? result_$index : '0);\n"
-            '  end');
+        final readData = pessimistic
+            ? "rd_en_$index === 1'b0 ? '0 : "
+                "(rd_en_$index !== 1'b1 || \$isunknown(rd_addr_$index)) "
+                "? 'x : result_$index"
+            : "rd_en_$index ? result_$index : '0";
+        source.writeln(
+            '    rd_data_$index=normalize_read_$index($readData);\n  end');
       }
     }
     source.writeln('endmodule');

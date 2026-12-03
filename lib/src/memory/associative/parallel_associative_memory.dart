@@ -15,8 +15,6 @@ import 'package:rohd_hcl/src/memory/associative/associative_matcher.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_memory.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_memory_contract.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_model.dart';
-import 'package:rohd_hcl/src/memory/associative/typed_parallel_associative_memory.dart'
-    as typed;
 import 'package:rohd_hcl/src/memory/state/stored_value.dart';
 
 int _sideReadCount(AssociativeIndexedSideReadRequest? single,
@@ -519,7 +517,9 @@ AssociativeMemory parallelMultiSideReadBuilder({
   required AssociativeMemoryContract contract,
   required String name,
 }) =>
-    typed.ParallelAssociativeMemory<Logic>(
+    // Keep the nominal type and ports of the released builder.
+    // ignore: deprecated_member_use_from_same_package
+    ParallelAssociativeMemory(
       clk: clk,
       reset: reset,
       updatePorts: updatePorts,
@@ -531,7 +531,7 @@ AssociativeMemory parallelMultiSideReadBuilder({
       name: name,
     );
 
-/// Builds a generic `ParallelAssociativeMemory` for a resolved contract.
+/// Builds parallel-flop associative memory for a resolved contract.
 AssociativeMemory parallelAssociativeMemoryBuilder({
   required Logic clk,
   required Logic reset,
@@ -541,7 +541,9 @@ AssociativeMemory parallelAssociativeMemoryBuilder({
   required AssociativeMemoryContract contract,
   required String name,
 }) =>
-    typed.ParallelAssociativeMemory<Logic>(
+    // Keep the nominal type and ports of the released builder.
+    // ignore: deprecated_member_use_from_same_package
+    ParallelAssociativeMemory(
       clk: clk,
       reset: reset,
       updatePorts: updatePorts,

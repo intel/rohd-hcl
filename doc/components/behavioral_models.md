@@ -32,8 +32,10 @@ remain available as deprecated aliases and forwarding imports during migration;
 unreleased names and paths use the canonical naming directly.
 The released provider, selection and export names also have deprecated
 compatibility aliases; see the [deprecation plan](../../DEPRECATION_PLAN.md#model-naming).
-Model-selection enum names, model identities and generated default module names
-now use the new spelling, so consumers of those strings should update them.
+The preferred `model` constants are aliases for the released CSR and cache
+enum values, so enum lookup by name still accepts `software` and `behavioral`,
+respectively. Deprecated factories retain their released configuration
+identities; the replacement factories use the new spelling.
 
 ## Using memory models
 
@@ -58,6 +60,7 @@ model synchronized with a separately constructed RTL instance.
 | CSR block or top | `CsrBlockBinding` or `CsrTop` with `CsrImplementationConfiguration.model` | [CSR block example](csr.md#using-a-csr-block-in-simulation) and [top-level example](csr.md#using-a-csr-top-in-simulation); preserve any backdoors required by surrounding hardware |
 | Parallel associative memory | `parallelAssociativeMemoryModelFunctor` | [Port-compatible associative model](associative_memory.md#port-compatible-associative-behavioral-model); this is not a drop-in model of the legacy CAM interface |
 | A concurrent transactional cache model | `CacheModel` | [Cache model usage](associative_memory.md#concurrent-behavioral-cache); do not assume cycle equivalence with a serialized cache controller |
+| State inside an existing tagged component | Its optional `storageImplementation` argument | [Model-backed control state](#model-backed-control-state); lifecycle, retained offers, and selection logic remain with the component |
 
 ### Explicit selection versus scoped defaults
 
@@ -117,6 +120,21 @@ For performance comparisons, use the
 [benchmark instructions and recorded measurements](../benchmarks/memory_backends.md);
 sparse payload storage does not eliminate the surrounding hardware logic.
 
+## Model-Backed Control State
+
+Where their constructors expose `storageImplementation`, existing tagged
+components can select `registerFileModelFunctor` for index ownership,
+completion/metadata/lifecycle/scoreboard tables, rename and checkpoint banks,
+order windows, and scheduling state. Omit the override to retain their normal
+construction.
+
+Only the selected storage changes: control logic, retained allocator offers,
+occupancy, ordering, and selection remain part of the component. For parallel
+next-state banks, the built-in model retains raw X/Z values like the direct
+flops it replaces. This is not a whole-component behavioral SystemC/Verilog
+export. See the substitution boundaries below and each constructor's storage
+contract before selecting a model.
+
 ## API Maturity
 
 | API boundary | Maturity and scope |
@@ -145,6 +163,7 @@ parallel contract and cache mode boundaries.
 | Generalized multi-port synchronous memory | RTL or `multiPortSynchronousMemoryModelFunctor` | Select its `MemoryModel` storage leaf | Sparse word storage with the portable arbitration and read pipeline |
 | True dual-port synchronous memory | RTL or `trueDualPortMemoryModelFunctor` | Select its `MemoryModel` storage leaf | Sparse word storage with the portable grant and read pipeline |
 | Read-only memory, head metadata cache, cache sidecars, KV-cache block table, allocators | RTL or `memoryConfiguration` | Select their `MemoryModel` storage leaves | Control logic remains structural RTL |
+| Restorable index allocators | RTL or `readyValidMultiIndexPoolModelFunctor` / `readyValidBankedIndexPoolModelFunctor` | Not a whole-module behavioral export | Software-backed ownership; irrevocable offer state and allocation logic remain flops and combinational RTL |
 | Legacy `Cam` | RTL | No port-compatible behavioral replacement for the legacy interface | Deprecated; see [migration differences](associative_memory.md#migrating-from-legacy-cam) |
 | `CaseAssociativeMemory`, `AssociativeInvalidateMemory` | RTL or `memoryConfiguration` with `MemoryBacking.model` | Select model-backed instances as behavioral leaves | Their models also export behavioral Verilog |
 | `SharedStorageQueue` | RTL, or `behavioralControl` (the default under a model backing) | Select a behavioral-control queue as a leaf, or its `MemoryModel` storage leaves with `behavioralControl: false` | Base queue only; the model also exports behavioral Verilog |

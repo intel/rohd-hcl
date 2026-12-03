@@ -2,3 +2,4 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 export 'extrema.dart';
+export 'minimum_and_second_minimum.dart';

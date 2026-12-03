@@ -111,8 +111,13 @@ void main() {
         throwsArgumentError);
   });
 
-  for (final policy in RegisterFileReadUnderWrite.values) {
-    test('register-file Verilog four-state replay ${policy.name}', () async {
+  for (final (policy, fourStatePolicy) in [
+    for (final collisionPolicy in RegisterFileReadUnderWrite.values)
+      for (final fourStatePolicy in RegisterFileFourStatePolicy.values)
+        (collisionPolicy, fourStatePolicy),
+  ]) {
+    test('register-file Verilog replay ${policy.name} ${fourStatePolicy.name}',
+        () async {
       final model = MemoryModel<Logic>.registerFile(
         Logic(),
         Logic(),
@@ -126,6 +131,7 @@ void main() {
         ],
         resetValueSignals: [null, Logic(width: 16), null],
         readUnderWrite: policy,
+        fourStatePolicy: fourStatePolicy,
       );
       final random = Random(1977);
       final enables = ['0', '1', 'x', 'z'];

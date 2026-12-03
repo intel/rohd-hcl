@@ -13,6 +13,8 @@ import 'package:rohd_hcl/src/flow_control/storage/async_fifo_model_systemc.dart'
 import 'package:rohd_hcl/src/flow_control/storage/async_fifo_model_verilog.dart';
 import 'package:rohd_hcl/src/flow_control/storage/fifo_execution_state.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
+import 'package:rohd_hcl/src/models/memory/memory_model.dart'
+    show registerFileBitwiseModelFunctor;
 
 export 'fifo_execution_state.dart' show FifoExecutionImage;
 
@@ -366,7 +368,8 @@ class AsyncFifo<T extends Logic> extends Module
     final rdPort = DataPortInterface<T>.typed(_writeData, _addrWidth);
 
     MemoryModel? payloadModel;
-    if (storageImplementation == null) {
+    final implementation = storageImplementation;
+    if (implementation == null) {
       RegisterFile<T>(
         _writeClk,
         _writeReset,
@@ -376,7 +379,10 @@ class AsyncFifo<T extends Logic> extends Module
         name: 'asyncFifoMem',
       );
     } else {
-      final binding = storageImplementation!(
+      final builtInModel = identical(implementation, registerFileModelFunctor);
+      final backing =
+          builtInModel ? registerFileBitwiseModelFunctor : implementation;
+      final memory = backing(
         clk: _writeClk,
         reset: _writeReset,
         writePorts: [wrPort],
@@ -384,10 +390,9 @@ class AsyncFifo<T extends Logic> extends Module
         entryCount: depth,
         readUnderWrite: RegisterFileReadUnderWrite.readFirst,
         name: 'asyncFifoMem',
-      );
-      if (identical(storageImplementation, registerFileModelFunctor) &&
-          binding.memory is MemoryModel) {
-        payloadModel = binding.memory as MemoryModel;
+      ).memory;
+      if (builtInModel && memory is MemoryModel) {
+        payloadModel = memory;
       }
     }
 

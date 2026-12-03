@@ -16,8 +16,7 @@ import 'dart:math';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd/src/utilities/simcompare.dart';
-import 'package:rohd_hcl/memory/associative/parallel_associative_memory.dart';
-import 'package:rohd_hcl/rohd_hcl.dart' hide ParallelAssociativeMemory;
+import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
 import '../../systemc_test_utils.dart';
@@ -98,17 +97,23 @@ class _Harness extends Module {
     }
     addOutput('validMask', width: entries) <=
         (memory as AssociativeValidityMaskProvider).validMask!;
-    if (memory is ParallelAssociativeMemory) {
-      final tracked = memory as ParallelAssociativeMemory;
-      addOutput('count', width: (entries + 1).log2Ceil) <= tracked.validCount!;
-      addOutput('full') <= tracked.full!;
-      addOutput('empty') <= tracked.empty!;
-    } else {
-      final tracked = memory as ParallelAssociativeMemoryModel;
-      addOutput('count', width: (entries + 1).log2Ceil) <= tracked.validCount!;
-      addOutput('full') <= tracked.full!;
-      addOutput('empty') <= tracked.empty!;
-    }
+    final (count, full, empty) = switch (memory) {
+      // The released RTL functor returns the packed compatibility type.
+      // ignore: deprecated_member_use_from_same_package
+      ParallelAssociativeMemory(:final validCount, :final full, :final empty) =>
+        (validCount, full, empty),
+      ParallelAssociativeMemoryModel(
+        :final validCount,
+        :final full,
+        :final empty
+      ) =>
+        (validCount, full, empty),
+      final other => throw StateError(
+          'Unexpected parallel associative memory: ${other.runtimeType}.'),
+    };
+    addOutput('count', width: (entries + 1).log2Ceil) <= count!;
+    addOutput('full') <= full!;
+    addOutput('empty') <= empty!;
   }
 }
 

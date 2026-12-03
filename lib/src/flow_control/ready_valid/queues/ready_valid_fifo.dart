@@ -76,9 +76,9 @@ class ReadyValidFifo<LogicType extends Logic> extends Module {
     this.allowSameCycleReplacement = false,
     String name = 'ready_valid_fifo',
   }) : super(
-          definitionName: 'ReadyValidFifo_D${depth}_'
-              'R${allowSameCycleReplacement ? 1 : 0}_'
-              '${upstream.data.name}',
+          definitionName: allowSameCycleReplacement
+              ? 'ReadyValidFifo_R1_${upstream.data.name}'
+              : 'ReadyValidFifo_${upstream.data.name}',
           name: name,
         ) {
     final writeEnable = Logic(name: '${name}_write_en');

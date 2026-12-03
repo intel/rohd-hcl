@@ -514,6 +514,8 @@ void main() {
     expect(rtl, contains('module AsyncFifo_D4_S3_'));
     final first = LogicValue.ofString('10xz0101');
     final second = LogicValue.ofString('1z0x1100');
+    final storedFirst = LogicValue.ofString('10xx0101');
+    final storedSecond = LogicValue.ofString('1x0x1100');
     final vectors = [
       Vector({
         'writeClk': 0,
@@ -558,9 +560,9 @@ void main() {
         'validOut2': 1,
         'validOut3': 1,
         'validOutScalar': 1,
-        'out2': first,
-        'out3': second,
-        'outScalar': first,
+        'out2': storedFirst,
+        'out3': storedSecond,
+        'outScalar': storedFirst,
       }),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);

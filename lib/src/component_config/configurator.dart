@@ -67,7 +67,13 @@ enum ComponentCategory {
   const ComponentCategory(this.id, this.label);
 }
 
-/// An object that enables a consisten API for configuring a [Module] and
+/// Optional documentation metadata for a [Configurator].
+abstract interface class ConfiguratorDocumentation {
+  /// The Markdown path relative to `doc/`, optionally with a section fragment.
+  String get documentationPath;
+}
+
+/// An object that enables a consistent API for configuring a [Module] and
 /// performing common tasks with it.
 abstract class Configurator {
   /// The taxonomy category for this configurable component.
@@ -112,15 +118,25 @@ abstract class Configurator {
   void loadJson(String json) {
     final decoded = jsonDecode(json) as Map<String, dynamic>;
     if (decoded['name'] != name) {
-      throw RohdHclException('Expect name to be the same.');
+      throw RohdHclException(
+          'Settings are for "${decoded['name']}", not "$name".');
     }
 
-    for (final decodedKnob in (decoded['knobs'] as Map).entries) {
-      if (!knobs.containsKey(decodedKnob.key)) {
-        throw RohdHclException('Expect name to be the same.');
+    final pending =
+        Map<String, dynamic>.of(decoded['knobs'] as Map<String, dynamic>);
+    while (pending.isNotEmpty) {
+      final previousLength = pending.length;
+      // Changing a mode can expose knobs that were not visible initially.
+      for (final label in pending.keys.toList()) {
+        final knob = knobs[label];
+        if (knob != null) {
+          knob.loadJson(pending.remove(label) as Map<String, dynamic>);
+        }
       }
-      knobs[decodedKnob.key]!
-          .loadJson(decodedKnob.value as Map<String, dynamic>);
+      if (pending.length == previousLength) {
+        throw RohdHclException(
+            'Unknown knob "${pending.keys.first}" for "$name".');
+      }
     }
   }
 }

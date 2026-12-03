@@ -29,6 +29,7 @@ class _ReadHarness extends Module {
       entryCount: 3,
       resetValue: [0xaa, 0xa0, 0x0f],
       readUnderWrite: policy,
+      fourStatePolicy: RegisterFileFourStatePolicy.bitwise,
     );
     addOutput('readData', width: 8) <= read.data;
   }
@@ -38,7 +39,7 @@ void main() {
   tearDown(Simulator.reset);
 
   for (final policy in RegisterFileReadUnderWrite.values) {
-    test('four-state indexed reads with ${policy.name}', () async {
+    test('bitwise indexed reads with ${policy.name}', () async {
       final dut = _ReadHarness(policy);
       await dut.build();
       final vectors = [

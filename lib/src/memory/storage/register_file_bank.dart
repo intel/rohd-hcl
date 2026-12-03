@@ -10,8 +10,12 @@
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/memory/contracts/memory.dart';
 import 'package:rohd_hcl/src/memory/storage/register_file.dart';
+import 'package:rohd_hcl/src/models/memory/memory_model.dart'
+    show registerFileBitwiseModelFunctor, registerFileModelFunctor;
 
 /// Binds parallel current and next values to an edge-committed register file.
+///
+/// The built-in model retains raw X/Z like the direct flops it replaces.
 RegisterFileBinding connectRegisterFileBank({
   required Logic clk,
   required Logic reset,
@@ -44,7 +48,10 @@ RegisterFileBinding connectRegisterFileBank({
     reads[index].addr <= Const(index, width: addrWidth);
     current[index] <= reads[index].data;
   }
-  return implementation(
+  final backing = identical(implementation, registerFileModelFunctor)
+      ? registerFileBitwiseModelFunctor
+      : implementation;
+  return backing(
     clk: clk,
     reset: reset,
     writePorts: writes,

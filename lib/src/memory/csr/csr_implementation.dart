@@ -17,11 +17,12 @@ enum CsrImplementation {
   rtl,
 
   /// Model state with configurable hardware ports.
-  model;
-
-  /// Former name of [model].
   @Deprecated('Use model instead.')
-  static const software = model;
+  software;
+
+  /// Preferred name for the model; the persisted enum name remains `software`.
+  // ignore: deprecated_member_use_from_same_package
+  static const model = software;
 }
 
 /// Elaboration policy for a CSR top or block binding.

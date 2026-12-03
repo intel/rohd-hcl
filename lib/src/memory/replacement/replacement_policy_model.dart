@@ -143,7 +143,7 @@ class ReplacementPolicyModel extends ReplacementPolicy
     required super.entryCount,
     required this.kind,
     super.commits,
-    super.name = 'replacement_policy_model',
+    super.name = 'behavioral_replacement',
   }) : super(
             definitionName: 'BehavioralReplacement_${kind.name}_E${entryCount}_'
                 'H${accesses.length}_A${allocations.length}_'

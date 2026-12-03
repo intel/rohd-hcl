@@ -21,6 +21,15 @@ enum RegisterFileReadUnderWrite {
   writeFirst,
 }
 
+/// Treatment of high impedance and ambiguous register-file controls.
+enum RegisterFileFourStatePolicy {
+  /// Normalize stored Z to X and poison ambiguous reads or masked bytes.
+  pessimistic,
+
+  /// Preserve stored X/Z and merge ambiguous choices bit by bit.
+  bitwise,
+}
+
 /// Resolution of simultaneous writes to the same register-file entry.
 enum RegisterFileWriteConflictResolution {
   /// Later write ports override earlier write ports.
@@ -294,12 +303,15 @@ String _registerFileDefinitionName(
   int readPortCount,
   int entryCount,
   RegisterFileReadUnderWrite readUnderWrite,
+  RegisterFileFourStatePolicy fourStatePolicy,
 ) {
   final policySuffix = readUnderWrite == RegisterFileReadUnderWrite.readFirst
       ? ''
       : '_RUW${readUnderWrite.name}';
+  final stateSuffix =
+      fourStatePolicy == RegisterFileFourStatePolicy.bitwise ? '_Bitwise' : '';
   return 'RegisterFile_WP${writePortCount}_RP${readPortCount}_'
-      'E$entryCount$policySuffix';
+      'E$entryCount$policySuffix$stateSuffix';
 }
 
 int _resolveEntryCount(int? entryCount, int? numEntries) {
@@ -326,6 +338,12 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
   /// Same-address combinational read/write collision behavior.
   final RegisterFileReadUnderWrite readUnderWrite;
 
+  /// Storage and read behavior for four-state values.
+  final RegisterFileFourStatePolicy fourStatePolicy;
+
+  bool get _preserveBits =>
+      fourStatePolicy == RegisterFileFourStatePolicy.bitwise;
+
   /// Entry-indexed reset values for the [_storageBank].
   late final List<Logic> _resetValues;
 
@@ -348,6 +366,7 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
     super.reserveDefinitionName,
     String? definitionName,
     this.readUnderWrite = RegisterFileReadUnderWrite.readFirst,
+    this.fourStatePolicy = RegisterFileFourStatePolicy.pessimistic,
     dynamic resetValue,
   })  : entryCount = _resolveEntryCount(entryCount, numEntries),
         super(
@@ -357,6 +376,7 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
                 readPorts.length,
                 _resolveEntryCount(entryCount, numEntries),
                 readUnderWrite,
+                fourStatePolicy,
               ),
         ) {
     _resetValues = makeResetValues(
@@ -385,18 +405,42 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
   ///
   /// Throws a [RangeError] when the address is outside the register file.
   void setData(LogicValue addr, LogicValue value) {
-    _storageBank.at([_indexForAddress(addr)]).put(value);
+    _storageBank.at([_indexForAddress(addr)]).put(
+        _preserveBits ? value : normalizeStoredValue(value));
   }
 
   /// Flop-based storage of all memory.
   late final TypedLogicArray<LogicType, LogicValue> _storageBank;
+
+  Logic _storedBits(Logic data) =>
+      _preserveBits ? data : normalizeStoredLogic(data);
+
+  Logic _selectByte(Logic select, Logic data, Logic previous) {
+    if (_preserveBits) {
+      return mux(select, data, previous);
+    }
+    final result = Logic(width: 8);
+    Combinational([
+      Case(
+          select,
+          [
+            CaseItem(Const(0), [result < previous]),
+            CaseItem(Const(1), [result < data]),
+          ],
+          exactMatch: true,
+          defaultItem: [
+            result < Const(LogicValue.filled(8, LogicValue.x)),
+          ]),
+    ]);
+    return result;
+  }
 
   Logic _maskedWriteValue(
           DataPortInterface<LogicType> port, Logic value, Logic previous) =>
       port is MaskedDataPortInterface<LogicType>
           ? [
               for (var byte = 0; byte < dataWidth ~/ 8; byte++)
-                mux(
+                _selectByte(
                   port.mask[byte],
                   value.getRange(byte * 8, (byte + 1) * 8),
                   previous.getRange(byte * 8, (byte + 1) * 8),
@@ -413,13 +457,16 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
 
     final unknown = Logic(width: dataWidth)
       ..gets(Const(LogicValue.filled(dataWidth, LogicValue.x)));
+    final writeData = {
+      for (final port in wrPorts) port: _storedBits(port.data)
+    };
     Sequential(clk, [
       Case(
           reset,
           [
             CaseItem(Const(1), [
               ..._storageBank.arrayElements
-                  .mapIndexed((i, e) => e < _resetValues[i]),
+                  .mapIndexed((i, e) => e < _storedBits(_resetValues[i])),
             ]),
             CaseItem(Const(0), [
               for (var entry = 0; entry < entryCount; entry++)
@@ -431,7 +478,8 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
                       CaseItem(Const(0), []),
                       CaseItem(Const(1), [
                         _storageBank.at([entry]) <
-                            _maskedWriteValue(wrPort, wrPort.data, stored),
+                            _maskedWriteValue(
+                                wrPort, writeData[wrPort]!, stored),
                       ]),
                     ],
                     exactMatch: true,
@@ -468,7 +516,7 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
         for (var writeIndex = 0; writeIndex < wrPorts.length; writeIndex++) {
           final wrPort = wrPorts[writeIndex];
           final writeValue =
-              _maskedWriteValue(wrPort, wrPort.data, storedValue);
+              _maskedWriteValue(wrPort, writeData[wrPort]!, storedValue);
           final writeMatches = (~reset &
                   wrPort.en &
                   storedAddressMatches(wrPort.addr, rdPort.addr) &
@@ -481,13 +529,36 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
           ).named('${name}_read_${readIndex}_after_write_$writeIndex');
         }
       }
-      readValues.add(
-        mux(
+      if (_preserveBits) {
+        readValues.add(mux(
           rdPort.en,
           readValue,
           Const(0, width: dataWidth),
-        ).named('${name}_read_${readIndex}_value'),
-      );
+        ).named('${name}_read_${readIndex}_value'));
+      } else {
+        final gated =
+            Logic(name: '${name}_read_${readIndex}_value', width: dataWidth);
+        Combinational([
+          Case(
+              rdPort.en,
+              [
+                CaseItem(Const(0), [gated < Const(0, width: dataWidth)]),
+                CaseItem(Const(1), [
+                  Case(
+                      rdPort.addr ^ rdPort.addr,
+                      [
+                        CaseItem(Const(0, width: addrWidth),
+                            [gated < normalizeStoredLogic(readValue)]),
+                      ],
+                      exactMatch: true,
+                      defaultItem: [gated < unknown]),
+                ]),
+              ],
+              exactMatch: true,
+              defaultItem: [gated < unknown]),
+        ]);
+        readValues.add(gated);
+      }
     }
     Combinational([
       for (var index = 0; index < rdPorts.length; index++)

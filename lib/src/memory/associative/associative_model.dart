@@ -780,7 +780,7 @@ class ParallelAssociativeMemoryModel extends AssociativeMemory
     super.lookupPorts,
     this.enableValidTracking = false,
     List<AssociativeIndexedSideReadRequest> sideReadRequests = const [],
-    super.name = 'parallel_associative_memory_model',
+    super.name = 'behavioral_parallel_associative_memory',
     @Deprecated('Use updatePorts instead.') super.updates,
     @Deprecated('Use lookupPorts instead.') super.lookups,
   })  : _sideReads = List.unmodifiable(sideReadRequests),
@@ -1075,43 +1075,50 @@ class ParallelAssociativeMemoryModel extends AssociativeMemory
       modelVerilogDefinition(this, definitionType);
 }
 
+const _parallelAssociativeModelCapabilities =
+    AssociativeMemoryCapabilities.immutable(
+  maximumLookupLatency: 0,
+  supportedDuplicateKeyPolicies: {AssociativeDuplicateKeyPolicy.allow},
+  supportedMatchSelections: {
+    AssociativeMatchSelection.lowestIndex,
+    AssociativeMatchSelection.highestIndex
+  },
+  supportedResultShapes: {
+    AssociativeResultShape.selectedIndex,
+    AssociativeResultShape.matchVectorAndSelectedIndex
+  },
+  supportedLookupUpdatePolicies: {
+    AssociativeLookupUpdatePolicy.lookupAfterUpdate
+  },
+  supportedUpdateCollisionPolicies: {
+    AssociativeUpdateCollisionPolicy.lowestPortWins,
+    AssociativeUpdateCollisionPolicy.highestPortWins
+  },
+  resetBehavior: AssociativeMemoryResetBehavior.clearValidity,
+  implementationKind: AssociativeMemoryImplementationKind.simulationOnly,
+  sustainsOneLookupPerPortPerCycle: true,
+  supportsIndexedSideRead: true,
+  maximumIndexedSideReads: null,
+  supportsValidityMask: true,
+  stateTransactions: StateTransactionCapabilities.software,
+);
+
 /// Simulation-only parallel associative storage for cache tag factories.
 const parallelAssociativeMemoryModelFunctor = AssociativeMemoryFunctor(
   identity: 'parallelModel',
-  capabilities: AssociativeMemoryCapabilities.immutable(
-    maximumLookupLatency: 0,
-    supportedDuplicateKeyPolicies: {AssociativeDuplicateKeyPolicy.allow},
-    supportedMatchSelections: {
-      AssociativeMatchSelection.lowestIndex,
-      AssociativeMatchSelection.highestIndex
-    },
-    supportedResultShapes: {
-      AssociativeResultShape.selectedIndex,
-      AssociativeResultShape.matchVectorAndSelectedIndex
-    },
-    supportedLookupUpdatePolicies: {
-      AssociativeLookupUpdatePolicy.lookupAfterUpdate
-    },
-    supportedUpdateCollisionPolicies: {
-      AssociativeUpdateCollisionPolicy.lowestPortWins,
-      AssociativeUpdateCollisionPolicy.highestPortWins
-    },
-    resetBehavior: AssociativeMemoryResetBehavior.clearValidity,
-    implementationKind: AssociativeMemoryImplementationKind.simulationOnly,
-    sustainsOneLookupPerPortPerCycle: true,
-    supportsIndexedSideRead: true,
-    maximumIndexedSideReads: null,
-    supportsValidityMask: true,
-    stateTransactions: StateTransactionCapabilities.software,
-  ),
+  capabilities: _parallelAssociativeModelCapabilities,
   build: _buildBehavioralParallel,
   buildMultipleSideReads: _buildBehavioralParallelWithSideReads,
 );
 
 /// Legacy name for [parallelAssociativeMemoryModelFunctor].
 @Deprecated('Use parallelAssociativeMemoryModelFunctor instead.')
-const behavioralParallelAssociativeMemoryFunctor =
-    parallelAssociativeMemoryModelFunctor;
+const behavioralParallelAssociativeMemoryFunctor = AssociativeMemoryFunctor(
+  identity: 'behavioralParallel',
+  capabilities: _parallelAssociativeModelCapabilities,
+  build: _buildBehavioralParallel,
+  buildMultipleSideReads: _buildBehavioralParallelWithSideReads,
+);
 
 AssociativeMemory _buildBehavioralParallel({
   required Logic clk,

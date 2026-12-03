@@ -4,12 +4,47 @@ ROHD-HCL implements a `Serializer` and `Deserializer` set of components that
 enable converting wide structures to a serialized narrow stream of data and
 vice-versa.
 
+## Choosing a stream component
+
+Use [`Serializer`](#serializer) and [`Deserializer`](#deserializer) when a
+parent schedules each step with an enable. Choose a shell when either end
+needs its own acceptance rule. The transport forms below convert between a
+one-dimensional typed array and an element stream:
+
+| Input to output transport | Array to elements | Elements to array |
+| --- | --- | --- |
+| Ready/valid to ready/valid | `ReadyValidSerializer` | `ReadyValidDeserializer` |
+| Credit to credit | `CreditSerializer` | `CreditDeserializer` |
+| Ready/valid to credit | `ReadyValidToCreditSerializer` | `ReadyValidToCreditDeserializer` |
+| Credit to ready/valid | `CreditToReadyValidSerializer` | `CreditToReadyValidDeserializer` |
+
+Each boundary counts its own transfer unit:
+
+- In the runnable [serializer example](../../example/serialization_transport_matrix_example.dart),
+  the credited input has one frame credit for `[0x31, 0x32]`. The first
+  ready/valid element can stall without freeing the input frame. Only
+  accepting `0x32`, the final element, returns the frame credit.
+- In the [deserializer example](../../example/deserialization_transport_matrix_example.dart),
+  each input credit instead reserves a slot for one element in the admission
+  FIFO. It returns when that element moves from the FIFO into the frame
+  collector, not when the complete array is accepted downstream.
+
+Use `ReadyValidPacketizer` when each element needs a `Frame<T>` marker on
+the wire, and `ReadyValidDepacketizer` to collect a delimited stream into a
+bounded `CollectedPacket<T>` with a valid element count and framing error
+flag. Use [frame width conversion](layout.md#frames) when the stream is
+already framed and you need to change the number of lanes per beat, or
+fragmentation/reassembly when a caller-defined transaction format determines
+the fragments. See [credit transport](credit.md) for capacity and reset
+considerations.
+
 ## Typed arrays and dimensions
 
-Both components support `TypedLogicArray<T, V>`, where `T extends Logic` is the
-hardware leaf type and `V` is its semantic value type. Leaves can be plain
-`Logic`, `LogicEnum`, or a custom `LogicStructure` with a type-preserving
-`clone`. `LogicArray` remains a supported input as the ordinary
+The direct `Serializer` and `Deserializer` support `TypedLogicArray<T, V>`,
+where `T extends Logic` is the hardware leaf type and `V` is its semantic
+value type. Leaves can be plain `Logic`, `LogicEnum`, or a custom
+`LogicStructure` with a type-preserving `clone`. `LogicArray` remains a
+supported input as the ordinary
 `TypedLogicArray<Logic, LogicValue>` specialization.
 
 Serialization removes **only the outermost dimension**. An input shaped `[10, 2,
@@ -27,6 +62,32 @@ either that leaf or an array slice, including a rank-zero array. Deserializing a
 rank-zero input produces shape `[length]`.
 Structured constant inputs with driveable clones retain their leaf type.
 Array and leaf clones must retain their declared payload types and formats.
+
+Scheduled serializers and packetizers compare all serialized element schemas
+pairwise. Ready/valid and credit serializers also compare every source
+element with the output, including when the first source element is packed.
+Deserializers on those transports, depacketizers, and typed frame packers
+check each output lane against the input independently. Equal-width packed
+`Logic` remains an explicit bridge; it cannot make incompatible serialized
+input schemas interchangeable. The transport deserializer can change the
+outer array from packed to unpacked, but the array keeps the core's
+`LogicValueCodec.logicValue` codec. Generated serialization identities include
+declared semantic metadata and nested lane layouts.
+
+Scheduled frame unpackers, counted-lane windows, and framed aligners retain
+typed lane ports and check input lane schemas pairwise. Their ready/valid
+wrappers also check every routed input/output pair, while allowing independent
+output schemas when the inputs are packed. Generated identities distinguish
+payload layouts and relevant control widths. Lane storage is packed internally
+for routing; the declared typed output shapes and four-state values are retained.
+
+Fragmentation and reassembly preserve typed transaction and fragment schemas
+through their scheduled engines and ready/valid shells. Their callback-generated
+payloads must be compatible with the declared outputs; a packed endpoint can
+bridge an equal-width structured payload. Supply a stable `generatorName` that
+is a valid SystemVerilog identifier and uniquely identifies each callback's
+behavior and output schema. Different generators must use different names so
+their generated module definitions cannot collide.
 
 Deserialization requires a `valueCodec` for each leaf, not for an entire slice.
 Pass the source array's `valueCodec` when reconstructing a transfer, or
@@ -65,6 +126,50 @@ positions within each slice may have different formats. The deserializer
 currently requires every input leaf to have the same declared format, because
 its output array is constructed from one leaf prototype. Incompatible formats
 are rejected rather than silently reinterpreted.
+
+For combinational lane conversion, `PackedLanePacker<T, V>` accepts a
+one-dimensional `TypedLogicArray<T, V>` and produces a packed vector.
+`PackedLaneUnpacker<T, V>` takes a packed vector and a `lanes` array prototype;
+its output preserves the prototype's element type, codec, and packed or
+unpacked layout. Both support least- or most-significant lane first and require
+a non-empty array. The prototype width must match the packed vector.
+
+`TypedStaticPermutation` checks each mapped source against its output
+prototype. `TypedSelectablePermutation` checks every source that can reach each
+output under the selected static or runtime mappings; sources competing for an
+output must also be pairwise compatible. Input and output array value codecs
+must be the same object. Equal-width packed elements can bridge a declared
+payload without making different declared formats interchangeable.
+
+`LaneCompactor` likewise checks input lanes pairwise because any valid input
+can move to an earlier output lane. Its ready/valid and framed wrappers check
+every input against every output lane, retaining independent output formats
+when the inputs are packed.
+
+`ScheduledPermutationEngine<T>` retains typed input and output ports while
+using packed internal slots for replay. `ReadyValidBlockInterleaver<T>`
+attaches ready/valid ingress and egress to that engine. It validates endpoint
+payload schemas and accepts equal-width packed bridges. It collects a whole
+block before emitting, holds each output beat and its markers stable while
+stalled, and starts collecting the next block only after the last output beat
+transfers. An intermediate output transfer therefore does not free capacity
+that the ingress can use yet.
+
+`ReadyValidCountedLaneWindow<T>` attaches the same handshake policies to
+`ScheduledCountedLaneWindow<T>`. It accepts a counted input bundle only when
+there is room for a full-width bundle before the edge, even if a concurrent
+advance removes lanes. An output transfer consumes the requested prefix,
+not necessarily the entire advertised window. The shell blocks appends when
+a partial window is stalled so its count and lanes remain stable. A lane
+count is not a transport credit count.
+
+ROHD 0.7.4 supports RTL generation for locally assembled unnamed arrays of
+structured lanes.
+
+The shell owns transport retention and accounting while the engine owns
+serialization state and payload shape. See
+[building a dataflow pipeline](dataflow.md) for how to use other operations
+and transport boundaries together.
 
 ## Serializer
 

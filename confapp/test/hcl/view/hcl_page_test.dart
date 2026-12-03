@@ -8,18 +8,27 @@
 // Author: Max Korbel <max.korbel@intel.com>
 
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:confapp/hcl/cubit/component_cubit.dart';
+import 'package:confapp/hcl/cubit/system_verilog_cubit.dart';
 import 'package:confapp/hcl/hcl.dart';
+import 'package:confapp/hcl/view/screen/configuration_yaml.dart';
 import 'package:confapp/hcl/view/screen/sidebar_widget.dart';
+import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' as flutter_widgets;
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rohd/rohd.dart' show SourceTracer;
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_hcl/src/component_config/components/component_registry.dart';
+import 'package:rohd_schematic_viewer/schematic_viewer.dart'
+    show EmbeddedSchematicViewer;
+import 'package:url_launcher/link.dart';
+import 'package:yaml/yaml.dart';
 
 String? observeOutput(WidgetTester tester) {
   final widget = tester.widget<TextField>(
@@ -32,6 +41,30 @@ List<Configurator> components = componentRegistry;
 
 const _missingToggleGateAsset =
     'assets/rohd_src/clocking/gating/toggle_gate.dart';
+
+class _YamlFileSelector extends FileSelectorPlatform {
+  XFile? fileToOpen;
+  String? savePath;
+  String? suggestedName;
+
+  @override
+  Future<XFile?> openFile({
+    List<XTypeGroup>? acceptedTypeGroups,
+    String? initialDirectory,
+    String? confirmButtonText,
+  }) async =>
+      fileToOpen;
+
+  @override
+  Future<FileSaveLocation?> getSaveLocation({
+    List<XTypeGroup>? acceptedTypeGroups,
+    SaveDialogOptions options = const SaveDialogOptions(),
+  }) async {
+    suggestedName = options.suggestedName;
+    final path = savePath;
+    return path == null ? null : FileSaveLocation(path);
+  }
+}
 
 class _MissingSourceAssetBundle extends CachingAssetBundle {
   _MissingSourceAssetBundle(this.missingAsset);
@@ -146,6 +179,189 @@ Future<void> pumpUntilOutputContains(
 }
 
 void main() {
+  testWidgets('YAML tab validates edits and regenerates the selected component',
+      (tester) async {
+    final previous = components;
+    final rotate = RotateConfigurator();
+    components = [rotate];
+    addTearDown(() => components = previous);
+    await pumpHclPage(tester, assetBundle: _StubSourceAssetBundle());
+    await tester.tap(find.byTooltip('ROHD Source'));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(Tab, 'Generated SV'));
+    await tester.pumpAndSettle();
+    final toggle = find.byTooltip('YAML Configuration');
+    final editor = find.byKey(const Key('configurationYaml'));
+    final schematic = find.byType(EmbeddedSchematicViewer, skipOffstage: false);
+    String? schematicJson() =>
+        tester.widget<EmbeddedSchematicViewer>(schematic).schematicJson;
+    expect(
+        tester.getTopLeft(toggle).dx,
+        greaterThan(
+            tester.getTopLeft(find.byTooltip('Synth Schematic (Yosys)')).dx));
+    expect(editor, findsNothing);
+    await tester.tap(find.byKey(const Key('generateRTL')));
+    await pumpUntilOutputContains(tester, 'module RotateRight');
+    final originalSchematic = schematicJson();
+    expect(originalSchematic, contains('"RotateRight"'));
+
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    final preview =
+        loadYaml(tester.widget<TextField>(editor).controller!.text) as YamlMap;
+    expect(preview['name'], 'Rotate');
+    expect((preview['knobs'] as YamlMap).keys, contains('Original Width'));
+
+    for (final (text, message) in [
+      (
+        '''
+name: Rotate
+knobs:
+  Direction: {value: RotateDirection.left}
+  Original Width: {value: 0}
+''',
+        'Must be at least 1'
+      ),
+      ('name: Rotate\nknobs: {Typo: {value: 1}}', 'Unknown knob "Typo"'),
+      ('name: Rotate\nknobs: {', 'Invalid YAML'),
+    ]) {
+      await tester.enterText(editor, text);
+      await tester.tap(find.text('Apply & Generate'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining(message), findsOneWidget);
+      expect(rotate.directionKnob.value, RotateDirection.right);
+      expect(rotate.originalWidthKnob.value, 16);
+    }
+    await tester.tap(find.widgetWithText(Tab, 'Generated SV'));
+    await tester.pumpAndSettle();
+    expect(observeOutput(tester), contains('module RotateRight'));
+    expect(schematicJson(), originalSchematic);
+
+    await tester.tap(find.widgetWithText(Tab, 'YAML'));
+    await tester.pumpAndSettle();
+    await tester.enterText(editor, '''
+name: Rotate
+knobs:
+  Fixed Rotate Amount: {value: 2}
+  Fixed Rotation: {value: true}
+  Original Width: {value: 12}
+  Direction: {value: RotateDirection.left}
+''');
+    await tester.tap(find.text('Apply & Generate'));
+    await tester.pump();
+    expect(rotate.fixedAmountKnob.value, 2);
+    expect(rotate.originalWidthKnob.value, 12);
+    final width = find.descendant(
+      of: find.byKey(const Key('Original Width')),
+      matching: find.byType(EditableText),
+    );
+    expect(tester.widget<EditableText>(width).controller.text, '12');
+    final fixedAmount = find.descendant(
+      of: find.byKey(const Key('Fixed Rotate Amount')),
+      matching: find.byType(EditableText),
+    );
+    expect(tester.widget<EditableText>(fixedAmount).controller.text, '2');
+    expect(schematic, findsNothing);
+
+    await tester.tap(find.widgetWithText(Tab, 'Generated SV'));
+    await tester.pumpAndSettle();
+    await pumpUntilOutputContains(tester, 'module RotateLeftFixed_W12');
+    expect(schematicJson(), contains('"RotateLeftFixed_W12"'));
+  });
+
+  testWidgets('a knob edit invalidates generation started by YAML Apply',
+      (tester) async {
+    final previous = components;
+    final rotate = RotateConfigurator();
+    components = [rotate];
+    addTearDown(() => components = previous);
+    await pumpHclPage(tester, assetBundle: _StubSourceAssetBundle());
+    await showOnlyGeneratedSv(tester);
+    await tester.tap(find.byTooltip('YAML Configuration'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('configurationYaml')),
+        'name: Rotate\nknobs: {Original Width: {value: 12}}');
+    await tester.tap(find.text('Apply & Generate'));
+    await tester.pump(const Duration(milliseconds: 20));
+
+    final width = find.descendant(
+      of: find.byKey(const Key('Original Width')),
+      matching: find.byType(EditableText),
+    );
+    final outputs = tester.element(width).read<SystemVerilogCubit>();
+    expect(outputs.state.generationState, GenerationState.loading);
+    await tester.enterText(width, '13');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
+    expect(rotate.originalWidthKnob.value, 13);
+    expect(outputs.state.generationState, GenerationState.initial);
+  });
+
+  testWidgets('YAML file actions validate before applying or saving',
+      (tester) async {
+    final previous = components;
+    final rotate = RotateConfigurator()..fixedKnob.value = true;
+    components = [rotate];
+    addTearDown(() => components = previous);
+    final originalSelector = FileSelectorPlatform.instance;
+    final selector = _YamlFileSelector();
+    FileSelectorPlatform.instance = selector;
+    addTearDown(() => FileSelectorPlatform.instance = originalSelector);
+    await pumpHclPage(tester, assetBundle: _StubSourceAssetBundle());
+    await showOnlyGeneratedSv(tester);
+    await tester.tap(find.byTooltip('YAML Configuration'));
+    await tester.pumpAndSettle();
+    final editor = find.byKey(const Key('configurationYaml'));
+
+    const invalid = 'name: CSR Example\nknobs: {}\n';
+    selector.fileToOpen =
+        XFile.fromData(utf8.encode(invalid), name: 'wrong.yml');
+    await tester.tap(find.text('Open YAML'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('not "Rotate"'), findsOneWidget);
+    expect(rotate.fixedKnob.value, isTrue);
+    await tester.tap(find.text('Save YAML'));
+    await tester.pumpAndSettle();
+    expect(selector.suggestedName, isNull);
+
+    final original = RotateConfigurator()..originalWidthKnob.value = 20;
+    final savedYaml = encodeConfigurationYaml(original);
+    selector.fileToOpen =
+        XFile.fromData(utf8.encode(savedYaml), name: 'Rotate.yaml');
+    await tester.tap(find.text('Open YAML'));
+    await tester.pumpAndSettle();
+    expect(rotate.fixedKnob.value, isFalse);
+    expect(rotate.originalWidthKnob.value, 20);
+    expect(tester.widget<TextField>(editor).controller!.text, savedYaml);
+
+    await tester.enterText(editor, savedYaml.replaceFirst('20', '24'));
+    await tester.tap(find.text('Save YAML'));
+    await tester.pumpAndSettle();
+    expect(selector.suggestedName, 'Rotate.yaml');
+    expect(rotate.originalWidthKnob.value, 20);
+  });
+
+  test('YAML file helpers save and read the complete document', () async {
+    final originalSelector = FileSelectorPlatform.instance;
+    final dir = Directory.systemTemp.createTempSync('confapp_yaml_test_');
+    final path = '${dir.path}/rotate.yaml';
+    final selector = _YamlFileSelector()..savePath = path;
+    FileSelectorPlatform.instance = selector;
+    addTearDown(() {
+      FileSelectorPlatform.instance = originalSelector;
+      final file = File(path);
+      if (file.existsSync()) {
+        file.deleteSync();
+      }
+      dir.deleteSync();
+    });
+    final text = encodeConfigurationYaml(RotateConfigurator());
+    await writeConfigurationYamlFile(text, 'rotate.yaml');
+    expect(await File(path).readAsString(), text);
+    selector.fileToOpen = XFile(path);
+    expect(await readConfigurationYamlFile(), text);
+  });
+
   testWidgets('attention formats are named, shared, and safely removable',
       (tester) async {
     final previous = components;
@@ -153,6 +369,7 @@ void main() {
     components = [cfg];
     addTearDown(() => components = previous);
     await pumpHclPage(tester, assetBundle: _StubSourceAssetBundle());
+    await showOnlyGeneratedSv(tester);
     expect(
       tester
           .widget<IconButton>(
@@ -385,6 +602,70 @@ void main() {
         tester.getTopLeft(horizontalScrollbar).dy;
 
     expect(actualClearance, greaterThanOrEqualTo(minimumClearance));
+  });
+
+  testWidgets('an 80-column line scrolls only when the code pane is narrower',
+      (tester) async {
+    final line = '//'.padRight(80, 'M');
+    await pumpHclPage(tester, assetBundle: _StubSourceAssetBundle());
+    await tester.binding.setSurfaceSize(const Size(2000, 900));
+    await tester.pump();
+    await showOnlyGeneratedSv(tester);
+    tester
+        .element(find.byKey(const Key('generateRTL')))
+        .read<SystemVerilogCubit>()
+        .setRTL(line, '', 'test', 'WideSource');
+    await tester.pump();
+    final source = find.byKey(const Key('generatedSV'));
+    final scrollbar = find.ancestor(
+      of: source,
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is Scrollbar &&
+            widget.scrollbarOrientation == ScrollbarOrientation.top,
+      ),
+    );
+    final position = tester.widget<Scrollbar>(scrollbar).controller!.position;
+    expect(tester.getSize(source).width, position.viewportDimension);
+    expect(position.maxScrollExtent, 0);
+    final wideWidth = position.viewportDimension;
+    final lineHeight = tester.getSize(source).height;
+
+    await tester.binding.setSurfaceSize(const Size(800, 900));
+    await tester.pump();
+    expect(position.viewportDimension, lessThan(wideWidth));
+    expect(position.maxScrollExtent, greaterThan(0));
+    expect(tester.getSize(source).height, lineHeight);
+  });
+
+  testWidgets('knob panel links to the selected component or family guide',
+      (tester) async {
+    final previous = components;
+    final csr = CsrExampleConfigurator();
+    final lfsr = SerialLfsrConfigurator();
+    components = [csr, lfsr];
+    addTearDown(() => components = previous);
+    await pumpHclPage(tester, assetBundle: _StubSourceAssetBundle());
+
+    final link = find.byKey(const Key('componentDocumentation'));
+    expect(
+        find.ancestor(of: link, matching: find.byType(Form)), findsOneWidget);
+    expect(find.descendant(of: link, matching: find.text('csr.md')),
+        findsOneWidget);
+    expect(
+      tester.widget<Link>(link).uri.toString(),
+      'https://github.com/intel/rohd-hcl/blob/main/doc/components/csr.md'
+      '#csr-configurator',
+    );
+
+    tester.element(link).read<ComponentCubit>().setSelectedComponent(lfsr);
+    await tester.pump();
+    expect(find.descendant(of: link, matching: find.text('binary_math.md')),
+        findsOneWidget);
+    expect(
+      tester.widget<Link>(link).uri.toString(),
+      'https://github.com/intel/rohd-hcl/blob/main/doc/components/binary_math.md',
+    );
   });
 
   testWidgets('retains nested source traces while the source tab is hidden',

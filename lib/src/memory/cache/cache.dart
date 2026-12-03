@@ -87,7 +87,11 @@ class CacheReplacement {
       buildWithCommits: TreePseudoLruReplacement.new);
 
   /// Simulation-only policy using the standard replacement port protocol.
-  factory CacheReplacement.model(ReplacementPolicyModelKind kind) {
+  factory CacheReplacement.model(ReplacementPolicyModelKind kind) =>
+      CacheReplacement._model(kind, 'model_${kind.name}');
+
+  factory CacheReplacement._model(
+      ReplacementPolicyModelKind kind, String identity) {
     ReplacementPolicy build({
       required Logic clk,
       required Logic reset,
@@ -112,7 +116,7 @@ class CacheReplacement {
           name: name,
         );
     return CacheReplacement(
-      identity: 'model_${kind.name}',
+      identity: identity,
       build: build,
       buildWithCommits: build,
     );
@@ -121,7 +125,7 @@ class CacheReplacement {
   /// Former name of [CacheReplacement.model].
   @Deprecated('Use CacheReplacement.model instead.')
   factory CacheReplacement.behavioral(ReplacementPolicyModelKind kind) =>
-      CacheReplacement.model(kind);
+      CacheReplacement._model(kind, 'behavioral_${kind.name}');
 }
 
 /// Data storage used by a cache set.
@@ -131,11 +135,12 @@ enum CacheDataStorage {
   registerFile,
 
   /// Simulation-only sparse model data storage.
-  model;
-
-  /// Former name of [model].
   @Deprecated('Use model instead.')
-  static const behavioral = model;
+  behavioral;
+
+  /// Preferred name for the model. The persisted name remains `behavioral`.
+  // ignore: deprecated_member_use_from_same_package
+  static const model = behavioral;
 }
 
 /// An unspecified data storage follows a model-backed

@@ -258,8 +258,8 @@ enqueue into a full queue, are documented on each core.
 [memory cores](#memory-cores-and-their-shells) follow the same division.
 
 A shell keeps its interface contracts, its upstream-versus-downstream schema
-checks, and any status that depends on a raw `valid` or `ready`. It attaches
-every boundary with a policy:
+checks, and any diagnostics specific to the transport. Where the core's
+actions correspond to a handshake, the shell attaches them with a policy:
 
 - A shell without storage between its boundaries attaches both to one
   action. `ReadyValidTokenBucket` passes its payload straight through: its
@@ -323,6 +323,89 @@ CreditEgressAttachmentPolicy<Logic>(
 Here `upstream` and `downstream` are the shell's registered `CreditInterface`
 ports. Advertise only capacity the core admits unconditionally: a storage with
 implementation-owned response slots can refuse an enqueue before it is full.
+
+## Tagging Over a Transport
+
+`Tagged<T>` and `TaggedCompletion<T>` carry transaction identity, not a
+transfer rule. Use ready/valid or credit attachments to move those payloads.
+Keep allocation, completion, and cancellation policy separate from the
+transport; a slot becoming free is not necessarily the end of a tag's lifetime.
+
+The [tagged serializer example](../../test/flow_control/tagged/tagged_serialization_pilot_test.dart)
+passes only the frame data to `ScheduledSerializerCore`. The surrounding
+logic captures the tag on `loadAccepted` and uses it with `last` to form
+each `TaggedCompletion`. The tag and final beat stay stable while stalled.
+The ingress attachment returns one frame credit on `frameReleased`, not one
+credit per element. When the credit contract allows same-cycle reuse, the last
+beat of the old frame still carries the old tag while the next frame is loaded.
+This needs one tag register because the core retains only one frame. A core
+with multiple outstanding or reordered operations needs a way to associate
+each result with its originating tag.
+
+When identity affects storage itself, keep that behavior in the action core.
+`TaggedReplayBuffer` stores one pending replay per tag, applies backoff and
+cancellation, and leaves selection to the parent. Connect its enqueue and
+dequeue actions directly for scheduled use, or use `ReadyValidTaggedReplayBuffer`
+for ready/valid. Its output offer is not irrevocable: a new selection or
+cancellation can change a stalled offer. A global count of free slots cannot
+fund arbitrary incoming tags: an enqueue can still be blocked by its own
+occupied slot. Credited ingress would need capacity guaranteed for the
+specific tag, or a separate buffer that can accept any credited arrival.
+
+`TaggedCompletionBuffer` instead queues completion beats in FIFO order for
+each tag. The parent chooses a tag to read; dequeuing from that tag may make
+room for an enqueue on the same edge. An accepted cancellation purges all
+remaining beats for its tag and discards a same-edge enqueue to it. This
+reclaims buffer slots, not the transaction tag.
+
+The default scheduled consumer takes each valid selected beat with no dequeue
+port or selection-hold logic. `ReadyValidTaggedCompletionBuffer` attaches a
+runtime dequeue and holds the selected beat until it transfers. A cancellation
+can suppress a matching beat before it stalls, but once any beat stalls,
+cancellation waits until the cycle after that beat transfers. This prevents
+cancellation from withdrawing an irrevocable offer or making output validity
+depend on downstream readiness.
+
+`RewindableOrderWindow` exposes a live head view and tail checkpoints. An
+enqueue appends a counted bundle in program order; retirement frees slots by
+count and can make room for an enqueue on the same edge. An offered rewind
+blocks enqueue, and a valid checkpoint discards the suffix after it.
+`allowRetireWithRewind` allows retirement on the same edge; if the checkpoint
+is before the new head, only retirement takes effect. The core compares the
+full widths of the enqueue and retire counts before narrowing them for ring
+arithmetic.
+
+`ReadyValidRewindableOrderWindow` attaches ready/valid ingress to the three
+commands. The head lanes are a view, not an irrevocable egress offer.
+Checkpoints preview the offered enqueue bundle even when it cannot enter;
+use a preview as a saved checkpoint only when the corresponding lanes were
+actually admitted.
+
+### Checking recovery and replacement boundaries
+
+- Check `ready` and actual transfers on the recovery edge, not just empty
+  state afterward. Block new admissions during a destructive flush unless
+  accepting and dropping them is part of the documented contract. Test
+  stalled and already transferable results separately. The
+  [ready/valid register slice and queue](ready_valid.md) allow an already
+  presented output to transfer on the flush edge. The slice blocks new inputs;
+  for the queue, set `blockIngressOnFlush: true` to do the same.
+- For same-edge release and replacement, state which occupant each update
+  can target. Drive invalid and out-of-range updates in tests and check both
+  their diagnostics and that they leave no unintended state. Use asymmetric
+  capacities to catch tag-width assumptions, and qualify inactive lanes
+  before retaining a partial bundle.
+- Expose observations through ports on the owning module, and give inactive
+  attachments defined controls. Build the component below a parent that
+  consumes those outputs to check the boundary.
+- Include configurable behavior in definition names and functor identities.
+  Distinct caller policies need distinct stable names even when they use the
+  same schema. Generate RTL with both settings in one hierarchy.
+
+The [tagged flow guide](tagged_flow.md#cores-and-shells) lists every tagged
+core with its actions and ready/valid shell, and the
+[layout and framing guide](layout.md#engines-and-shells) lists the scheduled
+dataflow engines.
 
 ## Example: Ready/Valid FIFO Shell
 

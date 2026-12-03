@@ -28,7 +28,7 @@ class CsrExampleRegisterKnob extends GroupOfKnobs {
   final IntConfigKnob addressKnob;
 
   /// Optional register width; otherwise the frontdoor width is used.
-  final IntOptionalConfigKnob widthKnob = IntOptionalConfigKnob(value: null);
+  final IntOptionalConfigKnob widthKnob;
 
   /// Frontdoor write access rule.
   final ChoiceConfigKnob<CsrAccess> accessKnob =
@@ -50,9 +50,11 @@ class CsrExampleRegisterKnob extends GroupOfKnobs {
   final ToggleConfigKnob backdoorWriteKnob = ToggleConfigKnob(value: false);
 
   /// Creates the default register settings for [index].
-  CsrExampleRegisterKnob(int index)
+  CsrExampleRegisterKnob(int index, {IntConfigKnob? frontdoorWidth})
       : nameKnob = StringConfigKnob(value: 'reg$index'),
         addressKnob = NonNegativeIntConfigKnob(value: index),
+        widthKnob = IntOptionalConfigKnob(
+            value: null, minValue: 1, inheritedKnob: frontdoorWidth),
         resetValueKnob = NonNegativeIntConfigKnob(value: index == 1 ? 1 : 0),
         super({}, name: 'Register');
 
@@ -71,7 +73,8 @@ class CsrExampleRegisterKnob extends GroupOfKnobs {
 }
 
 /// Configures a CSR block or top with individually configurable registers.
-class CsrExampleConfigurator extends Configurator {
+class CsrExampleConfigurator extends Configurator
+    implements ConfiguratorDocumentation {
   /// Whether to generate the block or its enclosing top.
   final ChoiceConfigKnob<CsrExampleBoundary> boundaryKnob = ChoiceConfigKnob(
     CsrExampleBoundary.values,
@@ -89,11 +92,12 @@ class CsrExampleConfigurator extends Configurator {
   final ToggleConfigKnob asyncResetKnob = ToggleConfigKnob(value: false);
 
   /// Registers in the example block.
-  final ListOfKnobsKnob registersKnob = ListOfKnobsKnob(
+  late final ListOfKnobsKnob registersKnob = ListOfKnobsKnob(
     count: 2,
     minCount: 1,
     name: 'Registers',
-    generateKnob: CsrExampleRegisterKnob.new,
+    generateKnob: (index) =>
+        CsrExampleRegisterKnob(index, frontdoorWidth: widthKnob),
   );
 
   @override
@@ -102,6 +106,8 @@ class CsrExampleConfigurator extends Configurator {
   String get subcategory => 'csr';
   @override
   String get name => 'CSR Example';
+  @override
+  String get documentationPath => 'components/csr.md#csr-configurator';
   @override
   Map<String, ConfigKnob<dynamic>> get knobs => {
         'Boundary': boundaryKnob,
@@ -151,7 +157,7 @@ class CsrExampleConfigurator extends Configurator {
   }
 
   CsrInstanceConfig _registerConfig(CsrExampleRegisterKnob knob) {
-    final width = knob.widthKnob.value ?? widthKnob.value;
+    final width = knob.widthKnob.effectiveValue ?? widthKnob.value;
     if (width < 1 || width > widthKnob.value) {
       throw CsrValidationException(
           'Register ${knob.nameKnob.value} width must be between 1 and '

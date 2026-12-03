@@ -17,6 +17,28 @@ export 'package:rohd/rohd.dart' show PayloadShapeMetadata;
 
 // See DEPRECATION_PLAN.md for the state of each helper in this file.
 
+/// Whether two payloads have identical declared shapes.
+@Deprecated('Use sameRohdPayloadShape from ROHD.')
+bool samePayloadShape(Logic first, Logic second,
+        {bool ignoreConstantNames = false}) =>
+    sameRohdPayloadShape(first, second,
+        ignoreConstantNames: ignoreConstantNames);
+
+/// Whether two interface payloads can connect, allowing a packed bridge.
+@Deprecated('Use rohdPayloadsCompatible([target, source]) from ROHD.')
+bool compatiblePayloadConnection(Logic target, Logic source,
+        {bool ignoreConstantNames = false}) =>
+    rohdPayloadsCompatible([target, source],
+        ignoreConstantNames: ignoreConstantNames);
+
+/// Whether all payloads are pairwise compatible, allowing packed bridges.
+@Deprecated('Use rohdPayloadsCompatible from ROHD.')
+bool compatiblePayloadSet(Iterable<Logic> payloads,
+        {bool ignoreConstantNames = false, bool allowRenamedClones = false}) =>
+    rohdPayloadsCompatible(payloads,
+        ignoreConstantNames: ignoreConstantNames,
+        allowRenamedClones: allowRenamedClones);
+
 /// Whether corresponding payloads have identical declared shapes.
 ///
 /// The length and order of the lists are the caller's contract, so this
@@ -25,6 +47,21 @@ bool samePayloadSchemas(List<Logic> expected, List<Logic> actual) =>
     expected.length == actual.length &&
     expected.indexed
         .every((entry) => sameRohdPayloadShape(entry.$2, actual[entry.$1]));
+
+/// Whether payload formats match, allowing renamed fields in typed clones.
+@Deprecated(
+    'Use sameRohdPayloadShape(source, other, allowRenamedClones: true) from '
+    'ROHD.')
+bool samePayloadShapeAllowingRenamedClone(Logic source, Logic other) =>
+    sameRohdPayloadShape(source, other, allowRenamedClones: true);
+
+/// Whether payloads connect through a packed bridge or a renamed typed clone.
+@Deprecated(
+    'Use rohdPayloadsCompatible([target, source], allowRenamedClones: true) '
+    'from ROHD.')
+bool compatiblePayloadConnectionAllowingRenamedClone(
+        Logic target, Logic source) =>
+    rohdPayloadsCompatible([target, source], allowRenamedClones: true);
 
 /// Clones a payload, rejecting a clone that changes its width or declared
 /// shape.

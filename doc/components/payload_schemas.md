@@ -58,9 +58,9 @@ permit unrelated field or semantic format changes.
 ROHD-HCL 0.3.5 deprecated the HCL helpers these calls replace
 (`samePayloadShape`, `compatiblePayloadConnection`, `compatiblePayloadSet`,
 `samePayloadShapeAllowingRenamedClone`, and
-`compatiblePayloadConnectionAllowingRenamedClone`); the following release
-removes them. See the [deprecation plan](../../DEPRECATION_PLAN.md) for
-the exact replacements.
+`compatiblePayloadConnectionAllowingRenamedClone`). They remain as forwards
+at their original internal import path until a breaking release. See the
+[deprecation plan](../../DEPRECATION_PLAN.md) for the exact replacements.
 
 ### Registering outputs and cloning schemas
 

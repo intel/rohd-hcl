@@ -703,7 +703,7 @@ class CacheModel<T extends Logic, M extends Logic, C extends Logic,
     int operationsPerCycle = 1,
     int operationLatency = 1,
     CacheModelReplacement? replacement,
-    String name = 'cache_model',
+    String name = 'behavioral_cache',
   }) : this._create(
           clk: clk,
           reset: reset,

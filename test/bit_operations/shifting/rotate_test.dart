@@ -87,5 +87,27 @@ void main() {
   test('rotate type exception', () {
     expect(() => Logic().rotateLeft('badType'),
         throwsA(const TypeMatcher<RohdHclException>()));
+    expect(() => Logic().rotateLeft(null), throwsA(isA<RohdHclException>()));
+  });
+
+  test('fixed negative amounts rotate in the opposite direction', () {
+    final original = Const(0xf0, width: 8);
+    expect(original.rotateLeft(-1).value.toInt(), 0x78);
+    expect(original.rotateRight(-1).value.toInt(), 0xe1);
+  });
+
+  test('generated rotators retain their released module names', () async {
+    Logic word() => Logic(width: 8);
+    final rotators = {
+      RotateLeft(word(), Logic(width: 4)): 'RotateLeft_W8',
+      RotateRight(word(), Logic(width: 4)): 'RotateRight_W8',
+      RotateLeftFixed(word(), 1): 'RotateLeftFixed_W8',
+      RotateRightFixed(word(), 1): 'RotateRightFixed_W8',
+    };
+    for (final entry in rotators.entries) {
+      await entry.key.build();
+      expect(
+          entry.key.dumpSystemVerilog(), contains('module ${entry.value} ('));
+    }
   });
 }

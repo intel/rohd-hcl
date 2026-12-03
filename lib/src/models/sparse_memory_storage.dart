@@ -118,7 +118,7 @@ abstract class MemoryStorage {
   /// Whether address alignment was supplied by the caller.
   final bool hasCustomAddressAlignment;
 
-  /// Policy used by [invalidWrite] and uncertain-address writes.
+  /// Configured invalid-write policy.
   final MemoryStorageInvalidWritePolicy invalidWritePolicy;
 
   /// Default behavior for [alignAddress].
@@ -344,8 +344,7 @@ abstract class MemoryStorage {
           LogicValue.filled(dataWidth, LogicValue.one),
         );
       case MemoryStorageInvalidWritePolicy.clearAll:
-        onInvalidWrite();
-        reset();
+        _clearAfterInvalidWrite(this);
       case MemoryStorageInvalidWritePolicy.ignore:
         onInvalidWrite();
     }
@@ -391,11 +390,17 @@ abstract class MemoryStorage {
   List<LogicValue> get addresses;
 }
 
+void _clearAfterInvalidWrite(MemoryStorage storage) {
+  storage.onInvalidWrite();
+  storage.reset();
+}
+
 /// A sparse storage for memory models.
 class SparseMemoryStorage extends MemoryStorage
     implements SymbolicMemoryStorage {
   final Map<LogicValue, LogicValue> _memory = {};
   final List<UncertainMemoryWrite> _uncertainWrites = [];
+  final bool _legacyDirectInvalidWrite;
 
   /// Whether raw [setData] and symbolic state loads preserve high-impedance.
   /// The inherited timed [writeData] API still normalizes high-impedance bits.
@@ -408,18 +413,24 @@ class SparseMemoryStorage extends MemoryStorage
 
   /// Constructs a new sparse memory storage with specified [addrWidth] for all
   /// addresses.
+  ///
+  /// When `invalidWritePolicy` is omitted, uncertain-address writes propagate
+  /// X to affected bits, but direct calls to [invalidWrite] clear all storage.
+  /// An explicit policy applies to both.
   SparseMemoryStorage({
     required super.addrWidth,
     required super.dataWidth,
-    super.invalidWritePolicy =
-        MemoryStorageInvalidWritePolicy.setAffectedBitsToX,
+    MemoryStorageInvalidWritePolicy? invalidWritePolicy,
     super.alignAddress,
     super.onInvalidRead,
     super.onInvalidWrite,
     super.unknownAddressMatcher,
     super.unknownAddressMappingId,
     this.preserveHighImpedance = false,
-  });
+  })  : _legacyDirectInvalidWrite = invalidWritePolicy == null,
+        super(
+            invalidWritePolicy: invalidWritePolicy ??
+                MemoryStorageInvalidWritePolicy.setAffectedBitsToX);
 
   @override
   String get symbolicAddressMappingId {
@@ -513,6 +524,15 @@ class SparseMemoryStorage extends MemoryStorage
   }
 
   @override
+  void invalidWrite() {
+    if (_legacyDirectInvalidWrite) {
+      _clearAfterInvalidWrite(this);
+    } else {
+      super.invalidWrite();
+    }
+  }
+
+  @override
   void writeUncertainAddress(LogicValue address, LogicValue affectedBits) {
     switch (invalidWritePolicy) {
       case MemoryStorageInvalidWritePolicy.setAffectedBitsToX:
@@ -521,8 +541,7 @@ class SparseMemoryStorage extends MemoryStorage
         loadSymbolicState({}, [write]);
         onInvalidWrite();
       case MemoryStorageInvalidWritePolicy.clearAll:
-        onInvalidWrite();
-        reset();
+        _clearAfterInvalidWrite(this);
       case MemoryStorageInvalidWritePolicy.ignore:
         onInvalidWrite();
     }

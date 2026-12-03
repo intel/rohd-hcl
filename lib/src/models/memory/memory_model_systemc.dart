@@ -887,6 +887,10 @@ class MemoryModelDescription implements ComponentModelDescription {
   String _generateRegisterFileSystemC(String className,
       {bool reportReset = false}) {
     final config = registerFile!;
+    final preserveBits =
+        config.fourStatePolicy == RegisterFileFourStatePolicy.bitwise;
+    final unwritten = preserveBits ? 'SC_LOGIC_Z' : 'SC_LOGIC_X';
+    final selectMask = preserveBits ? 'select_word' : 'select_mask_word';
     String portType(int width) => width == 1 ? 'bit' : 'sc_dt::sc_lv<$width>';
     String readVector(String port, int width, String type) =>
         width == 1 ? '$type($port.read())' : '$port.read()';
@@ -904,8 +908,8 @@ class MemoryModelDescription implements ComponentModelDescription {
       ..writeln('  using address=sc_dt::sc_lv<$addrWidth>;')
       ..writeln('  using word=sc_dt::sc_lv<$dataWidth>;')
       ..writeln('  using mask=sc_dt::sc_lv<$maskWidth>;')
-      ..writeln(
-          '  using storage=RohdHclSystemCSparseStorage<$dataWidth,true>;');
+      ..writeln('  using storage=RohdHclSystemCSparseStorage<'
+          '$dataWidth,$preserveBits>;');
     for (final (ports, direction) in [
       (inputPorts, 'in'),
       (outputPorts, 'out')
@@ -975,7 +979,7 @@ class MemoryModelDescription implements ComponentModelDescription {
 ''');
     for (var index = 0; index < count; index++) {
       source.writeln('    if(key=="${address(index)}") '
-          'return data.words.read(key,word(sc_dt::SC_LOGIC_Z));');
+          'return data.words.read(key,word(sc_dt::$unwritten));');
     }
     source.writeln('''
     return word(0);
@@ -996,13 +1000,21 @@ class MemoryModelDescription implements ComponentModelDescription {
     for (var index = count - 1; index >= 0; index--) {
       source.writeln('    result=select_word( '
           'equal_address(addr,address("${address(index)}")), '
-          'data.words.read("${address(index)}",word(sc_dt::SC_LOGIC_Z)), '
+          'data.words.read("${address(index)}",word(sc_dt::$unwritten)), '
           'result);');
     }
     source.writeln('''
     return result;
   }
 ''');
+    if (!preserveBits) {
+      source.writeln('''
+  static word select_mask_word(bit select, const word& yes, const word& no) {
+    if(!select.is_01()) return word(sc_dt::SC_LOGIC_X);
+    return select_word(select,yes,no);
+  }
+''');
+    }
     if (config.readUnderWrite == RegisterFileReadUnderWrite.writeFirst) {
       source.writeln('''
   bit in_range(const address& addr) const {
@@ -1093,7 +1105,7 @@ class MemoryModelDescription implements ComponentModelDescription {
       source.writeln('''
       {
         const std::string key="${address(index)}";
-        word old=original.read(key,word(sc_dt::SC_LOGIC_Z));
+        word old=original.read(key,word(sc_dt::$unwritten));
         for(const auto& w:data.writes) {
 ''');
       if (invalidWritePolicy !=
@@ -1122,7 +1134,7 @@ class MemoryModelDescription implements ComponentModelDescription {
           word result=incoming;
           if(w.masked) {
             for(int byte=0;byte<$maskWidth;++byte) {
-              word merged=select_word(bit(w.bytes[byte]),incoming,old);
+              word merged=$selectMask(bit(w.bytes[byte]),incoming,old);
               for(int b=byte*8;b<(byte+1)*8;++b)
                 result[b]=merged[b];
             }
@@ -1159,6 +1171,12 @@ class MemoryModelDescription implements ComponentModelDescription {
         bit equal=equal_address(addr,write_addr);
         bit match=(~reset.read()) & wr_en_$w.read() & equal & in_range(addr);
 ''');
+          if (!preserveBits) {
+            source.writeln('''
+        for(int b=0;b<$dataWidth;++b)
+          if(write_data[b]==sc_dt::SC_LOGIC_Z) write_data[b]=sc_dt::SC_LOGIC_X;
+''');
+          }
           if (invalidWritePolicy !=
               MemoryStorageInvalidWritePolicy.setAffectedBitsToX) {
             final mask = readVector('wr_mask_$w', maskWidth, 'scalar_mask');
@@ -1172,7 +1190,7 @@ class MemoryModelDescription implements ComponentModelDescription {
             source.writeln('''
         mask bytes=${readVector('wr_mask_$w', maskWidth, 'scalar_mask')};
         for(int byte=0;byte<$maskWidth;++byte) {
-          word selected=select_word(bit(bytes[byte]),write_data,stored);
+          word selected=$selectMask(bit(bytes[byte]),write_data,stored);
           for(int b=byte*8;b<(byte+1)*8;++b) write_data[b]=selected[b];
         }
 ''');
@@ -1183,16 +1201,18 @@ class MemoryModelDescription implements ComponentModelDescription {
 ''');
         }
       }
-      source.writeln('''
-      data.outputs[$i]=select_word(en,result,word(0));
-    }
-''');
+      final readData = preserveBits
+          ? 'select_word(en,result,word(0))'
+          : 'en==sc_dt::SC_LOGIC_0 ? word(0) : '
+              '(!en.is_01() || !addr.is_01()) ? '
+              'word(sc_dt::SC_LOGIC_X) : result';
+      source.writeln('      data.outputs[$i]=$readData;\n    }');
     }
     source.writeln('''
     changed.notify(sc_core::SC_ZERO_TIME);
   }
   SC_CTOR($className) {
-    for(auto& output:data.outputs) output=word(sc_dt::SC_LOGIC_Z);
+    for(auto& output:data.outputs) output=word(sc_dt::$unwritten);
     for(auto& value:data.resetValues) value=word(sc_dt::SC_LOGIC_X);
 ''');
     final initialValues = config.initialValues;
