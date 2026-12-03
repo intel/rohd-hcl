@@ -25,7 +25,7 @@ class _Harness extends Module {
       final reads = ValidThenReadyInterface(
           TensorScratchpadReadRequest(addressWidth: 3, tagWidth: 1));
       final writes = ValidThenReadyInterface(
-          ByteMaskedWriteRequest(addressWidth: 3, dataWidth: dataWidth));
+          ByteMaskedWriteRequest(addrWidth: 3, dataWidth: dataWidth));
       final responses = ReadyAndValidInterface(TensorScratchpadReadResponse(
           data: Logic(width: dataWidth), tagWidth: 1));
       reads.valid <= addInput('readValid$i', Logic());

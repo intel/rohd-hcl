@@ -5,7 +5,7 @@
 // Priority encoders.
 //
 // 2025 February 13
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'dart:math';
 

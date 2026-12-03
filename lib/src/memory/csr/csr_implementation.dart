@@ -9,16 +9,22 @@
 
 import 'dart:async';
 
-/// Implementation of a CSR top, independent of its architectural register map.
+import 'package:rohd_hcl/src/memory/contracts/memory_backing.dart';
+
+/// Implementation of a CSR container, independent of its register map.
 enum CsrImplementation {
   /// Synthesizable register and decode logic (the existing default).
   rtl,
 
-  /// Whole-top software state with only explicitly requested hardware ports.
-  software,
+  /// Model state with configurable hardware ports.
+  model;
+
+  /// Former name of [model].
+  @Deprecated('Use model instead.')
+  static const software = model;
 }
 
-/// Elaboration policy for a CSR top.
+/// Elaboration policy for a CSR top or block binding.
 class CsrImplementationConfiguration {
   /// Storage and execution implementation.
   final CsrImplementation implementation;
@@ -35,21 +41,33 @@ class CsrImplementationConfiguration {
     this.hardwareRegisters,
   });
 
-  /// Software implementation with no per-register hardware connections.
-  static const software = CsrImplementationConfiguration(
-    implementation: CsrImplementation.software,
+  /// Model implementation with no per-register hardware connections.
+  static const model = CsrImplementationConfiguration(
+    implementation: CsrImplementation.model,
     hardwareRegisters: {},
   );
+
+  /// Former name of [model].
+  @Deprecated('Use model instead.')
+  static const software = model;
 }
 
-/// Scoped construction policy, including indirectly constructed CSR tops.
+/// Scoped construction policy for CSR tops and block bindings.
 abstract final class CsrImplementationScope {
   static final Object _key = Object();
 
   /// Policy used when a constructor does not provide an explicit override.
+  ///
+  /// Without an enclosing [run], a [MemoryConfigurationScope] requesting
+  /// [MemoryBacking.model] selects the software implementation with every
+  /// hardware register connected, so ports match the RTL; otherwise the RTL
+  /// implementation is used.
   static CsrImplementationConfiguration get current =>
       Zone.current[_key] as CsrImplementationConfiguration? ??
-      const CsrImplementationConfiguration();
+      (MemoryConfigurationScope.current.backing == MemoryBacking.model
+          ? const CsrImplementationConfiguration(
+              implementation: CsrImplementation.model)
+          : const CsrImplementationConfiguration());
 
   /// Constructs [body] under [configuration], without changing global state.
   static T run<T>(

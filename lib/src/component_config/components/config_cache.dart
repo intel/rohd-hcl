@@ -95,7 +95,7 @@ mixin _TransactionGeometry {
 
   CacheTransactionPort<Logic, Logic, Logic, Logic> _transactionPort() =>
       CacheTransactionPort<Logic, Logic, Logic, Logic>(
-        addressWidth: addressWidthKnob.value,
+        addrWidth: addressWidthKnob.value,
         tokenWidth: tokenWidthKnob.value,
         dataSchema: Logic(width: dataWidthKnob.value),
         writeMaskWidth: writeMaskWidthKnob.value,
@@ -136,10 +136,10 @@ class CacheConfigurator extends Configurator with _CacheGeometry {
         clk: Logic(name: 'clk'),
         reset: Logic(name: 'reset'),
         lookup: CacheLookupPort<Logic>(
-            addressWidth: addressWidthKnob.value,
+            addrWidth: addressWidthKnob.value,
             dataSchema: Logic(width: dataWidthKnob.value)),
         fill: CacheFillPort<Logic>(
-            addressWidth: addressWidthKnob.value,
+            addrWidth: addressWidthKnob.value,
             dataSchema: Logic(width: dataWidthKnob.value)),
         setCount: setCountKnob.value,
         waysPerSet: waysPerSetKnob.value,
@@ -190,16 +190,16 @@ class MultiPortCacheConfigurator extends Configurator with _CacheGeometry {
   Module createModule() => MultiPortCache<Logic>(
         clk: Logic(name: 'clk'),
         reset: Logic(name: 'reset'),
-        lookups: [
+        lookupPorts: [
           for (var i = 0; i < lookupCountKnob.value; i++)
             CacheLookupPort<Logic>(
-                addressWidth: addressWidthKnob.value,
+                addrWidth: addressWidthKnob.value,
                 dataSchema: Logic(width: dataWidthKnob.value)),
         ],
-        fills: [
+        fillPorts: [
           for (var i = 0; i < fillCountKnob.value; i++)
             CacheFillPort<Logic>(
-                addressWidth: addressWidthKnob.value,
+                addrWidth: addressWidthKnob.value,
                 dataSchema: Logic(width: dataWidthKnob.value)),
         ],
         setCount: setCountKnob.value,

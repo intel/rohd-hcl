@@ -10,6 +10,19 @@ clock domains (different frequencies, phases, or sources). This is essential for
 designs that need to communicate across clock domain boundaries while
 maintaining data integrity and preventing metastability issues.
 
+## Qualification and scope
+
+`AsyncFifo` and `Synchronizer` are HCL CDC primitives and must be qualified
+before adding related CDC variants. Qualification covers reset behavior,
+independent-clock traffic, flag latency, loss/ordering guarantees, and
+multi-clock verification; single-clock FIFO checking is insufficient.
+
+Future reset synchronization and pulse/event crossings require explicit reset,
+loss, and rate contracts. Prefer a divided-rate clock-enable generator before
+an actual divided-clock component. A divided clock additionally requires
+technology and timing-constraint guidance. These components continue to use
+ordinary ROHD clock signals; HCL does not introduce a clock/domain type system.
+
 ## Key Features
 
 - **Independent Clock Domains**: Separate write and read clocks operating at any
@@ -39,6 +52,26 @@ The async FIFO uses the following techniques for safe clock domain crossing:
    - `empty` flag generated in read clock domain
 
 ## Usage
+
+For simulation-only payload storage, use
+`memoryConfiguration: const MemoryConfiguration(backing: MemoryBacking.model)`.
+The default remains synthesizable flop storage. The policy does not inherit the
+scoped synchronous-memory default; see [FIFO](fifo.md#software-backed-storage)
+for timing and snapshot limitations.
+
+For plain `Logic` payloads with the built-in model backing and depth at least
+two, `generateModelSystemVerilog` and `generateModelSystemC` provide
+standalone dual-clock behavioral FIFOs. Verilog's `save_execution(path)` and
+`load_execution(path)` tasks and SystemC's `portable_execution_image()` and
+`restore_portable_execution_image(text)` methods exchange `RHCL_FIFO_EXEC_V1`
+images with Dart, including both clock phases and all pointer synchronizer
+stages. Both domains must be stopped at a settled boundary with matching known
+clock phases. SystemC uses four-state ports and requires a paused simulator
+without pending current-time activity; both clock signals and their transitions
+must remain known. Reset and enable controls must be known at their active edges,
+and each domain's control state must be known when operating; full four-state
+control equivalence is not provided. External signals and scheduled events are
+not captured.
 
 ### Basic Example
 
@@ -80,6 +113,31 @@ timing are unchanged; only the payload path is typed. Use
 `AsyncFifo<Logic>(...)` when supplying a scalar `Const` payload.
 Structured constants with driveable clones also retain their payload type when
 widened to `Logic`.
+
+### Software-backed storage
+
+Set `memoryConfiguration: const MemoryConfiguration(backing:
+MemoryBacking.model)` or `storageImplementation: registerFileModelFunctor`, or
+construct under a model-backed `MemoryConfigurationScope`, to use
+software-backed payload storage for Dart simulation. Writes and storage reset remain in the
+write clock domain; reads remain combinational. Pointer synchronizers and flag
+logic are unchanged. This option is simulation-only; the default remains
+synthesizable and still requires CDC qualification.
+
+With the built-in model backing, `snapshotExecution` captures payload state,
+both binary and Gray pointers, and every stage of both synchronizers.
+`restoreExecution` accepts an image from a compatible async FIFO with the same
+depth, synchronizer stages, and payload layout. For plain `Logic` payloads,
+`portableExecutionImage` and `restorePortableExecutionImage` also support a
+versioned text image between compatible Dart instances, requiring both clock
+phases to match. Cross-backend replay and structured payloads are not yet
+supported by that format.
+
+Stop and drain both clock domains and use a settled simulator tick boundary.
+External signals, scheduled events, wrapper state, and physical metastability
+are not captured. Coordinate inputs and clock phases on restore; its multiple
+signal updates are not atomic to listeners. `stateTransactions` requires
+`quiescent: true`. Other backings do not advertise execution snapshots.
 
 ### Write Domain
 

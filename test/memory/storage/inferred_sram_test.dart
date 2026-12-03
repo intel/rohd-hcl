@@ -91,13 +91,58 @@ String _bit(LogicValue bit) {
 String _bits(LogicValue value) =>
     [for (var bit = value.width - 1; bit >= 0; bit--) _bit(value[bit])].join();
 
+Future<void> _checkBehavioralVerilog(
+    InferredSram<Logic> sram, List<Vector> vectors) async {
+  final dir = await Directory.systemTemp.createTemp('inferred_sram_verilog_');
+  try {
+    await File('${dir.path}/sram.sv')
+        .writeAsString(generateModelSystemVerilog(sram, 'Sram')!);
+    final bench = StringBuffer('''
+module test;
+  reg clk, reset, we, re;
+  reg [1:0] wa, ra;
+  reg [7:0] wd;
+  wire [7:0] out;
+  Sram dut(.clk(clk), .reset(reset), .wr_en_0(we), .wr_addr_0(wa),
+      .wr_data_0(wd), .rd_en_0(re), .rd_addr_0(ra), .rd_data_0(out));
+  initial begin
+''');
+    final expected = <String>[];
+    for (final (step, vector) in vectors.indexed) {
+      for (final entry in vector.inputValues.entries) {
+        final value = entry.value as LogicValue;
+        bench.writeln("    ${entry.key}=${value.width}'b${_bits(value)};");
+      }
+      bench.writeln('    #1; \$display("V $step %b", out);');
+      expected.add(
+          'V $step ${_bits(vector.expectedOutputValues['out'] as LogicValue)}');
+    }
+    bench.writeln('    \$finish;\n  end\nendmodule');
+    await File('${dir.path}/test.sv').writeAsString(bench.toString());
+    final compile = await Process.run(
+        'iverilog', ['-g2012', '-o', 'test', 'sram.sv', 'test.sv'],
+        workingDirectory: dir.path);
+    expect(compile.exitCode, 0, reason: '${compile.stdout}\n${compile.stderr}');
+    final run = await Process.run('vvp', ['test'], workingDirectory: dir.path);
+    expect(run.exitCode, 0, reason: '${run.stdout}\n${run.stderr}');
+    final actual = (run.stdout as String)
+        .split('\n')
+        .where((line) => line.startsWith('V '))
+        .map((line) => line.toUpperCase())
+        .toList();
+    expect(actual, expected);
+  } finally {
+    await dir.delete(recursive: true);
+  }
+}
+
 Future<void> _checkSystemC(List<Vector> vectors,
     {required SystemCModelPortType portType}) async {
   final twoState = portType == SystemCModelPortType.twoState;
   final dir = await Directory.systemTemp.createTemp('inferred_sram_miter_');
   try {
     final model =
-        InferredSramDescription(addressWidth: 2, dataWidth: 8, entryCount: 3)
+        InferredSramDescription(addrWidth: 2, dataWidth: 8, entryCount: 3)
             .generateSystemC(
                 className: 'Sram',
                 options: SystemCModelOptions(
@@ -276,7 +321,7 @@ void main() {
         [2], ({name}) => Logic(width: 4, name: name),
         numUnpackedDimensions: 1));
     await dut.build();
-    final hierarchy = generateBehavioralSystemCHierarchy(
+    final hierarchy = generateModelSystemCHierarchy(
       dut,
       select: (module) => module is InferredSram,
       unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset,
@@ -318,6 +363,532 @@ int sc_main(int, char**) {
           reason: '${compile.stdout}\n${compile.stderr}');
       final run = await Process.run('${dir.path}/test', []);
       expect(run.exitCode, 0, reason: '${run.stdout}\n${run.stderr}');
+    } finally {
+      await dir.delete(recursive: true);
+    }
+  });
+
+  test('behavioral Verilog snapshots and restores SRAM execution state',
+      () async {
+    final dut = _Harness();
+    final source = generateModelSystemVerilog(dut.sram, 'Sram')!;
+    expect(generateModelSystemVerilog(Object(), 'Other'), isNull);
+    expect(() => generateModelSystemVerilog(dut.sram, 'bad-name'),
+        throwsArgumentError);
+    expect(() => generateModelSystemVerilog(dut.sram, 'module'),
+        throwsArgumentError);
+    final dir = await Directory.systemTemp.createTemp('sram_verilog_state_');
+    try {
+      await File('${dir.path}/sram.sv').writeAsString(source);
+      await File('${dir.path}/test.sv').writeAsString(r'''
+module test;
+  reg clk=0, reset=0, we=0, re=0;
+  reg [1:0] wa=0, ra=0;
+  reg [7:0] wd=0;
+  wire [7:0] out;
+  Sram dut(.clk(clk), .reset(reset), .wr_en_0(we), .wr_addr_0(wa),
+      .wr_data_0(wd), .rd_en_0(re), .rd_addr_0(ra), .rd_data_0(out));
+  task tick; begin #1 clk=1; #1 clk=0; #1; end endtask
+  initial begin
+    reset=1; tick(); reset=0;
+    we=1; wa=1; wd=8'b10zz0011; tick();
+    we=0; re=1; ra=1; tick();
+    if (out !== 8'b10xx0011) $fatal(1, "bad original output");
+    dut.save_state("state.txt");
+    re=0; we=1; wd=8'h55; tick();
+    we=0; re=1; tick();
+    if (out !== 8'h55) $fatal(1, "write failed");
+    re=0; dut.load_state("state.txt"); #1;
+    if (out !== 8'b10xx0011) $fatal(1, "bad restored output");
+    re=1; tick();
+    if (out !== 8'b10xx0011) $fatal(1, "bad restored memory");
+    if (dut.present[0] !== 0 || dut.present[1] !== 1 ||
+        dut.present[2] !== 0) $fatal(1, "bad sparse state");
+    $finish;
+  end
+endmodule
+''');
+      final compile = await Process.run(
+          'iverilog', ['-g2012', '-o', 'test', 'sram.sv', 'test.sv'],
+          workingDirectory: dir.path);
+      expect(compile.exitCode, 0,
+          reason: '${compile.stdout}\n${compile.stderr}');
+      final run =
+          await Process.run('vvp', ['test'], workingDirectory: dir.path);
+      expect(run.exitCode, 0, reason: '${run.stdout}\n${run.stderr}');
+      expect(await File('${dir.path}/state.txt').readAsString(),
+          'RHCL_SRAM_V1 2 8 3 1\n10xx0011\n01 10xx0011\n');
+    } finally {
+      await dir.delete(recursive: true);
+    }
+  });
+
+  test('portable SRAM state moves between Dart, Verilog, and SystemC',
+      timeout: const Timeout(Duration(minutes: 2)), () async {
+    final dut = _Harness();
+    await dut.build();
+    dut.sram.poke(0, LogicValue.filled(8, LogicValue.x));
+    dut.sram.poke(1, LogicValue.ofString('10xz0011'));
+    Simulator.registerAction(1, () {
+      dut.input('clk').put(0);
+      dut.input('reset').put(0);
+      dut.input('we').put(0);
+      dut.input('re').put(1);
+      dut.input('ra').put(1);
+    });
+    Simulator.registerAction(2, () => dut.input('clk').put(1));
+    await Simulator.run();
+    final saved = dut.sram.portableSnapshot();
+    expect(saved, 'RHCL_SRAM_V1 2 8 3 2\n10xx0011\n00 xxxxxxxx\n01 10xx0011\n');
+    final invalidImages = [
+      'RHCL_SRAM_V1 2 8 3 1\n10xx0011\n01 10zz0011\n',
+      'RHCL_SRAM_V1 2 8 3 2\n10xx0011\n01 00000000\n01 11111111\n',
+      'RHCL_SRAM_V1 2 8 3 1\n10xx0011\n11 00000000\n',
+      'RHCL_SRAM_V1 2 8 3 4294967296\n10xx0011\n',
+      'RHCL_SRAM_V1 02 8 3 0\n10xx0011\n',
+      'RHCL_SRAM_V1 2 8 3 1\n10xx0011\n01 0000000\n',
+      '$saved extra',
+    ];
+    for (final invalid in invalidImages) {
+      expect(() => dut.sram.restorePortableSnapshot(invalid),
+          throwsFormatException);
+      expect(dut.sram.portableSnapshot(), saved);
+    }
+
+    final dir = await Directory.systemTemp.createTemp('sram_portable_state_');
+    try {
+      await File('${dir.path}/dart.txt').writeAsString(saved);
+      await File('${dir.path}/sram.sv')
+          .writeAsString(generateModelSystemVerilog(dut.sram, 'Sram')!);
+      await File('${dir.path}/test.sv').writeAsString(r'''
+module test;
+  reg clk=0, reset=0, we=0, re=0;
+  reg [1:0] wa=0, ra=0;
+  reg [7:0] wd=0;
+  wire [7:0] out;
+  Sram dut(.clk(clk), .reset(reset), .wr_en_0(we), .wr_addr_0(wa),
+      .wr_data_0(wd), .rd_en_0(re), .rd_addr_0(ra), .rd_data_0(out));
+  initial begin
+    #1; dut.load_state("dart.txt"); #1;
+    if(out !== 8'b10xx0011 || dut.present[0] !== 1 ||
+       dut.memory[0] !== 8'bxxxxxxxx ||
+       dut.present[1] !== 1 || dut.present[2] !== 0)
+      $fatal(1, "Dart to Verilog restore failed");
+    we=1; wa=0; wd=8'h5a; #1 clk=1; #1 clk=0; #1;
+    dut.save_state("verilog.txt");
+    $finish;
+  end
+endmodule
+''');
+      final compileVerilog = await Process.run(
+          'iverilog', ['-g2012', '-o', 'test', 'sram.sv', 'test.sv'],
+          workingDirectory: dir.path);
+      expect(compileVerilog.exitCode, 0,
+          reason: '${compileVerilog.stdout}\n${compileVerilog.stderr}');
+      final runVerilog =
+          await Process.run('vvp', ['test'], workingDirectory: dir.path);
+      expect(runVerilog.exitCode, 0,
+          reason: '${runVerilog.stdout}\n${runVerilog.stderr}');
+      await File('${dir.path}/reject.sv').writeAsString(r'''
+module reject;
+  reg clk=0, reset=0, we=0, re=0;
+  reg [1:0] wa=0, ra=0;
+  reg [7:0] wd=0;
+  wire [7:0] out;
+  Sram dut(.clk(clk), .reset(reset), .wr_en_0(we), .wr_addr_0(wa),
+      .wr_data_0(wd), .rd_en_0(re), .rd_addr_0(ra), .rd_data_0(out));
+  initial begin #1; dut.load_state("invalid.txt"); $finish; end
+endmodule
+''');
+      final compileReject = await Process.run(
+          'iverilog', ['-g2012', '-o', 'reject', 'sram.sv', 'reject.sv'],
+          workingDirectory: dir.path);
+      expect(compileReject.exitCode, 0, reason: '${compileReject.stderr}');
+      for (final (index, invalid) in invalidImages.indexed) {
+        await File('${dir.path}/invalid.txt').writeAsString(invalid);
+        await File('${dir.path}/invalid_$index.txt').writeAsString(invalid);
+        final reject =
+            await Process.run('vvp', ['reject'], workingDirectory: dir.path);
+        expect(reject.exitCode, isNot(0), reason: 'Accepted $invalid');
+        expect(reject.stdout, contains('FATAL'), reason: invalid);
+      }
+      final verilogImage = await File('${dir.path}/verilog.txt').readAsString();
+      dut.sram.restorePortableSnapshot(verilogImage);
+      expect(dut.sram.peek(0), LogicValue.ofInt(0x5a, 8));
+      expect(dut.sram.peek(1), LogicValue.ofString('10xx0011'));
+      expect(dut.sram.peek(2), isNull);
+
+      await File('${dir.path}/model.h')
+          .writeAsString(dut.sram.generateSystemC(className: 'Sram'));
+      await File('${dir.path}/test.cpp').writeAsString('''
+#include "model.h"
+#include <fstream>
+#include <sstream>
+using namespace sc_core;
+using namespace sc_dt;
+int sc_main(int, char**) {
+  sc_signal<sc_logic> clk, reset, we, re;
+  sc_signal<sc_lv<2>> wa, ra;
+  sc_signal<sc_lv<8>> wd, out;
+  Sram dut("dut");
+  dut.clk(clk); dut.reset(reset); dut.wr_en_0(we); dut.wr_addr_0(wa);
+  dut.wr_data_0(wd); dut.rd_en_0(re); dut.rd_addr_0(ra); dut.rd_data_0(out);
+  clk=SC_LOGIC_0; reset=SC_LOGIC_0; we=SC_LOGIC_0; re=SC_LOGIC_0;
+  wa=0; ra=0; wd=0; sc_start(1,SC_NS);
+  std::ifstream file("verilog.txt");
+  std::ostringstream input; input << file.rdbuf();
+  if(!file && !file.eof()) return 1;
+  dut.restore_portable_snapshot(input.str()); sc_start(1,SC_NS);
+  if(out.read()!=sc_lv<8>("10XX0011") ||
+     dut.peek(sc_lv<2>("00"))!=sc_lv<8>("01011010") ||
+     dut.contains(sc_lv<2>("10"))) return 2;
+  const std::string before=dut.portable_snapshot();
+  for(int i=0;i<7;++i) {
+    std::ifstream invalid("invalid_"+std::to_string(i)+".txt");
+    std::ostringstream contents; contents << invalid.rdbuf();
+    if(!invalid && !invalid.eof()) return 3;
+    try { dut.restore_portable_snapshot(contents.str()); return 4; }
+    catch(const std::invalid_argument&) {}
+    if(dut.portable_snapshot()!=before) return 5;
+  }
+  dut.poke(sc_lv<2>("10"),sc_lv<8>("1100XZ01"));
+  std::ofstream result("systemc.txt"); result << dut.portable_snapshot();
+  return result ? 0 : 6;
+}
+''');
+      final compileSystemC = await Process.run(
+          'g++', ['-std=c++17', 'test.cpp', '-lsystemc', '-o', 'systemc_test'],
+          workingDirectory: dir.path);
+      expect(compileSystemC.exitCode, 0,
+          reason: '${compileSystemC.stdout}\n${compileSystemC.stderr}');
+      final runSystemC =
+          await Process.run('./systemc_test', [], workingDirectory: dir.path);
+      expect(runSystemC.exitCode, 0,
+          reason: '${runSystemC.stdout}\n${runSystemC.stderr}');
+      dut.sram.restorePortableSnapshot(
+          await File('${dir.path}/systemc.txt').readAsString());
+      expect(dut.sram.peek(0), LogicValue.ofInt(0x5a, 8));
+      expect(dut.sram.peek(1), LogicValue.ofString('10xx0011'));
+      expect(dut.sram.peek(2), LogicValue.ofString('1100xx01'));
+
+      final knownOutputImage =
+          verilogImage.replaceFirst('\n10xx0011\n', '\n01011010\n');
+      await File('${dir.path}/two_state_input.txt')
+          .writeAsString(knownOutputImage);
+      final zeroUntilReset = dut.sram.generateSystemC(
+          className: 'Sram',
+          options: const SystemCModelOptions(
+              portType: SystemCModelPortType.twoState,
+              unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset));
+      expect(zeroUntilReset, isNot(contains('portable_snapshot()')));
+      await File('${dir.path}/model.h').writeAsString(dut.sram.generateSystemC(
+          className: 'Sram',
+          options: const SystemCModelOptions(
+              portType: SystemCModelPortType.twoState)));
+      await File('${dir.path}/test.cpp').writeAsString('''
+#include "model.h"
+#include <fstream>
+#include <sstream>
+using namespace sc_core;
+using namespace sc_dt;
+int sc_main(int, char**) {
+  sc_signal<bool> clk, reset, we, re;
+  sc_signal<sc_uint<2>> wa, ra;
+  sc_signal<sc_uint<8>> wd, out;
+  Sram dut("dut");
+  dut.clk(clk); dut.reset(reset); dut.wr_en_0(we); dut.wr_addr_0(wa);
+  dut.wr_data_0(wd); dut.rd_en_0(re); dut.rd_addr_0(ra); dut.rd_data_0(out);
+  std::ifstream file("two_state_input.txt");
+  std::ostringstream input; input << file.rdbuf();
+  if(!file && !file.eof()) return 1;
+  dut.restore_portable_snapshot(input.str());
+  sc_start(1,SC_NS);
+  if(out.read()!=0x5a || dut.peek(sc_lv<2>("01"))!=sc_lv<8>("10XX0011"))
+    return 2;
+  auto before=dut.portable_snapshot();
+  try { dut.restore_portable_snapshot(input.str()+" extra"); return 3; }
+  catch(const std::invalid_argument&) {}
+  if(dut.portable_snapshot()!=before) return 4;
+  dut.poke(sc_lv<2>("10"),sc_lv<8>("10100101"));
+  std::ofstream result("two_state_output.txt"); result << dut.portable_snapshot();
+  if(!result) return 5;
+  result.close();
+  re=true; ra=1; sc_start(1,SC_NS);
+  clk=true;
+  try { sc_start(1,SC_NS); return 6; }
+  catch(const sc_report&) {}
+  return 0;
+}
+''');
+      final compileTwoState = await Process.run(
+          'g++', ['-std=c++17', 'test.cpp', '-lsystemc', '-o', 'two_state'],
+          workingDirectory: dir.path);
+      expect(compileTwoState.exitCode, 0,
+          reason: '${compileTwoState.stdout}\n${compileTwoState.stderr}');
+      final runTwoState =
+          await Process.run('./two_state', [], workingDirectory: dir.path);
+      expect(runTwoState.exitCode, 0,
+          reason: '${runTwoState.stdout}\n${runTwoState.stderr}');
+      dut.sram.restorePortableSnapshot(
+          await File('${dir.path}/two_state_output.txt').readAsString());
+      expect(dut.sram.peek(2), LogicValue.ofInt(0xa5, 8));
+    } finally {
+      await dir.delete(recursive: true);
+    }
+  });
+
+  test('portable SRAM execution preserves reset policy across backends',
+      timeout: const Timeout(Duration(minutes: 2)), () async {
+    final dut = _Harness();
+    for (final input in dut.inputs.values) {
+      input.put(0);
+    }
+    await dut.build();
+    await Simulator.tick();
+    dut.sram.poke(1, LogicValue.ofString('10xx0011'));
+    final initial = dut.sram.snapshot();
+    final beforeReset = dut.sram.portableExecutionImage();
+    expect(beforeReset, startsWith('RHCL_SRAM_EXEC_V1 0 0\n'));
+    var futureEventRan = false;
+    Simulator.registerAction(Simulator.time + 100, () => futureEventRan = true);
+    final dir = await Directory.systemTemp.createTemp('sram_execution_');
+    try {
+      await File('${dir.path}/dart.txt').writeAsString(beforeReset);
+      await File('${dir.path}/sram.sv')
+          .writeAsString(generateModelSystemVerilog(dut.sram, 'Sram')!);
+      await File('${dir.path}/test.sv').writeAsString(r'''
+module test;
+  reg clk=0, reset=0, we=0, re=0;
+  reg [1:0] wa=0, ra=0;
+  reg [7:0] wd=0;
+  wire [7:0] out;
+  Sram dut(.clk(clk), .reset(reset), .wr_en_0(we), .wr_addr_0(wa),
+      .wr_data_0(wd), .rd_en_0(re), .rd_addr_0(ra), .rd_data_0(out));
+  initial begin
+    #1; dut.load_execution("dart.txt");
+    if(dut.reset_seen !== 0 || dut.memory[1] !== 8'b10xx0011)
+      $fatal(1,"Dart execution import failed");
+    reset=1; #1; clk=1; #1;
+    dut.save_execution("verilog_high.txt");
+    clk=0; reset=0; #1; dut.load_execution("dart.txt");
+    if(dut.reset_seen !== 0) $fatal(1,"Reset history not restored");
+    dut.save_execution("verilog.txt");
+    $finish;
+  end
+endmodule
+''');
+      final compile = await Process.run(
+          'iverilog', ['-g2012', '-o', 'test', 'sram.sv', 'test.sv'],
+          workingDirectory: dir.path);
+      expect(compile.exitCode, 0,
+          reason: '${compile.stdout}\n${compile.stderr}');
+      final verilog =
+          await Process.run('vvp', ['test'], workingDirectory: dir.path);
+      expect(verilog.exitCode, 0,
+          reason: '${verilog.stdout}\n${verilog.stderr}');
+      await File('${dir.path}/reject.sv').writeAsString(r'''
+module reject;
+  reg clk=0, reset=0, we=0, re=0;
+  reg [1:0] wa=0, ra=0;
+  reg [7:0] wd=0;
+  wire [7:0] out;
+  Sram dut(.clk(clk), .reset(reset), .wr_en_0(we), .wr_addr_0(wa),
+      .wr_data_0(wd), .rd_en_0(re), .rd_addr_0(ra), .rd_data_0(out));
+  initial begin #1; dut.load_execution("invalid.txt"); $finish; end
+endmodule
+''');
+      final rejectCompile = await Process.run(
+          'iverilog', ['-g2012', '-o', 'reject', 'sram.sv', 'reject.sv'],
+          workingDirectory: dir.path);
+      expect(rejectCompile.exitCode, 0, reason: '${rejectCompile.stderr}');
+      final high = await File('${dir.path}/verilog_high.txt').readAsString();
+      expect(high, startsWith('RHCL_SRAM_EXEC_V1 1 1\n'));
+      for (final invalid in [
+        high,
+        beforeReset.replaceFirst(' 0 0\n', ' 0 x\n'),
+        '$beforeReset extra',
+      ]) {
+        await File('${dir.path}/invalid.txt').writeAsString(invalid);
+        final rejected =
+            await Process.run('vvp', ['reject'], workingDirectory: dir.path);
+        expect(rejected.exitCode, isNot(0),
+            reason: '${rejected.stdout}\n${rejected.stderr}');
+      }
+      expect(
+          () => dut.sram.restorePortableExecutionImage(high), throwsStateError);
+      for (final invalid in [
+        beforeReset.replaceFirst(' 0 0\n', ' 0 x\n'),
+        '$beforeReset extra',
+      ]) {
+        expect(() => dut.sram.restorePortableExecutionImage(invalid),
+            throwsFormatException);
+        expect(dut.sram.portableExecutionImage(), beforeReset);
+      }
+      var tickChecked = false;
+      Simulator.registerAction(Simulator.time + 1, () {
+        expect(dut.sram.portableExecutionImage, throwsStateError);
+        expect(() => dut.sram.restorePortableExecutionImage(beforeReset),
+            throwsStateError);
+        tickChecked = true;
+      });
+      while (!tickChecked) {
+        await Simulator.tick();
+      }
+      var resetSet = false;
+      Simulator.registerAction(Simulator.time + 1, () {
+        dut.input('reset').put(1);
+        resetSet = true;
+      });
+      while (!resetSet) {
+        await Simulator.tick();
+      }
+      var raised = false;
+      Simulator.registerAction(Simulator.time + 1, () {
+        dut.input('clk').put(1);
+        raised = true;
+      });
+      while (!raised) {
+        await Simulator.tick();
+      }
+      expect(dut.sram.portableExecutionImage(),
+          startsWith('RHCL_SRAM_EXEC_V1 1 1\n'));
+      dut.sram.restore(initial);
+      expect(dut.sram.portableExecutionImage(),
+          startsWith('RHCL_SRAM_EXEC_V1 1 0\n'));
+      dut.sram.restorePortableExecutionImage(high);
+      expect(dut.sram.portableExecutionImage(),
+          startsWith('RHCL_SRAM_EXEC_V1 1 1\n'));
+      final afterReset = dut.sram.snapshot();
+      dut.sram.restore(initial);
+      expect(dut.sram.portableExecutionImage(),
+          startsWith('RHCL_SRAM_EXEC_V1 1 0\n'));
+      dut.sram.restore(afterReset);
+      expect(dut.sram.portableExecutionImage(),
+          startsWith('RHCL_SRAM_EXEC_V1 1 1\n'));
+
+      await File('${dir.path}/model.h').writeAsString(dut.sram.generateSystemC(
+          className: 'Sram',
+          options: const SystemCModelOptions(
+              portType: SystemCModelPortType.twoState,
+              unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset)));
+      await File('${dir.path}/test.cpp').writeAsString(r'''
+#include "model.h"
+#include <fstream>
+#include <sstream>
+using namespace sc_core;
+using namespace sc_dt;
+std::string read(const char* path) {
+  std::ifstream file(path);
+  if(!file) throw std::runtime_error("Missing input");
+  std::ostringstream result; result << file.rdbuf(); return result.str();
+}
+int sc_main(int, char**) {
+  sc_signal<bool> clk, reset, we, re;
+  sc_signal<sc_uint<2>> wa, ra;
+  sc_signal<sc_uint<8>> wd, out;
+  Sram dut("dut");
+  dut.clk(clk); dut.reset(reset); dut.wr_en_0(we); dut.wr_addr_0(wa);
+  dut.wr_data_0(wd); dut.rd_en_0(re); dut.rd_addr_0(ra); dut.rd_data_0(out);
+  const auto pre=read("verilog.txt");
+  dut.restore_portable_execution_image(pre); sc_start(1,SC_NS);
+  if(out.read()!=0 || dut.resetSeen.read()) return 1;
+  reset=true; sc_start(1,SC_NS); clk=true; sc_start(1,SC_NS);
+  if(!dut.resetSeen.read()) return 2;
+  dut.restore_portable_execution_image(read("verilog_high.txt")); sc_start(1,SC_NS);
+  if(!dut.resetSeen.read() || out.read()!=0) return 10;
+  const auto post=dut.portable_execution_image();
+  try { dut.restore_portable_execution_image(pre); return 3; }
+  catch(const std::logic_error&) {}
+  try { dut.restore_portable_execution_image(post+" extra"); return 4; }
+  catch(const std::invalid_argument&) {}
+  if(dut.portable_execution_image()!=post) return 5;
+  clk=false; reset=false; sc_start(1,SC_NS);
+  dut.restore_portable_execution_image(pre); sc_start(1,SC_NS);
+  if(dut.resetSeen.read() || out.read()!=0) return 6;
+  std::ofstream result("systemc.txt"); result << dut.portable_execution_image();
+  if(!result) return 7;
+  result.close();
+  auto bad=pre;
+  auto pos=bad.find(" 0 0\n");
+  if(pos==std::string::npos) return 8;
+  bad.replace(pos,5," 0 1\n");
+  dut.restore_portable_execution_image(bad);
+  try { sc_start(1,SC_NS); return 9; }
+  catch(const sc_report&) {}
+  return 0;
+}
+''');
+      final compileCpp = await Process.run(
+          'g++', ['-std=c++17', 'test.cpp', '-lsystemc', '-o', 'systemc_test'],
+          workingDirectory: dir.path);
+      expect(compileCpp.exitCode, 0,
+          reason: '${compileCpp.stdout}\n${compileCpp.stderr}');
+      final systemc =
+          await Process.run('./systemc_test', [], workingDirectory: dir.path);
+      expect(systemc.exitCode, 0,
+          reason: '${systemc.stdout}\n${systemc.stderr}');
+      final returned = await File('${dir.path}/systemc.txt').readAsString();
+      var lowered = false;
+      Simulator.registerAction(Simulator.time + 1, () {
+        dut.input('clk').put(0);
+        lowered = true;
+      });
+      while (!lowered) {
+        await Simulator.tick();
+      }
+      dut.sram.restorePortableExecutionImage(returned);
+      expect(dut.sram.portableExecutionImage().toLowerCase(),
+          returned.toLowerCase());
+      expect(futureEventRan, isFalse);
+      while (!futureEventRan) {
+        await Simulator.tick();
+      }
+    } finally {
+      await dir.delete(recursive: true);
+    }
+  });
+
+  test('portable Verilog state preserves scalar and wide values', () async {
+    final dir = await Directory.systemTemp.createTemp('sram_wide_state_');
+    try {
+      for (final (addressWidth, dataWidth) in [(1, 1), (72, 72)]) {
+        final sram = InferredSram<Logic>(
+            Logic(),
+            Logic(),
+            [DataPortInterface<Logic>(dataWidth, addressWidth)],
+            [DataPortInterface<Logic>(dataWidth, addressWidth)],
+            entryCount: 1);
+        final value = LogicValue.ofString(
+            dataWidth == 1 ? 'x' : '10${'x' * (dataWidth - 2)}');
+        sram.poke(0, value);
+        final expected = sram.portableSnapshot();
+        await File('${dir.path}/sram.sv')
+            .writeAsString(generateModelSystemVerilog(sram, 'Sram')!);
+        await File('${dir.path}/input.txt').writeAsString(expected);
+        await File('${dir.path}/test.sv').writeAsString('''
+module test;
+  reg clk=0, reset=0, we=0, re=0;
+  reg [${addressWidth - 1}:0] wa=0, ra=0;
+  reg [${dataWidth - 1}:0] wd=0;
+  wire [${dataWidth - 1}:0] out;
+  Sram dut(.clk(clk), .reset(reset), .wr_en_0(we), .wr_addr_0(wa),
+      .wr_data_0(wd), .rd_en_0(re), .rd_addr_0(ra), .rd_data_0(out));
+  initial begin
+    #1; dut.load_state("input.txt"); dut.save_state("output.txt"); \$finish;
+  end
+endmodule
+''');
+        final compile = await Process.run(
+            'iverilog', ['-g2012', '-o', 'test', 'sram.sv', 'test.sv'],
+            workingDirectory: dir.path);
+        expect(compile.exitCode, 0,
+            reason: '$addressWidth/$dataWidth ${compile.stderr}');
+        final run =
+            await Process.run('vvp', ['test'], workingDirectory: dir.path);
+        expect(run.exitCode, 0,
+            reason: '$addressWidth/$dataWidth ${run.stdout} ${run.stderr}');
+        expect(await File('${dir.path}/output.txt').readAsString(), expected);
+      }
     } finally {
       await dir.delete(recursive: true);
     }
@@ -440,7 +1011,7 @@ int sc_main(int, char**) {
         await Directory.systemTemp.createTemp('inferred_sram_boundary_');
     try {
       final description =
-          InferredSramDescription(addressWidth: 2, dataWidth: 8, entryCount: 3);
+          InferredSramDescription(addrWidth: 2, dataWidth: 8, entryCount: 3);
       for (final policy in SystemCUnknownOutputPolicy.values) {
         await File('${dir.path}/model.h').writeAsString(
             description.generateSystemC(
@@ -524,7 +1095,7 @@ int sc_main(int, char**) {
         (70, 80, 3)
       ]) {
         final description = InferredSramDescription(
-            addressWidth: addressWidth,
+            addrWidth: addressWidth,
             dataWidth: dataWidth,
             entryCount: entryCount);
         for (final portType in SystemCModelPortType.values) {
@@ -656,6 +1227,7 @@ int sc_main(int, char**) {
     await Simulator.run();
     expect(vectors.length, 240);
     SimCompare.checkIverilogVector(dut, vectors);
+    await _checkBehavioralVerilog(dut.sram, vectors);
     await _checkSystemC(vectors, portType: SystemCModelPortType.fourState);
     await _checkSystemC(vectors.take(60).toList(),
         portType: SystemCModelPortType.twoState);

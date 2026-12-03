@@ -37,11 +37,11 @@ class _Harness extends Module {
   }) {
     final lookups = [
       for (var i = 0; i < 2; i++)
-        CacheLookupPort<Logic>(addressWidth: 8, dataSchema: Logic(width: 8))
+        CacheLookupPort<Logic>(addrWidth: 8, dataSchema: Logic(width: 8))
     ];
     final fills = [
       for (var i = 0; i < 2; i++)
-        CacheFillPort<Logic>(addressWidth: 8, dataSchema: Logic(width: 8))
+        CacheFillPort<Logic>(addrWidth: 8, dataSchema: Logic(width: 8))
     ];
     for (var i = 0; i < 2; i++) {
       lookups[i].valid <= addInput('lv$i', Logic());
@@ -54,8 +54,8 @@ class _Harness extends Module {
     MultiPortCache<Logic>(
       clk: addInput('clk', Logic()),
       reset: addInput('reset', Logic()),
-      lookups: lookups,
-      fills: fills,
+      lookupPorts: lookups,
+      fillPorts: fills,
       setCount: sets,
       waysPerSet: ways,
       maxFillsPerSet: maxFillsPerSet,
@@ -83,8 +83,8 @@ class _TypedHarness<T extends Logic> extends Module {
   late final MultiPortCache<T> cache;
 
   _TypedHarness(T schema, CacheDataStorage storage) {
-    lookup = CacheLookupPort<T>(addressWidth: 8, dataSchema: schema);
-    fill = CacheFillPort<T>(addressWidth: 8, dataSchema: schema);
+    lookup = CacheLookupPort<T>(addrWidth: 8, dataSchema: schema);
+    fill = CacheFillPort<T>(addrWidth: 8, dataSchema: schema);
     lookup.valid <= addInput('lv', Logic());
     lookup.address <= addInput('la', Logic(width: 8), width: 8);
     fill.valid <= addInput('fv', Logic());
@@ -94,8 +94,8 @@ class _TypedHarness<T extends Logic> extends Module {
     cache = MultiPortCache<T>(
       clk: addInput('clk', Logic()),
       reset: addInput('reset', Logic()),
-      lookups: [lookup],
-      fills: [fill],
+      lookupPorts: [lookup],
+      fillPorts: [fill],
       setCount: 1,
       waysPerSet: 1,
       dataStorage: storage,
@@ -178,6 +178,56 @@ void main() {
     await SimCompare.checkFunctionalVector(dut, vectors);
     SimCompare.checkIverilogVector(dut, vectors);
   });
+
+  for (final storage in CacheDataStorage.values) {
+    test('$storage normalizes simultaneous fills in a single set', () async {
+      final dut = _Harness(
+        dataStorage: storage,
+        evictionConcurrency: CacheEvictionConcurrency.parallel,
+        readDuringFill: CacheReadDuringFill.oldData,
+        sets: 1,
+        ways: 2,
+        maxFillsPerSet: 2,
+      );
+      final vectors = [
+        Vector({
+          'clk': 0,
+          'reset': 1,
+          'lv0': 1,
+          'la0': 0,
+          'lv1': 1,
+          'la1': 1,
+          'fv0': 0,
+          'fa0': 0,
+          'fd0': LogicValue.ofString('10zz0011'),
+          'er0': 0,
+          'fv1': 0,
+          'fa1': 1,
+          'fd1': LogicValue.ofString('zz1100zz'),
+          'er1': 0,
+        }, {}),
+        Vector({'clk': 1}, {}),
+        Vector(
+            {'clk': 0, 'reset': 0, 'fv0': 1, 'fv1': 1}, {'fr0': 1, 'fr1': 1}),
+        Vector({'clk': 1}, {}),
+        Vector({
+          'clk': 0,
+          'fv0': 0,
+          'fv1': 0
+        }, {
+          'lh0': 1,
+          'ld0': LogicValue.ofString('10xx0011'),
+          'lh1': 1,
+          'ld1': LogicValue.ofString('xx1100xx'),
+        }),
+      ];
+      await dut.build();
+      await SimCompare.checkFunctionalVector(dut, vectors);
+      if (storage == CacheDataStorage.registerFile) {
+        SimCompare.checkIverilogVector(dut, vectors);
+      }
+    });
+  }
 
   for (final mode in CacheReadDuringFill.values) {
     test('$mode multi-fill same-block priority and retry', () async {
@@ -519,7 +569,7 @@ void main() {
       }) {
         builds++;
         return RegisterFile<Logic>(clk, reset, writePorts, readPorts,
-            numEntries: entryCount, name: name);
+            entryCount: entryCount, name: name);
       },
     );
     final dut = _Harness(
@@ -640,10 +690,10 @@ void main() {
       () => MultiPortCache<Logic>(
         clk: Logic(),
         reset: Logic(),
-        lookups: [
-          CacheLookupPort<Logic>(addressWidth: 8, dataSchema: Logic(width: 8))
+        lookupPorts: [
+          CacheLookupPort<Logic>(addrWidth: 8, dataSchema: Logic(width: 8))
         ],
-        fills: [CacheFillPort<Logic>(addressWidth: 8, dataSchema: _Payload())],
+        fillPorts: [CacheFillPort<Logic>(addrWidth: 8, dataSchema: _Payload())],
         setCount: 1,
         waysPerSet: 1,
       ),

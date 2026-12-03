@@ -16,18 +16,32 @@ whether `valid` and the payload must remain stable while stalled. The default
 `ReadyValidInterface<T>` contract is unconstrained to preserve existing
 constructor behavior.
 
-The specialized interfaces provide stronger presets:
+Choose the strongest contract that accurately describes the endpoints:
 
-- `ReadyAndValidInterface<T>` computes ready and valid independently.
-- `ReadyThenValidInterface<T>` permits valid to wait for ready.
-- `ValidThenReadyInterface<T>` permits ready to wait for valid.
-- `IrrevocableReadyValidInterface<T>` is valid-first and guarantees that valid
-  and payload remain stable until acceptance.
+| Interface | Producer behavior | Consumer behavior | Use when |
+| --- | --- | --- | --- |
+| `ReadyValidInterface<T>` | No static dependency restriction | No static dependency restriction | Integrating a legacy or externally defined channel |
+| `ReadyAndValidInterface<T>` | `valid` is independent of `ready` | `ready` is independent of `valid` | Both endpoints can decide independently |
+| `ReadyThenValidInterface<T>` | `valid` may wait for `ready` | `ready` is independent of `valid` | A request must be granted before it is offered |
+| `ValidThenReadyInterface<T>` | `valid` is independent of `ready` | `ready` may wait for `valid` | A consumer reacts only after an offer appears |
+| `IrrevocableReadyValidInterface<T>` | Valid-first; payload and valid remain stable while stalled | May apply backpressure | An offered result must be retained until acceptance |
 
 Contracts compare by value, survive interface cloning, support requirement
 checks with `satisfies`, and can reject a direct provider/consumer dependency
 cycle with `requireComposable` or the corresponding interface convenience
 methods.
+
+```dart
+final commands = ReadyAndValidInterface<Logic>(
+  Logic(name: 'command', width: 32),
+);
+final responses = IrrevocableReadyValidInterface<Logic>(
+  Logic(name: 'response', width: 32),
+);
+```
+
+These interfaces declare contracts; choosing a generic interface does not
+prove that a surrounding composition is free of combinational loops.
 
 A `ReadyThenValidInterface` can be adapted with `toDownstreamReadyAndValid(clk,
 reset)`, which inserts a two-entry FIFO and returns an independently asserted
@@ -53,6 +67,14 @@ Declared payload clones must preserve their runtime type and semantic format;
 interface cloning, typed bridge registration, and storage reject incompatible
 clones.
 
+Ready-only payload registration follows the same typed-port and packed-bridge
+rules. The ready-only, valid-only, and ready/valid conversion adapters validate
+their endpoint schemas and preserve typed boundaries. The valid-only ingress
+adapter still reports dropped items when its one-entry buffer is blocked.
+`ReadyValidAsyncFifo` also checks endpoint schemas; its generated definition
+and its backing `AsyncFifo` definition distinguish synchronizer depth and
+payload layout.
+
 ## Elastic Buffers
 
 `ReadyValidRegister<T>` is a one-entry registered stage. An occupied stage can
@@ -65,6 +87,12 @@ registered stages have `depth` cycles of empty-pipeline latency; setting
 `fallThrough: true` allows bypass when all stages are empty. The depth must be
 at least one.
 
+`ReadyValidSkidBuffer<T>` cuts the downstream-ready path, while
+`ReadyValidRegisterSlice<T>` cuts both timing directions and optionally
+supports a destructive flush. Their generated definitions distinguish payload
+layouts and optional control ports. `ValidOnlyDelay<T>` likewise validates and
+preserves payload schemas across its globally stallable delay.
+
 Buffers, pipelines, and queues check that their upstream and downstream payload
 shapes and declared semantic formats match; an explicit plain packed `Logic`
 payload remains usable as a bridge.
@@ -72,6 +100,33 @@ payload remains usable as a bridge.
 These components expose `capacity`, `occupancy`, `empty`, and `full`; their
 occupancy counts retained entries, not an offer passing through an empty
 fall-through stage. Their downstream interfaces provide an irrevocable offer.
+
+`ReadyValidLifo<T>` and `ReadyValidRamLifo<T>` also validate payload layouts
+across push and output ports. The RAM-backed stack checks its optional
+replacement payload against both endpoints; plain packed bridges remain valid.
+Their generated definitions distinguish the payload layouts and replacement
+port configuration.
+
+The ready/valid demux and broadcast and selective forks validate each
+source-to-destination payload connection. A packed input can bridge to
+independently declared output schemas. `ReadyValidJoin` validates each input
+against its corresponding joined output field and preserves those field types.
+Their generated definitions distinguish endpoint schemas and port layouts.
+
+`ReadyValidFramedResourceOwner` validates input and output payload schemas
+while allowing explicit packed bridges. Its generated definition distinguishes
+endpoint layouts and its optional control ports.
+
+`ReadyValidStorageQueue` and its resolved storage bindings validate input and
+output payload schemas. `ReadyValidQueueBank` checks each queue output against
+the tagged enqueue payload independently, allowing packed bridges.
+
+`ReadyValidCountedQueue` and `ReadyValidSynchronousPrefetchedCountedQueue`
+validate all potentially shared input lane schemas and each routed output
+lane. They retain typed lanes and allow explicit packed bridges.
+
+`ReadyValidThermometerPopFifo` retains typed payload schemas in its direct
+head window and validates its clones.
 
 For authors building a custom protocol shell around an action-driven core, see
 [protocol composition](protocol_composition.md).
@@ -157,6 +212,99 @@ final queue = ReadyValidQueue<Logic>(
   storage: ReadyValidQueueStorage.ring,
 );
 ```
+
+## Quiescing and recovery
+
+Ready/valid controls when a transfer is accepted. It does not cancel accepted
+work, restore state, or identify responses belonging to an earlier operation.
+Ordinary congestion needs backpressure, not recovery. Recovery is an additional
+control transaction for bringing several stateful components to a mutually
+consistent state before admitting more work.
+
+Typical uses include:
+
+- **Aborting a DMA or accelerator operation:** stop new commands, account for
+  outstanding memory transactions, and discard incomplete results.
+- **Recovering from a frame error:** discard partial data together with its
+  metadata and restore framing state before processing another frame.
+- **Rolling back speculation:** cancel younger operations and coordinate
+  changes to ordering, allocation, and rename state.
+- **Reconfiguring a pipeline or changing context:** reach a safe boundary before
+  changing configuration, invalidating state, or reusing identifiers.
+
+### Component responsibilities
+
+- [`ReadyValidQuiesceGate`](../../lib/src/flow_control/ready_valid/control/ready_valid_quiesce_gate.dart)
+  stops admissions while `quiesce` is high. Its `inFlight` count tracks accepted
+  downstream transfers minus the supplied `completionCount`; `drained` means
+  quiescing is requested and that count is zero. Completions must remain able
+  to retire while admissions are stopped.
+- [`RecoveryParticipantBoundary`](../../lib/src/flow_control/control/recovery_participant_boundary.dart)
+  packs typed `RecoveryBarrierParticipantStatus` values into ordered
+  `participantReady`, `participantDone`, and `participantFailed` masks. It is
+  combinational and protocol-neutral: it neither retains status nor performs
+  recovery. A participant's `ready` means it can begin recovery, not that it
+  accepts a ready/valid data transfer.
+- [`ReadyValidRecoveryBarrier`](../../lib/src/flow_control/ready_valid/control/ready_valid_recovery_barrier.dart)
+  coordinates a recovery request and acknowledged completion. Participants
+  implement the actual cancellation, invalidation, rewind, replay, or restore
+  operations; the barrier does not choose those policies. Request and
+  completion contexts must have compatible declared schemas; equal-width
+  packed bridges are allowed. The retained context preserves the request
+  schema.
+
+### Recovery lifecycle
+
+1. **Request and quiesce.** Offer an application-defined recovery context on
+   the barrier's `request` channel. The barrier latches it on acceptance.
+   `quiesce` asserts for a pending request and throughout the non-idle phases;
+   use it to stop new work without blocking completion or recovery traffic.
+2. **Reach a safe point.** Each participant asserts `participantReady` when it
+   can safely start its recovery action. A drain-before-reconfiguration
+   participant can use its quiesce gate's `drained` indication, provided that
+   the gate accounts for all relevant work.
+3. **Start recovery.** Once all participants are ready, the barrier pulses
+   `start` for one cycle. The latched `context` selects each participant's
+   application-specific action.
+4. **Collect results.** Participants may finish in different cycles. The
+   barrier accumulates done indications and records failure bits. Status must
+   belong to the current transaction; participants must not leave stale done
+   or failure indications from an earlier recovery.
+5. **Acknowledge and resume.** After all done indications have been observed,
+   the barrier offers the original context on its irrevocable `completion`
+   channel. Inspect `failedParticipants` when deciding how to handle the
+   result. Quiescing continues until completion is accepted; a subsequent
+   pending recovery request can keep it asserted.
+
+For example, before reconfiguring a DMA-fed compute pipeline, stop new DMA
+commands but allow responses and accepted compute work to drain. Once the DMA
+and compute participants are ready, start their configuration/state updates.
+Resume admissions only after their recovery actions and the barrier completion
+have been acknowledged.
+
+### Safety and policy boundaries
+
+- **Preserve irrevocable offers.** An offered item that is stalled on an
+  irrevocable channel cannot simply disappear when recovery starts.
+  `ReadyValidQuiesceGate` gates admission; it is not an output-retention buffer.
+  Keep irrevocable retention outside the gated boundary, or quiesce only at a
+  legal boundary where no such offer is outstanding.
+- **Account for all accepted work.** A gate's count covers only transfers
+  admitted through that gate. Queues elsewhere in the stack, outstanding memory
+  operations, and participant-local work need their own drain or cancellation
+  accounting. Keep the paths needed to finish recovery operational.
+- **Handle late responses and side effects.** Flushing a queue does not undo a
+  committed memory write or cancel an external transaction. Drain responses or
+  use an explicit generation/epoch policy to reject stale replies before
+  identifiers are reused.
+- **Define failure and timeout behavior.** A failure bit does not substitute
+  for `participantDone` or automatically release the barrier. There is no
+  built-in timeout, rollback, or escalation policy. Completion acknowledgement
+  is separate from a decision to resume normal processing after a failure.
+- **Coordinate reset and clock domains explicitly.** Resetting this control
+  logic does not reset external devices or erase their pending responses.
+  These recovery controls are not CDC primitives; cross-clock participants
+  require suitable status and command handshakes.
 
 ## Legacy ReadyValidFifo
 

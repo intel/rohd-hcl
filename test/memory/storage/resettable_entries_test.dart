@@ -24,7 +24,7 @@ class _ResetHarness extends Module with ResettableEntries {
     if (duplicateInput) {
       addInput('resetValue', resetValue as Logic, width: width);
     }
-    values = makeResetValues(resetValue, numEntries: count, entryWidth: width);
+    values = makeResetValues(resetValue, entryCount: count, entryWidth: width);
   }
 }
 
@@ -87,7 +87,7 @@ void main() {
       final reset = Logic();
       final rdPort = DataPortInterface(32, 8);
       final rf = RegisterFile<Logic>(clk, reset, [], [rdPort],
-          resetValue: resetValue, numEntries: numEntries);
+          resetValue: resetValue, entryCount: numEntries);
 
       await rf.build();
 

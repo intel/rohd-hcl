@@ -62,7 +62,7 @@ class RegisterFileConfigurator extends Configurator {
           numReadPortsKnobs.value,
           (index) =>
               DataPortInterface(dataWidthKnob.value, addrWidthKnob.value)),
-      numEntries: numEntriesKnob.value,
+      entryCount: numEntriesKnob.value,
       definitionName: 'RegisterFile');
 
   @override

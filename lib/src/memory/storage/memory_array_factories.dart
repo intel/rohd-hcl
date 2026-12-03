@@ -32,13 +32,13 @@ MemoryArrayFunctor<T> registerFileArray<T extends Logic>() =>
         required name,
       }) =>
           RegisterFile<T>(clk, reset, writePorts, readPorts,
-              numEntries: entryCount, name: name),
+              entryCount: entryCount, name: name),
     );
 
 /// Creates the behavioral equivalent of [registerFileArray].
-MemoryArrayFunctor<T> behavioralRegisterFileArray<T extends Logic>() =>
+MemoryArrayFunctor<T> registerFileModelArray<T extends Logic>() =>
     MemoryArrayFunctor<T>(
-      identity: 'behavioral',
+      identity: 'model',
       capabilities: const MemoryArrayCapabilities(
         readLatency: 0,
         readCollision: MemoryArrayReadCollision.combinational,
@@ -55,5 +55,10 @@ MemoryArrayFunctor<T> behavioralRegisterFileArray<T extends Logic>() =>
         required name,
       }) =>
           MemoryModel<T>.registerFile(clk, reset, writePorts, readPorts,
-              numEntries: entryCount, name: name),
+              entryCount: entryCount, name: name),
     );
+
+/// Former name of [registerFileModelArray].
+@Deprecated('Use registerFileModelArray instead.')
+MemoryArrayFunctor<T> behavioralRegisterFileArray<T extends Logic>() =>
+    registerFileModelArray<T>();

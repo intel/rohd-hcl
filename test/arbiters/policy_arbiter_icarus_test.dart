@@ -5,7 +5,7 @@
 // Cross-backend test for retained arbitration ownership.
 //
 // 2026 October 6
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 @TestOn('vm')
 library;

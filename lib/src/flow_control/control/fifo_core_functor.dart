@@ -5,12 +5,14 @@
 // Typed construction seam for the synchronous FIFO core.
 //
 // 2026 October 10
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/flow_control/control/hardware_core_functor.dart';
 import 'package:rohd_hcl/src/flow_control/storage/fifo.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
+import 'package:rohd_hcl/src/memory/contracts/memory_backing.dart';
+import 'package:rohd_hcl/src/memory/storage/register_file.dart';
 
 /// Action semantics and configured shape of a [FifoCoreFunctor].
 /// {@category Flow Control}
@@ -172,6 +174,9 @@ class FifoCoreFunctor<LogicType extends Logic> extends HardwareCoreFunctor<
   /// Generate the optional action-error output.
   final bool generateError;
 
+  /// Optional backing for FIFO payload storage.
+  final RegisterFileFunctor? storageImplementation;
+
   @override
   final FifoCoreCapabilities capabilities;
 
@@ -181,7 +186,12 @@ class FifoCoreFunctor<LogicType extends Logic> extends HardwareCoreFunctor<
     this.generateOccupancy = false,
     this.generateError = false,
     bool generateBypass = false,
-  }) : capabilities = FifoCoreCapabilities(
+    RegisterFileFunctor? storageImplementation,
+    MemoryConfiguration? memoryConfiguration,
+  })  : storageImplementation = resolveRegisterFileImplementation(
+            memoryConfiguration: memoryConfiguration,
+            implementation: storageImplementation),
+        capabilities = FifoCoreCapabilities(
           depth: depth,
           supportsEmptyBypass: generateBypass,
           generatesOccupancy: generateOccupancy,
@@ -193,7 +203,9 @@ class FifoCoreFunctor<LogicType extends Logic> extends HardwareCoreFunctor<
   }
 
   @override
-  String get identity => 'fifo_core';
+  String get identity => storageImplementation == null
+      ? 'fifo_core'
+      : 'fifo_core_${storageImplementation!.identity}';
 
   @override
   FifoCoreBinding<LogicType> construct(
@@ -226,6 +238,7 @@ class FifoCoreFunctor<LogicType extends Logic> extends HardwareCoreFunctor<
       generateError: generateError,
       generateOccupancy: generateOccupancy,
       generateBypass: capabilities.supportsEmptyBypass,
+      storageImplementation: storageImplementation,
       definitionName: 'FifoCore_${definitionIdentity}_'
           '${capabilities.configurationIdentity}_'
           'P${payloadIdentity}_W${request.payload.width}',

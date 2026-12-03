@@ -5,7 +5,7 @@
 // Implementation of a One's Complement Adder
 //
 // 2024 August 31
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 // Deprecated subtraction aliases remain for source compatibility.
 

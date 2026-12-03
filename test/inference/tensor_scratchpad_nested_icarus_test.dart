@@ -5,7 +5,7 @@
 // Tests for Tensor Scratchpad Nested Icarus.
 //
 // 2026 September 22
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 @TestOn('vm')
 library;
@@ -224,7 +224,7 @@ void main() {
 Future<void> _checkBehavioralSystemC(List<Vector> vectors) async {
   final harness = _PackedSystemCScratchpadHarness();
   await harness.build();
-  final hierarchy = generateBehavioralSystemCHierarchy(
+  final hierarchy = generateModelSystemCHierarchy(
     harness,
     select: (module) => module is InferredSram,
     unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset,

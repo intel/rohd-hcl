@@ -14,7 +14,6 @@ import 'dart:io';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/memory/csr/csr_container.dart';
 import 'package:test/test.dart';
 
 import '../../systemc_test_utils.dart';
@@ -164,7 +163,7 @@ void main() {
       await Simulator.tick();
       final hardware = tops.first.getBackdoorPortsByName('b', 'r').rdData!;
       expect(hardware.value.toBigInt(), expected);
-      expect(tops.last.softwareModel!.peek(0).toBigInt(), expected);
+      expect(tops.last.model!.peek(0).toBigInt(), expected);
       clock.inject(0);
       await Simulator.tick();
     }
@@ -238,7 +237,7 @@ void main() {
       }
       final rtl = tops.first;
       final software = tops.last;
-      final model = software.softwareModel!;
+      final model = software.model!;
       expect(model.addressOf('high', 'r2'), highBase + highOffset);
       expect(software.getBackdoorPortsByBigIntAddr(highBase, highOffset),
           same(software.getBackdoorPortsByName('high', 'r2')));
@@ -266,12 +265,21 @@ int sc_main(int, char**) {
                 : 'sc_biguint<$width>';
         systemc.writeln('  sc_signal<$twoStateType> t_${port.key};');
       }
+      for (final port in rtl.outputs.entries) {
+        verilog.writeln(
+            '  wire [${port.value.width - 1}:0] behavioral_${port.key};');
+      }
       verilog
         ..writeln('  ${rtl.definitionName} dut('
             '${[
           ...rtl.inputs.keys,
           ...rtl.outputs.keys
         ].map((name) => '.$name($name)').join(',')});')
+        ..writeln('  WideBehavioral model('
+            '${[
+          ...rtl.inputs.keys.map((name) => '.$name($name)'),
+          ...rtl.outputs.keys.map((name) => '.$name(behavioral_$name)'),
+        ].join(',')});')
         ..writeln('  initial begin');
       systemc
         ..writeln('  WideCsr dut("dut");')
@@ -311,9 +319,14 @@ int sc_main(int, char**) {
           expect(output.value.value, expected,
               reason: 'phase $phase ${output.key}');
           final bits = expected.toString(includeWidth: false);
-          verilog.writeln("    if (${output.key} !== ${expected.width}'b$bits)"
-              ' \$fatal(1,"phase $phase ${output.key}: got %b expected $bits", '
-              '${output.key});');
+          verilog
+            ..writeln("    if (${output.key} !== ${expected.width}'b$bits)"
+                ' \$fatal(1,"phase $phase ${output.key}:'
+                ' got %b expected $bits", ${output.key});')
+            ..writeln(
+                "    if (behavioral_${output.key} !== ${expected.width}'b$bits)"
+                ' \$fatal(1,"behavioral phase $phase ${output.key}:'
+                ' got %b expected $bits", behavioral_${output.key});');
           systemc.writeln(expected.width == 1
               ? '  if(s_${output.key}.read()!=sc_logic '
                   "('${bits.toUpperCase()}'))"
@@ -448,6 +461,8 @@ int sc_main(int, char**) {
       try {
         await File('${directory.path}/dut.sv')
             .writeAsString(rtl.dumpSystemVerilog());
+        await File('${directory.path}/behavioral.sv').writeAsString(
+            generateModelSystemVerilog(software, 'WideBehavioral')!);
         await File('${directory.path}/tb.sv').writeAsString(verilog.toString());
         await File('${directory.path}/model.h')
             .writeAsString(software.generateModelSystemC(className: 'WideCsr'));
@@ -465,7 +480,8 @@ int sc_main(int, char**) {
           '-o',
           '${directory.path}/sv',
           '${directory.path}/tb.sv',
-          '${directory.path}/dut.sv'
+          '${directory.path}/dut.sv',
+          '${directory.path}/behavioral.sv'
         ]);
         await _run('vvp', ['${directory.path}/sv']);
         if (!canRunSystemC()) {

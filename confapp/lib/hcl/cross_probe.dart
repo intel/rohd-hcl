@@ -6,7 +6,7 @@
 // and map symbols to locations in both the generated SV and ROHD Dart source.
 //
 // 2026 April 22
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'dart:math';
 

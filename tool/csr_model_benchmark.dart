@@ -52,7 +52,7 @@ Future<void> main(List<String> arguments) async {
     frontRead: read,
     frontWrite: write,
     implementationConfiguration: software
-        ? CsrImplementationConfiguration.software
+        ? CsrImplementationConfiguration.model
         : const CsrImplementationConfiguration(),
   );
   final constructionMicros = clock.elapsedMicroseconds;

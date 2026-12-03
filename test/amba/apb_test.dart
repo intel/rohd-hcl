@@ -115,8 +115,7 @@ class ApbCsrCompleterHwTest extends Test {
             reset: ~intf.resetN,
             frontWrite: csrWr,
             frontRead: csrRd,
-            implementationConfiguration:
-                CsrImplementationConfiguration.software)
+            implementationConfiguration: CsrImplementationConfiguration.model)
         : CsrBlock(
             config: blockConfig,
             clk: intf.clk,

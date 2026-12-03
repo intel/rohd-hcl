@@ -19,7 +19,58 @@ enum CsrExampleBoundary {
   top,
 }
 
-/// Configures a small CSR example with two read/write registers.
+/// Settings for one register in the CSR example.
+class CsrExampleRegisterKnob extends GroupOfKnobs {
+  /// The register name.
+  final StringConfigKnob nameKnob;
+
+  /// The register address relative to the block.
+  final IntConfigKnob addressKnob;
+
+  /// Optional register width; otherwise the frontdoor width is used.
+  final IntOptionalConfigKnob widthKnob = IntOptionalConfigKnob(value: null);
+
+  /// Frontdoor write access rule.
+  final ChoiceConfigKnob<CsrAccess> accessKnob =
+      ChoiceConfigKnob(CsrAccess.values, value: CsrAccess.readWrite);
+
+  /// Initial value on reset.
+  final IntConfigKnob resetValueKnob;
+
+  /// Whether frontdoor reads are enabled.
+  final ToggleConfigKnob frontdoorReadKnob = ToggleConfigKnob(value: true);
+
+  /// Whether frontdoor writes are enabled.
+  final ToggleConfigKnob frontdoorWriteKnob = ToggleConfigKnob(value: true);
+
+  /// Whether hardware can read the register.
+  final ToggleConfigKnob backdoorReadKnob = ToggleConfigKnob(value: true);
+
+  /// Whether hardware can write the register.
+  final ToggleConfigKnob backdoorWriteKnob = ToggleConfigKnob(value: false);
+
+  /// Creates the default register settings for [index].
+  CsrExampleRegisterKnob(int index)
+      : nameKnob = StringConfigKnob(value: 'reg$index'),
+        addressKnob = NonNegativeIntConfigKnob(value: index),
+        resetValueKnob = NonNegativeIntConfigKnob(value: index == 1 ? 1 : 0),
+        super({}, name: 'Register');
+
+  @override
+  Map<String, ConfigKnob<dynamic>> get subKnobs => {
+        'Name': nameKnob,
+        'Address': addressKnob,
+        'Width': widthKnob,
+        'Access': accessKnob,
+        'Reset Value': resetValueKnob,
+        'Frontdoor Read': frontdoorReadKnob,
+        'Frontdoor Write': frontdoorWriteKnob,
+        'Backdoor Read': backdoorReadKnob,
+        'Backdoor Write': backdoorWriteKnob,
+      };
+}
+
+/// Configures a CSR block or top with individually configurable registers.
 class CsrExampleConfigurator extends Configurator {
   /// Whether to generate the block or its enclosing top.
   final ChoiceConfigKnob<CsrExampleBoundary> boundaryKnob = ChoiceConfigKnob(
@@ -31,11 +82,19 @@ class CsrExampleConfigurator extends Configurator {
     },
   );
 
-  /// Width of both registers and the frontdoor data ports.
+  /// Width of the frontdoor data ports and default register width.
   final IntConfigKnob widthKnob = PositiveIntConfigKnob(value: 8);
 
   /// Whether registers use an asynchronous reset.
   final ToggleConfigKnob asyncResetKnob = ToggleConfigKnob(value: false);
+
+  /// Registers in the example block.
+  final ListOfKnobsKnob registersKnob = ListOfKnobsKnob(
+    count: 2,
+    minCount: 1,
+    name: 'Registers',
+    generateKnob: CsrExampleRegisterKnob.new,
+  );
 
   @override
   ComponentCategory get category => ComponentCategory.memory;
@@ -48,32 +107,24 @@ class CsrExampleConfigurator extends Configurator {
         'Boundary': boundaryKnob,
         'Register Width': widthKnob,
         'Asynchronous Reset': asyncResetKnob,
+        'Registers': registersKnob,
       };
 
   @override
   Module createModule() {
+    final registers = [
+      for (final knob in registersKnob.knobs)
+        _registerConfig(knob as CsrExampleRegisterKnob),
+    ];
     final block = CsrBlockConfig(
       name: 'control',
       baseAddr: 0,
-      registers: [
-        for (var i = 0; i < 2; i++)
-          CsrInstanceConfig(
-            arch: CsrConfig(
-              name: 'reg$i',
-              access: CsrAccess.readWrite,
-              fields: const [],
-              isBackdoorWritable: false,
-            ),
-            addr: i,
-            width: widthKnob.value,
-            resetValue: i,
-          ),
-      ],
+      registers: registers,
     );
     final clk = Logic(name: 'clk');
     final reset = Logic(name: 'reset');
-    final read = DataPortInterface(widthKnob.value, 1);
-    final write = DataPortInterface(widthKnob.value, 1);
+    final read = DataPortInterface(widthKnob.value, block.minAddrBits());
+    final write = DataPortInterface(widthKnob.value, block.minAddrBits());
     return switch (boundaryKnob.value) {
       CsrExampleBoundary.block => CsrBlock(
           config: block,
@@ -86,7 +137,7 @@ class CsrExampleConfigurator extends Configurator {
       CsrExampleBoundary.top => CsrTop(
           config: CsrTopConfig(
             name: 'example',
-            blockSize: 2,
+            blockSize: block.minBlockSize().toInt(),
             blocks: [block],
             asyncReset: asyncResetKnob.value,
           ),
@@ -97,5 +148,28 @@ class CsrExampleConfigurator extends Configurator {
           implementationConfiguration: const CsrImplementationConfiguration(),
         ),
     };
+  }
+
+  CsrInstanceConfig _registerConfig(CsrExampleRegisterKnob knob) {
+    final width = knob.widthKnob.value ?? widthKnob.value;
+    if (width < 1 || width > widthKnob.value) {
+      throw CsrValidationException(
+          'Register ${knob.nameKnob.value} width must be between 1 and '
+          'the frontdoor width ${widthKnob.value}.');
+    }
+    return CsrInstanceConfig(
+      arch: CsrConfig(
+        name: knob.nameKnob.value,
+        access: knob.accessKnob.value,
+        fields: const [],
+        isFrontdoorReadable: knob.frontdoorReadKnob.value,
+        isFrontdoorWritable: knob.frontdoorWriteKnob.value,
+        isBackdoorReadable: knob.backdoorReadKnob.value,
+        isBackdoorWritable: knob.backdoorWriteKnob.value,
+      ),
+      addr: knob.addressKnob.value,
+      width: width,
+      resetValue: knob.resetValueKnob.value,
+    );
   }
 }

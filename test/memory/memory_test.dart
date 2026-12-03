@@ -28,7 +28,7 @@ void main() {
     final memoriesToTestGenerators = {
       'rf': (Logic clk, Logic reset, List<DataPortInterface> wrPorts,
               List<DataPortInterface> rdPorts) =>
-          RegisterFile(clk, reset, wrPorts, rdPorts, numEntries: numEntries),
+          RegisterFile(clk, reset, wrPorts, rdPorts, entryCount: numEntries),
       for (var latency = 0; latency <= 2; latency++)
         'memory model (latency $latency)': (Logic clk,
                 Logic reset,

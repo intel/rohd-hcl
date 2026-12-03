@@ -1,4 +1,4 @@
-// Copyright (C) 2024-2025 Intel Corporation
+// Copyright (C) 2024-2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
 // csr_top.dart
@@ -9,7 +9,6 @@
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/memory/csr/csr_container.dart';
 
 String _incrementName(int increment, BigInt? wideIncrement) =>
     '${wideIncrement ?? increment}';
@@ -21,17 +20,30 @@ String _incrementName(int increment, BigInt? wideIncrement) =>
 /// MSBs of the incoming address and registers within the given block
 /// are addressable using the remaining LSBs of the incoming address.
 class CsrTop extends CsrContainer
-    with SystemVerilog
-    implements BehavioralModelProvider {
+    with
+        SystemVerilog
+    implements
+        ComponentModelProvider,
+        // Preserve compatibility with released model providers.
+        // ignore: deprecated_member_use_from_same_package
+        BehavioralModelProvider {
   /// Resolved construction policy. Existing callers default to RTL.
   late final CsrImplementationConfiguration implementationConfiguration;
 
-  /// Whole-top software state, or `null` for the RTL implementation.
-  CsrSoftwareModel? get softwareModel => _softwareModel;
-  CsrSoftwareModel? _softwareModel;
+  /// Whole-top model state, or `null` for the RTL implementation.
+  CsrModel? get model => _model;
+  CsrModel? _model;
+
+  /// Legacy name for [model].
+  @Deprecated('Use model instead.')
+  CsrModel? get softwareModel => _model;
 
   @override
-  CsrSoftwareModel? get behavioralModel => _softwareModel;
+  CsrModel? get componentModel => _model;
+
+  @override
+  @Deprecated('Use componentModel instead.')
+  CsrModel? get behavioralModel => componentModel;
 
   /// Exports the software implementation as a compact behavioral SystemC class.
   ///
@@ -44,7 +56,7 @@ class CsrTop extends CsrContainer
     required String className,
     SystemCModelOptions options = const SystemCModelOptions(),
   }) {
-    final model = _softwareModel;
+    final model = _model;
     if (model == null) {
       throw StateError('Behavioral SystemC export requires software CSRs.');
     }
@@ -149,8 +161,8 @@ class CsrTop extends CsrContainer
     this.implementationConfiguration =
         implementationConfiguration ?? CsrImplementationScope.current;
     if (this.implementationConfiguration.implementation ==
-        CsrImplementation.software) {
-      _buildSoftwareModel();
+        CsrImplementation.model) {
+      _buildModel();
       return;
     }
     if (this.implementationConfiguration.hardwareRegisters != null) {
@@ -209,7 +221,7 @@ class CsrTop extends CsrContainer
     _buildLogic();
   }
 
-  void _buildSoftwareModel() {
+  void _buildModel() {
     final selected = implementationConfiguration.hardwareRegisters;
     final remaining = selected == null ? <String>{} : Set<String>.of(selected);
     final hardware = <BigInt, CsrBackdoorInterface>{};
@@ -247,19 +259,19 @@ class CsrTop extends CsrContainer
     if (remaining.isNotEmpty) {
       throw ArgumentError('Unknown hardware CSR selection: $remaining.');
     }
-    _softwareModel = CsrSoftwareModel(
+    _model = CsrModel(
       description: CsrModelDescription.fromConfig(
         config,
         instanceName: name,
         frontRead: frontRead == null
             ? null
             : MemoryPortGeometry(
-                addressWidth: frontRead!.addrWidth,
+                addrWidth: frontRead!.addrWidth,
                 dataWidth: frontRead!.dataWidth),
         frontWrite: frontWrite == null
             ? null
             : MemoryPortGeometry(
-                addressWidth: frontWrite!.addrWidth,
+                addrWidth: frontWrite!.addrWidth,
                 dataWidth: frontWrite!.dataWidth),
         hardwareRegisters: selected,
         wideLogicalRegisterIncrement: logicalRegisterIncrement,
@@ -278,18 +290,16 @@ class CsrTop extends CsrContainer
   /// Classify without invoking an unsupported Verilog exporter: other
   /// backends query this property when instantiating their parent hierarchy.
   @override
-  DefinitionGenerationType get generatedDefinitionType => _softwareModel != null
+  DefinitionGenerationType get generatedDefinitionType => _model != null
       ? DefinitionGenerationType.custom
       : super.generatedDefinitionType;
 
+  /// A model top emits the CSR model's behavioral Verilog, so enclosing
+  /// designs simulate it; an RTL top uses its generated hardware.
   @override
   String? definitionVerilog(String definitionType) {
-    if (implementationConfiguration.implementation ==
-        CsrImplementation.software) {
-      throw UnsupportedError('Software CSRs require a behavioral simulation '
-          'backend; RTL export is not a software-model implementation.');
-    }
-    return null;
+    final model = _model;
+    return model == null ? null : modelVerilogDefinition(model, definitionType);
   }
 
   /// Accessor to the config of a particular register block

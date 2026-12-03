@@ -4,7 +4,7 @@ ROHD-HCL comes with a simple FIFO (First In, First Out). See the
 [Fifo API reference](https://intel.github.io/rohd-hcl/rohd_hcl/Fifo-class.html)
 for details.
 
-The underlying implementation uses a flop-based memory (see
+By default the implementation uses a flop-based memory (see
 [`RegisterFile`](https://intel.github.io/rohd-hcl/rohd_hcl/RegisterFile-class.html))
 to store data until it is ready to be popped, with independent read and write
 pointers.
@@ -13,6 +13,94 @@ When `writeEnable` is high, `writeData` is added to the FIFO.  When `readEnable`
 is high, `readData` is popped off the FIFO.
 
 The FIFO has a configurable `depth`.
+
+## Software-backed storage
+
+Set `memoryConfiguration: const MemoryConfiguration(backing:
+MemoryBacking.model)` on `Fifo` or `FifoCoreFunctor` to use software-backed
+payload storage in Dart simulation. The same policy is accepted by `AsyncFifo`.
+Alternatively, `storageImplementation: registerFileModelFunctor` remains
+available; do not specify both. With neither, the original flop backing is
+unchanged unless a flop or model `MemoryConfigurationScope` is active (see
+[scoped defaults](behavioral_models.md#explicit-selection-versus-scoped-defaults)).
+Initial values, including dynamic reset inputs, retain their FIFO semantics.
+This option is simulation-only; omit it for the default synthesizable
+implementation.
+
+When the built-in register-file model backs the payload, a synchronous FIFO
+also simulates its control in Dart by default. The model computes pointer
+updates, status, error, bypass and read-data selection in software; known
+pointers have integer caches and unknown values retain four-state handling.
+Pass `behavioralControl: false` to keep structural pointers and control around
+the model-backed payload. Other storage choices always use structural control,
+and `behavioralControl: true` with them is rejected. Snapshots can be exchanged
+between the two control implementations.
+
+```dart
+final fifo = Fifo<Logic>(clk, reset,
+    writeEnable: writeEnable,
+    writeData: writeData,
+    readEnable: readEnable,
+    depth: 8,
+    memoryConfiguration: const MemoryConfiguration(backing: MemoryBacking.model));
+```
+
+These FIFOs require combinational payload reads. A synchronous SRAM selected
+through `MemoryConfiguration` is rejected rather than silently changing FIFO
+timing. A compatible asynchronous-read external register file may be supplied
+through `storageImplementation`, subject to its reset and interface contract.
+
+For SystemC simulation, `generateModelSystemCHierarchy` can generate the
+FIFO's structural control while substituting its `MemoryModel` payload leaf.
+A two-state regression exercises reset, enqueue, dequeue, occupancy and bypass.
+That hierarchy path cannot translate behavioral control and rejects it instead
+of emitting undriven control, so construct such FIFOs with
+`behavioralControl: false`. To substitute a behavioral-control FIFO as a
+whole, select the `Fifo` itself: its SystemC model supports two-state ports,
+with `readData` qualified by `outputValid`. Normal Verilog generation emits the
+behavioral FIFO as its module definition when `behavioralControl` is true, and
+rejects unsupported configurations instead of emitting incomplete RTL.
+
+For a synchronous `Fifo` using the built-in `registerFileModelFunctor`,
+`snapshotExecution` and
+`restoreExecution` capture and restore the payload, pointers, full flag, and
+optional occupancy. Compatible FIFO instances can exchange these in-memory
+images; configuration, payload layout and reset semantics must match.
+For plain `Logic` payloads, `portableExecutionImage` and
+`restorePortableExecutionImage` additionally exchange a versioned text image
+between compatible Dart instances. The image includes the payload, control
+registers and clock phase; reset configuration must match and the receiving
+clock must be at the saved phase.
+
+For a built-in model-backed synchronous FIFO with no initial entries,
+`generateModelSystemVerilog(fifo, moduleName)` and
+`generateModelSystemC(fifo, className)` provide standalone simulation-only
+behavioral FIFOs. Verilog's `save_execution(path)` and `load_execution(path)`
+tasks and SystemC's `portable_execution_image()` and
+`restore_portable_execution_image(text)` methods exchange the same image with
+Dart. Payloads retain X and Z and absent words remain absent. SystemC uses
+four-state ports and requires a paused simulator with no pending current-time
+activity. Both models require known clock, reset and enable signals on active
+edges and known, in-range control state; they do not implement full four-state
+control behavior. Structured payloads and initial entries are unsupported by
+these standalone adapters. See the [asynchronous FIFO](async_fifo.md#usage)
+for its separate backend limitations.
+
+These operations require a
+settled simulator tick boundary. The caller must stop and drain activity and
+coordinate external inputs, clock edges, listeners, and scheduled simulator
+events, none of which are captured. Restore updates multiple signals and is
+not atomic to listeners. The `stateTransactions` endpoint advertises these quiescence and
+atomicity restrictions and rejects requests without `quiescent: true`.
+Flop-backed and other unsupported storage does not offer execution snapshots.
+These snapshots do not include wrapper control state.
+
+The text format begins with `RHCL_FIFO_EXEC_V1`, an opaque base64url-encoded
+configuration identity, the clock phase bits, and the number of stored words.
+It then contains one binary address and four-state payload per stored word,
+followed by the FIFO control registers in adapter order. Async FIFO images
+include both clock phases and all synchronizer registers. Images are validated
+completely before replacing state; signal updates are not atomic.
 
 ## Typed Payloads
 
@@ -32,6 +120,27 @@ leaf layouts, and codec identity.
 
 The [asynchronous FIFO](async_fifo.md#typed-payloads) also preserves typed
 payloads through its storage and read output.
+
+## Core functor and transports
+
+`Fifo` is the protocol-neutral synchronous core. Direct users drive
+`writeEnable`, `writeData`, and `readEnable` without attaching a transport
+interface.
+
+The [protocol composition guide](./protocol_composition.md) is authoritative
+for typed core construction, ready/valid mappings, storage and latency
+costs, and same-cycle replacement.
+
+`FifoCoreFunctor` provides a typed construction seam for wrappers and parent
+modules. Its binding exposes enqueue capability, output validity and data, and
+the slot-release event without exposing child-internal signals.
+
+Transport wrappers map protocol events onto those actions:
+
+- `ReadyValidFifo` maps accepted upstream/downstream transfers to enqueue and
+  dequeue while preserving its legacy full-cycle behavior. It is deprecated;
+  new designs should use `ReadyValidQueue` with an explicit queue policy and
+  storage implementation.
 
 ## Peeking
 
@@ -139,7 +248,7 @@ policy and ring storage; the queue allows full replacement and also offers
 fall-through and register storage options. See [Ready/Valid
 Hardware](ready_valid.md).
 
-Other protocols can use their own typed attachments at the same core action
+Other protocols use their own typed attachments at the same core action
 boundary. For example, a credited ingress may own admission accounting and map
 legal credit traffic to `enqueue`, while a ready/valid egress maps `dequeue` to
 its transfer handshake. Do not add a universal protocol interface, and do not

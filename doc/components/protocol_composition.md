@@ -17,6 +17,7 @@ available from `package:rohd_hcl/rohd_hcl.dart`.
 | Direct actions | The parent owns scheduling and legal state transitions | Drive actions only when the core can accept them and retain results if necessary |
 | Valid-only | A fixed-latency pipeline can always consume its valid results | Align operands, propagate bubbles, and provide any required external buffering |
 | Ready/valid | A producer must wait for consumer capacity | Select compatible dependency/stability contracts and honor stalled offers |
+| Credit | The sender consumes capacity provisioned before a transfer | Track capacity ownership, return credits, and coordinate reset and reprovisioning |
 
 The payload's algorithm stays in the domain core. An ingress attachment
 translates acceptance into core actions; an egress attachment translates core
@@ -29,7 +30,8 @@ registered clones belong to the child and do not replace the caller's
 connection points. Capabilities describe a particular implementation, not a
 universal protocol or a proof that the composition is loop-free.
 
-See [ready/valid](ready_valid.md), [divider wrappers](divider.md#choosing-a-control-interface),
+See [ready/valid](ready_valid.md), [credit transport](credit.md),
+[divider wrappers](divider.md#choosing-a-control-interface),
 [valid-only multiplication](multiplier.md#valid-only-carry-save-multiplier),
 and [serialization](serialization.md) for concrete contracts.
 
@@ -97,6 +99,24 @@ downstream.data  = payload
 transfer         = offerValid & downstream.ready
 ```
 
+Some cores qualify an action themselves: they take it only while the matching
+condition is high and ignore it otherwise. For such a core, construct the
+ingress policy with `coreGatesAccept: true` or the egress policy with
+`coreGatesTransfer: true`. The action is then the boundary signal alone:
+
+```text
+accept   = upstream.valid       // coreGatesAccept
+transfer = downstream.ready     // coreGatesTransfer
+```
+
+These give the same transfers as the gated forms. Use `coreGatesAccept` for a
+core whose condition depends on the offer, as an arbiter's grant does. The two
+forms otherwise differ only in simulation while the core's state is unknown,
+for example before reset: a core stage that computes `~occupied | transfer`
+sees a known `ready` directly, where `offerValid & ready` would be unknown.
+This is three-valued logic and is the same in ROHD and in a SystemVerilog
+simulation of the generated design.
+
 The caller supplies the action signals and connects the binding outputs.
 Attachments validate payload widths and declared structured or enum shapes.
 Their `DirectionalAttachmentCapabilities` describe properties such as external
@@ -106,6 +126,203 @@ storage or prove that a surrounding design is free of combinational loops.
 
 `SynchronousActionAttachmentPolicy` is available for direct synchronous actions
 and validates that an action is one bit.
+
+`CreditIngressAttachmentPolicy<T>` maps a credited sender, which cannot be
+backpressured in its send cycle, onto the same admission action. It requires
+the upstream `CreditContract` to provision exactly the advertised `capacity`:
+
+```text
+accept                = upstream.valid & canAccept
+payload               = upstream.data
+overflow              = upstream.valid & ~canAccept
+upstream.creditReturn = slotReleased
+```
+
+`CreditEgressAttachmentPolicy<T>` constructs a `CreditCounter` for the
+downstream contract and emits a retained offer only when a credit is
+available:
+
+```text
+emit             = offerValid & creditAvailable
+downstream.valid = emit
+downstream.data  = payload
+```
+
+## Memory Cores and Their Shells
+
+A memory core is a `Module` with the plain component name. Its parent owns
+one-bit actions and reads the core's conditions and held offers; the core
+takes an action only while the matching condition is high. A shell is named
+for its protocol and attaches each of its boundaries to one action with a
+directional attachment policy.
+
+| Core | Actions | Conditions and offers | Ready/valid shell |
+| --- | --- | --- | --- |
+| `MemoryIndexAllocator`, `FreeIndexQueue` | `allocate`, `release` with `releaseIndex` | `canAllocate` with `allocatedIndex`, `canRelease` | `ReadyValidMemoryIndexAllocator`, `ReadyValidFreeIndexQueue` |
+| `MemoryPortArbiter` | `readOffers` with addresses, `writeOffers` with requests, `consumeResponses` | `readAccepted`, `writeAccepted`, `responseAvailable` with `responseData` | `ReadyValidMemoryPortArbiter` |
+| `SramScanAssociativeMemory` | `update`, `lookup`, `consumeResponse` | `canUpdate`, `canLookup`, `responseValid` with `response` | `ReadyValidSramScanAssociativeMemory` |
+| `AssociativeInvalidator` | `load`, `advance`, `consumeCompletion` | `canLoad`, `updateValid` with `updateIndex`, `completionValid` | `ReadyValidAssociativeInvalidator` |
+| `KvCacheBlockTable` | `install`, `lookup`, `invalidate`, `consumeResult`, `consumeInvalidationCompletion` | `canInstall`, `canLookup`, `canInvalidate`, `resultValid` with `result`, `invalidationCompletionValid` | `ReadyValidKvCacheBlockTable` |
+
+These cores qualify their own actions, so their shells attach with
+`coreGatesAccept` and `coreGatesTransfer`. The arbiter requires it: a grant
+depends on the offer it answers.
+
+A shell for another protocol attaches the same actions with that protocol's
+policies. A protocol whose sender cannot be refused also needs each ingress to
+state its capacity and to report when a slot is released; these cores do not
+report that yet. The invalidator's update stream is a connection to an
+associative memory's update port rather than an external boundary, so it is
+attached directly or with ready/valid.
+
+### Scheduled and Retained Results
+
+A consumer that can stall needs each result held until it takes it; a
+scheduled consumer does not. A core therefore takes the action that consumes a
+result as a `StaticOrRuntimeParameter` (see
+[static or runtime controls](../static_or_runtime_parameters.md)) and generates
+only the logic that its consumer needs:
+
+| Control | Consumer | What the core generates |
+| --- | --- | --- |
+| Omitted, or fixed true | Scheduled: takes every result in the cycle it is presented | No input and no retention; the result is presented for one cycle |
+| Runtime action | May stall, as a ready/valid consumer can | The input, and the logic that holds the result until the action |
+
+A control fixed false is rejected, because the result would never be taken.
+
+The attachment supplies the control.
+`ReadyValidEgressAttachmentPolicy.transferControl` returns the runtime action
+that `attach` drives, and `SynchronousActionAttachmentPolicy.transferControl`
+returns the fixed form. A shell asks its policy for the control and passes it
+to the core it builds:
+
+```dart
+final consume = Logic(name: 'consume_response');
+final egress = ReadyValidEgressAttachmentPolicy<AssociativeLookupResponse>(
+    coreGatesTransfer: true);
+final core = SramScanAssociativeMemory(
+  // ...
+  consumeResponse: egress.transferControl(consume, name: 'consumeResponse'),
+);
+egress.attach(
+  downstream: lookupResponse,
+  offerValid: core.responseValid,
+  payload: core.response,
+  transfer: consume,
+);
+```
+
+A parent that schedules its own accesses constructs the core without the
+control.
+
+| Core | Control | Generated only for a runtime control |
+| --- | --- | --- |
+| `MemoryPortArbiter` | Each client's entry in `consumeResponses` | That client's response buffer, its reservation counter and its reservation term in read arbitration |
+| `SramScanAssociativeMemory` | `consumeResponse` | The response register and the admission term that waits for it |
+| `AssociativeInvalidator` | `advance`, `consumeCompletion` | The input that paces the updates or holds the completion |
+| `KvCacheBlockTable` | `consumeResult`, `consumeInvalidationCompletion` | Whatever its scan memory and invalidator generate; the choice passes to them |
+
+A scheduled form behaves as the retained form does when its action is always
+asserted, with one exception: a scheduled arbiter client receives the memory's
+response `readLatency` cycles after its read is accepted, one cycle sooner
+than a retained client, and only `maximumOutstandingReads` bounds its reads. A
+retained core keeps its definition name and a scheduled one adds a suffix.
+
+The allocators have no such control. `allocate` is a demand for an index, not
+backpressure on a result, so it is always a runtime action.
+
+A new core resolves its control with `resolveTransferControl`, and can use
+`transferIsRetained` and `scheduledTransferSuffix` for its fields and
+definition name.
+
+## Transport Cores and Their Shells
+
+Each core below is a `Module` whose parent owns one-bit actions. A core takes
+an action only while the matching condition is high and ignores it otherwise,
+so a shell can drive `action = valid & condition` without qualifying it again.
+Conditions that account for a same-cycle action, such as a dequeue funding an
+enqueue into a full queue, are documented on each core.
+
+| Core | Actions | Conditions and offers | Ready/valid shell |
+| --- | --- | --- | --- |
+| `CountedQueue<T>` | `enqueue` a counted lane bundle, `dequeue` a requested lane count | `canEnqueue`, `headValid` with `head` | `ReadyValidCountedQueue` |
+| `StorageQueue<T>` | `enqueue`, `dequeue`, optional `flush` | `canEnqueue`, `headValid` with `head` | `ReadyValidStorageQueue` |
+| `QueueBank<T>` | `enqueue` to the queue named by `enqueueQueue`, one `dequeue` bit per queue | `canEnqueue`, `enqueueQueueValid`, one `headValid` bit and `head` per queue | `ReadyValidQueueBank` |
+| `RamLifo<T>` | `push`, `pop`, optional `replaceTop` | `canPush`, `topValid` with `topData`, `canReplaceTop` | `ReadyValidRamLifo` |
+| `FramedResourceOwner<T>` | `transfer` a beat, `allocate`, `takeRelease`, optional `cancel` and `completion` | `canTransfer`, `transferValid`, `canAllocate`, `releaseValid` with `releaseResource` | `ReadyValidFramedResourceOwner` |
+| `RecoveryBarrier<C>` | `request` with a context, `complete` | `canRequest`, `completionValid` with the retained context | `ReadyValidRecoveryBarrier` |
+| `TokenBucket` | `spend` with a `cost` | `canSpend` | `ReadyValidTokenBucket` |
+
+`Lifo` with `ReadyValidLifo`, `InFlightWindowCore` with
+`ReadyValidOutstandingWindow` and `ReadyValidQuiesceGate`, and the
+[memory cores](#memory-cores-and-their-shells) follow the same division.
+
+A shell keeps its interface contracts, its upstream-versus-downstream schema
+checks, and any status that depends on a raw `valid` or `ready`. It attaches
+every boundary with a policy:
+
+- A shell without storage between its boundaries attaches both to one
+  action. `ReadyValidTokenBucket` passes its payload straight through: its
+  egress, with `coreGatesTransfer: true`, yields the consumer's `ready`, and
+  its ingress accepts with `canAccept = ready & canSpend`, so one `spend` is
+  both the upstream acceptance and the downstream transfer.
+- A condition may combine the core's condition with another boundary's
+  signal. The replacement boundary of `ReadyValidRamLifo` accepts with
+  `canReplaceTop & ~downstream.ready & ~upstream.valid`, so it yields to a
+  push or a ready consumer.
+- A core that must see the raw offer is attached with `coreGatesAccept: true`.
+  `ReadyValidFramedResourceOwner` presents its upstream beat and its
+  allocation offer that way, because the core takes the allocation only
+  together with the first beat.
+- An egress whose core qualifies the dequeue itself, as the `StorageQueue`
+  and `QueueBank` output stages do, uses the egress policy with
+  `coreGatesTransfer: true`.
+- When a downstream payload may be a packed bridge of the stored schema, the
+  shell carries the core's offer into a clone of the downstream payload before
+  attaching it.
+
+Because a core has no protocol in it, the same core can serve another
+boundary. This credit shell uses the `StorageQueue` core that
+`ReadyValidStorageQueue` attaches to ready/valid:
+
+```dart
+final enqueue = Logic(name: 'enqueue');
+final dequeue = Logic(name: 'dequeue');
+final payload = upstream.data.cloneTyped(name: 'enqueue_data');
+final core = StorageQueue<Logic>(
+  clk: clk,
+  reset: reset,
+  enqueue: enqueue,
+  enqueueData: payload,
+  dequeue: dequeue,
+  storageDepth: depth,
+  outputBufferDepth: 0,
+);
+CreditIngressAttachmentPolicy<Logic>(capacity: core.capacity).attach(
+  upstream: upstream,
+  canAccept: core.canEnqueue,
+  slotReleased: dequeue,
+  accept: enqueue,
+  payload: payload,
+  overflow: addOutput('overflow'),
+  name: name,
+);
+CreditEgressAttachmentPolicy<Logic>(
+  contract: downstream.contract.resolve(context: name),
+).attach(
+  clk: clk,
+  reset: reset,
+  downstream: downstream,
+  offerValid: core.headValid,
+  payload: core.head,
+  emit: dequeue,
+  name: name,
+);
+```
+
+Here `upstream` and `downstream` are the shell's registered `CreditInterface`
+ports. Advertise only capacity the core admits unconditionally: a storage with
+implementation-owned response slots can refuse an enqueue before it is full.
 
 ## Example: Ready/Valid FIFO Shell
 
@@ -171,5 +388,6 @@ Check the surrounding handshake contracts for combinational cycles. The example
 does not enable empty bypass.
 
 The deprecated `ReadyValidFifo` uses this core-and-attachment pattern for
-compatibility. `ReadyValidQueue` is the preferred public queue; do not assume
-that every queue implementation uses this particular construction seam.
+compatibility, and `CreditFifo` builds on the same `FifoCoreFunctor`.
+`ReadyValidQueue` is the preferred public queue; do not assume that every
+queue implementation uses this particular construction seam.

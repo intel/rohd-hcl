@@ -66,7 +66,7 @@ not generate the family indexes.
 | [Dataflow](#dataflow) | [`dataflow.dart`](../lib/src/dataflow/dataflow.dart) | `ordering`, `reduction`, `selection`, `serialization` |
 | [Encodings](#encodings) | [`encodings.dart`](../lib/src/encodings/encodings.dart) | `gray`, `one_hot`, `priority`, `thermometer` |
 | [Error control](#error-control) | [`error_control.dart`](../lib/src/error_control/error_control.dart) | `protection` |
-| [Flow control](#flow-control) | [`flow_control.dart`](../lib/src/flow_control/flow_control.dart) | `arbitration`, `attachments`, `control`, `ready_valid`, `storage` |
+| [Flow control](#flow-control) | [`flow_control.dart`](../lib/src/flow_control/flow_control.dart) | `arbitration`, `attachments`, `control`, `credit`, `ready_valid`, `storage` |
 | [Inference](./components/inference.md) | [`inference.dart`](../lib/src/inference/inference.dart) | Flat source layout; catalog groups are described in the inference guide |
 | [Interfaces](#interfaces) | [`interfaces.dart`](../lib/src/interfaces/interfaces.dart) | `amba` (`amba4`, `amba5`, `endpoints`), `spi` (`endpoints`) |
 | [Memory](#memory) | [`memories.dart`](../lib/src/memory/memories.dart) | `associative`, `behavioral`, `cache`, `contracts`, `csr`, `replacement`, `sequential`, `state`, `storage` |
@@ -194,16 +194,21 @@ Leave custom tables disabled to retain the built-in timing heuristics.
 ### Flow control
 
 - **Arbitration:** [priority and round-robin arbiters](./components/arbiter.md).
-- **FIFO storage:** [synchronous FIFO](./components/fifo.md) and
-  [asynchronous FIFO](./components/async_fifo.md).
+- **FIFO storage:** [synchronous FIFO](./components/fifo.md),
+  [asynchronous FIFO](./components/async_fifo.md), and
+  [multi-channel shared-storage queue](./components/shared_storage_queue.md).
 - **Ready/valid:** [interfaces and handshaking](./components/ready_valid.md#interfaces-and-handshaking),
   [elastic buffers and pipelines](./components/ready_valid.md#elastic-buffers),
-  [queue](./components/ready_valid.md#readyvalidqueue), and
+  [queue](./components/ready_valid.md#readyvalidqueue),
+  [quiescing and recovery](./components/ready_valid.md#quiescing-and-recovery), and
   [legacy FIFO](./components/ready_valid.md#legacy-readyvalidfifo).
-- **Composition:** [protocol-neutral FIFO cores and directional attachments](./components/protocol_composition.md).
-- **Credit-related building blocks:** [up/down counters](./components/summation.md#counter)
-  support credit accounting, and the [LTI BFM](./components/amba/lti.md#validation)
-  models credit-based traffic.
+- **Composition:** [protocol-neutral cores](./components/protocol_composition.md#transport-cores-and-their-shells)
+  and [directional attachments](./components/protocol_composition.md#directional-attachments)
+  for ready/valid and credit boundaries.
+- **Credit transport:** [interfaces, capacity accounting, and adapters](./components/credit.md);
+  [up/down counters](./components/summation.md#counter) also support credit
+  accounting, and the [LTI BFM](./components/amba/lti.md#validation) models
+  credit-based traffic.
 
 ### Inference
 
@@ -220,15 +225,22 @@ Leave custom tables disabled to retain the built-in timing heuristics.
 ### Memory
 
 - **Storage:** [register files and masked ports](./components/memory.md),
+  [synchronous and banked memories](./components/memory.md#synchronous-memories),
+  [memory access composition](./components/memory.md#memory-access-composition),
+  [index allocation](./components/memory.md#index-allocation),
+  [sequential windows](./components/memory.md#sequential-windows),
   [array factories and inferred SRAM](./components/memory.md#shared-array-factories-and-sram),
   and [shift registers](./components/shift_register.md).
 - **Associative:** [parallel associative memory and legacy CAM](./components/associative_memory.md),
+  [scheduled scan and invalidation cores](./components/associative_memory.md#scheduled-scan-and-invalidation-cores),
   including [matching and selection](./components/associative_memory.md#matching-and-selection-without-storage)
   and [legacy CAM migration](./components/associative_memory.md#migrating-from-legacy-cam).
 - **Cache:** [cache organization and RTL components](./components/associative_memory.md#cache-organization-examples),
   [transaction contracts, scheduling, and adapters](./components/associative_memory.md#transactional-cache-composition-contracts),
-  and the [concurrent behavioral cache](./components/associative_memory.md#concurrent-behavioral-cache).
-  Cache-specific APIs are experimental.
+  the [concurrent behavioral cache](./components/associative_memory.md#concurrent-behavioral-cache),
+  and its [serialized timing](./components/associative_memory.md#serialized-timing),
+  which matches `SerializedCache` cycle for cycle. Cache-specific APIs are
+  experimental.
 - **Replacement:** [round-robin and tree pseudo-LRU policies](./components/associative_memory.md#replacement-policies).
 - **Control/status registers:** [CSR definitions, blocks, and tops](./components/csr.md),
   including the [whole-top software implementation](./components/csr.md#whole-top-software-implementation).
@@ -236,7 +248,8 @@ Leave custom tables disabled to retain the built-in timing heuristics.
 ### Models
 
 - **Memory and behavioral models:** [memory models](./components/memory.md#memory-models),
-  [behavioral model capability and SystemC](./components/behavioral_models.md), and
+  [behavioral model capability and SystemC](./components/behavioral_models.md),
+  [choosing a backing with `MemoryConfigurationScope`](./components/behavioral_models.md#explicit-selection-versus-scoped-defaults), and
   [associative software reference](./components/associative_memory.md#clock-stepped-software-reference).
 - **Bus functional models:** [AXI](./components/amba/axi.md#validation),
   [LTI](./components/amba/lti.md#validation), [APB](./components/amba/apb.md#apb-bfm),

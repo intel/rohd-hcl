@@ -52,7 +52,7 @@ class TensorMaskedSramBank extends Module {
     if (depth < 2 ||
         (depth & (depth - 1)) != 0 ||
         reads.data.addressWidth != depth.log2Ceil ||
-        writes.data.addressWidth != depth.log2Ceil ||
+        writes.data.addrWidth != depth.log2Ceil ||
         writes.data.dataWidth != responses.data.dataWidth ||
         reads.data.tagWidth != responses.data.tagWidth) {
       throw ArgumentError('Invalid SRAM bank geometry or payload widths.');

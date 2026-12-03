@@ -14,7 +14,8 @@ import 'dart:io';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd/src/utilities/simcompare.dart';
-import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/memory/associative/parallel_associative_memory.dart';
+import 'package:rohd_hcl/rohd_hcl.dart' hide ParallelAssociativeMemory;
 import 'package:test/test.dart';
 
 import '../../systemc_test_utils.dart';
@@ -34,8 +35,8 @@ class _Harness extends Module {
     ParallelAssociativeMemory(
       clk: addInput('clk', Logic()),
       reset: addInput('reset', Logic()),
-      updates: [update],
-      lookups: [lookup],
+      updatePorts: [update],
+      lookupPorts: [lookup],
       entryCount: 3,
       contract: AssociativeMemoryContract(
         lookupLatency: 0,
@@ -74,10 +75,10 @@ AssociativeMemoryRequest _config(AssociativeMatchSelection selection) =>
 String _bits(LogicValue value) => MemoryValueCodec.binary(value).toUpperCase();
 
 Future<void> _checkSystemC(
-  AssociativeSoftwareModel model,
+  AssociativeModel model,
   List<LogicValue> keys,
   List<LogicValue> queries,
-  List<AssociativeSoftwareResult> results,
+  List<AssociativeModelResult> results,
 ) async {
   final dir = await Directory.systemTemp.createTemp('associative_miter_');
   try {
@@ -153,7 +154,7 @@ void main() {
   for (final selection in AssociativeMatchSelection.values) {
     test('four-state associative keys match RTL and SystemC: $selection',
         timeout: const Timeout(Duration(minutes: 2)), () async {
-      final model = AssociativeSoftwareModel(_config(selection));
+      final model = AssociativeModel(_config(selection));
       final keys = ['0000', '1x10', '10z1'].map(LogicValue.ofString).toList();
       final queries = [
         '0000',
@@ -169,14 +170,13 @@ void main() {
         model.step(lookups: [
           null
         ], updates: [
-          AssociativeSoftwareUpdate(
-              index: index, key: key, valid: LogicValue.one)
+          AssociativeModelUpdate(index: index, key: key, valid: LogicValue.one)
         ]);
       }
       final results = [
         for (final query in queries)
           model.step(
-              lookups: [AssociativeSoftwareLookup(key: query)],
+              lookups: [AssociativeModelLookup(key: query)],
               updates: [null]).single!
       ];
       expect(results[1].hit, LogicValue.zero);

@@ -5,7 +5,7 @@
 // Tests for Inference Primitives Icarus.
 //
 // 2026 September 22
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 @TestOn('vm')
 library;
@@ -361,7 +361,7 @@ void main() {
       clk: Logic(),
       reset: Logic(),
       writes: ReadyValidInterface(TensorAccumulatingWriteRequest(
-        ByteMaskedWriteRequest(addressWidth: 2, dataWidth: 16),
+        ByteMaskedWriteRequest(addrWidth: 2, dataWidth: 16),
       )),
       reads: ReadyValidInterface(
         TensorScratchpadReadRequest(addressWidth: 2, tagWidth: 2),

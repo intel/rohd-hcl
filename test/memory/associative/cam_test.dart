@@ -5,7 +5,7 @@
 // CAM (Contents-Addressable Memory) tests.
 //
 // 2025 September 18
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'dart:async';
 

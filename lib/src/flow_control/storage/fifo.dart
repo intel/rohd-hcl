@@ -7,16 +7,131 @@
 // 2023 March 13
 // Author: Max Korbel <max.korbel@intel.com>
 
+import 'dart:async';
+
 import 'package:collection/collection.dart';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/src/flow_control/storage/fifo_execution_state.dart';
+import 'package:rohd_hcl/src/flow_control/storage/fifo_model_systemc.dart';
+import 'package:rohd_hcl/src/flow_control/storage/fifo_model_verilog.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
+import 'package:rohd_hcl/src/memory/state/stored_value.dart';
 import 'package:rohd_vf/rohd_vf.dart';
+
+export 'fifo_execution_state.dart' show FifoExecutionImage;
+
+String _fifoDefinitionName(int depth, int width,
+    RegisterFileFunctor? storageImplementation, bool behavioralControl) {
+  final suffix = storageImplementation == null
+      ? ''
+      : '_S${storageImplementation.identity}';
+  return 'Fifo_D${depth}_W$width$suffix'
+      '${behavioralControl ? '_BehavioralControl' : ''}';
+}
+
+/// Whether the resolved FIFO payload storage is the built-in register-file
+/// model.
+bool _usesBuiltInModel(MemoryConfiguration? configuration,
+        RegisterFileFunctor? implementation) =>
+    identical(
+        resolveRegisterFileImplementation(
+            memoryConfiguration: configuration, implementation: implementation),
+        registerFileModelFunctor);
 
 /// A module [Fifo] implementing a simple FIFO (First In, First Out) buffer.
 ///
 /// Supports a bypass if [Fifo] is empty and written & read at the same time.
-class Fifo<LogicType extends Logic> extends Module {
+class Fifo<LogicType extends Logic> extends Module
+    with SystemVerilog
+    implements
+        StateTransactionProvider<FifoExecutionImage>,
+        ComponentModelVerilogProvider,
+        ComponentModelProvider {
+  MemoryModel? _payloadModel;
+  late final FifoExecutionState _executionState;
+
+  @override
+  DefinitionGenerationType get generatedDefinitionType => behavioralControl
+      ? DefinitionGenerationType.custom
+      : DefinitionGenerationType.standard;
+
+  @override
+  String? definitionVerilog(String definitionType) {
+    if (!behavioralControl) {
+      return null;
+    }
+    final model = componentModelVerilog;
+    if (model == null) {
+      throw UnsupportedError('Behavioral FIFO Verilog requires a plain Logic '
+          'payload and no initial entries.');
+    }
+    return modelVerilogDefinition(model, definitionType);
+  }
+
+  @override
+  ComponentModel? get componentModel {
+    if (_payloadModel == null ||
+        _writeData.runtimeType != Logic ||
+        _initialValues.isNotEmpty) {
+      return null;
+    }
+    return FifoModelSystemC(
+      identity: _executionState.portableIdentity,
+      depth: depth,
+      dataWidth: dataWidth,
+      addrWidth: _addrWidth,
+      generateBypass: generateBypass,
+      generateOccupancy: generateOccupancy,
+      generateError: generateError,
+    );
+  }
+
+  @override
+  ComponentModelVerilog? get componentModelVerilog {
+    if (_payloadModel == null ||
+        _writeData.runtimeType != Logic ||
+        _initialValues.isNotEmpty) {
+      return null;
+    }
+    return FifoModelVerilog(
+      identity: _executionState.portableIdentity,
+      depth: depth,
+      dataWidth: dataWidth,
+      addrWidth: _addrWidth,
+      generateBypass: generateBypass,
+      generateOccupancy: generateOccupancy,
+      generateError: generateError,
+    );
+  }
+
+  /// Execution-state transactions require the built-in model backing.
+  @override
+  StateTransactionEndpoint<FifoExecutionImage> get stateTransactions =>
+      _executionState.transactions;
+
+  /// Captures payload and FIFO control registers at a settled tick boundary.
+  ///
+  /// The caller must stop and drain activity first. External signals and
+  /// scheduled simulator events are not included.
+  FifoExecutionImage snapshotExecution() => _executionState.snapshot();
+
+  /// Restores a compatible FIFO image at a settled tick boundary.
+  ///
+  /// Restore is not atomic to signal listeners. External signals and scheduled
+  /// events must be coordinated by the caller.
+  void restoreExecution(FifoExecutionImage image) =>
+      _executionState.restore(image);
+
+  /// Encodes the complete model-backed FIFO state as a versioned text image.
+  ///
+  /// A plain [Logic] payload and a settled, known clock are required.
+  String portableExecutionImage() => _executionState.portableExecutionImage();
+
+  /// Restores a compatible text image with the same external clock phase.
+  void restorePortableExecutionImage(String text) =>
+      _executionState.restorePortableExecutionImage(text);
+
   /// High when an enqueue action can be performed in the current cycle.
   ///
   /// A simultaneous dequeue makes enqueue legal while full.
@@ -72,6 +187,14 @@ class Fifo<LogicType extends Logic> extends Module {
   /// and reading at the same time while [empty].
   final bool generateBypass;
 
+  /// Whether FIFO control is simulated in Dart instead of structural logic.
+  ///
+  /// Defaults to `true` when the built-in register-file model backs the
+  /// payload and `false` otherwise. Requires the built-in register-file
+  /// model. The resulting FIFO is simulation-only and its portable backends
+  /// have additional limitations.
+  final bool behavioralControl;
+
   /// Push signal.
   Logic get _writeEnable => input('writeEnable');
 
@@ -96,11 +219,20 @@ class Fifo<LogicType extends Logic> extends Module {
   /// The first initial values of the [Fifo], if any.
   late final List<Logic> _initialValues;
 
+  /// Optional backing for the FIFO payload. Null selects the original flops.
+  final RegisterFileFunctor? storageImplementation;
+
   /// Constructs a [Fifo] with [RegisterFile]-based storage.
   ///
   /// If [initialValues] is provided, the [Fifo] will contain those values after
   /// [reset]. The length of [initialValues] must fit in the [depth]. The values
   /// may be either [Logic]s or constants compatible with [LogicValue.of].
+  /// [storageImplementation] can select simulation-only software storage.
+  /// Alternatively, [memoryConfiguration] selects the backing using the
+  /// shared memory policy. It cannot be combined with [storageImplementation].
+  /// [behavioralControl] models the control in Dart as well as the payload.
+  /// It defaults to `true` with the built-in register-file model; pass
+  /// `false` to keep structural control around model-backed storage.
   Fifo(Logic clk, Logic reset,
       {required Logic writeEnable,
       required LogicType writeData,
@@ -109,16 +241,32 @@ class Fifo<LogicType extends Logic> extends Module {
       this.generateError = false,
       this.generateOccupancy = false,
       this.generateBypass = false,
+      bool? behavioralControl,
       super.name = 'fifo',
       super.reserveName,
       super.reserveDefinitionName,
       String? definitionName,
+      RegisterFileFunctor? storageImplementation,
+      MemoryConfiguration? memoryConfiguration,
       List<dynamic>? initialValues})
-      : dataWidth = writeData.width,
+      : storageImplementation = resolveRegisterFileImplementation(
+            memoryConfiguration: memoryConfiguration,
+            implementation: storageImplementation),
+        behavioralControl = behavioralControl ??
+            _usesBuiltInModel(memoryConfiguration, storageImplementation),
+        dataWidth = writeData.width,
         _addrWidth = widthFor(depth),
         super(
-            definitionName:
-                definitionName ?? 'Fifo_D${depth}_W${writeData.width}') {
+            definitionName: definitionName ??
+                _fifoDefinitionName(
+                    depth,
+                    writeData.width,
+                    resolveRegisterFileImplementation(
+                        memoryConfiguration: memoryConfiguration,
+                        implementation: storageImplementation),
+                    behavioralControl ??
+                        _usesBuiltInModel(
+                            memoryConfiguration, storageImplementation))) {
     if (depth <= 0) {
       throw RohdHclException('Depth must be at least 1.');
     }
@@ -180,21 +328,51 @@ class Fifo<LogicType extends Logic> extends Module {
     // set up the RF storage
     final wrPort = DataPortInterface<LogicType>.typed(_writeData, _addrWidth);
     final rdPort = DataPortInterface<LogicType>.typed(_writeData, _addrWidth);
-    RegisterFile<LogicType>(
-      _clk,
-      _reset,
-      [wrPort],
-      [rdPort],
-      numEntries: depth,
-      resetValue: List.generate(
-          depth,
-          (i) => i < _initialValues.length
-              ? _initialValues[i]
-              : Const(0, width: dataWidth)), // fill rest with 0s
-    );
+    final resetValues = List.generate(
+        depth,
+        (index) => index < _initialValues.length
+            ? _initialValues[index]
+            : Const(0, width: dataWidth));
+    if (storageImplementation == null) {
+      RegisterFile<LogicType>(
+        _clk,
+        _reset,
+        [wrPort],
+        [rdPort],
+        entryCount: depth,
+        resetValue: resetValues,
+      );
+    } else {
+      final binding = storageImplementation!(
+        clk: _clk,
+        reset: _reset,
+        writePorts: [wrPort],
+        readPorts: [rdPort],
+        entryCount: depth,
+        readUnderWrite: RegisterFileReadUnderWrite.readFirst,
+        resetValue: [
+          for (final value in resetValues)
+            if (value is Const) value.value else value
+        ],
+        name: 'fifo_memory',
+      );
+      if (identical(storageImplementation, registerFileModelFunctor) &&
+          binding.memory is MemoryModel) {
+        _payloadModel = binding.memory as MemoryModel;
+      }
+    }
+    if (behavioralControl && _payloadModel == null) {
+      throw ArgumentError(
+          'Behavioral FIFO control requires the built-in register-file model.');
+    }
 
     final wrPointer = Logic(name: 'wrPointer', width: _addrWidth);
     final rdPointer = Logic(name: 'rdPointer', width: _addrWidth);
+
+    if (behavioralControl) {
+      _buildBehavioralControl(wrPort, rdPort, wrPointer, rdPointer);
+      return;
+    }
 
     // empty calculation
     final matchedPointers = Logic(name: 'matchedPointers');
@@ -289,6 +467,273 @@ class Fifo<LogicType extends Logic> extends Module {
                   _writeEnable &
                   ~_readEnable)
     ]);
+
+    // Restore the sequential drivers, not their connected receiver signals.
+    _executionState = FifoExecutionState(
+      configuration: [
+        'synchronous',
+        depth,
+        payloadShapeIdentity(_writeData),
+        generateBypass,
+        generateOccupancy,
+        _initialValues.length,
+      ],
+      payloadShape: _writeData.cloneTyped(),
+      payload: _payloadModel,
+      registers: [
+        wrPointer.srcConnection!,
+        rdPointer.srcConnection!,
+        full.srcConnection!,
+        if (generateOccupancy) occupancy!.srcConnection!,
+      ],
+      clocks: [_clk],
+    );
+  }
+
+  void _buildBehavioralControl(DataPortInterface<LogicType> wrPort,
+      DataPortInterface<LogicType> rdPort, Logic wrPointer, Logic rdPointer) {
+    int? writeIndex;
+    int? readIndex;
+    final matchedPointers = Logic(name: 'matchedPointers');
+    void updateMatch() {
+      matchedPointers.put(writeIndex != null && readIndex != null
+          ? (writeIndex == readIndex ? LogicValue.one : LogicValue.zero)
+          : wrPointer.value.eq(rdPointer.value));
+    }
+
+    wrPointer.glitch.listen((event) {
+      writeIndex = event.newValue.isValid ? event.newValue.toInt() : null;
+      updateMatch();
+    });
+    rdPointer.glitch.listen((event) {
+      readIndex = event.newValue.isValid ? event.newValue.toInt() : null;
+      updateMatch();
+    });
+    Simulator.injectAction(updateMatch);
+
+    void drive(Logic target, List<Logic> inputs, LogicValue Function() value) {
+      void update() => target.put(value());
+      for (final input in inputs) {
+        input.glitch.listen((_) => update());
+      }
+      Simulator.injectAction(update);
+    }
+
+    drive(empty, [matchedPointers, full],
+        () => matchedPointers.value & ~full.value);
+    drive(canEnqueue, [full, _readEnable, empty],
+        () => ~full.value | (_readEnable.value & ~empty.value));
+    drive(
+        outputValid,
+        [empty, if (generateBypass) _writeEnable],
+        () =>
+            ~empty.value |
+            (generateBypass ? _writeEnable.value : LogicValue.zero));
+    drive(slotReleased, [_readEnable, empty],
+        () => _readEnable.value & ~empty.value);
+    if (generateError) {
+      drive(error!, [full, empty, _writeEnable, _readEnable], () {
+        final overflow = full.value & _writeEnable.value & ~_readEnable.value;
+        var underflow = empty.value & _readEnable.value;
+        if (generateBypass) {
+          underflow &= ~_writeEnable.value;
+        }
+        return underflow | overflow;
+      });
+    }
+    if (generateBypass) {
+      drive(
+          wrPort.en,
+          [empty, _readEnable, _writeEnable],
+          () =>
+              _writeEnable.value &
+              ~(empty.value & _readEnable.value & _writeEnable.value));
+      drive(
+          readData,
+          [empty, _writeEnable, _writeData, rdPort.data],
+          () => selectLogicValue(empty.value & _writeEnable.value,
+              _writeData.value, rdPort.data.value));
+    } else {
+      wrPort.en <= _writeEnable;
+      readData <= rdPort.data;
+    }
+    wrPort.addr <= wrPointer;
+    wrPort.data <= _writeData;
+    rdPort.en <= Const(1);
+    rdPort.addr <= rdPointer;
+
+    var pendingClock = false;
+    LogicValue? clockBefore;
+    _clk.glitch.listen((event) {
+      clockBefore ??= event.previousValue;
+      if (pendingClock) {
+        return;
+      }
+      pendingClock = true;
+      final derivedClock = Simulator.phase == SimulatorPhase.clkStable;
+      void update() {
+        final before = clockBefore!;
+        clockBefore = null;
+        pendingClock = false;
+        final after = _clk.value;
+        if (!before.isValid || !after.isValid) {
+          _payloadModel!.restoreRegisterFileStorage(MemoryStorageImage.wide({
+            for (var index = 0; index < depth; index++)
+              BigInt.from(index): LogicValue.filled(dataWidth, LogicValue.x),
+          }));
+          wrPointer.put(LogicValue.filled(_addrWidth, LogicValue.x));
+          rdPointer.put(LogicValue.filled(_addrWidth, LogicValue.x));
+          full.put(LogicValue.x);
+          occupancy?.put(LogicValue.filled(occupancy!.width, LogicValue.x));
+          return;
+        }
+        if (!LogicValue.isPosedge(before, after, ignoreInvalid: true)) {
+          return;
+        }
+        LogicValue sample(Logic signal) =>
+            derivedClock ? signal.value : signal.previousValue!;
+        final reset = sample(_reset);
+        final wr = sample(wrPointer);
+        final rd = sample(rdPointer);
+        final wasFull = sample(full);
+        final write = sample(_writeEnable);
+        final read = sample(_readEnable);
+        if (reset == LogicValue.one) {
+          wrPointer.put(_initialValues.length % depth);
+          rdPointer.put(0);
+          full.put(_initialValues.length == depth ? 1 : 0);
+          occupancy?.put(_initialValues.length);
+          return;
+        }
+        if (reset != LogicValue.zero) {
+          wrPointer.put(LogicValue.filled(_addrWidth, LogicValue.x));
+          rdPointer.put(LogicValue.filled(_addrWidth, LogicValue.x));
+          full.put(LogicValue.x);
+          occupancy?.put(LogicValue.filled(occupancy!.width, LogicValue.x));
+          return;
+        }
+
+        final wrIndex = wr == wrPointer.value
+            ? writeIndex
+            : wr.isValid
+                ? wr.toInt()
+                : null;
+        final rdIndex = rd == rdPointer.value
+            ? readIndex
+            : rd.isValid
+                ? rd.toInt()
+                : null;
+        if (wrIndex != null &&
+            rdIndex != null &&
+            wasFull.isValid &&
+            write.isValid &&
+            read.isValid) {
+          final writing = write == LogicValue.one;
+          final reading = read == LogicValue.one;
+          final isFull = wasFull == LogicValue.one;
+          final isEmpty = wrIndex == rdIndex && !isFull;
+          final bypass = generateBypass && isEmpty && writing && reading;
+          int incrementIndex(int index) =>
+              index == depth - 1 ? 0 : (index + 1) & ((1 << _addrWidth) - 1);
+          if (!bypass) {
+            if (writing) {
+              wrPointer.put(incrementIndex(wrIndex));
+            }
+            if (reading) {
+              rdPointer.put(incrementIndex(rdIndex));
+            }
+          }
+          full.put((isFull && writing == reading) ||
+                  (rdIndex == incrementIndex(wrIndex) && writing && !reading)
+              ? 1
+              : 0);
+          if (generateOccupancy) {
+            final old = sample(occupancy!);
+            if (old.isValid) {
+              final count = old.toInt();
+              final delta = writing == reading ? 0 : (writing ? 1 : -1);
+              occupancy!.put((count + delta) & ((1 << old.width) - 1));
+            } else if (writing != reading) {
+              occupancy!.put(LogicValue.filled(old.width, LogicValue.x));
+            }
+          }
+          return;
+        }
+
+        LogicValue increment(LogicValue pointer) {
+          if (pointer.isValid) {
+            final index = pointer.toInt();
+            return LogicValue.ofInt(
+                index == depth - 1 ? 0 : (index + 1) & ((1 << _addrWidth) - 1),
+                _addrWidth);
+          }
+          return selectLogicValue(
+              pointer.eq(LogicValue.ofInt(depth - 1, _addrWidth)),
+              LogicValue.ofInt(0, _addrWidth),
+              LogicValue.filled(_addrWidth, LogicValue.x));
+        }
+
+        final wasEmpty = wr.eq(rd) & ~wasFull;
+        final bypass =
+            generateBypass ? wasEmpty & read & write : LogicValue.zero;
+        LogicValue nextPointer(LogicValue pointer, LogicValue enable) =>
+            selectLogicValue(enable, increment(pointer), pointer);
+        if (bypass == LogicValue.zero) {
+          wrPointer.put(nextPointer(wr, write));
+          rdPointer.put(nextPointer(rd, read));
+        } else if (bypass != LogicValue.one) {
+          wrPointer.put(LogicValue.filled(_addrWidth, LogicValue.x));
+          rdPointer.put(LogicValue.filled(_addrWidth, LogicValue.x));
+        }
+        full.put((wasFull & write.eq(read)) |
+            (rd.eq(increment(wr)) & write & ~read));
+        if (generateOccupancy) {
+          final old = sample(occupancy!);
+          final controls = [write, read].concat();
+          final next = !controls.isValid
+              ? LogicValue.filled(old.width, LogicValue.x)
+              : controls == LogicValue.ofInt(2, 2)
+                  ? old + LogicValue.ofInt(1, old.width)
+                  : controls == LogicValue.ofInt(1, 2)
+                      ? old - LogicValue.ofInt(1, old.width)
+                      : old;
+          occupancy!.put(next);
+        }
+      }
+
+      if (derivedClock) {
+        Simulator.registerClkStableAction(update);
+      } else {
+        unawaited(Simulator.clkStable.first.then<void>((_) => update(),
+            onError: (Object error, StackTrace stackTrace) {
+          if (error is StateError) {
+            pendingClock = false;
+            clockBefore = null;
+            return;
+          }
+          Error.throwWithStackTrace(error, stackTrace);
+        }));
+      }
+    });
+    _executionState = FifoExecutionState(
+      configuration: [
+        'synchronous',
+        depth,
+        payloadShapeIdentity(_writeData),
+        generateBypass,
+        generateOccupancy,
+        _initialValues.length,
+      ],
+      payloadShape: _writeData.cloneTyped(),
+      payload: _payloadModel,
+      registers: [
+        wrPointer,
+        rdPointer,
+        full,
+        if (generateOccupancy) occupancy!,
+      ],
+      clocks: [_clk],
+    );
   }
 
   /// Increments [original] by 1, but wraps accounting for [depth].

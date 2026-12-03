@@ -1,14 +1,12 @@
 // Copyright (C) 2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
+// ignore_for_file: deprecated_member_use_from_same_package
 //
 // typed_storage_test.dart
 // Tests for typed storage modules.
 //
 // 2026 October 23
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
-
-// Exercise the legacy FIFO with typed payloads.
-// ignore_for_file: deprecated_member_use_from_same_package
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd/src/utilities/simcompare.dart';

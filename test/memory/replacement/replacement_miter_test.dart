@@ -19,9 +19,10 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
 import '../../systemc_test_utils.dart';
+import '../backend_miter_utils.dart';
 
 class _Harness extends Module {
-  _Harness(int count, BehavioralReplacementKind kind,
+  _Harness(int count, ReplacementPolicyModelKind kind,
       {required bool software}) {
     final width = max(1, (count - 1).bitLength);
     final hits = List.generate(2, (_) => ReplacementAccessInterface(count));
@@ -45,7 +46,7 @@ class _Harness extends Module {
         addInput('eligibleMask', Logic(width: count), width: count);
     final ReplacementPolicy policy;
     if (software) {
-      policy = BehavioralReplacementPolicy(
+      policy = ReplacementPolicyModel(
           clk: clk,
           reset: reset,
           validMask: valid,
@@ -55,7 +56,7 @@ class _Harness extends Module {
           allocations: allocations,
           entryCount: count,
           kind: kind);
-    } else if (kind == BehavioralReplacementKind.roundRobin) {
+    } else if (kind == ReplacementPolicyModelKind.roundRobin) {
       policy = RoundRobinReplacement(
           clk: clk,
           reset: reset,
@@ -86,6 +87,82 @@ class _Harness extends Module {
   }
 }
 
+/// A replacement policy, RTL or model, with every port exposed.
+class _MiterPolicy extends MiterDevice {
+  _MiterPolicy(int count, ReplacementPolicyModelKind kind,
+      {required bool model,
+      required int accessCount,
+      required int commitCount,
+      required int allocationCount})
+      : super('replacement_miter_${kind.name}_$count') {
+    final width = max(1, (count - 1).bitLength);
+    final accesses = [
+      for (var i = 0; i < accessCount; i++) ReplacementAccessInterface(count)
+    ];
+    final commits = [
+      for (var i = 0; i < commitCount; i++) ReplacementCommitInterface(count)
+    ];
+    final allocations = [
+      for (var i = 0; i < allocationCount; i++)
+        ReplacementAllocationInterface(count)
+    ];
+    for (final (i, port) in accesses.indexed) {
+      port.en <= stimulate('access_${i}_en', 1);
+      port.index <= stimulate('access_${i}_index', width);
+    }
+    for (final (i, port) in commits.indexed) {
+      port.en <= stimulate('commit_${i}_en', 1);
+      port.index <= stimulate('commit_${i}_index', width);
+    }
+    for (final (i, port) in allocations.indexed) {
+      port.en <= stimulate('allocation_${i}_en', 1);
+      port.commit <= stimulate('allocation_${i}_commit', 1);
+    }
+    final valid = stimulate('validMask', count);
+    final eligible = stimulate('eligibleMask', count);
+    final ReplacementPolicy policy;
+    if (model) {
+      policy = ReplacementPolicyModel(
+          clk: clk,
+          reset: reset,
+          validMask: valid,
+          eligibleMask: eligible,
+          accesses: accesses,
+          commits: commits,
+          allocations: allocations,
+          entryCount: count,
+          kind: kind);
+    } else if (kind == ReplacementPolicyModelKind.roundRobin) {
+      policy = RoundRobinReplacement(
+          clk: clk,
+          reset: reset,
+          validMask: valid,
+          eligibleMask: eligible,
+          accesses: accesses,
+          commits: commits,
+          allocations: allocations,
+          entryCount: count);
+    } else {
+      policy = TreePseudoLruReplacement(
+          clk: clk,
+          reset: reset,
+          validMask: valid,
+          eligibleMask: eligible,
+          accesses: accesses,
+          commits: commits,
+          allocations: allocations,
+          entryCount: count);
+    }
+    observe('invalidAccess', policy.invalidAccess);
+    observe('invalidCommit', policy.invalidCommit);
+    for (final (i, port) in allocations.indexed) {
+      observe('allocation_${i}_valid', port.valid);
+      observe('allocation_${i}_index', port.index);
+      observe('allocation_${i}_evict', port.evict);
+    }
+  }
+}
+
 String _bit(LogicValue bit) {
   if (bit == LogicValue.zero) {
     return '0';
@@ -103,7 +180,7 @@ String _binary(LogicValue value) =>
     [for (var bit = value.width - 1; bit >= 0; bit--) _bit(value[bit])].join();
 
 Future<void> _checkSystemC(
-  BehavioralReplacementDescription description,
+  ReplacementPolicyModelDescription description,
   List<Vector> vectors, {
   required SystemCModelPortType portType,
 }) async {
@@ -268,8 +345,8 @@ void main() {
       timeout: const Timeout(Duration(minutes: 2)), () async {
     final directory = await Directory.systemTemp.createTemp('replacement_x_');
     try {
-      final description = BehavioralReplacementDescription(
-          replacementKind: BehavioralReplacementKind.roundRobin,
+      final description = ReplacementPolicyModelDescription(
+          replacementKind: ReplacementPolicyModelKind.roundRobin,
           entryCount: 3,
           accessCount: 0,
           commitCount: 0,
@@ -342,8 +419,8 @@ int sc_main(int, char**) {
     final directory =
         await Directory.systemTemp.createTemp('replacement_wide_');
     try {
-      final description = BehavioralReplacementDescription(
-          replacementKind: BehavioralReplacementKind.roundRobin,
+      final description = ReplacementPolicyModelDescription(
+          replacementKind: ReplacementPolicyModelKind.roundRobin,
           entryCount: 70,
           accessCount: 0,
           commitCount: 0,
@@ -407,11 +484,83 @@ int sc_main(int, char**) {
     }
   });
 
+  // Mostly known random traffic exercises the integer evaluation at sizes up
+  // to the native mask limit and the four-state fallback above it. Brief
+  // unknown inputs force fallback, then reset restores known state.
   for (final (kind, count) in [
-    (BehavioralReplacementKind.roundRobin, 1),
-    (BehavioralReplacementKind.roundRobin, 3),
-    (BehavioralReplacementKind.treePseudoLru, 1),
-    (BehavioralReplacementKind.treePseudoLru, 4)
+    (ReplacementPolicyModelKind.treePseudoLru, 2),
+    (ReplacementPolicyModelKind.treePseudoLru, 8),
+    (ReplacementPolicyModelKind.treePseudoLru, 32),
+    (ReplacementPolicyModelKind.treePseudoLru, 64),
+    (ReplacementPolicyModelKind.roundRobin, 5),
+    (ReplacementPolicyModelKind.roundRobin, 32),
+    (ReplacementPolicyModelKind.roundRobin, 64),
+  ]) {
+    test('$kind $count known-value software matches RTL', () async {
+      final rtl = _Harness(count, kind, software: false);
+      final software = _Harness(count, kind, software: true);
+      await rtl.build();
+      await software.build();
+      final random = Random(77 + count);
+      final widths = {
+        for (final port in rtl.inputs.values) port.name: port.width
+      };
+      final outputNames = rtl.outputs.keys.toList();
+      LogicValue mask() => switch (random.nextInt(4)) {
+            0 => LogicValue.filled(count, LogicValue.one),
+            1 => LogicValue.filled(count, LogicValue.zero),
+            _ => LogicValue.of([
+                for (var b = 0; b < count; b++)
+                  LogicValue.ofBool(random.nextInt(4) == 0)
+              ]),
+          };
+      var checks = 0;
+      for (var cycle = 0; cycle < 400; cycle++) {
+        final inputs = <String, LogicValue>{
+          for (final port in widths.entries)
+            if (port.key != 'clk' && port.key != 'reset')
+              port.key: port.key.endsWith('Mask')
+                  ? mask()
+                  : LogicValue.ofInt(
+                      random.nextInt(1 << port.value), port.value),
+          'reset': LogicValue.ofBool(cycle % 97 == 0 || cycle % 97 == 60),
+        };
+        if (cycle % 97 >= 50 && cycle % 97 < 55) {
+          final names = inputs.keys.where((name) => name != 'reset').toList();
+          final name = names[random.nextInt(names.length)];
+          inputs[name] = LogicValue.filled(inputs[name]!.width, LogicValue.x);
+        }
+        for (var phase = 0; phase < 2; phase++) {
+          final step = {...inputs, 'clk': LogicValue.ofInt(phase, 1)};
+          final time = cycle * 8 + phase * 4 + 1;
+          Simulator.registerAction(time, () {
+            for (final input in step.entries) {
+              rtl.input(input.key).put(input.value);
+              software.input(input.key).put(input.value);
+            }
+          });
+          Simulator.registerAction(time + 1, () {
+            for (final name in outputNames) {
+              expect(software.output(name).value, rtl.output(name).value,
+                  reason: '$kind/$count cycle=$cycle phase=$phase '
+                      'output=$name');
+            }
+            checks++;
+          });
+        }
+      }
+      await Simulator.run();
+      expect(checks, 800);
+    });
+  }
+
+  for (final (kind, count) in [
+    (ReplacementPolicyModelKind.roundRobin, 1),
+    (ReplacementPolicyModelKind.roundRobin, 3),
+    (ReplacementPolicyModelKind.roundRobin, 8),
+    (ReplacementPolicyModelKind.treePseudoLru, 1),
+    (ReplacementPolicyModelKind.treePseudoLru, 4),
+    (ReplacementPolicyModelKind.treePseudoLru, 8),
   ]) {
     test('$kind $count four-state Dart, Verilog and SystemC miter',
         timeout: const Timeout(Duration(minutes: 3)), () async {
@@ -474,7 +623,9 @@ int sc_main(int, char**) {
       await Simulator.run();
       expect(vectors.length, 240);
       SimCompare.checkIverilogVector(rtl, vectors);
-      final description = BehavioralReplacementDescription(
+      // The software harness emits the model's behavioral Verilog.
+      SimCompare.checkIverilogVector(software, vectors);
+      final description = ReplacementPolicyModelDescription(
           replacementKind: kind,
           entryCount: count,
           accessCount: 2,
@@ -484,6 +635,90 @@ int sc_main(int, char**) {
           portType: SystemCModelPortType.fourState);
       await _checkSystemC(description, vectors.take(60).toList(),
           portType: SystemCModelPortType.twoState);
+    });
+  }
+
+  for (final kind in ReplacementPolicyModelKind.values) {
+    for (final count in [1, 3, 4, 8]) {
+      if (kind == ReplacementPolicyModelKind.treePseudoLru && count == 3) {
+        continue;
+      }
+      for (final (accesses, commits, allocations) in [(1, 0, 1), (2, 1, 3)]) {
+        test(
+            '$kind $count A$accesses C$commits L$allocations two-state '
+            'hierarchy miter',
+            timeout: const Timeout(Duration(minutes: 3)), () async {
+          MiterDevice device({required bool model}) => _MiterPolicy(count, kind,
+              model: model,
+              accessCount: accesses,
+              commitCount: commits,
+              allocationCount: allocations);
+          await checkBackendMiter(
+              rtl: device(model: false),
+              model: () => device(model: true),
+              select: (module) => module is ReplacementPolicyModel,
+              verify: (built) => expect(
+                  built.subModules.whereType<ReplacementPolicyModel>(),
+                  hasLength(1)));
+        });
+      }
+    }
+  }
+
+  // Only a known rising clock edge updates the model, so unknown and
+  // high-impedance clock transitions hold state in Dart and in Verilog.
+  for (final kind in ReplacementPolicyModelKind.values) {
+    test('$kind unknown clock edges match in Dart and Verilog',
+        timeout: const Timeout(Duration(minutes: 3)), () async {
+      final software = _Harness(4, kind, software: true);
+      await software.build();
+      final widths = {
+        for (final port in software.inputs.values) port.name: port.width
+      };
+      final clocks = [
+        LogicValue.zero,
+        LogicValue.one,
+        LogicValue.x,
+        LogicValue.one,
+        LogicValue.z,
+        LogicValue.one,
+        LogicValue.zero,
+        LogicValue.x,
+        LogicValue.zero,
+      ];
+      final steps = <Map<String, LogicValue>>[];
+      for (var cycle = 0; cycle < 12; cycle++) {
+        // Every committed allocation advances the state, so a spurious
+        // update changes the next allocation.
+        final inputs = {
+          for (final port in widths.entries)
+            port.key: LogicValue.filled(
+                port.value,
+                port.key.endsWith('Mask') || port.key.startsWith('allocation_0')
+                    ? LogicValue.one
+                    : LogicValue.zero),
+          'reset': LogicValue.ofBool(cycle < 2),
+        };
+        for (final clock in clocks) {
+          steps.add({...inputs, 'clk': clock});
+        }
+      }
+      final vectors = <Vector>[];
+      for (final (index, step) in steps.indexed) {
+        Simulator.registerAction(1 + 10 * index, () {
+          for (final input in step.entries) {
+            software.input(input.key).put(input.value);
+          }
+        });
+        Simulator.registerAction(2 + 10 * index, () {
+          vectors.add(Vector(step, {
+            for (final output in software.outputs.entries)
+              output.key: output.value.value
+          }));
+        });
+      }
+      await Simulator.run();
+      SimCompare.checkIverilogVector(software, vectors);
     });
   }
 }

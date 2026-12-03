@@ -36,7 +36,7 @@ class _SynchronousArray<T extends Logic> extends Memory<T> {
     final read = DataPortInterface<T>.typed(rdPorts.single.data, addrWidth);
     read.en <= rdPorts.single.en;
     read.addr <= rdPorts.single.addr;
-    RegisterFile<T>(clk, reset, wrPorts, [read], numEntries: entryCount);
+    RegisterFile<T>(clk, reset, wrPorts, [read], entryCount: entryCount);
     Logic result = read.data;
     for (var stage = 0; stage < readLatency; stage++) {
       result = flop(clk, result, reset: reset);
@@ -79,19 +79,19 @@ class _Result extends LogicStructure {
   _Result clone({String? name}) => _Result(name: name ?? this.name);
 }
 
-class _MismatchedProvider extends Module implements BehavioralModelProvider {
+class _MismatchedProvider extends Module implements ComponentModelProvider {
   _MismatchedProvider() {
     addInput('clk', Logic());
   }
 
   @override
-  BehavioralModel get behavioralModel => _MismatchedModel();
+  ComponentModel get componentModel => _MismatchedModel();
 }
 
-class _MismatchedModel implements BehavioralModel {
+class _MismatchedModel implements ComponentModel {
   @override
-  BehavioralModelDescription get description =>
-      InferredSramDescription(addressWidth: 2, dataWidth: 8, entryCount: 4);
+  ComponentModelDescription get description =>
+      InferredSramDescription(addrWidth: 2, dataWidth: 8, entryCount: 4);
 
   @override
   String generateSystemC(
@@ -109,7 +109,7 @@ class _TypedHarness<T extends Logic> extends Module {
       bool behavioralTags = false}) {
     CacheTransactionPort<T, _Metadata, _Context, _Result> port() =>
         CacheTransactionPort(
-          addressWidth: 8,
+          addrWidth: 8,
           tokenWidth: 2,
           operationWidth: 3,
           dataSchema: schema,
@@ -185,7 +185,7 @@ class _TypedHarness<T extends Logic> extends Module {
       waysPerSet: 2,
       dataMemory: factory,
       tagMemory: behavioralTags
-          ? behavioralParallelAssociativeMemoryFunctor
+          ? parallelAssociativeMemoryModelFunctor
           : parallelAssociativeMemoryFunctor,
     );
     addOutput('ir') <= external.requests.ready;
@@ -208,8 +208,8 @@ class _Harness extends Module {
   _Harness(int latency,
       {required bool behavioral,
       bool behavioralReplacement = false,
-      BehavioralReplacementKind replacementKind =
-          BehavioralReplacementKind.roundRobin,
+      ReplacementPolicyModelKind replacementKind =
+          ReplacementPolicyModelKind.roundRobin,
       bool behavioralMetadata = false,
       bool behavioralTags = false,
       bool synchronousMetadata = false,
@@ -220,7 +220,7 @@ class _Harness extends Module {
       throw ArgumentError('The test harness uses one adapter port.');
     }
     final port = CacheTransactionPort<Logic, Logic, Logic, Logic>(
-      addressWidth: 8,
+      addrWidth: 8,
       tokenWidth: 2,
       operationWidth: 3,
       dataSchema: Logic(width: 8),
@@ -242,7 +242,7 @@ class _Harness extends Module {
     port.evictions.ready <= addInput('er', Logic());
     final internal = useAdapter
         ? CacheTransactionPort<Logic, Logic, Logic, Logic>(
-            addressWidth: 8,
+            addrWidth: 8,
             tokenWidth: 2,
             operationWidth: 3,
             dataSchema: Logic(width: 8),
@@ -254,7 +254,7 @@ class _Harness extends Module {
         : port;
     final other = twoPorts
         ? CacheTransactionPort<Logic, Logic, Logic, Logic>(
-            addressWidth: 8,
+            addrWidth: 8,
             tokenWidth: 2,
             operationWidth: 3,
             dataSchema: Logic(width: 8),
@@ -334,16 +334,16 @@ class _Harness extends Module {
       waysPerSet: 2,
       dataMemory: factory,
       tagMemory: behavioralTags
-          ? behavioralParallelAssociativeMemoryFunctor
+          ? parallelAssociativeMemoryModelFunctor
           : parallelAssociativeMemoryFunctor,
       metadataMemory: behavioralMetadata
-          ? behavioralRegisterFileArray<Logic>()
+          ? registerFileModelArray<Logic>()
           : synchronousMetadata
               ? inferredSramArray<Logic>()
               : null,
       replacement: behavioralReplacement
-          ? CacheReplacement.behavioral(replacementKind)
-          : replacementKind == BehavioralReplacementKind.roundRobin
+          ? CacheReplacement.model(replacementKind)
+          : replacementKind == ReplacementPolicyModelKind.roundRobin
               ? CacheReplacement.roundRobin
               : CacheReplacement.treePseudoLru,
     );
@@ -479,12 +479,12 @@ List<Vector> _vectors(int latency, {bool useAdapter = false}) {
 
 Future<void> _checkBehavioralHierarchy(Module dut, List<Vector> vectors) async {
   final timing = Stopwatch()..start();
-  final hierarchy = generateBehavioralSystemCHierarchy(
+  final hierarchy = generateModelSystemCHierarchy(
     dut,
     select: (module) =>
         module is InferredSram ||
-        module is BehavioralParallelAssociativeMemory ||
-        module is BehavioralReplacementPolicy,
+        module is ParallelAssociativeMemoryModel ||
+        module is ReplacementPolicyModel,
     unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset,
   );
   printOnFailure('SystemC generation completed after ${timing.elapsed}.');
@@ -1120,16 +1120,16 @@ void main() {
     final observedVectors = observed.map((vector) => vector!).toList();
     SimCompare.checkIverilogVector(dut, observedVectors);
     await _checkBehavioralHierarchy(dut, observedVectors);
-    expect(() => generateBehavioralSystemCHierarchy(dut, select: (_) => true),
+    expect(() => generateModelSystemCHierarchy(dut, select: (_) => true),
         throwsUnsupportedError);
   });
   test('SystemC hierarchy rejects mismatched behavioral ports', () async {
     final dut = _MismatchedProvider();
     await dut.build();
-    expect(() => generateBehavioralSystemCHierarchy(dut, select: (_) => true),
+    expect(() => generateModelSystemCHierarchy(dut, select: (_) => true),
         throwsStateError);
   });
-  for (final kind in BehavioralReplacementKind.values) {
+  for (final kind in ReplacementPolicyModelKind.values) {
     test('SRAM cache and Dart behavioral replacement match RTL backends: $kind',
         timeout: _compileTimeout, () async {
       final rtl = _Harness(1,
@@ -1218,7 +1218,7 @@ void main() {
         }
       }
       await Simulator.run();
-      expect(software.dumpSystemVerilog, throwsUnsupportedError);
+      expect(software.dumpSystemVerilog(), contains('module '));
     });
   }
 }

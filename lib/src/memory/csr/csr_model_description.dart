@@ -7,6 +7,7 @@
 // 2026 October 16
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
@@ -14,7 +15,7 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 
 /// Frozen configuration of one register, with no runtime signals or callbacks.
 final class CsrModelRegisterDescription {
-  /// Absolute logical register address.
+  /// Logical register address in the model's frontdoor address space.
   final BigInt address;
 
   /// Start and extent of the owning block's address range.
@@ -95,11 +96,11 @@ final class CsrModelHardwarePorts {
   bool get hasWrite => writeEnable != null;
 }
 
-/// Portable whole-top CSR metadata shared by ROHD and SystemC execution.
+/// Portable CSR metadata shared by ROHD and SystemC execution.
 ///
 /// Construction uses architectural configuration only. It allocates no Logic,
 /// Module, simulator callback, or mutable register state.
-final class CsrModelDescription implements BehavioralModelDescription {
+final class CsrModelDescription implements ComponentModelDescription {
   @override
   String get kind => 'csr';
 
@@ -121,7 +122,7 @@ final class CsrModelDescription implements BehavioralModelDescription {
   /// Write-frontdoor geometry, independent of the read geometry.
   final MemoryPortGeometry? frontWrite;
 
-  /// Register descriptions keyed by absolute logical address.
+  /// Register descriptions keyed by the model's logical address.
   final Map<BigInt, CsrModelRegisterDescription> registers;
 
   /// Name lookup without allocating register signals.
@@ -167,6 +168,95 @@ final class CsrModelDescription implements BehavioralModelDescription {
     BigInt? wideLogicalRegisterIncrement,
     bool allowLargerRegisters = false,
   }) {
+    for (final port in [frontRead, frontWrite]) {
+      if (port != null &&
+          (port.addrWidth < config.minAddrBits() ||
+              (!allowLargerRegisters &&
+                  port.dataWidth < config.maxRegWidth()))) {
+        throw CsrValidationException(
+            'Frontdoor geometry cannot address all CSR registers and blocks.');
+      }
+    }
+    return CsrModelDescription._fromBlocks(
+      blocks: [
+        for (final block in config.blocks)
+          (
+            config: block,
+            base: block.baseAddr,
+            size: config.blockSizeForBlock(block)
+          ),
+      ],
+      instanceName: instanceName,
+      asyncReset: config.asyncReset,
+      blockInPortName: true,
+      frontRead: frontRead,
+      frontWrite: frontWrite,
+      hardwareRegisters: hardwareRegisters,
+      logicalRegisterIncrement: logicalRegisterIncrement,
+      wideLogicalRegisterIncrement: wideLogicalRegisterIncrement,
+      allowLargerRegisters: allowLargerRegisters,
+    );
+  }
+
+  /// Elaborates one block using register offsets relative to the block.
+  ///
+  /// [hardwareRegisters] uses the same `block/register` names as a top.
+  factory CsrModelDescription.fromBlock(
+    CsrBlockConfig config, {
+    required String instanceName,
+    MemoryPortGeometry? frontRead,
+    MemoryPortGeometry? frontWrite,
+    Set<String>? hardwareRegisters = const {},
+    int logicalRegisterIncrement = 1,
+    BigInt? wideLogicalRegisterIncrement,
+    bool allowLargerRegisters = false,
+    BigInt? addressExtent,
+    bool asyncReset = false,
+  }) {
+    for (final port in [frontRead, frontWrite]) {
+      if (port != null &&
+          (port.addrWidth < config.minAddrBits() ||
+              (!allowLargerRegisters &&
+                  port.dataWidth < config.maxRegWidth()))) {
+        throw CsrValidationException(
+            'Frontdoor geometry cannot address all CSR registers.');
+      }
+    }
+    final addressWidth =
+        frontWrite?.addrWidth ?? frontRead?.addrWidth ?? config.minAddrBits();
+    return CsrModelDescription._fromBlocks(
+      blocks: [
+        (
+          config: config,
+          base: BigInt.zero,
+          size:
+              addressExtent ?? config.blockSize ?? (BigInt.one << addressWidth)
+        )
+      ],
+      instanceName: instanceName,
+      asyncReset: asyncReset,
+      blockInPortName: false,
+      frontRead: frontRead,
+      frontWrite: frontWrite,
+      hardwareRegisters: hardwareRegisters,
+      logicalRegisterIncrement: logicalRegisterIncrement,
+      wideLogicalRegisterIncrement: wideLogicalRegisterIncrement,
+      allowLargerRegisters: allowLargerRegisters,
+    );
+  }
+
+  factory CsrModelDescription._fromBlocks({
+    required List<({CsrBlockConfig config, BigInt base, BigInt size})> blocks,
+    required String instanceName,
+    required bool asyncReset,
+    required bool blockInPortName,
+    required MemoryPortGeometry? frontRead,
+    required MemoryPortGeometry? frontWrite,
+    required Set<String>? hardwareRegisters,
+    required int logicalRegisterIncrement,
+    required BigInt? wideLogicalRegisterIncrement,
+    required bool allowLargerRegisters,
+  }) {
     if (wideLogicalRegisterIncrement != null && logicalRegisterIncrement != 1) {
       throw ArgumentError('Specify only one logical register increment.');
     }
@@ -176,18 +266,9 @@ final class CsrModelDescription implements BehavioralModelDescription {
       throw ArgumentError.value(
           increment, 'logicalRegisterIncrement', 'Must be positive.');
     }
-    for (final port in [frontRead, frontWrite]) {
-      if (port != null &&
-          (port.addressWidth < config.minAddrBits() ||
-              (!allowLargerRegisters &&
-                  port.dataWidth < config.maxRegWidth()))) {
-        throw CsrValidationException(
-            'Frontdoor geometry cannot address all CSR registers and blocks.');
-      }
-    }
     if (frontRead != null &&
         frontWrite != null &&
-        frontRead.addressWidth != frontWrite.addressWidth) {
+        frontRead.addrWidth != frontWrite.addrWidth) {
       throw CsrValidationException('CSR frontdoor address widths must match.');
     }
     final registers = <BigInt, CsrModelRegisterDescription>{};
@@ -210,7 +291,7 @@ final class CsrModelDescription implements BehavioralModelDescription {
             BigInt.from(offset ~/ port.dataWidth) * increment;
         final address = entry.blockBase + relative;
         if (relative >= entry.blockSize ||
-            address >= BigInt.one << port.addressWidth) {
+            address >= BigInt.one << port.addrWidth) {
           throw CsrValidationException(
               'Wide CSR exceeds its address geometry.');
         }
@@ -228,19 +309,20 @@ final class CsrModelDescription implements BehavioralModelDescription {
     ]) {
       if (port != null) {
         inputs['${prefix}_en'] = 1;
-        inputs['${prefix}_addr'] = port.addressWidth;
+        inputs['${prefix}_addr'] = port.addrWidth;
         (prefix == 'frontRead' ? outputs : inputs)['${prefix}_data'] =
             port.dataWidth;
       }
     }
-    for (final block in config.blocks) {
+    for (final blockEntry in blocks) {
+      final block = blockEntry.config;
       for (final original in block.registers) {
-        final address = block.baseAddr + original.addr;
+        final address = blockEntry.base + original.addr;
         if (registers.containsKey(address)) {
           throw CsrValidationException('Duplicate CSR address $address.');
         }
         final entry = CsrModelRegisterDescription._(
-            address, block.baseAddr, config.blockSizeForBlock(block), original);
+            address, blockEntry.base, blockEntry.size, original);
         final register = entry.config;
         registers[address] = entry;
         final key = '${block.name}/${register.name}';
@@ -261,7 +343,8 @@ final class CsrModelDescription implements BehavioralModelDescription {
           }
           continue;
         }
-        final prefix = '${instanceName}_${block.name}_${register.name}'
+        final prefix = '${instanceName}_'
+            '${blockInPortName ? "${block.name}_" : ""}${register.name}'
             '_backdoor_${register.name}';
         final ports = CsrModelHardwarePorts._(
           read: register.isBackdoorReadable ? prefix : null,
@@ -287,7 +370,7 @@ final class CsrModelDescription implements BehavioralModelDescription {
           'A CSR model requires at least one register.');
     }
     return CsrModelDescription._(
-      asyncReset: config.asyncReset,
+      asyncReset: asyncReset,
       logicalRegisterIncrement: increment,
       frontRead: frontRead,
       frontWrite: frontWrite,
@@ -305,4 +388,47 @@ final class CsrModelDescription implements BehavioralModelDescription {
   int get maximumValueWidth => max(
       registers.values.map((entry) => entry.config.width).reduce(max),
       max(frontRead?.dataWidth ?? 1, frontWrite?.dataWidth ?? 1));
+
+  /// Complete behavioral configuration identity for portable execution images.
+  ///
+  /// Instance and port names are intentionally excluded.
+  String get portableExecutionIdentity {
+    final addresses = registers.keys.toList()..sort();
+    Object? geometry(MemoryPortGeometry? port) =>
+        port == null ? null : [port.addrWidth, port.dataWidth];
+    final configuration = [
+      asyncReset,
+      logicalRegisterIncrement.toString(),
+      geometry(frontRead),
+      geometry(frontWrite),
+      for (final address in addresses)
+        [
+          address.toString(),
+          registers[address]!.blockBase.toString(),
+          registers[address]!.blockSize.toString(),
+          registers[address]!.config.width,
+          registers[address]!.config.resetValue.toString(),
+          registers[address]!.config.access.index,
+          registers[address]!.config.isFrontdoorReadable,
+          registers[address]!.config.isFrontdoorWritable,
+          registers[address]!.config.isBackdoorReadable,
+          registers[address]!.config.isBackdoorWritable,
+          hardware[address]?.hasRead ?? false,
+          hardware[address]?.hasWrite ?? false,
+          for (final field in registers[address]!.config.fields)
+            [
+              field.start,
+              field.width,
+              field.access.index,
+              field.legalValues,
+              if (registers[address]!.illegalValues.containsKey(field))
+                MemoryValueCodec.binary(
+                    registers[address]!.illegalValues[field]!),
+            ],
+        ],
+    ];
+    return base64Url
+        .encode(utf8.encode(jsonEncode(configuration)))
+        .replaceAll('=', '');
+  }
 }

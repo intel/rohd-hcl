@@ -12,6 +12,304 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_hcl/src/memory/state/stored_value.dart';
 
+/// Behavior for a combinational read colliding with an enabled write.
+enum RegisterFileReadUnderWrite {
+  /// Return the currently stored value until the write edge.
+  readFirst,
+
+  /// Return the value that the highest-priority matching write will store.
+  writeFirst,
+}
+
+/// Resolution of simultaneous writes to the same register-file entry.
+enum RegisterFileWriteConflictResolution {
+  /// Later write ports override earlier write ports.
+  lastPortWins,
+}
+
+/// Static capabilities of a combinational register-file implementation.
+class RegisterFileCapabilities {
+  /// Capabilities of the standard flop-backed implementation.
+  static const flop = RegisterFileCapabilities(
+    readLatency: 0,
+    writeLatency: 0,
+    supportedReadUnderWrite: {
+      RegisterFileReadUnderWrite.readFirst,
+      RegisterFileReadUnderWrite.writeFirst,
+    },
+    supportsMaskedWrites: true,
+    writeConflictResolution: RegisterFileWriteConflictResolution.lastPortWins,
+    stateTransactions: StateTransactionCapabilities.unsupported,
+  );
+
+  /// Number of cycles from a read request to visible data.
+  final int readLatency;
+
+  /// Number of cycles from a write sampling edge to committed data.
+  final int writeLatency;
+
+  /// Supported same-address read/write collision policies.
+  final Set<RegisterFileReadUnderWrite> supportedReadUnderWrite;
+
+  /// Whether byte-masked write ports are supported.
+  final bool supportsMaskedWrites;
+
+  /// Same-address multiwrite collision behavior.
+  final RegisterFileWriteConflictResolution writeConflictResolution;
+
+  /// Snapshot and restore behavior.
+  final StateTransactionCapabilities stateTransactions;
+
+  /// Creates a combinational register-file capability declaration.
+  const RegisterFileCapabilities({
+    required this.readLatency,
+    required this.writeLatency,
+    required this.supportedReadUnderWrite,
+    required this.supportsMaskedWrites,
+    required this.writeConflictResolution,
+    required this.stateTransactions,
+  });
+}
+
+DataPortInterface _firstRegisterFilePort(
+  List<DataPortInterface> writePorts,
+  List<DataPortInterface> readPorts,
+) =>
+    writePorts.isNotEmpty
+        ? writePorts.first
+        : readPorts.isNotEmpty
+            ? readPorts.first
+            : throw ArgumentError(
+                'At least one read or write port is required.',
+              );
+
+/// Requested topology and behavior for one register-file instance.
+class RegisterFileRequest {
+  /// Number of addressable entries.
+  final int entryCount;
+
+  /// Width of each stored entry.
+  final int dataWidth;
+
+  /// Width of each entry address.
+  final int addrWidth;
+
+  /// Number of independent combinational read ports.
+  final int readPortCount;
+
+  /// Number of ordered write ports.
+  final int writePortCount;
+
+  /// Whether any write port uses byte masking.
+  final bool usesMaskedWrites;
+
+  /// Required same-address read/write behavior.
+  final RegisterFileReadUnderWrite readUnderWrite;
+
+  /// Required same-address multiwrite collision behavior.
+  final RegisterFileWriteConflictResolution writeConflictResolution;
+
+  /// Creates and validates a register-file request.
+  RegisterFileRequest({
+    required this.entryCount,
+    required List<DataPortInterface> writePorts,
+    required List<DataPortInterface> readPorts,
+    required this.readUnderWrite,
+    required this.writeConflictResolution,
+  })  : dataWidth = _firstRegisterFilePort(writePorts, readPorts).dataWidth,
+        addrWidth = _firstRegisterFilePort(writePorts, readPorts).addrWidth,
+        readPortCount = readPorts.length,
+        writePortCount = writePorts.length,
+        usesMaskedWrites = writePorts.any(
+          (port) => port is MaskedDataPortInterface,
+        ) {
+    if (entryCount < 1) {
+      throw ArgumentError.value(entryCount, 'entryCount', 'Must be positive.');
+    }
+    if ([...writePorts, ...readPorts].any(
+      (port) => port.dataWidth != dataWidth || port.addrWidth != addrWidth,
+    )) {
+      throw ArgumentError('All register-file ports must have matching widths.');
+    }
+    if (entryCount > (1 << addrWidth)) {
+      throw ArgumentError('The address width cannot represent every entry.');
+    }
+  }
+}
+
+/// A register-file module paired with its validated request and capabilities.
+class RegisterFileBinding {
+  /// Stable implementation identity.
+  final String identity;
+
+  /// Requested topology and behavior.
+  final RegisterFileRequest request;
+
+  /// Capabilities promised by the implementation.
+  final RegisterFileCapabilities capabilities;
+
+  /// Constructed memory module.
+  final Memory memory;
+
+  /// Creates a validated register-file binding.
+  const RegisterFileBinding({
+    required this.identity,
+    required this.request,
+    required this.capabilities,
+    required this.memory,
+  });
+}
+
+/// Builds one register-file implementation.
+typedef RegisterFileBuilder = Memory Function({
+  required Logic clk,
+  required Logic reset,
+  required List<DataPortInterface> writePorts,
+  required List<DataPortInterface> readPorts,
+  required int entryCount,
+  required RegisterFileReadUnderWrite readUnderWrite,
+  required Object? resetValue,
+  required String name,
+});
+
+/// Capability-checked constructor for combinational register-file storage.
+class RegisterFileFunctor {
+  /// Stable SystemVerilog-safe implementation identity.
+  final String identity;
+
+  /// Capabilities promised by this implementation.
+  final RegisterFileCapabilities capabilities;
+
+  final RegisterFileBuilder _build;
+
+  /// Creates a register-file functor.
+  const RegisterFileFunctor(this.identity, this.capabilities, this._build);
+
+  /// Builds a register file satisfying the requested topology and behavior.
+  RegisterFileBinding call({
+    required Logic clk,
+    required Logic reset,
+    required List<DataPortInterface> writePorts,
+    required List<DataPortInterface> readPorts,
+    required int entryCount,
+    required RegisterFileReadUnderWrite readUnderWrite,
+    required String name,
+    RegisterFileWriteConflictResolution writeConflictResolution =
+        RegisterFileWriteConflictResolution.lastPortWins,
+    Object? resetValue,
+  }) {
+    if (!RegExp(r'^[A-Za-z_][A-Za-z0-9_]*$').hasMatch(identity)) {
+      throw ArgumentError.value(
+        identity,
+        'identity',
+        'Must be SystemVerilog-safe.',
+      );
+    }
+    final request = RegisterFileRequest(
+      entryCount: entryCount,
+      writePorts: writePorts,
+      readPorts: readPorts,
+      readUnderWrite: readUnderWrite,
+      writeConflictResolution: writeConflictResolution,
+    );
+    if (capabilities.readLatency != 0 || capabilities.writeLatency != 0) {
+      throw ArgumentError(
+        'Register-file implementations must have zero-cycle reads and '
+        'edge-committed writes.',
+      );
+    }
+    if (!capabilities.supportedReadUnderWrite.contains(readUnderWrite)) {
+      throw UnsupportedError(
+        '$identity does not support ${readUnderWrite.name}.',
+      );
+    }
+    if (request.usesMaskedWrites && !capabilities.supportsMaskedWrites) {
+      throw UnsupportedError('$identity does not support masked writes.');
+    }
+    if (capabilities.writeConflictResolution != writeConflictResolution) {
+      throw UnsupportedError(
+        '$identity does not support '
+        '${writeConflictResolution.name} write collisions.',
+      );
+    }
+    final memory = _build(
+      clk: clk,
+      reset: reset,
+      writePorts: writePorts,
+      readPorts: readPorts,
+      entryCount: entryCount,
+      readUnderWrite: readUnderWrite,
+      resetValue: resetValue,
+      name: name,
+    );
+    if (memory.readLatency != capabilities.readLatency ||
+        memory.numReads != request.readPortCount ||
+        memory.numWrites != request.writePortCount ||
+        memory.dataWidth != request.dataWidth ||
+        memory.addrWidth != request.addrWidth) {
+      throw StateError(
+        '$identity returned a module that violates its request '
+        'or declared capabilities.',
+      );
+    }
+    return RegisterFileBinding(
+      identity: identity,
+      request: request,
+      capabilities: capabilities,
+      memory: memory,
+    );
+  }
+}
+
+Memory _buildFlopRegisterFile({
+  required Logic clk,
+  required Logic reset,
+  required List<DataPortInterface> writePorts,
+  required List<DataPortInterface> readPorts,
+  required int entryCount,
+  required RegisterFileReadUnderWrite readUnderWrite,
+  required Object? resetValue,
+  required String name,
+}) =>
+    RegisterFile(
+      clk,
+      reset,
+      writePorts,
+      readPorts,
+      entryCount: entryCount,
+      readUnderWrite: readUnderWrite,
+      resetValue: resetValue,
+      name: name,
+    );
+
+/// Standard direct-flop register-file implementation.
+const flopRegisterFileFunctor = RegisterFileFunctor(
+  'flopDirect',
+  RegisterFileCapabilities.flop,
+  _buildFlopRegisterFile,
+);
+
+String _registerFileDefinitionName(
+  int writePortCount,
+  int readPortCount,
+  int entryCount,
+  RegisterFileReadUnderWrite readUnderWrite,
+) {
+  final policySuffix = readUnderWrite == RegisterFileReadUnderWrite.readFirst
+      ? ''
+      : '_RUW${readUnderWrite.name}';
+  return 'RegisterFile_WP${writePortCount}_RP${readPortCount}_'
+      'E$entryCount$policySuffix';
+}
+
+int _resolveEntryCount(int? entryCount, int? numEntries) {
+  if (entryCount != null && numEntries != null) {
+    throw ArgumentError('Specify entryCount or its deprecated former name '
+        'numEntries, not both.');
+  }
+  return entryCount ?? numEntries ?? 8;
+}
+
 /// A flop-based [Memory].
 class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
     with ResettableEntries {
@@ -19,7 +317,14 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
   LogicType rdData(int index) => reads[index].data;
 
   /// The number of entries in the RF.
-  final int numEntries;
+  final int entryCount;
+
+  /// Former name of [entryCount].
+  @Deprecated('Use entryCount instead.')
+  int get numEntries => entryCount;
+
+  /// Same-address combinational read/write collision behavior.
+  final RegisterFileReadUnderWrite readUnderWrite;
 
   /// Entry-indexed reset values for the [_storageBank].
   late final List<Logic> _resetValues;
@@ -30,150 +335,164 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
   /// `readPorts`.
   ///
   /// The [resetValue] follows the semantics of [ResettableEntries].
-  RegisterFile(super.clk, super.reset, super.writePorts, super.readPorts,
-      {this.numEntries = 8,
-      super.name = 'rf',
-      super.reserveName,
-      super.reserveDefinitionName,
-      String? definitionName,
-      dynamic resetValue})
-      : super(
-            definitionName: definitionName ??
-                'RegisterFile_WP${writePorts.length}'
-                    '_RP${readPorts.length}_E$numEntries') {
-    _resetValues = makeResetValues(resetValue,
-        numEntries: numEntries, entryWidth: dataWidth);
+  /// [entryCount] defaults to 8; `numEntries` is its deprecated former name.
+  RegisterFile(
+    super.clk,
+    super.reset,
+    super.writePorts,
+    super.readPorts, {
+    int? entryCount,
+    @Deprecated('Use entryCount instead.') int? numEntries,
+    super.name = 'rf',
+    super.reserveName,
+    super.reserveDefinitionName,
+    String? definitionName,
+    this.readUnderWrite = RegisterFileReadUnderWrite.readFirst,
+    dynamic resetValue,
+  })  : entryCount = _resolveEntryCount(entryCount, numEntries),
+        super(
+          definitionName: definitionName ??
+              _registerFileDefinitionName(
+                writePorts.length,
+                readPorts.length,
+                _resolveEntryCount(entryCount, numEntries),
+                readUnderWrite,
+              ),
+        ) {
+    _resetValues = makeResetValues(
+      resetValue,
+      entryCount: this.entryCount,
+      entryWidth: dataWidth,
+    );
     _buildLogic();
   }
 
-  /// A testbench hook to access data at a given address.
-  LogicValue? getData(LogicValue addr) => _storageBank.at([_index(addr)]).value;
-
-  int _index(LogicValue address) {
-    final index = address.toBigInt();
-    if (index >= BigInt.from(numEntries)) {
+  int _indexForAddress(LogicValue addr) {
+    final index = addr.toBigInt();
+    if (index >= BigInt.from(entryCount)) {
       throw RangeError('Address $index is outside register-file geometry.');
     }
     return index.toInt();
   }
 
+  /// A testbench hook to access data at a given address.
+  ///
+  /// Throws a [RangeError] when the address is outside the register file.
+  LogicValue? getData(LogicValue addr) =>
+      _storageBank.at([_indexForAddress(addr)]).value;
+
   /// A testbench hook to write data at a given address.
+  ///
+  /// Throws a [RangeError] when the address is outside the register file.
   void setData(LogicValue addr, LogicValue value) {
-    _storageBank.at([_index(addr)]).put(normalizeStoredValue(value));
+    _storageBank.at([_indexForAddress(addr)]).put(value);
   }
 
   /// Flop-based storage of all memory.
   late final TypedLogicArray<LogicType, LogicValue> _storageBank;
 
+  Logic _maskedWriteValue(
+          DataPortInterface<LogicType> port, Logic value, Logic previous) =>
+      port is MaskedDataPortInterface<LogicType>
+          ? [
+              for (var byte = 0; byte < dataWidth ~/ 8; byte++)
+                mux(
+                  port.mask[byte],
+                  value.getRange(byte * 8, (byte + 1) * 8),
+                  previous.getRange(byte * 8, (byte + 1) * 8),
+                ),
+            ].rconcat()
+          : value;
+
   void _buildLogic() {
     // create local storage bank
     final prototype = (wrPorts.isNotEmpty ? wrPorts.first : rdPorts.first).data;
     _storageBank = TypedLogicArray<LogicType, LogicValue>(
-        [numEntries], prototype.cloneTyped,
+        [entryCount], prototype.cloneTyped,
         name: 'storageBank');
 
-    List<Conditional> writeEntry(DataPortInterface<LogicType> port, int entry) {
-      final target = _storageBank.at([entry]);
-      final selected = storedIndexMatches(port.addr, entry);
-      if (port is MaskedDataPortInterface<LogicType>) {
-        final bytes = <Logic>[];
-        final uncertainBytes = <Logic>[];
-        for (var byte = 0; byte < dataWidth ~/ 8; byte++) {
-          final old = target.getRange(byte * 8, (byte + 1) * 8);
-          final updated = Logic(width: 8);
-          final uncertain = Logic(width: 8);
-          Combinational([
-            Case(
-                port.mask[byte],
-                [
-                  CaseItem(Const(0), [updated < old, uncertain < old]),
-                  CaseItem(Const(1), [
-                    updated <
-                        normalizeStoredLogic(
-                            port.data.getRange(byte * 8, (byte + 1) * 8)),
-                    uncertain < Const(LogicValue.filled(8, LogicValue.x)),
-                  ]),
-                ],
-                exactMatch: true,
-                defaultItem: [
-                  updated < Const(LogicValue.filled(8, LogicValue.x)),
-                  uncertain < Const(LogicValue.filled(8, LogicValue.x)),
-                ]),
-          ]);
-          bytes.add(updated);
-          uncertainBytes.add(uncertain);
-        }
-        return [
-          Case(
-              port.en & selected,
-              [
-                CaseItem(Const(0), []),
-                CaseItem(Const(1), [target < bytes.rconcat()]),
-              ],
-              exactMatch: true,
-              defaultItem: [target < uncertainBytes.rconcat()])
-        ];
-      }
-      final unknown = Logic(width: dataWidth)
-        ..gets(Const(LogicValue.filled(dataWidth, LogicValue.x)));
-      return [
-        Case(
-            port.en & selected,
-            [
-              CaseItem(Const(0), []),
-              CaseItem(Const(1), [target < normalizeStoredLogic(port.data)])
-            ],
-            exactMatch: true,
-            defaultItem: [target < unknown])
-      ];
-    }
-
+    final unknown = Logic(width: dataWidth)
+      ..gets(Const(LogicValue.filled(dataWidth, LogicValue.x)));
     Sequential(clk, [
-      If(reset, then: [
-        ..._storageBank.arrayElements
-            .mapIndexed((i, e) => e < normalizeStoredLogic(_resetValues[i]))
-      ], orElse: [
-        for (var entry = 0; entry < numEntries; entry++)
-          for (final wrPort in wrPorts) ...writeEntry(wrPort, entry),
-      ]),
-    ]);
-
-    for (final rdPort in rdPorts) {
-      final unknown = Logic(width: dataWidth)
-        ..gets(Const(LogicValue.filled(dataWidth, LogicValue.x)));
-      Combinational([
-        Case(
-            rdPort.en,
-            [
-              CaseItem(Const(0), [rdPort.data < Const(0, width: dataWidth)]),
-              CaseItem(Const(1), [
-                Case(
-                    rdPort.addr ^ rdPort.addr,
+      Case(
+          reset,
+          [
+            CaseItem(Const(1), [
+              ..._storageBank.arrayElements
+                  .mapIndexed((i, e) => e < _resetValues[i]),
+            ]),
+            CaseItem(Const(0), [
+              for (var entry = 0; entry < entryCount; entry++)
+                ...wrPorts.map((wrPort) {
+                  final stored = _storageBank.at([entry]).packed;
+                  return Case(
+                    wrPort.en & storedIndexMatches(wrPort.addr, entry),
                     [
-                      CaseItem(Const(0, width: addrWidth), [
-                        Case(
-                            rdPort.addr,
-                            [
-                              for (var entry = 0; entry < numEntries; entry++)
-                                CaseItem(
-                                    Const(LogicValue.ofInt(entry, addrWidth)), [
-                                  rdPort.data < _storageBank.at([entry])
-                                ])
-                            ],
-                            exactMatch: true,
-                            defaultItem: [
-                              rdPort.data < Const(0, width: dataWidth)
-                            ])
-                      ])
+                      CaseItem(Const(0), []),
+                      CaseItem(Const(1), [
+                        _storageBank.at([entry]) <
+                            _maskedWriteValue(wrPort, wrPort.data, stored),
+                      ]),
                     ],
                     exactMatch: true,
-                    defaultItem: [rdPort.data < unknown])
-              ])
-            ],
-            exactMatch: true,
-            defaultItem: [rdPort.data < unknown])
-      ]);
+                    defaultItem: [
+                      _storageBank.at([entry]) <
+                          _maskedWriteValue(wrPort, unknown, stored),
+                    ],
+                  );
+                }),
+            ]),
+          ],
+          exactMatch: true,
+          defaultItem: [
+            ..._storageBank.arrayElements.map((entry) => entry < unknown),
+          ]),
+    ]);
+
+    final readValues = <Logic>[];
+    for (var readIndex = 0; readIndex < rdPorts.length; readIndex++) {
+      final rdPort = rdPorts[readIndex];
+      Logic storedValue = Const(0, width: dataWidth);
+      for (var entry = entryCount - 1; entry >= 0; entry--) {
+        storedValue = mux(
+          storedIndexMatches(rdPort.addr, entry),
+          _storageBank.at([entry]).packed,
+          storedValue,
+        ).named('${name}_read_${readIndex}_stored_$entry');
+      }
+      var readValue = storedValue;
+      if (readUnderWrite == RegisterFileReadUnderWrite.writeFirst) {
+        final readAddressInRange = entryCount == (1 << addrWidth)
+            ? Const(1)
+            : rdPort.addr.lt(Const(entryCount, width: addrWidth));
+        for (var writeIndex = 0; writeIndex < wrPorts.length; writeIndex++) {
+          final wrPort = wrPorts[writeIndex];
+          final writeValue =
+              _maskedWriteValue(wrPort, wrPort.data, storedValue);
+          final writeMatches = (~reset &
+                  wrPort.en &
+                  storedAddressMatches(wrPort.addr, rdPort.addr) &
+                  readAddressInRange)
+              .named('${name}_read_${readIndex}_write_$writeIndex');
+          readValue = mux(
+            writeMatches,
+            writeValue,
+            readValue,
+          ).named('${name}_read_${readIndex}_after_write_$writeIndex');
+        }
+      }
+      readValues.add(
+        mux(
+          rdPort.en,
+          readValue,
+          Const(0, width: dataWidth),
+        ).named('${name}_read_${readIndex}_value'),
+      );
     }
+    Combinational([
+      for (var index = 0; index < rdPorts.length; index++)
+        rdPorts[index].data < readValues[index],
+    ]);
   }
 
   @override

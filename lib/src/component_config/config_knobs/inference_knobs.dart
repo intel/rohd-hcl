@@ -11,13 +11,7 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 
 /// Boundary exposed by independently reusable inference engines.
-enum InferenceConfiguratorBoundary {
-  /// Explicit synchronous actions without a transport protocol.
-  actions,
-
-  /// The existing ready/valid attachment shell.
-  readyValid,
-}
+typedef InferenceConfiguratorBoundary = ConfiguratorBoundary;
 
 /// Groups the width and fractional precision of a fixed-point format.
 class InferenceFixedPointFormatKnob extends GroupOfKnobs {

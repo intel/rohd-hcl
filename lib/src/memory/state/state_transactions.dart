@@ -5,7 +5,7 @@
 // Common snapshot and restore transaction contracts.
 //
 // 2026 September 22
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 /// Transport used to execute a state snapshot or restore transaction.
 enum StateTransactionTransport {
@@ -39,14 +39,18 @@ enum StateTransactionCompletionMode {
 
 /// Capabilities for direct memory-state access operations.
 class MemoryStateAccessCapabilities {
-  /// Capabilities for a software memory model with logical image access.
-  static const softwareModel = MemoryStateAccessCapabilities(
+  /// Capabilities for a memory model with logical image access.
+  static const model = MemoryStateAccessCapabilities(
     supportsReset: true,
     supportsInitialization: true,
     supportsLoad: true,
     supportsDump: true,
     supportsInspection: true,
   );
+
+  /// Former name of [model].
+  @Deprecated('Use model instead.')
+  static const softwareModel = model;
 
   /// Creates a direct memory-state capability declaration.
   const MemoryStateAccessCapabilities({

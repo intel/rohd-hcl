@@ -305,7 +305,7 @@ Verilator also checks nested unpacked scratchpad words with both register-file
 and SRAM backing, including response retention under backpressure.
 
 For nested scratchpad SystemC simulation, use the existing
-`generateBehavioralSystemCHierarchy` export with `InferredSram` leaves selected.
+`generateModelSystemCHierarchy` export with `InferredSram` leaves selected.
 The portable models provide actual storage and read latency; they are not empty
 stubs. Scratchpad arbitration and protocol attachments remain generated hardware.
 The test uses packed top-level bridges while retaining unpacked word schemas

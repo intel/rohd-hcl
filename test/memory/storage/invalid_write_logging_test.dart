@@ -93,4 +93,43 @@ void main() {
     expect(storage.readData(LogicValue.ofInt(0, 2)),
         LogicValue.filled(8, LogicValue.x));
   });
+
+  test('sparse invalid-write policies affect direct and uncertain writes', () {
+    final address = LogicValue.ofInt(0, 2);
+    final value = LogicValue.ofInt(0x5a, 8);
+    final unknown = LogicValue.filled(8, LogicValue.x);
+
+    final affected = SparseMemoryStorage(
+      addrWidth: 2,
+      dataWidth: 8,
+      onInvalidWrite: () {},
+      onInvalidRead: (_, width) => LogicValue.ofInt(0, width),
+    )
+      ..setData(address, value)
+      ..invalidWrite();
+    expect(affected.readData(address), unknown);
+    expect(affected.readData(LogicValue.ofInt(1, 2)), unknown);
+
+    final cleared = SparseMemoryStorage(
+      addrWidth: 2,
+      dataWidth: 8,
+      invalidWritePolicy: MemoryStorageInvalidWritePolicy.clearAll,
+      onInvalidWrite: () {},
+    )
+      ..setData(address, value)
+      ..writeUncertainAddress(LogicValue.filled(2, LogicValue.x),
+          LogicValue.filled(8, LogicValue.one));
+    expect(cleared.isEmpty, isTrue);
+
+    final ignored = SparseMemoryStorage(
+      addrWidth: 2,
+      dataWidth: 8,
+      invalidWritePolicy: MemoryStorageInvalidWritePolicy.ignore,
+      onInvalidWrite: () {},
+    )
+      ..setData(address, value)
+      ..invalidWrite();
+    expect(ignored.getData(address), value);
+    expect(ignored.uncertainWrites, isEmpty);
+  });
 }

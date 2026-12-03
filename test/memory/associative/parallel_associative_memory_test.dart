@@ -12,9 +12,13 @@ library;
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd/src/utilities/simcompare.dart';
+import 'package:rohd_hcl/memory/associative/parallel_associative_memory.dart';
 import 'package:rohd_hcl/memory/associative/synchronous_associative_lookup_port_interface.dart'
     as general;
-import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl.dart' hide ParallelAssociativeMemory;
+import 'package:rohd_hcl/rohd_hcl.dart' as legacy;
+import 'package:rohd_hcl/src/memory/associative/associative_matcher.dart'
+    show AssociativeMatcherImplementation;
 import 'package:test/test.dart';
 
 class _Key extends LogicStructure {
@@ -59,8 +63,8 @@ class _SingleReadMemory extends AssociativeMemory
         super(
           clk: Logic(),
           reset: Logic(),
-          updates: [],
-          lookups: [lookup],
+          updatePorts: [],
+          lookupPorts: [lookup],
           entryCount: 1,
           contract: _contract(),
         ) {
@@ -74,8 +78,8 @@ class _NoSideReadMemory extends AssociativeMemory {
       : super(
           clk: Logic(),
           reset: Logic(),
-          updates: [],
-          lookups: [lookup],
+          updatePorts: [],
+          lookupPorts: [lookup],
           entryCount: 1,
           contract: _contract(),
         );
@@ -90,7 +94,7 @@ class _SynchronousMemory extends SynchronousAssociativeMemory {
       : super(
           clk: clock,
           reset: resetSignal,
-          lookups: [lookup],
+          lookupPorts: [lookup],
           entryCount: 4,
           contract: _contract(lookupLatency: 1),
         ) {
@@ -143,7 +147,7 @@ class _TypedSideReadHarness extends Module {
           addInput('sideIndex$index', Logic(width: 2), width: 2);
     }
     final factory = behavioral
-        ? behavioralParallelAssociativeMemoryFunctor
+        ? parallelAssociativeMemoryModelFunctor
         : parallelAssociativeMemoryFunctor;
     memory = factory(
       clk: addInput('clk', Logic()),
@@ -186,7 +190,7 @@ class _NamedSideReadHarness extends Module {
     lookup.key <= Const(0, width: 8);
     side.index <= update.index;
     final factory = behavioral
-        ? behavioralParallelAssociativeMemoryFunctor
+        ? parallelAssociativeMemoryModelFunctor
         : parallelAssociativeMemoryFunctor;
     memory = factory(
       clk: addInput('clk', Logic()),
@@ -261,8 +265,8 @@ class _Harness<T extends Logic> extends Module {
     memory = ParallelAssociativeMemory(
       clk: addInput('clk', Logic()),
       reset: addInput('reset', Logic()),
-      updates: [update],
-      lookups: [lookup],
+      updatePorts: [update],
+      lookupPorts: [lookup],
       entryCount: 3,
       contract: _contract(selection: selection),
       enableValidTracking: true,
@@ -296,8 +300,8 @@ class _CollisionHarness extends Module {
     ParallelAssociativeMemory(
       clk: addInput('clk', Logic()),
       reset: addInput('reset', Logic()),
-      updates: [update0, update1],
-      lookups: [lookup],
+      updatePorts: [update0, update1],
+      lookupPorts: [lookup],
       entryCount: 2,
       contract: AssociativeMemoryContract(
         lookupLatency: 0,
@@ -551,8 +555,8 @@ void main() {
     final memory = ParallelAssociativeMemory(
       clk: Logic(),
       reset: Logic(),
-      updates: [update],
-      lookups: [lookup],
+      updatePorts: [update],
+      lookupPorts: [lookup],
       entryCount: 3,
       contract: _contract(),
       sideReadRequest: AssociativeIndexedSideReadRequest(indexWidth: 2),
@@ -575,8 +579,8 @@ void main() {
     final memory = ParallelAssociativeMemory(
       clk: Logic(),
       reset: Logic(),
-      updates: [update],
-      lookups: [lookup],
+      updatePorts: [update],
+      lookupPorts: [lookup],
       entryCount: 3,
       contract: _contract(),
       sideReadRequest: AssociativeIndexedSideReadRequest(indexWidth: 2),
@@ -895,8 +899,8 @@ void main() {
           ParallelAssociativeMemory(
         clk: clk,
         reset: reset,
-        updates: updatePorts,
-        lookups: lookupPorts,
+        updatePorts: updatePorts,
+        lookupPorts: lookupPorts,
         entryCount: request.entryCount,
         contract: contract,
         name: name,
@@ -1014,6 +1018,61 @@ void main() {
     });
   }
 
+  test('generic memory types matching and side reads by key schema', () async {
+    ParallelAssociativeMemory<T> create<T extends Logic>(T key) =>
+        ParallelAssociativeMemory<T>(
+          clk: Logic(),
+          reset: Logic(),
+          updatePorts: [
+            TypedAssociativeUpdatePortInterface<T>(key, indexWidth: 2)
+          ],
+          lookupPorts: [
+            TypedAssociativeLookupPortInterface<T>(key,
+                indexWidth: 2, matchEntryCount: 4)
+          ],
+          entryCount: 4,
+          contract: _contract(),
+          sideReadRequest: AssociativeIndexedSideReadRequest(indexWidth: 2),
+        );
+    final structured = create(_Key());
+    final other = create(_OtherKey());
+    expect(structured.keySchema, isA<_Key>());
+    expect(structured.definitionName, isNot(other.definitionName));
+    await structured.build();
+    expect(structured.output('side_read_key'), isA<_Key>());
+    expect(
+        structured.subModules
+            .whereType<AssociativeMatcherImplementation<Logic>>()
+            .single
+            .input('query'),
+        isA<_Key>());
+    final views = structured.typedSideReadResponses(structured.keySchema);
+    expect(views.single.key, isA<_Key>());
+  });
+
+  test('compatibility memory keeps its flat hierarchy and packed side reads',
+      () async {
+    // The barrel class is the deprecated compatibility form.
+    // ignore: deprecated_member_use_from_same_package
+    final memory = legacy.ParallelAssociativeMemory(
+      clk: Logic(),
+      reset: Logic(),
+      updatePorts: [TypedAssociativeUpdatePortInterface(_Key(), indexWidth: 2)],
+      lookupPorts: [
+        TypedAssociativeLookupPortInterface(_Key(),
+            indexWidth: 2, matchEntryCount: 4)
+      ],
+      entryCount: 4,
+      contract: _contract(),
+      sideReadRequest: AssociativeIndexedSideReadRequest(indexWidth: 2),
+    );
+    expect(memory.definitionName,
+        startsWith('ParallelAssociativeMemory_U1_Q1_E4_K8_'));
+    await memory.build();
+    expect(memory.output('side_read_key'), isNot(isA<LogicStructure>()));
+    expect(memory.input('update_key_0'), isA<_Key>());
+  });
+
   test('floating-point keys compare encodings rather than numeric values',
       () async {
     final dut =
@@ -1051,8 +1110,8 @@ void main() {
         ParallelAssociativeMemory(
           clk: Logic(),
           reset: Logic(),
-          updates: [update],
-          lookups: [lookup],
+          updatePorts: [update],
+          lookupPorts: [lookup],
           entryCount: 3,
           contract: contract,
         );

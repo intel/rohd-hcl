@@ -5,7 +5,7 @@
 // Tests direct P02 routing cores without transport shells.
 //
 // 2026 November 23
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'dart:async';
 

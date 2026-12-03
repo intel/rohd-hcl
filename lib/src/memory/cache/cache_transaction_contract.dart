@@ -11,6 +11,8 @@ import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/transport/ready_valid_interface.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
+import 'package:rohd_hcl/src/memory/contracts/legacy_names.dart';
+import 'package:rohd_hcl/src/memory/contracts/memory.dart';
 
 /// Operation encoded in a [CacheTransactionRequest].
 ///
@@ -34,6 +36,27 @@ enum CacheTransactionOperation {
   final int code;
 
   const CacheTransactionOperation(this.code);
+}
+
+/// Extension operations of a cache with a backing store.
+///
+/// Both allocate on a miss like [CacheTransactionOperation.fill], fetching the
+/// block from the backing store; a miss response carries the fetched block.
+/// On a hit, [readThrough] behaves as a lookup and [writeAllocate] as an
+/// update. Implementations advertise the [code]s in
+/// [CacheTransactionCapabilities.extensionOperations].
+@experimental
+enum CacheBackingOperation {
+  /// Look up a block, fetching and installing it on a miss.
+  readThrough(4),
+
+  /// Update a block, fetching, merging and installing it on a miss.
+  writeAllocate(5);
+
+  /// Wire encoding negotiated through the core's capabilities.
+  final int code;
+
+  const CacheBackingOperation(this.code);
 }
 
 /// Completion encoded in a [CacheTransactionResponse].
@@ -217,18 +240,23 @@ class CacheTransactionRequest<T extends Logic, M extends Logic, C extends Logic>
   C get context => elements[6] as C;
 
   /// Creates a request schema.
+  ///
+  /// `addressWidth` is the deprecated former name of `addrWidth`.
   CacheTransactionRequest({
-    required int addressWidth,
     required int tokenWidth,
     required T dataSchema,
     required int writeMaskWidth,
     required M lineMetadataSchema,
     required C contextSchema,
+    int? addrWidth,
     int operationWidth = 2,
     String name = 'cache_request',
+    @Deprecated('Use addrWidth instead.') int? addressWidth,
   }) : super([
           Logic(name: 'operation', width: operationWidth),
-          Logic(name: 'address', width: addressWidth),
+          Logic(
+              name: 'address',
+              width: resolveAddrWidth(addrWidth, addressWidth)),
           Logic(name: 'token', width: tokenWidth),
           cloneTypedPayload(dataSchema, name: 'data'),
           Logic(name: 'writeMask', width: writeMaskWidth),
@@ -236,7 +264,7 @@ class CacheTransactionRequest<T extends Logic, M extends Logic, C extends Logic>
           cloneTypedPayload(contextSchema, name: 'requestContext'),
         ], name: name) {
     if (operationWidth < 2 ||
-        addressWidth < 1 ||
+        resolveAddrWidth(addrWidth, addressWidth) < 1 ||
         tokenWidth < 1 ||
         writeMaskWidth < 1 ||
         dataSchema.width % writeMaskWidth != 0) {
@@ -247,7 +275,7 @@ class CacheTransactionRequest<T extends Logic, M extends Logic, C extends Logic>
   @override
   CacheTransactionRequest<T, M, C> clone({String? name}) =>
       CacheTransactionRequest<T, M, C>(
-        addressWidth: address.width,
+        addrWidth: address.width,
         tokenWidth: token.width,
         operationWidth: operation.width,
         dataSchema: data,
@@ -336,23 +364,30 @@ class CacheTransactionEviction<T extends Logic, M extends Logic,
   C get context => elements[5] as C;
 
   /// Creates an eviction schema.
+  ///
+  /// `addressWidth` is the deprecated former name of `addrWidth`.
   CacheTransactionEviction({
-    required int addressWidth,
     required int tokenWidth,
     required T dataSchema,
     required M lineMetadataSchema,
     required C contextSchema,
+    int? addrWidth,
     int causeWidth = 1,
     String name = 'cache_eviction',
+    @Deprecated('Use addrWidth instead.') int? addressWidth,
   }) : super([
           Logic(name: 'token', width: tokenWidth),
           Logic(name: 'cause', width: causeWidth),
-          Logic(name: 'address', width: addressWidth),
+          Logic(
+              name: 'address',
+              width: resolveAddrWidth(addrWidth, addressWidth)),
           cloneTypedPayload(dataSchema, name: 'data'),
           cloneTypedPayload(lineMetadataSchema, name: 'lineMetadata'),
           cloneTypedPayload(contextSchema, name: 'requestContext'),
         ], name: name) {
-    if (addressWidth < 1 || tokenWidth < 1 || causeWidth < 1) {
+    if (resolveAddrWidth(addrWidth, addressWidth) < 1 ||
+        tokenWidth < 1 ||
+        causeWidth < 1) {
       throw ArgumentError('Invalid cache eviction geometry.');
     }
   }
@@ -360,7 +395,7 @@ class CacheTransactionEviction<T extends Logic, M extends Logic,
   @override
   CacheTransactionEviction<T, M, C> clone({String? name}) =>
       CacheTransactionEviction<T, M, C>(
-        addressWidth: address.width,
+        addrWidth: address.width,
         tokenWidth: token.width,
         causeWidth: cause.width,
         dataSchema: data,
@@ -397,19 +432,22 @@ class CacheTransactionPort<T extends Logic, M extends Logic, C extends Logic,
   Logic get tokenConflict => port('tokenConflict');
 
   /// Creates matching channel schemas.
+  ///
+  /// `addressWidth` is the deprecated former name of `addrWidth`.
   CacheTransactionPort({
-    required int addressWidth,
     required int tokenWidth,
     required T dataSchema,
     required int writeMaskWidth,
     required M lineMetadataSchema,
     required C contextSchema,
     required R resultSchema,
+    int? addrWidth,
     int operationWidth = 2,
     int evictionCauseWidth = 1,
+    @Deprecated('Use addrWidth instead.') int? addressWidth,
   })  : requests = IrrevocableReadyValidInterface(
           CacheTransactionRequest<T, M, C>(
-            addressWidth: addressWidth,
+            addrWidth: resolveAddrWidth(addrWidth, addressWidth),
             tokenWidth: tokenWidth,
             operationWidth: operationWidth,
             dataSchema: dataSchema,
@@ -429,7 +467,7 @@ class CacheTransactionPort<T extends Logic, M extends Logic, C extends Logic,
         ),
         evictions = IrrevocableReadyValidInterface(
           CacheTransactionEviction<T, M, C>(
-            addressWidth: addressWidth,
+            addrWidth: resolveAddrWidth(addrWidth, addressWidth),
             tokenWidth: tokenWidth,
             causeWidth: evictionCauseWidth,
             dataSchema: dataSchema,
@@ -448,7 +486,7 @@ class CacheTransactionPort<T extends Logic, M extends Logic, C extends Logic,
 
   @override
   CacheTransactionPort<T, M, C, R> clone() => CacheTransactionPort<T, M, C, R>(
-        addressWidth: requests.data.address.width,
+        addrWidth: requests.data.address.width,
         tokenWidth: requests.data.token.width,
         operationWidth: requests.data.operation.width,
         dataSchema: requests.data.data,
@@ -531,3 +569,68 @@ typedef CacheProtocolAdapterBuilder<O, Q extends Logic, S extends Logic,
   required O options,
   required String name,
 });
+
+/// A backing-store block: data and its opaque line metadata.
+@experimental
+class CacheBackingLine<T extends Logic, M extends Logic>
+    extends LogicStructure {
+  /// Block data.
+  T get data => elements[0] as T;
+
+  /// Line metadata stored with the block.
+  M get lineMetadata => elements[1] as M;
+
+  /// Creates a line whose fields preserve the given schemas.
+  CacheBackingLine({
+    required T dataSchema,
+    required M lineMetadataSchema,
+    String name = 'line',
+  }) : super([
+          cloneTypedPayload(dataSchema, name: 'data'),
+          cloneTypedPayload(lineMetadataSchema, name: 'lineMetadata'),
+        ], name: name);
+
+  @override
+  CacheBackingLine<T, M> clone({String? name}) => CacheBackingLine(
+      dataSchema: data,
+      lineMetadataSchema: lineMetadata,
+      name: name ?? this.name);
+}
+
+/// Ports from a cache to a block-addressed backing store.
+///
+/// The cache drives [read]'s enable and address and samples its line
+/// [readLatency] cycles later; it drives every field of [write]. Connect both
+/// to storage indexed by the full block address, for example a `Memory` with
+/// typed ports.
+@experimental
+class CacheBackingPorts<T extends Logic, M extends Logic> {
+  /// Block read port.
+  final DataPortInterface<CacheBackingLine<T, M>> read;
+
+  /// Block write port.
+  final DataPortInterface<CacheBackingLine<T, M>> write;
+
+  /// Cycles from a read enable to its line on [read].
+  final int readLatency;
+
+  /// Creates read and write ports for blocks shaped by the given schemas.
+  CacheBackingPorts({
+    required int addrWidth,
+    required T dataSchema,
+    required M lineMetadataSchema,
+    this.readLatency = 1,
+  })  : read = DataPortInterface.typed(
+            CacheBackingLine(
+                dataSchema: dataSchema, lineMetadataSchema: lineMetadataSchema),
+            addrWidth),
+        write = DataPortInterface.typed(
+            CacheBackingLine(
+                dataSchema: dataSchema, lineMetadataSchema: lineMetadataSchema),
+            addrWidth) {
+    if (readLatency < 0) {
+      throw ArgumentError.value(
+          readLatency, 'readLatency', 'Must not be negative.');
+    }
+  }
+}

@@ -6,7 +6,7 @@
 // at runtime.
 //
 // 2025 June 27
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 // Deprecated wrapper types remain for source compatibility.
 

@@ -5,7 +5,7 @@
 // Implementation of operators using various parallel-prefix trees.
 //
 // 2023 Sep 29
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 //   Borrowed from https://github.com/stevenmburns/rohd_sklansky.git
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 

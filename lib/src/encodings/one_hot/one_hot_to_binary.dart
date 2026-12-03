@@ -5,7 +5,7 @@
 // Abstract definition of one hot codec for one hot to binary
 //
 // 2023 February 24
-// Author: Desmond Kirkpatrick
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';

@@ -5,7 +5,7 @@
 // Converts a typed fixed array into a delimited ready/valid frame stream.
 //
 // 2026 August 29
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';

@@ -5,13 +5,14 @@
 // Registered ready/valid pipeline stages.
 //
 // 2026 September 22
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'dart:math';
 
 import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// A pipeline of homogeneous registered or fall-through ready/valid stages.
 ///
@@ -68,7 +69,9 @@ class ReadyValidElasticPipeline<LogicType extends Logic> extends Module
       String name = 'ready_valid_pipeline'})
       : super(
             definitionName: 'ReadyValidElasticPipeline_D${depth}_'
-                '${fallThrough ? 'F' : 'R'}_${upstream.data.name}',
+                '${fallThrough ? 'F' : 'R'}_'
+                'I${upstream.data.name}_O${downstream.data.name}_'
+                '${payloadShapesIdentity([upstream.data, downstream.data])}',
             name: name) {
     if (depth < 1) {
       throw ArgumentError.value(depth, 'depth', 'Must be at least one.');

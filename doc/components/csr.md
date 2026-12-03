@@ -10,16 +10,29 @@ granularities. These granularities are:
 
 Each granularity will be discussed herein.
 
+## CSR configurator
+
+The **CSR Example** configurator generates an RTL block or top. Its register
+list can be resized, and each register has its own name, block-relative address,
+read-only or read/write access, reset value, and frontdoor/backdoor permissions.
+An optional per-register width defaults to the shared frontdoor width and must
+not exceed it. The configurator sizes the address ports and block from the
+largest register address. It uses an implicit full-width field; define explicit
+fields in Dart for field-level access policies.
+
 ## Using a CSR Top in Simulation
 
-A `CsrTop` can be built as RTL, as a software model, or both, depending on the
-`CsrImplementationConfiguration`:
+A `CsrTop` instance is built as either RTL or a software model, depending on
+the `CsrImplementationConfiguration`. Separate instances can use the same
+configuration for comparison:
 
-- `CsrImplementationConfiguration.software` builds no RTL blocks. The top
-  exposes `softwareModel`, which supports `poke`, `peek`, `snapshot`, and `load`
+- `CsrImplementationConfiguration.model` builds no RTL blocks. The top
+  exposes `model`, which supports `poke`, `peek`, `snapshot`, and `load`
   without driving ports. It can export a SystemC software model with
-  `generateModelSystemC`. Calling `dumpSystemVerilog` on it throws
-  `UnsupportedError`.
+  `generateModelSystemC`, or standalone behavioral Verilog with
+  `generateModelSystemVerilog(top, 'DeviceCsrs')`. Its `dumpSystemVerilog`,
+  and that of an enclosing design, emits this simulation-only behavioral
+  Verilog in place of the RTL; it is not synthesizable.
 - The default RTL configuration builds hardware. `generateModelSystemC` throws
   `StateError` on an RTL top, so an RTL top is not a software model.
 
@@ -30,11 +43,11 @@ final top = CsrTop(
   reset: reset,
   frontRead: DataPortInterface(16, 8),
   frontWrite: DataPortInterface(16, 8),
-  implementationConfiguration: CsrImplementationConfiguration.software,
+  implementationConfiguration: CsrImplementationConfiguration.model,
 );
 await top.build();
 
-final state = top.softwareModel!;
+final state = top.model!;
 final command = state.addressOf('control', 'command');
 state.pokeBigInt(command, LogicValue.ofInt(0xbeef, 16));
 print(state.peekBigInt(command)); // 16'hbeef
@@ -53,6 +66,79 @@ A runnable version is in
 For the general behavioral-model capability, the SystemC options, and the
 verification matrix that checks RTL, software, and SystemC legs against the same
 register behavior, see [Behavioral Models](./behavioral_models.md).
+
+## Using a CSR Block in Simulation
+
+`CsrBlockBinding` constructs either the existing synthesizable `CsrBlock` or a
+simulation-only `CsrBlockModel`, with a common backdoor lookup API. It uses
+an explicit `implementationConfiguration`, or `CsrImplementationScope.current`
+when omitted. Outside a `CsrImplementationScope`, a model-backed
+`MemoryConfigurationScope` selects software with every hardware register
+connected, so CSRs follow the same backing choice as the
+[other memories](behavioral_models.md#explicit-selection-versus-scoped-defaults).
+Existing direct `CsrBlock` construction remains RTL. A software
+block is an alternative implementation, not a synchronized shadow of an RTL
+block; separately constructed instances have independent state.
+
+```dart
+final block = CsrBlockBinding(
+  config: blockConfig,
+  clk: clk,
+  reset: reset,
+  frontRead: readPort,
+  frontWrite: writePort,
+  implementationConfiguration: const CsrImplementationConfiguration(
+    implementation: CsrImplementation.model,
+    hardwareRegisters: {'control/command'},
+  ),
+);
+await block.module.build();
+final command = block.getBackdoorPortsByName('command');
+final state = block.model!;
+final address = state.addressOf('control', 'command');
+```
+
+Frontdoor, backdoor address lookup, and software state addresses are relative
+to the block, even when its configuration has a nonzero base. Hardware
+selections use `block/register` names: `null` exposes all accessible backdoors,
+an empty set exposes none, and invalid or inaccessible selections are rejected.
+RTL exposes all accessible backdoors and rejects selective exposure. The
+software block supports the same frontdoor widths, reset mode, chunk increment
+and address extent as RTL. `block.model` is non-null only when the
+binding constructs a software block. `CsrBlockModel.generateModelSystemC` exports its
+behavioral SystemC model; `generateModelSystemVerilog` exports its
+standalone behavioral Verilog model.
+
+Raw state access bypasses architectural write effects and hardware protection.
+Snapshots do not capture external signals, surrounding logic, or pending
+transactions; callers must coordinate those separately.
+
+### Portable software state
+
+`portableSnapshot()` and `restorePortableSnapshot(text)` exchange raw register
+storage between CSR software instances, behavioral SystemC models
+(`portable_snapshot()` and `restore_portable_snapshot(text)`), and behavioral
+Verilog testbenches (`dut.save_storage(path)` and `dut.load_storage(path)`).
+The versioned `RHCL_CSR_STORAGE_V1` text contains every register's logical
+address, width, and binary value. X is
+preserved; Z is not a valid stored value. Restore validates the entire image
+before changing state. Storage images require matching addresses and widths but
+do not verify field behavior or restore execution state.
+
+`portableExecutionImage()` and `restorePortableExecutionImage(text)` exchange
+execution images with SystemC's `portable_execution_image()` and
+`restore_portable_execution_image(text)`, and Verilog's
+`dut.save_execution(path)` and `dut.load_execution(path)`. These additionally
+validate the CSR behavioral configuration and clock phase, and preserve reset
+history for two-state output handling. Verilog load tasks report invalid files
+with `$fatal` and validate the entire image before changing storage. Operate
+between ticks after inputs and delta cycles settle, with a known clock; restore
+external inputs, scheduled events, and surrounding device state separately.
+The caller must ensure SystemC is paused and settled. Same-timestamp input and
+clock races are not portable. The behavioral Verilog model handles invalid
+clock/reset transitions like the software model, which may differ from
+synthesizable Verilog edge semantics. These APIs do not create an RTL-backed
+software shadow.
 
 ## Individual CSR Definition
 
@@ -548,7 +634,7 @@ final top = CsrTop(
   reset: reset,
   frontRead: readPort,
   frontWrite: writePort,
-  implementationConfiguration: CsrImplementationConfiguration.software,
+  implementationConfiguration: CsrImplementationConfiguration.model,
 );
 await top.build();
 ```
@@ -561,14 +647,14 @@ software state starts unknown, just as RTL does before reset.
 
 ### Hardware exposure versus software inspection
 
-`CsrImplementationConfiguration.software` exposes **no** per-register hardware
+`CsrImplementationConfiguration.model` exposes **no** per-register hardware
 ports. All registers remain available through the frontdoor and software state
 API, subject to their respective semantics. Select hardware-connected registers
 explicitly when parent logic needs live structured reads or hardware writes:
 
 ```dart
 const policy = CsrImplementationConfiguration(
-  implementation: CsrImplementation.software,
+  implementation: CsrImplementation.model,
   hardwareRegisters: {'control/command', 'status/value'},
 );
 ```
@@ -577,7 +663,7 @@ Keys are `block/register` configuration names. Requested names and architectural
 backdoor accessibility are validated. Existing backdoor lookup methods work for
 exposed registers and throw for unexposed registers. An empty set exposes none;
 `null` exposes all architecturally backdoor-accessible registers. In particular,
-selecting `implementation: CsrImplementation.software` without specifying the
+selecting `implementation: CsrImplementation.model` without specifying the
 set retains full hardware exposure; it does not provide the same connectivity
 savings as the `software` convenience constant.
 
@@ -585,11 +671,11 @@ Only selected hardware views allocate `CsrBackdoorInterface`/`Csr` signals and
 input listeners. Their cost scales with exposure, not the complete register map.
 Selective exposure is not supported by the RTL implementation.
 
-`top.softwareModel` is non-null only for software tops. Its raw state API does
+`top.model` is non-null only for software tops. Its raw state API does
 not allocate signals:
 
 ```dart
-final state = top.softwareModel!;
+final state = top.model!;
 final address = state.addressOf('control', 'command');
 final value = state.peekBigInt(address);
 final saved = state.snapshot();
@@ -634,12 +720,12 @@ documented; older top construction inadvertently ignored that parameter.
 
 ### Indirect construction
 
-A zone-local policy can select models for code that constructs concrete `CsrTop`
-instances internally:
+A zone-local policy can select models for code that constructs `CsrTop`
+instances or `CsrBlockBinding`s internally:
 
 ```dart
 final system = CsrImplementationScope.run(
-  CsrImplementationConfiguration.software,
+  CsrImplementationConfiguration.model,
   () => buildSystem(),
 );
 ```
@@ -678,9 +764,9 @@ the HCL hierarchy exporter can use ROHD's SystemC synthesizer for the parent and
 substitute the selected CSR's port-compatible behavioral SystemC implementation:
 
 ```dart
-final hierarchy = generateBehavioralSystemCHierarchy(
+final hierarchy = generateModelSystemCHierarchy(
   parent,
-  select: (module) => module is CsrTop && module.softwareModel != null,
+  select: (module) => module is CsrTop && module.model != null,
   unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset,
 );
 // Include hierarchy.source and instantiate hierarchy.topClassName in SystemC.
@@ -734,7 +820,7 @@ calls. The callback selects software tops during synthesis:
 
 ```dart
 String? behavioralDefinition(Module module, String className) =>
-    generateBehavioralSystemC(module, className,
+    generateModelSystemC(module, className,
         options: const SystemCModelOptions(
             portType: SystemCModelPortType.twoState,
             unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset));
@@ -764,9 +850,9 @@ SystemCSynthesizer())` bypasses this downstream adapter.
 
 ### Portable memory-model foundation
 
-`CsrTop` implements the opt-in `BehavioralModelProvider` capability. Its
-`behavioralModel` is null for RTL and exposes the selected portable model for
-software instances. Exporters use `generateBehavioralSystemC` instead of CSR
+`CsrTop` implements the opt-in `ComponentModelProvider` capability. Its
+`componentModel` is null for RTL and exposes the selected portable model for
+software instances. Exporters use `generateModelSystemC` instead of CSR
 type checks; unrelated objects and RTL instances return null, while supported
 model export failures propagate. No existing memory class must adopt this
 capability to retain its current behavior.
@@ -776,7 +862,7 @@ architectural configuration, without constructing a top, signals, runtime state,
 or simulator listeners. It captures frontdoor `MemoryPortGeometry`, reset mode,
 chunk addresses, selected hardware-port names, and deep-copied register/field
 configuration. Custom `transformIllegalValue` callbacks are evaluated once and
-frozen as four-state values. Both `CsrSoftwareModel` and the description's
+frozen as four-state values. Both `CsrModel` and the description's
 `generateSystemC` use that same metadata; export does not capture runtime state
 or reevaluate callbacks. A description can be shared by independent runtimes or
 exported without ever creating a ROHD module.
@@ -814,13 +900,14 @@ readback. CDC transaction conformance remains a separate follow-up.
 
 Software tops deliberately reject SystemVerilog synthesis with an
 `UnsupportedError`; they never emit an empty functional shell or silently
-construct RTL. Use the default RTL policy for synthesizable output. A custom
-Verilog software-memory/DPI bridge has not been located or integrated, so
-behavioral Verilog remains a follow-up.
+construct RTL. Use the default RTL policy for synthesizable output. Standalone
+behavioral Verilog can be generated separately from the same frozen model
+description; it does not depend on a DPI bridge.
 
 ### Conformance and scale measurements
 
-The software tests compare RTL, Dart, and compiled/executed SystemC traces,
+The software tests compare RTL, Dart, behavioral Verilog, and
+compiled/executed SystemC traces,
 including unknown controls/data, reset modes, write-only fields spanning chunks,
 scalar ports, and data wider than 64 bits or the stored registers. Additional
 tests exercise synchronous upstream sampling, non-default address increments,

@@ -1,4 +1,4 @@
-// Copyright (C) 2024 Intel Corporation
+// Copyright (C) 2024-2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
 // ready_valid_receiver_agent.dart
@@ -6,6 +6,8 @@
 //
 // 2024 January 5
 // Author: Max Korbel <max.korbel@intel.com>
+
+// Deprecated compatibility APIs remain available for this release.
 
 import 'dart:async';
 import 'dart:math';

@@ -5,7 +5,7 @@
 // Common role-specific interfaces for associative memories.
 //
 // 2026 September 22
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';
@@ -319,8 +319,12 @@ class SynchronousAssociativeLookupPortInterfaceImplementation<T extends Logic>
 ///
 /// Every enabled lookup port accepts a request every cycle. Implementations
 /// unable to sustain that rate belong behind a scheduled ready/valid API.
+///
+/// [KeyType] is the declared key schema shared by every port; see
+/// [keySchema]. A plain `AssociativeMemory` is an `AssociativeMemory<Logic>`,
+/// which accepts any compatible keys.
 /// {@category Memory}
-abstract class AssociativeMemory extends Module {
+abstract class AssociativeMemory<KeyType extends Logic> extends Module {
   /// Number of searchable entries.
   final int entryCount;
 
@@ -344,6 +348,13 @@ abstract class AssociativeMemory extends Module {
 
   /// Resolved timing and semantic contract.
   final AssociativeMemoryContract contract;
+
+  /// The internal key of the first port declaring [KeyType].
+  ///
+  /// Use it as the schema for typed key storage and for
+  /// [typedSideReadResponses]. Ports whose keys are packed bridges do not
+  /// supply the schema.
+  late final KeyType keySchema;
 
   /// Returns typed views of all indexed side reads in request order.
   ///
@@ -418,93 +429,144 @@ abstract class AssociativeMemory extends Module {
   Logic get reset => input('reset');
 
   /// Creates the common associative-memory port boundary.
+  ///
+  /// [updatePorts] and [lookupPorts] are required; `updates` and `lookups`
+  /// are their deprecated former names.
   AssociativeMemory({
     required Logic clk,
     required Logic reset,
-    required List<AssociativeUpdatePortInterface> updates,
-    required List<AssociativeLookupPortInterface> lookups,
     required this.entryCount,
     required this.contract,
+    List<AssociativeUpdatePortInterface>? updatePorts,
+    List<AssociativeLookupPortInterface>? lookupPorts,
+    @Deprecated('Use updatePorts instead.')
+    List<AssociativeUpdatePortInterface>? updates,
+    @Deprecated('Use lookupPorts instead.')
+    List<AssociativeLookupPortInterface>? lookups,
     super.name = 'associative_memory',
     super.reserveName,
     super.reserveDefinitionName,
     super.definitionName,
-  })  : keyWidth = _keyWidth(updates, lookups),
-        indexWidth = _indexWidth(updates, lookups) {
-    if (lookups.isEmpty) {
+  })  : keyWidth = _keyWidth(
+            resolveAssociativePortList(updatePorts, updates, 'updatePorts'),
+            resolveAssociativePortList(lookupPorts, lookups, 'lookupPorts')),
+        indexWidth = _indexWidth(
+            resolveAssociativePortList(updatePorts, updates, 'updatePorts'),
+            resolveAssociativePortList(lookupPorts, lookups, 'lookupPorts')) {
+    final updateList =
+        resolveAssociativePortList(updatePorts, updates, 'updatePorts');
+    final lookupList =
+        resolveAssociativePortList(lookupPorts, lookups, 'lookupPorts');
+    if (lookupList.isEmpty) {
       throw ArgumentError('At least one associative lookup port is required.');
     }
     if (entryCount < 1 ||
         (BigInt.one << indexWidth) < BigInt.from(entryCount)) {
       throw ArgumentError('Entry count must be positive and representable.');
     }
-    for (final port in <AssociativePortInterface>[...updates, ...lookups]) {
+    for (final port in <AssociativePortInterface>[
+      ...updateList,
+      ...lookupList
+    ]) {
       if (port.keyWidth != keyWidth || port.indexWidth != indexWidth) {
         throw ArgumentError('All associative ports must have matching shapes.');
       }
     }
-    final ports = <AssociativePortInterface>[...updates, ...lookups];
+    final ports = <AssociativePortInterface>[...updateList, ...lookupList];
     if (!rohdPayloadsCompatible(ports.map((port) => port.key))) {
       throw ArgumentError('All associative keys must have compatible '
           'declared layouts.');
     }
     if (contract.resultShape ==
             AssociativeResultShape.matchVectorAndSelectedIndex &&
-        lookups.any((lookup) => lookup.matchEntryCount != entryCount)) {
+        lookupList.any((lookup) => lookup.matchEntryCount != entryCount)) {
       throw ArgumentError('Every lookup port must carry one match bit per '
           'entry when the contract requests match vectors.');
     }
 
     addInput('clk', clk);
     addInput('reset', reset);
-    for (var index = 0; index < updates.length; index++) {
+    for (var index = 0; index < updateList.length; index++) {
       localUpdates.add(addInterfacePorts(
-        updates[index],
+        updateList[index],
         inputTags: {DataPortGroup.control, DataPortGroup.data},
         outputTags: <DataPortGroup>{},
         uniquify: (original) => 'update_${original}_$index',
       ));
     }
-    for (var index = 0; index < lookups.length; index++) {
+    for (var index = 0; index < lookupList.length; index++) {
       localLookups.add(addInterfacePorts(
-        lookups[index],
+        lookupList[index],
         inputTags: {DataPortGroup.control},
         outputTags: {DataPortGroup.data},
         uniquify: (original) => 'lookup_${original}_$index',
       ));
     }
+    final schema = <AssociativePortInterface>[...localUpdates, ...localLookups]
+        .map((port) => port.key)
+        .whereType<KeyType>()
+        .firstOrNull;
+    if (schema == null) {
+      throw ArgumentError('At least one associative port must declare a '
+          '$KeyType key.');
+    }
+    keySchema = schema;
   }
 
-  static int _keyWidth(List<AssociativeUpdatePortInterface> updates,
-      List<AssociativeLookupPortInterface> lookups) {
-    final ports = <AssociativePortInterface>[...updates, ...lookups];
+  static int _keyWidth(List<AssociativeUpdatePortInterface> updateList,
+      List<AssociativeLookupPortInterface> lookupList) {
+    final ports = <AssociativePortInterface>[...updateList, ...lookupList];
     if (ports.isEmpty) {
       throw ArgumentError('At least one associative port is required.');
     }
     return ports.first.keyWidth;
   }
 
-  static int _indexWidth(List<AssociativeUpdatePortInterface> updates,
-          List<AssociativeLookupPortInterface> lookups) =>
-      <AssociativePortInterface>[...updates, ...lookups].first.indexWidth;
+  static int _indexWidth(List<AssociativeUpdatePortInterface> updateList,
+          List<AssociativeLookupPortInterface> lookupList) =>
+      <AssociativePortInterface>[...updateList, ...lookupList].first.indexWidth;
+}
+
+/// Resolves a port list given by its current or deprecated former name.
+@internal
+List<P> resolveAssociativePortList<P>(
+    List<P>? ports, List<P>? legacy, String name) {
+  if (ports != null && legacy != null) {
+    throw ArgumentError('Specify $name or its deprecated former name, '
+        'not both.');
+  }
+  final resolved = ports ?? legacy;
+  if (resolved == null) {
+    throw ArgumentError('$name is required.');
+  }
+  return resolved;
 }
 
 /// A raw associative memory with positive fixed lookup latency.
 /// {@category Memory}
-abstract class SynchronousAssociativeMemory extends AssociativeMemory {
+abstract class SynchronousAssociativeMemory<KeyType extends Logic>
+    extends AssociativeMemory<KeyType> {
   /// Creates a synchronous associative-memory port boundary.
+  ///
+  /// `updates` and `lookups` are deprecated former names of [updatePorts]
+  /// and [lookupPorts].
   SynchronousAssociativeMemory({
     required super.clk,
     required super.reset,
-    required super.updates,
-    required List<SynchronousAssociativeLookupPortInterface> lookups,
     required super.entryCount,
     required super.contract,
+    super.updatePorts,
+    List<SynchronousAssociativeLookupPortInterface>? lookupPorts,
+    @Deprecated('Use updatePorts instead.') super.updates,
+    @Deprecated('Use lookupPorts instead.')
+    List<SynchronousAssociativeLookupPortInterface>? lookups,
     super.name = 'synchronous_associative_memory',
     super.reserveName,
     super.reserveDefinitionName,
     super.definitionName,
-  }) : super(lookups: lookups) {
+  }) : super(
+            lookupPorts: resolveAssociativePortList(
+                lookupPorts, lookups, 'lookupPorts')) {
     if (lookupLatency < 1) {
       throw ArgumentError(
           'Synchronous associative lookup latency must be positive.');

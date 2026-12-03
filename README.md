@@ -73,7 +73,7 @@ configurator. Examples include:
 - **Flow Control:** arbiters, FIFOs, and ready/valid queues.
 - **Inference:** [fixed-point attention, tensor movement, storage, and layout](doc/components/inference.md), with a runnable [attention engine example](example/attention_engine_example.dart).
 - **Interfaces:** AMBA and SPI interfaces and endpoints.
-- **Memory:** register files, associative memories, shift registers, and CSRs.
+- **Memory:** register files, synchronous and banked memories, memory access and index allocation, associative memories and caches, shift registers, and CSRs.
 - **Models:** memory models and protocol bus functional models.
 
 The [component list](doc/README.md) describes the source layout, links to

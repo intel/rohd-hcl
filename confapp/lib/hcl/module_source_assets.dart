@@ -14,10 +14,43 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/bit_operations/selection/priority_mux.dart' as general;
 import 'package:rohd_hcl/interfaces/spi/endpoints/spi_main.dart' as general;
 import 'package:rohd_hcl/interfaces/spi/endpoints/spi_sub.dart' as general;
+import 'package:rohd_hcl/memory/associative/parallel_associative_memory.dart'
+    as general;
 import 'package:rohd_hcl/rohd_hcl.dart';
 
 /// Maps configurable module runtime types to bundled ROHD source assets.
 const moduleSourceAssets = <String, String>{
+  'AssociativeInvalidator':
+      'rohd_src/memory/associative/associative_invalidator.dart',
+  'BankAddressMapper': 'rohd_src/memory/access/bank_address_mapper.dart',
+  'BankedSynchronousMemory':
+      'rohd_src/memory/storage/banked_synchronous_memory.dart',
+  'ReadyValidFreeIndexQueue':
+      'rohd_src/memory/allocation/free_index_queue.dart',
+  'HeadMetadataCache': 'rohd_src/memory/cache/head_metadata_cache.dart',
+  'KvCacheBlockTable': 'rohd_src/memory/cache/kv_cache_block_table_core.dart',
+  'ReadyValidAssociativeInvalidator':
+      'rohd_src/memory/associative/ready_valid_associative_invalidator.dart',
+  'ReadyValidKvCacheBlockTable':
+      'rohd_src/memory/cache/ready_valid_kv_cache_block_table.dart',
+  'ReadyValidSramScanAssociativeMemory':
+      'rohd_src/memory/associative/ready_valid_associative_memory.dart',
+  'MemoryFrontBuffer': 'rohd_src/memory/access/memory_front_buffer.dart',
+  'ReadyValidMemoryIndexAllocator':
+      'rohd_src/memory/allocation/memory_index_allocator.dart',
+  'ReadyValidMemoryPortArbiter':
+      'rohd_src/memory/access/memory_port_arbiter.dart',
+  'OutstandingRequestLimiter':
+      'rohd_src/memory/access/outstanding_request_limiter.dart',
+  'ReadResponseTracker': 'rohd_src/memory/access/read_response_tracker.dart',
+  'SlidingWindow': 'rohd_src/memory/sequential/sliding_window.dart',
+  'SramScanAssociativeMemory':
+      'rohd_src/memory/associative/scheduled_associative_memory.dart',
+  'SynchronousReadOnlyMemory':
+      'rohd_src/memory/storage/synchronous_read_only_memory.dart',
+  'TappedDelayLine': 'rohd_src/memory/sequential/tapped_delay_line.dart',
+  'TrueDualPortSynchronousMemory':
+      'rohd_src/memory/storage/true_dual_port_synchronous_memory.dart',
   'AbsoluteValue': 'rohd_src/arithmetic/normalization/absolute_value.dart',
   'Accumulator': 'rohd_src/arithmetic/accumulation/accumulator.dart',
   'ApbCsrCompleter':
@@ -150,6 +183,28 @@ const moduleSourceAssets = <String, String>{
       'rohd_src/flow_control/ready_valid/queues/ready_valid_fifo.dart',
   'ReadyValidQueue':
       'rohd_src/flow_control/ready_valid/queues/ready_valid_queue.dart',
+  'CountedQueue': 'rohd_src/flow_control/control/counted_queue_core.dart',
+  'FramedResourceOwner':
+      'rohd_src/flow_control/control/framed_resource_owner_core.dart',
+  'QueueBank': 'rohd_src/flow_control/control/queue_bank_core.dart',
+  'RamLifo': 'rohd_src/flow_control/control/ram_lifo_core.dart',
+  'ReadyValidCountedQueue':
+      'rohd_src/flow_control/ready_valid/queues/ready_valid_counted_queue.dart',
+  'ReadyValidFramedResourceOwner':
+      'rohd_src/flow_control/ready_valid/control/ready_valid_framed_resource_owner.dart',
+  'ReadyValidQueueBank':
+      'rohd_src/flow_control/ready_valid/queues/ready_valid_queue_bank.dart',
+  'ReadyValidRamLifo':
+      'rohd_src/flow_control/ready_valid/stacks/ready_valid_lifo.dart',
+  'ReadyValidRecoveryBarrier':
+      'rohd_src/flow_control/ready_valid/control/ready_valid_recovery_barrier.dart',
+  'ReadyValidStorageQueue':
+      'rohd_src/flow_control/ready_valid/queues/ready_valid_storage_queue.dart',
+  'ReadyValidTokenBucket':
+      'rohd_src/flow_control/credit/adapters/ready_valid_token_bucket.dart',
+  'RecoveryBarrier': 'rohd_src/flow_control/control/recovery_barrier_core.dart',
+  'StorageQueue': 'rohd_src/flow_control/control/storage_queue_core.dart',
+  'TokenBucket': 'rohd_src/flow_control/credit/accounting/token_bucket.dart',
   'RecursiveModulePriorityEncoder':
       'rohd_src/encodings/priority/priority_encoder.dart',
   'RecursivePriorityEncoder':
@@ -232,6 +287,40 @@ const moduleSourceAssets = <String, String>{
 
 /// Returns the bundled ROHD source asset for [module], if one is indexed.
 String? moduleSourceAsset(Module module) => switch (module) {
+      // Subclasses precede their ShiftRegister base below.
+      SlidingWindow() => moduleSourceAssets['SlidingWindow'],
+      TappedDelayLine() => moduleSourceAssets['TappedDelayLine'],
+      AssociativeInvalidator() => moduleSourceAssets['AssociativeInvalidator'],
+      BankAddressMapper() => moduleSourceAssets['BankAddressMapper'],
+      BankedSynchronousMemory() =>
+        moduleSourceAssets['BankedSynchronousMemory'],
+      FreeIndexQueue() ||
+      ReadyValidFreeIndexQueue() =>
+        moduleSourceAssets['ReadyValidFreeIndexQueue'],
+      HeadMetadataCache() => moduleSourceAssets['HeadMetadataCache'],
+      KvCacheBlockTable() => moduleSourceAssets['KvCacheBlockTable'],
+      ReadyValidAssociativeInvalidator() =>
+        moduleSourceAssets['ReadyValidAssociativeInvalidator'],
+      ReadyValidKvCacheBlockTable() =>
+        moduleSourceAssets['ReadyValidKvCacheBlockTable'],
+      ReadyValidSramScanAssociativeMemory() =>
+        moduleSourceAssets['ReadyValidSramScanAssociativeMemory'],
+      MemoryFrontBuffer() => moduleSourceAssets['MemoryFrontBuffer'],
+      MemoryIndexAllocator() ||
+      ReadyValidMemoryIndexAllocator() =>
+        moduleSourceAssets['ReadyValidMemoryIndexAllocator'],
+      MemoryPortArbiter() ||
+      ReadyValidMemoryPortArbiter() =>
+        moduleSourceAssets['ReadyValidMemoryPortArbiter'],
+      OutstandingRequestLimiter() =>
+        moduleSourceAssets['OutstandingRequestLimiter'],
+      ReadResponseTracker() => moduleSourceAssets['ReadResponseTracker'],
+      SramScanAssociativeMemory() =>
+        moduleSourceAssets['SramScanAssociativeMemory'],
+      SynchronousReadOnlyMemory() =>
+        moduleSourceAssets['SynchronousReadOnlyMemory'],
+      TrueDualPortSynchronousMemory() =>
+        moduleSourceAssets['TrueDualPortSynchronousMemory'],
       AbsoluteValue() => moduleSourceAssets['AbsoluteValue'],
       Accumulator() => moduleSourceAssets['Accumulator'],
       ApbCsrCompleter() => moduleSourceAssets['ApbCsrCompleter'],
@@ -350,6 +439,23 @@ String? moduleSourceAsset(Module module) => switch (module) {
       ReadyValidIterativeDivider() =>
         moduleSourceAssets['ReadyValidIterativeDivider'],
       ReadyValidQueue() => moduleSourceAssets['ReadyValidQueue'],
+      CountedQueue() => moduleSourceAssets['CountedQueue'],
+      FramedResourceOwner() => moduleSourceAssets['FramedResourceOwner'],
+      QueueBank() => moduleSourceAssets['QueueBank'],
+      RamLifo() => moduleSourceAssets['RamLifo'],
+      ReadyValidCountedQueue() => moduleSourceAssets['ReadyValidCountedQueue'],
+      ReadyValidFramedResourceOwner() =>
+        moduleSourceAssets['ReadyValidFramedResourceOwner'],
+      ReadyValidQueueBank() => moduleSourceAssets['ReadyValidQueueBank'],
+      ReadyValidRamLifo() => moduleSourceAssets['ReadyValidRamLifo'],
+      ReadyValidRecoveryBarrier() =>
+        moduleSourceAssets['ReadyValidRecoveryBarrier'],
+      ReadyValidStorageQueue() => moduleSourceAssets['ReadyValidStorageQueue'],
+      ReadyValidTokenBucket() => moduleSourceAssets['ReadyValidTokenBucket'],
+      RecoveryBarrier() => moduleSourceAssets['RecoveryBarrier'],
+      StorageQueue() => moduleSourceAssets['StorageQueue'],
+      TokenBucket() => moduleSourceAssets['TokenBucket'],
+      general.ParallelAssociativeMemory() ||
       ParallelAssociativeMemory() =>
         moduleSourceAssets['ParallelAssociativeMemory'],
       RecursiveModulePriorityEncoder() =>

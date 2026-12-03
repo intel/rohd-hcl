@@ -13,7 +13,7 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../csr/csr_software_model_test.dart' show csrSoftwareTestConfig;
+import '../csr/csr_model_test.dart' show csrSoftwareTestConfig;
 
 class _FallbackField extends CsrFieldConfig {
   final List<int> state = [1, 0];
@@ -38,13 +38,13 @@ class _FallbackField extends CsrFieldConfig {
 
 class _OtherModel
     implements
-        BehavioralModelProvider,
-        BehavioralModel,
-        BehavioralModelDescription {
+        ComponentModelProvider,
+        ComponentModel,
+        ComponentModelDescription {
   @override
-  BehavioralModel get behavioralModel => this;
+  ComponentModel get componentModel => this;
   @override
-  BehavioralModelDescription get description => this;
+  ComponentModelDescription get description => this;
   @override
   String get kind => 'test-family';
   @override
@@ -63,19 +63,196 @@ class _OtherModel
   }
 }
 
+class _VerilogOnlyModel implements ComponentModelVerilog {
+  @override
+  String generateModelSystemVerilog({required String moduleName}) {
+    if (moduleName == 'Invalid') {
+      throw UnsupportedError('Test export failure');
+    }
+    return 'module $moduleName; endmodule';
+  }
+}
+
+// Exercise the provider contract that was published before the rename.
+// ignore: deprecated_member_use_from_same_package
+class _LegacyProvider extends Module implements BehavioralModelProvider {
+  @override
+  ComponentModel get behavioralModel => _OtherModel();
+}
+
 void main() {
   tearDown(Simulator.reset);
 
   test('portable discovery has no CSR dependency and propagates errors', () {
     final provider = _OtherModel();
-    expect(generateBehavioralSystemC(provider, 'Other'), 'Other:fourState');
+    expect(generateModelSystemC(provider, 'Other'), 'Other:fourState');
     expect(
-        generateBehavioralSystemC(provider, 'Other',
+        generateModelSystemC(provider, 'Other',
             options: const SystemCModelOptions(
                 portType: SystemCModelPortType.twoState)),
         'Other:twoState');
-    expect(() => generateBehavioralSystemC(provider, 'Invalid'),
+    expect(() => generateModelSystemC(provider, 'Invalid'),
         throwsUnsupportedError);
+  });
+
+  test('behavioral Verilog discovery is independent of SystemC', () {
+    final model = _VerilogOnlyModel();
+    expect(generateModelSystemVerilog(model, 'Ram'), 'module Ram; endmodule');
+    expect(generateModelSystemVerilog(_OtherModel(), 'Ram'), isNull);
+    expect(generateModelSystemC(model, 'Ram'), isNull);
+    expect(() => generateModelSystemVerilog(model, 'Invalid'),
+        throwsUnsupportedError);
+  });
+
+  test('legacy providers remain discoverable by both exporter names', () async {
+    final provider = _LegacyProvider();
+    expect(generateModelSystemC(provider, 'Legacy'), 'Legacy:fourState');
+    // Exercise the released discovery function.
+    // ignore: deprecated_member_use_from_same_package
+    expect(generateBehavioralSystemC(provider, 'Legacy'), 'Legacy:fourState');
+    await provider.build();
+    final hierarchy =
+        generateModelSystemCHierarchy(provider, select: (_) => true);
+    expect(hierarchy.source, contains(':twoState'));
+    final oldHierarchy =
+        // Exercise the released hierarchy exporter.
+        // ignore: deprecated_member_use_from_same_package
+        generateBehavioralSystemCHierarchy(provider, select: (_) => true);
+    expect(oldHierarchy.source, hierarchy.source);
+  });
+
+  test('released selection names forward to model choices', () {
+    // Exercise the released selection APIs.
+    // ignore: deprecated_member_use_from_same_package
+    expect(CsrImplementation.software, CsrImplementation.model);
+    // Exercise the released configuration.
+    // ignore: deprecated_member_use_from_same_package
+    expect(CsrImplementationConfiguration.software,
+        CsrImplementationConfiguration.model);
+    // Exercise the released cache storage selection.
+    // ignore: deprecated_member_use_from_same_package
+    expect(CacheDataStorage.behavioral, CacheDataStorage.model);
+    // Exercise the released model capability preset.
+    // ignore: deprecated_member_use_from_same_package
+    expect(MemoryStateAccessCapabilities.softwareModel,
+        MemoryStateAccessCapabilities.model);
+    // Exercise the released array factory.
+    // ignore: deprecated_member_use_from_same_package
+    expect(behavioralRegisterFileArray<Logic>().identity,
+        registerFileModelArray<Logic>().identity);
+    expect(
+        // Exercise the released replacement factory.
+        // ignore: deprecated_member_use_from_same_package
+        CacheReplacement.behavioral(ReplacementPolicyModelKind.roundRobin)
+            .identity,
+        CacheReplacement.model(ReplacementPolicyModelKind.roundRobin).identity);
+  });
+
+  test('released size, width and port-list names forward to new names', () {
+    DataPortInterface port() => DataPortInterface(8, 2);
+    final current =
+        RegisterFile(Logic(), Logic(), [port()], [port()], entryCount: 4);
+    final legacy = RegisterFile(Logic(), Logic(), [port()], [port()],
+        // Released name under test.
+        // ignore: deprecated_member_use_from_same_package
+        numEntries: 4);
+    expect(legacy.entryCount, 4);
+    expect(legacy.definitionName, current.definitionName);
+    expect(
+        () => RegisterFile(Logic(), Logic(), [port()], [port()],
+            entryCount: 4,
+            // Released name under test.
+            // ignore: deprecated_member_use_from_same_package
+            numEntries: 8),
+        throwsArgumentError);
+    final model =
+        MemoryModel<Logic>.registerFile(Logic(), Logic(), [port()], [port()],
+            // Released name under test.
+            // ignore: deprecated_member_use_from_same_package
+            numEntries: 4);
+    expect(model.registerFile!.entryCount, 4);
+
+    final geometry = MemoryPortGeometry(
+        // Released name under test.
+        // ignore: deprecated_member_use_from_same_package
+        addressWidth: 3,
+        dataWidth: 8);
+    expect(geometry.addrWidth, 3);
+    expect(
+        () => MemoryPortGeometry(
+            addrWidth: 3,
+            // Released name under test.
+            // ignore: deprecated_member_use_from_same_package
+            addressWidth: 4,
+            dataWidth: 8),
+        throwsArgumentError);
+    final lookupPort = CacheLookupPort<Logic>(
+        // Released name under test.
+        // ignore: deprecated_member_use_from_same_package
+        addressWidth: 5,
+        dataSchema: Logic(width: 8));
+    expect(lookupPort.address.width, 5);
+
+    const contract = AssociativeMemoryContract(
+      lookupLatency: 0,
+      updateLatency: 0,
+      duplicateKeyPolicy: AssociativeDuplicateKeyPolicy.allow,
+      matchSelection: AssociativeMatchSelection.lowestIndex,
+      resultShape: AssociativeResultShape.matchVectorAndSelectedIndex,
+      lookupUpdatePolicy: AssociativeLookupUpdatePolicy.lookupAfterUpdate,
+      updateCollisionPolicy: AssociativeUpdateCollisionPolicy.highestPortWins,
+      resetBehavior: AssociativeMemoryResetBehavior.clearValidity,
+      implementationKind: AssociativeMemoryImplementationKind.simulationOnly,
+    );
+    TypedAssociativeUpdatePortInterface<Logic> update() =>
+        TypedAssociativeUpdatePortInterface(Logic(width: 4), indexWidth: 2);
+    TypedAssociativeLookupPortInterface<Logic> lookup() =>
+        TypedAssociativeLookupPortInterface(Logic(width: 4),
+            indexWidth: 2, matchEntryCount: 4);
+    final currentMemory = ParallelAssociativeMemoryModel(
+        clk: Logic(),
+        reset: Logic(),
+        updatePorts: [update()],
+        lookupPorts: [lookup()],
+        entryCount: 4,
+        contract: contract);
+    final legacyMemory = ParallelAssociativeMemoryModel(
+        clk: Logic(),
+        reset: Logic(),
+        // Released name under test.
+        // ignore: deprecated_member_use_from_same_package
+        updates: [update()],
+        // Released name under test.
+        // ignore: deprecated_member_use_from_same_package
+        lookups: [lookup()],
+        entryCount: 4,
+        contract: contract);
+    expect(legacyMemory.numUpdates, currentMemory.numUpdates);
+    expect(legacyMemory.numLookups, currentMemory.numLookups);
+    expect(
+        () => ParallelAssociativeMemoryModel(
+            clk: Logic(),
+            reset: Logic(),
+            updatePorts: [update()],
+            // Released name under test.
+            // ignore: deprecated_member_use_from_same_package
+            updates: [update()],
+            lookupPorts: [lookup()],
+            entryCount: 4,
+            contract: contract),
+        throwsArgumentError);
+  });
+
+  test('model selections expose consistent identifiers', () {
+    expect(CsrImplementation.model.name, 'model');
+    expect(CacheDataStorage.model.name, 'model');
+    expect(registerFileModelArray<Logic>().identity, 'model');
+    expect(
+        CacheReplacement.model(ReplacementPolicyModelKind.roundRobin).identity,
+        'model_roundRobin');
+    expect(parallelAssociativeMemoryModelFunctor.identity, 'parallelModel');
+    expect(
+        synchronousAssociativeMemoryModelFunctor.identity, 'synchronousModel');
   });
 
   test('four-state image codec is lossless beyond native integer widths', () {
@@ -185,8 +362,8 @@ void main() {
         ]),
       ]),
       instanceName: 'frozen',
-      frontRead: MemoryPortGeometry(addressWidth: 1, dataWidth: 4),
-      frontWrite: MemoryPortGeometry(addressWidth: 1, dataWidth: 4),
+      frontRead: MemoryPortGeometry(addrWidth: 1, dataWidth: 4),
+      frontWrite: MemoryPortGeometry(addrWidth: 1, dataWidth: 4),
     );
     final header = description.generateSystemC(className: 'Frozen');
     expect(field.calls, 1);
@@ -204,7 +381,7 @@ void main() {
         ..en.put(1)
         ..addr.put(0)
         ..data.put(2);
-      final model = CsrSoftwareModel(
+      final model = CsrModel(
           description: description,
           clk: clk,
           reset: Logic()..put(0),
@@ -236,27 +413,33 @@ void main() {
         allowLargerRegisters: true,
         implementationConfiguration: CsrImplementationConfiguration(
             implementation:
-                software ? CsrImplementation.software : CsrImplementation.rtl,
+                software ? CsrImplementation.model : CsrImplementation.rtl,
             hardwareRegisters: software ? {'control/mixed'} : null),
       );
       await top.build();
-      final BehavioralModelProvider provider = top;
+      final ComponentModelProvider provider = top;
+      // Released providers retain their original interface.
+      // ignore: deprecated_member_use_from_same_package
+      expect(top, isA<BehavioralModelProvider>());
+      // Exercise the released getter.
+      // ignore: deprecated_member_use_from_same_package
+      expect(top.behavioralModel, same(provider.componentModel));
       if (!software) {
-        expect(provider.behavioralModel, isNull);
-        expect(generateBehavioralSystemC(top, 'Rtl'), isNull);
+        expect(provider.componentModel, isNull);
+        expect(generateModelSystemC(top, 'Rtl'), isNull);
         continue;
       }
-      final model = provider.behavioralModel!;
+      final model = provider.componentModel!;
       expect(model.description.kind, 'csr');
       expect(model.description.inputPorts,
           top.inputs.map((key, value) => MapEntry(key, value.width)));
       expect(model.description.outputPorts,
           top.outputs.map((key, value) => MapEntry(key, value.width)));
-      expect(generateBehavioralSystemC(top, 'Portable'),
+      expect(generateModelSystemC(top, 'Portable'),
           model.generateSystemC(className: 'Portable'));
-      expect(top.dumpSystemVerilog, throwsUnsupportedError);
+      expect(top.dumpSystemVerilog(), contains('module ${top.definitionName}'));
     }
-    expect(generateBehavioralSystemC(Object(), 'Unrelated'), isNull);
+    expect(generateModelSystemC(Object(), 'Unrelated'), isNull);
   });
 
   test('standalone descriptions validate geometry and requested exposure', () {
@@ -268,18 +451,18 @@ void main() {
     expect(
         () => CsrModelDescription.fromConfig(config,
             instanceName: 'bad',
-            frontRead: MemoryPortGeometry(addressWidth: 8, dataWidth: 16)),
+            frontRead: MemoryPortGeometry(addrWidth: 8, dataWidth: 16)),
         throwsA(isA<CsrValidationException>()));
     expect(
         () => CsrModelDescription.fromConfig(config,
             instanceName: 'bad',
-            frontRead: MemoryPortGeometry(addressWidth: 1, dataWidth: 32)),
+            frontRead: MemoryPortGeometry(addrWidth: 1, dataWidth: 32)),
         throwsA(isA<CsrValidationException>()));
     expect(
         () => CsrModelDescription.fromConfig(config,
             instanceName: 'bad',
-            frontRead: MemoryPortGeometry(addressWidth: 8, dataWidth: 32),
-            frontWrite: MemoryPortGeometry(addressWidth: 9, dataWidth: 32)),
+            frontRead: MemoryPortGeometry(addrWidth: 8, dataWidth: 32),
+            frontWrite: MemoryPortGeometry(addrWidth: 9, dataWidth: 32)),
         throwsA(isA<CsrValidationException>()));
     for (final increment in [1, 4]) {
       final overlapping = CsrTopConfig(name: 'overlap', blockSize: 16, blocks: [
@@ -300,10 +483,10 @@ void main() {
               instanceName: 'bad',
               allowLargerRegisters: true,
               logicalRegisterIncrement: increment,
-              frontRead: MemoryPortGeometry(addressWidth: 4, dataWidth: 32)),
+              frontRead: MemoryPortGeometry(addrWidth: 4, dataWidth: 32)),
           throwsA(isA<CsrValidationException>()));
     }
-    expect(() => MemoryPortGeometry(addressWidth: 0, dataWidth: 32),
+    expect(() => MemoryPortGeometry(addrWidth: 0, dataWidth: 32),
         throwsArgumentError);
     expect(
         () => CsrModelDescription.fromConfig(config,

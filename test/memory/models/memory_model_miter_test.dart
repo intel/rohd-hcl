@@ -144,83 +144,89 @@ void main() {
     for (final tool in ['iverilog', 'vvp', 'g++'])
       if (Process.runSync('which', [tool]).exitCode != 0) tool
   ];
-  test('two-state Dart, Verilog and SystemC register-file miter',
-      timeout: const Timeout(Duration(minutes: 3)),
-      skip: missing.isEmpty ? null : 'Missing tools: ${missing.join(', ')}',
-      () async {
-    final steps = _stimulus();
-    final clk = Logic()..put(0);
-    final reset = Logic()..put(0);
-    final writes = List.generate(
-        2,
-        (_) => MaskedDataPortInterface<Logic>(16, 3)
-          ..en.put(0)
-          ..addr.put(0)
-          ..data.put(0)
-          ..mask.put(0));
-    final reads = List.generate(
-        2,
-        (_) => DataPortInterface<Logic>(16, 3)
-          ..en.put(0)
-          ..addr.put(0));
-    final resetValues = List.generate(6, (i) => 0x9000 + i);
-    final software = MemoryModel<Logic>.registerFile(clk, reset, writes, reads,
-        numEntries: 6,
-        resetValues: [
-          for (final value in resetValues) LogicValue.ofInt(value, 16)
-        ]);
-    final systemC = software.generateSystemC(className: 'BehavioralRam');
-    await software.build();
+  for (final policy in RegisterFileReadUnderWrite.values) {
+    test(
+        'two-state Dart, Verilog and SystemC register-file miter '
+        '${policy.name}',
+        timeout: const Timeout(Duration(minutes: 3)),
+        skip: missing.isEmpty ? null : 'Missing tools: ${missing.join(', ')}',
+        () async {
+      final steps = _stimulus();
+      final clk = Logic()..put(0);
+      final reset = Logic()..put(0);
+      final writes = List.generate(
+          2,
+          (_) => MaskedDataPortInterface<Logic>(16, 3)
+            ..en.put(0)
+            ..addr.put(0)
+            ..data.put(0)
+            ..mask.put(0));
+      final reads = List.generate(
+          2,
+          (_) => DataPortInterface<Logic>(16, 3)
+            ..en.put(0)
+            ..addr.put(0));
+      final resetValues = List.generate(6, (i) => 0x9000 + i);
+      final software = MemoryModel<Logic>.registerFile(
+          clk, reset, writes, reads,
+          entryCount: 6,
+          readUnderWrite: policy,
+          resetValues: [
+            for (final value in resetValues) LogicValue.ofInt(value, 16)
+          ]);
+      final systemC = software.generateSystemC(className: 'BehavioralRam');
+      await software.build();
 
-    final rtl = RegisterFile<Logic>(
-      Logic(),
-      Logic(),
-      List.generate(2, (_) => MaskedDataPortInterface<Logic>(16, 3)),
-      List.generate(2, (_) => DataPortInterface<Logic>(16, 3)),
-      numEntries: 6,
-      resetValue: resetValues,
-    );
-    await rtl.build();
+      final rtl = RegisterFile<Logic>(
+        Logic(),
+        Logic(),
+        List.generate(2, (_) => MaskedDataPortInterface<Logic>(16, 3)),
+        List.generate(2, (_) => DataPortInterface<Logic>(16, 3)),
+        entryCount: 6,
+        resetValue: resetValues,
+        readUnderWrite: policy,
+      );
+      await rtl.build();
 
-    final dartTrace = <String>[];
-    void capture(int cycle, String phase) {
-      for (final read in reads) {
-        expect(read.data.value.isValid, isTrue,
-            reason: 'Dart output is unknown at cycle $cycle $phase');
-      }
-      dartTrace.add('M $cycle $phase '
-          '${reads[0].data.value.toInt()} ${reads[1].data.value.toInt()}');
-    }
-
-    for (final (cycle, step) in steps.indexed) {
-      final time = 2 + cycle * 6;
-      Simulator.registerAction(time, () {
-        reset.put(step.reset ? 1 : 0);
-        for (var port = 0; port < 2; port++) {
-          final write = step.writes[port];
-          writes[port]
-            ..en.put(write.enable ? 1 : 0)
-            ..addr.put(write.address)
-            ..data.put(write.data)
-            ..mask.put(write.mask);
-          reads[port]
-            ..en.put(step.readEnabled[port] ? 1 : 0)
-            ..addr.put(step.reads[port]);
+      final dartTrace = <String>[];
+      void capture(int cycle, String phase) {
+        for (final read in reads) {
+          expect(read.data.value.isValid, isTrue,
+              reason: 'Dart output is unknown at cycle $cycle $phase');
         }
-      });
-      if (step.check) {
-        Simulator.registerAction(time + 1, () => capture(cycle, 'before'));
+        dartTrace.add('M $cycle $phase '
+            '${reads[0].data.value.toInt()} ${reads[1].data.value.toInt()}');
       }
-      Simulator.registerAction(time + 2, () => clk.put(1));
-      if (step.check) {
-        Simulator.registerAction(time + 3, () => capture(cycle, 'after'));
-      }
-      Simulator.registerAction(time + 4, () => clk.put(0));
-    }
-    await Simulator.run();
-    expect(dartTrace.length, steps.where((step) => step.check).length * 2);
 
-    final verilog = StringBuffer('''
+      for (final (cycle, step) in steps.indexed) {
+        final time = 2 + cycle * 6;
+        Simulator.registerAction(time, () {
+          reset.put(step.reset ? 1 : 0);
+          for (var port = 0; port < 2; port++) {
+            final write = step.writes[port];
+            writes[port]
+              ..en.put(write.enable ? 1 : 0)
+              ..addr.put(write.address)
+              ..data.put(write.data)
+              ..mask.put(write.mask);
+            reads[port]
+              ..en.put(step.readEnabled[port] ? 1 : 0)
+              ..addr.put(step.reads[port]);
+          }
+        });
+        if (step.check) {
+          Simulator.registerAction(time + 1, () => capture(cycle, 'before'));
+        }
+        Simulator.registerAction(time + 2, () => clk.put(1));
+        if (step.check) {
+          Simulator.registerAction(time + 3, () => capture(cycle, 'after'));
+        }
+        Simulator.registerAction(time + 4, () => clk.put(0));
+      }
+      await Simulator.run();
+      expect(dartTrace.length, steps.where((step) => step.check).length * 2);
+
+      final verilog = StringBuffer('''
 module tb;
   reg clk, reset;
   reg we0, we1, re0, re1;
@@ -239,7 +245,7 @@ module tb;
     clk=0; reset=0; we0=0; we1=0; re0=0; re1=0;
     wa0=0; wa1=0; ra0=0; ra1=0; wd0=0; wd1=0; mask0=0; mask1=0;
 ''');
-    final cpp = StringBuffer(r'''
+      final cpp = StringBuffer(r'''
 #include "model.h"
 #include <iostream>
 using namespace sc_core;
@@ -271,76 +277,77 @@ int sc_main(int, char**) {
     return true;
   };
 ''');
-    for (final (cycle, step) in steps.indexed) {
-      verilog.writeln('    reset=${step.reset ? 1 : 0};');
-      cpp.writeln('  reset=SC_LOGIC_${step.reset ? 1 : 0};');
-      for (var port = 0; port < 2; port++) {
-        final write = step.writes[port];
-        verilog.writeln('    we$port=${write.enable ? 1 : 0}; '
-            'wa$port=${write.address}; wd$port=${write.data}; '
-            'mask$port=${write.mask}; '
-            're$port=${step.readEnabled[port] ? 1 : 0}; '
-            'ra$port=${step.reads[port]};');
-        cpp.writeln('  we[$port]=SC_LOGIC_${write.enable ? 1 : 0}; '
-            'wa[$port]=${write.address}; wd[$port]=${write.data}; '
-            'mask[$port]=${write.mask}; '
-            're[$port]=SC_LOGIC_${step.readEnabled[port] ? 1 : 0}; '
-            'ra[$port]=${step.reads[port]};');
+      for (final (cycle, step) in steps.indexed) {
+        verilog.writeln('    reset=${step.reset ? 1 : 0};');
+        cpp.writeln('  reset=SC_LOGIC_${step.reset ? 1 : 0};');
+        for (var port = 0; port < 2; port++) {
+          final write = step.writes[port];
+          verilog.writeln('    we$port=${write.enable ? 1 : 0}; '
+              'wa$port=${write.address}; wd$port=${write.data}; '
+              'mask$port=${write.mask}; '
+              're$port=${step.readEnabled[port] ? 1 : 0}; '
+              'ra$port=${step.reads[port]};');
+          cpp.writeln('  we[$port]=SC_LOGIC_${write.enable ? 1 : 0}; '
+              'wa[$port]=${write.address}; wd[$port]=${write.data}; '
+              'mask[$port]=${write.mask}; '
+              're[$port]=SC_LOGIC_${step.readEnabled[port] ? 1 : 0}; '
+              'ra[$port]=${step.reads[port]};');
+        }
+        verilog.writeln('    #1;');
+        cpp.writeln('  sc_start(1,SC_NS);');
+        if (step.check) {
+          verilog.writeln('    \$display("M $cycle before %0d %0d",rd0,rd1);');
+          cpp.writeln('  if(!capture($cycle,"before")) return 1;');
+        }
+        verilog.writeln('    #1 clk=1; #1;');
+        cpp.writeln('  clk=SC_LOGIC_1; sc_start(1,SC_NS);');
+        if (step.check) {
+          verilog.writeln('    \$display("M $cycle after %0d %0d",rd0,rd1);');
+          cpp.writeln('  if(!capture($cycle,"after")) return 1;');
+        }
+        verilog.writeln('    #1 clk=0; #1;');
+        cpp.writeln('  clk=SC_LOGIC_0; sc_start(1,SC_NS);');
       }
-      verilog.writeln('    #1;');
-      cpp.writeln('  sc_start(1,SC_NS);');
-      if (step.check) {
-        verilog.writeln('    \$display("M $cycle before %0d %0d",rd0,rd1);');
-        cpp.writeln('  if(!capture($cycle,"before")) return 1;');
-      }
-      verilog.writeln('    #1 clk=1; #1;');
-      cpp.writeln('  clk=SC_LOGIC_1; sc_start(1,SC_NS);');
-      if (step.check) {
-        verilog.writeln('    \$display("M $cycle after %0d %0d",rd0,rd1);');
-        cpp.writeln('  if(!capture($cycle,"after")) return 1;');
-      }
-      verilog.writeln('    #1 clk=0; #1;');
-      cpp.writeln('  clk=SC_LOGIC_0; sc_start(1,SC_NS);');
-    }
-    verilog.writeln('    \$finish;\n  end\nendmodule');
-    cpp.writeln('  return 0;\n}');
+      verilog.writeln('    \$finish;\n  end\nendmodule');
+      cpp.writeln('  return 0;\n}');
 
-    final directory = await Directory.systemTemp.createTemp('hcl_ram_miter_');
-    try {
-      await File('${directory.path}/dut.sv')
-          .writeAsString(rtl.dumpSystemVerilog());
-      await File('${directory.path}/tb.sv').writeAsString(verilog.toString());
-      await File('${directory.path}/model.h').writeAsString(systemC);
-      await File('${directory.path}/test.cpp').writeAsString(cpp.toString());
-      await _run('iverilog', [
-        '-g2012',
-        '-o',
-        '${directory.path}/sim',
-        '${directory.path}/tb.sv',
-        '${directory.path}/dut.sv'
-      ]);
-      if (!canRunSystemC()) {
-        return;
+      final directory = await Directory.systemTemp.createTemp('hcl_ram_miter_');
+      try {
+        await File('${directory.path}/dut.sv')
+            .writeAsString(rtl.dumpSystemVerilog());
+        await File('${directory.path}/tb.sv').writeAsString(verilog.toString());
+        await File('${directory.path}/model.h').writeAsString(systemC);
+        await File('${directory.path}/test.cpp').writeAsString(cpp.toString());
+        await _run('iverilog', [
+          '-g2012',
+          '-o',
+          '${directory.path}/sim',
+          '${directory.path}/tb.sv',
+          '${directory.path}/dut.sv'
+        ]);
+        if (!canRunSystemC()) {
+          return;
+        }
+        await _run('g++', [
+          '-std=c++17',
+          ...systemCHeaderArguments,
+          '-O0',
+          '${directory.path}/test.cpp',
+          '-lsystemc',
+          '-o',
+          '${directory.path}/test'
+        ]);
+        final verilogRun = await _run('vvp', ['-n', '${directory.path}/sim']);
+        final systemCRun = await _run('${directory.path}/test', []);
+        expect(_trace(systemCRun.stdout as String), dartTrace,
+            reason: 'SystemC memory differs from Dart memory');
+        final collisionCycle = steps.length - 1;
+        expect(dartTrace.last, 'M $collisionCycle after 44015 44015');
+        expect(_trace(verilogRun.stdout as String), dartTrace,
+            reason: 'Verilog register file differs from its behavioral model');
+      } finally {
+        await directory.delete(recursive: true);
       }
-      await _run('g++', [
-        '-std=c++17',
-        ...systemCHeaderArguments,
-        '-O0',
-        '${directory.path}/test.cpp',
-        '-lsystemc',
-        '-o',
-        '${directory.path}/test'
-      ]);
-      final verilogRun = await _run('vvp', ['-n', '${directory.path}/sim']);
-      final systemCRun = await _run('${directory.path}/test', []);
-      expect(_trace(systemCRun.stdout as String), dartTrace,
-          reason: 'SystemC memory differs from Dart memory');
-      final collisionCycle = steps.length - 1;
-      expect(dartTrace.last, 'M $collisionCycle after 44015 44015');
-      expect(_trace(verilogRun.stdout as String), dartTrace,
-          reason: 'Verilog register file differs from its behavioral model');
-    } finally {
-      await directory.delete(recursive: true);
-    }
-  });
+    });
+  }
 }

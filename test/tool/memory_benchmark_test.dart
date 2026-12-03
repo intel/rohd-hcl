@@ -1,0 +1,322 @@
+// Copyright (C) 2026 Intel Corporation
+// SPDX-License-Identifier: BSD-3-Clause
+//
+// memory_benchmark_test.dart
+// Tests checked cross-backend memory benchmarks and matched baselines.
+//
+// 2026 November 13
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+
+@TestOn('vm')
+library;
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:rohd/rohd.dart';
+import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:test/test.dart';
+
+import '../../tool/memory_benchmark_basic_cases.dart';
+import '../../tool/memory_benchmark_case.dart';
+import '../../tool/memory_benchmark_extra_cases.dart';
+
+void main() {
+  tearDown(Simulator.reset);
+
+  for (final family in [
+    'register_file',
+    'synchronous_memory',
+    'sram',
+    'fifo',
+    'async_fifo',
+    'associative',
+    'cache',
+    'csr',
+  ]) {
+    test('$family benchmark compares the same checked protocol', () async {
+      MemoryBenchmarkCase make({required bool software}) => [
+            'register_file',
+            'synchronous_memory',
+            'sram',
+            'fifo',
+            'async_fifo'
+          ].contains(family)
+              ? makeBasicBenchmarkCase(family, 8, software: software)
+              : makeExtraBenchmarkCase(family, 8, software);
+      final software = make(software: true);
+      final hardware = make(software: !software.hasRtl);
+      await software.build();
+      await hardware.build();
+      expect(hardware.inputs.keys, software.inputs.keys);
+      expect(hardware.outputs.keys, software.outputs.keys);
+      final candidate = software.modelCandidate!;
+      final model = candidate is ComponentModel
+          ? candidate
+          : (candidate as ComponentModelProvider).componentModel!;
+      expect(software.modelInputs.keys,
+          unorderedEquals(model.description.inputPorts.keys));
+      expect(
+          software.modelInputs.values, unorderedEquals(software.inputs.keys));
+      expect(software.modelOutputs.keys,
+          unorderedEquals(model.description.outputPorts.keys));
+      expect(
+          software.modelOutputs.values, unorderedEquals(software.outputs.keys));
+      for (var cycle = 0; cycle < 66; cycle++) {
+        expect(hardware.stimulus(cycle, 8), software.stimulus(cycle, 8));
+        for (var phase = 0; phase < 3; phase++) {
+          if (cycle >= 2 &&
+              phase == 1 &&
+              (family == 'fifo' || family == 'async_fifo')) {
+            final controls = software.stimulus(cycle, 8);
+            final clocks = software.clockValues(cycle, phase);
+            final reads = controls['re'] == 1 &&
+                clocks[family == 'fifo' ? 'clk' : 'readClk'] == 1;
+            final writes = controls['we'] == 1 &&
+                clocks[family == 'fifo' ? 'clk' : 'writeClk'] == 1;
+            if (reads) {
+              expect(software.output('empty').value, LogicValue.zero,
+                  reason: 'No FIFO underflow at cycle $cycle');
+            }
+            if (writes && !(family == 'fifo' && reads)) {
+              expect(software.output('full').value, LogicValue.zero,
+                  reason: 'No FIFO overflow at cycle $cycle');
+            }
+          }
+          var done = false;
+          Simulator.registerAction(Simulator.time + 1, () {
+            for (final device in [software, hardware]) {
+              final values = {
+                ...device.stimulus(cycle, 8),
+                ...device.clockValues(cycle, phase),
+              };
+              device.validateFrame(values);
+              for (final input in device.inputs.entries) {
+                input.value.put(values[input.key]);
+              }
+            }
+            done = true;
+          });
+          while (!done) {
+            await Simulator.tick();
+          }
+          if (cycle >= 2) {
+            expect(hardware.sample(), software.sample(),
+                reason: 'cycle=$cycle phase=$phase');
+          }
+        }
+      }
+    });
+  }
+
+  // The runner AOT-compiles and builds native harnesses: about two and a half
+  // minutes alone, more under parallel test load.
+  test('runner measures native processes and detects corrupted references',
+      timeout: const Timeout(Duration(minutes: 6)), () async {
+    final temporary = await Directory.systemTemp.createTemp('hcl_bench_test_');
+    final output = '${temporary.path}/results';
+    try {
+      final run = await Process.run(Platform.resolvedExecutable, [
+        'run',
+        'tool/memory_benchmark.dart',
+        '--families=fifo,register_file,synchronous_memory,csr',
+        '--sizes=4',
+        '--cycles=16',
+        '--repeats=1',
+        '--output=$output',
+      ]);
+      expect(run.exitCode, 0, reason: '${run.stdout}\n${run.stderr}');
+      final rows = File('$output/results.jsonl')
+          .readAsLinesSync()
+          .map((line) => jsonDecode(line) as Map<String, dynamic>)
+          .toList();
+      expect(rows.where((row) => row['status'] == 'failed'), isEmpty);
+      final simulations = rows
+          .where((row) => row['stage'] == 'simulate' && row['status'] == 'ok')
+          .toList();
+      expect(
+          simulations.map((row) => row['backend']),
+          containsAll([
+            'rohd_rtl',
+            'rohd_model',
+            'verilog_rtl',
+            'verilog_model',
+            'systemc_model'
+          ]));
+      for (final row in simulations) {
+        expect(row['wall_s'], greaterThan(0));
+        expect(row['peak_rss_kib'], greaterThan(0));
+        expect(row['frames_checked'], 60);
+      }
+      for (final family in [
+        'fifo',
+        'register_file',
+        'synchronous_memory',
+        'csr'
+      ]) {
+        expect(
+            simulations
+                .where((row) => row['family'] == family)
+                .map((row) => row['backend']),
+            contains('verilog_model'));
+        final baselines = rows
+            .where(
+                (row) => row['family'] == family && row['stage'] == 'baseline')
+            .toList();
+        expect(
+            baselines.map((row) => row['backend']),
+            unorderedEquals(
+                ['rohd_baseline', 'verilog_baseline', 'systemc_baseline']));
+        for (final row in baselines) {
+          expect(row['status'], 'ok');
+          expect(row['frames_checked'], 60);
+          expect(row['peak_rss_kib'], greaterThan(0));
+        }
+      }
+      final csv = File('$output/summary.csv')
+          .readAsLinesSync()
+          .map((line) => line.split(','))
+          .toList();
+      final headers = csv.first;
+      for (final values in csv.skip(1)) {
+        final row = Map.fromIterables(headers, values);
+        expect(row['baseline_status'], 'ok');
+        expect(row['baseline_trials'], '1');
+        expect(
+            double.parse(row['wall_delta_ms']!),
+            closeTo(
+                double.parse(row['wall_ms']!) -
+                    double.parse(row['baseline_wall_ms']!),
+                0.0002));
+        expect(
+            double.parse(row['peak_rss_delta_mib']!),
+            closeTo(
+                double.parse(row['peak_rss_mib']!) -
+                    double.parse(row['baseline_peak_rss_mib']!),
+                0.0002));
+      }
+      for (final kind in ['model', 'baseline']) {
+        final reference =
+            File('$output/fifo_4/${kind == 'model' ? 'reference' : kind}.mem');
+        final lines = reference.readAsLinesSync();
+        lines[6] = '1' * lines[6].length;
+        reference.writeAsStringSync('${lines.join('\n')}\n');
+        for (final command in [
+          [
+            '$output/worker',
+            '--worker',
+            '--family=fifo',
+            '--size=4',
+            '--cycles=22',
+            '--kind=$kind',
+            '--directory=$output/fifo_4'
+          ],
+          ['vvp', 'verilog_$kind.bin'],
+          ['./systemc_$kind.bin'],
+        ]) {
+          final mismatch = await Process.run(
+              command.first, command.skip(1).toList(),
+              workingDirectory: '$output/fifo_4');
+          expect(mismatch.exitCode, isNot(0),
+              reason: '${mismatch.stdout}\n${mismatch.stderr}');
+        }
+      }
+    } finally {
+      await temporary.delete(recursive: true);
+    }
+  });
+
+  test('summary keeps signed deltas and rejects incomplete baselines',
+      timeout: const Timeout(Duration(minutes: 2)), () async {
+    final temporary = await Directory.systemTemp.createTemp('hcl_summary_');
+    try {
+      Map<String, Object?> row(String family, String stage,
+              {String status = 'ok'}) =>
+          {
+            'family': family,
+            'size': 4,
+            'cycles': 20,
+            'repeats': 2,
+            'stage': stage,
+            'backend': stage == 'baseline' ? 'rohd_baseline' : 'rohd_model',
+            'status': status,
+            'wall_s': stage == 'baseline' ? 0.006 : 0.003,
+            'peak_rss_kib': stage == 'baseline' ? 4096 : 2048,
+          };
+      final rows = [
+        for (final family in ['complete', 'incomplete', 'historical']) ...[
+          row(family, 'simulate'),
+          row(family, 'simulate'),
+          if (family != 'historical') ...[
+            row(family, 'baseline'),
+            row(family, 'baseline',
+                status: family == 'incomplete' ? 'failed' : 'ok'),
+          ],
+        ],
+      ];
+      File('${temporary.path}/results.jsonl')
+          .writeAsStringSync('${rows.map(jsonEncode).join('\n')}\n');
+      final run = await Process.run(Platform.resolvedExecutable, [
+        'run',
+        'tool/memory_benchmark.dart',
+        '--summarize=${temporary.path}'
+      ]);
+      expect(run.exitCode, 0, reason: '${run.stdout}\n${run.stderr}');
+      final csv = File('${temporary.path}/summary.csv')
+          .readAsLinesSync()
+          .map((line) => line.split(','))
+          .toList();
+      final summaries = {
+        for (final values in csv.skip(1))
+          values.first: Map.fromIterables(csv.first, values)
+      };
+      expect(summaries['complete']!['wall_delta_ms'], '-3.0000');
+      expect(summaries['complete']!['peak_rss_delta_mib'], '-2.0000');
+      expect(summaries['incomplete']!['baseline_status'], 'incomplete');
+      expect(summaries['historical']!['baseline_status'], 'unavailable');
+      for (final family in ['incomplete', 'historical']) {
+        for (final metric in [
+          'wall_delta_ms',
+          'peak_rss_delta_mib',
+          'baseline_wall_ms',
+          'baseline_peak_rss_mib'
+        ]) {
+          expect(summaries[family]![metric], isEmpty);
+        }
+      }
+    } finally {
+      await temporary.delete(recursive: true);
+    }
+  });
+
+  test('timeout preserves censored process measurements', () async {
+    final temporary = await Directory.systemTemp.createTemp('hcl_time_test_');
+    try {
+      final compile = await Process.run('g++', [
+        '-std=c++17',
+        '-O2',
+        'tool/memory_benchmark_measure.cpp',
+        '-o',
+        '${temporary.path}/measure',
+      ]);
+      expect(compile.exitCode, 0,
+          reason: '${compile.stdout}\n${compile.stderr}');
+      final timed = await Process.run('timeout', [
+        '--kill-after=5',
+        '1',
+        '${temporary.path}/measure',
+        '${temporary.path}/metrics.json',
+        'sleep',
+        '10',
+      ]);
+      expect(timed.exitCode, 124);
+      final metrics =
+          jsonDecode(File('${temporary.path}/metrics.json').readAsStringSync())
+              as Map<String, dynamic>;
+      expect(metrics['wall_s'], greaterThanOrEqualTo(0.9));
+      expect(metrics['peak_rss_kib'], greaterThan(0));
+    } finally {
+      await temporary.delete(recursive: true);
+    }
+  });
+}

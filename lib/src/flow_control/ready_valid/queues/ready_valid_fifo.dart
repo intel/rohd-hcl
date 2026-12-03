@@ -6,7 +6,7 @@
 // [Logic]-derived type through an internal [Fifo] instance.
 //
 // 2025 October 21
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 // Deprecated compatibility APIs remain available for this release.
 
@@ -76,12 +76,11 @@ class ReadyValidFifo<LogicType extends Logic> extends Module {
     this.allowSameCycleReplacement = false,
     String name = 'ready_valid_fifo',
   }) : super(
-          definitionName: allowSameCycleReplacement
-              ? 'ReadyValidFifo_R1_${upstream.data.name}'
-              : 'ReadyValidFifo_${upstream.data.name}',
+          definitionName: 'ReadyValidFifo_D${depth}_'
+              'R${allowSameCycleReplacement ? 1 : 0}_'
+              '${upstream.data.name}',
           name: name,
         ) {
-    // Build the internal logic
     final writeEnable = Logic(name: '${name}_write_en');
     final readEnable = Logic(name: '${name}_read_en');
 

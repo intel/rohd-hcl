@@ -5,7 +5,7 @@
 // Tests protocol-neutral ready/valid packet framing primitives.
 //
 // 2026 August 29
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'dart:async';
 

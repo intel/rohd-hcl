@@ -37,7 +37,7 @@ class _MisclonedField extends GfLogic {
 class _QueueHarness extends Module {
   _QueueHarness() {
     final port = CacheTransactionPort<Logic, _Metadata, Logic, Logic>(
-      addressWidth: 8,
+      addrWidth: 8,
       tokenWidth: 3,
       operationWidth: 3,
       dataSchema: Logic(width: 8),
@@ -121,7 +121,7 @@ class _DifferentShapesHarness extends Module {
     final reset = addInput('reset', Logic());
     for (final width in [8, 16]) {
       final request = CacheTransactionRequest<Logic, Logic, Logic>(
-        addressWidth: 8,
+        addrWidth: 8,
         tokenWidth: 2,
         dataSchema: Logic(width: width),
         writeMaskWidth: 1,
@@ -192,7 +192,7 @@ void main() {
 
     expect(
         () => CacheTransactionRequest<Logic, Logic, Logic>(
-            addressWidth: 4,
+            addrWidth: 4,
             tokenWidth: 1,
             dataSchema: bad(),
             writeMaskWidth: 1,
@@ -209,7 +209,7 @@ void main() {
         throwsA(isA<LogicConstructionException>()));
     expect(
         () => CacheTransactionEviction<Logic, Logic, Logic>(
-            addressWidth: 4,
+            addrWidth: 4,
             tokenWidth: 1,
             dataSchema: Logic(width: 3),
             lineMetadataSchema: Logic(),
@@ -249,7 +249,7 @@ void main() {
 
   test('transaction port clones typed channels and extension widths', () {
     final port = CacheTransactionPort<Logic, _Metadata, _Metadata, Logic>(
-      addressWidth: 9,
+      addrWidth: 9,
       tokenWidth: 3,
       operationWidth: 4,
       evictionCauseWidth: 3,
@@ -330,7 +330,7 @@ void main() {
     expect(capabilities.supportsOperationWidth(4), isTrue);
     CacheTransactionPort<Logic, Logic, Logic, Logic> port(int operationWidth) =>
         CacheTransactionPort(
-          addressWidth: 8,
+          addrWidth: 8,
           tokenWidth: 2,
           operationWidth: operationWidth,
           dataSchema: Logic(width: 8),
@@ -372,7 +372,7 @@ void main() {
 
   test('transaction channels preserve typed schemas and clone geometry', () {
     final port = CacheTransactionPort<Logic, _Metadata, Logic, Logic>(
-      addressWidth: 12,
+      addrWidth: 12,
       tokenWidth: 3,
       operationWidth: 4,
       evictionCauseWidth: 2,
@@ -400,7 +400,7 @@ void main() {
     expect(port.evictions.data.clone().cause.width, 2);
     expect(
       () => CacheTransactionPort<Logic, Logic, Logic, Logic>(
-        addressWidth: 8,
+        addrWidth: 8,
         tokenWidth: 2,
         dataSchema: Logic(width: 8),
         writeMaskWidth: 3,
@@ -415,7 +415,7 @@ void main() {
   test('core and adapter contracts compose structured payload types', () {
     final port =
         CacheTransactionPort<_Metadata, _Metadata, _Metadata, _Metadata>(
-      addressWidth: 8,
+      addrWidth: 8,
       tokenWidth: 3,
       dataSchema: _Metadata(),
       writeMaskWidth: 2,

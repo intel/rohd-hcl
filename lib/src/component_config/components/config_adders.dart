@@ -5,7 +5,7 @@
 // Configurators for documented adder implementations.
 //
 // 2026 October 11
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'dart:collection';
 

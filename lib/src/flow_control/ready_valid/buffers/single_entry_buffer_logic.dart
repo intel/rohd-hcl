@@ -83,6 +83,6 @@ void configureSingleEntryBuffer<LogicType extends Logic>({
     occupied: 0
   }, [
     If(capture, then: [storedData < upstream.data]),
-    occupied < capture,
+    occupied < (capture | (occupied & ~readAccepted)),
   ]);
 }
