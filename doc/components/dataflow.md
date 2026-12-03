@@ -109,6 +109,8 @@ composition still does real work:
 The containing design still owns queue sizing, arbitration, reset and
 cancellation across blocks, and progress through feedback paths. In particular,
 a cycle of full queues can prevent progress even if each link is locally
-correct. Check the assembled graph under backpressure before treating a new
-specialized primitive as the solution. See the [future development
+correct. The [tag saturation example](tagged_flow.md#example-progress-under-tag-saturation)
+shows how one feedback slot lets a completed operation free its tag before
+the next iteration needs one. Check the assembled graph under backpressure
+before treating a new specialized primitive as the solution. See the [future development
 ideas](../README.md#ideas-for-future-development) for possible extensions.

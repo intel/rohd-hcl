@@ -110,6 +110,34 @@ on the same edge, so budget release bandwidth for both. On cancel or reset,
 drain old branch traffic or check generations before reusing a tag if stale
 operands can still arrive.
 
+## Example: Progress under tag saturation
+
+The [runnable feedback example](../../example/tagged_feedback_saturation_example.dart)
+fills a two-tag pool with jobs `A0` and `B0`. A selective fork sends each
+job to two workers; the left worker returns `A0` before `B0`, and the
+right worker returns `B0` before `A0`. A tagged join matches the operands.
+Each first-pass result becomes a second-pass request (`A1` or `B1`),
+which gets a new reservation, and each second-pass result goes to a sink.
+
+| Feedback path | What the simulation checks |
+| --- | --- |
+| Directly back to launch | With both tags live, the first complete pair cannot transfer until the next iteration gets a tag. Neither tag can be freed until a pair transfers. No work retires or releases a tag for four checked cycles, even with the result sink ready. |
+| Through an initially empty one-entry `ReadyValidRegister` | The first pair can transfer into the feedback slot while both tags are live. That transfer releases its tag independently of the next launch. Both second passes run. After deliberately stalling the final sink, it accepts `B1` then `A1`; all four allocations have been released exactly once. |
+
+Both versions register the tag-return path to cut the pool's same-cycle
+release-to-allocation dependency. A joined result releases its tag only
+after the feedback register or final sink accepts it. The feedback
+register stores the **next request**, not the old tag. The initial requests
+come from a separate seed input; the feedback slot starts empty.
+
+```sh
+dart run example/tagged_feedback_saturation_example.dart
+```
+
+One slot is enough here because it breaks this particular circular wait.
+For another graph, check which live operation can finish when all admission
+slots are occupied, and which transfers actually free those slots.
+
 ## Example: In-order replies from variable-latency workers
 
 Two reads with compact tags 1 and 2 go to workers with different latencies.
