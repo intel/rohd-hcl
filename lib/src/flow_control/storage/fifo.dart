@@ -17,6 +17,8 @@ import 'package:rohd_hcl/src/flow_control/storage/fifo_model_systemc.dart';
 import 'package:rohd_hcl/src/flow_control/storage/fifo_model_verilog.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 import 'package:rohd_hcl/src/memory/state/stored_value.dart';
+import 'package:rohd_hcl/src/models/memory/memory_model.dart'
+    show registerFileBitwiseModelFunctor;
 import 'package:rohd_vf/rohd_vf.dart';
 
 export 'fifo_execution_state.dart' show FifoExecutionImage;
@@ -333,7 +335,8 @@ class Fifo<LogicType extends Logic> extends Module
         (index) => index < _initialValues.length
             ? _initialValues[index]
             : Const(0, width: dataWidth));
-    if (storageImplementation == null) {
+    final implementation = storageImplementation;
+    if (implementation == null) {
       RegisterFile<LogicType>(
         _clk,
         _reset,
@@ -343,7 +346,10 @@ class Fifo<LogicType extends Logic> extends Module
         resetValue: resetValues,
       );
     } else {
-      final binding = storageImplementation!(
+      final builtInModel = identical(implementation, registerFileModelFunctor);
+      final backing =
+          builtInModel ? registerFileBitwiseModelFunctor : implementation;
+      final memory = backing(
         clk: _clk,
         reset: _reset,
         writePorts: [wrPort],
@@ -355,10 +361,9 @@ class Fifo<LogicType extends Logic> extends Module
             if (value is Const) value.value else value
         ],
         name: 'fifo_memory',
-      );
-      if (identical(storageImplementation, registerFileModelFunctor) &&
-          binding.memory is MemoryModel) {
-        _payloadModel = binding.memory as MemoryModel;
+      ).memory;
+      if (builtInModel && memory is MemoryModel) {
+        _payloadModel = memory;
       }
     }
     if (behavioralControl && _payloadModel == null) {

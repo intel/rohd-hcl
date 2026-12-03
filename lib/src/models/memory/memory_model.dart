@@ -9,6 +9,7 @@
 
 import 'dart:async';
 
+import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
@@ -1573,6 +1574,8 @@ Memory _buildRegisterFileModel({
   required RegisterFileReadUnderWrite readUnderWrite,
   required Object? resetValue,
   required String name,
+  RegisterFileFourStatePolicy fourStatePolicy =
+      RegisterFileFourStatePolicy.pessimistic,
 }) {
   final width =
       (writePorts.isNotEmpty ? writePorts.first : readPorts.first).dataWidth;
@@ -1620,6 +1623,7 @@ Memory _buildRegisterFileModel({
     resetValueSignals:
         resetSignals.any((value) => value != null) ? resetSignals : null,
     readUnderWrite: readUnderWrite,
+    fourStatePolicy: fourStatePolicy,
     name: name,
   );
 }
@@ -1641,6 +1645,34 @@ const registerFileModelFunctor = RegisterFileFunctor(
     stateTransactions: StateTransactionCapabilities.software,
   ),
   _buildRegisterFileModel,
+);
+
+/// Model backing for FIFO execution images, which retain raw X/Z payloads.
+@internal
+final registerFileBitwiseModelFunctor = RegisterFileFunctor(
+  'registerFileModelBitwise',
+  registerFileModelFunctor.capabilities,
+  ({
+    required clk,
+    required reset,
+    required writePorts,
+    required readPorts,
+    required entryCount,
+    required readUnderWrite,
+    required resetValue,
+    required name,
+  }) =>
+      _buildRegisterFileModel(
+    clk: clk,
+    reset: reset,
+    writePorts: writePorts,
+    readPorts: readPorts,
+    entryCount: entryCount,
+    readUnderWrite: readUnderWrite,
+    resetValue: resetValue,
+    name: name,
+    fourStatePolicy: RegisterFileFourStatePolicy.bitwise,
+  ),
 );
 
 /// Builds a sparse behavioral SRAM model through [SynchronousMemoryBuilder].

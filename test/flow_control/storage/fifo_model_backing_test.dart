@@ -15,6 +15,33 @@ import 'package:test/test.dart';
 
 import '../../systemc_test_utils.dart';
 
+// Compare the FIFO backends with the same four-state storage policy.
+final _bitwiseFlopStorage = RegisterFileFunctor(
+  'bitwiseFlop',
+  RegisterFileCapabilities.flop,
+  ({
+    required clk,
+    required reset,
+    required writePorts,
+    required readPorts,
+    required entryCount,
+    required readUnderWrite,
+    required resetValue,
+    required name,
+  }) =>
+      RegisterFile(
+    clk,
+    reset,
+    writePorts,
+    readPorts,
+    entryCount: entryCount,
+    readUnderWrite: readUnderWrite,
+    resetValue: resetValue,
+    fourStatePolicy: RegisterFileFourStatePolicy.bitwise,
+    name: name,
+  ),
+);
+
 void main() {
   tearDown(Simulator.reset);
 
@@ -1173,7 +1200,8 @@ int sc_main(int, char**) {
           generateError: true,
           generateOccupancy: true,
           initialValues: [0x12],
-          storageImplementation: model ? registerFileModelFunctor : null,
+          storageImplementation:
+              model ? registerFileModelFunctor : _bitwiseFlopStorage,
           behavioralControl: model);
       final rtl = build(model: false);
       final model = build(model: true);
@@ -1841,6 +1869,8 @@ int sc_main(int, char**) {
           writeData: data,
           readEnable: readEnable,
           depth: 4,
+          storageImplementation:
+              configuration == null ? _bitwiseFlopStorage : null,
           memoryConfiguration: configuration,
         );
     final flop = build(null);
@@ -1902,49 +1932,55 @@ int sc_main(int, char**) {
     expect(simultaneousEdges, greaterThan(1));
   });
 
-  test('model-backed FIFOs preserve structured payloads', () async {
-    final clk = Logic()..put(0);
-    final reset = Logic()..put(1);
-    final enable = Logic()..put(0);
-    final data = _Payload();
-    final fifo = Fifo<_Payload>(
-      clk,
-      reset,
-      writeEnable: enable,
-      readEnable: Const(0),
-      writeData: data,
-      depth: 4,
-      storageImplementation: registerFileModelFunctor,
-    );
-    final asyncFifo = AsyncFifo<_Payload>(
-      writeClk: clk,
-      readClk: clk,
-      writeReset: reset,
-      readReset: reset,
-      writeEnable: enable,
-      writeData: data,
-      readEnable: Const(0),
-      depth: 4,
-      storageImplementation: registerFileModelFunctor,
-    );
-    await fifo.build();
-    await asyncFifo.build();
-    expect(fifo.readData, isA<_Payload>());
-    expect(asyncFifo.readData, isA<_Payload>());
-    Simulator.registerAction(1, () => clk.put(1));
-    Simulator.registerAction(2, () {
-      clk.put(0);
-      reset.put(0);
-      data.put(0x1234);
-      enable.put(1);
+  for (final (label, storage, storedBits) in [
+    ('model', registerFileModelFunctor, '10xz001101001000'),
+    ('flop', null, '10xx001101001000'),
+  ]) {
+    test('$label-backed FIFOs retain structured payloads', () async {
+      final clk = Logic()..put(0);
+      final reset = Logic()..put(1);
+      final enable = Logic()..put(0);
+      final data = _Payload();
+      final fifo = Fifo<_Payload>(
+        clk,
+        reset,
+        writeEnable: enable,
+        readEnable: Const(0),
+        writeData: data,
+        depth: 4,
+        storageImplementation: storage,
+      );
+      final asyncFifo = AsyncFifo<_Payload>(
+        writeClk: clk,
+        readClk: clk,
+        writeReset: reset,
+        readReset: reset,
+        writeEnable: enable,
+        writeData: data,
+        readEnable: Const(0),
+        depth: 4,
+        storageImplementation: storage,
+      );
+      await fifo.build();
+      await asyncFifo.build();
+      expect(fifo.readData, isA<_Payload>());
+      expect(asyncFifo.readData, isA<_Payload>());
+      Simulator.registerAction(1, () => clk.put(1));
+      Simulator.registerAction(2, () {
+        clk.put(0);
+        reset.put(0);
+        data.put(LogicValue.ofString('10xz001101001000'));
+        enable.put(1);
+      });
+      Simulator.registerAction(3, () => clk.put(1));
+      Simulator.registerAction(4, () {
+        final expected = LogicValue.ofString(storedBits);
+        expect(fifo.readData.value, expected);
+        expect(asyncFifo.readData.value, expected);
+      });
+      await Simulator.run();
     });
-    Simulator.registerAction(3, () => clk.put(1));
-    Simulator.registerAction(4, () {
-      expect(fifo.readData.value, LogicValue.ofInt(0x1234, 16));
-      expect(asyncFifo.readData.value, LogicValue.ofInt(0x1234, 16));
-    });
-    await Simulator.run();
-  });
+  }
 
   test('FIFO core functor selects model-backed storage', () async {
     final request = FifoCoreRequest<Logic>(

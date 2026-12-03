@@ -25,7 +25,8 @@ unchanged unless a flop or model `MemoryConfigurationScope` is active (see
 [scoped defaults](behavioral_models.md#explicit-selection-versus-scoped-defaults)).
 Initial values, including dynamic reset inputs, retain their FIFO semantics.
 This option is simulation-only; omit it for the default synthesizable
-implementation.
+implementation. The built-in model backing retains X and Z in stored payloads
+for execution replay; the default flop backing still normalizes stored Z to X.
 
 When the built-in register-file model backs the payload, a synchronous FIFO
 also simulates its control in Dart by default. The model computes pointer

@@ -128,10 +128,11 @@ With the built-in model backing, `snapshotExecution` captures payload state,
 both binary and Gray pointers, and every stage of both synchronizers.
 `restoreExecution` accepts an image from a compatible async FIFO with the same
 depth, synchronizer stages, and payload layout. For plain `Logic` payloads,
-`portableExecutionImage` and `restorePortableExecutionImage` also support a
-versioned text image between compatible Dart instances, requiring both clock
-phases to match. Cross-backend replay and structured payloads are not yet
-supported by that format.
+`portableExecutionImage` and `restorePortableExecutionImage` also support a versioned text image between
+compatible Dart instances and the [behavioral backends](#usage), requiring
+both clock phases to match. Model-backed payloads retain X and Z; the default
+flop backing still normalizes stored Z to X. Structured payloads are supported
+only by the in-memory snapshots.
 
 Stop and drain both clock domains and use a settled simulator tick boundary.
 External signals, scheduled events, wrapper state, and physical metastability
