@@ -142,8 +142,10 @@ void main() {
     final config = CsrExampleConfigurator();
     final registers = config.registersKnob.knobs.cast<CsrExampleRegisterKnob>();
     expect(() => config.registersKnob.count = 0, throwsArgumentError);
-    registers.first.widthKnob.value = 0;
-    expect(config.createModule, throwsA(isA<CsrValidationException>()));
+    final width = registers.first.widthKnob;
+    expect(() => width.value = 0, throwsArgumentError);
+    expect(() => width.loadJson({'value': '-1'}), throwsArgumentError);
+    expect(width.value, isNull);
     registers.first.widthKnob.value = 9;
     expect(config.createModule, throwsA(isA<CsrValidationException>()));
     registers.first.widthKnob.value = 2;

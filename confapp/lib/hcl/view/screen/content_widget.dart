@@ -9,11 +9,13 @@
 
 import 'dart:async' show StreamSubscription, unawaited;
 
+import 'package:confapp/hcl/component_documentation.dart';
 import 'package:confapp/hcl/cubit/component_cubit.dart';
 import 'package:confapp/hcl/cubit/system_verilog_cubit.dart';
 import 'package:confapp/hcl/cubit/theme_cubit.dart';
 import 'package:confapp/hcl/module_source_assets.dart';
 import 'package:confapp/hcl/view/screen/browser_interop.dart';
+import 'package:confapp/hcl/view/screen/configuration_yaml.dart';
 import 'package:confapp/hcl/view/screen/dart_syntax_code_controller.dart';
 import 'package:confapp/hcl/view/screen/dock_lock_icon.dart';
 import 'package:confapp/hcl/view/screen/fixed_point_format_control.dart';
@@ -43,10 +45,13 @@ import 'package:rohd_hierarchy/rohd_hierarchy.dart'
 import 'package:rohd_schematic_viewer/schematic_viewer.dart';
 import 'package:rohd_source_navigator/flc_data.dart'
     show FlcData, FlcEntry, FlcFrame;
+import 'package:url_launcher/link.dart';
 
 const _rohdIconAsset = 'assets/rohd_icon.png';
 const _systemVerilogIconAsset = 'assets/systemverilog_icon.png';
 const _yosysIconAsset = 'assets/yosys_icon.png';
+
+enum _YamlAction { apply, open, save }
 
 typedef _RohdSourceDocument = ({
   String source,
@@ -152,7 +157,11 @@ class SVGenerator extends StatefulWidget {
 
 class _SVGeneratorState extends State<SVGenerator>
     with TickerProviderStateMixin {
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final _yamlController = TextEditingController();
+  String _yamlSyncedText = '';
+  String? _yamlError;
+  bool _yamlBusy = false;
   final ButtonStyle btnStyle = ElevatedButton.styleFrom(
     textStyle: const TextStyle(fontSize: 20),
   );
@@ -171,11 +180,13 @@ class _SVGeneratorState extends State<SVGenerator>
   late final StreamSubscription<Configurator> _componentSubscription;
 
   /// Labels for each logical tab index.
+  static const _yamlTabIndex = 4;
   static const _tabLabels = [
     'ROHD Schematic',
     'ROHD Source',
     'Generated SV',
     'Synth Schematic',
+    'YAML',
   ];
 
   /// Returns the icon widget for tab checkbox at [index].
@@ -200,6 +211,8 @@ class _SVGeneratorState extends State<SVGenerator>
           height: 28,
           semanticLabel: _tabTooltips[index],
         );
+      case _yamlTabIndex:
+        return const Icon(Icons.description_outlined, size: 26);
       default:
         return const SizedBox.shrink();
     }
@@ -235,6 +248,7 @@ class _SVGeneratorState extends State<SVGenerator>
     'ROHD Source',
     'Generated SV',
     'Synth Schematic (Yosys)',
+    'YAML Configuration',
   ];
 
   /// Logical indices of currently visible tabs.
@@ -381,6 +395,7 @@ class _SVGeneratorState extends State<SVGenerator>
         _lastScRes = null;
         _lastModuleName = null;
         _highlightedScLine = null;
+        _refreshConfigurationYaml(component, resetDraft: true);
       });
       // Set up the primary ROHD source subtab (no FLC until Generate).
       _initPrimaryRohdSubtab(component);
@@ -512,7 +527,7 @@ class _SVGeneratorState extends State<SVGenerator>
   ///  1 = ROHD Source (FLC/cross-probe)
   ///  2 = Generated SV (always on — base for others)
   ///  3 = Synth Schematic (Yosys)
-  final List<bool> _tabEnabled = [true, true, true, false];
+  final List<bool> _tabEnabled = [true, true, true, false, false];
 
   /// Cached module and generated outputs from the last generate, so that lazy
   /// generation of newly-enabled tabs can reuse the built module.
@@ -567,6 +582,8 @@ class _SVGeneratorState extends State<SVGenerator>
     fontFamily: 'RobotoMono',
     fontFamilyFallback: ['monospace'],
     fontSize: 12,
+    letterSpacing: 0,
+    wordSpacing: 0,
     height: 1.5,
   );
 
@@ -586,8 +603,10 @@ class _SVGeneratorState extends State<SVGenerator>
   /// We use a custom gutter (below) so that line-numbers, code, and
   /// highlight all share this same value.
   static const _codeTopPad = 13.0;
-  static const _minimumCodeColumns = 80;
-  static const _codeHorizontalEndPad = 96.0;
+  static const _codeGutterWidth = 40.0;
+  static const _codeGutterPadding = 8.0;
+  static const _codeGutterGap = 10.0;
+  static const _codeCaretClearance = 3.0;
   static const _codeScrollbarThickness = 10.0;
 
   /// The Material scrollbar paints over its child, including a 2px margin.
@@ -596,53 +615,41 @@ class _SVGeneratorState extends State<SVGenerator>
 
   /// Cache of measured scroll widths keyed by editor text so that rebuilds
   /// triggered by highlight changes don't re-measure every line.
-  final Map<String, double> _scrollExtentWidthCache = {};
-
-  double _measureCodeViewportWidth() =>
-      _measureCodeLineWidth(''.padRight(_minimumCodeColumns, 'M'));
+  final Map<(String, TextScaler), double> _scrollExtentWidthCache = {};
 
   /// Measure the horizontal scroll extent for [text] using the shared code
-  /// text style. This is intentionally separate from the viewport width: the
-  /// viewport stays near 80 columns, while this width lets very long generated
-  /// lines be reached by horizontal scrolling without visual wrapping.
-  double _measureCodeScrollExtentWidth(String text) {
-    final cached = _scrollExtentWidthCache[text];
+  /// text style so long lines scroll without wrapping.
+  double _measureCodeScrollExtentWidth(String text, TextScaler textScaler) {
+    final key = (text, textScaler);
+    final cached = _scrollExtentWidthCache[key];
     if (cached != null) {
       return cached;
     }
     var maxWidth = 0.0;
     for (final line in text.split('\n')) {
-      final lineWidth = _measureCodeLineWidth(line);
+      final lineWidth = _measureCodeLineWidth(line, textScaler);
       if (lineWidth > maxWidth) {
         maxWidth = lineWidth;
       }
     }
-    final viewportWidth = _measureCodeViewportWidth();
-    final contentWidth = maxWidth < viewportWidth ? viewportWidth : maxWidth;
-    final width = contentWidth + _codeHorizontalEndPad;
+    final width = maxWidth.ceilToDouble() + _codeCaretClearance;
     if (_scrollExtentWidthCache.length > 16) {
       _scrollExtentWidthCache.clear();
     }
-    _scrollExtentWidthCache[text] = width;
+    _scrollExtentWidthCache[key] = width;
     return width;
   }
 
-  double _codeViewportWidthFor(BoxConstraints constraints) {
-    final targetWidth = _measureCodeViewportWidth();
-    final availableWidth = constraints.maxWidth;
-    if (!availableWidth.isFinite || availableWidth >= targetWidth) {
-      return targetWidth;
-    }
-    return availableWidth;
-  }
-
-  double _measureCodeLineWidth(String line) {
+  double _measureCodeLineWidth(String line, TextScaler textScaler) {
     final tp = TextPainter(
       text: TextSpan(text: line, style: _codeTextStyle),
       textDirection: TextDirection.ltr,
+      textScaler: textScaler,
       maxLines: 1,
     )..layout();
-    return tp.width;
+    final width = tp.width;
+    tp.dispose();
+    return width;
   }
 
   /// Navigate a [SyntaxCodeController] to [line] (1-based) and optionally
@@ -1910,15 +1917,19 @@ class _SVGeneratorState extends State<SVGenerator>
       child: browserContextMenuSuppressor(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final availableCodeWidth = constraints.maxWidth.isFinite
-                ? (constraints.maxWidth - 58).clamp(0.0, double.infinity)
-                : constraints.maxWidth;
-            final viewportWidth = _codeViewportWidthFor(
-              BoxConstraints(maxWidth: availableCodeWidth),
-            );
-            final scrollExtentWidth = _measureCodeScrollExtentWidth(
+            final measuredWidth = _measureCodeScrollExtentWidth(
               controller.text,
+              MediaQuery.textScalerOf(context),
             );
+            final viewportWidth = constraints.maxWidth.isFinite
+                ? (constraints.maxWidth -
+                        _codeGutterPadding -
+                        _codeGutterWidth -
+                        _codeGutterGap)
+                    .clamp(0.0, double.infinity)
+                : measuredWidth;
+            final scrollExtentWidth =
+                measuredWidth > viewportWidth ? measuredWidth : viewportWidth;
 
             return Scrollbar(
               controller: horizontalScrollController,
@@ -1939,10 +1950,12 @@ class _SVGeneratorState extends State<SVGenerator>
                     children: [
                       // ── Custom gutter ──────────────────────────────────────
                       Padding(
-                        padding:
-                            const EdgeInsets.only(top: _codeTopPad, left: 8),
+                        padding: const EdgeInsets.only(
+                          top: _codeTopPad,
+                          left: _codeGutterPadding,
+                        ),
                         child: SizedBox(
-                          width: 40,
+                          width: _codeGutterWidth,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: List.generate(
@@ -1959,15 +1972,11 @@ class _SVGeneratorState extends State<SVGenerator>
                           ),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: _codeGutterGap),
                       // ── Code + highlight overlay ───────────────────────
-                      // Keep the viewport near 80 columns. The scroll child is
-                      // as wide as the longest line. Long generated
-                      // assignments remain reachable without adding visual
-                      // rows. The
-                      // horizontal Scrollbar wraps the vertical
-                      // viewport so its top track stays pinned, while the outer
-                      // clearance keeps vertically scrolling code below it.
+                      // The viewport uses the pane width; only longer lines
+                      // need horizontal scrolling. The top scrollbar stays
+                      // pinned outside the vertical viewport.
                       SizedBox(
                         width: viewportWidth,
                         child: SingleChildScrollView(
@@ -2050,8 +2059,151 @@ class _SVGeneratorState extends State<SVGenerator>
       _lastScRes = null;
       _lastModuleName = null;
       _moduleName = '';
+      _refreshConfigurationYaml(component);
     });
     _initPrimaryRohdSubtab(component);
+  }
+
+  void _refreshConfigurationYaml(Configurator component,
+      {bool resetDraft = false}) {
+    if (resetDraft) {
+      _yamlSyncedText = '';
+      _yamlError = null;
+      _yamlController.clear();
+    }
+    if (_tabEnabled[_yamlTabIndex] && _yamlController.text == _yamlSyncedText) {
+      final text = encodeConfigurationYaml(component);
+      if (text != _yamlSyncedText) {
+        _yamlSyncedText = text;
+        _yamlController.text = text;
+      }
+    }
+  }
+
+  bool _isCurrentComponent(Configurator component) =>
+      mounted && identical(context.read<ComponentCubit>().state, component);
+
+  Future<void> _performYamlAction(
+    _YamlAction action,
+    Configurator component,
+  ) async {
+    final rtlCubit = context.read<SystemVerilogCubit>();
+    setState(() {
+      _yamlBusy = true;
+      _yamlError = null;
+    });
+    void showError(String message) {
+      if (_isCurrentComponent(component)) {
+        setState(() => _yamlError = message);
+      }
+    }
+
+    try {
+      final text = action == _YamlAction.open
+          ? await readConfigurationYamlFile()
+          : _yamlController.text;
+      if (text == null || !_isCurrentComponent(component)) {
+        return;
+      }
+      if (action == _YamlAction.open) {
+        _yamlController.text = text;
+      }
+      final settings = validateConfigurationYaml(text, component);
+      if (action == _YamlAction.save) {
+        await writeConfigurationYamlFile(
+            text, '${component.sanitaryName}.yaml');
+        return;
+      }
+      component.loadJson(settings);
+      _formKey = GlobalKey<FormState>();
+      _invalidateGeneratedOutputs();
+      _yamlSyncedText = _yamlController.text;
+      await _generateConfiguredComponent(
+        rtlCubit,
+        component,
+        onError: (message) => showError('Could not regenerate: $message'),
+      );
+    } on FormatException catch (error) {
+      showError(error.message);
+    } on Exception catch (error) {
+      showError('Could not ${action.name} YAML: $error');
+      // The file selector reports unsupported platforms as an Error.
+      // ignore: avoid_catching_errors
+    } on UnsupportedError catch (error) {
+      showError(error.toString());
+    } finally {
+      if (mounted) {
+        setState(() => _yamlBusy = false);
+      }
+    }
+  }
+
+  Widget _configurationYamlCard() {
+    final component = context.read<ComponentCubit>().state;
+    return BlocBuilder<SystemVerilogCubit, SystemVerilogCubitState>(
+      builder: (context, state) {
+        final busy =
+            _yamlBusy || state.generationState == GenerationState.loading;
+        return Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  ElevatedButton(
+                    onPressed: busy
+                        ? null
+                        : () =>
+                            _performYamlAction(_YamlAction.apply, component),
+                    child: const Text('Apply'),
+                  ),
+                  OutlinedButton(
+                    onPressed: busy
+                        ? null
+                        : () => _performYamlAction(_YamlAction.open, component),
+                    child: const Text('Open YAML'),
+                  ),
+                  OutlinedButton(
+                    onPressed: busy
+                        ? null
+                        : () => _performYamlAction(_YamlAction.save, component),
+                    child: const Text('Save YAML'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Expanded(
+                child: TextField(
+                  key: const Key('configurationYaml'),
+                  controller: _yamlController,
+                  readOnly: busy,
+                  expands: true,
+                  maxLines: null,
+                  textAlignVertical: TextAlignVertical.top,
+                  keyboardType: TextInputType.multiline,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  style: const TextStyle(fontFamily: 'RobotoMono'),
+                  decoration: InputDecoration(
+                    border: const OutlineInputBorder(),
+                    errorText: _yamlError,
+                    errorMaxLines: 5,
+                  ),
+                  onChanged: (_) {
+                    if (_yamlError != null) {
+                      setState(() => _yamlError = null);
+                    }
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   void _clearSourceTracer([SourceTracer? expected]) {
@@ -2984,6 +3136,8 @@ class _SVGeneratorState extends State<SVGenerator>
         return _generatedRtlCard(screenHeight, screenWidth);
       case 3:
         return _generatedSchCard(screenHeight, screenWidth);
+      case _yamlTabIndex:
+        return _configurationYamlCard();
       default:
         return const SizedBox.shrink();
     }
@@ -3004,7 +3158,72 @@ class _SVGeneratorState extends State<SVGenerator>
         if (_yosysJson == null && !_synthSchematicLoading) {
           _generateSynthSchematic();
         }
-      // cases 2 and 3 are generated by _generateBase.
+      // SystemVerilog and YAML need no lazy generation.
+    }
+  }
+
+  Future<void> _generateConfiguredComponent(
+    SystemVerilogCubit rtlCubit,
+    Configurator component, {
+    void Function(String message)? onError,
+  }) async {
+    final generationRequestId = ++_generationRequestId;
+    try {
+      rtlCubit.setLoading();
+
+      // Allow the loading spinner to appear before generation.
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      if (!_isCurrentGeneration(generationRequestId) ||
+          !await _generateBase(
+            component,
+            generationRequestId: generationRequestId,
+          )) {
+        return;
+      }
+      if (_tabEnabled[0]) {
+        await _generateRohdSchematic(generationRequestId: generationRequestId);
+        if (!_isCurrentGeneration(generationRequestId)) {
+          return;
+        }
+      }
+      if (_tabEnabled[3]) {
+        _generateSynthSchematic();
+      }
+      if (_tabEnabled[1]) {
+        await _generateFlcTrace(
+          component,
+          generationRequestId: generationRequestId,
+        );
+        if (!_isCurrentGeneration(generationRequestId)) {
+          return;
+        }
+      }
+      final rtlRes = _lastRtlRes;
+      final scRes = _lastScRes;
+      final moduleName = _lastModuleName;
+      if (rtlRes == null || scRes == null || moduleName == null) {
+        return;
+      }
+
+      // Allow registration to finish before publishing the outputs.
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      if (!_isCurrentGeneration(generationRequestId)) {
+        return;
+      }
+      rtlCubit.setRTL(rtlRes, scRes, component.sanitaryName, moduleName);
+      _scheduleSourceFormatRefresh();
+    } on Exception catch (error) {
+      if (!_isCurrentGeneration(generationRequestId)) {
+        return;
+      }
+      final message = error is RohdHclException ? error.message : '$error';
+      rtlCubit.setRTL(
+        'Error generating:\n\n$message',
+        'Error generating:\n\n$message',
+        'error',
+        '',
+      );
+      onError?.call(message);
     }
   }
 
@@ -3014,100 +3233,13 @@ class _SVGeneratorState extends State<SVGenerator>
           final isLoading = state.generationState == GenerationState.loading;
           return ElevatedButton(
             key: const Key('generateRTL'),
-            onPressed: isLoading
+            onPressed: isLoading || _yamlBusy
                 ? null
                 : () async {
-                    final generationRequestId = ++_generationRequestId;
-                    try {
-                      rtlCubit.setLoading();
-
-                      // allow some time for loading spinner to appear
-                      await Future<void>.delayed(
-                        const Duration(milliseconds: 10),
-                      );
-                      if (!_isCurrentGeneration(generationRequestId)) {
-                        return;
-                      }
-
-                      // Validate and save form state.
-                      if (_formKey.currentState!.validate()) {
-                        _formKey.currentState!.save();
-                      }
-
-                      // Base: always build the module and generate
-                      // SystemVerilog.
-                      if (!await _generateBase(
-                        component,
-                        generationRequestId: generationRequestId,
-                      )) {
-                        return;
-                      }
-
-                      // Tab 0: ROHD Schematic
-                      if (_tabEnabled[0]) {
-                        await _generateRohdSchematic(
-                          generationRequestId: generationRequestId,
-                        );
-                        if (!_isCurrentGeneration(generationRequestId)) {
-                          return;
-                        }
-                      }
-
-                      // Tab 4: Synth Schematic (Yosys)
-                      if (_tabEnabled[3]) {
-                        _generateSynthSchematic();
-                      }
-
-                      // Tab 1: ROHD Source (FLC/cross-probe)
-                      if (_tabEnabled[1]) {
-                        await _generateFlcTrace(
-                          component,
-                          generationRequestId: generationRequestId,
-                        );
-                        if (!_isCurrentGeneration(generationRequestId)) {
-                          return;
-                        }
-                      }
-
-                      final rtlRes = _lastRtlRes;
-                      final scRes = _lastScRes;
-                      final moduleName = _lastModuleName;
-                      if (rtlRes == null ||
-                          scRes == null ||
-                          moduleName == null) {
-                        return;
-                      }
-
-                      // allow some time for registration to happen
-                      rtlCubit.setLoading();
-                      await Future<void>.delayed(
-                        const Duration(milliseconds: 200),
-                      );
-                      if (!_isCurrentGeneration(generationRequestId)) {
-                        return;
-                      }
-
-                      rtlCubit.setRTL(
-                        rtlRes,
-                        scRes,
-                        component.sanitaryName,
-                        moduleName,
-                      );
-                      _scheduleSourceFormatRefresh();
-                    } on Exception catch (e) {
-                      if (!_isCurrentGeneration(generationRequestId)) {
-                        return;
-                      }
-                      var message = e.toString();
-                      if (e is RohdHclException) {
-                        message = e.message;
-                      }
-                      rtlCubit.setRTL(
-                        'Error generating:\n\n$message',
-                        'Error generating:\n\n$message',
-                        'error',
-                        '',
-                      );
+                    final form = _formKey.currentState!;
+                    if (form.validate()) {
+                      form.save();
+                      await _generateConfiguredComponent(rtlCubit, component);
                     }
                   },
             style: btnStyle,
@@ -3363,6 +3495,7 @@ class _SVGeneratorState extends State<SVGenerator>
     unawaited(_componentSubscription.cancel());
     _toolbarController.dispose();
     _tabController.dispose();
+    _yamlController.dispose();
     _svController?.dispose();
     _scController?.dispose();
     _svFocusNode.dispose();
@@ -3458,6 +3591,19 @@ class _SVGeneratorState extends State<SVGenerator>
                                               fontWeight: FontWeight.bold,
                                             ),
                                           ),
+                                          Link(
+                                            key: const Key(
+                                                'componentDocumentation'),
+                                            uri: componentDocumentation(
+                                                component),
+                                            target: LinkTarget.blank,
+                                            builder: (context, follow) =>
+                                                TextButton(
+                                              onPressed: follow,
+                                              child:
+                                                  const Text('Documentation'),
+                                            ),
+                                          ),
                                           for (final knobEntry
                                               in component.knobs.entries)
                                             _generateKnobControl(
@@ -3551,6 +3697,10 @@ class _SVGeneratorState extends State<SVGenerator>
                 }
                 setState(() {
                   _tabEnabled[i] = !_tabEnabled[i];
+                  if (i == _yamlTabIndex && _tabEnabled[i]) {
+                    _refreshConfigurationYaml(
+                        context.read<ComponentCubit>().state);
+                  }
                   _rebuildTabController(
                     selectLogical: _tabEnabled[i] ? i : null,
                   );

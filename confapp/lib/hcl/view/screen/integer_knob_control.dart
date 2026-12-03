@@ -54,9 +54,27 @@ class _IntegerKnobControlState extends State<IntegerKnobControl> {
   late TextEditingController _controller;
   int? _lastValue;
 
-  int? get _minimum {
+  int? get _minimum => switch (widget.knob) {
+        IntConfigKnob(:final minValue) ||
+        IntOptionalConfigKnob(:final minValue) =>
+          minValue,
+        _ => null,
+      };
+
+  IntConfigKnob? get _inheritedKnob {
     final knob = widget.knob;
-    return knob is IntConfigKnob ? knob.minValue : null;
+    return knob is IntOptionalConfigKnob ? knob.inheritedKnob : null;
+  }
+
+  int get _stepBase => widget.knob.value ?? _inheritedKnob?.value ?? 0;
+
+  String? get _hint {
+    final inherited = _inheritedKnob;
+    return inherited != null
+        ? '${inherited.valueString} (inherited)'
+        : widget.knob.allowEmpty
+            ? 'Automatic'
+            : null;
   }
 
   @override
@@ -111,7 +129,7 @@ class _IntegerKnobControlState extends State<IntegerKnobControl> {
     if (_validate(_controller.text) != null) {
       return false;
     }
-    final current = widget.knob.value ?? 0;
+    final current = _stepBase;
     final next = current + direction;
     // Respect the platform integer representation without a configured maximum.
     return (direction > 0 ? next > current : next < current) &&
@@ -122,7 +140,7 @@ class _IntegerKnobControlState extends State<IntegerKnobControl> {
     if (!_canStep(direction)) {
       return;
     }
-    _controller.text = ((widget.knob.value ?? 0) + direction).toString();
+    _controller.text = (_stepBase + direction).toString();
     _controller.selection =
         TextSelection.collapsed(offset: _controller.text.length);
     _commit(_controller.text);
@@ -135,7 +153,9 @@ class _IntegerKnobControlState extends State<IntegerKnobControl> {
         decoration: InputDecoration(
           border: const OutlineInputBorder(),
           labelText: widget.label,
-          hintText: widget.knob.allowEmpty ? 'Automatic' : null,
+          hintText: _hint,
+          floatingLabelBehavior:
+              _inheritedKnob == null ? null : FloatingLabelBehavior.always,
           isDense: true,
           errorMaxLines: widget.compact ? 2 : null,
           prefixIconConstraints: widget.compact

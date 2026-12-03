@@ -3,7 +3,7 @@
 ### Memory and storage
 
 - Memory configuration names are consistent: `entryCount` for addressable entries, `addrWidth` for address widths, `...Ports` for port lists, and `memoryConfiguration` for backing selection. Released `numEntries`, `addressWidth`, `updates`/`lookups` and `MultiPortCache` `lookups`/`fills` names are deprecated forwards; see the [deprecation plan](DEPRECATION_PLAN.md#memory-configuration-names). `SharedStorageQueue` selects its model through `memoryConfiguration` instead of a separate implementation enum and scope.
-- The CSR Example configurator supports a variable register list with per-register addresses, widths, access rules, reset values, and frontdoor/backdoor permissions.
+- The CSR Example configurator supports a variable register list with per-register addresses, widths, access rules, reset values, and frontdoor/backdoor permissions. Unset widths display the inherited frontdoor width, and explicit widths must be positive.
 - Added synchronous-read contracts with explicit response validity, a flop-backed `SynchronousRegisterFile`, and banked, multi-port, true dual-port, read-only and external memories. Implementations are selected through `SynchronousMemoryFunctor`, `MemoryConfiguration`, or a scoped `MemoryConfigurationScope`; see the [memory guide](doc/components/memory.md#synchronous-memories).
 - Every memory, cache, allocator and CSR binding resolves its backing the same way: an explicit `memoryConfiguration` (or implementation functor) wins, otherwise the active `MemoryConfigurationScope` selects flops, a software model, or an external SRAM. Combinational-read storage, such as FIFO payloads and register files, keeps its built-in flops under an SRAM scope. `SynchronousReadOnlyMemory` uses an external wrapper when given `externalDefinitionName`. See [scoped defaults](doc/components/behavioral_models.md#explicit-selection-versus-scoped-defaults).
 - Synchronous memories, memory write requests, the write bypass, the port arbiter, cache sidecars, head metadata caches, tapped delay lines, scan-core keys and synchronous parallel associative keys preserve a declared word schema; create typed ports with the `.typed` constructors. Word and address widths come from the ports or schemas rather than separate arguments, and payloads that share storage or selection are checked pairwise at construction: same-width structures with different fields are rejected and a plain `Logic` port is a packed bridge. See [typed words](doc/components/memory.md#typed-words).
@@ -41,6 +41,7 @@
 - Added the transaction-level `IndexAllocatorModel`, which reuses indices in FIFO order, and `SetAssociativeCacheSidecarModel`, with `lookup`; both are compared with their RTL under random workloads.
 - Added `generateTwoStateSystemCAdapter`, which wraps a four-state SystemC model with two-state ports, treating idle ready/valid payloads as don't-cares.
 - Register files retain the 0.3.5 defaults for stored Z and ambiguous reads and masks. Set `fourStatePolicy: RegisterFileFourStatePolicy.bitwise` on the RTL and model to preserve raw X/Z and merge ambiguous choices bit by bit; behavioral Verilog and SystemC use the same policy.
+- Parallel next-state banks retain raw X/Z with the built-in register-file model, matching the direct flop implementation.
 - Added `tool/memory_benchmark.dart` and `tool/synchronous_memory_benchmark.dart` for RTL-versus-model runtime and memory comparisons, with a [recorded benchmark report](doc/benchmarks/memory_backends.md).
 
 ### Ready/valid and credit transport
@@ -84,6 +85,11 @@
 - `ReadyValidRegisterSlice` backpressures new inputs during flush. Opt in to the same behavior on `ReadyValidQueue` with `blockIngressOnFlush: true`; its default flush-edge transfers are unchanged. An already presented output can still transfer before remaining entries are discarded.
 - Prefetched bank identities distinguish release-buffer depths. Custom issue selectors, resource classifiers, store predicates, physical-state callbacks, and atomic commit effects or replay keys require distinct policy identities where they affect generated hardware.
 - Ready/valid and credit serializers and deserializers validate every routed payload, including unpacked output lanes. Tagged forwarding, associative lookups, and physical-register writeback and wakeup paths reject incompatible equal-width schemas while preserving intentional packed bridges.
+
+### Confapp
+
+- Restored the optional YAML configuration tab after the output format icons. Apply or open a YAML file to validate settings against the selected component's knobs and regenerate, or save a validated draft without applying it.
+- The configuration panel links to the selected component's Markdown guide or its family guide. Code viewers use the available output-pane width and scroll horizontally only for longer lines.
 
 ### Compatibility
 

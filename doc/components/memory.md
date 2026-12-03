@@ -105,17 +105,6 @@ control signals.
 The `RegisterFile` can be initialized with data on reset using `resetValue`
 following the conventions of `ResettableEntries`.
 
-Values entering register-file state, including reset and testbench writes, have
-Z bits converted to X. Unknown write enables and address bits make only
-potentially selected entries unknown; an unknown byte mask affects only its
-byte. A disabled mask byte remains unchanged. Reads with an unknown enable or an
-enabled read with an unknown address return X. Disabled reads return zero.
-
-For testbench initialization without driving a clocked write port, use
-`RegisterFile.setData(LogicValue address, LogicValue value)`. This helper
-directly sets one entry and is intended for simulation setup, not synthesized
-hardware.
-
 For testbench initialization without driving a clocked write port, use
 `RegisterFile.setData(LogicValue address, LogicValue value)`. This helper
 directly sets one entry and is intended for simulation setup, not synthesized

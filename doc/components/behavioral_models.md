@@ -129,10 +129,11 @@ order windows, and scheduling state. Omit the override to retain their normal
 construction.
 
 Only the selected storage changes: control logic, retained allocator offers,
-occupancy, ordering, and selection remain part of the component. This is not a
-whole-component behavioral SystemC/Verilog export. See the substitution
-boundaries below and each constructor's storage contract before selecting a
-model.
+occupancy, ordering, and selection remain part of the component. For parallel
+next-state banks, the built-in model retains raw X/Z values like the direct
+flops it replaces. This is not a whole-component behavioral SystemC/Verilog
+export. See the substitution boundaries below and each constructor's storage
+contract before selecting a model.
 
 ## API Maturity
 

@@ -73,7 +73,8 @@ their endpoint schemas and preserve typed boundaries. The valid-only ingress
 adapter still reports dropped items when its one-entry buffer is blocked.
 `ReadyValidAsyncFifo` also checks endpoint schemas; its generated definition
 and its backing `AsyncFifo` definition distinguish synchronizer depth and
-payload layout.
+payload layout. Its default flop backing normalizes stored Z bits to X, as
+described in the [AsyncFifo guide](async_fifo.md#software-backed-storage).
 
 ## Elastic Buffers
 

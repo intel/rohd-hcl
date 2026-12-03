@@ -235,7 +235,9 @@ schema and the detached observation remains held until reset. Use the core's
 `ReadyValidOrderWindowRetirementAdapter`
 turns the oldest entry of an order window into the token a selector consumes.
 `ReadyValidResponseRetirementGate` and `ReadyValidBufferedResponseRetirement`
-package these for keyed request and response streams.
+package these for keyed request and response streams. The default flop FIFOs
+in the completion buffer and buffered retirement normalize stored Z bits to X.
+The unbuffered retirement gate passes the payload through without storing it.
 
 `ReadyValidGroupedCompletionTracker` merges per-operation status for
 compressed groups. Updates targeting no live group after release and

@@ -8,10 +8,38 @@
 
 import 'package:rohd_hcl/rohd_hcl.dart';
 
-/// A knob to store an [int].
+/// A knob to store an [int] override or leave it unset.
 class IntOptionalConfigKnob extends TextConfigKnob<int?> {
+  /// Inclusive lower bound for explicit values, or `null` for no lower bound.
+  final int? minValue;
+
+  /// Supplies the current default when this knob is unset.
+  final IntConfigKnob? inheritedKnob;
+
   /// Creates a new config knob with the specified initial [value].
-  IntOptionalConfigKnob({required super.value});
+  IntOptionalConfigKnob({
+    required int? value,
+    this.minValue,
+    this.inheritedKnob,
+  }) : super(value: value) {
+    _validate(value);
+  }
+
+  /// The explicit value if set, otherwise the current inherited value.
+  int? get effectiveValue => value ?? inheritedKnob?.value;
+
+  void _validate(int? value) {
+    final minimum = minValue;
+    if (value != null && minimum != null && value < minimum) {
+      throw ArgumentError.value(value, 'value', 'Must be at least $minimum.');
+    }
+  }
+
+  @override
+  set value(int? value) {
+    _validate(value);
+    super.value = value;
+  }
 
   @override
   Map<String, dynamic> toJson() => {

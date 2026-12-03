@@ -1647,7 +1647,7 @@ const registerFileModelFunctor = RegisterFileFunctor(
   _buildRegisterFileModel,
 );
 
-/// Model backing for FIFO execution images, which retain raw X/Z payloads.
+/// Model backing that retains raw X/Z for FIFO images and parallel flop banks.
 @internal
 final registerFileBitwiseModelFunctor = RegisterFileFunctor(
   'registerFileModelBitwise',

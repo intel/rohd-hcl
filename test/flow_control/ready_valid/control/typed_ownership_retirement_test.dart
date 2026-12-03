@@ -254,12 +254,13 @@ void main() {
   for (final buffered in [false, true]) {
     for (final packedOutput in [false, true]) {
       test(
-          'response retirement preserves four-state payload '
+          'response retirement handles four-state payload '
           'buffered=$buffered packed=$packedOutput', () async {
         final dut =
             _RetirementHarness(buffered: buffered, packedOutput: packedOutput);
         await dut.build();
         final value = LogicValue.ofString('10xz0101');
+        final expected = buffered ? LogicValue.ofString('10xx0101') : value;
         final vectors = [
           Vector({
             'clk': 0,
@@ -277,9 +278,9 @@ void main() {
               {'clk': 0, 'requestValid': 0, 'valid': 1, 'dataIn': value}, {}),
           if (buffered) Vector({'clk': 1}, {}),
           Vector({'clk': 0, 'valid': buffered ? 0 : 1},
-              {'outValid': 1, 'dataOut': value}),
-          Vector({'clk': 1}, {'outValid': 1, 'dataOut': value}),
-          Vector({'clk': 0, 'ready': 1}, {'outValid': 1, 'dataOut': value}),
+              {'outValid': 1, 'dataOut': expected}),
+          Vector({'clk': 1}, {'outValid': 1, 'dataOut': expected}),
+          Vector({'clk': 0, 'ready': 1}, {'outValid': 1, 'dataOut': expected}),
           Vector({'clk': 1}, {'outValid': 0}),
         ];
         await SimCompare.checkFunctionalVector(dut, vectors);

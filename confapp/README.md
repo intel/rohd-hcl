@@ -11,9 +11,10 @@ its same-cycle replacement option. Circular pointer increments must be less than
 the configured slot count.
 
 The CSR Example selects either a `CsrTop` or its `CsrBlock`. Both use the same
-minimal block containing two read/write registers at addresses 0 and 1, with
-reset values 0 and 1. Register width and synchronous versus asynchronous reset
-are configurable; the register definitions themselves are fixed examples.
+block, which starts with two read/write registers at addresses 0 and 1 and
+reset values 0 and 1. The register list is editable. See the
+[CSR configurator guide](../doc/components/csr.md#csr-configurator) for
+register width, access and reset settings.
 
 The **Memory** catalog also includes parallel associative memory, replacement
 policies, inferred SRAM, and RTL cache controllers, a transaction adapter and a
@@ -27,6 +28,25 @@ schematic does not expand its hand-written SystemVerilog array.
 
 For workspace setup, dependency sources, running the app, and browser
 validation, see [DEVELOPER.md](DEVELOPER.md).
+
+## Edit and share a configuration
+
+Select a component, then toggle **YAML Configuration**, the last output icon
+before the theme and toolbar controls. The **YAML** tab shows the component
+name and its current `knobs` settings. Edit the values and select **Apply**
+to validate them, update the controls, and regenerate the enabled outputs.
+Omitted knobs keep their current values.
+
+**Open YAML** applies a compatible `.yaml` or `.yml` file to the selected
+component. If a file or edit is invalid, the editor shows the error and keeps
+the current settings and generated outputs. **Save YAML** validates and saves
+the editor text without applying it. The web app downloads the file; a
+desktop build opens a save dialog.
+
+The **Documentation** link next to the configuration knobs opens the selected
+component's guide or its family guide. The ROHD and generated-code editors
+use the available output-pane width; drag the divider to give code more room.
+Only lines longer than the viewport need horizontal scrolling.
 
 ## Adding a component to Confapp
 
@@ -46,6 +66,9 @@ Add a `Configurator` implementation under
 
 Follow an existing configurator for the relevant component family. Keep the
 configurator's default settings buildable and useful for schematic generation.
+For a dedicated Markdown guide, implement `ConfiguratorDocumentation` and
+return its path relative to `doc/`, optionally with a section fragment.
+Otherwise Confapp chooses a link from the component's category and family.
 
 Integer parameters use an editable numeric stepper with inline validation. Most
 counts, widths, and depths use `PositiveIntConfigKnob` (starting at 1). Use

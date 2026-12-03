@@ -141,6 +141,7 @@ void main() {
     final dut = _CompletionHarness(scheduled: false);
     await dut.build();
     final first = LogicValue.ofString('10xz0101');
+    final stored = LogicValue.ofString('10xx0101');
     final vectors = [
       Vector({
         'clk': 0,
@@ -160,10 +161,10 @@ void main() {
       Vector({'clk': 0, 'dataIn': 0x42, 'finalIn': 1}, {}),
       Vector({'clk': 1}, {'occupancy': 2, 'readyIn': 0}),
       Vector({'clk': 0, 'enqueue': 0, 'selectedTag': 1},
-          {'validOut': 1, 'tagOut': 1, 'dataOut': first, 'finalOut': 0}),
+          {'validOut': 1, 'tagOut': 1, 'dataOut': stored, 'finalOut': 0}),
       Vector({'clk': 1}, {'cancelReady': 0}),
       Vector({'clk': 0, 'selectedTag': 2, 'cancel': 1},
-          {'validOut': 1, 'tagOut': 1, 'dataOut': first, 'cancelReady': 0}),
+          {'validOut': 1, 'tagOut': 1, 'dataOut': stored, 'cancelReady': 0}),
       Vector({'clk': 1}, {'occupancy': 2}),
       Vector({
         'clk': 0,
@@ -173,7 +174,7 @@ void main() {
       }, {
         'validOut': 1,
         'tagOut': 1,
-        'dataOut': first,
+        'dataOut': stored,
         'finalOut': 0,
         'cancelReady': 0,
         'readyIn': 1,
