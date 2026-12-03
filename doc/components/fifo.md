@@ -55,10 +55,11 @@ FIFO's structural control while substituting its `MemoryModel` payload leaf.
 A two-state regression exercises reset, enqueue, dequeue, occupancy and bypass.
 That hierarchy path cannot translate behavioral control and rejects it instead
 of emitting undriven control, so construct such FIFOs with
-`behavioralControl: false`. A behavioral-control FIFO can use the
-standalone SystemC adapter subject to the restrictions below. Normal Verilog
-generation uses the standalone behavioral adapter for supported configurations
-and rejects unsupported configurations instead of emitting incomplete RTL.
+`behavioralControl: false`. To substitute a behavioral-control FIFO as a
+whole, select the `Fifo` itself: its SystemC model supports two-state ports,
+with `readData` qualified by `outputValid`. Normal Verilog generation emits the
+behavioral FIFO as its module definition when `behavioralControl` is true, and
+rejects unsupported configurations instead of emitting incomplete RTL.
 
 For a synchronous `Fifo` using the built-in `registerFileModelFunctor`,
 `snapshotExecution` and

@@ -146,6 +146,9 @@ parallel contract and cache mode boundaries.
 | True dual-port synchronous memory | RTL or `trueDualPortMemoryModelFunctor` | Select its `MemoryModel` storage leaf | Sparse word storage with the portable grant and read pipeline |
 | Read-only memory, head metadata cache, cache sidecars, KV-cache block table, allocators | RTL or `memoryConfiguration` | Select their `MemoryModel` storage leaves | Control logic remains structural RTL |
 | Legacy `Cam` | RTL | No port-compatible behavioral replacement for the legacy interface | Deprecated; see [migration differences](associative_memory.md#migrating-from-legacy-cam) |
+| `CaseAssociativeMemory`, `AssociativeInvalidateMemory` | RTL or `memoryConfiguration` with `MemoryBacking.model` | Select model-backed instances as behavioral leaves | Their models also export behavioral Verilog |
+| `SharedStorageQueue` | RTL, or `behavioralControl` (the default under a model backing) | Select a behavioral-control queue as a leaf, or its `MemoryModel` storage leaves with `behavioralControl: false` | Base queue only; the model also exports behavioral Verilog |
+| Replacement policies | `RoundRobinReplacement`, `TreePseudoLruReplacement`, or `CacheReplacement.model` | Select `ReplacementPolicyModel` instances as behavioral leaves | The model also exports behavioral Verilog |
 | Cache controllers | RTL controllers, with selected behavioral components | Supported behavioral leaves can be substituted in a generated structural hierarchy | A complete behavioral replacement is not available for every controller |
 | `CacheModel` | Concurrent timing, or `CacheModel.serialized` with the cycle timing of `SerializedCache` | Standalone four-state SystemC, or a two-state hierarchy leaf through `generateTwoStateSystemCAdapter` | Built-in round-robin policy/backing store and plain `Logic` payloads; also exports behavioral Verilog and whole-cache execution streams |
 
@@ -180,11 +183,14 @@ Behavioral Verilog is a separate capability: use
 `generateModelSystemVerilog(candidate, moduleName)`. It returns `null`
 when no Verilog model is advertised; SystemC support alone does not imply
 Verilog support. A model may advertise Verilog independently through
-`ComponentModelVerilogProvider`. CSR software models and finite
-register-file/synchronous `MemoryModel` configurations support standalone
-behavioral Verilog. A finite `MemoryModel` inside a generated design also emits
-that Verilog as its module definition, so the design simulates in a Verilog
-simulator. General unbounded `MemoryModel` configurations do not advertise
+`ComponentModelVerilogProvider`. CSR models, finite register-file/synchronous
+`MemoryModel` configurations, `ParallelAssociativeMemoryModel`, the synchronous
+associative model, `CacheModel`, `ReplacementPolicyModel`, the cache scheduler
+model, model-backed `CaseAssociativeMemory`, `AssociativeInvalidateMemory`
+and `SharedStorageQueue`, and behavioral-control FIFOs support standalone
+behavioral Verilog. Each also emits that Verilog as its module definition
+inside a generated design, so the design simulates in a Verilog simulator.
+General unbounded `MemoryModel` configurations do not advertise
 Verilog. See the [memory guide](memory.md#synchronous-memory-software-backing)
 for native clock-scheduling limits and the [FIFO guide](fifo.md#software-backed-storage)
 for the synchronous FIFO adapter and its image and control limitations.
@@ -416,7 +422,8 @@ simulation model and SystemC export. It also provides a standalone behavioral
 SystemVerilog export with snapshot tasks. Discover this optional capability with
 `generateModelSystemVerilog(candidate, moduleName)`; `null` means that
 the candidate does not advertise it. Verilog and SystemC capabilities are
-independent. Behavioral Verilog is not yet available for every model. See
+independent; general unbounded `MemoryModel` configurations, for example, have
+no behavioral Verilog. See
 [Memory](./memory.md#portable-inferred-sram-execution-state) for the SRAM
 state format and its limitations. The parallel associative behavioral model
 also offers Verilog export and shared Dart/Verilog/SystemC storage and

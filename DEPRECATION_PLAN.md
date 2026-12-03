@@ -1,9 +1,11 @@
 # Deprecation Plan
 
 This lists the deprecated APIs that remain and what the next **breaking**
-ROHD-HCL release does with them. Completed migrations are recorded in the
-[changelog](CHANGELOG.md), not here. Keep each deprecated API and its behavior
-until its replacement and migration instructions are ready.
+ROHD-HCL release does with them. Every deprecated name and forwarding library
+below is removed at that release unless its section says otherwise.
+Completed migrations are recorded in the [changelog](CHANGELOG.md), not here.
+Keep each deprecated API and its behavior until its replacement and migration
+instructions are ready.
 
 ## When to deprecate
 
@@ -39,7 +41,7 @@ examples; compatibility tests may exercise deprecated names.
 | `CacheSchedulerDescription` and `BehavioralFixedPriorityCacheScheduler` | `CacheSchedulerModelDescription` and `FixedPriorityCacheSchedulerModel` |
 | `BehavioralReplacement*` | Corresponding `ReplacementPolicyModel*` names |
 | `CsrSoftwareModel` and `CsrSoftwareExecutionImage` | `CsrModel` and `CsrModelExecutionImage` |
-| `BehavioralModel`, `BehavioralModelDescription`, `BehavioralModelProvider.behavioralModel` | `ComponentModel`, `ComponentModelDescription`, `ComponentModelProvider.componentModel` |
+| `BehavioralModel`, `BehavioralModelDescription`, the `BehavioralModelProvider` interface and every `behavioralModel` getter | `ComponentModel`, `ComponentModelDescription`, `ComponentModelProvider` and `componentModel` |
 | `generateBehavioralSystemC`, `generateBehavioralSystemCHierarchy`, `BehavioralSystemCHierarchy`, `BehavioralSystemCSelector` | `generateModelSystemC`, `generateModelSystemCHierarchy`, `ModelSystemCHierarchy`, `ModelSystemCSelector` |
 | `CsrImplementation.software`, `CsrImplementationConfiguration.software` | `CsrImplementation.model`, `CsrImplementationConfiguration.model` |
 | `CacheDataStorage.behavioral`, `CacheReplacement.behavioral`, `behavioralRegisterFileArray` | `CacheDataStorage.model`, `CacheReplacement.model`, `registerFileModelArray` |
@@ -201,9 +203,17 @@ it before removal.
 ## CAM and ready/valid FIFO
 
 `Cam`, `TagInterface`, and `ReadyValidFifo` are deprecated with their own
-replacements. Review their remaining consumers and migration guidance before
+replacements: `CaseAssociativeMemory` reproduces `Cam`'s exact-case lookups
+with associative ports, and `ParallelAssociativeMemory` provides conventional
+associative semantics. Review their remaining consumers and migration guidance before
 scheduling removal; the replacement FIFO does not have identical full-queue
 timing.
+
+## Ready/valid BFM
+
+`ReadyValidTransmitterAgent` is deprecated in favor of ROHD-VF's
+`ReadyValidChannelSourceAgent` with `LogicValueReadyValidChannelCodec`.
+Remove it at the breaking release once internal tests use the replacement.
 
 ## Cache backing operations
 
@@ -237,8 +247,18 @@ deprecated forwards; supplying both a name and its former name is an error:
 | `addressWidth` argument of `CacheLookupPort`, `CacheFillPort`, `CacheTransactionRequest`, `CacheTransactionEviction`, and `CacheTransactionPort` | `addrWidth` |
 
 The new names are optional parameters while the deprecated forms remain. At
-the breaking release, remove the deprecated forms and make the new names
-required where the old ones were.
+the breaking release, remove the deprecated arguments and getters, make the
+new names required where the old ones were, and delete the internal
+`resolveRenamedArgument`, `resolveAddrWidth` and
+`resolveAssociativePortList` helpers. `Cam` keeps `numEntries` until the
+class itself is removed.
+
+Unreleased components adopted these names directly, without aliases:
+synchronous, multi-port, true dual-port, banked, read-only and external
+memories, `BankAddressMapper`, `SharedStorageQueue` (whose separate
+implementation enum and scope were replaced by `memoryConfiguration` and
+`behavioralControl`), `CaseAssociativeMemory`, `AssociativeInvalidateMemory`,
+and the FIFO model backends.
 
 ## Memory model and library imports
 

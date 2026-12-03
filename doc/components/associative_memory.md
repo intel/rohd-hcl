@@ -119,11 +119,11 @@ arbitration policy.
 
 The default `MemoryConfigurationScope` selects RTL. Use
 `MemoryConfigurationScope.run(const MemoryConfiguration(backing:
-MemoryBacking.model), () => ...)` or the constructor's `configuration`
+MemoryBacking.model), () => ...)` or the constructor's `memoryConfiguration`
 override for the behavioral implementation. SRAM is incompatible with the
-zero-cycle lookup. The model is for ROHD functional simulation only; emitting
-SystemVerilog from a model-backed hierarchy is rejected. No behavioral
-SystemVerilog or SystemC export is currently provided.
+zero-cycle lookup. The model is simulation-only: generated SystemVerilog of a
+model-backed hierarchy contains its behavioral Verilog, and
+`generateModelSystemCHierarchy` can select it as a SystemC leaf.
 
 Functional lookup deliberately uses ROHD's default `Case` semantics: an X/Z
 query or an unknown encountered entry pessimistically produces X. Generated
@@ -1184,8 +1184,8 @@ ports. Under duplicate disallow, pending updates are checked before accepting
 new work, including potentially equal unknown keys. Unknown enables and invalid
 indices are reported as SystemC errors. Two-state outputs report unknown values
 according to the selected unknown-output policy. Context-qualified custom
-matchers are explicitly rejected rather than silently substituted. A standalone
-cache behavioral SystemC export is not yet available.
+matchers are explicitly rejected rather than silently substituted. For a
+whole-cache SystemC model, use the [concurrent behavioral cache](#concurrent-behavioral-cache).
 
 ## Ports and Typed Keys
 

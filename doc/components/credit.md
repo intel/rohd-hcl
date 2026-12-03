@@ -60,11 +60,12 @@ adding ports, or choosing an accounting policy. Check `invalidPool` as well as
 credit conservation when the selector can contain an invalid encoding.
 
 Protocol-specific interfaces can expose the same view without changing their
-standard wire layout. [Credited AXI5 channels](./amba/axi.md#credited-axi5-channels)
-map dedicated planes to individual accounting pools and append an optional
-shared pool. Their AXI resource-plane identity remains separate from the
-chosen accounting pool. This permits reuse of HCL accounting and VF credit
-checkers without adapting an AXI payload into a second transport.
+standard wire layout, so HCL accounting and VF credit checkers apply without
+adapting the payload into a second transport. Credited AXI5 channels
+(`useCrediting`, with per-plane `CRDT`/`RP` and an optional shared `CRDTSH`
+pool) do not yet provide `creditFlow`. Such a view would map dedicated planes
+to individual accounting pools and append the shared pool, keeping the AXI
+resource plane separate from the accounting pool.
 
 AXI requires zero transmitter credits at reset, explicit receiver provisioning,
 and `debitThenReturn` eligibility. Its shared pool is an alternative credit
