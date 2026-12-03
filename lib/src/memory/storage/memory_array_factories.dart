@@ -37,8 +37,12 @@ MemoryArrayFunctor<T> registerFileArray<T extends Logic>() =>
 
 /// Creates the behavioral equivalent of [registerFileArray].
 MemoryArrayFunctor<T> registerFileModelArray<T extends Logic>() =>
+    _registerFileModelArray<T>('model');
+
+MemoryArrayFunctor<T> _registerFileModelArray<T extends Logic>(
+        String identity) =>
     MemoryArrayFunctor<T>(
-      identity: 'model',
+      identity: identity,
       capabilities: const MemoryArrayCapabilities(
         readLatency: 0,
         readCollision: MemoryArrayReadCollision.combinational,
@@ -61,4 +65,4 @@ MemoryArrayFunctor<T> registerFileModelArray<T extends Logic>() =>
 /// Former name of [registerFileModelArray].
 @Deprecated('Use registerFileModelArray instead.')
 MemoryArrayFunctor<T> behavioralRegisterFileArray<T extends Logic>() =>
-    registerFileModelArray<T>();
+    _registerFileModelArray<T>('behavioral');

@@ -14,6 +14,10 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/bit_operations/selection/priority_mux.dart' as general;
 import 'package:rohd_hcl/interfaces/spi/endpoints/spi_main.dart' as general;
 import 'package:rohd_hcl/interfaces/spi/endpoints/spi_sub.dart' as general;
+import 'package:rohd_hcl/memory/associative/associative_match_selector.dart'
+    as general;
+import 'package:rohd_hcl/memory/associative/associative_matcher.dart'
+    as general;
 import 'package:rohd_hcl/memory/associative/parallel_associative_memory.dart'
     as general;
 import 'package:rohd_hcl/rohd_hcl.dart';
@@ -283,6 +287,65 @@ const moduleSourceAssets = <String, String>{
   'TensorTileIterator': 'rohd_src/inference/tensor_tile_iterator.dart',
   'PoolingWindowSequencer': 'rohd_src/inference/pooling_window_sequencer.dart',
   'TensorDmaEngine': 'rohd_src/inference/tensor_dma.dart',
+  'ReadyValidFramedLaneCompactor':
+      'rohd_src/dataflow/layout/ready_valid_lane_compactor.dart',
+  'ReadyValidIndexPool':
+      'rohd_src/flow_control/tagged/allocation/ready_valid_index_pool.dart',
+  'ReadyValidTagAllocator':
+      'rohd_src/flow_control/tagged/allocation/ready_valid_tag_allocator.dart',
+  'ReadyValidTagTranslator':
+      'rohd_src/flow_control/tagged/allocation/ready_valid_tag_translator.dart',
+  'ReadyValidTaggedCompletionBuffer':
+      'rohd_src/flow_control/tagged/completion/ready_valid_tagged_completion_buffer.dart',
+  'ReadyValidRetirementSelector':
+      'rohd_src/flow_control/tagged/completion/ready_valid_retirement_selector.dart',
+  'ReadyValidIssueQueue':
+      'rohd_src/flow_control/tagged/scheduling/ready_valid_issue_queue.dart',
+  'DependencyTracker':
+      'rohd_src/flow_control/tagged/scheduling/dependency_tracker.dart',
+  'AgeMatrixTracker':
+      'rohd_src/flow_control/tagged/scheduling/age_matrix_tracker.dart',
+  'AgeMatrixSelector':
+      'rohd_src/flow_control/tagged/scheduling/age_selectors.dart',
+  'WrappingAgeSelector':
+      'rohd_src/flow_control/tagged/scheduling/age_selectors.dart',
+  'ReadyValidResourceClassifier':
+      'rohd_src/flow_control/tagged/scheduling/ready_valid_resource_classifier.dart',
+  'ReadyValidResourceTracker':
+      'rohd_src/flow_control/tagged/scheduling/ready_valid_resource_tracker.dart',
+  'MemoryAddressMatcher':
+      'rohd_src/flow_control/tagged/memory/memory_address_matcher.dart',
+  'StoreForwardSelector':
+      'rohd_src/flow_control/tagged/memory/store_forward_selector.dart',
+  'OlderStoreMaskTracker':
+      'rohd_src/flow_control/tagged/memory/older_store_mask_tracker.dart',
+  'MemoryViolationDetector':
+      'rohd_src/flow_control/tagged/memory/memory_violation_detector.dart',
+  'ReadyValidTaggedReplayBuffer':
+      'rohd_src/flow_control/tagged/memory/ready_valid_tagged_replay_buffer.dart',
+  'RenameMap': 'rohd_src/flow_control/tagged/recovery/rename_map.dart',
+  'RenameCheckpointBank':
+      'rohd_src/flow_control/tagged/recovery/rename_checkpoint_bank.dart',
+  'ReadyValidRenameUndoLog':
+      'rohd_src/flow_control/tagged/recovery/ready_valid_rename_undo_log.dart',
+  'SpeculationTagManager':
+      'rohd_src/flow_control/tagged/recovery/speculation_tag_manager.dart',
+  'TagGenerationTracker':
+      'rohd_src/flow_control/tagged/recovery/tag_generation_tracker.dart',
+  'ReadyValidRecoverySequencer':
+      'rohd_src/flow_control/tagged/recovery/ready_valid_recovery_sequencer.dart',
+  'Scoreboard': 'rohd_src/flow_control/tagged/state/scoreboard.dart',
+  'TaggedLifecycleTracker':
+      'rohd_src/flow_control/tagged/state/tagged_lifecycle_tracker.dart',
+  'AssociativeMatcher': 'rohd_src/memory/associative/associative_matcher.dart',
+  'AssociativeMatchSelector':
+      'rohd_src/memory/associative/associative_match_selector.dart',
+  'CombinationalTaggedStateTable':
+      'rohd_src/memory/tagged_state/combinational_tagged_state_table.dart',
+  'TaggedStateTable': 'rohd_src/memory/tagged_state/tagged_state_table.dart',
+  'CombinationalMissStatusTable':
+      'rohd_src/memory/miss_status/combinational_miss_status_table.dart',
+  'MissStatusTable': 'rohd_src/memory/miss_status/miss_status_table.dart',
 };
 
 /// Returns the bundled ROHD source asset for [module], if one is indexed.
@@ -548,6 +611,53 @@ String? moduleSourceAsset(Module module) => switch (module) {
       TensorTileIterator() => moduleSourceAssets['TensorTileIterator'],
       PoolingWindowSequencer() => moduleSourceAssets['PoolingWindowSequencer'],
       TensorDmaEngine() => moduleSourceAssets['TensorDmaEngine'],
+      ReadyValidFramedLaneCompactor() =>
+        moduleSourceAssets['ReadyValidFramedLaneCompactor'],
+      ReadyValidIndexPool() => moduleSourceAssets['ReadyValidIndexPool'],
+      ReadyValidTagAllocator() => moduleSourceAssets['ReadyValidTagAllocator'],
+      ReadyValidTagTranslator() =>
+        moduleSourceAssets['ReadyValidTagTranslator'],
+      ReadyValidTaggedCompletionBuffer() =>
+        moduleSourceAssets['ReadyValidTaggedCompletionBuffer'],
+      ReadyValidRetirementSelector() =>
+        moduleSourceAssets['ReadyValidRetirementSelector'],
+      ReadyValidIssueQueue() => moduleSourceAssets['ReadyValidIssueQueue'],
+      DependencyTracker() => moduleSourceAssets['DependencyTracker'],
+      AgeMatrixTracker() => moduleSourceAssets['AgeMatrixTracker'],
+      AgeMatrixSelector() => moduleSourceAssets['AgeMatrixSelector'],
+      WrappingAgeSelector() => moduleSourceAssets['WrappingAgeSelector'],
+      ReadyValidResourceClassifier() =>
+        moduleSourceAssets['ReadyValidResourceClassifier'],
+      ReadyValidResourceTracker() =>
+        moduleSourceAssets['ReadyValidResourceTracker'],
+      MemoryAddressMatcher() => moduleSourceAssets['MemoryAddressMatcher'],
+      StoreForwardSelector() => moduleSourceAssets['StoreForwardSelector'],
+      OlderStoreMaskTracker() => moduleSourceAssets['OlderStoreMaskTracker'],
+      MemoryViolationDetector() =>
+        moduleSourceAssets['MemoryViolationDetector'],
+      ReadyValidTaggedReplayBuffer() =>
+        moduleSourceAssets['ReadyValidTaggedReplayBuffer'],
+      RenameMap() => moduleSourceAssets['RenameMap'],
+      RenameCheckpointBank() => moduleSourceAssets['RenameCheckpointBank'],
+      ReadyValidRenameUndoLog() =>
+        moduleSourceAssets['ReadyValidRenameUndoLog'],
+      SpeculationTagManager() => moduleSourceAssets['SpeculationTagManager'],
+      TagGenerationTracker() => moduleSourceAssets['TagGenerationTracker'],
+      ReadyValidRecoverySequencer() =>
+        moduleSourceAssets['ReadyValidRecoverySequencer'],
+      Scoreboard() => moduleSourceAssets['Scoreboard'],
+      TaggedLifecycleTracker() => moduleSourceAssets['TaggedLifecycleTracker'],
+      general.AssociativeMatcher() => moduleSourceAssets['AssociativeMatcher'],
+      general.AssociativeMatchSelector() ||
+      // The index-only configuration uses the compatibility selector.
+      AssociativeMatchSelector() =>
+        moduleSourceAssets['AssociativeMatchSelector'],
+      CombinationalTaggedStateTable() =>
+        moduleSourceAssets['CombinationalTaggedStateTable'],
+      TaggedStateTable() => moduleSourceAssets['TaggedStateTable'],
+      CombinationalMissStatusTable() =>
+        moduleSourceAssets['CombinationalMissStatusTable'],
+      MissStatusTable() => moduleSourceAssets['MissStatusTable'],
       _ when InferredSramConfigurator.isConfiguredModule(module) =>
         moduleSourceAssets['InferredSram'],
       _ => null,

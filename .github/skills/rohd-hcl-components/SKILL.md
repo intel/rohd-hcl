@@ -1,6 +1,6 @@
 ---
 name: rohd-hcl-components
-description: Use when designing, implementing, reviewing, or debugging reusable ROHD-HCL components and their interfaces, tests, or documentation.
+description: Use when choosing or composing ROHD-HCL components for a hardware design, or designing, implementing, reviewing, or debugging reusable components and their interfaces, tests, or documentation.
 argument-hint: Describe the component or composition and its behavioral requirements
 ---
 
@@ -12,14 +12,34 @@ component documentation are authoritative.
 
 ## Find and compose existing components
 
-- Start with the [component index](../../../doc/README.md) and
-  [component design and ownership](../../../CONTRIBUTING.md#component-design-and-ownership).
-  Search existing code and public APIs before adding a new mechanism.
-- Prefer reusing, extending, or composing a suitable component. Generalize a
-  broadly useful missing mechanism with a domain-neutral typed API and
-  appropriate policy points rather than duplicating application-specific logic.
-  Preserve existing behavior and compatibility; keep architectural policy and
-  payload definitions in the application.
+1. Sketch the design as a chain or graph of named operations before writing
+   signal-level logic. For each boundary, identify the typed payload, clock,
+   stallability, ordering, and what accepts an item and frees its capacity.
+2. Search by role (buffer, arbitrate, reshape, match, retire), not by the
+   application's name. Start with the [component index](../../../doc/README.md)
+   and [dataflow pipeline guide](../../../doc/components/dataflow.md). Check
+   the public export, constructor, and an example or test for each candidate.
+   In application code, use `package:rohd_hcl/rohd_hcl.dart` and the documented
+   public APIs, not `lib/src` imports.
+3. Compose the smallest blocks that meet the contract. Reuse an existing core
+   and shell or adapter before writing storage, arbitration, or handshake
+   logic. If no block fits, name the specific mismatch (such as latency,
+   ordering, or admission) and keep custom logic limited to that gap and
+   application policy. For a reusable gap, use a domain-neutral typed API
+   with explicit policy points. Follow
+   [component design and ownership](../../../CONTRIBUTING.md#component-design-and-ownership)
+   and preserve existing behavior and compatibility.
+
+| Need | Start with |
+| --- | --- |
+| Parent schedules every action, or stages run in lockstep | An action-driven core or valid-only pipeline. Keep fixed timing where it works; a shared clock alone does not ensure lockstep. |
+| Same-clock stages can stall independently | Ready/valid. Use `ReadyValidQueue` for burst storage, `ReadyValidRegisterSlice` to cut timing paths, or `ReadyValidFixedLatency` to reserve result capacity around a core that cannot stall. |
+| Send over a pipelined link using receiver capacity | Use [credit transport](../../../doc/components/credit.md) only if each credit guarantees admission for a defined unit and returns on release. For ready/valid endpoints, pair `ReadyValidToCreditAdapter` with `CreditToReadyValidAdapter`. |
+| Cross clock domains | Use `ReadyValidAsyncFifo` or a dedicated credit CDC bridge, not an ordinary or delayed handshake. |
+| Route, copy, arbitrate, or join streams | `ReadyValidDemux` selects one destination; `ReadyValidSelectiveFork` delivers copies; `ReadyValidRoundRobinMux` arbitrates sources. `ReadyValidJoin` pairs by position, not by tag. |
+| Reshape payloads | Pick from [layout and framing](../../../doc/components/layout.md) or [serialization](../../../doc/components/serialization.md) before writing bit slices or lane counters. Select the transform separately from its transport. |
+| Track requests whose replies can overtake | Keep a FIFO if position suffices. Otherwise use [tagged flow](../../../doc/components/tagged_flow.md); add `ReadyValidBufferedResponseRetirement` when later replies must be accepted but the caller requires request order. Release a tag at its lifecycle boundary, not just when a transport slot returns. |
+
 - Keep protocol-neutral functionality separate from ready/valid or credit
   transport, buffering, and accounting when the core is independently useful.
   Follow [protocol composition](../../../doc/components/protocol_composition.md).
@@ -67,8 +87,10 @@ component documentation are authoritative.
   `N`; extend an index before adding one to form a full-capacity count. Test
   capacity boundaries including one and powers of two.
 - Add focused behavioral and nested parent-hierarchy tests for new behavior.
-  Exercise motivating configurations and edge cases, and validate generated
-  hardware or additional simulation backends where relevant and available.
+  Exercise motivating configurations and edge cases. For compositions, check
+  actual transfers and payload order under stalls and reset, not just each
+  child's behavior in isolation. Validate generated hardware or additional
+  simulation backends where relevant and available.
   For typed boundaries, cover incompatible same-width schemas, intentional
   packed bridges, malformed clones or output generators, and relevant
   constants and renamed clones.

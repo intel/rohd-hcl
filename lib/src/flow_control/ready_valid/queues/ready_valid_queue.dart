@@ -33,8 +33,10 @@ enum ReadyValidQueueStorage {
 ///
 /// [policy] selects whether empty storage may bypass data. [storage] selects
 /// either elastic registers or a pointer-based ring buffer. [flush]
-/// synchronously discards all retained entries at its active clock edge. The
-/// downstream offer is irrevocable once any item is retained.
+/// synchronously discards retained entries. By default, transfers may still
+/// occur on the flush edge. Set `blockIngressOnFlush` to block new inputs,
+/// including empty-queue bypass, while allowing an already buffered output
+/// to transfer.
 /// {@category Memory}
 class ReadyValidQueue<LogicType extends Logic> extends Module
     implements ReadyValidStorageStatus {
@@ -104,6 +106,7 @@ class ReadyValidQueue<LogicType extends Logic> extends Module
       int? almostFullThreshold,
       int? almostEmptyThreshold,
       Logic? flush,
+      bool blockIngressOnFlush = false,
       String name = 'ready_valid_queue'})
       : almostFullThreshold = almostFullThreshold ?? depth,
         almostEmptyThreshold = almostEmptyThreshold ?? 0,
@@ -113,6 +116,7 @@ class ReadyValidQueue<LogicType extends Logic> extends Module
                 '${storage == ReadyValidQueueStorage.ring ? 'Ring' : 'Regs'}_'
                 'AF${almostFullThreshold ?? depth}_'
                 'AE${almostEmptyThreshold ?? 0}_'
+                '${blockIngressOnFlush && flush != null ? 'BlockIngress_' : ''}'
                 '${upstream.data.name}',
             name: name) {
     if (depth < 1) {
@@ -147,11 +151,22 @@ class ReadyValidQueue<LogicType extends Logic> extends Module
 
     final storageReset =
         (this.reset | this.flush).named('${name}_storage_reset');
+    final blockIngress = blockIngressOnFlush && flush != null;
+    final storageInput = blockIngress
+        ? ReadyValidInterface(this.upstream.data,
+            contract: this.upstream.contract)
+        : this.upstream;
+    if (blockIngress) {
+      // Suppress fresh bypass offers as well as storage writes.
+      storageInput.valid <= this.upstream.valid & ~this.flush;
+      this.upstream.ready <= storageInput.ready & ~this.flush;
+    }
+
     if (storage == ReadyValidQueueStorage.registers) {
       ReadyValidElasticPipeline<LogicType>(
           clk: this.clk,
           reset: storageReset,
-          upstream: this.upstream,
+          upstream: storageInput,
           downstream: this.downstream,
           depth: depth,
           fallThrough: policy == ReadyValidQueuePolicy.fallThrough,
@@ -160,9 +175,9 @@ class ReadyValidQueue<LogicType extends Logic> extends Module
       final fifo = Fifo<LogicType>(
         this.clk,
         storageReset,
-        writeEnable: this.upstream.accepted,
+        writeEnable: storageInput.accepted,
         readEnable: this.downstream.accepted,
-        writeData: this.upstream.data,
+        writeData: storageInput.data,
         depth: depth,
         generateBypass: policy == ReadyValidQueuePolicy.fallThrough,
         name: '${name}_storage',
@@ -170,10 +185,10 @@ class ReadyValidQueue<LogicType extends Logic> extends Module
       this.downstream.valid <=
           ~fifo.empty |
               (policy == ReadyValidQueuePolicy.fallThrough
-                  ? this.upstream.valid
+                  ? storageInput.valid
                   : Const(0));
       this.downstream.data <= fifo.readData;
-      this.upstream.ready <= ~full | this.downstream.accepted;
+      storageInput.ready <= ~full | this.downstream.accepted;
     }
 
     final inputAccepted = this.upstream.accepted;

@@ -268,8 +268,9 @@ returns zero data. One lookup and one fill may proceed together if the fill does
 not require eviction. A fill requiring eviction blocks lookups, including when
 eviction is immediately accepted.
 
-An unknown lookup hit can leave data bits known when the hit and miss paths
-agree on those bits; other bits become X, as in a four-state Verilog mux.
+With the default data register file, an unknown lookup hit produces X data.
+A custom data backing can preserve known bits where the hit and miss paths
+agree, as in a four-state Verilog mux.
 
 On a simultaneous lookup and fill of the same block, the default
 `readDuringFill: CacheReadDuringFill.oldData` returns the old state before the
@@ -971,9 +972,10 @@ The generic `ParallelAssociativeMemory<KeyType>` matches keys through typed
 matcher ports and returns typed indexed side-read keys, using the memory's
 `keySchema`: the first port declaring `KeyType`. Stored keys remain packed bits
 so that reset and unknown updates are representable for every schema. Its
-definition name distinguishes key schemas, and `parallelAssociativeMemoryFunctor`
-builds it. The main barrel retains the deprecated packed form under the same
-name; import the generic class with:
+definition name distinguishes key schemas. The main barrel retains the
+deprecated packed form under the same name; `parallelAssociativeMemoryFunctor`
+continues to build that form for its synthesizable binding. Import the generic
+class with:
 
 ```dart
 import 'package:rohd_hcl/rohd_hcl.dart' hide ParallelAssociativeMemory;

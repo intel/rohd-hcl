@@ -963,6 +963,7 @@ int sc_main(int, char**) {
         LogicValue.ofInt(0, 8)
       ],
       resetValueSignals: [Logic(width: 8), null, Logic(width: 8)],
+      fourStatePolicy: RegisterFileFourStatePolicy.bitwise,
     );
     await _compileAndRun(model.generateSystemC(className: 'Ram'), '''
 #include "model.h"
@@ -1010,6 +1011,7 @@ int sc_main(int, char**) {
       [DataPortInterface<Logic>(1, 1)],
       entryCount: 1,
       resetValueSignals: [Logic()],
+      fourStatePolicy: RegisterFileFourStatePolicy.bitwise,
     );
     await _compileAndRun(model.generateSystemC(className: 'Ram'), '''
 #include "model.h"
@@ -1028,22 +1030,29 @@ int sc_main(int, char**) {
 ''');
   });
 
-  test('register-file SystemC handles four-state masked collisions',
-      timeout: const Timeout(Duration(minutes: 3)), () async {
-    final model = MemoryModel<Logic>.registerFile(
-      Logic(),
-      Logic(),
-      List.generate(2, (_) => MaskedDataPortInterface<Logic>(16, 2)),
-      [DataPortInterface<Logic>(16, 2)],
-      entryCount: 4,
-      resetValues: [
-        LogicValue.ofInt(0x1234, 16),
-        LogicValue.ofInt(0xabcd, 16),
-        LogicValue.ofInt(0, 16),
-        LogicValue.ofInt(0, 16),
-      ],
-    );
-    await _compileAndRun(model.generateSystemC(className: 'Ram'), '''
+  for (final fourStatePolicy in RegisterFileFourStatePolicy.values) {
+    test('register-file SystemC masked collisions ${fourStatePolicy.name}',
+        timeout: const Timeout(Duration(minutes: 3)), () async {
+      final model = MemoryModel<Logic>.registerFile(
+        Logic(),
+        Logic(),
+        List.generate(2, (_) => MaskedDataPortInterface<Logic>(16, 2)),
+        [DataPortInterface<Logic>(16, 2)],
+        entryCount: 4,
+        fourStatePolicy: fourStatePolicy,
+        resetValues: [
+          LogicValue.ofInt(0x1234, 16),
+          LogicValue.ofInt(0xabcd, 16),
+          LogicValue.ofInt(0, 16),
+          LogicValue.ofInt(0, 16),
+        ],
+      );
+      final preserveBits =
+          fourStatePolicy == RegisterFileFourStatePolicy.bitwise;
+      final ambiguousRead =
+          preserveBits ? '0000000000000000' : 'XXXXXXXXXXXXXXXX';
+      final written = preserveBits ? 'ZZZZXXXX10XZ0011' : 'XXXXXXXX10XX0011';
+      await _compileAndRun(model.generateSystemC(className: 'Ram'), '''
 #include "model.h"
 using namespace sc_core;
 using namespace sc_dt;
@@ -1073,14 +1082,17 @@ int sc_main(int, char**) {
   ra=2; sc_start(1,SC_NS);
   if(rd.read()!=sc_lv<16>(0)) return 3;
   ra=sc_lv<2>("1X"); sc_start(1,SC_NS);
-  if(rd.read()!=sc_lv<16>(0)) return 4;
+  if(rd.read()!=sc_lv<16>("$ambiguousRead")) return 4;
   we[0]=SC_LOGIC_1; wa[0]=2; wd[0]=sc_lv<16>("ZZZZXXXX10XZ0011");
   mask[0]=3; we[1]=SC_LOGIC_0; ra=2; sc_start(1,SC_NS); pulse();
-  if(rd.read()!=sc_lv<16>("ZZZZXXXX10XZ0011")) return 5;
+  if(rd.read()!=sc_lv<16>("$written")) return 5;
+  re=SC_LOGIC_X; ra=3; sc_start(1,SC_NS);
+  if(rd.read()!=sc_lv<16>("$ambiguousRead")) return 6;
   return 0;
 }
 ''');
-  });
+    });
+  }
 
   test('write-first register-file SystemC updates before the clock',
       timeout: const Timeout(Duration(minutes: 3)), () async {
@@ -1092,6 +1104,7 @@ int sc_main(int, char**) {
       entryCount: 1,
       resetValues: [LogicValue.ofInt(0x1234, 16)],
       readUnderWrite: RegisterFileReadUnderWrite.writeFirst,
+      fourStatePolicy: RegisterFileFourStatePolicy.bitwise,
     );
     await _compileAndRun(model.generateSystemC(className: 'Ram'), '''
 #include "model.h"

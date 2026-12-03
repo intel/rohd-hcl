@@ -2,12 +2,25 @@
 
 Credit transport is for boundaries where capacity is provisioned before a
 transfer. Unlike Ready/Valid, the sender does not wait for a same-cycle
-`ready` signal. It may send only while it owns a returned-capacity credit.
-Use it for decoupled pipelines, links with explicit capacity accounting, and
-boundaries where a ready path is not appropriate.
+`ready` signal. It may send only against capacity that the receiver
+guarantees will be available.
 
-Read the [Ready/Valid guide](./ready_valid.md) first when a
-same-clock backpressured boundary is sufficient.
+## When to choose credits
+
+Start with [ready/valid](ready_valid.md) for a local, independently paced
+boundary. If the only issue is a combinational ready path through one or two
+stages, try a skid buffer or register slice first. Choose credits when the
+forward path or the return path takes several cycles, or when the link
+already specifies a capacity budget. A sender can then launch multiple beats
+against that budget without a round trip for each individual beat. The
+receiver must accept every legal send; it cannot change its mind in that
+cycle. See [how to build a dataflow pipeline](dataflow.md) for the other
+boundary choices.
+
+Decide what **one credit reserves** before choosing a component: a beat
+slot, one retained frame, or an entry in a particular pool. Return a credit
+when that exact capacity becomes usable again, not whenever any downstream
+signal toggles. A credit does not imply transaction completion or tag reuse.
 
 ## Transfer semantics
 
@@ -78,10 +91,11 @@ source, not a shared aggregate limit charged alongside a dedicated pool.
 | A one-to-one credited queue | `CreditFifo` | Set the real storage depth and contract capacity together. |
 | Multiple credited sources | `CreditPolicyMux` or `CreditRoundRobinMux` | Each source owns its own returned capacity. |
 | One credited source to selected destinations | `CreditSelectiveFork` | Upstream capacity returns after the final selected delivery completes. |
-| Ready/Valid ingress or egress | A credit/ReadyValid adapter | Select direction explicitly; conversion adds explicit storage. |
-| Multi-pool capacity | Multi-pool or shared-pool adapter | Preserve pool identity and aggregate admission policy. |
-| Cross-clock credit traffic | A credit CDC bridge | Do not cross a clock domain with ordinary counter wiring. |
-| Refill or admission control | `CreditReturnCoalescer`, `CreditCounter`, or a credit gate | Keep the refill and ownership rule visible in the selected component. |
+| Ready/Valid ingress or egress | `ReadyValidToCreditAdapter`, `CreditToReadyValidAdapter` | Select direction explicitly; conversion adds storage. |
+| Different capacities for different classes | `MultiPoolCreditToReadyValidAdapter`, `SharedPoolCreditToReadyValidAdapter` | Preserve pool identity. Choose shared-pool admission when the contract also limits total storage. |
+| Change the width at the boundary | [Credit and mixed serializers and deserializers](serialization.md#choosing-a-stream-component) | A shell can perform the conversion and own its admission storage. Its input and output may count different units. |
+| Cross-clock credit traffic | `CreditAsyncFifoBridge` and its multi-pool or shared-pool variants | Do not cross a clock domain with ordinary counter wiring. |
+| Limit admissions without changing Ready/Valid transport | `ReadyValidCreditGate` or `ReadyValidMultiPoolCreditGate` | Transfers still require `ready`; the budget is an additional condition. `CreditCounter` and `CreditReturnCoalescer` are accounting building blocks. |
 
 ## Credit and Ready/Valid conversion
 
@@ -97,6 +111,56 @@ Use an adapter only at a true protocol boundary:
 The exact storage, latency, and combinational paths are part of the component
 contract. See the [protocol composition guide](./protocol_composition.md)
 before choosing a mixed topology.
+
+### Example: A credited link between elastic stages
+
+Suppose a ready/valid producer sends bytes to a ready/valid sink across a
+same-clock link. The receiver can queue four beats and the transmitter has
+two entries of staging storage. Use a shared caller-owned link interface:
+
+```dart
+final link = CreditInterface<Logic>(
+  Logic(name: 'link_beat', width: 8),
+  contract: const CreditContract(
+    initialCredits: 4,
+    maximumCredits: 4,
+    sameCyclePolicy: CreditSameCyclePolicy.debitThenReturn,
+  ),
+);
+final tx = ReadyValidToCreditAdapter<Logic>(
+  clk: clk,
+  reset: reset,
+  upstream: producer,
+  downstream: link,
+  depth: 2,
+);
+final rx = CreditToReadyValidAdapter<Logic>(
+  clk: clk,
+  reset: reset,
+  upstream: link,
+  downstream: consumer,
+  depth: 4,
+);
+```
+
+The four credits come from the receiver's four slots, not the transmitter's
+two. If the sink stalls, the transmitter can send four beats before it runs
+out of credit. Further beats can wait in its local FIFO, which eventually
+backpressures `producer`. When `consumer` accepts a queued beat, `rx` releases
+one slot and returns one credit. With `debitThenReturn`, a transmitter at
+zero opening credits can use that return on the next cycle, not the return
+cycle. Monitor `rx.overflow` and `tx.downstreamCreditOverflow`: either
+indicates that actual traffic or returns violated the capacity contract.
+
+The snippet connects the adapters directly. If you pipeline the link's
+forward and return paths, size the count for the resulting turnaround. For
+example, if a send on edge `n` can first reuse its credit on edge `n + 4`,
+one beat per cycle needs at least four credits even with a continuously
+draining sink. Include propagation, receiver retention, and credit
+eligibility in that delay. More credits hide turnaround, not a persistently
+slower sink. See the runnable [mixed FIFO example](../../example/mixed_protocol_fifo_example.dart)
+for actual transfers and the [serialization examples](serialization.md#choosing-a-stream-component)
+for links where the unit changes from a frame to an element.
 
 `RoundRobinSharedPoolAdapter<T>` checks all competing source payloads and
 their destination layouts, while allowing explicit packed bridges. Give a

@@ -36,7 +36,7 @@ void main() {
     final conservative = _fifo(allowSameCycleReplacement: false);
     final replacement = _fifo(allowSameCycleReplacement: true);
     expect(replacement.definitionName, isNot(conservative.definitionName));
-    expect(replacement.definitionName, startsWith('ReadyValidFifo_D1_R1_'));
+    expect(replacement.definitionName, startsWith('ReadyValidFifo_R1_'));
 
     await replacement.build();
     final directory =

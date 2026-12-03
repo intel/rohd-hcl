@@ -15,13 +15,14 @@ import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 /// A two-entry ready/valid register slice that cuts both timing directions.
 ///
 /// Downstream `valid` and data come only from the registered output entry.
-/// Upstream `ready` depends only on the registered skid-entry occupancy, so
-/// there is no combinational path from downstream `ready` to upstream `ready`.
-/// With an empty skid entry, an occupied output accepts a replacement on the
-/// same edge that it drains and sustains one transfer per cycle.
+/// Upstream `ready` depends only on the registered skid-entry occupancy and
+/// [flush], so there is no combinational path from downstream `ready` to
+/// upstream `ready`. With an empty skid entry and no flush, an occupied
+/// output accepts a replacement on the same edge that it drains and sustains
+/// one transfer per cycle.
 ///
-/// [flush] is a destructive synchronous flush. It discards retained offers,
-/// including a downstream offer that was stalled before the flush edge.
+/// [flush] blocks new inputs and synchronously discards retained entries.
+/// An already presented item can still transfer on the flush edge.
 /// {@category Memory}
 class ReadyValidRegisterSlice<LogicType extends Logic> extends Module
     implements ReadyValidStorageStatus {
@@ -105,7 +106,7 @@ class ReadyValidRegisterSlice<LogicType extends Logic> extends Module
     final outputAccepted =
         this.downstream.accepted.named('${name}_output_accepted');
 
-    this.upstream.ready <= ~skidOccupiedReg;
+    this.upstream.ready <= ~skidOccupiedReg & ~this.flush;
     this.downstream.valid <= outputOccupiedReg;
     this.downstream.data <= outputData;
     outputOccupied <= outputOccupiedReg;

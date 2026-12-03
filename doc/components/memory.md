@@ -82,15 +82,16 @@ are checked for width, not payload format, even when they have a declared
 schema. For enum payloads (including enum fields), choose reset encodings
 present in their mappings; an unmapped encoding is not a valid enum value.
 
-Writes, reset values, and `setData` preserve raw X/Z bits, unlike the default
-generic sparse-memory storage, which normalizes stored Z to X. Masked-off bytes
-retain their previous state. Unknown write enables or addresses poison only
-compatible entries and bytes whose masks are not zero. Unknown reset poisons
-all entries. These rules match in ROHD simulation and generated SystemVerilog.
+The default `RegisterFileFourStatePolicy.pessimistic` retains the 0.3.5
+contract: writes, reset values, and `setData` normalize stored Z to X. An
+unknown read enable or an enabled read with an unknown address yields all X,
+and an unknown mask bit poisons its byte. Disabled reads still return zero.
 
-Address comparisons preserve known mismatching bits: a partially unknown read
-address selects only compatible entries. Four-state read and mask muxes retain
-bits on which both alternatives agree.
+Set `fourStatePolicy: RegisterFileFourStatePolicy.bitwise` to preserve stored
+X/Z and keep bits on which ambiguous read or mask choices agree. A partially
+unknown read address considers only compatible entries. In either mode,
+masked-off bytes retain their state, and an unknown write enable or address
+affects only compatible entries and bytes not masked off.
 
 Packed and mixed packed/unpacked payloads are checked with Icarus, with
 additional Verilator coverage for unpacked payloads. SystemC checks cover both
@@ -504,12 +505,12 @@ without changing the model's existing reset timing or read/control behavior.
 This is useful for ROM contents or memories whose storage is not reset with the
 surrounding logic.
 
-Invalid writes use `MemoryStorageInvalidWritePolicy.setAffectedBitsToX` by
-default for `SparseMemoryStorage`: only words compatible with an uncertain
-address, and only potentially affected bits, become unknown. Select
-`clearAll` to clear stored contents on an invalid write, or `ignore` to report
-the write without changing storage. These policies also govern direct calls to
-`MemoryStorage.invalidWrite()`. A default `MemoryModel` accepts
+By default, an uncertain-address write to `SparseMemoryStorage` marks
+potentially affected bits unknown, while calling `invalidWrite()` directly
+clears storage. An explicit `MemoryStorageInvalidWritePolicy` applies to both
+paths: `setAffectedBitsToX` marks only potentially affected bits unknown,
+`clearAll` clears stored contents, and `ignore` reports the invalid write
+without changing storage. A default `MemoryModel` accepts
 `invalidWritePolicy`; if custom storage is supplied, configure the same policy
 on that storage.
 
@@ -583,7 +584,8 @@ uses the pre-edge word for its unmasked bytes, so the last enabled port wins the
 entire word. Reset values default to zero; `resetValueSignals` can override
 individual static entries with runtime `Logic` inputs. Optional
 `initialValues` give power-on contents before the first reset, in Dart and in
-both native exports; without them, unwritten words read as Z until reset. The
+both native exports; without them, unwritten words read as X in the default
+mode or Z in bitwise mode. The
 `registerFileModelFunctor` also accepts dynamic scalar, list, and map reset
 values. Dynamic reset inputs are supported by both native exports. This mode uses
 the built-in sparse storage and rejects custom storage and masked reads.
@@ -595,8 +597,9 @@ register-file configuration is checked against generated `RegisterFile`
 SystemVerilog and its SystemC export with the same two-state inputs, including
 reset, disabled and out-of-range reads, simultaneous writes, and masks.
 Four-state transactions are additionally compared with ROHD's RTL simulation.
-The register-file model and its native exports use the same compatible-address,
-byte-mask, and raw X/Z preservation rules as the flop implementation.
+Use the same `fourStatePolicy` on the model and the flop implementation.
+Behavioral Verilog and SystemC follow that policy, too. Snapshots can only be
+restored to a model using the same policy.
 For the default invalid-write policy, known write enables and addresses use
 direct indexed updates; uncertain write selection uses the per-entry
 four-state path. Disabled writes do not require a valid address.

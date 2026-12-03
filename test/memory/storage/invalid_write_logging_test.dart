@@ -102,6 +102,7 @@ void main() {
     final affected = SparseMemoryStorage(
       addrWidth: 2,
       dataWidth: 8,
+      invalidWritePolicy: MemoryStorageInvalidWritePolicy.setAffectedBitsToX,
       onInvalidWrite: () {},
       onInvalidRead: (_, width) => LogicValue.ofInt(0, width),
     )
@@ -131,5 +132,22 @@ void main() {
       ..invalidWrite();
     expect(ignored.getData(address), value);
     expect(ignored.uncertainWrites, isEmpty);
+  });
+
+  test('default sparse storage clears on a direct invalid write', () {
+    var reports = 0;
+    final address = LogicValue.ofInt(0, 2);
+    final storage = SparseMemoryStorage(
+      addrWidth: 2,
+      dataWidth: 8,
+      onInvalidWrite: () => reports++,
+    )
+      ..setData(address, LogicValue.ofInt(0x5a, 8))
+      ..invalidWrite();
+
+    expect(reports, 1);
+    expect(storage.isEmpty, isTrue);
+    expect(storage.getData(address), isNull);
+    expect(storage.uncertainWrites, isEmpty);
   });
 }

@@ -4,15 +4,19 @@
 // rotate.dart
 // Implementation of rotation for Logic and LogicValue.
 //
-// 2023 February 17
+// 2023 February 21
 // Author: Max Korbel <max.korbel@intel.com>
 
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/src/dataflow/layout/permutation_descriptor.dart';
+import 'package:rohd_hcl/src/dataflow/layout/static_permutation.dart';
+import 'package:rohd_hcl/src/exceptions.dart';
+import 'package:rohd_hcl/src/static_or_runtime_control.dart';
 
 /// A direction for something to rotate.
+/// {@category Bit Operations}
 enum RotateDirection {
   /// Rotate to the left.
   left,
@@ -22,6 +26,7 @@ enum RotateDirection {
 }
 
 /// Rotates a [Logic] to the specified direction.
+/// {@category Bit Operations}
 abstract class _Rotate extends Module {
   /// The maximum amount that this [_Rotate] should support in rotation.
   final int maxAmount;
@@ -70,6 +75,7 @@ abstract class _Rotate extends Module {
 }
 
 /// Rotates a [Logic] to the left.
+/// {@category Bit Operations}
 class RotateLeft extends _Rotate {
   /// Constructs a [Module] to perform rotation to the left.
   ///
@@ -95,6 +101,9 @@ class RotateLeft extends _Rotate {
 }
 
 /// Rotates a [Logic] to the right.
+///
+/// [Schematic](https://intel.github.io/rohd-hcl/RotateRight.html)
+/// {@category Bit Operations}
 class RotateRight extends _Rotate {
   /// Constructs a [Module] to perform rotation to the right.
   ///
@@ -120,6 +129,7 @@ class RotateRight extends _Rotate {
 }
 
 /// Rotates by a fixed amount.
+/// {@category Bit Operations}
 class _RotateFixed extends Module {
   /// The [_direction] that this [_Rotate] should rotate.
   final RotateDirection _direction;
@@ -148,22 +158,20 @@ class _RotateFixed extends Module {
   /// Rotates [original] by [rotateAmount] in the specified [direction].
   static Logic _rotateBy(
       int rotateAmount, Logic original, RotateDirection direction) {
-    final split = direction == RotateDirection.left
-        ? original.width - rotateAmount % original.width
-        : rotateAmount % original.width;
-
-    if (rotateAmount % original.width == 0) {
-      return original;
-    }
-
-    return [
-      original.getRange(0, split),
-      original.getRange(split),
-    ].concat();
+    final normalizedAmount = rotateAmount % original.width;
+    final descriptor = direction == RotateDirection.left
+        ? PermutationDescriptor.rotateLeft(original.width, normalizedAmount)
+        : PermutationDescriptor.rotateRight(original.width, normalizedAmount);
+    return StaticPermutation(
+      original,
+      descriptor: descriptor,
+      name: 'rotate_wiring',
+    ).result;
   }
 }
 
 /// Rotates left by a fixed amount.
+/// {@category Bit Operations}
 class RotateLeftFixed extends _RotateFixed {
   /// Rotates [original] by [rotateAmount] to the left.
   RotateLeftFixed(Logic original, int rotateAmount,
@@ -180,6 +188,7 @@ class RotateLeftFixed extends _RotateFixed {
 }
 
 /// Rotates right by a fixed amount.
+/// {@category Bit Operations}
 class RotateRightFixed extends _RotateFixed {
   /// Rotates [original] by [rotateAmount] to the right.
   RotateRightFixed(Logic original, int rotateAmount,
@@ -196,10 +205,11 @@ class RotateRightFixed extends _RotateFixed {
 }
 
 /// Adds rotation functions to [Logic].
+/// {@category Bit Operations}
 extension RotateLogic on Logic {
   /// Returns a [Logic] rotated [direction] by [rotateAmount].
   ///
-  /// If [rotateAmount] is an [int], a fixed concatenation is generated.
+  /// If [rotateAmount] is an [int], a fixed swizzle is generated.
   ///
   /// If [rotateAmount] is another [Logic], a [_Rotate] is created to
   /// conditionally rotate by different amounts based on the value of
@@ -212,29 +222,45 @@ extension RotateLogic on Logic {
   /// represented by the maximum value of [rotateAmount].
   Logic _rotate(dynamic rotateAmount,
       {required RotateDirection direction, int? maxAmount}) {
-    if (rotateAmount is int) {
-      if (!(maxAmount == null || rotateAmount <= maxAmount)) {
+    if (rotateAmount == null) {
+      throw RohdHclException('Unknown type for amount: Null');
+    }
+    final amount = rotateAmount is StaticOrRuntimeControl<int>
+        ? rotateAmount
+        : StaticOrRuntimeControl<int>.ofDynamic(
+            rotateAmount,
+            name: rotateAmount is Logic ? rotateAmount.name : 'rotate_amount',
+            defaultValue: 0,
+            convertStatic: (value) {
+              if (value is! int) {
+                throw RohdHclException(
+                    'Unknown type for amount: ${value.runtimeType}');
+              }
+              return value;
+            },
+          );
+
+    if (!amount.isRuntime) {
+      if (!(maxAmount == null || amount.staticConfig <= maxAmount)) {
         throw RohdHclException(
             'If `maxAmount` is provided with an integer `amount`,'
             ' it should meet the restriction.');
       }
 
       return direction == RotateDirection.left
-          ? RotateLeftFixed(this, rotateAmount).rotated
-          : RotateRightFixed(this, rotateAmount).rotated;
-    } else if (rotateAmount is Logic) {
-      return direction == RotateDirection.left
-          ? RotateLeft(this, rotateAmount, maxAmount: maxAmount).rotated
-          : RotateRight(this, rotateAmount, maxAmount: maxAmount).rotated;
-    } else {
-      throw RohdHclException(
-          'Unknown type for amount: ${rotateAmount.runtimeType}');
+          ? RotateLeftFixed(this, amount.staticConfig).rotated
+          : RotateRightFixed(this, amount.staticConfig).rotated;
     }
+
+    return direction == RotateDirection.left
+        ? RotateLeft(this, amount.runtimeConfig!, maxAmount: maxAmount).rotated
+        : RotateRight(this, amount.runtimeConfig!, maxAmount: maxAmount)
+            .rotated;
   }
 
   /// Returns a [Logic] rotated left by [rotateAmount].
   ///
-  /// If [rotateAmount] is an [int], a fixed concatenation is generated.
+  /// If [rotateAmount] is an [int], a fixed swizzle is generated.
   ///
   /// If [rotateAmount] is another [Logic], a [RotateLeft] is created to
   /// conditionally rotate by different amounts based on the value of
@@ -251,7 +277,7 @@ extension RotateLogic on Logic {
 
   /// Returns a [Logic] rotated right by [rotateAmount].
   ///
-  /// If [rotateAmount] is an [int], a fixed concatenation is generated.
+  /// If [rotateAmount] is an [int], a fixed swizzle is generated.
   ///
   /// If [rotateAmount] is another [Logic], a [RotateRight] is created to
   /// conditionally rotate by different amounts based on the value of
@@ -268,6 +294,7 @@ extension RotateLogic on Logic {
 }
 
 /// Adds rotation functions to [LogicValue].
+/// {@category Bit Operations}
 extension RotateLogicValue on LogicValue {
   /// Rotates this value by [rotateAmount] in the specified [direction].
   LogicValue _rotate(int rotateAmount, {required RotateDirection direction}) {

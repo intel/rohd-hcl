@@ -349,7 +349,9 @@ class _SideReadHarness extends Module {
       updateCollisionPolicy: AssociativeUpdateCollisionPolicy.highestPortWins,
       name: 'side_read_memory',
     );
-    final memory = binding.memory! as ParallelAssociativeMemory;
+    // The released functor returns the packed compatibility type.
+    // ignore: deprecated_member_use_from_same_package
+    final memory = binding.memory! as legacy.ParallelAssociativeMemory;
     addOutput('side_key', width: 8) <= memory.sideReadResponse!.key;
     addOutput('side_valid') <= memory.sideReadResponse!.entryValid;
     addOutput('valid_mask', width: 3) <= memory.validMask!;
@@ -845,7 +847,9 @@ void main() {
       name: 'legacy_binding',
     );
     expect(called, isTrue);
-    expect(binding.memory, isA<ParallelAssociativeMemory>());
+    // The released builder preserves its nominal result type.
+    // ignore: deprecated_member_use_from_same_package
+    expect(binding.memory, isA<legacy.ParallelAssociativeMemory>());
     expect(binding.memory!.typedSideReadResponses(Logic(width: 8)), isEmpty);
     expect(binding.memory!.typedSideReadResponse(Logic(width: 8)), isNull);
     // Exercise the published packed constructors on the legacy provider path.
@@ -875,7 +879,9 @@ void main() {
         lookupPorts: [lookup],
         name: 'legacy_side_read_binding',
       ),
-      isA<ParallelAssociativeMemory>(),
+      // The released indexed-read builder also returns the packed type.
+      // ignore: deprecated_member_use_from_same_package
+      isA<legacy.ParallelAssociativeMemory>(),
     );
   });
 
@@ -1164,7 +1170,9 @@ void main() {
       updateCollisionPolicy: AssociativeUpdateCollisionPolicy.highestPortWins,
       name: 'typed_associative',
     );
-    expect(binding.memory, isA<ParallelAssociativeMemory>());
+    // Accepting typed ports does not change the released functor's result type.
+    // ignore: deprecated_member_use_from_same_package
+    expect(binding.memory, isA<legacy.ParallelAssociativeMemory>());
     await binding.memory!.build();
     expect(
       () => parallelAssociativeMemoryFunctor(

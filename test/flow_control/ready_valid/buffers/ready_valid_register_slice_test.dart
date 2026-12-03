@@ -119,10 +119,15 @@ void main() {
 
     downstream.ready.inject(0);
     flush.inject(1);
+    await Simulator.tick();
+    expect(downstream.valid.value, LogicValue.one);
+    expect(downstream.data.value.toInt(), 0x42);
     await clk.nextPosedge;
-    flush.inject(0);
     expect(slice.empty.value, LogicValue.one);
     expect(downstream.valid.value, LogicValue.zero);
+    expect(upstream.ready.value, LogicValue.zero);
+    flush.inject(0);
+    await Simulator.tick();
     expect(upstream.ready.value, LogicValue.one);
     await Simulator.endSimulation();
   });

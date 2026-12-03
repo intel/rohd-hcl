@@ -32,6 +32,7 @@ duplicating its algorithm.
 
 | Need | Start with |
 | --- | --- |
+| Move from fixed timing to elastic, credited, or tagged processing | [Building a dataflow pipeline](./components/dataflow.md) |
 | Arithmetic, rounding, saturation, or representation conversion | [Arithmetic](#arithmetic) |
 | Binary transforms, field operations, recurrence, or test sequences | [Binary math](#binary-math) |
 | Bit selection, population count, encoding, or routing | [Bit operations](#bit-operations) and [encodings](#encodings) |
@@ -63,13 +64,13 @@ not generate the family indexes.
 | [Binary math](#binary-math) | [`binary_math.dart`](../lib/src/binary_math/binary_math.dart) | `algebra`, `prbs`, `recurrence` |
 | [Bit operations](#bit-operations) | [`bit_operations.dart`](../lib/src/bit_operations/bit_operations.dart) | `population_count`, `search`, `selection`, `shifting` |
 | [Clocking](#clocking) | [`clocking.dart`](../lib/src/clocking/clocking.dart) | `cdc`, `event_detection`, `gating`, `generation` |
-| [Dataflow](#dataflow) | [`dataflow.dart`](../lib/src/dataflow/dataflow.dart) | `ordering`, `reduction`, `selection`, `serialization` |
+| [Dataflow](#dataflow) | [`dataflow.dart`](../lib/src/dataflow/dataflow.dart) | `layout`, `ordering`, `reduction`, `selection`, `serialization` |
 | [Encodings](#encodings) | [`encodings.dart`](../lib/src/encodings/encodings.dart) | `gray`, `one_hot`, `priority`, `thermometer` |
 | [Error control](#error-control) | [`error_control.dart`](../lib/src/error_control/error_control.dart) | `protection` |
-| [Flow control](#flow-control) | [`flow_control.dart`](../lib/src/flow_control/flow_control.dart) | `arbitration`, `attachments`, `control`, `credit`, `ready_valid`, `storage` |
+| [Flow control](#flow-control) | [`flow_control.dart`](../lib/src/flow_control/flow_control.dart) | `arbitration`, `attachments`, `control`, `credit`, `ready_valid`, `storage`, `tagged` |
 | [Inference](./components/inference.md) | [`inference.dart`](../lib/src/inference/inference.dart) | Flat source layout; catalog groups are described in the inference guide |
 | [Interfaces](#interfaces) | [`interfaces.dart`](../lib/src/interfaces/interfaces.dart) | `amba` (`amba4`, `amba5`, `endpoints`), `spi` (`endpoints`) |
-| [Memory](#memory) | [`memories.dart`](../lib/src/memory/memories.dart) | `associative`, `behavioral`, `cache`, `contracts`, `csr`, `replacement`, `sequential`, `state`, `storage` |
+| [Memory](#memory) | [`memories.dart`](../lib/src/memory/memories.dart) | `access`, `allocation`, `associative`, `behavioral`, `cache`, `contracts`, `csr`, `miss_status`, `replacement`, `sequential`, `state`, `storage`, `tagged_state` |
 | [Models](#models) | [`models.dart`](../lib/src/models/models.dart) | `amba`, `memory`, `ready_valid_bfm`, `spi_bfm` |
 
 The configurator tags each configurable component by category and subcategory,
@@ -173,11 +174,17 @@ Leave custom tables disabled to retain the built-in timing heuristics.
 
 ### Dataflow
 
+- [Building a dataflow pipeline](./components/dataflow.md): choose fixed
+  timing, elastic stages, credited links, or tagged processing.
 - [Bitonic sort](./components/sort.md#bitonic-sort).
 - [Reduction trees](./components/reduction_tree.md).
 - [Extrema selection](./components/extrema.md).
 - [Serialization and deserialization](./components/serialization.md) convert
   between wider arrays and narrower streams.
+- [Layout and framing](./components/layout.md): lane packing, permutation and
+  interleaving, lane compaction, counted-lane windows, frame packing,
+  fragmentation, and reassembly, as scheduled engines with ready/valid shells.
+- [Minimum and second minimum](./components/layout.md#selection).
 
 ### Encodings
 
@@ -205,10 +212,15 @@ Leave custom tables disabled to retain the built-in timing heuristics.
 - **Composition:** [protocol-neutral cores](./components/protocol_composition.md#transport-cores-and-their-shells)
   and [directional attachments](./components/protocol_composition.md#directional-attachments)
   for ready/valid and credit boundaries.
-- **Credit transport:** [interfaces, capacity accounting, and adapters](./components/credit.md);
-  [up/down counters](./components/summation.md#counter) also support credit
-  accounting, and the [LTI BFM](./components/amba/lti.md#validation) models
-  credit-based traffic.
+- **Tagged flow:** [allocation, completion and retirement, scheduling, memory
+  ordering, recovery, and tagged state](./components/tagged_flow.md) for
+  operations that are in flight together, with a
+  [worked retirement example](./components/tagged_flow.md#example-in-order-replies-from-variable-latency-workers)
+  and a list of
+  [cores and shells](./components/tagged_flow.md#cores-and-shells).
+- **Credit transport:** [capacity accounting, routing, adapters, and CDC](./components/credit.md),
+  including a [credited link between ready/valid stages](./components/credit.md#example-a-credited-link-between-elastic-stages).
+  The [LTI BFM](./components/amba/lti.md#validation) models credit-based traffic.
 
 ### Inference
 
@@ -235,6 +247,8 @@ Leave custom tables disabled to retain the built-in timing heuristics.
   [scheduled scan and invalidation cores](./components/associative_memory.md#scheduled-scan-and-invalidation-cores),
   including [matching and selection](./components/associative_memory.md#matching-and-selection-without-storage)
   and [legacy CAM migration](./components/associative_memory.md#migrating-from-legacy-cam).
+- **Tagged and shared state:** [direct-indexed tables, miss coalescing, and
+  reference-counted entries](./components/tagged_flow.md#state).
 - **Cache:** [cache organization and RTL components](./components/associative_memory.md#cache-organization-examples),
   [transaction contracts, scheduling, and adapters](./components/associative_memory.md#transactional-cache-composition-contracts),
   the [concurrent behavioral cache](./components/associative_memory.md#concurrent-behavioral-cache),
@@ -257,20 +271,31 @@ Leave custom tables disabled to retain the built-in timing heuristics.
 
 ## Ideas for Future Development
 
-These are possible additions rather than a complete roadmap. Existing building
-blocks may already support parts of these use cases:
+These are possible additions, not a roadmap. Start from an existing building
+block and identify the contract that a new use case actually needs:
 
-- Arithmetic: a dedicated Gray-coded counter, inverse square root, logarithms
-  beyond the existing `Log2Ceil`, and binary-coded decimal (BCD).
+- Dataflow: a reusable integration pattern for joining independently reordered
+  streams by tag, and credit shells for tag- or bundle-specific admission
+  where capacity can be reserved explicitly. The [dataflow guide](./components/dataflow.md#how-complete-is-the-layer)
+  distinguishes these gaps from the existing positional joins, credited
+  links, and tagged completion buffers.
+- Arithmetic: logarithms beyond [`Log2Ceil`](./components/arithmetic_primitives.md#division-and-logarithms),
+  wider or more general inverse-square-root implementations beyond the
+  [fixed-point lookup approximations](./components/inference.md#choose-building-blocks),
+  and binary-coded decimal (BCD).
 - Bit operations: a component exposing the total number of pattern occurrences.
   [FindPattern](./components/find_pattern.md) already finds the first or nth
   occurrence, but does not expose its internal count.
-- Encodings: programmable logic arrays (PLAs) and 8b/10b line coding.
-- Error control: configurable CRC generation and checking, and interleaving.
-- Flow control: general-purpose credit-based hardware attachments.
-- Interconnect: coherent and non-coherent networks on chip.
-- Interfaces: AHB, SFI, PCIe, UCIe, JTAG, UART, DDR, and HBM.
-- Models: CXL.
+- Encodings: programmable logic arrays (PLAs), 8b/10b line coding, and a
+  dedicated Gray-coded counter built on the existing
+  [binary and Gray conversions](./components/binary_gray.md).
+- Error control: a configurable streaming CRC generator and checker on top
+  of the [binary recurrence primitives](./components/binary_math.md).
+  For interleaving, start with the existing [layout blocks](./components/layout.md#packing-and-permutation).
+- Interconnect: coherent and non-coherent networks on chip, beyond standalone
+  arbiters, switches, and [credit routing blocks](./components/credit.md#choosing-a-component).
+- Interfaces and models: additional protocol interfaces or endpoints (for
+  example AHB, UART, or PCIe), and CXL models.
 
 ## Adding a New Component
 

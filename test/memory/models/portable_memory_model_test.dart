@@ -138,14 +138,17 @@ void main() {
         MemoryStateAccessCapabilities.model);
     // Exercise the released array factory.
     // ignore: deprecated_member_use_from_same_package
-    expect(behavioralRegisterFileArray<Logic>().identity,
-        registerFileModelArray<Logic>().identity);
+    expect(behavioralRegisterFileArray<Logic>().identity, 'behavioral');
+    // The released tag factory identity is part of cache definition names.
+    // ignore: deprecated_member_use_from_same_package
+    expect(behavioralParallelAssociativeMemoryFunctor.identity,
+        'behavioralParallel');
     expect(
         // Exercise the released replacement factory.
         // ignore: deprecated_member_use_from_same_package
         CacheReplacement.behavioral(ReplacementPolicyModelKind.roundRobin)
             .identity,
-        CacheReplacement.model(ReplacementPolicyModelKind.roundRobin).identity);
+        'behavioral_roundRobin');
   });
 
   test('released size, width and port-list names forward to new names', () {
@@ -244,8 +247,10 @@ void main() {
   });
 
   test('model selections expose consistent identifiers', () {
-    expect(CsrImplementation.model.name, 'model');
-    expect(CacheDataStorage.model.name, 'model');
+    expect(
+        CsrImplementation.values.byName('software'), CsrImplementation.model);
+    expect(
+        CacheDataStorage.values.byName('behavioral'), CacheDataStorage.model);
     expect(registerFileModelArray<Logic>().identity, 'model');
     expect(
         CacheReplacement.model(ReplacementPolicyModelKind.roundRobin).identity,

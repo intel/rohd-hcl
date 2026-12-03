@@ -7,3 +7,4 @@ export 'control/control.dart';
 export 'credit/credit.dart';
 export 'ready_valid/ready_valid.dart';
 export 'storage/storage.dart';
+export 'tagged/tagged.dart';

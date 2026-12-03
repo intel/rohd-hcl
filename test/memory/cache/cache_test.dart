@@ -917,7 +917,7 @@ void main() {
         }, {
           'lookup_ready': 1,
           'lookup_hit': LogicValue.x,
-          'lookup_data': LogicValue.ofString('x0x00x0x'),
+          'lookup_data': LogicValue.filled(8, LogicValue.x),
         }),
       ];
       await dut.build();

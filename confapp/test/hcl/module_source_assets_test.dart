@@ -434,4 +434,26 @@ void main() {
       );
     }
   });
+
+  test('dataflow layout and tagged component sources are bundled', () async {
+    final configurations = [
+      ...componentRegistry.where((config) =>
+          (config.category == ComponentCategory.dataflow &&
+              config.subcategory == 'layout') ||
+          config.subcategory.startsWith('tagged-') ||
+          config.subcategory == 'miss-status'),
+      AssociativeMatcherConfigurator(),
+      AssociativeMatchSelectorConfigurator(),
+    ];
+    expect(configurations, hasLength(32));
+    for (final config in configurations) {
+      final module = config.createModule();
+      final asset = moduleSourceAsset(module);
+      expect(asset, isNotNull, reason: config.name);
+      final source =
+          await rootBundle.loadString(bundledSourceAssetPath(asset!));
+      final className = module.runtimeType.toString().split('<').first;
+      expect(source, matches('class $className(?:<|\\s)'), reason: config.name);
+    }
+  });
 }

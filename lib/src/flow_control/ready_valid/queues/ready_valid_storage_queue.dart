@@ -340,6 +340,7 @@ void _readyValidPortableStorageQueueBuilder<LogicType extends Logic>({
       clk: clk,
       reset: reset,
       flush: flush,
+      blockIngressOnFlush: true,
       upstream: upstream,
       downstream: queueOutput,
       depth: depth,

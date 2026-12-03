@@ -308,10 +308,14 @@ void main() {
     await Simulator.run();
   });
 
-  for (final policy in RegisterFileReadUnderWrite.values) {
+  for (final (policy, fourStatePolicy) in [
+    for (final collisionPolicy in RegisterFileReadUnderWrite.values)
+      for (final fourStatePolicy in RegisterFileFourStatePolicy.values)
+        (collisionPolicy, fourStatePolicy),
+  ]) {
     test(
         'four-state transactions and snapshots match RegisterFile '
-        'with ${policy.name}', () async {
+        'with ${policy.name} and ${fourStatePolicy.name}', () async {
       final clk = Logic()..put(0);
       final reset = Logic()..put(0);
       final writes = List.generate(
@@ -334,9 +338,15 @@ void main() {
       ];
       final model = MemoryModel<Logic>.registerFile(
           clk, reset, writes, [softwareRead],
-          entryCount: 3, resetValues: resetValues, readUnderWrite: policy);
+          entryCount: 3,
+          resetValues: resetValues,
+          readUnderWrite: policy,
+          fourStatePolicy: fourStatePolicy);
       final rtl = RegisterFile<Logic>(clk, reset, writes, [rtlRead],
-          entryCount: 3, resetValue: resetValues, readUnderWrite: policy);
+          entryCount: 3,
+          resetValue: resetValues,
+          readUnderWrite: policy,
+          fourStatePolicy: fourStatePolicy);
       await model.build();
       await rtl.build();
 
@@ -490,6 +500,20 @@ void main() {
             : RegisterFileReadUnderWrite.readFirst,
       );
       expect(() => otherPolicy.restore(saved), throwsArgumentError);
+      final otherFourStatePolicy = MemoryModel<Logic>.registerFile(
+        Logic(),
+        Logic(),
+        List.generate(2, (_) => MaskedDataPortInterface<Logic>(16, 2)),
+        [DataPortInterface<Logic>(16, 2)],
+        entryCount: 3,
+        resetValues: resetValues,
+        readUnderWrite: policy,
+        fourStatePolicy:
+            fourStatePolicy == RegisterFileFourStatePolicy.pessimistic
+                ? RegisterFileFourStatePolicy.bitwise
+                : RegisterFileFourStatePolicy.pessimistic,
+      );
+      expect(() => otherFourStatePolicy.restore(saved), throwsArgumentError);
     });
   }
 
@@ -511,9 +535,13 @@ void main() {
     ];
     final model = MemoryModel<Logic>.registerFile(
         clk, reset, [plain, masked], [],
-        entryCount: 2, resetValues: resetValues);
+        entryCount: 2,
+        resetValues: resetValues,
+        fourStatePolicy: RegisterFileFourStatePolicy.bitwise);
     final rtl = RegisterFile<Logic>(clk, reset, [plain, masked], [],
-        entryCount: 2, resetValue: resetValues);
+        entryCount: 2,
+        resetValue: resetValues,
+        fourStatePolicy: RegisterFileFourStatePolicy.bitwise);
     await model.build();
     await rtl.build();
 
@@ -684,10 +712,12 @@ void main() {
     final model = MemoryModel<Logic>.registerFile(clk, reset, [write], [read],
         entryCount: 1,
         resetValues: [LogicValue.ofString('10zz0011')],
+        fourStatePolicy: RegisterFileFourStatePolicy.bitwise,
         readUnderWrite: RegisterFileReadUnderWrite.writeFirst);
     final rtl = RegisterFile<Logic>(clk, reset, [write], [rtlRead],
         entryCount: 1,
         resetValue: [LogicValue.ofString('10zz0011')],
+        fourStatePolicy: RegisterFileFourStatePolicy.bitwise,
         readUnderWrite: RegisterFileReadUnderWrite.writeFirst);
     await model.build();
     await rtl.build();

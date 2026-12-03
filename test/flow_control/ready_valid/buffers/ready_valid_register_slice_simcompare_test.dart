@@ -18,7 +18,8 @@ import 'package:test/test.dart';
 void main() {
   tearDown(Simulator.reset);
 
-  test('register slice matches RTL through fill, stall, and drain', () async {
+  test('register slice matches RTL through fill, stall, drain, and flush',
+      () async {
     final slice = ReadyValidRegisterSlice<Logic>(
       clk: Logic(),
       reset: Logic(),
@@ -125,29 +126,43 @@ void main() {
         'clk': 0,
         'reset': 0,
         'flush': 1,
-        'upstream_valid': 0,
-        'upstream_registerSliceData': 0,
+        'upstream_valid': 1,
+        'upstream_registerSliceData': 0x33,
         'downstream_ready': 0,
-      }, {}),
+      }, {
+        'upstream_ready': 0,
+        'downstream_valid': 1,
+        'downstream_registerSliceData': 0x22,
+        'occupancy': 1,
+      }),
       Vector({
-        'clk': 1,
-        'reset': 0,
-        'flush': 1,
-        'upstream_valid': 0,
-        'upstream_registerSliceData': 0,
-        'downstream_ready': 0,
-      }, {}),
+        'downstream_ready': 1
+      }, {
+        'upstream_ready': 0,
+        'downstream_valid': 1,
+        'downstream_registerSliceData': 0x22,
+      }),
+      Vector({
+        'clk': 1
+      }, {
+        'upstream_ready': 0,
+        'downstream_valid': 0,
+        'occupancy': 0,
+      }),
       Vector({
         'clk': 0,
-        'reset': 0,
         'flush': 0,
-        'upstream_valid': 0,
-        'upstream_registerSliceData': 0,
-        'downstream_ready': 0,
       }, {
         'upstream_ready': 1,
         'downstream_valid': 0,
         'occupancy': 0,
+      }),
+      Vector({
+        'clk': 1
+      }, {
+        'downstream_valid': 1,
+        'downstream_registerSliceData': 0x33,
+        'occupancy': 1,
       }),
     ];
 
