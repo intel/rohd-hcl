@@ -16,6 +16,7 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../icarus_test_utils.dart';
 import '../systemc_test_utils.dart';
 
 /// A design under test exposed through scalar `clk`, `reset`, and stimulus
@@ -309,13 +310,13 @@ Future<void> checkBackendMiter({
           .any((value) => value is int && value != 0)),
       isTrue,
       reason: 'The stimulus must produce nonzero responses.');
-  SimCompare.checkIverilogVector(rtl, vectors);
+  await checkPackedIcarusVectors(rtl, vectors);
   await Simulator.reset();
 
   final behavioral = model();
   await behavioral.build();
   verify?.call(behavioral);
   await SimCompare.checkFunctionalVector(behavioral, vectors);
-  SimCompare.checkIverilogVector(behavioral, vectors);
+  await checkPackedIcarusVectors(behavioral, vectors);
   await checkMiterSystemC(behavioral, vectors, select: select);
 }

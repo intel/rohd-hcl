@@ -15,6 +15,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../verilator_test_utils.dart';
+
 class _Beat extends LogicStructure {
   _Beat({String? name})
       : super([Logic(name: 'low', width: 3), Logic(name: 'high', width: 5)],
@@ -332,7 +334,7 @@ void main() {
           {'packedOut': 0xab31, 'firstOut': 0x31, 'secondOut': 0xab}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkVerilatorVector(dut, vectors);
+    checkVerilatorVector(dut, vectors);
   });
 
   test('lane shapes distinguish module definitions and reject invalid ranks',

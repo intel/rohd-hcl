@@ -98,6 +98,7 @@
 - Arithmetic sweeps reuse circuits and reference results without reducing coverage. Partial-product evaluation reads the live rows without adding hardware on each call.
 - Batched runtime narrowing checks in Icarus and removed a redundant Dart launch from the memory benchmark test while retaining the same configurations and native backends.
 - Wide cache scheduler SystemC models compile a loop over conflicting grants rather than generating a statement for each request pair, preserving priority and X/Z handling.
+- Replay the exhaustive explicit-J comparison and packed memory miters from Icarus stimulus tables, and reuse the low-overhead Verilator build path for unpacked lanes.
 
 ### Compatibility
 

@@ -94,7 +94,9 @@ building a small one. A test that compiles its own SystemC harness passes
 before the source file, to use a `<systemc>` header precompiled once under
 `tmp_test/systemc_pch`. The [two- and four-state native miter helpers](test/memory/backend_miter_utils.dart)
 replay vectors from a table instead of generating C++ statements for every
-vector. Run a tool's `main` in the test rather than starting `dart run`,
+vector. For large packed Icarus traces, [use table-driven replay](test/icarus_test_utils.dart)
+with exact X/Z comparisons and independently optional drives and checks.
+Run a tool's `main` in the test rather than starting `dart run`,
 which compiles the tool again each time.
 
 A component stays connected to the signals it was built on. When a loop, or
