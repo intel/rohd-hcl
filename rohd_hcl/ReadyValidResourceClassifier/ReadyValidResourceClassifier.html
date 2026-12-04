@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ReadyValidResourceClassifier.new constructor from Class ReadyValidResourceClassifier from the rohd_hcl library, for the Dart programming language.">
+  <title>ReadyValidResourceClassifier.new constructor - ReadyValidResourceClassifier - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidResourceClassifier-class.html">ReadyValidResourceClassifier<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidResourceClassifier.new constructor</li>
+  </ol>
+  <div class="self-name">ReadyValidResourceClassifier.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;ReadyValidResourceClassifier-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ReadyValidResourceClassifier&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ReadyValidResourceClassifier&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Tagged-class.html">Tagged</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
+<li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ResourceTransaction-class.html">ResourceTransaction</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
+<li><span class="parameter" id="param-resourceCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">resourceCount</span>, </span></li>
+<li><span class="parameter" id="param-selectionGenerator"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ResourceSelectionGenerator.html">ResourceSelectionGenerator</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">selectionGenerator</span>, </span></li>
+<li><span class="parameter" id="param-selectionName"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">selectionName</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_resource_classifier&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a transparent typed resource classifier.</p>
+<p><code>selectionName</code> identifies the caller's <code>selectionGenerator</code> policy in
+both generated definitions.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ReadyValidResourceClassifier({
+  required ReadyValidInterface&lt;Tagged&lt;LogicType&gt;&gt; upstream,
+  required ReadyValidInterface&lt;ResourceTransaction&lt;LogicType&gt;&gt; downstream,
+  required this.resourceCount,
+  required ResourceSelectionGenerator&lt;LogicType&gt; selectionGenerator,
+  required String selectionName,
+  String name = &#39;ready_valid_resource_classifier&#39;,
+}) : super(
+        definitionName: &#39;ReadyValidResourceClassifier_N${resourceCount}_&#39;
+            &#39;${upstream.data.data.name}_&#39;
+            &#39;${readableSchemaName(selectionName)}_&#39;
+            &#39;${payloadShapesIdentity([upstream.data, downstream.data])}&#39;,
+        name: name,
+      ) {
+  if (resourceCount &lt; 1) {
+    throw ArgumentError.value(
+      resourceCount,
+      &#39;resourceCount&#39;,
+      &#39;Must be positive.&#39;,
+    );
+  }
+  if (downstream.data.resourceCount != resourceCount ||
+      downstream.data.tag.width != upstream.data.tag.width) {
+    throw ArgumentError(
+      &#39;Downstream resource count and tag width must match &#39;
+      &#39;the classifier input.&#39;,
+    );
+  }
+  if (!rohdPayloadsCompatible([upstream.data.data, downstream.data.data],
+      ignoreConstantNames: true)) {
+    throw ArgumentError(&#39;Classifier request payloads must be compatible.&#39;);
+  }
+  upstream.requireProviderComposableWith(
+    downstream.contract,
+    consumerName: name,
+  );
+  this.upstream = addPairInterface(
+    upstream,
+    PairRole.consumer,
+    uniquify: (original) =&gt; &#39;upstream_$original&#39;,
+  );
+  this.downstream = addPairInterface(
+    downstream,
+    PairRole.provider,
+    uniquify: (original) =&gt; &#39;downstream_$original&#39;,
+  );
+  addOutput(&#39;noMatch&#39;);
+  addOutput(&#39;multipleMatch&#39;);
+
+  final classifier = ResourceClassifier&lt;LogicType&gt;(
+    request: this.upstream.data.data,
+    resourceCount: resourceCount,
+    selectionGenerator: selectionGenerator,
+    selectionName: selectionName,
+    name: &#39;${name}_classifier&#39;,
+  );
+
+  this.upstream.ready &lt;= this.downstream.ready;
+  this.downstream.valid &lt;= this.upstream.valid;
+  this.downstream.data.data &lt;= this.upstream.data.data;
+  this.downstream.data.tag &lt;= this.upstream.data.tag;
+  this.downstream.data.resource &lt;= classifier.resource;
+  noMatch &lt;= this.upstream.valid &amp; classifier.noMatch;
+  multipleMatch &lt;= this.upstream.valid &amp; classifier.multipleMatch;
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidResourceClassifier-class.html">ReadyValidResourceClassifier<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidResourceClassifier.new constructor</li>
+</ol>
+
+    <h5>ReadyValidResourceClassifier class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

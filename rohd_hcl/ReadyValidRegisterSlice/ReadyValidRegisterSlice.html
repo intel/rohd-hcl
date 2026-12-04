@@ -114,7 +114,7 @@
   final outputAccepted =
       this.downstream.accepted.named(&#39;${name}_output_accepted&#39;);
 
-  this.upstream.ready &lt;= ~skidOccupiedReg;
+  this.upstream.ready &lt;= ~skidOccupiedReg &amp; ~this.flush;
   this.downstream.valid &lt;= outputOccupiedReg;
   this.downstream.data &lt;= outputData;
   outputOccupied &lt;= outputOccupiedReg;

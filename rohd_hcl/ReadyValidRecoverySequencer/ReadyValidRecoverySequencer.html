@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ReadyValidRecoverySequencer.new constructor from Class ReadyValidRecoverySequencer from the rohd_hcl library, for the Dart programming language.">
+  <title>ReadyValidRecoverySequencer.new constructor - ReadyValidRecoverySequencer - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidRecoverySequencer-class.html">ReadyValidRecoverySequencer<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidRecoverySequencer.new constructor</li>
+  </ol>
+  <div class="self-name">ReadyValidRecoverySequencer.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;ReadyValidRecoverySequencer-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ReadyValidRecoverySequencer&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ReadyValidRecoverySequencer&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-start"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">start</span>, </span></li>
+<li><span class="parameter" id="param-events"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/RecoveryEvent-class.html">RecoveryEvent</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">events</span>, </span></li>
+<li><span class="parameter" id="param-sourceEntries"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">sourceEntries</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_recovery_sequencer&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates an ordered recovery sequencer.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ReadyValidRecoverySequencer({
+  required Logic clk,
+  required Logic reset,
+  required ReadyValidInterface&lt;Logic&gt; start,
+  required ReadyValidInterface&lt;RecoveryEvent&lt;LogicType&gt;&gt; events,
+  required List&lt;LogicType&gt; sourceEntries,
+  super.name = &#39;ready_valid_recovery_sequencer&#39;,
+})  : entryCount = sourceEntries.length,
+      indexWidth = max(1, sourceEntries.length.log2Ceil),
+      super(
+        definitionName: &#39;ReadyValidRecoverySequencer_&#39;
+            &#39;E${sourceEntries.length}_&#39;
+            &#39;${payloadShapesIdentity([...sourceEntries, events.data.data])}&#39;,
+      ) {
+  if (sourceEntries.isEmpty) {
+    throw ArgumentError.value(
+      sourceEntries,
+      &#39;sourceEntries&#39;,
+      &#39;Must not be empty.&#39;,
+    );
+  }
+  if (!rohdPayloadsCompatible([...sourceEntries, events.data.data],
+          ignoreConstantNames: true) ||
+      events.data.indexWidth != indexWidth) {
+    throw ArgumentError(
+      &#39;Source entries and recovery event payloads must be compatible.&#39;,
+    );
+  }
+  start.requireProviderComposableWith(
+    ReadyValidContract.readyAndValid,
+    consumerName: name,
+  );
+  events.requireConsumerComposableWith(
+    ReadyValidContract.irrevocable,
+    providerName: name,
+  );
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localSources = [
+    for (var index = 0; index &lt; sourceEntries.length; index++)
+      addTypedInput(
+        &#39;sourceEntry$index&#39;,
+        sourceEntries[index],
+      ),
+  ];
+  this.start = addPairInterface(
+    start,
+    PairRole.consumer,
+    uniquify: (original) =&gt; &#39;start_$original&#39;,
+  );
+  this.events = addPairInterfaceFrom(
+    IrrevocableReadyValidInterface&lt;RecoveryEvent&lt;LogicType&gt;&gt;(
+      events.data.cloneTyped(),
+    ),
+    events,
+    PairRole.provider,
+    uniquify: (original) =&gt; &#39;events_$original&#39;,
+  );
+  addOutput(&#39;busy&#39;);
+  addOutput(&#39;done&#39;);
+
+  final sourceArray = TypedLogicArray&lt;LogicType, LogicValue&gt;(
+    [entryCount],
+    ({name}) =&gt; sourceEntries.first.cloneTyped(name: name),
+    name: &#39;${name}_source_entries&#39;,
+  );
+  for (var index = 0; index &lt; entryCount; index++) {
+    sourceArray.arrayElements[index] &lt;= localSources[index];
+  }
+  final inputAccepted = Logic(name: &#39;${name}_input_accepted&#39;);
+  final outputAccepted = Logic(name: &#39;${name}_output_accepted&#39;);
+  final engine = ScheduledSerializerEngine&lt;LogicType&gt;(
+    clk: localClk,
+    reset: localReset,
+    loadData: sourceArray,
+    load: inputAccepted,
+    advance: outputAccepted,
+    clear: Const(0),
+    name: &#39;${name}_engine&#39;,
+  );
+  final decorator = IndexedRecoveryEventDecorator&lt;LogicType&gt;(
+    data: engine.data,
+    index: engine.index,
+    entryCount: entryCount,
+    name: &#39;${name}_event_decorator&#39;,
+  );
+
+  &#47;&#47; The engine takes a load unconditionally, and done needs the accepted
+  &#47;&#47; transfer, so both attachments qualify their actions here.
+  ReadyValidIngressAttachmentPolicy&lt;Logic&gt;(
+    supportsSameCycleReplacement: false,
+  ).attach(
+    upstream: this.start,
+    canAccept: ~engine.active,
+    accept: inputAccepted,
+    &#47;&#47; A start request carries no information.
+    payload: cloneInterfacePayload(this.start.data),
+  );
+  &#47;&#47; The event payload may be a packed bridge of the source schema.
+  final offer = cloneTypedPayload(this.events.data);
+  connectPackedPayload(offer.data, decorator.event.data.packed);
+  offer.index &lt;= decorator.event.index;
+  offer.finalEntry &lt;= decorator.event.finalEntry;
+  offer.writeEnable &lt;= decorator.event.writeEnable;
+  ReadyValidEgressAttachmentPolicy&lt;RecoveryEvent&lt;LogicType&gt;&gt;().attach(
+    downstream: this.events,
+    offerValid: engine.active,
+    payload: offer,
+    transfer: outputAccepted,
+  );
+  busy &lt;= engine.active;
+  done &lt;= outputAccepted &amp; decorator.event.finalEntry;
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidRecoverySequencer-class.html">ReadyValidRecoverySequencer<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidRecoverySequencer.new constructor</li>
+</ol>
+
+    <h5>ReadyValidRecoverySequencer class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

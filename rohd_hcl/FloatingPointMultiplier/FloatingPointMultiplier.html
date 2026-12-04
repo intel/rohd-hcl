@@ -72,8 +72,8 @@
 <section class="desc markdown">
   <p>Multiply two floating point numbers <code>a</code> and <code>b</code>, returning result in
 <a href="../../rohd_hcl/FloatingPointMultiplier/product.html">product</a>.</p>
-<p>If you specify the optional  <code>outProduct</code>, the multiplier
-will output into the specified output allowing for a wider output.</p>
+<p>If specified, <code>outProduct</code> supplies the result format. Consult the
+concrete multiplier for supported formats and its rounding default.</p>
 <ul>
 <li><code>clk</code>, <code>reset</code>, <code>enable</code> are optional inputs to control a pipestage
 (only inserted if <code>clk</code> is provided).</li>

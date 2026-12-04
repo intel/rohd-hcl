@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the applyCycle method from the TaggedStateTableModel class, for the Dart programming language.">
+  <title>applyCycle method - TaggedStateTableModel class - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/TaggedStateTableModel-class.html">TaggedStateTableModel<span class="signature">&lt;<wbr><span class="type-parameter">DataType extends Object</span>&gt;</span></a></li>
+    <li class="self-crumb">applyCycle method</li>
+  </ol>
+  <div class="self-name">applyCycle</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="rohd_hcl&#47;TaggedStateTableModel-class-sidebar.html"
+    data-below-sidebar="">
+    <div>
+<h1><span class="kind-method">applyCycle</span> method 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+<span class="returntype"><a href="../../rohd_hcl/TaggedStateModelCycleResult-class.html">TaggedStateModelCycleResult</a></span>
+<span class="name ">applyCycle</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="applyCycle-param-write"><span class="type-annotation"><a href="../../rohd_hcl/TaggedStateModelWrite-class.html">TaggedStateModelWrite</a><span class="signature">&lt;<wbr><span class="type-parameter">DataType</span>&gt;</span>?</span> <span class="parameter-name">write</span>, </span></li>
+<li><span class="parameter" id="applyCycle-param-releaseTag"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">releaseTag</span>, </span></li>
+</ol>})
+
+      
+
+    </section>
+    
+<section class="desc markdown">
+  <p>Applies one hardware-equivalent cycle of optional write and release.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">TaggedStateModelCycleResult applyCycle({
+  TaggedStateModelWrite&lt;DataType&gt;? write,
+  int? releaseTag,
+}) {
+  final validWrite = write != null &amp;&amp; write.tag &gt;= 0 &amp;&amp; write.tag &lt; capacity;
+  final validReleaseTag =
+      releaseTag != null &amp;&amp; releaseTag &gt;= 0 &amp;&amp; releaseTag &lt; capacity;
+  final writeWasAllocated = validWrite &amp;&amp; _entries[write.tag] != null;
+  final releaseWasAllocated = validReleaseTag &amp;&amp; _entries[releaseTag] != null;
+  final validRelease = validReleaseTag &amp;&amp; releaseWasAllocated;
+  final collision = validWrite &amp;&amp; validRelease &amp;&amp; write.tag == releaseTag;
+
+  if (validWrite) {
+    _entries[write.tag] = write.data;
+  }
+  if (validRelease &amp;&amp;
+      (!collision ||
+          collisionPolicy == TaggedStateCollisionPolicy.releaseWins)) {
+    _entries[releaseTag] = null;
+  }
+
+  return TaggedStateModelCycleResult(
+    invalidWrite: write != null &amp;&amp; !validWrite,
+    invalidRelease: releaseTag != null &amp;&amp; !validReleaseTag,
+    doubleRelease:
+        releaseTag != null &amp;&amp; validReleaseTag &amp;&amp; !releaseWasAllocated,
+    overwrite: validWrite &amp;&amp; writeWasAllocated,
+    writeReleaseCollision: collision,
+  );
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/TaggedStateTableModel-class.html">TaggedStateTableModel<span class="signature">&lt;<wbr><span class="type-parameter">DataType extends Object</span>&gt;</span></a></li>
+    <li class="self-crumb">applyCycle method</li>
+</ol>
+
+    <h5>TaggedStateTableModel class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+</div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

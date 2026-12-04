@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the MultiTagGenerationTracker.new constructor from Class MultiTagGenerationTracker from the rohd_hcl library, for the Dart programming language.">
+  <title>MultiTagGenerationTracker.new constructor - MultiTagGenerationTracker - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/MultiTagGenerationTracker-class.html">MultiTagGenerationTracker</a></li>
+    <li class="self-crumb">MultiTagGenerationTracker.new constructor</li>
+  </ol>
+  <div class="self-name">MultiTagGenerationTracker.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;MultiTagGenerationTracker-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">MultiTagGenerationTracker</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">MultiTagGenerationTracker</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-releaseMask"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">releaseMask</span>, </span></li>
+<li><span class="parameter" id="param-allocationTags"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">allocationTags</span>, </span></li>
+<li><span class="parameter" id="param-observedIdentities"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/GenerationalTag-class.html">GenerationalTag</a></span>&gt;</span></span> <span class="parameter-name">observedIdentities</span>, </span></li>
+<li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
+<li><span class="parameter" id="param-generationWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">generationWidth</span>, </span></li>
+<li><span class="parameter" id="param-storageImplementation"><span class="type-annotation"><a href="../../rohd_hcl/RegisterFileFunctor-class.html">RegisterFileFunctor</a>?</span> <span class="parameter-name">storageImplementation</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;multi_tag_generation_tracker&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a parallel tag-generation tracker.</p>
+<p><code>storageImplementation</code> selects generation counter backing. By default
+counters use synthesizable flops.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">MultiTagGenerationTracker(
+    {required Logic clk,
+    required Logic reset,
+    required ReadyValidInterface&lt;Logic&gt; releaseMask,
+    required List&lt;Logic&gt; allocationTags,
+    required List&lt;GenerationalTag&gt; observedIdentities,
+    required this.capacity,
+    required this.generationWidth,
+    RegisterFileFunctor? storageImplementation,
+    super.name = &#39;multi_tag_generation_tracker&#39;})
+    : allocationPortCount = allocationTags.length,
+      observationPortCount = observedIdentities.length,
+      super(
+          definitionName: &#39;MultiTagGenerationTracker_&#39;
+              &#39;C${capacity}_G${generationWidth}_&#39;
+              &#39;A${allocationTags.length}_O${observedIdentities.length}_&#39;
+              &#39;T${allocationTags.isEmpty ? 0 : allocationTags.first.width}&#39;
+              &#39;${storageImplementation == null ? &#39;&#39; : &#39;_&#39;}&#39;
+              &#39;${storageImplementation?.identity ?? &#39;&#39;}&#39;) {
+  if (capacity &lt; 1 || generationWidth &lt; 1) {
+    throw ArgumentError(&#39;Capacity and generation width must be positive.&#39;);
+  }
+  if (allocationPortCount &lt; 1 || observationPortCount &lt; 1) {
+    throw ArgumentError(
+        &#39;Allocation and observation port counts must be positive.&#39;);
+  }
+  final minimumTagWidth = max(1, capacity.log2Ceil);
+  final tagWidth = allocationTags.first.width;
+  if (tagWidth &lt; minimumTagWidth ||
+      allocationTags.any((tag) =&gt; tag.width != tagWidth) ||
+      observedIdentities.any((identity) =&gt;
+          identity.tag.width != tagWidth ||
+          identity.generation.width != generationWidth) ||
+      releaseMask.data.width != capacity) {
+    throw ArgumentError(
+        &#39;Tag, generation, and release-mask shapes must match capacity.&#39;);
+  }
+  releaseMask.requireProviderComposableWith(ReadyValidContract.readyAndValid,
+      consumerName: name);
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localAllocationTags = [
+    for (var port = 0; port &lt; allocationPortCount; port++)
+      addInput(&#39;allocationTag$port&#39;, allocationTags[port], width: tagWidth)
+  ];
+  final localObservedIdentities = [
+    for (var port = 0; port &lt; observationPortCount; port++)
+      addTypedInput(&#39;observedIdentity$port&#39;, observedIdentities[port])
+  ];
+  this.releaseMask = addPairInterface(releaseMask, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;release_mask_$original&#39;);
+  this.releaseMask.ready &lt;= Const(1);
+
+  currentGenerations = [
+    for (var index = 0; index &lt; capacity; index++)
+      addOutput(&#39;currentGeneration$index&#39;, width: generationWidth)
+  ];
+  final generations = [
+    for (var index = 0; index &lt; capacity; index++)
+      Logic(name: &#39;${name}_generation_$index&#39;, width: generationWidth)
+  ];
+  final acceptedReleaseMask = mux(this.releaseMask.accepted,
+          this.releaseMask.data, Const(0, width: capacity))
+      .named(&#39;${name}_accepted_release_mask&#39;);
+  final visibleGenerations = [
+    for (var index = 0; index &lt; capacity; index++)
+      mux(
+              acceptedReleaseMask[index],
+              generations[index] + Const(1, width: generationWidth),
+              generations[index])
+          .named(&#39;${name}_visible_generation_$index&#39;)
+  ];
+  for (var index = 0; index &lt; capacity; index++) {
+    currentGenerations[index] &lt;= generations[index];
+  }
+
+  final capacityFillsTagSpace = capacity == (1 &lt;&lt; tagWidth);
+  Logic inRange(Logic tag, String operation) =&gt; capacityFillsTagSpace
+      ? Const(1)
+      : tag
+          .lt(Const(capacity, width: tagWidth))
+          .named(&#39;${name}_${operation}_in_range&#39;);
+  Logic selectGeneration(Logic tag, List&lt;Logic&gt; source, String operation) {
+    var selected = source.first;
+    for (var index = capacity - 1; index &gt;= 0; index--) {
+      selected = mux(tag.eq(index), source[index], selected);
+    }
+    return selected.named(&#39;${name}_${operation}_generation&#39;);
+  }
+
+  final invalidAllocationPorts = &lt;Logic&gt;[];
+  allocationGenerations = [];
+  for (var port = 0; port &lt; allocationPortCount; port++) {
+    final validTag = inRange(localAllocationTags[port], &#39;allocation_$port&#39;);
+    final generation =
+        addOutput(&#39;allocationGeneration$port&#39;, width: generationWidth);
+    generation &lt;=
+        selectGeneration(localAllocationTags[port], visibleGenerations,
+            &#39;allocation_$port&#39;);
+    allocationGenerations.add(generation);
+    invalidAllocationPorts.add(~validTag);
+  }
+
+  final observedCurrentBits = &lt;Logic&gt;[];
+  final observedCurrentAfterReleaseBits = &lt;Logic&gt;[];
+  final invalidObservedPorts = &lt;Logic&gt;[];
+  for (var port = 0; port &lt; observationPortCount; port++) {
+    final identity = localObservedIdentities[port];
+    final validTag = inRange(identity.tag, &#39;observed_$port&#39;);
+    final currentGeneration =
+        selectGeneration(identity.tag, generations, &#39;observed_$port&#39;);
+    final generationAfterRelease = selectGeneration(
+        identity.tag, visibleGenerations, &#39;observed_after_release_$port&#39;);
+    observedCurrentBits
+        .add(validTag &amp; identity.generation.eq(currentGeneration));
+    observedCurrentAfterReleaseBits
+        .add(validTag &amp; identity.generation.eq(generationAfterRelease));
+    invalidObservedPorts.add(~validTag);
+  }
+  addOutput(&#39;observedCurrent&#39;, width: observationPortCount) &lt;=
+      observedCurrentBits.rconcat();
+  addOutput(&#39;observedCurrentAfterRelease&#39;, width: observationPortCount) &lt;=
+      observedCurrentAfterReleaseBits.rconcat();
+  addOutput(&#39;invalidAllocationTags&#39;, width: allocationPortCount) &lt;=
+      invalidAllocationPorts.rconcat();
+  addOutput(&#39;invalidObservedTags&#39;, width: observationPortCount) &lt;=
+      invalidObservedPorts.rconcat();
+
+  final nextGenerations = storageImplementation == null
+      ? generations
+      : [
+          for (var index = 0; index &lt; capacity; index++)
+            Logic(
+                name: &#39;${name}_next_generation_$index&#39;,
+                width: generationWidth)
+        ];
+  final actions = [
+    for (var index = 0; index &lt; capacity; index++)
+      If(acceptedReleaseMask[index], then: [
+        nextGenerations[index] &lt;
+            generations[index] + Const(1, width: generationWidth)
+      ])
+  ];
+  if (storageImplementation == null) {
+    Sequential(
+        localClk,
+        reset: localReset,
+        resetValues: {for (final generation in generations) generation: 0},
+        actions);
+  } else {
+    Combinational([
+      for (var index = 0; index &lt; capacity; index++)
+        nextGenerations[index] &lt; generations[index],
+      ...actions,
+    ]);
+    connectRegisterFileBank(
+      clk: localClk,
+      reset: localReset,
+      current: generations,
+      next: nextGenerations,
+      resetValues: List.filled(
+          capacity, LogicValue.filled(generationWidth, LogicValue.zero)),
+      implementation: storageImplementation,
+      name: &#39;${name}_storage&#39;,
+    );
+  }
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/MultiTagGenerationTracker-class.html">MultiTagGenerationTracker</a></li>
+    <li class="self-crumb">MultiTagGenerationTracker.new constructor</li>
+</ol>
+
+    <h5>MultiTagGenerationTracker class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

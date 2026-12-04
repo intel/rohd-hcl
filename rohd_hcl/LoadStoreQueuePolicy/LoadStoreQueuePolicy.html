@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the LoadStoreQueuePolicy.new constructor from Class LoadStoreQueuePolicy from the rohd_hcl library, for the Dart programming language.">
+  <title>LoadStoreQueuePolicy.new constructor - LoadStoreQueuePolicy - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/LoadStoreQueuePolicy-class.html">LoadStoreQueuePolicy<span class="signature">&lt;<wbr><span class="type-parameter">MetadataType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">LoadStoreQueuePolicy.new constructor</li>
+  </ol>
+  <div class="self-name">LoadStoreQueuePolicy.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;LoadStoreQueuePolicy-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">LoadStoreQueuePolicy&lt;<wbr><span class="type-parameter">MetadataType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">LoadStoreQueuePolicy&lt;<wbr><span class="type-parameter">MetadataType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-occupiedLoads"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">occupiedLoads</span>, </span></li>
+<li><span class="parameter" id="param-occupiedStores"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">occupiedStores</span>, </span></li>
+<li><span class="parameter" id="param-loadEntries"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/LoadQueueEntry-class.html">LoadQueueEntry</a><span class="signature">&lt;<wbr><span class="type-parameter">MetadataType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">loadEntries</span>, </span></li>
+<li><span class="parameter" id="param-storeEntries"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/StoreQueueEntry-class.html">StoreQueueEntry</a><span class="signature">&lt;<wbr><span class="type-parameter">MetadataType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">storeEntries</span>, </span></li>
+<li><span class="parameter" id="param-maximumLiveEntries"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maximumLiveEntries</span>, </span></li>
+<li><span class="parameter" id="param-storeCandidateMasks"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span>?</span> <span class="parameter-name">storeCandidateMasks</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;load_store_queue_policy&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates combinational load/store issue policy.</p>
+<p>Optional <code>storeCandidateMasks</code> further restrict the stores considered by
+each load, with one <a href="../../rohd_hcl/LoadStoreQueuePolicy/storeCount.html">storeCount</a>-bit mask per load. Occupancy and wrapping
+age still qualify every candidate. Allocation-time older-store snapshots
+can therefore exclude reused slots without changing the selection policy.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">LoadStoreQueuePolicy({
+  required Logic occupiedLoads,
+  required Logic occupiedStores,
+  required List&lt;LoadQueueEntry&lt;MetadataType&gt;&gt; loadEntries,
+  required List&lt;StoreQueueEntry&lt;MetadataType&gt;&gt; storeEntries,
+  required int maximumLiveEntries,
+  List&lt;Logic&gt;? storeCandidateMasks,
+  super.name = &#39;load_store_queue_policy&#39;,
+})  : loadCount = loadEntries.length,
+      storeCount = storeEntries.length,
+      super(
+        definitionName: &#39;LoadStoreQueuePolicy_&#39;
+            &#39;L${loadEntries.length}_S${storeEntries.length}_&#39;
+            &#39;M$maximumLiveEntries&#39;
+            &#39;${storeCandidateMasks == null ? &#39;&#39; : &#39;_Masked&#39;}_&#39;
+            &#39;${payloadShapesIdentity([...loadEntries, ...storeEntries])}&#39;,
+      ) {
+  if (loadCount &lt; 1 ||
+      storeCount &lt; 1 ||
+      occupiedLoads.width != loadCount ||
+      occupiedStores.width != storeCount) {
+    throw ArgumentError(&#39;LSQ state and occupancy must be non-empty.&#39;);
+  }
+  if (storeCandidateMasks != null &amp;&amp;
+      (storeCandidateMasks.length != loadCount ||
+          storeCandidateMasks.any((mask) =&gt; mask.width != storeCount))) {
+    throw ArgumentError(
+      &#39;Each load requires a store-candidate mask matching the store count.&#39;,
+    );
+  }
+  final loadPrototype = loadEntries.first;
+  final storePrototype = storeEntries.first;
+  bool sameGeometry(LogicStructure first, LogicStructure second) =&gt;
+      first.elements.length == second.elements.length &amp;&amp;
+      Iterable&lt;int&gt;.generate(first.elements.length - 1).every((index) =&gt;
+          first.elements[index + 1].width ==
+          second.elements[index + 1].width);
+  if (loadEntries.any((entry) =&gt;
+          !sameGeometry(entry, loadPrototype) ||
+          entry.memorySequenceWidth != loadPrototype.memorySequenceWidth) ||
+      storeEntries.any((entry) =&gt;
+          !sameGeometry(entry, storePrototype) ||
+          entry.memorySequenceWidth != storePrototype.memorySequenceWidth) ||
+      !rohdPayloadsCompatible(loadEntries.map((entry) =&gt; entry.metadata),
+          ignoreConstantNames: true) ||
+      !rohdPayloadsCompatible(storeEntries.map((entry) =&gt; entry.metadata),
+          ignoreConstantNames: true) ||
+      loadPrototype.memorySequenceWidth !=
+          storePrototype.memorySequenceWidth ||
+      loadPrototype.address.width != storePrototype.address.width ||
+      loadPrototype.byteEnable.width != storePrototype.byteEnable.width ||
+      maximumLiveEntries &lt; loadCount + storeCount ||
+      maximumLiveEntries &gt;= (1 &lt;&lt; (loadPrototype.memorySequenceWidth - 1))) {
+    throw ArgumentError(
+      &#39;Load&#47;store entries and wrapping sequence geometry must match.&#39;,
+    );
+  }
+
+  final localOccupiedLoads =
+      addInput(&#39;occupiedLoads&#39;, occupiedLoads, width: loadCount);
+  final localOccupiedStores =
+      addInput(&#39;occupiedStores&#39;, occupiedStores, width: storeCount);
+  final localLoads = [
+    for (var load = 0; load &lt; loadCount; load++)
+      addTypedInput(&#39;loadEntry$load&#39;, loadEntries[load]),
+  ];
+  final localStores = [
+    for (var store = 0; store &lt; storeCount; store++)
+      addTypedInput(&#39;storeEntry$store&#39;, storeEntries[store]),
+  ];
+  final localCandidateMasks = storeCandidateMasks == null
+      ? null
+      : [
+          for (var load = 0; load &lt; loadCount; load++)
+            addInput(&#39;storeCandidateMask$load&#39;, storeCandidateMasks[load],
+                width: storeCount),
+        ];
+  addOutput(&#39;unresolvedOlderStoreLoads&#39;, width: loadCount);
+  addOutput(&#39;partialOverlapLoads&#39;, width: loadCount);
+  addOutput(&#39;forwardingDataWaitLoads&#39;, width: loadCount);
+  addOutput(&#39;selectedLoadValid&#39;);
+  addOutput(&#39;selectedLoadTag&#39;, width: max(1, loadCount.log2Ceil));
+  final selectedLoadPrototype = ConservativeLoadIssue&lt;MetadataType&gt;(
+    loadPrototype.cloneTyped(name: &#39;${name}_selected_load_entry&#39;),
+    dataWidth: storePrototype.data.width,
+    name: &#39;${name}_selected_load&#39;,
+  );
+  selectedLoad =
+      addTypedPayloadOutput(this, &#39;selectedLoad&#39;, selectedLoadPrototype);
+  addOutput(&#39;selectedStoreValid&#39;);
+  addOutput(&#39;selectedStoreTag&#39;, width: max(1, storeCount.log2Ceil));
+  selectedStore =
+      addTypedPayloadOutput(this, &#39;selectedStore&#39;, storePrototype);
+
+  final unresolvedBits = &lt;Logic&gt;[];
+  final partialBits = &lt;Logic&gt;[];
+  final dataWaitBits = &lt;Logic&gt;[];
+  final loadEligibleBits = &lt;Logic&gt;[];
+  final forwardedData = &lt;Logic&gt;[];
+  addressMatchers = [];
+  forwardSelectors = [];
+  for (var load = 0; load &lt; loadCount; load++) {
+    final olderBits = [
+      for (var store = 0; store &lt; storeCount; store++)
+        localOccupiedStores[store] &amp;
+            (localCandidateMasks?[load][store] ?? Const(1)) &amp;
+            isOlderWrappingAge(
+              candidateAge: localStores[store].memorySequence,
+              selectedAge: localLoads[load].memorySequence,
+              name: &#39;${name}_store_${store}_older_than_load_$load&#39;,
+            ),
+    ];
+    final older =
+        olderBits.rconcat().named(&#39;${name}_load_${load}_older_stores&#39;);
+    final resolvedOlder = [
+      for (var store = storeCount - 1; store &gt;= 0; store--)
+        localOccupiedStores[store] &amp; localStores[store].addressValid,
+    ].concat();
+    final matcher = MemoryAddressMatcher(
+      queryAddress: localLoads[load].address,
+      queryByteEnable: localLoads[load].byteEnable,
+      candidateValid: older &amp; resolvedOlder,
+      candidateAddresses: [
+        for (final store in localStores) store.address,
+      ],
+      candidateByteEnables: [
+        for (final store in localStores) store.byteEnable,
+      ],
+      name: &#39;${name}_load_${load}_address_matcher&#39;,
+    );
+    final selector = StoreForwardSelector(
+      olderStores: older,
+      addressMatches: matcher.addressMatches,
+      byteOverlaps: matcher.byteOverlaps,
+      fullCoverage: matcher.fullCoverage,
+      storeSequences: [
+        for (final store in localStores) store.memorySequence,
+      ],
+      maximumLiveEntries: maximumLiveEntries,
+      name: &#39;${name}_load_${load}_forward_selector&#39;,
+    );
+    addressMatchers.add(matcher);
+    forwardSelectors.add(selector);
+
+    final unresolved = (older &amp; ~resolvedOlder).or();
+    var selectedData = localStores.last.data;
+    var selectedDataValid = localStores.last.dataValid;
+    for (var store = storeCount - 2; store &gt;= 0; store--) {
+      selectedData = mux(
+        selector.selectedIndex.eq(store),
+        localStores[store].data,
+        selectedData,
+      );
+      selectedDataValid = mux(
+        selector.selectedIndex.eq(store),
+        localStores[store].dataValid,
+        selectedDataValid,
+      );
+    }
+    final pending = localOccupiedLoads[load] &amp;
+        localLoads[load].addressValid &amp;
+        ~localLoads[load].executed &amp;
+        ~localLoads[load].waitingForMiss;
+    final canForward = selector.forwardValid &amp; selectedDataValid;
+    unresolvedBits.add(pending &amp; unresolved);
+    partialBits.add(pending &amp; ~unresolved &amp; selector.replayRequired);
+    dataWaitBits.add(
+      pending &amp; ~unresolved &amp; selector.forwardValid &amp; ~selectedDataValid,
+    );
+    loadEligibleBits.add(
+      pending &amp; ~unresolved &amp; (selector.memoryRequired | canForward),
+    );
+    forwardedData.add(selectedData);
+  }
+  unresolvedOlderStoreLoads &lt;= unresolvedBits.rconcat();
+  partialOverlapLoads &lt;= partialBits.rconcat();
+  forwardingDataWaitLoads &lt;= dataWaitBits.rconcat();
+
+  final loadSelection = WrappingAgeSelector(
+    eligible: loadEligibleBits.rconcat(),
+    ages: [for (final load in localLoads) load.memorySequence],
+    maximumLiveEntries: maximumLiveEntries,
+    name: &#39;${name}_oldest_eligible_load&#39;,
+  );
+  &#47;&#47; Select bits before reconstructing the output for packed metadata bridges.
+  var selectedLoadEntry = localLoads.last.packed;
+  var selectedForwardData = forwardedData.last;
+  var selectedForwarded = forwardSelectors.last.forwardValid;
+  for (var load = loadCount - 2; load &gt;= 0; load--) {
+    selectedLoadEntry = mux&lt;Logic&gt;(
+      loadSelection.selectedIndex.eq(load),
+      localLoads[load].packed,
+      selectedLoadEntry,
+      name: &#39;${name}_selected_load_entry_$load&#39;,
+    );
+    selectedForwardData = mux(
+      loadSelection.selectedIndex.eq(load),
+      forwardedData[load],
+      selectedForwardData,
+    );
+    selectedForwarded = mux(
+      loadSelection.selectedIndex.eq(load),
+      forwardSelectors[load].forwardValid,
+      selectedForwarded,
+    );
+  }
+  selectedLoadValid &lt;= loadSelection.valid;
+  selectedLoadTag &lt;= loadSelection.selectedIndex;
+  selectedLoad.entry &lt;= selectedLoadEntry;
+  selectedLoad.data &lt;= selectedForwardData;
+  selectedLoad.forwarded &lt;= selectedForwarded;
+
+  final storeSelection = WrappingAgeSelector(
+    eligible: localOccupiedStores,
+    ages: [for (final store in localStores) store.memorySequence],
+    maximumLiveEntries: maximumLiveEntries,
+    name: &#39;${name}_oldest_store&#39;,
+  );
+  var selectedStoreEntry = localStores.last.packed;
+  var selectedStoreReady = localStores.last.committed &amp;
+      localStores.last.addressValid &amp;
+      localStores.last.dataValid;
+  for (var store = storeCount - 2; store &gt;= 0; store--) {
+    selectedStoreEntry = mux&lt;Logic&gt;(
+      storeSelection.selectedIndex.eq(store),
+      localStores[store].packed,
+      selectedStoreEntry,
+      name: &#39;${name}_selected_store_entry_$store&#39;,
+    );
+    selectedStoreReady = mux(
+      storeSelection.selectedIndex.eq(store),
+      localStores[store].committed &amp;
+          localStores[store].addressValid &amp;
+          localStores[store].dataValid,
+      selectedStoreReady,
+    );
+  }
+  selectedStoreValid &lt;= storeSelection.valid &amp; selectedStoreReady;
+  selectedStoreTag &lt;= storeSelection.selectedIndex;
+  selectedStore &lt;= selectedStoreEntry;
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/LoadStoreQueuePolicy-class.html">LoadStoreQueuePolicy<span class="signature">&lt;<wbr><span class="type-parameter">MetadataType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">LoadStoreQueuePolicy.new constructor</li>
+</ol>
+
+    <h5>LoadStoreQueuePolicy class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

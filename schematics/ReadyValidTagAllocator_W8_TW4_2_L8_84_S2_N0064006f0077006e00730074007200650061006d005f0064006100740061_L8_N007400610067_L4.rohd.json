@@ -1,0 +1,423 @@
+{
+  "creator": "NetlistSynthesizer (rohd)",
+  "version": "0.1.0",
+  "modules": {
+    "ReadyValidTagAllocator_W8_TW4_2_L8_84_S2_N0064006f0077006e00730074007200650061006d005f0064006100740061_L8_N007400610067_L4": {
+      "attributes": {
+        "src": "generated",
+        "top": 1
+      },
+      "ports": {
+        "upstream_upstream_data": {
+          "direction": "input",
+          "bits": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "logic_type": {
+            "width": 8
+          }
+        },
+        "upstream_valid": {
+          "direction": "input",
+          "bits": [
+            10
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "allocation_allocated_tag": {
+          "direction": "input",
+          "bits": [
+            11,
+            12,
+            13,
+            14
+          ],
+          "logic_type": {
+            "width": 4
+          }
+        },
+        "allocation_valid": {
+          "direction": "input",
+          "bits": [
+            15
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "downstream_ready": {
+          "direction": "input",
+          "bits": [
+            16
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "upstream_ready": {
+          "direction": "output",
+          "bits": [
+            17
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "allocation_ready": {
+          "direction": "output",
+          "bits": [
+            18
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "downstream_downstream_data_tagged": {
+          "direction": "output",
+          "bits": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30
+          ],
+          "logic_type": {
+            "typeName": "Tagged<Logic>",
+            "fields": [
+              {
+                "name": "downstream_data",
+                "width": 8,
+                "bits": [
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26
+                ]
+              },
+              {
+                "name": "tag",
+                "width": 4,
+                "bits": [
+                  27,
+                  28,
+                  29,
+                  30
+                ]
+              }
+            ]
+          }
+        },
+        "downstream_valid": {
+          "direction": "output",
+          "bits": [
+            32
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        }
+      },
+      "cells": {
+        "and_": {
+          "hide_name": 0,
+          "type": "$and",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              15
+            ],
+            "B": [
+              16
+            ],
+            "Y": [
+              17
+            ]
+          }
+        },
+        "and__0": {
+          "hide_name": 0,
+          "type": "$and",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              10
+            ],
+            "B": [
+              15
+            ],
+            "Y": [
+              32
+            ]
+          }
+        },
+        "and__1": {
+          "hide_name": 0,
+          "type": "$and",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              10
+            ],
+            "B": [
+              16
+            ],
+            "Y": [
+              18
+            ]
+          }
+        },
+        "struct_concat_7_downstream_downstream_data_tagged": {
+          "hide_name": 0,
+          "type": "$struct_pack",
+          "parameters": {
+            "STRUCT_NAME": "downstream_downstream_data_tagged",
+            "FIELD_COUNT": 2,
+            "FIELD_0_NAME": "downstream_data",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "tag",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 4
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structurePack",
+          "port_directions": {
+            "downstream_data": "input",
+            "tag": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "downstream_data": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "tag": [
+              11,
+              12,
+              13,
+              14
+            ],
+            "Y": [
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ]
+          }
+        }
+      },
+      "netnames": {
+        "upstream_upstream_data": {
+          "bits": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "upstream_valid": {
+          "bits": [
+            10
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "allocation_allocated_tag": {
+          "bits": [
+            11,
+            12,
+            13,
+            14
+          ],
+          "logic_type": {
+            "width": 4
+          },
+          "attributes": {}
+        },
+        "allocation_valid": {
+          "bits": [
+            15
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "downstream_ready": {
+          "bits": [
+            16
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "upstream_ready": {
+          "bits": [
+            17
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "allocation_ready": {
+          "bits": [
+            18
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "downstream_downstream_data_tagged": {
+          "bits": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30
+          ],
+          "logic_type": {
+            "typeName": "Tagged<Logic>",
+            "fields": [
+              {
+                "name": "downstream_data",
+                "width": 8,
+                "bits": [
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26
+                ]
+              },
+              {
+                "name": "tag",
+                "width": 4,
+                "bits": [
+                  27,
+                  28,
+                  29,
+                  30
+                ]
+              }
+            ]
+          },
+          "attributes": {}
+        },
+        "downstream_valid": {
+          "bits": [
+            32
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "ready_valid_tag_allocator_joined_valid": {
+          "bits": [
+            32
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        }
+      }
+    }
+  }
+}

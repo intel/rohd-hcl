@@ -87,7 +87,9 @@
   required AssociativeMemoryContract contract,
   required String name,
 }) =&gt;
-    typed.ParallelAssociativeMemory&lt;Logic&gt;(
+    &#47;&#47; Keep the nominal type and ports of the released builder.
+    &#47;&#47; ignore: deprecated_member_use_from_same_package
+    ParallelAssociativeMemory(
       clk: clk,
       reset: reset,
       updatePorts: updatePorts,

@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the RewindableOrderWindow.new constructor from Class RewindableOrderWindow from the rohd_hcl library, for the Dart programming language.">
+  <title>RewindableOrderWindow.new constructor - RewindableOrderWindow - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/RewindableOrderWindow-class.html">RewindableOrderWindow<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">RewindableOrderWindow.new constructor</li>
+  </ol>
+  <div class="self-name">RewindableOrderWindow.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;RewindableOrderWindow-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">RewindableOrderWindow&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">RewindableOrderWindow&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-flush"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">flush</span>, </span></li>
+<li><span class="parameter" id="param-enqueue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">enqueue</span>, </span></li>
+<li><span class="parameter" id="param-enqueueData"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">enqueueData</span>, </span></li>
+<li><span class="parameter" id="param-retire"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">retire</span>, </span></li>
+<li><span class="parameter" id="param-retireCount"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">retireCount</span>, </span></li>
+<li><span class="parameter" id="param-rewind"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">rewind</span>, </span></li>
+<li><span class="parameter" id="param-rewindCheckpoint"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/OrderedTag-class.html">OrderedTag</a></span> <span class="parameter-name">rewindCheckpoint</span>, </span></li>
+<li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
+<li><span class="parameter" id="param-sequenceWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">sequenceWidth</span>, </span></li>
+<li><span class="parameter" id="param-allowRetireWithRewind"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">allowRetireWithRewind</span> = <span class="default-value">false</span>, </span></li>
+<li><span class="parameter" id="param-storageImplementation"><span class="type-annotation"><a href="../../rohd_hcl/RegisterFileFunctor-class.html">RegisterFileFunctor</a>?</span> <span class="parameter-name">storageImplementation</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;rewindable_order_window&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a rewindable program-order ring driven by explicit actions.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">RewindableOrderWindow(
+    {required Logic clk,
+    required Logic reset,
+    required Logic flush,
+    required Logic enqueue,
+    required CompactedLanes&lt;LogicType&gt; enqueueData,
+    required Logic retire,
+    required Logic retireCount,
+    required Logic rewind,
+    required OrderedTag rewindCheckpoint,
+    required this.capacity,
+    int? sequenceWidth,
+    this.allowRetireWithRewind = false,
+    RegisterFileFunctor? storageImplementation,
+    super.name = &#39;rewindable_order_window&#39;})
+    : laneCount = enqueueData.laneCount,
+      indexWidth = max(1, capacity.log2Ceil),
+      sequenceWidth = sequenceWidth ?? max(2, capacity.log2Ceil + 2),
+      super(
+          definitionName: &#39;RewindableOrderWindow_&#39;
+              &#39;C${capacity}_L${enqueueData.laneCount}_&#39;
+              &#39;S${sequenceWidth ?? max(2, capacity.log2Ceil + 2)}_&#39;
+              &#39;RWRT${allowRetireWithRewind ? 1 : 0}_&#39;
+              &#39;R${retireCount.width}_&#39;
+              &#39;${payloadShapeIdentity(enqueueData)}&#39;
+              &#39;${storageImplementation == null ? &#39;&#39; : &#39;_&#39;}&#39;
+              &#39;${storageImplementation?.identity ?? &#39;&#39;}&#39;) {
+  if (capacity &lt; 1 || laneCount &lt; 1 || laneCount &gt; capacity) {
+    throw ArgumentError(
+        &#39;Capacity and lane count must be positive, with lanes at most &#39;
+        &#39;capacity.&#39;);
+  }
+  if (!rohdPayloadsCompatible(enqueueData.lanes.arrayElements,
+      ignoreConstantNames: true)) {
+    throw ArgumentError(&#39;Enqueue lane payloads must be compatible.&#39;);
+  }
+  if (this.sequenceWidth &lt; 2 || capacity &gt;= (1 &lt;&lt; (this.sequenceWidth - 1))) {
+    throw ArgumentError(
+        &#39;Capacity must fit in less than half the sequence space.&#39;);
+  }
+  final countWidth = max(1, (capacity + 1).log2Ceil);
+  if (retireCount.width &lt; countWidth ||
+      rewindCheckpoint.tagWidth != indexWidth ||
+      rewindCheckpoint.ageWidth != this.sequenceWidth) {
+    throw ArgumentError(
+        &#39;Retirement counts and rewind checkpoints must represent the &#39;
+        &#39;configured window.&#39;);
+  }
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localFlush = addInput(&#39;flush&#39;, flush);
+  final localEnqueue = addInput(&#39;enqueue&#39;, enqueue);
+  final localEnqueueData = addTypedInput(&#39;enqueueData&#39;, enqueueData);
+  final localRetire = addInput(&#39;retire&#39;, retire);
+  final localRetireCount =
+      addInput(&#39;retireCount&#39;, retireCount, width: retireCount.width);
+  final localRewind = addInput(&#39;rewind&#39;, rewind);
+  final localRewindCheckpoint =
+      addTypedInput(&#39;rewindCheckpoint&#39;, rewindCheckpoint);
+
+  final stored = [
+    for (var index = 0; index &lt; capacity; index++)
+      localEnqueueData.lanes.arrayElements.first
+          .cloneTyped(name: &#39;${name}_entry_$index&#39;)
+  ];
+  final headPointer = Logic(name: &#39;${name}_head&#39;, width: indexWidth);
+  final tailPointer = Logic(name: &#39;${name}_tail&#39;, width: indexWidth);
+  final headSequence =
+      Logic(name: &#39;${name}_head_sequence&#39;, width: this.sequenceWidth);
+  final tailSequence =
+      Logic(name: &#39;${name}_tail_sequence&#39;, width: this.sequenceWidth);
+  final occupancyRegister =
+      Logic(name: &#39;${name}_occupancy&#39;, width: countWidth);
+
+  Logic pointerAtOffset(Logic pointer, int offset, String signalName) {
+    Logic selected = Const(offset % capacity, width: indexWidth);
+    for (var base = capacity - 1; base &gt;= 0; base--) {
+      selected = mux(pointer.eq(base),
+          Const((base + offset) % capacity, width: indexWidth), selected);
+    }
+    return selected.named(signalName);
+  }
+
+  Logic pointerAfterCount(
+      Logic pointer, Logic count, int maximum, String signalName) {
+    var selected = pointer;
+    for (var offset = maximum; offset &gt;= 0; offset--) {
+      selected = mux(
+          count.eq(offset),
+          pointerAtOffset(pointer, offset, &#39;${signalName}_offset_$offset&#39;),
+          selected);
+    }
+    return selected.named(signalName);
+  }
+
+  final arithmeticWidth = countWidth + 1;
+  final currentOccupancy = occupancyRegister.zeroExtend(arithmeticWidth);
+  final zeroCount = Const(0, width: arithmeticWidth);
+  &#47;&#47; Validate full-width requests before using their low bits for arithmetic.
+  Logic resizeCount(Logic count, int width) =&gt; count.width &gt; width
+      ? count.getRange(0, width)
+      : count.zeroExtend(width);
+  final inputCount = localEnqueueData.validCount;
+  final fitsLaneCount = inputCount.lte(laneCount);
+  final inputCountValid = inputCount.neq(0) &amp; fitsLaneCount;
+  final boundedInputCount = resizeCount(inputCount, arithmeticWidth);
+  final proposedInputCount =
+      mux(localEnqueue &amp; inputCountValid, boundedInputCount, zeroCount)
+          .named(&#39;${name}_proposed_input_count&#39;);
+
+  final retireComparisonWidth = max(arithmeticWidth, localRetireCount.width);
+  final retireWithinOccupancy =
+      localRetireCount.zeroExtend(retireComparisonWidth).lte(
+            currentOccupancy.zeroExtend(retireComparisonWidth),
+          );
+  final retireCountValid = localRetireCount.neq(0) &amp; retireWithinOccupancy;
+  final effectiveRetireCount = mux(
+          localRetireCount.eq(0),
+          zeroCount,
+          mux(
+              retireWithinOccupancy,
+              resizeCount(localRetireCount, arithmeticWidth),
+              currentOccupancy))
+      .named(&#39;${name}_effective_retire_count&#39;);
+
+  final normalTraffic = ~localFlush &amp; ~localRewind;
+  addOutput(&#39;canRetire&#39;) &lt;=
+      (allowRetireWithRewind ? ~localFlush : normalTraffic);
+  final acceptedRetire = localRetire &amp; canRetire;
+  final acceptedRetireCount =
+      mux(acceptedRetire, effectiveRetireCount, zeroCount)
+          .named(&#39;${name}_accepted_retire_count&#39;);
+  final occupancyAfterRetire = currentOccupancy - acceptedRetireCount;
+  final availableAfterRetire =
+      Const(capacity, width: arithmeticWidth) - occupancyAfterRetire;
+  final requiredSlots = mux(fitsLaneCount, boundedInputCount,
+      Const(laneCount, width: arithmeticWidth));
+  addOutput(&#39;canEnqueue&#39;) &lt;=
+      normalTraffic &amp; availableAfterRetire.gte(requiredSlots);
+  final acceptedEnqueue = localEnqueue &amp; canEnqueue;
+  final acceptedInputCount =
+      mux(acceptedEnqueue &amp; inputCountValid, boundedInputCount, zeroCount)
+          .named(&#39;${name}_accepted_input_count&#39;);
+
+  final rewindDistance = (localRewindCheckpoint.age - headSequence)
+      .named(&#39;${name}_rewind_distance&#39;);
+  final rewindComparisonWidth = max(this.sequenceWidth, arithmeticWidth);
+  final rewindWithinLive = rewindDistance
+      .zeroExtend(rewindComparisonWidth)
+      .lte(currentOccupancy.zeroExtend(rewindComparisonWidth));
+  final expectedRewindPointer = pointerAfterCount(headPointer, rewindDistance,
+      capacity, &#39;${name}_expected_rewind_pointer&#39;);
+  final rewindPointerMatches =
+      localRewindCheckpoint.tag.eq(expectedRewindPointer);
+  final checkpointMatches = rewindWithinLive &amp; rewindPointerMatches;
+  final rewindValid = allowRetireWithRewind
+      ? checkpointMatches &amp;
+          rewindDistance.zeroExtend(rewindComparisonWidth).gte(
+                acceptedRetireCount.zeroExtend(rewindComparisonWidth),
+              )
+      : checkpointMatches;
+  addOutput(&#39;canRewind&#39;) &lt;= ~localFlush;
+  final acceptedRewind = localRewind &amp; canRewind;
+
+  headWindow = addTypedPayloadOutput(this, &#39;headWindow&#39;, localEnqueueData);
+  final offeredCount = mux(currentOccupancy.lte(laneCount), currentOccupancy,
+      Const(laneCount, width: arithmeticWidth));
+  headWindow.validCount &lt;= resizeCount(offeredCount, headWindow.countWidth);
+  Logic consumedMask = Const(0, width: laneCount);
+  for (var lane = 0; lane &lt; laneCount; lane++) {
+    final laneValid = offeredCount.gt(lane);
+    consumedMask = consumedMask | (laneValid.zeroExtend(laneCount) &lt;&lt; lane);
+    Logic selected = stored.first;
+    final lanePointer =
+        pointerAtOffset(headPointer, lane, &#39;${name}_head_lane_$lane&#39;);
+    for (var index = capacity - 1; index &gt;= 0; index--) {
+      selected = mux(lanePointer.eq(index), stored[index], selected);
+    }
+    headWindow.lanes.arrayElements[lane] &lt;= selected;
+  }
+  headWindow.consumedMask &lt;= consumedMask;
+
+  final tailCheckpointPrototype = OrderedTag(
+      tagWidth: indexWidth,
+      ageWidth: this.sequenceWidth,
+      name: &#39;tailCheckpoint&#39;);
+  tailCheckpoint =
+      addTypedOutput(&#39;tailCheckpoint&#39;, tailCheckpointPrototype.clone);
+  tailCheckpoint.tag &lt;= tailPointer;
+  tailCheckpoint.age &lt;= tailSequence;
+  tailCheckpointsAfterLanePrefixes = [tailCheckpoint];
+  for (var prefix = 1; prefix &lt;= laneCount; prefix++) {
+    final checkpointPrototype = OrderedTag(
+        tagWidth: indexWidth,
+        ageWidth: this.sequenceWidth,
+        name: &#39;tailCheckpointAfterLanePrefix$prefix&#39;);
+    final checkpoint = addTypedOutput(
+        &#39;tailCheckpointAfterLanePrefix$prefix&#39;, checkpointPrototype.clone);
+    final includedCount = mux(proposedInputCount.lte(prefix),
+        proposedInputCount, Const(prefix, width: arithmeticWidth));
+    checkpoint.tag &lt;=
+        pointerAfterCount(tailPointer, includedCount, laneCount,
+            &#39;${name}_tail_after_prefix_$prefix&#39;);
+    checkpoint.age &lt;=
+        tailSequence + includedCount.zeroExtend(this.sequenceWidth);
+    tailCheckpointsAfterLanePrefixes.add(checkpoint);
+  }
+
+  addOutput(&#39;occupancy&#39;, width: countWidth) &lt;= occupancyRegister;
+  addOutput(&#39;availableCount&#39;, width: countWidth) &lt;=
+      Const(capacity, width: countWidth) - occupancyRegister;
+  addOutput(&#39;empty&#39;) &lt;= occupancyRegister.eq(0);
+  addOutput(&#39;full&#39;) &lt;= occupancyRegister.eq(capacity);
+  addOutput(&#39;invalidEnqueueCount&#39;) &lt;= acceptedEnqueue &amp; ~inputCountValid;
+  addOutput(&#39;invalidRetireCount&#39;) &lt;= acceptedRetire &amp; ~retireCountValid;
+  addOutput(&#39;invalidRewind&#39;) &lt;= acceptedRewind &amp; ~rewindValid;
+
+  final nextHead = pointerAfterCount(
+      headPointer, acceptedRetireCount, capacity, &#39;${name}_next_head&#39;);
+  final nextTail = pointerAfterCount(
+      tailPointer, acceptedInputCount, laneCount, &#39;${name}_next_tail&#39;);
+  final nextOccupancy = occupancyAfterRetire + acceptedInputCount;
+  List&lt;Conditional&gt; dataWrites(List&lt;Logic&gt; target) =&gt; [
+        for (var lane = 0; lane &lt; laneCount; lane++)
+          for (var index = 0; index &lt; capacity; index++)
+            If(
+                acceptedEnqueue &amp;
+                    inputCountValid &amp;
+                    inputCount.gt(lane) &amp;
+                    pointerAtOffset(tailPointer, lane,
+                            &#39;${name}_write_${lane}_pointer&#39;)
+                        .eq(index),
+                then: [
+                  target[index] &lt; localEnqueueData.lanes.arrayElements[lane]
+                ])
+      ];
+  Sequential(localClk, reset: localReset, resetValues: {
+    headPointer: 0,
+    tailPointer: 0,
+    headSequence: 0,
+    tailSequence: 0,
+    occupancyRegister: 0,
+    if (storageImplementation == null)
+      for (final entry in stored) entry: 0
+  }, [
+    If(localFlush, then: [
+      headPointer &lt; tailPointer,
+      headSequence &lt; tailSequence,
+      occupancyRegister &lt; 0
+    ], orElse: [
+      If(acceptedRewind &amp; rewindValid, then: [
+        headPointer &lt; nextHead,
+        tailPointer &lt; localRewindCheckpoint.tag,
+        headSequence &lt;
+            headSequence + acceptedRetireCount.zeroExtend(this.sequenceWidth),
+        tailSequence &lt; localRewindCheckpoint.age,
+        occupancyRegister &lt;
+            (rewindDistance -
+                    acceptedRetireCount.zeroExtend(rewindDistance.width))
+                .getRange(0, countWidth)
+      ], orElse: [
+        headPointer &lt; nextHead,
+        tailPointer &lt; nextTail,
+        headSequence &lt;
+            headSequence + acceptedRetireCount.zeroExtend(this.sequenceWidth),
+        tailSequence &lt;
+            tailSequence + acceptedInputCount.zeroExtend(this.sequenceWidth),
+        occupancyRegister &lt; nextOccupancy.getRange(0, countWidth),
+        if (storageImplementation == null) ...dataWrites(stored)
+      ])
+    ])
+  ]);
+  if (storageImplementation != null) {
+    final next = [
+      for (var index = 0; index &lt; capacity; index++)
+        Logic(name: &#39;${name}_next_$index&#39;, width: stored[index].width)
+    ];
+    Combinational([
+      for (var index = 0; index &lt; capacity; index++)
+        next[index] &lt; stored[index],
+      If(localFlush, then: [], orElse: [
+        If(acceptedRewind &amp; rewindValid, then: [], orElse: dataWrites(next))
+      ]),
+    ]);
+    connectRegisterFileBank(
+      clk: localClk,
+      reset: localReset,
+      current: stored,
+      next: next,
+      resetValues: List.filled(
+          capacity, LogicValue.filled(stored.first.width, LogicValue.zero)),
+      implementation: storageImplementation,
+      name: &#39;${name}_storage&#39;,
+    );
+  }
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/RewindableOrderWindow-class.html">RewindableOrderWindow<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">RewindableOrderWindow.new constructor</li>
+</ol>
+
+    <h5>RewindableOrderWindow class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

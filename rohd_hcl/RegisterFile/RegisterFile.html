@@ -65,6 +65,7 @@
 <li><span class="parameter" id="param-reserveDefinitionName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">reserveDefinitionName</span> = <span class="default-value">false</span>, </span></li>
 <li><span class="parameter" id="param-definitionName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">definitionName</span>, </span></li>
 <li><span class="parameter" id="param-readUnderWrite"><span class="type-annotation"><a href="../../rohd_hcl/RegisterFileReadUnderWrite.html">RegisterFileReadUnderWrite</a></span> <span class="parameter-name">readUnderWrite</span> = <span class="default-value">RegisterFileReadUnderWrite.readFirst</span>, </span></li>
+<li><span class="parameter" id="param-fourStatePolicy"><span class="type-annotation"><a href="../../rohd_hcl/RegisterFileFourStatePolicy.html">RegisterFileFourStatePolicy</a></span> <span class="parameter-name">fourStatePolicy</span> = <span class="default-value">RegisterFileFourStatePolicy.pessimistic</span>, </span></li>
 <li><span class="parameter" id="param-resetValue"><span class="type-annotation">dynamic</span> <span class="parameter-name">resetValue</span>, </span></li>
 </ol>})
     </section>
@@ -93,6 +94,7 @@
   super.reserveDefinitionName,
   String? definitionName,
   this.readUnderWrite = RegisterFileReadUnderWrite.readFirst,
+  this.fourStatePolicy = RegisterFileFourStatePolicy.pessimistic,
   dynamic resetValue,
 })  : entryCount = _resolveEntryCount(entryCount, numEntries),
       super(
@@ -102,6 +104,7 @@
               readPorts.length,
               _resolveEntryCount(entryCount, numEntries),
               readUnderWrite,
+              fourStatePolicy,
             ),
       ) {
   _resetValues = makeResetValues(

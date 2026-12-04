@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the MissStatusTable.new constructor from Class MissStatusTable from the rohd_hcl library, for the Dart programming language.">
+  <title>MissStatusTable.new constructor - MissStatusTable - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/MissStatusTable-class.html">MissStatusTable<span class="signature">&lt;<wbr><span class="type-parameter">MetadataType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">MissStatusTable.new constructor</li>
+  </ol>
+  <div class="self-name">MissStatusTable.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;MissStatusTable-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">MissStatusTable&lt;<wbr><span class="type-parameter">MetadataType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">MissStatusTable&lt;<wbr><span class="type-parameter">MetadataType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-acquire"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/MissStatusEntry-class.html">MissStatusEntry</a><span class="signature">&lt;<wbr><span class="type-parameter">MetadataType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">acquire</span>, </span></li>
+<li><span class="parameter" id="param-release"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TagRelease-class.html">TagRelease</a></span>&gt;</span></span> <span class="parameter-name">release</span>, </span></li>
+<li><span class="parameter" id="param-issue"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TagRelease-class.html">TagRelease</a></span>&gt;</span></span> <span class="parameter-name">issue</span>, </span></li>
+<li><span class="parameter" id="param-complete"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TagRelease-class.html">TagRelease</a></span>&gt;</span></span> <span class="parameter-name">complete</span>, </span></li>
+<li><span class="parameter" id="param-lookupEnable"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">lookupEnable</span>, </span></li>
+<li><span class="parameter" id="param-lookupLineAddress"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">lookupLineAddress</span>, </span></li>
+<li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
+<li><span class="parameter" id="param-maximumMerges"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maximumMerges</span>, </span></li>
+<li><span class="parameter" id="param-readLatency"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">readLatency</span> = <span class="default-value">1</span>, </span></li>
+<li><span class="parameter" id="param-memoryFunctor"><span class="type-annotation"><a href="../../rohd_hcl/SynchronousMemoryFunctor-class.html">SynchronousMemoryFunctor</a>?</span> <span class="parameter-name">memoryFunctor</span>, </span></li>
+<li><span class="parameter" id="param-memoryConfiguration"><span class="type-annotation"><a href="../../rohd_hcl/MemoryConfiguration-class.html">MemoryConfiguration</a>?</span> <span class="parameter-name">memoryConfiguration</span>, </span></li>
+<li><span class="parameter" id="param-readUnderWrite"><span class="type-annotation"><a href="../../rohd_hcl/SynchronousRamReadUnderWrite.html">SynchronousRamReadUnderWrite</a></span> <span class="parameter-name">readUnderWrite</span> = <span class="default-value">SynchronousRamReadUnderWrite.readFirst</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;miss_status_table&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a synchronous-payload miss-status table.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">MissStatusTable({
+  required Logic clk,
+  required Logic reset,
+  required ReadyValidInterface&lt;MissStatusEntry&lt;MetadataType&gt;&gt; acquire,
+  required ReadyValidInterface&lt;TagRelease&gt; release,
+  required ReadyValidInterface&lt;TagRelease&gt; issue,
+  required ReadyValidInterface&lt;TagRelease&gt; complete,
+  required Logic lookupEnable,
+  required Logic lookupLineAddress,
+  required this.capacity,
+  required this.maximumMerges,
+  this.readLatency = 1,
+  SynchronousMemoryFunctor? memoryFunctor,
+  MemoryConfiguration? memoryConfiguration,
+  this.readUnderWrite = SynchronousRamReadUnderWrite.readFirst,
+  super.name = &#39;miss_status_table&#39;,
+})  : indexWidth = max(1, capacity.log2Ceil),
+      super(
+        definitionName: _missStatusDefinitionName(
+          capacity: capacity,
+          maximumMerges: maximumMerges,
+          addressWidth: lookupLineAddress.width,
+          transactionTagWidth: acquire.data.transactionTagWidth,
+          metadataWidth: acquire.data.metadata.width,
+          readLatency: readLatency,
+          readUnderWrite: readUnderWrite,
+          memoryFunctor: memoryFunctor ??
+              _selectMissStatusMemoryFunctor(
+                memoryConfiguration,
+                metadataWidth: acquire.data.metadata.width,
+                addressWidth: max(1, capacity.log2Ceil),
+                capacity: capacity,
+                readLatency: readLatency,
+                readUnderWrite: readUnderWrite,
+              ),
+          payload: acquire.data,
+        ),
+      ) {
+  this.memoryFunctor = memoryFunctor ??
+      _selectMissStatusMemoryFunctor(
+        memoryConfiguration,
+        metadataWidth: acquire.data.metadata.width,
+        addressWidth: indexWidth,
+        capacity: capacity,
+        readLatency: readLatency,
+        readUnderWrite: readUnderWrite,
+      );
+  if (capacity &lt;= 0 || maximumMerges &lt;= 0 || readLatency &lt;= 0) {
+    throw ArgumentError(
+        &#39;Capacity, maximumMerges, and readLatency must be positive.&#39;);
+  }
+  if (acquire.data.lineAddress.width != lookupLineAddress.width ||
+      acquire.data.mergeCount.width != max(1, (maximumMerges + 1).log2Ceil) ||
+      release.data.tag.width != indexWidth ||
+      issue.data.tag.width != indexWidth ||
+      complete.data.tag.width != indexWidth) {
+    throw ArgumentError(
+        &#39;Line addresses and miss-status entry indices must match.&#39;);
+  }
+  for (final interface in [acquire, release, issue, complete]) {
+    interface.requireProviderComposableWith(ReadyValidContract.readyAndValid,
+        consumerName: name);
+  }
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localLookupEnable = addInput(&#39;lookupEnable&#39;, lookupEnable);
+  final localLookupLineAddress = addInput(
+      &#39;lookupLineAddress&#39;, lookupLineAddress,
+      width: lookupLineAddress.width);
+  this.acquire = addPairInterface(acquire, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;acquire_$original&#39;);
+  this.release = addPairInterface(release, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;release_$original&#39;);
+  this.issue = addPairInterface(issue, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;issue_$original&#39;);
+  this.complete = addPairInterface(complete, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;complete_$original&#39;);
+  lookupState = addTypedPayloadOutput(this, &#39;lookupState&#39;, this.acquire.data);
+  addOutput(&#39;lookupResponseValid&#39;);
+  addOutput(&#39;lookupHit&#39;);
+  addOutput(&#39;lookupIndex&#39;, width: indexWidth);
+  addOutput(&#39;lookupMergeCount&#39;, width: max(1, (maximumMerges + 1).log2Ceil));
+  addOutput(&#39;acquiredIndex&#39;, width: indexWidth);
+  addOutput(&#39;acquiredExisting&#39;);
+  addOutput(&#39;reclaimed&#39;);
+  addOutput(&#39;mergeOverflow&#39;);
+  addOutput(&#39;invalidRelease&#39;);
+  addOutput(&#39;invalidStateUpdate&#39;);
+  addOutput(&#39;operationConflict&#39;);
+  addOutput(&#39;allocatedCount&#39;, width: max(1, (capacity + 1).log2Ceil));
+  addOutput(&#39;allocatedTags&#39;, width: capacity);
+  addOutput(&#39;issuedTags&#39;, width: capacity);
+  addOutput(&#39;completedTags&#39;, width: capacity);
+  addOutput(&#39;full&#39;);
+
+  final controller = MissStatusTableController(
+    clk: localClk,
+    reset: localReset,
+    acquireEnable: this.acquire.valid,
+    acquireLineAddress: this.acquire.data.lineAddress,
+    acquireTransactionTag: this.acquire.data.transactionTag,
+    acquireIssued: this.acquire.data.issued,
+    acquireCompleted: this.acquire.data.completed,
+    releaseEnable: this.release.valid,
+    releaseIndex: this.release.data.tag,
+    issueEnable: this.issue.valid,
+    issueIndex: this.issue.data.tag,
+    completeEnable: this.complete.valid,
+    completeIndex: this.complete.data.tag,
+    lookupLineAddress: localLookupLineAddress,
+    capacity: capacity,
+    maximumMerges: maximumMerges,
+    lineTableName: &#39;${name}_line_table&#39;,
+    name: &#39;${name}_controller&#39;,
+  );
+  this.acquire.ready &lt;= controller.acquireReady;
+  this.release.ready &lt;= controller.releaseReady;
+  this.issue.ready &lt;= Const(1);
+  this.complete.ready &lt;= Const(1);
+
+  final memoryWrite =
+      DataPortInterface(this.acquire.data.metadata.width, indexWidth);
+  final memoryRead = SynchronousReadDataPortInterface(
+      this.acquire.data.metadata.width, indexWidth);
+  memoryWrite.en &lt;= controller.payloadWriteEnable;
+  memoryWrite.addr &lt;= controller.payloadWriteIndex;
+  memoryWrite.data &lt;= this.acquire.data.metadata;
+  memoryRead.en &lt;= localLookupEnable;
+  memoryRead.addr &lt;= controller.lookupIndex;
+
+  Logic delayed(Logic signal, String signalName) {
+    var result = signal;
+    for (var stage = 0; stage &lt; readLatency; stage++) {
+      result = flop(localClk, result, reset: localReset)
+          .named(&#39;${name}_${signalName}_stage_$stage&#39;);
+    }
+    return result;
+  }
+
+  final delayedHit = delayed(controller.lookupHit, &#39;lookup_hit&#39;);
+  final delayedIndex = delayed(controller.lookupIndex, &#39;lookup_index&#39;);
+  final delayedMergeCount =
+      delayed(controller.lookupMergeCount, &#39;lookup_merge_count&#39;);
+  final delayedTransactionTag =
+      delayed(controller.lookupTransactionTag, &#39;lookup_transaction_tag&#39;);
+  final delayedIssued = delayed(controller.lookupIssued, &#39;lookup_issued&#39;);
+  final delayedCompleted =
+      delayed(controller.lookupCompleted, &#39;lookup_completed&#39;);
+  final delayedLineAddress =
+      delayed(localLookupLineAddress, &#39;lookup_line_address&#39;);
+  final responseHit = memoryRead.valid &amp; delayedHit;
+
+  lookupResponseValid &lt;= memoryRead.valid;
+  lookupHit &lt;= responseHit;
+  lookupIndex &lt;= mux(responseHit, delayedIndex, Const(0, width: indexWidth));
+  lookupMergeCount &lt;=
+      mux(responseHit, delayedMergeCount,
+          Const(0, width: delayedMergeCount.width));
+  lookupState.metadata &lt;=
+      mux(responseHit, memoryRead.data,
+          Const(0, width: this.acquire.data.metadata.width));
+  lookupState.lineAddress &lt;= delayedLineAddress;
+  lookupState.transactionTag &lt;=
+      mux(
+        responseHit,
+        delayedTransactionTag,
+        Const(0, width: delayedTransactionTag.width),
+      );
+  lookupState.mergeCount &lt;=
+      mux(
+        responseHit,
+        delayedMergeCount,
+        Const(0, width: delayedMergeCount.width),
+      );
+  lookupState.issued &lt;= responseHit &amp; delayedIssued;
+  lookupState.completed &lt;= responseHit &amp; delayedCompleted;
+  acquiredIndex &lt;= controller.acquiredIndex;
+  acquiredExisting &lt;= controller.acquiredExisting;
+  reclaimed &lt;= controller.reclaimed;
+  mergeOverflow &lt;= controller.mergeOverflow;
+  invalidRelease &lt;= controller.invalidRelease;
+  invalidStateUpdate &lt;= controller.invalidStateUpdate;
+  operationConflict &lt;= controller.operationConflict;
+  allocatedCount &lt;= controller.allocatedCount;
+  allocatedTags &lt;= controller.allocatedTags;
+  issuedTags &lt;= controller.issuedTags;
+  completedTags &lt;= controller.completedTags;
+  full &lt;= controller.full;
+
+  memoryBinding = this.memoryFunctor(
+    clk: localClk,
+    reset: localReset,
+    writePorts: [memoryWrite],
+    readPorts: [memoryRead],
+    entryCount: capacity,
+    readLatency: readLatency,
+    readUnderWrite: readUnderWrite,
+    name: &#39;${name}_metadata&#39;,
+  );
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/MissStatusTable-class.html">MissStatusTable<span class="signature">&lt;<wbr><span class="type-parameter">MetadataType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">MissStatusTable.new constructor</li>
+</ol>
+
+    <h5>MissStatusTable class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ScheduledFragmenterEngine.new constructor from Class ScheduledFragmenterEngine from the rohd_hcl library, for the Dart programming language.">
+  <title>ScheduledFragmenterEngine.new constructor - ScheduledFragmenterEngine - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/ScheduledFragmenterEngine-class.html">ScheduledFragmenterEngine<span class="signature">&lt;<wbr><span class="type-parameter">InputLogicType extends Logic</span>, <span class="type-parameter">OutputLogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ScheduledFragmenterEngine.new constructor</li>
+  </ol>
+  <div class="self-name">ScheduledFragmenterEngine.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;ScheduledFragmenterEngine-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ScheduledFragmenterEngine&lt;<wbr><span class="type-parameter">InputLogicType extends Logic</span>, <span class="type-parameter">OutputLogicType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ScheduledFragmenterEngine&lt;<wbr><span class="type-parameter">InputLogicType extends Logic</span>, <span class="type-parameter">OutputLogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-transaction"><span>required</span> <span class="type-annotation">InputLogicType</span> <span class="parameter-name">transaction</span>, </span></li>
+<li><span class="parameter" id="param-fragmentCount"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">fragmentCount</span>, </span></li>
+<li><span class="parameter" id="param-load"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">load</span>, </span></li>
+<li><span class="parameter" id="param-advance"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">advance</span>, </span></li>
+<li><span class="parameter" id="param-clear"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clear</span>, </span></li>
+<li><span class="parameter" id="param-maximumFragments"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maximumFragments</span>, </span></li>
+<li><span class="parameter" id="param-fragmentGenerator"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/FragmentPayloadGenerator.html">FragmentPayloadGenerator</a><span class="signature">&lt;<wbr><span class="type-parameter">InputLogicType</span>, <span class="type-parameter">OutputLogicType</span>&gt;</span></span> <span class="parameter-name">fragmentGenerator</span>, </span></li>
+<li><span class="parameter" id="param-generatorName"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">generatorName</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;scheduled_fragmenter_engine&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates an explicitly scheduled typed fragmenter.</p>
+<p><code>generatorName</code> must be a stable SystemVerilog identifier unique to the
+generator's behavior and output schema.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ScheduledFragmenterEngine({
+  required Logic clk,
+  required Logic reset,
+  required InputLogicType transaction,
+  required Logic fragmentCount,
+  required Logic load,
+  required Logic advance,
+  required Logic clear,
+  required this.maximumFragments,
+  required FragmentPayloadGenerator&lt;InputLogicType, OutputLogicType&gt;
+      fragmentGenerator,
+  required String generatorName,
+  String name = &#39;scheduled_fragmenter_engine&#39;,
+}) : super(
+        definitionName: &#39;ScheduledFragmenterEngine_M$maximumFragments&#39;
+            &#39;_C${fragmentCount.width}_G${generatorName}_&#39;
+            &#39;${payloadShapeIdentity(transaction)}&#39;,
+        name: name,
+      ) {
+  if (maximumFragments &lt; 1) {
+    throw ArgumentError.value(
+      maximumFragments,
+      &#39;maximumFragments&#39;,
+      &#39;Must be at least one.&#39;,
+    );
+  }
+  if (!RegExp(r&#39;^[A-Za-z][A-Za-z0-9_]*$&#39;).hasMatch(generatorName)) {
+    throw ArgumentError.value(generatorName, &#39;generatorName&#39;,
+        &#39;Must be a valid SystemVerilog identifier fragment.&#39;);
+  }
+  final requiredCountWidth = widthFor(maximumFragments + 1);
+  if (fragmentCount.width &lt; requiredCountWidth) {
+    throw ArgumentError.value(
+      fragmentCount.width,
+      &#39;fragmentCount&#39;,
+      &#39;Must represent every count through $maximumFragments.&#39;,
+    );
+  }
+
+  clk = addInput(&#39;clk&#39;, clk);
+  reset = addInput(&#39;reset&#39;, reset);
+  this.transaction = addTypedInput(&#39;transaction&#39;, transaction);
+  this.fragmentCount = addInput(
+    &#39;fragmentCount&#39;,
+    fragmentCount,
+    width: fragmentCount.width,
+  );
+  this.load = addInput(&#39;load&#39;, load);
+  this.advance = addInput(&#39;advance&#39;, advance);
+  this.clear = addInput(&#39;clear&#39;, clear);
+  addOutput(&#39;active&#39;);
+  addOutput(
+    &#39;fragmentIndex&#39;,
+    width: widthFor(maximumFragments),
+  );
+  addOutput(&#39;last&#39;);
+  addOutput(&#39;invalidFragmentCount&#39;);
+
+  final storedInput =
+      this.transaction.cloneTyped(name: &#39;${name}_stored_input&#39;);
+  final storedCount = Logic(
+    name: &#39;${name}_stored_count&#39;,
+    width: requiredCountWidth,
+  );
+  final countIsValid =
+      this.fragmentCount.neq(0) &amp; this.fragmentCount.lte(maximumFragments);
+  final validLoad =
+      (this.load &amp; countIsValid &amp; ~this.clear).named(&#39;${name}_valid_load&#39;);
+  final localLast = active &amp;
+      fragmentIndex.eq(
+        (storedCount - Const(1, width: storedCount.width))
+            .getRange(0, fragmentIndex.width),
+      );
+  final generated = fragmentGenerator(storedInput, fragmentIndex);
+  data = addTypedPayloadOutput(this, &#39;data&#39;, generated);
+
+  data &lt;= generated;
+  last &lt;= localLast;
+  invalidFragmentCount &lt;= this.load &amp; ~countIsValid;
+
+  Sequential(clk, reset: reset, resetValues: {
+    active: 0,
+    fragmentIndex: 0,
+    storedCount: 0,
+  }, [
+    If(this.clear, then: [
+      active &lt; 0,
+      fragmentIndex &lt; 0,
+      storedCount &lt; 0,
+    ], orElse: [
+      If(validLoad, then: [
+        storedInput &lt; this.transaction,
+        storedCount &lt; this.fragmentCount.getRange(0, requiredCountWidth),
+        fragmentIndex &lt; 0,
+        active &lt; 1,
+      ]),
+      If(this.advance &amp; active &amp; ~validLoad, then: [
+        If(localLast, then: [
+          active &lt; 0,
+          fragmentIndex &lt; 0,
+        ], orElse: [
+          fragmentIndex &lt;
+              fragmentIndex + Const(1, width: fragmentIndex.width),
+        ]),
+      ]),
+    ]),
+  ]);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/ScheduledFragmenterEngine-class.html">ScheduledFragmenterEngine<span class="signature">&lt;<wbr><span class="type-parameter">InputLogicType extends Logic</span>, <span class="type-parameter">OutputLogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ScheduledFragmenterEngine.new constructor</li>
+</ol>
+
+    <h5>ScheduledFragmenterEngine class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

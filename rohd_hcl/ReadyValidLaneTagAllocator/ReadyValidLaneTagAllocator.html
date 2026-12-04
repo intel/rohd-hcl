@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ReadyValidLaneTagAllocator.new constructor from Class ReadyValidLaneTagAllocator from the rohd_hcl library, for the Dart programming language.">
+  <title>ReadyValidLaneTagAllocator.new constructor - ReadyValidLaneTagAllocator - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidLaneTagAllocator-class.html">ReadyValidLaneTagAllocator<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidLaneTagAllocator.new constructor</li>
+  </ol>
+  <div class="self-name">ReadyValidLaneTagAllocator.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;ReadyValidLaneTagAllocator-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ReadyValidLaneTagAllocator&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ReadyValidLaneTagAllocator&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
+<li><span class="parameter" id="param-allocationRequired"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">allocationRequired</span>, </span></li>
+<li><span class="parameter" id="param-allocations"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">allocations</span>, </span></li>
+<li><span class="parameter" id="param-allocationMasksAfterPrefixes"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">allocationMasksAfterPrefixes</span>, </span></li>
+<li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/AllocatedLane-class.html">AllocatedLane</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
+<li><span class="parameter" id="param-discardAllocations"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">discardAllocations</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_lane_tag_allocator&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates an atomic counted-lane tag binder.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ReadyValidLaneTagAllocator(
+    {required Logic clk,
+    required Logic reset,
+    required ReadyValidInterface&lt;CompactedLanes&lt;LogicType&gt;&gt; upstream,
+    required Logic allocationRequired,
+    required List&lt;ReadyValidInterface&lt;Logic&gt;&gt; allocations,
+    required List&lt;Logic&gt; allocationMasksAfterPrefixes,
+    required ReadyValidInterface&lt;CompactedLanes&lt;AllocatedLane&lt;LogicType&gt;&gt;&gt;
+        downstream,
+    Logic? discardAllocations,
+    super.name = &#39;ready_valid_lane_tag_allocator&#39;})
+    : laneCount = upstream.data.laneCount,
+      allocationLaneCount = allocations.length,
+      tagWidth = allocations.isEmpty ? 0 : allocations.first.data.width,
+      allocationCapacity = allocationMasksAfterPrefixes.isEmpty
+          ? 0
+          : allocationMasksAfterPrefixes.first.width,
+      super(
+          definitionName: _laneTagAllocatorDefinitionName(
+              upstream,
+              allocations,
+              allocationMasksAfterPrefixes,
+              downstream,
+              discardAllocations != null)) {
+  if (laneCount &lt; 1 || allocationLaneCount &lt; 1 || allocationCapacity &lt; 1) {
+    throw ArgumentError(
+        &#39;Payload lanes, allocation lanes, and capacity must be positive.&#39;);
+  }
+  if (allocationRequired.width != laneCount ||
+      allocations.any((allocation) =&gt; allocation.data.width != tagWidth) ||
+      (1 &lt;&lt; tagWidth) &lt; allocationCapacity ||
+      allocationMasksAfterPrefixes.length != allocationLaneCount + 1 ||
+      allocationMasksAfterPrefixes
+          .any((mask) =&gt; mask.width != allocationCapacity) ||
+      downstream.data.laneCount != laneCount ||
+      downstream.data.countWidth != upstream.data.countWidth ||
+      downstream.data.lanes.arrayElements.any((lane) =&gt;
+          lane.tagWidth != tagWidth ||
+          lane.data.width != upstream.data.lanes.elementWidth)) {
+    throw ArgumentError(
+        &#39;Lane, tag, count, payload, and ownership shapes must match.&#39;);
+  }
+  for (var lane = 0; lane &lt; laneCount; lane++) {
+    if (!rohdPayloadsCompatible([
+      upstream.data.lanes.arrayElements[lane],
+      downstream.data.lanes.arrayElements[lane].data
+    ], ignoreConstantNames: true)) {
+      throw ArgumentError(&#39;Corresponding lane payloads must be compatible.&#39;);
+    }
+  }
+  upstream.requireProviderComposableWith(ReadyValidContract.irrevocable,
+      consumerName: name);
+  for (final allocation in allocations) {
+    allocation.requireProviderComposableWith(ReadyValidContract.irrevocable,
+        consumerName: name);
+  }
+  downstream.requireConsumerComposableWith(ReadyValidContract.irrevocable,
+      providerName: name);
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  this.upstream = addPairInterface(upstream, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;upstream_$original&#39;);
+  final localDiscardAllocations = discardAllocations == null
+      ? Const(0)
+      : addInput(&#39;discardAllocations&#39;, discardAllocations);
+  final localAllocationRequired =
+      addInput(&#39;allocationRequired&#39;, allocationRequired, width: laneCount);
+  this.allocations = [
+    for (var lane = 0; lane &lt; allocationLaneCount; lane++)
+      addPairInterfaceFrom(
+        IrrevocableReadyValidInterface&lt;Logic&gt;(
+            cloneInterfacePayload(allocations[lane].data)),
+        allocations[lane],
+        PairRole.consumer,
+        uniquify: (original) =&gt; &#39;allocation_${lane}_$original&#39;,
+      )
+  ];
+  final localAllocationMasks = [
+    for (var prefix = 0;
+        prefix &lt; allocationMasksAfterPrefixes.length;
+        prefix++)
+      addInput(&#39;allocationMaskAfterPrefix$prefix&#39;,
+          allocationMasksAfterPrefixes[prefix],
+          width: allocationCapacity)
+  ];
+  this.downstream = addPairInterfaceFrom(
+    IrrevocableReadyValidInterface&lt;CompactedLanes&lt;AllocatedLane&lt;LogicType&gt;&gt;&gt;(
+      downstream.data.cloneTyped(),
+    ),
+    downstream,
+    PairRole.provider,
+    uniquify: (original) =&gt; &#39;downstream_$original&#39;,
+  );
+
+  final countWidth = max(this.upstream.data.countWidth,
+      max(1, (max(laneCount, allocationLaneCount) + 1).log2Ceil));
+  final validLanes = [
+    for (var lane = 0; lane &lt; laneCount; lane++)
+      this
+          .upstream
+          .data
+          .validCount
+          .gt(Const(lane, width: this.upstream.data.countWidth))
+          .named(&#39;${name}_lane_${lane}_valid&#39;)
+  ];
+  final effectiveDemand = [
+    for (var lane = 0; lane &lt; laneCount; lane++)
+      (validLanes[lane] &amp; localAllocationRequired[lane])
+          .named(&#39;${name}_lane_${lane}_demands_allocation&#39;)
+  ];
+  &#47;&#47; Excess counts historically demand all physical lanes and pass through
+  &#47;&#47; unchanged. Clamp only the planner&#39;s view, not the transported count.
+  final count = this.upstream.data.validCount;
+  final plan = MultiPoolLaneAllocationPlan(
+    validCount:
+        mux(count.gt(laneCount), Const(laneCount, width: count.width), count),
+    lanePools: [for (var lane = 0; lane &lt; laneCount; lane++) Const(0)],
+    offeredTags: [
+      [for (final allocation in this.allocations) allocation.data],
+    ],
+    offerValidMasks: [
+      [for (final allocation in this.allocations) allocation.valid].rconcat(),
+    ],
+    laneDemandMask: localAllocationRequired,
+    name: &#39;${name}_plan&#39;,
+  );
+  final demandCount = plan.poolDemandCounts.single.zeroExtend(countWidth);
+  final offerCount = plan.poolOfferCounts.single.zeroExtend(countWidth);
+
+  final proposedOutput =
+      this.downstream.data.cloneTyped(name: &#39;${name}_proposed_output&#39;);
+  final proposedOutputLanes = proposedOutput.lanes.arrayElements;
+  final proposedAllocationSelection = plan.selectedOfferMasks.single;
+  final locked = Logic(name: &#39;${name}_locked&#39;);
+  final lockedOutput =
+      this.downstream.data.cloneTyped(name: &#39;${name}_locked_output&#39;);
+  final lockedAllocationSelection = Logic(
+      name: &#39;${name}_locked_allocation_selection&#39;,
+      width: allocationLaneCount);
+  final enoughAllocations = plan.enoughOffers;
+  final proposedValid =
+      this.upstream.valid &amp; enoughAllocations &amp; ~localDiscardAllocations;
+  this.downstream.valid &lt;=
+      (locked | proposedValid) &amp; ~localDiscardAllocations;
+  this.downstream.data &lt;= mux(locked, lockedOutput, proposedOutput);
+  this.upstream.ready &lt;= this.downstream.accepted &amp; ~localDiscardAllocations;
+  final transactionAccepted = this.downstream.accepted;
+  for (var lane = 0; lane &lt; allocationLaneCount; lane++) {
+    final selected = mux(locked, lockedAllocationSelection[lane],
+        proposedAllocationSelection[lane]);
+    this.allocations[lane].ready &lt;=
+        localDiscardAllocations | (transactionAccepted &amp; selected);
+  }
+
+  final outputLanes = proposedOutputLanes;
+  for (var lane = 0; lane &lt; laneCount; lane++) {
+    outputLanes[lane].data &lt;= this.upstream.data.lanes.arrayElements[lane];
+    outputLanes[lane].tag &lt;= plan.laneTags[lane];
+    outputLanes[lane].allocated &lt;= effectiveDemand[lane];
+  }
+  proposedOutput.validCount &lt;= this.upstream.data.validCount;
+  proposedOutput.consumedMask &lt;= this.upstream.data.consumedMask;
+
+  allocatedMasksAfterLanePrefixes = [
+    addOutput(&#39;allocatedMaskAfterLanePrefix0&#39;, width: allocationCapacity)
+  ];
+  var ownership = localAllocationMasks.first;
+  allocatedMasksAfterLanePrefixes.first &lt;= ownership;
+  for (var lane = 0; lane &lt; laneCount; lane++) {
+    final allocatedOneHot = [
+      for (var index = allocationCapacity - 1; index &gt;= 0; index--)
+        transactionAccepted &amp;
+            this.downstream.data.lanes.arrayElements[lane].allocated &amp;
+            this.downstream.data.lanes.arrayElements[lane].tag.eq(index)
+    ].concat();
+    ownership = (ownership | allocatedOneHot)
+        .named(&#39;${name}_ownership_after_lane_$lane&#39;);
+    allocatedMasksAfterLanePrefixes.add(addOutput(
+        &#39;allocatedMaskAfterLanePrefix${lane + 1}&#39;,
+        width: allocationCapacity)
+      ..gets(ownership));
+  }
+
+  Logic duplicateOffers = Const(0);
+  for (var first = 0; first &lt; allocationLaneCount; first++) {
+    for (var second = first + 1; second &lt; allocationLaneCount; second++) {
+      duplicateOffers = duplicateOffers |
+          (this.allocations[first].valid &amp;
+              this.allocations[second].valid &amp;
+              this.allocations[first].data.eq(this.allocations[second].data));
+    }
+  }
+  addOutput(&#39;allocationDemandCount&#39;, width: countWidth) &lt;= demandCount;
+  addOutput(&#39;allocationOfferCount&#39;, width: countWidth) &lt;= offerCount;
+  addOutput(&#39;invalidAllocationDemand&#39;, width: laneCount) &lt;=
+      localAllocationRequired &amp; ~validLanes.rconcat();
+  addOutput(&#39;insufficientAllocations&#39;) &lt;=
+      this.upstream.valid &amp; ~locked &amp; ~enoughAllocations;
+  addOutput(&#39;duplicateAllocationOffers&#39;) &lt;= duplicateOffers;
+
+  Sequential(localClk, reset: localReset, resetValues: {
+    locked: 0,
+    lockedOutput: 0,
+    lockedAllocationSelection: 0
+  }, [
+    If(localDiscardAllocations, then: [
+      locked &lt; 0
+    ], orElse: [
+      If(~locked &amp; proposedValid &amp; ~this.downstream.ready, then: [
+        locked &lt; 1,
+        lockedOutput &lt; proposedOutput,
+        lockedAllocationSelection &lt; proposedAllocationSelection
+      ]),
+      If(locked &amp; transactionAccepted, then: [locked &lt; 0])
+    ])
+  ]);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidLaneTagAllocator-class.html">ReadyValidLaneTagAllocator<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidLaneTagAllocator.new constructor</li>
+</ol>
+
+    <h5>ReadyValidLaneTagAllocator class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

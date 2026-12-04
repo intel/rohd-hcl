@@ -67,6 +67,22 @@
     <section class="summary offset-anchor" id="classes">
       <h2>Classes</h2>
       <dl>
+          <dt id="AddressedMemoryImage">
+  <span class="name "><a href="../rohd_hcl/AddressedMemoryImage-class.html">AddressedMemoryImage</a><span class="signature">&lt;<wbr><span class="type-parameter">DataType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Backing-independent logical image of addressed memory contents.
+</dd>
+
+          <dt id="AddressedMemoryImageChunk">
+  <span class="name "><a href="../rohd_hcl/AddressedMemoryImageChunk-class.html">AddressedMemoryImageChunk</a><span class="signature">&lt;<wbr><span class="type-parameter">DataType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  One bounded transfer unit of an <a href="../rohd_hcl/AddressedMemoryImage-class.html">AddressedMemoryImage</a>.
+</dd>
+
           <dt id="AssociativeIndexedSideReadProvider">
   <span class="name "><a href="../rohd_hcl/AssociativeIndexedSideReadProvider-class.html">AssociativeIndexedSideReadProvider</a></span> 
 
@@ -564,12 +580,36 @@ or reset when <code>replace</code> is requested.
   Frozen port geometry of a model-backed <code>CaseAssociativeMemory</code>.
 </dd>
 
+          <dt id="ChunkedStateSnapshotParticipant">
+  <span class="name "><a href="../rohd_hcl/ChunkedStateSnapshotParticipant-class.html">ChunkedStateSnapshotParticipant</a><span class="signature">&lt;<wbr><span class="type-parameter">DataType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Adapts an acknowledged addressed-image chunk endpoint to the registry.
+</dd>
+
           <dt id="CircularWindowPayloadMemory">
   <span class="name "><a href="../rohd_hcl/CircularWindowPayloadMemory-class.html">CircularWindowPayloadMemory</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
 </dt>
 <dd>
   Banked payload storage addressed by a wrapping circular-window index.
+</dd>
+
+          <dt id="CombinationalMissStatusTable">
+  <span class="name "><a href="../rohd_hcl/CombinationalMissStatusTable-class.html">CombinationalMissStatusTable</a><span class="signature">&lt;<wbr><span class="type-parameter">MetadataType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Associates cache-line misses with transaction tags and merge state.
+</dd>
+
+          <dt id="CombinationalTaggedStateTable">
+  <span class="name "><a href="../rohd_hcl/CombinationalTaggedStateTable-class.html">CombinationalTaggedStateTable</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Stores state directly at a bounded transaction tag in flops.
 </dd>
 
           <dt id="ComponentModel">
@@ -610,6 +650,22 @@ or reset when <code>replace</code> is requested.
 </dt>
 <dd>
   Optional provider for a Verilog model independent of SystemC support.
+</dd>
+
+          <dt id="CompositeStateSnapshotImage">
+  <span class="name "><a href="../rohd_hcl/CompositeStateSnapshotImage-class.html">CompositeStateSnapshotImage</a></span> 
+
+</dt>
+<dd>
+  Image containing the coordinated state of a composite participant.
+</dd>
+
+          <dt id="CompositeStateSnapshotParticipant">
+  <span class="name "><a href="../rohd_hcl/CompositeStateSnapshotParticipant-class.html">CompositeStateSnapshotParticipant</a></span> 
+
+</dt>
+<dd>
+  Groups sidecar and payload participants under one logical boundary.
 </dd>
 
           <dt id="Csr">
@@ -1077,6 +1133,38 @@ and silent replacement.
   One logical write request to <a href="../rohd_hcl/ReadyValidMemoryPortArbiter-class.html">ReadyValidMemoryPortArbiter</a>.
 </dd>
 
+          <dt id="MissStatusEntryImage">
+  <span class="name "><a href="../rohd_hcl/MissStatusEntryImage-class.html">MissStatusEntryImage</a><span class="signature">&lt;<wbr><span class="type-parameter">LineAddressType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>, <span class="type-parameter">TransactionTagType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>, <span class="type-parameter">MetadataType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  One allocated miss-status entry.
+</dd>
+
+          <dt id="MissStatusTable">
+  <span class="name "><a href="../rohd_hcl/MissStatusTable-class.html">MissStatusTable</a><span class="signature">&lt;<wbr><span class="type-parameter">MetadataType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Stores miss payload metadata in a replaceable synchronous memory.
+</dd>
+
+          <dt id="MissStatusTableController">
+  <span class="name "><a href="../rohd_hcl/MissStatusTableController-class.html">MissStatusTableController</a></span> 
+
+</dt>
+<dd>
+  Controls miss merging, ownership, and lifecycle independently of payload.
+</dd>
+
+          <dt id="MissStatusTableImage">
+  <span class="name "><a href="../rohd_hcl/MissStatusTableImage-class.html">MissStatusTableImage</a><span class="signature">&lt;<wbr><span class="type-parameter">LineAddressType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>, <span class="type-parameter">TransactionTagType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>, <span class="type-parameter">MetadataType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Logical state of a miss-status table.
+</dd>
+
           <dt id="ModelSystemCHierarchy">
   <span class="name "><a href="../rohd_hcl/ModelSystemCHierarchy-class.html">ModelSystemCHierarchy</a></span> 
 
@@ -1237,6 +1325,30 @@ ports.
 </dt>
 <dd>
   A ready/valid shell around <a href="../rohd_hcl/SramScanAssociativeMemory-class.html">SramScanAssociativeMemory</a>.
+</dd>
+
+          <dt id="ReferenceCountedAssociativeEntryImage">
+  <span class="name "><a href="../rohd_hcl/ReferenceCountedAssociativeEntryImage-class.html">ReferenceCountedAssociativeEntryImage</a><span class="signature">&lt;<wbr><span class="type-parameter">KeyType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  One allocated entry in a reference-counted associative table image.
+</dd>
+
+          <dt id="ReferenceCountedAssociativeTable">
+  <span class="name "><a href="../rohd_hcl/ReferenceCountedAssociativeTable-class.html">ReferenceCountedAssociativeTable</a></span> 
+
+</dt>
+<dd>
+  A single-issue reference-counted associative table.
+</dd>
+
+          <dt id="ReferenceCountedAssociativeTableImage">
+  <span class="name "><a href="../rohd_hcl/ReferenceCountedAssociativeTableImage-class.html">ReferenceCountedAssociativeTableImage</a><span class="signature">&lt;<wbr><span class="type-parameter">KeyType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Logical state of a reference-counted associative table.
 </dd>
 
           <dt id="RegisterFile">
@@ -1423,6 +1535,14 @@ ports.
   A write of one <code>[set, way]</code> slot's tag, payload, and validity.
 </dd>
 
+          <dt id="SharedMultiQueueImage">
+  <span class="name "><a href="../rohd_hcl/SharedMultiQueueImage-class.html">SharedMultiQueueImage</a><span class="signature">&lt;<wbr><span class="type-parameter">DataType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Stable logical state for ordered queues sharing one capacity.
+</dd>
+
           <dt id="ShiftRegister">
   <span class="name "><a href="../rohd_hcl/ShiftRegister-class.html">ShiftRegister</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
@@ -1462,6 +1582,62 @@ reset, preserving the payload type <code>T</code> at every stage.
 </dt>
 <dd>
   Protocol-neutral deterministic full-scan associative memory.
+</dd>
+
+          <dt id="StateSnapshot">
+  <span class="name "><a href="../rohd_hcl/StateSnapshot-class.html">StateSnapshot</a></span> 
+
+</dt>
+<dd>
+  A complete ordered collection of participant images.
+</dd>
+
+          <dt id="StateSnapshotCoordinator">
+  <span class="name "><a href="../rohd_hcl/StateSnapshotCoordinator-class.html">StateSnapshotCoordinator</a></span> 
+
+</dt>
+<dd>
+  Coordinates quiescence, transfer, and commit for a snapshot registry.
+</dd>
+
+          <dt id="StateSnapshotLifecycle">
+  <span class="name "><a href="../rohd_hcl/StateSnapshotLifecycle-class.html">StateSnapshotLifecycle</a></span> 
+
+</dt>
+<dd>
+  Lifecycle hooks used by coordinated hardware snapshot transactions.
+</dd>
+
+          <dt id="StateSnapshotOrdering">
+  <span class="name "><a href="../rohd_hcl/StateSnapshotOrdering-class.html">StateSnapshotOrdering</a></span> 
+
+</dt>
+<dd>
+  Optional dependency metadata for deterministic snapshot ordering.
+</dd>
+
+          <dt id="StateSnapshotParticipant">
+  <span class="name "><a href="../rohd_hcl/StateSnapshotParticipant-class.html">StateSnapshotParticipant</a></span> 
+
+</dt>
+<dd>
+  One registered logical state participant in a design snapshot.
+</dd>
+
+          <dt id="StateSnapshotRecord">
+  <span class="name "><a href="../rohd_hcl/StateSnapshotRecord-class.html">StateSnapshotRecord</a></span> 
+
+</dt>
+<dd>
+  One participant image stored in a complete design snapshot.
+</dd>
+
+          <dt id="StateSnapshotRegistry">
+  <span class="name "><a href="../rohd_hcl/StateSnapshotRegistry-class.html">StateSnapshotRegistry</a></span> 
+
+</dt>
+<dd>
+  Coordinates snapshots and restores for registered state participants.
 </dd>
 
           <dt id="StateTransactionCapabilities">
@@ -1704,6 +1880,38 @@ reset, preserving the payload type <code>T</code> at every stage.
   Execution-boundary choices, independent of storage and memory family.
 </dd>
 
+          <dt id="TaggedReplayBufferImage">
+  <span class="name "><a href="../rohd_hcl/TaggedReplayBufferImage-class.html">TaggedReplayBufferImage</a><span class="signature">&lt;<wbr><span class="type-parameter">DataType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A replay-buffer image with payload and scheduling sidecars explicit.
+</dd>
+
+          <dt id="TaggedStatePayloadSidecarImage">
+  <span class="name "><a href="../rohd_hcl/TaggedStatePayloadSidecarImage-class.html">TaggedStatePayloadSidecarImage</a><span class="signature">&lt;<wbr><span class="type-parameter">DataType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A tagged-state image with payload and allocation sidecar regions explicit.
+</dd>
+
+          <dt id="TaggedStateTable">
+  <span class="name "><a href="../rohd_hcl/TaggedStateTable-class.html">TaggedStateTable</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Stores directly indexed tagged state in a replaceable synchronous memory.
+</dd>
+
+          <dt id="TaggedStateTableImage">
+  <span class="name "><a href="../rohd_hcl/TaggedStateTableImage-class.html">TaggedStateTableImage</a><span class="signature">&lt;<wbr><span class="type-parameter">DataType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A stable logical image of a direct-index tagged-state table.
+</dd>
+
           <dt id="TagInterface">
   <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/TagInterface-class.html">TagInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
@@ -1791,6 +1999,14 @@ for tags and returns the index of the matching tag if found.
 </dt>
 <dd>
   An associative update port preserving a typed key schema.
+</dd>
+
+          <dt id="TypedStateSnapshotParticipant">
+  <span class="name "><a href="../rohd_hcl/TypedStateSnapshotParticipant-class.html">TypedStateSnapshotParticipant</a><span class="signature">&lt;<wbr><span class="type-parameter">ImageType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Adapts a typed state endpoint to the heterogeneous snapshot registry.
 </dd>
 
       </dl>
@@ -2071,6 +2287,14 @@ for tags and returns the index of the matching tag if found.
   Policy for applying a partial write to protected memory.
 </dd>
 
+          <dt id="RegisterFileFourStatePolicy">
+  <span class="name "><a href="../rohd_hcl/RegisterFileFourStatePolicy.html">RegisterFileFourStatePolicy</a></span> 
+
+</dt>
+<dd>
+  Treatment of high impedance and ambiguous register-file controls.
+</dd>
+
           <dt id="RegisterFileReadUnderWrite">
   <span class="name "><a href="../rohd_hcl/RegisterFileReadUnderWrite.html">RegisterFileReadUnderWrite</a></span> 
 
@@ -2101,6 +2325,14 @@ for tags and returns the index of the matching tag if found.
 </dt>
 <dd>
   Admission policy for updates to a scheduled associative memory.
+</dd>
+
+          <dt id="StateSnapshotTransactionPhase">
+  <span class="name "><a href="../rohd_hcl/StateSnapshotTransactionPhase.html">StateSnapshotTransactionPhase</a></span> 
+
+</dt>
+<dd>
+  Phase at which a coordinated snapshot transaction is executing.
 </dd>
 
           <dt id="StateTransactionChunkOperation">
@@ -2197,6 +2429,14 @@ for tags and returns the index of the matching tag if found.
 </dt>
 <dd>
   Explicit treatment of unknown outputs at a two-state boundary.
+</dd>
+
+          <dt id="TaggedStateCollisionPolicy">
+  <span class="name "><a href="../rohd_hcl/TaggedStateCollisionPolicy.html">TaggedStateCollisionPolicy</a></span> 
+
+</dt>
+<dd>
+  Resolves a same-tag write and release accepted in the same cycle.
 </dd>
 
           <dt id="TrueDualPortMemoryGroup">
@@ -2762,7 +3002,7 @@ software model, with SystemC and Verilog exports.
 
 </dt>
 <dd>
-  Builds a generic <code>ParallelAssociativeMemory</code> for a resolved contract.
+  Builds parallel-flop associative memory for a resolved contract.
   
 
 </dd>
@@ -3773,6 +4013,14 @@ software model, with SystemC and Verilog exports.
 </dt>
 <dd>
   Exception raised when a CSR configuration is invalid.
+</dd>
+
+          <dt id="StateSnapshotTransactionException">
+  <span class="name "><a href="../rohd_hcl/StateSnapshotTransactionException-class.html">StateSnapshotTransactionException</a></span> 
+
+</dt>
+<dd>
+  Failure from a coordinated snapshot transaction.
 </dd>
 
       </dl>

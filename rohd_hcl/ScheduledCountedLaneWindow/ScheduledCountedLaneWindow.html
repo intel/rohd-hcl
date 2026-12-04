@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ScheduledCountedLaneWindow.new constructor from Class ScheduledCountedLaneWindow from the rohd_hcl library, for the Dart programming language.">
+  <title>ScheduledCountedLaneWindow.new constructor - ScheduledCountedLaneWindow - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/ScheduledCountedLaneWindow-class.html">ScheduledCountedLaneWindow<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ScheduledCountedLaneWindow.new constructor</li>
+  </ol>
+  <div class="self-name">ScheduledCountedLaneWindow.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;ScheduledCountedLaneWindow-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ScheduledCountedLaneWindow&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ScheduledCountedLaneWindow&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-inputLanes"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">inputLanes</span>, </span></li>
+<li><span class="parameter" id="param-load"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">load</span>, </span></li>
+<li><span class="parameter" id="param-write"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">write</span>, </span></li>
+<li><span class="parameter" id="param-advance"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">advance</span>, </span></li>
+<li><span class="parameter" id="param-advanceCount"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">advanceCount</span>, </span></li>
+<li><span class="parameter" id="param-clear"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clear</span>, </span></li>
+<li><span class="parameter" id="param-bufferBeats"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">bufferBeats</span> = <span class="default-value">2</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;scheduled_counted_lane_window&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates an explicitly scheduled counted-lane window.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ScheduledCountedLaneWindow({
+  required Logic clk,
+  required Logic reset,
+  required CompactedLanes&lt;LogicType&gt; inputLanes,
+  required Logic load,
+  required Logic write,
+  required Logic advance,
+  required Logic advanceCount,
+  required Logic clear,
+  this.bufferBeats = 2,
+  String name = &#39;scheduled_counted_lane_window&#39;,
+})  : laneCount = inputLanes.laneCount,
+      capacity = inputLanes.laneCount * bufferBeats,
+      super(
+        definitionName: &#39;ScheduledCountedLaneWindow_L&#39;
+            &#39;${inputLanes.laneCount}_B$bufferBeats&#39;
+            &#39;_W${inputLanes.lanes.elementWidth}_A${advanceCount.width}_&#39;
+            &#39;${payloadShapeIdentity(inputLanes)}&#39;,
+        name: name,
+      ) {
+  if (bufferBeats &lt; 1) {
+    throw ArgumentError.value(
+      bufferBeats,
+      &#39;bufferBeats&#39;,
+      &#39;Must retain at least one beat.&#39;,
+    );
+  }
+  if (!rohdPayloadsCompatible(inputLanes.lanes.arrayElements,
+      ignoreConstantNames: true)) {
+    throw ArgumentError(&#39;Input lanes must have compatible payloads.&#39;);
+  }
+
+  clk = addInput(&#39;clk&#39;, clk);
+  reset = addInput(&#39;reset&#39;, reset);
+  this.inputLanes = addTypedInput(&#39;inputLanes&#39;, inputLanes);
+  this.load = addInput(&#39;load&#39;, load);
+  this.write = addInput(&#39;write&#39;, write);
+  this.advance = addInput(&#39;advance&#39;, advance);
+  this.advanceCount = addInput(
+    &#39;advanceCount&#39;,
+    advanceCount,
+    width: advanceCount.width,
+  );
+  this.clear = addInput(&#39;clear&#39;, clear);
+
+  window = addTypedPayloadOutput(
+    this,
+    &#39;window&#39;,
+    CompactedLanes&lt;LogicType&gt;(
+      this.inputLanes.lanes.cloneTyped(name: &#39;${name}_window_lanes&#39;),
+      countWidth: this.inputLanes.countWidth,
+      name: &#39;${name}_window&#39;,
+    ),
+  );
+  bufferedLanes = addTypedPayloadOutput(
+    this,
+    &#39;bufferedLanes&#39;,
+    TypedLogicArray&lt;LogicType, LogicValue&gt;(
+      [capacity],
+      this.inputLanes.lanes.arrayElements.first.cloneTyped,
+      name: &#39;${name}_buffered_lanes&#39;,
+    ),
+  );
+  addOutput(
+    &#39;bufferedCount&#39;,
+    width: widthFor(capacity + 1),
+  );
+  addOutput(&#39;canWrite&#39;);
+  addOutput(&#39;invalidInputCount&#39;);
+  addOutput(&#39;invalidAdvance&#39;);
+
+  final countWidth = bufferedCount.width;
+  final arithmeticWidth = max(
+        countWidth,
+        max(this.advanceCount.width, this.inputLanes.validCount.width),
+      ) +
+      1;
+  final storedCount = Logic(name: &#39;${name}_stored_count&#39;, width: countWidth);
+  &#47;&#47; Keep routed state packed to avoid mixed field and register RTL drivers.
+  final storedLanes = List&lt;Logic&gt;.generate(
+    capacity,
+    (index) =&gt; Logic(
+        name: &#39;${name}_stored_lane_$index&#39;,
+        width: this.inputLanes.lanes.elementWidth),
+  );
+  final current = storedCount.zeroExtend(arithmeticWidth);
+  final replacing = (this.load &amp; ~this.clear).named(&#39;${name}_replacing&#39;);
+  final baseCurrent = mux(
+    this.clear | replacing,
+    Const(0, width: arithmeticWidth),
+    current,
+  );
+  final offeredWide = mux(
+    baseCurrent.lte(Const(laneCount, width: arithmeticWidth)),
+    baseCurrent,
+    Const(laneCount, width: arithmeticWidth),
+  );
+  final inputCount = this.inputLanes.validCount.zeroExtend(arithmeticWidth);
+  final inputCountValid = inputCount.neq(0) &amp;
+      inputCount.lte(Const(laneCount, width: arithmeticWidth));
+  final capacityForFullBeat =
+      current.lte(Const(capacity - laneCount, width: arithmeticWidth));
+  final appending =
+      (this.write &amp; ~this.load &amp; ~this.clear &amp; capacityForFullBeat)
+          .named(&#39;${name}_appending&#39;);
+  final inputAction = (replacing | appending).named(&#39;${name}_input_action&#39;);
+  final acceptedInputCount = mux(
+    inputAction &amp; inputCountValid,
+    inputCount,
+    Const(0, width: arithmeticWidth),
+  );
+  final requestedAdvance = this.advanceCount.zeroExtend(arithmeticWidth);
+  final advanceAction =
+      (this.advance &amp; ~this.clear &amp; ~replacing).named(&#39;${name}_advance&#39;);
+  final hasOfferedData = offeredWide.neq(0);
+  final advanceValid = requestedAdvance.neq(0) &amp;
+      requestedAdvance.lte(offeredWide) &amp;
+      hasOfferedData;
+  final clampedAdvance = mux(
+    requestedAdvance.eq(0),
+    Const(1, width: arithmeticWidth),
+    mux(
+      requestedAdvance.lte(offeredWide),
+      requestedAdvance,
+      offeredWide,
+    ),
+  );
+  final consumedCount = mux(
+    advanceAction &amp; hasOfferedData,
+    clampedAdvance,
+    Const(0, width: arithmeticWidth),
+  );
+  final remainingCount = baseCurrent - consumedCount;
+  final nextCount = remainingCount + acceptedInputCount;
+
+  bufferedCount &lt;= storedCount;
+  canWrite &lt;= capacityForFullBeat;
+  invalidInputCount &lt;=
+      (this.load | this.write) &amp; ~this.clear &amp; ~inputCountValid;
+  invalidAdvance &lt;= advanceAction &amp; ~advanceValid;
+  window.validCount &lt;=
+      offeredWide.getRange(0, this.inputLanes.validCount.width);
+  window.consumedMask &lt;= Const(0, width: laneCount);
+  for (var lane = 0; lane &lt; laneCount; lane++) {
+    window.lanes.arrayElements[lane] &lt;= storedLanes[lane];
+  }
+  for (var lane = 0; lane &lt; capacity; lane++) {
+    bufferedLanes.arrayElements[lane] &lt;= storedLanes[lane];
+  }
+
+  Sequential(clk, reset: reset, resetValues: {
+    storedCount: 0,
+    for (final lane in storedLanes) lane: 0,
+  }, [
+    storedCount &lt; nextCount.getRange(0, countWidth),
+    for (var destination = 0; destination &lt; capacity; destination++)
+      storedLanes[destination] &lt;
+          _nextLane(
+            destination: destination,
+            current: baseCurrent,
+            consumedCount: consumedCount,
+            remainingCount: remainingCount,
+            inputAction: inputAction &amp; inputCountValid,
+            inputCount: inputCount,
+            storedLanes: storedLanes,
+            incomingLanes: this.inputLanes.lanes.arrayElements,
+          ),
+  ]);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/ScheduledCountedLaneWindow-class.html">ScheduledCountedLaneWindow<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ScheduledCountedLaneWindow.new constructor</li>
+</ol>
+
+    <h5>ScheduledCountedLaneWindow class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ReadyValidIssueQueue.new constructor from Class ReadyValidIssueQueue from the rohd_hcl library, for the Dart programming language.">
+  <title>ReadyValidIssueQueue.new constructor - ReadyValidIssueQueue - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidIssueQueue-class.html">ReadyValidIssueQueue<span class="signature">&lt;<wbr><span class="type-parameter">OperationType extends Logic</span>, <span class="type-parameter">OperandType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidIssueQueue.new constructor</li>
+  </ol>
+  <div class="self-name">ReadyValidIssueQueue.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;ReadyValidIssueQueue-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ReadyValidIssueQueue&lt;<wbr><span class="type-parameter">OperationType extends Logic</span>, <span class="type-parameter">OperandType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ReadyValidIssueQueue&lt;<wbr><span class="type-parameter">OperationType extends Logic</span>, <span class="type-parameter">OperandType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-dispatch"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReservationStationEntry-class.html">ReservationStationEntry</a><span class="signature">&lt;<wbr><span class="type-parameter">OperationType</span>, <span class="type-parameter">OperandType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">dispatch</span>, </span></li>
+<li><span class="parameter" id="param-wakeups"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/WakeupEvent-class.html">WakeupEvent</a><span class="signature">&lt;<wbr><span class="type-parameter">OperandType</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">wakeups</span>, </span></li>
+<li><span class="parameter" id="param-invalidation"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/WakeupInvalidation-class.html">WakeupInvalidation</a></span>&gt;</span></span> <span class="parameter-name">invalidation</span>, </span></li>
+<li><span class="parameter" id="param-cancel"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TagCancel-class.html">TagCancel</a></span>&gt;</span></span> <span class="parameter-name">cancel</span>, </span></li>
+<li><span class="parameter" id="param-structuralReady"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">structuralReady</span>, </span></li>
+<li><span class="parameter" id="param-issue"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReservationStationEntry-class.html">ReservationStationEntry</a><span class="signature">&lt;<wbr><span class="type-parameter">OperationType</span>, <span class="type-parameter">OperandType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">issue</span>, </span></li>
+<li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
+<li><span class="parameter" id="param-selectionGenerator"><span class="type-annotation"><a href="../../rohd_hcl/IssueSelectionGenerator.html">IssueSelectionGenerator</a></span> <span class="parameter-name">selectionGenerator</span> = <span class="default-value">oldestMatrixIssueSelection</span>, </span></li>
+<li><span class="parameter" id="param-selectionName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">selectionName</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_issue_queue&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates an oldest-ready non-compacting issue queue.</p>
+<p>A custom <code>selectionGenerator</code> requires a distinct <code>selectionName</code>.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ReadyValidIssueQueue({
+  required Logic clk,
+  required Logic reset,
+  required ReadyValidInterface&lt;
+          ReservationStationEntry&lt;OperationType, OperandType&gt;&gt;
+      dispatch,
+  required List&lt;ReadyValidInterface&lt;WakeupEvent&lt;OperandType&gt;&gt;&gt; wakeups,
+  required ReadyValidInterface&lt;WakeupInvalidation&gt; invalidation,
+  required ReadyValidInterface&lt;TagCancel&gt; cancel,
+  required Logic structuralReady,
+  required ReadyValidInterface&lt;
+          ReservationStationEntry&lt;OperationType, OperandType&gt;&gt;
+      issue,
+  required this.capacity,
+  IssueSelectionGenerator selectionGenerator = oldestMatrixIssueSelection,
+  String? selectionName,
+  super.name = &#39;ready_valid_issue_queue&#39;,
+})  : operandCount = dispatch.data.operandCount,
+      wakeupLaneCount = wakeups.length,
+      super(
+        definitionName: &#39;ReadyValidIssueQueue_&#39;
+            &#39;C${capacity}_O${dispatch.data.operandCount}_&#39;
+            &#39;N${wakeups.length}_W${dispatch.data.operation.width}_&#39;
+            &#39;T${dispatch.data.tagWidth}_A${dispatch.data.ageWidth}_&#39;
+            &#39;${MultiIssueQueue.resolveSelectionName(
+          IssueAgeTrackingPolicy.matrix,
+          selectionGenerator,
+          selectionName,
+        )}_&#39;
+            &#39;${payloadShapesIdentity([
+              dispatch.data,
+              ...wakeups.map((port) =&gt; port.data),
+              issue.data,
+              cancel.data
+            ])}&#39;,
+      ) {
+  if (capacity &lt; 1) {
+    throw ArgumentError.value(capacity, &#39;capacity&#39;, &#39;Must be positive.&#39;);
+  }
+  if (wakeupLaneCount &lt; 1) {
+    throw ArgumentError.value(
+        wakeups, &#39;wakeups&#39;, &#39;Must contain at least one wakeup lane.&#39;);
+  }
+  if (structuralReady.width != capacity) {
+    throw ArgumentError.value(structuralReady, &#39;structuralReady&#39;,
+        &#39;Must contain one bit per issue entry.&#39;);
+  }
+  if (issue.data.operandCount != operandCount ||
+      issue.data.tagWidth != dispatch.data.tagWidth ||
+      issue.data.ageWidth != dispatch.data.ageWidth ||
+      issue.data.operation.width != dispatch.data.operation.width ||
+      issue.data.width != dispatch.data.width) {
+    throw ArgumentError(
+        &#39;Dispatch and issue entry configurations must match.&#39;);
+  }
+  if (cancel.data.tagWidth != dispatch.data.tagWidth ||
+      invalidation.data.tagWidth != dispatch.data.tagWidth) {
+    throw ArgumentError(
+        &#39;Cancellation, invalidation, and entry tag widths must match.&#39;);
+  }
+  for (final wakeup in wakeups) {
+    if (wakeup.data.tagWidth != dispatch.data.tagWidth ||
+        (operandCount &gt; 0 &amp;&amp;
+            wakeup.data.data.width !=
+                dispatch.data.operands.first.data.width)) {
+      throw ArgumentError(
+          &#39;Wakeup tag and operand data widths must match each entry.&#39;);
+    }
+  }
+  dispatch.requireProviderComposableWith(ReadyValidContract.readyAndValid,
+      consumerName: name);
+  invalidation.requireProviderComposableWith(ReadyValidContract.readyAndValid,
+      consumerName: name);
+  cancel.requireProviderComposableWith(ReadyValidContract.readyAndValid,
+      consumerName: name);
+  for (final wakeup in wakeups) {
+    wakeup.requireProviderComposableWith(ReadyValidContract.readyAndValid,
+        consumerName: name);
+  }
+  issue.requireConsumerComposableWith(ReadyValidContract.readyAndValid,
+      providerName: name);
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localStructuralReady =
+      addInput(&#39;structuralReady&#39;, structuralReady, width: capacity);
+  this.dispatch = addPairInterface(dispatch, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;dispatch_$original&#39;);
+  this.wakeups = [
+    for (var lane = 0; lane &lt; wakeups.length; lane++)
+      addPairInterface(wakeups[lane], PairRole.consumer,
+          uniquify: (original) =&gt; &#39;wakeup_${lane}_$original&#39;)
+  ];
+  this.invalidation = addPairInterface(invalidation, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;invalidation_$original&#39;);
+  this.cancel = addPairInterface(cancel, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;cancel_$original&#39;);
+  this.issue = addPairInterfaceFrom(
+    ReadyValidInterface&lt;ReservationStationEntry&lt;OperationType, OperandType&gt;&gt;(
+      issue.data.cloneTyped(),
+      contract: ReadyValidContract.readyAndValid,
+    ),
+    issue,
+    PairRole.provider,
+    uniquify: (original) =&gt; &#39;issue_$original&#39;,
+  );
+  entries = [
+    for (var slot = 0; slot &lt; capacity; slot++)
+      addTypedPayloadOutput(this, &#39;entry$slot&#39;, this.dispatch.data)
+  ];
+  addOutput(&#39;occupiedEntries&#39;, width: capacity);
+  addOutput(&#39;eligibleEntries&#39;, width: capacity);
+  final occupancyWidth = max(1, (capacity + 1).log2Ceil);
+  addOutput(&#39;occupancy&#39;, width: occupancyWidth);
+  addOutput(&#39;empty&#39;);
+  addOutput(&#39;full&#39;);
+  addOutput(&#39;duplicateDispatchTag&#39;);
+  addOutput(&#39;cancelMiss&#39;);
+  addOutput(&#39;multipleCancelMatches&#39;);
+  addOutput(&#39;multipleMatchingWakeups&#39;);
+  addOutput(&#39;multipleIssueSelections&#39;);
+
+  final bundle = ReadyAndValidInterface(CompactedLanes(
+    TypedLogicArray&lt;ReservationStationEntry&lt;OperationType, OperandType&gt;,
+            LogicValue&gt;([1], this.dispatch.data.cloneTyped,
+        name: &#39;${name}_dispatch_entries&#39;),
+    countWidth: 1,
+    name: &#39;${name}_dispatch_bundle&#39;,
+  ));
+  bundle.valid &lt;= this.dispatch.valid;
+  bundle.data.lanes.arrayElements.single &lt;= this.dispatch.data;
+  bundle.data.validCount &lt;= Const(1);
+  bundle.data.consumedMask &lt;= Const(1);
+  this.dispatch.ready &lt;= bundle.ready;
+  final cancellationMask = ReadyAndValidInterface(Logic(width: capacity));
+  cancellationMask.valid &lt;= Const(0);
+  cancellationMask.data &lt;= Const(0, width: capacity);
+  final queue = ReadyValidMultiIssueQueue(
+    clk: localClk,
+    reset: localReset,
+    quiesce: Const(0),
+    dispatch: bundle,
+    wakeups: this.wakeups,
+    invalidation: this.invalidation,
+    cancel: this.cancel,
+    cancellationMask: cancellationMask,
+    structuralReady: [localStructuralReady],
+    issues: [this.issue],
+    capacity: capacity,
+    scalarCompatibility: true,
+    selectionGenerator: selectionGenerator,
+    selectionName: selectionName,
+    name: &#39;${name}_queue&#39;,
+  );
+  for (var slot = 0; slot &lt; capacity; slot++) {
+    entries[slot] &lt;= queue.entries[slot];
+  }
+  occupiedEntries &lt;= queue.occupiedEntries;
+  eligibleEntries &lt;= queue.eligibleEntries.single;
+  occupancy &lt;= queue.occupancy;
+  empty &lt;= queue.empty;
+  full &lt;= queue.full;
+  duplicateDispatchTag &lt;= this.dispatch.valid &amp; queue.duplicateDispatchTags;
+  cancelMiss &lt;= queue.cancelMiss;
+  multipleCancelMatches &lt;= queue.multipleCancelMatches;
+  multipleIssueSelections &lt;= queue.multipleIssueSelections;
+  multipleMatchingWakeups &lt;= queue.multipleMatchingWakeups;
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidIssueQueue-class.html">ReadyValidIssueQueue<span class="signature">&lt;<wbr><span class="type-parameter">OperationType extends Logic</span>, <span class="type-parameter">OperandType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidIssueQueue.new constructor</li>
+</ol>
+
+    <h5>ReadyValidIssueQueue class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

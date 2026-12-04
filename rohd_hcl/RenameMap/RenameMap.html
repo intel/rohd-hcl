@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the RenameMap.new constructor from Class RenameMap from the rohd_hcl library, for the Dart programming language.">
+  <title>RenameMap.new constructor - RenameMap - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/RenameMap-class.html">RenameMap</a></li>
+    <li class="self-crumb">RenameMap.new constructor</li>
+  </ol>
+  <div class="self-name">RenameMap.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;RenameMap-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">RenameMap</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">RenameMap</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-updates"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/RenameUpdate-class.html">RenameUpdate</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">updates</span>, </span></li>
+<li><span class="parameter" id="param-lookupLogicalTags"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">lookupLogicalTags</span>, </span></li>
+<li><span class="parameter" id="param-recoveryActive"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">recoveryActive</span>, </span></li>
+<li><span class="parameter" id="param-recovery"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/RecoveryEvent-class.html">RecoveryEvent</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">recovery</span>, </span></li>
+<li><span class="parameter" id="param-logicalCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">logicalCount</span>, </span></li>
+<li><span class="parameter" id="param-parallelRestore"><span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/TypedLogicArray-class.html">TypedLogicArray</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span>&gt;</span></span>&gt;</span>?</span> <span class="parameter-name">parallelRestore</span>, </span></li>
+<li><span class="parameter" id="param-initialMappings"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span>?</span> <span class="parameter-name">initialMappings</span>, </span></li>
+<li><span class="parameter" id="param-lookupUpdateCounts"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span>?</span> <span class="parameter-name">lookupUpdateCounts</span>, </span></li>
+<li><span class="parameter" id="param-proposedUpdateEnables"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span>?</span> <span class="parameter-name">proposedUpdateEnables</span>, </span></li>
+<li><span class="parameter" id="param-storageImplementation"><span class="type-annotation"><a href="../../rohd_hcl/RegisterFileFunctor-class.html">RegisterFileFunctor</a>?</span> <span class="parameter-name">storageImplementation</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;rename_map&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a multi-lane recoverable rename map.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">RenameMap({
+  required Logic clk,
+  required Logic reset,
+  required List&lt;ReadyValidInterface&lt;RenameUpdate&gt;&gt; updates,
+  required List&lt;Logic&gt; lookupLogicalTags,
+  required Logic recoveryActive,
+  required ReadyValidInterface&lt;RecoveryEvent&lt;Logic&gt;&gt; recovery,
+  required this.logicalCount,
+  ReadyValidInterface&lt;TypedLogicArray&lt;Logic, LogicValue&gt;&gt;? parallelRestore,
+  List&lt;int&gt;? initialMappings,
+  List&lt;int&gt;? lookupUpdateCounts,
+  List&lt;Logic&gt;? proposedUpdateEnables,
+  RegisterFileFunctor? storageImplementation,
+  super.name = &#39;rename_map&#39;,
+})  : logicalTagWidth = updates.isEmpty
+          ? recovery.data.indexWidth
+          : updates.first.data.logicalTagWidth,
+      physicalTagWidth = updates.isEmpty
+          ? recovery.data.data.width
+          : updates.first.data.physicalTagWidth,
+      lookupUpdateCounts = lookupUpdateCounts ??
+          List&lt;int&gt;.filled(lookupLogicalTags.length, updates.length),
+      super(
+        definitionName: _renameMapDefinitionName(
+            logicalCount,
+            updates.length,
+            lookupLogicalTags.length,
+            updates.isEmpty
+                ? recovery.data.data.width
+                : updates.first.data.physicalTagWidth,
+            lookupUpdateCounts ??
+                List&lt;int&gt;.filled(lookupLogicalTags.length, updates.length),
+            proposedUpdateEnables != null,
+            parallelRestore != null,
+            storageImplementation),
+      ) {
+  if (logicalCount &lt; 1) {
+    throw ArgumentError.value(
+        logicalCount, &#39;logicalCount&#39;, &#39;Must be positive.&#39;);
+  }
+  if (updates.isEmpty || lookupLogicalTags.isEmpty) {
+    throw ArgumentError(
+        &#39;At least one update lane and one lookup port are required.&#39;);
+  }
+  if (this.lookupUpdateCounts.length != lookupLogicalTags.length ||
+      this
+          .lookupUpdateCounts
+          .any((count) =&gt; count &lt; 0 || count &gt; updates.length)) {
+    throw ArgumentError(
+        &#39;Each lookup update count must select an update-lane prefix.&#39;);
+  }
+  if (proposedUpdateEnables != null &amp;&amp;
+      (proposedUpdateEnables.length != updates.length ||
+          proposedUpdateEnables.any((enable) =&gt; enable.width != 1))) {
+    throw ArgumentError(
+        &#39;A one-bit proposed-update enable is required for every lane.&#39;);
+  }
+  final minimumLogicalWidth = max(1, logicalCount.log2Ceil);
+  if (logicalTagWidth &lt; minimumLogicalWidth ||
+      updates.any((update) =&gt;
+          update.data.logicalTagWidth != logicalTagWidth ||
+          update.data.physicalTagWidth != physicalTagWidth) ||
+      lookupLogicalTags.any((lookup) =&gt; lookup.width != logicalTagWidth) ||
+      recovery.data.indexWidth != logicalTagWidth ||
+      recovery.data.data.width != physicalTagWidth ||
+      (parallelRestore != null &amp;&amp;
+          (parallelRestore.data.dimensions.length != 1 ||
+              parallelRestore.data.dimensions.single != logicalCount ||
+              parallelRestore.data.elementWidth != physicalTagWidth))) {
+    throw ArgumentError(&#39;Rename and recovery widths must match and represent &#39;
+        &#39;every logical identity.&#39;);
+  }
+  if (initialMappings != null &amp;&amp;
+      (initialMappings.length != logicalCount ||
+          initialMappings.any((mapping) =&gt;
+              mapping &lt; 0 || mapping &gt;= (1 &lt;&lt; physicalTagWidth)))) {
+    throw ArgumentError.value(initialMappings, &#39;initialMappings&#39;,
+        &#39;Must contain one representable physical tag per logical identity.&#39;);
+  }
+  if (initialMappings == null &amp;&amp; logicalCount &gt; (1 &lt;&lt; physicalTagWidth)) {
+    throw ArgumentError(
+        &#39;The physical tag width cannot represent the default identity map.&#39;);
+  }
+  for (final update in updates) {
+    update.requireProviderComposableWith(ReadyValidContract.readyAndValid,
+        consumerName: name);
+  }
+  recovery.requireProviderComposableWith(ReadyValidContract.readyAndValid,
+      consumerName: name);
+  parallelRestore?.requireProviderComposableWith(
+      ReadyValidContract.readyAndValid,
+      consumerName: name);
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localRecoveryActive = addInput(&#39;recoveryActive&#39;, recoveryActive);
+  final localLookups = [
+    for (var port = 0; port &lt; lookupLogicalTags.length; port++)
+      addInput(&#39;lookupLogicalTag$port&#39;, lookupLogicalTags[port],
+          width: logicalTagWidth)
+  ];
+  this.updates = [
+    for (var lane = 0; lane &lt; updates.length; lane++)
+      addPairInterface(updates[lane], PairRole.consumer,
+          uniquify: (original) =&gt; &#39;update_${lane}_$original&#39;)
+  ];
+  this.recovery = addPairInterface(recovery, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;recovery_$original&#39;);
+  this.parallelRestore = parallelRestore == null
+      ? null
+      : addPairInterface(parallelRestore, PairRole.consumer,
+          uniquify: (original) =&gt; &#39;parallel_restore_$original&#39;);
+  final localProposedUpdateEnables = proposedUpdateEnables == null
+      ? null
+      : [
+          for (var lane = 0; lane &lt; proposedUpdateEnables.length; lane++)
+            addInput(&#39;proposedUpdateEnable$lane&#39;, proposedUpdateEnables[lane])
+        ];
+  mappings = [
+    for (var logical = 0; logical &lt; logicalCount; logical++)
+      addOutput(&#39;mapping$logical&#39;, width: physicalTagWidth)
+  ];
+  mappingsAfterUpdatePrefixes = [
+    for (var prefix = 0; prefix &lt;= updates.length; prefix++)
+      [
+        for (var logical = 0; logical &lt; logicalCount; logical++)
+          addOutput(&#39;mappingAfterUpdatePrefix${prefix}_$logical&#39;,
+              width: physicalTagWidth)
+      ]
+  ];
+  mappingsAfterUpdates = mappingsAfterUpdatePrefixes.last;
+  lookupPhysicalTags = [
+    for (var port = 0; port &lt; localLookups.length; port++)
+      addOutput(&#39;lookupPhysicalTag$port&#39;, width: physicalTagWidth)
+  ];
+  stalePhysicalTags = [
+    for (var lane = 0; lane &lt; updates.length; lane++)
+      addOutput(&#39;stalePhysicalTag$lane&#39;, width: physicalTagWidth)
+  ];
+  addOutput(&#39;invalidUpdates&#39;, width: updates.length);
+  addOutput(&#39;invalidLookups&#39;, width: localLookups.length);
+  addOutput(&#39;invalidRecovery&#39;);
+  addOutput(&#39;conflictingRecovery&#39;);
+
+  final capacityFillsLogicalSpace = logicalCount == (1 &lt;&lt; logicalTagWidth);
+  Logic inRange(Logic logicalTag, String operation) =&gt;
+      capacityFillsLogicalSpace
+          ? Const(1)
+          : logicalTag
+              .lt(Const(logicalCount, width: logicalTagWidth))
+              .named(&#39;${name}_${operation}_in_range&#39;);
+  final updateInRange = [
+    for (var lane = 0; lane &lt; this.updates.length; lane++)
+      inRange(this.updates[lane].data.logicalTag, &#39;update_$lane&#39;)
+  ];
+  final lookupInRange = [
+    for (var port = 0; port &lt; localLookups.length; port++)
+      inRange(localLookups[port], &#39;lookup_$port&#39;)
+  ];
+  final recoveryInRange = inRange(this.recovery.data.index, &#39;recovery&#39;);
+  for (final update in this.updates) {
+    update.ready &lt;= ~localRecoveryActive;
+  }
+  final parallelRestoreValid =
+      this.parallelRestore?.valid ?? Const(0, width: 1);
+  if (this.parallelRestore != null) {
+    this.parallelRestore!.ready &lt;= localRecoveryActive;
+  }
+  this.recovery.ready &lt;= localRecoveryActive &amp; ~parallelRestoreValid;
+  final acceptedUpdates = [
+    for (var lane = 0; lane &lt; this.updates.length; lane++)
+      (this.updates[lane].accepted &amp; updateInRange[lane])
+          .named(&#39;${name}_update_${lane}_accepted&#39;)
+  ];
+  final visibleUpdates = [
+    for (final update in localProposedUpdateEnables ?? acceptedUpdates)
+      (update &amp; ~localRecoveryActive).named(&#39;${name}_visible_update&#39;)
+  ];
+  final acceptedRecovery = (this.recovery.accepted &amp;
+          this.recovery.data.writeEnable &amp;
+          recoveryInRange)
+      .named(&#39;${name}_recovery_accepted&#39;);
+  final acceptedParallelRestore =
+      (this.parallelRestore?.accepted ?? Const(0, width: 1))
+          .named(&#39;${name}_parallel_restore_accepted&#39;);
+  final parallelMappings = this.parallelRestore?.data.arrayElements;
+
+  for (var logical = 0; logical &lt; logicalCount; logical++) {
+    var updated = mappings[logical];
+    for (var prefix = 0; prefix &lt;= this.updates.length; prefix++) {
+      final recoveryMatches =
+          (acceptedRecovery &amp; this.recovery.data.index.eq(logical))
+              .named(&#39;${name}_recovery_matches_${logical}_at_$prefix&#39;);
+      mappingsAfterUpdatePrefixes[prefix][logical] &lt;=
+          mux(
+              acceptedParallelRestore,
+              parallelMappings?[logical] ?? mappings[logical],
+              mux(recoveryMatches, this.recovery.data.data, updated));
+      if (prefix &lt; this.updates.length) {
+        final laneMatches = (visibleUpdates[prefix] &amp;
+                this.updates[prefix].data.logicalTag.eq(logical))
+            .named(&#39;${name}_update_${prefix}_matches_mapping_$logical&#39;);
+        updated = mux(
+          laneMatches,
+          this.updates[prefix].data.physicalTag,
+          updated,
+        ).named(&#39;${name}_mapping_${logical}_after_update_$prefix&#39;);
+      }
+    }
+  }
+
+  Logic selectMapping(
+      List&lt;Logic&gt; candidateMappings, Logic logicalTag, String operation) {
+    var selected = candidateMappings.last;
+    for (var logical = logicalCount - 2; logical &gt;= 0; logical--) {
+      selected =
+          mux(logicalTag.eq(logical), candidateMappings[logical], selected)
+              .named(&#39;${name}_${operation}_mapping_$logical&#39;);
+    }
+    return selected;
+  }
+
+  for (var lane = 0; lane &lt; this.updates.length; lane++) {
+    var stale = selectMapping(
+        mappings, this.updates[lane].data.logicalTag, &#39;stale_$lane&#39;);
+    for (var earlier = 0; earlier &lt; lane; earlier++) {
+      final earlierMatches = (visibleUpdates[earlier] &amp;
+              this
+                  .updates[earlier]
+                  .data
+                  .logicalTag
+                  .eq(this.updates[lane].data.logicalTag))
+          .named(&#39;${name}_${earlier}_bypasses_stale_$lane&#39;);
+      stale =
+          mux(earlierMatches, this.updates[earlier].data.physicalTag, stale)
+              .named(&#39;${name}_stale_${lane}_after_$earlier&#39;);
+    }
+    stalePhysicalTags[lane] &lt;= stale;
+  }
+  for (var port = 0; port &lt; localLookups.length; port++) {
+    var selected =
+        selectMapping(mappings, localLookups[port], &#39;lookup_$port&#39;);
+    for (var lane = 0; lane &lt; this.lookupUpdateCounts[port]; lane++) {
+      final updateMatches = (visibleUpdates[lane] &amp;
+              this.updates[lane].data.logicalTag.eq(localLookups[port]))
+          .named(&#39;${name}_update_${lane}_bypasses_lookup_$port&#39;);
+      selected =
+          mux(updateMatches, this.updates[lane].data.physicalTag, selected)
+              .named(&#39;${name}_lookup_${port}_after_$lane&#39;);
+    }
+    final recoveryMatches =
+        (acceptedRecovery &amp; this.recovery.data.index.eq(localLookups[port]))
+            .named(&#39;${name}_recovery_bypasses_lookup_$port&#39;);
+    selected = mux(recoveryMatches, this.recovery.data.data, selected);
+    if (parallelMappings != null) {
+      final restored = selectMapping(
+          parallelMappings, localLookups[port], &#39;restored_lookup_$port&#39;);
+      selected = mux(acceptedParallelRestore, restored, selected);
+    }
+    lookupPhysicalTags[port] &lt;= selected;
+  }
+  invalidUpdates &lt;=
+      [
+        for (var lane = this.updates.length - 1; lane &gt;= 0; lane--)
+          this.updates[lane].accepted &amp; ~updateInRange[lane]
+      ].concat();
+  invalidLookups &lt;=
+      [
+        for (var port = localLookups.length - 1; port &gt;= 0; port--)
+          ~lookupInRange[port]
+      ].concat();
+  invalidRecovery &lt;=
+      this.recovery.accepted &amp;
+          this.recovery.data.writeEnable &amp;
+          ~recoveryInRange;
+  conflictingRecovery &lt;=
+      localRecoveryActive &amp; parallelRestoreValid &amp; this.recovery.valid;
+
+  final initial =
+      initialMappings ?? List.generate(logicalCount, (logical) =&gt; logical);
+  List&lt;Conditional&gt; updatesFor(List&lt;Logic&gt; target) =&gt; [
+        for (var logical = 0; logical &lt; logicalCount; logical++) ...[
+          for (var lane = 0; lane &lt; this.updates.length; lane++)
+            If(
+                acceptedUpdates[lane] &amp;
+                    this.updates[lane].data.logicalTag.eq(logical),
+                then: [
+                  target[logical] &lt; this.updates[lane].data.physicalTag,
+                ]),
+          If(acceptedRecovery &amp; this.recovery.data.index.eq(logical), then: [
+            target[logical] &lt; this.recovery.data.data,
+          ]),
+          If(acceptedParallelRestore, then: [
+            target[logical] &lt;
+                (parallelMappings?[logical] ?? mappings[logical]),
+          ]),
+        ],
+      ];
+  if (storageImplementation == null) {
+    Sequential(
+        localClk,
+        reset: localReset,
+        resetValues: {
+          for (var logical = 0; logical &lt; logicalCount; logical++)
+            mappings[logical]: initial[logical],
+        },
+        updatesFor(mappings));
+  } else {
+    final next = [
+      for (var logical = 0; logical &lt; logicalCount; logical++)
+        Logic(name: &#39;${name}_next_$logical&#39;, width: physicalTagWidth)
+    ];
+    Combinational([
+      for (var logical = 0; logical &lt; logicalCount; logical++)
+        next[logical] &lt; mappings[logical],
+      ...updatesFor(next),
+    ]);
+    connectRegisterFileBank(
+      clk: localClk,
+      reset: localReset,
+      current: mappings,
+      next: next,
+      resetValues: [
+        for (final value in initial) LogicValue.ofInt(value, physicalTagWidth)
+      ],
+      implementation: storageImplementation,
+      name: &#39;${name}_storage&#39;,
+    );
+  }
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/RenameMap-class.html">RenameMap</a></li>
+    <li class="self-crumb">RenameMap.new constructor</li>
+</ol>
+
+    <h5>RenameMap class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

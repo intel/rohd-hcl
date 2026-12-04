@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ScheduledTypedFramePacker.new constructor from Class ScheduledTypedFramePacker from the rohd_hcl library, for the Dart programming language.">
+  <title>ScheduledTypedFramePacker.new constructor - ScheduledTypedFramePacker - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/ScheduledTypedFramePacker-class.html">ScheduledTypedFramePacker<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ScheduledTypedFramePacker.new constructor</li>
+  </ol>
+  <div class="self-name">ScheduledTypedFramePacker.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;ScheduledTypedFramePacker-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ScheduledTypedFramePacker&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ScheduledTypedFramePacker&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-element"><span>required</span> <span class="type-annotation">LogicType</span> <span class="parameter-name">element</span>, </span></li>
+<li><span class="parameter" id="param-last"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">last</span>, </span></li>
+<li><span class="parameter" id="param-write"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">write</span>, </span></li>
+<li><span class="parameter" id="param-release"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">release</span>, </span></li>
+<li><span class="parameter" id="param-clear"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clear</span>, </span></li>
+<li><span class="parameter" id="param-lanes"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">lanes</span>, </span></li>
+<li><span class="parameter" id="param-countWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">countWidth</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;scheduled_typed_frame_packer&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates an explicitly scheduled typed frame packer.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ScheduledTypedFramePacker({
+  required Logic clk,
+  required Logic reset,
+  required LogicType element,
+  required Logic last,
+  required Logic write,
+  required Logic release,
+  required Logic clear,
+  required this.lanes,
+  required this.countWidth,
+  String name = &#39;scheduled_typed_frame_packer&#39;,
+}) : super(
+        definitionName: &#39;ScheduledTypedFramePacker_N$lanes&#39;
+            &#39;_W${element.width}_C${countWidth}_&#39;
+            &#39;${payloadShapeIdentity(element)}&#39;,
+        name: name,
+      ) {
+  if (lanes &lt; 1) {
+    throw ArgumentError.value(lanes, &#39;lanes&#39;, &#39;Must be positive.&#39;);
+  }
+  if (countWidth &lt; widthFor(lanes + 1)) {
+    throw ArgumentError.value(
+      countWidth,
+      &#39;countWidth&#39;,
+      &#39;Must represent every lane count through $lanes.&#39;,
+    );
+  }
+
+  clk = addInput(&#39;clk&#39;, clk);
+  reset = addInput(&#39;reset&#39;, reset);
+  this.element = addTypedInput(&#39;element&#39;, element);
+  this.last = addInput(&#39;last&#39;, last);
+  this.write = addInput(&#39;write&#39;, write);
+  this.release = addInput(&#39;releaseAction&#39;, release);
+  this.clear = addInput(&#39;clear&#39;, clear);
+  final packedPrototype =
+      CountedFrame&lt;TypedLogicArray&lt;LogicType, LogicValue&gt;&gt;(
+    TypedLogicArray&lt;LogicType, LogicValue&gt;(
+      [lanes],
+      this.element.cloneTyped,
+      name: &#39;${name}_lanes&#39;,
+    ),
+    countWidth: countWidth,
+    name: &#39;${name}_packed_frame&#39;,
+  );
+  packedFrame = addTypedPayloadOutput(this, &#39;packedFrame&#39;, packedPrototype);
+  addOutput(&#39;index&#39;, width: widthFor(lanes));
+  addOutput(&#39;outputOccupied&#39;);
+  addOutput(&#39;canWrite&#39;);
+
+  final localCanWrite = ~outputOccupied | this.release;
+  final effectiveWrite = (this.write &amp; localCanWrite &amp; ~this.clear).named(
+    &#39;${name}_effective_write&#39;,
+  );
+  final completesGroup =
+      (this.last | index.eq(lanes - 1)).named(&#39;${name}_completes_group&#39;);
+
+  canWrite &lt;= localCanWrite;
+
+  Sequential(clk, reset: reset, resetValues: {
+    index: 0,
+    outputOccupied: 0,
+    packedFrame.last: 0,
+    packedFrame.validElements: 0,
+    for (final lane in packedFrame.data.arrayElements) lane: 0,
+  }, [
+    If(this.clear, then: [
+      index &lt; 0,
+      outputOccupied &lt; 0,
+      packedFrame.last &lt; 0,
+      packedFrame.validElements &lt; 0,
+      for (final lane in packedFrame.data.arrayElements) lane &lt; 0,
+    ], orElse: [
+      If(effectiveWrite, then: [
+        for (var lane = 0; lane &lt; lanes; lane++)
+          If(index.eq(lane), then: [
+            packedFrame.data.arrayElements[lane] &lt; this.element,
+          ]),
+        If(completesGroup, then: [
+          index &lt; 0,
+          outputOccupied &lt; 1,
+          packedFrame.last &lt; this.last,
+          packedFrame.validElements &lt;
+              index.zeroExtend(countWidth) + Const(1, width: countWidth),
+          If(this.last, then: [
+            for (var finalLane = 0; finalLane &lt; lanes - 1; finalLane++)
+              If(index.eq(finalLane), then: [
+                for (var lane = finalLane + 1; lane &lt; lanes; lane++)
+                  packedFrame.data.arrayElements[lane] &lt; 0,
+              ]),
+          ]),
+        ], orElse: [
+          index &lt; index + 1,
+        ]),
+      ]),
+      If(this.release &amp; ~(effectiveWrite &amp; completesGroup), then: [
+        outputOccupied &lt; 0,
+      ]),
+    ]),
+  ]);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/ScheduledTypedFramePacker-class.html">ScheduledTypedFramePacker<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ScheduledTypedFramePacker.new constructor</li>
+</ol>
+
+    <h5>ScheduledTypedFramePacker class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the PreciseStoreCommitBoundary.new constructor from Class PreciseStoreCommitBoundary from the rohd_hcl library, for the Dart programming language.">
+  <title>PreciseStoreCommitBoundary.new constructor - PreciseStoreCommitBoundary - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/PreciseStoreCommitBoundary-class.html">PreciseStoreCommitBoundary<span class="signature">&lt;<wbr><span class="type-parameter">MetadataType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">PreciseStoreCommitBoundary.new constructor</li>
+  </ol>
+  <div class="self-name">PreciseStoreCommitBoundary.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;PreciseStoreCommitBoundary-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">PreciseStoreCommitBoundary&lt;<wbr><span class="type-parameter">MetadataType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">PreciseStoreCommitBoundary&lt;<wbr><span class="type-parameter">MetadataType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-commit"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/PreciseCommitEvent-class.html">PreciseCommitEvent</a><span class="signature">&lt;<wbr><span class="type-parameter">MetadataType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">commit</span>, </span></li>
+<li><span class="parameter" id="param-storeCommit"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TagRelease-class.html">TagRelease</a></span>&gt;</span></span> <span class="parameter-name">storeCommit</span>, </span></li>
+<li><span class="parameter" id="param-isStore"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">isStore</span>(<ol class="parameter-list single-line"> <li><span class="parameter" id="param-normalized"><span class="type-annotation"><a href="../../rohd_hcl/PreciseCommitEvent-class.html">PreciseCommitEvent</a><span class="signature">&lt;<wbr><span class="type-parameter">MetadataType</span>&gt;</span></span> <span class="parameter-name">normalized</span></span></li>
+</ol>), </span></li>
+<li><span class="parameter" id="param-storePredicateName"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">storePredicateName</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;precise_store_commit_boundary&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a precise retirement to store-commit adapter.</p>
+<p><code>storePredicateName</code> identifies the hardware generated by <code>isStore</code>.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">PreciseStoreCommitBoundary({
+  required ReadyValidInterface&lt;PreciseCommitEvent&lt;MetadataType&gt;&gt; commit,
+  required ReadyValidInterface&lt;TagRelease&gt; storeCommit,
+  required Logic Function(PreciseCommitEvent&lt;MetadataType&gt; normalized)
+      isStore,
+  required String storePredicateName,
+  super.name = &#39;precise_store_commit_boundary&#39;,
+}) : super(
+        definitionName: &#39;PreciseStoreCommitBoundary_&#39;
+            &#39;M${commit.data.metadata.width}_S${commit.data.storeTagWidth}_&#39;
+            &#39;${readableSchemaName(storePredicateName)}_&#39;
+            &#39;${payloadShapesIdentity([commit.data, storeCommit.data])}&#39;,
+      ) {
+  if (storePredicateName.trim().isEmpty) {
+    throw ArgumentError.value(storePredicateName, &#39;storePredicateName&#39;,
+        &#39;A store predicate needs a nonempty name.&#39;);
+  }
+  if (storeCommit.data.tag.width != commit.data.storeTagWidth) {
+    throw ArgumentError(
+        &#39;Store-commit tag width must match the precise event store tag.&#39;);
+  }
+  this.commit = addPairInterface(commit, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;commit_$original&#39;);
+  this.storeCommit = addPairInterface(storeCommit, PairRole.provider,
+      uniquify: (original) =&gt; &#39;storeCommit_$original&#39;);
+  final invalidStoreCommitOutput = addOutput(&#39;invalidStoreCommit&#39;);
+
+  effectGate = PreciseCommitEffectGate&lt;MetadataType&gt;(
+    this.commit.data,
+    name: &#39;precise_store_commit_effect_gate&#39;,
+  );
+  final normalized = effectGate.normalized;
+  final storeOperation = isStore(normalized);
+  final commitRequired = normalized.storeCommit &amp; storeOperation;
+  this.commit.ready &lt;= mux(commitRequired, this.storeCommit.ready, Const(1));
+  this.storeCommit.valid &lt;= this.commit.valid &amp; commitRequired;
+  this.storeCommit.data.tag &lt;= normalized.storeTag;
+  invalidStoreCommitOutput &lt;=
+      this.commit.accepted &amp; normalized.storeCommit &amp; ~storeOperation;
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/PreciseStoreCommitBoundary-class.html">PreciseStoreCommitBoundary<span class="signature">&lt;<wbr><span class="type-parameter">MetadataType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">PreciseStoreCommitBoundary.new constructor</li>
+</ol>
+
+    <h5>PreciseStoreCommitBoundary class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

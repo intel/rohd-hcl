@@ -58,8 +58,8 @@
 <p>Upstream signals belong to the write clock domain and downstream signals
 belong to the read clock domain. The bridge's upstream ready response is
 capacity-derived in the write domain; its downstream offer is irrevocable
-in the read domain. Reset each domain independently and allow the pointer
-synchronizers to settle before expecting transferred data.</p>
+in the read domain. Reset both domains on their own clocks and allow the
+pointer synchronizers to settle before resuming traffic.</p>
 <p><code>LogicType</code> may be a scalar <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a> or a typed <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicStructure-class.html">LogicStructure</a>.</p>
 </section>
 
@@ -130,7 +130,7 @@ generated code.
 
 </dt>
 <dd>
-  Logical FIFO capacity. May be any positive value.
+  FIFO capacity, a power of two of at least two.
   <div class="features"><span class="feature">final</span></div>
 
 </dd>

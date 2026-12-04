@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the BankedIndexPool.new constructor from Class BankedIndexPool from the rohd_hcl library, for the Dart programming language.">
+  <title>BankedIndexPool.new constructor - BankedIndexPool - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/BankedIndexPool-class.html">BankedIndexPool</a></li>
+    <li class="self-crumb">BankedIndexPool.new constructor</li>
+  </ol>
+  <div class="self-name">BankedIndexPool.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;BankedIndexPool-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">BankedIndexPool</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">BankedIndexPool</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-quiesce"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">quiesce</span>, </span></li>
+<li><span class="parameter" id="param-allocate"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">allocate</span>, </span></li>
+<li><span class="parameter" id="param-release"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">release</span>, </span></li>
+<li><span class="parameter" id="param-releaseIndices"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">releaseIndices</span>, </span></li>
+<li><span class="parameter" id="param-restore"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">restore</span>, </span></li>
+<li><span class="parameter" id="param-restoreMask"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">restoreMask</span>, </span></li>
+<li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
+<li><span class="parameter" id="param-initiallyAvailableIndices"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span>?</span> <span class="parameter-name">initiallyAvailableIndices</span>, </span></li>
+<li><span class="parameter" id="param-bankingPolicy"><span class="type-annotation"><a href="../../rohd_hcl/MemoryBankingPolicy.html">MemoryBankingPolicy</a></span> <span class="parameter-name">bankingPolicy</span> = <span class="default-value">MemoryBankingPolicy.interleaved</span>, </span></li>
+<li><span class="parameter" id="param-allocationGenerator"><span class="type-annotation"><a href="../../rohd_hcl/IndexAllocationGenerator.html">IndexAllocationGenerator</a></span> <span class="parameter-name">allocationGenerator</span> = <span class="default-value">lowestFreeIndexAllocationGenerator</span>, </span></li>
+<li><span class="parameter" id="param-allocationPolicyName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">allocationPolicyName</span> = <span class="default-value">&#39;lowestFree&#39;</span>, </span></li>
+<li><span class="parameter" id="param-bankImplementation"><span class="type-annotation"><a href="../../rohd_hcl/RestorableMultiIndexAllocatorFunctor-class.html">RestorableMultiIndexAllocatorFunctor</a>?</span> <span class="parameter-name">bankImplementation</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;banked_index_pool&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a banked global index pool driven by explicit actions.</p>
+<p><code>allocate</code> has one bit per bank. <code>release</code> has one bit per release lane,
+each with an <a href="../../rohd_hcl/BankedIndexPool/indexWidth.html">indexWidth</a>-bit entry of <code>releaseIndices</code>. <code>restoreMask</code>
+has one bit per index.</p>
+<p>Each bank is a flat <code>ReadyValidMultiIndexPool</code> using
+<code>allocationGenerator</code>, unless <code>bankImplementation</code> supplies another
+allocator, which then owns its local allocation policy.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">BankedIndexPool(
+    {required Logic clk,
+    required Logic reset,
+    required Logic quiesce,
+    required List&lt;Logic&gt; allocate,
+    required List&lt;Logic&gt; release,
+    required List&lt;Logic&gt; releaseIndices,
+    required Logic restore,
+    required Logic restoreMask,
+    required this.capacity,
+    List&lt;int&gt;? initiallyAvailableIndices,
+    MemoryBankingPolicy bankingPolicy = MemoryBankingPolicy.interleaved,
+    IndexAllocationGenerator allocationGenerator =
+        lowestFreeIndexAllocationGenerator,
+    this.allocationPolicyName = &#39;lowestFree&#39;,
+    RestorableMultiIndexAllocatorFunctor? bankImplementation,
+    super.name = &#39;banked_index_pool&#39;})
+    : indexWidth = max(1, capacity.log2Ceil),
+      allocationLaneCount = allocate.length,
+      releaseLaneCount = release.length,
+      layout = BankedMemoryLayout(
+          entryCount: capacity,
+          bankCount: allocate.length,
+          policy: bankingPolicy),
+      super(
+          definitionName: _bankedIndexPoolCoreDefinitionName(
+              capacity,
+              allocate.length,
+              release.length,
+              initiallyAvailableIndices,
+              bankingPolicy,
+              allocationPolicyName,
+              bankImplementation?.identity ?? &#39;flatBitmap&#39;)) {
+  if (allocationLaneCount &lt; 1 || releaseLaneCount &lt; 1) {
+    throw ArgumentError(
+        &#39;Allocation and release lane counts must be positive.&#39;);
+  }
+  if (releaseIndices.length != releaseLaneCount ||
+      releaseIndices.any((index) =&gt; index.width != indexWidth) ||
+      restoreMask.width != capacity) {
+    throw ArgumentError(
+        &#39;Each release lane requires an index that represents every index, &#39;
+        &#39;and the restore mask must contain one bit per index.&#39;);
+  }
+  if (bankImplementation != null &amp;&amp;
+      (!identical(allocationGenerator, lowestFreeIndexAllocationGenerator) ||
+          allocationPolicyName != &#39;lowestFree&#39;)) {
+    throw ArgumentError(
+        &#39;A late-bound bank implementation owns its local allocation policy.&#39;);
+  }
+  final initialAvailability = initiallyAvailableIndices ??
+      List&lt;int&gt;.generate(capacity, (index) =&gt; index);
+  if (initialAvailability.toSet().length != initialAvailability.length ||
+      initialAvailability.any((index) =&gt; index &lt; 0 || index &gt;= capacity)) {
+    throw ArgumentError.value(
+        initiallyAvailableIndices,
+        &#39;initiallyAvailableIndices&#39;,
+        &#39;Must contain unique indices in the configured capacity.&#39;);
+  }
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localQuiesce = addInput(&#39;quiesce&#39;, quiesce);
+  final localAllocate = [
+    for (var bank = 0; bank &lt; allocationLaneCount; bank++)
+      addInput(&#39;allocate$bank&#39;, allocate[bank]),
+  ];
+  final localRelease = [
+    for (var lane = 0; lane &lt; releaseLaneCount; lane++)
+      addInput(&#39;release$lane&#39;, release[lane]),
+  ];
+  final localReleaseIndices = [
+    for (var lane = 0; lane &lt; releaseLaneCount; lane++)
+      addInput(&#39;releaseIndex$lane&#39;, releaseIndices[lane], width: indexWidth),
+  ];
+  final localRestore = addInput(&#39;restore&#39;, restore);
+  final localRestoreMask =
+      addInput(&#39;restoreMask&#39;, restoreMask, width: capacity);
+
+  allocationValid = [
+    for (var bank = 0; bank &lt; allocationLaneCount; bank++)
+      addOutput(&#39;allocationValid$bank&#39;),
+  ];
+  allocationIndices = [
+    for (var bank = 0; bank &lt; allocationLaneCount; bank++)
+      addOutput(&#39;allocationIndex$bank&#39;, width: indexWidth),
+  ];
+  canRelease = [
+    for (var lane = 0; lane &lt; releaseLaneCount; lane++)
+      addOutput(&#39;canRelease$lane&#39;),
+  ];
+  addOutput(&#39;canRestore&#39;);
+
+  &#47;&#47; The bank allocators have a ready&#47;valid contract, so each is driven
+  &#47;&#47; through internal interfaces that never reach this core&#39;s boundary.
+  final bankAllocations = &lt;ReadyAndValidInterface&lt;Logic&gt;&gt;[];
+  final bankReleases = &lt;List&lt;ReadyAndValidInterface&lt;TagRelease&gt;&gt;&gt;[];
+  final bankRestores = &lt;ReadyAndValidInterface&lt;Logic&gt;&gt;[];
+  banks = [];
+  for (var bank = 0; bank &lt; allocationLaneCount; bank++) {
+    final depth = layout.bankEntryCount(bank);
+    final localWidth = max(1, depth.log2Ceil);
+    final allocation = ReadyAndValidInterface(
+        Logic(name: &#39;${name}_bank_${bank}_allocation&#39;, width: localWidth));
+    final releasesForBank = [
+      for (var lane = 0; lane &lt; releaseLaneCount; lane++)
+        ReadyAndValidInterface(TagRelease(
+            tagWidth: localWidth, name: &#39;${name}_bank_${bank}_release_$lane&#39;))
+    ];
+    final bankRestore = ReadyAndValidInterface(
+        Logic(name: &#39;${name}_bank_${bank}_restore&#39;, width: depth));
+    final availableRows = [
+      for (final index in initialAvailability)
+        if (layout.coordinateOf(index).bank == bank)
+          layout.coordinateOf(index).row
+    ];
+    final child = bankImplementation == null
+        ? ReadyValidMultiIndexPool(
+            clk: localClk,
+            reset: localReset,
+            quiesce: localQuiesce,
+            allocations: [allocation],
+            releases: releasesForBank,
+            restore: bankRestore,
+            capacity: depth,
+            initiallyAvailableIndices: availableRows,
+            allocationGenerator: allocationGenerator,
+            allocationPolicyName: allocationPolicyName,
+            name: &#39;${name}_bank_$bank&#39;)
+        : bankImplementation(
+            clk: localClk,
+            reset: localReset,
+            quiesce: localQuiesce,
+            allocations: [allocation],
+            releases: releasesForBank,
+            restore: bankRestore,
+            capacity: depth,
+            initiallyAvailableIndices: availableRows,
+            name: &#39;${name}_bank_$bank&#39;);
+    bankAllocations.add(allocation);
+    bankReleases.add(releasesForBank);
+    bankRestores.add(bankRestore);
+    banks.add(child);
+  }
+
+  &#47;&#47; A bank takes its offer only while it is valid, so the action needs no
+  &#47;&#47; further gating here.
+  for (var bank = 0; bank &lt; allocationLaneCount; bank++) {
+    final localAllocation = bankAllocations[bank];
+    Logic globalIndex = Const(0, width: indexWidth);
+    for (var row = layout.bankEntryCount(bank) - 1; row &gt;= 0; row--) {
+      globalIndex = mux(
+          localAllocation.data.eq(row),
+          Const(layout.flatIndex(bank: bank, row: row), width: indexWidth),
+          globalIndex);
+    }
+    allocationValid[bank] &lt;= localAllocation.valid;
+    allocationIndices[bank] &lt;= globalIndex;
+    localAllocation.ready &lt;= localAllocate[bank];
+  }
+
+  final capacityFillsTagSpace = capacity == (1 &lt;&lt; indexWidth);
+  final releaseInRange = [
+    for (var lane = 0; lane &lt; releaseLaneCount; lane++)
+      if (capacityFillsTagSpace)
+        Const(1)
+      else
+        localReleaseIndices[lane]
+            .lt(Const(capacity, width: indexWidth))
+            .named(&#39;${name}_release_${lane}_in_range&#39;)
+  ];
+  for (var lane = 0; lane &lt; releaseLaneCount; lane++) {
+    var selectedReady = ~releaseInRange[lane];
+    for (var bank = 0; bank &lt; allocationLaneCount; bank++) {
+      final bankRelease = bankReleases[bank][lane];
+      Logic bankMatch = Const(0);
+      Logic localRow = Const(0, width: bankRelease.data.tag.width);
+      for (final index in layout.indicesInBank(bank)) {
+        final coordinate = layout.coordinateOf(index);
+        final matches = localReleaseIndices[lane].eq(index);
+        bankMatch = bankMatch | matches;
+        localRow = mux(
+            matches, Const(coordinate.row, width: localRow.width), localRow);
+      }
+      bankRelease.valid &lt;= localRelease[lane] &amp; bankMatch;
+      bankRelease.data.tag &lt;= localRow;
+      selectedReady = selectedReady | (bankMatch &amp; bankRelease.ready);
+    }
+    canRelease[lane] &lt;= selectedReady;
+  }
+
+  final allRestoreReady = bankRestores
+      .map((bankRestore) =&gt; bankRestore.ready)
+      .reduce((left, right) =&gt; left &amp; right);
+  canRestore &lt;= allRestoreReady;
+  for (var bank = 0; bank &lt; allocationLaneCount; bank++) {
+    bankRestores[bank].valid &lt;= localRestore &amp; allRestoreReady;
+    bankRestores[bank].data &lt;=
+        [
+          for (var row = layout.bankEntryCount(bank) - 1; row &gt;= 0; row--)
+            localRestoreMask[layout.flatIndex(bank: bank, row: row)]
+        ].concat();
+  }
+
+  addOutput(&#39;allocatedMask&#39;, width: capacity);
+  final countWidth = max(1, (capacity + 1).log2Ceil);
+  addOutput(&#39;allocatedCount&#39;, width: countWidth);
+  addOutput(&#39;availableCount&#39;, width: countWidth);
+  addOutput(&#39;exhausted&#39;);
+  addOutput(&#39;quiesced&#39;);
+  addOutput(&#39;retainedAllocationLanes&#39;, width: allocationLaneCount);
+  addOutput(&#39;invalidReleases&#39;, width: releaseLaneCount);
+  addOutput(&#39;doubleReleases&#39;, width: releaseLaneCount);
+  addOutput(&#39;invalidAllocationSelections&#39;, width: allocationLaneCount);
+  addOutput(&#39;bankExhausted&#39;, width: allocationLaneCount);
+  bankAvailableCounts = [
+    for (var bank = 0; bank &lt; allocationLaneCount; bank++)
+      addOutput(&#39;bankAvailableCount$bank&#39;,
+          width: banks[bank].availableCount.width)
+  ];
+  allocatedMasksAfterAllocationPrefixes = [
+    for (var prefix = 0; prefix &lt;= allocationLaneCount; prefix++)
+      addOutput(&#39;allocatedMaskAfterAllocationPrefix$prefix&#39;, width: capacity)
+  ];
+
+  final currentAllocated = [
+    for (var index = 0; index &lt; capacity; index++)
+      banks[layout.coordinateOf(index).bank]
+          .allocatedMask[layout.coordinateOf(index).row]
+  ].rconcat();
+  allocatedMask &lt;= currentAllocated;
+  for (var prefix = 0; prefix &lt;= allocationLaneCount; prefix++) {
+    allocatedMasksAfterAllocationPrefixes[prefix] &lt;=
+        [
+          for (var index = capacity - 1; index &gt;= 0; index--)
+            banks[layout.coordinateOf(index).bank]
+                        .allocatedMasksAfterAllocationPrefixes[
+                    layout.coordinateOf(index).bank &lt; prefix ? 1 : 0]
+                [layout.coordinateOf(index).row]
+        ].concat();
+  }
+  final allocatedSum = banks
+      .map((bank) =&gt; bank.allocatedCount.zeroExtend(countWidth))
+      .reduce((left, right) =&gt; left + right);
+  final availableSum = banks
+      .map((bank) =&gt; bank.availableCount.zeroExtend(countWidth))
+      .reduce((left, right) =&gt; left + right);
+  allocatedCount &lt;= allocatedSum;
+  availableCount &lt;= availableSum;
+  exhausted &lt;= availableSum.eq(0);
+  quiesced &lt;=
+      banks
+          .map((bank) =&gt; bank.quiesced)
+          .reduce((left, right) =&gt; left &amp; right);
+  retainedAllocationLanes &lt;=
+      [for (final bank in banks) bank.retainedAllocationLanes[0]].rconcat();
+  invalidReleases &lt;=
+      [
+        for (var lane = releaseLaneCount - 1; lane &gt;= 0; lane--)
+          (canRelease[lane] &amp; localRelease[lane])
+                  .named(&#39;${name}_release_${lane}_taken&#39;) &amp;
+              ~releaseInRange[lane]
+      ].concat();
+  doubleReleases &lt;=
+      [
+        for (var lane = releaseLaneCount - 1; lane &gt;= 0; lane--)
+          banks
+              .map((bank) =&gt; bank.doubleReleases[lane])
+              .reduce((left, right) =&gt; left | right)
+      ].concat();
+  invalidAllocationSelections &lt;=
+      [for (final bank in banks) bank.invalidAllocationSelections[0]]
+          .rconcat();
+  bankExhausted &lt;= [for (final bank in banks) bank.exhausted].rconcat();
+  for (var bank = 0; bank &lt; allocationLaneCount; bank++) {
+    bankAvailableCounts[bank] &lt;= banks[bank].availableCount;
+  }
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/BankedIndexPool-class.html">BankedIndexPool</a></li>
+    <li class="self-crumb">BankedIndexPool.new constructor</li>
+</ol>
+
+    <h5>BankedIndexPool class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

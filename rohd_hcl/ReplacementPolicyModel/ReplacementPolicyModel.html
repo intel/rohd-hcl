@@ -63,7 +63,7 @@
 <li><span class="parameter" id="param-entryCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">entryCount</span>, </span></li>
 <li><span class="parameter" id="param-kind"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReplacementPolicyModelKind.html">ReplacementPolicyModelKind</a></span> <span class="parameter-name">kind</span>, </span></li>
 <li><span class="parameter" id="param-commits"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReplacementCommitInterface-class.html">ReplacementCommitInterface</a></span>&gt;</span></span> <span class="parameter-name">commits</span> = <span class="default-value">const []</span>, </span></li>
-<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;replacement_policy_model&#39;</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;behavioral_replacement&#39;</span>, </span></li>
 </ol>})
     </section>
     
@@ -85,7 +85,7 @@
   required super.entryCount,
   required this.kind,
   super.commits,
-  super.name = &#39;replacement_policy_model&#39;,
+  super.name = &#39;behavioral_replacement&#39;,
 }) : super(
           definitionName: &#39;BehavioralReplacement_${kind.name}_E${entryCount}_&#39;
               &#39;H${accesses.length}_A${allocations.length}_&#39;

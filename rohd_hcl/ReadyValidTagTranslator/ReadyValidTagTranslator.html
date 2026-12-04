@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ReadyValidTagTranslator.new constructor from Class ReadyValidTagTranslator from the rohd_hcl library, for the Dart programming language.">
+  <title>ReadyValidTagTranslator.new constructor - ReadyValidTagTranslator - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidTagTranslator-class.html">ReadyValidTagTranslator<span class="signature">&lt;<wbr><span class="type-parameter">RequestType extends Logic</span>, <span class="type-parameter">ResponseType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidTagTranslator.new constructor</li>
+  </ol>
+  <div class="self-name">ReadyValidTagTranslator.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;ReadyValidTagTranslator-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ReadyValidTagTranslator&lt;<wbr><span class="type-parameter">RequestType extends Logic</span>, <span class="type-parameter">ResponseType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ReadyValidTagTranslator&lt;<wbr><span class="type-parameter">RequestType extends Logic</span>, <span class="type-parameter">ResponseType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-upstreamRequests"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Tagged-class.html">Tagged</a><span class="signature">&lt;<wbr><span class="type-parameter">RequestType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstreamRequests</span>, </span></li>
+<li><span class="parameter" id="param-downstreamRequests"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Tagged-class.html">Tagged</a><span class="signature">&lt;<wbr><span class="type-parameter">RequestType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstreamRequests</span>, </span></li>
+<li><span class="parameter" id="param-downstreamResponses"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Tagged-class.html">Tagged</a><span class="signature">&lt;<wbr><span class="type-parameter">ResponseType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstreamResponses</span>, </span></li>
+<li><span class="parameter" id="param-upstreamResponses"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Tagged-class.html">Tagged</a><span class="signature">&lt;<wbr><span class="type-parameter">ResponseType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstreamResponses</span>, </span></li>
+<li><span class="parameter" id="param-maxInFlight"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maxInFlight</span>, </span></li>
+<li><span class="parameter" id="param-cancellation"><span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TagCancel-class.html">TagCancel</a></span>&gt;</span>?</span> <span class="parameter-name">cancellation</span>, </span></li>
+<li><span class="parameter" id="param-requestDomain"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">requestDomain</span>, </span></li>
+<li><span class="parameter" id="param-compactTagDomains"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span>?</span> <span class="parameter-name">compactTagDomains</span>, </span></li>
+<li><span class="parameter" id="param-timeoutCycles"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">timeoutCycles</span>, </span></li>
+<li><span class="parameter" id="param-responseCompletion"><span class="type-annotation"><a href="../../rohd_hcl/TransactionCompletionPredicate.html">TransactionCompletionPredicate</a><span class="signature">&lt;<wbr><span class="type-parameter">ResponseType</span>&gt;</span></span> <span class="parameter-name">responseCompletion</span> = <span class="default-value">completesTransactionOnEveryBeat</span>, </span></li>
+<li><span class="parameter" id="param-responseCompletionName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">responseCompletionName</span> = <span class="default-value">&#39;everyBeat&#39;</span>, </span></li>
+<li><span class="parameter" id="param-allocationGenerator"><span class="type-annotation"><a href="../../rohd_hcl/IndexAllocationGenerator.html">IndexAllocationGenerator</a></span> <span class="parameter-name">allocationGenerator</span> = <span class="default-value">lowestFreeIndexAllocationGenerator</span>, </span></li>
+<li><span class="parameter" id="param-allocationPolicyName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">allocationPolicyName</span> = <span class="default-value">&#39;lowestFree&#39;</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_tag_translator&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a bounded tag translator.</p>
+<p>Give each custom <code>responseCompletion</code> policy a distinct, stable
+SystemVerilog-safe <code>responseCompletionName</code> for its generated definition.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ReadyValidTagTranslator(
+    {required Logic clk,
+    required Logic reset,
+    required ReadyValidInterface&lt;Tagged&lt;RequestType&gt;&gt; upstreamRequests,
+    required ReadyValidInterface&lt;Tagged&lt;RequestType&gt;&gt; downstreamRequests,
+    required ReadyValidInterface&lt;Tagged&lt;ResponseType&gt;&gt; downstreamResponses,
+    required ReadyValidInterface&lt;Tagged&lt;ResponseType&gt;&gt; upstreamResponses,
+    required this.maxInFlight,
+    ReadyValidInterface&lt;TagCancel&gt;? cancellation,
+    Logic? requestDomain,
+    List&lt;int&gt;? compactTagDomains,
+    int? timeoutCycles,
+    TransactionCompletionPredicate&lt;ResponseType&gt; responseCompletion =
+        completesTransactionOnEveryBeat,
+    String responseCompletionName = &#39;everyBeat&#39;,
+    IndexAllocationGenerator allocationGenerator =
+        lowestFreeIndexAllocationGenerator,
+    this.allocationPolicyName = &#39;lowestFree&#39;,
+    String name = &#39;ready_valid_tag_translator&#39;})
+    : compactTagWidth = max(1, maxInFlight.log2Ceil),
+      super(
+          definitionName: &#39;ReadyValidTagTranslator_N${maxInFlight}_&#39;
+              &#39;${upstreamRequests.data.tag.width}_&#39;
+              &#39;${downstreamRequests.data.tag.width}_&#39;
+              &#39;P${allocationPolicyName}_C${responseCompletionName}_&#39;
+              &#39;Timeout${timeoutCycles ?? 0}_&#39;
+              &#39;Domains${compactTagDomains?.join(&#39;x&#39;) ?? &#39;none&#39;}_&#39;
+              &#39;${_cancellationIdentity(cancellation)}_&#39;
+              &#39;${payloadShapesIdentity([
+                upstreamRequests.data,
+                downstreamRequests.data,
+                downstreamResponses.data,
+                upstreamResponses.data
+              ])}&#39;,
+          name: name) {
+  if (maxInFlight &lt; 1) {
+    throw ArgumentError.value(
+        maxInFlight, &#39;maxInFlight&#39;, &#39;Must be positive.&#39;);
+  }
+  if (!RegExp(r&#39;^[A-Za-z][A-Za-z0-9_]*$&#39;).hasMatch(allocationPolicyName)) {
+    throw ArgumentError.value(allocationPolicyName, &#39;allocationPolicyName&#39;,
+        &#39;Must be a valid SystemVerilog identifier fragment.&#39;);
+  }
+  if (!identical(allocationGenerator, lowestFreeIndexAllocationGenerator) &amp;&amp;
+      allocationPolicyName == &#39;lowestFree&#39;) {
+    throw ArgumentError.value(allocationPolicyName, &#39;allocationPolicyName&#39;,
+        &#39;A custom allocation generator requires a distinct policy name.&#39;);
+  }
+  if (!RegExp(r&#39;^[A-Za-z][A-Za-z0-9_]*$&#39;).hasMatch(responseCompletionName)) {
+    throw ArgumentError.value(
+        responseCompletionName,
+        &#39;responseCompletionName&#39;,
+        &#39;Must be a valid SystemVerilog identifier fragment.&#39;);
+  }
+  if (!identical(responseCompletion, completesTransactionOnEveryBeat) &amp;&amp;
+      responseCompletionName == &#39;everyBeat&#39;) {
+    throw ArgumentError.value(
+        responseCompletionName,
+        &#39;responseCompletionName&#39;,
+        &#39;A custom completion predicate requires a distinct policy name.&#39;);
+  }
+  if (downstreamRequests.data.tag.width != compactTagWidth ||
+      downstreamResponses.data.tag.width != compactTagWidth ||
+      upstreamResponses.data.tag.width != upstreamRequests.data.tag.width) {
+    throw ArgumentError(
+        &#39;Compact tags must have width $compactTagWidth and upstream &#39;
+        &#39;request and response tag widths must match.&#39;);
+  }
+  if (!rohdPayloadsCompatible(
+          [upstreamRequests.data.data, downstreamRequests.data.data],
+          ignoreConstantNames: true) ||
+      !rohdPayloadsCompatible(
+          [downstreamResponses.data.data, upstreamResponses.data.data],
+          ignoreConstantNames: true)) {
+    throw ArgumentError(&#39;Request and response payloads must be compatible.&#39;);
+  }
+  if ((requestDomain == null) != (compactTagDomains == null)) {
+    throw ArgumentError(
+        &#39;requestDomain and compactTagDomains must be provided together.&#39;);
+  }
+  if (compactTagDomains != null &amp;&amp;
+      (compactTagDomains.length != maxInFlight ||
+          compactTagDomains.any((domain) =&gt; domain &lt; 0))) {
+    throw ArgumentError.value(compactTagDomains, &#39;compactTagDomains&#39;,
+        &#39;Must provide one non-negative domain for every compact tag.&#39;);
+  }
+  if (timeoutCycles != null &amp;&amp; timeoutCycles &lt; 1) {
+    throw ArgumentError.value(
+        timeoutCycles, &#39;timeoutCycles&#39;, &#39;Must be at least one.&#39;);
+  }
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  if (cancellation != null &amp;&amp;
+      cancellation.data.tag.width != upstreamRequests.data.tag.width) {
+    throw ArgumentError.value(cancellation, &#39;cancellation&#39;,
+        &#39;Must have the same width as the upstream request tag.&#39;);
+  }
+  cancellation?.requireProviderComposableWith(
+      ReadyValidContract.readyAndValid,
+      consumerName: &#39;$name cancellation&#39;);
+  this.cancellation = cancellation == null
+      ? null
+      : addPairInterface(cancellation, PairRole.consumer,
+          uniquify: (original) =&gt; &#39;cancellation_$original&#39;);
+  if (this.cancellation != null) {
+    this.cancellation!.ready &lt;= Const(1);
+  }
+  final localCancelValid = this.cancellation?.accepted ?? Const(0);
+  final localCancelTag = this.cancellation == null
+      ? Const(0, width: upstreamRequests.data.tag.width)
+      : this.cancellation!.data.tag;
+  final domainWidth = compactTagDomains == null
+      ? 1
+      : max(1, (compactTagDomains.reduce(max) + 1).log2Ceil);
+  if (requestDomain != null &amp;&amp; requestDomain.width != domainWidth) {
+    throw ArgumentError.value(requestDomain, &#39;requestDomain&#39;,
+        &#39;Must have width $domainWidth for compactTagDomains.&#39;);
+  }
+  final localRequestDomain = requestDomain == null
+      ? Const(0, width: domainWidth)
+      : addInput(&#39;requestDomain&#39;, requestDomain, width: domainWidth);
+  this.upstreamRequests = addPairInterface(
+      upstreamRequests, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;upstream_request_$original&#39;);
+  this.downstreamRequests = addPairInterface(
+      downstreamRequests, PairRole.provider,
+      uniquify: (original) =&gt; &#39;downstream_request_$original&#39;);
+  this.downstreamResponses = addPairInterface(
+      downstreamResponses, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;downstream_response_$original&#39;);
+  this.upstreamResponses = addPairInterface(
+      upstreamResponses, PairRole.provider,
+      uniquify: (original) =&gt; &#39;upstream_response_$original&#39;);
+  addOutput(&#39;invalidResponse&#39;);
+  addOutput(&#39;invalidRequestDomain&#39;);
+  addOutput(&#39;cancelAccepted&#39;);
+  addOutput(&#39;cancelMiss&#39;);
+  addOutput(&#39;canceledResponse&#39;);
+  addOutput(&#39;timedOut&#39;);
+  addOutput(&#39;timedOutCompactTags&#39;, width: maxInFlight);
+  addOutput(&#39;timedOutCallerTag&#39;, width: this.upstreamRequests.data.tag.width);
+  addOutput(&#39;timedOutResponse&#39;);
+
+  final timedOutState =
+      List.generate(maxInFlight, (index) =&gt; Logic(name: &#39;timed_out_$index&#39;));
+  final lifecycleAllocation = ReadyAndValidInterface&lt;Tagged&lt;Logic&gt;&gt;(Tagged(
+      Logic(name: &#39;callerTag&#39;, width: this.upstreamRequests.data.tag.width),
+      tagWidth: compactTagWidth,
+      name: &#39;tagMapping&#39;));
+  final lifecycleCancel = ReadyAndValidInterface&lt;TagCancel&gt;(
+      TagCancel(tagWidth: compactTagWidth, name: &#39;mappingCancellation&#39;));
+  final lifecycleCancellationMask = ReadyAndValidInterface&lt;Logic&gt;(
+      Logic(name: &#39;cancellationMask&#39;, width: maxInFlight));
+  final lifecycleRelease = ReadyAndValidInterface&lt;TagRelease&gt;(
+      TagRelease(tagWidth: compactTagWidth, name: &#39;mappingRelease&#39;));
+  final lifecycle = TaggedLifecycleTracker&lt;Logic&gt;(
+      clk: localClk,
+      reset: localReset,
+      allocation: lifecycleAllocation,
+      cancel: lifecycleCancel,
+      cancellationMask: lifecycleCancellationMask,
+      release: lifecycleRelease,
+      lookupTag: this.downstreamResponses.data.tag,
+      capacity: maxInFlight,
+      name: &#39;${name}_lifecycle&#39;);
+  lifecycleCancel.valid &lt;= Const(0);
+  lifecycleCancel.data.tag &lt;= Const(0, width: compactTagWidth);
+  lifecycleCancel.data.reason &lt;= Const(0);
+  final requestAccepted = Logic(name: &#39;${name}_request_accepted&#39;);
+  final domainMatches = List.generate(
+      maxInFlight,
+      (index) =&gt; (compactTagDomains == null
+              ? Const(1)
+              : localRequestDomain
+                  .eq(Const(compactTagDomains[index], width: domainWidth)))
+          .named(&#39;${name}_domain_matches_$index&#39;));
+  final responseMatches = List.generate(
+      maxInFlight, (index) =&gt; Logic(name: &#39;response_match_$index&#39;));
+  Combinational([
+    for (var index = 0; index &lt; maxInFlight; index++)
+      responseMatches[index] &lt;
+          lifecycle.liveTags[index] &amp;
+              this
+                  .downstreamResponses
+                  .data
+                  .tag
+                  .eq(Const(index, width: compactTagWidth)),
+  ]);
+  final responseComplete =
+      responseCompletion(this.downstreamResponses.data.data)
+          .named(&#39;${name}_response_complete&#39;);
+  if (responseComplete.width != 1) {
+    throw ArgumentError.value(responseCompletion, &#39;responseCompletion&#39;,
+        &#39;Must produce a one-bit completion predicate.&#39;);
+  }
+  final responseCompleted = (this.downstreamResponses.valid &amp;
+          responseMatches.rconcat().or() &amp;
+          this.downstreamResponses.ready &amp;
+          responseComplete)
+      .named(&#39;${name}_response_completed&#39;);
+  final allocateGrant = allocationGenerator(
+      available: List.generate(
+          maxInFlight,
+          (index) =&gt;
+              (~lifecycle.liveTags[index] |
+                  (responseCompleted &amp; responseMatches[index])) &amp;
+              domainMatches[index]),
+      accepted: requestAccepted,
+      clk: localClk,
+      reset: localReset,
+      name: &#39;${name}_allocation&#39;);
+  if (allocateGrant.length != maxInFlight) {
+    throw ArgumentError.value(allocationGenerator, &#39;allocationGenerator&#39;,
+        &#39;Must produce one grant bit for each compact tag.&#39;);
+  }
+  final cancelMatches = List.generate(
+      maxInFlight, (index) =&gt; Logic(name: &#39;cancel_match_$index&#39;));
+
+  Combinational([
+    for (var index = 0; index &lt; maxInFlight; index++)
+      cancelMatches[index] &lt;
+          lifecycle.liveTags[index] &amp;
+              ~lifecycle.canceledTags[index] &amp;
+              lifecycle.entryData[index].eq(localCancelTag),
+  ]);
+
+  final allocationAvailable =
+      allocateGrant.rconcat().or().named(&#39;${name}_allocation_available&#39;);
+  this.downstreamRequests.valid &lt;=
+      this.upstreamRequests.valid &amp; allocationAvailable;
+  this.upstreamRequests.ready &lt;=
+      this.downstreamRequests.ready &amp; allocationAvailable;
+  this.downstreamRequests.data.data &lt;= this.upstreamRequests.data.data;
+  Logic compactTag = Const(0, width: compactTagWidth);
+  for (var index = maxInFlight - 1; index &gt;= 0; index--) {
+    compactTag = mux(allocateGrant[index],
+            Const(index, width: compactTagWidth), compactTag)
+        .named(&#39;${name}_compact_tag_$index&#39;);
+  }
+  this.downstreamRequests.data.tag &lt;= compactTag;
+  final domainAvailable =
+      domainMatches.rconcat().or().named(&#39;${name}_domain_available&#39;);
+  invalidRequestDomain &lt;= this.upstreamRequests.valid &amp; ~domainAvailable;
+
+  final activeResponseMatches = List.generate(
+      maxInFlight,
+      (index) =&gt; (responseMatches[index] &amp; ~lifecycle.canceledTags[index])
+          .named(&#39;${name}_active_response_matches_$index&#39;));
+  final canceledResponseMatches = List.generate(
+      maxInFlight,
+      (index) =&gt; (responseMatches[index] &amp; lifecycle.canceledTags[index])
+          .named(&#39;${name}_canceled_response_matches_$index&#39;));
+  final timedOutResponseMatches = List.generate(
+      maxInFlight,
+      (index) =&gt; (canceledResponseMatches[index] &amp; timedOutState[index])
+          .named(&#39;${name}_timed_out_response_matches_$index&#39;));
+  final responseMapped =
+      activeResponseMatches.rconcat().or().named(&#39;${name}_response_mapped&#39;);
+  final responseCanceled = canceledResponseMatches
+      .rconcat()
+      .or()
+      .named(&#39;${name}_response_canceled&#39;);
+  final responseTimedOut = timedOutResponseMatches
+      .rconcat()
+      .or()
+      .named(&#39;${name}_response_timed_out&#39;);
+  this.upstreamResponses.valid &lt;=
+      this.downstreamResponses.valid &amp; responseMapped;
+  this.downstreamResponses.ready &lt;=
+      this.upstreamResponses.ready | ~responseMapped | responseCanceled;
+  this.upstreamResponses.data.data &lt;= this.downstreamResponses.data.data;
+  var restoredTag = lifecycle.entryData.last;
+  for (var index = maxInFlight - 2; index &gt;= 0; index--) {
+    restoredTag = mux(activeResponseMatches[index],
+            lifecycle.entryData[index], restoredTag)
+        .named(&#39;${name}_restored_tag_$index&#39;);
+  }
+  this.upstreamResponses.data.tag &lt;= restoredTag;
+  invalidResponse &lt;=
+      this.downstreamResponses.valid &amp; ~responseMapped &amp; ~responseCanceled;
+  canceledResponse &lt;= this.downstreamResponses.valid &amp; responseCanceled;
+  timedOutResponse &lt;= this.downstreamResponses.valid &amp; responseTimedOut;
+
+  requestAccepted &lt;=
+      this.upstreamRequests.valid &amp; this.upstreamRequests.ready;
+  final responseAccepted = (this.downstreamResponses.valid &amp;
+          (responseMapped | responseCanceled) &amp;
+          this.downstreamResponses.ready)
+      .named(&#39;${name}_response_accepted&#39;);
+  final cancellationMapped =
+      cancelMatches.rconcat().or().named(&#39;${name}_cancellation_mapped&#39;);
+  &#47;&#47; A completing response wins a same-edge cancellation race for that tag.
+  final cancellationAccepted =
+      (localCancelValid &amp; cancellationMapped &amp; ~responseAccepted)
+          .named(&#39;${name}_cancellation_accepted&#39;);
+  final timeoutWidth =
+      timeoutCycles == null ? 1 : max(1, timeoutCycles.log2Ceil);
+  final timeoutCounters = timeoutCycles == null
+      ? &lt;Logic&gt;[]
+      : List.generate(
+          maxInFlight,
+          (index) =&gt;
+              Logic(name: &#39;${name}_timeout_$index&#39;, width: timeoutWidth));
+  final timedOutEntries = timeoutCycles == null
+      ? List&lt;Logic&gt;.filled(maxInFlight, Const(0))
+      : List.generate(
+          maxInFlight,
+          (index) =&gt; (lifecycle.liveTags[index] &amp;
+                  ~lifecycle.canceledTags[index] &amp;
+                  timeoutCounters[index].eq(timeoutCycles - 1) &amp;
+                  ~(responseCompleted &amp; responseMatches[index]))
+              .named(&#39;${name}_timed_out_entry_$index&#39;));
+  final timeoutOccurred =
+      timedOutEntries.rconcat().or().named(&#39;${name}_timeout_occurred&#39;);
+  Logic timeoutCallerTag =
+      Const(0, width: this.upstreamRequests.data.tag.width);
+  for (var index = maxInFlight - 1; index &gt;= 0; index--) {
+    timeoutCallerTag = mux(timedOutEntries[index], lifecycle.entryData[index],
+            timeoutCallerTag)
+        .named(&#39;${name}_timeout_caller_tag_$index&#39;);
+  }
+  cancelAccepted &lt;= cancellationAccepted;
+  cancelMiss &lt;= localCancelValid &amp; ~cancellationMapped;
+  timedOut &lt;= timeoutOccurred;
+  timedOutCompactTags &lt;= timedOutEntries.rconcat();
+  timedOutCallerTag &lt;= timeoutCallerTag;
+  lifecycleAllocation.valid &lt;= requestAccepted;
+  lifecycleAllocation.data.data &lt;= this.upstreamRequests.data.tag;
+  lifecycleAllocation.data.tag &lt;= compactTag;
+  lifecycleCancellationMask.valid &lt;= cancellationAccepted | timeoutOccurred;
+  lifecycleCancellationMask.data &lt;=
+      List.generate(
+          maxInFlight,
+          (index) =&gt;
+              (cancellationAccepted &amp; cancelMatches[index]) |
+              timedOutEntries[index]).rconcat();
+  lifecycleRelease.valid &lt;= responseCompleted;
+  lifecycleRelease.data.tag &lt;= this.downstreamResponses.data.tag;
+  Sequential(localClk, reset: localReset, resetValues: {
+    for (final entry in timedOutState) entry: 0,
+    for (final counter in timeoutCounters) counter: 0
+  }, [
+    for (var index = 0; index &lt; maxInFlight; index++) ...[
+      timedOutState[index] &lt;
+          (timedOutState[index] | timedOutEntries[index]) &amp;
+              ~(responseCompleted &amp; responseMatches[index]),
+      if (timeoutCycles != null)
+        If(requestAccepted &amp; allocateGrant[index], then: [
+          timeoutCounters[index] &lt; 0,
+        ], orElse: [
+          If(responseCompleted &amp; responseMatches[index], then: [
+            timeoutCounters[index] &lt; 0,
+          ], orElse: [
+            If(
+                lifecycle.liveTags[index] &amp;
+                    ~lifecycle.canceledTags[index] &amp;
+                    ~timeoutCounters[index].eq(timeoutCycles - 1),
+                then: [
+                  timeoutCounters[index] &lt;
+                      timeoutCounters[index] + Const(1, width: timeoutWidth),
+                ])
+          ])
+        ]),
+    ]
+  ]);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidTagTranslator-class.html">ReadyValidTagTranslator<span class="signature">&lt;<wbr><span class="type-parameter">RequestType extends Logic</span>, <span class="type-parameter">ResponseType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidTagTranslator.new constructor</li>
+</ol>
+
+    <h5>ReadyValidTagTranslator class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

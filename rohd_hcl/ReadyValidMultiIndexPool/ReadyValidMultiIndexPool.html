@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ReadyValidMultiIndexPool.new constructor from Class ReadyValidMultiIndexPool from the rohd_hcl library, for the Dart programming language.">
+  <title>ReadyValidMultiIndexPool.new constructor - ReadyValidMultiIndexPool - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidMultiIndexPool-class.html">ReadyValidMultiIndexPool</a></li>
+    <li class="self-crumb">ReadyValidMultiIndexPool.new constructor</li>
+  </ol>
+  <div class="self-name">ReadyValidMultiIndexPool.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;ReadyValidMultiIndexPool-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ReadyValidMultiIndexPool</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ReadyValidMultiIndexPool</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-quiesce"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">quiesce</span>, </span></li>
+<li><span class="parameter" id="param-allocations"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">allocations</span>, </span></li>
+<li><span class="parameter" id="param-releases"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TagRelease-class.html">TagRelease</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">releases</span>, </span></li>
+<li><span class="parameter" id="param-restore"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">restore</span>, </span></li>
+<li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
+<li><span class="parameter" id="param-initiallyAvailableIndices"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span>?</span> <span class="parameter-name">initiallyAvailableIndices</span>, </span></li>
+<li><span class="parameter" id="param-allocationRequests"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span>?</span> <span class="parameter-name">allocationRequests</span>, </span></li>
+<li><span class="parameter" id="param-allocationMasks"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span>?</span> <span class="parameter-name">allocationMasks</span>, </span></li>
+<li><span class="parameter" id="param-allocationWithdraws"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span>?</span> <span class="parameter-name">allocationWithdraws</span>, </span></li>
+<li><span class="parameter" id="param-allocationGenerator"><span class="type-annotation"><a href="../../rohd_hcl/IndexAllocationGenerator.html">IndexAllocationGenerator</a></span> <span class="parameter-name">allocationGenerator</span> = <span class="default-value">lowestFreeIndexAllocationGenerator</span>, </span></li>
+<li><span class="parameter" id="param-allocationPolicyName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">allocationPolicyName</span> = <span class="default-value">&#39;lowestFree&#39;</span>, </span></li>
+<li><span class="parameter" id="param-selectionMode"><span class="type-annotation"><a href="../../rohd_hcl/IndexAllocationSelectionMode.html">IndexAllocationSelectionMode</a></span> <span class="parameter-name">selectionMode</span> = <span class="default-value">IndexAllocationSelectionMode.normalized</span>, </span></li>
+<li><span class="parameter" id="param-storageImplementation"><span class="type-annotation"><a href="../../rohd_hcl/RegisterFileFunctor-class.html">RegisterFileFunctor</a>?</span> <span class="parameter-name">storageImplementation</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_multi_index_pool&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a multi-lane index pool.</p>
+<p><code>allocationGenerator</code> is instantiated independently for each lane over a
+candidate bitmap with earlier offers removed. Its combinational grant
+must not depend on the supplied <code>accepted</code> signal; that signal is only for
+advancing policy state on a clock edge.</p>
+<p><code>storageImplementation</code> optionally backs ownership with a register file.
+Retained irrevocable offers remain flops. The default is synthesizable;
+<a href="../../rohd_hcl/registerFileModelFunctor-constant.html">registerFileModelFunctor</a> selects a simulation-only implementation.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ReadyValidMultiIndexPool(
+    {required Logic clk,
+    required Logic reset,
+    required Logic quiesce,
+    required List&lt;ReadyValidInterface&lt;Logic&gt;&gt; allocations,
+    required List&lt;ReadyValidInterface&lt;TagRelease&gt;&gt; releases,
+    required ReadyValidInterface&lt;Logic&gt; restore,
+    required this.capacity,
+    List&lt;int&gt;? initiallyAvailableIndices,
+    List&lt;Logic&gt;? allocationRequests,
+    List&lt;Logic&gt;? allocationMasks,
+    List&lt;Logic&gt;? allocationWithdraws,
+    IndexAllocationGenerator allocationGenerator =
+        lowestFreeIndexAllocationGenerator,
+    this.allocationPolicyName = &#39;lowestFree&#39;,
+    this.selectionMode = IndexAllocationSelectionMode.normalized,
+    RegisterFileFunctor? storageImplementation,
+    super.name = &#39;ready_valid_multi_index_pool&#39;})
+    : indexWidth = max(1, capacity.log2Ceil),
+      allocationLaneCount = allocations.length,
+      releaseLaneCount = releases.length,
+      super(
+          definitionName: _multiIndexPoolDefinitionName(
+              capacity,
+              allocations.length,
+              releases.length,
+              initiallyAvailableIndices,
+              allocationPolicyName,
+              allocationRequests != null,
+              allocationMasks != null,
+              allocationWithdraws != null,
+              selectionMode,
+              storageImplementation?.identity)) {
+  if (allocations.any((allocation) =&gt; allocation.data.width != indexWidth) ||
+      releases.any((release) =&gt; release.data.tag.width != indexWidth) ||
+      restore.data.width != capacity) {
+    throw ArgumentError(
+        &#39;Allocation and release widths must represent every index, and the &#39;
+        &#39;restore payload must contain one bit per index.&#39;);
+  }
+  for (final allocation in allocations) {
+    allocation.requireConsumerComposableWith(ReadyValidContract.irrevocable,
+        providerName: name);
+  }
+  for (final release in releases) {
+    release.requireProviderComposableWith(ReadyValidContract.readyAndValid,
+        consumerName: name);
+  }
+  restore.requireProviderComposableWith(ReadyValidContract.readyAndValid,
+      consumerName: name);
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localQuiesce = addInput(&#39;quiesce&#39;, quiesce);
+  &#47;&#47; The core checks the number and width of the sidebands it is given.
+  this.allocationRequests = allocationRequests == null
+      ? null
+      : [
+          for (final (lane, request) in allocationRequests.indexed)
+            addInput(&#39;allocationRequest$lane&#39;, request, width: request.width),
+        ];
+  this.allocationMasks = allocationMasks == null
+      ? null
+      : [
+          for (final (lane, mask) in allocationMasks.indexed)
+            addInput(&#39;allocationMask$lane&#39;, mask, width: mask.width),
+        ];
+  this.allocationWithdraws = allocationWithdraws == null
+      ? null
+      : [
+          for (final (lane, withdraw) in allocationWithdraws.indexed)
+            addInput(&#39;allocationWithdraw$lane&#39;, withdraw,
+                width: withdraw.width),
+        ];
+  this.allocations = [
+    for (var lane = 0; lane &lt; allocationLaneCount; lane++)
+      addPairInterfaceFrom(
+        IrrevocableReadyValidInterface&lt;Logic&gt;(allocations[lane].data.clone()),
+        allocations[lane],
+        PairRole.provider,
+        uniquify: (original) =&gt; &#39;allocation_${lane}_$original&#39;,
+      )
+  ];
+  this.releases = [
+    for (var lane = 0; lane &lt; releaseLaneCount; lane++)
+      addPairInterface(releases[lane], PairRole.consumer,
+          uniquify: (original) =&gt; &#39;release_${lane}_$original&#39;)
+  ];
+  this.restore = addPairInterface(restore, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;restore_$original&#39;);
+
+  final allocate = [
+    for (var lane = 0; lane &lt; allocationLaneCount; lane++)
+      Logic(name: &#39;${name}_allocate_$lane&#39;)
+  ];
+  final release = [
+    for (var lane = 0; lane &lt; releaseLaneCount; lane++)
+      Logic(name: &#39;${name}_release_$lane&#39;)
+  ];
+  final releaseData = [
+    for (final release in this.releases) cloneTypedPayload(release.data)
+  ];
+  final restoreAction = Logic(name: &#39;${name}_restore&#39;);
+  final restoreMask = cloneInterfacePayload(this.restore.data);
+  final core = MultiIndexPool(
+    clk: localClk,
+    reset: localReset,
+    quiesce: localQuiesce,
+    allocate: allocate,
+    release: release,
+    releaseIndices: [for (final data in releaseData) data.tag],
+    restore: restoreAction,
+    restoreMask: restoreMask,
+    capacity: capacity,
+    initiallyAvailableIndices: initiallyAvailableIndices,
+    allocationRequests: this.allocationRequests,
+    allocationMasks: this.allocationMasks,
+    allocationWithdraws: this.allocationWithdraws,
+    allocationGenerator: allocationGenerator,
+    allocationPolicyName: allocationPolicyName,
+    selectionMode: selectionMode,
+    storageImplementation: storageImplementation,
+    name: &#39;${name}_core&#39;,
+  );
+
+  for (var lane = 0; lane &lt; allocationLaneCount; lane++) {
+    final offer = cloneTypedPayload(this.allocations[lane].data);
+    connectPackedPayload(offer, core.allocationIndices[lane]);
+    ReadyValidEgressAttachmentPolicy&lt;Logic&gt;(coreGatesTransfer: true).attach(
+      downstream: this.allocations[lane],
+      offerValid: core.allocationValid[lane],
+      payload: offer,
+      transfer: allocate[lane],
+    );
+  }
+  for (var lane = 0; lane &lt; releaseLaneCount; lane++) {
+    &#47;&#47; The core takes every release, so the boundary is always ready.
+    ReadyValidIngressAttachmentPolicy&lt;TagRelease&gt;(
+      supportsSameCycleReplacement: true,
+      coreGatesAccept: true,
+    ).attach(
+      upstream: this.releases[lane],
+      canAccept: Const(1),
+      accept: release[lane],
+      payload: releaseData[lane],
+    );
+  }
+  ReadyValidIngressAttachmentPolicy&lt;Logic&gt;(
+    supportsSameCycleReplacement: false,
+    coreGatesAccept: true,
+  ).attach(
+    upstream: this.restore,
+    canAccept: core.canRestore,
+    accept: restoreAction,
+    payload: restoreMask,
+  );
+
+  addOutput(&#39;allocatedMask&#39;, width: capacity) &lt;= core.allocatedMask;
+  addOutput(&#39;allocatedCount&#39;, width: core.allocatedCount.width) &lt;=
+      core.allocatedCount;
+  addOutput(&#39;availableCount&#39;, width: core.availableCount.width) &lt;=
+      core.availableCount;
+  addOutput(&#39;exhausted&#39;) &lt;= core.exhausted;
+  addOutput(&#39;quiesced&#39;) &lt;= core.quiesced;
+  addOutput(&#39;retainedAllocationLanes&#39;, width: allocationLaneCount) &lt;=
+      core.retainedAllocationLanes;
+  addOutput(&#39;invalidReleases&#39;, width: releaseLaneCount) &lt;=
+      core.invalidReleases;
+  addOutput(&#39;doubleReleases&#39;, width: releaseLaneCount) &lt;= core.doubleReleases;
+  addOutput(&#39;invalidAllocationSelections&#39;, width: allocationLaneCount) &lt;=
+      core.invalidAllocationSelections;
+  allocatedMasksAfterAllocationPrefixes = [
+    for (var prefix = 0; prefix &lt;= allocationLaneCount; prefix++)
+      addOutput(&#39;allocatedMaskAfterAllocationPrefix$prefix&#39;, width: capacity)
+        ..gets(core.allocatedMasksAfterAllocationPrefixes[prefix])
+  ];
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidMultiIndexPool-class.html">ReadyValidMultiIndexPool</a></li>
+    <li class="self-crumb">ReadyValidMultiIndexPool.new constructor</li>
+</ol>
+
+    <h5>ReadyValidMultiIndexPool class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

@@ -78,8 +78,7 @@
         LogicValue.filled(dataWidth, LogicValue.one),
       );
     case MemoryStorageInvalidWritePolicy.clearAll:
-      onInvalidWrite();
-      reset();
+      _clearAfterInvalidWrite(this);
     case MemoryStorageInvalidWritePolicy.ignore:
       onInvalidWrite();
   }

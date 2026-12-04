@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ProducerDependencyMatrix.new constructor from Class ProducerDependencyMatrix from the rohd_hcl library, for the Dart programming language.">
+  <title>ProducerDependencyMatrix.new constructor - ProducerDependencyMatrix - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/ProducerDependencyMatrix-class.html">ProducerDependencyMatrix</a></li>
+    <li class="self-crumb">ProducerDependencyMatrix.new constructor</li>
+  </ol>
+  <div class="self-name">ProducerDependencyMatrix.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;ProducerDependencyMatrix-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ProducerDependencyMatrix</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ProducerDependencyMatrix</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-loads"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ProducerDependencyEntry-class.html">ProducerDependencyEntry</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">loads</span>, </span></li>
+<li><span class="parameter" id="param-wakeups"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/WakeupEvent-class.html">WakeupEvent</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">wakeups</span>, </span></li>
+<li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
+<li><span class="parameter" id="param-producerCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">producerCount</span>, </span></li>
+<li><span class="parameter" id="param-cancellationMask"><span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span>?</span> <span class="parameter-name">cancellationMask</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;producer_dependency_matrix&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates an indexed producer dependency matrix.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ProducerDependencyMatrix({
+  required Logic clk,
+  required Logic reset,
+  required List&lt;ReadyValidInterface&lt;ProducerDependencyEntry&gt;&gt; loads,
+  required List&lt;ReadyValidInterface&lt;WakeupEvent&lt;Logic&gt;&gt;&gt; wakeups,
+  required this.capacity,
+  required this.producerCount,
+  ReadyValidInterface&lt;Logic&gt;? cancellationMask,
+  super.name = &#39;producer_dependency_matrix&#39;,
+})  : loadLaneCount = loads.length,
+      slotWidth = loads.first.data.slotWidth,
+      super(
+        definitionName: _producerDependencyMatrixDefinitionName(capacity,
+            producerCount, loads.length, loads.first.data.slotWidth),
+      ) {
+  if (capacity &lt; 1 || producerCount &lt; 1 || loads.isEmpty) {
+    throw ArgumentError(
+        &#39;Capacity, producer count, and load lanes must be positive.&#39;);
+  }
+  final expectedSlotWidth = max(1, capacity.log2Ceil);
+  if (slotWidth &lt; expectedSlotWidth ||
+      loads.any((load) =&gt;
+          load.data.slotWidth != slotWidth ||
+          load.data.producerCount != producerCount)) {
+    throw ArgumentError(&#39;All loads must describe the configured row space.&#39;);
+  }
+  if (wakeups.isEmpty ||
+      wakeups.any((wakeup) =&gt;
+          wakeup.data.tagWidth &lt; max(1, producerCount.log2Ceil))) {
+    throw ArgumentError(
+        &#39;Wakeups must contain at least one lane and represent producers.&#39;);
+  }
+  for (final load in loads) {
+    load.requireProviderComposableWith(ReadyValidContract.readyAndValid,
+        consumerName: name);
+  }
+  for (final wakeup in wakeups) {
+    wakeup.requireProviderComposableWith(ReadyValidContract.readyAndValid,
+        consumerName: name);
+  }
+  cancellationMask?.requireProviderComposableWith(
+      ReadyValidContract.readyAndValid,
+      consumerName: name);
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  this.loads = [
+    for (var lane = 0; lane &lt; loads.length; lane++)
+      addPairInterface(loads[lane], PairRole.consumer,
+          uniquify: (original) =&gt; &#39;load_${lane}_$original&#39;)
+  ];
+  this.wakeups = [
+    for (var lane = 0; lane &lt; wakeups.length; lane++)
+      addPairInterface(wakeups[lane], PairRole.consumer,
+          uniquify: (original) =&gt; &#39;wakeup_${lane}_$original&#39;)
+  ];
+  if (cancellationMask == null) {
+    this.cancellationMask = ReadyValidInterface(Logic(width: capacity));
+    this.cancellationMask.valid &lt;= Const(0);
+    this.cancellationMask.data &lt;= Const(0, width: capacity);
+  } else {
+    this.cancellationMask = addPairInterface(
+        cancellationMask, PairRole.consumer,
+        uniquify: (original) =&gt; &#39;cancellation_$original&#39;);
+  }
+
+  addOutput(&#39;occupiedRows&#39;, width: capacity);
+  addOutput(&#39;readyRows&#39;, width: capacity);
+  addOutput(&#39;invalidLoads&#39;);
+  addOutput(&#39;cancellationMisses&#39;, width: capacity);
+  dependencyRows = [
+    for (var row = 0; row &lt; capacity; row++)
+      addOutput(&#39;dependencyRow$row&#39;, width: producerCount)
+  ];
+  for (final load in this.loads) {
+    load.ready &lt;= Const(1);
+  }
+  for (final wakeup in this.wakeups) {
+    wakeup.ready &lt;= Const(1);
+  }
+  this.cancellationMask.ready &lt;= Const(1);
+
+  final occupied = [
+    for (var row = 0; row &lt; capacity; row++)
+      Logic(name: &#39;${name}_occupied_$row&#39;)
+  ];
+  final dependencies = [
+    for (var row = 0; row &lt; capacity; row++)
+      Logic(name: &#39;${name}_dependencies_$row&#39;, width: producerCount)
+  ];
+  final validLoad = [
+    for (final load in this.loads)
+      load.accepted &amp;
+          load.data.slot
+              .zeroExtend(max(slotWidth + 1, (capacity + 1).log2Ceil))
+              .lt(Const(capacity,
+                  width: max(slotWidth + 1, (capacity + 1).log2Ceil)))
+  ];
+  final invalidLoad = [
+    for (var lane = 0; lane &lt; this.loads.length; lane++)
+      this.loads[lane].accepted &amp; ~validLoad[lane]
+  ].rconcat().or();
+  final wakeupColumns = [
+    for (var producer = 0; producer &lt; producerCount; producer++)
+      [
+        for (final wakeup in this.wakeups)
+          wakeup.accepted &amp;
+              wakeup.data.tag.eq(Const(producer, width: wakeup.data.tagWidth))
+      ].rconcat().or()
+  ];
+  final cancellation = mux(this.cancellationMask.accepted,
+      this.cancellationMask.data, Const(0, width: capacity));
+  final cancellationMiss = [
+    for (var row = 0; row &lt; capacity; row++)
+      cancellation[row] &amp; ~occupied[row]
+  ].rconcat();
+
+  final nextOccupied = &lt;Logic&gt;[];
+  final nextDependencies = &lt;Logic&gt;[];
+  for (var row = 0; row &lt; capacity; row++) {
+    var rowOccupied = occupied[row];
+    var rowDependencies = dependencies[row];
+    for (var lane = 0; lane &lt; this.loads.length; lane++) {
+      final targetsRow = validLoad[lane] &amp; this.loads[lane].data.slot.eq(row);
+      rowOccupied = mux(targetsRow, Const(1), rowOccupied);
+      rowDependencies = mux(
+          targetsRow, this.loads[lane].data.dependencies, rowDependencies);
+    }
+    for (var producer = 0; producer &lt; producerCount; producer++) {
+      rowDependencies = mux(
+          wakeupColumns[producer],
+          rowDependencies &amp;
+              ~Const(LogicValue.filled(producerCount, LogicValue.zero)
+                  .withSet(producer, LogicValue.one)),
+          rowDependencies);
+    }
+    rowOccupied = mux(cancellation[row], Const(0), rowOccupied);
+    rowDependencies = mux(
+        cancellation[row], Const(0, width: producerCount), rowDependencies);
+    nextOccupied.add(rowOccupied);
+    nextDependencies.add(rowDependencies);
+  }
+
+  occupiedRows &lt;= occupied.rconcat();
+  readyRows &lt;=
+      [
+        for (var row = 0; row &lt; capacity; row++)
+          (occupied[row] &amp; dependencies[row].eq(0))
+      ].rconcat();
+  invalidLoads &lt;= invalidLoad;
+  cancellationMisses &lt;= cancellationMiss;
+  for (var row = 0; row &lt; capacity; row++) {
+    dependencyRows[row] &lt;= dependencies[row];
+  }
+
+  Sequential(localClk, reset: localReset, resetValues: {
+    for (var row = 0; row &lt; capacity; row++) ...{
+      occupied[row]: 0,
+      dependencies[row]: 0,
+    }
+  }, [
+    for (var row = 0; row &lt; capacity; row++) ...[
+      occupied[row] &lt; nextOccupied[row],
+      dependencies[row] &lt; nextDependencies[row],
+    ]
+  ]);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/ProducerDependencyMatrix-class.html">ProducerDependencyMatrix</a></li>
+    <li class="self-crumb">ProducerDependencyMatrix.new constructor</li>
+</ol>
+
+    <h5>ProducerDependencyMatrix class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

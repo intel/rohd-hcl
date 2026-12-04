@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ExternallyAllocatedLoadStoreState.new constructor from Class ExternallyAllocatedLoadStoreState from the rohd_hcl library, for the Dart programming language.">
+  <title>ExternallyAllocatedLoadStoreState.new constructor - ExternallyAllocatedLoadStoreState - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/ExternallyAllocatedLoadStoreState-class.html">ExternallyAllocatedLoadStoreState<span class="signature">&lt;<wbr><span class="type-parameter">MetadataType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ExternallyAllocatedLoadStoreState.new constructor</li>
+  </ol>
+  <div class="self-name">ExternallyAllocatedLoadStoreState.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;ExternallyAllocatedLoadStoreState-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ExternallyAllocatedLoadStoreState&lt;<wbr><span class="type-parameter">MetadataType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ExternallyAllocatedLoadStoreState&lt;<wbr><span class="type-parameter">MetadataType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-quiesce"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">quiesce</span>, </span></li>
+<li><span class="parameter" id="param-allocate"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">allocate</span>, </span></li>
+<li><span class="parameter" id="param-allocation"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/AllocatedMemoryOperation-class.html">AllocatedMemoryOperation</a><span class="signature">&lt;<wbr><span class="type-parameter">MetadataType</span>&gt;</span></span> <span class="parameter-name">allocation</span>, </span></li>
+<li><span class="parameter" id="param-updateLoadAddress"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">updateLoadAddress</span>, </span></li>
+<li><span class="parameter" id="param-loadAddressUpdate"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/Tagged-class.html">Tagged</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/MemoryAccess-class.html">MemoryAccess</a></span>&gt;</span></span> <span class="parameter-name">loadAddressUpdate</span>, </span></li>
+<li><span class="parameter" id="param-updateStoreAddress"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">updateStoreAddress</span>, </span></li>
+<li><span class="parameter" id="param-storeAddressUpdate"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/Tagged-class.html">Tagged</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/MemoryAccess-class.html">MemoryAccess</a></span>&gt;</span></span> <span class="parameter-name">storeAddressUpdate</span>, </span></li>
+<li><span class="parameter" id="param-updateStoreData"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">updateStoreData</span>, </span></li>
+<li><span class="parameter" id="param-storeDataUpdate"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/Tagged-class.html">Tagged</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">storeDataUpdate</span>, </span></li>
+<li><span class="parameter" id="param-updateLoadExecution"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">updateLoadExecution</span>, </span></li>
+<li><span class="parameter" id="param-loadExecutionUpdate"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/Tagged-class.html">Tagged</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">loadExecutionUpdate</span>, </span></li>
+<li><span class="parameter" id="param-releaseLoad"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">releaseLoad</span>, </span></li>
+<li><span class="parameter" id="param-loadRelease"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/TagRelease-class.html">TagRelease</a></span> <span class="parameter-name">loadRelease</span>, </span></li>
+<li><span class="parameter" id="param-commitStore"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">commitStore</span>, </span></li>
+<li><span class="parameter" id="param-storeCommit"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/TagRelease-class.html">TagRelease</a></span> <span class="parameter-name">storeCommit</span>, </span></li>
+<li><span class="parameter" id="param-releaseStore"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">releaseStore</span>, </span></li>
+<li><span class="parameter" id="param-storeRelease"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/TagRelease-class.html">TagRelease</a></span> <span class="parameter-name">storeRelease</span>, </span></li>
+<li><span class="parameter" id="param-cancelLoads"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">cancelLoads</span>, </span></li>
+<li><span class="parameter" id="param-loadCancellationMask"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">loadCancellationMask</span>, </span></li>
+<li><span class="parameter" id="param-cancelStores"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">cancelStores</span>, </span></li>
+<li><span class="parameter" id="param-storeCancellationMask"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">storeCancellationMask</span>, </span></li>
+<li><span class="parameter" id="param-loadCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">loadCount</span>, </span></li>
+<li><span class="parameter" id="param-storeCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">storeCount</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;externally_allocated_load_store_state&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates externally allocated load/store state driven by explicit actions.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ExternallyAllocatedLoadStoreState({
+  required Logic clk,
+  required Logic reset,
+  required Logic quiesce,
+  required Logic allocate,
+  required AllocatedMemoryOperation&lt;MetadataType&gt; allocation,
+  required Logic updateLoadAddress,
+  required Tagged&lt;MemoryAccess&gt; loadAddressUpdate,
+  required Logic updateStoreAddress,
+  required Tagged&lt;MemoryAccess&gt; storeAddressUpdate,
+  required Logic updateStoreData,
+  required Tagged&lt;Logic&gt; storeDataUpdate,
+  required Logic updateLoadExecution,
+  required Tagged&lt;Logic&gt; loadExecutionUpdate,
+  required Logic releaseLoad,
+  required TagRelease loadRelease,
+  required Logic commitStore,
+  required TagRelease storeCommit,
+  required Logic releaseStore,
+  required TagRelease storeRelease,
+  required Logic cancelLoads,
+  required Logic loadCancellationMask,
+  required Logic cancelStores,
+  required Logic storeCancellationMask,
+  required this.loadCount,
+  required this.storeCount,
+  super.name = &#39;externally_allocated_load_store_state&#39;,
+}) : super(
+        definitionName: &#39;ExternallyAllocatedLoadStoreState_&#39;
+            &#39;L${loadCount}_S${storeCount}_&#39;
+            &#39;Q${allocation.sequenceWidth}_&#39;
+            &#39;${payloadShapesIdentity([
+              allocation,
+              loadAddressUpdate,
+              storeAddressUpdate,
+              storeDataUpdate,
+              loadExecutionUpdate
+            ])}&#39;,
+      ) {
+  if (loadCount &lt; 1 || storeCount &lt; 1) {
+    throw ArgumentError(&#39;Load and store counts must be positive.&#39;);
+  }
+  final request = allocation.request;
+  final loadTagWidth = max(1, loadCount.log2Ceil);
+  final storeTagWidth = max(1, storeCount.log2Ceil);
+  final requiredQueueTagWidth = max(loadTagWidth, storeTagWidth);
+  if (allocation.queueTagWidth &lt; requiredQueueTagWidth ||
+      loadAddressUpdate.tagWidth != loadTagWidth ||
+      loadAddressUpdate.data.address.width != request.access.address.width ||
+      loadAddressUpdate.data.byteEnable.width !=
+          request.access.byteEnable.width ||
+      storeAddressUpdate.tagWidth != storeTagWidth ||
+      storeAddressUpdate.data.address.width != request.access.address.width ||
+      storeAddressUpdate.data.byteEnable.width !=
+          request.access.byteEnable.width ||
+      storeDataUpdate.tagWidth != storeTagWidth ||
+      storeDataUpdate.data.width != request.data.width ||
+      loadExecutionUpdate.tagWidth != loadTagWidth ||
+      loadExecutionUpdate.data.width != 2 ||
+      loadRelease.tagWidth != loadTagWidth ||
+      storeCommit.tagWidth != storeTagWidth ||
+      storeRelease.tagWidth != storeTagWidth ||
+      loadCancellationMask.width != loadCount ||
+      storeCancellationMask.width != storeCount) {
+    throw ArgumentError(&#39;Queue transaction shapes must match capacities.&#39;);
+  }
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localQuiesce = addInput(&#39;quiesce&#39;, quiesce);
+  final localAllocate = addInput(&#39;allocate&#39;, allocate);
+  final localAllocation = addTypedInput(&#39;allocation&#39;, allocation);
+  final localUpdateLoadAddress =
+      addInput(&#39;updateLoadAddress&#39;, updateLoadAddress);
+  final localLoadAddressUpdate =
+      addTypedInput(&#39;loadAddressUpdate&#39;, loadAddressUpdate);
+  final localUpdateStoreAddress =
+      addInput(&#39;updateStoreAddress&#39;, updateStoreAddress);
+  final localStoreAddressUpdate =
+      addTypedInput(&#39;storeAddressUpdate&#39;, storeAddressUpdate);
+  final localUpdateStoreData = addInput(&#39;updateStoreData&#39;, updateStoreData);
+  final localStoreDataUpdate =
+      addTypedInput(&#39;storeDataUpdate&#39;, storeDataUpdate);
+  final localUpdateLoadExecution =
+      addInput(&#39;updateLoadExecution&#39;, updateLoadExecution);
+  final localLoadExecutionUpdate =
+      addTypedInput(&#39;loadExecutionUpdate&#39;, loadExecutionUpdate);
+  final localReleaseLoad = addInput(&#39;releaseLoad&#39;, releaseLoad);
+  final localLoadRelease = addTypedInput(&#39;loadRelease&#39;, loadRelease);
+  final localCommitStore = addInput(&#39;commitStore&#39;, commitStore);
+  final localStoreCommit = addTypedInput(&#39;storeCommit&#39;, storeCommit);
+  final localReleaseStore = addInput(&#39;releaseStore&#39;, releaseStore);
+  final localStoreRelease = addTypedInput(&#39;storeRelease&#39;, storeRelease);
+  final localCancelLoads = addInput(&#39;cancelLoads&#39;, cancelLoads);
+  final localLoadCancellationMask = addInput(
+      &#39;loadCancellationMask&#39;, loadCancellationMask,
+      width: loadCount);
+  final localCancelStores = addInput(&#39;cancelStores&#39;, cancelStores);
+  final localStoreCancellationMask = addInput(
+      &#39;storeCancellationMask&#39;, storeCancellationMask,
+      width: storeCount);
+  final localRequest = localAllocation.request;
+
+  final loadPrototype = LoadQueueEntry&lt;MetadataType&gt;(
+    localRequest.metadata.cloneTyped(),
+    addressWidth: localRequest.access.address.width,
+    byteCount: localRequest.access.byteEnable.width,
+    memorySequenceWidth: localAllocation.sequenceWidth,
+    loadSequenceWidth: localAllocation.sequenceWidth,
+    destinationTagWidth: localRequest.destinationTagWidth,
+  );
+  final storePrototype = StoreQueueEntry&lt;MetadataType&gt;(
+    localRequest.metadata.cloneTyped(),
+    dataWidth: localRequest.data.width,
+    addressWidth: localRequest.access.address.width,
+    byteCount: localRequest.access.byteEnable.width,
+    memorySequenceWidth: localAllocation.sequenceWidth,
+    storeSequenceWidth: localAllocation.sequenceWidth,
+  );
+  final storedLoads = [
+    for (var slot = 0; slot &lt; loadCount; slot++)
+      loadPrototype.cloneTyped(name: &#39;${name}_load_$slot&#39;),
+  ];
+  final storedStores = [
+    for (var slot = 0; slot &lt; storeCount; slot++)
+      storePrototype.cloneTyped(name: &#39;${name}_store_$slot&#39;),
+  ];
+  loadEntries = [
+    for (var slot = 0; slot &lt; loadCount; slot++)
+      addTypedPayloadOutput(this, &#39;loadEntry$slot&#39;, loadPrototype),
+  ];
+  storeEntries = [
+    for (var slot = 0; slot &lt; storeCount; slot++)
+      addTypedPayloadOutput(this, &#39;storeEntry$slot&#39;, storePrototype),
+  ];
+  for (var slot = 0; slot &lt; loadCount; slot++) {
+    loadEntries[slot] &lt;= storedLoads[slot];
+  }
+  for (var slot = 0; slot &lt; storeCount; slot++) {
+    storeEntries[slot] &lt;= storedStores[slot];
+  }
+
+  final loadLiveBits = [
+    for (var slot = 0; slot &lt; loadCount; slot++)
+      Logic(name: &#39;${name}_load_${slot}_live&#39;),
+  ];
+  final storeLiveBits = [
+    for (var slot = 0; slot &lt; storeCount; slot++)
+      Logic(name: &#39;${name}_store_${slot}_live&#39;),
+  ];
+  final liveLoads = loadLiveBits.rconcat().named(&#39;${name}_live_loads&#39;);
+  final liveStores = storeLiveBits.rconcat().named(&#39;${name}_live_stores&#39;);
+  addOutput(&#39;occupiedLoads&#39;, width: loadCount) &lt;= liveLoads;
+  addOutput(&#39;occupiedStores&#39;, width: storeCount) &lt;= liveStores;
+  addOutput(&#39;invalidAllocation&#39;);
+  addOutput(&#39;invalidMutation&#39;);
+  addOutput(&#39;cancelInactiveLoads&#39;, width: loadCount);
+  addOutput(&#39;cancelInactiveStores&#39;, width: storeCount);
+  addOutput(&#39;canAllocate&#39;) &lt;= ~localQuiesce;
+  addOutput(&#39;canCancel&#39;) &lt;= localQuiesce;
+  addOutput(&#39;quiesced&#39;) &lt;= localQuiesce;
+
+  final allocationAccepted =
+      (localAllocate &amp; canAllocate).named(&#39;${name}_allocation_accepted&#39;);
+  final loadCancellationAccepted = (localCancelLoads &amp; canCancel)
+      .named(&#39;${name}_load_cancellation_accepted&#39;);
+  final storeCancellationAccepted = (localCancelStores &amp; canCancel)
+      .named(&#39;${name}_store_cancellation_accepted&#39;);
+
+  Logic inRange(Logic tag, int count) =&gt; count.bitLength &gt; tag.width
+      ? Const(1)
+      : tag.lt(Const(count, width: tag.width));
+  Logic selected(Logic mask, Logic tag) {
+    var value = mask[mask.width - 1];
+    for (var slot = mask.width - 2; slot &gt;= 0; slot--) {
+      value = mux(tag.eq(slot), mask[slot], value);
+    }
+    return value;
+  }
+
+  final allocationTag = localAllocation.queueTag;
+  Logic matchesAllocationTag(Logic tag) =&gt;
+      allocationTag.eq(tag.zeroExtend(allocationTag.width));
+  final validLoadRelease = localReleaseLoad &amp;
+      inRange(localLoadRelease.tag, loadCount) &amp;
+      selected(liveLoads, localLoadRelease.tag);
+  final validStoreRelease = localReleaseStore &amp;
+      inRange(localStoreRelease.tag, storeCount) &amp;
+      selected(liveStores, localStoreRelease.tag);
+  final allocatingStore = allocationAccepted &amp; localRequest.isStore;
+  final allocatingLoad = allocationAccepted &amp; ~localRequest.isStore;
+  final loadAllocationInRange = inRange(allocationTag, loadCount);
+  final storeAllocationInRange = inRange(allocationTag, storeCount);
+  final replacingReleasedLoad =
+      validLoadRelease &amp; matchesAllocationTag(localLoadRelease.tag);
+  final replacingReleasedStore =
+      validStoreRelease &amp; matchesAllocationTag(localStoreRelease.tag);
+  final loadTagOccupied =
+      selected(liveLoads, allocationTag) &amp; ~replacingReleasedLoad;
+  final storeTagOccupied =
+      selected(liveStores, allocationTag) &amp; ~replacingReleasedStore;
+  final validLoadAllocation =
+      allocatingLoad &amp; loadAllocationInRange &amp; ~loadTagOccupied;
+  final validStoreAllocation =
+      allocatingStore &amp; storeAllocationInRange &amp; ~storeTagOccupied;
+  invalidAllocation &lt;=
+      (allocatingLoad &amp; (~loadAllocationInRange | loadTagOccupied)) |
+          (allocatingStore &amp; (~storeAllocationInRange | storeTagOccupied));
+
+  Logic loadLiveAfterAllocation(Logic tag) =&gt;
+      (selected(liveLoads, tag) &amp;
+          ~(validLoadRelease &amp; localLoadRelease.tag.eq(tag))) |
+      (validLoadAllocation &amp; matchesAllocationTag(tag));
+  Logic storeLiveAfterAllocation(Logic tag) =&gt;
+      (selected(liveStores, tag) &amp;
+          ~(validStoreRelease &amp; localStoreRelease.tag.eq(tag))) |
+      (validStoreAllocation &amp; matchesAllocationTag(tag));
+  final validLoadAddressUpdate = localUpdateLoadAddress &amp;
+      inRange(localLoadAddressUpdate.tag, loadCount) &amp;
+      loadLiveAfterAllocation(localLoadAddressUpdate.tag);
+  final validLoadExecutionUpdate = localUpdateLoadExecution &amp;
+      inRange(localLoadExecutionUpdate.tag, loadCount) &amp;
+      loadLiveAfterAllocation(localLoadExecutionUpdate.tag);
+  final validStoreAddressUpdate = localUpdateStoreAddress &amp;
+      inRange(localStoreAddressUpdate.tag, storeCount) &amp;
+      storeLiveAfterAllocation(localStoreAddressUpdate.tag);
+  final validStoreDataUpdate = localUpdateStoreData &amp;
+      inRange(localStoreDataUpdate.tag, storeCount) &amp;
+      storeLiveAfterAllocation(localStoreDataUpdate.tag);
+  final validStoreCommit = localCommitStore &amp;
+      inRange(localStoreCommit.tag, storeCount) &amp;
+      storeLiveAfterAllocation(localStoreCommit.tag);
+  invalidMutation &lt;=
+      (localUpdateLoadAddress &amp; ~validLoadAddressUpdate) |
+          (localUpdateLoadExecution &amp; ~validLoadExecutionUpdate) |
+          (localReleaseLoad &amp; ~validLoadRelease) |
+          (localUpdateStoreAddress &amp; ~validStoreAddressUpdate) |
+          (localUpdateStoreData &amp; ~validStoreDataUpdate) |
+          (localCommitStore &amp; ~validStoreCommit) |
+          (localReleaseStore &amp; ~validStoreRelease);
+  cancelInactiveLoads &lt;=
+      mux(loadCancellationAccepted, localLoadCancellationMask &amp; ~liveLoads,
+          Const(0, width: loadCount));
+  cancelInactiveStores &lt;=
+      mux(storeCancellationAccepted, localStoreCancellationMask &amp; ~liveStores,
+          Const(0, width: storeCount));
+
+  final proposedLoad =
+      loadPrototype.cloneTyped(name: &#39;${name}_proposed_load&#39;);
+  proposedLoad.metadata &lt;= localRequest.metadata;
+  proposedLoad.address &lt;= localRequest.access.address;
+  proposedLoad.byteEnable &lt;= localRequest.access.byteEnable;
+  proposedLoad.memorySequence &lt;= localAllocation.memorySequence;
+  proposedLoad.loadSequence &lt;= localAllocation.queueSequence;
+  proposedLoad.destinationTag &lt;= localRequest.destinationTag;
+  proposedLoad.addressValid &lt;= localRequest.addressValid;
+  proposedLoad.executed &lt;= Const(0);
+  proposedLoad.waitingForMiss &lt;= Const(0);
+  final proposedStore =
+      storePrototype.cloneTyped(name: &#39;${name}_proposed_store&#39;);
+  proposedStore.metadata &lt;= localRequest.metadata;
+  proposedStore.data &lt;= localRequest.data;
+  proposedStore.address &lt;= localRequest.access.address;
+  proposedStore.byteEnable &lt;= localRequest.access.byteEnable;
+  proposedStore.memorySequence &lt;= localAllocation.memorySequence;
+  proposedStore.storeSequence &lt;= localAllocation.queueSequence;
+  proposedStore.addressValid &lt;= localRequest.addressValid;
+  proposedStore.dataValid &lt;= localRequest.dataValid;
+  proposedStore.committed &lt;= Const(0);
+  proposedStore.draining &lt;= Const(0);
+
+  Sequential(localClk, reset: localReset, resetValues: {
+    for (final live in loadLiveBits) live: 0,
+    for (final live in storeLiveBits) live: 0,
+    for (final load in storedLoads) load: 0,
+    for (final store in storedStores) store: 0,
+  }, [
+    for (var load = 0; load &lt; loadCount; load++) ...[
+      If(validLoadRelease &amp; localLoadRelease.tag.eq(load),
+          then: [loadLiveBits[load] &lt; 0, storedLoads[load] &lt; 0]),
+      If(validLoadAllocation &amp; allocationTag.eq(load),
+          then: [loadLiveBits[load] &lt; 1, storedLoads[load] &lt; proposedLoad]),
+      If(validLoadAddressUpdate &amp; localLoadAddressUpdate.tag.eq(load), then: [
+        storedLoads[load].address &lt; localLoadAddressUpdate.data.address,
+        storedLoads[load].byteEnable &lt; localLoadAddressUpdate.data.byteEnable,
+        storedLoads[load].addressValid &lt; 1,
+      ]),
+      If(validLoadExecutionUpdate &amp; localLoadExecutionUpdate.tag.eq(load),
+          then: [
+            storedLoads[load].executed &lt; localLoadExecutionUpdate.data[0],
+            storedLoads[load].waitingForMiss &lt;
+                localLoadExecutionUpdate.data[1],
+          ]),
+      If(loadCancellationAccepted &amp; localLoadCancellationMask[load],
+          then: [loadLiveBits[load] &lt; 0, storedLoads[load] &lt; 0]),
+    ],
+    for (var store = 0; store &lt; storeCount; store++) ...[
+      If(validStoreRelease &amp; localStoreRelease.tag.eq(store),
+          then: [storeLiveBits[store] &lt; 0, storedStores[store] &lt; 0]),
+      If(validStoreAllocation &amp; allocationTag.eq(store), then: [
+        storeLiveBits[store] &lt; 1,
+        storedStores[store] &lt; proposedStore,
+      ]),
+      If(validStoreAddressUpdate &amp; localStoreAddressUpdate.tag.eq(store),
+          then: [
+            storedStores[store].address &lt;
+                localStoreAddressUpdate.data.address,
+            storedStores[store].byteEnable &lt;
+                localStoreAddressUpdate.data.byteEnable,
+            storedStores[store].addressValid &lt; 1,
+          ]),
+      If(validStoreDataUpdate &amp; localStoreDataUpdate.tag.eq(store), then: [
+        storedStores[store].data &lt; localStoreDataUpdate.data,
+        storedStores[store].dataValid &lt; 1,
+      ]),
+      If(validStoreCommit &amp; localStoreCommit.tag.eq(store),
+          then: [storedStores[store].committed &lt; 1]),
+      If(storeCancellationAccepted &amp; localStoreCancellationMask[store],
+          then: [storeLiveBits[store] &lt; 0, storedStores[store] &lt; 0]),
+    ],
+  ]);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/ExternallyAllocatedLoadStoreState-class.html">ExternallyAllocatedLoadStoreState<span class="signature">&lt;<wbr><span class="type-parameter">MetadataType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ExternallyAllocatedLoadStoreState.new constructor</li>
+</ol>
+
+    <h5>ExternallyAllocatedLoadStoreState class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

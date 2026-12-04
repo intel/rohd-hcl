@@ -59,7 +59,8 @@
 This tracker retains <code>requestMetadata</code> for each <code>requestIssued</code> event and
 exposes the oldest metadata with <a href="../rohd_hcl/ReadResponseTracker/trackedResponseValid.html">trackedResponseValid</a>.
 <code>maximumOutstanding</code> must match the request limiter protecting the memory
-port. Reset cancels every pending request and suppresses its later response.</p>
+port. Reset clears pending metadata. Reset the memory too or drain any old
+responses before issuing new reads; the raw response has no identity.</p>
 </section>
 
 

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the DependencyTracker.new constructor from Class DependencyTracker from the rohd_hcl library, for the Dart programming language.">
+  <title>DependencyTracker.new constructor - DependencyTracker - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/DependencyTracker-class.html">DependencyTracker<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">DependencyTracker.new constructor</li>
+  </ol>
+  <div class="self-name">DependencyTracker.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;DependencyTracker-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">DependencyTracker&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">DependencyTracker&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-load"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/DependencyOperand-class.html">DependencyOperand</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">load</span>, </span></li>
+<li><span class="parameter" id="param-wakeups"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/WakeupEvent-class.html">WakeupEvent</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">wakeups</span>, </span></li>
+<li><span class="parameter" id="param-invalidation"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/WakeupInvalidation-class.html">WakeupInvalidation</a></span>&gt;</span></span> <span class="parameter-name">invalidation</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;dependency_tracker&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a dependency tracker.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">DependencyTracker({
+  required Logic clk,
+  required Logic reset,
+  required ReadyValidInterface&lt;DependencyOperand&lt;LogicType&gt;&gt; load,
+  required List&lt;ReadyValidInterface&lt;WakeupEvent&lt;LogicType&gt;&gt;&gt; wakeups,
+  required ReadyValidInterface&lt;WakeupInvalidation&gt; invalidation,
+  super.name = &#39;dependency_tracker&#39;,
+})  : wakeupLaneCount = wakeups.length,
+      super(
+        definitionName: &#39;DependencyTracker_&#39;
+            &#39;N${wakeups.length}_W${load.data.data.width}_&#39;
+            &#39;T${load.data.tagWidth}_&#39;
+            &#39;${payloadShapesIdentity([
+              load.data.data,
+              ...wakeups.map((port) =&gt; port.data.data)
+            ])}&#39;,
+      ) {
+  if (wakeups.isEmpty) {
+    throw ArgumentError.value(
+        wakeups, &#39;wakeups&#39;, &#39;Must contain at least one wakeup lane.&#39;);
+  }
+  for (final wakeup in wakeups) {
+    if (wakeup.data.tagWidth != load.data.tagWidth) {
+      throw ArgumentError(
+          &#39;Wakeup tag and data widths must match the loaded operand.&#39;);
+    }
+    if (!rohdPayloadsCompatible([
+      load.data.data,
+      ...wakeups.map((port) =&gt; port.data.data),
+    ], ignoreConstantNames: true)) {
+      throw ArgumentError(
+          &#39;Wakeup and dependency payloads must be compatible.&#39;);
+    }
+    wakeup.requireProviderComposableWith(ReadyValidContract.readyAndValid,
+        consumerName: name);
+  }
+  if (invalidation.data.tagWidth != load.data.tagWidth) {
+    throw ArgumentError(&#39;Invalidation and dependency tag widths must match.&#39;);
+  }
+  load.requireProviderComposableWith(ReadyValidContract.readyAndValid,
+      consumerName: name);
+  invalidation.requireProviderComposableWith(ReadyValidContract.readyAndValid,
+      consumerName: name);
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  this.load = addPairInterface(load, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;load_$original&#39;);
+  this.wakeups = [
+    for (var index = 0; index &lt; wakeups.length; index++)
+      addPairInterface(wakeups[index], PairRole.consumer,
+          uniquify: (original) =&gt; &#39;wakeup_${index}_$original&#39;)
+  ];
+  this.invalidation = addPairInterface(invalidation, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;invalidation_$original&#39;);
+  operand = addTypedPayloadOutput(this, &#39;operand&#39;, this.load.data);
+  addOutput(&#39;multipleMatchingWakeups&#39;);
+  addOutput(&#39;rebusied&#39;);
+
+  this.load.ready &lt;= Const(1);
+  this.invalidation.ready &lt;= Const(1);
+  for (final wakeup in this.wakeups) {
+    wakeup.ready &lt;= Const(1);
+  }
+
+  final transition = dependencyTransition(
+      stored: operand,
+      incoming: this.load.data,
+      loadAccepted: this.load.accepted,
+      updateEnabled: Const(1),
+      wakeups: this.wakeups,
+      invalidation: this.invalidation,
+      name: name);
+  multipleMatchingWakeups &lt;= transition.multipleMatchingWakeups;
+  rebusied &lt;= transition.rebusied;
+
+  Sequential(localClk, reset: localReset, resetValues: {
+    operand.data: 0,
+    operand.tag: 0,
+    operand.ready: 0,
+    operand.speculative: 0,
+  }, [
+    operand &lt; transition.next,
+  ]);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/DependencyTracker-class.html">DependencyTracker<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">DependencyTracker.new constructor</li>
+</ol>
+
+    <h5>DependencyTracker class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

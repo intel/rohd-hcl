@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ReadyValidRewindableOrderWindow.new constructor from Class ReadyValidRewindableOrderWindow from the rohd_hcl library, for the Dart programming language.">
+  <title>ReadyValidRewindableOrderWindow.new constructor - ReadyValidRewindableOrderWindow - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidRewindableOrderWindow-class.html">ReadyValidRewindableOrderWindow<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidRewindableOrderWindow.new constructor</li>
+  </ol>
+  <div class="self-name">ReadyValidRewindableOrderWindow.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;ReadyValidRewindableOrderWindow-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ReadyValidRewindableOrderWindow&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ReadyValidRewindableOrderWindow&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-flush"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">flush</span>, </span></li>
+<li><span class="parameter" id="param-enqueue"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">enqueue</span>, </span></li>
+<li><span class="parameter" id="param-retire"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">retire</span>, </span></li>
+<li><span class="parameter" id="param-rewind"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/OrderedTag-class.html">OrderedTag</a></span>&gt;</span></span> <span class="parameter-name">rewind</span>, </span></li>
+<li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
+<li><span class="parameter" id="param-sequenceWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">sequenceWidth</span>, </span></li>
+<li><span class="parameter" id="param-allowRetireWithRewind"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">allowRetireWithRewind</span> = <span class="default-value">false</span>, </span></li>
+<li><span class="parameter" id="param-storageImplementation"><span class="type-annotation"><a href="../../rohd_hcl/RegisterFileFunctor-class.html">RegisterFileFunctor</a>?</span> <span class="parameter-name">storageImplementation</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_rewindable_order_window&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a rewindable program-order ring on ready/valid boundaries.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ReadyValidRewindableOrderWindow(
+    {required Logic clk,
+    required Logic reset,
+    required Logic flush,
+    required ReadyValidInterface&lt;CompactedLanes&lt;LogicType&gt;&gt; enqueue,
+    required ReadyValidInterface&lt;Logic&gt; retire,
+    required ReadyValidInterface&lt;OrderedTag&gt; rewind,
+    required this.capacity,
+    int? sequenceWidth,
+    this.allowRetireWithRewind = false,
+    RegisterFileFunctor? storageImplementation,
+    super.name = &#39;ready_valid_rewindable_order_window&#39;})
+    : laneCount = enqueue.data.laneCount,
+      indexWidth = max(1, capacity.log2Ceil),
+      sequenceWidth = sequenceWidth ?? max(2, capacity.log2Ceil + 2),
+      super(
+          definitionName: &#39;ReadyValidRewindableOrderWindow_&#39;
+              &#39;C${capacity}_L${enqueue.data.laneCount}_&#39;
+              &#39;S${sequenceWidth ?? max(2, capacity.log2Ceil + 2)}_&#39;
+              &#39;RWRT${allowRetireWithRewind ? 1 : 0}_&#39;
+              &#39;W${enqueue.data.lanes.elementWidth}_&#39;
+              &#39;R${retire.data.width}_&#39;
+              &#39;${payloadShapeIdentity(enqueue.data)}&#39;
+              &#39;${storageImplementation == null ? &#39;&#39; : &#39;_&#39;}&#39;
+              &#39;${storageImplementation?.identity ?? &#39;&#39;}&#39;) {
+  enqueue.requireProviderComposableWith(ReadyValidContract.irrevocable,
+      consumerName: name);
+  retire.requireProviderComposableWith(ReadyValidContract.readyAndValid,
+      consumerName: name);
+  rewind.requireProviderComposableWith(ReadyValidContract.readyAndValid,
+      consumerName: name);
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localFlush = addInput(&#39;flush&#39;, flush);
+  this.enqueue = addPairInterface(enqueue, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;enqueue_$original&#39;);
+  this.retire = addPairInterface(retire, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;retire_$original&#39;);
+  this.rewind = addPairInterface(rewind, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;rewind_$original&#39;);
+
+  final enqueueAction = Logic(name: &#39;${name}_enqueue&#39;);
+  final enqueueData = cloneTypedPayload(this.enqueue.data);
+  final retireAction = Logic(name: &#39;${name}_retire&#39;);
+  final retireCount = cloneInterfacePayload(this.retire.data);
+  final rewindAction = Logic(name: &#39;${name}_rewind&#39;);
+  final rewindCheckpoint = cloneTypedPayload(this.rewind.data);
+  final core = RewindableOrderWindow(
+    clk: localClk,
+    reset: localReset,
+    flush: localFlush,
+    enqueue: enqueueAction,
+    enqueueData: enqueueData,
+    retire: retireAction,
+    retireCount: retireCount,
+    rewind: rewindAction,
+    rewindCheckpoint: rewindCheckpoint,
+    capacity: capacity,
+    sequenceWidth: this.sequenceWidth,
+    allowRetireWithRewind: allowRetireWithRewind,
+    storageImplementation: storageImplementation,
+    name: &#39;${name}_core&#39;,
+  );
+  ReadyValidIngressAttachmentPolicy&lt;CompactedLanes&lt;LogicType&gt;&gt;(
+    supportsSameCycleReplacement: true,
+    coreGatesAccept: true,
+  ).attach(
+    upstream: this.enqueue,
+    canAccept: core.canEnqueue,
+    accept: enqueueAction,
+    payload: enqueueData,
+  );
+  ReadyValidIngressAttachmentPolicy&lt;Logic&gt;(
+    supportsSameCycleReplacement: false,
+    coreGatesAccept: true,
+  ).attach(
+    upstream: this.retire,
+    canAccept: core.canRetire,
+    accept: retireAction,
+    payload: retireCount,
+  );
+  ReadyValidIngressAttachmentPolicy&lt;OrderedTag&gt;(
+    supportsSameCycleReplacement: false,
+    coreGatesAccept: true,
+  ).attach(
+    upstream: this.rewind,
+    canAccept: core.canRewind,
+    accept: rewindAction,
+    payload: rewindCheckpoint,
+  );
+
+  headWindow = addTypedPayloadOutput(this, &#39;headWindow&#39;, core.headWindow)
+    ..gets(core.headWindow);
+  tailCheckpoint =
+      addTypedPayloadOutput(this, &#39;tailCheckpoint&#39;, core.tailCheckpoint)
+        ..gets(core.tailCheckpoint);
+  tailCheckpointsAfterLanePrefixes = [
+    tailCheckpoint,
+    for (var prefix = 1; prefix &lt;= laneCount; prefix++)
+      addTypedPayloadOutput(this, &#39;tailCheckpointAfterLanePrefix$prefix&#39;,
+          core.tailCheckpointsAfterLanePrefixes[prefix])
+        ..gets(core.tailCheckpointsAfterLanePrefixes[prefix]),
+  ];
+  addOutput(&#39;occupancy&#39;, width: core.occupancy.width) &lt;= core.occupancy;
+  addOutput(&#39;availableCount&#39;, width: core.availableCount.width) &lt;=
+      core.availableCount;
+  addOutput(&#39;empty&#39;) &lt;= core.empty;
+  addOutput(&#39;full&#39;) &lt;= core.full;
+  addOutput(&#39;invalidEnqueueCount&#39;) &lt;= core.invalidEnqueueCount;
+  addOutput(&#39;invalidRetireCount&#39;) &lt;= core.invalidRetireCount;
+  addOutput(&#39;invalidRewind&#39;) &lt;= core.invalidRewind;
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidRewindableOrderWindow-class.html">ReadyValidRewindableOrderWindow<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidRewindableOrderWindow.new constructor</li>
+</ol>
+
+    <h5>ReadyValidRewindableOrderWindow class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

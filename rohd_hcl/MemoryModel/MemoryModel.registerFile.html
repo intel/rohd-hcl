@@ -63,6 +63,7 @@
 <li><span class="parameter" id="registerFile-param-resetValues"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span>&gt;</span>?</span> <span class="parameter-name">resetValues</span>, </span></li>
 <li><span class="parameter" id="registerFile-param-resetValueSignals"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span>&gt;</span>?</span> <span class="parameter-name">resetValueSignals</span>, </span></li>
 <li><span class="parameter" id="registerFile-param-readUnderWrite"><span class="type-annotation"><a href="../../rohd_hcl/RegisterFileReadUnderWrite.html">RegisterFileReadUnderWrite</a></span> <span class="parameter-name">readUnderWrite</span> = <span class="default-value">RegisterFileReadUnderWrite.readFirst</span>, </span></li>
+<li><span class="parameter" id="registerFile-param-fourStatePolicy"><span class="type-annotation"><a href="../../rohd_hcl/RegisterFileFourStatePolicy.html">RegisterFileFourStatePolicy</a></span> <span class="parameter-name">fourStatePolicy</span> = <span class="default-value">RegisterFileFourStatePolicy.pessimistic</span>, </span></li>
 <li><span class="parameter" id="registerFile-param-initialValues"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span>&gt;</span>?</span> <span class="parameter-name">initialValues</span>, </span></li>
 <li><span class="parameter" id="registerFile-param-resetPolicy"><span class="type-annotation"><a href="../../rohd_hcl/MemoryModelResetPolicy.html">MemoryModelResetPolicy</a></span> <span class="parameter-name">resetPolicy</span> = <span class="default-value">MemoryModelResetPolicy.clear</span>, </span></li>
 <li><span class="parameter" id="registerFile-param-invalidWritePolicy"><span class="type-annotation"><a href="../../rohd_hcl/MemoryStorageInvalidWritePolicy.html">MemoryStorageInvalidWritePolicy</a>?</span> <span class="parameter-name">invalidWritePolicy</span>, </span></li>
@@ -97,6 +98,8 @@ Reads default to <a href="../../rohd_hcl/RegisterFileReadUnderWrite.html">Regist
   List&lt;Logic?&gt;? resetValueSignals,
   RegisterFileReadUnderWrite readUnderWrite =
       RegisterFileReadUnderWrite.readFirst,
+  RegisterFileFourStatePolicy fourStatePolicy =
+      RegisterFileFourStatePolicy.pessimistic,
   List&lt;LogicValue&gt;? initialValues,
   MemoryModelResetPolicy resetPolicy = MemoryModelResetPolicy.clear,
   MemoryStorageInvalidWritePolicy? invalidWritePolicy,
@@ -116,6 +119,7 @@ Reads default to <a href="../../rohd_hcl/RegisterFileReadUnderWrite.html">Regist
         registerFile: RegisterFileModelConfiguration(
           entryCount: _resolveEntryCount(entryCount, numEntries),
           readUnderWrite: readUnderWrite,
+          fourStatePolicy: fourStatePolicy,
           initialValues: initialValues,
           resetValues: resetValues ??
               List.filled(
@@ -133,8 +137,12 @@ Reads default to <a href="../../rohd_hcl/RegisterFileReadUnderWrite.html">Regist
         reserveName: reserveName,
         reserveDefinitionName: reserveDefinitionName,
         definitionName: definitionName ??
-            _registerFileModelDefinitionName(readUnderWrite,
-                writePorts.length, readPorts.length, resetValueSignals),
+            _registerFileModelDefinitionName(
+                readUnderWrite,
+                writePorts.length,
+                readPorts.length,
+                resetValueSignals,
+                fourStatePolicy),
       );</code></pre>
 </section>
 

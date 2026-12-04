@@ -66,36 +66,8 @@
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">factory CacheReplacement.model(ReplacementPolicyModelKind kind) {
-  ReplacementPolicy build({
-    required Logic clk,
-    required Logic reset,
-    required Logic validMask,
-    required Logic eligibleMask,
-    required List&lt;ReplacementAccessInterface&gt; accesses,
-    required List&lt;ReplacementAllocationInterface&gt; allocations,
-    required int entryCount,
-    required String name,
-    List&lt;ReplacementCommitInterface&gt; commits = const [],
-  }) =&gt;
-      ReplacementPolicyModel(
-        clk: clk,
-        reset: reset,
-        validMask: validMask,
-        eligibleMask: eligibleMask,
-        accesses: accesses,
-        allocations: allocations,
-        commits: commits,
-        entryCount: entryCount,
-        kind: kind,
-        name: name,
-      );
-  return CacheReplacement(
-    identity: &#39;model_${kind.name}&#39;,
-    build: build,
-    buildWithCommits: build,
-  );
-}</code></pre>
+  <pre class="language-dart"><code class="language-dart">factory CacheReplacement.model(ReplacementPolicyModelKind kind) =&gt;
+    CacheReplacement._model(kind, &#39;model_${kind.name}&#39;);</code></pre>
 </section>
 
 

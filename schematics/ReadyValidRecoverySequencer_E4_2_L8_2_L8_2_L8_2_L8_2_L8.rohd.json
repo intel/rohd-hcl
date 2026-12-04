@@ -1,0 +1,2421 @@
+{
+  "creator": "NetlistSynthesizer (rohd)",
+  "version": "0.1.0",
+  "modules": {
+    "IndexedRecoveryEventDecorator_E4_W8_L8": {
+      "attributes": {
+        "src": "generated"
+      },
+      "ports": {
+        "data": {
+          "direction": "input",
+          "bits": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "logic_type": {
+            "width": 8
+          }
+        },
+        "index": {
+          "direction": "input",
+          "bits": [
+            10,
+            11
+          ],
+          "logic_type": {
+            "width": 2
+          }
+        },
+        "recoveryEvent": {
+          "direction": "output",
+          "bits": [
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "logic_type": {
+            "typeName": "RecoveryEvent<Logic>",
+            "fields": [
+              {
+                "name": "data",
+                "width": 8,
+                "bits": [
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19
+                ]
+              },
+              {
+                "name": "index",
+                "width": 2,
+                "bits": [
+                  20,
+                  21
+                ]
+              },
+              {
+                "name": "finalEntry",
+                "width": 1,
+                "bits": [
+                  22
+                ]
+              },
+              {
+                "name": "writeEnable",
+                "width": 1,
+                "bits": [
+                  23
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "cells": {
+        "equals": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 2,
+            "B_SIGNED": 0,
+            "B_WIDTH": 2,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              10,
+              11
+            ],
+            "B": [
+              24,
+              25
+            ],
+            "Y": [
+              26
+            ]
+          }
+        },
+        "struct_concat_2_recoveryEvent": {
+          "hide_name": 0,
+          "type": "$struct_pack",
+          "parameters": {
+            "STRUCT_NAME": "recoveryEvent",
+            "FIELD_COUNT": 4,
+            "FIELD_0_NAME": "data",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "index",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 2,
+            "FIELD_2_NAME": "finalEntry",
+            "FIELD_2_OFFSET": 10,
+            "FIELD_2_WIDTH": 1,
+            "FIELD_3_NAME": "writeEnable",
+            "FIELD_3_OFFSET": 11,
+            "FIELD_3_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structurePack",
+          "port_directions": {
+            "data": "input",
+            "index": "input",
+            "finalEntry": "input",
+            "writeEnable": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "data": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "index": [
+              10,
+              11
+            ],
+            "finalEntry": [
+              26
+            ],
+            "writeEnable": [
+              27
+            ],
+            "Y": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23
+            ]
+          }
+        },
+        "const_0_2_h3_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "2'h3": "output"
+          },
+          "connections": {
+            "2'h3": [
+              24,
+              25
+            ]
+          }
+        },
+        "const_1_1_h1_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "1'h1": "output"
+          },
+          "connections": {
+            "1'h1": [
+              27
+            ]
+          }
+        }
+      },
+      "netnames": {
+        "data": {
+          "bits": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "index": {
+          "bits": [
+            10,
+            11
+          ],
+          "logic_type": {
+            "width": 2
+          },
+          "attributes": {}
+        },
+        "recoveryEvent": {
+          "bits": [
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "logic_type": {
+            "typeName": "RecoveryEvent<Logic>",
+            "fields": [
+              {
+                "name": "data",
+                "width": 8,
+                "bits": [
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19
+                ]
+              },
+              {
+                "name": "index",
+                "width": 2,
+                "bits": [
+                  20,
+                  21
+                ]
+              },
+              {
+                "name": "finalEntry",
+                "width": 1,
+                "bits": [
+                  22
+                ]
+              },
+              {
+                "name": "writeEnable",
+                "width": 1,
+                "bits": [
+                  23
+                ]
+              }
+            ]
+          },
+          "attributes": {}
+        },
+        "recoveryEvent_finalEntry": {
+          "bits": [
+            26
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "const_0_2_h3": {
+          "bits": [
+            24,
+            25
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_1_1_h1": {
+          "bits": [
+            27
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        }
+      }
+    },
+    "ScheduledSerializerEngine_L4_W8_A4_E8_U0_TL8": {
+      "attributes": {
+        "src": "generated"
+      },
+      "ports": {
+        "clk": {
+          "direction": "input",
+          "bits": [
+            2
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "reset": {
+          "direction": "input",
+          "bits": [
+            3
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "load": {
+          "direction": "input",
+          "bits": [
+            4
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "advance": {
+          "direction": "input",
+          "bits": [
+            5
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "clear": {
+          "direction": "input",
+          "bits": [
+            6
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "loadData": {
+          "direction": "input",
+          "bits": [
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38
+          ],
+          "logic_type": {
+            "width": 32,
+            "arrayDims": [
+              4
+            ],
+            "elementWidth": 8
+          }
+        },
+        "data": {
+          "direction": "output",
+          "bits": [
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "logic_type": {
+            "width": 8
+          }
+        },
+        "index": {
+          "direction": "output",
+          "bits": [
+            51,
+            52
+          ],
+          "logic_type": {
+            "width": 2
+          }
+        },
+        "active": {
+          "direction": "output",
+          "bits": [
+            54
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "last": {
+          "direction": "output",
+          "bits": [
+            53
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        }
+      },
+      "cells": {
+        "combinational": {
+          "hide_name": 0,
+          "type": "Combinational",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "ready_valid_recovery_sequencer_engine_index": "input",
+            "ready_valid_recovery_sequencer_engine_stored_data[0]": "input",
+            "ready_valid_recovery_sequencer_engine_stored_data[1]": "input",
+            "ready_valid_recovery_sequencer_engine_stored_data[2]": "input",
+            "ready_valid_recovery_sequencer_engine_stored_data[3]": "input",
+            "data": "output"
+          },
+          "connections": {
+            "ready_valid_recovery_sequencer_engine_index": [
+              51,
+              52
+            ],
+            "ready_valid_recovery_sequencer_engine_stored_data[0]": [
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              61,
+              62
+            ],
+            "ready_valid_recovery_sequencer_engine_stored_data[1]": [
+              95,
+              96,
+              97,
+              98,
+              99,
+              100,
+              101,
+              102
+            ],
+            "ready_valid_recovery_sequencer_engine_stored_data[2]": [
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110
+            ],
+            "ready_valid_recovery_sequencer_engine_stored_data[3]": [
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              117,
+              118
+            ],
+            "data": [
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46
+            ]
+          }
+        },
+        "equals": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 2,
+            "B_SIGNED": 0,
+            "B_WIDTH": 2,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              51,
+              52
+            ],
+            "B": [
+              135,
+              136
+            ],
+            "Y": [
+              137
+            ]
+          }
+        },
+        "and_": {
+          "hide_name": 0,
+          "type": "$and",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              54
+            ],
+            "B": [
+              137
+            ],
+            "Y": [
+              53
+            ]
+          }
+        },
+        "sequential": {
+          "hide_name": 0,
+          "type": "Sequential",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "loadData": "input",
+            "ready_valid_recovery_sequencer_engine_stored_data": "output",
+            "reset": "input",
+            "clear": "input",
+            "load": "input",
+            "_advance_and_ready_valid_recovery_sequencer_engine_active": "input",
+            "ready_valid_recovery_sequencer_engine_last": "input",
+            "_ready_valid_recovery_sequencer_engine_index_add_const_1": "input",
+            "clk": "input",
+            "ready_valid_recovery_sequencer_engine_index": "output",
+            "ready_valid_recovery_sequencer_engine_active": "output"
+          },
+          "connections": {
+            "loadData": [
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38
+            ],
+            "ready_valid_recovery_sequencer_engine_stored_data": [
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              61,
+              62,
+              95,
+              96,
+              97,
+              98,
+              99,
+              100,
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              117,
+              118
+            ],
+            "reset": [
+              3
+            ],
+            "clear": [
+              6
+            ],
+            "load": [
+              4
+            ],
+            "_advance_and_ready_valid_recovery_sequencer_engine_active": [
+              214
+            ],
+            "ready_valid_recovery_sequencer_engine_last": [
+              53
+            ],
+            "_ready_valid_recovery_sequencer_engine_index_add_const_1": [
+              219,
+              220
+            ],
+            "clk": [
+              2
+            ],
+            "ready_valid_recovery_sequencer_engine_index": [
+              51,
+              52
+            ],
+            "ready_valid_recovery_sequencer_engine_active": [
+              54
+            ]
+          }
+        },
+        "and__0": {
+          "hide_name": 0,
+          "type": "$and",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              5
+            ],
+            "B": [
+              54
+            ],
+            "Y": [
+              214
+            ]
+          }
+        },
+        "add": {
+          "hide_name": 0,
+          "type": "$add",
+          "parameters": {
+            "A_WIDTH": 2,
+            "B_WIDTH": 2,
+            "Y_WIDTH": 3
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              51,
+              52
+            ],
+            "B": [
+              221,
+              222
+            ],
+            "Y": [
+              219,
+              220,
+              223
+            ]
+          }
+        },
+        "const_0_2_h3_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "2'h3": "output"
+          },
+          "connections": {
+            "2'h3": [
+              135,
+              136
+            ]
+          }
+        },
+        "const_1_2_h1_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "2'h1": "output"
+          },
+          "connections": {
+            "2'h1": [
+              221,
+              222
+            ]
+          }
+        }
+      },
+      "netnames": {
+        "clk": {
+          "bits": [
+            2
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "reset": {
+          "bits": [
+            3
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "load": {
+          "bits": [
+            4
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "advance": {
+          "bits": [
+            5
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "clear": {
+          "bits": [
+            6
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "loadData": {
+          "bits": [
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38
+          ],
+          "logic_type": {
+            "width": 32,
+            "arrayDims": [
+              4
+            ],
+            "elementWidth": 8
+          },
+          "attributes": {}
+        },
+        "data": {
+          "bits": [
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "index": {
+          "bits": [
+            51,
+            52
+          ],
+          "logic_type": {
+            "width": 2
+          },
+          "attributes": {}
+        },
+        "active": {
+          "bits": [
+            54
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "last": {
+          "bits": [
+            53
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "ready_valid_recovery_sequencer_engine_index": {
+          "bits": [
+            51,
+            52
+          ],
+          "logic_type": {
+            "width": 2
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "ready_valid_recovery_sequencer_engine_last": {
+          "bits": [
+            53
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "ready_valid_recovery_sequencer_engine_active": {
+          "bits": [
+            54
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "ready_valid_recovery_sequencer_engine_stored_data[0]": {
+          "bits": [
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "ready_valid_recovery_sequencer_engine_stored_data[1]": {
+          "bits": [
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "ready_valid_recovery_sequencer_engine_stored_data[2]": {
+          "bits": [
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "ready_valid_recovery_sequencer_engine_stored_data[3]": {
+          "bits": [
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117,
+            118
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "_ready_valid_recovery_sequencer_engine_index_equals_const_3": {
+          "bits": [
+            137
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_advance_and_ready_valid_recovery_sequencer_engine_active": {
+          "bits": [
+            214
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_ready_valid_recovery_sequencer_engine_index_add_const_1": {
+          "bits": [
+            219,
+            220
+          ],
+          "logic_type": {
+            "width": 2
+          },
+          "attributes": {}
+        },
+        "_ready_valid_recovery_sequencer_engine_index_add_const_1_carry": {
+          "bits": [
+            223
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "const_0_2_h3": {
+          "bits": [
+            135,
+            136
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_1_2_h1": {
+          "bits": [
+            221,
+            222
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        }
+      }
+    },
+    "ReadyValidRecoverySequencer_E4_2_L8_2_L8_2_L8_2_L8_2_L8": {
+      "attributes": {
+        "src": "generated",
+        "top": 1
+      },
+      "ports": {
+        "clk": {
+          "direction": "input",
+          "bits": [
+            2
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "reset": {
+          "direction": "input",
+          "bits": [
+            3
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "sourceEntry0": {
+          "direction": "input",
+          "bits": [
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            83,
+            84
+          ],
+          "logic_type": {
+            "width": 8
+          }
+        },
+        "sourceEntry1": {
+          "direction": "input",
+          "bits": [
+            85,
+            86,
+            87,
+            88,
+            89,
+            90,
+            91,
+            92
+          ],
+          "logic_type": {
+            "width": 8
+          }
+        },
+        "sourceEntry2": {
+          "direction": "input",
+          "bits": [
+            93,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100
+          ],
+          "logic_type": {
+            "width": 8
+          }
+        },
+        "sourceEntry3": {
+          "direction": "input",
+          "bits": [
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108
+          ],
+          "logic_type": {
+            "width": 8
+          }
+        },
+        "start_start_data": {
+          "direction": "input",
+          "bits": [
+            36
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "start_valid": {
+          "direction": "input",
+          "bits": [
+            37
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "events_ready": {
+          "direction": "input",
+          "bits": [
+            38
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "start_ready": {
+          "direction": "output",
+          "bits": [
+            39
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "events_event_data_recovery_event": {
+          "direction": "output",
+          "bits": [
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51
+          ],
+          "logic_type": {
+            "typeName": "RecoveryEvent<Logic>",
+            "fields": [
+              {
+                "name": "event_data",
+                "width": 8,
+                "bits": [
+                  40,
+                  41,
+                  42,
+                  43,
+                  44,
+                  45,
+                  46,
+                  47
+                ]
+              },
+              {
+                "name": "index",
+                "width": 2,
+                "bits": [
+                  48,
+                  49
+                ]
+              },
+              {
+                "name": "finalEntry",
+                "width": 1,
+                "bits": [
+                  50
+                ]
+              },
+              {
+                "name": "writeEnable",
+                "width": 1,
+                "bits": [
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        "events_valid": {
+          "direction": "output",
+          "bits": [
+            53
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "busy": {
+          "direction": "output",
+          "bits": [
+            53
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "done": {
+          "direction": "output",
+          "bits": [
+            54
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        }
+      },
+      "cells": {
+        "not_": {
+          "hide_name": 0,
+          "type": "$not",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              53
+            ],
+            "Y": [
+              39
+            ]
+          }
+        },
+        "array_concat_ready_valid_recovery_sequencer_engine_loadData": {
+          "hide_name": 0,
+          "type": "$concat",
+          "parameters": {
+            "IN0_WIDTH": 8,
+            "IN1_WIDTH": 8,
+            "IN2_WIDTH": 8,
+            "IN3_WIDTH": 8
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "arrayConcat",
+          "port_directions": {
+            "[7:0]": "input",
+            "[15:8]": "input",
+            "[23:16]": "input",
+            "[31:24]": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "[7:0]": [
+              221,
+              222,
+              223,
+              224,
+              225,
+              226,
+              227,
+              228
+            ],
+            "[15:8]": [
+              229,
+              230,
+              231,
+              232,
+              233,
+              234,
+              235,
+              236
+            ],
+            "[23:16]": [
+              237,
+              238,
+              239,
+              240,
+              241,
+              242,
+              243,
+              244
+            ],
+            "[31:24]": [
+              245,
+              246,
+              247,
+              248,
+              249,
+              250,
+              251,
+              252
+            ],
+            "Y": [
+              189,
+              190,
+              191,
+              192,
+              193,
+              194,
+              195,
+              196,
+              197,
+              198,
+              199,
+              200,
+              201,
+              202,
+              203,
+              204,
+              205,
+              206,
+              207,
+              208,
+              209,
+              210,
+              211,
+              212,
+              213,
+              214,
+              215,
+              216,
+              217,
+              218,
+              219,
+              220
+            ]
+          }
+        },
+        "ready_valid_recovery_sequencer_engine": {
+          "hide_name": 0,
+          "type": "ScheduledSerializerEngine_L4_W8_A4_E8_U0_TL8",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "clk": "input",
+            "reset": "input",
+            "load": "input",
+            "advance": "input",
+            "clear": "input",
+            "loadData": "input",
+            "data": "output",
+            "index": "output",
+            "active": "output",
+            "last": "output"
+          },
+          "connections": {
+            "clk": [
+              2
+            ],
+            "reset": [
+              3
+            ],
+            "load": [
+              55
+            ],
+            "advance": [
+              56
+            ],
+            "clear": [
+              133
+            ],
+            "loadData": [
+              189,
+              190,
+              191,
+              192,
+              193,
+              194,
+              195,
+              196,
+              197,
+              198,
+              199,
+              200,
+              201,
+              202,
+              203,
+              204,
+              205,
+              206,
+              207,
+              208,
+              209,
+              210,
+              211,
+              212,
+              213,
+              214,
+              215,
+              216,
+              217,
+              218,
+              219,
+              220
+            ],
+            "data": [
+              134,
+              135,
+              136,
+              137,
+              138,
+              139,
+              140,
+              141
+            ],
+            "index": [
+              142,
+              143
+            ],
+            "active": [
+              53
+            ],
+            "last": [
+              144
+            ]
+          }
+        },
+        "and_": {
+          "hide_name": 0,
+          "type": "$and",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              37
+            ],
+            "B": [
+              39
+            ],
+            "Y": [
+              55
+            ]
+          }
+        },
+        "and__0": {
+          "hide_name": 0,
+          "type": "$and",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              56
+            ],
+            "B": [
+              67
+            ],
+            "Y": [
+              54
+            ]
+          }
+        },
+        "ready_valid_recovery_sequencer_event_decorator": {
+          "hide_name": 0,
+          "type": "IndexedRecoveryEventDecorator_E4_W8_L8",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "data": "input",
+            "index": "input",
+            "recoveryEvent": "output"
+          },
+          "connections": {
+            "data": [
+              134,
+              135,
+              136,
+              137,
+              138,
+              139,
+              140,
+              141
+            ],
+            "index": [
+              142,
+              143
+            ],
+            "recoveryEvent": [
+              177,
+              178,
+              179,
+              180,
+              181,
+              182,
+              183,
+              184,
+              185,
+              186,
+              187,
+              188
+            ]
+          }
+        },
+        "and__1": {
+          "hide_name": 0,
+          "type": "$and",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              53
+            ],
+            "B": [
+              38
+            ],
+            "Y": [
+              56
+            ]
+          }
+        },
+        "array_concat": {
+          "hide_name": 0,
+          "type": "$concat",
+          "parameters": {
+            "IN0_WIDTH": 8,
+            "IN1_WIDTH": 8,
+            "IN2_WIDTH": 8,
+            "IN3_WIDTH": 8
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "arrayConcat",
+          "port_directions": {
+            "[7:0]": "input",
+            "[15:8]": "input",
+            "[23:16]": "input",
+            "[31:24]": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "[7:0]": [
+              77,
+              78,
+              79,
+              80,
+              81,
+              82,
+              83,
+              84
+            ],
+            "[15:8]": [
+              85,
+              86,
+              87,
+              88,
+              89,
+              90,
+              91,
+              92
+            ],
+            "[23:16]": [
+              93,
+              94,
+              95,
+              96,
+              97,
+              98,
+              99,
+              100
+            ],
+            "[31:24]": [
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108
+            ],
+            "Y": [
+              221,
+              222,
+              223,
+              224,
+              225,
+              226,
+              227,
+              228,
+              229,
+              230,
+              231,
+              232,
+              233,
+              234,
+              235,
+              236,
+              237,
+              238,
+              239,
+              240,
+              241,
+              242,
+              243,
+              244,
+              245,
+              246,
+              247,
+              248,
+              249,
+              250,
+              251,
+              252
+            ]
+          }
+        },
+        "struct_unpack_0_recoveryEvent": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "recoveryEvent",
+            "FIELD_COUNT": 4,
+            "FIELD_0_NAME": "data",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "index",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 2,
+            "FIELD_2_NAME": "finalEntry",
+            "FIELD_2_OFFSET": 10,
+            "FIELD_2_WIDTH": 1,
+            "FIELD_3_NAME": "writeEnable",
+            "FIELD_3_OFFSET": 11,
+            "FIELD_3_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "data": "output",
+            "index": "output",
+            "finalEntry": "output",
+            "writeEnable": "output"
+          },
+          "connections": {
+            "A": [
+              177,
+              178,
+              179,
+              180,
+              181,
+              182,
+              183,
+              184,
+              185,
+              186,
+              187,
+              188
+            ],
+            "data": [
+              57,
+              58,
+              59,
+              60,
+              61,
+              62,
+              63,
+              64
+            ],
+            "index": [
+              65,
+              66
+            ],
+            "finalEntry": [
+              67
+            ],
+            "writeEnable": [
+              68
+            ]
+          }
+        },
+        "struct_concat_10_events_event_data_recovery_event": {
+          "hide_name": 0,
+          "type": "$struct_pack",
+          "parameters": {
+            "STRUCT_NAME": "events_event_data_recovery_event",
+            "FIELD_COUNT": 4,
+            "FIELD_0_NAME": "event_data",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "index",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 2,
+            "FIELD_2_NAME": "finalEntry",
+            "FIELD_2_OFFSET": 10,
+            "FIELD_2_WIDTH": 1,
+            "FIELD_3_NAME": "writeEnable",
+            "FIELD_3_OFFSET": 11,
+            "FIELD_3_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structurePack",
+          "port_directions": {
+            "event_data": "input",
+            "index": "input",
+            "finalEntry": "input",
+            "writeEnable": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "event_data": [
+              57,
+              58,
+              59,
+              60,
+              61,
+              62,
+              63,
+              64
+            ],
+            "index": [
+              65,
+              66
+            ],
+            "finalEntry": [
+              67
+            ],
+            "writeEnable": [
+              68
+            ],
+            "Y": [
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49,
+              50,
+              51
+            ]
+          }
+        },
+        "const_0_1_h0_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "1'h0": "output"
+          },
+          "connections": {
+            "1'h0": [
+              133
+            ]
+          }
+        }
+      },
+      "netnames": {
+        "clk": {
+          "bits": [
+            2
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "reset": {
+          "bits": [
+            3
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "sourceEntry0": {
+          "bits": [
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            83,
+            84
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "sourceEntry1": {
+          "bits": [
+            85,
+            86,
+            87,
+            88,
+            89,
+            90,
+            91,
+            92
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "sourceEntry2": {
+          "bits": [
+            93,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "sourceEntry3": {
+          "bits": [
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "start_start_data": {
+          "bits": [
+            36
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "start_valid": {
+          "bits": [
+            37
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "events_ready": {
+          "bits": [
+            38
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "start_ready": {
+          "bits": [
+            39
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "events_event_data_recovery_event": {
+          "bits": [
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51
+          ],
+          "logic_type": {
+            "typeName": "RecoveryEvent<Logic>",
+            "fields": [
+              {
+                "name": "event_data",
+                "width": 8,
+                "bits": [
+                  40,
+                  41,
+                  42,
+                  43,
+                  44,
+                  45,
+                  46,
+                  47
+                ]
+              },
+              {
+                "name": "index",
+                "width": 2,
+                "bits": [
+                  48,
+                  49
+                ]
+              },
+              {
+                "name": "finalEntry",
+                "width": 1,
+                "bits": [
+                  50
+                ]
+              },
+              {
+                "name": "writeEnable",
+                "width": 1,
+                "bits": [
+                  51
+                ]
+              }
+            ]
+          },
+          "attributes": {}
+        },
+        "events_valid": {
+          "bits": [
+            53
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "busy": {
+          "bits": [
+            53
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "done": {
+          "bits": [
+            54
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "ready_valid_recovery_sequencer_input_accepted": {
+          "bits": [
+            55
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "ready_valid_recovery_sequencer_output_accepted": {
+          "bits": [
+            56
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "events_event_data_recovery_event_event_data": {
+          "bits": [
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "events_event_data_recovery_event_index": {
+          "bits": [
+            65,
+            66
+          ],
+          "logic_type": {
+            "width": 2
+          },
+          "attributes": {}
+        },
+        "events_event_data_recovery_event_finalEntry": {
+          "bits": [
+            67
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "events_event_data_recovery_event_writeEnable": {
+          "bits": [
+            68
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "ready_valid_recovery_sequencer_source_entries[0]": {
+          "bits": [
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            83,
+            84
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "ready_valid_recovery_sequencer_source_entries": {
+          "bits": [
+            221,
+            222,
+            223,
+            224,
+            225,
+            226,
+            227,
+            228,
+            229,
+            230,
+            231,
+            232,
+            233,
+            234,
+            235,
+            236,
+            237,
+            238,
+            239,
+            240,
+            241,
+            242,
+            243,
+            244,
+            245,
+            246,
+            247,
+            248,
+            249,
+            250,
+            251,
+            252
+          ],
+          "logic_type": {
+            "width": 32,
+            "arrayDims": [
+              4
+            ],
+            "elementWidth": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "ready_valid_recovery_sequencer_source_entries[1]": {
+          "bits": [
+            85,
+            86,
+            87,
+            88,
+            89,
+            90,
+            91,
+            92
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "ready_valid_recovery_sequencer_source_entries[2]": {
+          "bits": [
+            93,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "ready_valid_recovery_sequencer_source_entries[3]": {
+          "bits": [
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "data": {
+          "bits": [
+            134,
+            135,
+            136,
+            137,
+            138,
+            139,
+            140,
+            141
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "index": {
+          "bits": [
+            142,
+            143
+          ],
+          "logic_type": {
+            "width": 2
+          },
+          "attributes": {}
+        },
+        "recoveryEvent": {
+          "bits": [
+            177,
+            178,
+            179,
+            180,
+            181,
+            182,
+            183,
+            184,
+            185,
+            186,
+            187,
+            188
+          ],
+          "logic_type": {
+            "typeName": "RecoveryEvent<Logic>",
+            "fields": [
+              {
+                "name": "data",
+                "width": 8,
+                "bits": [
+                  177,
+                  178,
+                  179,
+                  180,
+                  181,
+                  182,
+                  183,
+                  184
+                ]
+              },
+              {
+                "name": "index",
+                "width": 2,
+                "bits": [
+                  185,
+                  186
+                ]
+              },
+              {
+                "name": "finalEntry",
+                "width": 1,
+                "bits": [
+                  187
+                ]
+              },
+              {
+                "name": "writeEnable",
+                "width": 1,
+                "bits": [
+                  188
+                ]
+              }
+            ]
+          },
+          "attributes": {}
+        },
+        "const_0_1_h0": {
+          "bits": [
+            133
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "array_concat_ready_valid_recovery_sequencer_engine_loadData_Y": {
+          "bits": [
+            189,
+            190,
+            191,
+            192,
+            193,
+            194,
+            195,
+            196,
+            197,
+            198,
+            199,
+            200,
+            201,
+            202,
+            203,
+            204,
+            205,
+            206,
+            207,
+            208,
+            209,
+            210,
+            211,
+            212,
+            213,
+            214,
+            215,
+            216,
+            217,
+            218,
+            219,
+            220
+          ],
+          "hide_name": 1,
+          "attributes": {}
+        },
+        "ready_valid_recovery_sequencer_engine_last": {
+          "bits": [
+            144
+          ],
+          "hide_name": 1,
+          "attributes": {}
+        }
+      }
+    }
+  }
+}

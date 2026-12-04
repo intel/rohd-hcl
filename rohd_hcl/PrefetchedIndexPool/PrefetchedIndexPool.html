@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the PrefetchedIndexPool.new constructor from Class PrefetchedIndexPool from the rohd_hcl library, for the Dart programming language.">
+  <title>PrefetchedIndexPool.new constructor - PrefetchedIndexPool - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/PrefetchedIndexPool-class.html">PrefetchedIndexPool</a></li>
+    <li class="self-crumb">PrefetchedIndexPool.new constructor</li>
+  </ol>
+  <div class="self-name">PrefetchedIndexPool.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;PrefetchedIndexPool-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">PrefetchedIndexPool</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">PrefetchedIndexPool</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-quiesce"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">quiesce</span>, </span></li>
+<li><span class="parameter" id="param-allocate"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">allocate</span>, </span></li>
+<li><span class="parameter" id="param-releases"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">releases</span>, </span></li>
+<li><span class="parameter" id="param-releaseIndices"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">releaseIndices</span>, </span></li>
+<li><span class="parameter" id="param-restore"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">restore</span>, </span></li>
+<li><span class="parameter" id="param-restoreMask"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">restoreMask</span>, </span></li>
+<li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
+<li><span class="parameter" id="param-memoryFunctor"><span class="type-annotation"><a href="../../rohd_hcl/SynchronousMemoryFunctor-class.html">SynchronousMemoryFunctor</a>?</span> <span class="parameter-name">memoryFunctor</span>, </span></li>
+<li><span class="parameter" id="param-memoryConfiguration"><span class="type-annotation"><a href="../../rohd_hcl/MemoryConfiguration-class.html">MemoryConfiguration</a>?</span> <span class="parameter-name">memoryConfiguration</span>, </span></li>
+<li><span class="parameter" id="param-memoryReadLatency"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">memoryReadLatency</span> = <span class="default-value">1</span>, </span></li>
+<li><span class="parameter" id="param-prefetchDepth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">prefetchDepth</span> = <span class="default-value">2</span>, </span></li>
+<li><span class="parameter" id="param-releaseBufferDepth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">releaseBufferDepth</span>, </span></li>
+<li><span class="parameter" id="param-initiallyAvailableIndices"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span>?</span> <span class="parameter-name">initiallyAvailableIndices</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;prefetched_index_pool&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a restorable prefetched index pool driven by explicit actions.</p>
+<p><code>initiallyAvailableIndices</code> defaults to every index.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">PrefetchedIndexPool(
+    {required Logic clk,
+    required Logic reset,
+    required Logic quiesce,
+    required Logic allocate,
+    required List&lt;Logic&gt; releases,
+    required List&lt;Logic&gt; releaseIndices,
+    required Logic restore,
+    required Logic restoreMask,
+    required this.capacity,
+    SynchronousMemoryFunctor? memoryFunctor,
+    MemoryConfiguration? memoryConfiguration,
+    this.memoryReadLatency = 1,
+    this.prefetchDepth = 2,
+    int? releaseBufferDepth,
+    List&lt;int&gt;? initiallyAvailableIndices,
+    super.name = &#39;prefetched_index_pool&#39;})
+    : indexWidth = max(1, capacity.log2Ceil),
+      releaseLaneCount = releases.length,
+      releaseBufferDepth = releaseBufferDepth ?? max(2, releases.length * 2),
+      super(
+          definitionName: &#39;PrefetchedIndexPool_C${capacity}_&#39;
+              &#39;R${releases.length}_L${memoryReadLatency}_P${prefetchDepth}_&#39;
+              &#39;B${releaseBufferDepth ?? max(2, releases.length * 2)}_&#39;
+              &#39;I${initiallyAvailableIndices?.join(&#39;_&#39;) ?? &#39;all&#39;}_&#39;
+              &#39;S${(memoryFunctor ?? _selectRingMemoryFunctor(
+                    memoryConfiguration,
+                    capacity: capacity,
+                    indexWidth: max(1, capacity.log2Ceil),
+                    memoryReadLatency: memoryReadLatency,
+                  )).identity}&#39;) {
+  this.memoryFunctor = memoryFunctor ??
+      _selectRingMemoryFunctor(
+        memoryConfiguration,
+        capacity: capacity,
+        indexWidth: indexWidth,
+        memoryReadLatency: memoryReadLatency,
+      );
+  if (capacity &lt; 1 ||
+      releaseLaneCount &lt; 1 ||
+      memoryReadLatency &lt; 1 ||
+      prefetchDepth &lt; 1 ||
+      prefetchDepth &gt; capacity ||
+      this.releaseBufferDepth &lt; releaseLaneCount) {
+    throw ArgumentError(
+        &#39;Capacity, release lanes, prefetch depth, and release buffering &#39;
+        &#39;must be valid.&#39;);
+  }
+  if (releaseIndices.length != releaseLaneCount ||
+      releaseIndices.any((index) =&gt; index.width != indexWidth) ||
+      restoreMask.width != capacity) {
+    throw ArgumentError(
+        &#39;Release indices and the restore mask must match capacity.&#39;);
+  }
+  final initialAvailability = initiallyAvailableIndices ??
+      List&lt;int&gt;.generate(capacity, (index) =&gt; index);
+  if (initialAvailability.toSet().length != initialAvailability.length ||
+      initialAvailability.any((index) =&gt; index &lt; 0 || index &gt;= capacity)) {
+    throw ArgumentError.value(
+        initiallyAvailableIndices,
+        &#39;initiallyAvailableIndices&#39;,
+        &#39;Must contain unique indices in the configured capacity.&#39;);
+  }
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localQuiesce = addInput(&#39;quiesce&#39;, quiesce);
+  final localAllocate = addInput(&#39;allocate&#39;, allocate);
+  final localReleases = [
+    for (var lane = 0; lane &lt; releaseLaneCount; lane++)
+      addInput(&#39;release_$lane&#39;, releases[lane])
+  ];
+  final localReleaseIndices = [
+    for (var lane = 0; lane &lt; releaseLaneCount; lane++)
+      addInput(&#39;releaseIndex_$lane&#39;, releaseIndices[lane], width: indexWidth)
+  ];
+  final localRestore = addInput(&#39;restore&#39;, restore);
+  final localRestoreMask =
+      addInput(&#39;restoreMask&#39;, restoreMask, width: capacity);
+
+  final allocated = [
+    for (var index = 0; index &lt; capacity; index++)
+      Logic(name: &#39;${name}_allocated_$index&#39;)
+  ];
+  final rebuildingState = Logic(name: &#39;${name}_rebuilding&#39;);
+  final rebuildScan = Logic(name: &#39;${name}_rebuild_scan&#39;, width: indexWidth);
+  final rebuildWritePointer =
+      Logic(name: &#39;${name}_rebuild_write_pointer&#39;, width: indexWidth);
+  final countWidth = max(1, (capacity + 1).log2Ceil);
+  final rebuildFreeCount =
+      Logic(name: &#39;${name}_rebuild_free_count&#39;, width: countWidth);
+  final readPointer = Logic(name: &#39;${name}_read_pointer&#39;, width: indexWidth);
+  final writePointer =
+      Logic(name: &#39;${name}_write_pointer&#39;, width: indexWidth);
+  final backingCountState =
+      Logic(name: &#39;${name}_backing_count&#39;, width: countWidth);
+  final releaseCountWidth = max(1, (this.releaseBufferDepth + 1).log2Ceil);
+  final releaseCount =
+      Logic(name: &#39;${name}_release_count&#39;, width: releaseCountWidth);
+  final releaseEntries = [
+    for (var index = 0; index &lt; this.releaseBufferDepth; index++)
+      Logic(name: &#39;${name}_release_entry_$index&#39;, width: indexWidth)
+  ];
+
+  final storageReset = Logic(name: &#39;${name}_storage_reset&#39;);
+  final write = DataPortInterface(indexWidth, indexWidth);
+  final read = SynchronousReadDataPortInterface(indexWidth, indexWidth);
+  final responseOutput = ReadyAndValidInterface(
+      Logic(name: &#39;${name}_prefetched_index&#39;, width: indexWidth));
+  final restoreCondition = addOutput(&#39;canRestore&#39;);
+  final acceptedRestore =
+      (localRestore &amp; restoreCondition).named(&#39;${name}_restore_accepted&#39;);
+  storageReset &lt;= localReset | acceptedRestore;
+  final safeResponseValid = Logic(name: &#39;${name}_safe_response_valid&#39;);
+  final responseBuffer = MemoryFrontBuffer&lt;Logic&gt;(
+      clk: localClk,
+      reset: storageReset,
+      responseValid: safeResponseValid,
+      responseData: read.data,
+      downstream: responseOutput,
+      depth: prefetchDepth,
+      name: &#39;${name}_prefetch&#39;);
+  addOutput(&#39;allocationValid&#39;) &lt;= responseOutput.valid;
+  addOutput(&#39;allocatedIndex&#39;, width: indexWidth) &lt;= responseOutput.data;
+  responseOutput.ready &lt;= localAllocate;
+
+  final readRequested = Logic(name: &#39;${name}_read_requested&#39;);
+  final readLimiter = OutstandingRequestLimiter(
+      clk: localClk,
+      reset: storageReset,
+      requestRequested: readRequested,
+      responseValid: read.valid,
+      maximumOutstanding: prefetchDepth,
+      name: &#39;${name}_read_limiter&#39;);
+  safeResponseValid &lt;= read.valid &amp; ~readLimiter.unexpectedResponse;
+  final bufferedOrOutstanding =
+      responseBuffer.occupancy.zeroExtend(countWidth) +
+          readLimiter.outstanding.zeroExtend(countWidth);
+  final allocationAccepted = (localAllocate &amp; responseOutput.valid)
+      .named(&#39;${name}_allocation_accepted&#39;);
+  final canReserveResponse =
+      bufferedOrOutstanding.lt(prefetchDepth) | allocationAccepted;
+  readRequested &lt;=
+      ~rebuildingState &amp;
+          ~localQuiesce &amp;
+          backingCountState.neq(0) &amp;
+          canReserveResponse;
+  final readIssue = readLimiter.requestIssued;
+  read.en &lt;= readIssue;
+  read.addr &lt;= readPointer;
+
+  final countAfterDrain =
+      releaseCount - releaseCount.neq(0).zeroExtend(releaseCountWidth);
+  final canAcceptReleaseBundle = ~rebuildingState &amp;
+      countAfterDrain.lte(this.releaseBufferDepth - releaseLaneCount);
+  addOutput(&#39;canRelease&#39;) &lt;= canAcceptReleaseBundle;
+  final capacityFillsIndexSpace = capacity == (1 &lt;&lt; indexWidth);
+  final releaseInRange = [
+    for (var lane = 0; lane &lt; releaseLaneCount; lane++)
+      if (capacityFillsIndexSpace)
+        Const(1)
+      else
+        localReleaseIndices[lane].lt(Const(capacity, width: indexWidth))
+  ];
+  var ownershipAfterReleases = List&lt;Logic&gt;.of(allocated);
+  final validReleases = &lt;Logic&gt;[];
+  final invalidReleaseBits = &lt;Logic&gt;[];
+  final doubleReleaseBits = &lt;Logic&gt;[];
+  for (var lane = 0; lane &lt; releaseLaneCount; lane++) {
+    Logic wasAllocated = Const(0);
+    for (var index = capacity - 1; index &gt;= 0; index--) {
+      wasAllocated = mux(localReleaseIndices[lane].eq(index),
+          ownershipAfterReleases[index], wasAllocated);
+    }
+    final accepted = (canRelease &amp; localReleases[lane])
+        .named(&#39;${name}_release_${lane}_accepted&#39;);
+    final valid = accepted &amp; releaseInRange[lane] &amp; wasAllocated;
+    validReleases.add(valid);
+    invalidReleaseBits.add(accepted &amp; ~releaseInRange[lane]);
+    doubleReleaseBits.add(accepted &amp; releaseInRange[lane] &amp; ~wasAllocated);
+    ownershipAfterReleases = [
+      for (var index = 0; index &lt; capacity; index++)
+        ownershipAfterReleases[index] &amp;
+            ~(valid &amp; localReleaseIndices[lane].eq(index))
+    ];
+  }
+  final releasePrefixCounts = &lt;Logic&gt;[];
+  Logic acceptedReleaseCount = Const(0, width: releaseCountWidth);
+  for (var lane = 0; lane &lt; releaseLaneCount; lane++) {
+    releasePrefixCounts.add(acceptedReleaseCount);
+    acceptedReleaseCount = acceptedReleaseCount +
+        validReleases[lane].zeroExtend(releaseCountWidth);
+  }
+  final drainRelease = ~rebuildingState &amp; releaseCount.neq(0);
+  final releaseHead = releaseEntries.first;
+  final queueBaseCount =
+      releaseCount - drainRelease.zeroExtend(releaseCountWidth);
+  final nextReleaseEntries = &lt;Logic&gt;[];
+  for (var position = 0; position &lt; this.releaseBufferDepth; position++) {
+    var nextValue = position + 1 &lt; this.releaseBufferDepth
+        ? mux(drainRelease, releaseEntries[position + 1],
+            releaseEntries[position])
+        : mux(drainRelease, Const(0, width: indexWidth),
+            releaseEntries[position]);
+    for (var lane = 0; lane &lt; releaseLaneCount; lane++) {
+      final destination = queueBaseCount + releasePrefixCounts[lane];
+      nextValue = mux(validReleases[lane] &amp; destination.eq(position),
+          localReleaseIndices[lane], nextValue);
+    }
+    nextReleaseEntries.add(nextValue);
+  }
+  final nextReleaseCount = queueBaseCount + acceptedReleaseCount;
+
+  final rebuildingLast = rebuildScan.eq(capacity - 1);
+  var rebuildEntryAllocated = allocated.last;
+  for (var index = capacity - 2; index &gt;= 0; index--) {
+    rebuildEntryAllocated =
+        mux(rebuildScan.eq(index), allocated[index], rebuildEntryAllocated);
+  }
+  final rebuildWrite = rebuildingState &amp; ~rebuildEntryAllocated;
+  write.en &lt;= rebuildWrite | drainRelease;
+  write.addr &lt;= mux(rebuildingState, rebuildWritePointer, writePointer);
+  write.data &lt;= mux(rebuildingState, rebuildScan, releaseHead);
+  memoryBinding = this.memoryFunctor(
+      clk: localClk,
+      reset: localReset,
+      writePorts: [write],
+      readPorts: [read],
+      entryCount: capacity,
+      readLatency: memoryReadLatency,
+      readUnderWrite: SynchronousRamReadUnderWrite.readFirst,
+      name: &#39;${name}_ring&#39;);
+
+  Logic incrementWithWrap(Logic pointer, Logic enable, String signalName) =&gt;
+      mux(
+              enable,
+              mux(pointer.eq(capacity - 1), Const(0, width: indexWidth),
+                  pointer + 1),
+              pointer)
+          .named(signalName);
+  final nextReadPointer =
+      incrementWithWrap(readPointer, readIssue, &#39;${name}_next_read_pointer&#39;);
+  final nextWritePointer = incrementWithWrap(
+      writePointer, drainRelease, &#39;${name}_next_write_pointer&#39;);
+  final nextRebuildWritePointer = incrementWithWrap(rebuildWritePointer,
+      rebuildWrite, &#39;${name}_next_rebuild_write_pointer&#39;);
+  final rebuildFreeCountAfterWrite =
+      rebuildFreeCount + rebuildWrite.zeroExtend(countWidth);
+
+  final allocatedAfterRelease = ownershipAfterReleases;
+  final allocatedAfterAllocation = [
+    for (var index = 0; index &lt; capacity; index++)
+      allocatedAfterRelease[index] |
+          (allocationAccepted &amp; responseOutput.data.eq(index))
+  ];
+  final currentAllocatedMask = allocated.rconcat();
+  final ownershipAfterReleaseMask = allocatedAfterRelease.rconcat();
+  final ownershipAfterAllocationMask = allocatedAfterAllocation.rconcat();
+  addOutput(&#39;allocatedMaskAfterReleases&#39;, width: capacity) &lt;=
+      mux(acceptedRestore, localRestoreMask, ownershipAfterReleaseMask);
+  addOutput(&#39;allocatedMaskAfterAllocation&#39;, width: capacity) &lt;=
+      mux(acceptedRestore, localRestoreMask, ownershipAfterAllocationMask);
+
+  final releaseOffered = localReleases.reduce((left, right) =&gt; left | right);
+  final isQuiesced = localQuiesce &amp;
+      ~rebuildingState &amp;
+      responseBuffer.occupancy.eq(0) &amp;
+      readLimiter.outstanding.eq(0) &amp;
+      releaseCount.eq(0);
+  restoreCondition &lt;= isQuiesced &amp; ~releaseOffered;
+
+  addOutput(&#39;allocatedMask&#39;, width: capacity) &lt;= currentAllocatedMask;
+  addOutput(&#39;allocatedCount&#39;, width: countWidth);
+  addOutput(&#39;availableCount&#39;, width: countWidth);
+  addOutput(&#39;exhausted&#39;);
+  addOutput(&#39;quiesced&#39;) &lt;= isQuiesced;
+  addOutput(&#39;allocationRetained&#39;) &lt;=
+      responseOutput.valid &amp; ~responseOutput.ready;
+  addOutput(&#39;invalidReleases&#39;, width: releaseLaneCount) &lt;=
+      invalidReleaseBits.rconcat();
+  addOutput(&#39;doubleReleases&#39;, width: releaseLaneCount) &lt;=
+      doubleReleaseBits.rconcat();
+  addOutput(&#39;rebuilding&#39;) &lt;= rebuildingState;
+  addOutput(&#39;bufferedReleaseCount&#39;, width: releaseCountWidth) &lt;= releaseCount;
+  addOutput(&#39;backingCount&#39;, width: countWidth) &lt;= backingCountState;
+  addOutput(&#39;outstandingReads&#39;, width: readLimiter.outstanding.width) &lt;=
+      readLimiter.outstanding;
+  addOutput(&#39;staleResponse&#39;) &lt;= readLimiter.unexpectedResponse;
+  final allocatedSum = allocated
+      .map((bit) =&gt; bit.zeroExtend(countWidth))
+      .reduce((left, right) =&gt; left + right);
+  allocatedCount &lt;= allocatedSum;
+  availableCount &lt;= Const(capacity, width: countWidth) - allocatedSum;
+  exhausted &lt;= ~rebuildingState &amp; allocatedSum.eq(capacity);
+
+  Sequential(localClk, reset: localReset, resetValues: {
+    for (var index = 0; index &lt; capacity; index++)
+      allocated[index]: initialAvailability.contains(index) ? 0 : 1,
+    rebuildingState: 1,
+    rebuildScan: 0,
+    rebuildWritePointer: 0,
+    rebuildFreeCount: 0,
+    readPointer: 0,
+    writePointer: 0,
+    backingCountState: 0,
+    releaseCount: 0,
+    for (final entry in releaseEntries) entry: 0
+  }, [
+    If(acceptedRestore, then: [
+      for (var index = 0; index &lt; capacity; index++)
+        allocated[index] &lt; localRestoreMask[index],
+      rebuildingState &lt; 1,
+      rebuildScan &lt; 0,
+      rebuildWritePointer &lt; 0,
+      rebuildFreeCount &lt; 0,
+      readPointer &lt; 0,
+      writePointer &lt; 0,
+      backingCountState &lt; 0,
+      releaseCount &lt; 0
+    ], orElse: [
+      If(rebuildingState, then: [
+        rebuildScan &lt;
+            incrementWithWrap(
+                rebuildScan, Const(1), &#39;${name}_next_rebuild_scan&#39;),
+        rebuildWritePointer &lt; nextRebuildWritePointer,
+        rebuildFreeCount &lt; rebuildFreeCountAfterWrite,
+        If(rebuildingLast, then: [
+          rebuildingState &lt; 0,
+          readPointer &lt; 0,
+          writePointer &lt; nextRebuildWritePointer,
+          backingCountState &lt; rebuildFreeCountAfterWrite
+        ])
+      ], orElse: [
+        for (var index = 0; index &lt; capacity; index++)
+          allocated[index] &lt; allocatedAfterAllocation[index],
+        readPointer &lt; nextReadPointer,
+        writePointer &lt; nextWritePointer,
+        If(readIssue &amp; ~drainRelease,
+            then: [backingCountState &lt; backingCountState - 1]),
+        If(~readIssue &amp; drainRelease,
+            then: [backingCountState &lt; backingCountState + 1]),
+        releaseCount &lt; nextReleaseCount,
+        for (var index = 0; index &lt; this.releaseBufferDepth; index++)
+          releaseEntries[index] &lt; nextReleaseEntries[index]
+      ])
+    ])
+  ]);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/PrefetchedIndexPool-class.html">PrefetchedIndexPool</a></li>
+    <li class="self-crumb">PrefetchedIndexPool.new constructor</li>
+</ol>
+
+    <h5>PrefetchedIndexPool class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

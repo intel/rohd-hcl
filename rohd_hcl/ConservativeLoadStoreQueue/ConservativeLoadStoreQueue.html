@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ConservativeLoadStoreQueue.new constructor from Class ConservativeLoadStoreQueue from the rohd_hcl library, for the Dart programming language.">
+  <title>ConservativeLoadStoreQueue.new constructor - ConservativeLoadStoreQueue - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/ConservativeLoadStoreQueue-class.html">ConservativeLoadStoreQueue<span class="signature">&lt;<wbr><span class="type-parameter">MetadataType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ConservativeLoadStoreQueue.new constructor</li>
+  </ol>
+  <div class="self-name">ConservativeLoadStoreQueue.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;ConservativeLoadStoreQueue-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ConservativeLoadStoreQueue&lt;<wbr><span class="type-parameter">MetadataType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ConservativeLoadStoreQueue&lt;<wbr><span class="type-parameter">MetadataType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-quiesce"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">quiesce</span>, </span></li>
+<li><span class="parameter" id="param-allocate"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">allocate</span>, </span></li>
+<li><span class="parameter" id="param-request"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/MemoryQueueRequest-class.html">MemoryQueueRequest</a><span class="signature">&lt;<wbr><span class="type-parameter">MetadataType</span>&gt;</span></span> <span class="parameter-name">request</span>, </span></li>
+<li><span class="parameter" id="param-takeAllocation"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">takeAllocation</span>, </span></li>
+<li><span class="parameter" id="param-updateLoadAddress"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">updateLoadAddress</span>, </span></li>
+<li><span class="parameter" id="param-loadAddressUpdate"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/Tagged-class.html">Tagged</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/MemoryAccess-class.html">MemoryAccess</a></span>&gt;</span></span> <span class="parameter-name">loadAddressUpdate</span>, </span></li>
+<li><span class="parameter" id="param-updateStoreAddress"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">updateStoreAddress</span>, </span></li>
+<li><span class="parameter" id="param-storeAddressUpdate"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/Tagged-class.html">Tagged</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/MemoryAccess-class.html">MemoryAccess</a></span>&gt;</span></span> <span class="parameter-name">storeAddressUpdate</span>, </span></li>
+<li><span class="parameter" id="param-updateStoreData"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">updateStoreData</span>, </span></li>
+<li><span class="parameter" id="param-storeDataUpdate"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/Tagged-class.html">Tagged</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">storeDataUpdate</span>, </span></li>
+<li><span class="parameter" id="param-releaseLoad"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">releaseLoad</span>, </span></li>
+<li><span class="parameter" id="param-loadRelease"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/TagRelease-class.html">TagRelease</a></span> <span class="parameter-name">loadRelease</span>, </span></li>
+<li><span class="parameter" id="param-commitStore"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">commitStore</span>, </span></li>
+<li><span class="parameter" id="param-storeCommit"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/TagRelease-class.html">TagRelease</a></span> <span class="parameter-name">storeCommit</span>, </span></li>
+<li><span class="parameter" id="param-cancelLoads"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">cancelLoads</span>, </span></li>
+<li><span class="parameter" id="param-loadCancellationMask"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">loadCancellationMask</span>, </span></li>
+<li><span class="parameter" id="param-cancelStores"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">cancelStores</span>, </span></li>
+<li><span class="parameter" id="param-storeCancellationMask"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">storeCancellationMask</span>, </span></li>
+<li><span class="parameter" id="param-takeLoadIssue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">takeLoadIssue</span>, </span></li>
+<li><span class="parameter" id="param-takeStoreDrain"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">takeStoreDrain</span>, </span></li>
+<li><span class="parameter" id="param-loadCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">loadCount</span>, </span></li>
+<li><span class="parameter" id="param-storeCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">storeCount</span>, </span></li>
+<li><span class="parameter" id="param-sequenceWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">sequenceWidth</span>, </span></li>
+<li><span class="parameter" id="param-storageImplementation"><span class="type-annotation"><a href="../../rohd_hcl/RegisterFileFunctor-class.html">RegisterFileFunctor</a>?</span> <span class="parameter-name">storageImplementation</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;conservative_load_store_queue&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a scalar-allocation conservative load/store queue driven by
+explicit actions.</p>
+<p>Every output schema is derived from <code>request</code>. <code>storageImplementation</code>
+selects the backing for queue entries, slot ownership, and per-load
+older-store masks. The default retains flops.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ConservativeLoadStoreQueue(
+    {required Logic clk,
+    required Logic reset,
+    required Logic quiesce,
+    required Logic allocate,
+    required MemoryQueueRequest&lt;MetadataType&gt; request,
+    required Logic takeAllocation,
+    required Logic updateLoadAddress,
+    required Tagged&lt;MemoryAccess&gt; loadAddressUpdate,
+    required Logic updateStoreAddress,
+    required Tagged&lt;MemoryAccess&gt; storeAddressUpdate,
+    required Logic updateStoreData,
+    required Tagged&lt;Logic&gt; storeDataUpdate,
+    required Logic releaseLoad,
+    required TagRelease loadRelease,
+    required Logic commitStore,
+    required TagRelease storeCommit,
+    required Logic cancelLoads,
+    required Logic loadCancellationMask,
+    required Logic cancelStores,
+    required Logic storeCancellationMask,
+    required Logic takeLoadIssue,
+    required Logic takeStoreDrain,
+    required this.loadCount,
+    required this.storeCount,
+    required this.sequenceWidth,
+    RegisterFileFunctor? storageImplementation,
+    super.name = &#39;conservative_load_store_queue&#39;})
+    : loadTagWidth = max(1, loadCount.log2Ceil),
+      storeTagWidth = max(1, storeCount.log2Ceil),
+      super(
+          definitionName: &#39;ConservativeLoadStoreQueue_&#39;
+              &#39;L${loadCount}_S${storeCount}_Q${sequenceWidth}_&#39;
+              &#39;A${request.access.address.width}_D${request.data.width}_&#39;
+              &#39;B${request.access.byteEnable.width}_&#39;
+              &#39;${payloadShapeIdentity(request)}&#39;
+              &#39;${storageImplementation == null ? &#39;&#39; : &#39;_&#39;}&#39;
+              &#39;${storageImplementation?.identity ?? &#39;&#39;}&#39;) {
+  if (loadCount &lt; 1 || storeCount &lt; 1 || sequenceWidth &lt; 2) {
+    throw ArgumentError(
+        &#39;Queue capacities and sequence width must be positive.&#39;);
+  }
+  if (loadCount + storeCount &gt;= (1 &lt;&lt; (sequenceWidth - 1))) {
+    throw ArgumentError.value(
+        sequenceWidth,
+        &#39;sequenceWidth&#39;,
+        &#39;The total live memory window must fit in less than half the &#39;
+            &#39;wrapping sequence space.&#39;);
+  }
+  final queueTagWidth = max(loadTagWidth, storeTagWidth);
+  final addressWidth = request.access.address.width;
+  final byteCount = request.access.byteEnable.width;
+  final dataWidth = request.data.width;
+  if (loadAddressUpdate.tagWidth != loadTagWidth ||
+      loadAddressUpdate.data.address.width != addressWidth ||
+      loadAddressUpdate.data.byteEnable.width != byteCount ||
+      storeAddressUpdate.tagWidth != storeTagWidth ||
+      storeAddressUpdate.data.address.width != addressWidth ||
+      storeAddressUpdate.data.byteEnable.width != byteCount ||
+      storeDataUpdate.tagWidth != storeTagWidth ||
+      storeDataUpdate.data.width != dataWidth ||
+      loadRelease.tagWidth != loadTagWidth ||
+      storeCommit.tagWidth != storeTagWidth ||
+      loadCancellationMask.width != loadCount ||
+      storeCancellationMask.width != storeCount) {
+    throw ArgumentError(&#39;Request, update, and queue shapes must match.&#39;);
+  }
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localQuiesce = addInput(&#39;quiesce&#39;, quiesce);
+  final localAllocate = addInput(&#39;allocate&#39;, allocate);
+  final localRequest = addTypedInput(&#39;request&#39;, request);
+  final localTakeAllocation = addInput(&#39;takeAllocation&#39;, takeAllocation);
+  final localUpdateLoadAddress =
+      addInput(&#39;updateLoadAddress&#39;, updateLoadAddress);
+  final localLoadAddressUpdate =
+      addTypedInput(&#39;loadAddressUpdate&#39;, loadAddressUpdate);
+  final localUpdateStoreAddress =
+      addInput(&#39;updateStoreAddress&#39;, updateStoreAddress);
+  final localStoreAddressUpdate =
+      addTypedInput(&#39;storeAddressUpdate&#39;, storeAddressUpdate);
+  final localUpdateStoreData = addInput(&#39;updateStoreData&#39;, updateStoreData);
+  final localStoreDataUpdate =
+      addTypedInput(&#39;storeDataUpdate&#39;, storeDataUpdate);
+  final localReleaseLoad = addInput(&#39;releaseLoad&#39;, releaseLoad);
+  final localLoadRelease = addTypedInput(&#39;loadRelease&#39;, loadRelease);
+  final localCommitStore = addInput(&#39;commitStore&#39;, commitStore);
+  final localStoreCommit = addTypedInput(&#39;storeCommit&#39;, storeCommit);
+  final localCancelLoads = addInput(&#39;cancelLoads&#39;, cancelLoads);
+  final localLoadCancellationMask = addInput(
+      &#39;loadCancellationMask&#39;, loadCancellationMask,
+      width: loadCount);
+  final localCancelStores = addInput(&#39;cancelStores&#39;, cancelStores);
+  final localStoreCancellationMask = addInput(
+      &#39;storeCancellationMask&#39;, storeCancellationMask,
+      width: storeCount);
+  final localTakeLoadIssue = addInput(&#39;takeLoadIssue&#39;, takeLoadIssue);
+  final localTakeStoreDrain = addInput(&#39;takeStoreDrain&#39;, takeStoreDrain);
+
+  final loadEntryPrototype = LoadQueueEntry&lt;MetadataType&gt;(
+      localRequest.metadata.cloneTyped(),
+      addressWidth: addressWidth,
+      byteCount: byteCount,
+      memorySequenceWidth: sequenceWidth,
+      loadSequenceWidth: sequenceWidth,
+      destinationTagWidth: localRequest.destinationTagWidth);
+  final storeEntryPrototype = StoreQueueEntry&lt;MetadataType&gt;(
+      localRequest.metadata.cloneTyped(),
+      dataWidth: dataWidth,
+      addressWidth: addressWidth,
+      byteCount: byteCount,
+      memorySequenceWidth: sequenceWidth,
+      storeSequenceWidth: sequenceWidth);
+
+  addOutput(&#39;canAllocate&#39;);
+  addOutput(&#39;allocationValid&#39;);
+  allocation = addTypedPayloadOutput(
+      this,
+      &#39;allocation&#39;,
+      AllocatedMemoryOperation&lt;MetadataType&gt;(localRequest.cloneTyped(),
+          queueTagWidth: queueTagWidth, sequenceWidth: sequenceWidth));
+  addOutput(&#39;canCancel&#39;);
+  addOutput(&#39;loadIssueValid&#39;);
+  loadIssue = addTypedPayloadOutput(
+      this,
+      &#39;loadIssue&#39;,
+      Tagged&lt;ConservativeLoadIssue&lt;MetadataType&gt;&gt;(
+          ConservativeLoadIssue&lt;MetadataType&gt;(loadEntryPrototype.cloneTyped(),
+              dataWidth: dataWidth),
+          tagWidth: loadTagWidth));
+  addOutput(&#39;storeDrainValid&#39;);
+  storeDrain = addTypedPayloadOutput(
+      this,
+      &#39;storeDrain&#39;,
+      Tagged&lt;StoreQueueEntry&lt;MetadataType&gt;&gt;(storeEntryPrototype.cloneTyped(),
+          tagWidth: storeTagWidth));
+  addOutput(&#39;occupiedLoads&#39;, width: loadCount);
+  addOutput(&#39;occupiedStores&#39;, width: storeCount);
+  addOutput(&#39;loadOccupancy&#39;, width: max(1, (loadCount + 1).log2Ceil));
+  addOutput(&#39;storeOccupancy&#39;, width: max(1, (storeCount + 1).log2Ceil));
+  addOutput(&#39;unresolvedOlderStoreLoads&#39;, width: loadCount);
+  addOutput(&#39;partialOverlapLoads&#39;, width: loadCount);
+  addOutput(&#39;forwardingDataWaitLoads&#39;, width: loadCount);
+  addOutput(&#39;quiesced&#39;);
+  addOutput(&#39;invalidLoadAddressUpdate&#39;);
+  addOutput(&#39;invalidStoreAddressUpdate&#39;);
+  addOutput(&#39;invalidStoreDataUpdate&#39;);
+  addOutput(&#39;invalidLoadRelease&#39;);
+  addOutput(&#39;invalidStoreCommit&#39;);
+  addOutput(&#39;cancelInactiveLoads&#39;, width: loadCount);
+  addOutput(&#39;cancelInactiveStores&#39;, width: storeCount);
+
+  final storedLoads = [
+    for (var slot = 0; slot &lt; loadCount; slot++)
+      loadEntryPrototype.cloneTyped(name: &#39;${name}_load_$slot&#39;)
+  ];
+  final storedStores = [
+    for (var slot = 0; slot &lt; storeCount; slot++)
+      storeEntryPrototype.cloneTyped(name: &#39;${name}_store_$slot&#39;)
+  ];
+  loadEntries = [
+    for (var slot = 0; slot &lt; loadCount; slot++)
+      addTypedPayloadOutput(this, &#39;loadEntry$slot&#39;, loadEntryPrototype)
+  ];
+  storeEntries = [
+    for (var slot = 0; slot &lt; storeCount; slot++)
+      addTypedPayloadOutput(this, &#39;storeEntry$slot&#39;, storeEntryPrototype)
+  ];
+  for (var slot = 0; slot &lt; loadCount; slot++) {
+    loadEntries[slot] &lt;= storedLoads[slot];
+  }
+  for (var slot = 0; slot &lt; storeCount; slot++) {
+    storeEntries[slot] &lt;= storedStores[slot];
+  }
+
+  final loadSlot =
+      ReadyAndValidInterface(Logic(name: &#39;loadSlot&#39;, width: loadTagWidth));
+  final storeSlot =
+      ReadyAndValidInterface(Logic(name: &#39;storeSlot&#39;, width: storeTagWidth));
+  final loadPoolReleases = [
+    for (var lane = 0; lane &lt;= loadCount; lane++)
+      ReadyAndValidInterface(
+          TagRelease(tagWidth: loadTagWidth, name: &#39;loadPoolRelease$lane&#39;))
+  ];
+  final storePoolReleases = [
+    for (var lane = 0; lane &lt;= storeCount; lane++)
+      ReadyAndValidInterface(
+          TagRelease(tagWidth: storeTagWidth, name: &#39;storePoolRelease$lane&#39;))
+  ];
+  final loadPoolRestore = ReadyThenValidInterface(
+      Logic(name: &#39;loadPoolRestore&#39;, width: loadCount));
+  final storePoolRestore = ReadyThenValidInterface(
+      Logic(name: &#39;storePoolRestore&#39;, width: storeCount));
+  loadPoolRestore.valid &lt;= Const(0);
+  loadPoolRestore.data &lt;= Const(0, width: loadCount);
+  storePoolRestore.valid &lt;= Const(0);
+  storePoolRestore.data &lt;= Const(0, width: storeCount);
+  final loadPool = ReadyValidMultiIndexPool(
+      clk: localClk,
+      reset: localReset,
+      quiesce: localQuiesce,
+      allocations: [loadSlot],
+      releases: loadPoolReleases,
+      restore: loadPoolRestore,
+      capacity: loadCount,
+      storageImplementation: storageImplementation,
+      name: &#39;load_slot_pool&#39;);
+  final storePool = ReadyValidMultiIndexPool(
+      clk: localClk,
+      reset: localReset,
+      quiesce: localQuiesce,
+      allocations: [storeSlot],
+      releases: storePoolReleases,
+      restore: storePoolRestore,
+      capacity: storeCount,
+      storageImplementation: storageImplementation,
+      name: &#39;store_slot_pool&#39;);
+
+  final memorySequence =
+      Logic(name: &#39;${name}_memory_sequence&#39;, width: sequenceWidth);
+  final loadSequence =
+      Logic(name: &#39;${name}_load_sequence&#39;, width: sequenceWidth);
+  final storeSequence =
+      Logic(name: &#39;${name}_store_sequence&#39;, width: sequenceWidth);
+  final cancellationOffered = (localCancelLoads | localCancelStores)
+      .named(&#39;${name}_cancellation_offered&#39;);
+  final allocationAllowed = (~localQuiesce &amp; ~cancellationOffered)
+      .named(&#39;${name}_allocation_allowed&#39;);
+  final selectedSlotValid =
+      mux(localRequest.isStore, storeSlot.valid, loadSlot.valid);
+  final selectedQueueTag = mux(
+      localRequest.isStore,
+      storeSlot.data.zeroExtend(queueTagWidth),
+      loadSlot.data.zeroExtend(queueTagWidth));
+  final selectedQueueSequence =
+      mux(localRequest.isStore, storeSequence, loadSequence);
+  final proposedAllocation =
+      allocation.cloneTyped(name: &#39;${name}_proposed_allocation&#39;);
+  proposedAllocation.request &lt;= localRequest;
+  proposedAllocation.queueTag &lt;= selectedQueueTag;
+  proposedAllocation.memorySequence &lt;= memorySequence;
+  proposedAllocation.queueSequence &lt;= selectedQueueSequence;
+  final retainedAllocation =
+      allocation.cloneTyped(name: &#39;${name}_retained_allocation&#39;);
+  final allocationBusy = Logic(name: &#39;${name}_allocation_busy&#39;);
+  final acceptedAllocation = (localTakeAllocation &amp; allocationBusy)
+      .named(&#39;${name}_allocation_accepted&#39;);
+  final allocationSlotAvailable = (~allocationBusy | acceptedAllocation)
+      .named(&#39;${name}_allocation_slot_available&#39;);
+  allocationValid &lt;= allocationBusy;
+  allocation &lt;= retainedAllocation;
+  canAllocate &lt;=
+      allocationSlotAvailable &amp; allocationAllowed &amp; selectedSlotValid;
+  loadSlot.ready &lt;=
+      localAllocate &amp;
+          ~localRequest.isStore &amp;
+          allocationSlotAvailable &amp;
+          allocationAllowed;
+  storeSlot.ready &lt;=
+      localAllocate &amp;
+          localRequest.isStore &amp;
+          allocationSlotAvailable &amp;
+          allocationAllowed;
+  final acceptedRequest =
+      (canAllocate &amp; localAllocate).named(&#39;${name}_request_accepted&#39;);
+  final acceptedLoadAllocation = (acceptedRequest &amp; ~localRequest.isStore)
+      .named(&#39;${name}_load_allocation_accepted&#39;);
+  final acceptedStoreAllocation = (acceptedRequest &amp; localRequest.isStore)
+      .named(&#39;${name}_store_allocation_accepted&#39;);
+
+  final proposedLoad =
+      loadEntryPrototype.cloneTyped(name: &#39;${name}_proposed_load&#39;);
+  proposedLoad.metadata &lt;= localRequest.metadata;
+  proposedLoad.address &lt;= localRequest.access.address;
+  proposedLoad.byteEnable &lt;= localRequest.access.byteEnable;
+  proposedLoad.memorySequence &lt;= memorySequence;
+  proposedLoad.loadSequence &lt;= loadSequence;
+  proposedLoad.destinationTag &lt;= localRequest.destinationTag;
+  proposedLoad.addressValid &lt;= localRequest.addressValid;
+  proposedLoad.executed &lt;= Const(0);
+  proposedLoad.waitingForMiss &lt;= Const(0);
+  final proposedStore =
+      storeEntryPrototype.cloneTyped(name: &#39;${name}_proposed_store&#39;);
+  proposedStore.metadata &lt;= localRequest.metadata;
+  proposedStore.data &lt;= localRequest.data;
+  proposedStore.address &lt;= localRequest.access.address;
+  proposedStore.byteEnable &lt;= localRequest.access.byteEnable;
+  proposedStore.memorySequence &lt;= memorySequence;
+  proposedStore.storeSequence &lt;= storeSequence;
+  proposedStore.addressValid &lt;= localRequest.addressValid;
+  proposedStore.dataValid &lt;= localRequest.dataValid;
+  proposedStore.committed &lt;= Const(0);
+  proposedStore.draining &lt;= Const(0);
+
+  Logic inRange(Logic tag, int count, String operation) =&gt;
+      count == (1 &lt;&lt; tag.width)
+          ? Const(1)
+          : tag
+              .lt(Const(count, width: tag.width))
+              .named(&#39;${name}_${operation}_in_range&#39;);
+  Logic selectOccupied(Logic occupied, Logic tag) {
+    var selected = occupied[occupied.width - 1];
+    for (var slot = occupied.width - 2; slot &gt;= 0; slot--) {
+      selected = mux(tag.eq(slot), occupied[slot], selected);
+    }
+    return selected;
+  }
+
+  final loadTrackerAllocation =
+      ReadyAndValidInterface(Logic(width: loadTagWidth));
+  final storeTrackerAllocation =
+      ReadyAndValidInterface(Logic(width: storeTagWidth));
+  final loadTrackerRelease =
+      ReadyAndValidInterface(TagRelease(tagWidth: loadTagWidth));
+  final storeTrackerRelease =
+      ReadyAndValidInterface(TagRelease(tagWidth: storeTagWidth));
+  final loadTrackerCancellation =
+      ReadyAndValidInterface(Logic(width: loadCount));
+  final storeTrackerCancellation =
+      ReadyAndValidInterface(Logic(width: storeCount));
+  final retainedLoadIssue =
+      loadIssue.cloneTyped(name: &#39;${name}_retained_load_issue&#39;);
+  final loadIssueBusy = Logic(name: &#39;${name}_load_issue_busy&#39;);
+  final acceptedLoadIssue = (localTakeLoadIssue &amp; loadIssueBusy)
+      .named(&#39;${name}_load_issue_accepted&#39;);
+  final retainedStoreDrain =
+      storeDrain.cloneTyped(name: &#39;${name}_retained_store_drain&#39;);
+  final storeDrainBusy = Logic(name: &#39;${name}_store_drain_busy&#39;);
+  final acceptedStoreDrain = (localTakeStoreDrain &amp; storeDrainBusy)
+      .named(&#39;${name}_store_drain_accepted&#39;);
+  final releaseMatchesIssue = localLoadRelease.tag.eq(retainedLoadIssue.tag);
+  addOutput(&#39;canReleaseLoad&#39;) &lt;=
+      ~(loadIssueBusy &amp; releaseMatchesIssue &amp; ~localTakeLoadIssue);
+  final acceptedLoadRelease = localReleaseLoad &amp; canReleaseLoad;
+  final validLoadRelease = acceptedLoadRelease &amp;
+      inRange(localLoadRelease.tag, loadCount, &#39;load_release&#39;) &amp;
+      selectOccupied(loadPool.allocatedMask, localLoadRelease.tag);
+  Logic releasingLoad(Logic tag) =&gt;
+      validLoadRelease &amp; localLoadRelease.tag.eq(tag);
+  Logic liveStoreForMutation(Logic tag, String action) =&gt;
+      inRange(tag, storeCount, action) &amp;
+      selectOccupied(storePool.allocatedMask, tag) &amp;
+      ~(acceptedStoreDrain &amp; retainedStoreDrain.tag.eq(tag));
+  final validLoadAddressUpdate = localUpdateLoadAddress &amp;
+      inRange(localLoadAddressUpdate.tag, loadCount, &#39;load_address&#39;) &amp;
+      selectOccupied(loadPool.allocatedMask, localLoadAddressUpdate.tag) &amp;
+      ~releasingLoad(localLoadAddressUpdate.tag);
+  final validStoreAddressUpdate = localUpdateStoreAddress &amp;
+      liveStoreForMutation(localStoreAddressUpdate.tag, &#39;store_address&#39;);
+  final validStoreDataUpdate = localUpdateStoreData &amp;
+      liveStoreForMutation(localStoreDataUpdate.tag, &#39;store_data&#39;);
+  final validStoreCommit = localCommitStore &amp;
+      liveStoreForMutation(localStoreCommit.tag, &#39;store_commit&#39;);
+  invalidLoadAddressUpdate &lt;=
+      localUpdateLoadAddress &amp; ~validLoadAddressUpdate;
+  invalidStoreAddressUpdate &lt;=
+      localUpdateStoreAddress &amp; ~validStoreAddressUpdate;
+  invalidStoreDataUpdate &lt;= localUpdateStoreData &amp; ~validStoreDataUpdate;
+  invalidLoadRelease &lt;= acceptedLoadRelease &amp; ~validLoadRelease;
+  invalidStoreCommit &lt;= localCommitStore &amp; ~validStoreCommit;
+
+  final cancellationReady =
+      (localQuiesce &amp; ~allocationBusy &amp; ~loadIssueBusy &amp; ~storeDrainBusy)
+          .named(&#39;${name}_cancellation_ready&#39;);
+  canCancel &lt;= cancellationReady;
+  quiesced &lt;= cancellationReady;
+  final acceptedLoadCancellation = (canCancel &amp; localCancelLoads)
+      .named(&#39;${name}_load_cancellation_accepted&#39;);
+  final acceptedStoreCancellation = (canCancel &amp; localCancelStores)
+      .named(&#39;${name}_store_cancellation_accepted&#39;);
+  loadTrackerAllocation.valid &lt;= acceptedLoadAllocation;
+  loadTrackerAllocation.data &lt;= loadSlot.data;
+  storeTrackerAllocation.valid &lt;= acceptedStoreAllocation;
+  storeTrackerAllocation.data &lt;= storeSlot.data;
+  loadTrackerRelease.valid &lt;= validLoadRelease;
+  loadTrackerRelease.data.tag &lt;= localLoadRelease.tag;
+  loadTrackerCancellation.valid &lt;= acceptedLoadCancellation;
+  loadTrackerCancellation.data &lt;= localLoadCancellationMask;
+  storeTrackerCancellation.valid &lt;= acceptedStoreCancellation;
+  storeTrackerCancellation.data &lt;= localStoreCancellationMask;
+  olderStoreTracker = OlderStoreMaskTracker(
+      clk: localClk,
+      reset: localReset,
+      storageImplementation: storageImplementation,
+      storeAllocation: storeTrackerAllocation,
+      storeRelease: storeTrackerRelease,
+      loadAllocation: loadTrackerAllocation,
+      loadRelease: loadTrackerRelease,
+      storeCancellationMask: storeTrackerCancellation,
+      loadCancellationMask: loadTrackerCancellation,
+      selectedLoad: Const(0, width: loadTagWidth),
+      storeCount: storeCount,
+      loadCount: loadCount,
+      name: &#39;lsq_older_store_masks&#39;);
+
+  final policy = LoadStoreQueuePolicy(
+      occupiedLoads: loadPool.allocatedMask,
+      occupiedStores: storePool.allocatedMask,
+      loadEntries: storedLoads,
+      storeEntries: storedStores,
+      storeCandidateMasks: olderStoreTracker.loadOlderStoreMasks,
+      maximumLiveEntries: loadCount + storeCount,
+      name: &#39;lsq_policy&#39;);
+  addressMatchers = policy.addressMatchers;
+  forwardSelectors = policy.forwardSelectors;
+  unresolvedOlderStoreLoads &lt;= policy.unresolvedOlderStoreLoads;
+  partialOverlapLoads &lt;= policy.partialOverlapLoads;
+  forwardingDataWaitLoads &lt;= policy.forwardingDataWaitLoads;
+  final proposedLoadIssue =
+      loadIssue.cloneTyped(name: &#39;${name}_proposed_load_issue&#39;);
+  proposedLoadIssue.tag &lt;= policy.selectedLoadTag;
+  proposedLoadIssue.data &lt;= policy.selectedLoad;
+  final captureLoadIssue = ~loadIssueBusy &amp;
+      ~localQuiesce &amp;
+      ~cancellationOffered &amp;
+      policy.selectedLoadValid &amp;
+      ~releasingLoad(policy.selectedLoadTag);
+  loadIssueValid &lt;= loadIssueBusy;
+  loadIssue &lt;= retainedLoadIssue;
+
+  final proposedStoreDrain =
+      storeDrain.cloneTyped(name: &#39;${name}_proposed_store_drain&#39;);
+  proposedStoreDrain.tag &lt;= policy.selectedStoreTag;
+  for (var field = 0;
+      field &lt; proposedStoreDrain.data.elements.length;
+      field++) {
+    proposedStoreDrain.data.elements[field] &lt;=
+        (identical(proposedStoreDrain.data.elements[field],
+                proposedStoreDrain.data.draining)
+            ? Const(1)
+            : policy.selectedStore.elements[field]);
+  }
+  final captureStoreDrain = ~storeDrainBusy &amp;
+      ~localQuiesce &amp;
+      ~cancellationOffered &amp;
+      policy.selectedStoreValid;
+  storeDrainValid &lt;= storeDrainBusy;
+  storeDrain &lt;= retainedStoreDrain;
+  storeTrackerRelease.valid &lt;= acceptedStoreDrain;
+  storeTrackerRelease.data.tag &lt;= retainedStoreDrain.tag;
+
+  cancelInactiveLoads &lt;= olderStoreTracker.cancelInactiveLoads;
+  cancelInactiveStores &lt;= olderStoreTracker.cancelInactiveStores;
+
+  loadPoolReleases.first.valid &lt;= validLoadRelease;
+  loadPoolReleases.first.data.tag &lt;= localLoadRelease.tag;
+  for (var load = 0; load &lt; loadCount; load++) {
+    loadPoolReleases[load + 1].valid &lt;=
+        acceptedLoadCancellation &amp;
+            localLoadCancellationMask[load] &amp;
+            loadPool.allocatedMask[load];
+    loadPoolReleases[load + 1].data.tag &lt;= Const(load, width: loadTagWidth);
+  }
+  storePoolReleases.first.valid &lt;= acceptedStoreDrain;
+  storePoolReleases.first.data.tag &lt;= retainedStoreDrain.tag;
+  for (var store = 0; store &lt; storeCount; store++) {
+    storePoolReleases[store + 1].valid &lt;=
+        acceptedStoreCancellation &amp;
+            localStoreCancellationMask[store] &amp;
+            storePool.allocatedMask[store];
+    storePoolReleases[store + 1].data.tag &lt;=
+        Const(store, width: storeTagWidth);
+  }
+
+  occupiedLoads &lt;= loadPool.allocatedMask;
+  occupiedStores &lt;= storePool.allocatedMask;
+  loadOccupancy &lt;= loadPool.allocatedCount;
+  storeOccupancy &lt;= storePool.allocatedCount;
+
+  final nextLoads = storageImplementation == null
+      ? storedLoads
+      : [for (final entry in storedLoads) entry.cloneTyped()];
+  final nextStores = storageImplementation == null
+      ? storedStores
+      : [for (final entry in storedStores) entry.cloneTyped()];
+  final loadStateActions = &lt;Conditional&gt;[
+    for (var load = 0; load &lt; loadCount; load++) ...[
+      If(validLoadRelease &amp; localLoadRelease.tag.eq(load),
+          then: [nextLoads[load] &lt; 0]),
+      If(acceptedLoadAllocation &amp; loadSlot.data.eq(load),
+          then: [nextLoads[load] &lt; proposedLoad]),
+      If(validLoadAddressUpdate &amp; localLoadAddressUpdate.tag.eq(load), then: [
+        nextLoads[load].address &lt; localLoadAddressUpdate.data.address,
+        nextLoads[load].byteEnable &lt; localLoadAddressUpdate.data.byteEnable,
+        nextLoads[load].addressValid &lt; 1
+      ]),
+      If(
+          acceptedLoadIssue &amp;
+              retainedLoadIssue.tag.eq(load) &amp;
+              ~(validLoadRelease &amp; releaseMatchesIssue),
+          then: [
+            nextLoads[load].executed &lt; 1,
+            nextLoads[load].waitingForMiss &lt; ~retainedLoadIssue.data.forwarded
+          ]),
+      If(acceptedLoadCancellation &amp; localLoadCancellationMask[load],
+          then: [nextLoads[load] &lt; 0])
+    ],
+  ];
+  final storeStateActions = &lt;Conditional&gt;[
+    for (var store = 0; store &lt; storeCount; store++) ...[
+      If(acceptedStoreDrain &amp; retainedStoreDrain.tag.eq(store),
+          then: [nextStores[store] &lt; 0]),
+      If(acceptedStoreAllocation &amp; storeSlot.data.eq(store),
+          then: [nextStores[store] &lt; proposedStore]),
+      If(captureStoreDrain &amp; policy.selectedStoreTag.eq(store),
+          then: [nextStores[store].draining &lt; 1]),
+      If(validStoreAddressUpdate &amp; localStoreAddressUpdate.tag.eq(store),
+          then: [
+            nextStores[store].address &lt; localStoreAddressUpdate.data.address,
+            nextStores[store].byteEnable &lt;
+                localStoreAddressUpdate.data.byteEnable,
+            nextStores[store].addressValid &lt; 1
+          ]),
+      If(validStoreDataUpdate &amp; localStoreDataUpdate.tag.eq(store), then: [
+        nextStores[store].data &lt; localStoreDataUpdate.data,
+        nextStores[store].dataValid &lt; 1
+      ]),
+      If(validStoreCommit &amp; localStoreCommit.tag.eq(store),
+          then: [nextStores[store].committed &lt; 1]),
+      If(acceptedStoreCancellation &amp; localStoreCancellationMask[store],
+          then: [nextStores[store] &lt; 0])
+    ]
+  ];
+  Sequential(localClk, reset: localReset, resetValues: {
+    memorySequence: 0,
+    loadSequence: 0,
+    storeSequence: 0,
+    allocationBusy: 0,
+    retainedAllocation: 0,
+    loadIssueBusy: 0,
+    retainedLoadIssue: 0,
+    storeDrainBusy: 0,
+    retainedStoreDrain: 0,
+    if (storageImplementation == null) ...{
+      for (final load in storedLoads) load: 0,
+      for (final store in storedStores) store: 0,
+    }
+  }, [
+    If(acceptedRequest, then: [
+      memorySequence &lt; memorySequence + Const(1, width: sequenceWidth)
+    ]),
+    If(acceptedRequest, then: [
+      allocationBusy &lt; 1,
+      retainedAllocation &lt; proposedAllocation
+    ], orElse: [
+      If(acceptedAllocation, then: [allocationBusy &lt; 0])
+    ]),
+    If(acceptedLoadAllocation,
+        then: [loadSequence &lt; loadSequence + Const(1, width: sequenceWidth)]),
+    If(acceptedStoreAllocation, then: [
+      storeSequence &lt; storeSequence + Const(1, width: sequenceWidth)
+    ]),
+    If(captureLoadIssue,
+        then: [loadIssueBusy &lt; 1, retainedLoadIssue &lt; proposedLoadIssue]),
+    If(acceptedLoadIssue, then: [loadIssueBusy &lt; 0]),
+    If(captureStoreDrain,
+        then: [storeDrainBusy &lt; 1, retainedStoreDrain &lt; proposedStoreDrain]),
+    If(acceptedStoreDrain, then: [storeDrainBusy &lt; 0]),
+    if (storageImplementation == null) ...[
+      ...loadStateActions,
+      ...storeStateActions,
+    ]
+  ]);
+  if (storageImplementation != null) {
+    Combinational([
+      for (var slot = 0; slot &lt; loadCount; slot++)
+        nextLoads[slot] &lt; storedLoads[slot],
+      ...loadStateActions,
+    ]);
+    Combinational([
+      for (var slot = 0; slot &lt; storeCount; slot++)
+        nextStores[slot] &lt; storedStores[slot],
+      ...storeStateActions,
+    ]);
+    connectRegisterFileBank(
+      clk: localClk,
+      reset: localReset,
+      current: storedLoads,
+      next: nextLoads,
+      resetValues: List.filled(loadCount,
+          LogicValue.filled(storedLoads.first.width, LogicValue.zero)),
+      implementation: storageImplementation,
+      name: &#39;${name}_load_storage&#39;,
+    );
+    connectRegisterFileBank(
+      clk: localClk,
+      reset: localReset,
+      current: storedStores,
+      next: nextStores,
+      resetValues: List.filled(storeCount,
+          LogicValue.filled(storedStores.first.width, LogicValue.zero)),
+      implementation: storageImplementation,
+      name: &#39;${name}_store_storage&#39;,
+    );
+  }
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/ConservativeLoadStoreQueue-class.html">ConservativeLoadStoreQueue<span class="signature">&lt;<wbr><span class="type-parameter">MetadataType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ConservativeLoadStoreQueue.new constructor</li>
+</ol>
+
+    <h5>ConservativeLoadStoreQueue class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

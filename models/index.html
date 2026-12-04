@@ -1385,6 +1385,38 @@ store data.
   Raw state adapter for existing storage without changing its legacy API.
 </dd>
 
+          <dt id="MissStatusModelAcquire">
+  <span class="name "><a href="../rohd_hcl/MissStatusModelAcquire-class.html">MissStatusModelAcquire</a><span class="signature">&lt;<wbr><span class="type-parameter">LineAddressType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>, <span class="type-parameter">TransactionTagType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>, <span class="type-parameter">MetadataType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  State supplied when acquiring a cache-line miss.
+</dd>
+
+          <dt id="MissStatusModelAcquireResult">
+  <span class="name "><a href="../rohd_hcl/MissStatusModelAcquireResult-class.html">MissStatusModelAcquireResult</a></span> 
+
+</dt>
+<dd>
+  Result of acquiring or merging a miss-status entry.
+</dd>
+
+          <dt id="MissStatusModelReleaseResult">
+  <span class="name "><a href="../rohd_hcl/MissStatusModelReleaseResult-class.html">MissStatusModelReleaseResult</a></span> 
+
+</dt>
+<dd>
+  Result of releasing one merged miss reference.
+</dd>
+
+          <dt id="MissStatusTableModel">
+  <span class="name "><a href="../rohd_hcl/MissStatusTableModel-class.html">MissStatusTableModel</a><span class="signature">&lt;<wbr><span class="type-parameter">LineAddressType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>, <span class="type-parameter">TransactionTagType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>, <span class="type-parameter">MetadataType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Independent software model of miss merging and lifecycle state.
+</dd>
+
           <dt id="PortableSparseMemoryStorage">
   <span class="name "><a href="../rohd_hcl/PortableSparseMemoryStorage-class.html">PortableSparseMemoryStorage</a></span> 
 
@@ -1449,6 +1481,22 @@ store data.
   An <a href="https://pub.dev/documentation/rohd_vf/0.7.0/rohd_vf/Agent-class.html">Agent</a> for transmitting over a ready/valid protocol.
 </dd>
 
+          <dt id="ReferenceCountedAssociativeCycleResult">
+  <span class="name "><a href="../rohd_hcl/ReferenceCountedAssociativeCycleResult-class.html">ReferenceCountedAssociativeCycleResult</a></span> 
+
+</dt>
+<dd>
+  Result of one reference-counted associative-table model cycle.
+</dd>
+
+          <dt id="ReferenceCountedAssociativeTableModel">
+  <span class="name "><a href="../rohd_hcl/ReferenceCountedAssociativeTableModel-class.html">ReferenceCountedAssociativeTableModel</a><span class="signature">&lt;<wbr><span class="type-parameter">KeyType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Independent model of associative allocation and reference counting.
+</dd>
+
           <dt id="RegisterFileModelConfiguration">
   <span class="name "><a href="../rohd_hcl/RegisterFileModelConfiguration-class.html">RegisterFileModelConfiguration</a></span> 
 
@@ -1463,6 +1511,22 @@ store data.
 </dt>
 <dd>
   Independent logical model of set-associative tag/data/valid sidecars.
+</dd>
+
+          <dt id="SharedMultiQueueDequeueResult">
+  <span class="name "><a href="../rohd_hcl/SharedMultiQueueDequeueResult-class.html">SharedMultiQueueDequeueResult</a><span class="signature">&lt;<wbr><span class="type-parameter">DataType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Result of one modeled shared multi-queue dequeue.
+</dd>
+
+          <dt id="SharedMultiQueueModel">
+  <span class="name "><a href="../rohd_hcl/SharedMultiQueueModel-class.html">SharedMultiQueueModel</a><span class="signature">&lt;<wbr><span class="type-parameter">DataType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Independent logical model of ordered queues sharing one capacity.
 </dd>
 
           <dt id="SparseMemoryStorage">
@@ -1545,6 +1609,54 @@ store data.
   Storage capable of preserving uncertain-address writes in state images.
 </dd>
 
+          <dt id="TaggedReplayBufferModel">
+  <span class="name "><a href="../rohd_hcl/TaggedReplayBufferModel-class.html">TaggedReplayBufferModel</a><span class="signature">&lt;<wbr><span class="type-parameter">DataType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Software model of replay payloads and scheduling sidecars.
+</dd>
+
+          <dt id="TaggedReplayModelEntry">
+  <span class="name "><a href="../rohd_hcl/TaggedReplayModelEntry-class.html">TaggedReplayModelEntry</a><span class="signature">&lt;<wbr><span class="type-parameter">DataType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  One replay payload selected from <a href="../rohd_hcl/TaggedReplayBufferModel-class.html">TaggedReplayBufferModel</a>.
+</dd>
+
+          <dt id="TaggedStateModelCycleResult">
+  <span class="name "><a href="../rohd_hcl/TaggedStateModelCycleResult-class.html">TaggedStateModelCycleResult</a></span> 
+
+</dt>
+<dd>
+  Diagnostics produced by one tagged-state model cycle.
+</dd>
+
+          <dt id="TaggedStateModelWrite">
+  <span class="name "><a href="../rohd_hcl/TaggedStateModelWrite-class.html">TaggedStateModelWrite</a><span class="signature">&lt;<wbr><span class="type-parameter">DataType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  One logical tagged-state write.
+</dd>
+
+          <dt id="TaggedStatePayloadSidecarModel">
+  <span class="name "><a href="../rohd_hcl/TaggedStatePayloadSidecarModel-class.html">TaggedStatePayloadSidecarModel</a><span class="signature">&lt;<wbr><span class="type-parameter">DataType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Software tagged-state model exposing payload and validity sidecar regions.
+</dd>
+
+          <dt id="TaggedStateTableModel">
+  <span class="name "><a href="../rohd_hcl/TaggedStateTableModel-class.html">TaggedStateTableModel</a><span class="signature">&lt;<wbr><span class="type-parameter">DataType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Independent software model of direct-index tagged state.
+</dd>
+
           <dt id="UncertainMemoryWrite">
   <span class="name "><a href="../rohd_hcl/UncertainMemoryWrite-class.html">UncertainMemoryWrite</a></span> 
 
@@ -1573,6 +1685,14 @@ store data.
 </dt>
 <dd>
   How storage handles a write with an unknown address or control.
+</dd>
+
+          <dt id="SharedMultiQueueOperationStatus">
+  <span class="name "><a href="../rohd_hcl/SharedMultiQueueOperationStatus.html">SharedMultiQueueOperationStatus</a></span> 
+
+</dt>
+<dd>
+  Result status for a shared multi-queue operation.
 </dd>
 
           <dt id="SpiDirection">

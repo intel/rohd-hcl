@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the TaggedLifecycleTracker.new constructor from Class TaggedLifecycleTracker from the rohd_hcl library, for the Dart programming language.">
+  <title>TaggedLifecycleTracker.new constructor - TaggedLifecycleTracker - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/TaggedLifecycleTracker-class.html">TaggedLifecycleTracker<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">TaggedLifecycleTracker.new constructor</li>
+  </ol>
+  <div class="self-name">TaggedLifecycleTracker.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;TaggedLifecycleTracker-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">TaggedLifecycleTracker&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">TaggedLifecycleTracker&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-allocation"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Tagged-class.html">Tagged</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">allocation</span>, </span></li>
+<li><span class="parameter" id="param-cancel"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TagCancel-class.html">TagCancel</a></span>&gt;</span></span> <span class="parameter-name">cancel</span>, </span></li>
+<li><span class="parameter" id="param-release"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TagRelease-class.html">TagRelease</a></span>&gt;</span></span> <span class="parameter-name">release</span>, </span></li>
+<li><span class="parameter" id="param-lookupTag"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">lookupTag</span>, </span></li>
+<li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
+<li><span class="parameter" id="param-cancellationMask"><span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span>?</span> <span class="parameter-name">cancellationMask</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;tagged_lifecycle_tracker&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a direct-index tagged lifecycle tracker.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">TaggedLifecycleTracker({
+  required Logic clk,
+  required Logic reset,
+  required ReadyValidInterface&lt;Tagged&lt;LogicType&gt;&gt; allocation,
+  required ReadyValidInterface&lt;TagCancel&gt; cancel,
+  required ReadyValidInterface&lt;TagRelease&gt; release,
+  required Logic lookupTag,
+  required this.capacity,
+  ReadyValidInterface&lt;Logic&gt;? cancellationMask,
+  super.name = &#39;tagged_lifecycle_tracker&#39;,
+})  : tagWidth = allocation.data.tag.width,
+      super(
+        definitionName: &#39;TaggedLifecycleTracker_&#39;
+            &#39;C${capacity}_W${allocation.data.data.width}_&#39;
+            &#39;RW${cancel.data.reasonWidth}_&#39;
+            &#39;${cancellationMask == null ? &#39;NoMask&#39; : &#39;Mask&#39;}_&#39;
+            &#39;${payloadShapeIdentity(allocation.data)}&#39;,
+      ) {
+  if (capacity &lt; 1) {
+    throw ArgumentError.value(capacity, &#39;capacity&#39;, &#39;Must be positive.&#39;);
+  }
+  final minimumTagWidth = max(1, capacity.log2Ceil);
+  if (tagWidth &lt; minimumTagWidth ||
+      cancel.data.tag.width != tagWidth ||
+      release.data.tag.width != tagWidth ||
+      lookupTag.width != tagWidth) {
+    throw ArgumentError(&#39;All lifecycle tags must have matching widths of at &#39;
+        &#39;least $minimumTagWidth bits.&#39;);
+  }
+  if (cancellationMask != null &amp;&amp; cancellationMask.data.width != capacity) {
+    throw ArgumentError.value(cancellationMask, &#39;cancellationMask&#39;,
+        &#39;Must contain one bit per lifecycle entry.&#39;);
+  }
+  allocation.requireProviderComposableWith(ReadyValidContract.readyAndValid,
+      consumerName: name);
+  cancel.requireProviderComposableWith(ReadyValidContract.readyAndValid,
+      consumerName: name);
+  cancellationMask?.requireProviderComposableWith(
+      ReadyValidContract.readyAndValid,
+      consumerName: &#39;$name cancellation mask&#39;);
+  release.requireProviderComposableWith(ReadyValidContract.readyAndValid,
+      consumerName: name);
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localLookupTag =
+      addInput(&#39;lookupTag&#39;, lookupTag, width: lookupTag.width);
+  this.allocation = addPairInterface(allocation, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;allocation_$original&#39;);
+  this.cancel = addPairInterface(cancel, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;cancel_$original&#39;);
+  this.cancellationMask = cancellationMask == null
+      ? null
+      : addPairInterface(
+          cancellationMask,
+          PairRole.consumer,
+          uniquify: (original) =&gt; &#39;cancellation_mask_$original&#39;,
+        );
+  this.release = addPairInterface(release, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;release_$original&#39;);
+  lookupData =
+      addTypedPayloadOutput(this, &#39;lookupData&#39;, this.allocation.data.data);
+  entryData = List.generate(
+      capacity,
+      (index) =&gt; addTypedPayloadOutput(
+          this, &#39;entryData$index&#39;, this.allocation.data.data));
+  addOutput(&#39;liveTags&#39;, width: capacity);
+  addOutput(&#39;canceledTags&#39;, width: capacity);
+  addOutput(&#39;lookupLive&#39;);
+  addOutput(&#39;lookupCanceled&#39;);
+  final countWidth = max(1, (capacity + 1).log2Ceil);
+  addOutput(&#39;liveCount&#39;, width: countWidth);
+  addOutput(&#39;empty&#39;);
+  addOutput(&#39;full&#39;);
+  addOutput(&#39;invalidAllocation&#39;);
+  addOutput(&#39;duplicateAllocation&#39;);
+  addOutput(&#39;invalidCancel&#39;);
+  addOutput(&#39;cancelUnallocated&#39;);
+  addOutput(&#39;duplicateCancel&#39;);
+  addOutput(&#39;invalidRelease&#39;);
+  addOutput(&#39;doubleRelease&#39;);
+  addOutput(&#39;invalidLookup&#39;);
+
+  this.cancel.ready &lt;= Const(1);
+  if (this.cancellationMask != null) {
+    this.cancellationMask!.ready &lt;= Const(1);
+  }
+  this.release.ready &lt;= Const(1);
+
+  final allocationAccepted =
+      this.allocation.accepted.named(&#39;${name}_allocation_accepted&#39;);
+  final cancelAccepted =
+      this.cancel.accepted.named(&#39;${name}_cancel_accepted&#39;);
+  final cancellationMaskAccepted =
+      (this.cancellationMask?.accepted ?? Const(0))
+          .named(&#39;${name}_cancellation_mask_accepted&#39;);
+  final cancellationMaskValue =
+      this.cancellationMask?.data ?? Const(0, width: capacity);
+  final releaseAccepted =
+      this.release.accepted.named(&#39;${name}_release_accepted&#39;);
+  final capacityFillsTagSpace = capacity == (1 &lt;&lt; tagWidth);
+  Logic inRange(Logic tag, String operation) =&gt; capacityFillsTagSpace
+      ? Const(1)
+      : tag
+          .lt(Const(capacity, width: tagWidth))
+          .named(&#39;${name}_${operation}_in_range&#39;);
+  final allocationInRange = inRange(this.allocation.data.tag, &#39;allocation&#39;);
+  final cancelInRange = inRange(this.cancel.data.tag, &#39;cancel&#39;);
+  final releaseInRange = inRange(this.release.data.tag, &#39;release&#39;);
+  final lookupInRange = inRange(localLookupTag, &#39;lookup&#39;);
+  final live =
+      List.generate(capacity, (index) =&gt; Logic(name: &#39;${name}_live_$index&#39;));
+  final canceled = List.generate(
+      capacity, (index) =&gt; Logic(name: &#39;${name}_canceled_$index&#39;));
+  final metadata = ReadyValidMultiMetadataTable(
+    clk: localClk,
+    reset: localReset,
+    writes: [this.allocation],
+    lookupTags: [localLookupTag],
+    capacity: capacity,
+    name: &#39;${name}_metadata&#39;,
+  );
+
+  Logic allocationWasLive = Const(0);
+  Logic cancelWasLive = Const(0);
+  Logic cancelWasCanceled = Const(0);
+  Logic releaseWasLive = Const(0);
+  Logic selectedLive = Const(0);
+  Logic selectedCanceled = Const(0);
+  for (var index = capacity - 1; index &gt;= 0; index--) {
+    allocationWasLive = mux(
+        this.allocation.data.tag.eq(index), live[index], allocationWasLive);
+    cancelWasLive =
+        mux(this.cancel.data.tag.eq(index), live[index], cancelWasLive);
+    cancelWasCanceled = mux(
+        this.cancel.data.tag.eq(index), canceled[index], cancelWasCanceled);
+    releaseWasLive =
+        mux(this.release.data.tag.eq(index), live[index], releaseWasLive);
+    selectedLive = mux(localLookupTag.eq(index), live[index], selectedLive);
+    selectedCanceled =
+        mux(localLookupTag.eq(index), canceled[index], selectedCanceled);
+  }
+
+  final validAllocation = (allocationAccepted &amp; allocationInRange)
+      .named(&#39;${name}_valid_allocation&#39;);
+  final validCancel =
+      (cancelAccepted &amp; cancelInRange).named(&#39;${name}_valid_cancel&#39;);
+  final validRelease =
+      (releaseAccepted &amp; releaseInRange).named(&#39;${name}_valid_release&#39;);
+  final allocationReleasesSameTag =
+      (validRelease &amp; this.release.data.tag.eq(this.allocation.data.tag))
+          .named(&#39;${name}_allocation_releases_same_tag&#39;);
+  final cancelAllocatesSameTag =
+      (validAllocation &amp; this.allocation.data.tag.eq(this.cancel.data.tag))
+          .named(&#39;${name}_cancel_allocates_same_tag&#39;);
+
+  invalidAllocation &lt;= allocationAccepted &amp; ~allocationInRange;
+  duplicateAllocation &lt;=
+      validAllocation &amp; allocationWasLive &amp; ~allocationReleasesSameTag;
+  invalidCancel &lt;= cancelAccepted &amp; ~cancelInRange;
+  final maskTargetsUnallocated = (cancellationMaskAccepted &amp;
+          (cancellationMaskValue &amp; ~live.rconcat()).or())
+      .named(&#39;${name}_mask_targets_unallocated&#39;);
+  final maskTargetsCanceled = (cancellationMaskAccepted &amp;
+          (cancellationMaskValue &amp; canceled.rconcat()).or())
+      .named(&#39;${name}_mask_targets_canceled&#39;);
+  cancelUnallocated &lt;=
+      (validCancel &amp; ~(cancelWasLive | cancelAllocatesSameTag)) |
+          maskTargetsUnallocated;
+  duplicateCancel &lt;=
+      (validCancel &amp; cancelWasCanceled &amp; ~cancelAllocatesSameTag) |
+          maskTargetsCanceled;
+  invalidRelease &lt;= releaseAccepted &amp; ~releaseInRange;
+  doubleRelease &lt;= validRelease &amp; ~releaseWasLive;
+  invalidLookup &lt;= ~lookupInRange;
+  lookupLive &lt;= lookupInRange &amp; selectedLive;
+  lookupCanceled &lt;= lookupInRange &amp; selectedLive &amp; selectedCanceled;
+  lookupData &lt;= metadata.registeredLookupData.single;
+  liveTags &lt;= live.rconcat();
+  canceledTags &lt;= canceled.rconcat();
+  for (var index = 0; index &lt; capacity; index++) {
+    entryData[index] &lt;= metadata.registeredEntryData[index];
+  }
+
+  final allocationEntries = List.generate(
+      capacity,
+      (index) =&gt; (validAllocation &amp; this.allocation.data.tag.eq(index))
+          .named(&#39;${name}_allocate_$index&#39;));
+  final cancelEntries = List.generate(
+      capacity,
+      (index) =&gt; ((validCancel &amp;
+                  this.cancel.data.tag.eq(index) &amp;
+                  (live[index] | allocationEntries[index])) |
+              (cancellationMaskAccepted &amp;
+                  cancellationMaskValue[index] &amp;
+                  live[index]))
+          .named(&#39;${name}_cancel_$index&#39;));
+  final releaseEntries = List.generate(
+      capacity,
+      (index) =&gt;
+          (validRelease &amp; this.release.data.tag.eq(index) &amp; live[index])
+              .named(&#39;${name}_release_$index&#39;));
+
+  final liveSum = live
+      .map((entry) =&gt; entry.zeroExtend(countWidth))
+      .reduce((left, right) =&gt; left + right)
+      .named(&#39;${name}_live_sum&#39;);
+  liveCount &lt;= liveSum;
+  empty &lt;= liveSum.eq(0);
+  full &lt;= liveSum.eq(capacity);
+
+  Sequential(localClk, reset: localReset, resetValues: {
+    for (final entry in live) entry: 0,
+    for (final entry in canceled) entry: 0,
+  }, [
+    for (var index = 0; index &lt; capacity; index++) ...[
+      live[index] &lt;
+          (live[index] &amp; ~releaseEntries[index]) | allocationEntries[index],
+      canceled[index] &lt;
+          ((canceled[index] &amp;
+                      ~releaseEntries[index] &amp;
+                      ~allocationEntries[index]) |
+                  cancelEntries[index])
+              .named(&#39;${name}_next_canceled_$index&#39;),
+    ],
+  ]);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/TaggedLifecycleTracker-class.html">TaggedLifecycleTracker<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">TaggedLifecycleTracker.new constructor</li>
+</ol>
+
+    <h5>TaggedLifecycleTracker class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

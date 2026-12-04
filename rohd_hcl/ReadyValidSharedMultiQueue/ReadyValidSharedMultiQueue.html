@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ReadyValidSharedMultiQueue.new constructor from Class ReadyValidSharedMultiQueue from the rohd_hcl library, for the Dart programming language.">
+  <title>ReadyValidSharedMultiQueue.new constructor - ReadyValidSharedMultiQueue - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidSharedMultiQueue-class.html">ReadyValidSharedMultiQueue<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidSharedMultiQueue.new constructor</li>
+  </ol>
+  <div class="self-name">ReadyValidSharedMultiQueue.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;ReadyValidSharedMultiQueue-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ReadyValidSharedMultiQueue&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ReadyValidSharedMultiQueue&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-enqueue"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/PoolRequest-class.html">PoolRequest</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">enqueue</span>, </span></li>
+<li><span class="parameter" id="param-dequeueRequest"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">dequeueRequest</span>, </span></li>
+<li><span class="parameter" id="param-dequeueResponse"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/PoolRequest-class.html">PoolRequest</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">dequeueResponse</span>, </span></li>
+<li><span class="parameter" id="param-queueCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">queueCount</span>, </span></li>
+<li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
+<li><span class="parameter" id="param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_shared_multi_queue&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates register-backed shared-capacity logical queues.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ReadyValidSharedMultiQueue({
+  required Logic clk,
+  required Logic reset,
+  required ReadyValidInterface&lt;PoolRequest&lt;LogicType&gt;&gt; enqueue,
+  required ReadyValidInterface&lt;Logic&gt; dequeueRequest,
+  required ReadyValidInterface&lt;PoolRequest&lt;LogicType&gt;&gt; dequeueResponse,
+  required this.queueCount,
+  required this.capacity,
+  Logic? flush,
+  super.name = &#39;ready_valid_shared_multi_queue&#39;,
+})  : queueIndexWidth = max(1, queueCount.log2Ceil),
+      slotIndexWidth = max(1, capacity.log2Ceil),
+      super(
+        definitionName: &#39;ReadyValidSharedMultiQueue_Q${queueCount}_&#39;
+            &#39;C${capacity}_${flush == null ? &#39;NoFlush&#39; : &#39;Flush&#39;}_&#39;
+            &#39;${enqueue.data.data.name}_&#39;
+            &#39;${payloadShapesIdentity([enqueue.data, dequeueResponse.data])}&#39;,
+      ) {
+  if (dequeueResponse.data.poolCount != queueCount ||
+      dequeueResponse.data.pool.width != queueIndexWidth) {
+    throw ArgumentError(
+        &#39;Every queue identity must select exactly $queueCount queues.&#39;);
+  }
+  if (!rohdPayloadsCompatible([enqueue.data.data, dequeueResponse.data.data],
+      ignoreConstantNames: true)) {
+    throw ArgumentError(&#39;Enqueue and dequeue payloads must be compatible.&#39;);
+  }
+  enqueue.requireProviderComposableWith(ReadyValidContract.readyAndValid,
+      consumerName: name);
+  dequeueRequest.requireProviderComposableWith(
+      ReadyValidContract.readyAndValid,
+      consumerName: name);
+  dequeueResponse.requireConsumerComposableWith(
+      ReadyValidContract.irrevocable,
+      providerName: name);
+
+  this.clk = addInput(&#39;clk&#39;, clk);
+  this.reset = addInput(&#39;reset&#39;, reset);
+  this.flush = flush == null ? Const(0) : addInput(&#39;flush&#39;, flush);
+  this.enqueue = addPairInterface(
+    enqueue,
+    PairRole.consumer,
+    uniquify: (original) =&gt; &#39;enqueue_$original&#39;,
+  );
+  this.dequeueRequest = addPairInterface(
+    dequeueRequest,
+    PairRole.consumer,
+    uniquify: (original) =&gt; &#39;dequeueRequest_$original&#39;,
+  );
+  this.dequeueResponse = addPairInterfaceFrom(
+    IrrevocableReadyValidInterface&lt;PoolRequest&lt;LogicType&gt;&gt;(
+        dequeueResponse.data.cloneTyped()),
+    dequeueResponse,
+    PairRole.provider,
+    uniquify: (original) =&gt; &#39;dequeueResponse_$original&#39;,
+  );
+
+  final enqueueAction = Logic(name: &#39;${name}_enqueue&#39;);
+  final enqueueData = cloneTypedPayload(this.enqueue.data);
+  final dequeueAction = Logic(name: &#39;${name}_dequeue&#39;);
+  final dequeueQueue = cloneInterfacePayload(this.dequeueRequest.data);
+  final consumeResponse = Logic(name: &#39;${name}_consume_response&#39;);
+  final egress = ReadyValidEgressAttachmentPolicy&lt;PoolRequest&lt;LogicType&gt;&gt;(
+    coreGatesTransfer: true,
+  );
+  final core = SharedMultiQueueCore&lt;LogicType&gt;(
+    clk: this.clk,
+    reset: this.reset,
+    enqueue: enqueueAction,
+    enqueueData: enqueueData,
+    dequeue: dequeueAction,
+    dequeueQueue: dequeueQueue,
+    queueCount: queueCount,
+    capacity: capacity,
+    consumeResponse:
+        egress.transferControl(consumeResponse, name: &#39;consumeResponse&#39;),
+    flush: flush == null ? null : this.flush,
+    name: &#39;${name}_core&#39;,
+  );
+
+  ReadyValidIngressAttachmentPolicy&lt;PoolRequest&lt;LogicType&gt;&gt;(
+    supportsSameCycleReplacement: true,
+    coreGatesAccept: true,
+  ).attach(
+    upstream: this.enqueue,
+    canAccept: core.canEnqueue,
+    accept: enqueueAction,
+    payload: enqueueData,
+  );
+  ReadyValidIngressAttachmentPolicy&lt;Logic&gt;(
+    supportsSameCycleReplacement: true,
+    coreGatesAccept: true,
+  ).attach(
+    upstream: this.dequeueRequest,
+    canAccept: core.canDequeue,
+    accept: dequeueAction,
+    payload: dequeueQueue,
+  );
+  final offer = cloneTypedPayload(this.dequeueResponse.data);
+  connectPackedPayload(offer.data, core.response.data.packed);
+  offer.pool &lt;= core.response.pool;
+  egress.attach(
+    downstream: this.dequeueResponse,
+    offerValid: core.responseValid,
+    payload: offer,
+    transfer: consumeResponse,
+  );
+
+  addOutput(&#39;nonEmptyQueues&#39;, width: queueCount) &lt;= core.nonEmptyQueues;
+  addOutput(&#39;occupancy&#39;, width: core.occupancy.width) &lt;= core.occupancy;
+  addOutput(&#39;availableCount&#39;, width: core.availableCount.width) &lt;=
+      core.availableCount;
+  addOutput(&#39;empty&#39;) &lt;= core.empty;
+  addOutput(&#39;full&#39;) &lt;= core.full;
+  addOutput(&#39;invalidEnqueueQueue&#39;) &lt;= core.invalidEnqueueQueue;
+  addOutput(&#39;invalidDequeueQueue&#39;) &lt;= core.invalidDequeueQueue;
+  addOutput(&#39;dequeueEmpty&#39;) &lt;= core.dequeueEmpty;
+  addOutput(&#39;capacityExhausted&#39;) &lt;= core.capacityExhausted;
+  queueOccupancies = UnmodifiableListView([
+    for (var queue = 0; queue &lt; queueCount; queue++)
+      addOutput(&#39;queueOccupancy$queue&#39;,
+          width: core.queueOccupancies[queue].width)
+        ..gets(core.queueOccupancies[queue]),
+  ]);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidSharedMultiQueue-class.html">ReadyValidSharedMultiQueue<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidSharedMultiQueue.new constructor</li>
+</ol>
+
+    <h5>ReadyValidSharedMultiQueue class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

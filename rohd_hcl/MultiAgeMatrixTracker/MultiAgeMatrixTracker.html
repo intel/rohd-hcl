@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the MultiAgeMatrixTracker.new constructor from Class MultiAgeMatrixTracker from the rohd_hcl library, for the Dart programming language.">
+  <title>MultiAgeMatrixTracker.new constructor - MultiAgeMatrixTracker - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/MultiAgeMatrixTracker-class.html">MultiAgeMatrixTracker</a></li>
+    <li class="self-crumb">MultiAgeMatrixTracker.new constructor</li>
+  </ol>
+  <div class="self-name">MultiAgeMatrixTracker.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;MultiAgeMatrixTracker-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">MultiAgeMatrixTracker</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">MultiAgeMatrixTracker</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-allocations"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">allocations</span>, </span></li>
+<li><span class="parameter" id="param-releaseMask"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">releaseMask</span>, </span></li>
+<li><span class="parameter" id="param-entryCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">entryCount</span>, </span></li>
+<li><span class="parameter" id="param-duplicateAllocationPolicy"><span class="type-annotation"><a href="../../rohd_hcl/DuplicateAgeAllocationPolicy.html">DuplicateAgeAllocationPolicy</a></span> <span class="parameter-name">duplicateAllocationPolicy</span> = <span class="default-value">DuplicateAgeAllocationPolicy.ignore</span>, </span></li>
+<li><span class="parameter" id="param-storageImplementation"><span class="type-annotation"><a href="../../rohd_hcl/RegisterFileFunctor-class.html">RegisterFileFunctor</a>?</span> <span class="parameter-name">storageImplementation</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;multi_age_matrix_tracker&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates an ordered multi-allocation age matrix.</p>
+<p><code>storageImplementation</code> selects the backing for matrix rows. The default
+remains synthesizable flop state.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">MultiAgeMatrixTracker(
+    {required Logic clk,
+    required Logic reset,
+    required List&lt;ReadyValidInterface&lt;Logic&gt;&gt; allocations,
+    required ReadyValidInterface&lt;Logic&gt; releaseMask,
+    required this.entryCount,
+    this.duplicateAllocationPolicy = DuplicateAgeAllocationPolicy.ignore,
+    RegisterFileFunctor? storageImplementation,
+    super.name = &#39;multi_age_matrix_tracker&#39;})
+    : indexWidth = allocations.isEmpty ? 0 : allocations.first.data.width,
+      allocationLaneCount = allocations.length,
+      super(
+          definitionName: &#39;MultiAgeMatrixTracker_E${entryCount}_&#39;
+              &#39;A${allocations.length}_W&#39;
+              &#39;${allocations.isEmpty ? 0 : allocations.first.data.width}_&#39;
+              &#39;D${duplicateAllocationPolicy.name}&#39;
+              &#39;${storageImplementation == null ? &#39;&#39; : &#39;_&#39;}&#39;
+              &#39;${storageImplementation?.identity ?? &#39;&#39;}&#39;) {
+  if (entryCount &lt; 1 || allocationLaneCount &lt; 1) {
+    throw ArgumentError(
+        &#39;Entry count and allocation lane count must be positive.&#39;);
+  }
+  final minimumIndexWidth = max(1, entryCount.log2Ceil);
+  if (indexWidth &lt; minimumIndexWidth ||
+      allocations.any((allocation) =&gt; allocation.data.width != indexWidth) ||
+      releaseMask.data.width != entryCount) {
+    throw ArgumentError(
+        &#39;Allocation indices and the release mask must match the entry set.&#39;);
+  }
+  for (final allocation in allocations) {
+    allocation.requireProviderComposableWith(ReadyValidContract.readyAndValid,
+        consumerName: name);
+  }
+  releaseMask.requireProviderComposableWith(ReadyValidContract.readyAndValid,
+      consumerName: name);
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  this.allocations = [
+    for (var lane = 0; lane &lt; allocationLaneCount; lane++)
+      addPairInterface(allocations[lane], PairRole.consumer,
+          uniquify: (original) =&gt; &#39;allocation_${lane}_$original&#39;)
+  ];
+  this.releaseMask = addPairInterface(releaseMask, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;release_mask_$original&#39;);
+  for (final allocation in this.allocations) {
+    allocation.ready &lt;= Const(1);
+  }
+  this.releaseMask.ready &lt;= Const(1);
+
+  final valid = [
+    for (var index = 0; index &lt; entryCount; index++)
+      Logic(name: &#39;${name}_valid_$index&#39;)
+  ];
+  final matrix = [
+    for (var older = 0; older &lt; entryCount; older++)
+      [
+        for (var younger = 0; younger &lt; entryCount; younger++)
+          Logic(name: &#39;${name}_${older}_older_than_$younger&#39;)
+      ]
+  ];
+  final acceptedReleaseMask = mux(this.releaseMask.accepted,
+          this.releaseMask.data, Const(0, width: entryCount))
+      .named(&#39;${name}_accepted_release_mask&#39;);
+  var workingValid = [
+    for (var index = 0; index &lt; entryCount; index++)
+      (valid[index] &amp; ~acceptedReleaseMask[index])
+          .named(&#39;${name}_valid_${index}_after_release&#39;)
+  ];
+  var workingMatrix = [
+    for (var older = 0; older &lt; entryCount; older++)
+      [
+        for (var younger = 0; younger &lt; entryCount; younger++)
+          (matrix[older][younger] &amp;
+                  workingValid[older] &amp;
+                  workingValid[younger])
+              .named(&#39;${name}_${older}_older_${younger}_after_release&#39;)
+      ]
+  ];
+
+  final capacityFillsIndexSpace = entryCount == (1 &lt;&lt; indexWidth);
+  Logic inRange(Logic index, String operation) =&gt; capacityFillsIndexSpace
+      ? Const(1)
+      : index
+          .lt(Const(entryCount, width: indexWidth))
+          .named(&#39;${name}_${operation}_in_range&#39;);
+  final invalidAllocationLanes = &lt;Logic&gt;[];
+  final duplicateAllocationLanes = &lt;Logic&gt;[];
+  for (var lane = 0; lane &lt; allocationLaneCount; lane++) {
+    final accepted = this.allocations[lane].accepted;
+    final allocationInRange =
+        inRange(this.allocations[lane].data, &#39;allocation_$lane&#39;);
+    Logic wasValid = Const(0);
+    for (var index = entryCount - 1; index &gt;= 0; index--) {
+      wasValid = mux(this.allocations[lane].data.eq(index),
+          workingValid[index], wasValid);
+    }
+    final duplicate = accepted &amp; allocationInRange &amp; wasValid;
+    final validAllocation = accepted &amp;
+        allocationInRange &amp;
+        (duplicateAllocationPolicy == DuplicateAgeAllocationPolicy.ignore
+            ? ~wasValid
+            : Const(1));
+    invalidAllocationLanes.add(accepted &amp; ~allocationInRange);
+    duplicateAllocationLanes.add(duplicate);
+    final allocated = [
+      for (var index = 0; index &lt; entryCount; index++)
+        validAllocation &amp; this.allocations[lane].data.eq(index)
+    ];
+    workingMatrix = [
+      for (var older = 0; older &lt; entryCount; older++)
+        [
+          for (var younger = 0; younger &lt; entryCount; younger++)
+            if (older == younger)
+              Const(0)
+            else
+              mux(
+                      allocated[younger],
+                      workingValid[older],
+                      mux(allocated[older], Const(0),
+                          workingMatrix[older][younger]))
+                  .named(&#39;${name}_${older}_older_${younger}_after_lane_$lane&#39;)
+        ]
+    ];
+    workingValid = [
+      for (var index = 0; index &lt; entryCount; index++)
+        (workingValid[index] | allocated[index])
+            .named(&#39;${name}_valid_${index}_after_lane_$lane&#39;)
+    ];
+  }
+
+  addOutput(&#39;validEntries&#39;, width: entryCount) &lt;= valid.rconcat();
+  addOutput(&#39;olderThan&#39;, width: entryCount * entryCount) &lt;=
+      matrix.expand((row) =&gt; row).toList().rconcat();
+  addOutput(&#39;invalidAllocations&#39;, width: allocationLaneCount) &lt;=
+      invalidAllocationLanes.rconcat();
+  addOutput(&#39;duplicateAllocations&#39;, width: allocationLaneCount) &lt;=
+      duplicateAllocationLanes.rconcat();
+  addOutput(&#39;doubleReleaseMask&#39;, width: entryCount) &lt;=
+      acceptedReleaseMask &amp; ~valid.rconcat();
+
+  Sequential(localClk, reset: localReset, resetValues: {
+    for (final entry in valid) entry: 0,
+    if (storageImplementation == null)
+      for (final row in matrix)
+        for (final entry in row) entry: 0
+  }, [
+    for (var index = 0; index &lt; entryCount; index++)
+      valid[index] &lt; workingValid[index],
+    if (storageImplementation == null)
+      for (var older = 0; older &lt; entryCount; older++)
+        for (var younger = 0; younger &lt; entryCount; younger++)
+          matrix[older][younger] &lt; workingMatrix[older][younger]
+  ]);
+  if (storageImplementation != null) {
+    final rows = [
+      for (var older = 0; older &lt; entryCount; older++)
+        Logic(name: &#39;${name}_matrix_row_$older&#39;, width: entryCount)
+    ];
+    for (var older = 0; older &lt; entryCount; older++) {
+      for (var younger = 0; younger &lt; entryCount; younger++) {
+        matrix[older][younger] &lt;= rows[older][younger];
+      }
+    }
+    connectRegisterFileBank(
+      clk: localClk,
+      reset: localReset,
+      current: rows,
+      next: [for (final row in workingMatrix) row.rconcat()],
+      resetValues: List.filled(
+          entryCount, LogicValue.filled(entryCount, LogicValue.zero)),
+      implementation: storageImplementation,
+      name: &#39;${name}_matrix_storage&#39;,
+    );
+  }
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/MultiAgeMatrixTracker-class.html">MultiAgeMatrixTracker</a></li>
+    <li class="self-crumb">MultiAgeMatrixTracker.new constructor</li>
+</ol>
+
+    <h5>MultiAgeMatrixTracker class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

@@ -64,7 +64,7 @@
     <h2>Constructors</h2>
     <dl class="constructor-summary-list">
         <dt id="RegisterFileModelConfiguration.new" class="callable">
-          <span class="name"><a href="../rohd_hcl/RegisterFileModelConfiguration/RegisterFileModelConfiguration.html">RegisterFileModelConfiguration</a></span><span class="signature">({<span class="parameter" id="param-resetValues"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span>&gt;</span></span> <span class="parameter-name">resetValues</span>, </span><span class="parameter" id="param-entryCount"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">entryCount</span>, </span><span class="parameter" id="param-readUnderWrite"><span class="type-annotation"><a href="../rohd_hcl/RegisterFileReadUnderWrite.html">RegisterFileReadUnderWrite</a></span> <span class="parameter-name">readUnderWrite</span> = <span class="default-value">RegisterFileReadUnderWrite.readFirst</span>, </span><span class="parameter" id="param-initialValues"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span>&gt;</span>?</span> <span class="parameter-name">initialValues</span>, </span><span class="parameter" id="param-numEntries"><span>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use entryCount instead.&#39;)</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">numEntries</span></span>})</span>
+          <span class="name"><a href="../rohd_hcl/RegisterFileModelConfiguration/RegisterFileModelConfiguration.html">RegisterFileModelConfiguration</a></span><span class="signature">({<span class="parameter" id="param-resetValues"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span>&gt;</span></span> <span class="parameter-name">resetValues</span>, </span><span class="parameter" id="param-entryCount"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">entryCount</span>, </span><span class="parameter" id="param-readUnderWrite"><span class="type-annotation"><a href="../rohd_hcl/RegisterFileReadUnderWrite.html">RegisterFileReadUnderWrite</a></span> <span class="parameter-name">readUnderWrite</span> = <span class="default-value">RegisterFileReadUnderWrite.readFirst</span>, </span><span class="parameter" id="param-fourStatePolicy"><span class="type-annotation"><a href="../rohd_hcl/RegisterFileFourStatePolicy.html">RegisterFileFourStatePolicy</a></span> <span class="parameter-name">fourStatePolicy</span> = <span class="default-value">RegisterFileFourStatePolicy.pessimistic</span>, </span><span class="parameter" id="param-initialValues"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span>&gt;</span>?</span> <span class="parameter-name">initialValues</span>, </span><span class="parameter" id="param-numEntries"><span>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use entryCount instead.&#39;)</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">numEntries</span></span>})</span>
         </dt>
         <dd>
           Creates a configuration with one reset value per entry.
@@ -85,6 +85,18 @@
 </dt>
 <dd>
   Number of implemented entries.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="fourStatePolicy" class="property">
+  <span class="name"><a href="../rohd_hcl/RegisterFileModelConfiguration/fourStatePolicy.html">fourStatePolicy</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/RegisterFileFourStatePolicy.html">RegisterFileFourStatePolicy</a></span>
+  
+
+</dt>
+<dd>
+  Storage and read behavior for four-state values.
   <div class="features"><span class="feature">final</span></div>
 
 </dd>

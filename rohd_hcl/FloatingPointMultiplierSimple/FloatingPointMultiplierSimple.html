@@ -88,10 +88,13 @@ multiplication.</li>
 <li><code>priorityGen</code> is a <a href="../../rohd_hcl/PriorityEncoder-class.html">PriorityEncoder</a> generator to be used in the
 leading one detection (default <a href="../../rohd_hcl/RecursiveModulePriorityEncoder-class.html">RecursiveModulePriorityEncoder</a>).</li>
 </ul>
-<p>The multiplier supports a <a href="../../rohd_hcl/FloatingPointMultiplier/product.html">product</a> with narrower exponent and/or
-mantissa fields than the inputs, in which case <code>roundingMode</code> is used to
-round the result and overflow saturates to infinity (or the largest
-finite value if <a href="../../rohd_hcl/FloatingPoint/supportsInfinities.html">FloatingPoint.supportsInfinities</a> is <code>false</code>).</p>
+<p><code>outProduct</code> may specify narrower or wider output fields. <code>roundingMode</code>
+applies even when the operand and output widths match, including when
+the product is subnormal or rounds to zero. It defaults to
+<a href="../../rohd_hcl/FloatingPointRoundingMode.html">FloatingPointRoundingMode.truncate</a>.</p>
+<p>Finite overflow produces either infinity or the largest finite magnitude
+according to the rounding mode and sign. Formats without infinities
+always use the largest finite magnitude.</p>
 </section>
 
 

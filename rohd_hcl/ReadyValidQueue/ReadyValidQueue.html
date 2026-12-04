@@ -64,6 +64,7 @@
 <li><span class="parameter" id="param-almostFullThreshold"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">almostFullThreshold</span>, </span></li>
 <li><span class="parameter" id="param-almostEmptyThreshold"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">almostEmptyThreshold</span>, </span></li>
 <li><span class="parameter" id="param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
+<li><span class="parameter" id="param-blockIngressOnFlush"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">blockIngressOnFlush</span> = <span class="default-value">false</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_queue&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -87,6 +88,7 @@
     int? almostFullThreshold,
     int? almostEmptyThreshold,
     Logic? flush,
+    bool blockIngressOnFlush = false,
     String name = &#39;ready_valid_queue&#39;})
     : almostFullThreshold = almostFullThreshold ?? depth,
       almostEmptyThreshold = almostEmptyThreshold ?? 0,
@@ -96,6 +98,7 @@
               &#39;${storage == ReadyValidQueueStorage.ring ? &#39;Ring&#39; : &#39;Regs&#39;}_&#39;
               &#39;AF${almostFullThreshold ?? depth}_&#39;
               &#39;AE${almostEmptyThreshold ?? 0}_&#39;
+              &#39;${blockIngressOnFlush &amp;&amp; flush != null ? &#39;BlockIngress_&#39; : &#39;&#39;}&#39;
               &#39;${upstream.data.name}&#39;,
           name: name) {
   if (depth &lt; 1) {
@@ -130,11 +133,22 @@
 
   final storageReset =
       (this.reset | this.flush).named(&#39;${name}_storage_reset&#39;);
+  final blockIngress = blockIngressOnFlush &amp;&amp; flush != null;
+  final storageInput = blockIngress
+      ? ReadyValidInterface(this.upstream.data,
+          contract: this.upstream.contract)
+      : this.upstream;
+  if (blockIngress) {
+    &#47;&#47; Suppress fresh bypass offers as well as storage writes.
+    storageInput.valid &lt;= this.upstream.valid &amp; ~this.flush;
+    this.upstream.ready &lt;= storageInput.ready &amp; ~this.flush;
+  }
+
   if (storage == ReadyValidQueueStorage.registers) {
     ReadyValidElasticPipeline&lt;LogicType&gt;(
         clk: this.clk,
         reset: storageReset,
-        upstream: this.upstream,
+        upstream: storageInput,
         downstream: this.downstream,
         depth: depth,
         fallThrough: policy == ReadyValidQueuePolicy.fallThrough,
@@ -143,9 +157,9 @@
     final fifo = Fifo&lt;LogicType&gt;(
       this.clk,
       storageReset,
-      writeEnable: this.upstream.accepted,
+      writeEnable: storageInput.accepted,
       readEnable: this.downstream.accepted,
-      writeData: this.upstream.data,
+      writeData: storageInput.data,
       depth: depth,
       generateBypass: policy == ReadyValidQueuePolicy.fallThrough,
       name: &#39;${name}_storage&#39;,
@@ -153,10 +167,10 @@
     this.downstream.valid &lt;=
         ~fifo.empty |
             (policy == ReadyValidQueuePolicy.fallThrough
-                ? this.upstream.valid
+                ? storageInput.valid
                 : Const(0));
     this.downstream.data &lt;= fifo.readData;
-    this.upstream.ready &lt;= ~full | this.downstream.accepted;
+    storageInput.ready &lt;= ~full | this.downstream.accepted;
   }
 
   final inputAccepted = this.upstream.accepted;

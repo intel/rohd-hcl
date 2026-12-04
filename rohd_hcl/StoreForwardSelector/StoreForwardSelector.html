@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the StoreForwardSelector.new constructor from Class StoreForwardSelector from the rohd_hcl library, for the Dart programming language.">
+  <title>StoreForwardSelector.new constructor - StoreForwardSelector - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/StoreForwardSelector-class.html">StoreForwardSelector</a></li>
+    <li class="self-crumb">StoreForwardSelector.new constructor</li>
+  </ol>
+  <div class="self-name">StoreForwardSelector.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;StoreForwardSelector-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">StoreForwardSelector</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">StoreForwardSelector</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-olderStores"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">olderStores</span>, </span></li>
+<li><span class="parameter" id="param-addressMatches"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">addressMatches</span>, </span></li>
+<li><span class="parameter" id="param-byteOverlaps"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">byteOverlaps</span>, </span></li>
+<li><span class="parameter" id="param-fullCoverage"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">fullCoverage</span>, </span></li>
+<li><span class="parameter" id="param-storeSequences"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">storeSequences</span>, </span></li>
+<li><span class="parameter" id="param-maximumLiveEntries"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maximumLiveEntries</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;store_forward_selector&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a youngest-older store forwarding selector.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">StoreForwardSelector({
+  required Logic olderStores,
+  required Logic addressMatches,
+  required Logic byteOverlaps,
+  required Logic fullCoverage,
+  required List&lt;Logic&gt; storeSequences,
+  required int maximumLiveEntries,
+  super.name = &#39;store_forward_selector&#39;,
+})  : entryCount = olderStores.width,
+      sequenceWidth = storeSequences.isEmpty ? 0 : storeSequences.first.width,
+      super(
+        definitionName: &#39;StoreForwardSelector_E${olderStores.width}_&#39;
+            &#39;S${storeSequences.isEmpty ? 0 : storeSequences.first.width}_&#39;
+            &#39;L$maximumLiveEntries&#39;,
+      ) {
+  if (entryCount &lt; 1 ||
+      addressMatches.width != entryCount ||
+      byteOverlaps.width != entryCount ||
+      fullCoverage.width != entryCount ||
+      storeSequences.length != entryCount ||
+      storeSequences.any((sequence) =&gt; sequence.width != sequenceWidth)) {
+    throw ArgumentError(&#39;Every candidate store requires matching vectors &#39;
+        &#39;and sequence width.&#39;);
+  }
+  if (sequenceWidth &lt; 2 ||
+      maximumLiveEntries &lt; 1 ||
+      maximumLiveEntries &gt;= (1 &lt;&lt; (sequenceWidth - 1))) {
+    throw ArgumentError.value(maximumLiveEntries, &#39;maximumLiveEntries&#39;,
+        &#39;Must fit in less than half the wrapping sequence space.&#39;);
+  }
+  final localOlder = addInput(&#39;olderStores&#39;, olderStores, width: entryCount);
+  final localAddressMatches =
+      addInput(&#39;addressMatches&#39;, addressMatches, width: entryCount);
+  final localOverlaps =
+      addInput(&#39;byteOverlaps&#39;, byteOverlaps, width: entryCount);
+  final localCoverage =
+      addInput(&#39;fullCoverage&#39;, fullCoverage, width: entryCount);
+  final localSequences = [
+    for (var index = 0; index &lt; entryCount; index++)
+      addInput(&#39;storeSequence$index&#39;, storeSequences[index],
+          width: sequenceWidth)
+  ];
+  final candidates = (localOlder &amp; localAddressMatches &amp; localOverlaps)
+      .named(&#39;${name}_overlapping_older_stores&#39;);
+  final selector = typed.AssociativeMatchSelector&lt;Logic&gt;(
+    matchVector: candidates,
+    selectionValues: localSequences,
+    preference: ({
+      required candidateValue,
+      required selectedValue,
+      required candidateIndex,
+      required selectedIndex,
+      required name,
+    }) =&gt;
+        isOlderWrappingAge(
+      candidateAge: selectedValue,
+      selectedAge: candidateValue,
+      name: &#39;${name}_candidate_$candidateIndex&#39;,
+    ),
+    selectionName: &#39;youngest_wrapping&#39;,
+    name: &#39;${name}_youngest_store&#39;,
+  );
+  final selectedCovers = (selector.selectedOneHot &amp; localCoverage).or();
+  addOutput(&#39;forwardValid&#39;) &lt;= selector.valid &amp; selectedCovers;
+  addOutput(&#39;selectedIndex&#39;, width: selector.indexWidth) &lt;=
+      selector.selectedIndex;
+  addOutput(&#39;selectedOneHot&#39;, width: entryCount) &lt;= selector.selectedOneHot;
+  addOutput(&#39;replayRequired&#39;) &lt;= selector.valid &amp; ~selectedCovers;
+  addOutput(&#39;memoryRequired&#39;) &lt;= ~selector.valid;
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/StoreForwardSelector-class.html">StoreForwardSelector</a></li>
+    <li class="self-crumb">StoreForwardSelector.new constructor</li>
+</ol>
+
+    <h5>StoreForwardSelector class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

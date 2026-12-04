@@ -69,32 +69,7 @@
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">const parallelAssociativeMemoryModelFunctor = AssociativeMemoryFunctor(
   identity: &#39;parallelModel&#39;,
-  capabilities: AssociativeMemoryCapabilities.immutable(
-    maximumLookupLatency: 0,
-    supportedDuplicateKeyPolicies: {AssociativeDuplicateKeyPolicy.allow},
-    supportedMatchSelections: {
-      AssociativeMatchSelection.lowestIndex,
-      AssociativeMatchSelection.highestIndex
-    },
-    supportedResultShapes: {
-      AssociativeResultShape.selectedIndex,
-      AssociativeResultShape.matchVectorAndSelectedIndex
-    },
-    supportedLookupUpdatePolicies: {
-      AssociativeLookupUpdatePolicy.lookupAfterUpdate
-    },
-    supportedUpdateCollisionPolicies: {
-      AssociativeUpdateCollisionPolicy.lowestPortWins,
-      AssociativeUpdateCollisionPolicy.highestPortWins
-    },
-    resetBehavior: AssociativeMemoryResetBehavior.clearValidity,
-    implementationKind: AssociativeMemoryImplementationKind.simulationOnly,
-    sustainsOneLookupPerPortPerCycle: true,
-    supportsIndexedSideRead: true,
-    maximumIndexedSideReads: null,
-    supportsValidityMask: true,
-    stateTransactions: StateTransactionCapabilities.software,
-  ),
+  capabilities: _parallelAssociativeModelCapabilities,
   build: _buildBehavioralParallel,
   buildMultipleSideReads: _buildBehavioralParallelWithSideReads,
 );</code></pre>

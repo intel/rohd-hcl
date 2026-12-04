@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the SharedMultiQueueCore.new constructor from Class SharedMultiQueueCore from the rohd_hcl library, for the Dart programming language.">
+  <title>SharedMultiQueueCore.new constructor - SharedMultiQueueCore - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/SharedMultiQueueCore-class.html">SharedMultiQueueCore<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">SharedMultiQueueCore.new constructor</li>
+  </ol>
+  <div class="self-name">SharedMultiQueueCore.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;SharedMultiQueueCore-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">SharedMultiQueueCore&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">SharedMultiQueueCore&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-enqueue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">enqueue</span>, </span></li>
+<li><span class="parameter" id="param-enqueueData"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/PoolRequest-class.html">PoolRequest</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">enqueueData</span>, </span></li>
+<li><span class="parameter" id="param-dequeue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeue</span>, </span></li>
+<li><span class="parameter" id="param-dequeueQueue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeueQueue</span>, </span></li>
+<li><span class="parameter" id="param-queueCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">queueCount</span>, </span></li>
+<li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
+<li><span class="parameter" id="param-consumeResponse"><span class="type-annotation"><a href="../../rohd_hcl/StaticOrRuntimeParameter-class.html">StaticOrRuntimeParameter</a>?</span> <span class="parameter-name">consumeResponse</span>, </span></li>
+<li><span class="parameter" id="param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;shared_multi_queue_core&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates shared-capacity logical queues driven by explicit actions.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">SharedMultiQueueCore({
+  required Logic clk,
+  required Logic reset,
+  required Logic enqueue,
+  required PoolRequest&lt;LogicType&gt; enqueueData,
+  required Logic dequeue,
+  required Logic dequeueQueue,
+  required this.queueCount,
+  required this.capacity,
+  StaticOrRuntimeParameter? consumeResponse,
+  Logic? flush,
+  super.name = &#39;shared_multi_queue_core&#39;,
+})  : queueIndexWidth = max(1, queueCount.log2Ceil),
+      slotIndexWidth = max(1, capacity.log2Ceil),
+      retainsResponse = transferIsRetained(consumeResponse),
+      super(
+        definitionName: &#39;SharedMultiQueueCore_Q${queueCount}_C${capacity}_&#39;
+            &#39;${flush == null ? &#39;NoFlush&#39; : &#39;Flush&#39;}_&#39;
+            &#39;${payloadShapeIdentity(enqueueData)}&#39;
+            &#39;${scheduledTransferSuffix(consumeResponse, &#39;Scheduled&#39;)}&#39;,
+      ) {
+  if (queueCount &lt; 1 || capacity &lt; 1) {
+    throw ArgumentError(&#39;queueCount and capacity must be positive.&#39;);
+  }
+  if (enqueueData.poolCount != queueCount ||
+      enqueueData.pool.width != queueIndexWidth ||
+      dequeueQueue.width != queueIndexWidth) {
+    throw ArgumentError(
+        &#39;Every queue identity must select exactly $queueCount queues.&#39;);
+  }
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localFlush = flush == null ? Const(0) : addInput(&#39;flush&#39;, flush);
+  final localEnqueue = addInput(&#39;enqueue&#39;, enqueue);
+  final localEnqueueData = addTypedInput(&#39;enqueueData&#39;, enqueueData);
+  final localDequeue = addInput(&#39;dequeue&#39;, dequeue);
+  final localDequeueQueue =
+      addInput(&#39;dequeueQueue&#39;, dequeueQueue, width: queueIndexWidth);
+  &#47;&#47; Null for a scheduled consumer, which generates no retention below.
+  final localConsumeResponse =
+      resolveTransferControl(consumeResponse, name: &#39;consumeResponse&#39;)
+          .getRuntimeInput(this);
+
+  final countWidth = max(1, (capacity + 1).log2Ceil);
+  addOutput(&#39;canEnqueue&#39;);
+  addOutput(&#39;canDequeue&#39;);
+  addOutput(&#39;responseValid&#39;);
+  response = addTypedPayloadOutput(this, &#39;response&#39;, localEnqueueData);
+  addOutput(&#39;nonEmptyQueues&#39;, width: queueCount);
+  addOutput(&#39;occupancy&#39;, width: countWidth);
+  addOutput(&#39;availableCount&#39;, width: countWidth);
+  addOutput(&#39;empty&#39;);
+  addOutput(&#39;full&#39;);
+  addOutput(&#39;invalidEnqueueQueue&#39;);
+  addOutput(&#39;invalidDequeueQueue&#39;);
+  addOutput(&#39;dequeueEmpty&#39;);
+  addOutput(&#39;capacityExhausted&#39;);
+  queueOccupancies = UnmodifiableListView([
+    for (var queue = 0; queue &lt; queueCount; queue++)
+      addOutput(&#39;queueOccupancy$queue&#39;, width: countWidth),
+  ]);
+
+  final storageReset =
+      (localReset | localFlush).named(&#39;${name}_storage_reset&#39;);
+  final heads = List.generate(queueCount,
+      (queue) =&gt; Logic(name: &#39;${name}_head_$queue&#39;, width: slotIndexWidth));
+  final tails = List.generate(queueCount,
+      (queue) =&gt; Logic(name: &#39;${name}_tail_$queue&#39;, width: slotIndexWidth));
+  final counts = List.generate(queueCount,
+      (queue) =&gt; Logic(name: &#39;${name}_count_$queue&#39;, width: countWidth));
+  final payloads = List.generate(
+      capacity,
+      (slot) =&gt;
+          localEnqueueData.data.cloneTyped(name: &#39;${name}_payload_$slot&#39;));
+  final nextSlots = List.generate(capacity,
+      (slot) =&gt; Logic(name: &#39;${name}_next_$slot&#39;, width: slotIndexWidth));
+
+  final enqueueSelections = List.generate(
+      queueCount,
+      (queue) =&gt; localEnqueueData.pool
+          .eq(Const(queue, width: queueIndexWidth))
+          .named(&#39;${name}_enqueue_queue_$queue&#39;));
+  final dequeueSelections = List.generate(
+      queueCount,
+      (queue) =&gt; localDequeueQueue
+          .eq(Const(queue, width: queueIndexWidth))
+          .named(&#39;${name}_dequeue_queue_$queue&#39;));
+  final enqueueQueueValid =
+      enqueueSelections.rconcat().or().named(&#39;${name}_enqueue_queue_valid&#39;);
+  final dequeueQueueValid =
+      dequeueSelections.rconcat().or().named(&#39;${name}_dequeue_queue_valid&#39;);
+
+  Logic selectedHead = Const(0, width: slotIndexWidth);
+  Logic selectedCount = Const(0, width: countWidth);
+  for (var queue = queueCount - 1; queue &gt;= 0; queue--) {
+    selectedHead = mux(dequeueSelections[queue], heads[queue], selectedHead);
+    selectedCount =
+        mux(dequeueSelections[queue], counts[queue], selectedCount);
+  }
+  Logic selectedPayload = Const(0, width: localEnqueueData.data.width);
+  Logic selectedNext = Const(0, width: slotIndexWidth);
+  for (var slot = capacity - 1; slot &gt;= 0; slot--) {
+    selectedPayload =
+        mux(selectedHead.eq(slot), payloads[slot], selectedPayload);
+    selectedNext = mux(selectedHead.eq(slot), nextSlots[slot], selectedNext);
+  }
+
+  final selectedQueueNonEmpty =
+      selectedCount.neq(0).named(&#39;${name}_selected_queue_non_empty&#39;);
+  final dequeueEligible =
+      dequeueQueueValid &amp; selectedQueueNonEmpty &amp; ~localFlush;
+  final selectedResponse =
+      localEnqueueData.cloneTyped(name: &#39;${name}_response&#39;);
+  selectedResponse.data &lt;= selectedPayload;
+  selectedResponse.pool &lt;= localDequeueQueue;
+  final dequeueAccepted =
+      (canDequeue &amp; localDequeue).named(&#39;${name}_dequeue_accepted&#39;);
+  if (localConsumeResponse == null) {
+    canDequeue &lt;= dequeueEligible;
+    final presentedResponse =
+        localEnqueueData.cloneTyped(name: &#39;${name}_presented_response&#39;);
+    Sequential(localClk, reset: storageReset, resetValues: {
+      responseValid: 0
+    }, [
+      If(dequeueAccepted, then: [presentedResponse &lt; selectedResponse]),
+      responseValid &lt; dequeueAccepted,
+    ]);
+    response &lt;= presentedResponse;
+  } else {
+    &#47;&#47; The retaining stage is built on handshakes, so the dequeue and the
+    &#47;&#47; consuming action are each presented to it as one side of a handshake.
+    final stageInput =
+        ReadyAndValidInterface&lt;PoolRequest&lt;LogicType&gt;&gt;(selectedResponse);
+    final stageOutput =
+        IrrevocableReadyValidInterface&lt;PoolRequest&lt;LogicType&gt;&gt;(
+            localEnqueueData.cloneTyped(name: &#39;${name}_retained_response&#39;));
+    ReadyValidRegister&lt;PoolRequest&lt;LogicType&gt;&gt;(
+      clk: localClk,
+      reset: storageReset,
+      upstream: stageInput,
+      downstream: stageOutput,
+      name: &#39;${name}_response_register&#39;,
+    );
+    stageInput.valid &lt;= localDequeue &amp; dequeueEligible;
+    canDequeue &lt;= dequeueEligible &amp; stageInput.ready;
+    responseValid &lt;= stageOutput.valid;
+    response &lt;= stageOutput.data;
+    stageOutput.ready &lt;= localConsumeResponse;
+  }
+
+  &#47;&#47; The slot pool is built on handshakes as well: a taken dequeue is its
+  &#47;&#47; release, and an in-range enqueue is the consumer of its allocation.
+  final slotAllocation = IrrevocableReadyValidInterface&lt;Logic&gt;(
+      Logic(name: &#39;${name}_allocated_slot&#39;, width: slotIndexWidth));
+  final slotRelease = ReadyAndValidInterface&lt;TagRelease&gt;(
+      TagRelease(tagWidth: slotIndexWidth, name: &#39;${name}_slot_release&#39;));
+  final allocator = ReadyValidIndexPool(
+    clk: localClk,
+    reset: storageReset,
+    allocation: slotAllocation,
+    release: slotRelease,
+    capacity: capacity,
+    name: &#39;${name}_slot_allocator&#39;,
+  );
+  slotRelease.valid &lt;= dequeueAccepted;
+  slotRelease.data.tag &lt;= selectedHead;
+  final enqueueEligible = enqueueQueueValid &amp; ~localFlush;
+  slotAllocation.ready &lt;= localEnqueue &amp; enqueueEligible;
+  canEnqueue &lt;= enqueueEligible &amp; slotAllocation.valid;
+  final enqueueAccepted =
+      (canEnqueue &amp; localEnqueue).named(&#39;${name}_enqueue_accepted&#39;);
+
+  occupancy &lt;= allocator.allocatedCount;
+  availableCount &lt;= allocator.availableCount;
+  empty &lt;= allocator.allocatedCount.eq(0);
+  full &lt;= allocator.exhausted;
+  nonEmptyQueues &lt;=
+      counts.map((count) =&gt; count.neq(0)).toList(growable: false).rconcat();
+  for (var queue = 0; queue &lt; queueCount; queue++) {
+    queueOccupancies[queue] &lt;= counts[queue];
+  }
+  invalidEnqueueQueue &lt;= localEnqueue &amp; ~enqueueQueueValid;
+  invalidDequeueQueue &lt;= localDequeue &amp; ~dequeueQueueValid;
+  dequeueEmpty &lt;= localDequeue &amp; dequeueQueueValid &amp; ~selectedQueueNonEmpty;
+  capacityExhausted &lt;=
+      localEnqueue &amp; enqueueQueueValid &amp; ~slotAllocation.valid;
+
+  final enqueueToQueue = List.generate(
+      queueCount,
+      (queue) =&gt; (enqueueAccepted &amp; enqueueSelections[queue])
+          .named(&#39;${name}_enqueue_to_$queue&#39;));
+  final dequeueFromQueue = List.generate(
+      queueCount,
+      (queue) =&gt; (dequeueAccepted &amp; dequeueSelections[queue])
+          .named(&#39;${name}_dequeue_from_$queue&#39;));
+  final appendToQueue = List.generate(
+      queueCount,
+      (queue) =&gt; (enqueueToQueue[queue] &amp;
+              counts[queue].neq(0) &amp;
+              ~(dequeueFromQueue[queue] &amp; counts[queue].eq(1)))
+          .named(&#39;${name}_append_to_$queue&#39;));
+
+  Sequential(localClk, reset: storageReset, resetValues: {
+    for (final head in heads) head: 0,
+    for (final tail in tails) tail: 0,
+    for (final count in counts) count: 0,
+  }, [
+    for (var slot = 0; slot &lt; capacity; slot++) ...[
+      If(enqueueAccepted &amp; slotAllocation.data.eq(slot), then: [
+        payloads[slot] &lt; localEnqueueData.data,
+      ]),
+      for (var queue = 0; queue &lt; queueCount; queue++)
+        If(appendToQueue[queue] &amp; tails[queue].eq(slot), then: [
+          nextSlots[slot] &lt; slotAllocation.data,
+        ]),
+    ],
+    for (var queue = 0; queue &lt; queueCount; queue++)
+      If(enqueueToQueue[queue] &amp; dequeueFromQueue[queue], then: [
+        If(counts[queue].eq(1), then: [
+          heads[queue] &lt; slotAllocation.data,
+          tails[queue] &lt; slotAllocation.data,
+        ], orElse: [
+          heads[queue] &lt; selectedNext,
+          tails[queue] &lt; slotAllocation.data,
+        ]),
+      ], orElse: [
+        If(enqueueToQueue[queue], then: [
+          If(counts[queue].eq(0), then: [
+            heads[queue] &lt; slotAllocation.data,
+          ]),
+          tails[queue] &lt; slotAllocation.data,
+          counts[queue] &lt; counts[queue] + 1,
+        ]),
+        If(dequeueFromQueue[queue], then: [
+          If(counts[queue].eq(1), then: [
+            heads[queue] &lt; 0,
+            tails[queue] &lt; 0,
+          ], orElse: [
+            heads[queue] &lt; selectedNext,
+          ]),
+          counts[queue] &lt; counts[queue] - 1,
+        ]),
+      ]),
+  ]);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/SharedMultiQueueCore-class.html">SharedMultiQueueCore<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">SharedMultiQueueCore.new constructor</li>
+</ol>
+
+    <h5>SharedMultiQueueCore class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

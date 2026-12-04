@@ -78,8 +78,12 @@
   <pre class="language-dart"><code class="language-dart">@override
 void loadJson(Map&lt;String, dynamic&gt; decodedJson) {
   for (final subKnobJsonMap in decodedJson.entries) {
-    subKnobs[subKnobJsonMap.key]!
-        .loadJson(subKnobJsonMap.value as Map&lt;String, dynamic&gt;);
+    final knob = subKnobs[subKnobJsonMap.key];
+    if (knob == null) {
+      throw RohdHclException(
+          &#39;Unknown knob &quot;${subKnobJsonMap.key}&quot; in $name.&#39;);
+    }
+    knob.loadJson(subKnobJsonMap.value as Map&lt;String, dynamic&gt;);
   }
 }</code></pre>
 </section>

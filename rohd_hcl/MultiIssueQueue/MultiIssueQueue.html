@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the MultiIssueQueue.new constructor from Class MultiIssueQueue from the rohd_hcl library, for the Dart programming language.">
+  <title>MultiIssueQueue.new constructor - MultiIssueQueue - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/MultiIssueQueue-class.html">MultiIssueQueue<span class="signature">&lt;<wbr><span class="type-parameter">OperationType extends Logic</span>, <span class="type-parameter">OperandType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">MultiIssueQueue.new constructor</li>
+  </ol>
+  <div class="self-name">MultiIssueQueue.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;MultiIssueQueue-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">MultiIssueQueue&lt;<wbr><span class="type-parameter">OperationType extends Logic</span>, <span class="type-parameter">OperandType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">MultiIssueQueue&lt;<wbr><span class="type-parameter">OperationType extends Logic</span>, <span class="type-parameter">OperandType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-quiesce"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">quiesce</span>, </span></li>
+<li><span class="parameter" id="param-dispatch"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dispatch</span>, </span></li>
+<li><span class="parameter" id="param-dispatchData"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReservationStationEntry-class.html">ReservationStationEntry</a><span class="signature">&lt;<wbr><span class="type-parameter">OperationType</span>, <span class="type-parameter">OperandType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">dispatchData</span>, </span></li>
+<li><span class="parameter" id="param-wakeups"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">wakeups</span>, </span></li>
+<li><span class="parameter" id="param-wakeupData"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/WakeupEvent-class.html">WakeupEvent</a><span class="signature">&lt;<wbr><span class="type-parameter">OperandType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">wakeupData</span>, </span></li>
+<li><span class="parameter" id="param-invalidate"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">invalidate</span>, </span></li>
+<li><span class="parameter" id="param-invalidationTag"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">invalidationTag</span>, </span></li>
+<li><span class="parameter" id="param-cancel"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">cancel</span>, </span></li>
+<li><span class="parameter" id="param-cancelTag"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">cancelTag</span>, </span></li>
+<li><span class="parameter" id="param-cancelSlots"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">cancelSlots</span>, </span></li>
+<li><span class="parameter" id="param-cancellationMask"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">cancellationMask</span>, </span></li>
+<li><span class="parameter" id="param-structuralReady"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">structuralReady</span>, </span></li>
+<li><span class="parameter" id="param-issues"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">issues</span>, </span></li>
+<li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
+<li><span class="parameter" id="param-ageTrackingPolicy"><span class="type-annotation"><a href="../../rohd_hcl/IssueAgeTrackingPolicy.html">IssueAgeTrackingPolicy</a></span> <span class="parameter-name">ageTrackingPolicy</span> = <span class="default-value">IssueAgeTrackingPolicy.matrix</span>, </span></li>
+<li><span class="parameter" id="param-cancelSuppressesIssue"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">cancelSuppressesIssue</span> = <span class="default-value">false</span>, </span></li>
+<li><span class="parameter" id="param-selectionGenerator"><span class="type-annotation"><a href="../../rohd_hcl/IssueSelectionGenerator.html">IssueSelectionGenerator</a>?</span> <span class="parameter-name">selectionGenerator</span>, </span></li>
+<li><span class="parameter" id="param-selectionName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">selectionName</span>, </span></li>
+<li><span class="parameter" id="param-storageImplementation"><span class="type-annotation"><a href="../../rohd_hcl/RegisterFileFunctor-class.html">RegisterFileFunctor</a>?</span> <span class="parameter-name">storageImplementation</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;multi_issue_queue&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates an ordered multi-dispatch reservation station driven by actions.</p>
+<p><code>wakeups</code> and <code>wakeupData</code> hold one action and one payload per wakeup
+lane. <code>issues</code> and <code>structuralReady</code> hold one action and one
+per-slot readiness vector per issue lane. A custom <code>selectionGenerator</code>
+requires a distinct <code>selectionName</code> for the generated definition.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">MultiIssueQueue(
+    {required Logic clk,
+    required Logic reset,
+    required Logic quiesce,
+    required Logic dispatch,
+    required CompactedLanes&lt;
+            ReservationStationEntry&lt;OperationType, OperandType&gt;&gt;
+        dispatchData,
+    required List&lt;Logic&gt; wakeups,
+    required List&lt;WakeupEvent&lt;OperandType&gt;&gt; wakeupData,
+    required Logic invalidate,
+    required Logic invalidationTag,
+    required Logic cancel,
+    required Logic cancelTag,
+    required Logic cancelSlots,
+    required Logic cancellationMask,
+    required List&lt;Logic&gt; structuralReady,
+    required List&lt;Logic&gt; issues,
+    required this.capacity,
+    this.ageTrackingPolicy = IssueAgeTrackingPolicy.matrix,
+    this.cancelSuppressesIssue = false,
+    IssueSelectionGenerator? selectionGenerator,
+    String? selectionName,
+    RegisterFileFunctor? storageImplementation,
+    super.name = &#39;multi_issue_queue&#39;})
+    : dispatchLaneCount = dispatchData.laneCount,
+      issueLaneCount = issues.length,
+      operandCount = dispatchData.lanes.arrayElements.first.operandCount,
+      wakeupLaneCount = wakeups.length,
+      super(
+          definitionName: _multiIssueQueueDefinitionName(
+              capacity,
+              dispatchData,
+              issues.length,
+              wakeups.length,
+              resolveSelectionName(
+                  ageTrackingPolicy, selectionGenerator, selectionName),
+              ageTrackingPolicy,
+              cancelSuppressesIssue,
+              storageImplementation,
+              wakeupData)) {
+  final effectiveSelectionGenerator =
+      selectionGenerator ?? _defaultSelection(ageTrackingPolicy);
+  if (capacity &lt; 1 || dispatchLaneCount &lt; 1 || issueLaneCount &lt; 1) {
+    throw ArgumentError(
+        &#39;Capacity and dispatch and issue lane counts must be positive.&#39;);
+  }
+  if (wakeupLaneCount &lt; 1) {
+    throw ArgumentError.value(
+        wakeups, &#39;wakeups&#39;, &#39;Must contain at least one wakeup lane.&#39;);
+  }
+  if (wakeupData.length != wakeupLaneCount) {
+    throw ArgumentError.value(
+        wakeupData, &#39;wakeupData&#39;, &#39;Must contain one payload per wakeup.&#39;);
+  }
+  if (structuralReady.length != issueLaneCount ||
+      structuralReady.any((ready) =&gt; ready.width != capacity)) {
+    throw ArgumentError(
+        &#39;Each issue lane needs one structural-ready bit per slot.&#39;);
+  }
+  if (cancellationMask.width != capacity) {
+    throw ArgumentError(
+        &#39;The cancellation mask must contain one bit per slot.&#39;);
+  }
+  final dispatchEntry = dispatchData.lanes.arrayElements.first;
+  final tagWidth = dispatchEntry.tagWidth;
+  if (dispatchData.lanes.arrayElements.any((entry) =&gt;
+      entry.operandCount != operandCount ||
+      entry.tagWidth != tagWidth ||
+      entry.ageWidth != dispatchEntry.ageWidth ||
+      entry.operation.width != dispatchEntry.operation.width ||
+      entry.width != dispatchEntry.width)) {
+    throw ArgumentError(&#39;Dispatch lane entry configurations must match.&#39;);
+  }
+  if (!rohdPayloadsCompatible(
+      dispatchData.lanes.arrayElements.map((entry) =&gt; entry.operation),
+      ignoreConstantNames: true)) {
+    throw ArgumentError(&#39;Dispatch lane operations must be compatible.&#39;);
+  }
+  if (cancelTag.width != tagWidth || invalidationTag.width != tagWidth) {
+    throw ArgumentError(
+        &#39;Cancellation, invalidation, and entry tag widths must match.&#39;);
+  }
+  if (wakeupData.any((event) =&gt; event.tagWidth != tagWidth)) {
+    throw ArgumentError(
+        &#39;Wakeup tag and operand data widths must match each entry.&#39;);
+  }
+  for (var index = 0; index &lt; operandCount; index++) {
+    if (!rohdPayloadsCompatible([
+      for (final entry in dispatchData.lanes.arrayElements)
+        entry.operands[index].data,
+      ...wakeupData.map((event) =&gt; event.data),
+    ], ignoreConstantNames: true)) {
+      throw ArgumentError(&#39;Operand and wakeup payloads must be compatible.&#39;);
+    }
+  }
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localQuiesce = addInput(&#39;quiesce&#39;, quiesce);
+  final localDispatch = addInput(&#39;dispatch&#39;, dispatch);
+  final localDispatchData = addTypedInput(&#39;dispatchData&#39;, dispatchData);
+  final localWakeups = [
+    for (var lane = 0; lane &lt; wakeupLaneCount; lane++)
+      addInput(&#39;wakeup$lane&#39;, wakeups[lane])
+  ];
+  final localWakeupData = [
+    for (var lane = 0; lane &lt; wakeupLaneCount; lane++)
+      addTypedInput(&#39;wakeupData$lane&#39;, wakeupData[lane])
+  ];
+  final localInvalidate = addInput(&#39;invalidate&#39;, invalidate);
+  final localInvalidationTag =
+      addInput(&#39;invalidationTag&#39;, invalidationTag, width: tagWidth);
+  final localCancel = addInput(&#39;cancel&#39;, cancel);
+  final localCancelTag = addInput(&#39;cancelTag&#39;, cancelTag, width: tagWidth);
+  final localCancelSlots = addInput(&#39;cancelSlots&#39;, cancelSlots);
+  final localCancellationMask =
+      addInput(&#39;cancellationMask&#39;, cancellationMask, width: capacity);
+  final localStructuralReady = [
+    for (var lane = 0; lane &lt; issueLaneCount; lane++)
+      addInput(&#39;structuralReady$lane&#39;, structuralReady[lane], width: capacity)
+  ];
+  final localIssues = [
+    for (var lane = 0; lane &lt; issueLaneCount; lane++)
+      addInput(&#39;issue$lane&#39;, issues[lane])
+  ];
+
+  addOutput(&#39;canDispatch&#39;);
+  issueValid = [
+    for (var lane = 0; lane &lt; issueLaneCount; lane++)
+      addOutput(&#39;issueValid$lane&#39;)
+  ];
+  issueEntries = [
+    for (var lane = 0; lane &lt; issueLaneCount; lane++)
+      addTypedPayloadOutput(this, &#39;issueEntry$lane&#39;, dispatchEntry)
+  ];
+  entries = [
+    for (var slot = 0; slot &lt; capacity; slot++)
+      addTypedPayloadOutput(this, &#39;entry$slot&#39;, dispatchEntry)
+  ];
+  addOutput(&#39;occupiedEntries&#39;, width: capacity);
+  eligibleEntries = [
+    for (var lane = 0; lane &lt; issueLaneCount; lane++)
+      addOutput(&#39;eligibleEntries$lane&#39;, width: capacity)
+  ];
+  issueSelections = [
+    for (var lane = 0; lane &lt; issueLaneCount; lane++)
+      addOutput(&#39;issueSelection$lane&#39;, width: capacity)
+  ];
+  dispatchSelections = [
+    for (var lane = 0; lane &lt; dispatchLaneCount; lane++)
+      addOutput(&#39;dispatchSelection$lane&#39;, width: capacity)
+  ];
+  final occupancyWidth = max(1, (capacity + 1).log2Ceil);
+  addOutput(&#39;occupancy&#39;, width: occupancyWidth);
+  addOutput(&#39;empty&#39;);
+  addOutput(&#39;full&#39;);
+  addOutput(&#39;duplicateDispatchTags&#39;, width: dispatchLaneCount);
+  addOutput(&#39;cancelMiss&#39;);
+  addOutput(&#39;multipleCancelMatches&#39;);
+  addOutput(&#39;invalidCancellationMask&#39;, width: capacity);
+  addOutput(&#39;multipleMatchingWakeups&#39;);
+  addOutput(&#39;multipleIssueSelections&#39;, width: issueLaneCount);
+  addOutput(&#39;invalidDispatchCount&#39;);
+
+  &#47;&#47; dependencyTransition observes its events as always-ready channels.
+  final wakeupEvents = [
+    for (var lane = 0; lane &lt; wakeupLaneCount; lane++)
+      ReadyAndValidInterface(
+          localWakeupData[lane].cloneTyped(name: &#39;${name}_wakeup_$lane&#39;))
+  ];
+  for (var lane = 0; lane &lt; wakeupLaneCount; lane++) {
+    wakeupEvents[lane].valid &lt;= localWakeups[lane];
+    wakeupEvents[lane].ready &lt;= Const(1);
+    wakeupEvents[lane].data &lt;= localWakeupData[lane];
+  }
+  final invalidationEvent = ReadyAndValidInterface(
+      WakeupInvalidation(tagWidth: tagWidth, name: &#39;${name}_invalidation&#39;));
+  invalidationEvent.valid &lt;= localInvalidate;
+  invalidationEvent.ready &lt;= Const(1);
+  invalidationEvent.data.tag &lt;= localInvalidationTag;
+
+  final occupied = [
+    for (var slot = 0; slot &lt; capacity; slot++)
+      Logic(name: &#39;${name}_occupied_$slot&#39;)
+  ];
+  final cancelMatches = [
+    for (var slot = 0; slot &lt; capacity; slot++)
+      (occupied[slot] &amp;
+              entries[slot].destinationValid &amp;
+              entries[slot].destinationTag.eq(localCancelTag))
+          .named(&#39;${name}_cancel_matches_$slot&#39;)
+  ];
+  final anyCancelMatch =
+      cancelMatches.rconcat().or().named(&#39;${name}_any_cancel_match&#39;);
+  Logic seenCancelMatch = Const(0);
+  Logic multipleCancelMatch = Const(0);
+  for (var slot = 0; slot &lt; capacity; slot++) {
+    multipleCancelMatch =
+        (multipleCancelMatch | (seenCancelMatch &amp; cancelMatches[slot]))
+            .named(&#39;${name}_multiple_cancel_through_$slot&#39;);
+    seenCancelMatch = (seenCancelMatch | cancelMatches[slot])
+        .named(&#39;${name}_seen_cancel_through_$slot&#39;);
+  }
+  final canceledSlots = [
+    for (var slot = 0; slot &lt; capacity; slot++)
+      ((localCancel &amp; cancelMatches[slot]) |
+              (localCancelSlots &amp;
+                  localCancellationMask[slot] &amp;
+                  occupied[slot]))
+          .named(&#39;${name}_canceled_slot_$slot&#39;)
+  ];
+
+  List&lt;ReadyAndValidInterface&lt;Logic&gt;&gt;? ageAllocations;
+  ReadyAndValidInterface&lt;Logic&gt;? ageReleaseMask;
+  late final Logic olderThan;
+  if (ageTrackingPolicy == IssueAgeTrackingPolicy.matrix) {
+    ageAllocations = [
+      for (var lane = 0; lane &lt; dispatchLaneCount; lane++)
+        ReadyAndValidInterface(Logic(
+            name: &#39;${name}_age_allocation_$lane&#39;,
+            width: max(1, capacity.log2Ceil)))
+    ];
+    ageReleaseMask = ReadyAndValidInterface(
+        Logic(name: &#39;${name}_age_release_mask&#39;, width: capacity));
+    final ageTracker = MultiAgeMatrixTracker(
+        clk: localClk,
+        reset: localReset,
+        allocations: ageAllocations,
+        releaseMask: ageReleaseMask,
+        entryCount: capacity,
+        storageImplementation: storageImplementation,
+        name: &#39;${name}_age&#39;);
+    olderThan = ageTracker.olderThan;
+  } else {
+    if (dispatchEntry.ageWidth &lt; 2 ||
+        capacity &gt;= (1 &lt;&lt; (dispatchEntry.ageWidth - 1))) {
+      throw ArgumentError(
+          &#39;Wrapping age width must place capacity in less than half the &#39;
+          &#39;encoded age space.&#39;);
+    }
+    olderThan = Const(0, width: capacity * capacity);
+  }
+
+  final operandsReady = [
+    for (var slot = 0; slot &lt; capacity; slot++)
+      (operandCount == 0
+              ? Const(1)
+              : entries[slot]
+                  .operands
+                  .map((operand) =&gt; operand.ready)
+                  .reduce((left, right) =&gt; left &amp; right))
+          .named(&#39;${name}_operands_ready_$slot&#39;)
+  ];
+  var unavailableForIssue = cancelSuppressesIssue
+      ? mux(localCancel, Const(-1, width: capacity), canceledSlots.rconcat())
+      : canceledSlots.rconcat();
+  final multipleSelections = &lt;Logic&gt;[];
+  final issuedByLane = &lt;List&lt;Logic&gt;&gt;[];
+  for (var lane = 0; lane &lt; issueLaneCount; lane++) {
+    final laneEligible = [
+      for (var slot = 0; slot &lt; capacity; slot++)
+        (occupied[slot] &amp;
+                operandsReady[slot] &amp;
+                localStructuralReady[lane][slot] &amp;
+                ~localQuiesce &amp;
+                ~unavailableForIssue[slot])
+            .named(&#39;${name}_issue_${lane}_eligible_$slot&#39;)
+    ];
+    final eligibleVector = laneEligible.rconcat();
+    eligibleEntries[lane] &lt;= eligibleVector;
+    final generated = effectiveSelectionGenerator(
+        eligible: eligibleVector,
+        olderThan: olderThan,
+        ages: entries.map((entry) =&gt; entry.age).toList(growable: false),
+        name: &#39;${name}_issue_$lane&#39;);
+    if (generated.width != capacity) {
+      throw ArgumentError.value(
+          effectiveSelectionGenerator,
+          &#39;selectionGenerator&#39;,
+          &#39;Must return one selection bit per queue entry.&#39;);
+    }
+    Logic found = Const(0);
+    Logic multiple = Const(0);
+    final normalized = &lt;Logic&gt;[];
+    for (var slot = 0; slot &lt; capacity; slot++) {
+      final selected = generated[slot] &amp; ~found;
+      normalized.add(selected);
+      multiple = (multiple | (found &amp; generated[slot]))
+          .named(&#39;${name}_issue_${lane}_multiple_through_$slot&#39;);
+      found = (found | generated[slot])
+          .named(&#39;${name}_issue_${lane}_found_through_$slot&#39;);
+    }
+    final selection = normalized.rconcat();
+    issueSelections[lane] &lt;= selection;
+    multipleSelections.add(multiple);
+    unavailableForIssue = (unavailableForIssue | selection)
+        .named(&#39;${name}_unavailable_after_issue_lane_$lane&#39;);
+
+    Logic selectedEntry = entries.last;
+    for (var slot = capacity - 2; slot &gt;= 0; slot--) {
+      selectedEntry = mux(selection[slot], entries[slot], selectedEntry)
+          .named(&#39;${name}_issue_${lane}_selected_entry_$slot&#39;);
+    }
+    issueValid[lane] &lt;= selection.or();
+    issueEntries[lane] &lt;= selectedEntry;
+    final issueTaken = (localIssues[lane] &amp; issueValid[lane])
+        .named(&#39;${name}_issue_${lane}_taken&#39;);
+    issuedByLane.add([
+      for (var slot = 0; slot &lt; capacity; slot++)
+        (issueTaken &amp; selection[slot])
+            .named(&#39;${name}_issue_${lane}_accepted_slot_$slot&#39;)
+    ]);
+  }
+
+  final issuedSlots = [
+    for (var slot = 0; slot &lt; capacity; slot++)
+      issuedByLane
+          .map((lane) =&gt; lane[slot])
+          .fold&lt;Logic&gt;(Const(0), (issued, bit) =&gt; issued | bit)
+          .named(&#39;${name}_issued_slot_$slot&#39;)
+  ];
+  final releasedSlots = [
+    for (var slot = 0; slot &lt; capacity; slot++)
+      (issuedSlots[slot] | canceledSlots[slot])
+          .named(&#39;${name}_released_slot_$slot&#39;)
+  ];
+  var availableForDispatch = [
+    for (var slot = 0; slot &lt; capacity; slot++)
+      (~occupied[slot] | releasedSlots[slot])
+          .named(&#39;${name}_available_slot_$slot&#39;)
+  ];
+  final offeredCount = localDispatchData.validCount;
+  final dispatchLaneValid = [
+    for (var lane = 0; lane &lt; dispatchLaneCount; lane++)
+      offeredCount.gt(Const(lane, width: offeredCount.width))
+  ];
+  final selectedDispatchSlots = &lt;List&lt;Logic&gt;&gt;[];
+  final dispatchLaneHasSlot = &lt;Logic&gt;[];
+  for (var lane = 0; lane &lt; dispatchLaneCount; lane++) {
+    Logic found = Const(0);
+    final selections = &lt;Logic&gt;[];
+    for (var slot = 0; slot &lt; capacity; slot++) {
+      final selected =
+          dispatchLaneValid[lane] &amp; availableForDispatch[slot] &amp; ~found;
+      selections.add(selected);
+      found = (found | availableForDispatch[slot])
+          .named(&#39;${name}_dispatch_${lane}_found_through_$slot&#39;);
+    }
+    selectedDispatchSlots.add(selections);
+    final selection = selections.rconcat();
+    dispatchSelections[lane] &lt;= selection;
+    dispatchLaneHasSlot.add(~dispatchLaneValid[lane] | selection.or());
+    availableForDispatch = [
+      for (var slot = 0; slot &lt; capacity; slot++)
+        (availableForDispatch[slot] &amp; ~selections[slot])
+            .named(&#39;${name}_available_${slot}_after_dispatch_$lane&#39;)
+    ];
+  }
+
+  final dispatchEntries = localDispatchData.lanes.arrayElements;
+  final duplicateDispatch = &lt;Logic&gt;[];
+  for (var lane = 0; lane &lt; dispatchLaneCount; lane++) {
+    Logic duplicate = Const(0);
+    for (var slot = 0; slot &lt; capacity; slot++) {
+      duplicate = duplicate |
+          (dispatchEntries[lane].destinationValid &amp;
+              occupied[slot] &amp;
+              ~releasedSlots[slot] &amp;
+              entries[slot].destinationValid &amp;
+              entries[slot]
+                  .destinationTag
+                  .eq(dispatchEntries[lane].destinationTag));
+    }
+    for (var earlier = 0; earlier &lt; lane; earlier++) {
+      duplicate = duplicate |
+          (dispatchLaneValid[earlier] &amp;
+              dispatchEntries[earlier].destinationValid &amp;
+              dispatchEntries[lane].destinationValid &amp;
+              dispatchEntries[earlier]
+                  .destinationTag
+                  .eq(dispatchEntries[lane].destinationTag));
+    }
+    duplicateDispatch.add((dispatchLaneValid[lane] &amp; duplicate)
+        .named(&#39;${name}_duplicate_dispatch_tag_$lane&#39;));
+  }
+  final duplicateVector = duplicateDispatch.rconcat();
+  final canceledIncoming = [
+    for (var lane = 0; lane &lt; dispatchLaneCount; lane++)
+      dispatchLaneValid[lane] &amp;
+          dispatchEntries[lane].destinationValid &amp;
+          localCancel &amp;
+          dispatchEntries[lane].destinationTag.eq(localCancelTag)
+  ].rconcat();
+  final slotsAvailable =
+      dispatchLaneHasSlot.reduce((left, right) =&gt; left &amp; right);
+  final dispatchCountValid =
+      offeredCount.lte(Const(dispatchLaneCount, width: offeredCount.width));
+  canDispatch &lt;=
+      slotsAvailable &amp;
+          ~duplicateVector.or() &amp;
+          ~canceledIncoming.or() &amp;
+          dispatchCountValid &amp;
+          ~localQuiesce;
+  final dispatchTaken =
+      (canDispatch &amp; localDispatch).named(&#39;${name}_dispatch_taken&#39;);
+  final dispatchedSlots = [
+    for (var lane = 0; lane &lt; dispatchLaneCount; lane++)
+      [
+        for (var slot = 0; slot &lt; capacity; slot++)
+          (dispatchTaken &amp; selectedDispatchSlots[lane][slot])
+              .named(&#39;${name}_dispatch_${lane}_accepted_slot_$slot&#39;)
+      ]
+  ];
+
+  if (ageTrackingPolicy == IssueAgeTrackingPolicy.matrix) {
+    for (var lane = 0; lane &lt; dispatchLaneCount; lane++) {
+      ageAllocations![lane].valid &lt;= dispatchTaken &amp; dispatchLaneValid[lane];
+      Logic slotIndex = Const(0, width: ageAllocations[lane].data.width);
+      for (var slot = capacity - 1; slot &gt;= 0; slot--) {
+        slotIndex = mux(selectedDispatchSlots[lane][slot],
+            Const(slot, width: slotIndex.width), slotIndex);
+      }
+      ageAllocations[lane].data &lt;= slotIndex;
+    }
+    ageReleaseMask!.valid &lt;= releasedSlots.rconcat().or();
+    ageReleaseMask.data &lt;= releasedSlots.rconcat();
+  }
+
+  occupiedEntries &lt;= occupied.rconcat();
+  final occupiedSum = occupied
+      .map((bit) =&gt; bit.zeroExtend(occupancyWidth))
+      .reduce((left, right) =&gt; left + right)
+      .named(&#39;${name}_occupancy_sum&#39;);
+  occupancy &lt;= occupiedSum;
+  empty &lt;= occupiedSum.eq(0);
+  full &lt;= occupied.rconcat().and() &amp; ~releasedSlots.rconcat().or();
+  duplicateDispatchTags &lt;= duplicateVector;
+  cancelMiss &lt;= localCancel &amp; ~anyCancelMatch;
+  multipleCancelMatches &lt;= localCancel &amp; multipleCancelMatch;
+  invalidCancellationMask &lt;=
+      mux(localCancelSlots, localCancellationMask &amp; ~occupied.rconcat(),
+          Const(0, width: capacity));
+  multipleIssueSelections &lt;= multipleSelections.rconcat();
+  invalidDispatchCount &lt;= localDispatch &amp; ~dispatchCountValid;
+
+  final wakeupCollisions = &lt;Logic&gt;[];
+  final sequentialActions = &lt;Conditional&gt;[];
+  final entryActions = &lt;Conditional&gt;[];
+  final nextEntries = storageImplementation == null
+      ? entries
+      : [
+          for (var slot = 0; slot &lt; capacity; slot++)
+            dispatchEntry.cloneTyped(name: &#39;${name}_next_entry_$slot&#39;)
+        ];
+  for (var slot = 0; slot &lt; capacity; slot++) {
+    final slotDispatched = dispatchedSlots
+        .map((lane) =&gt; lane[slot])
+        .fold&lt;Logic&gt;(Const(0), (selected, bit) =&gt; selected | bit);
+    final slotActions = &lt;Iff&gt;[];
+    final entrySlotActions = &lt;Iff&gt;[];
+    for (var lane = 0; lane &lt; dispatchLaneCount; lane++) {
+      slotActions.add(Iff(dispatchedSlots[lane][slot], [
+        occupied[slot] &lt; 1,
+        if (storageImplementation == null) ...[
+          entries[slot].operation &lt; dispatchEntries[lane].operation,
+          entries[slot].destinationTag &lt; dispatchEntries[lane].destinationTag,
+          entries[slot].destinationValid &lt;
+              dispatchEntries[lane].destinationValid,
+          entries[slot].age &lt; dispatchEntries[lane].age,
+        ],
+      ]));
+      if (storageImplementation != null) {
+        entrySlotActions.add(Iff(dispatchedSlots[lane][slot], [
+          nextEntries[slot].operation &lt; dispatchEntries[lane].operation,
+          nextEntries[slot].destinationTag &lt;
+              dispatchEntries[lane].destinationTag,
+          nextEntries[slot].destinationValid &lt;
+              dispatchEntries[lane].destinationValid,
+          nextEntries[slot].age &lt; dispatchEntries[lane].age
+        ]));
+      }
+    }
+    slotActions
+      ..add(ElseIf(releasedSlots[slot], [occupied[slot] &lt; 0]))
+      ..add(Else([]));
+    sequentialActions.add(If.block(slotActions));
+    if (storageImplementation != null) {
+      entrySlotActions
+        ..add(ElseIf(releasedSlots[slot], []))
+        ..add(Else([]));
+      entryActions.add(If.block(entrySlotActions));
+    }
+
+    for (var operandIndex = 0; operandIndex &lt; operandCount; operandIndex++) {
+      final storedOperand = entries[slot].operands[operandIndex];
+      Logic incomingBits = dispatchEntries.last.operands[operandIndex];
+      for (var lane = dispatchLaneCount - 1; lane &gt;= 0; lane--) {
+        incomingBits = mux(dispatchedSlots[lane][slot],
+            dispatchEntries[lane].operands[operandIndex], incomingBits);
+      }
+      final incomingName = &#39;${name}_${slot}_${operandIndex}_incoming&#39;;
+      final incoming = storedOperand.cloneTyped(name: incomingName)
+        ..gets(incomingBits);
+      final transition = dependencyTransition(
+          stored: storedOperand,
+          incoming: incoming,
+          loadAccepted: slotDispatched,
+          updateEnabled: (occupied[slot] | slotDispatched) &amp;
+              (~releasedSlots[slot] | slotDispatched),
+          wakeups: wakeupEvents,
+          invalidation: invalidationEvent,
+          name: &#39;${name}_${slot}_$operandIndex&#39;);
+      wakeupCollisions.add(transition.multipleMatchingWakeups);
+      final action =
+          nextEntries[slot].operands[operandIndex] &lt; transition.next;
+      if (storageImplementation == null) {
+        sequentialActions.add(action);
+      } else {
+        entryActions.add(action);
+      }
+    }
+  }
+  multipleMatchingWakeups &lt;=
+      (wakeupCollisions.isEmpty ? Const(0) : wakeupCollisions.rconcat().or());
+
+  Sequential(localClk, reset: localReset, resetValues: {
+    for (final bit in occupied) bit: 0,
+    if (storageImplementation == null)
+      for (final entry in entries)
+        for (final element in entry.elements) element: 0
+  }, [
+    ...sequentialActions,
+    if (storageImplementation == null) ...entryActions,
+  ]);
+  if (storageImplementation != null) {
+    Combinational([
+      for (var slot = 0; slot &lt; capacity; slot++)
+        nextEntries[slot] &lt; entries[slot],
+      ...entryActions,
+    ]);
+    connectRegisterFileBank(
+      clk: localClk,
+      reset: localReset,
+      current: entries,
+      next: nextEntries,
+      resetValues: List.filled(
+          capacity, LogicValue.filled(dispatchEntry.width, LogicValue.zero)),
+      implementation: storageImplementation,
+      name: &#39;${name}_storage&#39;,
+    );
+  }
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/MultiIssueQueue-class.html">MultiIssueQueue<span class="signature">&lt;<wbr><span class="type-parameter">OperationType extends Logic</span>, <span class="type-parameter">OperandType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">MultiIssueQueue.new constructor</li>
+</ol>
+
+    <h5>MultiIssueQueue class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

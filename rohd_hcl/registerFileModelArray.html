@@ -70,26 +70,7 @@
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">MemoryArrayFunctor&lt;T&gt; registerFileModelArray&lt;T extends Logic&gt;() =&gt;
-    MemoryArrayFunctor&lt;T&gt;(
-      identity: &#39;model&#39;,
-      capabilities: const MemoryArrayCapabilities(
-        readLatency: 0,
-        readCollision: MemoryArrayReadCollision.combinational,
-        writeCollision: MemoryArrayWriteCollision.unspecified,
-        supportsMaskedWrites: true,
-        implementation: MemoryArrayImplementation.simulationOnly,
-      ),
-      build: ({
-        required clk,
-        required reset,
-        required writePorts,
-        required readPorts,
-        required entryCount,
-        required name,
-      }) =&gt;
-          MemoryModel&lt;T&gt;.registerFile(clk, reset, writePorts, readPorts,
-              entryCount: entryCount, name: name),
-    );</code></pre>
+    _registerFileModelArray&lt;T&gt;(&#39;model&#39;);</code></pre>
 </section>
 
 

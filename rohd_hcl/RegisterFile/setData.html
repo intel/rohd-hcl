@@ -73,7 +73,8 @@
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">void setData(LogicValue addr, LogicValue value) {
-  _storageBank.at([_indexForAddress(addr)]).put(value);
+  _storageBank.at([_indexForAddress(addr)]).put(
+      _preserveBits ? value : normalizeStoredValue(value));
 }</code></pre>
 </section>
 

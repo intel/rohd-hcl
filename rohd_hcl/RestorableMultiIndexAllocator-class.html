@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the RestorableMultiIndexAllocator class from the rohd_hcl library, for the Dart programming language.">
+  <title>RestorableMultiIndexAllocator class - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">rohd_hcl</a></li>
+    <li><a href="../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li class="self-crumb">RestorableMultiIndexAllocator class</li>
+  </ol>
+  <div class="self-name">RestorableMultiIndexAllocator</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="rohd_hcl&#47;rohd_hcl-library-sidebar.html"
+    data-below-sidebar="rohd_hcl&#47;RestorableMultiIndexAllocator-class-sidebar.html">
+    <div>
+<h1><span class="kind-class">RestorableMultiIndexAllocator</span> class 
+    <a href="https://dart.dev/language/class-modifiers#abstract" class="feature feature-abstract" title="This type can not be directly constructed.">abstract</a>
+    <a href="https://dart.dev/language/class-modifiers#interface" class="feature feature-interface" title="This class can only be implemented (not extended or mixed in).">interface</a>
+ 
+</h1></div>
+
+    
+<section class="desc markdown">
+  <p>Multi-lane allocator with quiesced snapshot replacement and diagnostics.</p>
+<p>This contract lets clients choose flat, banked, or future memory-backed
+ownership implementations without changing recovery composition.</p>
+</section>
+
+
+    <section>
+      <dl class="dl-horizontal">
+        
+
+        
+  <dt>Implemented types</dt>
+  <dd>
+    <ul class="comma-separated clazz-relationships">
+        <li><a href="../rohd_hcl/MultiIndexAllocator-class.html">MultiIndexAllocator</a></li>
+        <li><a href="../rohd_hcl/StateTransactionCapabilityProvider-class.html">StateTransactionCapabilityProvider</a></li>
+    </ul>
+  </dd>
+        
+
+          <dt>Implementers</dt>
+          <dd><ul class="comma-separated clazz-relationships">
+              <li><a href="../rohd_hcl/ReadyValidBankedIndexPool-class.html">ReadyValidBankedIndexPool</a></li>
+              <li><a href="../rohd_hcl/ReadyValidMultiIndexPool-class.html">ReadyValidMultiIndexPool</a></li>
+              <li><a href="../rohd_hcl/ReadyValidPrefetchedIndexPool-class.html">ReadyValidPrefetchedIndexPool</a></li>
+          </ul></dd>
+
+        
+        
+
+
+      </dl>
+    </section>
+
+    
+    
+  <section
+      class="summary offset-anchor"
+      id="instance-properties">
+    <h2>Properties</h2>
+    <dl class="properties">
+        <dt id="allocatedCount" class="property inherited">
+  <span class="name"><a href="../rohd_hcl/MultiIndexAllocator/allocatedCount.html">allocatedCount</a></span>
+  <span class="signature">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Number of currently allocated indices.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="allocatedMask" class="property inherited">
+  <span class="name"><a href="../rohd_hcl/MultiIndexAllocator/allocatedMask.html">allocatedMask</a></span>
+  <span class="signature">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  One bit per currently allocated index.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="allocatedMasksAfterAllocationPrefixes" class="property">
+  <span class="name"><a href="../rohd_hcl/RestorableMultiIndexAllocator/allocatedMasksAfterAllocationPrefixes.html">allocatedMasksAfterAllocationPrefixes</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  Ownership after releases and each accepted allocation-lane prefix.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="allocationLaneCount" class="property inherited">
+  <span class="name"><a href="../rohd_hcl/MultiIndexAllocator/allocationLaneCount.html">allocationLaneCount</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Number of independent allocation lanes.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="allocations" class="property inherited">
+  <span class="name"><a href="../rohd_hcl/MultiIndexAllocator/allocations.html">allocations</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/IrrevocableReadyValidInterface-class.html">IrrevocableReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span>
+  
+
+</dt>
+<dd class="inherited">
+  Independent irrevocable streams offering free indices.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="availableCount" class="property inherited">
+  <span class="name"><a href="../rohd_hcl/MultiIndexAllocator/availableCount.html">availableCount</a></span>
+  <span class="signature">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Number of indices not yet accepted from an allocation lane.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="capacity" class="property inherited">
+  <span class="name"><a href="../rohd_hcl/MultiIndexAllocator/capacity.html">capacity</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Number of independently managed indices.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="doubleReleases" class="property">
+  <span class="name"><a href="../rohd_hcl/RestorableMultiIndexAllocator/doubleReleases.html">doubleReleases</a></span>
+  <span class="signature">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>
+  
+
+</dt>
+<dd>
+  One bit per accepted release of an already available index.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="exhausted" class="property inherited">
+  <span class="name"><a href="../rohd_hcl/MultiIndexAllocator/exhausted.html">exhausted</a></span>
+  <span class="signature">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  High when every index is allocated.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="hashCode" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/hashCode.html">hashCode</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  The hash code for this object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="indexWidth" class="property inherited">
+  <span class="name"><a href="../rohd_hcl/MultiIndexAllocator/indexWidth.html">indexWidth</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Width required to represent every managed index.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="invalidAllocationSelections" class="property">
+  <span class="name"><a href="../rohd_hcl/RestorableMultiIndexAllocator/invalidAllocationSelections.html">invalidAllocationSelections</a></span>
+  <span class="signature">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>
+  
+
+</dt>
+<dd>
+  One malformed allocation-policy indication per allocation lane.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="invalidReleases" class="property">
+  <span class="name"><a href="../rohd_hcl/RestorableMultiIndexAllocator/invalidReleases.html">invalidReleases</a></span>
+  <span class="signature">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>
+  
+
+</dt>
+<dd>
+  One bit per accepted release outside the configured domain.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="quiesced" class="property">
+  <span class="name"><a href="../rohd_hcl/RestorableMultiIndexAllocator/quiesced.html">quiesced</a></span>
+  <span class="signature">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>
+  
+
+</dt>
+<dd>
+  High when fresh allocation is blocked and no retained offer remains.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="releaseLaneCount" class="property inherited">
+  <span class="name"><a href="../rohd_hcl/MultiIndexAllocator/releaseLaneCount.html">releaseLaneCount</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Number of ordered release lanes.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="releases" class="property inherited">
+  <span class="name"><a href="../rohd_hcl/MultiIndexAllocator/releases.html">releases</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/TagRelease-class.html">TagRelease</a></span>&gt;</span></span>&gt;</span></span>
+  
+
+</dt>
+<dd class="inherited">
+  Ordered streams returning previously allocated indices.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="restore" class="property">
+  <span class="name"><a href="../rohd_hcl/RestorableMultiIndexAllocator/restore.html">restore</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  Snapshot transaction replacing the complete allocated-index bitmap.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="retainedAllocationLanes" class="property">
+  <span class="name"><a href="../rohd_hcl/RestorableMultiIndexAllocator/retainedAllocationLanes.html">retainedAllocationLanes</a></span>
+  <span class="signature">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>
+  
+
+</dt>
+<dd>
+  One bit per allocation lane retaining a stalled offer.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="runtimeType" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/runtimeType.html">runtimeType</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Type-class.html">Type</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  A representation of the runtime type of the object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="stateTransactionCapabilities" class="property">
+  <span class="name"><a href="../rohd_hcl/RestorableMultiIndexAllocator/stateTransactionCapabilities.html">stateTransactionCapabilities</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/StateTransactionCapabilities-class.html">StateTransactionCapabilities</a></span>
+  
+
+</dt>
+<dd>
+  Snapshot and restore behavior exposed by this component.
+  <div class="features"><span class="feature">no setter</span><span class="feature">override</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="instance-methods">
+    <h2>Methods</h2>
+    <dl class="callables">
+        <dt id="noSuchMethod" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/noSuchMethod.html">noSuchMethod</a></span><span class="signature">(<wbr><span class="parameter" id="noSuchMethod-param-invocation"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Invocation-class.html">Invocation</a></span> <span class="parameter-name">invocation</span></span>)
+    <span class="returntype parameter">&#8594; dynamic</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Invoked when a nonexistent method or property is accessed.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="toString" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/toString.html">toString</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  A string representation of this object.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="operators">
+    <h2>Operators</h2>
+    <dl class="callables">
+        <dt id="operator ==" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/operator_equals.html">operator ==</a></span><span class="signature">(<wbr><span class="parameter" id="==-param-other"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">other</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  The equality operator.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+    
+    
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">rohd_hcl</a></li>
+    <li><a href="../rohd_hcl/">rohd_hcl</a></li>
+    <li class="self-crumb">RestorableMultiIndexAllocator class</li>
+</ol>
+
+    <h5>rohd_hcl library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div>
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

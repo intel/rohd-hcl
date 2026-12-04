@@ -76,12 +76,52 @@
 specified order based on <a href="../rohd_hcl/Sort/isAscending.html">isAscending</a>.
 </dd>
 
+          <dt id="BlockInterleaver">
+  <span class="name "><a href="../rohd_hcl/BlockInterleaver-class.html">BlockInterleaver</a></span> 
+
+</dt>
+<dd>
+  A rectangular row-column block interleaver or deinterleaver.
+</dd>
+
           <dt id="CollectedPacket">
   <span class="name "><a href="../rohd_hcl/CollectedPacket-class.html">CollectedPacket</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
 </dt>
 <dd>
   A collected packet and its framing result.
+</dd>
+
+          <dt id="CreditDeserializer">
+  <span class="name "><a href="../rohd_hcl/CreditDeserializer-class.html">CreditDeserializer</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Aggregates a credited element stream into a credited typed frame stream.
+</dd>
+
+          <dt id="CreditSerializer">
+  <span class="name "><a href="../rohd_hcl/CreditSerializer-class.html">CreditSerializer</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Serializes a credited wide frame into a credited element stream.
+</dd>
+
+          <dt id="CreditToReadyValidDeserializer">
+  <span class="name "><a href="../rohd_hcl/CreditToReadyValidDeserializer-class.html">CreditToReadyValidDeserializer</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Aggregates a credited element stream into an irrevocable ReadyValid frame.
+</dd>
+
+          <dt id="CreditToReadyValidSerializer">
+  <span class="name "><a href="../rohd_hcl/CreditToReadyValidSerializer-class.html">CreditToReadyValidSerializer</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Serializes a credited wide frame into an irrevocable ReadyValid stream.
 </dd>
 
           <dt id="Deserializer">
@@ -100,12 +140,52 @@ specified order based on <a href="../rohd_hcl/Sort/isAscending.html">isAscending
   Determines the extrema (maximum or minimum) of typed payloads.
 </dd>
 
+          <dt id="LaneCompactor">
+  <span class="name "><a href="../rohd_hcl/LaneCompactor-class.html">LaneCompactor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Combinationally compacts sparse typed lanes in stable order.
+</dd>
+
+          <dt id="LayoutPermutationVariant">
+  <span class="name "><a href="../rohd_hcl/LayoutPermutationVariant-class.html">LayoutPermutationVariant</a></span> 
+
+</dt>
+<dd>
+  One named packed-layout permutation candidate.
+</dd>
+
           <dt id="LayoutShape">
   <span class="name "><a href="../rohd_hcl/LayoutShape-class.html">LayoutShape</a></span> 
 
 </dt>
 <dd>
   An immutable row-major multidimensional shape.
+</dd>
+
+          <dt id="MinimumAndSecondMinimum">
+  <span class="name "><a href="../rohd_hcl/MinimumAndSecondMinimum-class.html">MinimumAndSecondMinimum</a></span> 
+
+</dt>
+<dd>
+  Finds the minimum, second minimum, and selected minimum index.
+</dd>
+
+          <dt id="PackedLanePacker">
+  <span class="name "><a href="../rohd_hcl/PackedLanePacker-class.html">PackedLanePacker</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">V</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Packs a one-dimensional typed lane array into one vector.
+</dd>
+
+          <dt id="PackedLaneUnpacker">
+  <span class="name "><a href="../rohd_hcl/PackedLaneUnpacker-class.html">PackedLaneUnpacker</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">V</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Splits a packed vector into a one-dimensional typed lane array.
 </dd>
 
           <dt id="PermutationDescriptor">
@@ -116,6 +196,22 @@ specified order based on <a href="../rohd_hcl/Sort/isAscending.html">isAscending
   An immutable one-to-one permutation.
 </dd>
 
+          <dt id="ReadyValidBlockInterleaver">
+  <span class="name "><a href="../rohd_hcl/ReadyValidBlockInterleaver-class.html">ReadyValidBlockInterleaver</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A buffered row-column block interleaver on a framed ready/valid channel.
+</dd>
+
+          <dt id="ReadyValidCountedLaneWindow">
+  <span class="name "><a href="../rohd_hcl/ReadyValidCountedLaneWindow-class.html">ReadyValidCountedLaneWindow</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Retains dense counted lanes behind a ready/valid transport.
+</dd>
+
           <dt id="ReadyValidDepacketizer">
   <span class="name "><a href="../rohd_hcl/ReadyValidDepacketizer-class.html">ReadyValidDepacketizer</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
@@ -124,12 +220,108 @@ specified order based on <a href="../rohd_hcl/Sort/isAscending.html">isAscending
   Aggregates a delimited frame stream into bounded typed packets.
 </dd>
 
+          <dt id="ReadyValidDeserializer">
+  <span class="name "><a href="../rohd_hcl/ReadyValidDeserializer-class.html">ReadyValidDeserializer</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Aggregates ready/valid elements into a one-dimensional array payload.
+</dd>
+
+          <dt id="ReadyValidFragmenter">
+  <span class="name "><a href="../rohd_hcl/ReadyValidFragmenter-class.html">ReadyValidFragmenter</a><span class="signature">&lt;<wbr><span class="type-parameter">InputLogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">OutputLogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Expands each typed transaction into a bounded framed fragment sequence.
+</dd>
+
+          <dt id="ReadyValidFramedLaneCompactor">
+  <span class="name "><a href="../rohd_hcl/ReadyValidFramedLaneCompactor-class.html">ReadyValidFramedLaneCompactor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Compacts framed sparse lanes across a ready/valid transport.
+</dd>
+
+          <dt id="ReadyValidFramedOffsetCountedLaneAligner">
+  <span class="name "><a href="../rohd_hcl/ReadyValidFramedOffsetCountedLaneAligner-class.html">ReadyValidFramedOffsetCountedLaneAligner</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Aligns a framed counted-lane stream into framed masked output lanes.
+</dd>
+
+          <dt id="ReadyValidFramePacker">
+  <span class="name "><a href="../rohd_hcl/ReadyValidFramePacker-class.html">ReadyValidFramePacker</a></span> 
+
+</dt>
+<dd>
+  Packs narrow framed beats into wider counted framed beats.
+</dd>
+
+          <dt id="ReadyValidFrameUnpacker">
+  <span class="name "><a href="../rohd_hcl/ReadyValidFrameUnpacker-class.html">ReadyValidFrameUnpacker</a></span> 
+
+</dt>
+<dd>
+  Unpacks counted wide framed beats into narrow framed beats.
+</dd>
+
+          <dt id="ReadyValidLaneCompactor">
+  <span class="name "><a href="../rohd_hcl/ReadyValidLaneCompactor-class.html">ReadyValidLaneCompactor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Compacts sparse typed lanes across a ready/valid transport.
+</dd>
+
           <dt id="ReadyValidPacketizer">
   <span class="name "><a href="../rohd_hcl/ReadyValidPacketizer-class.html">ReadyValidPacketizer</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
 </dt>
 <dd>
   Converts a fixed one-dimensional array into a delimited frame stream.
+</dd>
+
+          <dt id="ReadyValidReassembler">
+  <span class="name "><a href="../rohd_hcl/ReadyValidReassembler-class.html">ReadyValidReassembler</a><span class="signature">&lt;<wbr><span class="type-parameter">FragmentLogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">OutputLogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Collects one bounded typed frame and reconstructs one transaction.
+</dd>
+
+          <dt id="ReadyValidSerializer">
+  <span class="name "><a href="../rohd_hcl/ReadyValidSerializer-class.html">ReadyValidSerializer</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Serializes a buffered one-dimensional array across a ready/valid channel.
+</dd>
+
+          <dt id="ReadyValidToCreditDeserializer">
+  <span class="name "><a href="../rohd_hcl/ReadyValidToCreditDeserializer-class.html">ReadyValidToCreditDeserializer</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Aggregates a ReadyValid element stream into a credited typed frame stream.
+</dd>
+
+          <dt id="ReadyValidToCreditSerializer">
+  <span class="name "><a href="../rohd_hcl/ReadyValidToCreditSerializer-class.html">ReadyValidToCreditSerializer</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Serializes a ReadyValid wide frame into a credited element stream.
+</dd>
+
+          <dt id="ReadyValidTypedFramePacker">
+  <span class="name "><a href="../rohd_hcl/ReadyValidTypedFramePacker-class.html">ReadyValidTypedFramePacker</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Packs framed typed beats into counted frames of typed lanes.
 </dd>
 
           <dt id="ReductionTree">
@@ -157,6 +349,62 @@ inline so that the <a href="../rohd_hcl/ReductionTreeGenerator/operation.html">o
   Describes a row-major reshape that preserves linear element order.
 </dd>
 
+          <dt id="ScheduledCountedLaneWindow">
+  <span class="name "><a href="../rohd_hcl/ScheduledCountedLaneWindow-class.html">ScheduledCountedLaneWindow</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Buffers dense counted lanes under explicit scheduling actions.
+</dd>
+
+          <dt id="ScheduledDeserializerCore">
+  <span class="name "><a href="../rohd_hcl/ScheduledDeserializerCore-class.html">ScheduledDeserializerCore</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Protocol-neutral collector with a retained completed-frame surface.
+</dd>
+
+          <dt id="ScheduledDeserializerCoreBinding">
+  <span class="name "><a href="../rohd_hcl/ScheduledDeserializerCoreBinding-class.html">ScheduledDeserializerCoreBinding</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Output-only binding for a constructed deserializer core.
+</dd>
+
+          <dt id="ScheduledDeserializerCoreCapabilities">
+  <span class="name "><a href="../rohd_hcl/ScheduledDeserializerCoreCapabilities-class.html">ScheduledDeserializerCoreCapabilities</a></span> 
+
+</dt>
+<dd>
+  Configured action semantics of a scheduled deserializer core.
+</dd>
+
+          <dt id="ScheduledDeserializerCoreFunctor">
+  <span class="name "><a href="../rohd_hcl/ScheduledDeserializerCoreFunctor-class.html">ScheduledDeserializerCoreFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Constructs typed protocol-neutral scheduled deserializer cores.
+</dd>
+
+          <dt id="ScheduledDeserializerCoreRequest">
+  <span class="name "><a href="../rohd_hcl/ScheduledDeserializerCoreRequest-class.html">ScheduledDeserializerCoreRequest</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Typed deserializer-core construction actions and payload.
+</dd>
+
+          <dt id="ScheduledDeserializerCoreRequirements">
+  <span class="name "><a href="../rohd_hcl/ScheduledDeserializerCoreRequirements-class.html">ScheduledDeserializerCoreRequirements</a></span> 
+
+</dt>
+<dd>
+  Action behavior required by a deserializer-core client.
+</dd>
+
           <dt id="ScheduledDeserializerEngine">
   <span class="name "><a href="../rohd_hcl/ScheduledDeserializerEngine-class.html">ScheduledDeserializerEngine</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
@@ -165,12 +413,124 @@ inline so that the <a href="../rohd_hcl/ReductionTreeGenerator/operation.html">o
   Collects typed elements into a fixed-length array under explicit scheduling.
 </dd>
 
+          <dt id="ScheduledFragmenterEngine">
+  <span class="name "><a href="../rohd_hcl/ScheduledFragmenterEngine-class.html">ScheduledFragmenterEngine</a><span class="signature">&lt;<wbr><span class="type-parameter">InputLogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">OutputLogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Expands a retained typed transaction under explicit schedule actions.
+</dd>
+
+          <dt id="ScheduledFramedLaneAligner">
+  <span class="name "><a href="../rohd_hcl/ScheduledFramedLaneAligner-class.html">ScheduledFramedLaneAligner</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Aligns framed counted lanes under explicit scheduling actions.
+</dd>
+
+          <dt id="ScheduledFrameUnpacker">
+  <span class="name "><a href="../rohd_hcl/ScheduledFrameUnpacker-class.html">ScheduledFrameUnpacker</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Serializes the valid lanes of a counted frame under explicit actions.
+</dd>
+
+          <dt id="ScheduledLaneCompactor">
+  <span class="name "><a href="../rohd_hcl/ScheduledLaneCompactor-class.html">ScheduledLaneCompactor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Retains compacted lanes under explicit capture and release actions.
+</dd>
+
+          <dt id="ScheduledPermutationEngine">
+  <span class="name "><a href="../rohd_hcl/ScheduledPermutationEngine-class.html">ScheduledPermutationEngine</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Collects a block in input order and replays it through a static permutation.
+</dd>
+
+          <dt id="ScheduledReassemblerEngine">
+  <span class="name "><a href="../rohd_hcl/ScheduledReassemblerEngine-class.html">ScheduledReassemblerEngine</a><span class="signature">&lt;<wbr><span class="type-parameter">FragmentLogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">OutputLogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Collects and reconstructs framed fragments under explicit actions.
+</dd>
+
+          <dt id="ScheduledSerializerCore">
+  <span class="name "><a href="../rohd_hcl/ScheduledSerializerCore-class.html">ScheduledSerializerCore</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Protocol-neutral one-dimensional scheduled serializer core.
+</dd>
+
+          <dt id="ScheduledSerializerCoreBinding">
+  <span class="name "><a href="../rohd_hcl/ScheduledSerializerCoreBinding-class.html">ScheduledSerializerCoreBinding</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Output-only binding for a constructed serializer core.
+</dd>
+
+          <dt id="ScheduledSerializerCoreCapabilities">
+  <span class="name "><a href="../rohd_hcl/ScheduledSerializerCoreCapabilities-class.html">ScheduledSerializerCoreCapabilities</a></span> 
+
+</dt>
+<dd>
+  Configured action semantics of a scheduled serializer core.
+</dd>
+
+          <dt id="ScheduledSerializerCoreFunctor">
+  <span class="name "><a href="../rohd_hcl/ScheduledSerializerCoreFunctor-class.html">ScheduledSerializerCoreFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Constructs typed protocol-neutral scheduled serializer cores.
+</dd>
+
+          <dt id="ScheduledSerializerCoreRequest">
+  <span class="name "><a href="../rohd_hcl/ScheduledSerializerCoreRequest-class.html">ScheduledSerializerCoreRequest</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Typed serializer-core construction actions and payload.
+</dd>
+
+          <dt id="ScheduledSerializerCoreRequirements">
+  <span class="name "><a href="../rohd_hcl/ScheduledSerializerCoreRequirements-class.html">ScheduledSerializerCoreRequirements</a></span> 
+
+</dt>
+<dd>
+  Action behavior required by a serializer-core client.
+</dd>
+
           <dt id="ScheduledSerializerEngine">
   <span class="name "><a href="../rohd_hcl/ScheduledSerializerEngine-class.html">ScheduledSerializerEngine</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
 </dt>
 <dd>
   Captures and emits a typed array one element per scheduled advance.
+</dd>
+
+          <dt id="ScheduledTypedFramePacker">
+  <span class="name "><a href="../rohd_hcl/ScheduledTypedFramePacker-class.html">ScheduledTypedFramePacker</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Collects framed typed elements under explicit scheduling actions.
+</dd>
+
+          <dt id="SelectablePermutation">
+  <span class="name "><a href="../rohd_hcl/SelectablePermutation-class.html">SelectablePermutation</a></span> 
+
+</dt>
+<dd>
+  Selects one of several compile-time packed-layout permutations.
 </dd>
 
           <dt id="Serializer">
@@ -189,6 +549,14 @@ inline so that the <a href="../rohd_hcl/ReductionTreeGenerator/operation.html">o
   An abstract class for all sort algorithm.
 </dd>
 
+          <dt id="StaticPermutation">
+  <span class="name "><a href="../rohd_hcl/StaticPermutation-class.html">StaticPermutation</a></span> 
+
+</dt>
+<dd>
+  Statically permutes fixed-width elements packed into a <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>.
+</dd>
+
           <dt id="SystolicMatrixTranspose">
   <span class="name "><a href="../rohd_hcl/SystolicMatrixTranspose-class.html">SystolicMatrixTranspose</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">V</span>&gt;</span></span> 
 
@@ -205,6 +573,14 @@ inline so that the <a href="../rohd_hcl/ReductionTreeGenerator/operation.html">o
   Describes a row-major permutation of layout axes.
 </dd>
 
+          <dt id="TypedSelectablePermutation">
+  <span class="name "><a href="../rohd_hcl/TypedSelectablePermutation-class.html">TypedSelectablePermutation</a><span class="signature">&lt;<wbr><span class="type-parameter">TLogic extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">TValue</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Selects one of several compile-time typed-element permutations.
+</dd>
+
           <dt id="TypedStaticPermutation">
   <span class="name "><a href="../rohd_hcl/TypedStaticPermutation-class.html">TypedStaticPermutation</a><span class="signature">&lt;<wbr><span class="type-parameter">TLogic extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">TValue</span>&gt;</span></span> 
 
@@ -216,6 +592,19 @@ inline so that the <a href="../rohd_hcl/ReductionTreeGenerator/operation.html">o
       </dl>
     </section>
 
+    <section class="summary offset-anchor" id="enums">
+      <h2>Enums</h2>
+      <dl>
+          <dt id="PackedLaneOrder">
+  <span class="name "><a href="../rohd_hcl/PackedLaneOrder.html">PackedLaneOrder</a></span> 
+
+</dt>
+<dd>
+  Selects the physical ordering of lanes within a packed vector.
+</dd>
+
+      </dl>
+    </section>
 
 
 
@@ -223,6 +612,67 @@ inline so that the <a href="../rohd_hcl/ReductionTreeGenerator/operation.html">o
 
 
 
+    <section class="summary offset-anchor" id="typedefs">
+      <h2>Typedefs</h2>
+      <dl>
+          
+  <dt id="FragmentPayloadGenerator" class="callable">
+    <span class="name"><a href="../rohd_hcl/FragmentPayloadGenerator.html">FragmentPayloadGenerator</a></span>&lt;<wbr><span class="type-parameter">InputLogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">OutputLogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;<span class="signature">
+      <span class="returntype parameter">= OutputLogicType Function<span class="signature">(<span class="parameter" id="param-input"><span class="type-annotation">InputLogicType</span> <span class="parameter-name">input</span>, </span><span class="parameter" id="param-fragmentIndex"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">fragmentIndex</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Generates one fragment from a retained transaction and zero-based index.
+    
+
+  </dd>
+
+          
+  <dt id="ReadyValidFragmentPayloadGenerator" class="callable">
+    <span class="name"><a href="../rohd_hcl/ReadyValidFragmentPayloadGenerator.html">ReadyValidFragmentPayloadGenerator</a></span>&lt;<wbr><span class="type-parameter">InputLogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">OutputLogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;<span class="signature">
+      <span class="returntype parameter">= OutputLogicType Function<span class="signature">(<span class="parameter" id="param-input"><span class="type-annotation">InputLogicType</span> <span class="parameter-name">input</span>, </span><span class="parameter" id="param-fragmentIndex"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">fragmentIndex</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Generates one fragment payload from a retained transaction and its index.
+    
+
+  </dd>
+
+          
+  <dt id="ReadyValidReassemblyPayloadGenerator" class="callable">
+    <span class="name"><a href="../rohd_hcl/ReadyValidReassemblyPayloadGenerator.html">ReadyValidReassemblyPayloadGenerator</a></span>&lt;<wbr><span class="type-parameter">FragmentLogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">OutputLogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;<span class="signature">
+      <span class="returntype parameter">= OutputLogicType Function<span class="signature">(<span class="parameter" id="param-fragments"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">FragmentLogicType</span>&gt;</span></span> <span class="parameter-name">fragments</span>, </span><span class="parameter" id="param-fragmentCount"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">fragmentCount</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Reconstructs one typed transaction from retained framed fragments.
+    
+
+  </dd>
+
+          
+  <dt id="ReassemblyPayloadGenerator" class="callable">
+    <span class="name"><a href="../rohd_hcl/ReassemblyPayloadGenerator.html">ReassemblyPayloadGenerator</a></span>&lt;<wbr><span class="type-parameter">FragmentLogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">OutputLogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;<span class="signature">
+      <span class="returntype parameter">= OutputLogicType Function<span class="signature">(<span class="parameter" id="param-fragments"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">FragmentLogicType</span>&gt;</span></span> <span class="parameter-name">fragments</span>, </span><span class="parameter" id="param-fragmentCount"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">fragmentCount</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Reconstructs one typed transaction from retained fragments.
+    
+
+  </dd>
+
+      </dl>
+    </section>
 
   </div> <!-- /.main-content -->
   <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">

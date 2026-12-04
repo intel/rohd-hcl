@@ -169,7 +169,7 @@
           SparseMemoryStorage(
             addrWidth: addrWidth,
             dataWidth: dataWidth,
-            preserveHighImpedance: registerFile != null,
+            preserveHighImpedance: _preserveRegisterFileBits,
             invalidWritePolicy: invalidWritePolicy ??
                 MemoryStorageInvalidWritePolicy.setAffectedBitsToX,
           );
@@ -185,8 +185,8 @@
   if (initialValues != null) {
     for (var index = 0; index &lt; initialValues.length; index++) {
       if (BigInt.from(index) &lt; BigInt.one &lt;&lt; addrWidth) {
-        this.storage.setData(
-            LogicValue.ofInt(index, addrWidth), initialValues[index]);
+        this.storage.setData(LogicValue.ofInt(index, addrWidth),
+            _registerFileStoredBits(initialValues[index]));
       }
     }
   }

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ReadyValidMultiRetirementSelector.new constructor from Class ReadyValidMultiRetirementSelector from the rohd_hcl library, for the Dart programming language.">
+  <title>ReadyValidMultiRetirementSelector.new constructor - ReadyValidMultiRetirementSelector - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidMultiRetirementSelector-class.html">ReadyValidMultiRetirementSelector<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidMultiRetirementSelector.new constructor</li>
+  </ol>
+  <div class="self-name">ReadyValidMultiRetirementSelector.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;ReadyValidMultiRetirementSelector-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ReadyValidMultiRetirementSelector&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ReadyValidMultiRetirementSelector&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-quiesce"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">quiesce</span>, </span></li>
+<li><span class="parameter" id="param-headWindow"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">headWindow</span>, </span></li>
+<li><span class="parameter" id="param-completionValid"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">completionValid</span>, </span></li>
+<li><span class="parameter" id="param-completionData"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">completionData</span>, </span></li>
+<li><span class="parameter" id="param-retirementAllowed"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">retirementAllowed</span>, </span></li>
+<li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Tagged-class.html">Tagged</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
+<li><span class="parameter" id="param-connectDownstream"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">connectDownstream</span> = <span class="default-value">true</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_multi_retirement_selector&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a buffered contiguous-prefix retirement selector.</p>
+<p>With <code>connectDownstream</code> false, the supplied interface is used only as a
+schema. The selector exposes a detached <code>downstream</code> observation with
+<code>ready</code> fixed low; a captured bundle remains held until reset. Use
+<a href="../../rohd_hcl/MultiRetirementSelector-class.html">MultiRetirementSelector</a> to drive retirement with an explicit action.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ReadyValidMultiRetirementSelector(
+    {required Logic clk,
+    required Logic reset,
+    required Logic quiesce,
+    required CompactedLanes&lt;Logic&gt; headWindow,
+    required Logic completionValid,
+    required List&lt;LogicType&gt; completionData,
+    required Logic retirementAllowed,
+    required ReadyValidInterface&lt;CompactedLanes&lt;Tagged&lt;LogicType&gt;&gt;&gt;
+        downstream,
+    bool connectDownstream = true,
+    super.name = &#39;ready_valid_multi_retirement_selector&#39;})
+    : laneCount = headWindow.laneCount,
+      tagWidth = headWindow.lanes.elementWidth,
+      super(
+          definitionName: _multiRetirementDefinitionName(headWindow,
+              completionData, downstream.data, connectDownstream)) {
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localQuiesce = addInput(&#39;quiesce&#39;, quiesce);
+  final localHeadWindow = addTypedInput(&#39;headWindow&#39;, headWindow);
+  final localCompletionValid = addInput(&#39;completionValid&#39;, completionValid,
+      width: completionValid.width);
+  final localCompletionData = [
+    for (final (lane, completion) in completionData.indexed)
+      addTypedInput(&#39;completionData$lane&#39;, completion)
+  ];
+  final localRetirementAllowed = addInput(
+      &#39;retirementAllowed&#39;, retirementAllowed,
+      width: retirementAllowed.width);
+  final offer =
+      IrrevocableReadyValidInterface(cloneTypedPayload(downstream.data));
+  if (connectDownstream) {
+    downstream.requireConsumerComposableWith(ReadyValidContract.irrevocable,
+        providerName: name);
+    this.downstream = addPairInterfaceFrom(
+      offer,
+      downstream,
+      PairRole.provider,
+      uniquify: (original) =&gt; &#39;downstream_$original&#39;,
+    );
+  } else {
+    this.downstream =
+        IrrevocableReadyValidInterface(cloneTypedPayload(downstream.data))
+          ..ready.gets(Const(0));
+    offer.connectIO(this, this.downstream,
+        outputTags: const [PairDirection.fromProvider],
+        uniquify: (original) =&gt; &#39;downstream_$original&#39;);
+    offer.ready &lt;= this.downstream.ready;
+  }
+  final retire = Logic(name: &#39;${name}_retire&#39;);
+  final core = MultiRetirementSelector&lt;LogicType&gt;(
+    clk: localClk,
+    reset: localReset,
+    quiesce: localQuiesce,
+    headWindow: localHeadWindow,
+    completionValid: localCompletionValid,
+    completionData: localCompletionData,
+    retirementAllowed: localRetirementAllowed,
+    retirementSchema: offer.data,
+    retire: retire,
+    name: &#39;${name}_core&#39;,
+  );
+  ReadyValidEgressAttachmentPolicy&lt;CompactedLanes&lt;Tagged&lt;LogicType&gt;&gt;&gt;(
+    coreGatesTransfer: true,
+  ).attach(
+    downstream: offer,
+    offerValid: core.retirementValid,
+    payload: core.retirement,
+    transfer: retire,
+  );
+
+  addOutput(&#39;proposedCount&#39;, width: core.proposedCount.width) &lt;=
+      core.proposedCount;
+  addOutput(&#39;proposedMask&#39;, width: core.proposedMask.width) &lt;=
+      core.proposedMask;
+  addOutput(&#39;busy&#39;) &lt;= core.retirementValid;
+  addOutput(&#39;quiesced&#39;) &lt;= core.quiesced;
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidMultiRetirementSelector-class.html">ReadyValidMultiRetirementSelector<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidMultiRetirementSelector.new constructor</li>
+</ol>
+
+    <h5>ReadyValidMultiRetirementSelector class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

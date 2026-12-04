@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the MultiScoreboard.new constructor from Class MultiScoreboard from the rohd_hcl library, for the Dart programming language.">
+  <title>MultiScoreboard.new constructor - MultiScoreboard - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/MultiScoreboard-class.html">MultiScoreboard</a></li>
+    <li class="self-crumb">MultiScoreboard.new constructor</li>
+  </ol>
+  <div class="self-name">MultiScoreboard.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;MultiScoreboard-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">MultiScoreboard</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">MultiScoreboard</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-markBusy"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">markBusy</span>, </span></li>
+<li><span class="parameter" id="param-busyTags"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">busyTags</span>, </span></li>
+<li><span class="parameter" id="param-markReady"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">markReady</span>, </span></li>
+<li><span class="parameter" id="param-readyTags"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">readyTags</span>, </span></li>
+<li><span class="parameter" id="param-queryTags"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">queryTags</span>, </span></li>
+<li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
+<li><span class="parameter" id="param-restore"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">restore</span>, </span></li>
+<li><span class="parameter" id="param-restoreBusyResources"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">restoreBusyResources</span>, </span></li>
+<li><span class="parameter" id="param-storageImplementation"><span class="type-annotation"><a href="../../rohd_hcl/RegisterFileFunctor-class.html">RegisterFileFunctor</a>?</span> <span class="parameter-name">storageImplementation</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;multi_scoreboard&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a multi-lane direct-indexed scoreboard driven by explicit
+actions.</p>
+<p>Supply <code>restore</code> and <code>restoreBusyResources</code> together to generate the
+atomic bitmap replacement. <code>storageImplementation</code> selects the busy
+bitmap backing; the default is synthesizable flop state.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">MultiScoreboard(
+    {required Logic clk,
+    required Logic reset,
+    required List&lt;Logic&gt; markBusy,
+    required List&lt;Logic&gt; busyTags,
+    required List&lt;Logic&gt; markReady,
+    required List&lt;Logic&gt; readyTags,
+    required List&lt;Logic&gt; queryTags,
+    required this.capacity,
+    Logic? restore,
+    Logic? restoreBusyResources,
+    RegisterFileFunctor? storageImplementation,
+    super.name = &#39;multi_scoreboard&#39;})
+    : tagWidth = busyTags.isEmpty ? 0 : busyTags.first.width,
+      busyLaneCount = markBusy.length,
+      readyLaneCount = markReady.length,
+      super(
+          definitionName: &#39;MultiScoreboard_C${capacity}_&#39;
+              &#39;B${markBusy.length}_R${markReady.length}_&#39;
+              &#39;Q${queryTags.length}_&#39;
+              &#39;T${busyTags.isEmpty ? 0 : busyTags.first.width}&#39;
+              &#39;${restore == null ? &#39;&#39; : &#39;_Restore&#39;}&#39;
+              &#39;${storageImplementation == null ? &#39;&#39; : &#39;_&#39;}&#39;
+              &#39;${storageImplementation?.identity ?? &#39;&#39;}&#39;) {
+  if (capacity &lt; 1 ||
+      busyLaneCount &lt; 1 ||
+      readyLaneCount &lt; 1 ||
+      queryTags.isEmpty ||
+      (restoreBusyResources != null &amp;&amp;
+          restoreBusyResources.width != capacity)) {
+    throw ArgumentError(
+        &#39;Capacity and busy, ready, and query lane counts must be positive.&#39;);
+  }
+  if (busyTags.length != busyLaneCount ||
+      readyTags.length != readyLaneCount ||
+      (restore == null) != (restoreBusyResources == null)) {
+    throw ArgumentError(
+        &#39;Every busy, ready, and restore action requires its tag or bitmap.&#39;);
+  }
+  final minimumTagWidth = max(1, capacity.log2Ceil);
+  if (tagWidth &lt; minimumTagWidth ||
+      busyTags.any((tag) =&gt; tag.width != tagWidth) ||
+      readyTags.any((tag) =&gt; tag.width != tagWidth) ||
+      queryTags.any((query) =&gt; query.width != tagWidth)) {
+    throw ArgumentError(
+        &#39;Busy, ready, and query tags must match and represent capacity.&#39;);
+  }
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localQueries = [
+    for (var index = 0; index &lt; queryTags.length; index++)
+      addInput(&#39;queryTag$index&#39;, queryTags[index], width: tagWidth)
+  ];
+  final localMarkBusy = [
+    for (var lane = 0; lane &lt; busyLaneCount; lane++)
+      addInput(&#39;markBusy$lane&#39;, markBusy[lane])
+  ];
+  final localBusyTags = [
+    for (var lane = 0; lane &lt; busyLaneCount; lane++)
+      addInput(&#39;busyTag$lane&#39;, busyTags[lane], width: tagWidth)
+  ];
+  final localMarkReady = [
+    for (var lane = 0; lane &lt; readyLaneCount; lane++)
+      addInput(&#39;markReady$lane&#39;, markReady[lane])
+  ];
+  final localReadyTags = [
+    for (var lane = 0; lane &lt; readyLaneCount; lane++)
+      addInput(&#39;readyTag$lane&#39;, readyTags[lane], width: tagWidth)
+  ];
+  final localRestore = restore == null ? null : addInput(&#39;restore&#39;, restore);
+  final localRestoreBusyResources = restoreBusyResources == null
+      ? null
+      : addInput(&#39;restoreBusyResources&#39;, restoreBusyResources,
+          width: capacity);
+
+  addOutput(&#39;busyResources&#39;, width: capacity);
+  addOutput(&#39;busyResourcesAfterUpdates&#39;, width: capacity);
+  addOutput(&#39;queryBusy&#39;, width: queryTags.length);
+  addOutput(&#39;invalidBusy&#39;, width: busyLaneCount);
+  addOutput(&#39;duplicateBusy&#39;, width: busyLaneCount);
+  addOutput(&#39;invalidReady&#39;, width: readyLaneCount);
+  addOutput(&#39;duplicateReady&#39;, width: readyLaneCount);
+  addOutput(&#39;invalidQueries&#39;, width: queryTags.length);
+
+  final busy = Logic(name: &#39;${name}_busy_resources&#39;, width: capacity);
+  final fillsTagSpace = capacity == (1 &lt;&lt; tagWidth);
+  Logic inRange(Logic tag, String operation) =&gt; fillsTagSpace
+      ? Const(1)
+      : tag
+          .lt(Const(capacity, width: tagWidth))
+          .named(&#39;${name}_${operation}_in_range&#39;);
+  Logic selectedState(List&lt;Logic&gt; state, Logic tag, String operation) {
+    Logic selected = Const(0);
+    for (var index = capacity - 1; index &gt;= 0; index--) {
+      selected = mux(tag.eq(index), state[index], selected)
+          .named(&#39;${name}_${operation}_through_$index&#39;);
+    }
+    return selected;
+  }
+
+  var updatedBusy = [
+    for (var index = 0; index &lt; capacity; index++) busy[index]
+  ];
+  final validReadyUpdates = &lt;Logic&gt;[];
+  final invalidReadyUpdates = &lt;Logic&gt;[];
+  final duplicateReadyUpdates = &lt;Logic&gt;[];
+  for (var lane = 0; lane &lt; readyLaneCount; lane++) {
+    final range = inRange(localReadyTags[lane], &#39;ready_$lane&#39;);
+    final accepted = (localMarkReady[lane] &amp; range)
+        .named(&#39;${name}_ready_${lane}_accepted&#39;);
+    final wasBusy = selectedState(
+        updatedBusy, localReadyTags[lane], &#39;ready_${lane}_selected&#39;);
+    validReadyUpdates.add(accepted);
+    invalidReadyUpdates.add(localMarkReady[lane] &amp; ~range);
+    duplicateReadyUpdates.add(accepted &amp; ~wasBusy);
+    updatedBusy = [
+      for (var index = 0; index &lt; capacity; index++)
+        (updatedBusy[index] &amp; ~(accepted &amp; localReadyTags[lane].eq(index)))
+            .named(&#39;${name}_busy_${index}_after_ready_$lane&#39;)
+    ];
+  }
+
+  final validBusyUpdates = &lt;Logic&gt;[];
+  final invalidBusyUpdates = &lt;Logic&gt;[];
+  final duplicateBusyUpdates = &lt;Logic&gt;[];
+  for (var lane = 0; lane &lt; busyLaneCount; lane++) {
+    final range = inRange(localBusyTags[lane], &#39;busy_$lane&#39;);
+    final accepted =
+        (localMarkBusy[lane] &amp; range).named(&#39;${name}_busy_${lane}_accepted&#39;);
+    final wasBusy = selectedState(
+        updatedBusy, localBusyTags[lane], &#39;busy_${lane}_selected&#39;);
+    validBusyUpdates.add(accepted);
+    invalidBusyUpdates.add(localMarkBusy[lane] &amp; ~range);
+    duplicateBusyUpdates.add(accepted &amp; wasBusy);
+    updatedBusy = [
+      for (var index = 0; index &lt; capacity; index++)
+        (updatedBusy[index] | (accepted &amp; localBusyTags[lane].eq(index)))
+            .named(&#39;${name}_busy_${index}_after_busy_$lane&#39;)
+    ];
+  }
+
+  final nextBusy = updatedBusy.rconcat().named(&#39;${name}_next_busy&#39;);
+  final acceptedRestore = localRestore ?? Const(0);
+  final visibleBusy = mux(
+    acceptedRestore,
+    localRestoreBusyResources ?? Const(0, width: capacity),
+    nextBusy,
+  ).named(&#39;${name}_visible_busy&#39;);
+  final visibleBusyBits = [
+    for (var index = 0; index &lt; capacity; index++) visibleBusy[index],
+  ];
+  busyResources &lt;= busy;
+  busyResourcesAfterUpdates &lt;= visibleBusy;
+  invalidBusy &lt;= invalidBusyUpdates.rconcat();
+  duplicateBusy &lt;= duplicateBusyUpdates.rconcat();
+  invalidReady &lt;= invalidReadyUpdates.rconcat();
+  duplicateReady &lt;= duplicateReadyUpdates.rconcat();
+
+  final queryResults = &lt;Logic&gt;[];
+  final invalidQueryBits = &lt;Logic&gt;[];
+  for (var port = 0; port &lt; localQueries.length; port++) {
+    final range = inRange(localQueries[port], &#39;query_$port&#39;);
+    queryResults.add(range &amp;
+        selectedState(
+            visibleBusyBits, localQueries[port], &#39;query_${port}_selected&#39;));
+    invalidQueryBits.add(~range);
+  }
+  queryBusy &lt;= queryResults.rconcat();
+  invalidQueries &lt;= invalidQueryBits.rconcat();
+
+  final anyUpdate = (acceptedRestore |
+          [...validReadyUpdates, ...validBusyUpdates]
+              .reduce((left, right) =&gt; left | right))
+      .named(&#39;${name}_any_update&#39;);
+  if (storageImplementation == null) {
+    Sequential(localClk, reset: localReset, resetValues: {
+      busy: 0
+    }, [
+      If(anyUpdate, then: [busy &lt; visibleBusy])
+    ]);
+  } else {
+    final next = Logic(name: &#39;${name}_stored_next&#39;, width: capacity);
+    Combinational([
+      next &lt; busy,
+      If(anyUpdate, then: [next &lt; visibleBusy]),
+    ]);
+    connectRegisterFileBank(
+      clk: localClk,
+      reset: localReset,
+      current: [busy],
+      next: [next],
+      resetValues: [LogicValue.filled(capacity, LogicValue.zero)],
+      implementation: storageImplementation,
+      name: &#39;${name}_storage&#39;,
+    );
+  }
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/MultiScoreboard-class.html">MultiScoreboard</a></li>
+    <li class="self-crumb">MultiScoreboard.new constructor</li>
+</ol>
+
+    <h5>MultiScoreboard class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

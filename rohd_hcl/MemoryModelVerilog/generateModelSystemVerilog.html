@@ -83,6 +83,8 @@ String generateModelSystemVerilog({required String moduleName}) {
   }
   final d = description;
   final rf = d.registerFile;
+  final pessimistic =
+      rf?.fourStatePolicy == RegisterFileFourStatePolicy.pessimistic;
   final entryCount = rf?.entryCount ?? d.synchronousEntryCount;
   if (entryCount == null) {
     throw UnsupportedError(
@@ -95,6 +97,8 @@ String generateModelSystemVerilog({required String moduleName}) {
   final maskWidth = masked ? d.dataWidth ~&#47; 8 : 1;
   String literal(LogicValue value) =&gt;
       &quot;${value.width}&#39;b${MemoryValueCodec.binary(value)}&quot;;
+  String storedBits(String expression) =&gt;
+      pessimistic ? &quot;($expression ^ &#39;0)&quot; : expression;
   String inRange(String address) =&gt;
       &quot;({1&#39;b0,$address} &lt; ${d.addrWidth + 1}&#39;d$count)&quot;;
   String mask(int index) =&gt; d.writeMasked[index] ? &#39;wr_mask_$index&#39; : &quot;&#39;1&quot;;
@@ -115,6 +119,10 @@ String generateModelSystemVerilog({required String moduleName}) {
     ..writeln(&#39;  logic [${d.dataWidth - 1}:0] words [0:${count - 1}];&#39;)
     ..writeln(&quot;  logic old_clk=1&#39;bx;&quot;);
   if (masked) {
+    final selectedByte = pessimistic
+        ? &quot;bytes[b] === 1&#39;b1 ? value[b*8 +: 8] : &quot;
+            &quot;bytes[b] === 1&#39;b0 ? previous[b*8 +: 8] : &#39;x&quot;
+        : &#39;bytes[b] ? value[b*8 +: 8] : previous[b*8 +: 8]&#39;;
     source
       ..writeln(&#39;  logic [${d.dataWidth - 1}:0] old_words [0:${count - 1}];&#39;)
       ..writeln(&#39;&#39;&#39;
@@ -122,7 +130,7 @@ function automatic [${d.dataWidth - 1}:0] apply_mask(
     input logic [${d.dataWidth - 1}:0] value, previous,
     input logic [${maskWidth - 1}:0] bytes);
   for(integer b=0;b&lt;$maskWidth;b=b+1)
-    apply_mask[b*8 +: 8]=bytes[b] ? value[b*8 +: 8] : previous[b*8 +: 8];
+    apply_mask[b*8 +: 8]=$selectedByte;
 endfunction
 &#39;&#39;&#39;);
   }
@@ -150,7 +158,7 @@ function automatic [${d.dataWidth - 1}:0] normalize_${name}_$index(
   }
   for (var index = 0; index &lt; d.writeMasked.length; index++) {
     source.writeln(&#39;  wire [${d.dataWidth - 1}:0] write_data_$index= &#39;
-        &#39;normalize_write_$index(wr_data_$index);&#39;);
+        &quot;${storedBits(&#39;normalize_write_$index(wr_data_$index)&#39;)};&quot;);
   }
   if (rf == null) {
     for (var index = 0; index &lt; d.readMasked.length; index++) {
@@ -190,12 +198,13 @@ task automatic apply_write(input integer index, input logic selected,
 endtask
 initial begin
   old_clk=clk;
-  for(integer i=0;i&lt;$count;i=i+1) words[i]=&#39;z;
+  for(integer i=0;i&lt;$count;i=i+1) words[i]=&#39;${pessimistic ? &#39;x&#39; : &#39;z&#39;};
 &#39;&#39;&#39;);
   final initialValues = rf?.initialValues;
   if (initialValues != null) {
     for (var index = 0; index &lt; count; index++) {
-      source.writeln(&#39;    words[$index]=${literal(initialValues[index])};&#39;);
+      source.writeln(
+          &#39;    words[$index]=${storedBits(literal(initialValues[index]))};&#39;);
     }
   }
   if (rf == null) {
@@ -244,7 +253,8 @@ initial begin
     if (d.resetPolicy == MemoryModelResetPolicy.clear) {
       final common = rf.resetValues.first;
       source.writeln(&#39;        for(integer i=0;i&lt;$count;i=i+1)\n&#39;
-          &quot;          words[i]=reset === 1&#39;b1 ? ${literal(common)} : &#39;x;&quot;);
+          &quot;          words[i]=reset === 1&#39;b1 ? &quot;
+          &quot;${storedBits(literal(common))} : &#39;x;&quot;);
       for (var index = 0; index &lt; count; index++) {
         final dynamic =
             d.dynamicResetValues.isNotEmpty &amp;&amp; d.dynamicResetValues[index];
@@ -252,7 +262,7 @@ initial begin
           final value =
               dynamic ? &#39;resetValue_$index&#39; : literal(rf.resetValues[index]);
           source.writeln(&#39;        words[$index]= &#39;
-              &quot;reset === 1&#39;b1 ? $value : &#39;x;&quot;);
+              &quot;reset === 1&#39;b1 ? ${storedBits(value)} : &#39;x;&quot;);
         }
       }
     } else {
@@ -352,9 +362,13 @@ always @* begin
               &#39;${writeValue(write, &#39;stored_$index&#39;)} : result_$index;&#39;);
         }
       }
-      source.writeln(&#39;    rd_data_$index= &#39;
-          &quot;normalize_read_$index(rd_en_$index ? result_$index : &#39;0);\n&quot;
-          &#39;  end&#39;);
+      final readData = pessimistic
+          ? &quot;rd_en_$index === 1&#39;b0 ? &#39;0 : &quot;
+              &quot;(rd_en_$index !== 1&#39;b1 || \$isunknown(rd_addr_$index)) &quot;
+              &quot;? &#39;x : result_$index&quot;
+          : &quot;rd_en_$index ? result_$index : &#39;0&quot;;
+      source.writeln(
+          &#39;    rd_data_$index=normalize_read_$index($readData);\n  end&#39;);
     }
   }
   source.writeln(&#39;endmodule&#39;);

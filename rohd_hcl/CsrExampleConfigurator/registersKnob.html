@@ -57,7 +57,7 @@
         
         <a href="../../rohd_hcl/ListOfKnobsKnob-class.html">ListOfKnobsKnob</a>
         <span class="name ">registersKnob</span>
-        <div class="features"><span class="feature">final</span></div>
+        <div class="features"><span class="feature">late</span><span class="feature">final</span></div>
 
       </section>
       
@@ -68,11 +68,12 @@
       
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">final ListOfKnobsKnob registersKnob = ListOfKnobsKnob(
+  <pre class="language-dart"><code class="language-dart">late final ListOfKnobsKnob registersKnob = ListOfKnobsKnob(
   count: 2,
   minCount: 1,
   name: &#39;Registers&#39;,
-  generateKnob: CsrExampleRegisterKnob.new,
+  generateKnob: (index) =&gt;
+      CsrExampleRegisterKnob(index, frontdoorWidth: widthKnob),
 );</code></pre>
 </section>
 

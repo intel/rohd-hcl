@@ -73,8 +73,12 @@
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@Deprecated(&#39;Use parallelAssociativeMemoryModelFunctor instead.&#39;)
-const behavioralParallelAssociativeMemoryFunctor =
-    parallelAssociativeMemoryModelFunctor;</code></pre>
+const behavioralParallelAssociativeMemoryFunctor = AssociativeMemoryFunctor(
+  identity: &#39;behavioralParallel&#39;,
+  capabilities: _parallelAssociativeModelCapabilities,
+  build: _buildBehavioralParallel,
+  buildMultipleSideReads: _buildBehavioralParallelWithSideReads,
+);</code></pre>
 </section>
 
 

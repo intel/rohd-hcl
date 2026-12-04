@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the PhysicalRegisterState.new constructor from Class PhysicalRegisterState from the rohd_hcl library, for the Dart programming language.">
+  <title>PhysicalRegisterState.new constructor - PhysicalRegisterState - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/PhysicalRegisterState-class.html">PhysicalRegisterState<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">PhysicalRegisterState.new constructor</li>
+  </ol>
+  <div class="self-name">PhysicalRegisterState.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;PhysicalRegisterState-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">PhysicalRegisterState&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">PhysicalRegisterState&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-markBusy"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">markBusy</span>, </span></li>
+<li><span class="parameter" id="param-busyTags"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">busyTags</span>, </span></li>
+<li><span class="parameter" id="param-writebacks"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">writebacks</span>, </span></li>
+<li><span class="parameter" id="param-writebackData"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ExecutionWritebackEvent-class.html">ExecutionWritebackEvent</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">writebackData</span>, </span></li>
+<li><span class="parameter" id="param-readTags"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">readTags</span>, </span></li>
+<li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
+<li><span class="parameter" id="param-valueWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">valueWidth</span>, </span></li>
+<li><span class="parameter" id="param-wakeupValue"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">wakeupValue</span>(<ol class="parameter-list single-line"> <li><span class="parameter" id="param-writeback"><span class="type-annotation"><a href="../../rohd_hcl/ExecutionWritebackEvent-class.html">ExecutionWritebackEvent</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">writeback</span></span></li>
+</ol>)?, </span></li>
+<li><span class="parameter" id="param-wakeupTransfers"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/StaticOrRuntimeParameter-class.html">StaticOrRuntimeParameter</a>?</span>&gt;</span></span> <span class="parameter-name">wakeupTransfers</span> = <span class="default-value">const []</span>, </span></li>
+<li><span class="parameter" id="param-restore"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">restore</span>, </span></li>
+<li><span class="parameter" id="param-restoreBusyResources"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">restoreBusyResources</span>, </span></li>
+<li><span class="parameter" id="param-writebackPredicate"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writebackPredicate</span>(<ol class="parameter-list single-line"> <li><span class="parameter" id="param-writeback"><span class="type-annotation"><a href="../../rohd_hcl/ExecutionWritebackEvent-class.html">ExecutionWritebackEvent</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">writeback</span></span></li>
+</ol>)?, </span></li>
+<li><span class="parameter" id="param-writebackValue"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writebackValue</span>(<ol class="parameter-list single-line"> <li><span class="parameter" id="param-writeback"><span class="type-annotation"><a href="../../rohd_hcl/ExecutionWritebackEvent-class.html">ExecutionWritebackEvent</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">writeback</span></span></li>
+</ol>)?, </span></li>
+<li><span class="parameter" id="param-writePortFactory"><span class="type-annotation"><a href="../../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">writePortFactory</span>({<ol class="parameter-list"> <li><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span></li>
+<li><span class="parameter" id="param-tagWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">tagWidth</span>, </span></li>
+<li><span class="parameter" id="param-valueWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">valueWidth</span>, </span></li>
+</ol>})?, </span></li>
+<li><span class="parameter" id="param-writePortConfigurer"><span class="type-annotation">void</span> <span class="parameter-name">writePortConfigurer</span>({<ol class="parameter-list"> <li><span class="parameter" id="param-port"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">port</span>, </span></li>
+<li><span class="parameter" id="param-writeback"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ExecutionWritebackEvent-class.html">ExecutionWritebackEvent</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">writeback</span>, </span></li>
+</ol>})?, </span></li>
+<li><span class="parameter" id="param-registerFileFunctor"><span class="type-annotation"><a href="../../rohd_hcl/RegisterFileFunctor-class.html">RegisterFileFunctor</a></span> <span class="parameter-name">registerFileFunctor</span> = <span class="default-value">flopRegisterFileFunctor</span>, </span></li>
+<li><span class="parameter" id="param-policyIdentity"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">policyIdentity</span> = <span class="default-value">&#39;default&#39;</span>, </span></li>
+<li><span class="parameter" id="param-definitionNameOverride"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">definitionNameOverride</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;physical_register_state&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates physical-register state driven by explicit actions.</p>
+<p><code>writebackPredicate</code> selects the writebacks that change state; by
+default those without an exception or replay. <code>writebackValue</code> and
+<code>wakeupValue</code> extract the stored and wakeup values; a non-null
+<code>wakeupValue</code> generates the wakeup offers. The extracted writeback
+values and write-port payloads must be pairwise compatible because they
+target the same register file. <code>writePortFactory</code> and
+<code>writePortConfigurer</code> shape the register-file write ports built by
+<code>registerFileFunctor</code>. These callbacks change the generated hardware, so
+distinguish them with <code>policyIdentity</code> or <code>definitionNameOverride</code>.
+Supply <code>restore</code> and <code>restoreBusyResources</code> together to generate the
+atomic busy-bitmap replacement.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">PhysicalRegisterState({
+  required Logic clk,
+  required Logic reset,
+  required List&lt;Logic&gt; markBusy,
+  required List&lt;Logic&gt; busyTags,
+  required List&lt;Logic&gt; writebacks,
+  required List&lt;ExecutionWritebackEvent&lt;LogicType&gt;&gt; writebackData,
+  required List&lt;Logic&gt; readTags,
+  required this.capacity,
+  required this.valueWidth,
+  Logic Function(ExecutionWritebackEvent&lt;LogicType&gt; writeback)? wakeupValue,
+  List&lt;StaticOrRuntimeParameter?&gt; wakeupTransfers = const [],
+  Logic? restore,
+  Logic? restoreBusyResources,
+  Logic Function(ExecutionWritebackEvent&lt;LogicType&gt; writeback)?
+      writebackPredicate,
+  Logic Function(ExecutionWritebackEvent&lt;LogicType&gt; writeback)?
+      writebackValue,
+  DataPortInterface Function({
+    required int valueWidth,
+    required int tagWidth,
+    required String name,
+  })? writePortFactory,
+  void Function({
+    required DataPortInterface port,
+    required ExecutionWritebackEvent&lt;LogicType&gt; writeback,
+  })? writePortConfigurer,
+  RegisterFileFunctor registerFileFunctor = flopRegisterFileFunctor,
+  String policyIdentity = &#39;default&#39;,
+  String? definitionNameOverride,
+  super.name = &#39;physical_register_state&#39;,
+})  : tagWidth = capacity &lt; 1 ? 0 : max(1, capacity.log2Ceil),
+      super(
+        definitionName: definitionNameOverride ??
+            &#39;PhysicalRegisterState_&#39;
+                &#39;C${capacity}_V${valueWidth}_B${markBusy.length}_&#39;
+                &#39;W${writebacks.length}_R${readTags.length}_&#39;
+                &#39;U${wakeupValue == null ? 0 : writebacks.length}&#39;
+                &#39;${_scheduledWakeupSuffix(
+              wakeupValue != null,
+              writebacks.length,
+              wakeupTransfers,
+            )}_&#39;
+                &#39;${restore == null ? &#39;&#39; : &#39;Restore_&#39;}&#39;
+                &#39;${registerFileFunctor.identity}_${policyIdentity}_&#39;
+                &#39;${payloadShapesIdentity(writebackData)}&#39;,
+      ) {
+  if (definitionNameOverride == null &amp;&amp;
+      (policyIdentity.trim().isEmpty ||
+          (policyIdentity == &#39;default&#39; &amp;&amp;
+              (wakeupValue != null ||
+                  writebackPredicate != null ||
+                  writebackValue != null ||
+                  writePortFactory != null ||
+                  writePortConfigurer != null)))) {
+    throw ArgumentError.value(
+        policyIdentity,
+        &#39;policyIdentity&#39;,
+        &#39;Custom physical-register callbacks require a distinct policy &#39;
+            &#39;identity or definitionNameOverride.&#39;);
+  }
+  if (capacity &lt; 1 ||
+      valueWidth &lt; 1 ||
+      markBusy.isEmpty ||
+      writebacks.isEmpty ||
+      readTags.isEmpty ||
+      (wakeupTransfers.isNotEmpty &amp;&amp;
+          wakeupTransfers.length != writebacks.length) ||
+      (restoreBusyResources != null &amp;&amp;
+          restoreBusyResources.width != capacity)) {
+    throw ArgumentError(
+        &#39;Physical-state geometry and lane counts must be positive and &#39;
+        &#39;match.&#39;);
+  }
+  if (busyTags.length != markBusy.length ||
+      writebackData.length != writebacks.length ||
+      (restore == null) != (restoreBusyResources == null)) {
+    throw ArgumentError(
+        &#39;Every busy, writeback, and restore action requires its payload.&#39;);
+  }
+  if (busyTags.any((tag) =&gt; tag.width != tagWidth) ||
+      writebackData.any(
+        (writeback) =&gt; writeback.destinationWidth != tagWidth,
+      ) ||
+      readTags.any((tag) =&gt; tag.width != tagWidth)) {
+    throw ArgumentError(
+        &#39;Busy, writeback, wakeup, read, value, and tag geometry must match.&#39;);
+  }
+  if (wakeupValue == null &amp;&amp; wakeupTransfers.isNotEmpty) {
+    throw ArgumentError(&#39;wakeupValue is required when wakeups are supplied.&#39;);
+  }
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localMarkBusy = [
+    for (var lane = 0; lane &lt; markBusy.length; lane++)
+      addInput(&#39;markBusy$lane&#39;, markBusy[lane]),
+  ];
+  final localBusyTags = [
+    for (var lane = 0; lane &lt; markBusy.length; lane++)
+      addInput(&#39;busyTag$lane&#39;, busyTags[lane], width: tagWidth),
+  ];
+  final localWritebacks = [
+    for (var lane = 0; lane &lt; writebacks.length; lane++)
+      addInput(&#39;writeback$lane&#39;, writebacks[lane]),
+  ];
+  final localWritebackData = [
+    for (var lane = 0; lane &lt; writebacks.length; lane++)
+      addTypedInput(&#39;writebackData$lane&#39;, writebackData[lane]),
+  ];
+  final localWakeupTransfers = &lt;Logic?&gt;[
+    for (var lane = 0; lane &lt; writebacks.length; lane++)
+      if (wakeupValue == null)
+        null
+      else
+        resolveTransferControl(
+                wakeupTransfers.isEmpty ? null : wakeupTransfers[lane],
+                name: &#39;wakeupTransfer$lane&#39;)
+            .getRuntimeInput(this),
+  ];
+  final localReadTags = [
+    for (var port = 0; port &lt; readTags.length; port++)
+      addInput(&#39;readTag$port&#39;, readTags[port], width: tagWidth),
+  ];
+  final localRestore = restore == null ? null : addInput(&#39;restore&#39;, restore);
+  final localRestoreBusyResources = restoreBusyResources == null
+      ? null
+      : addInput(&#39;restoreBusyResources&#39;, restoreBusyResources,
+          width: capacity);
+
+  final wakeupValues = [
+    if (wakeupValue != null)
+      for (final event in localWritebackData) wakeupValue(event),
+  ];
+  if (wakeupValues.any((value) =&gt; value.width != valueWidth)) {
+    throw ArgumentError(&#39;The wakeup value must match valueWidth.&#39;);
+  }
+  canWriteback = [
+    for (var lane = 0; lane &lt; writebacks.length; lane++)
+      addOutput(&#39;canWriteback$lane&#39;),
+  ];
+  wakeupValid = [
+    if (wakeupValue != null)
+      for (var lane = 0; lane &lt; writebacks.length; lane++)
+        addOutput(&#39;wakeupValid$lane&#39;),
+  ];
+  wakeupData = [
+    for (final (lane, value) in wakeupValues.indexed)
+      addTypedPayloadOutput(
+          this,
+          &#39;wakeupData$lane&#39;,
+          WakeupEvent(cloneInterfacePayload(value),
+              tagWidth: tagWidth, name: &#39;wakeupData$lane&#39;)),
+  ];
+  queryBusy = [
+    for (var port = 0; port &lt; localReadTags.length; port++)
+      addOutput(&#39;queryBusy$port&#39;),
+  ];
+  readValues = [
+    for (var port = 0; port &lt; localReadTags.length; port++)
+      addOutput(&#39;readValue$port&#39;, width: valueWidth),
+  ];
+  addOutput(&#39;suppressedWritebacks&#39;, width: writebacks.length);
+  addOutput(&#39;busyResources&#39;, width: capacity);
+
+  final readyUpdates = &lt;ReadyValidInterface&lt;TagRelease&gt;&gt;[];
+  final writePorts = &lt;DataPortInterface&gt;[];
+  final writePayloads = &lt;Logic&gt;[];
+  final suppressed = &lt;Logic&gt;[];
+  final predicate = writebackPredicate ?? _defaultWritebackPredicate;
+  final valueExtractor = writebackValue ?? _defaultWritebackValue;
+
+  for (var lane = 0; lane &lt; localWritebacks.length; lane++) {
+    final event = localWritebackData[lane];
+    final hasSideEffect = predicate(event);
+    final wakeupTransfer = localWakeupTransfers[lane];
+
+    canWriteback[lane] &lt;=
+        (wakeupTransfer == null
+            ? Const(1)
+            : mux(hasSideEffect, wakeupTransfer, Const(1)));
+    if (wakeupValue != null) {
+      wakeupValid[lane] &lt;= localWritebacks[lane] &amp; hasSideEffect;
+      wakeupData[lane].data &lt;= wakeupValues[lane];
+      wakeupData[lane].tag &lt;= event.destination;
+      wakeupData[lane].speculative &lt;= Const(0);
+    }
+
+    final accepted = (canWriteback[lane] &amp; localWritebacks[lane])
+        .named(&#39;${name}_writeback_${lane}_accepted&#39;);
+    final acceptedSideEffect = accepted &amp; hasSideEffect;
+    final readyUpdate = ReadyThenValidInterface(
+      TagRelease(tagWidth: tagWidth, name: &#39;readyUpdate$lane&#39;),
+    );
+    readyUpdate.valid &lt;= acceptedSideEffect;
+    readyUpdate.data.tag &lt;= event.destination;
+    readyUpdates.add(readyUpdate);
+
+    final writePort = writePortFactory == null
+        ? DataPortInterface(valueWidth, tagWidth)
+        : writePortFactory(
+            valueWidth: valueWidth,
+            tagWidth: tagWidth,
+            name: &#39;${name}_write_$lane&#39;,
+          );
+    if (writePort.dataWidth != valueWidth ||
+        writePort.addrWidth != tagWidth) {
+      throw ArgumentError(
+          &#39;writePortFactory must match physical-state data and tag widths.&#39;);
+    }
+    writePort.en &lt;= acceptedSideEffect;
+    writePort.addr &lt;= event.destination;
+    final extractedValue = valueExtractor(event);
+    if (extractedValue.width != valueWidth) {
+      throw ArgumentError(&#39;The writeback value must match valueWidth.&#39;);
+    }
+    writePort.data &lt;= extractedValue;
+    writePortConfigurer?.call(
+      port: writePort,
+      writeback: event,
+    );
+    writePayloads.addAll([extractedValue, writePort.data]);
+    writePorts.add(writePort);
+    suppressed.add(accepted &amp; ~hasSideEffect);
+  }
+  if (!rohdPayloadsCompatible(writePayloads, allowRenamedClones: true)) {
+    throw ArgumentError(&#39;Writeback values and register-file write ports &#39;
+        &#39;must have compatible payloads.&#39;);
+  }
+  suppressedWritebacks &lt;= suppressed.rconcat();
+
+  &#47;&#47; The scoreboard is always ready, so each action is its update&#39;s valid.
+  final busyUpdates = [
+    for (var lane = 0; lane &lt; localMarkBusy.length; lane++)
+      ReadyAndValidInterface(Logic(name: &#39;busyUpdate$lane&#39;, width: tagWidth))
+        ..valid.gets(localMarkBusy[lane])
+        ..data.gets(localBusyTags[lane]),
+  ];
+  final restoreUpdate = localRestore == null ||
+          localRestoreBusyResources == null
+      ? null
+      : (ReadyAndValidInterface(Logic(name: &#39;restoreUpdate&#39;, width: capacity))
+        ..valid.gets(localRestore)
+        ..data.gets(localRestoreBusyResources));
+  scoreboard = ReadyValidMultiScoreboard(
+    clk: localClk,
+    reset: localReset,
+    markBusy: busyUpdates,
+    markReady: readyUpdates,
+    queryTags: localReadTags,
+    capacity: capacity,
+    restore: restoreUpdate,
+    name: &#39;${name}_scoreboard&#39;,
+  );
+  for (var port = 0; port &lt; queryBusy.length; port++) {
+    queryBusy[port] &lt;= scoreboard.queryBusy[port];
+  }
+  busyResources &lt;= scoreboard.busyResources;
+
+  readPorts = [
+    for (var port = 0; port &lt; localReadTags.length; port++)
+      DataPortInterface(valueWidth, tagWidth),
+  ];
+  for (var port = 0; port &lt; readPorts.length; port++) {
+    readPorts[port].en &lt;= Const(1);
+    readPorts[port].addr &lt;= localReadTags[port];
+    readValues[port] &lt;= readPorts[port].data;
+  }
+  registerFile = registerFileFunctor(
+    clk: localClk,
+    reset: localReset,
+    writePorts: writePorts,
+    readPorts: readPorts,
+    entryCount: capacity,
+    readUnderWrite: RegisterFileReadUnderWrite.writeFirst,
+    resetValue: 0,
+    name: &#39;${name}_register_file&#39;,
+  );
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/PhysicalRegisterState-class.html">PhysicalRegisterState<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">PhysicalRegisterState.new constructor</li>
+</ol>
+
+    <h5>PhysicalRegisterState class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

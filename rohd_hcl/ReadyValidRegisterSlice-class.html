@@ -56,12 +56,13 @@
 <section class="desc markdown">
   <p>A two-entry ready/valid register slice that cuts both timing directions.</p>
 <p>Downstream <code>valid</code> and data come only from the registered output entry.
-Upstream <code>ready</code> depends only on the registered skid-entry occupancy, so
-there is no combinational path from downstream <code>ready</code> to upstream <code>ready</code>.
-With an empty skid entry, an occupied output accepts a replacement on the
-same edge that it drains and sustains one transfer per cycle.</p>
-<p><a href="../rohd_hcl/ReadyValidRegisterSlice/flush.html">flush</a> is a destructive synchronous flush. It discards retained offers,
-including a downstream offer that was stalled before the flush edge.</p>
+Upstream <code>ready</code> depends only on the registered skid-entry occupancy and
+<a href="../rohd_hcl/ReadyValidRegisterSlice/flush.html">flush</a>, so there is no combinational path from downstream <code>ready</code> to
+upstream <code>ready</code>. With an empty skid entry and no flush, an occupied
+output accepts a replacement on the same edge that it drains and sustains
+one transfer per cycle.</p>
+<p><a href="../rohd_hcl/ReadyValidRegisterSlice/flush.html">flush</a> blocks new inputs and synchronously discards retained entries.
+An already presented item can still transfer on the flush edge.</p>
 </section>
 
 

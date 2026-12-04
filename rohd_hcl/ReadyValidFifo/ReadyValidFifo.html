@@ -91,9 +91,9 @@ ReadyValidFifo({
   this.allowSameCycleReplacement = false,
   String name = &#39;ready_valid_fifo&#39;,
 }) : super(
-        definitionName: &#39;ReadyValidFifo_D${depth}_&#39;
-            &#39;R${allowSameCycleReplacement ? 1 : 0}_&#39;
-            &#39;${upstream.data.name}&#39;,
+        definitionName: allowSameCycleReplacement
+            ? &#39;ReadyValidFifo_R1_${upstream.data.name}&#39;
+            : &#39;ReadyValidFifo_${upstream.data.name}&#39;,
         name: name,
       ) {
   final writeEnable = Logic(name: &#39;${name}_write_en&#39;);

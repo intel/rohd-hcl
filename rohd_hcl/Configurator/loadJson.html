@@ -73,15 +73,25 @@
   <pre class="language-dart"><code class="language-dart">void loadJson(String json) {
   final decoded = jsonDecode(json) as Map&lt;String, dynamic&gt;;
   if (decoded[&#39;name&#39;] != name) {
-    throw RohdHclException(&#39;Expect name to be the same.&#39;);
+    throw RohdHclException(
+        &#39;Settings are for &quot;${decoded[&#39;name&#39;]}&quot;, not &quot;$name&quot;.&#39;);
   }
 
-  for (final decodedKnob in (decoded[&#39;knobs&#39;] as Map).entries) {
-    if (!knobs.containsKey(decodedKnob.key)) {
-      throw RohdHclException(&#39;Expect name to be the same.&#39;);
+  final pending =
+      Map&lt;String, dynamic&gt;.of(decoded[&#39;knobs&#39;] as Map&lt;String, dynamic&gt;);
+  while (pending.isNotEmpty) {
+    final previousLength = pending.length;
+    &#47;&#47; Changing a mode can expose knobs that were not visible initially.
+    for (final label in pending.keys.toList()) {
+      final knob = knobs[label];
+      if (knob != null) {
+        knob.loadJson(pending.remove(label) as Map&lt;String, dynamic&gt;);
+      }
     }
-    knobs[decodedKnob.key]!
-        .loadJson(decodedKnob.value as Map&lt;String, dynamic&gt;);
+    if (pending.length == previousLength) {
+      throw RohdHclException(
+          &#39;Unknown knob &quot;${pending.keys.first}&quot; for &quot;$name&quot;.&#39;);
+    }
   }
 }</code></pre>
 </section>

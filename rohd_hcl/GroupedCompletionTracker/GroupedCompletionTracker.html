@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the GroupedCompletionTracker.new constructor from Class GroupedCompletionTracker from the rohd_hcl library, for the Dart programming language.">
+  <title>GroupedCompletionTracker.new constructor - GroupedCompletionTracker - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/GroupedCompletionTracker-class.html">GroupedCompletionTracker</a></li>
+    <li class="self-crumb">GroupedCompletionTracker.new constructor</li>
+  </ol>
+  <div class="self-name">GroupedCompletionTracker.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;GroupedCompletionTracker-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">GroupedCompletionTracker</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">GroupedCompletionTracker</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-allocate"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">allocate</span>, </span></li>
+<li><span class="parameter" id="param-allocationTags"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">allocationTags</span>, </span></li>
+<li><span class="parameter" id="param-update"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">update</span>, </span></li>
+<li><span class="parameter" id="param-updateData"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/GroupedCompletionUpdate-class.html">GroupedCompletionUpdate</a></span>&gt;</span></span> <span class="parameter-name">updateData</span>, </span></li>
+<li><span class="parameter" id="param-releaseGroups"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">releaseGroups</span>, </span></li>
+<li><span class="parameter" id="param-releaseMask"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">releaseMask</span>, </span></li>
+<li><span class="parameter" id="param-cancelGroups"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">cancelGroups</span>, </span></li>
+<li><span class="parameter" id="param-cancellationMask"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">cancellationMask</span>, </span></li>
+<li><span class="parameter" id="param-lookupTags"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">lookupTags</span>, </span></li>
+<li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
+<li><span class="parameter" id="param-maxUops"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maxUops</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;grouped_completion_tracker&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates grouped completion state driven by explicit actions.</p>
+<p>Lane <code>n</code> of <code>allocate</code> creates the group named by lane <code>n</code> of
+<code>allocationTags</code>, and lane <code>n</code> of <code>update</code> merges lane <code>n</code> of
+<code>updateData</code>. <code>releaseGroups</code> and <code>cancelGroups</code> apply <code>releaseMask</code> and
+<code>cancellationMask</code>, which hold one bit per group.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">GroupedCompletionTracker({
+  required Logic clk,
+  required Logic reset,
+  required List&lt;Logic&gt; allocate,
+  required List&lt;Logic&gt; allocationTags,
+  required List&lt;Logic&gt; update,
+  required List&lt;GroupedCompletionUpdate&gt; updateData,
+  required Logic releaseGroups,
+  required Logic releaseMask,
+  required Logic cancelGroups,
+  required Logic cancellationMask,
+  required List&lt;Logic&gt; lookupTags,
+  required this.capacity,
+  required this.maxUops,
+  super.name = &#39;grouped_completion_tracker&#39;,
+})  : tagWidth = max(1, capacity.log2Ceil),
+      super(
+        definitionName: &#39;GroupedCompletionTracker_&#39;
+            &#39;C${capacity}_U${maxUops}_A${allocate.length}_&#39;
+            &#39;W${update.length}_Q${lookupTags.length}&#39;,
+      ) {
+  if (capacity &lt; 1 ||
+      maxUops &lt; 1 ||
+      allocate.isEmpty ||
+      update.isEmpty ||
+      lookupTags.isEmpty ||
+      allocationTags.length != allocate.length ||
+      updateData.length != update.length ||
+      allocationTags.any((tag) =&gt; tag.width != tagWidth) ||
+      updateData.any((data) =&gt;
+          data.groupTagWidth != tagWidth || data.maxUops != maxUops) ||
+      releaseMask.width != capacity ||
+      cancellationMask.width != capacity ||
+      lookupTags.any((tag) =&gt; tag.width != tagWidth)) {
+    throw ArgumentError(
+        &#39;Grouped completion ports must match the configured geometry.&#39;);
+  }
+  final allocationLanes = allocate.length;
+  final updateLanes = update.length;
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localAllocate = [
+    for (var lane = 0; lane &lt; allocationLanes; lane++)
+      addInput(&#39;allocate$lane&#39;, allocate[lane])
+  ];
+  final localAllocationTags = [
+    for (var lane = 0; lane &lt; allocationLanes; lane++)
+      addInput(&#39;allocationTag$lane&#39;, allocationTags[lane], width: tagWidth)
+  ];
+  final localUpdate = [
+    for (var lane = 0; lane &lt; updateLanes; lane++)
+      addInput(&#39;update$lane&#39;, update[lane])
+  ];
+  final localUpdateData = [
+    for (var lane = 0; lane &lt; updateLanes; lane++)
+      addTypedInput(&#39;updateData$lane&#39;, updateData[lane])
+  ];
+  final localRelease = addInput(&#39;releaseGroups&#39;, releaseGroups);
+  final localReleaseMask =
+      addInput(&#39;releaseMask&#39;, releaseMask, width: capacity);
+  final localCancel = addInput(&#39;cancelGroups&#39;, cancelGroups);
+  final localCancellationMask =
+      addInput(&#39;cancellationMask&#39;, cancellationMask, width: capacity);
+  final localLookupTags = [
+    for (var port = 0; port &lt; lookupTags.length; port++)
+      addInput(&#39;lookupTag$port&#39;, lookupTags[port], width: tagWidth)
+  ];
+
+  addOutput(&#39;occupiedTags&#39;, width: capacity);
+  addOutput(&#39;lookupValid&#39;, width: lookupTags.length);
+  addOutput(&#39;invalidAllocations&#39;, width: allocationLanes);
+  addOutput(&#39;duplicateAllocations&#39;, width: allocationLanes);
+  addOutput(&#39;invalidUpdateTags&#39;, width: updateLanes);
+  addOutput(&#39;invalidUpdateUops&#39;, width: updateLanes);
+  addOutput(&#39;updateUnallocated&#39;, width: updateLanes);
+  addOutput(&#39;releaseUnoccupiedMask&#39;, width: capacity);
+  addOutput(&#39;cancelUnoccupiedMask&#39;, width: capacity);
+  addOutput(&#39;invalidLookups&#39;, width: lookupTags.length);
+
+  final occupied = [
+    for (var tag = 0; tag &lt; capacity; tag++)
+      Logic(name: &#39;${name}_occupied_$tag&#39;)
+  ];
+  final completed = [
+    for (var tag = 0; tag &lt; capacity; tag++)
+      Logic(name: &#39;${name}_completed_$tag&#39;, width: maxUops)
+  ];
+  final exceptions = [
+    for (var tag = 0; tag &lt; capacity; tag++)
+      Logic(name: &#39;${name}_exceptions_$tag&#39;, width: maxUops)
+  ];
+  final flushes = [
+    for (var tag = 0; tag &lt; capacity; tag++)
+      Logic(name: &#39;${name}_flushes_$tag&#39;, width: maxUops)
+  ];
+  entryStatus = [
+    for (var tag = 0; tag &lt; capacity; tag++)
+      addTypedOutput(
+          &#39;entryStatus$tag&#39;,
+          ({name = &#39;&#39;}) =&gt;
+              GroupedCompletionStatus(maxUops: maxUops, name: name))
+  ];
+  lookupStatus = [
+    for (var port = 0; port &lt; lookupTags.length; port++)
+      addTypedOutput(
+          &#39;lookupStatus$port&#39;,
+          ({name = &#39;&#39;}) =&gt;
+              GroupedCompletionStatus(maxUops: maxUops, name: name))
+  ];
+
+  final fullTagSpace = capacity == (1 &lt;&lt; tagWidth);
+  Logic tagInRange(Logic tag) =&gt;
+      fullTagSpace ? Const(1) : tag.lt(Const(capacity, width: tagWidth));
+  Logic uopInRange(Logic uop) =&gt; maxUops == (1 &lt;&lt; uop.width)
+      ? Const(1)
+      : uop.lt(Const(maxUops, width: uop.width));
+
+  final allocationInRange = [
+    for (final tag in localAllocationTags) tagInRange(tag)
+  ];
+  final updateTagInRange = [
+    for (final data in localUpdateData) tagInRange(data.groupTag)
+  ];
+  final updateUopInRange = [
+    for (final data in localUpdateData) uopInRange(data.uopIndex)
+  ];
+  final lookupInRange = [for (final tag in localLookupTags) tagInRange(tag)];
+
+  invalidAllocations &lt;=
+      [
+        for (var lane = allocationLanes - 1; lane &gt;= 0; lane--)
+          localAllocate[lane] &amp; ~allocationInRange[lane]
+      ].concat();
+  invalidUpdateTags &lt;=
+      [
+        for (var lane = updateLanes - 1; lane &gt;= 0; lane--)
+          localUpdate[lane] &amp; ~updateTagInRange[lane]
+      ].concat();
+  invalidUpdateUops &lt;=
+      [
+        for (var lane = updateLanes - 1; lane &gt;= 0; lane--)
+          localUpdate[lane] &amp; updateTagInRange[lane] &amp; ~updateUopInRange[lane]
+      ].concat();
+  invalidLookups &lt;=
+      [
+        for (var port = lookupTags.length - 1; port &gt;= 0; port--)
+          ~lookupInRange[port]
+      ].concat();
+
+  final duplicateAllocationBits = &lt;Logic&gt;[];
+  final updateUnallocatedBits = &lt;Logic&gt;[];
+  final occupiedBeforeCancel = &lt;Logic&gt;[];
+  final nextOccupied = &lt;Logic&gt;[];
+  final nextCompleted = &lt;Logic&gt;[];
+  final nextExceptions = &lt;Logic&gt;[];
+  final nextFlushes = &lt;Logic&gt;[];
+  for (var tag = 0; tag &lt; capacity; tag++) {
+    var live = occupied[tag] &amp; ~(localRelease &amp; localReleaseMask[tag]);
+    var completedMask = mux(live, completed[tag], Const(0, width: maxUops));
+    var exceptionMask = mux(live, exceptions[tag], Const(0, width: maxUops));
+    var flushMask = mux(live, flushes[tag], Const(0, width: maxUops));
+
+    for (var lane = 0; lane &lt; allocationLanes; lane++) {
+      final targets = localAllocate[lane] &amp;
+          allocationInRange[lane] &amp;
+          localAllocationTags[lane].eq(tag);
+      duplicateAllocationBits.add(targets &amp; live);
+      live = mux(targets, Const(1), live);
+      completedMask = mux(targets, Const(0, width: maxUops), completedMask);
+      exceptionMask = mux(targets, Const(0, width: maxUops), exceptionMask);
+      flushMask = mux(targets, Const(0, width: maxUops), flushMask);
+    }
+
+    for (var lane = 0; lane &lt; updateLanes; lane++) {
+      final data = localUpdateData[lane];
+      final targets = localUpdate[lane] &amp;
+          updateTagInRange[lane] &amp;
+          updateUopInRange[lane] &amp;
+          data.groupTag.eq(tag);
+      updateUnallocatedBits.add(targets &amp; ~live);
+      final merge = targets &amp; live;
+      Logic selectedUop = Const(0, width: maxUops);
+      for (var uop = 0; uop &lt; maxUops; uop++) {
+        selectedUop = mux(data.uopIndex.eq(uop),
+            Const(1 &lt;&lt; uop, width: maxUops), selectedUop);
+      }
+      completedMask = completedMask |
+          mux(merge &amp; data.completed, selectedUop, Const(0, width: maxUops));
+      exceptionMask = exceptionMask |
+          mux(merge &amp; data.exception, selectedUop, Const(0, width: maxUops));
+      flushMask = flushMask |
+          mux(merge &amp; data.flush, selectedUop, Const(0, width: maxUops));
+    }
+
+    final canceled = localCancel &amp; localCancellationMask[tag];
+    occupiedBeforeCancel.add(live);
+    nextOccupied.add(live &amp; ~canceled);
+    nextCompleted.add(mux(canceled, Const(0, width: maxUops), completedMask));
+    nextExceptions
+        .add(mux(canceled, Const(0, width: maxUops), exceptionMask));
+    nextFlushes.add(mux(canceled, Const(0, width: maxUops), flushMask));
+  }
+
+  duplicateAllocations &lt;=
+      [
+        for (var lane = allocationLanes - 1; lane &gt;= 0; lane--)
+          [
+            for (var tag = 0; tag &lt; capacity; tag++)
+              duplicateAllocationBits[tag * allocationLanes + lane]
+          ].rconcat().or()
+      ].concat();
+  updateUnallocated &lt;=
+      [
+        for (var lane = updateLanes - 1; lane &gt;= 0; lane--)
+          [
+            for (var tag = 0; tag &lt; capacity; tag++)
+              updateUnallocatedBits[tag * updateLanes + lane]
+          ].rconcat().or()
+      ].concat();
+  releaseUnoccupiedMask &lt;=
+      mux(localRelease, localReleaseMask &amp; ~occupiedTags,
+          Const(0, width: capacity));
+  cancelUnoccupiedMask &lt;=
+      mux(
+          localCancel,
+          localCancellationMask &amp; ~occupiedBeforeCancel.rconcat(),
+          Const(0, width: capacity));
+  occupiedTags &lt;= occupied.rconcat();
+
+  for (var tag = 0; tag &lt; capacity; tag++) {
+    entryStatus[tag].completedMask &lt;= completed[tag];
+    entryStatus[tag].exceptionMask &lt;= exceptions[tag];
+    entryStatus[tag].flushMask &lt;= flushes[tag];
+  }
+  final lookupValidBits = &lt;Logic&gt;[];
+  for (var port = 0; port &lt; lookupTags.length; port++) {
+    Logic valid = Const(0);
+    Logic selectedCompleted = Const(0, width: maxUops);
+    Logic selectedException = Const(0, width: maxUops);
+    Logic selectedFlush = Const(0, width: maxUops);
+    for (var tag = 0; tag &lt; capacity; tag++) {
+      final matches = localLookupTags[port].eq(tag);
+      valid = mux(matches, occupied[tag], valid);
+      selectedCompleted = mux(matches, completed[tag], selectedCompleted);
+      selectedException = mux(matches, exceptions[tag], selectedException);
+      selectedFlush = mux(matches, flushes[tag], selectedFlush);
+    }
+    lookupValidBits.add(valid &amp; lookupInRange[port]);
+    lookupStatus[port].completedMask &lt;= selectedCompleted;
+    lookupStatus[port].exceptionMask &lt;= selectedException;
+    lookupStatus[port].flushMask &lt;= selectedFlush;
+  }
+  lookupValid &lt;= lookupValidBits.rconcat();
+
+  Sequential(localClk, reset: localReset, resetValues: {
+    for (final bit in occupied) bit: 0,
+    for (final mask in completed) mask: 0,
+    for (final mask in exceptions) mask: 0,
+    for (final mask in flushes) mask: 0,
+  }, [
+    for (var tag = 0; tag &lt; capacity; tag++) ...[
+      occupied[tag] &lt; nextOccupied[tag],
+      completed[tag] &lt; nextCompleted[tag],
+      exceptions[tag] &lt; nextExceptions[tag],
+      flushes[tag] &lt; nextFlushes[tag],
+    ],
+  ]);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/GroupedCompletionTracker-class.html">GroupedCompletionTracker</a></li>
+    <li class="self-crumb">GroupedCompletionTracker.new constructor</li>
+</ol>
+
+    <h5>GroupedCompletionTracker class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

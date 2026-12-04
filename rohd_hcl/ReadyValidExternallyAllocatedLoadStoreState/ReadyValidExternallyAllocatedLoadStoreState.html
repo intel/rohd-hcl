@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ReadyValidExternallyAllocatedLoadStoreState.new constructor from Class ReadyValidExternallyAllocatedLoadStoreState from the rohd_hcl library, for the Dart programming language.">
+  <title>ReadyValidExternallyAllocatedLoadStoreState.new constructor - ReadyValidExternallyAllocatedLoadStoreState - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidExternallyAllocatedLoadStoreState-class.html">ReadyValidExternallyAllocatedLoadStoreState<span class="signature">&lt;<wbr><span class="type-parameter">MetadataType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidExternallyAllocatedLoadStoreState.new constructor</li>
+  </ol>
+  <div class="self-name">ReadyValidExternallyAllocatedLoadStoreState.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;ReadyValidExternallyAllocatedLoadStoreState-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ReadyValidExternallyAllocatedLoadStoreState&lt;<wbr><span class="type-parameter">MetadataType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ReadyValidExternallyAllocatedLoadStoreState&lt;<wbr><span class="type-parameter">MetadataType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-quiesce"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">quiesce</span>, </span></li>
+<li><span class="parameter" id="param-allocation"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/AllocatedMemoryOperation-class.html">AllocatedMemoryOperation</a><span class="signature">&lt;<wbr><span class="type-parameter">MetadataType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">allocation</span>, </span></li>
+<li><span class="parameter" id="param-loadAddressUpdate"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Tagged-class.html">Tagged</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/MemoryAccess-class.html">MemoryAccess</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">loadAddressUpdate</span>, </span></li>
+<li><span class="parameter" id="param-storeAddressUpdate"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Tagged-class.html">Tagged</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/MemoryAccess-class.html">MemoryAccess</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">storeAddressUpdate</span>, </span></li>
+<li><span class="parameter" id="param-storeDataUpdate"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Tagged-class.html">Tagged</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">storeDataUpdate</span>, </span></li>
+<li><span class="parameter" id="param-loadExecutionUpdate"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Tagged-class.html">Tagged</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">loadExecutionUpdate</span>, </span></li>
+<li><span class="parameter" id="param-loadRelease"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TagRelease-class.html">TagRelease</a></span>&gt;</span></span> <span class="parameter-name">loadRelease</span>, </span></li>
+<li><span class="parameter" id="param-storeCommit"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TagRelease-class.html">TagRelease</a></span>&gt;</span></span> <span class="parameter-name">storeCommit</span>, </span></li>
+<li><span class="parameter" id="param-storeRelease"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TagRelease-class.html">TagRelease</a></span>&gt;</span></span> <span class="parameter-name">storeRelease</span>, </span></li>
+<li><span class="parameter" id="param-loadCancellationMask"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">loadCancellationMask</span>, </span></li>
+<li><span class="parameter" id="param-storeCancellationMask"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">storeCancellationMask</span>, </span></li>
+<li><span class="parameter" id="param-loadCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">loadCount</span>, </span></li>
+<li><span class="parameter" id="param-storeCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">storeCount</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_externally_allocated_load_store_state&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates externally allocated load/store state.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ReadyValidExternallyAllocatedLoadStoreState({
+  required Logic clk,
+  required Logic reset,
+  required Logic quiesce,
+  required ReadyValidInterface&lt;AllocatedMemoryOperation&lt;MetadataType&gt;&gt;
+      allocation,
+  required ReadyValidInterface&lt;Tagged&lt;MemoryAccess&gt;&gt; loadAddressUpdate,
+  required ReadyValidInterface&lt;Tagged&lt;MemoryAccess&gt;&gt; storeAddressUpdate,
+  required ReadyValidInterface&lt;Tagged&lt;Logic&gt;&gt; storeDataUpdate,
+  required ReadyValidInterface&lt;Tagged&lt;Logic&gt;&gt; loadExecutionUpdate,
+  required ReadyValidInterface&lt;TagRelease&gt; loadRelease,
+  required ReadyValidInterface&lt;TagRelease&gt; storeCommit,
+  required ReadyValidInterface&lt;TagRelease&gt; storeRelease,
+  required ReadyValidInterface&lt;Logic&gt; loadCancellationMask,
+  required ReadyValidInterface&lt;Logic&gt; storeCancellationMask,
+  required this.loadCount,
+  required this.storeCount,
+  super.name = &#39;ready_valid_externally_allocated_load_store_state&#39;,
+}) : super(
+        definitionName: &#39;ReadyValidExternallyAllocatedLoadStoreState_&#39;
+            &#39;L${loadCount}_S${storeCount}_&#39;
+            &#39;Q${allocation.data.sequenceWidth}_&#39;
+            &#39;${payloadShapesIdentity([
+              allocation.data,
+              loadAddressUpdate.data,
+              storeAddressUpdate.data,
+              storeDataUpdate.data,
+              loadExecutionUpdate.data
+            ])}&#39;,
+      ) {
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localQuiesce = addInput(&#39;quiesce&#39;, quiesce);
+  this.allocation = addPairInterface(allocation, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;allocation_$original&#39;);
+  this.loadAddressUpdate = addPairInterface(
+      loadAddressUpdate, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;load_address_$original&#39;);
+  this.storeAddressUpdate = addPairInterface(
+      storeAddressUpdate, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;store_address_$original&#39;);
+  this.storeDataUpdate = addPairInterface(storeDataUpdate, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;store_data_$original&#39;);
+  this.loadExecutionUpdate = addPairInterface(
+      loadExecutionUpdate, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;load_execution_$original&#39;);
+  this.loadRelease = addPairInterface(loadRelease, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;load_release_$original&#39;);
+  this.storeCommit = addPairInterface(storeCommit, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;store_commit_$original&#39;);
+  this.storeRelease = addPairInterface(storeRelease, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;store_release_$original&#39;);
+  this.loadCancellationMask = addPairInterface(
+      loadCancellationMask, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;load_cancel_$original&#39;);
+  this.storeCancellationMask = addPairInterface(
+      storeCancellationMask, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;store_cancel_$original&#39;);
+
+  final allocate = Logic(name: &#39;${name}_allocate&#39;);
+  final allocationData = cloneTypedPayload(this.allocation.data);
+  final updateLoadAddress = Logic(name: &#39;${name}_update_load_address&#39;);
+  final loadAddressData = cloneTypedPayload(this.loadAddressUpdate.data);
+  final updateStoreAddress = Logic(name: &#39;${name}_update_store_address&#39;);
+  final storeAddressData = cloneTypedPayload(this.storeAddressUpdate.data);
+  final updateStoreData = Logic(name: &#39;${name}_update_store_data&#39;);
+  final storeData = cloneTypedPayload(this.storeDataUpdate.data);
+  final updateLoadExecution = Logic(name: &#39;${name}_update_load_execution&#39;);
+  final loadExecutionData = cloneTypedPayload(this.loadExecutionUpdate.data);
+  final releaseLoad = Logic(name: &#39;${name}_release_load&#39;);
+  final loadReleaseData = cloneTypedPayload(this.loadRelease.data);
+  final commitStore = Logic(name: &#39;${name}_commit_store&#39;);
+  final storeCommitData = cloneTypedPayload(this.storeCommit.data);
+  final releaseStore = Logic(name: &#39;${name}_release_store&#39;);
+  final storeReleaseData = cloneTypedPayload(this.storeRelease.data);
+  final cancelLoads = Logic(name: &#39;${name}_cancel_loads&#39;);
+  final loadCancellationData =
+      cloneInterfacePayload(this.loadCancellationMask.data);
+  final cancelStores = Logic(name: &#39;${name}_cancel_stores&#39;);
+  final storeCancellationData =
+      cloneInterfacePayload(this.storeCancellationMask.data);
+  final core = ExternallyAllocatedLoadStoreState&lt;MetadataType&gt;(
+    clk: localClk,
+    reset: localReset,
+    quiesce: localQuiesce,
+    allocate: allocate,
+    allocation: allocationData,
+    updateLoadAddress: updateLoadAddress,
+    loadAddressUpdate: loadAddressData,
+    updateStoreAddress: updateStoreAddress,
+    storeAddressUpdate: storeAddressData,
+    updateStoreData: updateStoreData,
+    storeDataUpdate: storeData,
+    updateLoadExecution: updateLoadExecution,
+    loadExecutionUpdate: loadExecutionData,
+    releaseLoad: releaseLoad,
+    loadRelease: loadReleaseData,
+    commitStore: commitStore,
+    storeCommit: storeCommitData,
+    releaseStore: releaseStore,
+    storeRelease: storeReleaseData,
+    cancelLoads: cancelLoads,
+    loadCancellationMask: loadCancellationData,
+    cancelStores: cancelStores,
+    storeCancellationMask: storeCancellationData,
+    loadCount: loadCount,
+    storeCount: storeCount,
+    name: &#39;${name}_core&#39;,
+  );
+
+  &#47;&#47; The core always takes an action that has no condition, so that
+  &#47;&#47; boundary is always ready.
+  void attach&lt;LogicType extends Logic&gt;(
+    ReadyValidInterface&lt;LogicType&gt; upstream,
+    Logic accept,
+    LogicType payload, {
+    Logic? canAccept,
+    bool supportsSameCycleReplacement = false,
+  }) =&gt;
+      ReadyValidIngressAttachmentPolicy&lt;LogicType&gt;(
+        supportsSameCycleReplacement: supportsSameCycleReplacement,
+        coreGatesAccept: true,
+      ).attach(
+        upstream: upstream,
+        canAccept: canAccept ?? Const(1),
+        accept: accept,
+        payload: payload,
+      );
+  attach(this.allocation, allocate, allocationData,
+      canAccept: core.canAllocate, supportsSameCycleReplacement: true);
+  attach(this.loadAddressUpdate, updateLoadAddress, loadAddressData);
+  attach(this.storeAddressUpdate, updateStoreAddress, storeAddressData);
+  attach(this.storeDataUpdate, updateStoreData, storeData);
+  attach(this.loadExecutionUpdate, updateLoadExecution, loadExecutionData);
+  attach(this.loadRelease, releaseLoad, loadReleaseData);
+  attach(this.storeCommit, commitStore, storeCommitData);
+  attach(this.storeRelease, releaseStore, storeReleaseData);
+  attach(this.loadCancellationMask, cancelLoads, loadCancellationData,
+      canAccept: core.canCancel);
+  attach(this.storeCancellationMask, cancelStores, storeCancellationData,
+      canAccept: core.canCancel);
+
+  loadEntries = [
+    for (var slot = 0; slot &lt; loadCount; slot++)
+      addTypedPayloadOutput(this, &#39;loadEntry$slot&#39;, core.loadEntries[slot])
+        ..gets(core.loadEntries[slot]),
+  ];
+  storeEntries = [
+    for (var slot = 0; slot &lt; storeCount; slot++)
+      addTypedPayloadOutput(this, &#39;storeEntry$slot&#39;, core.storeEntries[slot])
+        ..gets(core.storeEntries[slot]),
+  ];
+  addOutput(&#39;occupiedLoads&#39;, width: loadCount) &lt;= core.occupiedLoads;
+  addOutput(&#39;occupiedStores&#39;, width: storeCount) &lt;= core.occupiedStores;
+  addOutput(&#39;invalidAllocation&#39;) &lt;= core.invalidAllocation;
+  addOutput(&#39;invalidMutation&#39;) &lt;= core.invalidMutation;
+  addOutput(&#39;cancelInactiveLoads&#39;, width: loadCount) &lt;=
+      core.cancelInactiveLoads;
+  addOutput(&#39;cancelInactiveStores&#39;, width: storeCount) &lt;=
+      core.cancelInactiveStores;
+  addOutput(&#39;quiesced&#39;) &lt;= core.quiesced;
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidExternallyAllocatedLoadStoreState-class.html">ReadyValidExternallyAllocatedLoadStoreState<span class="signature">&lt;<wbr><span class="type-parameter">MetadataType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidExternallyAllocatedLoadStoreState.new constructor</li>
+</ol>
+
+    <h5>ReadyValidExternallyAllocatedLoadStoreState class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

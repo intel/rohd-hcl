@@ -87,8 +87,7 @@ void writeUncertainAddress(LogicValue address, LogicValue affectedBits) {
       loadSymbolicState({}, [write]);
       onInvalidWrite();
     case MemoryStorageInvalidWritePolicy.clearAll:
-      onInvalidWrite();
-      reset();
+      _clearAfterInvalidWrite(this);
     case MemoryStorageInvalidWritePolicy.ignore:
       onInvalidWrite();
   }

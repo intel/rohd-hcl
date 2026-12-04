@@ -62,7 +62,7 @@
 <li><span class="parameter" id="param-lookupPorts"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/AssociativeLookupPortInterface-class.html">AssociativeLookupPortInterface</a></span>&gt;</span>?</span> <span class="parameter-name">lookupPorts</span>, </span></li>
 <li><span class="parameter" id="param-enableValidTracking"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">enableValidTracking</span> = <span class="default-value">false</span>, </span></li>
 <li><span class="parameter" id="param-sideReadRequests"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/AssociativeIndexedSideReadRequest-class.html">AssociativeIndexedSideReadRequest</a></span>&gt;</span></span> <span class="parameter-name">sideReadRequests</span> = <span class="default-value">const []</span>, </span></li>
-<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;parallel_associative_memory_model&#39;</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;behavioral_parallel_associative_memory&#39;</span>, </span></li>
 <li><span class="parameter" id="param-updates"><span>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use updatePorts instead.&#39;)</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/AssociativeUpdatePortInterface-class.html">AssociativeUpdatePortInterface</a></span>&gt;</span>?</span> <span class="parameter-name">updates</span>, </span></li>
 <li><span class="parameter" id="param-lookups"><span>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use lookupPorts instead.&#39;)</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/AssociativeLookupPortInterface-class.html">AssociativeLookupPortInterface</a></span>&gt;</span>?</span> <span class="parameter-name">lookups</span>, </span></li>
 </ol>})
@@ -87,7 +87,7 @@ and <code>lookupPorts</code>.</p>
   super.lookupPorts,
   this.enableValidTracking = false,
   List&lt;AssociativeIndexedSideReadRequest&gt; sideReadRequests = const [],
-  super.name = &#39;parallel_associative_memory_model&#39;,
+  super.name = &#39;behavioral_parallel_associative_memory&#39;,
   @Deprecated(&#39;Use updatePorts instead.&#39;) super.updates,
   @Deprecated(&#39;Use lookupPorts instead.&#39;) super.lookups,
 })  : _sideReads = List.unmodifiable(sideReadRequests),

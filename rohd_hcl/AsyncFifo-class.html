@@ -63,7 +63,7 @@ between different clock frequencies or phases.</p>
 <ul>
 <li>Independent write and read clock domains</li>
 <li>Gray-coded pointers for safe clock domain crossing</li>
-<li>Proper synchronization to prevent metastability</li>
+<li>Multi-stage synchronization to reduce metastability risk</li>
 <li>Full/empty flag generation</li>
 <li>Data integrity across clock domains</li>
 </ul>
@@ -76,9 +76,10 @@ between different clock frequencies or phases.</p>
 </ul>
 <p><strong>Important Notes:</strong></p>
 <ul>
-<li>The <code>depth</code> must be a power of 2 for proper Gray code wrapping</li>
-<li>Full/empty flags have synchronization latency (typically 2 cycles)</li>
-<li>FIFO appears empty for a few cycles after reset due to sync latency</li>
+<li>Use a power-of-two <code>depth</code> of at least two for Gray code wrapping.</li>
+<li>Remote pointer changes become visible after synchronization in the
+receiving domain.</li>
+<li>Reset both domains on their own clocks before resuming transfers.</li>
 </ul>
 <p>Example:</p>
 <pre class="language-dart"><code class="language-dart">final asyncFifo = AsyncFifo(

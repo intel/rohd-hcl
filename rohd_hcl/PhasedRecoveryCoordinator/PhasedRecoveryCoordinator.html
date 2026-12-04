@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the PhasedRecoveryCoordinator.new constructor from Class PhasedRecoveryCoordinator from the rohd_hcl library, for the Dart programming language.">
+  <title>PhasedRecoveryCoordinator.new constructor - PhasedRecoveryCoordinator - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/PhasedRecoveryCoordinator-class.html">PhasedRecoveryCoordinator</a></li>
+    <li class="self-crumb">PhasedRecoveryCoordinator.new constructor</li>
+  </ol>
+  <div class="self-name">PhasedRecoveryCoordinator.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;PhasedRecoveryCoordinator-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">PhasedRecoveryCoordinator</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">PhasedRecoveryCoordinator</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-start"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">start</span>, </span></li>
+<li><span class="parameter" id="param-quiescedMask"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">quiescedMask</span>, </span></li>
+<li><span class="parameter" id="param-canceledMask"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">canceledMask</span>, </span></li>
+<li><span class="parameter" id="param-restoredMask"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">restoredMask</span>, </span></li>
+<li><span class="parameter" id="param-participantCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">participantCount</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;phased_recovery_coordinator&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a participant-acknowledged recovery coordinator.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">PhasedRecoveryCoordinator({
+  required Logic clk,
+  required Logic reset,
+  required ReadyValidInterface&lt;Logic&gt; start,
+  required Logic quiescedMask,
+  required Logic canceledMask,
+  required Logic restoredMask,
+  required this.participantCount,
+  super.name = &#39;phased_recovery_coordinator&#39;,
+}) : super(
+        definitionName: _phasedRecoveryDefinitionName(participantCount),
+      ) {
+  if (participantCount &lt; 1 ||
+      quiescedMask.width != participantCount ||
+      canceledMask.width != participantCount ||
+      restoredMask.width != participantCount) {
+    throw ArgumentError(
+        &#39;Participant acknowledgments must match a positive participant &#39;
+        &#39;count.&#39;);
+  }
+  start.requireProviderComposableWith(ReadyValidContract.readyAndValid,
+      consumerName: name);
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  this.start = addPairInterface(start, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;start_$original&#39;);
+  this.quiescedMask =
+      addInput(&#39;quiescedMask&#39;, quiescedMask, width: participantCount);
+  this.canceledMask =
+      addInput(&#39;canceledMask&#39;, canceledMask, width: participantCount);
+  this.restoredMask =
+      addInput(&#39;restoredMask&#39;, restoredMask, width: participantCount);
+
+  addOutput(&#39;phase&#39;, width: max(1, RecoveryPhase.values.length.log2Ceil));
+  addOutput(&#39;busy&#39;);
+  addOutput(&#39;quiesce&#39;);
+  addOutput(&#39;cancel&#39;);
+  addOutput(&#39;restore&#39;);
+  addOutput(&#39;resume&#39;);
+  addOutput(&#39;done&#39;);
+
+  final phaseState = Logic(
+      name: &#39;${name}_state&#39;,
+      width: max(1, RecoveryPhase.values.length.log2Ceil));
+  final idle = Const(RecoveryPhase.idle.index, width: phaseState.width);
+  final quiescing =
+      Const(RecoveryPhase.quiescing.index, width: phaseState.width);
+  final canceling =
+      Const(RecoveryPhase.canceling.index, width: phaseState.width);
+  final restoring =
+      Const(RecoveryPhase.restoring.index, width: phaseState.width);
+  final resuming =
+      Const(RecoveryPhase.resuming.index, width: phaseState.width);
+  final allParticipants = Const(
+      LogicValue.filled(participantCount, LogicValue.one),
+      width: participantCount);
+  final allQuiesced = this.quiescedMask.eq(allParticipants);
+  final allCanceled = this.canceledMask.eq(allParticipants);
+  final allRestored = this.restoredMask.eq(allParticipants);
+
+  this.start.ready &lt;= phaseState.eq(idle);
+  phase &lt;= phaseState;
+  busy &lt;= ~phaseState.eq(idle);
+  quiesce &lt;= phaseState.eq(quiescing);
+  cancel &lt;= phaseState.eq(canceling);
+  restore &lt;= phaseState.eq(restoring);
+  resume &lt;= phaseState.eq(resuming);
+  done &lt;= phaseState.eq(resuming);
+
+  var nextState = phaseState;
+  nextState =
+      mux(phaseState.eq(idle) &amp; this.start.accepted, quiescing, nextState);
+  nextState =
+      mux(phaseState.eq(quiescing) &amp; allQuiesced, canceling, nextState);
+  nextState =
+      mux(phaseState.eq(canceling) &amp; allCanceled, restoring, nextState);
+  nextState =
+      mux(phaseState.eq(restoring) &amp; allRestored, resuming, nextState);
+  nextState = mux(phaseState.eq(resuming), idle, nextState);
+
+  Sequential(localClk, reset: localReset, resetValues: {
+    phaseState: 0
+  }, [
+    phaseState &lt; nextState,
+  ]);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/PhasedRecoveryCoordinator-class.html">PhasedRecoveryCoordinator</a></li>
+    <li class="self-crumb">PhasedRecoveryCoordinator.new constructor</li>
+</ol>
+
+    <h5>PhasedRecoveryCoordinator class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+
