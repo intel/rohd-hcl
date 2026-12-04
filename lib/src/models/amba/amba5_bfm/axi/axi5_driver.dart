@@ -8,7 +8,6 @@
 // Author: Josh Kimmel <joshua1.kimmel@intel.com>
 
 // Driver methods schedule protocol actions rather than assign plain properties.
-// ignore_for_file: use_setters_to_change_properties
 
 import 'dart:async';
 
@@ -40,7 +39,14 @@ class Axi5ReadyDriver extends Component {
   }) : super(
           name,
           parent,
-        );
+        ) {
+    if (trans.useCrediting ||
+        !readyFrequency.isFinite ||
+        readyFrequency < 0 ||
+        readyFrequency > 1) {
+      throw ArgumentError('Invalid AXI ready receiver configuration.');
+    }
+  }
 
   /// mechanism to turn off the ready.
   void disable() => _disabled = true;
@@ -75,27 +81,16 @@ class Axi5ReadyDriver extends Component {
 /// A driver for the [Axi5ArChannelInterface] interface.
 ///
 /// Driving from the perspective of the Main agent.
-class Axi5ArChannelDriver extends PendingClockedDriver<Axi5ArChannelPacket> {
+class Axi5ArChannelDriver extends Axi5ChannelDriver<Axi5ArChannelPacket> {
   /// AXI5 System Interface.
+  @override
   final Axi5SystemInterface sys;
 
   /// AXI5 AR Interface.
   final Axi5ArChannelInterface ar;
 
-  /// Capture link utilization/bandwidth over time
-  ///
-  /// Based on the % of cycles in which we want to send a transaction
-  /// and actually can (i.e., credits available).
-  num get linkUtilization => _linkValidAndReadyCount / _linkValidCount;
-  int _linkValidCount = 0;
-  int _linkValidAndReadyCount = 0;
-
-  /// Should we capture link utilization.
-  ///
-  /// This is helpful to exclude certain time windows from the aggregate
-  /// calculation.
-  void toggleLinkUtilization({bool on = true}) => _linkUtilizationEnabled = on;
-  bool _linkUtilizationEnabled = true;
+  @override
+  Axi5TransportInterface get channel => ar;
 
   /// Creates a new [Axi5ArChannelDriver].
   Axi5ArChannelDriver({
@@ -113,9 +108,7 @@ class Axi5ArChannelDriver extends PendingClockedDriver<Axi5ArChannelPacket> {
         );
 
   @override
-  Future<void> run(Phase phase) async {
-    unawaited(super.run(phase));
-
+  void initializePayload() {
     Simulator.injectAction(() {
       ar.valid.put(0);
       ar.addr.put(0);
@@ -160,29 +153,10 @@ class Axi5ArChannelDriver extends PendingClockedDriver<Axi5ArChannelPacket> {
       ar.snoop?.put(0);
       ar.user?.put(0);
     });
-
-    // wait for reset to complete before driving anything
-    await sys.resetN.nextPosedge;
-
-    while (!Simulator.simulationHasEnded) {
-      if (pendingSeqItems.isNotEmpty) {
-        await _drivePacket(pendingSeqItems.removeFirst());
-      } else {
-        await sys.clk.nextPosedge;
-      }
-    }
   }
 
-  /// Drives a packet onto the interface.
-  Future<void> _drivePacket(Axi5ArChannelPacket packet) async {
-    logger.info('Driving AR packet.');
-    await _driveRequestPacket(packet);
-  }
-
-  Future<void> _driveRequestPacket(Axi5ArChannelPacket packet) async {
-    if (_linkUtilizationEnabled) {
-      _linkValidCount++;
-    }
+  @override
+  void drivePayload(Axi5ArChannelPacket packet, int beat) {
     Simulator.injectAction(() {
       ar.valid.put(1);
       ar.addr.put(packet.request.addr);
@@ -227,54 +201,22 @@ class Axi5ArChannelDriver extends PendingClockedDriver<Axi5ArChannelPacket> {
       ar.snoop?.put(packet.opcode?.snoop ?? 0);
       ar.user?.put(packet.user?.user ?? 0);
     });
-
-    // TODO(kimmeljo): handle credited!
-
-    // need to hold the request until receiver is ready
-    await sys.clk.nextPosedge;
-    while (!ar.ready!.previousValue!.toBool()) {
-      if (_linkUtilizationEnabled) {
-        _linkValidCount++;
-      }
-      await sys.clk.nextPosedge;
-    }
-    if (_linkUtilizationEnabled) {
-      _linkValidAndReadyCount++;
-    }
-
-    // now we can release the request
-    // in the future, we may want to wait for the response to complete
-    Simulator.injectAction(() {
-      ar.valid.put(0);
-      packet.complete();
-    });
   }
 }
 
 /// A driver for the [Axi5AwChannelInterface] interface.
 ///
 /// Driving from the perspective of the Main agent.
-class Axi5AwChannelDriver extends PendingClockedDriver<Axi5AwChannelPacket> {
+class Axi5AwChannelDriver extends Axi5ChannelDriver<Axi5AwChannelPacket> {
   /// AXI5 System Interface.
+  @override
   final Axi5SystemInterface sys;
 
   /// AXI5 AW Interface.
   final Axi5AwChannelInterface aw;
 
-  /// Capture link utilization/bandwidth over time
-  ///
-  /// Based on the % of cycles in which we want to send a transaction
-  /// and actually can (i.e., credits available).
-  num get linkUtilization => _linkValidAndReadyCount / _linkValidCount;
-  int _linkValidCount = 0;
-  int _linkValidAndReadyCount = 0;
-
-  /// Should we capture link utilization.
-  ///
-  /// This is helpful to exclude certain time windows from the aggregate
-  /// calculation.
-  void toggleLinkUtilization({bool on = true}) => _linkUtilizationEnabled = on;
-  bool _linkUtilizationEnabled = true;
+  @override
+  Axi5TransportInterface get channel => aw;
 
   /// Creates a new [Axi5AwChannelDriver].
   Axi5AwChannelDriver({
@@ -292,9 +234,7 @@ class Axi5AwChannelDriver extends PendingClockedDriver<Axi5AwChannelPacket> {
         );
 
   @override
-  Future<void> run(Phase phase) async {
-    unawaited(super.run(phase));
-
+  void initializePayload() {
     Simulator.injectAction(() {
       aw.valid.put(0);
       aw.addr.put(0);
@@ -341,29 +281,10 @@ class Axi5AwChannelDriver extends PendingClockedDriver<Axi5AwChannelPacket> {
       aw.stashLPidEn?.put(0);
       aw.cmo?.put(0);
     });
-
-    // wait for reset to complete before driving anything
-    await sys.resetN.nextPosedge;
-
-    while (!Simulator.simulationHasEnded) {
-      if (pendingSeqItems.isNotEmpty) {
-        await _drivePacket(pendingSeqItems.removeFirst());
-      } else {
-        await sys.clk.nextPosedge;
-      }
-    }
   }
 
-  /// Drives a packet onto the interface.
-  Future<void> _drivePacket(Axi5AwChannelPacket packet) async {
-    logger.info('Driving AW packet.');
-    await _driveRequestPacket(packet);
-  }
-
-  Future<void> _driveRequestPacket(Axi5AwChannelPacket packet) async {
-    if (_linkUtilizationEnabled) {
-      _linkValidCount++;
-    }
+  @override
+  void drivePayload(Axi5AwChannelPacket packet, int beat) {
     Simulator.injectAction(() {
       aw.valid.put(1);
       aw.addr.put(packet.request.addr);
@@ -410,54 +331,22 @@ class Axi5AwChannelDriver extends PendingClockedDriver<Axi5AwChannelPacket> {
       aw.stashLPidEn?.put(packet.stash?.stashLPidEn ?? 0);
       aw.cmo?.put(packet.stash?.cmo ?? 0);
     });
-
-    // TODO(kimmeljo): handle credited!
-
-    // need to hold the request until receiver is ready
-    await sys.clk.nextPosedge;
-    while (!aw.ready!.previousValue!.toBool()) {
-      if (_linkUtilizationEnabled) {
-        _linkValidCount++;
-      }
-      await sys.clk.nextPosedge;
-    }
-    if (_linkUtilizationEnabled) {
-      _linkValidAndReadyCount++;
-    }
-
-    // now we can release the request
-    // in the future, we may want to wait for the response to complete
-    Simulator.injectAction(() {
-      aw.valid.put(0);
-      packet.complete();
-    });
   }
 }
 
 /// A driver for the [Axi5RChannelInterface] interface.
 ///
 /// Driving from the perspective of the Main agent.
-class Axi5RChannelDriver extends PendingClockedDriver<Axi5RChannelPacket> {
+class Axi5RChannelDriver extends Axi5ChannelDriver<Axi5RChannelPacket> {
   /// AXI5 System Interface.
+  @override
   final Axi5SystemInterface sys;
 
   /// AXI5 R Interface.
   final Axi5RChannelInterface r;
 
-  /// Capture link utilization/bandwidth over time
-  ///
-  /// Based on the % of cycles in which we want to send a transaction
-  /// and actually can (i.e., credits available).
-  num get linkUtilization => _linkValidAndReadyCount / _linkValidCount;
-  int _linkValidCount = 0;
-  int _linkValidAndReadyCount = 0;
-
-  /// Should we capture link utilization.
-  ///
-  /// This is helpful to exclude certain time windows from the aggregate
-  /// calculation.
-  void toggleLinkUtilization({bool on = true}) => _linkUtilizationEnabled = on;
-  bool _linkUtilizationEnabled = true;
+  @override
+  Axi5TransportInterface get channel => r;
 
   /// Creates a new [Axi5RChannelDriver].
   Axi5RChannelDriver({
@@ -475,9 +364,7 @@ class Axi5RChannelDriver extends PendingClockedDriver<Axi5RChannelPacket> {
         );
 
   @override
-  Future<void> run(Phase phase) async {
-    unawaited(super.run(phase));
-
+  void initializePayload() {
     Simulator.injectAction(() {
       r.valid.put(0);
       r.data.put(0);
@@ -500,73 +387,32 @@ class Axi5RChannelDriver extends PendingClockedDriver<Axi5RChannelPacket> {
       r.chunkStrb?.put(0);
       r.user?.put(0);
     });
-
-    // wait for reset to complete before driving anything
-    await sys.resetN.nextPosedge;
-
-    while (!Simulator.simulationHasEnded) {
-      if (pendingSeqItems.isNotEmpty) {
-        await _drivePacket(pendingSeqItems.removeFirst());
-      } else {
-        await sys.clk.nextPosedge;
-      }
-    }
   }
 
-  /// Drives a packet onto the interface.
-  Future<void> _drivePacket(Axi5RChannelPacket packet) async {
-    logger.info('Driving R packet.');
-    await _driveRequestPacket(packet);
-  }
-
-  // TODO(kimmeljo): handle credited!
-
-  Future<void> _driveRequestPacket(Axi5RChannelPacket packet) async {
-    for (var i = 0; i < packet.data.length; i++) {
-      if (_linkUtilizationEnabled) {
-        _linkValidCount++;
-      }
-      Simulator.injectAction(() {
-        r.valid.put(1);
-        r.data.put(packet.data[i].data);
-        r.last?.put(packet.data[i].last ?? 1);
-        r.poison?.put(packet.data[i].poison ?? 0);
-        r.id?.put(packet.id?.id ?? 0);
-        r.idUnq?.put(packet.id?.idUnq ?? 0);
-        r.tag?.put(packet.tag?.tag ?? 0);
-        r.tagUpdate?.put(packet.tag?.tagUpdate ?? 0);
-        r.tagMatch?.put(packet.tag?.tagMatch ?? 0);
-        r.comp?.put(packet.tag?.comp ?? 0);
-        r.persist?.put(packet.tag?.persist ?? 0);
-        r.trace?.put(packet.debug?.trace ?? 0);
-        r.loop?.put(packet.debug?.loop ?? 0);
-        r.resp?.put(packet.response?.resp ?? 0);
-        r.busy?.put(packet.response?.busy ?? 0);
-        r.chunkEn?.put(packet.chunk?.chunkEn ?? 0);
-        r.chunkV?.put(packet.chunk?.chunkV ?? 0);
-        r.chunkNum?.put(packet.chunk?.chunkNum ?? 0);
-        r.chunkStrb?.put(packet.chunk?.chunkStrb ?? 0);
-        r.user?.put(packet.user?.user ?? 0);
-      });
-
-      // need to hold the request until receiver is ready
-      await sys.clk.nextPosedge;
-      while (!r.ready!.previousValue!.toBool()) {
-        if (_linkUtilizationEnabled) {
-          _linkValidCount++;
-        }
-        await sys.clk.nextPosedge;
-      }
-      if (_linkUtilizationEnabled) {
-        _linkValidAndReadyCount++;
-      }
-    }
-
-    // now we can release the request
-    // in the future, we may want to wait for the response to complete
+  @override
+  void drivePayload(Axi5RChannelPacket packet, int i) {
+    final response = packet.responseForBeat(i);
     Simulator.injectAction(() {
-      r.valid.put(0);
-      packet.complete();
+      r.valid.put(1);
+      r.data.put(packet.data[i].data);
+      r.last?.put(packet.data[i].last ?? (i == packet.data.length - 1));
+      r.poison?.put(packet.data[i].poison ?? 0);
+      r.id?.put(packet.id?.id ?? 0);
+      r.idUnq?.put(packet.id?.idUnq ?? 0);
+      r.tag?.put(packet.tag?.tag ?? 0);
+      r.tagUpdate?.put(packet.tag?.tagUpdate ?? 0);
+      r.tagMatch?.put(packet.tag?.tagMatch ?? 0);
+      r.comp?.put(packet.tag?.comp ?? 0);
+      r.persist?.put(packet.tag?.persist ?? 0);
+      r.trace?.put(packet.debug?.trace ?? 0);
+      r.loop?.put(packet.debug?.loop ?? 0);
+      r.resp?.put(response?.resp ?? 0);
+      r.busy?.put(response?.busyLevel ?? 0);
+      r.chunkEn?.put(packet.chunk?.chunkEn ?? 0);
+      r.chunkV?.put(packet.chunk?.chunkV ?? 0);
+      r.chunkNum?.put(packet.chunk?.chunkNum ?? 0);
+      r.chunkStrb?.put(packet.chunk?.chunkStrb ?? 0);
+      r.user?.put(packet.user?.user ?? 0);
     });
   }
 }
@@ -574,27 +420,16 @@ class Axi5RChannelDriver extends PendingClockedDriver<Axi5RChannelPacket> {
 /// A driver for the [Axi5WChannelInterface] interface.
 ///
 /// Driving from the perspective of the Main agent.
-class Axi5WChannelDriver extends PendingClockedDriver<Axi5WChannelPacket> {
+class Axi5WChannelDriver extends Axi5ChannelDriver<Axi5WChannelPacket> {
   /// AXI5 System Interface.
+  @override
   final Axi5SystemInterface sys;
 
   /// AXI5 W Interface.
   final Axi5WChannelInterface w;
 
-  /// Capture link utilization/bandwidth over time
-  ///
-  /// Based on the % of cycles in which we want to send a transaction
-  /// and actually can (i.e., credits available).
-  num get linkUtilization => _linkValidAndReadyCount / _linkValidCount;
-  int _linkValidCount = 0;
-  int _linkValidAndReadyCount = 0;
-
-  /// Should we capture link utilization.
-  ///
-  /// This is helpful to exclude certain time windows from the aggregate
-  /// calculation.
-  void toggleLinkUtilization({bool on = true}) => _linkUtilizationEnabled = on;
-  bool _linkUtilizationEnabled = true;
+  @override
+  Axi5TransportInterface get channel => w;
 
   /// Creates a new [Axi5WChannelDriver].
   Axi5WChannelDriver({
@@ -612,9 +447,7 @@ class Axi5WChannelDriver extends PendingClockedDriver<Axi5WChannelPacket> {
         );
 
   @override
-  Future<void> run(Phase phase) async {
-    unawaited(super.run(phase));
-
+  void initializePayload() {
     Simulator.injectAction(() {
       w.valid.put(0);
       w.data.put(0);
@@ -628,65 +461,23 @@ class Axi5WChannelDriver extends PendingClockedDriver<Axi5WChannelPacket> {
       w.loop?.put(0);
       w.user?.put(0);
     });
-
-    // wait for reset to complete before driving anything
-    await sys.resetN.nextPosedge;
-
-    while (!Simulator.simulationHasEnded) {
-      if (pendingSeqItems.isNotEmpty) {
-        await _drivePacket(pendingSeqItems.removeFirst());
-      } else {
-        await sys.clk.nextPosedge;
-      }
-    }
   }
 
-  /// Drives a packet onto the interface.
-  Future<void> _drivePacket(Axi5WChannelPacket packet) async {
-    logger.info('Driving W packet.');
-    await _driveRequestPacket(packet);
-  }
-
-  // TODO(kimmeljo): handle credited!
-
-  Future<void> _driveRequestPacket(Axi5WChannelPacket packet) async {
-    for (var i = 0; i < packet.data.length; i++) {
-      if (_linkUtilizationEnabled) {
-        _linkValidCount++;
-      }
-      Simulator.injectAction(() {
-        w.valid.put(1);
-        w.data.put(packet.data[i].data);
-        w.last?.put(packet.data[i].last ?? 1);
-        w.strb?.put(packet.data[i].strb ??
-            LogicValue.filled(w.strbWidth, LogicValue.one));
-        w.poison?.put(packet.data[i].poison ?? 0);
-        w.tag?.put(packet.tag?.tag ?? 0);
-        w.tagUpdate?.put(packet.tag?.tagUpdate ?? 0);
-        w.tagMatch?.put(packet.tag?.tagMatch ?? 0);
-        w.trace?.put(packet.debug?.trace ?? 0);
-        w.loop?.put(packet.debug?.loop ?? 0);
-        w.user?.put(packet.user?.user ?? 0);
-      });
-
-      // need to hold the request until receiver is ready
-      await sys.clk.nextPosedge;
-      while (!w.ready!.previousValue!.toBool()) {
-        if (_linkUtilizationEnabled) {
-          _linkValidCount++;
-        }
-        await sys.clk.nextPosedge;
-      }
-      if (_linkUtilizationEnabled) {
-        _linkValidAndReadyCount++;
-      }
-    }
-
-    // now we can release the request
-    // in the future, we may want to wait for the response to complete
+  @override
+  void drivePayload(Axi5WChannelPacket packet, int i) {
     Simulator.injectAction(() {
-      w.valid.put(0);
-      packet.complete();
+      w.valid.put(1);
+      w.data.put(packet.data[i].data);
+      w.last?.put(packet.data[i].last ?? (i == packet.data.length - 1));
+      w.strb?.put(packet.data[i].strb ??
+          LogicValue.filled(w.strbWidth, LogicValue.one));
+      w.poison?.put(packet.data[i].poison ?? 0);
+      w.tag?.put(packet.tag?.tag ?? 0);
+      w.tagUpdate?.put(packet.tag?.tagUpdate ?? 0);
+      w.tagMatch?.put(packet.tag?.tagMatch ?? 0);
+      w.trace?.put(packet.debug?.trace ?? 0);
+      w.loop?.put(packet.debug?.loop ?? 0);
+      w.user?.put(packet.user?.user ?? 0);
     });
   }
 }
@@ -694,27 +485,16 @@ class Axi5WChannelDriver extends PendingClockedDriver<Axi5WChannelPacket> {
 /// A driver for the [Axi5BChannelInterface] interface.
 ///
 /// Driving from the perspective of the Main agent.
-class Axi5BChannelDriver extends PendingClockedDriver<Axi5BChannelPacket> {
+class Axi5BChannelDriver extends Axi5ChannelDriver<Axi5BChannelPacket> {
   /// AXI5 System Interface.
+  @override
   final Axi5SystemInterface sys;
 
   /// AXI5 B Interface.
   final Axi5BChannelInterface b;
 
-  /// Capture link utilization/bandwidth over time
-  ///
-  /// Based on the % of cycles in which we want to send a transaction
-  /// and actually can (i.e., credits available).
-  num get linkUtilization => _linkValidAndReadyCount / _linkValidCount;
-  int _linkValidCount = 0;
-  int _linkValidAndReadyCount = 0;
-
-  /// Should we capture link utilization.
-  ///
-  /// This is helpful to exclude certain time windows from the aggregate
-  /// calculation.
-  void toggleLinkUtilization({bool on = true}) => _linkUtilizationEnabled = on;
-  bool _linkUtilizationEnabled = true;
+  @override
+  Axi5TransportInterface get channel => b;
 
   /// Creates a new [Axi5BChannelDriver].
   Axi5BChannelDriver({
@@ -732,9 +512,7 @@ class Axi5BChannelDriver extends PendingClockedDriver<Axi5BChannelPacket> {
         );
 
   @override
-  Future<void> run(Phase phase) async {
-    unawaited(super.run(phase));
-
+  void initializePayload() {
     Simulator.injectAction(() {
       b.valid.put(0);
       b.id?.put(0);
@@ -750,29 +528,10 @@ class Axi5BChannelDriver extends PendingClockedDriver<Axi5BChannelPacket> {
       b.busy?.put(0);
       b.user?.put(0);
     });
-
-    // wait for reset to complete before driving anything
-    await sys.resetN.nextPosedge;
-
-    while (!Simulator.simulationHasEnded) {
-      if (pendingSeqItems.isNotEmpty) {
-        await _drivePacket(pendingSeqItems.removeFirst());
-      } else {
-        await sys.clk.nextPosedge;
-      }
-    }
   }
 
-  /// Drives a packet onto the interface.
-  Future<void> _drivePacket(Axi5BChannelPacket packet) async {
-    logger.info('Driving B packet.');
-    await _driveResponsePacket(packet);
-  }
-
-  Future<void> _driveResponsePacket(Axi5BChannelPacket packet) async {
-    if (_linkUtilizationEnabled) {
-      _linkValidCount++;
-    }
+  @override
+  void drivePayload(Axi5BChannelPacket packet, int beat) {
     Simulator.injectAction(() {
       b.valid.put(1);
       b.id?.put(packet.id?.id ?? 0);
@@ -785,29 +544,8 @@ class Axi5BChannelDriver extends PendingClockedDriver<Axi5BChannelPacket> {
       b.trace?.put(packet.debug?.trace ?? 0);
       b.loop?.put(packet.debug?.loop ?? 0);
       b.resp?.put(packet.response.resp ?? 0);
-      b.busy?.put(packet.response.busy ?? 0);
+      b.busy?.put(packet.response.busyLevel ?? 0);
       b.user?.put(packet.user?.user ?? 0);
-    });
-
-    // TODO(kimmeljo): handle credited!
-
-    // need to hold the response until receiver is ready
-    await sys.clk.nextPosedge;
-    while (!b.ready!.previousValue!.toBool()) {
-      if (_linkUtilizationEnabled) {
-        _linkValidCount++;
-      }
-      await sys.clk.nextPosedge;
-    }
-    if (_linkUtilizationEnabled) {
-      _linkValidAndReadyCount++;
-    }
-
-    // now we can release the response
-    // in the future, we may want to wait for the transaction to complete
-    Simulator.injectAction(() {
-      b.valid.put(0);
-      packet.complete();
     });
   }
 }
@@ -834,8 +572,7 @@ class Axi5AcChannelDriver extends PendingClockedDriver<Axi5AcChannelPacket> {
   ///
   /// This is helpful to exclude certain time windows from the aggregate
   /// calculation.
-  void toggleLinkUtilization({bool on = true}) => _linkUtilizationEnabled = on;
-  bool _linkUtilizationEnabled = true;
+  bool linkUtilizationEnabled = true;
 
   /// Creates a new [Axi5AcChannelDriver].
   Axi5AcChannelDriver({
@@ -883,7 +620,7 @@ class Axi5AcChannelDriver extends PendingClockedDriver<Axi5AcChannelPacket> {
   }
 
   Future<void> _driveAcPacket(Axi5AcChannelPacket packet) async {
-    if (_linkUtilizationEnabled) {
+    if (linkUtilizationEnabled) {
       _linkValidCount++;
     }
     Simulator.injectAction(() {
@@ -897,12 +634,12 @@ class Axi5AcChannelDriver extends PendingClockedDriver<Axi5AcChannelPacket> {
     // need to hold the request until receiver is ready
     await sys.clk.nextPosedge;
     if (!ac.ready!.previousValue!.toBool()) {
-      if (_linkUtilizationEnabled) {
+      if (linkUtilizationEnabled) {
         _linkValidCount++;
       }
       await ac.ready!.nextPosedge;
     }
-    if (_linkUtilizationEnabled) {
+    if (linkUtilizationEnabled) {
       _linkValidAndReadyCount++;
     }
 
@@ -936,8 +673,7 @@ class Axi5CrChannelDriver extends PendingClockedDriver<Axi5CrChannelPacket> {
   ///
   /// This is helpful to exclude certain time windows from the aggregate
   /// calculation.
-  void toggleLinkUtilization({bool on = true}) => _linkUtilizationEnabled = on;
-  bool _linkUtilizationEnabled = true;
+  bool linkUtilizationEnabled = true;
 
   /// Creates a new [Axi5CrChannelDriver].
   Axi5CrChannelDriver({
@@ -983,7 +719,7 @@ class Axi5CrChannelDriver extends PendingClockedDriver<Axi5CrChannelPacket> {
   }
 
   Future<void> _driveCrPacket(Axi5CrChannelPacket packet) async {
-    if (_linkUtilizationEnabled) {
+    if (linkUtilizationEnabled) {
       _linkValidCount++;
     }
     Simulator.injectAction(() {
@@ -995,12 +731,12 @@ class Axi5CrChannelDriver extends PendingClockedDriver<Axi5CrChannelPacket> {
     // need to hold the request until receiver is ready
     await sys.clk.nextPosedge;
     while (!cr.ready!.previousValue!.toBool()) {
-      if (_linkUtilizationEnabled) {
+      if (linkUtilizationEnabled) {
         _linkValidCount++;
       }
       await sys.clk.nextPosedge;
     }
-    if (_linkUtilizationEnabled) {
+    if (linkUtilizationEnabled) {
       _linkValidAndReadyCount++;
     }
 

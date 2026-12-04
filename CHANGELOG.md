@@ -100,6 +100,16 @@
 - Wide cache scheduler SystemC models compile a loop over conflicting grants rather than generating a statement for each request pair, preserving priority and X/Z handling.
 - Replay the exhaustive explicit-J comparison and packed memory miters from Icarus stimulus tables, and reuse the low-overhead Verilator build path for unpacked lanes.
 
+### AXI5 and ready/valid verification
+
+- Implemented AXI5 credited AR/AW/W/R/B BFMs over shared `CreditFlowControl` views and VF accounting, with independent resource planes, shared-credit selection, per-beat packet metadata, reset reprovisioning, and credit-aware monitors and trackers.
+- Added an opt-in AXI5 transaction checker for ordinary ready-based and credited bursts, covering response dependencies before acceptance, burst geometry and byte strobes, response codes, `LAST`, resource-plane ordering, and `IDUNQ`.
+- AXI5 read BFMs preserve per-beat responses and reassemble interleaved bursts by read ID. R and B BFMs retain the full two-bit busy level while preserving the original Boolean API.
+- Added an opt-in AXI5 channel checker for reset and stalled offers, `PENDING` lead time, resource-plane selection, and credit timing, reusing ROHD-VF checkers. AXI5 channel drivers now hold `VALID` low through the reset-release edge.
+- Added `checkAxi5PinConfiguration` for opt-in static validation of ordinary AXI5 and AXI5-Lite pin widths, directions, transport options, and cross-channel properties without changing legacy interface defaults.
+- Credited AXI5 channels use one plane by default (`CRDT` without `RP`); R and B require one plane, and shared credits require multiple AR, AW, or W planes. Ready/valid remains the default transport, and existing packet constructors remain available.
+- Documented how ROHD-VF agents and checkers exercise HCL ready/valid contracts, with a worked [quiesce and recovery example](doc/components/ready_valid.md#example-drain-a-command-pipeline-before-reconfiguring).
+
 ### Compatibility
 
 - Standardized behavioral implementations as `<Component>Model`, `<Component>ModelVerilog`, or `<Component>ModelSystemC`; released names and import paths remain deprecated aliases and forwarding shims. CSR models expose `.model` with deprecated `.softwareModel` getters. See [model naming](doc/components/behavioral_models.md#model-naming) and `DEPRECATION_PLAN.md`.

@@ -1,4 +1,4 @@
-// Copyright (C) 2024-2025 Intel Corporation
+// Copyright (C) 2024-2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
 // axi5_monitor.dart
@@ -8,7 +8,7 @@
 // Author: Josh Kimmel <joshua1.kimmel@intel.com>
 
 import 'dart:async';
-import 'package:rohd/rohd.dart';
+
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_vf/rohd_vf.dart';
 
@@ -32,16 +32,10 @@ class Axi5ArChannelMonitor extends Monitor<Axi5ArChannelPacket> {
   Future<void> run(Phase phase) async {
     unawaited(super.run(phase));
 
-    await sys.resetN.nextPosedge;
-
-    // TODO(kimmeljo): handle credited!!
-
     sys.clk.posedge.listen((event) {
-      if (ar.valid.previousValue!.isValid &&
-          ar.ready!.previousValue!.isValid &&
-          ar.valid.previousValue!.toBool() &&
-          ar.ready!.previousValue!.toBool()) {
+      if (ar.sampledTransfer(sys)) {
         add(Axi5ArChannelPacket(
+          credit: ar.sampledCredit,
           request: Axi5RequestSignalsStruct(
             addr: ar.addr.previousValue!.toInt(),
             len: ar.len?.previousValue!.toInt(),
@@ -143,16 +137,10 @@ class Axi5AwChannelMonitor extends Monitor<Axi5AwChannelPacket> {
   Future<void> run(Phase phase) async {
     unawaited(super.run(phase));
 
-    await sys.resetN.nextPosedge;
-
-    // TODO(kimmeljo): handle credited!!
-
     sys.clk.posedge.listen((event) {
-      if (aw.valid.previousValue!.isValid &&
-          aw.ready!.previousValue!.isValid &&
-          aw.valid.previousValue!.toBool() &&
-          aw.ready!.previousValue!.toBool()) {
+      if (aw.sampledTransfer(sys)) {
         add(Axi5AwChannelPacket(
+          credit: aw.sampledCredit,
           request: Axi5RequestSignalsStruct(
             addr: aw.addr.previousValue!.toInt(),
             len: aw.len?.previousValue!.toInt(),
@@ -237,6 +225,9 @@ class Axi5AwChannelMonitor extends Monitor<Axi5AwChannelPacket> {
 }
 
 /// A monitor for [Axi5RChannelInterface]s.
+///
+/// Reassembles bursts independently by RID, so data from interleaved IDs
+/// remains in the corresponding packets.
 class Axi5RChannelMonitor extends Monitor<Axi5RChannelPacket> {
   /// AXI5 System Interface.
   final Axi5SystemInterface sys;
@@ -244,9 +235,7 @@ class Axi5RChannelMonitor extends Monitor<Axi5RChannelPacket> {
   /// AXI5 Read Data Interface.
   final Axi5RChannelInterface r;
 
-  // to cache beats of data
-  final List<LogicValue> _dataBuffer = [];
-  final List<LogicValue> _poisonBuffer = [];
+  final _dataBuffers = <int, List<Axi5DataSignalsStruct>>{};
 
   /// Creates a new [Axi5RChannelMonitor] on [r].
   Axi5RChannelMonitor(
@@ -260,46 +249,34 @@ class Axi5RChannelMonitor extends Monitor<Axi5RChannelPacket> {
   Future<void> run(Phase phase) async {
     unawaited(super.run(phase));
 
-    await sys.resetN.nextPosedge;
-
-    // on reset, clear all buffers
     sys.resetN.negedge.listen((event) {
-      _dataBuffer.clear();
-      _poisonBuffer.clear();
+      _dataBuffers.clear();
     });
 
-    // TODO(kimmeljo): handle credited!!
-
     sys.clk.posedge.listen((event) {
-      if (r.valid.previousValue!.isValid &&
-          r.ready!.previousValue!.isValid &&
-          r.valid.previousValue!.toBool() &&
-          r.ready!.previousValue!.toBool()) {
-        _dataBuffer.add(r.data.value);
-        if (r.poison != null) {
-          _poisonBuffer.add(r.poison!.value);
-        }
-
-        // capture if the last beat in the transfer
-        final lastChk1 = r.last == null;
-        final lastChk2 = !lastChk1 &&
-            (r.last!.previousValue!.isValid && r.last!.previousValue!.toBool());
-        if (lastChk1 || lastChk2) {
-          final dataPkts = <Axi5DataSignalsStruct>[];
-          for (var i = 0; i < _dataBuffer.length; i++) {
-            dataPkts.add(Axi5DataSignalsStruct(
-              data: _dataBuffer[i].toBigInt(),
-              last: i == _dataBuffer.length - 1,
-              poison:
-                  i < _poisonBuffer.length ? _poisonBuffer[i].toInt() : null,
-            ));
-          }
+      if (r.sampledTransfer(sys)) {
+        final id = r.id?.previousValue!.toInt();
+        final last = r.last?.previousValue!.toBool() ?? true;
+        final response = r.resp != null || r.busy != null
+            ? Axi5ResponseSignalsStruct(
+                resp: r.resp?.previousValue!.toInt(),
+                busyLevel: r.busy?.previousValue!.toInt())
+            : null;
+        final data = _dataBuffers.putIfAbsent(id ?? 0, () => [])
+          ..add(Axi5DataSignalsStruct(
+            data: r.data.previousValue!.toBigInt(),
+            last: last,
+            poison: r.poison?.previousValue!.toInt(),
+            credit: r.sampledCredit,
+            response: response,
+          ));
+        if (last) {
           add(Axi5RChannelPacket(
-            data: dataPkts,
-            id: r.id != null
+            data: data,
+            credit: r.sampledCredit,
+            id: id != null
                 ? Axi5IdSignalsStruct(
-                    id: r.id?.previousValue!.toInt(),
-                    idUnq: r.idUnq?.previousValue!.toBool())
+                    id: id, idUnq: r.idUnq?.previousValue!.toBool())
                 : null,
             tag: r.tag != null
                 ? Axi5MemRespDataTagSignalsStruct(
@@ -313,11 +290,7 @@ class Axi5RChannelMonitor extends Monitor<Axi5RChannelPacket> {
             debug: Axi5DebugSignalsStruct(
                 trace: r.trace?.previousValue!.toBool(),
                 loop: r.loop?.previousValue!.toInt()),
-            response: r.resp != null || r.busy != null
-                ? Axi5ResponseSignalsStruct(
-                    resp: r.resp?.previousValue!.toInt(),
-                    busy: r.busy?.previousValue!.toBool())
-                : null,
+            response: response,
             chunk: r.chunkEn != null
                 ? Axi5ChunkSignalsStruct(
                     chunkEn: r.chunkEn?.previousValue!.toBool(),
@@ -330,8 +303,7 @@ class Axi5RChannelMonitor extends Monitor<Axi5RChannelPacket> {
                 ? Axi5UserSignalsStruct(user: r.user?.previousValue!.toInt())
                 : null,
           ));
-          _dataBuffer.clear();
-          _poisonBuffer.clear();
+          _dataBuffers.remove(id ?? 0);
         }
       }
     });
@@ -346,10 +318,7 @@ class Axi5WChannelMonitor extends Monitor<Axi5WChannelPacket> {
   /// AXI5 Write Data Interface.
   final Axi5WChannelInterface w;
 
-  // to cache beats of data
-  final List<LogicValue> _dataBuffer = [];
-  final List<LogicValue> _strbBuffer = [];
-  final List<LogicValue> _poisonBuffer = [];
+  final Map<int, List<Axi5DataSignalsStruct>> _dataBuffers = {};
 
   /// Creates a new [Axi5WChannelMonitor] on [w].
   Axi5WChannelMonitor(
@@ -363,48 +332,29 @@ class Axi5WChannelMonitor extends Monitor<Axi5WChannelPacket> {
   Future<void> run(Phase phase) async {
     unawaited(super.run(phase));
 
-    // on reset, clear all buffers
     sys.resetN.negedge.listen((event) {
-      _dataBuffer.clear();
-      _strbBuffer.clear();
-      _poisonBuffer.clear();
+      _dataBuffers.clear();
     });
 
-    await sys.resetN.nextPosedge;
-
-    // TODO(kimmeljo): handle credited!!
-
     sys.clk.posedge.listen((event) {
-      if (w.valid.previousValue!.isValid &&
-          w.ready!.previousValue!.isValid &&
-          w.valid.previousValue!.toBool() &&
-          w.ready!.previousValue!.toBool()) {
-        _dataBuffer.add(w.data.value);
-        if (w.strb != null) {
-          _strbBuffer.add(w.strb!.value);
-        }
-        if (w.poison != null) {
-          _poisonBuffer.add(w.poison!.value);
-        }
-
-        // capture if the last beat in the transfer
-        final lastChk1 = w.last == null;
-        final lastChk2 = !lastChk1 &&
-            (w.last!.previousValue!.isValid && w.last!.previousValue!.toBool());
-        if (lastChk1 || lastChk2) {
-          final dataPkts = <Axi5DataSignalsStruct>[];
-          for (var i = 0; i < _dataBuffer.length; i++) {
-            dataPkts.add(Axi5DataSignalsStruct(
-              data: _dataBuffer[i].toBigInt(),
-              last: i == _dataBuffer.length - 1,
-              strb: i < _strbBuffer.length ? _strbBuffer[i].toInt() : null,
-              poison:
-                  i < _poisonBuffer.length ? _poisonBuffer[i].toInt() : null,
-            ));
-          }
-
+      if (w.sampledTransfer(sys)) {
+        final credit = w.sampledCredit;
+        final plane = credit?.resourcePlane ?? 0;
+        final last = w.last?.previousValue!.toBool() ?? true;
+        final data = _dataBuffers.putIfAbsent(plane, () => [])
+          ..add(Axi5DataSignalsStruct(
+            data: w.data.previousValue!.toBigInt(),
+            last: last,
+            strb: w.strb?.previousValue!.toInt(),
+            poison: w.poison?.previousValue!.toInt(),
+            credit: credit,
+          ));
+        if (last) {
           add(Axi5WChannelPacket(
-            data: dataPkts,
+            data: data,
+            credit: credit == null
+                ? null
+                : Axi5CreditSelection(resourcePlane: plane),
             tag: w.tag != null
                 ? Axi5MemRespDataTagSignalsStruct(
                     tag: w.tag?.previousValue!.toInt(),
@@ -421,9 +371,7 @@ class Axi5WChannelMonitor extends Monitor<Axi5WChannelPacket> {
                 ? Axi5UserSignalsStruct(user: w.user?.previousValue!.toInt())
                 : null,
           ));
-          _dataBuffer.clear();
-          _strbBuffer.clear();
-          _poisonBuffer.clear();
+          _dataBuffers.remove(plane);
         }
       }
     });
@@ -450,16 +398,10 @@ class Axi5BChannelMonitor extends Monitor<Axi5BChannelPacket> {
   Future<void> run(Phase phase) async {
     unawaited(super.run(phase));
 
-    await sys.resetN.nextPosedge;
-
-    // TODO(kimmeljo): handle credited!!
-
     sys.clk.posedge.listen((event) {
-      if (b.valid.previousValue!.isValid &&
-          b.ready!.previousValue!.isValid &&
-          b.valid.previousValue!.toBool() &&
-          b.ready!.previousValue!.toBool()) {
+      if (b.sampledTransfer(sys)) {
         add(Axi5BChannelPacket(
+          credit: b.sampledCredit,
           id: b.id != null
               ? Axi5IdSignalsStruct(
                   id: b.id?.previousValue!.toInt(),
@@ -479,7 +421,7 @@ class Axi5BChannelMonitor extends Monitor<Axi5BChannelPacket> {
               loop: b.loop?.previousValue!.toInt()),
           response: Axi5ResponseSignalsStruct(
               resp: b.resp?.previousValue!.toInt(),
-              busy: b.busy?.previousValue!.toBool()),
+              busyLevel: b.busy?.previousValue!.toInt()),
           user: b.user != null
               ? Axi5UserSignalsStruct(user: b.user?.previousValue!.toInt())
               : null,

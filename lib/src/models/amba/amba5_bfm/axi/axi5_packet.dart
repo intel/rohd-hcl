@@ -1,4 +1,4 @@
-// Copyright (C) 2024-2025 Intel Corporation
+// Copyright (C) 2024-2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
 // axi5_packet.dart
@@ -13,8 +13,54 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_vf/rohd_vf.dart';
 
+/// A packet on an AXI5 request, data, or response channel.
+abstract class Axi5ChannelPacket extends SequenceItem implements Trackable {
+  /// Optional tracker column containing per-beat plane and credit source.
+  static const creditField = 'credit';
+
+  /// Default credit selection; omitted metadata selects plane zero
+  /// automatically, preferring dedicated credits.
+  final Axi5CreditSelection? credit;
+
+  /// Creates channel metadata without changing the default ready transport.
+  Axi5ChannelPacket({this.credit});
+
+  /// Number of independently transferred beats.
+  int get beatCount => 1;
+
+  /// Credit selection for a beat.
+  Axi5CreditSelection creditForBeat(int beat) =>
+      credit ?? const Axi5CreditSelection();
+
+  /// Completes after all beats transfer; fails if reset interrupts a burst.
+  Future<void> get completed => _completer.future;
+  final Completer<void> _completer = Completer<void>();
+
+  /// Marks successful transmission of the complete packet.
+  void complete() => _completer.complete();
+
+  /// Reports an aborted transmission.
+  void fail(Object error) => _completer.completeError(error);
+
+  @override
+  String? trackerString(TrackerField field) {
+    if (field.title == creditField) {
+      return List.generate(beatCount, (beat) {
+        final selection = creditForBeat(beat);
+        final source = switch (selection.sharedCredit) {
+          true => 'shared',
+          false => 'dedicated',
+          null => 'auto',
+        };
+        return '${selection.resourcePlane}:$source';
+      }).join(',');
+    }
+    return '';
+  }
+}
+
 /// A request packet on an AXI5 AW channel interface.
-class Axi5AwChannelPacket extends SequenceItem implements Trackable {
+class Axi5AwChannelPacket extends Axi5ChannelPacket {
   /// User signals
   final Axi5UserSignalsStruct? user;
 
@@ -65,19 +111,12 @@ class Axi5AwChannelPacket extends SequenceItem implements Trackable {
     this.atomic,
     this.tag,
     this.opcode,
+    super.credit,
   });
-
-  /// A [Future] that completes once the the read has been completed.
-  Future<void> get completed => _completer.future;
-  final Completer<void> _completer = Completer<void>();
-
-  /// Called by a completer when a transfer is completed.
-  void complete() {
-    _completer.complete();
-  }
 
   /// Creates a copy of this packet.
   Axi5AwChannelPacket clone() => Axi5AwChannelPacket(
+        credit: credit,
         request: request.clone(),
         prot: prot.clone(),
         memAttr: memAttr.clone(),
@@ -176,13 +215,13 @@ class Axi5AwChannelPacket extends SequenceItem implements Trackable {
       case Axi5AwChannelTracker.actField:
         return qual?.act?.toRadixString(16) ?? '';
       default:
-        return '';
+        return super.trackerString(field);
     }
   }
 }
 
 /// A request packet on an AXI5 AR channel interface.
-class Axi5ArChannelPacket extends SequenceItem implements Trackable {
+class Axi5ArChannelPacket extends Axi5ChannelPacket {
   /// User signals
   final Axi5UserSignalsStruct? user;
 
@@ -233,19 +272,12 @@ class Axi5ArChannelPacket extends SequenceItem implements Trackable {
     this.tag,
     this.chunk,
     this.opcode,
+    super.credit,
   });
-
-  /// A [Future] that completes once the the read has been completed.
-  Future<void> get completed => _completer.future;
-  final Completer<void> _completer = Completer<void>();
-
-  /// Called by a completer when a transfer is completed.
-  void complete() {
-    _completer.complete();
-  }
 
   /// Creates a copy of this packet.
   Axi5ArChannelPacket clone() => Axi5ArChannelPacket(
+        credit: credit,
         request: request.clone(),
         prot: prot.clone(),
         memAttr: memAttr.clone(),
@@ -306,13 +338,13 @@ class Axi5ArChannelPacket extends SequenceItem implements Trackable {
       case Axi5ArChannelTracker.loopField:
         return debug?.loop?.toRadixString(16) ?? '';
       default:
-        return '';
+        return super.trackerString(field);
     }
   }
 }
 
 /// A data packet on an AXI5 W channel interface.
-class Axi5WChannelPacket extends SequenceItem implements Trackable {
+class Axi5WChannelPacket extends Axi5ChannelPacket {
   /// Data beats.
   final List<Axi5DataSignalsStruct> data;
 
@@ -331,19 +363,19 @@ class Axi5WChannelPacket extends SequenceItem implements Trackable {
     this.tag,
     this.debug,
     this.user,
+    super.credit,
   });
 
-  /// A [Future] that completes once the the read has been completed.
-  Future<void> get completed => _completer.future;
-  final Completer<void> _completer = Completer<void>();
+  @override
+  int get beatCount => data.length;
 
-  /// Called by a completer when a transfer is completed.
-  void complete() {
-    _completer.complete();
-  }
+  @override
+  Axi5CreditSelection creditForBeat(int beat) =>
+      data[beat].credit ?? super.creditForBeat(beat);
 
   /// Creates a copy of this packet.
   Axi5WChannelPacket clone() => Axi5WChannelPacket(
+        credit: credit,
         data: data.map((e) => e.clone()).toList(),
         tag: tag?.clone(),
         debug: debug?.clone(),
@@ -388,13 +420,13 @@ class Axi5WChannelPacket extends SequenceItem implements Trackable {
       case Axi5WChannelTracker.userField:
         return user?.user?.toRadixString(16) ?? '';
       default:
-        return '';
+        return super.trackerString(field);
     }
   }
 }
 
 /// A response packet on an AXI5 R channel interface.
-class Axi5RChannelPacket extends SequenceItem implements Trackable {
+class Axi5RChannelPacket extends Axi5ChannelPacket {
   /// User signals
   final Axi5UserSignalsStruct? user;
 
@@ -413,7 +445,8 @@ class Axi5RChannelPacket extends SequenceItem implements Trackable {
   /// Chunk signals
   final Axi5ChunkSignalsStruct? chunk;
 
-  /// Response signals
+  /// Default for driven beats. Monitors retain the final beat here for callers
+  /// using the packet-wide summary.
   final Axi5ResponseSignalsStruct? response;
 
   /// Constructor
@@ -425,19 +458,23 @@ class Axi5RChannelPacket extends SequenceItem implements Trackable {
     this.debug,
     this.chunk,
     this.response,
+    super.credit,
   });
 
-  /// A [Future] that completes once the the read has been completed.
-  Future<void> get completed => _completer.future;
-  final Completer<void> _completer = Completer<void>();
+  @override
+  int get beatCount => data.length;
 
-  /// Called by a completer when a transfer is completed.
-  void complete() {
-    _completer.complete();
-  }
+  @override
+  Axi5CreditSelection creditForBeat(int beat) =>
+      data[beat].credit ?? super.creditForBeat(beat);
+
+  /// Response for [beat], falling back to the packet-wide default.
+  Axi5ResponseSignalsStruct? responseForBeat(int beat) =>
+      data[beat].response ?? response;
 
   /// Creates a copy of this packet.
   Axi5RChannelPacket clone() => Axi5RChannelPacket(
+        credit: credit,
         data: data.map((e) => e.clone()).toList(),
         user: user?.clone(),
         id: id?.clone(),
@@ -493,13 +530,13 @@ class Axi5RChannelPacket extends SequenceItem implements Trackable {
       case Axi5RChannelTracker.busyField:
         return response?.busy?.toString() ?? '';
       default:
-        return '';
+        return super.trackerString(field);
     }
   }
 }
 
 /// A response packet on an AXI5 B channel interface.
-class Axi5BChannelPacket extends SequenceItem implements Trackable {
+class Axi5BChannelPacket extends Axi5ChannelPacket {
   /// User signals
   final Axi5UserSignalsStruct? user;
 
@@ -522,19 +559,12 @@ class Axi5BChannelPacket extends SequenceItem implements Trackable {
     this.id,
     this.tag,
     this.debug,
+    super.credit,
   });
-
-  /// A [Future] that completes once the the read has been completed.
-  Future<void> get completed => _completer.future;
-  final Completer<void> _completer = Completer<void>();
-
-  /// Called by a completer when a transfer is completed.
-  void complete() {
-    _completer.complete();
-  }
 
   /// Creates a copy of this packet.
   Axi5BChannelPacket clone() => Axi5BChannelPacket(
+        credit: credit,
         response: response.clone(),
         user: user?.clone(),
         id: id?.clone(),
@@ -572,7 +602,7 @@ class Axi5BChannelPacket extends SequenceItem implements Trackable {
       case Axi5BChannelTracker.busyField:
         return response.busy?.toString() ?? '';
       default:
-        return '';
+        return super.trackerString(field);
     }
   }
 }

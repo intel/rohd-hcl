@@ -1,13 +1,13 @@
-// Copyright (C) 2024-2025 Intel Corporation
+// Copyright (C) 2025-2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
 // axi5_mixin_structures.dart
 // Packet substructures corresponding to all AXI-5 mixins.
 //
-// 2025 September
+// 2025 December 19
 // Author: Josh Kimmel <joshua1.kimmel@intel.com>
 
-/// This corresponds to mixin Axi5RequestSignals from axi5_mixins.dart.
+/// Request-side signal values shared by AXI5 channel mixins.
 class Axi5RequestSignalsStruct {
   /// The address of the first transfer in a transaction.
   /// Width is equal to addrWidth.
@@ -48,8 +48,28 @@ class Axi5RequestSignalsStruct {
       );
 }
 
+/// Credit selection for an AXI5 transfer.
+///
+/// A null [sharedCredit] lets the driver prefer a dedicated credit and fall
+/// back to a shared credit. Monitors record the actual choice as a boolean.
+/// {@category Models}
+class Axi5CreditSelection {
+  /// Resource plane carrying the transfer, independent of the credit pool.
+  final int resourcePlane;
+
+  /// Whether to require a shared credit, a dedicated credit, or either.
+  final bool? sharedCredit;
+
+  /// Selects a resource plane and optional credit source.
+  const Axi5CreditSelection({this.resourcePlane = 0, this.sharedCredit});
+}
+
 /// This corresponds to mixin Axi5DataSignals from axi5_mixins.dart.
+/// {@category Models}
 class Axi5DataSignalsStruct {
+  /// Per-beat credit selection, overriding the packet default when present.
+  final Axi5CreditSelection? credit;
+
   /// Transaction data.
   /// Width is equal to dataWidth.
   final BigInt data;
@@ -66,47 +86,68 @@ class Axi5DataSignalsStruct {
   /// Width is equal to ceil(dataWidth/64).
   final int? poison;
 
+  /// Optional per-beat response on AXI5 R, overriding the packet default.
+  final Axi5ResponseSignalsStruct? response;
+
   /// Constructor
   Axi5DataSignalsStruct({
     required this.data,
+    this.credit,
     this.last,
     this.strb,
     this.poison,
+    this.response,
   });
 
   /// Creates a copy of this struct.
   Axi5DataSignalsStruct clone() => Axi5DataSignalsStruct(
         data: data,
+        credit: credit,
         last: last,
         strb: strb,
         poison: poison,
+        response: response?.clone(),
       );
 }
 
 /// This corresponds to mixin Axi5ResponseSignals from axi5_mixins.dart.
+/// {@category Models}
 class Axi5ResponseSignalsStruct {
   /// Read response, indicates the status of a read transfer.
   /// Width is equal to respWidth.
   final int? resp;
 
-  /// Busy indicator.
-  /// Width is always 2 if present.
-  final bool? busy;
+  /// Exact two-bit AXI5 busy indicator, when present.
+  final int? busyLevel;
+
+  /// Boolean view of [busyLevel] for callers using the original API.
+  bool? get busy => busyLevel == null ? null : busyLevel != 0;
 
   /// Constructor
   Axi5ResponseSignalsStruct({
     this.resp,
-    this.busy,
-  });
+    bool? busy,
+    int? busyLevel,
+  }) : busyLevel = busyLevel ?? (busy == null ? null : (busy ? 1 : 0)) {
+    if (busyLevel != null) {
+      if (busy != null) {
+        throw ArgumentError('Provide busy or busyLevel, not both.');
+      }
+      if (busyLevel < 0 || busyLevel > 3) {
+        throw ArgumentError.value(busyLevel, 'busyLevel', 'Must be 0 to 3.');
+      }
+    }
+  }
 
   /// Creates a copy of this struct.
   Axi5ResponseSignalsStruct clone() => Axi5ResponseSignalsStruct(
         resp: resp,
-        busy: busy,
+        busyLevel: busyLevel,
       );
 }
 
 /// This corresponds to mixin Axi5MemoryAttributeSignals from axi5_mixins.dart.
+/// {@category Models}
 class Axi5MemoryAttributeSignalsStruct {
   /// Indicates how a transaction is required to progress through a system.
   /// Width is equal to cacheWidth.
@@ -136,6 +177,7 @@ class Axi5MemoryAttributeSignalsStruct {
 }
 
 /// This corresponds to mixin Axi5IdSignals from axi5_mixins.dart.
+/// {@category Models}
 class Axi5IdSignalsStruct {
   /// Identification tag for transaction.
   /// Width is equal to idWidth.
@@ -159,6 +201,7 @@ class Axi5IdSignalsStruct {
 }
 
 /// This corresponds to mixin Axi5ProtSignals from axi5_mixins.dart.
+/// {@category Models}
 class Axi5ProtSignalsStruct {
   /// Protection attributes of a transaction.
   /// Width is equal to protWidth.
@@ -200,6 +243,7 @@ class Axi5ProtSignalsStruct {
 }
 
 /// This corresponds to mixin Axi5StashSignals from axi5_mixins.dart.
+/// {@category Models}
 class Axi5StashSignalsStruct {
   /// Domain for requests.
   /// Width is equal to domainWidth.
@@ -247,6 +291,7 @@ class Axi5StashSignalsStruct {
 }
 
 /// This corresponds to mixin Axi5MemPartTagSignals from axi5_mixins.dart.
+/// {@category Models}
 class Axi5MemPartTagSignalsStruct {
   /// Memory system resource partioning and monitoring.
   /// Width is equal to mpamWidth.
@@ -270,6 +315,7 @@ class Axi5MemPartTagSignalsStruct {
 }
 
 /// This corresponds to mixin Axi5MemRespDataTagSignals from axi5_mixins.dart.
+/// {@category Models}
 class Axi5MemRespDataTagSignalsStruct {
   /// Tag.
   /// Width is equal to ceil(dataWidth/128)*4.
@@ -311,6 +357,7 @@ class Axi5MemRespDataTagSignalsStruct {
 }
 
 /// This corresponds to mixin Axi5DebugSignals from axi5_mixins.dart.
+/// {@category Models}
 class Axi5DebugSignalsStruct {
   /// Trace signal.
   /// Width is always 1.
@@ -334,6 +381,7 @@ class Axi5DebugSignalsStruct {
 }
 
 /// This corresponds to mixin Axi5MmuSignals from axi5_mixins.dart.
+/// {@category Models}
 class Axi5MmuSignalsStruct {
   /// MMU signal qualifier.
   /// Width is always 1.
@@ -399,6 +447,7 @@ class Axi5MmuSignalsStruct {
 }
 
 /// This corresponds to mixin Axi5QualifierSignals from axi5_mixins.dart.
+/// {@category Models}
 class Axi5QualifierSignalsStruct {
   /// Non-secure access ID.
   /// Width is always 4 if present.
@@ -440,6 +489,7 @@ class Axi5QualifierSignalsStruct {
 }
 
 /// This corresponds to mixin Axi5ChunkSignals from axi5_mixins.dart.
+/// {@category Models}
 class Axi5ChunkSignalsStruct {
   /// Chunking enabled for this transaction.
   /// Width is always 1.
@@ -475,6 +525,7 @@ class Axi5ChunkSignalsStruct {
 }
 
 /// This corresponds to mixin Axi5AtomicSignals from axi5_mixins.dart.
+/// {@category Models}
 class Axi5AtomicSignalsStruct {
   /// Provides information about atomic characteristics of a transaction.
   /// Width is always 1.
@@ -498,6 +549,7 @@ class Axi5AtomicSignalsStruct {
 }
 
 /// This corresponds to mixin Axi5OpcodeSignals from axi5_mixins.dart.
+/// {@category Models}
 class Axi5OpcodeSignalsStruct {
   /// Opcode for snoop requests.
   /// Width is equal to snpWidth.
@@ -515,6 +567,7 @@ class Axi5OpcodeSignalsStruct {
 }
 
 /// This corresponds to mixin Axi5UserSignals from axi5_mixins.dart.
+/// {@category Models}
 class Axi5UserSignalsStruct {
   /// User extension.
   /// Width is equal to userWidth.

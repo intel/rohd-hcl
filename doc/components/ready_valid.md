@@ -55,6 +55,9 @@ A `ReadyThenValidInterface` can be adapted with `toDownstreamReadyAndValid(clk,
 reset)`, which inserts a two-entry FIFO and returns an independently asserted
 ready/valid interface.
 
+For simulation, see the [ready/valid agents and checkers](ready_valid_bfm.md)
+and which endpoint behaviors they can exercise.
+
 Connect adjacent modules through caller-owned interfaces. Registration
 preserves declared payload types and metadata; an equal-width `Logic` port
 may intentionally bridge packed bits, but is not a format conversion. See
@@ -267,11 +270,100 @@ Typical uses include:
    result. Quiescing continues until completion is accepted; a subsequent
    pending recovery request can keep it asserted.
 
-For example, before reconfiguring a DMA-fed compute pipeline, stop new DMA
-commands but allow responses and accepted compute work to drain. Once the DMA
-and compute participants are ready, start their configuration/state updates.
-Resume admissions only after their recovery actions and the barrier completion
-have been acknowledged.
+### Example: Drain a command pipeline before reconfiguring
+
+A command processor needs to clear its scratch state and load a new
+configuration. Each admitted command produces one result, and the worker
+can finish accepted commands without waiting for another command. The
+controller sends the new configuration ID on `request` and acknowledges
+`completion` when it is safe to reopen admissions.
+
+Put a register **after** the quiesce gate. The gate can stop new admissions
+immediately, but a command already accepted into the register remains an
+irrevocable offer to the worker. Count commands when they enter the register
+and retire them when their results transfer. Do not gate the result path.
+
+```text
+commands -> quiesce gate -> register -> worker -> results (keeps draining)
+             ^                                      |
+             | quiesce           one retirement <--+ accepted
+             |
+        recovery barrier
+```
+
+In the parent module, `commands` is a ready/valid input whose producer can
+assert `valid` independently of `ready`. `workerCommands` is the input to
+the worker, with the same payload schema. The controller drives `request`
+and `completion.ready`; the status signals below come from the worker and
+configuration loader, which both use `clk`:
+
+```dart
+final request = ReadyAndValidInterface(Logic(name: 'configurationId', width: 8));
+final completion = IrrevocableReadyValidInterface(
+  request.data.cloneTyped(name: 'completedConfigurationId'),
+);
+final workerDrained = Logic(name: 'workerDrained');
+final status = RecoveryParticipantBoundary(participants: [
+  RecoveryBarrierParticipantStatus(
+    ready: workerDrained,
+    done: workerCleared,
+    failed: workerClearFailed,
+  ),
+  RecoveryBarrierParticipantStatus(
+    ready: loaderIdle,
+    done: configurationLoaded,
+    failed: configurationLoadFailed,
+  ),
+]);
+final recovery = ReadyValidRecoveryBarrier(
+  clk: clk,
+  reset: reset,
+  request: request,
+  participantReady: status.participantReady,
+  participantDone: status.participantDone,
+  participantFailed: status.participantFailed,
+  completion: completion,
+);
+final admitted = ReadyAndValidInterface(commands.data.cloneTyped());
+final gate = ReadyValidQuiesceGate(
+  clk: clk,
+  reset: reset,
+  quiesce: recovery.quiesce,
+  completionCount: results.accepted,
+  upstream: commands,
+  downstream: admitted,
+  maximumInFlight: 4,
+);
+workerDrained <= gate.drained;
+ReadyValidRegister(
+  clk: clk, reset: reset, upstream: admitted, downstream: workerCommands,
+);
+```
+
+On `recovery.start`, the worker begins clearing its scratch state and the
+loader starts loading the ID on `recovery.context`. Each reports `done` for
+this request, even if its action fails. If the last admitted command is
+stalled at the worker when the request arrives, one possible sequence is:
+
+| Rising edge | What transfers or changes |
+| --- | --- |
+| 0 | The request for `0x2a` transfers. `quiesce` already blocks new commands on this edge. The registered command stays valid with the same payload. |
+| 1 | The worker accepts the registered command. `inFlight` is still one: admitting work and retiring it are separate events. |
+| 2 | The result transfers. `inFlight` becomes zero, so the worker is ready to begin recovery on the next edge. |
+| 3 | Both participants are ready. `start` pulses and both sample the latched context. |
+| 4–5 | The worker and loader finish on different edges. The barrier remembers both acknowledgements. |
+| 6 | `completion.valid` is high, but the controller is not ready. The ID stays `0x2a` and new admissions stay blocked. |
+| 7 | The controller accepts successful completion. The next command can enter after this edge if no other recovery is pending. |
+
+This sequence drains, rather than flushes, accepted commands. Sample
+`failedParticipants` when acknowledging completion; to acknowledge a
+failure without reopening admissions, keep a separate admission inhibit.
+The [quiesce gate test](../../test/flow_control/ready_valid/control/ready_valid_quiesce_gate_test.dart)
+exercises the counting and drain, and the
+[barrier test](../../test/flow_control/ready_valid/control/ready_valid_recovery_barrier_test.dart)
+exercises staggered acknowledgements and a stalled completion.
+See [checking recovery in a testbench](ready_valid_bfm.md#checking-recovery)
+for the transfers to monitor.
 
 ### Safety and policy boundaries
 

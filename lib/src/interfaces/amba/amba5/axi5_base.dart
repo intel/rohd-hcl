@@ -39,6 +39,9 @@ abstract class Axi5BaseInterface extends PairInterface {
 
 /// Next level in the hierarchy to handle the flow control schemes.
 abstract class Axi5TransportInterface extends Axi5BaseInterface {
+  /// Maximum outstanding dedicated or shared credits allowed by AXI5.
+  static const int maxCreditsPerPool = 15;
+
   /// Should we use crediting.
   final bool useCrediting;
 
@@ -46,6 +49,8 @@ abstract class Axi5TransportInterface extends Axi5BaseInterface {
   final bool sharedCredits;
 
   /// Number of resource planes.
+  ///
+  /// The legacy default of zero resolves to one for credited channels.
   final int numRp;
 
   /// Transfer is ready.
@@ -60,7 +65,7 @@ abstract class Axi5TransportInterface extends Axi5BaseInterface {
 
   /// Indicator of resource plane.
   ///
-  /// Width is equal to log2(numRp).
+  /// Present only with multiple planes; width is ceil(log2(numRp)).
   Logic? get rp => tryPort('${prefix}RP');
 
   /// Transfer using a shared credit.
@@ -70,7 +75,7 @@ abstract class Axi5TransportInterface extends Axi5BaseInterface {
 
   /// Give one credit on the given resource plane.
   ///
-  /// Width is always 1.
+  /// Width is [numRp], with one independently returned credit per plane.
   Logic? get crdt => tryPort('${prefix}CRDT');
 
   /// Give one shared credit.
@@ -78,17 +83,43 @@ abstract class Axi5TransportInterface extends Axi5BaseInterface {
   /// Width is always 1.
   Logic? get crdtSh => tryPort('${prefix}CRDTSH');
 
+  /// Shared HCL accounting over the existing AXI credit pins.
+  ///
+  /// Dedicated pools use indices 0 through [numRp] - 1. When enabled, the
+  /// shared pool uses index [numRp]; [rp] still identifies the resource plane
+  /// even when the transfer consumes a shared credit.
+  late final CreditFlowControl? creditFlow = useCrediting
+      ? CreditFlowControl(
+          valid: valid,
+          pool: sharedCredits
+              ? mux<Logic>(sharedCrd!, Const(numRp, width: widthFor(numRp + 1)),
+                  rp!.zeroExtend(widthFor(numRp + 1)))
+              : rp,
+          creditReturn: sharedCredits ? [crdt!, crdtSh!].rconcat() : crdt!)
+      : null;
+
   /// Constructor.
   Axi5TransportInterface({
     required super.prefix,
     required super.main,
     this.useCrediting = false,
     this.sharedCredits = false,
-    this.numRp = 0,
-  }) {
+    int numRp = 0,
+  }) : numRp = useCrediting && numRp == 0 ? 1 : numRp {
+    if (this.numRp < 0 ||
+        this.numRp > 8 ||
+        (!useCrediting && (this.numRp > 1 || sharedCredits)) ||
+        (sharedCredits && this.numRp < 2) ||
+        (useCrediting &&
+            (prefix == 'R' || prefix == 'B') &&
+            (this.numRp != 1 || sharedCredits))) {
+      throw ArgumentError(
+          'AXI credited AR/AW/W channels require 1-8 resource planes; R/B '
+          'require one. Shared credits require multiple credited planes.');
+    }
     setPorts([
       if (!useCrediting) Logic.port('${prefix}READY'),
-      if (useCrediting && numRp > 0) Logic.port('${prefix}CRDT', numRp),
+      if (useCrediting) Logic.port('${prefix}CRDT', this.numRp),
       if (useCrediting && sharedCredits) Logic.port('${prefix}CRDTSH')
     ], [
       if (main) PairDirection.fromConsumer else PairDirection.fromProvider,
@@ -96,7 +127,8 @@ abstract class Axi5TransportInterface extends Axi5BaseInterface {
 
     setPorts([
       if (useCrediting) Logic.port('${prefix}PENDING'),
-      if (useCrediting && numRp > 0) Logic.port('${prefix}RP', widthFor(numRp)),
+      if (useCrediting && this.numRp > 1)
+        Logic.port('${prefix}RP', widthFor(this.numRp)),
       if (useCrediting && sharedCredits) Logic.port('${prefix}SHAREDCRD')
     ], [
       if (main) PairDirection.fromProvider else PairDirection.fromConsumer,
