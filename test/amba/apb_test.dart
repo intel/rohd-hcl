@@ -256,6 +256,27 @@ void main() {
     expect(apb.slvErr, isNull);
   });
 
+  test('apb nse port is optional', () {
+    final withNse = ApbInterface();
+    expect(withNse.nseOrNull, isNotNull);
+    expect(withNse.nseOrNull!.name, 'PNSE');
+    // The deprecated getter must keep working until the next major release.
+    // ignore: deprecated_member_use_from_same_package
+    expect(withNse.nse.name, 'PNSE');
+
+    final withoutNse = ApbInterface(includeNse: false);
+    expect(withoutNse.nseOrNull, isNull);
+    expect(() => withoutNse.port('PNSE'), throwsA(anything));
+    expect(withoutNse.clone().nseOrNull, isNull);
+    expect(withNse.clone().nseOrNull, isNotNull);
+
+    final apb = ApbInterface(includeNse: false);
+    apb.clk <= Logic();
+    apb.resetN <= Logic();
+    ApbCompleterTestModule(apb);
+    ApbRequesterTest(apb);
+  });
+
   test('apb csr completer - zero latency', () async {
     await runTest(ApbCsrCompleterHwTest('test'));
   });
