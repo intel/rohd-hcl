@@ -1,20 +1,9 @@
 
 # ROHD-HCL Component Guide and Index
 
-This index groups the library's components by category and links to their
-documentation. Some APIs are experimental, simulation-only, or retained for
-compatibility; the linked documentation describes their status and limitations.
-This is the lasting usage entry point, organized by functionality rather than
-PR numbers or merge order. Ideas for further development are listed separately
-below; contribution workflow is in [CONTRIBUTING.md](../CONTRIBUTING.md).
-
-Some in-development items will have opened issues, as well. Feel free to create
-a pull request or file issues to add more ideas to this list. If you plan to
-develop and contribute a component, please be sure to open an issue so that
-there are not multiple people working on the same thing. Make sure to check if
-someone else has an open issue for a certain component before starting.
-
-Applications should import the package barrel rather than `lib/src` paths:
+Use this index to find modules for a design and check their timing, interface,
+and storage contracts. The guides distinguish synthesizable hardware from
+simulation models. Import the package barrel rather than `lib/src` paths:
 
 ```dart
 import 'package:rohd_hcl/rohd_hcl.dart';
@@ -68,34 +57,10 @@ not generate the family indexes.
 | [Encodings](#encodings) | [`encodings.dart`](../lib/src/encodings/encodings.dart) | `gray`, `one_hot`, `priority`, `thermometer` |
 | [Error control](#error-control) | [`error_control.dart`](../lib/src/error_control/error_control.dart) | `protection` |
 | [Flow control](#flow-control) | [`flow_control.dart`](../lib/src/flow_control/flow_control.dart) | `arbitration`, `attachments`, `control`, `credit`, `ready_valid`, `storage`, `tagged` |
-| [Inference](./components/inference.md) | [`inference.dart`](../lib/src/inference/inference.dart) | Flat source layout; catalog groups are described in the inference guide |
+| [Inference](./components/inference.md) | [`inference.dart`](../lib/src/inference/inference.dart) | Attention, tensor movement, storage, and numeric processing |
 | [Interfaces](#interfaces) | [`interfaces.dart`](../lib/src/interfaces/interfaces.dart) | `amba` (`amba4`, `amba5`, `endpoints`), `spi` (`endpoints`) |
 | [Memory](#memory) | [`memories.dart`](../lib/src/memory/memories.dart) | `access`, `allocation`, `associative`, `behavioral`, `cache`, `contracts`, `csr`, `miss_status`, `replacement`, `sequential`, `state`, `storage`, `tagged_state` |
 | [Models](#models) | [`models.dart`](../lib/src/models/models.dart) | `amba`, `memory`, `ready_valid_bfm`, `spi_bfm` |
-
-The configurator tags each configurable component by category and subcategory,
-and the confapp sidebar groups components accordingly. The inference catalog
-also exposes shared runtime narrowing and systolic transpose blocks whose
-sources remain in arithmetic and dataflow.
-
-Confapp includes inference, compute, binary-math, recurrence, and fixed-latency
-configurators as well as the existing catalog. Its generic ready/valid
-fixed-latency entry wraps a delay-line example, not an arbitrary user-supplied
-core. In binary-math controls, matrix rows are comma-separated binary strings
-with output or state bit zero first; polynomials, field constants, offsets,
-and seeds are hexadecimal, and tap indices are zero-based decimal integers.
-PRBS configurations can use a standard or a custom polynomial.
-
-Expand **Inference** in the sidebar for attention, tensor movement and layout,
-local storage, and numeric processing. See the
-[inference configurator guide](./components/inference.md#configurator)
-for scheduling boundaries and typed tensor controls.
-
-Compression-tree multiplier, MAC, and dot-product controls optionally accept
-custom delay tables. Enter comma-separated nonnegative delays in input order,
-one entry per input for each output; use `x` for disconnected 4:2 `cout`
-paths. The default 4:2 table in the editor is derived from two 3:2 stages.
-Leave custom tables disabled to retain the built-in timing heuristics.
 
 ## Components
 
@@ -206,9 +171,8 @@ Leave custom tables disabled to retain the built-in timing heuristics.
   [multi-channel shared-storage queue](./components/shared_storage_queue.md).
 - **Ready/valid:** [interfaces and handshaking](./components/ready_valid.md#interfaces-and-handshaking),
   [elastic buffers and pipelines](./components/ready_valid.md#elastic-buffers),
-  [queue](./components/ready_valid.md#readyvalidqueue),
-  [quiescing and recovery](./components/ready_valid.md#quiescing-and-recovery), and
-  [legacy FIFO](./components/ready_valid.md#legacy-readyvalidfifo).
+  [routing and joining](./components/ready_valid.md#routing-and-joining), and
+  [quiescing and recovery](./components/ready_valid.md#quiescing-and-recovery).
 - **Composition:** [protocol-neutral cores](./components/protocol_composition.md#transport-cores-and-their-shells)
   and [directional attachments](./components/protocol_composition.md#directional-attachments)
   for ready/valid and credit boundaries.
@@ -227,7 +191,8 @@ Leave custom tables disabled to retain the built-in timing heuristics.
 
 ### Inference
 
-- [Attention, tensor movement, storage, and layout](./components/inference.md).
+- [Attention, tensor movement, storage, and layout](./components/inference.md),
+  with guidance on [direct actions versus ready/valid](./components/inference.md#choose-action-cores-or-protocol-adapters).
 
 ### Interfaces
 
@@ -239,14 +204,16 @@ Leave custom tables disabled to retain the built-in timing heuristics.
 
 ### Memory
 
-- **Storage:** [register files and masked ports](./components/memory.md),
+- **Storage:** [choose a memory](./components/memory.md#choose-a-memory),
+  [register files and masked ports](./components/memory.md#register-files),
   [synchronous and banked memories](./components/memory.md#synchronous-memories),
   [memory access composition](./components/memory.md#memory-access-composition),
   [index allocation](./components/memory.md#index-allocation),
   [sequential windows](./components/memory.md#sequential-windows),
   [array factories and inferred SRAM](./components/memory.md#shared-array-factories-and-sram),
   and [shift registers](./components/shift_register.md).
-- **Associative:** [parallel associative memory and legacy CAM](./components/associative_memory.md),
+- **Associative:** [choose a lookup component](./components/associative_memory.md#choose-an-associative-component),
+  [parallel memory example](./components/associative_memory.md#parallel-memory-example),
   [scheduled scan and invalidation cores](./components/associative_memory.md#scheduled-scan-and-invalidation-cores),
   including [matching and selection](./components/associative_memory.md#matching-and-selection-without-storage)
   and [legacy CAM migration](./components/associative_memory.md#migrating-from-legacy-cam).
@@ -255,8 +222,8 @@ Leave custom tables disabled to retain the built-in timing heuristics.
 - **Cache:** [cache organization and RTL components](./components/associative_memory.md#cache-organization-examples),
   [transaction contracts, scheduling, and adapters](./components/associative_memory.md#transactional-cache-composition-contracts),
   the [concurrent behavioral cache](./components/associative_memory.md#concurrent-behavioral-cache),
-  and its [serialized timing](./components/associative_memory.md#serialized-timing),
-  which matches `SerializedCache` cycle for cycle. Cache-specific APIs are
+  and [the cycle-accurate serialized model](./components/associative_memory.md#serialized-timing)
+  for supported `SerializedCache` configurations. Cache-specific APIs are
   experimental.
 - **Replacement:** [round-robin and tree pseudo-LRU policies](./components/associative_memory.md#replacement-policies).
 - **Control/status registers:** [CSR definitions, blocks, and tops](./components/csr.md),
@@ -278,7 +245,7 @@ These are possible additions, not a roadmap. Start from an existing building
 block and identify the contract that a new use case actually needs:
 
 - Dataflow: credit shells for tag- or bundle-specific admission where
-  capacity can be reserved explicitly. The [dataflow guide](./components/dataflow.md#how-complete-is-the-layer)
+  capacity can be reserved explicitly. The [dataflow guide](./components/dataflow.md#check-progress-and-capacity)
   explains why a generic pool credit is not enough for those boundaries.
 - Arithmetic: logarithms beyond [`Log2Ceil`](./components/arithmetic_primitives.md#division-and-logarithms),
   wider or more general inverse-square-root implementations beyond the

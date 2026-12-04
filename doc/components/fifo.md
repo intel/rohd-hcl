@@ -1,18 +1,15 @@
 # FIFO
 
-ROHD-HCL comes with a simple FIFO (First In, First Out). See the
-[Fifo API reference](https://intel.github.io/rohd-hcl/rohd_hcl/Fifo-class.html)
-for details.
+Use [`Fifo`](https://intel.github.io/rohd-hcl/rohd_hcl/Fifo-class.html) for
+ordered single-clock storage when the parent drives each push and pop. Use
+[`ReadyValidQueue`](ready_valid.md#readyvalidqueue) for handshaking endpoints,
+[`CreditFifo`](credit.md#choosing-a-component) for provisioned credit
+capacity, or [`AsyncFifo`](async_fifo.md) across clocks.
 
-By default the implementation uses a flop-based memory (see
-[`RegisterFile`](https://intel.github.io/rohd-hcl/rohd_hcl/RegisterFile-class.html))
-to store data until it is ready to be popped, with independent read and write
-pointers.
-
-When `writeEnable` is high, `writeData` is added to the FIFO.  When `readEnable`
-is high, `readData` is popped off the FIFO.
-
-The FIFO has a configurable `depth`.
+Drive `writeEnable` only when `canEnqueue` permits a write and drive
+`readEnable` only when `outputValid` permits a pop. A full FIFO can take a
+replacement on the same edge it pops. The default storage is a flop-backed
+register file with combinational head visibility.
 
 ## Software-backed storage
 
@@ -20,13 +17,13 @@ Set `memoryConfiguration: const MemoryConfiguration(backing:
 MemoryBacking.model)` on `Fifo` or `FifoCoreFunctor` to use software-backed
 payload storage in Dart simulation. The same policy is accepted by `AsyncFifo`.
 Alternatively, `storageImplementation: registerFileModelFunctor` remains
-available; do not specify both. With neither, the original flop backing is
-unchanged unless a flop or model `MemoryConfigurationScope` is active (see
+available; do not specify both. With neither, the flop backing is used unless
+a model `MemoryConfigurationScope` is active (see
 [scoped defaults](behavioral_models.md#explicit-selection-versus-scoped-defaults)).
 Initial values, including dynamic reset inputs, retain their FIFO semantics.
 This option is simulation-only; omit it for the default synthesizable
 implementation. The built-in model backing retains X and Z in stored payloads
-for execution replay; the default flop backing still normalizes stored Z to X.
+for execution replay; the default flop backing normalizes stored Z to X.
 
 When the built-in register-file model backs the payload, a synchronous FIFO
 also simulates its control in Dart by default. The model computes pointer
@@ -51,16 +48,12 @@ through `MemoryConfiguration` is rejected rather than silently changing FIFO
 timing. A compatible asynchronous-read external register file may be supplied
 through `storageImplementation`, subject to its reset and interface contract.
 
-For SystemC simulation, `generateModelSystemCHierarchy` can generate the
-FIFO's structural control while substituting its `MemoryModel` payload leaf.
-A two-state regression exercises reset, enqueue, dequeue, occupancy and bypass.
-That hierarchy path cannot translate behavioral control and rejects it instead
-of emitting undriven control, so construct such FIFOs with
-`behavioralControl: false`. To substitute a behavioral-control FIFO as a
-whole, select the `Fifo` itself: its SystemC model supports two-state ports,
-with `readData` qualified by `outputValid`. Normal Verilog generation emits the
-behavioral FIFO as its module definition when `behavioralControl` is true, and
-rejects unsupported configurations instead of emitting incomplete RTL.
+For `generateModelSystemCHierarchy`, use `behavioralControl: false` to
+generate the FIFO's structural control and select only the `MemoryModel`
+payload leaf. With behavioral control, select the whole `Fifo` as the leaf
+instead; its supported model can use two-state ports and qualifies
+`readData` with `outputValid`. Normal Verilog generation emits the
+behavioral FIFO definition when `behavioralControl` is true.
 
 For a synchronous `Fifo` using the built-in `registerFileModelFunctor`,
 `snapshotExecution` and
@@ -84,7 +77,7 @@ four-state ports and requires a paused simulator with no pending current-time
 activity. Both models require known clock, reset and enable signals on active
 edges and known, in-range control state; they do not implement full four-state
 control behavior. Structured payloads and initial entries are unsupported by
-these standalone adapters. See the [asynchronous FIFO](async_fifo.md#usage)
+these standalone adapters. See the [asynchronous FIFO](async_fifo.md#software-backed-storage)
 for its separate backend limitations.
 
 These operations require a
@@ -136,17 +129,14 @@ costs, and same-cycle replacement.
 modules. Its binding exposes enqueue capability, output validity and data, and
 the slot-release event without exposing child-internal signals.
 
-Transport wrappers map protocol events onto those actions:
-
-- `ReadyValidFifo` maps accepted upstream/downstream transfers to enqueue and
-  dequeue while preserving its legacy full-cycle behavior. It is deprecated;
-  new designs should use `ReadyValidQueue` with an explicit queue policy and
-  storage implementation.
+[`CreditFifo`](credit.md#choosing-a-component) uses this core to return credits
+when a retained slot is freed. Use [`ReadyValidQueue`](ready_valid.md#readyvalidqueue)
+for a ready/valid path, or put attachments around the core for a custom boundary.
 
 ## Peeking
 
-When `readEnable` is low, the `readData` continually provides access to "peek"
-the next data.
+Read `readData` while `outputValid` is high to observe the head without
+popping it.
 
 ## Empty and Full
 
@@ -164,10 +154,6 @@ The FIFO exposes three protocol-neutral combinational outputs for composition:
 - `slotReleased` pulses when `readEnable` removes an entry that was retained in
   storage. An empty bypass transfer does not release a stored slot.
 
-These outputs do not change FIFO storage, latency, occupancy width, or its
-existing automatic definition name. They add ports to generated `Fifo`
-definitions.
-
 ## Bypass
 
 The FIFO optionally supports a bypass if `generateBypass` is set.  When
@@ -177,12 +163,10 @@ allowing for a combinational passthrough.
 
 ## Errors
 
-Error information can optionally be generated and provided if `generateError` is
-set.  If data is popped when the FIFO is empty, or pushed when the FIFO is full,
-then the `error` signal will assert.
-
-There is no guarantee that the `error` signal will hold high once asserted.
-Behavior after an error condition is undefined.
+Set `generateError` to report writes without `canEnqueue` or reads without
+`outputValid`. A full replacement or an enabled empty bypass is legal. The
+error is not sticky, and it does not prevent an illegal action from changing
+FIFO state.
 
 ## Occupancy
 

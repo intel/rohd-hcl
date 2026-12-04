@@ -104,7 +104,8 @@ Future<List<Vector>> goldenMiterVectors(
 }
 
 /// Runs [vectors] against a two-state SystemC hierarchy of [device] whose
-/// [select]ed leaves use their behavioral models.
+/// [select]ed leaves use their behavioral models. Omitted inputs retain their
+/// value, and only integer expectations are checked.
 Future<void> checkMiterSystemC(MiterDevice device, List<Vector> vectors,
     {required ModelSystemCSelector select}) async {
   final hierarchy = generateModelSystemCHierarchy(
@@ -112,43 +113,165 @@ Future<void> checkMiterSystemC(MiterDevice device, List<Vector> vectors,
     select: select,
     unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset,
   );
+  await _checkNativeSystemCVectors(
+    source: hierarchy.source,
+    className: hierarchy.topClassName,
+    inputWidths: {
+      for (final port in device.inputs.entries) port.key: port.value.width,
+    },
+    outputWidths: {
+      for (final port in device.outputs.entries) port.key: port.value.width,
+    },
+    vectors: vectors,
+    fourState: false,
+  );
+}
+
+/// Replays [vectors] against the four-state SystemC model [source] of class
+/// `Dut`. The [description] supplies its port names and widths. Vectors may
+/// supply exact X/Z patterns and omit inputs or expectations on any step.
+Future<void> checkFourStateModelSystemC(ComponentModelDescription description,
+        String source, List<Vector> vectors) =>
+    _checkNativeSystemCVectors(
+      source: source,
+      className: 'Dut',
+      inputWidths: description.inputPorts,
+      outputWidths: description.outputPorts,
+      vectors: vectors,
+      fourState: true,
+    );
+
+Future<void> _checkNativeSystemCVectors({
+  required String source,
+  required String className,
+  required Map<String, int> inputWidths,
+  required Map<String, int> outputWidths,
+  required List<Vector> vectors,
+  required bool fourState,
+}) async {
+  final inputColumns = {
+    for (final (column, name) in inputWidths.keys.indexed) name: column,
+  };
+  final outputColumns = {
+    for (final (column, name) in outputWidths.keys.indexed)
+      name: inputColumns.length + column,
+  };
+  final widths = {...inputWidths, ...outputWidths};
+  final columnCount = inputColumns.length + outputColumns.length;
+  String sample(String port, Object? value) {
+    if (fourState && (value is int || value is LogicValue)) {
+      final bits = LogicValue.of(value, width: widths[port]);
+      return '"${MemoryValueCodec.binary(bits).toUpperCase()}"';
+    }
+    if (!fourState && value is int) {
+      final hex = BigInt.from(value).toUnsigned(64).toRadixString(16);
+      return '{true, 0x${hex}ULL}';
+    }
+    throw ArgumentError('Invalid SystemC sample for $port: $value.');
+  }
+
+  // Keep the stimulus in data so the compiler sees one assignment and check
+  // per port instead of repeating SystemC expressions for every vector.
   final cpp = StringBuffer('''
 #include "model.h"
+#include <cstdint>
 #include <iostream>
 using namespace sc_core;
 using namespace sc_dt;
+''');
+  if (fourState) {
+    cpp.writeln('''
+// Avoid interpreting a leading "0X" as a numeric prefix.
+template<int W> static sc_lv<W> bits(const char* text) {
+  sc_lv<W> result;
+  for (int bit = 0; bit < W; ++bit) result[W - 1 - bit] = sc_logic(text[bit]);
+  return result;
+}
+''');
+  } else {
+    cpp.writeln('''
+struct Sample {
+  bool present;
+  std::uint64_t bits;
+};
+''');
+  }
+  cpp.writeln('static constexpr ${fourState ? 'const char*' : 'Sample'} '
+      'samples[${max(1, vectors.length)}][$columnCount] = {');
+  for (final vector in vectors) {
+    final cells = List.filled(columnCount, fourState ? 'nullptr' : '{}');
+    for (final input in vector.inputValues.entries) {
+      final column = inputColumns[input.key];
+      if (column == null) {
+        throw ArgumentError('Unknown input ${input.key}.');
+      }
+      cells[column] = sample(input.key, input.value);
+    }
+    for (final output in vector.expectedOutputValues.entries) {
+      final Object? value = output.value;
+      if (fourState || value is int) {
+        final column = outputColumns[output.key];
+        if (column == null) {
+          throw ArgumentError('Unknown output ${output.key}.');
+        }
+        cells[column] = sample(output.key, value);
+      }
+    }
+    cpp.writeln('  {${cells.join(', ')}},');
+  }
+  cpp.writeln('''
+};
 int sc_main(int, char**) {
 ''');
-  for (final port in {...device.inputs, ...device.outputs}.entries) {
-    final width = port.value.width;
-    cpp.writeln('sc_signal<${width == 1 ? 'bool' : 'sc_uint<$width>'}> '
-        '${port.key};');
+  for (final port in widths.entries) {
+    final width = port.value;
+    final type = fourState
+        ? (width == 1 ? 'sc_logic' : 'sc_lv<$width>')
+        : (width == 1 ? 'bool' : 'sc_uint<$width>');
+    cpp.writeln('  sc_signal<$type> s_${port.key};');
   }
-  cpp.writeln('${hierarchy.topClassName} dut("dut");');
-  for (final port in [...device.inputs.keys, ...device.outputs.keys]) {
-    cpp.writeln('dut.$port($port);');
+  cpp.writeln('  $className dut("dut");');
+  for (final port in [...inputColumns.keys, ...outputColumns.keys]) {
+    cpp.writeln('  dut.$port(s_$port);');
   }
-  for (final (step, vector) in vectors.indexed) {
-    for (final input in vector.inputValues.entries) {
-      cpp.writeln('${input.key}=${input.value};');
+  cpp.writeln('''
+  for (unsigned step = 0; step < ${vectors.length}; ++step) {
+    const auto& row = samples[step];
+''');
+  for (final input in inputColumns.entries) {
+    final cell = 'row[${input.value}]';
+    final present = fourState ? cell : '$cell.present';
+    final width = inputWidths[input.key]!;
+    final value = fourState
+        ? (width == 1 ? 'sc_logic($cell[0])' : 'bits<$width>($cell)')
+        : '$cell.bits';
+    cpp.writeln('    if ($present) s_${input.key} = $value;');
+  }
+  cpp.writeln('    sc_start(1, SC_NS);');
+  for (final output in outputColumns.entries) {
+    final cell = 'row[${output.value}]';
+    final read = 's_${output.key}.read()';
+    final scalar = outputWidths[output.key] == 1;
+    final present = fourState ? cell : '$cell.present';
+    final actual = fourState
+        ? (scalar ? '$read.to_char()' : '$read.to_string()')
+        : 'static_cast<std::uint64_t>($read)';
+    final expected = fourState ? (scalar ? '$cell[0]' : cell) : '$cell.bits';
+    cpp.writeln('''
+    if ($present && $actual != $expected) {
+      std::cerr << "vector " << step << " ${output.key}: "
+          << $read << ", expected " << $expected << "\\n";
+      return 1;
     }
-    cpp.writeln('sc_start(1,SC_NS);');
-    for (final output in vector.expectedOutputValues.entries) {
-      if (output.value is! int) {
-        continue;
-      }
-      cpp.writeln('if(${output.key}.read()!=${output.value}) {'
-          ' std::cerr << "vector $step ${output.key}: " << '
-          '${output.key}.read() << "\\n"; return 1; }');
-    }
+''');
   }
-  cpp.writeln('return 0;\n}');
+  cpp.writeln('  }\n  return 0;\n}');
   if (!canRunSystemC()) {
     return;
   }
   final dir = await Directory.systemTemp.createTemp('backend_miter_');
   try {
-    await File('${dir.path}/model.h').writeAsString(hierarchy.source);
+    await File('${dir.path}/model.h').writeAsString(source);
     await File('${dir.path}/test.cpp').writeAsString(cpp.toString());
     final compile = await Process.run('g++', [
       '-std=c++17',

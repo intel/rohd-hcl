@@ -29,16 +29,9 @@ plus `creditReturn` from consumer to provider. A provider decrements its local
 credit balance for every emitted transfer. The consumer returns a credit only
 when it releases one unit of the capacity that accepted transfer consumed.
 
-Credit interface module ports retain structured or typed-array payload schemas.
-Equal-width packed vectors can bridge a declared payload. Connections between
-declared payloads must have matching layouts and semantic metadata; a packed
-bridge does not make two incompatible declared schemas compatible. The
-single-pool FIFO and the single-, multi-, and shared-pool credit-to-ready/valid
-adapters validate their endpoint schemas, as does the single-pool
-ready/valid-to-credit adapter. Credit CDC bridges and credited or mixed
-policy muxes and selective forks also validate the payloads they connect.
-Mux inputs are checked pairwise, so a packed output cannot hide an
-incompatibility between two declared input schemas.
+Credit and ready/valid interfaces can carry the same typed payload. A
+transport adapter does not convert its numeric format or layout. See
+[payload schemas](payload_schemas.md#compatibility).
 
 `CreditContract` is immutable elaboration-time metadata on a
 `CreditInterface`. It specifies:
@@ -47,10 +40,11 @@ incompatibility between two declared input schemas.
 - the maximum receiver capacity; and
 - the same-cycle return/debit policy.
 
-The contract adds no hardware ports. It allows a component to validate that
-the connected channel has enough real storage and compatible reset behavior.
-An unspecified contract is appropriate only when an external system
-provisions capacity at runtime.
+The contract adds no hardware ports and does not provision storage itself.
+Specify it for a statically provisioned link so the adapters can check the
+counts. If a constructor accepts an unspecified contract, check how the
+balance is established: some resolve counts from constructor arguments, and
+an external link may require runtime provisioning.
 
 ## Same-cycle accounting
 
@@ -72,17 +66,11 @@ one-hot `debit` and per-pool `creditReturn` vectors without changing the payload
 adding ports, or choosing an accounting policy. Check `invalidPool` as well as
 credit conservation when the selector can contain an invalid encoding.
 
-Protocol-specific interfaces can expose the same view without changing their
-standard wire layout, so HCL accounting and VF credit checkers apply without
-adapting the payload into a second transport. Credited AXI5 channels
-(`useCrediting`, with per-plane `CRDT`/`RP` and an optional shared `CRDTSH`
-pool) do not yet provide `creditFlow`. Such a view would map dedicated planes
-to individual accounting pools and append the shared pool, keeping the AXI
-resource plane separate from the accounting pool.
-
-AXI requires zero transmitter credits at reset, explicit receiver provisioning,
-and `debitThenReturn` eligibility. Its shared pool is an alternative credit
-source, not a shared aggregate limit charged alongside a dedicated pool.
+[AXI5 interfaces](amba/axi.md) with `useCrediting` expose native credit pins,
+not `CreditFlowControl`. Apply AXI5's reset and provisioning rules when
+adapting those pins. A send funded by the AXI5 shared pool consumes a shared
+credit **instead of** a dedicated credit; do not model it as charging both a
+private quota and a shared aggregate limit.
 
 ## Choosing a component
 
@@ -92,9 +80,11 @@ source, not a shared aggregate limit charged alongside a dedicated pool.
 | Multiple credited sources | `CreditPolicyMux` or `CreditRoundRobinMux` | Each source owns its own returned capacity. |
 | One credited source to selected destinations | `CreditSelectiveFork` | Upstream capacity returns after the final selected delivery completes. |
 | Ready/Valid ingress or egress | `ReadyValidToCreditAdapter`, `CreditToReadyValidAdapter` | Select direction explicitly; conversion adds storage. |
-| Different capacities for different classes | `MultiPoolCreditToReadyValidAdapter`, `SharedPoolCreditToReadyValidAdapter` | Preserve pool identity. Choose shared-pool admission when the contract also limits total storage. |
+| Give each traffic class its own receive capacity | `MultiPoolCreditToReadyValidAdapter` | A full pool does not consume another pool's credits. |
+| Limit aggregate outstanding beats across traffic classes | `SharedPoolCreditToReadyValidAdapter` | Per-pool FIFOs share an admission budget, not one physical RAM. A busy pool can consume the whole budget unless the sender and receiver enforce reservations. |
+| Fairly admit several backpressured sources into a shared budget | `RoundRobinSharedPoolAdapter` | Inputs are ready/valid. Return pulses identify the source whose stored beat was consumed. |
 | Change the width at the boundary | [Credit and mixed serializers and deserializers](serialization.md#choosing-a-stream-component) | A shell can perform the conversion and own its admission storage. Its input and output may count different units. |
-| Cross-clock credit traffic | `CreditAsyncFifoBridge` and its multi-pool or shared-pool variants | Do not cross a clock domain with ordinary counter wiring. |
+| Cross clocks from credited input to ready/valid consumers | `CreditAsyncFifoBridge`, `MultiPoolCreditAsyncFifoBridge`, or `SharedPoolCreditAsyncFifoBridge` | These cross the payload and credit returns; coordinate reset and reprovisioning. |
 | Limit admissions without changing Ready/Valid transport | `ReadyValidCreditGate` or `ReadyValidMultiPoolCreditGate` | Transfers still require `ready`; the budget is an additional condition. `CreditCounter` and `CreditReturnCoalescer` are accounting building blocks. |
 
 ## Credit and Ready/Valid conversion
@@ -162,10 +152,21 @@ slower sink. See the runnable [mixed FIFO example](../../example/mixed_protocol_
 for actual transfers and the [serialization examples](serialization.md#choosing-a-stream-component)
 for links where the unit changes from a frame to an element.
 
-`RoundRobinSharedPoolAdapter<T>` checks all competing source payloads and
-their destination layouts, while allowing explicit packed bridges. Give a
-custom grant generator a distinct, stable `grantGeneratorName` so generated
-definitions distinguish arbitration policies.
+#### Batched returns
+
+Measure turnaround from a send edge to the first edge that can **spend** its
+returned credit. Include receiver dequeue, return arbitration, batching,
+and any cycle imposed by the same-cycle policy. For example, if a send on
+edge `n` can first reuse its credit on `n + 6`, six credits cover a
+one-beat-per-cycle schedule with the sink draining. That bound assumes the
+stated turnaround and enough return bandwidth; it does not cover longer
+stalls or bursts.
+
+Use `CreditReturnCoalescer` for counted returns. A periodic release policy
+can send a nonempty partial batch, provided its output is accepted. A
+threshold-only policy needs a way to send the remaining credits when traffic
+stops. Size the pending counter for returns accumulated while the return
+path stalls, and monitor `overflow`.
 
 ### Example: Two independent streams on one link
 
@@ -192,9 +193,9 @@ final receiver = MultiPoolCreditToReadyValidAdapter(
 | A is still stalled and B has received its credit | B can send again. No credit returns to A until A's sink accepts its beat. |
 
 Check `receiver.overflow` and `receiver.invalidPool` for invalid sends. A
-single undifferentiated pool does not guarantee each stream a slot. With
-shared storage, the sender and receiver must agree on any reserved shares so
-that a legal send cannot be rejected.
+shared budget does not guarantee each stream a slot. If using a shared budget,
+the sender and receiver must agree on any reserved shares so that no legal
+send is rejected.
 
 ## Reset and external links
 

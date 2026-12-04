@@ -1,12 +1,10 @@
 # Layout and Framing
 
-These dataflow components change the shape of data without choosing how it is
-transported: they pack and permute lanes, compact sparse lanes, slide a window
-over counted lanes, and split or rebuild framed transactions. Each stateful
-operation is a *scheduled* engine whose parent drives explicit actions; a
-ready/valid or credit shell attaches a boundary to those actions. See
-[protocol composition](protocol_composition.md) for the pattern and
-[serialization](serialization.md) for the serializer and deserializer.
+Choose the transform first: pack or reorder lanes, remove holes, change the
+width of a frame, or split a transaction. These are different operations
+even when the ports have the same width. For a stateful transform, use its
+scheduled engine when the parent drives each action, or a provided shell
+when the surrounding pipeline handshakes independently.
 
 The APIs are available from `package:rohd_hcl/rohd_hcl.dart`; the source is
 under [`dataflow/layout`](../../lib/src/dataflow/layout/) and
@@ -70,12 +68,12 @@ release actions; `ReadyValidLaneCompactor<T>` and
 form keeping the frame's final-beat marker with its lanes.
 
 `ScheduledCountedLaneWindow<T>` buffers counted lanes and presents the oldest
-as a window. `write` appends a bundle when a full-width bundle fits, and
-`advance` removes the requested number of leading lanes, so the consumer need
-not take the whole window. `ReadyValidCountedLaneWindow<T>` holds a partial
-window stable while it is stalled. A lane count describes a payload; it is
-not a credit count, and one output transfer does not correspond to one input
-bundle.
+as a window. Admission requires room for a full-width bundle before the
+edge, even if `advance` removes lanes that cycle. `advance` removes only the
+requested prefix, not necessarily the whole window.
+`ReadyValidCountedLaneWindow<T>` holds a partial window stable while it is
+stalled by blocking appends. Use it for an unframed stream; it does not
+track end-of-frame markers.
 
 `ScheduledFramedLaneAligner<T>` and
 `ReadyValidFramedOffsetCountedLaneAligner<T>` shift a framed counted-lane
@@ -87,6 +85,10 @@ stream by a starting offset and present framed masked lanes.
 and `ReadyValidFrameUnpacker` does the reverse through
 `ScheduledFrameUnpacker`. `ReadyValidTypedFramePacker<T>` collects typed
 beats into counted frames of typed lanes through `ScheduledTypedFramePacker`.
+For example, packing six byte beats into four-byte beats yields two
+transfers with valid counts `4` and `2`; only the latter is `last`.
+Use a compactor instead if the problem is holes within an input beat rather
+than changing the beat width.
 
 `ReadyValidFragmenter` expands one transaction into a bounded sequence of
 framed fragments, and `ReadyValidReassembler` collects one bounded frame and
@@ -109,10 +111,11 @@ generated module definition.
 
 Use an engine directly when the parent already schedules its actions. Before
 attaching a credit boundary, identify what the engine admits and what frees
-its capacity. The serializer returns one frame credit when the last element
-of that frame transfers; the counted-lane window and the block interleaver
-have no output event that corresponds to one input, so they are not credited
-by returning one credit per output transfer.
+its capacity. A credited serializer releases a frame on its last element.
+An interleaver holds the block until its final output, even though its
+input and output beat counts agree. A counted-lane window has no fixed
+one-input-to-one-output transfer ratio. In both cases, do not return an
+ingress credit from every output transfer.
 
 ## Selection
 

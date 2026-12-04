@@ -18,7 +18,8 @@ import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 /// This tracker retains `requestMetadata` for each `requestIssued` event and
 /// exposes the oldest metadata with [trackedResponseValid].
 /// `maximumOutstanding` must match the request limiter protecting the memory
-/// port. Reset cancels every pending request and suppresses its later response.
+/// port. Reset clears pending metadata. Reset the memory too or drain any old
+/// responses before issuing new reads; the raw response has no identity.
 /// {@category Memory}
 class ReadResponseTracker<T extends Logic> extends Module {
   /// Maximum metadata entries retained for outstanding reads.

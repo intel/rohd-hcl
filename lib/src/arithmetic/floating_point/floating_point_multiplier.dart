@@ -1,8 +1,8 @@
 // Copyright (C) 2025-2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
-// floating_point_multiplier_simple.dart
-// Implementation of non-rounding floating-point multiplier
+// floating_point_multiplier.dart
+// Common interface for floating-point multipliers.
 //
 // 2025 January 3
 // Author: Desmond A Kirkpatrick <desmond.a.kirkpatrick@intel.com
@@ -21,8 +21,7 @@ abstract class FloatingPointMultiplier<FpTypeIn extends FloatingPoint,
   /// Width of the output mantissa field.
   late final int mantissaWidth;
 
-  /// The [clk] : if a non-null clock signal is passed in, a pipestage is added
-  ///  to the adder to help optimize frequency.
+  /// Optional clock for the multiplier's pipeline stage.
   @protected
   late final Logic? clk;
 
@@ -65,8 +64,8 @@ abstract class FloatingPointMultiplier<FpTypeIn extends FloatingPoint,
   /// Multiply two floating point numbers [a] and [b], returning result in
   /// [product].
   ///
-  /// If you specify the optional  [outProduct], the multiplier
-  /// will output into the specified output allowing for a wider output.
+  /// If specified, [outProduct] supplies the result format. Consult the
+  /// concrete multiplier for supported formats and its rounding default.
   ///
   /// - [clk], [reset], [enable] are optional inputs to control a pipestage
   /// (only inserted if [clk] is provided).

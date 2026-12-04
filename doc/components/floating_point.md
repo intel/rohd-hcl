@@ -30,19 +30,11 @@ validate
 [FloatingPoint](https://intel.github.io/rohd-hcl/rohd_hcl/FloatingPoint-class.html)
 logic components.
 
-A
-[FloatingPointValue](https://intel.github.io/rohd-hcl/rohd_hcl/FloatingPointValue-class.html)
-has a mantissa in $[0,2)$ with
-
-$$0 <= exponent <= maxExponent$$
-
-A normal `isNormal`
-[FloatingPointValue](https://intel.github.io/rohd-hcl/rohd_hcl/FloatingPointValue-class.html)
-has:
-
-$$minExponent <= exponent <= maxExponent$$
-
- And a mantissa in the range of $[1,2)$.  Subnormal numbers are represented with a zero exponent and leading zeros in the mantissa capture the negative exponent value.
+In an IEEE-style implicit-J-bit format, a finite normal value has a
+significand of `1 + fraction` scaled by `2^(exponent - bias)`. A subnormal
+has a zero exponent field, a nonzero fraction, and no implicit leading one.
+Its fraction is scaled by `2^(1 - bias)`, the same scale used for the
+smallest normal exponent.
 
 Conversions from the native `double` are supported, both in rounded and
 unrounded forms.  This is quite useful in testing narrower width floating point
@@ -170,19 +162,19 @@ following constants in that format.
   the mantissa
 - `negativeZero`: The number zero, negative form
 - `positiveZero`: The number zero, positive form
-- `smallestPositiveSubnormal`: Smallest possible number, most exponent negative,
-  LSB set in mantissa
-- `largestPositiveSubnormal`: Largest possible subnormal, most negative
-  exponent, mantissa all 1s
-- `smallestPositiveNormal`: Smallest possible positive number, most negative
-  exponent, mantissa is 0
+- `smallestPositiveSubnormal`: Smallest nonzero positive value; exponent
+  field zero, only the least significant fraction bit set
+- `largestPositiveSubnormal`: Largest positive subnormal; exponent field
+  zero, all fraction bits set
+- `smallestPositiveNormal`: Smallest positive normal value; exponent field
+  one and fraction zero
 - `largestLessThanOne`: Largest number smaller than one
 - `one`: The number one
 - `smallestLargerThanOne`: Smallest number greater than one
 - `largestNormal`: Largest positive number, most positive exponent, full
   mantissa
-- `nan`: Not a Number, designated by all 1s in exponent and any 1 in mantissa
-  (we use the LSB)
+- `nan`: Quiet NaN; in the default implicit-J-bit format, the exponent is
+  all ones and the most significant fraction bit is set
 
 ### Special subtypes
 
@@ -304,26 +296,18 @@ exponent bits so that canonical normal values can be represented.
 
 ## FloatingPointAdder
 
-A single path
-[FloatingPointAdderSinglePath](https://intel.github.io/rohd-hcl/rohd_hcl/FloatingPointAdderSinglePath-class.html)
-component performs addition, normalization, and rounding with implicit and
-explicit J-bit handling. It accepts two
-[FloatingPoint](https://intel.github.io/rohd-hcl/rohd_hcl/FloatingPoint-class.html)
-inputs and produces `sum` and exception `status` outputs. The `adderGen` option
-selects the internal adder, and `widthGen` partitions the internal compound
-adder. An optional clock adds a pipeline stage, controlled by optional reset and
-enable signals.
+- [FloatingPointAdderSinglePath](https://intel.github.io/rohd-hcl/rohd_hcl/FloatingPointAdderSinglePath-class.html)
+  supports implicit and explicit J-bit inputs and outputs. `adderGen` selects
+  the internal adder and `widthGen` partitions the internal compound adder.
+- [FloatingPointAdderDualPath](https://intel.github.io/rohd-hcl/rohd_hcl/FloatingPointAdderDualPath-class.html)
+  uses the Seidel-Even architecture to reduce latency. The near path
+  handles effective subtraction when the stored exponents differ by zero or
+  one; the far path handles the other cases. Inputs and output must use an
+  implicit J bit and at least three exponent bits.
 
-A second `FloatingPointAdderDualPath` component is available which is optimized
-for latency.  It is based on "Delay-Optimized Implementation of IEEE
-Floating-Point Addition", by Peter-Michael Seidel and Guy Even, using an R-path
-and an N-path to process far-apart exponents and use rounding and an N-path for
-exponents within 2 and subtraction, which is exact.  If you pass in an optional
-clock, a pipe stage will be added to help optimize frequency; an optional reset
-and enable are can control the pipe stage.
-
-Both adders accept a `roundingMode`, defaulting to
-`FloatingPointRoundingMode.roundNearestEven`.
+Both produce `sum` and `status` and default to
+`FloatingPointRoundingMode.roundNearestEven`. Supplying `clk` adds a pipeline
+stage with optional `reset` and `enable`.
 
 ## Floating-Point Status
 
@@ -353,30 +337,40 @@ type abstractions.
 
 ## FloatingPointMultiplier
 
-A [FloatingPointMultiplierSimple] component takes two
+[FloatingPointMultiplierSimple](https://intel.github.io/rohd-hcl/rohd_hcl/FloatingPointMultiplierSimple-class.html)
+multiplies two
 [FloatingPoint](https://intel.github.io/rohd-hcl/rohd_hcl/FloatingPoint-class.html)
-[LogicStructure](https://intel.github.io/rohd/rohd/LogicStructure-class.html)s
-and multiplies them, returning a normalized
-[FloatingPoint](https://intel.github.io/rohd-hcl/rohd_hcl/FloatingPoint-class.html)
-on the output `product`. Its `roundingMode` applies when output fields are
-narrower than the full-precision result and defaults to
-`FloatingPointRoundingMode.truncate`.
+operands with matching exponent and mantissa widths. The `product` uses the
+first operand's format unless you supply `outProduct` to select a different
+format. Subnormals are supported; the multiplier rejects denormal-as-zero
+(DAZ) inputs and flush-to-zero (FTZ) outputs.
 
-It has options to control its performance:
+`roundingMode` applies whenever the exact finite product is not representable
+in the output format. This includes same-width normal products that lose
+significand bits and tiny products that shift into the subnormal range or
+round to zero. On finite overflow, the mode and sign select infinity or the
+largest finite magnitude. Formats without infinity use the largest finite
+magnitude.
 
-- `radix`: used to specify the radix of the Booth encoder (default radix=4:
-  options are [2,4,8,16])'.
-- `adderGen`: used to specify the kind of [Adder] used for key functions like
-  the mantissa addition. Defaults to [NativeAdder], but you can select a
-  [ParallelPrefixAdder] of your choice.
-- `seGen`: type of sign extension routine used, base class is
-  [PartialProductSignExtension].
-- `priorityGen`: used to specify the type of [PriorityEncoder] used in the other
-  critical functions like leading-one detect.
+The **constructor** defaults to `FloatingPointRoundingMode.truncate`
+(toward zero, without incrementing the retained significand).
+`FloatingPoint.multiply()` and the `*` operator default to round-to-nearest-even.
+
+For example, with three exponent bits and three fraction bits, squaring
+the largest positive subnormal (`7/32`) gives an exact product of `49/1024`.
+With the same output format, `truncate` returns `1/32` and `roundNearestEven`
+returns `2/32`. Both set `status.underflow` and `status.inexact`: the rounded
+results are tiny and neither is exact.
+
+`multGen` selects the significand multiplier (`NativeMultiplier.new` by
+default), and `priorityGen` selects the leading-one detector
+(`RecursiveModulePriorityEncoder.new` by default). Supplying `clk` adds a
+pipeline stage with optional `reset` and `enable`.
 
 ## FloatingPointConverter
 
-A [FloatingPointConverter] component translates arbitrary-width floating-point
+[FloatingPointConverter](https://intel.github.io/rohd-hcl/rohd_hcl/FloatingPointConverter-class.html)
+translates arbitrary-width floating-point
 logic structures from one size to another, including handling subnormals and
 infinities. Its `roundingMode` selects how discarded precision and finite
 overflow are rounded, defaulting to
@@ -398,23 +392,20 @@ Here is an example using the converter to translate from 32-bit single-precision
 floating point to 16-bit brain (bfloat16) floating-point format.
 
 ```dart
-    final fp32 = FloatingPoint32();
-    final bf16 = FloatingPointBF16();
+final fp32 = FloatingPoint32();
+final bf16 = FloatingPointBF16();
+FloatingPointConverter(fp32, bf16);
 
-    final one = FloatingPoint32Value.getFloatingPointConstant(
-        FloatingPointConstants.one);
-
-    fp32.put(one);
-    FloatingPointConverter(fp32, bf16);
-    expect(bf16.floatingPointValue.toDouble(), equals(1.0));
+final one = FloatingPoint32Value.populator()
+    .ofConstant(FloatingPointConstants.one);
+fp32.put(one);
+expect(bf16.floatingPointValue.toDouble(), equals(1.0));
 ```
 
 ## Wider Outputs
 
-`FloatingPointAdderSinglePath` provides for wider mantissa output currently, but
-the exponent must match.
-
-`FloatingPointMultiplierSimple` provides for wider exponents and wider mantissas
-on output.
-
-Eventually, these components will provide for arbitrary output widths.
+`FloatingPointAdderSinglePath` accepts a wider mantissa through `outSum`,
+but its output exponent width must match the input exponent width.
+`FloatingPointMultiplierSimple` accepts wider or narrower exponent and
+mantissa fields through `outProduct`. Rounding follows the chosen product
+format, not the widths of the inputs.

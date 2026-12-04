@@ -38,7 +38,7 @@ String _asyncFifoDefinitionName(int depth, int syncStages, Logic payload,
 /// **Key Features:**
 /// - Independent write and read clock domains
 /// - Gray-coded pointers for safe clock domain crossing
-/// - Proper synchronization to prevent metastability
+/// - Multi-stage synchronization to reduce metastability risk
 /// - Full/empty flag generation
 /// - Data integrity across clock domains
 ///
@@ -49,9 +49,10 @@ String _asyncFifoDefinitionName(int depth, int syncStages, Logic payload,
 /// - Read pointers synchronized to write domain for full detection
 ///
 /// **Important Notes:**
-/// - The `depth` must be a power of 2 for proper Gray code wrapping
-/// - Full/empty flags have synchronization latency (typically 2 cycles)
-/// - FIFO appears empty for a few cycles after reset due to sync latency
+/// - Use a power-of-two `depth` of at least two for Gray code wrapping.
+/// - Remote pointer changes become visible after synchronization in the
+///   receiving domain.
+/// - Reset both domains on their own clocks before resuming transfers.
 ///
 /// Example:
 /// ```dart
@@ -196,7 +197,7 @@ class AsyncFifo<T extends Logic> extends Module
   /// - [writeEnable]: Write enable signal (active high).
   /// - [writeData]: Data to write into the FIFO.
   /// - [readEnable]: Read enable signal (active high).
-  /// - [depth]: Number of entries in the FIFO (must be power of 2).
+  /// - [depth]: Number of entries (a power of two of at least two).
   /// - [syncStages]: Number of synchronizer stages (default: 2).
   ///
   /// Payload ports and memory preserve [T]; CDC pointers remain bit vectors.

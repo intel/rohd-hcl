@@ -5,6 +5,10 @@ structure fields, enum mappings, array dimensions and packed/unpacked layout,
 array value codecs, and semantic format metadata. Components that retain or
 route typed payloads preserve this information across their ports and storage.
 
+Use the same typed payload at each stage of a stream, queue, or memory path.
+If you intend to change the layout or numeric format, put the conversion at
+that boundary rather than relying on equal widths.
+
 ## Compatibility
 
 For an unchanged payload connection, equal widths are required. If both
@@ -55,13 +59,6 @@ generated constant names. The strict comparison can independently ignore
 constant names with `ignoreConstantNames: true`. Renamed-clone checks do not
 permit unrelated field or semantic format changes.
 
-ROHD-HCL 0.3.5 deprecated the HCL helpers these calls replace
-(`samePayloadShape`, `compatiblePayloadConnection`, `compatiblePayloadSet`,
-`samePayloadShapeAllowingRenamedClone`, and
-`compatiblePayloadConnectionAllowingRenamedClone`). They remain as forwards
-at their original internal import path until a breaking release. See the
-[deprecation plan](../../DEPRECATION_PLAN.md) for the exact replacements.
-
 ### Registering outputs and cloning schemas
 
 Register inputs with `addTypedInput` and use the registered local input as the
@@ -111,40 +108,23 @@ as malformed clones or custom output generators. Where applicable, cover
 pairwise selection, nested schemas and array codecs, constants, parent-renamed
 clones, and module hierarchy or generated RTL.
 
-HCL requires ROHD 0.7.6 or later in the 0.7.x series, which supplies the
-renamed-clone comparisons, clone-width checks, interface schema clones, and
-schema-checked outputs that HCL previously implemented itself. The
-[deprecation plan](../../DEPRECATION_PLAN.md) lists which helpers are
-deprecated, which remain, and why.
-Existing ROHD typed operators do not
-uniformly check semantic metadata, so components must validate their own
-declared payloads before invoking those operators.
+Typed operators do not uniformly check semantic metadata. Validate payloads
+before invoking an operator that can select or combine them.
 For example, `condFlop` compares declared data, reset, and output formats
 directly even when one of them is a packed bridge. Single-entry buffer
 configuration likewise checks its input, output, and retained payload together.
 
 The generic `PriorityMux`, `AssociativeMatcher`, `AssociativeMatchSelector`,
-`ParallelAssociativeMemory`, `SpiMain`, and `SpiSub` have separate public entry
-points while the main barrel retains their deprecated flat-port or packed
-predecessors. Hide each legacy name from the
-barrel and import its corresponding entry point, for example:
+`ParallelAssociativeMemory`, `SpiMain`, and `SpiSub` have dedicated public
+imports. If importing the main barrel as well, hide the conflicting name:
 
 ```dart
 import 'package:rohd_hcl/rohd_hcl.dart' hide PriorityMux;
 import 'package:rohd_hcl/bit_operations/selection/priority_mux.dart';
 ```
 
-In a future breaking release, the generic versions can replace the legacy
-barrel exports.
 The generic `SynchronousAssociativeLookupPortInterface` uses the same import
 pattern; see [Associative Memory](associative_memory.md#choosing-an-implementation).
-
-ROHD 0.7.4 can reject a valid parent-renamed clone if the original parent name
-occurs more than once in a field name (for example, `b` and `b_bits`). Avoid
-such names until the upstream clone comparison is fixed.
-Its `TypedLogicArray` also requires exact field names across elements, so
-structures whose fields are named from their individual parent names cannot be
-used as array elements. Use consistent field names for those elements.
 
 For generated module names, `payloadShapeIdentity` encodes layout and declared
 semantic metadata; also include relevant widths, optional ports, and

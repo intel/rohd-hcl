@@ -487,6 +487,7 @@ int sc_main(int, char**) {
   // Mostly known random traffic exercises the integer evaluation at sizes up
   // to the native mask limit and the four-state fallback above it. Brief
   // unknown inputs force fallback, then reset restores known state.
+  const recoveryPeriod = 97;
   for (final (kind, count) in [
     (ReplacementPolicyModelKind.treePseudoLru, 2),
     (ReplacementPolicyModelKind.treePseudoLru, 8),
@@ -506,6 +507,10 @@ int sc_main(int, char**) {
         for (final port in rtl.inputs.values) port.name: port.width
       };
       final outputNames = rtl.outputs.keys.toList();
+      // One full period covers unknown controls, reset, and recovery on the
+      // expensive wide RTL. Keep the longer random sweep for smaller tables.
+      final cycles =
+          count > TreePseudoLru.nativeMaskBits ? recoveryPeriod : 400;
       LogicValue mask() => switch (random.nextInt(4)) {
             0 => LogicValue.filled(count, LogicValue.one),
             1 => LogicValue.filled(count, LogicValue.zero),
@@ -515,7 +520,8 @@ int sc_main(int, char**) {
               ]),
           };
       var checks = 0;
-      for (var cycle = 0; cycle < 400; cycle++) {
+      for (var cycle = 0; cycle < cycles; cycle++) {
+        final phaseInPeriod = cycle % recoveryPeriod;
         final inputs = <String, LogicValue>{
           for (final port in widths.entries)
             if (port.key != 'clk' && port.key != 'reset')
@@ -523,9 +529,9 @@ int sc_main(int, char**) {
                   ? mask()
                   : LogicValue.ofInt(
                       random.nextInt(1 << port.value), port.value),
-          'reset': LogicValue.ofBool(cycle % 97 == 0 || cycle % 97 == 60),
+          'reset': LogicValue.ofBool(phaseInPeriod == 0 || phaseInPeriod == 60),
         };
-        if (cycle % 97 >= 50 && cycle % 97 < 55) {
+        if (phaseInPeriod >= 50 && phaseInPeriod < 55) {
           final names = inputs.keys.where((name) => name != 'reset').toList();
           final name = names[random.nextInt(names.length)];
           inputs[name] = LogicValue.filled(inputs[name]!.width, LogicValue.x);
@@ -550,7 +556,7 @@ int sc_main(int, char**) {
         }
       }
       await Simulator.run();
-      expect(checks, 800);
+      expect(checks, cycles * 2);
     });
   }
 

@@ -10,12 +10,6 @@ signals, not arbitrary multi-bit data transfers. The ready/valid FIFO exposes
 its same-cycle replacement option. Circular pointer increments must be less than
 the configured slot count.
 
-The CSR Example selects either a `CsrTop` or its `CsrBlock`. Both use the same
-block, which starts with two read/write registers at addresses 0 and 1 and
-reset values 0 and 1. The register list is editable. See the
-[CSR configurator guide](../doc/components/csr.md#csr-configurator) for
-register width, access and reset settings.
-
 The **Memory** catalog also includes parallel associative memory, replacement
 policies, inferred SRAM, and RTL cache controllers, a transaction adapter and a
 resource scheduler. Cache entries are labeled **Experimental** because their
@@ -48,6 +42,43 @@ The Markdown filename next to the configuration knobs links to the selected
 component's guide or its family guide. The ROHD and generated-code editors use
 the available output-pane width; drag the divider to give code more room. Only
 lines longer than the viewport need horizontal scrolling.
+
+## Preview inference hardware
+
+Expand **Inference** to visualize selected attention, compute, layout,
+movement, and storage components. Where **Boundary** is offered, `actions`
+(the default) shows the direct control ports and `readyValid` shows the
+handshaking wrapper. The [inference guide](../doc/components/inference.md#choose-action-cores-or-protocol-adapters)
+explains when to use each in a design.
+
+In the attention previews, use **Numeric Formats** to define a named width
+and fractional precision; use **Arithmetic Roles** to assign those formats.
+Several roles may share a format. Reassign them before removing a referenced
+format. Defaults are small for interactive generation, not recommendations
+for a trained model.
+
+## Preview CSR hardware
+
+The **CSR Example** shows a `CsrTop` or its `CsrBlock`. Both start with
+read/write registers at addresses 0 and 1 with reset values 0 and 1. Edit
+the list to set each register's address, access, reset, and frontdoor or
+backdoor permissions. Clear a per-register **Width** to inherit **Register
+Width**; explicit widths must be positive and no larger than the shared
+width. The example uses one full-width field per register. For an application
+with named fields, see [CSR definitions](../doc/components/csr.md#choose-a-register-boundary).
+
+## Other preview controls
+
+- The ready/valid fixed-latency preview wraps a delay line. To wrap a
+  different compute core in a design, use
+  [`ReadyValidFixedLatency`](../doc/components/ready_valid.md#fixed-latency-compute).
+- In binary-math controls, matrix rows are comma-separated binary strings
+  with output or state bit zero first. Polynomials, field constants,
+  offsets, and seeds are hexadecimal; tap indices are zero-based decimals.
+- For compression-tree multiplier, MAC, or dot-product delay tables,
+  enter comma-separated nonnegative delays in input order. Use `x` for
+  disconnected 4:2 `cout` paths. Leave custom tables off to use the
+  built-in heuristics.
 
 ## Adding a component to Confapp
 

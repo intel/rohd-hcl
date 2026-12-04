@@ -17,6 +17,7 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../tool/memory_benchmark.dart' as benchmark;
 import '../../tool/memory_benchmark_basic_cases.dart';
 import '../../tool/memory_benchmark_case.dart';
 import '../../tool/memory_benchmark_extra_cases.dart';
@@ -109,8 +110,7 @@ void main() {
     });
   }
 
-  // The runner AOT-compiles and builds native harnesses: about two and a half
-  // minutes alone, more under parallel test load.
+  // The runner AOT-compiles a worker and builds native harnesses.
   test('runner measures native processes and detects corrupted references',
       timeout: const Timeout(Duration(minutes: 6)), () async {
     final temporary = await Directory.systemTemp.createTemp('hcl_bench_test_');
@@ -256,12 +256,7 @@ void main() {
       ];
       File('${temporary.path}/results.jsonl')
           .writeAsStringSync('${rows.map(jsonEncode).join('\n')}\n');
-      final run = await Process.run(Platform.resolvedExecutable, [
-        'run',
-        'tool/memory_benchmark.dart',
-        '--summarize=${temporary.path}'
-      ]);
-      expect(run.exitCode, 0, reason: '${run.stdout}\n${run.stderr}');
+      await benchmark.main(['--summarize=${temporary.path}']);
       final csv = File('${temporary.path}/summary.csv')
           .readAsLinesSync()
           .map((line) => line.split(','))

@@ -47,8 +47,8 @@ class CsrTop extends CsrContainer
 
   /// Exports the software implementation as a compact behavioral SystemC class.
   ///
-  /// This explicit backend works on ROHD 0.6.11 without a SystemC synthesizer.
-  /// Surrounding systems must bind this class at the CSR top boundary.
+  /// Standalone export does not require the structural SystemC synthesizer.
+  /// Bind this class at the CSR top boundary.
   ///
   /// [options] controls boundary types and unknown outputs independently of
   /// storage selection and CSR architectural configuration.

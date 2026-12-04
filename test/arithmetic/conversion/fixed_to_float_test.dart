@@ -151,24 +151,18 @@ void main() {
           signed: signed,
           FloatingPoint(exponentWidth: 8, mantissaWidth: 16));
       await dut.build();
-      for (var val = 0; val < pow(2, fixed.width); val++) {
+      for (var raw = 0; raw < 1 << fixed.width; raw++) {
         final fixedValue = fixed
             .valuePopulator()
-            .ofLogicValue(LogicValue.ofInt(val, fixed.width));
+            .ofLogicValue(LogicValue.ofInt(raw, fixed.width));
         fixed.put(fixedValue);
-        final fpv = dut.float.floatingPointValue;
-        final fpvExpected =
-            dut.float.valuePopulator().ofDouble(fixedValue.toDouble());
-        final newFixed = fixed.valuePopulator().ofDouble(fpv.toDouble());
-        expect(newFixed, equals(fixedValue), reason: '''
-          fpvdbl=${fpv.toDouble()} $fpv
-          ${newFixed.toDouble()} $newFixed
-          ${fixedValue.toDouble()} $fixedValue
-          ${fixed.fixedPointValue.toDouble()}  ${fixed.fixedPointValue}
-''');
-        expect(fpv.sign, fpvExpected.sign);
-        expect(fpv.exponent, fpvExpected.exponent, reason: 'exponent');
-        expect(fpv.mantissa, fpvExpected.mantissa, reason: 'mantissa');
+        final actual = dut.float.floatingPointValue;
+        final exact = fixedValue.toDouble();
+        final expected = dut.float.valuePopulator().ofDouble(exact);
+        if (actual.value != expected.value || actual.toDouble() != exact) {
+          fail('signed=$signed raw=$raw: expected $expected ($exact), '
+              'got $actual (${actual.toDouble()})');
+        }
       }
     }
   });
@@ -286,65 +280,23 @@ void main() {
   });
 
   test('FixedToFloat: leadingDigit exhaustive', () {
-    const width = 16;
-
-    final leadPredictIn = Logic(width: width)..put(0);
-    final leadZeroCounter = RecursiveModulePriorityEncoder(
-        leadPredictIn.reversed,
-        generateValid: true);
-    final leadZeroMin1Counter = RecursiveModulePriorityEncoder(
-        leadPredictIn.reversed,
-        generateValid: true);
-
-    for (final signed in [true]) {
-      final fixed =
-          FixedPoint(signed: signed, integerWidth: 8, fractionWidth: 8);
-      final fixedValue = fixed
-          .valuePopulator()
-          .ofLogicValue(LogicValue.zero.zeroExtend(width + 1));
-      fixed.put(fixedValue);
-      final golden = FixedToFloat(
-          fixed,
-          signed: signed,
-          FloatingPoint(exponentWidth: 8, mantissaWidth: 16));
-      final dut = FixedToFloat(
-          fixed,
-          signed: signed,
-          FloatingPoint(exponentWidth: 8, mantissaWidth: 16),
-          leadingDigitPredict: leadZeroCounter.out.zeroExtend(9));
-      final dutMin1 = FixedToFloat(
-          fixed,
-          signed: signed,
-          FloatingPoint(exponentWidth: 8, mantissaWidth: 16),
-          leadingDigitPredict: leadZeroMin1Counter.out.zeroExtend(9));
-      for (var val = 0; val < pow(2, fixed.width); val++) {
-        final lVal = LogicValue.ofInt(val, fixed.width);
-        // Use a leading one detector on both positive and negative numbers
-        leadPredictIn.put(signed & !lVal[-1].isZero ? ~val : val);
-        final fixedValue = fixed.valuePopulator().ofLogicValue(lVal);
-        fixed.put(fixedValue);
-
-        final fpvGolden = golden.float.floatingPointValue;
-        final fpv = dut.float.floatingPointValue;
-        final fpv2 = dutMin1.float.floatingPointValue;
-
-        expect(fpv, equals(fpv2), reason: '''
-          val:   $val
-          lead:  ${leadZeroCounter.out.value.toInt()}
-          leadV: ${leadZeroCounter.valid!.value.toBool()}
-          leadM1:  ${leadZeroMin1Counter.out.value.toInt()}
-          leadVM1: ${leadZeroMin1Counter.valid!.value.toBool()}
-          fpv:   $fpv
-          fpv2:  $fpv2
-''');
-        expect(fpv, equals(fpvGolden), reason: '''
-          val:   $val
-          lead:  ${leadZeroCounter.out.value.toInt()}
-          leadV: ${leadZeroCounter.valid!.value.toBool()}
-          golden:  $fpvGolden
-          fpv:   $fpv
-          fpv2:  $fpv2
-''');
+    final fixed = FixedPoint(integerWidth: 8, fractionWidth: 8);
+    final leadPredictIn = Logic(width: fixed.width - 1)..put(0);
+    final lead = RecursiveModulePriorityEncoder(leadPredictIn.reversed).out;
+    final golden =
+        FixedToFloat(fixed, FloatingPoint(exponentWidth: 8, mantissaWidth: 16));
+    final dut = FixedToFloat(
+        fixed, FloatingPoint(exponentWidth: 8, mantissaWidth: 16),
+        leadingDigitPredict: lead.zeroExtend(9));
+    for (var raw = 0; raw < 1 << fixed.width; raw++) {
+      final bits = LogicValue.ofInt(raw, fixed.width);
+      leadPredictIn.put(bits[-1].isZero ? raw : ~raw);
+      fixed.put(fixed.valuePopulator().ofLogicValue(bits));
+      final actual = dut.float.value;
+      final expected = golden.float.value;
+      if (actual != expected) {
+        fail('raw=$raw prediction=${lead.value}: '
+            'expected $expected, got $actual');
       }
     }
   });
