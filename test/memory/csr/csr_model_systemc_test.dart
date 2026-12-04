@@ -16,6 +16,7 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
 import '../../systemc_test_utils.dart';
+import '../backend_miter_utils.dart';
 import 'csr_model_test.dart' show csrSoftwareTestConfig;
 
 class _PortableFallbackField extends CsrFieldConfig {
@@ -602,56 +603,25 @@ int sc_main(int, char**) {
           await tops[i].build();
         }
         final model = tops[1];
-        final source = StringBuffer()
-          ..writeln('#include "csr.h"')
-          ..writeln('#include <iostream>')
-          ..writeln('int sc_main(int, char**) {');
-        for (final port in {...model.inputs, ...model.outputs}.entries) {
-          final type = port.value.width == 1
-              ? 'sc_dt::sc_logic'
-              : 'sc_dt::sc_lv<${port.value.width}>';
-          source.writeln('  sc_core::sc_signal<$type> s_${port.key};');
-        }
-        source.writeln('  BehavioralCsr dut("dut");');
-        for (final port in {...model.inputs, ...model.outputs}.keys) {
-          source.writeln('  dut.$port(s_$port);');
-        }
-        void setPort(String name, LogicValue value) {
-          final literal = value.toString(includeWidth: false).toUpperCase();
-          source.writeln(value.width == 1
-              ? "  s_$name.write(sc_dt::sc_logic('$literal'));"
-              : '  s_$name.write(sc_dt::sc_lv<${value.width}>("$literal"));');
-        }
-
-        void compare(int cycle) {
+        final vectors = [
+          Vector({
+            for (final name in model.inputs.keys) name: name == 'reset' ? 1 : 0
+          }, {}),
+          Vector({'clk': 1}, {}),
+          Vector({'clk': 0, 'reset': 0}, {}),
+        ];
+        void record(int cycle, Map<String, Object> inputs) {
           final rtl = tops[0];
+          final expected = <String, LogicValue>{};
           for (final port in model.outputs.entries) {
-            final expected = rtl.output(port.key).value;
-            expect(port.value.value, expected,
+            final value = rtl.output(port.key).value;
+            expect(port.value.value, value,
                 reason: 'Dart model cycle $cycle ${port.key}');
-            final literal =
-                expected.toString(includeWidth: false).toUpperCase();
-            source.writeln(expected.width == 1
-                ? "  if(s_${port.key}.read()!=sc_dt::sc_logic('$literal'))"
-                    ' return 1;'
-                : '  if(s_${port.key}.read()!=sc_dt::sc_lv<${expected.width}>'
-                    ' ("$literal"))'
-                    ' { std::cerr << "cycle $cycle ${port.key} got "'
-                    ' << s_${port.key}.read() << " expected $literal\\n"; return 1; }');
+            expected[port.key] = value;
           }
+          vectors.add(Vector(inputs, expected));
         }
 
-        for (final port in model.inputs.entries) {
-          setPort(port.key, LogicValue.ofInt(0, port.value.width));
-        }
-        source
-          ..writeln('  s_reset.write(sc_dt::SC_LOGIC_1);')
-          ..writeln('  sc_core::sc_start(1,sc_core::SC_NS);')
-          ..writeln('  s_clk.write(sc_dt::SC_LOGIC_1);')
-          ..writeln('  sc_core::sc_start(1,sc_core::SC_NS);')
-          ..writeln('  s_clk.write(sc_dt::SC_LOGIC_0);')
-          ..writeln('  s_reset.write(sc_dt::SC_LOGIC_0);')
-          ..writeln('  sc_core::sc_start(1,sc_core::SC_NS);');
         Simulator.setMaxSimTime(1000);
         reset.inject(1);
         await Simulator.tick();
@@ -700,28 +670,20 @@ int sc_main(int, char**) {
                 hardware.wrData!.width));
           }
           await Simulator.tick();
-          for (final port in model.inputs.entries) {
-            setPort(port.key, port.value.value);
-          }
-          source.writeln('  sc_core::sc_start(1,sc_core::SC_NS);');
-          compare(cycle * 2);
+          record(cycle * 2, {
+            for (final port in model.inputs.entries) port.key: port.value.value,
+          });
           clk.inject(1);
           await Simulator.tick();
+          vectors.add(Vector({'clk': 1}, {}));
           clk.inject(0);
           await Simulator.tick();
-          source
-            ..writeln('  s_clk.write(sc_dt::SC_LOGIC_1);')
-            ..writeln('  sc_core::sc_start(1,sc_core::SC_NS);')
-            ..writeln('  s_clk.write(sc_dt::SC_LOGIC_0);')
-            ..writeln('  sc_core::sc_start(1,sc_core::SC_NS);');
-          compare(cycle * 2 + 1);
+          record(cycle * 2 + 1, {'clk': 0});
         }
-        source.writeln('  return 0;\n}');
         await Simulator.run();
-        await _compileAndRun(
-            model.componentModel!.description
-                .generateSystemC(className: 'BehavioralCsr'),
-            source.toString());
+        final description = model.componentModel!.description;
+        await checkFourStateModelSystemC(description,
+            description.generateSystemC(className: 'Dut'), vectors);
       });
     }
   }

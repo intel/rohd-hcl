@@ -194,20 +194,24 @@ void main() {
             largeExponent++) {
           for (final largeSign in [false, true]) {
             final large = populator().ofInts(largeExponent, 0, sign: largeSign);
-            for (var smallExponent = 0;
-                smallExponent < min(2, largeExponent);
-                smallExponent++) {
-              for (var smallMantissa = 0;
-                  smallMantissa < 1 << mantissaWidth;
-                  smallMantissa++) {
-                if (smallExponent == 0 && smallMantissa == 0) {
-                  continue;
-                }
-                final small = populator()
-                    .ofInts(smallExponent, smallMantissa, sign: !largeSign);
-                for (final (x, y) in [(large, small), (small, large)]) {
-                  a.put(x);
-                  b.put(y);
+            // Hold the larger operand fixed while sweeping the smaller one,
+            // then repeat with the ports swapped.
+            for (final largeOnA in [true, false]) {
+              final (largeInput, smallInput) = largeOnA ? (a, b) : (b, a);
+              largeInput.put(large);
+              for (var smallExponent = 0;
+                  smallExponent < min(2, largeExponent);
+                  smallExponent++) {
+                for (var smallMantissa = 0;
+                    smallMantissa < 1 << mantissaWidth;
+                    smallMantissa++) {
+                  if (smallExponent == 0 && smallMantissa == 0) {
+                    continue;
+                  }
+                  final small = populator()
+                      .ofInts(smallExponent, smallMantissa, sign: !largeSign);
+                  smallInput.put(small);
+                  final (x, y) = largeOnA ? (large, small) : (small, large);
                   final expected = populator().add(x, y, roundingMode: mode);
                   expect(adder.sum.floatingPointValue, equals(expected),
                       reason: 'E$exponentWidth M$mantissaWidth mode=$mode '

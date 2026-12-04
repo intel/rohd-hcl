@@ -20,6 +20,7 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
 import '../../systemc_test_utils.dart';
+import '../backend_miter_utils.dart';
 
 LogicValue _alternateCodecValue(LogicValue value) => value;
 const _alternateCodec = LogicValueCodec<LogicValue>(
@@ -147,71 +148,19 @@ Future<void> _checkSystemC(_Harness software, List<Vector> trace) async {
   };
   expect(model.description.inputPorts.keys, unorderedEquals(inputNames.keys));
   expect(model.description.outputPorts.keys, unorderedEquals(outputNames.keys));
-  String binary(LogicValue value) =>
-      MemoryValueCodec.binary(value).toUpperCase();
-  final cpp = StringBuffer('''
-#include "model.h"
-#include <iostream>
-using namespace sc_core;
-using namespace sc_dt;
-int sc_main(int, char**) {
-''');
-  for (final entry in {...software.inputs, ...software.outputs}.entries) {
-    final width = entry.value.width;
-    cpp.writeln('sc_signal<${width == 1 ? 'sc_logic' : 'sc_lv<$width>'}> '
-        '${entry.key};');
-  }
-  cpp.writeln('Cam dut("dut");');
-  for (final entry in {...inputNames, ...outputNames}.entries) {
-    cpp.writeln('dut.${entry.key}(${entry.value});');
-  }
-  for (final (step, vector) in trace.indexed) {
-    for (final input in vector.inputValues.entries) {
-      final width = software.input(input.key).width;
-      final value = LogicValue.of(input.value, width: width);
-      if (width == 1) {
-        cpp.writeln('${input.key}=SC_LOGIC_${binary(value)};');
-      } else {
-        cpp.writeln('{ sc_lv<$width> value;');
-        for (var bit = 0; bit < width; bit++) {
-          cpp.writeln('value[$bit]=SC_LOGIC_${binary(value[bit])};');
-        }
-        cpp.writeln('${input.key}=value; }');
-      }
-    }
-    cpp.writeln('sc_start(1,SC_NS);');
-    for (final expected in vector.expectedOutputValues.entries) {
-      final value = expected.value as LogicValue;
-      final check = value.width == 1
-          ? "${expected.key}.read().to_char()!='${binary(value)}'"
-          : '${expected.key}.read().to_string()!="${binary(value)}"';
-      cpp.writeln('if($check) { std::cerr << "vector $step ${expected.key}: "'
-          ' << ${expected.key}.read() << std::endl; return 1; }');
-    }
-  }
-  cpp.writeln('return 0;\n}');
-  final dir = await Directory.systemTemp.createTemp('parallel_assoc_miter_');
-  try {
-    await File('${dir.path}/model.h')
-        .writeAsString(model.generateSystemC(className: 'Cam'));
-    await File('${dir.path}/test.cpp').writeAsString(cpp.toString());
-    if (!canRunSystemC()) {
-      return;
-    }
-    final compile = await Process.run('g++', [
-      '-std=c++17',
-      ...systemCHeaderArguments,
-      '${dir.path}/test.cpp',
-      '-lsystemc',
-      '-o',
-      '${dir.path}/test'
-    ]);
-    expect(compile.exitCode, 0, reason: '${compile.stdout}\n${compile.stderr}');
-    final run = await Process.run('${dir.path}/test', []);
-    expect(run.exitCode, 0, reason: '${run.stdout}\n${run.stderr}');
-  } finally {
-    await dir.delete(recursive: true);
-  }
+  final modelInputs = inputNames.map((name, alias) => MapEntry(alias, name));
+  final modelOutputs = outputNames.map((name, alias) => MapEntry(alias, name));
+  await checkFourStateModelSystemC(
+      model.description, model.generateSystemC(className: 'Dut'), [
+    for (final vector in trace)
+      Vector({
+        for (final input in vector.inputValues.entries)
+          modelInputs[input.key]!: input.value,
+      }, {
+        for (final output in vector.expectedOutputValues.entries)
+          modelOutputs[output.key]!: output.value,
+      }),
+  ]);
 }
 
 Future<void> _checkBehavioralVerilog(

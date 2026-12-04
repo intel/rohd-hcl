@@ -92,8 +92,10 @@ objects: Verilator's runtime is the same for every design and is most of
 building a small one. A test that compiles its own SystemC harness passes
 `systemCHeaderArguments` from `test/systemc_test_utils.dart` to the compiler,
 before the source file, to use a `<systemc>` header precompiled once under
-`tmp_test/systemc_pch`. Run a tool's `main` in the test rather than starting
-`dart run`, which compiles the tool again each time.
+`tmp_test/systemc_pch`. The [two- and four-state native miter helpers](test/memory/backend_miter_utils.dart)
+replay vectors from a table instead of generating C++ statements for every
+vector. Run a tool's `main` in the test rather than starting `dart run`,
+which compiles the tool again each time.
 
 A component stays connected to the signals it was built on. When a loop, or
 the tests of a group, build one component after another on the same input
@@ -115,6 +117,13 @@ compiler contention. These checks supplement, rather than replace, the full
 root suite in the General workflow and the main-branch coverage workflow.
 `tool/gh_actions/run_tests.sh` accepts test-runner arguments for focused CI runs;
 without arguments it still runs the full root suite and requires both backends.
+
+When investigating a slow test, use CI log timestamps to find candidate files.
+The expanded reporter can display the oldest active test as other tests
+finish; time between progress lines is not an individual test's duration.
+Re-run selected files with `--name`, `--concurrency=1`, and `--reporter=json`
+to compare their `testStart` and `testDone` timestamps without running the
+full suite.
 
 Local native SystemC skips use a concise availability message rather than
 printing the compiler probe output. `ROHD_REQUIRE_SYSTEMC=1` turns an

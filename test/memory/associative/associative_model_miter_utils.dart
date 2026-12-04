@@ -8,7 +8,6 @@
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'dart:async';
-import 'dart:io';
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
@@ -16,7 +15,6 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../../systemc_test_utils.dart';
 import '../backend_miter_utils.dart';
 
 /// Seeded steps whose inputs, reset, and clock include X and Z values.
@@ -79,87 +77,6 @@ Future<List<Vector>> recordMiterVectors(
   await Simulator.run();
   await Simulator.reset();
   return vectors;
-}
-
-String _bits(Object value, int width) =>
-    (value is int ? LogicValue.ofInt(value, width) : value as LogicValue)
-        .toString(includeWidth: false)
-        .toUpperCase();
-
-/// Runs [vectors] against the four-state SystemC model [source] of class
-/// `Dut`, whose ports are named and sized by [description].
-Future<void> checkFourStateModelSystemC(ComponentModelDescription description,
-    String source, List<Vector> vectors) async {
-  final widths = {...description.inputPorts, ...description.outputPorts};
-  String type(int width) => width == 1 ? 'sc_logic' : 'sc_lv<$width>';
-  final cpp = StringBuffer('''
-#include <systemc>
-#include "model.h"
-#include <iostream>
-#include <string>
-using namespace sc_core;
-using namespace sc_dt;
-static std::string text(const sc_logic& value) {
-  return std::string(1, value.to_char());
-}
-template<int W> static std::string text(const sc_lv<W>& value) {
-  return value.to_string();
-}
-// Avoids SystemC's numeric-prefix parsing of strings such as "0XX".
-template<int W> static sc_lv<W> bits(const char* text) {
-  sc_lv<W> result;
-  for(int i=0;i<W;++i) result[W-1-i]=sc_logic(text[i]);
-  return result;
-}
-int sc_main(int, char**) {
-''');
-  for (final port in widths.entries) {
-    cpp.writeln('sc_signal<${type(port.value)}> ${port.key};');
-  }
-  cpp.writeln('Dut dut("dut");');
-  for (final port in widths.keys) {
-    cpp.writeln('dut.$port($port);');
-  }
-  for (final (step, vector) in vectors.indexed) {
-    for (final input in vector.inputValues.entries) {
-      final width = widths[input.key]!;
-      final bits = _bits(input.value as Object, width);
-      cpp.writeln(width == 1
-          ? "${input.key}=sc_logic('$bits');"
-          : '${input.key}=bits<$width>("$bits");');
-    }
-    cpp.writeln('sc_start(1,SC_NS);');
-    for (final output in vector.expectedOutputValues.entries) {
-      final bits = _bits(output.value as Object, widths[output.key]!);
-      cpp.writeln('if(text(${output.key}.read())!="$bits") {'
-          ' std::cerr << "vector $step ${output.key}: " << '
-          'text(${output.key}.read()) << " != $bits\\n"; return 1; }');
-    }
-  }
-  cpp.writeln('return 0;\n}');
-  if (!canRunSystemC()) {
-    return;
-  }
-  final dir = Directory('build/associative_model_miter_${pid}_'
-      '${DateTime.now().microsecondsSinceEpoch}');
-  await dir.create(recursive: true);
-  try {
-    await File('${dir.path}/model.h').writeAsString(source);
-    await File('${dir.path}/test.cpp').writeAsString(cpp.toString());
-    final compile = await Process.run('g++', [
-      '-std=c++17',
-      ...systemCHeaderArguments,
-      '${dir.path}/test.cpp',
-      '-lsystemc',
-      '-o',
-      '${dir.path}/test'
-    ]);
-    expect(compile.exitCode, 0, reason: '${compile.stdout}\n${compile.stderr}');
-    final run = await Process.run('${dir.path}/test', []);
-    expect(run.exitCode, 0, reason: '${run.stdout}\n${run.stderr}');
-  } finally {
-    await dir.delete(recursive: true);
-  }
 }
 
 /// Selects the known outputs, which are the ones RTL defines identically in
