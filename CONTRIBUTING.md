@@ -116,6 +116,11 @@ compilation budget, matching the existing CSR checks, rather than the default
 simulation is fast. These checks report native generation, compilation, and
 execution phases on failure; this does not change the global test timeout.
 
+The **General** workflow runs the full root suite in both **Run Host Checks**
+and **Run Devcontainer Tests**. The jobs can run in parallel on separate
+runners. The **Run Checks** gate succeeds only after both pass and still
+gates deployment.
+
 The **Native Backends** workflow reports separate **SystemC Checks** and
 **Verilator Checks** on pull requests, pushes to `main`, and manual runs.
 It selects test files using the SystemC availability guards, an import of the

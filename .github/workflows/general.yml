@@ -12,8 +12,8 @@ on:
 permissions: {}
 
 jobs:
-  run-checks:
-    name: Run Checks
+  run-host-checks:
+    name: Run Host Checks
     permissions: {}
     timeout-minutes: 90
     runs-on: ${{ github.repository_owner == 'intel' && 'intel-ubuntu-latest' || 'ubuntu-latest' }}
@@ -88,12 +88,38 @@ jobs:
       - name: Check temporary test files
         run: tool/gh_actions/check_tmp_test.sh
 
+  run-devcontainer-tests:
+    name: Run Devcontainer Tests
+    permissions: {}
+    timeout-minutes: 90
+    runs-on: ${{ github.repository_owner == 'intel' && 'intel-ubuntu-latest' || 'ubuntu-latest' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
       # https://github.com/devcontainers/ci/blob/main/docs/github-action.md
       - name: Build dev container and run root tests in it
         uses: devcontainers/ci@v0.3
         with:
           push: never
           runCmd: tool/gh_actions/run_tests.sh
+
+  run-checks:
+    name: Run Checks
+    needs: [run-host-checks, run-devcontainer-tests]
+    if: ${{ always() }}
+    permissions: {}
+    timeout-minutes: 5
+    runs-on: ${{ github.repository_owner == 'intel' && 'intel-ubuntu-latest' || 'ubuntu-latest' }}
+    steps:
+      - name: Require both environments to pass
+        env:
+          HOST_RESULT: ${{ needs.run-host-checks.result }}
+          DEVCONTAINER_RESULT: ${{ needs.run-devcontainer-tests.result }}
+        run: |
+          echo "Run Host Checks: $HOST_RESULT"
+          echo "Run Devcontainer Tests: $DEVCONTAINER_RESULT"
+          [[ "$HOST_RESULT" == success && "$DEVCONTAINER_RESULT" == success ]]
 
   run-flutter-checks:
     name: Run Flutter Checks
