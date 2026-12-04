@@ -47,3 +47,10 @@ per `groupSize` consecutive payload bits. The least-significant parity bit
 protects the least-significant group, and the final group may be partial.
 They use the same typed payload convention and report a parity mismatch in
 any group without attempting correction.
+
+Grouped parity defaults to even parity. Set `oddParity: true` on both the
+transmitter and receiver to make each data group and its check bit have odd
+parity. Existing defaults and packed bit ordering are unchanged. Unknown
+protected bits propagate through the parity calculation. The
+[APB5 parity adapters](./amba/apb.md#apb5-parity) reuse this mode for byte
+groups and separately qualified control signals.

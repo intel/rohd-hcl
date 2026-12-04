@@ -95,7 +95,7 @@ class LtiLaChannelPacket extends SequenceItem implements Trackable {
       case LtiLaChannelTracker.ogVField:
         return ogV.toString();
       case LtiLaChannelTracker.userField:
-        return user?.user?.toRadixString(16) ?? '';
+        return user?.userValue?.toRadixString(16) ?? '';
       case LtiLaChannelTracker.idField:
         return id?.id?.toRadixString(16) ?? '';
       case LtiLaChannelTracker.nseField:
@@ -237,7 +237,7 @@ class LtiLrChannelPacket extends SequenceItem implements Trackable {
       case LtiLrChannelTracker.attrField:
         return attr.toRadixString(16);
       case LtiLrChannelTracker.userField:
-        return user?.user?.toRadixString(16) ?? '';
+        return user?.userValue?.toRadixString(16) ?? '';
       case LtiLrChannelTracker.idField:
         return id?.id?.toRadixString(16) ?? '';
       case LtiLrChannelTracker.nseField:
@@ -315,7 +315,7 @@ class LtiLcChannelPacket extends SequenceItem implements Trackable {
       case LtiLcChannelTracker.timeField:
         return Simulator.time.toString();
       case LtiLcChannelTracker.userField:
-        return user?.user?.toRadixString(16) ?? '';
+        return user?.userValue?.toRadixString(16) ?? '';
       case LtiLcChannelTracker.tagField:
         return tag.toRadixString(16);
       default:
@@ -360,7 +360,7 @@ class LtiLtChannelPacket extends SequenceItem implements Trackable {
       case LtiLtChannelTracker.timeField:
         return Simulator.time.toString();
       case LtiLtChannelTracker.userField:
-        return user?.user?.toRadixString(16) ?? '';
+        return user?.userValue?.toRadixString(16) ?? '';
       case LtiLtChannelTracker.tagField:
         return tag.toRadixString(16);
       default:

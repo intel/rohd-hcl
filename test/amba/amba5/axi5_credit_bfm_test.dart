@@ -51,8 +51,12 @@ Future<void> _driveEdge(_CreditTest test, Map<Logic, int> signals) async {
   await test.sys.clk.nextPosedge;
 }
 
-Future<bool> _grant(_CreditTest test, Axi5TransportInterface channel,
-    {int dedicated = 0, bool shared = false}) async {
+Future<bool> _grant(
+  _CreditTest test,
+  Axi5TransportInterface channel, {
+  int dedicated = 0,
+  bool shared = false,
+}) async {
   await test.sys.clk.nextNegedge;
   channel.crdt!.inject(dedicated);
   channel.crdtSh?.inject(shared);
@@ -66,39 +70,47 @@ Future<bool> _grant(_CreditTest test, Axi5TransportInterface channel,
 
 Axi5ArChannelPacket _read(int address, {int plane = 0, bool? sharedCredit}) =>
     Axi5ArChannelPacket(
-        request: Axi5RequestSignalsStruct(addr: address),
-        prot: Axi5ProtSignalsStruct(),
-        memAttr: Axi5MemoryAttributeSignalsStruct(),
-        credit: Axi5CreditSelection(
-            resourcePlane: plane, sharedCredit: sharedCredit));
+      request: Axi5RequestSignalsStruct(addr: address),
+      prot: Axi5ProtSignalsStruct(),
+      memAttr: Axi5MemoryAttributeSignalsStruct(),
+      credit: Axi5CreditSelection(
+        resourcePlane: plane,
+        sharedCredit: sharedCredit,
+      ),
+    );
 
 class _TransactionBus {
   final Axi5SystemInterface sys;
   final bool credited;
   late final ar = Axi5ArChannelInterface(
-      config: Axi5ArChannelConfig(useIdUnq: true),
-      atomicMixInEnable: true,
-      idMixInEnable: true,
-      useCrediting: credited,
-      numRp: _planes);
+    config: Axi5ArChannelConfig(useIdUnq: true),
+    atomicMixInEnable: true,
+    idMixInEnable: true,
+    useCrediting: credited,
+    numRp: _planes,
+  );
   late final aw = Axi5AwChannelInterface(
-      config: Axi5AwChannelConfig(useIdUnq: true, atOpWidth: 6),
-      atomicMixInEnable: true,
-      idMixInEnable: true,
-      useCrediting: credited,
-      numRp: _planes);
+    config: Axi5AwChannelConfig(useIdUnq: true, atOpWidth: 6),
+    atomicMixInEnable: true,
+    idMixInEnable: true,
+    useCrediting: credited,
+    numRp: _planes,
+  );
   late final w = Axi5WChannelInterface(
-      config: Axi5WChannelConfig(strbWidth: 8),
-      useCrediting: credited,
-      numRp: _planes);
+    config: Axi5WChannelConfig(strbWidth: 8),
+    useCrediting: credited,
+    numRp: _planes,
+  );
   late final r = Axi5RChannelInterface(
-      config: Axi5RChannelConfig(useIdUnq: true),
-      idMixInEnable: true,
-      useCrediting: credited);
+    config: Axi5RChannelConfig(useIdUnq: true),
+    idMixInEnable: true,
+    useCrediting: credited,
+  );
   late final b = Axi5BChannelInterface(
-      config: Axi5BChannelConfig(useIdUnq: true),
-      idMixInEnable: true,
-      useCrediting: credited);
+    config: Axi5BChannelConfig(useIdUnq: true),
+    idMixInEnable: true,
+    useCrediting: credited,
+  );
 
   _TransactionBus(this.sys, {this.credited = true}) {
     for (final channel in _channels) {
@@ -209,53 +221,67 @@ void main() {
   });
   tearDown(Test.reset);
 
-  test('checks reverse-channel sidebands through ready-mode acceptance',
-      () async {
-    final test = _CreditTest();
-    final r = Axi5RChannelInterface(
-        config: Axi5RChannelConfig(), userMixInEnable: true);
-    r.valid.put(0);
-    r.ready!.put(0);
-    final checker = Axi5ChannelChecker(
-        sys: test.sys, channel: r, parent: test, reportViolations: false);
-    test.scenario = () async {
-      await _driveEdge(test, {r.valid: 1, r.data: 0x12, r.user!: 1});
-      await _driveEdge(test, {r.ready!: 1});
-      await _driveEdge(test, {r.ready!: 0, r.data: 0x34});
-      await _driveEdge(test, {r.ready!: 1, r.user!: 2});
-      await _driveEdge(test, {r.ready!: 0});
-      await _driveEdge(test, {r.valid: 0});
-    };
-    await _run(test);
-    expect(checker.violations, [
-      startsWith('rv.payload_stable_while_stalled at R '),
-      startsWith('rv.valid_held_while_stalled at R '),
-    ]);
-  });
+  test(
+    'checks reverse-channel sidebands through ready-mode acceptance',
+    () async {
+      final test = _CreditTest();
+      final r = Axi5RChannelInterface(
+        config: Axi5RChannelConfig(),
+        userMixInEnable: true,
+      );
+      r.valid.put(0);
+      r.ready!.put(0);
+      final checker = Axi5ChannelChecker(
+        sys: test.sys,
+        channel: r,
+        parent: test,
+        reportViolations: false,
+      );
+      test.scenario = () async {
+        await _driveEdge(test, {r.valid: 1, r.data: 0x12, r.user!: 1});
+        await _driveEdge(test, {r.ready!: 1});
+        await _driveEdge(test, {r.ready!: 0, r.data: 0x34});
+        await _driveEdge(test, {r.ready!: 1, r.user!: 2});
+        await _driveEdge(test, {r.ready!: 0});
+        await _driveEdge(test, {r.valid: 0});
+      };
+      await _run(test);
+      expect(checker.violations, [
+        startsWith('rv.payload_stable_while_stalled at R '),
+        startsWith('rv.valid_held_while_stalled at R '),
+      ]);
+    },
+  );
 
-  test('reset clears a stalled offer and requires VALID low through release',
-      () async {
-    final test = _CreditTest();
-    final ar = Axi5ArChannelInterface(config: Axi5ArChannelConfig());
-    ar.valid.put(0);
-    ar.ready!.put(0);
-    final checker = Axi5ChannelChecker(
-        sys: test.sys, channel: ar, parent: test, reportViolations: false);
-    test.scenario = () async {
-      await _driveEdge(test, {ar.valid: 1, ar.addr: 0x100});
-      await _driveEdge(test, {test.sys.resetN: 0, ar.valid: 0});
-      await _driveEdge(test, {test.sys.resetN: 1});
-      await _driveEdge(test, {ar.valid: 1, ar.addr: 0x200, ar.ready!: 1});
-      await _driveEdge(test, {test.sys.resetN: 0, ar.ready!: 0});
-      await _driveEdge(test, {test.sys.resetN: 1, ar.ready!: 1});
-      await _driveEdge(test, {ar.valid: 0});
-    };
-    await _run(test);
-    expect(checker.violations, [
-      startsWith('axi5.valid_in_reset at AR '),
-      startsWith('axi5.valid_in_reset at AR '),
-    ]);
-  });
+  test(
+    'reset clears a stalled offer and requires VALID low through release',
+    () async {
+      final test = _CreditTest();
+      final ar = Axi5ArChannelInterface(config: Axi5ArChannelConfig());
+      ar.valid.put(0);
+      ar.ready!.put(0);
+      final checker = Axi5ChannelChecker(
+        sys: test.sys,
+        channel: ar,
+        parent: test,
+        reportViolations: false,
+      );
+      test.scenario = () async {
+        await _driveEdge(test, {ar.valid: 1, ar.addr: 0x100});
+        await _driveEdge(test, {test.sys.resetN: 0, ar.valid: 0});
+        await _driveEdge(test, {test.sys.resetN: 1});
+        await _driveEdge(test, {ar.valid: 1, ar.addr: 0x200, ar.ready!: 1});
+        await _driveEdge(test, {test.sys.resetN: 0, ar.ready!: 0});
+        await _driveEdge(test, {test.sys.resetN: 1, ar.ready!: 1});
+        await _driveEdge(test, {ar.valid: 0});
+      };
+      await _run(test);
+      expect(checker.violations, [
+        startsWith('axi5.valid_in_reset at AR '),
+        startsWith('axi5.valid_in_reset at AR '),
+      ]);
+    },
+  );
 
   test('ready driver holds VALID low through the reset-release edge', () async {
     final test = _CreditTest();
@@ -263,7 +289,11 @@ void main() {
     ar.ready!.put(1);
     final sender = Axi5MainArChannelAgent(sys: test.sys, ar: ar, parent: test);
     final checker = Axi5ChannelChecker(
-        sys: test.sys, channel: ar, parent: test, reportViolations: false);
+      sys: test.sys,
+      channel: ar,
+      parent: test,
+      reportViolations: false,
+    );
     test.scenario = () async {
       test.sys.resetN.put(0);
       final packet = _read(0x100);
@@ -280,13 +310,82 @@ void main() {
     expect(checker.violations, isEmpty);
   });
 
+  test('legacy AXI5 toggles pause and resume utilization statistics', () async {
+    final test = _CreditTest();
+    final ar = Axi5ArChannelInterface(config: Axi5ArChannelConfig());
+    final ac = Axi5AcChannelInterface();
+    final cr = Axi5CrChannelInterface();
+    ar.ready!.put(1);
+    ac.ready!.put(1);
+    cr.ready!.put(1);
+    final arSender = Axi5MainArChannelAgent(
+      sys: test.sys,
+      ar: ar,
+      parent: test,
+    );
+    final acSender = Axi5SubordinateAcChannelAgent(
+      sys: test.sys,
+      ac: ac,
+      parent: test,
+    );
+    final crSender = Axi5MainCrChannelAgent(
+      sys: test.sys,
+      cr: cr,
+      parent: test,
+    );
+    final toggles = [
+      // Exercise compatibility on the shared channel driver.
+      // ignore: deprecated_member_use_from_same_package
+      arSender.driver.toggleLinkUtilization,
+      // Exercise compatibility on the standalone AC driver.
+      // ignore: deprecated_member_use_from_same_package
+      acSender.driver.toggleLinkUtilization,
+      // Exercise compatibility on the standalone CR driver.
+      // ignore: deprecated_member_use_from_same_package
+      crSender.driver.toggleLinkUtilization,
+    ];
+
+    List<num> utilization() => [
+          arSender.driver.linkUtilization,
+          acSender.driver.linkUtilization,
+          crSender.driver.linkUtilization,
+        ];
+
+    Future<void> transfer() async {
+      final read = _read(0x100);
+      final snoop = Axi5AcChannelPacket(addr: 0x100, vmidExt: 0);
+      arSender.sequencer.add(read);
+      acSender.sequencer.add(snoop);
+      await Future.wait([read.completed, snoop.completed]);
+      final response = Axi5CrChannelPacket();
+      crSender.sequencer.add(response);
+      await response.completed;
+    }
+
+    test.scenario = () async {
+      for (final toggle in toggles) {
+        toggle(on: false);
+      }
+      await transfer();
+      expect(utilization(), everyElement(isNaN));
+
+      for (final toggle in toggles) {
+        toggle();
+      }
+      await transfer();
+      expect(utilization(), everyElement(1));
+    };
+    await _run(test);
+  });
+
   test('checks PENDING, actual RP, and credited reset pins', () async {
     final test = _CreditTest();
     final ar = Axi5ArChannelInterface(
-        config: Axi5ArChannelConfig(),
-        useCrediting: true,
-        numRp: 3,
-        sharedCredits: true);
+      config: Axi5ArChannelConfig(),
+      useCrediting: true,
+      numRp: 3,
+      sharedCredits: true,
+    );
     ar.valid.put(0);
     ar.pending!.put(1);
     ar.rp!.put(0);
@@ -294,7 +393,11 @@ void main() {
     ar.crdt!.put(0);
     ar.crdtSh!.put(0);
     final checker = Axi5ChannelChecker(
-        sys: test.sys, channel: ar, parent: test, reportViolations: false);
+      sys: test.sys,
+      channel: ar,
+      parent: test,
+      reportViolations: false,
+    );
     test.scenario = () async {
       await _driveEdge(test, {ar.crdt!: 1, ar.crdtSh!: 1, ar.pending!: 0});
       await _driveEdge(test, {
@@ -330,39 +433,45 @@ void main() {
     ]);
   });
 
-  test('credits for sends and returns must be available before the edge',
-      () async {
-    final test = _CreditTest();
-    final r = Axi5RChannelInterface(
-      config: Axi5RChannelConfig(),
-      useCrediting: true,
-    );
-    r.valid.put(0);
-    r.pending!.put(1);
-    r.crdt!.put(0);
-    final checker = Axi5ChannelChecker(
-        sys: test.sys, channel: r, parent: test, reportViolations: false);
-    test.scenario = () async {
-      await _driveEdge(test, {r.crdt!: 1});
-      await _driveEdge(test, {test.sys.resetN: 0, r.crdt!: 0});
-      await _driveEdge(test, {test.sys.resetN: 1});
-      // The first grant cannot fund a send until the following edge.
-      await _driveEdge(test, {r.valid: 1, r.crdt!: 1});
-      await _driveEdge(test, {r.valid: 1, r.crdt!: 1});
-      for (var i = 1; i < 15; i++) {
+  test(
+    'credits for sends and returns must be available before the edge',
+    () async {
+      final test = _CreditTest();
+      final r = Axi5RChannelInterface(
+        config: Axi5RChannelConfig(),
+        useCrediting: true,
+      );
+      r.valid.put(0);
+      r.pending!.put(1);
+      r.crdt!.put(0);
+      final checker = Axi5ChannelChecker(
+        sys: test.sys,
+        channel: r,
+        parent: test,
+        reportViolations: false,
+      );
+      test.scenario = () async {
+        await _driveEdge(test, {r.crdt!: 1});
+        await _driveEdge(test, {test.sys.resetN: 0, r.crdt!: 0});
+        await _driveEdge(test, {test.sys.resetN: 1});
+        // The first grant cannot fund a send until the following edge.
+        await _driveEdge(test, {r.valid: 1, r.crdt!: 1});
+        await _driveEdge(test, {r.valid: 1, r.crdt!: 1});
+        for (var i = 1; i < 15; i++) {
+          await _driveEdge(test, {r.valid: 0});
+        }
+        await _driveEdge(test, {r.valid: 1});
         await _driveEdge(test, {r.valid: 0});
-      }
-      await _driveEdge(test, {r.valid: 1});
-      await _driveEdge(test, {r.valid: 0});
-      await _driveEdge(test, {r.crdt!: 0});
-    };
-    await _run(test);
-    expect(checker.violations, [
-      startsWith('credit.no_credit at R '),
-      startsWith('axi5.credit_return_before_available at R '),
-      startsWith('credit.overflow at R '),
-    ]);
-  });
+        await _driveEdge(test, {r.crdt!: 0});
+      };
+      await _run(test);
+      expect(checker.violations, [
+        startsWith('credit.no_credit at R '),
+        startsWith('axi5.credit_return_before_available at R '),
+        startsWith('credit.overflow at R '),
+      ]);
+    },
+  );
 
   test('matches early and interleaved W data by resource plane', () async {
     final test = _CreditTest();
@@ -399,152 +508,166 @@ void main() {
     await _run(test);
   });
 
-  test('responses require prior request and data acceptance even if stalled',
-      () async {
-    final test = _CreditTest();
-    final bus = _TransactionBus(test.sys, credited: false);
-    final checker = bus.checker(test);
-    test.scenario = () async {
-      await bus.edge({
-        ...bus.readAddress(1),
-        ...bus.readBeat(1),
-        bus.r.ready!: 0,
-      });
-      expect(checker.violations, [contains('R ID 1 has no outstanding AR')]);
-      await bus.edge({...bus.readBeat(1), bus.r.ready!: 1});
-      await bus.edge(bus.writeAddress(2, beats: 2));
-      await bus.edge(bus.writeBeat(last: 0));
-      await bus.edge({
-        ...bus.writeBeat(),
-        ...bus.writeResponse(2),
-        bus.b.ready!: 0,
-      });
-      await bus.edge({...bus.writeResponse(2), bus.b.ready!: 1});
-    };
-    await _run(test);
-    expect(checker.violations, [
-      contains('R ID 1 has no outstanding AR'),
-      contains('B ID 2 arrived before its write data'),
-    ]);
-  });
+  test(
+    'responses require prior request and data acceptance even if stalled',
+    () async {
+      final test = _CreditTest();
+      final bus = _TransactionBus(test.sys, credited: false);
+      final checker = bus.checker(test);
+      test.scenario = () async {
+        await bus.edge({
+          ...bus.readAddress(1),
+          ...bus.readBeat(1),
+          bus.r.ready!: 0,
+        });
+        expect(checker.violations, [contains('R ID 1 has no outstanding AR')]);
+        await bus.edge({...bus.readBeat(1), bus.r.ready!: 1});
+        await bus.edge(bus.writeAddress(2, beats: 2));
+        await bus.edge(bus.writeBeat(last: 0));
+        await bus.edge({
+          ...bus.writeBeat(),
+          ...bus.writeResponse(2),
+          bus.b.ready!: 0,
+        });
+        await bus.edge({...bus.writeResponse(2), bus.b.ready!: 1});
+      };
+      await _run(test);
+      expect(checker.violations, [
+        contains('R ID 1 has no outstanding AR'),
+        contains('B ID 2 arrived before its write data'),
+      ]);
+    },
+  );
 
-  test('validates burst geometry, including the last byte in a 4 KiB page',
-      () async {
-    final test = _CreditTest();
-    final bus = _TransactionBus(test.sys, credited: false);
-    final checker = bus.checker(test);
-    test.scenario = () async {
-      await bus.edge({...bus.readAddress(1), bus.ar.addr: 0xfff});
-      await bus.edge(bus.readBeat(1));
-      await bus.edge({
-        ...bus.readAddress(2, beats: 4),
-        bus.ar.addr: 0xffc,
-        bus.ar.size!: Axi5SizeField.bit32.value,
-        bus.ar.burst!: Axi5BurstField.wrap.value,
-      });
-      expect(checker.violations, isEmpty);
-      await bus.edge({...bus.readAddress(3, beats: 2), bus.ar.addr: 0xfff});
-      await bus.edge({
-        ...bus.writeAddress(4, beats: 17),
-        bus.aw.burst!: Axi5BurstField.fixed.value,
-      });
-      await bus.edge({
-        ...bus.readAddress(5, beats: 3),
-        bus.ar.burst!: Axi5BurstField.wrap.value,
-      });
-      await bus.edge({
-        ...bus.readAddress(6, beats: 4),
-        bus.ar.addr: 0xffc,
-        bus.ar.burst!: Axi5BurstField.wrap.value,
-      });
-      await bus.edge({...bus.readAddress(7), bus.ar.burst!: 3});
-      await bus.edge({...bus.readAddress(8), bus.ar.cache!: 4});
-      await bus.edge({
-        ...bus.writeAddress(9),
-        bus.aw.size!: Axi5SizeField.bit128.value,
-        bus.aw.ready!: 0,
-      });
-    };
-    await _run(test);
-    expect(checker.violations, [
-      contains('AR burst crosses a 4096-byte boundary'),
-      contains('AWBURST FIXED requires an ordinary access of at most 16 beats'),
-      contains('ARBURST WRAP requires 2, 4, 8, or 16 beats'),
-      contains('ARADDR must be aligned to the 8-byte WRAP size'),
-      contains('ARBURST has reserved encoding 3'),
-      contains('ARCACHE has reserved encoding 4'),
-      contains('AWSIZE selects 16 bytes, exceeding 8 lanes'),
-    ]);
-  });
+  test(
+    'validates burst geometry, including the last byte in a 4 KiB page',
+    () async {
+      final test = _CreditTest();
+      final bus = _TransactionBus(test.sys, credited: false);
+      final checker = bus.checker(test);
+      test.scenario = () async {
+        await bus.edge({...bus.readAddress(1), bus.ar.addr: 0xfff});
+        await bus.edge(bus.readBeat(1));
+        await bus.edge({
+          ...bus.readAddress(2, beats: 4),
+          bus.ar.addr: 0xffc,
+          bus.ar.size!: Axi5SizeField.bit32.value,
+          bus.ar.burst!: Axi5BurstField.wrap.value,
+        });
+        expect(checker.violations, isEmpty);
+        await bus.edge({...bus.readAddress(3, beats: 2), bus.ar.addr: 0xfff});
+        await bus.edge({
+          ...bus.writeAddress(4, beats: 17),
+          bus.aw.burst!: Axi5BurstField.fixed.value,
+        });
+        await bus.edge({
+          ...bus.readAddress(5, beats: 3),
+          bus.ar.burst!: Axi5BurstField.wrap.value,
+        });
+        await bus.edge({
+          ...bus.readAddress(6, beats: 4),
+          bus.ar.addr: 0xffc,
+          bus.ar.burst!: Axi5BurstField.wrap.value,
+        });
+        await bus.edge({...bus.readAddress(7), bus.ar.burst!: 3});
+        await bus.edge({...bus.readAddress(8), bus.ar.cache!: 4});
+        await bus.edge({
+          ...bus.writeAddress(9),
+          bus.aw.size!: Axi5SizeField.bit128.value,
+          bus.aw.ready!: 0,
+        });
+      };
+      await _run(test);
+      expect(checker.violations, [
+        contains('AR burst crosses a 4096-byte boundary'),
+        contains(
+          'AWBURST FIXED requires an ordinary access of at most 16 beats',
+        ),
+        contains('ARBURST WRAP requires 2, 4, 8, or 16 beats'),
+        contains('ARADDR must be aligned to the 8-byte WRAP size'),
+        contains('ARBURST has reserved encoding 3'),
+        contains('ARCACHE has reserved encoding 4'),
+        contains('AWSIZE selects 16 bytes, exceeding 8 lanes'),
+      ]);
+    },
+  );
 
-  test('checks the declared transaction size and address boundary separately',
-      () async {
-    final test = _CreditTest();
-    final bus = _TransactionBus(test.sys, credited: false);
-    final checker = bus.checker(test, maxTransactionBytes: 64);
-    test.scenario = () async {
-      final fixed = Axi5BurstField.fixed.value;
-      await bus.edge({...bus.readAddress(1, beats: 8), bus.ar.burst!: fixed});
-      await bus.edge({...bus.readAddress(2, beats: 9), bus.ar.burst!: fixed});
-      await bus.edge({...bus.readAddress(3, beats: 2), bus.ar.addr: 0x3c});
-    };
-    await _run(test);
-    expect(checker.violations, [
-      contains('AR burst size 72 exceeds 64 bytes'),
-      contains('AR burst crosses a 64-byte boundary'),
-    ]);
-  });
+  test(
+    'checks the declared transaction size and address boundary separately',
+    () async {
+      final test = _CreditTest();
+      final bus = _TransactionBus(test.sys, credited: false);
+      final checker = bus.checker(test, maxTransactionBytes: 64);
+      test.scenario = () async {
+        final fixed = Axi5BurstField.fixed.value;
+        await bus.edge({...bus.readAddress(1, beats: 8), bus.ar.burst!: fixed});
+        await bus.edge({...bus.readAddress(2, beats: 9), bus.ar.burst!: fixed});
+        await bus.edge({...bus.readAddress(3, beats: 2), bus.ar.addr: 0x3c});
+      };
+      await _run(test);
+      expect(checker.violations, [
+        contains('AR burst size 72 exceeds 64 bytes'),
+        contains('AR burst crosses a 64-byte boundary'),
+      ]);
+    },
+  );
 
-  test('uses the matched plane and beat address for write strobe masks',
-      () async {
-    final test = _CreditTest();
-    final bus = _TransactionBus(test.sys);
-    final checker = bus.checker(test);
-    test.scenario = () async {
-      await bus.grantCredits();
-      await bus.edge(bus.writeBeat(plane: 1, last: 0, strobes: 0x80));
-      await bus.edge(bus.writeBeat(plane: 1, strobes: 0));
-      await bus.edge({
-        ...bus.writeAddress(1, plane: 1, beats: 2),
-        bus.aw.addr: 7,
-        bus.aw.size!: Axi5SizeField.bit32.value,
-      });
-      await bus.edge(bus.writeResponse(1));
-      await bus.edge({
-        ...bus.writeAddress(2, beats: 2),
-        bus.aw.addr: 6,
-        bus.aw.size!: Axi5SizeField.bit16.value,
-        bus.aw.burst!: Axi5BurstField.wrap.value,
-      });
-      await bus.edge(bus.writeBeat(last: 0, strobes: 0xc0));
-      await bus.edge(bus.writeBeat(strobes: 0x30));
-      await bus.edge(bus.writeResponse(2));
-      expect(checker.violations, isEmpty);
-      await bus.edge({
-        ...bus.writeAddress(3, plane: 1, beats: 2),
-        bus.aw.addr: 3,
-        bus.aw.size!: Axi5SizeField.bit16.value,
-        bus.aw.burst!: Axi5BurstField.fixed.value,
-      });
-      await bus.edge(bus.writeBeat(plane: 1, last: 0, strobes: 8));
-      await bus.edge(bus.writeBeat(plane: 1, strobes: 0x10));
-      await bus.edge(bus.writeResponse(3));
-      await bus.edge(bus.writeBeat(strobes: 0x03));
-      await bus.edge({
-        ...bus.writeAddress(4),
-        bus.aw.addr: 2,
-        bus.aw.size!: Axi5SizeField.bit16.value,
-      });
-      await bus.edge(bus.writeResponse(4));
-    };
-    await _run(test);
-    expect(checker.violations, [
-      contains('W ID 3 on plane 1 beat 2 has WSTRB 0x10 '
-          'outside allowed byte lanes 0x8'),
-      contains('W ID 4 on plane 0 beat 1 has WSTRB 0x3 '
-          'outside allowed byte lanes 0xc'),
-    ]);
-  });
+  test(
+    'uses the matched plane and beat address for write strobe masks',
+    () async {
+      final test = _CreditTest();
+      final bus = _TransactionBus(test.sys);
+      final checker = bus.checker(test);
+      test.scenario = () async {
+        await bus.grantCredits();
+        await bus.edge(bus.writeBeat(plane: 1, last: 0, strobes: 0x80));
+        await bus.edge(bus.writeBeat(plane: 1, strobes: 0));
+        await bus.edge({
+          ...bus.writeAddress(1, plane: 1, beats: 2),
+          bus.aw.addr: 7,
+          bus.aw.size!: Axi5SizeField.bit32.value,
+        });
+        await bus.edge(bus.writeResponse(1));
+        await bus.edge({
+          ...bus.writeAddress(2, beats: 2),
+          bus.aw.addr: 6,
+          bus.aw.size!: Axi5SizeField.bit16.value,
+          bus.aw.burst!: Axi5BurstField.wrap.value,
+        });
+        await bus.edge(bus.writeBeat(last: 0, strobes: 0xc0));
+        await bus.edge(bus.writeBeat(strobes: 0x30));
+        await bus.edge(bus.writeResponse(2));
+        expect(checker.violations, isEmpty);
+        await bus.edge({
+          ...bus.writeAddress(3, plane: 1, beats: 2),
+          bus.aw.addr: 3,
+          bus.aw.size!: Axi5SizeField.bit16.value,
+          bus.aw.burst!: Axi5BurstField.fixed.value,
+        });
+        await bus.edge(bus.writeBeat(plane: 1, last: 0, strobes: 8));
+        await bus.edge(bus.writeBeat(plane: 1, strobes: 0x10));
+        await bus.edge(bus.writeResponse(3));
+        await bus.edge(bus.writeBeat(strobes: 0x03));
+        await bus.edge({
+          ...bus.writeAddress(4),
+          bus.aw.addr: 2,
+          bus.aw.size!: Axi5SizeField.bit16.value,
+        });
+        await bus.edge(bus.writeResponse(4));
+      };
+      await _run(test);
+      expect(checker.violations, [
+        contains(
+          'W ID 3 on plane 1 beat 2 has WSTRB 0x10 '
+          'outside allowed byte lanes 0x8',
+        ),
+        contains(
+          'W ID 4 on plane 0 beat 1 has WSTRB 0x3 '
+          'outside allowed byte lanes 0xc',
+        ),
+      ]);
+    },
+  );
 
   test('IDUNQ protects outstanding IDs and is echoed on responses', () async {
     final test = _CreditTest();
@@ -584,65 +707,73 @@ void main() {
     ]);
   });
 
-  test('validates response codes and exclusive reads without truncating errors',
-      () async {
-    final test = _CreditTest();
-    final bus = _TransactionBus(test.sys, credited: false);
-    final checker = bus.checker(test);
-    test.scenario = () async {
-      await bus.edge(bus.readAddress(1, beats: 2));
-      await bus.edge({
-        ...bus.readBeat(1, last: 0),
-        bus.r.resp!: Axi5RespField.decErr.value,
-      });
-      await bus.edge({
-        ...bus.readBeat(1),
-        bus.r.resp!: Axi5RespField.slvErr.value,
-      });
-      await bus.edge({...bus.readAddress(2, beats: 2), bus.ar.lock!: 1});
-      await bus.edge({
-        ...bus.readBeat(2, last: 0),
-        bus.r.resp!: Axi5RespField.exOkay.value,
-      });
-      await bus.edge(bus.readBeat(2));
-      await bus.edge({...bus.writeAddress(3), ...bus.writeBeat()});
-      await bus.edge({...bus.writeResponse(3), bus.b.resp!: 6});
-      await bus.edge({...bus.writeAddress(4), ...bus.writeBeat()});
-      await bus.edge({
-        ...bus.writeResponse(4),
-        bus.b.resp!: Axi5RespField.exOkay.value,
-      });
-      await bus.edge({...bus.readAddress(5), bus.ar.lock!: 1, bus.ar.addr: 4});
-    };
-    await _run(test);
-    expect(checker.violations, [
-      contains('R ID 2 mixes EXOKAY with other read responses'),
-      contains('BRESP 6 is not permitted for a baseline burst'),
-      contains('BRESP EXOKAY requires an exclusive request'),
-      contains('AR exclusive access requires an aligned power-of-two size'),
-    ]);
-  });
+  test(
+    'validates response codes and exclusive reads without truncating errors',
+    () async {
+      final test = _CreditTest();
+      final bus = _TransactionBus(test.sys, credited: false);
+      final checker = bus.checker(test);
+      test.scenario = () async {
+        await bus.edge(bus.readAddress(1, beats: 2));
+        await bus.edge({
+          ...bus.readBeat(1, last: 0),
+          bus.r.resp!: Axi5RespField.decErr.value,
+        });
+        await bus.edge({
+          ...bus.readBeat(1),
+          bus.r.resp!: Axi5RespField.slvErr.value,
+        });
+        await bus.edge({...bus.readAddress(2, beats: 2), bus.ar.lock!: 1});
+        await bus.edge({
+          ...bus.readBeat(2, last: 0),
+          bus.r.resp!: Axi5RespField.exOkay.value,
+        });
+        await bus.edge(bus.readBeat(2));
+        await bus.edge({...bus.writeAddress(3), ...bus.writeBeat()});
+        await bus.edge({...bus.writeResponse(3), bus.b.resp!: 6});
+        await bus.edge({...bus.writeAddress(4), ...bus.writeBeat()});
+        await bus.edge({
+          ...bus.writeResponse(4),
+          bus.b.resp!: Axi5RespField.exOkay.value,
+        });
+        await bus.edge({
+          ...bus.readAddress(5),
+          bus.ar.lock!: 1,
+          bus.ar.addr: 4,
+        });
+      };
+      await _run(test);
+      expect(checker.violations, [
+        contains('R ID 2 mixes EXOKAY with other read responses'),
+        contains('BRESP 6 is not permitted for a baseline burst'),
+        contains('BRESP EXOKAY requires an exclusive request'),
+        contains('AR exclusive access requires an aligned power-of-two size'),
+      ]);
+    },
+  );
 
-  test('reports unsupported or unknown fields without assuming defaults',
-      () async {
-    final test = _CreditTest();
-    final bus = _TransactionBus(test.sys, credited: false);
-    final checker = bus.checker(test);
-    test.scenario = () async {
-      await bus.edge({...bus.writeAddress(1), bus.aw.atOp!: 0x20});
-      final unknownSize = bus.readAddress(2)..remove(bus.ar.size);
-      bus.ar.size!.put(LogicValue.x, fill: true);
-      await bus.edge(unknownSize);
-      await bus.edge(bus.readBeat(2));
-      await bus.edge(bus.readAddress(3));
-      await bus.edge(bus.readBeat(3));
-    };
-    await _run(test);
-    expect(checker.violations, [
-      contains('AWATOP uses an unsupported AXI5 profile'),
-      contains('${bus.ar.size!.name} must be known'),
-    ]);
-  });
+  test(
+    'reports unsupported or unknown fields without assuming defaults',
+    () async {
+      final test = _CreditTest();
+      final bus = _TransactionBus(test.sys, credited: false);
+      final checker = bus.checker(test);
+      test.scenario = () async {
+        await bus.edge({...bus.writeAddress(1), bus.aw.atOp!: 0x20});
+        final unknownSize = bus.readAddress(2)..remove(bus.ar.size);
+        bus.ar.size!.put(LogicValue.x, fill: true);
+        await bus.edge(unknownSize);
+        await bus.edge(bus.readBeat(2));
+        await bus.edge(bus.readAddress(3));
+        await bus.edge(bus.readBeat(3));
+      };
+      await _run(test);
+      expect(checker.violations, [
+        contains('AWATOP uses an unsupported AXI5 profile'),
+        contains('${bus.ar.size!.name} must be known'),
+      ]);
+    },
+  );
 
   test('enforces the optional no-interleaving read property', () async {
     final test = _CreditTest();
@@ -683,309 +814,493 @@ void main() {
       await bus.edge(bus.readBeat(1, data: 0x13));
       expect(responses.map((response) => response.id!.id), [2, 1, 1]);
       expect(
-          responses.map((response) => response.data.map((beat) => beat.data)), [
-        [BigInt.from(0x21)],
-        [BigInt.from(0x11), BigInt.from(0x12)],
-        [BigInt.from(0x13)],
-      ]);
+        responses.map((response) => response.data.map((beat) => beat.data)),
+        [
+          [BigInt.from(0x21)],
+          [BigInt.from(0x11), BigInt.from(0x12)],
+          [BigInt.from(0x13)],
+        ],
+      );
       expect(checker.violations, isEmpty);
     };
     await _run(test);
   });
 
-  test('reports AR and AW plane changes before their final responses',
-      () async {
-    final test = _CreditTest();
-    final bus = _TransactionBus(test.sys);
-    final checker = bus.checker(test);
-    test.scenario = () async {
-      await bus.grantCredits();
-      await bus.edge({
-        ...bus.readAddress(3, beats: 2),
-        ...bus.writeAddress(3, plane: 1),
-      });
-      await bus.edge({
-        ...bus.readAddress(3),
-        ...bus.writeAddress(3, plane: 1),
-      });
-      await bus.edge({
-        ...bus.readBeat(3, last: 0),
-        ...bus.writeBeat(plane: 1),
-      });
-      await bus.edge({
-        ...bus.readBeat(3),
-        ...bus.writeResponse(3),
-        ...bus.writeBeat(plane: 1),
-      });
-      expect(checker.violations, isEmpty);
-      await bus.edge({
-        ...bus.readAddress(3, plane: 1),
-        ...bus.writeAddress(3),
-      });
-      expect(checker.violations, [
-        contains('AR ID 3 changes resource plane to 1'),
-        contains('AW ID 3 changes resource plane to 0'),
-      ]);
-
-      await bus.edge({test.sys.resetN: 0});
-      await bus.edge({test.sys.resetN: 1});
-      await bus.grantCredits();
-      await bus.edge({
-        ...bus.readAddress(3, plane: 1),
-        ...bus.writeAddress(3, plane: 1),
-      });
-      await bus.edge({...bus.readBeat(3), ...bus.writeBeat(plane: 1)});
-      await bus.edge(bus.writeResponse(3));
-      expect(checker.violations, hasLength(2));
-    };
-    await _run(test);
-  });
-
-  test('reports B before the matching plane finishes and malformed LAST',
-      () async {
-    final test = _CreditTest();
-    final bus = _TransactionBus(test.sys);
-    final checker = bus.checker(test);
-    test.scenario = () async {
-      await bus.grantCredits();
-      await bus.edge({...bus.writeAddress(1), ...bus.readAddress(2, beats: 2)});
-      await bus.edge({...bus.writeBeat(plane: 1), ...bus.readBeat(2)});
-      await bus.edge(bus.writeResponse(1));
-      await bus.edge(bus.writeBeat());
-      await bus.edge(bus.writeResponse(1));
-      await bus.edge(bus.writeAddress(3, plane: 1, beats: 2));
-      await bus.edge({...bus.writeBeat(plane: 1), ...bus.readBeat(2)});
-      await bus.edge(bus.writeResponse(3));
-      expect(checker.violations, [
-        contains('R ID 2 has incorrect RLAST at beat 1 of 2'),
-        contains('B ID 1 arrived before its write data on plane 0'),
-        contains('W ID 3 on plane 1 has incorrect WLAST at beat 1 of 2'),
-      ]);
-    };
-    await _run(test);
-  });
-
-  for (final credited in [false, true]) {
-    test('preserves per-beat responses and busy levels (credited: $credited)',
-        () async {
+  test(
+    'reports AR and AW plane changes before their final responses',
+    () async {
       final test = _CreditTest();
-      final r = Axi5RChannelInterface(
-          config: Axi5RChannelConfig(useBusy: true, respWidth: 2),
-          useCrediting: credited);
-      final b = Axi5BChannelInterface(
-          config: Axi5BChannelConfig(useBusy: true, respWidth: 2),
-          useCrediting: credited);
-      final readSender =
-          Axi5SubordinateRChannelAgent(sys: test.sys, r: r, parent: test);
-      final writeSender =
-          Axi5SubordinateBChannelAgent(sys: test.sys, b: b, parent: test);
-      final reads = <Axi5RChannelPacket>[];
-      final writes = <Axi5BChannelPacket>[];
-      Axi5MainRChannelAgent(sys: test.sys, r: r, parent: test)
-          .monitor
-          .stream
-          .listen(reads.add);
-      Axi5MainBChannelAgent(sys: test.sys, b: b, parent: test)
-          .monitor
-          .stream
-          .listen(writes.add);
+      final bus = _TransactionBus(test.sys);
+      final checker = bus.checker(test);
       test.scenario = () async {
-        final read = Axi5RChannelPacket(
-          response: Axi5ResponseSignalsStruct(
-              resp: Axi5RespField.slvErr.value, busy: true),
-          data: [
-            Axi5DataSignalsStruct(
-                data: BigInt.zero,
-                response: Axi5ResponseSignalsStruct(
-                    resp: Axi5RespField.decErr.value, busyLevel: 3)),
-            Axi5DataSignalsStruct(data: BigInt.zero),
-            Axi5DataSignalsStruct(
-                data: BigInt.one,
-                response: Axi5ResponseSignalsStruct(
-                    resp: Axi5RespField.okay.value, busyLevel: 2)),
-          ],
-        ).clone();
-        final write = Axi5BChannelPacket(
-            response: Axi5ResponseSignalsStruct(
-                resp: Axi5RespField.okay.value, busyLevel: 3));
-        readSender.sequencer.add(read);
-        writeSender.sequencer.add(write);
-        await Future.wait([read.completed, write.completed]);
+        await bus.grantCredits();
+        await bus.edge({
+          ...bus.readAddress(3, beats: 2),
+          ...bus.writeAddress(3, plane: 1),
+        });
+        await bus.edge({
+          ...bus.readAddress(3),
+          ...bus.writeAddress(3, plane: 1),
+        });
+        await bus.edge({
+          ...bus.readBeat(3, last: 0),
+          ...bus.writeBeat(plane: 1),
+        });
+        await bus.edge({
+          ...bus.readBeat(3),
+          ...bus.writeResponse(3),
+          ...bus.writeBeat(plane: 1),
+        });
+        expect(checker.violations, isEmpty);
+        await bus.edge({
+          ...bus.readAddress(3, plane: 1),
+          ...bus.writeAddress(3),
+        });
+        expect(checker.violations, [
+          contains('AR ID 3 changes resource plane to 1'),
+          contains('AW ID 3 changes resource plane to 0'),
+        ]);
+
+        await bus.edge({test.sys.resetN: 0});
+        await bus.edge({test.sys.resetN: 1});
+        await bus.grantCredits();
+        await bus.edge({
+          ...bus.readAddress(3, plane: 1),
+          ...bus.writeAddress(3, plane: 1),
+        });
+        await bus.edge({...bus.readBeat(3), ...bus.writeBeat(plane: 1)});
+        await bus.edge(bus.writeResponse(3));
+        expect(checker.violations, hasLength(2));
       };
       await _run(test);
-      final read = reads.single.clone();
-      expect(read.data.map((beat) => beat.response!.resp), [
-        Axi5RespField.decErr.value,
-        Axi5RespField.slvErr.value,
-        Axi5RespField.okay.value,
-      ]);
-      expect(read.data.map((beat) => beat.response!.busyLevel), [3, 1, 2]);
-      expect(read.response!.resp, Axi5RespField.okay.value);
-      expect(writes.single.response.busyLevel, 3);
-    });
+    },
+  );
+
+  test(
+    'reports B before the matching plane finishes and malformed LAST',
+    () async {
+      final test = _CreditTest();
+      final bus = _TransactionBus(test.sys);
+      final checker = bus.checker(test);
+      test.scenario = () async {
+        await bus.grantCredits();
+        await bus.edge({
+          ...bus.writeAddress(1),
+          ...bus.readAddress(2, beats: 2),
+        });
+        await bus.edge({...bus.writeBeat(plane: 1), ...bus.readBeat(2)});
+        await bus.edge(bus.writeResponse(1));
+        await bus.edge(bus.writeBeat());
+        await bus.edge(bus.writeResponse(1));
+        await bus.edge(bus.writeAddress(3, plane: 1, beats: 2));
+        await bus.edge({...bus.writeBeat(plane: 1), ...bus.readBeat(2)});
+        await bus.edge(bus.writeResponse(3));
+        expect(checker.violations, [
+          contains('R ID 2 has incorrect RLAST at beat 1 of 2'),
+          contains('B ID 1 arrived before its write data on plane 0'),
+          contains('W ID 3 on plane 1 has incorrect WLAST at beat 1 of 2'),
+        ]);
+      };
+      await _run(test);
+    },
+  );
+
+  for (final credited in [false, true]) {
+    test(
+      'preserves per-beat responses and busy levels (credited: $credited)',
+      () async {
+        final test = _CreditTest();
+        final r = Axi5RChannelInterface(
+          config: Axi5RChannelConfig(useBusy: true, respWidth: 2),
+          useCrediting: credited,
+        );
+        final b = Axi5BChannelInterface(
+          config: Axi5BChannelConfig(useBusy: true, respWidth: 2),
+          useCrediting: credited,
+        );
+        final readSender = Axi5SubordinateRChannelAgent(
+          sys: test.sys,
+          r: r,
+          parent: test,
+        );
+        final writeSender = Axi5SubordinateBChannelAgent(
+          sys: test.sys,
+          b: b,
+          parent: test,
+        );
+        final reads = <Axi5RChannelPacket>[];
+        final writes = <Axi5BChannelPacket>[];
+        Axi5MainRChannelAgent(
+          sys: test.sys,
+          r: r,
+          parent: test,
+        ).monitor.stream.listen(reads.add);
+        Axi5MainBChannelAgent(
+          sys: test.sys,
+          b: b,
+          parent: test,
+        ).monitor.stream.listen(writes.add);
+        test.scenario = () async {
+          final read = Axi5RChannelPacket(
+            response: Axi5ResponseSignalsStruct(
+              resp: Axi5RespField.slvErr.value,
+              busy: true,
+            ),
+            data: [
+              Axi5DataSignalsStruct(
+                data: BigInt.zero,
+                response: Axi5ResponseSignalsStruct(
+                  resp: Axi5RespField.decErr.value,
+                  busyLevel: 3,
+                ),
+              ),
+              Axi5DataSignalsStruct(data: BigInt.zero),
+              Axi5DataSignalsStruct(
+                data: BigInt.one,
+                response: Axi5ResponseSignalsStruct(
+                  resp: Axi5RespField.okay.value,
+                  busyLevel: 2,
+                ),
+              ),
+            ],
+          ).clone();
+          final write = Axi5BChannelPacket(
+            response: Axi5ResponseSignalsStruct(
+              resp: Axi5RespField.okay.value,
+              busyLevel: 3,
+            ),
+          );
+          readSender.sequencer.add(read);
+          writeSender.sequencer.add(write);
+          await Future.wait([read.completed, write.completed]);
+        };
+        await _run(test);
+        final read = reads.single.clone();
+        expect(read.data.map((beat) => beat.response!.resp), [
+          Axi5RespField.decErr.value,
+          Axi5RespField.slvErr.value,
+          Axi5RespField.okay.value,
+        ]);
+        expect(read.data.map((beat) => beat.response!.busyLevel), [3, 1, 2]);
+        expect(read.response!.resp, Axi5RespField.okay.value);
+        expect(writes.single.response.busyLevel, 3);
+      },
+    );
   }
 
-  test('AR waits for credits, bypasses blocked planes, and chooses shared',
-      () async {
-    final test = _CreditTest();
-    final ar = Axi5ArChannelInterface(
+  test(
+    'AXI5 BFMs capture and replay wide address, USER, and strobe bits',
+    () async {
+      final test = _CreditTest();
+      final ar = Axi5ArChannelInterface(
+        config: Axi5ArChannelConfig(addrWidth: 64, userWidth: 128),
+        userMixInEnable: true,
+      );
+      final w = Axi5WChannelInterface(
+        config: Axi5WChannelConfig(
+          dataWidth: 1024,
+          strbWidth: 128,
+          userWidth: 512,
+        ),
+        userMixInEnable: true,
+      );
+      ar.ready!.put(1);
+      w.ready!.put(1);
+      final reader = Axi5MainArChannelAgent(
+        sys: test.sys,
+        ar: ar,
+        parent: test,
+      );
+      final writer = Axi5MainWChannelAgent(sys: test.sys, w: w, parent: test);
+      final reads = <Axi5ArChannelPacket>[];
+      final writes = <Axi5WChannelPacket>[];
+      Axi5ArChannelMonitor(
+        sys: test.sys,
+        ar: ar,
+        parent: test,
+      ).stream.listen(reads.add);
+      Axi5WChannelMonitor(
+        sys: test.sys,
+        w: w,
+        parent: test,
+      ).stream.listen(writes.add);
+
+      final address = (BigInt.one << 63) | BigInt.from(0x80);
+      final arUser = (BigInt.one << 125) | BigInt.one;
+      final writeUser = (BigInt.one << 511) | (BigInt.one << 69);
+      final data = (BigInt.one << 1023) | BigInt.from(0x35);
+      final strobes = (BigInt.one << 127) | (BigInt.one << 70) | BigInt.one;
+      test.scenario = () async {
+        final firstRead = Axi5ArChannelPacket(
+          request: Axi5RequestSignalsStruct.wide(addr: address),
+          prot: Axi5ProtSignalsStruct(),
+          memAttr: Axi5MemoryAttributeSignalsStruct(),
+          user: Axi5UserSignalsStruct.wide(user: arUser),
+        );
+        final firstWrite = Axi5WChannelPacket(
+          user: Axi5UserSignalsStruct.wide(user: writeUser),
+          data: [
+            Axi5DataSignalsStruct.wide(data: data, strb: strobes),
+            Axi5DataSignalsStruct(data: data >> 1),
+          ],
+        );
+        Future<void> transfer(
+          Axi5ArChannelPacket read,
+          Axi5WChannelPacket write,
+        ) async {
+          reader.sequencer.add(read);
+          writer.sequencer.add(write);
+          await Future.wait([read.completed, write.completed]);
+          await test.sys.clk.nextNegedge;
+        }
+
+        await transfer(firstRead, firstWrite);
+        await transfer(reads.single.clone(), writes.single.clone());
+        expect(reads.map((packet) => packet.request.address), [
+          address,
+          address,
+        ]);
+        expect(reads.map((packet) => packet.user!.userValue), [arUser, arUser]);
+        expect(writes.map((packet) => packet.user!.userValue), [
+          writeUser,
+          writeUser,
+        ]);
+        expect(writes, hasLength(2));
+        for (final packet in writes) {
+          expect(packet.data.map((beat) => beat.data), [data, data >> 1]);
+          expect(packet.data.map((beat) => beat.strobes), [
+            strobes,
+            (BigInt.one << 128) - BigInt.one,
+          ]);
+        }
+        // Check the legacy address view does not truncate.
+        // ignore: deprecated_member_use_from_same_package
+        expect(() => reads.first.request.addr, throwsStateError);
+        // Check the legacy strobe view does not truncate.
+        // ignore: deprecated_member_use_from_same_package
+        expect(() => writes.first.data.first.strb, throwsStateError);
+        // Check the legacy USER view does not truncate.
+        // ignore: deprecated_member_use_from_same_package
+        expect(() => writes.first.user!.user, throwsStateError);
+      };
+      await _run(test);
+    },
+  );
+
+  test(
+    'AR waits for credits, bypasses blocked planes, and chooses shared',
+    () async {
+      final test = _CreditTest();
+      final ar = Axi5ArChannelInterface(
         config: Axi5ArChannelConfig(),
         useCrediting: true,
         numRp: 2,
-        sharedCredits: true);
-    ar.crdt!.put(0);
-    ar.crdtSh!.put(0);
-    final sender = Axi5MainArChannelAgent(sys: test.sys, ar: ar, parent: test);
-    final monitor = Axi5ArChannelMonitor(sys: test.sys, ar: ar, parent: test);
-    final received = <Axi5ArChannelPacket>[];
-    monitor.stream.listen(received.add);
-    var previousPending = false;
-    test.sys.clk.posedge.listen((_) {
-      if (test.sys.resetN.previousValue == LogicValue.one &&
-          ar.valid.previousValue == LogicValue.one) {
-        expect(previousPending, isTrue);
-      }
-      previousPending = ar.pending!.previousValue == LogicValue.one;
-    });
-    test.scenario = () async {
-      final first = _read(0x10);
-      final otherPlane = _read(0x20, plane: 1);
-      final dedicatedOnly = _read(0x30, sharedCredit: false);
-      sender.sequencer
-        ..add(first)
-        ..add(otherPlane)
-        ..add(dedicatedOnly);
-      await test.sys.clk.waitCycles(4);
-      expect(received, isEmpty);
-      expect(ar.valid.value, LogicValue.zero);
+        sharedCredits: true,
+      );
+      ar.crdt!.put(0);
+      ar.crdtSh!.put(0);
+      final sender = Axi5MainArChannelAgent(
+        sys: test.sys,
+        ar: ar,
+        parent: test,
+      );
+      final monitor = Axi5ArChannelMonitor(sys: test.sys, ar: ar, parent: test);
+      final received = <Axi5ArChannelPacket>[];
+      monitor.stream.listen(received.add);
+      var previousPending = false;
+      test.sys.clk.posedge.listen((_) {
+        if (test.sys.resetN.previousValue == LogicValue.one &&
+            ar.valid.previousValue == LogicValue.one) {
+          expect(previousPending, isTrue);
+        }
+        previousPending = ar.pending!.previousValue == LogicValue.one;
+      });
+      test.scenario = () async {
+        final first = _read(0x10);
+        final otherPlane = _read(0x20, plane: 1);
+        final dedicatedOnly = _read(0x30, sharedCredit: false);
+        sender.sequencer
+          ..add(first)
+          ..add(otherPlane)
+          ..add(dedicatedOnly);
+        await test.sys.clk.waitCycles(4);
+        expect(received, isEmpty);
+        expect(ar.valid.value, LogicValue.zero);
 
-      expect(await _grant(test, ar, dedicated: 2), isFalse);
-      await otherPlane.completed;
-      await test.sys.clk.nextNegedge;
-      expect(received.map((packet) => packet.request.addr), [0x20]);
+        expect(await _grant(test, ar, dedicated: 2), isFalse);
+        await otherPlane.completed;
+        await test.sys.clk.nextNegedge;
+        expect(received.map((packet) => packet.request.address), [
+          BigInt.from(0x20),
+        ]);
 
-      await _grant(test, ar, shared: true);
-      await first.completed;
-      await test.sys.clk.waitCycles(2);
-      expect(received.map((packet) => packet.request.addr), [0x20, 0x10]);
-      await _grant(test, ar, dedicated: 1);
-      await dedicatedOnly.completed;
-      await test.sys.clk.nextNegedge;
-      expect(received.map((packet) => packet.credit!.resourcePlane), [1, 0, 0]);
-      expect(received.map((packet) => packet.credit!.sharedCredit),
-          [false, true, false]);
-      expect(sender.driver.creditChecker!.credits, [0, 0, 0]);
-      expect(sender.driver.creditChecker!.violations, isEmpty);
-      final copy = received[1].clone();
-      expect(copy.credit!.resourcePlane, 0);
-      expect(copy.credit!.sharedCredit, isTrue);
-    };
-    await _run(test);
-  });
+        await _grant(test, ar, shared: true);
+        await first.completed;
+        await test.sys.clk.waitCycles(2);
+        expect(received.map((packet) => packet.request.address), [
+          BigInt.from(0x20),
+          BigInt.from(0x10),
+        ]);
+        await _grant(test, ar, dedicated: 1);
+        await dedicatedOnly.completed;
+        await test.sys.clk.nextNegedge;
+        expect(received.map((packet) => packet.credit!.resourcePlane), [
+          1,
+          0,
+          0,
+        ]);
+        expect(received.map((packet) => packet.credit!.sharedCredit), [
+          false,
+          true,
+          false,
+        ]);
+        expect(sender.driver.creditChecker!.credits, [0, 0, 0]);
+        expect(sender.driver.creditChecker!.violations, isEmpty);
+        final copy = received[1].clone();
+        expect(copy.credit!.resourcePlane, 0);
+        expect(copy.credit!.sharedCredit, isTrue);
+      };
+      await _run(test);
+    },
+  );
 
-  test('W accounts per beat and reassembles interleaved resource planes',
-      () async {
-    final test = _CreditTest();
-    final w = Axi5WChannelInterface(
-        config: Axi5WChannelConfig(), useCrediting: true, numRp: 2);
-    w.crdt!.put(0);
-    final sender = Axi5MainWChannelAgent(sys: test.sys, w: w, parent: test);
-    final monitor = Axi5WChannelMonitor(sys: test.sys, w: w, parent: test);
-    final received = <Axi5WChannelPacket>[];
-    monitor.stream.listen(received.add);
-    test.scenario = () async {
-      final first = Axi5WChannelPacket(data: [
-        Axi5DataSignalsStruct(data: BigInt.from(11)),
-        Axi5DataSignalsStruct(data: BigInt.from(12)),
-      ]);
-      final otherPlane = Axi5WChannelPacket(
+  test(
+    'W accounts per beat and reassembles interleaved resource planes',
+    () async {
+      final test = _CreditTest();
+      final w = Axi5WChannelInterface(
+        config: Axi5WChannelConfig(),
+        useCrediting: true,
+        numRp: 2,
+      );
+      w.crdt!.put(0);
+      final sender = Axi5MainWChannelAgent(sys: test.sys, w: w, parent: test);
+      final monitor = Axi5WChannelMonitor(sys: test.sys, w: w, parent: test);
+      final received = <Axi5WChannelPacket>[];
+      monitor.stream.listen(received.add);
+      test.scenario = () async {
+        final first = Axi5WChannelPacket(
+          data: [
+            Axi5DataSignalsStruct(data: BigInt.from(11)),
+            Axi5DataSignalsStruct(data: BigInt.from(12)),
+          ],
+        );
+        final otherPlane = Axi5WChannelPacket(
           credit: const Axi5CreditSelection(resourcePlane: 1),
-          data: [Axi5DataSignalsStruct(data: BigInt.from(21))]);
-      sender.sequencer
-        ..add(first)
-        ..add(otherPlane);
-      await _grant(test, w, dedicated: 3);
-      await otherPlane.completed;
-      await test.sys.clk.nextNegedge;
-      expect(received, hasLength(1));
-      expect(received.single.credit!.resourcePlane, 1);
-      expect(received.single.data.map((beat) => beat.data), [BigInt.from(21)]);
-      expect(sender.driver.creditChecker!.credits, [0, 0]);
+          data: [Axi5DataSignalsStruct(data: BigInt.from(21))],
+        );
+        sender.sequencer
+          ..add(first)
+          ..add(otherPlane);
+        await _grant(test, w, dedicated: 3);
+        await otherPlane.completed;
+        await test.sys.clk.nextNegedge;
+        expect(received, hasLength(1));
+        expect(received.single.credit!.resourcePlane, 1);
+        expect(received.single.data.map((beat) => beat.data), [
+          BigInt.from(21),
+        ]);
+        expect(sender.driver.creditChecker!.credits, [0, 0]);
 
-      await _grant(test, w, dedicated: 1);
-      await first.completed;
-      await test.sys.clk.nextNegedge;
-      expect(received, hasLength(2));
-      expect(received.last.credit!.resourcePlane, 0);
-      expect(received.last.data.map((beat) => beat.data),
-          [BigInt.from(11), BigInt.from(12)]);
-      expect(received.last.data.map((beat) => beat.last), [false, true]);
-      expect(sender.driver.creditChecker!.violations, isEmpty);
-    };
-    await _run(test);
-  });
+        await _grant(test, w, dedicated: 1);
+        await first.completed;
+        await test.sys.clk.nextNegedge;
+        expect(received, hasLength(2));
+        expect(received.last.credit!.resourcePlane, 0);
+        expect(received.last.data.map((beat) => beat.data), [
+          BigInt.from(11),
+          BigInt.from(12),
+        ]);
+        expect(received.last.data.map((beat) => beat.last), [false, true]);
+        expect(sender.driver.creditChecker!.violations, isEmpty);
+      };
+      await _run(test);
+    },
+  );
 
-  test('W preserves per-beat shared selection through clones and tracking',
-      () async {
-    final test = _CreditTest();
-    final w = Axi5WChannelInterface(
+  test(
+    'W preserves per-beat shared selection through clones and tracking',
+    () async {
+      final test = _CreditTest();
+      final w = Axi5WChannelInterface(
         config: Axi5WChannelConfig(dataWidth: 32, strbWidth: 4),
         useCrediting: true,
         numRp: 2,
-        sharedCredits: true);
-    w.crdt!.put(0);
-    w.crdtSh!.put(0);
-    final sender = Axi5MainWChannelAgent(sys: test.sys, w: w, parent: test);
-    final monitor = Axi5WChannelMonitor(sys: test.sys, w: w, parent: test);
-    final received = <Axi5WChannelPacket>[];
-    monitor.stream.listen(received.add);
-    test.scenario = () async {
-      final packet = Axi5WChannelPacket(
-          credit:
-              const Axi5CreditSelection(resourcePlane: 1, sharedCredit: false),
+        sharedCredits: true,
+      );
+      w.crdt!.put(0);
+      w.crdtSh!.put(0);
+      final sender = Axi5MainWChannelAgent(sys: test.sys, w: w, parent: test);
+      final monitor = Axi5WChannelMonitor(sys: test.sys, w: w, parent: test);
+      final received = <Axi5WChannelPacket>[];
+      monitor.stream.listen(received.add);
+      test.scenario = () async {
+        final packet = Axi5WChannelPacket(
+          credit: const Axi5CreditSelection(
+            resourcePlane: 1,
+            sharedCredit: false,
+          ),
           data: [
             Axi5DataSignalsStruct(data: BigInt.from(0x12), strb: 1),
             Axi5DataSignalsStruct(
-                data: BigInt.from(0x34),
-                strb: 2,
-                credit: const Axi5CreditSelection(
-                    resourcePlane: 1, sharedCredit: true)),
-          ]).clone();
-      sender.sequencer.add(packet);
-      await _grant(test, w, dedicated: 2, shared: true);
-      await packet.completed;
-      await test.sys.clk.nextNegedge;
-      final observed = received.single.clone();
-      expect(observed.data.map((beat) => beat.credit!.resourcePlane), [1, 1]);
-      expect(observed.data.map((beat) => beat.credit!.sharedCredit),
-          [false, true]);
-      expect(observed.data.map((beat) => beat.data),
-          [BigInt.from(0x12), BigInt.from(0x34)]);
-      expect(observed.data.map((beat) => beat.strb), [1, 2]);
-      expect(
+              data: BigInt.from(0x34),
+              strb: 2,
+              credit: const Axi5CreditSelection(
+                resourcePlane: 1,
+                sharedCredit: true,
+              ),
+            ),
+          ],
+        ).clone();
+        sender.sequencer.add(packet);
+        await _grant(test, w, dedicated: 2, shared: true);
+        await packet.completed;
+        await test.sys.clk.nextNegedge;
+        final observed = received.single.clone();
+        expect(observed.data.map((beat) => beat.credit!.resourcePlane), [1, 1]);
+        expect(observed.data.map((beat) => beat.credit!.sharedCredit), [
+          false,
+          true,
+        ]);
+        expect(observed.data.map((beat) => beat.data), [
+          BigInt.from(0x12),
+          BigInt.from(0x34),
+        ]);
+        expect(observed.data.map((beat) => beat.strobes), [
+          BigInt.one,
+          BigInt.two,
+        ]);
+        expect(
           observed.trackerString(
-              const TrackerField(Axi5WChannelTracker.creditField)),
-          '1:dedicated,1:shared');
-      expect(sender.driver.creditChecker!.credits, [0, 0, 0]);
-      expect(sender.driver.creditChecker!.violations, isEmpty);
-    };
-    await _run(test);
-  });
+            const TrackerField(Axi5WChannelTracker.creditField),
+          ),
+          '1:dedicated,1:shared',
+        );
+        expect(sender.driver.creditChecker!.credits, [0, 0, 0]);
+        expect(sender.driver.creditChecker!.violations, isEmpty);
+      };
+      await _run(test);
+    },
+  );
 
   test('reset aborts a partial W packet and requires fresh credits', () async {
     final test = _CreditTest();
-    final w =
-        Axi5WChannelInterface(config: Axi5WChannelConfig(), useCrediting: true);
+    final w = Axi5WChannelInterface(
+      config: Axi5WChannelConfig(),
+      useCrediting: true,
+    );
     w.crdt!.put(0);
     final sender = Axi5MainWChannelAgent(sys: test.sys, w: w, parent: test);
     final monitor = Axi5WChannelMonitor(sys: test.sys, w: w, parent: test);
     final received = <Axi5WChannelPacket>[];
     monitor.stream.listen(received.add);
     test.scenario = () async {
-      final partial = Axi5WChannelPacket(data: [
-        Axi5DataSignalsStruct(data: BigInt.from(11)),
-        Axi5DataSignalsStruct(data: BigInt.from(12)),
-      ]);
+      final partial = Axi5WChannelPacket(
+        data: [
+          Axi5DataSignalsStruct(data: BigInt.from(11)),
+          Axi5DataSignalsStruct(data: BigInt.from(12)),
+        ],
+      );
       final aborted = expectLater(partial.completed, throwsStateError);
       sender.sequencer.add(partial);
       await _grant(test, w, dedicated: 1);
@@ -1000,7 +1315,8 @@ void main() {
       await aborted;
 
       final fresh = Axi5WChannelPacket(
-          data: [Axi5DataSignalsStruct(data: BigInt.from(33))]);
+        data: [Axi5DataSignalsStruct(data: BigInt.from(33))],
+      );
       sender.sequencer.add(fresh);
       await test.sys.clk.waitCycles(3);
       expect(received, isEmpty);
@@ -1013,68 +1329,90 @@ void main() {
     await _run(test);
   });
 
-  test('receiver revokes and reprovisions dedicated and shared credits',
-      () async {
-    final test = _CreditTest();
-    final ar = Axi5ArChannelInterface(
+  test(
+    'receiver revokes and reprovisions dedicated and shared credits',
+    () async {
+      final test = _CreditTest();
+      final ar = Axi5ArChannelInterface(
         config: Axi5ArChannelConfig(),
         useCrediting: true,
         numRp: 2,
-        sharedCredits: true);
-    final sender = Axi5MainArChannelAgent(sys: test.sys, ar: ar, parent: test);
-    final receiver = Axi5CreditDriver(
+        sharedCredits: true,
+      );
+      final sender = Axi5MainArChannelAgent(
+        sys: test.sys,
+        ar: ar,
+        parent: test,
+      );
+      final receiver = Axi5CreditDriver(
         parent: test,
         sys: test.sys,
         trans: ar,
-        creditsPerResourcePlane: [2, 2]);
-    test.scenario = () async {
-      await test.sys.clk.waitCycles(4);
-      await test.sys.clk.nextNegedge;
-      expect(sender.driver.creditChecker!.credits, [2, 2, 1]);
-      receiver.disable();
-      final packet = _read(0x40, plane: 1, sharedCredit: true);
-      sender.sequencer.add(packet);
-      await packet.completed;
-      await test.sys.clk.nextNegedge;
-      expect(sender.driver.creditChecker!.credits, [2, 2, 0]);
+        creditsPerResourcePlane: [2, 2],
+      );
+      test.scenario = () async {
+        await test.sys.clk.waitCycles(4);
+        await test.sys.clk.nextNegedge;
+        expect(sender.driver.creditChecker!.credits, [2, 2, 1]);
+        receiver.disable();
+        final packet = _read(0x40, plane: 1, sharedCredit: true);
+        sender.sequencer.add(packet);
+        await packet.completed;
+        await test.sys.clk.nextNegedge;
+        expect(sender.driver.creditChecker!.credits, [2, 2, 0]);
 
-      test.sys.resetN.inject(0);
-      await test.sys.clk.waitCycles(2);
-      await test.sys.clk.nextNegedge;
-      expect(ar.crdt!.value.toInt(), 0);
-      expect(ar.crdtSh!.value, LogicValue.zero);
-      test.sys.resetN.inject(1);
-      await test.sys.clk.waitCycles(2);
-      expect(sender.driver.creditChecker!.credits, [0, 0, 0]);
-      receiver.enable();
-      await test.sys.clk.waitCycles(4);
-      await test.sys.clk.nextNegedge;
-      expect(sender.driver.creditChecker!.credits, [2, 2, 1]);
-      expect(sender.driver.creditChecker!.violations, isEmpty);
-      expect(receiver.checker.violations, isEmpty);
-    };
-    await _run(test);
-  });
+        test.sys.resetN.inject(0);
+        await test.sys.clk.waitCycles(2);
+        await test.sys.clk.nextNegedge;
+        expect(ar.crdt!.value.toInt(), 0);
+        expect(ar.crdtSh!.value, LogicValue.zero);
+        test.sys.resetN.inject(1);
+        await test.sys.clk.waitCycles(2);
+        expect(sender.driver.creditChecker!.credits, [0, 0, 0]);
+        receiver.enable();
+        await test.sys.clk.waitCycles(4);
+        await test.sys.clk.nextNegedge;
+        expect(sender.driver.creditChecker!.credits, [2, 2, 1]);
+        expect(sender.driver.creditChecker!.violations, isEmpty);
+        expect(receiver.checker.violations, isEmpty);
+      };
+      await _run(test);
+    },
+  );
 
   test('credited burst progress refreshes the driver timeout', () async {
     final test = _CreditTest();
-    final w =
-        Axi5WChannelInterface(config: Axi5WChannelConfig(), useCrediting: true);
+    final w = Axi5WChannelInterface(
+      config: Axi5WChannelConfig(),
+      useCrediting: true,
+    );
     final sender = Axi5MainWChannelAgent(
-        sys: test.sys, w: w, parent: test, timeoutCycles: 8);
-    final receiver =
-        Axi5SubordinateWChannelAgent(sys: test.sys, w: w, parent: test);
+      sys: test.sys,
+      w: w,
+      parent: test,
+      timeoutCycles: 8,
+    );
+    final receiver = Axi5SubordinateWChannelAgent(
+      sys: test.sys,
+      w: w,
+      parent: test,
+    );
     final received = <Axi5WChannelPacket>[];
     receiver.monitor.stream.listen(received.add);
     test.scenario = () async {
       final packet = Axi5WChannelPacket(
-          data: List.generate(
-              16, (beat) => Axi5DataSignalsStruct(data: BigInt.from(beat))));
+        data: List.generate(
+          16,
+          (beat) => Axi5DataSignalsStruct(data: BigInt.from(beat)),
+        ),
+      );
       sender.sequencer.add(packet);
       await packet.completed;
       await test.sys.clk.nextNegedge;
-      expect(received.single.data.map((beat) => beat.data),
-          packet.data.map((beat) => beat.data));
+      expect(
+        received.single.data.map((beat) => beat.data),
+        packet.data.map((beat) => beat.data),
+      );
       expect(sender.driver.creditChecker!.violations, isEmpty);
     };
     await _run(test);
@@ -1083,32 +1421,46 @@ void main() {
   test('agents reject mode mismatches and receiver credit bounds', () {
     final test = _CreditTest();
     final ar = Axi5ArChannelInterface(
-        config: Axi5ArChannelConfig(), useCrediting: true, numRp: 2);
+      config: Axi5ArChannelConfig(),
+      useCrediting: true,
+      numRp: 2,
+    );
     expect(
-        () => Axi5SubordinateArChannelAgent(
-            sys: test.sys, ar: ar, parent: test, useCredit: false),
-        throwsArgumentError);
-    expect(() => Axi5ReadyDriver(parent: test, sys: test.sys, trans: ar),
-        throwsArgumentError);
+      () => Axi5SubordinateArChannelAgent(
+        sys: test.sys,
+        ar: ar,
+        parent: test,
+        useCredit: false,
+      ),
+      throwsArgumentError,
+    );
+    expect(
+      () => Axi5ReadyDriver(parent: test, sys: test.sys, trans: ar),
+      throwsArgumentError,
+    );
     for (final credits in [
       [0, 1],
       [16, 1],
       [1],
     ]) {
       expect(
-          () => Axi5CreditDriver(
-              parent: test,
-              sys: test.sys,
-              trans: ar,
-              creditsPerResourcePlane: credits),
-          throwsArgumentError);
+        () => Axi5CreditDriver(
+          parent: test,
+          sys: test.sys,
+          trans: ar,
+          creditsPerResourcePlane: credits,
+        ),
+        throwsArgumentError,
+      );
     }
     expect(
-        () => Axi5CreditDriver(
-            parent: test,
-            sys: test.sys,
-            trans: ar,
-            creditsPerResourcePlane: [15, 1]),
-        returnsNormally);
+      () => Axi5CreditDriver(
+        parent: test,
+        sys: test.sys,
+        trans: ar,
+        creditsPerResourcePlane: [15, 1],
+      ),
+      returnsNormally,
+    );
   });
 }

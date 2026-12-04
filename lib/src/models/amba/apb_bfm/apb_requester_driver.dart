@@ -33,7 +33,11 @@ class ApbRequesterDriver extends PendingClockedDriver<ApbPacket> {
           name,
           parent,
           clk: intf.clk,
-        );
+        ) {
+    if (intf.includeParity) {
+      ApbParityGenerator(intf, direction: ApbDirection.fromRequester);
+    }
+  }
 
   @override
   Future<void> run(Phase phase) async {
@@ -46,6 +50,13 @@ class ApbRequesterDriver extends PendingClockedDriver<ApbPacket> {
       intf.addr.put(0);
       intf.wData.put(0);
       intf.strbPort?.put(0);
+      if (intf.includeParity) {
+        intf.protPort?.put(0);
+        intf.nsePort?.put(0);
+        intf.wakeup?.put(0);
+        intf.aUser?.put(0);
+        intf.wUser?.put(0);
+      }
     });
 
     // wait for reset to complete before driving anything

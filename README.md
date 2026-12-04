@@ -58,26 +58,35 @@ build independent packages or libraries, even if they may overlap.
 - Add `extension`s to other classes to make component usage easier, when
   appropriate
 
-## Component List
+## Component Families
 
-Choose components by the job they do in a design:
+Choose a family by the job it does in a design. The guides explain how to
+select and compose related components; the [component index](doc/README.md#components)
+has direct links to individual components and their contracts. Family names
+below link to source barrels, but applications should import
+`package:rohd_hcl/rohd_hcl.dart`.
 
-- **Arithmetic:** adders, multipliers, counters, and floating-point operations.
-- **Binary Math:** binary transforms, finite fields, recurrences, and PRBS.
-- **Bit Operations:** searching, population counts, multiplexers, and shifting.
-- **Clocking:** clock gating, event detection, and clock-domain crossing.
-- **Dataflow:** sorting, selection, reduction, and serialization.
-- **Encodings:** Gray code, one-hot encoding, and priority encoders.
-- **Error Control:** error correction and parity.
-- **Flow Control:** arbiters, FIFOs, and ready/valid queues.
-- **Inference:** [fixed-point attention, tensor movement, storage, and layout](doc/components/inference.md), with a runnable [attention engine example](example/attention_engine_example.dart).
-- **Interfaces:** AMBA and SPI interfaces and endpoints.
-- **Memory:** register files, synchronous and banked memories, memory access and index allocation, associative memories and caches, shift registers, and CSRs.
-- **Models:** memory models and protocol bus functional models.
+| Family | Contents | Guides |
+| --- | --- | --- |
+| [Arithmetic](lib/src/arithmetic/arithmetic.dart) | Accumulation, addition, multiplication, division and roots, rounding, normalization, and numeric conversion | [Arithmetic primitives](doc/components/arithmetic_primitives.md), [fixed point](doc/components/fixed_point.md), [floating point](doc/components/floating_point.md) |
+| [Binary math](lib/src/binary_math/binary_math.dart) | Binary transforms, finite fields, recurrences, LFSRs, signatures, and PRBS | [Binary math](doc/components/binary_math.md) |
+| [Bit operations](lib/src/bit_operations/bit_operations.dart) | Bit and pattern search, population counts, selection, multiplexing, shifting, and bit manipulation | [Bit operations](doc/components/bit_operations.md) |
+| [Clocking](lib/src/clocking/clocking.dart) | Clock and toggle gating, clock enables, event detection, and clock-domain crossing | [Clocking overview](doc/README.md#clocking) |
+| [Dataflow](lib/src/dataflow/dataflow.dart) | Sorting, selection, reduction, lane layout, framing, and serialization | [Dataflow pipelines](doc/components/dataflow.md), [layout and framing](doc/components/layout.md), [serialization](doc/components/serialization.md) |
+| [Encodings](lib/src/encodings/encodings.dart) | Gray, one-hot, thermometer, and priority encoding | [Encoding overview](doc/README.md#encodings) |
+| [Error control](lib/src/error_control/error_control.dart) | Parity, Hamming/Hsiao protection, BCH, Reed-Solomon, CRC, and LDPC decoding and soft-read retry | [Error-control selection and composition](doc/components/ecc.md) |
+| [Flow control](lib/src/flow_control/flow_control.dart) | Arbitration, FIFO storage, elastic buffering, routing, credit accounting, tagged scheduling and retirement, and recovery | [Ready/valid](doc/components/ready_valid.md), [credit transport](doc/components/credit.md), [tagged flow](doc/components/tagged_flow.md), [protocol composition](doc/components/protocol_composition.md) |
+| [Inference](lib/src/inference/inference.dart) | Fixed-point attention, tensor movement, storage, layout conversion, and pooling windows | [Inference building blocks](doc/components/inference.md) |
+| [Interfaces](lib/src/interfaces/interfaces.dart) | AMBA interfaces, including AXI4/AXI5, AXI-Lite, ACE, AXI-Stream, LTI, and APB, plus SPI interfaces and endpoints | [Standard interfaces](doc/components/standard_interfaces.md), [AMBA bus families and revisions](doc/components/amba/README.md) |
+| [Memory](lib/src/memory/memories.dart) | Register files, synchronous and banked memories, protected storage, access and allocation, associative lookup, caches, replacement, tagged state, sequential windows, and CSRs | [Memory selection and composition](doc/components/memory.md), [associative memories and caches](doc/components/associative_memory.md), [CSRs](doc/components/csr.md) |
+| [Models](lib/src/models/models.dart) | Simulation-only memory and behavioral models, protocol bus functional models, agents, and compliance checkers | [Behavioral models](doc/components/behavioral_models.md), [protocol models and verification](doc/README.md#models) |
 
-The [component list](doc/README.md) describes the source layout, links to
-component documentation, and includes ideas for future development. The
-configurator offers a subset of the library's components.
+For cross-family designs, start with [building a dataflow pipeline](doc/components/dataflow.md),
+[protocol composition](doc/components/protocol_composition.md), and
+[payload schemas and typed boundaries](doc/components/payload_schemas.md).
+The [attention engine example](example/attention_engine_example.dart) shows
+inference building blocks in a runnable design. The configurator offers a subset
+of the library's components.
 
 Copyright (C) 2023-2026 Intel Corporation  
 SPDX-License-Identifier: BSD-3-Clause

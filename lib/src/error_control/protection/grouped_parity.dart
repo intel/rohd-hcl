@@ -22,10 +22,16 @@ class GroupedParityTransmitter<T extends Logic>
   /// Number of data bits protected by each parity bit.
   final int groupSize;
 
+  /// Whether each data group and its check bit have odd parity.
+  ///
+  /// Defaults to even parity.
+  final bool oddParity;
+
   /// Creates a grouped-parity transmitter.
   GroupedParityTransmitter(
     super.data, {
     this.groupSize = 8,
+    this.oddParity = false,
     super.name = 'grouped_parity_tx',
     super.reserveName,
     super.reserveDefinitionName,
@@ -34,7 +40,8 @@ class GroupedParityTransmitter<T extends Logic>
           codeWidth: _codeWidth(data.width, groupSize),
           definitionName: definitionName ??
               schemaQualifiedDefinitionName(
-                'GroupedParityTransmitter_W${data.width}_G${groupSize}_',
+                'GroupedParityTransmitter_W${data.width}_G${groupSize}_'
+                '${oddParity ? 'Odd_' : ''}',
                 [data],
               ),
         );
@@ -50,10 +57,11 @@ class GroupedParityTransmitter<T extends Logic>
   @protected
   Logic calculateCode() {
     final bits = data.packed;
-    return [
+    final evenCode = [
       for (var start = 0; start < data.width; start += groupSize)
         bits.getRange(start, (start + groupSize).clamp(0, data.width)).xor(),
     ].rconcat();
+    return oddParity ? ~evenCode : evenCode;
   }
 }
 
@@ -63,11 +71,17 @@ class GroupedParityReceiver<T extends Logic> extends ErrorCheckingReceiver<T> {
   /// Number of data bits protected by each parity bit.
   final int groupSize;
 
+  /// Whether each data group and its check bit have odd parity.
+  ///
+  /// Defaults to even parity.
+  final bool oddParity;
+
   /// Creates a grouped-parity receiver.
   GroupedParityReceiver(
     super.transmission, {
     super.dataSchema,
     this.groupSize = 8,
+    this.oddParity = false,
     super.name = 'grouped_parity_rx',
     super.reserveName,
     super.reserveDefinitionName,
@@ -77,7 +91,8 @@ class GroupedParityReceiver<T extends Logic> extends ErrorCheckingReceiver<T> {
           supportsErrorCorrection: false,
           definitionName: definitionName ??
               schemaQualifiedDefinitionName(
-                'GroupedParityReceiver_W${transmission.width}_G${groupSize}_',
+                'GroupedParityReceiver_W${transmission.width}_G${groupSize}_'
+                '${oddParity ? 'Odd_' : ''}',
                 [if (dataSchema != null) dataSchema],
               ),
         );
@@ -109,7 +124,8 @@ class GroupedParityReceiver<T extends Logic> extends ErrorCheckingReceiver<T> {
         rawData
                 .getRange(start, (start + groupSize).clamp(0, rawData.width))
                 .xor() ^
-            code[start ~/ groupSize],
+            code[start ~/ groupSize] ^
+            Const(oddParity),
     ];
     return mismatches.rconcat().or();
   }

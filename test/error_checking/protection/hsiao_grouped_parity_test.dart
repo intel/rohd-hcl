@@ -36,6 +36,30 @@ void main() {
     expect(receiver.error.value.toBool(), isFalse);
   });
 
+  test('odd grouped parity protects partial groups and every transmitted bit',
+      () async {
+    final data = Logic(width: 10)..put(0x155);
+    final odd = GroupedParityTransmitter(data, groupSize: 4, oddParity: true);
+    final even = GroupedParityTransmitter(data, groupSize: 4);
+    final fault = Logic(width: odd.transmission.width)..put(0);
+    final receiver = GroupedParityReceiver(
+      odd.transmission ^ fault,
+      groupSize: 4,
+      oddParity: true,
+    );
+    await receiver.build();
+    expect(odd.code.value.toInt(), 3);
+    expect(even.code.value.toInt(), 4);
+    expect(receiver.error.value, LogicValue.zero);
+    expect(odd.definitionName, isNot(even.definitionName));
+    for (var bit = 0; bit < fault.width; bit++) {
+      fault.put(1 << bit);
+      expect(receiver.error.value, LogicValue.one, reason: 'bit $bit');
+    }
+    fault.put(LogicValue.filled(fault.width, LogicValue.x));
+    expect(receiver.error.value.isValid, isFalse);
+  });
+
   test('Hsiao SECDED corrects every single-bit data error', () async {
     for (var dataWidth = 1; dataWidth <= 8; dataWidth++) {
       final data = Logic(width: dataWidth);

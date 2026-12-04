@@ -41,7 +41,7 @@ enum ApbVersion {
   /// Adds optional protection and write strobes.
   apb4,
 
-  /// Adds optional wake-up, user, and realm-management signals.
+  /// Adds optional wake-up, user, realm-management, and parity-check signals.
   apb5,
 }
 
@@ -91,6 +91,12 @@ class ApbInterface extends Interface<ApbDirection> {
 
   /// If `true`, generates the [slvErr] port.
   final bool includeSlvErr;
+
+  /// Whether APB5 uses the `Odd_Parity_Byte_All` Check_Type.
+  ///
+  /// Every present payload signal has its specified check signal. Earlier
+  /// revisions and the legacy layout do not include check signals.
+  final bool includeParity;
 
   /// Clock for the interface.
   ///
@@ -310,7 +316,8 @@ class ApbInterface extends Interface<ApbDirection> {
 
   /// Constructs an APB5 link, with optional wake-up, user, and RME pins.
   ///
-  /// [rmeSupport] requires [includeProt]. Parity-check pins are not modeled.
+  /// [rmeSupport] requires [includeProt]. Set [includeParity] for
+  /// `Odd_Parity_Byte_All` interface protection from Arm IHI 0024E chapter 5.
   ApbInterface.apb5({
     int addrWidth = 32,
     int dataWidth = 32,
@@ -320,6 +327,7 @@ class ApbInterface extends Interface<ApbDirection> {
     bool includeProt = true,
     bool includeStrb = true,
     bool includeWakeup = false,
+    bool includeParity = false,
     bool rmeSupport = false,
     int userReqWidth = 0,
     int userDataWidth = 0,
@@ -334,6 +342,7 @@ class ApbInterface extends Interface<ApbDirection> {
           includeProt: includeProt,
           includeStrb: includeStrb,
           includeWakeup: includeWakeup,
+          includeParity: includeParity,
           rmeSupport: rmeSupport,
           userReqWidth: userReqWidth,
           userDataWidth: userDataWidth,
@@ -349,6 +358,7 @@ class ApbInterface extends Interface<ApbDirection> {
     this.userRespWidth = 0,
     this.includeSlvErr = false,
     this.includeWakeup = false,
+    this.includeParity = false,
     this.numSelects = 1,
     bool includeReady = true,
     bool includeProt = false,
@@ -399,7 +409,57 @@ class ApbInterface extends Interface<ApbDirection> {
     ], [
       ApbDirection.fromCompleter
     ]);
+
+    for (final direction in [
+      ApbDirection.fromRequester,
+      ApbDirection.fromCompleter,
+    ]) {
+      final payloadPorts = getPorts([direction]);
+      for (final entry in parityPayloads.entries) {
+        if (!payloadPorts.containsKey(entry.value.first.name)) {
+          continue;
+        }
+        setPorts([
+          Logic.port(
+            entry.key,
+            (entry.value.fold(0, (width, pin) => width + pin.width) + 7) ~/ 8,
+          ),
+        ], [
+          direction,
+          if (direction == ApbDirection.fromRequester &&
+              !entry.key.startsWith('PSEL'))
+            ApbDirection.fromRequesterExceptSelect,
+        ]);
+      }
+    }
   }
+
+  /// Payload signals covered by each elaborated APB5 parity-check pin.
+  ///
+  /// Lists are in least-significant-first order. Absent optional signals in
+  /// PCTRLCHK are implicitly zero. Each PSEL has its own check pin.
+  Map<String, List<Logic>> get parityPayloads => UnmodifiableMapView({
+        if (includeParity) ...{
+          'PADDRCHK': [addr],
+          'PCTRLCHK': [
+            if (protPort != null) protPort!,
+            write,
+            if (nsePort != null) nsePort!,
+          ],
+          for (var i = 0; i < numSelects; i++) 'PSEL${i}CHK': [sel[i]],
+          'PENABLECHK': [enable],
+          'PWDATACHK': [wData],
+          if (strbPort != null) 'PSTRBCHK': [strbPort!],
+          if (readyPort != null) 'PREADYCHK': [readyPort!],
+          'PRDATACHK': [rData],
+          if (slvErr != null) 'PSLVERRCHK': [slvErr!],
+          if (wakeup != null) 'PWAKEUPCHK': [wakeup!],
+          if (aUser != null) 'PAUSERCHK': [aUser!],
+          if (wUser != null) 'PWUSERCHK': [wUser!],
+          if (rUser != null) 'PRUSERCHK': [rUser!],
+          if (bUser != null) 'PBUSERCHK': [bUser!],
+        },
+      });
 
   /// Clone this [ApbInterface].
   @override
@@ -412,6 +472,7 @@ class ApbInterface extends Interface<ApbDirection> {
         userRespWidth: userRespWidth,
         includeSlvErr: includeSlvErr,
         includeWakeup: includeWakeup,
+        includeParity: includeParity,
         numSelects: numSelects,
         includeReady: readyPort != null,
         includeProt: protPort != null,

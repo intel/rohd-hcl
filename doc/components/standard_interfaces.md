@@ -7,7 +7,7 @@ testbench.
 
 | Need | Use |
 | --- | --- |
-| Connect AMBA memory-mapped, coherent, or streaming ports | [AXI, AXI-Lite, ACE, and AXI-Stream](amba/axi.md) |
+| Choose an AMBA bus family and revision | [AMBA interfaces and verification](amba/README.md) |
 | Connect LTI request, response, and credit pins | [`LtiCluster` or an LTI channel interface](amba/lti.md) |
 | Expose control/status registers over APB | [`ApbCsrCompleter`](amba/apb.md#apb-completer-hw) |
 | Transfer words to or from a serial peripheral | [SPI main and subordinate endpoints](spi_gaskets.md) |

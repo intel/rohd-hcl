@@ -1,5 +1,7 @@
 # LTI
 
+Part of the [AMBA bus family guide](./README.md).
+
 Use `LtiCluster` to connect an LTI port, and LTI agents to exercise it in
 simulation. Refer to the public [Arm IHI 0089E](https://developer.arm.com/documentation/ihi0089/e)
 for transaction rules.

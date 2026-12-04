@@ -14,6 +14,7 @@ export 'amba/amba5/axi5_s.dart';
 export 'amba/amba5/lti.dart';
 export 'amba/amba5/msi.dart';
 export 'amba/apb.dart';
+export 'amba/apb_parity.dart';
 export 'amba/endpoints/amba_endpoints.dart';
 export 'interface_port_helpers.dart';
 export 'payload_shape.dart' show PayloadShapeMetadata;

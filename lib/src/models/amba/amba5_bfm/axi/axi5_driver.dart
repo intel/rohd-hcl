@@ -159,7 +159,7 @@ class Axi5ArChannelDriver extends Axi5ChannelDriver<Axi5ArChannelPacket> {
   void drivePayload(Axi5ArChannelPacket packet, int beat) {
     Simulator.injectAction(() {
       ar.valid.put(1);
-      ar.addr.put(packet.request.addr);
+      ar.addr.put(packet.request.address);
       ar.len?.put(packet.request.len ?? 0);
       ar.size?.put(packet.request.size ?? 0);
       ar.burst?.put(packet.request.burst ?? 0);
@@ -199,7 +199,7 @@ class Axi5ArChannelDriver extends Axi5ChannelDriver<Axi5ArChannelPacket> {
       ar.chunkNum?.put(packet.chunk?.chunkNum ?? 0);
       ar.chunkStrb?.put(packet.chunk?.chunkStrb ?? 0);
       ar.snoop?.put(packet.opcode?.snoop ?? 0);
-      ar.user?.put(packet.user?.user ?? 0);
+      ar.user?.put(packet.user?.userValue ?? BigInt.zero);
     });
   }
 }
@@ -287,7 +287,7 @@ class Axi5AwChannelDriver extends Axi5ChannelDriver<Axi5AwChannelPacket> {
   void drivePayload(Axi5AwChannelPacket packet, int beat) {
     Simulator.injectAction(() {
       aw.valid.put(1);
-      aw.addr.put(packet.request.addr);
+      aw.addr.put(packet.request.address);
       aw.len?.put(packet.request.len ?? 0);
       aw.size?.put(packet.request.size ?? 0);
       aw.burst?.put(packet.request.burst ?? 0);
@@ -323,7 +323,7 @@ class Axi5AwChannelDriver extends Axi5ChannelDriver<Axi5AwChannelPacket> {
       aw.mpam?.put(packet.tag?.mpam ?? 0);
       aw.tagOp?.put(packet.tag?.tagOp ?? 0);
       aw.snoop?.put(packet.opcode?.snoop ?? 0);
-      aw.user?.put(packet.user?.user ?? 0);
+      aw.user?.put(packet.user?.userValue ?? BigInt.zero);
       aw.domain?.put(packet.stash?.domain ?? 0);
       aw.stashNid?.put(packet.stash?.stashNid ?? 0);
       aw.stashNidEn?.put(packet.stash?.stashNidEn ?? 0);
@@ -412,7 +412,7 @@ class Axi5RChannelDriver extends Axi5ChannelDriver<Axi5RChannelPacket> {
       r.chunkV?.put(packet.chunk?.chunkV ?? 0);
       r.chunkNum?.put(packet.chunk?.chunkNum ?? 0);
       r.chunkStrb?.put(packet.chunk?.chunkStrb ?? 0);
-      r.user?.put(packet.user?.user ?? 0);
+      r.user?.put(packet.user?.userValue ?? BigInt.zero);
     });
   }
 }
@@ -469,15 +469,15 @@ class Axi5WChannelDriver extends Axi5ChannelDriver<Axi5WChannelPacket> {
       w.valid.put(1);
       w.data.put(packet.data[i].data);
       w.last?.put(packet.data[i].last ?? (i == packet.data.length - 1));
-      w.strb?.put(packet.data[i].strb ??
-          LogicValue.filled(w.strbWidth, LogicValue.one));
+      w.strb?.put(
+          packet.data[i].strobes ?? (BigInt.one << w.strbWidth) - BigInt.one);
       w.poison?.put(packet.data[i].poison ?? 0);
       w.tag?.put(packet.tag?.tag ?? 0);
       w.tagUpdate?.put(packet.tag?.tagUpdate ?? 0);
       w.tagMatch?.put(packet.tag?.tagMatch ?? 0);
       w.trace?.put(packet.debug?.trace ?? 0);
       w.loop?.put(packet.debug?.loop ?? 0);
-      w.user?.put(packet.user?.user ?? 0);
+      w.user?.put(packet.user?.userValue ?? BigInt.zero);
     });
   }
 }
@@ -545,7 +545,7 @@ class Axi5BChannelDriver extends Axi5ChannelDriver<Axi5BChannelPacket> {
       b.loop?.put(packet.debug?.loop ?? 0);
       b.resp?.put(packet.response.resp ?? 0);
       b.busy?.put(packet.response.busyLevel ?? 0);
-      b.user?.put(packet.user?.user ?? 0);
+      b.user?.put(packet.user?.userValue ?? BigInt.zero);
     });
   }
 }
@@ -573,6 +573,12 @@ class Axi5AcChannelDriver extends PendingClockedDriver<Axi5AcChannelPacket> {
   /// This is helpful to exclude certain time windows from the aggregate
   /// calculation.
   bool linkUtilizationEnabled = true;
+
+  /// Sets whether link utilization statistics are collected.
+  @Deprecated('Use linkUtilizationEnabled instead.')
+  // Keep the released method signature during migration.
+  // ignore: use_setters_to_change_properties
+  void toggleLinkUtilization({bool on = true}) => linkUtilizationEnabled = on;
 
   /// Creates a new [Axi5AcChannelDriver].
   Axi5AcChannelDriver({
@@ -674,6 +680,12 @@ class Axi5CrChannelDriver extends PendingClockedDriver<Axi5CrChannelPacket> {
   /// This is helpful to exclude certain time windows from the aggregate
   /// calculation.
   bool linkUtilizationEnabled = true;
+
+  /// Sets whether link utilization statistics are collected.
+  @Deprecated('Use linkUtilizationEnabled instead.')
+  // Keep the released method signature during migration.
+  // ignore: use_setters_to_change_properties
+  void toggleLinkUtilization({bool on = true}) => linkUtilizationEnabled = on;
 
   /// Creates a new [Axi5CrChannelDriver].
   Axi5CrChannelDriver({

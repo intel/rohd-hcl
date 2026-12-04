@@ -73,7 +73,8 @@ class LtiLaChannelMonitor extends Monitor<LtiLaChannelPacket> {
           trans: la.trans.previousValue!.toInt(),
           attr: la.attr.previousValue!.toInt(),
           user: la.userMixInEnable
-              ? Axi5UserSignalsStruct(user: la.user?.previousValue!.toInt())
+              ? Axi5UserSignalsStruct.wide(
+                  user: la.user!.previousValue!.toBigInt())
               : null,
           id: la.idMixInEnable
               ? Axi5IdSignalsStruct(
@@ -146,7 +147,8 @@ class LtiLrChannelMonitor extends Monitor<LtiLrChannelPacket> {
           hwattr: lr.hwAttr.previousValue!.toInt(),
           attr: lr.attr.previousValue!.toInt(),
           user: lr.userMixInEnable
-              ? Axi5UserSignalsStruct(user: lr.user?.previousValue!.toInt())
+              ? Axi5UserSignalsStruct.wide(
+                  user: lr.user!.previousValue!.toBigInt())
               : null,
           id: lr.idMixInEnable
               ? Axi5IdSignalsStruct(
@@ -206,7 +208,8 @@ class LtiLcChannelMonitor extends Monitor<LtiLcChannelPacket> {
       if (lc.valid.previousValue!.isValid && lc.valid.previousValue!.toBool()) {
         add(LtiLcChannelPacket(
           user: lc.userMixInEnable
-              ? Axi5UserSignalsStruct(user: lc.user?.previousValue!.toInt())
+              ? Axi5UserSignalsStruct.wide(
+                  user: lc.user!.previousValue!.toBigInt())
               : null,
           tag: lc.ctag.previousValue!.toInt(),
         ));
@@ -243,7 +246,8 @@ class LtiLtChannelMonitor extends Monitor<LtiLtChannelPacket> {
       if (lt.valid.previousValue!.isValid && lt.valid.previousValue!.toBool()) {
         add(LtiLtChannelPacket(
           user: lt.userMixInEnable
-              ? Axi5UserSignalsStruct(user: lt.user?.previousValue!.toInt())
+              ? Axi5UserSignalsStruct.wide(
+                  user: lt.user!.previousValue!.toBigInt())
               : null,
           tag: lt.ctag.previousValue!.toInt(),
         ));

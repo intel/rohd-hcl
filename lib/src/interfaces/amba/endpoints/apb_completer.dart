@@ -109,5 +109,8 @@ abstract class ApbCompleter extends Module {
         (fsm.currentState.eq(ApbCompleterState.selected) |
                 fsm.currentState.eq(ApbCompleterState.access)) &
             upstreamValid;
+    if (apb.includeParity) {
+      ApbParityGenerator(apb, direction: ApbDirection.fromCompleter);
+    }
   }
 }

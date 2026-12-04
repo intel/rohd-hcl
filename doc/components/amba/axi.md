@@ -1,5 +1,7 @@
 # AXI
 
+Part of the [AMBA bus family guide](./README.md).
+
 Use AXI channel interfaces to connect RTL that implements the protocol, and
 AXI agents to generate or observe transactions in a testbench. A cluster
 groups pins; it does not implement a manager, subordinate, or interconnect.
@@ -189,6 +191,11 @@ and obey AXI's ID and ordering requirements. Channel agents do not schedule
 multi-channel transactions; use the [transaction checker](#checking-axi5-transactions)
 to check an assembled testbench.
 
+On the AR, AW, W, R, B, AC, and CR drivers, set `linkUtilizationEnabled` to
+`false` to exclude a period from link utilization statistics and to `true`
+to resume collection. See the [deprecation plan](../../../DEPRECATION_PLAN.md#axi5-bfm)
+for migration from the legacy method.
+
 #### Credit timing and reset
 
 Transmitters start with zero credits. A receiver must provide 1-15 dedicated
@@ -376,6 +383,14 @@ a check of one declared pin layout, not a check of connected endpoints,
 tie-offs, extension-specific properties, or RTL timing. Pins outside the
 checked baseline are identified as such.
 
+For a direct connection, use `checkAxi5EndpointCompatibility` with the
+manager and subordinate system ports and their respective read or write
+clusters. It audits both endpoints and checks that channels and pins have
+matching presence and widths, including optional sidebands and the credit
+pins that encode resource-plane geometry. Both sides use the same profile.
+The check does not infer legal tie-offs, verify wiring, or negotiate link
+properties not represented by pins. Use an adapter for differing layouts.
+
 ### Checking AXI5 channels
 
 Attach an `Axi5ChannelChecker` to each memory-mapped AR, AW, W, R, or B
@@ -450,20 +465,79 @@ packet-wide summary, which still reflects the final beat. For R and B,
 `busyLevel` preserves the full two-bit value; `busy` remains the Boolean
 compatibility view.
 
+### Comparing both sides of an AXI5 path
+
+Use `Axi5LinkScoreboard` for a transparent memory-mapped AXI5 or AXI5-Lite
+path. It checks endpoint compatibility and compares accepted transmitter
+pins in both directions. The two boundaries share a clock and reset but
+can stall and accept beats on different cycles.
+
+```dart
+final scoreboard = Axi5LinkScoreboard(
+  sys: sys,
+  parent: parent,
+  managerRead: managerSide.read,
+  managerWrite: managerSide.write,
+  subordinateRead: subordinateSide.read,
+  subordinateWrite: subordinateSide.write,
+);
+// After running stimulus and draining the path:
+final issues = [...scoreboard.failures, ...scoreboard.verifyComplete()];
+if (issues.isNotEmpty) {
+  throw StateError(issues.join('\n'));
+}
+```
+
+AR, AW, and W are compared in order within each resource plane (one stream
+in ready/valid mode). R and B are compared in order within each ID, so
+different IDs can complete out of order. Ready, pending, and credit-pool
+selection are link-local. The scoreboard compares raw four-state payloads,
+including inactive byte lanes, without narrowing addresses, masks, or data.
+It reports changed, reordered, and unexpected beats while sampling. Call
+`verifyComplete()` before reset or after draining to detect missing beats;
+reset discards pending expectations but retains reported failures.
+
+Still attach channel and transaction checkers at each boundary to verify
+legality. The scoreboard does not model ID/address translation, data-width
+conversion, clock-domain crossing, or the subordinate's memory effects, and
+cannot distinguish a swap of otherwise identical beats.
+
+### Sending and observing wide AXI5 values
+
+Use `Axi5RequestSignalsStruct.wide`, `Axi5DataSignalsStruct.wide`, and
+`Axi5UserSignalsStruct.wide` to provide `BigInt` addresses, write strobes,
+and USER values that fit the configured pins. Read them back as `address`,
+`strobes`, and `userValue` so monitor-to-driver replay preserves the high
+bits. The R and W BFMs still store USER at packet granularity; use the
+scoreboard to compare USER on each accepted beat. A 1024-bit data bus,
+for example, can carry a 128-bit write strobe:
+
+```dart
+final beat = Axi5DataSignalsStruct.wide(
+  data: BigInt.one << 1023,
+  strb: (BigInt.one << 127) | BigInt.one,
+);
+```
+
+Existing integer constructors still work. Deprecated `addr`, `strb`, and
+`user` getters throw if the value cannot fit exactly in `int`. These are
+numeric packet fields; use raw signals or the link scoreboard for X/Z.
+
 ### AXI5 compliance coverage
 
 The scope below refers to public [Arm IHI 0022L](https://developer.arm.com/documentation/ihi0022/l).
-Use the static pin check and both sampled checkers for baseline coverage.
+Use the static pin checks and both sampled checkers for baseline coverage.
+Use the scoreboard when verifying a transparent path between two boundaries.
 Passing these checks does not certify an endpoint or an optional profile.
 
 | IHI 0022L | Checked on the link | Requires additional validation |
 | --- | --- | --- |
 | §A2.1, §A2.3–§A2.6: transport and dependencies | Reset and release, stable stalled offers, `PENDING`, resource planes, credit bounds and pre-edge eligibility, R after AR, and B after AW and the final W transfer. | Asynchronous and setup/hold timing, combinational-path and independent-progress properties, pipelined links, and receiver capacity below the protocol maximum. |
-| §A3.1–§A3.3: bursts, data, and responses | Known sampled framing fields, allowed burst types and lengths, `SIZE` versus bus width, transaction-byte and address-boundary limits, wrap alignment, `LAST`, `WSTRB` byte lanes, baseline `RESP` codes, and per-beat R responses. | Other optional properties (for example `Consistent_DECERR`), four-state data in BFM packets, and lossless replay of `WSTRB` wider than Dart `int`. |
+| §A3.1–§A3.3: bursts, data, and responses | Known sampled framing fields, allowed burst types and lengths, `SIZE` versus bus width, transaction-byte and address-boundary limits, wrap alignment, `LAST`, `WSTRB` byte lanes, baseline `RESP` codes, and per-beat R responses. AXI5 packets support full-width numeric addresses, USER fields, and strobes. | Other optional properties (for example `Consistent_DECERR`) and four-state replay through numeric BFM packets. |
 | §A4: request attributes | Reserved baseline `AxCACHE` encodings. | Behavior of memory types, protection, QoS, regions, and translation. |
-| §A5: IDs and ordering | Matching accepted IDs, `IDUNQ` overlap and response echo, same-ID resource-plane rules, and per-plane AW/W association including early W. Different-ID read interleaving is allowed unless disabled. | End-to-end data, completion, ordering of otherwise indistinguishable responses, and the intended AW/W association across planes (W has no ID). Use a scoreboard and observe both sides of an interconnect. |
+| §A5: IDs and ordering | Matching accepted IDs, `IDUNQ` overlap and response echo, same-ID resource-plane rules, and per-plane AW/W association including early W. The two-sided scoreboard checks beat preservation and per-ID/per-plane order. | End-to-end effects on memory, translated paths, and ordering of otherwise indistinguishable beats. |
 | §A6 and later extensions | Per-transaction exclusive alignment and size, `EXOKAY` eligibility and read consistency. Selected active extensions are reported as outside this checker rather than decoded as ordinary bursts. | Exclusive monitor and memory effects, atomics, no-data or multi-response writes, cache maintenance, coherent opcodes, read chunking, tagging, and interface protection. |
-| §A2–§A6, §A12 and §B2: static pin configuration | Clock and reset pins, core widths and directions, companion pins and cross-channel properties, and AXI5-Lite exclusions. | Endpoint-to-endpoint compatibility, tie-offs, and extension-specific properties. ACE and AXI-Stream have separate protocols. |
+| §A2–§A6, §A12 and §B2: static pin configuration | Clock and reset pins, core widths and directions, companion pins and cross-channel properties, AXI5-Lite exclusions, and pin compatibility between two endpoints. | Wiring, tie-offs, and extension-specific properties. ACE and AXI-Stream have separate protocols. |
 
 The [AXI5 compliance traces](../../../test/amba/amba5/axi5_credit_bfm_test.dart)
 include both legal boundary cases and deliberately invalid offers. The
