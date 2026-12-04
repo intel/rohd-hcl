@@ -7050,75 +7050,7 @@
             ]
           }
         },
-        "struct_unpack_0_recordData": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "recordData",
-            "FIELD_COUNT": 4,
-            "FIELD_0_NAME": "logicalTag",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 4,
-            "FIELD_1_NAME": "stalePhysicalTag",
-            "FIELD_1_OFFSET": 4,
-            "FIELD_1_WIDTH": 4,
-            "FIELD_2_NAME": "checkpointMarker",
-            "FIELD_2_OFFSET": 8,
-            "FIELD_2_WIDTH": 1,
-            "FIELD_3_NAME": "checkpointTag",
-            "FIELD_3_OFFSET": 9,
-            "FIELD_3_WIDTH": 4
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "logicalTag": "output",
-            "stalePhysicalTag": "output",
-            "checkpointMarker": "output",
-            "checkpointTag": "output"
-          },
-          "connections": {
-            "A": [
-              5,
-              6,
-              7,
-              8,
-              9,
-              10,
-              11,
-              12,
-              13,
-              14,
-              15,
-              16,
-              17
-            ],
-            "logicalTag": [
-              56,
-              57,
-              58,
-              59
-            ],
-            "stalePhysicalTag": [
-              60,
-              61,
-              62,
-              63
-            ],
-            "checkpointMarker": [
-              64
-            ],
-            "checkpointTag": [
-              65,
-              66,
-              67,
-              68
-            ]
-          }
-        },
-        "struct_unpack_1_topData": {
+        "struct_unpack_0_topData": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -7183,6 +7115,74 @@
               124,
               125,
               126
+            ]
+          }
+        },
+        "struct_unpack_1_recordData": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "recordData",
+            "FIELD_COUNT": 4,
+            "FIELD_0_NAME": "logicalTag",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 4,
+            "FIELD_1_NAME": "stalePhysicalTag",
+            "FIELD_1_OFFSET": 4,
+            "FIELD_1_WIDTH": 4,
+            "FIELD_2_NAME": "checkpointMarker",
+            "FIELD_2_OFFSET": 8,
+            "FIELD_2_WIDTH": 1,
+            "FIELD_3_NAME": "checkpointTag",
+            "FIELD_3_OFFSET": 9,
+            "FIELD_3_WIDTH": 4
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "logicalTag": "output",
+            "stalePhysicalTag": "output",
+            "checkpointMarker": "output",
+            "checkpointTag": "output"
+          },
+          "connections": {
+            "A": [
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17
+            ],
+            "logicalTag": [
+              56,
+              57,
+              58,
+              59
+            ],
+            "stalePhysicalTag": [
+              60,
+              61,
+              62,
+              63
+            ],
+            "checkpointMarker": [
+              64
+            ],
+            "checkpointTag": [
+              65,
+              66,
+              67,
+              68
             ]
           }
         },
@@ -8597,69 +8597,7 @@
             ]
           }
         },
-        "struct_unpack_0_recoveryEvent": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "recoveryEvent",
-            "FIELD_COUNT": 4,
-            "FIELD_0_NAME": "restoredPhysicalTag",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 4,
-            "FIELD_1_NAME": "index",
-            "FIELD_1_OFFSET": 4,
-            "FIELD_1_WIDTH": 4,
-            "FIELD_2_NAME": "finalEntry",
-            "FIELD_2_OFFSET": 8,
-            "FIELD_2_WIDTH": 1,
-            "FIELD_3_NAME": "writeEnable",
-            "FIELD_3_OFFSET": 9,
-            "FIELD_3_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "restoredPhysicalTag": "output",
-            "index": "output",
-            "finalEntry": "output",
-            "writeEnable": "output"
-          },
-          "connections": {
-            "A": [
-              83,
-              84,
-              85,
-              86,
-              87,
-              88,
-              89,
-              90,
-              91,
-              92
-            ],
-            "restoredPhysicalTag": [
-              60,
-              61,
-              62,
-              63
-            ],
-            "index": [
-              64,
-              65,
-              66,
-              67
-            ],
-            "finalEntry": [
-              68
-            ],
-            "writeEnable": [
-              69
-            ]
-          }
-        },
-        "struct_unpack_1_record_rename_undo_entry": {
+        "struct_unpack_0_record_rename_undo_entry": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -8724,6 +8662,68 @@
               55,
               56,
               57
+            ]
+          }
+        },
+        "struct_unpack_1_recoveryEvent": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "recoveryEvent",
+            "FIELD_COUNT": 4,
+            "FIELD_0_NAME": "restoredPhysicalTag",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 4,
+            "FIELD_1_NAME": "index",
+            "FIELD_1_OFFSET": 4,
+            "FIELD_1_WIDTH": 4,
+            "FIELD_2_NAME": "finalEntry",
+            "FIELD_2_OFFSET": 8,
+            "FIELD_2_WIDTH": 1,
+            "FIELD_3_NAME": "writeEnable",
+            "FIELD_3_OFFSET": 9,
+            "FIELD_3_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "restoredPhysicalTag": "output",
+            "index": "output",
+            "finalEntry": "output",
+            "writeEnable": "output"
+          },
+          "connections": {
+            "A": [
+              83,
+              84,
+              85,
+              86,
+              87,
+              88,
+              89,
+              90,
+              91,
+              92
+            ],
+            "restoredPhysicalTag": [
+              60,
+              61,
+              62,
+              63
+            ],
+            "index": [
+              64,
+              65,
+              66,
+              67
+            ],
+            "finalEntry": [
+              68
+            ],
+            "writeEnable": [
+              69
             ]
           }
         },

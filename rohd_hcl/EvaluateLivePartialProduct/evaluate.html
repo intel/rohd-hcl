@@ -62,7 +62,7 @@
     </section>
     
 <section class="desc markdown">
-  <p>Accumulate the partial products and return as BigInt</p>
+  <p>Accumulates the current partial products without adding hardware.</p>
 </section>
 
 
@@ -73,7 +73,10 @@
   final maxW = maxWidth();
   var accum = BigInt.from(0);
   for (var row = 0; row &lt; rows; row++) {
-    final pp = partialProducts[row].rconcat().value;
+    final pp = partialProducts[row]
+        .map((bit) =&gt; bit.value)
+        .toList(growable: false)
+        .rconcat();
     final value = pp.zeroExtend(maxW) &lt;&lt; rowShift[row];
     if (pp.isValid) {
       accum += value.toBigInt();

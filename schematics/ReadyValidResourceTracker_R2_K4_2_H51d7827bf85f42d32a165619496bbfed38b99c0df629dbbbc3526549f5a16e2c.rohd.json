@@ -16650,7 +16650,43 @@
             ]
           }
         },
-        "struct_unpack_0_upstream_request_upstream_request_resource_transaction": {
+        "struct_unpack_0_cancellation_tag_cancel": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "cancellation_tag_cancel",
+            "FIELD_COUNT": 2,
+            "FIELD_0_NAME": "tag",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 2,
+            "FIELD_1_NAME": "reason",
+            "FIELD_1_OFFSET": 2,
+            "FIELD_1_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "tag": "output",
+            "reason": "output"
+          },
+          "connections": {
+            "A": [
+              4,
+              5,
+              6
+            ],
+            "tag": [
+              141,
+              142
+            ],
+            "reason": [
+              143
+            ]
+          }
+        },
+        "struct_unpack_1_upstream_request_upstream_request_resource_transaction": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -16708,7 +16744,7 @@
             ]
           }
         },
-        "struct_unpack_1_downstream_response_downstream_response_tagged": {
+        "struct_unpack_2_downstream_response_downstream_response_tagged": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -16755,42 +16791,6 @@
             "tag": [
               82,
               83
-            ]
-          }
-        },
-        "struct_unpack_2_cancellation_tag_cancel": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "cancellation_tag_cancel",
-            "FIELD_COUNT": 2,
-            "FIELD_0_NAME": "tag",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 2,
-            "FIELD_1_NAME": "reason",
-            "FIELD_1_OFFSET": 2,
-            "FIELD_1_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "tag": "output",
-            "reason": "output"
-          },
-          "connections": {
-            "A": [
-              4,
-              5,
-              6
-            ],
-            "tag": [
-              141,
-              142
-            ],
-            "reason": [
-              143
             ]
           }
         },

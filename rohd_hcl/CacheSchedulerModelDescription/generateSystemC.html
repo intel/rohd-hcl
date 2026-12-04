@@ -157,12 +157,17 @@ void evaluate() {
     final valid = twoState
         ? &#39;bit(request_${i}_valid.read())&#39;
         : &#39;request_${i}_valid.read()&#39;;
-    final conflicts = vector(&#39;request_${i}_conflicts&#39;, requestCount);
-    source
-      ..writeln(&#39;    bit valid$i=$valid;&#39;)
-      ..writeln(&#39;    auto conflicts$i=$conflicts;&#39;);
+    source.writeln(&#39;    bit valid$i=$valid;&#39;);
   }
-  source.writeln(&#39;    bit invalid=sc_dt::SC_LOGIC_0;&#39;);
+  source.writeln(&#39;    const sc_dt::sc_lv&lt;$requestCount&gt; conflicts[] = {&#39;);
+  for (var i = 0; i &lt; requestCount; i++) {
+    final conflicts = vector(&#39;request_${i}_conflicts&#39;, requestCount);
+    source.writeln(&#39;      $conflicts,&#39;);
+  }
+  source
+    ..writeln(&#39;    };&#39;)
+    ..writeln(&#39;    bit grants[$requestCount];&#39;)
+    ..writeln(&#39;    bit invalid=sc_dt::SC_LOGIC_0;&#39;);
   for (final (r, capacity) in capacities.indexed) {
     source.writeln(&#39;    invalid=invalid | gt(available$r,${capacity}ULL);&#39;);
     for (var i = 0; i &lt; requestCount; i++) {
@@ -174,19 +179,24 @@ void evaluate() {
       ? &#39;    invalidInputs.write(invalid==sc_dt::SC_LOGIC_1);&#39;
       : &#39;    invalidInputs.write(invalid);&#39;);
   for (var i = 0; i &lt; requestCount; i++) {
-    source.writeln(&#39;    bit grant$i=(~rst) &amp; (~invalid) &amp; valid$i;&#39;);
+    final grant = &#39;grants[$i]&#39;;
+    source.writeln(&#39;    $grant=(~rst) &amp; (~invalid) &amp; valid$i;&#39;);
     for (var r = 0; r &lt; capacities.length; r++) {
-      source.writeln(&#39;    grant$i=grant$i &amp; le(demand${i}_$r,remaining$r);&#39;);
+      source.writeln(&#39;    $grant=$grant &amp; le(demand${i}_$r,remaining$r);&#39;);
     }
-    for (var earlier = 0; earlier &lt; i; earlier++) {
-      source.writeln(&#39;    grant$i=grant$i &amp; ~(grant$earlier &amp; &#39;
-          &#39;(bit(conflicts$earlier[$i]) | bit(conflicts$i[$earlier])));&#39;);
+    if (i &gt; 0) {
+      &#47;&#47; Keep the conflict scan in C++ so wide models do not unroll pairs.
+      source
+        ..writeln(&#39;    for (int earlier=0; earlier&lt;$i; ++earlier) {&#39;)
+        ..writeln(&#39;      $grant=$grant &amp; ~(grants[earlier] &amp; &#39;
+            &#39;(bit(conflicts[earlier][$i]) | bit(conflicts[$i][earlier])));&#39;)
+        ..writeln(&#39;    }&#39;);
     }
     source.writeln(twoState
-        ? &#39;    request_${i}_grant.write(grant$i==sc_dt::SC_LOGIC_1);&#39;
-        : &#39;    request_${i}_grant.write(grant$i);&#39;);
+        ? &#39;    request_${i}_grant.write($grant==sc_dt::SC_LOGIC_1);&#39;
+        : &#39;    request_${i}_grant.write($grant);&#39;);
     for (final (r, capacity) in capacities.indexed) {
-      source.writeln(&#39;    remaining$r=subtract(remaining$r,choose(grant$i, &#39;
+      source.writeln(&#39;    remaining$r=subtract(remaining$r,choose($grant, &#39;
           &#39;demand${i}_$r,sc_dt::sc_lv&lt;${capacity.bitLength}&gt;(0)));&#39;);
     }
   }
