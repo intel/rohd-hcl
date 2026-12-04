@@ -1,20 +1,22 @@
-# Error Correcting Codes (ECC)
+# Error Control
 
-ROHD-HCL implements [Hamming codes](https://en.wikipedia.org/wiki/Hamming_code)
-for error correction and detection. The Wikipedia article does a good job
-explaining the background and functionality of Hamming codes, for those
-unfamiliar.
+Use detection when the caller can discard or retry corrupt data, and
+correction when a bounded number of errors must be recovered in hardware.
+Choose the code and the transport separately.
 
-An error correcting code is a code that can be included in a transmission with
-some data that enables the receiver to check whether there was an error (up to
-some number of bit flips), and possibly correct the error (up to a limit). There
-is a trade-off where increasing the number of additional bits included in the
-code improves error checking/correction, but costs more bits
-(area/power/storage).
+| Need | Start with |
+| --- | --- |
+| Detect bit errors without correction | [Parity](parity.md), grouped parity, or a CRC over multiple beats |
+| Protect a word with single-bit correction and double-bit detection | `HammingEccTransmitter`/`HammingEccReceiver` with `HammingType.secded`, or `HsiaoEccTransmitter`/`HsiaoEccReceiver` |
+| Correct a bounded number of bit errors in a block | `BchCode` and a BCH decoder sized for the desired correction capacity |
+| Correct symbol errors or use known erasure positions | `ReedSolomonCode`, `ReedSolomonDecoder`, or `ReedSolomonErasureDecoder` |
+| Decode soft evidence or retry with better media reads | `LdpcCode` or `QcLdpcCode`, a min-sum decoder, and optionally `StorageLdpcRetryController` |
+| Protect a stored word with a reusable memory backing | [`ProtectedSynchronousMemory`](memory.md#protected-synchronous-memory) |
 
-ROHD-HCL only has Hamming codes currently, but there are many types of error
-correcting codes. The `HammingEccTransmitter` and `HammingEccReceiver` can
-support any data width, and support the following configurations:
+## Hamming and Hsiao
+
+Hamming transmitters and receivers support the following policies for positive
+payload widths:
 
 | Type | Errors detectable | Errors correctable | Extra parity bit |
 | ------ | ------------------- | -------------------- | ------------------ |
@@ -23,10 +25,11 @@ support any data width, and support the following configurations:
 | Single Error Correction, Double Error Detection (SECDED) | 2 | 1 | Yes |
 | Triple Error Detection (SEDDEDTED) | 3 | 0 | Yes |
 
-## Typed payloads
+### Typed payloads and status
 
-`HammingEccTransmitter<T>` preserves structured inputs. Supply `dataSchema` to
-`HammingEccReceiver<T>` for typed `originalData` and `correctedData`:
+The Hamming and Hsiao transmitters preserve structured inputs. Supply
+`dataSchema` to a receiver for typed `originalData`, `correctedData`, and
+`decodeStatus.data`:
 
 ```dart
 final tx = HammingEccTransmitter<Packet>(
@@ -35,6 +38,7 @@ final rx = HammingEccReceiver<Packet>(
   tx.transmission, dataSchema: packet, hammingType: HammingType.secded);
 final Packet received = rx.originalData;
 final Packet? corrected = rx.correctedData;
+final BlockDecodeStatus<Packet> status = rx.decodeStatus;
 ```
 
 Structured constant transmitter inputs with driveable clones retain their type
@@ -51,6 +55,65 @@ operates on raw received bits before applying the output schema, so an invalid
 enum encoding caused by a bit flip can still be corrected. `correctedData` is
 null for SEDDED and SEDDEDTED, as before.
 
+`decodeStatus` is a module output and can be connected through a parent
+hierarchy. It carries the result and syndrome as well as mutually exclusive
+`corrected` and `uncorrectable` indications. Only consume the status with the
+associated data (and valid transfer at a transport boundary).
+
 Custom `ErrorCheckingReceiver` implementations must return corrected data with
 the output width and a compatible declared payload format. Plain packed results
 remain supported as raw bits.
+
+### Ready/valid protection
+
+`ReadyValidHammingEccAdapter` and `ReadyValidReedSolomonEccAdapter` protect one
+offer combinationally and propagate backpressure. Incompatible declared payload
+schemas are rejected; a plain `Logic` endpoint is an intentional packed
+bridge. `ReadyValidPackedLaneHammingAdapter.typed` derives its lane count and
+width from a one-dimensional `TypedLogicArray`; the width-based constructor
+takes a packed word and explicit dimensions. Lane zero occupies the
+least-significant bits of the word and of the injected fault mask.
+
+These adapters have no storage. Keep the fault mask stable along with a stalled
+valid input. Use a register or queue when the source cannot hold an offer.
+
+## BCH and Reed-Solomon blocks
+
+`BchCode` and `ReedSolomonCode` describe the finite field, code geometry, and
+shortening. Their software `encode` methods provide reference codewords.
+Use combinational decoders for a scheduled datapath, pipelined BCH decoders
+for registered stages with backpressure, or `BchIterativeEncoder` when the
+next message can wait for the current result.
+
+Framed shells use `ReadyValidCodecInterface<T>`; an accepted beat carries a
+complete message or codeword and explicit `start` and `last` markers. Message
+and codeword schemas may differ because encoding changes the representation.
+The core operates on the packed bits, with Reed-Solomon symbol zero in the
+least-significant field element. A decoder's `CodecDecodeStatus` is associated
+with its valid output beat. For erasure decoding, supply an `erasureMask`
+with one bit per codeword symbol; the mask must accompany the
+input offer through any stall.
+
+## CRC
+
+`SerialCrc` consumes one bit and `ParallelCrc` one packed beat per enabled
+edge. Use `CrcConfiguration` or a preset from `CrcStandard` to set the
+polynomial, reflection, initial value, and final XOR. Reflected configurations
+consume the least-significant bit of a beat first. Reset and optional `clear`
+restore the initial remainder; read `checksum` for the finalized result.
+CRC detects corruption and does not provide corrected data.
+
+## LDPC soft reads
+
+`LdpcMinSumDecoder` is a flooding reference implementation. The QC layered
+decoders use the code's structured schedule; the memory-backed version keeps
+beliefs and messages in configurable synchronous storage. A decoder consumes
+one signed, two's-complement log-likelihood ratio (LLR) per code variable, with
+variable zero first in the packed vector.
+
+`StorageLdpcSoftReadResponse.typed` carries a one-dimensional
+`TypedLogicArray<Logic, LogicValue>` with one element per variable.
+`StorageLdpcRetryController` verifies both dimensions, not only the total
+bit count. The width-based constructor remains available for packed media.
+Every retry consumes a full replacement vector, and the final result stays
+valid until accepted.

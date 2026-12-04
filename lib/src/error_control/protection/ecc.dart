@@ -12,9 +12,16 @@ import 'dart:math';
 import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
+
+String _hammingDefinitionName(String name, Logic? schema) =>
+    schema == null || schema.runtimeType == Logic || schema is Const
+        ? name
+        : schemaQualifiedDefinitionName('${name}_', [schema]);
 
 /// Type of Hamming code, with different characteristics for error correction,
 /// error detection, and number of check bits required.
+/// {@category Error Control}
 enum HammingType {
   /// Single error correction (SEC), but cannot detect double bit errors.
   sec._(hasExtraParityBit: false, hasCorrection: true),
@@ -36,7 +43,7 @@ enum HammingType {
   /// Indicates whether this type supports correction of errors.
   final bool hasCorrection;
 
-  /// Constrcut a [HammingType] with given characteristics.
+  /// Constructs a [HammingType] with the given characteristics.
   const HammingType._(
       {required this.hasExtraParityBit, required this.hasCorrection});
 
@@ -46,6 +53,7 @@ enum HammingType {
 
 /// A transmitter for data which generates a Hamming code for error detection
 /// and possibly correction.
+/// {@category Error Control}
 class HammingEccTransmitter<T extends Logic>
     extends ErrorCheckingTransmitter<T> {
   /// The type of Hamming code to use.
@@ -61,8 +69,11 @@ class HammingEccTransmitter<T extends Logic>
     super.reserveDefinitionName,
     String? definitionName,
   }) : super(
-            definitionName:
-                definitionName ?? 'HammingEccTransmitter_${hammingType.name}',
+            definitionName: definitionName ??
+                _hammingDefinitionName(
+                  'HammingEccTransmitter_W${data.width}_${hammingType.name}',
+                  data,
+                ),
             codeWidth:
                 _parityBitsRequired(data.width) + hammingType._extraParityBits);
 
@@ -81,46 +92,35 @@ class HammingEccTransmitter<T extends Logic>
   @override
   @protected
   Logic calculateCode() {
-    final parityBits = List<Logic?>.generate(code.width, (index) => null);
-    // Materialize the bit-oriented encoding boundary so structured leaves do
-    // not produce chained part-selects when individual bits are indexed.
     final payloadBits =
         data.packed.named('payloadBits', naming: Naming.reserved);
-    final dataBits = List<Logic>.generate(data.width,
-        (index) => Logic(name: 'd${index + 1}')..gets(payloadBits[index]));
-
     final hammingCodeWidth = code.width - hammingType._extraParityBits;
-
+    final parityRows = List<BigInt>.filled(hammingCodeWidth, BigInt.zero);
     var dataIdx = 0;
     for (var i = 1;
         i <= transmission.width - hammingType._extraParityBits;
         i++) {
       if (!i.isPowerOfTwo) {
-        final ilv = LogicValue.ofInt(i, hammingCodeWidth);
-
         for (var p = 0; p < hammingCodeWidth; p++) {
-          if (ilv[p].toBool()) {
-            if (parityBits[p] == null) {
-              parityBits[p] = dataBits[dataIdx];
-            } else {
-              parityBits[p] = parityBits[p]! ^ dataBits[dataIdx];
-            }
+          if ((i & (1 << p)) != 0) {
+            parityRows[p] |= BigInt.one << dataIdx;
           }
         }
         dataIdx++;
       }
     }
 
-    var calculatedCode = [
-      for (var i = 0; i < hammingCodeWidth; i++)
-        Logic(name: 'p${1 << i}')..gets(parityBits[i]!),
-    ].rconcat();
+    var calculatedCode = BinaryLinearTransform(
+      payloadBits,
+      matrix: BinaryMatrix(parityRows, columnCount: data.width),
+      name: 'hammingParityTransform',
+    ).result;
 
     if (hammingType.hasExtraParityBit) {
       // extra parity bit is calculated by calculating parity across entire rest
       // of the transmission
       final pExtra = Logic(name: 'pExtra')
-        ..gets(ParityTransmitter([calculatedCode, data].concat()).code);
+        ..gets(ParityTransmitter([calculatedCode, payloadBits].concat()).code);
       calculatedCode = [pExtra, calculatedCode].concat();
     }
 
@@ -130,9 +130,25 @@ class HammingEccTransmitter<T extends Logic>
 
 /// A receiver for transmissions sent with a Hamming code for error detection
 /// and possibly correction.
+///
+/// [Schematic](https://intel.github.io/rohd-hcl/hamming_ecc_receiver_sec.html)
+/// {@category Error Control}
 class HammingEccReceiver<T extends Logic> extends ErrorCheckingReceiver<T> {
   /// The type of Hamming code to use to understand the original [transmission].
   final HammingType hammingType;
+
+  /// A typed view of the decoded data and error-correction result.
+  ///
+  /// Its data field preserves the schema of [correctedData], or [originalData]
+  /// when correction is unsupported.
+  late final BlockDecodeStatus<T> decodeStatus;
+
+  /// The Hamming syndrome identifying a single-bit error position.
+  ///
+  /// A value of zero indicates that the Hamming parity checks all passed. For a
+  /// single-bit error in the Hamming-protected region, the value is the
+  /// one-based encoded bit position.
+  Logic get syndrome => output('syndrome');
 
   /// Consumes a [transmission] which includes a [code] that can check whether
   /// the [originalData] contains errors and possibly correct it to
@@ -145,21 +161,27 @@ class HammingEccReceiver<T extends Logic> extends ErrorCheckingReceiver<T> {
       super.reserveDefinitionName,
       String? definitionName})
       : super(
-          codeWidth: _codeWidthFromTransmissionWidth(
-                  transmission.width - hammingType._extraParityBits) +
-              hammingType._extraParityBits,
-          definitionName:
-              definitionName ?? 'hamming_ecc_receiver_${hammingType.name}',
+          codeWidth:
+              _validatedCodeWidth(transmission.width, hammingType: hammingType),
+          definitionName: definitionName ??
+              _hammingDefinitionName(
+                'HammingEccReceiver_W${transmission.width}_${hammingType.name}',
+                dataSchema,
+              ),
           supportsErrorCorrection: hammingType.hasCorrection,
         ) {
+    final syndrome = addOutput(
+      'syndrome',
+      width: code.width - hammingType._extraParityBits,
+    );
     final tx = HammingEccTransmitter(rawData, hammingType: hammingType);
     final hammingCode =
         hammingType.hasExtraParityBit ? code.getRange(0, -1) : code;
     final expectedHammingCode =
         tx.hammingType.hasExtraParityBit ? tx.code.getRange(0, -1) : tx.code;
 
-    _syndrome <= hammingCode ^ expectedHammingCode;
-    final hammingError = _syndrome.or();
+    syndrome <= hammingCode ^ expectedHammingCode;
+    final hammingError = syndrome.or();
 
     final hammingTransmissionWidth =
         transmission.width - hammingType._extraParityBits;
@@ -168,7 +190,7 @@ class HammingEccReceiver<T extends Logic> extends ErrorCheckingReceiver<T> {
       final correction =
           Logic(name: 'correction', width: hammingTransmissionWidth)
             ..gets(
-              (Const(1, width: hammingTransmissionWidth + 1) << _syndrome)
+              (Const(1, width: hammingTransmissionWidth + 1) << syndrome)
                   .getRange(1),
             );
 
@@ -211,23 +233,58 @@ class HammingEccReceiver<T extends Logic> extends ErrorCheckingReceiver<T> {
         _correctableError <= Const(0);
         _uncorrectableError <= extraErr! | hammingError;
     }
-  }
 
-  /// The "syndrome" used to decode an error pattern in Hamming parity bits
-  /// into a correction pattern.
-  late final Logic _syndrome =
-      Logic(name: 'syndrome', width: code.width - hammingType._extraParityBits);
+    final decoded = correctedData ?? originalData;
+    decodeStatus = addTypedOutput(
+      'decodeStatus',
+      BlockDecodeStatus(
+        cloneTypedPayload(decoded, name: 'data'),
+        syndromeWidth: syndrome.width,
+        correctionCountWidth: 1,
+      ).clone,
+    );
+    connectPackedPayload(decodeStatus.data, decoded.packed);
+    decodeStatus.syndrome <= syndrome;
+    decodeStatus.errorDetected <= error;
+    decodeStatus.corrected <= correctableError;
+    decodeStatus.uncorrectable <= uncorrectableError;
+    decodeStatus.correctionCount <= correctableError;
+  }
 
   /// The number of Hamming code bits that must have been included in a
   /// transmission of [transmissionWidth], not including any extra parity bit.
   static int _codeWidthFromTransmissionWidth(int transmissionWidth) =>
       (transmissionWidth + 1).log2Ceil;
 
+  static int _validatedCodeWidth(
+    int transmissionWidth, {
+    required HammingType hammingType,
+  }) {
+    final hammingTransmissionWidth =
+        transmissionWidth - hammingType._extraParityBits;
+    final hammingCodeWidth =
+        _codeWidthFromTransmissionWidth(hammingTransmissionWidth);
+    final dataWidth = hammingTransmissionWidth - hammingCodeWidth;
+    if (dataWidth <= 0 ||
+        HammingEccTransmitter._parityBitsRequired(dataWidth) !=
+            hammingCodeWidth) {
+      throw RohdHclException(
+        'Transmission width $transmissionWidth is not valid for '
+        '${hammingType.name} Hamming ECC.',
+      );
+    }
+    return hammingCodeWidth + hammingType._extraParityBits;
+  }
+
   /// Builds a mapping from Hamming bits encoding to data position (1-indexed).
   Map<int, int> _encodingToData() {
     final mapping = <int, int>{};
     var dataIdx = 0;
-    for (var encodedIdx = 1; encodedIdx <= transmission.width; encodedIdx++) {
+    final hammingTransmissionWidth =
+        transmission.width - hammingType._extraParityBits;
+    for (var encodedIdx = 1;
+        encodedIdx <= hammingTransmissionWidth;
+        encodedIdx++) {
       if (!encodedIdx.isPowerOfTwo) {
         mapping[encodedIdx] = dataIdx++;
       }

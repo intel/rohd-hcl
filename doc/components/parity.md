@@ -41,3 +41,9 @@ arguments require a schema. `correctedData` remains null for parity. The code
 and transmission stay packed bits, with unchanged bit ordering. Detection uses
 raw received bits even when an enum schema normalizes an invalid received
 encoding to X.
+
+`GroupedParityTransmitter` and `GroupedParityReceiver` apply one parity bit
+per `groupSize` consecutive payload bits. The least-significant parity bit
+protects the least-significant group, and the final group may be partial.
+They use the same typed payload convention and report a parity mismatch in
+any group without attempting correction.

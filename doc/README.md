@@ -55,11 +55,11 @@ not generate the family indexes.
 | [Clocking](#clocking) | [`clocking.dart`](../lib/src/clocking/clocking.dart) | `cdc`, `event_detection`, `gating`, `generation` |
 | [Dataflow](#dataflow) | [`dataflow.dart`](../lib/src/dataflow/dataflow.dart) | `layout`, `ordering`, `reduction`, `selection`, `serialization` |
 | [Encodings](#encodings) | [`encodings.dart`](../lib/src/encodings/encodings.dart) | `gray`, `one_hot`, `priority`, `thermometer` |
-| [Error control](#error-control) | [`error_control.dart`](../lib/src/error_control/error_control.dart) | `protection` |
+| [Error control](#error-control) | [`error_control.dart`](../lib/src/error_control/error_control.dart) | `bch`, `crc`, `ldpc`, `protection`, `reed_solomon` |
 | [Flow control](#flow-control) | [`flow_control.dart`](../lib/src/flow_control/flow_control.dart) | `arbitration`, `attachments`, `control`, `credit`, `ready_valid`, `storage`, `tagged` |
 | [Inference](./components/inference.md) | [`inference.dart`](../lib/src/inference/inference.dart) | Attention, tensor movement, storage, and numeric processing |
 | [Interfaces](#interfaces) | [`interfaces.dart`](../lib/src/interfaces/interfaces.dart) | `amba` (`amba4`, `amba5`, `endpoints`), `spi` (`endpoints`) |
-| [Memory](#memory) | [`memories.dart`](../lib/src/memory/memories.dart) | `access`, `allocation`, `associative`, `behavioral`, `cache`, `contracts`, `csr`, `miss_status`, `replacement`, `sequential`, `state`, `storage`, `tagged_state` |
+| [Memory](#memory) | [`memories.dart`](../lib/src/memory/memories.dart) | `access`, `allocation`, `associative`, `behavioral`, `cache`, `contracts`, `csr`, `miss_status`, `protection`, `replacement`, `sequential`, `state`, `storage`, `tagged_state` |
 | [Models](#models) | [`models.dart`](../lib/src/models/models.dart) | `amba`, `memory`, `ready_valid_bfm`, `spi_bfm` |
 
 ## Components
@@ -160,8 +160,9 @@ not generate the family indexes.
 
 ### Error control
 
-- [Error-correcting codes](./components/ecc.md).
-- [Parity transmitter and receiver](./components/parity.md).
+- [Error-control selection, typed status, BCH, Reed-Solomon, CRC, and LDPC](./components/ecc.md).
+- [Parity and grouped parity](./components/parity.md).
+- [Protected synchronous memory](./components/memory.md#protected-synchronous-memory).
 
 ### Flow control
 

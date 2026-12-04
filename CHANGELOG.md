@@ -1,5 +1,10 @@
 ## Unreleased
 
+### Error control
+
+- Added grouped parity, Hsiao SECDED, CRC, BCH, Reed-Solomon, LDPC, and protected synchronous memory. See the [error-control guide](doc/components/ecc.md) and [protected-memory guide](doc/components/memory.md#protected-synchronous-memory).
+- ECC receivers and ready/valid adapters preserve declared payloads and expose status through module ports. Typed lane arrays, storage LDPC soft reads, and protected-memory ports and requests are supported alongside packed inputs.
+
 ### Memory and storage
 
 - Memory configuration names are consistent: `entryCount` for addressable entries, `addrWidth` for address widths, `...Ports` for port lists, and `memoryConfiguration` for backing selection. Released `numEntries`, `addressWidth`, `updates`/`lookups` and `MultiPortCache` `lookups`/`fills` names are deprecated forwards; see the [deprecation plan](DEPRECATION_PLAN.md#memory-configuration-names). `SharedStorageQueue` selects its model through `memoryConfiguration` instead of a separate implementation enum and scope.
