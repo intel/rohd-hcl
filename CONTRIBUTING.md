@@ -102,6 +102,12 @@ the tests of a group, build one component after another on the same input
 signals, driving those signals simulates every component built so far. Give
 each component its own inputs: create them inside the loop, or in `setUp`.
 
+When only the operands change, build the test circuit once per configuration.
+Reuse reference calculations across cases where the reference is unchanged,
+and construct detailed diagnostics only on failure. When combinational variants
+need identical vectors, a test wrapper can check each variant's outputs in one
+native invocation per input shape.
+
 Cache behavioral-SystemC hierarchy checks use a three-minute per-test
 compilation budget, matching the existing CSR checks, rather than the default
 30 seconds. Native compiler contention can exceed the default even when

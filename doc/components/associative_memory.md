@@ -495,7 +495,9 @@ with either four-state or two-state ports, and a standalone simulation-only
 SystemVerilog definition via `generateModelSystemVerilog`. Both use the
 same scheduler geometry as the Dart implementation. Tests compare all three
 against RTL, including invalid inputs, asymmetric conflicts, reset, and X/Z
-inputs. This covers the scheduler itself, not an entire cache controller.
+inputs. Wide SystemC exports check both directions of the conflict in a loop
+instead of emitting a distinct statement for every pair. These checks cover
+the scheduler itself, not an entire cache controller.
 
 `CacheSchedulerPorts` is a `PairInterface` containing one request subinterface
 per candidate; the controller is the provider and the scheduler is the consumer.

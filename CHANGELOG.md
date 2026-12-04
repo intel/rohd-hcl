@@ -93,6 +93,12 @@
 - Restored the optional YAML configuration tab after the output format icons. Apply & Generate and Open YAML validate settings, refresh the knobs, and regenerate the enabled outputs. Save YAML validates the draft without applying it.
 - The configuration panel links to the selected component's Markdown guide or its family guide. Code viewers use the available output-pane width and scroll horizontally only for longer lines.
 
+### Tests
+
+- Arithmetic sweeps reuse circuits and reference results without reducing coverage. Partial-product evaluation reads the live rows without adding hardware on each call.
+- Batched runtime narrowing checks in Icarus and removed a redundant Dart launch from the memory benchmark test while retaining the same configurations and native backends.
+- Wide cache scheduler SystemC models compile a loop over conflicting grants rather than generating a statement for each request pair, preserving priority and X/Z handling.
+
 ### Compatibility
 
 - Standardized behavioral implementations as `<Component>Model`, `<Component>ModelVerilog`, or `<Component>ModelSystemC`; released names and import paths remain deprecated aliases and forwarding shims. CSR models expose `.model` with deprecated `.softwareModel` getters. See [model naming](doc/components/behavioral_models.md#model-naming) and `DEPRECATION_PLAN.md`.

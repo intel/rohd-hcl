@@ -29,12 +29,15 @@ extension TestPartialProductSignage on PartialProductGeneratorBase {
 /// Debug routines for printing out partial product matrix during
 /// simulation with live logic values.
 extension EvaluateLivePartialProduct on PartialProductGeneratorBase {
-  /// Accumulate the partial products and return as BigInt
+  /// Accumulates the current partial products without adding hardware.
   BigInt evaluate() {
     final maxW = maxWidth();
     var accum = BigInt.from(0);
     for (var row = 0; row < rows; row++) {
-      final pp = partialProducts[row].rconcat().value;
+      final pp = partialProducts[row]
+          .map((bit) => bit.value)
+          .toList(growable: false)
+          .rconcat();
       final value = pp.zeroExtend(maxW) << rowShift[row];
       if (pp.isValid) {
         accum += value.toBigInt();

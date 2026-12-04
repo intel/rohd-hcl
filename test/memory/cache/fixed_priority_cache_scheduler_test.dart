@@ -431,6 +431,8 @@ void main() {
               className: 'Scheduler',
               options: SystemCModelOptions(portType: portType));
           await File('${dir.path}/model.h').writeAsString(header);
+          final one = twoState ? 'true' : 'SC_LOGIC_1';
+          final zero = twoState ? 'false' : 'SC_LOGIC_0';
           String type(int width) => twoState
               ? width == 1
                   ? 'bool'
@@ -456,15 +458,28 @@ int sc_main(int, char**) {
               ..writeln('  dut.${port.key}(s_${port.key});');
           }
           for (final port in description.inputPorts.entries) {
-            final zero = !twoState && port.value == 1 ? 'SC_LOGIC_0' : '0';
-            cpp.writeln('  s_${port.key}=$zero;');
+            final initial = port.value == 1 ? zero : '0';
+            cpp.writeln('  s_${port.key}=$initial;');
           }
           cpp
-            ..writeln(
-                '  s_request_0_valid=${twoState ? 'true' : 'SC_LOGIC_1'};')
+            ..writeln('  s_request_0_valid=$one;')
             ..writeln('  sc_start(1,SC_NS);')
-            ..writeln('  return s_request_0_grant.read()=='
-                '${twoState ? 'true' : 'SC_LOGIC_1'} ? 0 : 1;')
+            ..writeln('  if (s_request_0_grant.read()!=$one) return 1;');
+          if (requestCount > 1) {
+            final last = requestCount - 1;
+            cpp
+              ..writeln('  s_request_${last}_valid=$one;')
+              ..writeln('  sc_start(1,SC_NS);')
+              ..writeln('  if (s_request_${last}_grant.read()!=$one) return 2;')
+              ..writeln('  auto conflicts=s_request_0_conflicts.read();')
+              ..writeln('  conflicts[$last]=$one;')
+              ..writeln('  s_request_0_conflicts=conflicts;')
+              ..writeln('  sc_start(1,SC_NS);')
+              ..writeln('  if (s_request_0_grant.read()!=$one || '
+                  's_request_${last}_grant.read()!=$zero) return 3;');
+          }
+          cpp
+            ..writeln('  return 0;')
             ..writeln('}');
           await File('${dir.path}/test.cpp').writeAsString(cpp.toString());
           if (!canRunSystemC()) {
@@ -482,7 +497,8 @@ int sc_main(int, char**) {
               reason: '$requestCount $portType:\n${compile.stderr}');
           final run = await Process.run('${dir.path}/test', []);
           expect(run.exitCode, 0,
-              reason: '$requestCount $portType:\n${run.stdout}\n${run.stderr}');
+              reason: '$requestCount $portType (check ${run.exitCode}):'
+                  '\n${run.stdout}\n${run.stderr}');
         }
         await File('${dir.path}/model.sv').writeAsString(
             description.generateModelSystemVerilog(moduleName: 'Scheduler'));

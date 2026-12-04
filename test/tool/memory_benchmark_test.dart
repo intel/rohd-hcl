@@ -10,6 +10,7 @@
 @TestOn('vm')
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -116,16 +117,18 @@ void main() {
     final temporary = await Directory.systemTemp.createTemp('hcl_bench_test_');
     final output = '${temporary.path}/results';
     try {
-      final run = await Process.run(Platform.resolvedExecutable, [
-        'run',
-        'tool/memory_benchmark.dart',
-        '--families=fifo,register_file,synchronous_memory,csr',
-        '--sizes=4',
-        '--cycles=16',
-        '--repeats=1',
-        '--output=$output',
-      ]);
-      expect(run.exitCode, 0, reason: '${run.stdout}\n${run.stderr}');
+      final progress = <String>[];
+      final status = await runZoned(
+          () => benchmark.runMemoryBenchmark([
+                '--families=fifo,register_file,synchronous_memory,csr',
+                '--sizes=4',
+                '--cycles=16',
+                '--repeats=1',
+                '--output=$output',
+              ]),
+          zoneSpecification: ZoneSpecification(
+              print: (self, parent, zone, line) => progress.add(line)));
+      expect(status, 0, reason: progress.join('\n'));
       final rows = File('$output/results.jsonl')
           .readAsLinesSync()
           .map((line) => jsonDecode(line) as Map<String, dynamic>)

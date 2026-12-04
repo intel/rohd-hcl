@@ -34,17 +34,26 @@ MemoryBenchmarkCase _make(String family, int size, bool software) => [
 
 /// Runs a size sweep, or one isolated worker when invoked with `--worker`.
 Future<void> main(List<String> args) async {
+  final status = await runMemoryBenchmark(args);
+  if (status != 0) {
+    exitCode = status;
+  }
+}
+
+/// Runs the benchmark command and returns its status without setting the
+/// process exit code.
+Future<int> runMemoryBenchmark(List<String> args) async {
   final summary =
       args.where((arg) => arg.startsWith('--summarize=')).firstOrNull;
   if (summary != null) {
     final directory = summary.substring('--summarize='.length);
     _summarize(directory,
         outputPath: _option(args, 'summary-output', '$directory/summary.csv'));
-    return;
+    return 0;
   }
   if (args.contains('--worker')) {
     await _worker(args);
-    return;
+    return 0;
   }
   final sizes =
       _option(args, 'sizes', '16,64,256').split(',').map(int.parse).toList();
@@ -359,8 +368,9 @@ Future<void> main(List<String> args) async {
   _summarize(root);
   if (failures != 0) {
     stderr.writeln('$failures benchmark stages failed; inspect results.jsonl.');
-    exitCode = 1;
+    return 1;
   }
+  return 0;
 }
 
 void _summarize(String directory, {String? outputPath}) {
