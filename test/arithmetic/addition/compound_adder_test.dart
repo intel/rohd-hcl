@@ -32,9 +32,7 @@ void testExhaustive(int n, CompoundAdder Function(Logic a, Logic b) fn) {
   final b = Logic(name: 'b', width: n);
 
   final mod = fn(a, b);
-  test(
-      'exhaustive: '
-      '${fn.call(a, b).definitionName}', () async {
+  test('exhaustive: ${mod.definitionName}', () async {
     await mod.build();
 
     for (var aa = 0; aa < (1 << n); ++aa) {
@@ -240,11 +238,11 @@ void main() {
 
   test('CarrySelectOnesComplementCompoundAdder: exhaustive ', () {
     const width = 6;
-    final a = Logic(width: width);
-    final b = Logic(width: width);
 
     for (final useLogic in [null, Const(0), Const(1)]) {
       for (final subtract in (useLogic == null) ? [false, true] : [false]) {
+        final a = Logic(width: width);
+        final b = Logic(width: width);
         final doSubtract =
             (useLogic == null) ? subtract : useLogic.value.toBool();
         final subtractConfig = useLogic == null

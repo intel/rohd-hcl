@@ -94,7 +94,9 @@ building a small one. A test that compiles its own SystemC harness passes
 before the source file, to use a `<systemc>` header precompiled once under
 `tmp_test/systemc_pch`. The [two- and four-state native miter helpers](test/memory/backend_miter_utils.dart)
 replay vectors from a table instead of generating C++ statements for every
-vector. Run a tool's `main` in the test rather than starting `dart run`,
+vector. For large packed Icarus traces, [use table-driven replay](test/icarus_test_utils.dart)
+with exact X/Z comparisons and independently optional drives and checks.
+Run a tool's `main` in the test rather than starting `dart run`,
 which compiles the tool again each time.
 
 A component stays connected to the signals it was built on. When a loop, or
@@ -102,11 +104,22 @@ the tests of a group, build one component after another on the same input
 signals, driving those signals simulates every component built so far. Give
 each component its own inputs: create them inside the loop, or in `setUp`.
 
+When only the operands change, build the test circuit once per configuration.
+Reuse reference calculations across cases where the reference is unchanged,
+and construct detailed diagnostics only on failure. When combinational variants
+need identical vectors, a test wrapper can check each variant's outputs in one
+native invocation per input shape.
+
 Cache behavioral-SystemC hierarchy checks use a three-minute per-test
 compilation budget, matching the existing CSR checks, rather than the default
 30 seconds. Native compiler contention can exceed the default even when
 simulation is fast. These checks report native generation, compilation, and
 execution phases on failure; this does not change the global test timeout.
+
+The **General** workflow runs the full root suite in both **Run Host Checks**
+and **Run Devcontainer Tests**. The jobs can run in parallel on separate
+runners. The **Run Checks** gate succeeds only after both pass and still
+gates deployment.
 
 The **Native Backends** workflow reports separate **SystemC Checks** and
 **Verilator Checks** on pull requests, pushes to `main`, and manual runs.

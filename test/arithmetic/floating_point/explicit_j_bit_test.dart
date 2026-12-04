@@ -17,6 +17,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../icarus_test_utils.dart';
+
 double _explicitValue(int bits, {bool flushSubnormal = false}) {
   final sign = bits >> 6 == 0 ? 1 : -1;
   final exponent = (bits >> 3) & 7;
@@ -95,31 +97,36 @@ void main() {
 
   for (final flush in [false, true]) {
     test('compares all explicit-J pairs, subnormal as zero: $flush', () async {
-      final dut = FloatingPointComparator(
-        _explicit(flushSubnormal: flush),
-        _explicit(flushSubnormal: flush),
-        alignExplicitJBit: true,
-      );
+      final a = _explicit(flushSubnormal: flush);
+      final b = _explicit(flushSubnormal: flush);
+      final dut = FloatingPointComparator(a, b, alignExplicitJBit: true);
       await dut.build();
       final values = [
         for (var bits = 0; bits < 128; bits++)
           _explicitValue(bits, flushSubnormal: flush),
       ];
-      final vectors = [
-        for (var a = 0; a < 128; a++)
-          for (var b = 0; b < 128; b++)
-            Vector({
-              'a': a,
-              'b': b
-            }, {
-              'less': values[a] < values[b] ? 1 : 0,
-              'equal': values[a] == values[b] ? 1 : 0,
-              'greater': values[a] > values[b] ? 1 : 0,
-              'unordered': values[a].isNaN || values[b].isNaN ? 1 : 0,
-            }),
-      ];
-      await SimCompare.checkFunctionalVector(dut, vectors);
-      SimCompare.checkIverilogVector(dut, vectors);
+      final vectors = <Vector>[];
+      for (final (left, x) in values.indexed) {
+        a.put(left);
+        for (final (right, y) in values.indexed) {
+          b.put(right);
+          final expected = {
+            'less': x < y ? 1 : 0,
+            'equal': x == y ? 1 : 0,
+            'greater': x > y ? 1 : 0,
+            'unordered': x.isNaN || y.isNaN ? 1 : 0,
+          };
+          for (final flag in expected.entries) {
+            final actual = dut.output(flag.key).value;
+            if (actual != LogicValue.ofInt(flag.value, 1)) {
+              fail('a=$left b=$right ${flag.key}: '
+                  'expected ${flag.value}, got $actual');
+            }
+          }
+          vectors.add(Vector({'a': left, 'b': right}, expected));
+        }
+      }
+      await checkPackedIcarusVectors(dut, vectors);
     });
   }
 

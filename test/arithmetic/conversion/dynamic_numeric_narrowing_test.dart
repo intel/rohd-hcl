@@ -15,7 +15,7 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-Map<String, int> _reference(int bits, int shift,
+int _reference(int bits, int shift,
     {required bool signed,
     required int outputWidth,
     required NumericRoundingMode rounding,
@@ -41,12 +41,42 @@ Map<String, int> _reference(int bits, int shift,
   final result = overflow == NumericOverflowMode.saturate
       ? rounded.clamp(minimum, maximum)
       : rounded;
-  return {
-    'result': result & ((1 << outputWidth) - 1),
-    'overflowed': rounded > maximum ? 1 : 0,
-    'underflowed': rounded < minimum ? 1 : 0,
-    'inexact': remainder == 0 ? 0 : 1,
-  };
+  // Match the packed {result, overflowed, underflowed, inexact} test port.
+  return ((result & ((1 << outputWidth) - 1)) << 3) |
+      (rounded > maximum ? 4 : 0) |
+      (rounded < minimum ? 2 : 0) |
+      (remainder != 0 ? 1 : 0);
+}
+
+typedef _Format = ({
+  bool signed,
+  int width,
+  NumericRoundingMode rounding,
+  NumericOverflowMode overflow,
+});
+
+String _portName(_Format format) =>
+    '${format.signed ? 'signed' : 'unsigned'}_w${format.width}_'
+    '${format.rounding.name}_${format.overflow.name}';
+
+class _NarrowingVariants extends Module {
+  _NarrowingVariants(Logic value, Logic shift, List<_Format> formats) {
+    value = addInput('value', value, width: value.width);
+    shift = addInput('shift', shift, width: shift.width);
+    for (final format in formats) {
+      final dut = DynamicNumericNarrowing(
+        value,
+        shift,
+        outputWidth: format.width,
+        signed: format.signed,
+        roundingMode: format.rounding,
+        overflowMode: format.overflow,
+      );
+      final packed =
+          [dut.inexact, dut.underflowed, dut.overflowed, dut.result].rconcat();
+      addOutput(_portName(format), width: packed.width) <= packed;
+    }
+  }
 }
 
 void main() {
@@ -54,39 +84,48 @@ void main() {
 
   test('runtime narrowing handles every shift, sign and rounding mode',
       () async {
-    for (final signed in [false, true]) {
-      for (final width in [3, 6]) {
-        for (final rounding in NumericRoundingMode.values) {
-          for (final overflow in NumericOverflowMode.values) {
-            for (final shiftWidth in [1, 3]) {
-              final dut = DynamicNumericNarrowing(
-                Logic(width: 4),
-                Logic(width: shiftWidth),
-                outputWidth: width,
+    final formats = [
+      for (final signed in [false, true])
+        for (final width in [3, 6])
+          for (final rounding in NumericRoundingMode.values)
+            for (final overflow in NumericOverflowMode.values)
+              (
                 signed: signed,
-                roundingMode: rounding,
-                overflowMode: overflow,
-              );
-              await dut.build();
-              final vectors = [
-                for (var value = 0; value < 16; value++)
-                  for (var shift = 0; shift < 1 << shiftWidth; shift++)
-                    Vector(
-                      {'value': value, 'shift': shift},
-                      _reference(value, shift,
-                          signed: signed,
-                          outputWidth: width,
-                          rounding: rounding,
-                          overflow: overflow),
-                    ),
-              ];
-              await SimCompare.checkFunctionalVector(dut, vectors);
-              SimCompare.checkIverilogVector(dut, vectors);
-              await Simulator.reset();
+                width: width,
+                rounding: rounding,
+                overflow: overflow
+              )
+    ];
+    for (final shiftWidth in [1, 3]) {
+      final value = Logic(width: 4);
+      final shift = Logic(width: shiftWidth);
+      final dut = _NarrowingVariants(value, shift, formats);
+      await dut.build();
+      final vectors = <Vector>[];
+      for (var bits = 0; bits < 1 << value.width; bits++) {
+        value.put(bits);
+        for (var amount = 0; amount < 1 << shiftWidth; amount++) {
+          shift.put(amount);
+          final expected = <String, int>{
+            for (final format in formats)
+              _portName(format): _reference(bits, amount,
+                  signed: format.signed,
+                  outputWidth: format.width,
+                  rounding: format.rounding,
+                  overflow: format.overflow)
+          };
+          for (final entry in expected.entries) {
+            final actual = dut.output(entry.key).value;
+            if (!actual.isValid || actual.toInt() != entry.value) {
+              fail('${entry.key}, shift width $shiftWidth: '
+                  'value=$bits shift=$amount; '
+                  'expected ${entry.value}, got $actual');
             }
           }
+          vectors.add(Vector({'value': bits, 'shift': amount}, expected));
         }
       }
+      SimCompare.checkIverilogVector(dut, vectors);
     }
   }, timeout: const Timeout(Duration(minutes: 3)));
 }

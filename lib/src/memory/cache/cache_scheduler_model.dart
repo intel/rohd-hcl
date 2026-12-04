@@ -209,12 +209,17 @@ class CacheSchedulerModelDescription implements ComponentModelDescription {
       final valid = twoState
           ? 'bit(request_${i}_valid.read())'
           : 'request_${i}_valid.read()';
-      final conflicts = vector('request_${i}_conflicts', requestCount);
-      source
-        ..writeln('    bit valid$i=$valid;')
-        ..writeln('    auto conflicts$i=$conflicts;');
+      source.writeln('    bit valid$i=$valid;');
     }
-    source.writeln('    bit invalid=sc_dt::SC_LOGIC_0;');
+    source.writeln('    const sc_dt::sc_lv<$requestCount> conflicts[] = {');
+    for (var i = 0; i < requestCount; i++) {
+      final conflicts = vector('request_${i}_conflicts', requestCount);
+      source.writeln('      $conflicts,');
+    }
+    source
+      ..writeln('    };')
+      ..writeln('    bit grants[$requestCount];')
+      ..writeln('    bit invalid=sc_dt::SC_LOGIC_0;');
     for (final (r, capacity) in capacities.indexed) {
       source.writeln('    invalid=invalid | gt(available$r,${capacity}ULL);');
       for (var i = 0; i < requestCount; i++) {
@@ -226,19 +231,24 @@ class CacheSchedulerModelDescription implements ComponentModelDescription {
         ? '    invalidInputs.write(invalid==sc_dt::SC_LOGIC_1);'
         : '    invalidInputs.write(invalid);');
     for (var i = 0; i < requestCount; i++) {
-      source.writeln('    bit grant$i=(~rst) & (~invalid) & valid$i;');
+      final grant = 'grants[$i]';
+      source.writeln('    $grant=(~rst) & (~invalid) & valid$i;');
       for (var r = 0; r < capacities.length; r++) {
-        source.writeln('    grant$i=grant$i & le(demand${i}_$r,remaining$r);');
+        source.writeln('    $grant=$grant & le(demand${i}_$r,remaining$r);');
       }
-      for (var earlier = 0; earlier < i; earlier++) {
-        source.writeln('    grant$i=grant$i & ~(grant$earlier & '
-            '(bit(conflicts$earlier[$i]) | bit(conflicts$i[$earlier])));');
+      if (i > 0) {
+        // Keep the conflict scan in C++ so wide models do not unroll pairs.
+        source
+          ..writeln('    for (int earlier=0; earlier<$i; ++earlier) {')
+          ..writeln('      $grant=$grant & ~(grants[earlier] & '
+              '(bit(conflicts[earlier][$i]) | bit(conflicts[$i][earlier])));')
+          ..writeln('    }');
       }
       source.writeln(twoState
-          ? '    request_${i}_grant.write(grant$i==sc_dt::SC_LOGIC_1);'
-          : '    request_${i}_grant.write(grant$i);');
+          ? '    request_${i}_grant.write($grant==sc_dt::SC_LOGIC_1);'
+          : '    request_${i}_grant.write($grant);');
       for (final (r, capacity) in capacities.indexed) {
-        source.writeln('    remaining$r=subtract(remaining$r,choose(grant$i, '
+        source.writeln('    remaining$r=subtract(remaining$r,choose($grant, '
             'demand${i}_$r,sc_dt::sc_lv<${capacity.bitLength}>(0)));');
       }
     }

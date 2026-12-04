@@ -194,28 +194,32 @@ void main() {
             largeExponent++) {
           for (final largeSign in [false, true]) {
             final large = populator().ofInts(largeExponent, 0, sign: largeSign);
+            // Both operand orders have the same finite reference result.
+            final cases = [
+              for (var exponent = 0;
+                  exponent < min(2, largeExponent);
+                  exponent++)
+                for (var mantissa = 0;
+                    mantissa < 1 << mantissaWidth;
+                    mantissa++)
+                  if (exponent != 0 || mantissa != 0)
+                    populator().ofInts(exponent, mantissa, sign: !largeSign)
+            ]
+                .map((small) =>
+                    (small, populator().add(large, small, roundingMode: mode)))
+                .toList(growable: false);
             // Hold the larger operand fixed while sweeping the smaller one,
             // then repeat with the ports swapped.
             for (final largeOnA in [true, false]) {
               final (largeInput, smallInput) = largeOnA ? (a, b) : (b, a);
               largeInput.put(large);
-              for (var smallExponent = 0;
-                  smallExponent < min(2, largeExponent);
-                  smallExponent++) {
-                for (var smallMantissa = 0;
-                    smallMantissa < 1 << mantissaWidth;
-                    smallMantissa++) {
-                  if (smallExponent == 0 && smallMantissa == 0) {
-                    continue;
-                  }
-                  final small = populator()
-                      .ofInts(smallExponent, smallMantissa, sign: !largeSign);
-                  smallInput.put(small);
+              for (final (small, expected) in cases) {
+                smallInput.put(small);
+                final actual = adder.sum.floatingPointValue;
+                if (actual != expected) {
                   final (x, y) = largeOnA ? (large, small) : (small, large);
-                  final expected = populator().add(x, y, roundingMode: mode);
-                  expect(adder.sum.floatingPointValue, equals(expected),
-                      reason: 'E$exponentWidth M$mantissaWidth mode=$mode '
-                          '$x + $y');
+                  fail('E$exponentWidth M$mantissaWidth mode=$mode $x + $y: '
+                      'expected $expected, got $actual');
                 }
               }
             }

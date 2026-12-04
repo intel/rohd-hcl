@@ -147,10 +147,9 @@ void checkPartialProduct(PartialProductGeneratorBase pp, BigInt iX, BigInt iY) {
   pp.multiplicand.put(X);
   pp.multiplier.put(Y);
   final value = pp.evaluate();
-  expect(value, equals(product),
-      reason: 'Fail1: $X * $Y: $value '
-          'vs expected $product'
-          '\n$pp');
+  if (value != product) {
+    fail('$X * $Y: expected $product, got $value\n$pp');
+  }
 }
 
 void main() {
@@ -173,6 +172,24 @@ void main() {
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
     SimCompare.checkIverilogVector(dut, vectors);
+  });
+
+  test('evaluating partial products reads live rows without adding logic', () {
+    final pp = PartialProductGenerator(
+        Logic(width: 4), Logic(width: 4), RadixEncoder(4));
+    StopBitsSignExtension(pp).signExtend();
+
+    List<int> loads() => [
+          for (final row in pp.partialProducts)
+            for (final bit in row) bit.dstConnections.length,
+        ];
+    final before = loads();
+    pp.multiplicand.put(5);
+    pp.multiplier.put(3);
+    expect(pp.evaluate(), BigInt.from(15));
+    pp.multiplier.put(9);
+    expect(pp.evaluate(), BigInt.from(45));
+    expect(loads(), before);
   });
 
   group('unified signedness controls', () {
@@ -569,9 +586,9 @@ void main() {
     const widthY = 3;
     final limitX = pow(2, widthX);
     final limitY = pow(2, widthY);
-    final multiplicand = Logic(width: widthX);
-    final multiplier = Logic(width: widthY);
     for (final signed in [false, true]) {
+      final multiplicand = Logic(width: widthX);
+      final multiplier = Logic(width: widthY);
       final ppg = PartialProductGenerator(
           multiplicand, multiplier, radixEncoder,
           signedMultiplicand:
