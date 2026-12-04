@@ -59,14 +59,15 @@ class ApbCsrCompleter extends ApbCompleter {
     // apb.prot;
     // apb.wUser;
 
-    // drive downstream
-    // reads must happen unconditionally for strobing
-    rd.en <= downstreamValid;
+    final strobe = apb.strbPort;
+    // Read the old value during writes only when merging byte lanes.
+    rd.en <= (strobe == null ? downstreamValid & ~apb.write : downstreamValid);
     rd.addr <= apb.addr;
 
     wr.en <= downstreamValid & apb.write;
     wr.addr <= apb.addr;
-    wr.data <= _strobeData(rd.data, apb.wData, apb.strb);
+    wr.data <=
+        (strobe == null ? apb.wData : _strobeData(rd.data, apb.wData, strobe));
 
     // drive APB output
     apb.rData <= rd.data;

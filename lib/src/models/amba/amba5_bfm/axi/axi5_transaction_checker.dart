@@ -10,42 +10,10 @@
 import 'dart:async';
 import 'dart:collection';
 
-import 'package:collection/collection.dart';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/src/models/amba/axi_burst_geometry.dart';
 import 'package:rohd_vf/rohd_vf.dart';
-
-class _BurstGeometry {
-  final BigInt start;
-  final int size;
-  final int byteCount;
-  final Axi5BurstField type;
-
-  late final BigInt aligned = _alignDown(size);
-  late final BigInt lowest =
-      type == Axi5BurstField.wrap ? _alignDown(byteCount) : aligned;
-  BigInt get highest {
-    final span = type == Axi5BurstField.fixed ? size : byteCount;
-    return lowest + BigInt.from(span - 1);
-  }
-
-  _BurstGeometry(this.start, this.size, this.byteCount, this.type);
-
-  BigInt _alignDown(int bytes) => start - start % BigInt.from(bytes);
-
-  BigInt laneMask(int beat, int busBytes) {
-    final stride = BigInt.from(beat * size);
-    final address = switch (type) {
-      Axi5BurstField.fixed => start,
-      Axi5BurstField.incr => beat == 0 ? start : aligned + stride,
-      Axi5BurstField.wrap =>
-        lowest + (start - lowest + stride) % BigInt.from(byteCount),
-    };
-    final lane = (address % BigInt.from(busBytes)).toInt();
-    final bytes = size - (address % BigInt.from(size)).toInt();
-    return ((BigInt.one << bytes) - BigInt.one) << lane;
-  }
-}
 
 class _Burst {
   final BigInt id;
@@ -53,7 +21,7 @@ class _Burst {
   final int length;
   final bool uniqueId;
   final bool exclusive;
-  final _BurstGeometry? geometry;
+  final AxiBurstGeometry? geometry;
   int beats = 0;
   bool writeDataAccepted = false;
   bool? readExclusiveOkay;
@@ -277,7 +245,7 @@ class Axi5TransactionChecker extends Component {
     return burst;
   }
 
-  _BurstGeometry? _geometry(
+  AxiBurstGeometry? _geometry(
       Axi5RequestSignals pins, int busBytes, int length, bool exclusive) {
     final start = _sample(pins.addr)?.toBigInt();
     final sizeCode = _sample(pins.size)?.toInt();
@@ -288,9 +256,7 @@ class Axi5TransactionChecker extends Component {
       return null;
     }
     final prefix = pins.prefix;
-    final type = Axi5BurstField.values.firstWhereOrNull(
-      (kind) => kind.value == typeCode,
-    );
+    final type = AxiBurstType.decode(typeCode);
     if (type == null) {
       _report('${prefix}BURST has reserved encoding $typeCode.');
     }
@@ -306,12 +272,12 @@ class Axi5TransactionChecker extends Component {
     if (type == null) {
       return null;
     }
-    final geometry = _BurstGeometry(start, size, size * length, type);
-    if (type == Axi5BurstField.fixed && (length > 16 || exclusive)) {
+    final geometry = AxiBurstGeometry(start, size, size * length, type);
+    if (type == AxiBurstType.fixed && (length > 16 || exclusive)) {
       _report('${prefix}BURST FIXED requires an ordinary access of at most '
           '16 beats (got $length).');
     }
-    if (type == Axi5BurstField.wrap) {
+    if (type == AxiBurstType.wrap) {
       if (!const {2, 4, 8, 16}.contains(length)) {
         _report('${prefix}BURST WRAP requires 2, 4, 8, or 16 beats '
             '(got $length).');
@@ -334,8 +300,7 @@ class Axi5TransactionChecker extends Component {
     if (bytes > maxTransactionBytes) {
       _report('$prefix burst size $bytes exceeds $maxTransactionBytes bytes.');
     }
-    final boundary = BigInt.from(maxTransactionBytes);
-    if (geometry.lowest ~/ boundary != geometry.highest ~/ boundary) {
+    if (geometry.crossesBoundary(maxTransactionBytes)) {
       _report('$prefix burst crosses a $maxTransactionBytes-byte boundary.');
     }
     return geometry;

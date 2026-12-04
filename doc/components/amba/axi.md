@@ -7,7 +7,7 @@ groups pins; it does not implement a manager, subordinate, or interconnect.
 For signal and transaction rules, see the Arm specifications for
 [AXI4 and ACE](https://developer.arm.com/documentation/ihi0022/hc/?lang=en),
 [AXI5](https://developer.arm.com/documentation/ihi0022/latest), and
-[AXI-Stream](https://developer.arm.com/documentation/ihi0051/latest/).
+[AXI-Stream](https://developer.arm.com/documentation/ihi0051/b).
 
 ## Interfaces
 
@@ -50,12 +50,41 @@ on a channel without that signal is an error. For the ACE4 pin layout,
 cycle when the manager can complete them immediately. The default
 `legacyMode: true` layout has no RACK or WACK.
 
-`Ace4ComplianceChecker` checks stalled payload stability on all channels,
-snoop address alignment, and responses without an accepted snoop in both
-layouts. It additionally checks ACSNOOP encodings, CRRESP PassDirty, and
-acknowledgements without a prior completed response when those signals exist.
-It does not cover the full ACE protocol, including missing acknowledgements,
-all data, transaction ordering, and coherency rules.
+#### Checking ACE4 snoops and same-line ordering
+
+`Ace4ComplianceChecker` checks stalled payload stability, snoop address
+alignment, and CR offers without a previously accepted AC in both
+layouts. On the ACE4 signal layout it also checks selected `CRRESP`
+flags, CD framing and accepted `DataTransfer` obligations, and
+acknowledgement timing. CD may arrive before CR; each burst still needs
+a matching data-bearing snoop response and an earlier accepted AC.
+These checks use public [Arm IHI 0022H.c](https://developer.arm.com/documentation/ihi0022/hc),
+sections D3.3, D3.5–D3.9, D5.2, D6.2, and D13.2.
+
+```dart
+final checker = Ace4ComplianceChecker(
+  sys,
+  ace,
+  parent: parent,
+  cacheLineBytes: 64,
+  requireDrained: true,
+);
+```
+
+With `legacyMode: false`, pass the actual `cacheLineBytes` to check the
+exact CD burst length and same-line ordering for coherent and
+cache-maintenance requests on the observed link. An R or B offer must
+wait for earlier snoops to the line to receive CR; a snoop must wait for
+the earlier response's RACK or WACK. Secure and Non-secure addresses are
+separate. Without the line size, the checker checks legal CD lengths but
+does not infer cache-line identity. Enable `requireDrained` only in tests
+that finish all snoops and acknowledgements; reset discards pending
+work. Use `reportViolations: false` to inspect `checker.violations`
+without logging errors. See the [ACE4 pin traces](../../../test/amba/amba4/ace4_compliance_test.dart).
+
+This is not a cache model or a checker for ACE5-Lite, DVM sequences,
+cache contents, or system-wide coherency. Use a coherency scoreboard
+to validate ownership, data visibility, and multiple endpoints.
 
 ### Typed protocol field views
 
@@ -220,6 +249,95 @@ can delay responses. It is not a coherent cache or hardware controller.
 See the [memory-agent tests](../../../test/amba/amba4/axi4_memory_subordinate_test.dart)
 and the [AXI4](../../../test/amba/amba4/axi4_bfm_test.dart) and
 [AXI5](../../../test/amba/amba5/axi5_bfm_test.dart) BFM examples.
+
+### Checking AXI-Stream
+
+Attach `AxiStreamChannelChecker.axi4` or `.axi5` to an existing stream.
+The checker samples rising edges and uses ROHD-VF for stalled `TVALID`
+and payload stability. Its protocol rules follow public
+[Arm IHI 0051B](https://developer.arm.com/documentation/ihi0051/b),
+sections 2.2–2.9, 3.1, and 3.3:
+
+- `TVALID` stays low during reset and through the first two edges that
+  sample `ARESETn` high. An offer transfers only when `TREADY` is sampled
+  high on a rising edge.
+- Byte lanes with `TKEEP=0` or `TSTRB=0` do not require stable `TDATA`.
+  An asserted `TSTRB` outside `TKEEP` is reserved. Absent `TKEEP` means
+  all lanes are kept, and absent `TSTRB` follows `TKEEP`.
+- `TWAKEUP` is not part of the transfer payload. It can assert after
+  `TVALID`. Once asserted together with a stalled offer, it must stay
+  high until that offer sees `TREADY`.
+- General streams may interleave different `(TID, TDEST)` pairs. On an
+  AXI5-Stream link declaring `Continuous_Packets`, pass
+  `continuousPackets: true` to prohibit interleaving and to allow omitted
+  byte lanes only at the upper end of a last beat. This profile requires
+  no `TSTRB` pin. If `TLAST` is absent, the check treats each beat as a
+  single-transfer packet.
+
+`TUSER` is checked as transfer information by default. When the signal
+has a field for each byte, supply `userBitsPerByte` so the checker excludes
+user bits corresponding to null bytes. Use `reportViolations: false` to
+inspect `violations` without logging failures. The checker does not
+certify interconnect ordering, endpoint compatibility, combinational
+timing, parity, or interrupt-message semantics. Those need dedicated tests.
+
+The AXI4-Stream driver sends packed data in least-significant-byte-first
+order. It pads a partial final beat and, when `keep` is omitted, qualifies
+only the bytes supplied. The AXI4 monitor reconstructs accepted frames
+by `(TID, TDEST)` through `TLAST`. `userByBeat` carries user fields in
+beat order; the packet's `user` field still gives the final beat's user
+value when monitored.
+
+The AXI5 driver and monitor use one packet item per beat. They do not
+infer frame boundaries when `TLAST` is absent. On both generations,
+the driver's completion future resolves on the final handshake. An
+interrupted offer fails its future on reset; queued items can still send
+after release. The AXI4 monitor discards partial frames on reset. AXI5
+packets retain their numeric API, so use raw signals for four-state
+payload inspection.
+
+See the [AXI-Stream compliance tests](../../../test/amba/axi_stream_compliance_test.dart)
+for backpressure, interrupted frames, sparse data, and interleaving.
+
+### Checking MSI transport
+
+`Axi5MsiInterface` is HCL's fixed 64-bit AXI5-Stream profile. It exposes
+`TDATA`, `TVALID`, `TREADY`, and optional `TWAKEUP`, without ID, routing,
+byte qualifier, or framing pins. Use the existing AXI5-Stream agents and
+`AxiStreamChannelChecker.axi5`. The tests verify that the pin shape
+survives cloning and that a full-width message transfers exactly once
+under backpressure, with and without wake-up. The checker treats the
+64-bit word as opaque; interrupt encoding, routing, and delivery are
+endpoint responsibilities.
+
+### Checking AXI4 and AXI4-Lite
+
+Attach `Axi4ReadComplianceChecker` to AR/R and
+`Axi4WriteComplianceChecker` to AW/W/B. The checkers use the pre-edge
+values at rising clock edges and do not drive pins. Their rules are
+based on public [Arm IHI 0022H.c](https://developer.arm.com/documentation/ihi0022/hc),
+sections A3.1–A3.4 and B1:
+
+- Reuse ROHD-VF to check that `VALID` and transmitter fields stay stable
+  under backpressure. Pending transactions are discarded on reset.
+- Count only transfers with both `VALID` and `READY`. An R offer requires
+  an accepted AR, and B requires the accepted AW and final W beat, even
+  while the response is stalled. W may transfer before AW.
+- Track reads and write responses in order within an ID, check `LAST`
+  against the accepted request, and check baseline response codes.
+  `EXOKAY` requires an exclusive request; AXI4-Lite has no exclusives.
+- Check ordinary AXI4 burst sizes, lengths, wrap alignment, the 4 KiB
+  boundary, and write-byte lanes. AXI4-Lite requests have one full-width
+  beat and can omit `LAST`; their byte strobes remain supported.
+
+Violations log at `SEVERE` by default. Pass `reportViolations: false` to
+assert the contents of `violations` in a negative test. These are
+edge-sampled checks, not a static pin-profile audit, a coherency checker,
+or a memory scoreboard. For example, they do not prove the absence of
+combinational paths, or validate the implementation of an exclusive
+monitor. Use `useLast: false` on an AXI4-Lite cluster when connecting to
+the standard pin layout; the legacy constructor default is unchanged.
+See the [AXI4 compliance traces](../../../test/amba/amba4/axi4_compliance_test.dart).
 
 ### Checking AXI5 pin configuration
 

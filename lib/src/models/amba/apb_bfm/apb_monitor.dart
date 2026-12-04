@@ -30,17 +30,19 @@ class ApbMonitor extends Monitor<ApbPacket> {
 
     await intf.resetN.nextPosedge;
 
+    final ready = intf.readyPort;
+    final strobes = intf.strbPort;
     intf.clk.posedge.listen((event) {
       for (var i = 0; i < intf.numSelects; i++) {
         if (intf.sel[i].previousValue!.toBool() &&
             intf.enable.previousValue!.toBool() &&
-            intf.ready.previousValue!.toBool()) {
+            (ready == null || ready.previousValue!.toBool())) {
           if (intf.write.previousValue!.toBool()) {
             add(
               ApbWritePacket(
                 addr: intf.addr.previousValue!,
                 data: intf.wData.previousValue!,
-                strobe: intf.strb.previousValue,
+                strobe: strobes?.previousValue,
                 selectIndex: i,
               )..complete(
                   slvErr: intf.slvErr?.previousValue,

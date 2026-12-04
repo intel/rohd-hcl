@@ -8,10 +8,12 @@
 // Author: Josh Kimmel <joshua1.kimmel@intel.com>
 
 import 'dart:async';
+
+import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_vf/rohd_vf.dart';
 
-/// A monitor for [Axi5StreamMonitor]s.
+/// Emits one packet item per accepted AXI5-Stream beat.
 class Axi5StreamMonitor extends Monitor<Axi5StreamPacket> {
   /// AXI5 System Interface.
   final Axi5SystemInterface sys;
@@ -31,13 +33,14 @@ class Axi5StreamMonitor extends Monitor<Axi5StreamPacket> {
   Future<void> run(Phase phase) async {
     unawaited(super.run(phase));
 
-    await sys.resetN.nextPosedge;
-
-    sys.clk.posedge.listen((event) {
-      if (strm.valid.previousValue!.isValid &&
-          strm.ready!.previousValue!.isValid &&
-          strm.valid.previousValue!.toBool() &&
-          strm.ready!.previousValue!.toBool()) {
+    while (!Simulator.simulationHasEnded) {
+      await sys.clk.nextPosedge;
+      if (Simulator.simulationHasEnded) {
+        return;
+      }
+      if (sys.resetN.previousValue == LogicValue.one &&
+          strm.valid.previousValue == LogicValue.one &&
+          strm.ready!.previousValue == LogicValue.one) {
         add(
           Axi5StreamPacket(
               data: strm.data?.previousValue!.toBigInt() ?? BigInt.from(0),
@@ -50,6 +53,6 @@ class Axi5StreamMonitor extends Monitor<Axi5StreamPacket> {
               wakeup: strm.wakeup?.previousValue!.toBool()),
         );
       }
-    });
+    }
   }
 }

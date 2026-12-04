@@ -58,7 +58,7 @@ class Axi5StreamInterface extends Axi5TransportInterface {
 
   /// Keeps, which byte lanes of data shouldn't be ignored at the destination.
   ///
-  /// Width is always 1.
+  /// Width is equal to [strbWidth].
   Logic? get keep => tryPort('TKEEP');
 
   /// Indicates whether this is the last data transfer in a stream.
@@ -110,7 +110,7 @@ class Axi5StreamInterface extends Axi5TransportInterface {
       if (useLast) Logic.port('TLAST'),
       if (useWakeup) Logic.port('TWAKEUP'),
       if (idWidth > 0) Logic.port('TID', idWidth),
-      if (userWidth > 0) Logic.port('TUSER'),
+      if (userWidth > 0) Logic.port('TUSER', userWidth),
     ], [
       PairDirection.fromProvider,
     ]);

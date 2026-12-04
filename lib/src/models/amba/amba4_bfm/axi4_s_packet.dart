@@ -7,14 +7,13 @@
 // 2025 January
 // Author: Josh Kimmel <joshua1.kimmel@intel.com>
 
-import 'dart:async';
-
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/src/models/amba/axi_stream_packet_driver.dart';
 import 'package:rohd_vf/rohd_vf.dart';
 
 /// A data packet on an AXI-S interface.
-class Axi4StreamPacket extends SequenceItem implements Trackable {
+class Axi4StreamPacket extends AxiStreamItem implements Trackable {
   /// Data.
   final LogicValue data;
 
@@ -24,8 +23,11 @@ class Axi4StreamPacket extends SequenceItem implements Trackable {
   /// Keep (optional).
   final LogicValue? keep;
 
-  /// User (optional).
+  /// Default user field for driven beats; last beat's user when monitored.
   final LogicValue? user;
+
+  /// User fields in beat order, when supplied or captured on this packet.
+  final List<LogicValue>? userByBeat;
 
   /// ID (optional).
   final LogicValue? id;
@@ -39,16 +41,10 @@ class Axi4StreamPacket extends SequenceItem implements Trackable {
     this.strb,
     this.keep,
     this.user,
+    List<LogicValue>? userByBeat,
     this.id,
     this.dest,
-  });
-
-  /// A [Future] that completes once the the read has been completed.
-  Future<void> get completed => _completer.future;
-  final Completer<void> _completer = Completer<void>();
-
-  /// Called by a completer when a transfer is completed.
-  void complete() => _completer.complete();
+  }) : userByBeat = userByBeat == null ? null : List.unmodifiable(userByBeat);
 
   @override
   String? trackerString(TrackerField field) {

@@ -42,15 +42,22 @@ class ApbComplianceChecker extends Component {
     LogicValue? lastWriteData;
     LogicValue? lastStrb;
     LogicValue? lastProt;
+    LogicValue? lastNse;
     LogicValue? lastAuser;
     LogicValue? lastWuser;
 
+    final ready = intf.readyPort;
     intf.clk.posedge.listen((event) {
       final currSels = intf.sel.map((e) => e.previousValue!).toList();
+      final selected = currSels.contains(LogicValue.one);
+      final access = selected && intf.enable.previousValue == LogicValue.one;
+      final sampledReady = ready == null ? LogicValue.one : ready.previousValue;
+      final transferred = access && sampledReady == LogicValue.one;
+      final strobe = intf.strbPort?.previousValue;
+      final prot = intf.protPort?.previousValue;
+      final nse = intf.nsePort?.previousValue;
 
-      if (currSels.map((e) => e.isValid).reduce((a, b) => a | b)) {
-        // if any select is high
-
+      if (selected) {
         // valid checks
         if (!intf.write.previousValue!.isValid) {
           logger.severe('Write must be valid during select.');
@@ -61,7 +68,7 @@ class ApbComplianceChecker extends Component {
         if (!intf.wData.previousValue!.isValid) {
           logger.severe('WData must be valid during select.');
         }
-        if (!intf.strb.previousValue!.isValid) {
+        if (strobe?.isValid == false) {
           logger.severe('Strobe must be valid during select.');
         }
         if (!intf.enable.previousValue!.isValid) {
@@ -69,8 +76,10 @@ class ApbComplianceChecker extends Component {
         }
 
         // stability checks
-        if (intf.enable.previousValue!.isValid &&
-            intf.enable.previousValue!.toBool()) {
+        if (access) {
+          if (sampledReady?.isValid != true) {
+            logger.severe('Ready must be valid during access.');
+          }
           if (lastWrite != null && lastWrite != intf.write.previousValue!) {
             logger.severe('Write must be stable until ready.');
           }
@@ -88,11 +97,14 @@ class ApbComplianceChecker extends Component {
               lastWriteData != intf.wData.previousValue!) {
             logger.severe('Write data must be stable until ready.');
           }
-          if (lastStrb != null && lastStrb != intf.strb.previousValue!) {
+          if (lastStrb != null && lastStrb != strobe) {
             logger.severe('Strobe must be stable until ready.');
           }
-          if (lastProt != null && lastProt != intf.prot.previousValue!) {
+          if (lastProt != null && lastProt != prot) {
             logger.severe('Prot must be stable until ready.');
+          }
+          if (lastNse != null && lastNse != nse) {
+            logger.severe('Nse must be stable until ready.');
           }
           if (lastAuser != null && lastAuser != intf.aUser?.previousValue!) {
             logger.severe('AUser must be stable until ready.');
@@ -106,38 +118,36 @@ class ApbComplianceChecker extends Component {
           lastAddr = intf.addr.previousValue;
           lastSel = currSels;
           lastWriteData = intf.wData.previousValue;
-          lastStrb = intf.strb.previousValue;
-          lastProt = intf.prot.previousValue;
+          lastStrb = strobe;
+          lastProt = prot;
+          lastNse = nse;
           lastAuser = intf.aUser?.previousValue;
           lastWuser = intf.wUser?.previousValue;
         }
       }
 
-      if (intf.ready.previousValue!.toBool()) {
+      if (transferred) {
         lastWrite = null;
         lastAddr = null;
         lastSel = null;
         lastWriteData = null;
         lastStrb = null;
         lastProt = null;
+        lastNse = null;
         lastAuser = null;
         lastWuser = null;
       }
 
-      if (intf.write.previousValue!.isValid &&
-          !intf.write.previousValue!.toBool() &&
-          intf.enable.previousValue!.isValid &&
-          intf.enable.previousValue!.toBool() &&
-          intf.strb.previousValue!.isValid &&
-          intf.strb.previousValue!.toInt() > 0) {
+      if (selected &&
+          intf.write.previousValue == LogicValue.zero &&
+          strobe != null &&
+          strobe.isValid &&
+          strobe.toInt() > 0) {
         // strobe must not be "active" during read xfer (all low during read)
         logger.severe('Strobe must not be active during read transfer.');
       }
 
-      if (intf.enable.previousValue!.isValid &&
-          intf.enable.previousValue!.toBool() &&
-          intf.ready.previousValue!.isValid &&
-          intf.ready.previousValue!.toBool()) {
+      if (transferred) {
         if (accessLastCycle) {
           logger.severe('Cannot have back-to-back accesses.');
         }
