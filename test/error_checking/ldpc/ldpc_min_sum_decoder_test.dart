@@ -13,6 +13,8 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/ldpc_code.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/ldpc_decoder.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/ldpc_min_sum_decoder.dart';
+import 'package:rohd_hcl/src/error_control/ldpc/qc_ldpc_layered_min_sum_decoder.dart';
+import 'package:rohd_hcl/src/error_control/ldpc/qc_ldpc_memory_layered_min_sum_decoder.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/adapters/ready_valid_codec.dart';
 // Required when the supported ROHD release lacks module convenience APIs.
 // ignore: unused_import
@@ -217,7 +219,132 @@ void main() {
     );
     await (decoder as Module).build();
   });
+
+  for (final (label, functor) in [
+    ('flooding', floodingMinSumLdpcDecoderFunctor(maxIterations: 8)),
+    (
+      'layered',
+      layeredMinSumLdpcDecoderFunctor(parallelism: 3, maxIterations: 8),
+    ),
+    (
+      'memory-backed layered',
+      memoryLayeredMinSumLdpcDecoderFunctor(parallelism: 3, maxIterations: 8),
+    ),
+  ]) {
+    test('$label functor preserves typed samples and holds a typed result',
+        () async {
+      final code = _createCode();
+      const llrWidth = 5;
+      final clk = SimpleClockGenerator(10).clk;
+      final reset = Logic()..put(1);
+      final upstream = ReadyValidCodecInterface(_samples(code.length, llrWidth))
+        ..valid.put(0);
+      final downstream = ReadyValidCodecInterface(_Message())..ready.put(0);
+      final decoder = functor.buildTyped(
+        clk: clk,
+        reset: reset,
+        code: code,
+        llrWidth: llrWidth,
+        upstream: upstream,
+        downstream: downstream,
+        name: 'typedDecoder',
+      );
+      final module = decoder as Module;
+      await module.build();
+
+      final message = BigInt.from(0x2d);
+      final codeword = code.encode(message);
+      final llrs = _llrValues(codeword ^ (BigInt.one << 5), code.length);
+      unawaited(Simulator.run());
+      await clk.nextPosedge;
+      reset.inject(0);
+      for (final (index, sample) in upstream.data.data.arrayElements.indexed) {
+        sample.inject(llrs[index].toUnsigned(llrWidth));
+      }
+      upstream.data.start.inject(1);
+      upstream.data.last.inject(1);
+      upstream.valid.inject(1);
+      await clk.nextNegedge;
+      expect(upstream.ready.value, LogicValue.one);
+      expect(decoder.upstream.data.data.arrayElements[5].value.toInt(),
+          llrs[5].toUnsigned(llrWidth));
+      await clk.nextPosedge;
+      upstream.valid.inject(0);
+
+      for (var cycle = 0; cycle < 128; cycle++) {
+        await clk.nextNegedge;
+        if (downstream.valid.value == LogicValue.one) {
+          break;
+        }
+      }
+      expect(downstream.valid.value, LogicValue.one);
+      expect(decoder.status.corrected.value, LogicValue.one);
+      expect(decoder.decodedCodeword.value.toBigInt(), codeword);
+      final result = decoder.downstream.data.data;
+      expect(result.low.value.toInt(), 5);
+      expect(result.high.value.toInt(), 5);
+      expect(upstream.ready.value, LogicValue.zero);
+      final keptStatus = decoder.status.value;
+      await clk.nextPosedge;
+      expect(downstream.valid.value, LogicValue.one);
+      expect(result.value.toBigInt(), message);
+      expect(decoder.status.value, keptStatus);
+      expect(downstream.data.start.value, LogicValue.one);
+      expect(downstream.data.last.value, LogicValue.one);
+      downstream.ready.inject(1);
+      await clk.nextPosedge;
+      await clk.nextNegedge;
+      expect(downstream.valid.value, LogicValue.zero);
+      await Simulator.endSimulation();
+    });
+  }
+
+  test('typed decoder rejects an equal-width array with the wrong geometry',
+      () {
+    final code = _createCode();
+    final functor = floodingMinSumLdpcDecoderFunctor(maxIterations: 1);
+    expect(
+      () => functor.buildTyped(
+        clk: Logic(),
+        reset: Logic(),
+        code: code,
+        llrWidth: 5,
+        upstream: ReadyValidCodecInterface(_samples(code.length ~/ 2, 10)),
+        downstream: ReadyValidCodecInterface(_Message()),
+        name: 'wrongLlrGeometry',
+      ),
+      throwsArgumentError,
+    );
+  });
 }
+
+TypedLogicArray<Logic, LogicValue> _samples(int count, int width) =>
+    TypedLogicArray(
+      [count],
+      ({name}) => Logic(name: name, width: width),
+      valueCodec: LogicValueCodec.logicValue,
+    );
+
+class _Message extends LogicStructure {
+  Logic get low => elements[0];
+  Logic get high => elements[1];
+
+  _Message({String name = 'message'})
+      : super([Logic(name: 'low', width: 3), Logic(name: 'high', width: 3)],
+            name: name);
+
+  @override
+  _Message clone({String? name}) => _Message(name: name ?? this.name);
+}
+
+QcLdpcCode _createCode() => QcLdpcCode(
+      baseMatrix: const [
+        [0, 0, 0, -1],
+        [0, 1, -1, 0],
+      ],
+      liftingSize: 3,
+      parityBlockColumns: const [2, 3],
+    );
 
 class _LdpcDecoderFixture {
   final int maxIterations;
@@ -237,14 +364,7 @@ class _LdpcDecoderFixture {
     this.normalizationShift = 0,
     this.offset = 0,
   }) {
-    code = QcLdpcCode(
-      baseMatrix: const [
-        [0, 0, 0, -1],
-        [0, 1, -1, 0],
-      ],
-      liftingSize: 3,
-      parityBlockColumns: const [2, 3],
-    );
+    code = _createCode();
     upstream = ReadyValidCodecInterface(
       Logic(width: code.length * 5, name: 'receivedLlrs'),
     );

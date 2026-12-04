@@ -4,6 +4,7 @@
 
 - Added grouped parity, Hsiao SECDED, CRC, BCH, Reed-Solomon, LDPC, and protected synchronous memory. See the [error-control guide](doc/components/ecc.md) and [protected-memory guide](doc/components/memory.md#protected-synchronous-memory).
 - ECC receivers and ready/valid adapters preserve declared payloads and expose status through module ports. Typed lane arrays, storage LDPC soft reads, and protected-memory ports and requests are supported alongside packed inputs.
+- LDPC decoder functors preserve typed soft-sample arrays and decoded-message schemas with `buildTyped`; packed callers remain supported. Array dimensions must match the code and sample width, not just the total bit count.
 
 ### Memory and storage
 

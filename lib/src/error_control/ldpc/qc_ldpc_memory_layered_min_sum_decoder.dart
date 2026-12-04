@@ -16,6 +16,7 @@ import 'package:rohd_hcl/src/error_control/ldpc/ldpc_decoder.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/ldpc_min_sum_check_node.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/qc_ldpc_decoder_state.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/adapters/ready_valid_codec.dart';
+import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// Builds a synchronous-memory-backed layered QC-LDPC decoder functor.
 LdpcDecoderFunctor memoryLayeredMinSumLdpcDecoderFunctor({
@@ -26,7 +27,7 @@ LdpcDecoderFunctor memoryLayeredMinSumLdpcDecoderFunctor({
   int offset = 0,
   QcLdpcDecoderStateFunctor stateFunctor = registerQcLdpcDecoderStateFunctor,
 }) =>
-    LdpcDecoderFunctor(
+    LdpcDecoderFunctor.typed(
       identity: 'memoryLayeredMinSumP${parallelism}I${maxIterations}_'
           'A${normalizationNumerator}S${normalizationShift}O${offset}_'
           '${stateFunctor.identity}',
@@ -41,7 +42,7 @@ LdpcDecoderFunctor memoryLayeredMinSumLdpcDecoderFunctor({
         supportsOffset: true,
         supportsInPlaceRefinement: false,
       ),
-      build: ({
+      build: <Input extends Logic, Output extends Logic>({
         required clk,
         required reset,
         required code,
@@ -57,7 +58,7 @@ LdpcDecoderFunctor memoryLayeredMinSumLdpcDecoderFunctor({
             'The memory-backed layered implementation requires QcLdpcCode.',
           );
         }
-        return QcLdpcMemoryLayeredMinSumDecoder(
+        return QcLdpcMemoryLayeredMinSumDecoder<Input, Output>(
           clk: clk,
           reset: reset,
           code: code,
@@ -86,7 +87,8 @@ LdpcDecoderFunctor memoryLayeredMinSumLdpcDecoderFunctor({
 /// and writeback. The hard-decision shadow register permits a syndrome test
 /// after every complete layer sweep without adding state-memory read ports.
 /// {@category Error Control}
-class QcLdpcMemoryLayeredMinSumDecoder extends Module implements LdpcDecoder {
+class QcLdpcMemoryLayeredMinSumDecoder<In extends Logic, Out extends Logic>
+    extends Module implements LdpcDecoder<In, Out> {
   /// Quasi-cyclic code descriptor.
   @override
   final QcLdpcCode code;
@@ -126,13 +128,13 @@ class QcLdpcMemoryLayeredMinSumDecoder extends Module implements LdpcDecoder {
     supportsInPlaceRefinement: false,
   );
 
-  /// Packed soft-input codeword channel.
+  /// Framed soft-input codeword channel.
   @override
-  late final ReadyValidCodecInterface<Logic> upstream;
+  late final ReadyValidCodecInterface<In> upstream;
 
   /// Decoded systematic-message channel.
   @override
-  late final ReadyValidCodecInterface<Logic> downstream;
+  late final ReadyValidCodecInterface<Out> downstream;
 
   /// Decode status associated with the retained output.
   @override
@@ -167,19 +169,22 @@ class QcLdpcMemoryLayeredMinSumDecoder extends Module implements LdpcDecoder {
     required this.schedule,
     required this.llrWidth,
     required this.maxIterations,
-    required ReadyValidCodecInterface<Logic> upstream,
-    required ReadyValidCodecInterface<Logic> downstream,
+    required ReadyValidCodecInterface<In> upstream,
+    required ReadyValidCodecInterface<Out> downstream,
     this.normalizationNumerator = 1,
     this.normalizationShift = 0,
     this.offset = 0,
     this.stateFunctor = registerQcLdpcDecoderStateFunctor,
     super.name = 'qc_ldpc_memory_layered_min_sum_decoder',
   }) : super(
-          definitionName: 'QcLdpcMemoryLayeredMinSumDecoder_'
-              'N${code.length}_K${code.messageBits}_Z${code.liftingSize}_'
-              'P${schedule.parallelism}_Q${llrWidth}_I${maxIterations}_'
-              'A${normalizationNumerator}S${normalizationShift}_O${offset}_'
-              'M${stateFunctor.identity}_${code.configurationSignature}',
+          definitionName: schemaQualifiedDefinitionName(
+            'QcLdpcMemoryLayeredMinSumDecoder_'
+            'N${code.length}_K${code.messageBits}_Z${code.liftingSize}_'
+            'P${schedule.parallelism}_Q${llrWidth}_I${maxIterations}_'
+            'A${normalizationNumerator}S${normalizationShift}_O${offset}_'
+            'M${stateFunctor.identity}_${code.configurationSignature}_',
+            [upstream.data, downstream.data],
+          ),
         ) {
     if (!identical(schedule.code, code)) {
       throw ArgumentError(
@@ -196,16 +201,8 @@ class QcLdpcMemoryLayeredMinSumDecoder extends Module implements LdpcDecoder {
       normalizationShift: normalizationShift,
       offset: offset,
     );
-    final inputWidth = code.length * llrWidth;
-    if (upstream.data.data.width != inputWidth) {
-      throw PortWidthMismatchException(upstream.data.data, inputWidth);
-    }
-    if (downstream.data.data.width != code.messageBits) {
-      throw PortWidthMismatchException(
-        downstream.data.data,
-        code.messageBits,
-      );
-    }
+    validateLdpcDecoderPayloads(upstream.data.data, downstream.data.data,
+        code: code, llrWidth: llrWidth);
 
     final localClk = addInput('clk', clk);
     final localReset = addInput('reset', reset);
@@ -254,8 +251,8 @@ class QcLdpcMemoryLayeredMinSumDecoder extends Module implements LdpcDecoder {
       name: '${name}_initialization_index',
       width: initializationWidth,
     );
-    final retainedLlrs =
-        Logic(name: '${name}_retained_llrs', width: inputWidth);
+    final retainedLlrs = cloneTypedPayload(this.upstream.data.data,
+        name: '${name}_retained_llrs');
     final hardCodeword =
         Logic(name: '${name}_hard_codeword', width: code.length);
     final inputHadError = Logic(name: '${name}_input_had_error');
@@ -273,19 +270,15 @@ class QcLdpcMemoryLayeredMinSumDecoder extends Module implements LdpcDecoder {
     final outputIterations =
         Logic(name: '${name}_output_iterations', width: iterationWidth);
 
+    final packedInput = this.upstream.data.data.packed;
+    final packedRetained = retainedLlrs.packed;
     final inputLlrs = [
       for (var variable = 0; variable < code.length; variable++)
-        this.upstream.data.data.slice(
-              (variable + 1) * llrWidth - 1,
-              variable * llrWidth,
-            ),
+        packedInput.getRange(variable * llrWidth, (variable + 1) * llrWidth),
     ];
     final retainedLlrValues = [
       for (var variable = 0; variable < code.length; variable++)
-        retainedLlrs.slice(
-          (variable + 1) * llrWidth - 1,
-          variable * llrWidth,
-        ),
+        packedRetained.getRange(variable * llrWidth, (variable + 1) * llrWidth),
     ];
     final inputHardCodeword = _packHardDecisions(inputLlrs);
     final inputSyndrome = BinaryLinearTransform(
@@ -402,7 +395,7 @@ class QcLdpcMemoryLayeredMinSumDecoder extends Module implements LdpcDecoder {
     this.upstream.ready <=
         state.eq(idleState) & (~outputValid | this.downstream.ready);
     this.downstream.valid <= outputValid;
-    this.downstream.data.data <= outputMessage;
+    connectPackedPayload(this.downstream.data.data, outputMessage);
     this.downstream.data.start <= outputStart;
     this.downstream.data.last <= outputLast;
     decodedCodeword <= outputCodeword;

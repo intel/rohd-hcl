@@ -306,8 +306,9 @@ For masked updates, choose the policy when building the layout:
 The width-based ports and request constructor remain available as packed
 bridges. Declared word schemas must agree across all ports, even if another
 port is a packed bridge. Set `entryCount` to the number of logical words.
-The caller must avoid concurrent read-modify-write updates to the same address
-across different request ports.
+Reset prevents acceptance and cancels in-flight updates. The backing's
+reset contract determines the stored contents after reset. The caller must
+avoid concurrent read-modify-write updates to the same address across ports.
 
 ### Banked memories
 

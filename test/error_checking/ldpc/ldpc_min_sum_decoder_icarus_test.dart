@@ -30,7 +30,7 @@ void main() {
     await Simulator.reset();
   });
 
-  test('iterative min-sum decoder compiles in Icarus', () async {
+  test('typed iterative min-sum decoder compiles in Icarus', () async {
     final code = QcLdpcCode(
       baseMatrix: const [
         [0, 0, 0, -1],
@@ -39,30 +39,45 @@ void main() {
       liftingSize: 3,
       parityBlockColumns: const [2, 3],
     );
-    final decoder = LdpcMinSumDecoder(
-      clk: Logic(),
-      reset: Logic(),
-      code: code,
-      llrWidth: 5,
+    final functor = floodingMinSumLdpcDecoderFunctor(
       maxIterations: 8,
-      upstream: ReadyValidCodecInterface(
-        Logic(width: code.length * 5, name: 'receivedLlrs'),
-      ),
-      downstream: ReadyValidCodecInterface(
-        Logic(width: code.messageBits, name: 'decodedMessage'),
-      ),
       normalizationNumerator: 3,
       normalizationShift: 2,
       offset: 1,
     );
+    final decoder = functor.buildTyped(
+      clk: Logic(),
+      reset: Logic(),
+      code: code,
+      llrWidth: 5,
+      upstream: ReadyValidCodecInterface(
+        TypedLogicArray(
+          [code.length],
+          ({name}) => Logic(name: name, width: 5),
+          valueCodec: LogicValueCodec.logicValue,
+          name: 'receivedLlrs',
+        ),
+      ),
+      downstream: ReadyValidCodecInterface(
+        LogicStructure([
+          Logic(name: 'low', width: 3),
+          Logic(name: 'high', width: 3),
+        ], name: 'decodedMessage'),
+      ),
+      name: 'decoder',
+    ) as Module;
     await decoder.build();
-    final directory =
-        Directory.systemTemp.createTempSync('rohd_hcl_ldpc_decoder_');
+    final directory = Directory.systemTemp.createTempSync(
+      'rohd_hcl_ldpc_decoder_',
+    );
     final sourcePath = '${directory.path}/ldpc_decoder.sv';
     try {
       File(sourcePath).writeAsStringSync(decoder.dumpSystemVerilog());
-      final result =
-          Process.runSync('iverilog', ['-g2012', '-tnull', sourcePath]);
+      final result = Process.runSync('iverilog', [
+        '-g2012',
+        '-tnull',
+        sourcePath,
+      ]);
       expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');
     } finally {
       directory.deleteSync(recursive: true);

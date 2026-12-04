@@ -13,12 +13,14 @@ import 'package:rohd_hcl/src/error_control/ldpc/ldpc_code.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/ldpc_decoder.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/ldpc_min_sum_check_node.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/adapters/ready_valid_codec.dart';
+import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// A multi-cycle flooding-schedule LDPC min-sum decoder.
 ///
-/// The input beat packs one signed two's-complement LLR per codeword variable,
-/// least-significant variable first. Positive LLRs favor zero and negative
-/// LLRs favor one. One complete flooding iteration executes per clock cycle.
+/// The input beat carries one signed two's-complement LLR per codeword
+/// variable in a one-dimensional array or packed with variable zero first.
+/// Positive LLRs favor zero and negative LLRs favor one. One complete flooding
+/// iteration executes per clock cycle.
 ///
 /// Check magnitudes may be normalized by
 /// `normalizationNumerator / 2^normalizationShift`, then reduced by [offset].
@@ -31,7 +33,8 @@ import 'package:rohd_hcl/src/flow_control/ready_valid/adapters/ready_valid_codec
 /// Convergence proves only that a codeword was found; LDPC decoding does not
 /// provide a bounded-distance correction guarantee.
 /// {@category Error Control}
-class LdpcMinSumDecoder extends Module implements LdpcDecoder {
+class LdpcMinSumDecoder<Input extends Logic, Output extends Logic>
+    extends Module implements LdpcDecoder<Input, Output> {
   /// Code descriptor used by this decoder.
   @override
   final LdpcCode code;
@@ -65,13 +68,13 @@ class LdpcMinSumDecoder extends Module implements LdpcDecoder {
     supportsInPlaceRefinement: false,
   );
 
-  /// Packed soft-input codeword channel.
+  /// Framed soft-input codeword channel.
   @override
-  late final ReadyValidCodecInterface<Logic> upstream;
+  late final ReadyValidCodecInterface<Input> upstream;
 
   /// Decoded systematic-message channel.
   @override
-  late final ReadyValidCodecInterface<Logic> downstream;
+  late final ReadyValidCodecInterface<Output> downstream;
 
   /// Decode status associated with the retained output.
   @override
@@ -96,17 +99,20 @@ class LdpcMinSumDecoder extends Module implements LdpcDecoder {
     required this.code,
     required this.llrWidth,
     required this.maxIterations,
-    required ReadyValidCodecInterface<Logic> upstream,
-    required ReadyValidCodecInterface<Logic> downstream,
+    required ReadyValidCodecInterface<Input> upstream,
+    required ReadyValidCodecInterface<Output> downstream,
     this.normalizationNumerator = 1,
     this.normalizationShift = 0,
     this.offset = 0,
     super.name = 'ldpc_min_sum_decoder',
   }) : super(
-          definitionName: 'LdpcMinSumDecoder_N${code.length}_'
-              'K${code.messageBits}_Q${llrWidth}_I${maxIterations}_'
-              'A${normalizationNumerator}S${normalizationShift}_O${offset}_'
-              '${code.configurationSignature}',
+          definitionName: schemaQualifiedDefinitionName(
+            'LdpcMinSumDecoder_N${code.length}_'
+            'K${code.messageBits}_Q${llrWidth}_I${maxIterations}_'
+            'A${normalizationNumerator}S${normalizationShift}_O${offset}_'
+            '${code.configurationSignature}_',
+            [upstream.data, downstream.data],
+          ),
         ) {
     validateLdpcMinSumConfiguration(
       llrWidth: llrWidth,
@@ -115,16 +121,8 @@ class LdpcMinSumDecoder extends Module implements LdpcDecoder {
       normalizationShift: normalizationShift,
       offset: offset,
     );
-    final inputWidth = code.length * llrWidth;
-    if (upstream.data.data.width != inputWidth) {
-      throw PortWidthMismatchException(upstream.data.data, inputWidth);
-    }
-    if (downstream.data.data.width != code.messageBits) {
-      throw PortWidthMismatchException(
-        downstream.data.data,
-        code.messageBits,
-      );
-    }
+    validateLdpcDecoderPayloads(upstream.data.data, downstream.data.data,
+        code: code, llrWidth: llrWidth);
 
     final localClk = addInput('clk', clk);
     final localReset = addInput('reset', reset);
@@ -173,12 +171,10 @@ class LdpcMinSumDecoder extends Module implements LdpcDecoder {
     final outputIterations =
         Logic(name: '${name}_output_iterations', width: iterationWidth);
 
+    final packedInput = this.upstream.data.data.packed;
     final inputLlrs = [
       for (var variable = 0; variable < code.length; variable++)
-        this.upstream.data.data.slice(
-              (variable + 1) * llrWidth - 1,
-              variable * llrWidth,
-            ),
+        packedInput.getRange(variable * llrWidth, (variable + 1) * llrWidth),
     ];
     final inputHardCodeword = _packHardDecisions(inputLlrs);
     final inputSyndrome = BinaryLinearTransform(
@@ -254,7 +250,7 @@ class LdpcMinSumDecoder extends Module implements LdpcDecoder {
 
     this.upstream.ready <= ~processing & (~outputValid | this.downstream.ready);
     this.downstream.valid <= outputValid;
-    this.downstream.data.data <= outputMessage;
+    connectPackedPayload(this.downstream.data.data, outputMessage);
     this.downstream.data.start <= outputStart;
     this.downstream.data.last <= outputLast;
     decodedCodeword <= outputCodeword;
@@ -342,7 +338,7 @@ LdpcDecoderFunctor floodingMinSumLdpcDecoderFunctor({
   int normalizationShift = 0,
   int offset = 0,
 }) =>
-    LdpcDecoderFunctor(
+    LdpcDecoderFunctor.typed(
       identity: 'floodingMinSum_I${maxIterations}_'
           'A${normalizationNumerator}S${normalizationShift}_O$offset',
       contract: LdpcDecoderContract(
@@ -356,7 +352,7 @@ LdpcDecoderFunctor floodingMinSumLdpcDecoderFunctor({
         supportsOffset: true,
         supportsInPlaceRefinement: false,
       ),
-      build: ({
+      build: <Input extends Logic, Output extends Logic>({
         required clk,
         required reset,
         required code,
@@ -365,7 +361,7 @@ LdpcDecoderFunctor floodingMinSumLdpcDecoderFunctor({
         required downstream,
         required name,
       }) =>
-          LdpcMinSumDecoder(
+          LdpcMinSumDecoder<Input, Output>(
         clk: clk,
         reset: reset,
         code: code,

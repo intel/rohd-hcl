@@ -8,7 +8,7 @@
 // Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 export 'ldpc_code.dart';
-export 'ldpc_decoder.dart';
+export 'ldpc_decoder.dart' hide validateLdpcDecoderPayloads;
 export 'ldpc_encoder.dart';
 export 'ldpc_min_sum_check_node.dart';
 export 'ldpc_min_sum_decoder.dart';

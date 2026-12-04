@@ -12,6 +12,7 @@ import 'dart:math';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/ldpc_code.dart';
+import 'package:rohd_hcl/src/error_control/ldpc/ldpc_decoder.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/ldpc_min_sum_decoder.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/storage_ldpc_retry_controller.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/transport/ready_valid_interface.dart';
@@ -32,6 +33,10 @@ void main() {
   test('decodes a typed level-zero soft read and retains the result', () async {
     final fixture = _RetryFixture(typedSamples: true);
     await fixture.buildAndReset();
+    final decoder =
+        fixture.controller.subModules.whereType<LdpcMinSumDecoder>().single;
+    expect(
+        decoder.upstream.data.data, isA<TypedLogicArray<Logic, LogicValue>>());
     final message = BigInt.from(0x15);
     final codeword = fixture.code.encode(message);
 
@@ -72,6 +77,30 @@ void main() {
   test('rejects a same-width typed vector with the wrong sample geometry', () {
     expect(() => _RetryFixture(typedSamples: true, singleSample: true),
         throwsArgumentError);
+  });
+
+  test('rejects a rank-two media LLR array', () {
+    expect(
+      () => StorageLdpcSoftReadResponse.typed(
+        TypedLogicArray(
+          [2, 6],
+          ({name}) => Logic(name: name, width: 5),
+          valueCodec: LogicValueCodec.logicValue,
+        ),
+        requestIdWidth: 3,
+        retryLevelWidth: 1,
+      ),
+      throwsArgumentError,
+    );
+  });
+
+  test('bridges typed media samples to a packed-only custom decoder', () async {
+    final fixture = _RetryFixture(typedSamples: true, packedDecoder: true);
+    await fixture.controller.build();
+    final decoder =
+        fixture.controller.subModules.whereType<LdpcMinSumDecoder>().single;
+    expect(decoder.upstream.data.data,
+        isNot(isA<TypedLogicArray<Logic, LogicValue>>()));
   });
 
   test('requests a complete replacement vector after decoder failure',
@@ -198,6 +227,7 @@ class _RetryFixture {
     this.maxIterations = 4,
     bool typedSamples = false,
     bool singleSample = false,
+    bool packedDecoder = false,
   }) {
     code = QcLdpcCode(
       baseMatrix: const [
@@ -250,6 +280,9 @@ class _RetryFixture {
         iterationWidth: iterationWidth,
       ),
     );
+    final builtIn = floodingMinSumLdpcDecoderFunctor(
+      maxIterations: maxIterations,
+    );
     controller = StorageLdpcRetryController(
       clk: clk,
       reset: reset,
@@ -258,9 +291,13 @@ class _RetryFixture {
       maxRetries: maxRetries,
       requestIdWidth: requestIdWidth,
       blockAddressWidth: blockAddressWidth,
-      decoderFunctor: floodingMinSumLdpcDecoderFunctor(
-        maxIterations: maxIterations,
-      ),
+      decoderFunctor: packedDecoder
+          ? LdpcDecoderFunctor(
+              identity: builtIn.identity,
+              contract: builtIn.contract,
+              build: builtIn.call,
+            )
+          : builtIn,
       requests: requests,
       mediaRequests: mediaRequests,
       softResponses: softResponses,

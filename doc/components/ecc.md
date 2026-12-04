@@ -108,12 +108,23 @@ CRC detects corruption and does not provide corrected data.
 `LdpcMinSumDecoder` is a flooding reference implementation. The QC layered
 decoders use the code's structured schedule; the memory-backed version keeps
 beliefs and messages in configurable synchronous storage. A decoder consumes
-one signed, two's-complement log-likelihood ratio (LLR) per code variable, with
-variable zero first in the packed vector.
+one signed, two's-complement log-likelihood ratio (LLR) per code variable.
+Use a one-dimensional `TypedLogicArray` with variable zero at index zero, or
+pack variable zero into the least-significant bits of a plain `Logic` input.
+An array with the right total width but the wrong dimensions is rejected.
+
+Use the built-in decoder functor's `buildTyped` with
+`ReadyValidCodecInterface(samples)` on the input and
+`ReadyValidCodecInterface(messageSchema)` on the output. The result preserves
+both types, and the message, frame markers, and status stay stable until an
+offered result is accepted. Calling the functor directly still supports
+packed ports; custom builders can use `LdpcDecoderFunctor.typed` to opt in
+to the typed API.
 
 `StorageLdpcSoftReadResponse.typed` carries a one-dimensional
 `TypedLogicArray<Logic, LogicValue>` with one element per variable.
-`StorageLdpcRetryController` verifies both dimensions, not only the total
-bit count. The width-based constructor remains available for packed media.
-Every retry consumes a full replacement vector, and the final result stays
-valid until accepted.
+`StorageLdpcRetryController` verifies the array geometry and retains the
+typed vector through a typed decoder functor. It uses a packed bridge with
+a packed-only custom builder. The width-based response constructor remains
+available for packed media. Every retry consumes a full replacement vector,
+and the final result stays valid until accepted.

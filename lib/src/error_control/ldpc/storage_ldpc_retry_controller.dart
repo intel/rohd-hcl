@@ -188,7 +188,8 @@ class StorageLdpcSoftReadResponse extends LogicStructure {
           ],
           name: name,
         ) {
-    if (samples is LogicArray && samples.dimensions.length != 1) {
+    if (samples is TypedLogicArray<Logic, LogicValue> &&
+        samples.dimensions.length != 1) {
       throw ArgumentError('The LLR payload must be a one-dimensional array.');
     }
   }
@@ -471,7 +472,9 @@ class StorageLdpcRetryController extends Module {
     final resultMediaFailure = Logic(name: '${name}_result_media_failure');
 
     final decoderInput = ReadyValidCodecInterface(
-      Logic(width: code.length * llrWidth, name: '${name}_decoder_llrs'),
+      decoderFunctor.supportsTypedPayloads
+          ? cloneTypedPayload(softLlrs, name: '${name}_decoder_llrs')
+          : Logic(width: code.length * llrWidth, name: '${name}_decoder_llrs'),
     );
     final decoderOutput = ReadyValidCodecInterface(
       Logic(width: code.messageBits, name: '${name}_decoder_message'),
@@ -507,7 +510,7 @@ class StorageLdpcRetryController extends Module {
     this.mediaRequests.data.retryLevel <= retryLevel;
     this.softResponses.ready <= waitForSoftReadState;
     decoderInput.valid <= submitDecodeState;
-    decoderInput.data.data <= softLlrs.packed;
+    connectPackedPayload(decoderInput.data.data, softLlrs.packed);
     decoderInput.data.start <= Const(1);
     decoderInput.data.last <= Const(1);
     decoderOutput.ready <= waitForDecodeState;
