@@ -98,15 +98,22 @@ Future&lt;void&gt; run(Phase phase) async {
   LogicValue? lastWriteData;
   LogicValue? lastStrb;
   LogicValue? lastProt;
+  LogicValue? lastNse;
   LogicValue? lastAuser;
   LogicValue? lastWuser;
 
+  final ready = intf.readyPort;
   intf.clk.posedge.listen((event) {
     final currSels = intf.sel.map((e) =&gt; e.previousValue!).toList();
+    final selected = currSels.contains(LogicValue.one);
+    final access = selected &amp;&amp; intf.enable.previousValue == LogicValue.one;
+    final sampledReady = ready == null ? LogicValue.one : ready.previousValue;
+    final transferred = access &amp;&amp; sampledReady == LogicValue.one;
+    final strobe = intf.strbPort?.previousValue;
+    final prot = intf.protPort?.previousValue;
+    final nse = intf.nsePort?.previousValue;
 
-    if (currSels.map((e) =&gt; e.isValid).reduce((a, b) =&gt; a | b)) {
-      &#47;&#47; if any select is high
-
+    if (selected) {
       &#47;&#47; valid checks
       if (!intf.write.previousValue!.isValid) {
         logger.severe(&#39;Write must be valid during select.&#39;);
@@ -117,7 +124,7 @@ Future&lt;void&gt; run(Phase phase) async {
       if (!intf.wData.previousValue!.isValid) {
         logger.severe(&#39;WData must be valid during select.&#39;);
       }
-      if (!intf.strb.previousValue!.isValid) {
+      if (strobe?.isValid == false) {
         logger.severe(&#39;Strobe must be valid during select.&#39;);
       }
       if (!intf.enable.previousValue!.isValid) {
@@ -125,8 +132,10 @@ Future&lt;void&gt; run(Phase phase) async {
       }
 
       &#47;&#47; stability checks
-      if (intf.enable.previousValue!.isValid &amp;&amp;
-          intf.enable.previousValue!.toBool()) {
+      if (access) {
+        if (sampledReady?.isValid != true) {
+          logger.severe(&#39;Ready must be valid during access.&#39;);
+        }
         if (lastWrite != null &amp;&amp; lastWrite != intf.write.previousValue!) {
           logger.severe(&#39;Write must be stable until ready.&#39;);
         }
@@ -144,11 +153,14 @@ Future&lt;void&gt; run(Phase phase) async {
             lastWriteData != intf.wData.previousValue!) {
           logger.severe(&#39;Write data must be stable until ready.&#39;);
         }
-        if (lastStrb != null &amp;&amp; lastStrb != intf.strb.previousValue!) {
+        if (lastStrb != null &amp;&amp; lastStrb != strobe) {
           logger.severe(&#39;Strobe must be stable until ready.&#39;);
         }
-        if (lastProt != null &amp;&amp; lastProt != intf.prot.previousValue!) {
+        if (lastProt != null &amp;&amp; lastProt != prot) {
           logger.severe(&#39;Prot must be stable until ready.&#39;);
+        }
+        if (lastNse != null &amp;&amp; lastNse != nse) {
+          logger.severe(&#39;Nse must be stable until ready.&#39;);
         }
         if (lastAuser != null &amp;&amp; lastAuser != intf.aUser?.previousValue!) {
           logger.severe(&#39;AUser must be stable until ready.&#39;);
@@ -162,38 +174,36 @@ Future&lt;void&gt; run(Phase phase) async {
         lastAddr = intf.addr.previousValue;
         lastSel = currSels;
         lastWriteData = intf.wData.previousValue;
-        lastStrb = intf.strb.previousValue;
-        lastProt = intf.prot.previousValue;
+        lastStrb = strobe;
+        lastProt = prot;
+        lastNse = nse;
         lastAuser = intf.aUser?.previousValue;
         lastWuser = intf.wUser?.previousValue;
       }
     }
 
-    if (intf.ready.previousValue!.toBool()) {
+    if (transferred) {
       lastWrite = null;
       lastAddr = null;
       lastSel = null;
       lastWriteData = null;
       lastStrb = null;
       lastProt = null;
+      lastNse = null;
       lastAuser = null;
       lastWuser = null;
     }
 
-    if (intf.write.previousValue!.isValid &amp;&amp;
-        !intf.write.previousValue!.toBool() &amp;&amp;
-        intf.enable.previousValue!.isValid &amp;&amp;
-        intf.enable.previousValue!.toBool() &amp;&amp;
-        intf.strb.previousValue!.isValid &amp;&amp;
-        intf.strb.previousValue!.toInt() &gt; 0) {
+    if (selected &amp;&amp;
+        intf.write.previousValue == LogicValue.zero &amp;&amp;
+        strobe != null &amp;&amp;
+        strobe.isValid &amp;&amp;
+        strobe.toInt() &gt; 0) {
       &#47;&#47; strobe must not be &quot;active&quot; during read xfer (all low during read)
       logger.severe(&#39;Strobe must not be active during read transfer.&#39;);
     }
 
-    if (intf.enable.previousValue!.isValid &amp;&amp;
-        intf.enable.previousValue!.toBool() &amp;&amp;
-        intf.ready.previousValue!.isValid &amp;&amp;
-        intf.ready.previousValue!.toBool()) {
+    if (transferred) {
       if (accessLastCycle) {
         logger.severe(&#39;Cannot have back-to-back accesses.&#39;);
       }

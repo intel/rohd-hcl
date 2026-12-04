@@ -75,7 +75,8 @@
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@override
-ApbInterface clone() =&gt; ApbInterface(
+ApbInterface clone() =&gt; ApbInterface._(
+      version: version,
       addrWidth: addrWidth,
       dataWidth: dataWidth,
       userReqWidth: userReqWidth,
@@ -84,6 +85,10 @@ ApbInterface clone() =&gt; ApbInterface(
       includeSlvErr: includeSlvErr,
       includeWakeup: includeWakeup,
       numSelects: numSelects,
+      includeReady: readyPort != null,
+      includeProt: protPort != null,
+      includeStrb: strbPort != null,
+      rmeSupport: nsePort != null,
     );</code></pre>
 </section>
 

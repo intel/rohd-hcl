@@ -56,6 +56,7 @@
       
       <span class="name ">Axi5ResponseSignalsStruct</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-resp"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">resp</span>, </span></li>
 <li><span class="parameter" id="param-busy"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a>?</span> <span class="parameter-name">busy</span>, </span></li>
+<li><span class="parameter" id="param-busyLevel"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">busyLevel</span>, </span></li>
 </ol>})
     </section>
     
@@ -69,8 +70,18 @@
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">Axi5ResponseSignalsStruct({
   this.resp,
-  this.busy,
-});</code></pre>
+  bool? busy,
+  int? busyLevel,
+}) : busyLevel = busyLevel ?? (busy == null ? null : (busy ? 1 : 0)) {
+  if (busyLevel != null) {
+    if (busy != null) {
+      throw ArgumentError(&#39;Provide busy or busyLevel, not both.&#39;);
+    }
+    if (busyLevel &lt; 0 || busyLevel &gt; 3) {
+      throw ArgumentError.value(busyLevel, &#39;busyLevel&#39;, &#39;Must be 0 to 3.&#39;);
+    }
+  }
+}</code></pre>
 </section>
 
 

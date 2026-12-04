@@ -63,7 +63,7 @@
 <span class="name ">run</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="run-param-phase"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd_vf/0.7.0/rohd_vf/Phase-class.html">Phase</a></span> <span class="parameter-name">phase</span></span></li>
 </ol>)
 
-      <div class="features"><span class="feature">override</span></div>
+      <div class="features"><span class="feature">inherited</span></div>
 
     </section>
     
@@ -87,70 +87,34 @@ Future&lt;void&gt; run(Phase phase) async {
 Future&lt;void&gt; run(Phase phase) async {
   unawaited(super.run(phase));
 
-  &#47;&#47; wait for reset to complete
-  await sIntf.resetN.nextPosedge;
-
-  &#47;&#47; checks to run
-  &#47;&#47; WRITE REQUESTS
-  &#47;&#47;   number of flits sent matches AWLEN
-  &#47;&#47;   WLAST is asserted on the final flit only
-  &#47;&#47;   if BID is present, every write response should match
-  &#47;&#47;   a pending request AWID
-
-  final writeReqMap = &lt;int, List&lt;List&lt;int&gt;&gt;&gt;{};
-  final lastWriteReqId = &lt;int&gt;[];
-
-  sIntf.clk.posedge.listen((event) {
-    &#47;&#47; track write requests
-    if (reqIntf.valid.previousValue!.isValid &amp;&amp;
-        reqIntf.valid.previousValue!.toBool()) {
-      final id = reqIntf.id?.previousValue!.toInt() ?? 0;
-      final len = (reqIntf.len?.previousValue!.toInt() ?? 0) + 1;
-      if (!writeReqMap.containsKey(id)) {
-        writeReqMap[id] = [];
-      }
-      writeReqMap[id]!.add([len, 0]);
-      lastWriteReqId.add(id);
-      if (Axi4SizeField.getImpliedSize(
-              Axi4SizeField.fromValue(reqIntf.size!.value.toInt())) &gt;
-          dataIntf.dataWidth) {
-        logger.severe(
-            &#39;The AWSIZE value of ${reqIntf.size!.value.toInt()} must be &#39;
-            &#39;less than or equal to &#39;
-            &#39;${Axi4SizeField.fromSize(dataIntf.dataWidth).value} &#39;
-            &#39;corresponding to the interface &#39;
-            &#39;data width of ${dataIntf.dataWidth}.&#39;);
+  var awaitingRelease = false;
+  while (!Simulator.simulationHasEnded) {
+    await sIntf.clk.nextPosedge;
+    if (Simulator.simulationHasEnded) {
+      return;
+    }
+    final resetN = sIntf.resetN.previousValue;
+    if (resetN != LogicValue.one) {
+      resetTransactions();
+      awaitingRelease = true;
+      if (resetN != LogicValue.zero) {
+        report(&#39;ARESETn must be known (sampled $resetN).&#39;);
       }
     }
-
-    &#47;&#47; track write data flits
-    if (dataIntf.valid.previousValue!.isValid &amp;&amp;
-        dataIntf.valid.previousValue!.toBool()) {
-      final id = lastWriteReqId.isEmpty ? -1 : lastWriteReqId[0];
-      if (!writeReqMap.containsKey(id) || writeReqMap[id]!.isEmpty) {
-        logger.severe(&#39;There is no pending write request &#39;
-            &#39;to associate with valid write data.&#39;);
-      } else {
-        writeReqMap[id]![0][1] = writeReqMap[id]![0][1] + 1;
-        final len = writeReqMap[id]![0][0];
-        final currCount = writeReqMap[id]![0][1];
-        if (currCount &gt; len) {
-          logger.severe(
-              &#39;Sent more write data flits than indicated by the request &#39;
-              &#39;with ID $id AWLEN. Expected $len but sent $currCount&#39;);
-        } else if (currCount == len &amp;&amp;
-            !dataIntf.last!.previousValue!.toBool()) {
-          logger
-              .severe(&#39;Sent the final flit in the write data per the request &#39;
-                  &#39;with ID $id AWLEN but WLAST is not asserted.&#39;);
-        } else if (currCount == len &amp;&amp;
-            dataIntf.last!.previousValue!.toBool()) {
-          writeReqMap[id]!.removeAt(0);
-          lastWriteReqId.removeAt(0);
+    if ((resetN?.isValid ?? false) &amp;&amp; awaitingRelease) {
+      for (final channel in _channels) {
+        if (channel.valid.previousValue != LogicValue.zero) {
+          report(&#39;${channel.prefix}VALID must be low through reset release.&#39;);
         }
       }
+    } else if (resetN == LogicValue.one) {
+      sampleTransactions();
     }
-  });
+    if (resetN == LogicValue.one) {
+      awaitingRelease = false;
+    }
+    _cycle++;
+  }
 }</code></pre>
 </section>
 

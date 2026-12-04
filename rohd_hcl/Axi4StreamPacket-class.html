@@ -93,7 +93,7 @@
     <h2>Constructors</h2>
     <dl class="constructor-summary-list">
         <dt id="Axi4StreamPacket.new" class="callable">
-          <span class="name"><a href="../rohd_hcl/Axi4StreamPacket/Axi4StreamPacket.html">Axi4StreamPacket</a></span><span class="signature">({<span class="parameter" id="param-data"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span> <span class="parameter-name">data</span>, </span><span class="parameter" id="param-strb"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a>?</span> <span class="parameter-name">strb</span>, </span><span class="parameter" id="param-keep"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a>?</span> <span class="parameter-name">keep</span>, </span><span class="parameter" id="param-user"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a>?</span> <span class="parameter-name">user</span>, </span><span class="parameter" id="param-id"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a>?</span> <span class="parameter-name">id</span>, </span><span class="parameter" id="param-dest"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a>?</span> <span class="parameter-name">dest</span></span>})</span>
+          <span class="name"><a href="../rohd_hcl/Axi4StreamPacket/Axi4StreamPacket.html">Axi4StreamPacket</a></span><span class="signature">({<span class="parameter" id="param-data"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span> <span class="parameter-name">data</span>, </span><span class="parameter" id="param-strb"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a>?</span> <span class="parameter-name">strb</span>, </span><span class="parameter" id="param-keep"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a>?</span> <span class="parameter-name">keep</span>, </span><span class="parameter" id="param-user"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a>?</span> <span class="parameter-name">user</span>, </span><span class="parameter" id="param-userByBeat"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span>&gt;</span>?</span> <span class="parameter-name">userByBeat</span>, </span><span class="parameter" id="param-id"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a>?</span> <span class="parameter-name">id</span>, </span><span class="parameter" id="param-dest"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a>?</span> <span class="parameter-name">dest</span></span>})</span>
         </dt>
         <dd>
           Creates a new packet.
@@ -106,15 +106,15 @@
       id="instance-properties">
     <h2>Properties</h2>
     <dl class="properties">
-        <dt id="completed" class="property">
+        <dt id="completed" class="property inherited">
   <span class="name"><a href="../rohd_hcl/Axi4StreamPacket/completed.html">completed</a></span>
   <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
   
 
 </dt>
-<dd>
-  A <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a> that completes once the the read has been completed.
-  <div class="features"><span class="feature">no setter</span></div>
+<dd class="inherited">
+  Completes after the last scheduled beat or fails on interruption.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
 
 </dd>
 
@@ -221,7 +221,19 @@
 
 </dt>
 <dd>
-  User (optional).
+  Default user field for driven beats; last beat's user when monitored.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="userByBeat" class="property">
+  <span class="name"><a href="../rohd_hcl/Axi4StreamPacket/userByBeat.html">userByBeat</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span>&gt;</span>?</span>
+  
+
+</dt>
+<dd>
+  User fields in beat order, when supplied or captured on this packet.
   <div class="features"><span class="feature">final</span></div>
 
 </dd>
@@ -235,16 +247,29 @@
       id="instance-methods">
     <h2>Methods</h2>
     <dl class="callables">
-        <dt id="complete" class="callable">
+        <dt id="complete" class="callable inherited">
   <span class="name"><a href="../rohd_hcl/Axi4StreamPacket/complete.html">complete</a></span><span class="signature">(<wbr>)
     <span class="returntype parameter">&#8594; void</span>
   </span>
   
 
 </dt>
-<dd>
-  Called by a completer when a transfer is completed.
+<dd class="inherited">
+  Records a completed packet.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="fail" class="callable inherited">
+  <span class="name"><a href="../rohd_hcl/Axi4StreamPacket/fail.html">fail</a></span><span class="signature">(<wbr><span class="parameter" id="fail-param-error"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">error</span></span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
   
+
+</dt>
+<dd class="inherited">
+  Reports a packet that could not be sent.
+  <div class="features"><span class="feature">inherited</span></div>
 
 </dd>
 

@@ -105,7 +105,7 @@ String? trackerString(TrackerField field) {
     case Axi5BChannelTracker.busyField:
       return response.busy?.toString() ?? &#39;&#39;;
     default:
-      return &#39;&#39;;
+      return super.trackerString(field);
   }
 }</code></pre>
 </section>

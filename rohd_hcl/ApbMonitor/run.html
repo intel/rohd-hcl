@@ -89,17 +89,19 @@ Future&lt;void&gt; run(Phase phase) async {
 
   await intf.resetN.nextPosedge;
 
+  final ready = intf.readyPort;
+  final strobes = intf.strbPort;
   intf.clk.posedge.listen((event) {
     for (var i = 0; i &lt; intf.numSelects; i++) {
       if (intf.sel[i].previousValue!.toBool() &amp;&amp;
           intf.enable.previousValue!.toBool() &amp;&amp;
-          intf.ready.previousValue!.toBool()) {
+          (ready == null || ready.previousValue!.toBool())) {
         if (intf.write.previousValue!.toBool()) {
           add(
             ApbWritePacket(
               addr: intf.addr.previousValue!,
               data: intf.wData.previousValue!,
-              strobe: intf.strb.previousValue,
+              strobe: strobes?.previousValue,
               selectIndex: i,
             )..complete(
                 slvErr: intf.slvErr?.previousValue,

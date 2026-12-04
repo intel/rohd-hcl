@@ -62,7 +62,7 @@
 <li><span class="parameter" id="param-timeoutCycles"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">timeoutCycles</span>, </span></li>
 <li><span class="parameter" id="param-dropDelayCycles"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">dropDelayCycles</span>, </span></li>
 <li><span class="parameter" id="param-readyFrequency"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/num-class.html">num</a></span> <span class="parameter-name">readyFrequency</span> = <span class="default-value">1.0</span>, </span></li>
-<li><span class="parameter" id="param-useCredit"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">useCredit</span> = <span class="default-value">false</span>, </span></li>
+<li><span class="parameter" id="param-useCredit"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a>?</span> <span class="parameter-name">useCredit</span>, </span></li>
 </ol>})
     </section>
     
@@ -83,8 +83,9 @@
   this.timeoutCycles,
   this.dropDelayCycles,
   this.readyFrequency = 1.0,
-  this.useCredit = false,
+  bool? useCredit,
 }) : super(name, parent) {
+  this.useCredit = ar.resolveCreditMode(requested: useCredit);
   reqAgent = Axi5MainArChannelAgent(
       sys: sys,
       ar: ar,

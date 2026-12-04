@@ -87,48 +87,29 @@ Future&lt;void&gt; run(Phase phase) async {
 Future&lt;void&gt; run(Phase phase) async {
   unawaited(super.run(phase));
 
-  &#47;&#47; on reset, clear all buffers
   sys.resetN.negedge.listen((event) {
-    _dataBuffer.clear();
-    _strbBuffer.clear();
-    _poisonBuffer.clear();
+    _dataBuffers.clear();
   });
 
-  await sys.resetN.nextPosedge;
-
-  &#47;&#47; TODO(kimmeljo): handle credited!!
-
   sys.clk.posedge.listen((event) {
-    if (w.valid.previousValue!.isValid &amp;&amp;
-        w.ready!.previousValue!.isValid &amp;&amp;
-        w.valid.previousValue!.toBool() &amp;&amp;
-        w.ready!.previousValue!.toBool()) {
-      _dataBuffer.add(w.data.value);
-      if (w.strb != null) {
-        _strbBuffer.add(w.strb!.value);
-      }
-      if (w.poison != null) {
-        _poisonBuffer.add(w.poison!.value);
-      }
-
-      &#47;&#47; capture if the last beat in the transfer
-      final lastChk1 = w.last == null;
-      final lastChk2 = !lastChk1 &amp;&amp;
-          (w.last!.previousValue!.isValid &amp;&amp; w.last!.previousValue!.toBool());
-      if (lastChk1 || lastChk2) {
-        final dataPkts = &lt;Axi5DataSignalsStruct&gt;[];
-        for (var i = 0; i &lt; _dataBuffer.length; i++) {
-          dataPkts.add(Axi5DataSignalsStruct(
-            data: _dataBuffer[i].toBigInt(),
-            last: i == _dataBuffer.length - 1,
-            strb: i &lt; _strbBuffer.length ? _strbBuffer[i].toInt() : null,
-            poison:
-                i &lt; _poisonBuffer.length ? _poisonBuffer[i].toInt() : null,
-          ));
-        }
-
+    if (w.sampledTransfer(sys)) {
+      final credit = w.sampledCredit;
+      final plane = credit?.resourcePlane ?? 0;
+      final last = w.last?.previousValue!.toBool() ?? true;
+      final data = _dataBuffers.putIfAbsent(plane, () =&gt; [])
+        ..add(Axi5DataSignalsStruct(
+          data: w.data.previousValue!.toBigInt(),
+          last: last,
+          strb: w.strb?.previousValue!.toInt(),
+          poison: w.poison?.previousValue!.toInt(),
+          credit: credit,
+        ));
+      if (last) {
         add(Axi5WChannelPacket(
-          data: dataPkts,
+          data: data,
+          credit: credit == null
+              ? null
+              : Axi5CreditSelection(resourcePlane: plane),
           tag: w.tag != null
               ? Axi5MemRespDataTagSignalsStruct(
                   tag: w.tag?.previousValue!.toInt(),
@@ -145,9 +126,7 @@ Future&lt;void&gt; run(Phase phase) async {
               ? Axi5UserSignalsStruct(user: w.user?.previousValue!.toInt())
               : null,
         ));
-        _dataBuffer.clear();
-        _strbBuffer.clear();
-        _poisonBuffer.clear();
+        _dataBuffers.remove(plane);
       }
     }
   });

@@ -60,7 +60,8 @@
     </section>
     
 <section class="desc markdown">
-  <p>Constructor.</p>
+  <p>Constructs a completer that can wait for a downstream response.</p>
+<p>Requires <a href="../../rohd_hcl/ApbInterface/readyPort.html">ApbInterface.readyPort</a>.</p>
 </section>
 
 
@@ -68,6 +69,9 @@
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">ApbCompleter({required ApbInterface apb, super.name = &#39;apb_completer&#39;}) {
+  if (apb.readyPort == null) {
+    throw ArgumentError(&#39;ApbCompleter requires a PREADY pin.&#39;);
+  }
   this.apb = addInterfacePorts(apb,
       inputTags: {
         ApbDirection.fromRequester,

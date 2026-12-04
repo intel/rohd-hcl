@@ -63,7 +63,7 @@
 <span class="name ">run</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="run-param-phase"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd_vf/0.7.0/rohd_vf/Phase-class.html">Phase</a></span> <span class="parameter-name">phase</span></span></li>
 </ol>)
 
-      <div class="features"><span class="feature">override</span></div>
+      <div class="features"><span class="feature">inherited</span></div>
 
     </section>
     
@@ -86,26 +86,92 @@ Future&lt;void&gt; run(Phase phase) async {
   <pre class="language-dart"><code class="language-dart">@override
 Future&lt;void&gt; run(Phase phase) async {
   unawaited(super.run(phase));
+  _idle();
+  Simulator.injectAction(initializePayload);
 
-  Simulator.injectAction(() {
-    rIntf.valid.put(0);
-    rIntf.id?.put(0);
-    rIntf.data.put(0);
-    rIntf.user?.put(0);
-    rIntf.strb.put(0);
-    rIntf.keep.put(0);
-    rIntf.dest?.put(0);
-  });
-
-  &#47;&#47; wait for reset to complete before driving anything
-  await sIntf.resetN.nextPosedge;
-
-  while (!Simulator.simulationHasEnded) {
-    if (pendingSeqItems.isNotEmpty) {
-      await _drivePacket(pendingSeqItems.removeFirst());
-    } else {
-      await sIntf.clk.nextPosedge;
+  var resetObserved = false;
+  final resetSubscription = _resetN.glitch.listen((change) {
+    if (change.newValue != LogicValue.one) {
+      resetObserved = true;
+      _valid.put(0);
+      _wakeup?.put(0);
+      _progress?.consider();
     }
+  });
+  Simulator.registerEndOfSimulationAction(resetSubscription.cancel);
+
+  var releaseEdges = 0;
+  ({PacketType packet, AxiStreamOffer offer})? active;
+  var beat = 0;
+  while (!Simulator.simulationHasEnded) {
+    await clk.nextPosedge;
+    if (Simulator.simulationHasEnded) {
+      return;
+    }
+
+    final resetReleased = _resetN.previousValue == LogicValue.one;
+    final transmitting = active;
+    var advanced = false;
+    if (transmitting != null &amp;&amp;
+        resetReleased &amp;&amp;
+        _valid.previousValue == LogicValue.one) {
+      final ready = _ready.previousValue;
+      if (ready == null || !ready.isValid) {
+        throw StateError(&#39;TREADY must be known on an offered beat.&#39;);
+      }
+      advanced = ready == LogicValue.one;
+      sampledOffer(accepted: advanced);
+      if (advanced &amp;&amp; ++beat == transmitting.offer.length) {
+        pendingSeqItems.removeFirst();
+        transmitting.packet.complete();
+        active = null;
+      }
+      if (advanced) {
+        _progress?.consider();
+      }
+    }
+
+    if (resetObserved || !resetReleased || _resetN.value != LogicValue.one) {
+      releaseEdges = 0;
+      resetObserved = false;
+      if (active case final interrupted?) {
+        _reject(
+          interrupted.packet,
+          StateError(&#39;Reset interrupted AXI-Stream after $beat beats.&#39;),
+        );
+        active = null;
+      }
+      _idle();
+      continue;
+    }
+    if (releaseEdges &lt; axiStreamReleaseEdges &amp;&amp;
+        ++releaseEdges &lt; axiStreamReleaseEdges) {
+      continue;
+    }
+    if (active case final ongoing?) {
+      if (advanced) {
+        _drive(ongoing.offer, beat);
+      }
+      continue;
+    }
+    if (pendingSeqItems.isEmpty) {
+      _idle();
+      continue;
+    }
+
+    final packet = pendingSeqItems.first;
+    final AxiStreamOffer offer;
+    try {
+      offer = prepareOffer(packet);
+    } on RohdHclException catch (error) {
+      _reject(packet, error);
+      _idle();
+      continue;
+    }
+    active = (packet: packet, offer: offer);
+    beat = 0;
+    _drive(offer, beat);
+    _progress?.consider();
   }
 }</code></pre>
 </section>

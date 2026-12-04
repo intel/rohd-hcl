@@ -87,46 +87,34 @@ Future&lt;void&gt; run(Phase phase) async {
 Future&lt;void&gt; run(Phase phase) async {
   unawaited(super.run(phase));
 
-  await sys.resetN.nextPosedge;
-
-  &#47;&#47; on reset, clear all buffers
   sys.resetN.negedge.listen((event) {
-    _dataBuffer.clear();
-    _poisonBuffer.clear();
+    _dataBuffers.clear();
   });
 
-  &#47;&#47; TODO(kimmeljo): handle credited!!
-
   sys.clk.posedge.listen((event) {
-    if (r.valid.previousValue!.isValid &amp;&amp;
-        r.ready!.previousValue!.isValid &amp;&amp;
-        r.valid.previousValue!.toBool() &amp;&amp;
-        r.ready!.previousValue!.toBool()) {
-      _dataBuffer.add(r.data.value);
-      if (r.poison != null) {
-        _poisonBuffer.add(r.poison!.value);
-      }
-
-      &#47;&#47; capture if the last beat in the transfer
-      final lastChk1 = r.last == null;
-      final lastChk2 = !lastChk1 &amp;&amp;
-          (r.last!.previousValue!.isValid &amp;&amp; r.last!.previousValue!.toBool());
-      if (lastChk1 || lastChk2) {
-        final dataPkts = &lt;Axi5DataSignalsStruct&gt;[];
-        for (var i = 0; i &lt; _dataBuffer.length; i++) {
-          dataPkts.add(Axi5DataSignalsStruct(
-            data: _dataBuffer[i].toBigInt(),
-            last: i == _dataBuffer.length - 1,
-            poison:
-                i &lt; _poisonBuffer.length ? _poisonBuffer[i].toInt() : null,
-          ));
-        }
+    if (r.sampledTransfer(sys)) {
+      final id = r.id?.previousValue!.toInt();
+      final last = r.last?.previousValue!.toBool() ?? true;
+      final response = r.resp != null || r.busy != null
+          ? Axi5ResponseSignalsStruct(
+              resp: r.resp?.previousValue!.toInt(),
+              busyLevel: r.busy?.previousValue!.toInt())
+          : null;
+      final data = _dataBuffers.putIfAbsent(id ?? 0, () =&gt; [])
+        ..add(Axi5DataSignalsStruct(
+          data: r.data.previousValue!.toBigInt(),
+          last: last,
+          poison: r.poison?.previousValue!.toInt(),
+          credit: r.sampledCredit,
+          response: response,
+        ));
+      if (last) {
         add(Axi5RChannelPacket(
-          data: dataPkts,
-          id: r.id != null
+          data: data,
+          credit: r.sampledCredit,
+          id: id != null
               ? Axi5IdSignalsStruct(
-                  id: r.id?.previousValue!.toInt(),
-                  idUnq: r.idUnq?.previousValue!.toBool())
+                  id: id, idUnq: r.idUnq?.previousValue!.toBool())
               : null,
           tag: r.tag != null
               ? Axi5MemRespDataTagSignalsStruct(
@@ -140,11 +128,7 @@ Future&lt;void&gt; run(Phase phase) async {
           debug: Axi5DebugSignalsStruct(
               trace: r.trace?.previousValue!.toBool(),
               loop: r.loop?.previousValue!.toInt()),
-          response: r.resp != null || r.busy != null
-              ? Axi5ResponseSignalsStruct(
-                  resp: r.resp?.previousValue!.toInt(),
-                  busy: r.busy?.previousValue!.toBool())
-              : null,
+          response: response,
           chunk: r.chunkEn != null
               ? Axi5ChunkSignalsStruct(
                   chunkEn: r.chunkEn?.previousValue!.toBool(),
@@ -157,8 +141,7 @@ Future&lt;void&gt; run(Phase phase) async {
               ? Axi5UserSignalsStruct(user: r.user?.previousValue!.toInt())
               : null,
         ));
-        _dataBuffer.clear();
-        _poisonBuffer.clear();
+        _dataBuffers.remove(id ?? 0);
       }
     }
   });

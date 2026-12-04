@@ -291,14 +291,14 @@ some further activity occurs, an error is flagged.
 </dd>
 
         <dt id="timeoutCycles" class="property inherited">
-  <span class="name"><a href="https://pub.dev/documentation/rohd_vf/0.7.0/rohd_vf/PendingClockedDriver/timeoutCycles.html">timeoutCycles</a></span>
+  <span class="name"><a href="../rohd_hcl/Axi4StreamDriver/timeoutCycles.html">timeoutCycles</a></span>
   <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span>
   
 
 </dt>
 <dd class="inherited">
-  Number of cycles before triggering a timeout error.
-  <div class="features"><span class="feature">final</span><span class="feature">inherited</span></div>
+  Maximum cycles without progress while sending a packet.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
 
 </dd>
 
@@ -379,6 +379,19 @@ as the last element of the <a href="https://api.flutter.dev/flutter/dart-core/Li
 
 </dd>
 
+        <dt id="initializePayload" class="callable">
+  <span class="name"><a href="../rohd_hcl/Axi4StreamDriver/initializePayload.html">initializePayload</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Drives initial payload values within a simulator action.
+  
+
+</dd>
+
         <dt id="noSuchMethod" class="callable inherited">
   <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/noSuchMethod.html">noSuchMethod</a></span><span class="signature">(<wbr><span class="parameter" id="noSuchMethod-param-invocation"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Invocation-class.html">Invocation</a></span> <span class="parameter-name">invocation</span></span>)
     <span class="returntype parameter">&#8594; dynamic</span>
@@ -392,16 +405,42 @@ as the last element of the <a href="https://api.flutter.dev/flutter/dart-core/Li
 
 </dd>
 
-        <dt id="run" class="callable">
+        <dt id="prepareOffer" class="callable">
+  <span class="name"><a href="../rohd_hcl/Axi4StreamDriver/prepareOffer.html">prepareOffer</a></span><span class="signature">(<wbr><span class="parameter" id="prepareOffer-param-packet"><span class="type-annotation"><a href="../rohd_hcl/Axi4StreamPacket-class.html">Axi4StreamPacket</a></span> <span class="parameter-name">packet</span></span>)
+    <span class="returntype parameter">&#8594; AxiStreamOffer</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Validates and prepares a packet before asserting TVALID.
+  
+
+</dd>
+
+        <dt id="run" class="callable inherited">
   <span class="name"><a href="../rohd_hcl/Axi4StreamDriver/run.html">run</a></span><span class="signature">(<wbr><span class="parameter" id="run-param-phase"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd_vf/0.7.0/rohd_vf/Phase-class.html">Phase</a></span> <span class="parameter-name">phase</span></span>)
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
   </span>
   
 
 </dt>
-<dd>
+<dd class="inherited">
   Executes this <a href="https://pub.dev/documentation/rohd_vf/0.7.0/rohd_vf/Component-class.html">Component</a>'s activities related to running the test.
-  <div class="features"><span class="feature">override</span></div>
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="sampledOffer" class="callable inherited">
+  <span class="name"><a href="../rohd_hcl/Axi4StreamDriver/sampledOffer.html">sampledOffer</a></span><span class="signature">(<wbr>{<span class="parameter" id="sampledOffer-param-accepted"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">accepted</span></span>})
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Records a rising edge with an offered beat, for utilization statistics.
+  <div class="features"><span class="feature">inherited</span></div>
 
 </dd>
 

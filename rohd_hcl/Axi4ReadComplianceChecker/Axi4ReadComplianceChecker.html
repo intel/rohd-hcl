@@ -58,6 +58,7 @@
 <li><span class="parameter" id="param-reqIntf"><span class="type-annotation"><a href="../../rohd_hcl/Axi4BaseArChannelInterface-class.html">Axi4BaseArChannelInterface</a></span> <span class="parameter-name">reqIntf</span>, </span></li>
 <li><span class="parameter" id="param-respIntf"><span class="type-annotation"><a href="../../rohd_hcl/Axi4BaseRChannelInterface-class.html">Axi4BaseRChannelInterface</a></span> <span class="parameter-name">respIntf</span>, {</span></li>
 <li><span class="parameter" id="param-parent"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd_vf/0.7.0/rohd_vf/Component-class.html">Component</a></span> <span class="parameter-name">parent</span>, </span></li>
+<li><span class="parameter" id="param-reportViolations"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">reportViolations</span> = <span class="default-value">true</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;axi4ReadComplianceChecker&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -71,12 +72,13 @@
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">Axi4ReadComplianceChecker(
-  this.sIntf,
+  Axi4SystemInterface sIntf,
   this.reqIntf,
   this.respIntf, {
   required Component parent,
+  super.reportViolations,
   String name = &#39;axi4ReadComplianceChecker&#39;,
-}) : super(name, parent);</code></pre>
+}) : super(name, parent, sIntf, [reqIntf, respIntf]);</code></pre>
 </section>
 
 

@@ -79,7 +79,14 @@
 }) : super(
         name,
         parent,
-      );</code></pre>
+      ) {
+  if (trans.useCrediting ||
+      !readyFrequency.isFinite ||
+      readyFrequency &lt; 0 ||
+      readyFrequency &gt; 1) {
+    throw ArgumentError(&#39;Invalid AXI ready receiver configuration.&#39;);
+  }
+}</code></pre>
 </section>
 
 

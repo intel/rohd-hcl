@@ -59,6 +59,7 @@
 <li><span class="parameter" id="param-dumpTable"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">dumpTable</span> = <span class="default-value">true</span>, </span></li>
 <li><span class="parameter" id="param-outputFolder"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">outputFolder</span>, </span></li>
 <li><span class="parameter" id="param-timeColumnWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">timeColumnWidth</span> = <span class="default-value">12</span>, </span></li>
+<li><span class="parameter" id="param-creditColumnWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">creditColumnWidth</span> = <span class="default-value">0</span>, </span></li>
 <li><span class="parameter" id="param-idColumnWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">idColumnWidth</span> = <span class="default-value">0</span>, </span></li>
 <li><span class="parameter" id="param-idUnqColumnWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">idUnqColumnWidth</span> = <span class="default-value">0</span>, </span></li>
 <li><span class="parameter" id="param-addrColumnWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">addrColumnWidth</span> = <span class="default-value">12</span>, </span></li>
@@ -116,6 +117,7 @@
   super.dumpTable,
   super.outputFolder,
   int timeColumnWidth = 12,
+  int creditColumnWidth = 0,
   int idColumnWidth = 0,
   int idUnqColumnWidth = 0,
   int addrColumnWidth = 12,
@@ -158,6 +160,8 @@
   int actColumnWidth = 0,
 }) : super(name, [
         TrackerField(timeField, columnWidth: timeColumnWidth),
+        if (creditColumnWidth &gt; 0)
+          TrackerField(creditField, columnWidth: creditColumnWidth),
         if (idColumnWidth &gt; 0)
           TrackerField(idField, columnWidth: idColumnWidth),
         if (idUnqColumnWidth &gt; 0)

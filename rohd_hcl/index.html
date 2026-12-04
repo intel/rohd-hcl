@@ -157,7 +157,7 @@
 
 </dt>
 <dd>
-  Checks stalled ACE4 channel stability, snoop responses and acknowledgements.
+  Checks ACE4 stalls, snoop lifetimes, and acknowledgements.
 </dd>
 
           <dt id="Ace4CrChannelInterface">
@@ -1184,7 +1184,7 @@ handshake edge.
 
 </dt>
 <dd>
-  A checker for some of the rules defined in the AXI4 interface specification.
+  Checks sampled AXI4 and AXI4-Lite AR/R timing and burst rules.
 </dd>
 
           <dt id="Axi4ReadyDriver">
@@ -1320,7 +1320,7 @@ handshake edge.
 
 </dt>
 <dd>
-  A monitor for <a href="../rohd_hcl/Axi4StreamMonitor-class.html">Axi4StreamMonitor</a>s.
+  Reassembles accepted AXI4-Stream beats by <code>(TID, TDEST)</code> through TLAST.
 </dd>
 
           <dt id="Axi4StreamPacket">
@@ -1434,7 +1434,7 @@ in which the underlying target is a persistent memory.
 
 </dt>
 <dd>
-  A checker for some of the rules defined in the AXI4 interface specification.
+  Checks sampled AXI4 and AXI4-Lite AW/W/B timing and burst rules.
 </dd>
 
           <dt id="Axi5AcChannelDriver">
@@ -1685,6 +1685,30 @@ in which the underlying target is a persistent memory.
   Axi5 broadcast signals.
 </dd>
 
+          <dt id="Axi5ChannelChecker">
+  <span class="name "><a href="../rohd_hcl/Axi5ChannelChecker-class.html">Axi5ChannelChecker</a></span> 
+
+</dt>
+<dd>
+  Passively checks one AXI5 memory-mapped channel at rising clock edges.
+</dd>
+
+          <dt id="Axi5ChannelDriver">
+  <span class="name "><a href="../rohd_hcl/Axi5ChannelDriver-class.html">Axi5ChannelDriver</a><span class="signature">&lt;<wbr><span class="type-parameter">PacketType extends <a href="../rohd_hcl/Axi5ChannelPacket-class.html">Axi5ChannelPacket</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Shared ready/credit scheduling for AXI5 AR, AW, W, R, and B drivers.
+</dd>
+
+          <dt id="Axi5ChannelPacket">
+  <span class="name "><a href="../rohd_hcl/Axi5ChannelPacket-class.html">Axi5ChannelPacket</a></span> 
+
+</dt>
+<dd>
+  A packet on an AXI5 request, data, or response channel.
+</dd>
+
           <dt id="Axi5ChunkSignalsStruct">
   <span class="name "><a href="../rohd_hcl/Axi5ChunkSignalsStruct-class.html">Axi5ChunkSignalsStruct</a></span> 
 
@@ -1755,6 +1779,22 @@ in which the underlying target is a persistent memory.
 </dt>
 <dd>
   Axi5 credit control signals.
+</dd>
+
+          <dt id="Axi5CreditDriver">
+  <span class="name "><a href="../rohd_hcl/Axi5CreditDriver-class.html">Axi5CreditDriver</a></span> 
+
+</dt>
+<dd>
+  Receiver-side AXI5 credit provisioning and beat-by-beat credit recycling.
+</dd>
+
+          <dt id="Axi5CreditSelection">
+  <span class="name "><a href="../rohd_hcl/Axi5CreditSelection-class.html">Axi5CreditSelection</a></span> 
+
+</dt>
+<dd>
+  Credit selection for an AXI5 transfer.
 </dd>
 
           <dt id="Axi5DataSignalsStruct">
@@ -2010,7 +2050,7 @@ in which the underlying target is a persistent memory.
 
 </dt>
 <dd>
-  A standard AXI5 MSI interface.
+  HCL's fixed 64-bit MSI profile over AXI5-Stream.
 </dd>
 
           <dt id="Axi5OpcodeSignalsStruct">
@@ -2114,7 +2154,7 @@ in which the underlying target is a persistent memory.
 
 </dt>
 <dd>
-  This corresponds to mixin Axi5RequestSignals from axi5_mixins.dart.
+  Request-side signal values shared by AXI5 channel mixins.
 </dd>
 
           <dt id="Axi5ResponseSignalsStruct">
@@ -2170,7 +2210,7 @@ in which the underlying target is a persistent memory.
 
 </dt>
 <dd>
-  A monitor for <a href="../rohd_hcl/Axi5StreamMonitor-class.html">Axi5StreamMonitor</a>s.
+  Emits one packet item per accepted AXI5-Stream beat.
 </dd>
 
           <dt id="Axi5StreamPacket">
@@ -2293,6 +2333,14 @@ in which the underlying target is a persistent memory.
   Axi5 clock and reset.
 </dd>
 
+          <dt id="Axi5TransactionChecker">
+  <span class="name "><a href="../rohd_hcl/Axi5TransactionChecker-class.html">Axi5TransactionChecker</a></span> 
+
+</dt>
+<dd>
+  Passively checks baseline AXI5 memory-mapped read and write transactions.
+</dd>
+
           <dt id="Axi5TransportInterface">
   <span class="name "><a href="../rohd_hcl/Axi5TransportInterface-class.html">Axi5TransportInterface</a></span> 
 
@@ -2381,6 +2429,14 @@ in which the underlying target is a persistent memory.
   A repesentation of an address region for the
 AXI Subordinate. Regions can have access modes
 and can be leveraged for wrapping bursts.
+</dd>
+
+          <dt id="AxiStreamChannelChecker">
+  <span class="name "><a href="../rohd_hcl/AxiStreamChannelChecker-class.html">AxiStreamChannelChecker</a></span> 
+
+</dt>
+<dd>
+  Passively checks an AXI-Stream link at rising clock edges.
 </dd>
 
           <dt id="BankAddressMapper">
@@ -5603,6 +5659,14 @@ before an addition or subtraction.
 </dt>
 <dd>
   Grouping of all channels.
+</dd>
+
+          <dt id="LtiComplianceChecker">
+  <span class="name "><a href="../rohd_hcl/LtiComplianceChecker-class.html">LtiComplianceChecker</a></span> 
+
+</dt>
+<dd>
+  Passively checks an LTI link using public Arm IHI 0089E.
 </dd>
 
           <dt id="LtiCreditDriver">
@@ -11621,6 +11685,14 @@ reports whether the true product did not fit in <a href="../rohd_hcl/UnsignedMul
   A grouping of signals on the <a href="../rohd_hcl/ApbInterface-class.html">ApbInterface</a> interface based on direction.
 </dd>
 
+          <dt id="ApbVersion">
+  <span class="name "><a href="../rohd_hcl/ApbVersion.html">ApbVersion</a></span> 
+
+</dt>
+<dd>
+  AMBA APB revisions described by Arm IHI 0024E.
+</dd>
+
           <dt id="ArbitrationAdvanceMode">
   <span class="name "><a href="../rohd_hcl/ArbitrationAdvanceMode.html">ArbitrationAdvanceMode</a></span> 
 
@@ -11796,6 +11868,14 @@ See A13.6.1-A13.6.4 for flow descriptions.
 </dt>
 <dd>
   Helper to enumerate the encodings of the AxMMUSECSID signal.
+</dd>
+
+          <dt id="Axi5PinProfile">
+  <span class="name "><a href="../rohd_hcl/Axi5PinProfile.html">Axi5PinProfile</a></span> 
+
+</dt>
+<dd>
+  Memory-mapped AXI pin profiles covered by <a href="../rohd_hcl/checkAxi5PinConfiguration.html">checkAxi5PinConfiguration</a>.
 </dd>
 
           <dt id="Axi5ProtField">
@@ -12783,6 +12863,16 @@ reset capabilities.
     <section class="summary offset-anchor" id="extensions">
       <h2>Extensions</h2>
       <dl>
+          <dt id="Axi5TransportSampling">
+  <span class="name "><a href="../rohd_hcl/Axi5TransportSampling.html">Axi5TransportSampling</a></span>
+  on <a href="../rohd_hcl/Axi5TransportInterface-class.html">Axi5TransportInterface</a>
+  
+
+</dt>
+<dd>
+  Clock-edge sampling shared by AXI5 drivers and monitors.
+</dd>
+
           <dt id="BinaryMatrixHardwareConversion">
   <span class="name "><a href="../rohd_hcl/BinaryMatrixHardwareConversion.html">BinaryMatrixHardwareConversion</a></span>
   on <a href="../rohd_hcl/BinaryMatrix-class.html">BinaryMatrix</a>
@@ -13339,6 +13429,19 @@ software model, with SystemC and Verilog exports.
 </dt>
 <dd>
   Former name of <a href="../rohd_hcl/registerFileModelArray.html">registerFileModelArray</a>.
+  
+
+</dd>
+
+          <dt id="checkAxi5PinConfiguration" class="callable">
+  <span class="name"><a href="../rohd_hcl/checkAxi5PinConfiguration.html">checkAxi5PinConfiguration</a></span><span class="signature">(<wbr>{<span class="parameter" id="checkAxi5PinConfiguration-param-sys"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/Axi5SystemInterface-class.html">Axi5SystemInterface</a></span> <span class="parameter-name">sys</span>, </span><span class="parameter" id="checkAxi5PinConfiguration-param-read"><span class="type-annotation"><a href="../rohd_hcl/Axi5ReadCluster-class.html">Axi5ReadCluster</a>?</span> <span class="parameter-name">read</span>, </span><span class="parameter" id="checkAxi5PinConfiguration-param-write"><span class="type-annotation"><a href="../rohd_hcl/Axi5WriteCluster-class.html">Axi5WriteCluster</a>?</span> <span class="parameter-name">write</span>, </span><span class="parameter" id="checkAxi5PinConfiguration-param-profile"><span class="type-annotation"><a href="../rohd_hcl/Axi5PinProfile.html">Axi5PinProfile</a></span> <span class="parameter-name">profile</span> = <span class="default-value">Axi5PinProfile.axi5</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Checks the actual pins of an ordinary AXI5 or AXI5-Lite link.
   
 
 </dd>

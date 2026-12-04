@@ -87,16 +87,10 @@ Future&lt;void&gt; run(Phase phase) async {
 Future&lt;void&gt; run(Phase phase) async {
   unawaited(super.run(phase));
 
-  await sys.resetN.nextPosedge;
-
-  &#47;&#47; TODO(kimmeljo): handle credited!!
-
   sys.clk.posedge.listen((event) {
-    if (ar.valid.previousValue!.isValid &amp;&amp;
-        ar.ready!.previousValue!.isValid &amp;&amp;
-        ar.valid.previousValue!.toBool() &amp;&amp;
-        ar.ready!.previousValue!.toBool()) {
+    if (ar.sampledTransfer(sys)) {
       add(Axi5ArChannelPacket(
+        credit: ar.sampledCredit,
         request: Axi5RequestSignalsStruct(
           addr: ar.addr.previousValue!.toInt(),
           len: ar.len?.previousValue!.toInt(),

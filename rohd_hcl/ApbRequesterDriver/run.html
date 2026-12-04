@@ -93,21 +93,22 @@ Future&lt;void&gt; run(Phase phase) async {
     intf.write.put(0);
     intf.addr.put(0);
     intf.wData.put(0);
-    intf.strb.put(0);
+    intf.strbPort?.put(0);
   });
 
   &#47;&#47; wait for reset to complete before driving anything
   await intf.resetN.nextPosedge;
+  await intf.clk.nextPosedge;
 
   while (!Simulator.simulationHasEnded) {
     if (pendingSeqItems.isNotEmpty) {
       await _drivePacket(pendingSeqItems.removeFirst());
     } else {
-      await intf.clk.nextPosedge;
       Simulator.injectAction(() {
         _deselectAll();
         intf.enable.put(0);
       });
+      await intf.clk.nextPosedge;
     }
   }
 }</code></pre>

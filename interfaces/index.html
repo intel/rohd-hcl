@@ -849,7 +849,7 @@ as defined in ROHD-HCL.
 
 </dt>
 <dd>
-  A standard AXI5 MSI interface.
+  HCL's fixed 64-bit MSI profile over AXI5-Stream.
 </dd>
 
           <dt id="Axi5QosAcceptInterface">
@@ -1090,6 +1090,14 @@ as defined in ROHD-HCL.
   A grouping of signals on the <a href="../rohd_hcl/ApbInterface-class.html">ApbInterface</a> interface based on direction.
 </dd>
 
+          <dt id="ApbVersion">
+  <span class="name "><a href="../rohd_hcl/ApbVersion.html">ApbVersion</a></span> 
+
+</dt>
+<dd>
+  AMBA APB revisions described by Arm IHI 0024E.
+</dd>
+
           <dt id="Axi4BurstField">
   <span class="name "><a href="../rohd_hcl/Axi4BurstField.html">Axi4BurstField</a></span> 
 
@@ -1161,6 +1169,14 @@ See A13.6.1-A13.6.4 for flow descriptions.
 </dt>
 <dd>
   Helper to enumerate the encodings of the AxMMUSECSID signal.
+</dd>
+
+          <dt id="Axi5PinProfile">
+  <span class="name "><a href="../rohd_hcl/Axi5PinProfile.html">Axi5PinProfile</a></span> 
+
+</dt>
+<dd>
+  Memory-mapped AXI pin profiles covered by <a href="../rohd_hcl/checkAxi5PinConfiguration.html">checkAxi5PinConfiguration</a>.
 </dd>
 
           <dt id="Axi5ProtField">
@@ -1359,6 +1375,24 @@ See A13.6.1-A13.6.4 for flow descriptions.
 
 
 
+    <section class="summary offset-anchor" id="functions">
+      <h2>Functions</h2>
+      <dl class="callables">
+          <dt id="checkAxi5PinConfiguration" class="callable">
+  <span class="name"><a href="../rohd_hcl/checkAxi5PinConfiguration.html">checkAxi5PinConfiguration</a></span><span class="signature">(<wbr>{<span class="parameter" id="checkAxi5PinConfiguration-param-sys"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/Axi5SystemInterface-class.html">Axi5SystemInterface</a></span> <span class="parameter-name">sys</span>, </span><span class="parameter" id="checkAxi5PinConfiguration-param-read"><span class="type-annotation"><a href="../rohd_hcl/Axi5ReadCluster-class.html">Axi5ReadCluster</a>?</span> <span class="parameter-name">read</span>, </span><span class="parameter" id="checkAxi5PinConfiguration-param-write"><span class="type-annotation"><a href="../rohd_hcl/Axi5WriteCluster-class.html">Axi5WriteCluster</a>?</span> <span class="parameter-name">write</span>, </span><span class="parameter" id="checkAxi5PinConfiguration-param-profile"><span class="type-annotation"><a href="../rohd_hcl/Axi5PinProfile.html">Axi5PinProfile</a></span> <span class="parameter-name">profile</span> = <span class="default-value">Axi5PinProfile.axi5</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Checks the actual pins of an ordinary AXI5 or AXI5-Lite link.
+  
+
+</dd>
+
+      </dl>
+    </section>
 
 
   </div> <!-- /.main-content -->

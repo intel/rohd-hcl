@@ -102,6 +102,7 @@
         
   <dt>Available extensions</dt>
   <dd><ul class="comma-separated clazz-relationships">
+      <li><a href="../rohd_hcl/Axi5TransportSampling.html">Axi5TransportSampling</a></li>
       <li><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/PairInterfaceSplit.html">PairInterfaceSplit</a></li>
   </ul></dd>
         
@@ -342,6 +343,18 @@ each transfer in a transaction.
 <dd class="inherited">
   Give one shared credit.
   <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="creditFlow" class="property inherited">
+  <span class="name"><a href="../rohd_hcl/Axi5TransportInterface/creditFlow.html">creditFlow</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/CreditFlowControl-class.html">CreditFlowControl</a>?</span>
+  
+
+</dt>
+<dd class="inherited">
+  Shared HCL accounting over the existing AXI credit pins.
+  <div class="features"><span class="feature">late</span><span class="feature">final</span><span class="feature">inherited</span></div>
 
 </dd>
 
@@ -991,6 +1004,22 @@ of a <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Lo
 <dd class="inherited">
   A representation of the runtime type of the object.
   <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="sampledCredit" class="property">
+  <span class="name"><a href="../rohd_hcl/Axi5TransportSampling/sampledCredit.html">sampledCredit</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/Axi5CreditSelection-class.html">Axi5CreditSelection</a>?</span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../rohd_hcl/Axi5TransportInterface-class.html">Axi5TransportInterface</a>,
+        provided by the <a href="../rohd_hcl/Axi5TransportSampling.html">Axi5TransportSampling</a> extension</span>
+      </p>
+  Actual credit selection on a sampled transfer, or null in ready mode.
+  <div class="features"><span class="feature">no setter</span></div>
 
 </dd>
 
@@ -1772,6 +1801,40 @@ hierarchically for all <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Pa
 <dd class="inherited">
   Makes <code>this</code> signals tagged with <code>tags</code> be driven by <code>other</code>.
   <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="resolveCreditMode" class="callable">
+  <span class="name"><a href="../rohd_hcl/Axi5TransportSampling/resolveCreditMode.html">resolveCreditMode</a></span><span class="signature">(<wbr>{<span class="parameter" id="resolveCreditMode-param-requested"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a>?</span> <span class="parameter-name">requested</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../rohd_hcl/Axi5TransportInterface-class.html">Axi5TransportInterface</a>,
+        provided by the <a href="../rohd_hcl/Axi5TransportSampling.html">Axi5TransportSampling</a> extension</span>
+      </p>
+  Resolves an optional legacy agent setting against the actual wire shape.
+  
+
+</dd>
+
+        <dt id="sampledTransfer" class="callable">
+  <span class="name"><a href="../rohd_hcl/Axi5TransportSampling/sampledTransfer.html">sampledTransfer</a></span><span class="signature">(<wbr><span class="parameter" id="sampledTransfer-param-sys"><span class="type-annotation"><a href="../rohd_hcl/Axi5SystemInterface-class.html">Axi5SystemInterface</a></span> <span class="parameter-name">sys</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../rohd_hcl/Axi5TransportInterface-class.html">Axi5TransportInterface</a>,
+        provided by the <a href="../rohd_hcl/Axi5TransportSampling.html">Axi5TransportSampling</a> extension</span>
+      </p>
+  Whether a transfer was accepted at the current rising clock edge.
+  
 
 </dd>
 

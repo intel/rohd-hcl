@@ -63,7 +63,7 @@
 <span class="name ">run</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="run-param-phase"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd_vf/0.7.0/rohd_vf/Phase-class.html">Phase</a></span> <span class="parameter-name">phase</span></span></li>
 </ol>)
 
-      <div class="features"><span class="feature">override</span></div>
+      <div class="features"><span class="feature">inherited</span></div>
 
     </section>
     
@@ -87,73 +87,34 @@ Future&lt;void&gt; run(Phase phase) async {
 Future&lt;void&gt; run(Phase phase) async {
   unawaited(super.run(phase));
 
-  &#47;&#47; wait for reset to complete
-  await sIntf.resetN.nextPosedge;
-
-  &#47;&#47; checks to run
-  &#47;&#47; READ REQUESTS
-  &#47;&#47;   number of flits returned matches ARLEN if no error
-  &#47;&#47;   if RLAST is present, asserted on the final flit only
-  &#47;&#47;   if RID is present, every read response should match
-  &#47;&#47;   a pending request ARID
-
-  final rLastPresent = respIntf.last != null;
-  final readReqMap = &lt;int, List&lt;List&lt;int&gt;&gt;&gt;{};
-
-  sIntf.clk.posedge.listen((event) {
-    &#47;&#47; capture read requests for counting
-    if (reqIntf.valid.previousValue!.isValid &amp;&amp;
-        reqIntf.valid.previousValue!.toBool()) {
-      final id = reqIntf.id?.previousValue!.toInt() ?? 0;
-      final len = (reqIntf.len?.previousValue!.toInt() ?? 0) + 1;
-      if (!readReqMap.containsKey(id)) {
-        readReqMap[id] = [];
-      }
-      readReqMap[id]!.add([len, 0]);
-      if (Axi4SizeField.getImpliedSize(
-              Axi4SizeField.fromValue(reqIntf.size!.value.toInt())) &gt;
-          respIntf.dataWidth) {
-        logger.severe(&#39;The ARSIZE value of ${reqIntf.size!.value.toInt()} &#39;
-            &#39;must be less than or equal to &#39;
-            &#39;${Axi4SizeField.fromSize(respIntf.dataWidth).value} &#39;
-            &#39;corresponding to the interface &#39;
-            &#39;data width of ${respIntf.dataWidth}.&#39;);
+  var awaitingRelease = false;
+  while (!Simulator.simulationHasEnded) {
+    await sIntf.clk.nextPosedge;
+    if (Simulator.simulationHasEnded) {
+      return;
+    }
+    final resetN = sIntf.resetN.previousValue;
+    if (resetN != LogicValue.one) {
+      resetTransactions();
+      awaitingRelease = true;
+      if (resetN != LogicValue.zero) {
+        report(&#39;ARESETn must be known (sampled $resetN).&#39;);
       }
     }
-
-    &#47;&#47; track read response flits
-    if (respIntf.valid.previousValue!.isValid &amp;&amp;
-        respIntf.valid.previousValue!.toBool()) {
-      final id = respIntf.id?.previousValue!.toInt() ?? 0;
-      if (!readReqMap.containsKey(id) || readReqMap[id]!.isEmpty) {
-        logger.severe(
-            &#39;Cannot match a read response to any pending read request. &#39;
-            &#39;ID captured by the response was $id.&#39;);
-      } else {
-        &#47;&#47; always pull from the top
-        &#47;&#47; NOTE: error responses should still work b&#47;c in quantity they
-        &#47;&#47; should still match the request
-        readReqMap[id]![0][1] = readReqMap[id]![0][1] + 1;
-        final len = readReqMap[id]![0][0];
-        final currCount = readReqMap[id]![0][1];
-        if (currCount &gt; len) {
-          logger.severe(
-              &#39;Received more read response data flits than indicated by the &#39;
-              &#39;request with ID $id ARLEN. Expected $len but got $currCount&#39;);
-        } else if (currCount == len &amp;&amp;
-            rLastPresent &amp;&amp;
-            !respIntf.last!.previousValue!.toBool()) {
-          logger
-              .severe(&#39;Received the final flit in the read response data per &#39;
-                  &#39;the request with ID $id ARLEN but RLAST is not asserted.&#39;);
-        } else if (currCount == len &amp;&amp;
-            rLastPresent &amp;&amp;
-            respIntf.last!.previousValue!.toBool()) {
-          readReqMap[id]!.removeAt(0);
+    if ((resetN?.isValid ?? false) &amp;&amp; awaitingRelease) {
+      for (final channel in _channels) {
+        if (channel.valid.previousValue != LogicValue.zero) {
+          report(&#39;${channel.prefix}VALID must be low through reset release.&#39;);
         }
       }
+    } else if (resetN == LogicValue.one) {
+      sampleTransactions();
     }
-  });
+    if (resetN == LogicValue.one) {
+      awaitingRelease = false;
+    }
+    _cycle++;
+  }
 }</code></pre>
 </section>
 

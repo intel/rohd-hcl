@@ -87,13 +87,14 @@ Future&lt;void&gt; run(Phase phase) async {
 Future&lt;void&gt; run(Phase phase) async {
   unawaited(super.run(phase));
 
-  await sys.resetN.nextPosedge;
-
-  sys.clk.posedge.listen((event) {
-    if (strm.valid.previousValue!.isValid &amp;&amp;
-        strm.ready!.previousValue!.isValid &amp;&amp;
-        strm.valid.previousValue!.toBool() &amp;&amp;
-        strm.ready!.previousValue!.toBool()) {
+  while (!Simulator.simulationHasEnded) {
+    await sys.clk.nextPosedge;
+    if (Simulator.simulationHasEnded) {
+      return;
+    }
+    if (sys.resetN.previousValue == LogicValue.one &amp;&amp;
+        strm.valid.previousValue == LogicValue.one &amp;&amp;
+        strm.ready!.previousValue == LogicValue.one) {
       add(
         Axi5StreamPacket(
             data: strm.data?.previousValue!.toBigInt() ?? BigInt.from(0),
@@ -106,7 +107,7 @@ Future&lt;void&gt; run(Phase phase) async {
             wakeup: strm.wakeup?.previousValue!.toBool()),
       );
     }
-  });
+  }
 }</code></pre>
 </section>
 

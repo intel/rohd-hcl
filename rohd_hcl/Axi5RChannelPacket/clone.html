@@ -70,6 +70,7 @@
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">Axi5RChannelPacket clone() =&gt; Axi5RChannelPacket(
+      credit: credit,
       data: data.map((e) =&gt; e.clone()).toList(),
       user: user?.clone(),
       id: id?.clone(),

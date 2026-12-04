@@ -84,6 +84,10 @@
         name,
         parent,
         clk: sys.clk,
+        resetN: sys.resetN,
+        valid: stream.valid,
+        ready: stream.ready!,
+        wakeup: stream.wakeup,
       );</code></pre>
 </section>
 

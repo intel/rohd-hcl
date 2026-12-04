@@ -87,16 +87,10 @@ Future&lt;void&gt; run(Phase phase) async {
 Future&lt;void&gt; run(Phase phase) async {
   unawaited(super.run(phase));
 
-  await sys.resetN.nextPosedge;
-
-  &#47;&#47; TODO(kimmeljo): handle credited!!
-
   sys.clk.posedge.listen((event) {
-    if (b.valid.previousValue!.isValid &amp;&amp;
-        b.ready!.previousValue!.isValid &amp;&amp;
-        b.valid.previousValue!.toBool() &amp;&amp;
-        b.ready!.previousValue!.toBool()) {
+    if (b.sampledTransfer(sys)) {
       add(Axi5BChannelPacket(
+        credit: b.sampledCredit,
         id: b.id != null
             ? Axi5IdSignalsStruct(
                 id: b.id?.previousValue!.toInt(),
@@ -116,7 +110,7 @@ Future&lt;void&gt; run(Phase phase) async {
             loop: b.loop?.previousValue!.toInt()),
         response: Axi5ResponseSignalsStruct(
             resp: b.resp?.previousValue!.toInt(),
-            busy: b.busy?.previousValue!.toBool()),
+            busyLevel: b.busy?.previousValue!.toInt()),
         user: b.user != null
             ? Axi5UserSignalsStruct(user: b.user?.previousValue!.toInt())
             : null,

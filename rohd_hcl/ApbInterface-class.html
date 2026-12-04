@@ -89,7 +89,31 @@
           <span class="name"><a href="../rohd_hcl/ApbInterface/ApbInterface.html">ApbInterface</a></span><span class="signature">({<span class="parameter" id="param-addrWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">addrWidth</span> = <span class="default-value">32</span>, </span><span class="parameter" id="param-dataWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">dataWidth</span> = <span class="default-value">32</span>, </span><span class="parameter" id="param-userReqWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">userReqWidth</span> = <span class="default-value">0</span>, </span><span class="parameter" id="param-userDataWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">userDataWidth</span> = <span class="default-value">0</span>, </span><span class="parameter" id="param-userRespWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">userRespWidth</span> = <span class="default-value">0</span>, </span><span class="parameter" id="param-includeSlvErr"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">includeSlvErr</span> = <span class="default-value">false</span>, </span><span class="parameter" id="param-includeWakeup"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">includeWakeup</span> = <span class="default-value">false</span>, </span><span class="parameter" id="param-numSelects"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">numSelects</span> = <span class="default-value">1</span></span>})</span>
         </dt>
         <dd>
-          Construct a new instance of an APB interface.
+          Constructs the legacy pin layout without declaring a revision.
+        </dd>
+        <dt id="ApbInterface.apb2" class="callable">
+          <span class="name"><a href="../rohd_hcl/ApbInterface/ApbInterface.apb2.html">ApbInterface.apb2</a></span><span class="signature">({<span class="parameter" id="apb2-param-addrWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">addrWidth</span> = <span class="default-value">32</span>, </span><span class="parameter" id="apb2-param-dataWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">dataWidth</span> = <span class="default-value">32</span>, </span><span class="parameter" id="apb2-param-numSelects"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">numSelects</span> = <span class="default-value">1</span></span>})</span>
+        </dt>
+        <dd>
+          Constructs an APB2 link with fixed-length, whole-word transfers.
+        </dd>
+        <dt id="ApbInterface.apb3" class="callable">
+          <span class="name"><a href="../rohd_hcl/ApbInterface/ApbInterface.apb3.html">ApbInterface.apb3</a></span><span class="signature">({<span class="parameter" id="apb3-param-addrWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">addrWidth</span> = <span class="default-value">32</span>, </span><span class="parameter" id="apb3-param-dataWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">dataWidth</span> = <span class="default-value">32</span>, </span><span class="parameter" id="apb3-param-numSelects"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">numSelects</span> = <span class="default-value">1</span>, </span><span class="parameter" id="apb3-param-includeReady"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">includeReady</span> = <span class="default-value">true</span>, </span><span class="parameter" id="apb3-param-includeSlvErr"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">includeSlvErr</span> = <span class="default-value">false</span></span>})</span>
+        </dt>
+        <dd>
+          Constructs an APB3 link with optional error signaling.
+        </dd>
+        <dt id="ApbInterface.apb4" class="callable">
+          <span class="name"><a href="../rohd_hcl/ApbInterface/ApbInterface.apb4.html">ApbInterface.apb4</a></span><span class="signature">({<span class="parameter" id="apb4-param-addrWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">addrWidth</span> = <span class="default-value">32</span>, </span><span class="parameter" id="apb4-param-dataWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">dataWidth</span> = <span class="default-value">32</span>, </span><span class="parameter" id="apb4-param-numSelects"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">numSelects</span> = <span class="default-value">1</span>, </span><span class="parameter" id="apb4-param-includeReady"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">includeReady</span> = <span class="default-value">true</span>, </span><span class="parameter" id="apb4-param-includeSlvErr"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">includeSlvErr</span> = <span class="default-value">false</span>, </span><span class="parameter" id="apb4-param-includeProt"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">includeProt</span> = <span class="default-value">true</span>, </span><span class="parameter" id="apb4-param-includeStrb"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">includeStrb</span> = <span class="default-value">true</span></span>})</span>
+        </dt>
+        <dd>
+          Constructs an APB4 link with optional protection and write strobes.
+        </dd>
+        <dt id="ApbInterface.apb5" class="callable">
+          <span class="name"><a href="../rohd_hcl/ApbInterface/ApbInterface.apb5.html">ApbInterface.apb5</a></span><span class="signature">({<span class="parameter" id="apb5-param-addrWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">addrWidth</span> = <span class="default-value">32</span>, </span><span class="parameter" id="apb5-param-dataWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">dataWidth</span> = <span class="default-value">32</span>, </span><span class="parameter" id="apb5-param-numSelects"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">numSelects</span> = <span class="default-value">1</span>, </span><span class="parameter" id="apb5-param-includeReady"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">includeReady</span> = <span class="default-value">true</span>, </span><span class="parameter" id="apb5-param-includeSlvErr"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">includeSlvErr</span> = <span class="default-value">false</span>, </span><span class="parameter" id="apb5-param-includeProt"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">includeProt</span> = <span class="default-value">true</span>, </span><span class="parameter" id="apb5-param-includeStrb"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">includeStrb</span> = <span class="default-value">true</span>, </span><span class="parameter" id="apb5-param-includeWakeup"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">includeWakeup</span> = <span class="default-value">false</span>, </span><span class="parameter" id="apb5-param-rmeSupport"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">rmeSupport</span> = <span class="default-value">false</span>, </span><span class="parameter" id="apb5-param-userReqWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">userReqWidth</span> = <span class="default-value">0</span>, </span><span class="parameter" id="apb5-param-userDataWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">userDataWidth</span> = <span class="default-value">0</span>, </span><span class="parameter" id="apb5-param-userRespWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">userRespWidth</span> = <span class="default-value">0</span></span>})</span>
+        </dt>
+        <dd>
+          Constructs an APB5 link, with optional wake-up, user, and RME pins.
         </dd>
     </dl>
   </section>
@@ -238,7 +262,8 @@
 
 </dt>
 <dd>
-  If <code>true</code>, indicates that this interface supports wake-up.
+  Whether <a href="../rohd_hcl/ApbInterface/wakeup.html">wakeup</a> is available. APB5 also uses this flag to elaborate
+the requester-driven PWAKEUP pin.
   <div class="features"><span class="feature">final</span></div>
 
 </dd>
@@ -251,6 +276,18 @@
 </dt>
 <dd>
   Extension to protection type.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="nsePort" class="property">
+  <span class="name"><a href="../rohd_hcl/ApbInterface/nsePort.html">nsePort</a></span>
+  <span class="signature">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span>
+  
+
+</dt>
+<dd>
+  Realm-management extension pin, if present.
   <div class="features"><span class="feature">no setter</span></div>
 
 </dd>
@@ -292,6 +329,18 @@ of a <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Lo
 
 </dd>
 
+        <dt id="protPort" class="property">
+  <span class="name"><a href="../rohd_hcl/ApbInterface/protPort.html">protPort</a></span>
+  <span class="signature">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span>
+  
+
+</dt>
+<dd>
+  Protection pin, if present.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
         <dt id="rData" class="property">
   <span class="name"><a href="../rohd_hcl/ApbInterface/rData.html">rData</a></span>
   <span class="signature">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>
@@ -312,6 +361,18 @@ of a <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Lo
 </dt>
 <dd>
   Ready.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="readyPort" class="property">
+  <span class="name"><a href="../rohd_hcl/ApbInterface/readyPort.html">readyPort</a></span>
+  <span class="signature">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span>
+  
+
+</dt>
+<dd>
+  Ready pin, if present. Its absence means no wait states.
   <div class="features"><span class="feature">no setter</span></div>
 
 </dd>
@@ -388,6 +449,18 @@ of a <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Lo
 
 </dd>
 
+        <dt id="strbPort" class="property">
+  <span class="name"><a href="../rohd_hcl/ApbInterface/strbPort.html">strbPort</a></span>
+  <span class="signature">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span>
+  
+
+</dt>
+<dd>
+  Write-strobe pin, if present. Its absence means whole-word writes.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
         <dt id="typedPayloadPorts" class="property inherited">
   <span class="name"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Interface/typedPayloadPorts.html">typedPayloadPorts</a></span>
   <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/TypedInterfacePortPolicy.html">TypedInterfacePortPolicy</a></span>&gt;</span></span>
@@ -432,6 +505,19 @@ of a <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Lo
 </dt>
 <dd>
   The width of user response port <a href="../rohd_hcl/ApbInterface/bUser.html">bUser</a>.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="version" class="property">
+  <span class="name"><a href="../rohd_hcl/ApbInterface/version.html">version</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/ApbVersion.html">ApbVersion</a>?</span>
+  
+
+</dt>
+<dd>
+  The revision selected by a named constructor, or null for the legacy
+pin layout.
   <div class="features"><span class="feature">final</span></div>
 
 </dd>

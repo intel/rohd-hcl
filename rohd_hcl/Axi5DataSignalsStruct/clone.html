@@ -71,9 +71,11 @@
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">Axi5DataSignalsStruct clone() =&gt; Axi5DataSignalsStruct(
       data: data,
+      credit: credit,
       last: last,
       strb: strb,
       poison: poison,
+      response: response?.clone(),
     );</code></pre>
 </section>
 

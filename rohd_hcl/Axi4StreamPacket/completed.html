@@ -62,18 +62,18 @@
       <span class="returntype"><a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
       get
       <span class="name ">completed</span>
-      
+      <div class="features"><span class="feature">inherited</span></div>
 
     </section>
     
 <section class="desc markdown">
-  <p>A <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a> that completes once the the read has been completed.</p>
+  <p>Completes after the last scheduled beat or fails on interruption.</p>
 </section>
 
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">Future&lt;void&gt; get completed =&gt; _completer.future;</code></pre>
+  <pre class="language-dart"><code class="language-dart">Future&lt;void&gt; get completed =&gt; _completion.future;</code></pre>
 </section>
 
   </section>

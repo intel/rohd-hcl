@@ -73,6 +73,7 @@ write strobe for each 8 bits of the write data bus. Width is equal to
 <a href="../../rohd_hcl/ApbInterface/dataWidth.html">dataWidth</a> divided by 8.</p>
 <p>The <code>n</code>th bit of <a href="../../rohd_hcl/ApbInterface/strb.html">strb</a> corresponds to range <code>[(8n + 7):(8n)]</code> of <a href="../../rohd_hcl/ApbInterface/wData.html">wData</a>.</p>
 <p>Must not be active during a read transfer.</p>
+<p>Use <a href="../../rohd_hcl/ApbInterface/strbPort.html">strbPort</a> if the pin may be absent.</p>
 </section>
 
     

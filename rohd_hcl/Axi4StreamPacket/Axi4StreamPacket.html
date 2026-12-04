@@ -58,6 +58,7 @@
 <li><span class="parameter" id="param-strb"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a>?</span> <span class="parameter-name">strb</span>, </span></li>
 <li><span class="parameter" id="param-keep"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a>?</span> <span class="parameter-name">keep</span>, </span></li>
 <li><span class="parameter" id="param-user"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a>?</span> <span class="parameter-name">user</span>, </span></li>
+<li><span class="parameter" id="param-userByBeat"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span>&gt;</span>?</span> <span class="parameter-name">userByBeat</span>, </span></li>
 <li><span class="parameter" id="param-id"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a>?</span> <span class="parameter-name">id</span>, </span></li>
 <li><span class="parameter" id="param-dest"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a>?</span> <span class="parameter-name">dest</span>, </span></li>
 </ol>})
@@ -76,9 +77,10 @@
   this.strb,
   this.keep,
   this.user,
+  List&lt;LogicValue&gt;? userByBeat,
   this.id,
   this.dest,
-});</code></pre>
+}) : userByBeat = userByBeat == null ? null : List.unmodifiable(userByBeat);</code></pre>
 </section>
 
 

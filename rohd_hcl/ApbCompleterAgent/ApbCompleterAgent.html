@@ -92,7 +92,16 @@
             addrWidth: intf.addrWidth,
             dataWidth: intf.dataWidth,
           ),
-      super(name, parent);</code></pre>
+      super(name, parent) {
+  if (responseDelay != null &amp;&amp; intf.readyPort == null) {
+    throw ArgumentError(&#39;APB response delays require a PREADY pin.&#39;);
+  }
+  if (respondWithError != null &amp;&amp;
+      intf.version != null &amp;&amp;
+      intf.slvErr == null) {
+    throw ArgumentError(&#39;APB error responses require a PSLVERR pin.&#39;);
+  }
+}</code></pre>
 </section>
 
 

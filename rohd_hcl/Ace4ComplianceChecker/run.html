@@ -97,118 +97,65 @@ Future&lt;void&gt; run(Phase phase) async {
     ace.snoop.crIntf,
     ace.snoop.cdIntf,
   ];
-  final stalled = &lt;Axi4ChannelInterface, Map&lt;String, LogicValue&gt;&gt;{};
-  var pendingReadAcks = 0;
-  var pendingWriteAcks = 0;
-  var pendingSnoops = 0;
-
-  sIntf.clk.posedge.listen((_) {
-    final reset = sIntf.resetN.previousValue;
-    if (reset == null || !reset.isValid || !reset.toBool()) {
-      stalled.clear();
-      pendingReadAcks = 0;
-      pendingWriteAcks = 0;
-      pendingSnoops = 0;
+  final stalled = &lt;Axi4ChannelInterface, Map&lt;String, LogicValue?&gt;&gt;{};
+  while (!Simulator.simulationHasEnded) {
+    await sIntf.clk.nextPosedge;
+    if (Simulator.simulationHasEnded) {
       return;
+    }
+    _cycle++;
+    if (sIntf.resetN.previousValue != LogicValue.one) {
+      stalled.clear();
+      _snoops.clear();
+      _dataResponses.clear();
+      _earlyData.clear();
+      _clearBurst();
+      _reads.clear();
+      _writes.clear();
+      _readAcks.clear();
+      _writeAcks.clear();
+      continue;
     }
 
     for (final channel in channels) {
-      final valid = channel.valid.previousValue!;
-      final ready = channel.ready.previousValue!;
+      final valid = channel.valid.previousValue == LogicValue.one;
       final previous = stalled.remove(channel);
       if (previous != null) {
-        if (!valid.isValid || !valid.toBool()) {
-          logger.severe(&#39;${channel.prefix}VALID dropped while stalled.&#39;);
+        if (!valid) {
+          _report(&#39;${channel.prefix}VALID dropped while stalled.&#39;);
         } else {
           for (final entry in previous.entries) {
             if (channel.port(entry.key).previousValue != entry.value) {
-              logger.severe(&#39;${entry.key} changed while stalled.&#39;);
+              _report(&#39;${entry.key} changed while stalled.&#39;);
             }
           }
         }
       }
-      if (valid.isValid &amp;&amp;
-          valid.toBool() &amp;&amp;
-          ready.isValid &amp;&amp;
-          !ready.toBool()) {
+      if (valid &amp;&amp; channel.ready.previousValue == LogicValue.zero) {
         stalled[channel] = {
           for (final entry in channel.ports.entries)
             if (entry.key != &#39;${channel.prefix}VALID&#39; &amp;&amp;
                 entry.key != &#39;${channel.prefix}READY&#39;)
-              entry.key: entry.value.previousValue!,
+              entry.key: entry.value.previousValue,
         };
       }
     }
 
-    if (_transferred(ace.snoop.acIntf)) {
-      pendingSnoops++;
-      final address = ace.snoop.acIntf.addr.previousValue!;
-      if (!address.isValid) {
-        logger.severe(&#39;ACADDR is unknown on an accepted snoop.&#39;);
-      } else if (address.toBigInt() %
-              BigInt.from(ace.snoop.cdIntf.dataWidth ~&#47; 8) !=
-          BigInt.zero) {
-        logger.severe(&#39;ACADDR is not aligned to the snoop data width.&#39;);
-      }
-      final snoop = ace.snoop.acIntf.snoop?.previousValue;
-      if (snoop != null &amp;&amp;
-          (!snoop.isValid ||
-              !const {0, 1, 2, 3, 7, 8, 9, 13, 14, 15}
-                  .contains(snoop.toInt()))) {
-        logger.severe(&#39;ACSNOOP is unknown or reserved.&#39;);
-      }
+    final acLine = _offeredSnoopLine();
+    _sampleAxiResponses(acLine);
+    &#47;&#47; Neither CR nor CD may use an address accepted on this edge.
+    _sampleResponse();
+    if (!ace.legacyMode) {
+      _matchEarlyData();
+      _sampleData();
+      _matchEarlyData();
     }
-    if (_transferred(ace.snoop.crIntf)) {
-      if (pendingSnoops == 0) {
-        logger.severe(&#39;CR response has no accepted snoop address.&#39;);
-      } else {
-        pendingSnoops--;
-      }
-      final response = ace.snoop.crIntf.resp!.previousValue!;
-      if (!response.isValid) {
-        logger.severe(&#39;CRRESP is unknown on an accepted snoop response.&#39;);
-      } else if (response.width &gt;= 3 &amp;&amp;
-          (response.toInt() &amp; 4) != 0 &amp;&amp;
-          (response.toInt() &amp; 1) == 0) {
-        logger.severe(&#39;CRRESP PassDirty requires DataTransfer.&#39;);
-      }
+    _sampleAddress(acLine);
+    if (_cacheLineBytes != null) {
+      _saveRequest(ace.read.arIntf, _reads);
+      _saveRequest(ace.write.awIntf, _writes);
     }
-
-    final rack = ace.rack?.previousValue;
-    if (rack != null) {
-      if (!rack.isValid) {
-        logger.severe(&#39;RACK is unknown outside reset.&#39;);
-      } else if (rack.toBool()) {
-        if (pendingReadAcks == 0) {
-          logger.severe(&#39;RACK has no previously completed read response.&#39;);
-        } else {
-          pendingReadAcks--;
-        }
-      }
-    }
-    final wack = ace.wack?.previousValue;
-    if (wack != null) {
-      if (!wack.isValid) {
-        logger.severe(&#39;WACK is unknown outside reset.&#39;);
-      } else if (wack.toBool()) {
-        if (pendingWriteAcks == 0) {
-          logger.severe(&#39;WACK has no previously completed write response.&#39;);
-        } else {
-          pendingWriteAcks--;
-        }
-      }
-    }
-
-    if (rack != null &amp;&amp;
-        _transferred(ace.read.rIntf) &amp;&amp;
-        ace.read.rIntf.last!.previousValue!.isValid &amp;&amp;
-        ace.read.rIntf.last!.previousValue!.toBool()) {
-      pendingReadAcks++;
-    }
-    if (wack != null &amp;&amp; _transferred(ace.write.bIntf)) {
-      pendingWriteAcks++;
-    }
-  });
+  }
 }</code></pre>
 </section>
 

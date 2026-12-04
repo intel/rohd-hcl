@@ -18685,85 +18685,7 @@
             ]
           }
         },
-        "struct_unpack_0_source_read_response_tensorScratchpadReadResponse": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "source_read_response_tensorScratchpadReadResponse",
-            "FIELD_COUNT": 3,
-            "FIELD_0_NAME": "data",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 16,
-            "FIELD_1_NAME": "tag",
-            "FIELD_1_OFFSET": 16,
-            "FIELD_1_WIDTH": 4,
-            "FIELD_2_NAME": "error",
-            "FIELD_2_OFFSET": 20,
-            "FIELD_2_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "data": "output",
-            "tag": "output",
-            "error": "output"
-          },
-          "connections": {
-            "A": [
-              150,
-              151,
-              152,
-              153,
-              154,
-              155,
-              156,
-              157,
-              158,
-              159,
-              160,
-              161,
-              162,
-              163,
-              164,
-              165,
-              166,
-              167,
-              168,
-              169,
-              170
-            ],
-            "data": [
-              1737,
-              1738,
-              1739,
-              1740,
-              1741,
-              1742,
-              1743,
-              1744,
-              1745,
-              1746,
-              1747,
-              1748,
-              1749,
-              1750,
-              1751,
-              1752
-            ],
-            "tag": [
-              1055,
-              1056,
-              1057,
-              1058
-            ],
-            "error": [
-              1059
-            ]
-          }
-        },
-        "struct_unpack_1_result": {
+        "struct_unpack_0_result": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -18891,135 +18813,7 @@
             ]
           }
         },
-        "struct_unpack_2_result": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "result",
-            "FIELD_COUNT": 7,
-            "FIELD_0_NAME": "address",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 16,
-            "FIELD_1_NAME": "mIndex",
-            "FIELD_1_OFFSET": 16,
-            "FIELD_1_WIDTH": 4,
-            "FIELD_2_NAME": "nIndex",
-            "FIELD_2_OFFSET": 20,
-            "FIELD_2_WIDTH": 4,
-            "FIELD_3_NAME": "kIndex",
-            "FIELD_3_OFFSET": 24,
-            "FIELD_3_WIDTH": 4,
-            "FIELD_4_NAME": "last",
-            "FIELD_4_OFFSET": 28,
-            "FIELD_4_WIDTH": 1,
-            "FIELD_5_NAME": "overflow",
-            "FIELD_5_OFFSET": 29,
-            "FIELD_5_WIDTH": 1,
-            "FIELD_6_NAME": "commandId",
-            "FIELD_6_OFFSET": 30,
-            "FIELD_6_WIDTH": 4
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "address": "output",
-            "mIndex": "output",
-            "nIndex": "output",
-            "kIndex": "output",
-            "last": "output",
-            "overflow": "output",
-            "commandId": "output"
-          },
-          "connections": {
-            "A": [
-              1141,
-              1142,
-              1143,
-              1144,
-              1145,
-              1146,
-              1147,
-              1148,
-              1149,
-              1150,
-              1151,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1159,
-              1160,
-              1161,
-              1162,
-              1163,
-              1164,
-              1165,
-              1166,
-              1167,
-              1168,
-              1169,
-              1170,
-              1171,
-              1172,
-              1173,
-              1174
-            ],
-            "address": [
-              367,
-              368,
-              369,
-              370,
-              371,
-              372,
-              373,
-              374,
-              375,
-              376,
-              377,
-              378,
-              379,
-              380,
-              381,
-              382
-            ],
-            "mIndex": [
-              1802,
-              1803,
-              1804,
-              1805
-            ],
-            "nIndex": [
-              1806,
-              1807,
-              1808,
-              1809
-            ],
-            "kIndex": [
-              1810,
-              1811,
-              1812,
-              1813
-            ],
-            "last": [
-              1242
-            ],
-            "overflow": [
-              1243
-            ],
-            "commandId": [
-              1814,
-              1815,
-              1816,
-              1817
-            ]
-          }
-        },
-        "struct_unpack_3_command_tensorDmaCommand": {
+        "struct_unpack_1_command_tensorDmaCommand": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -19394,6 +19188,212 @@
               1036,
               1037,
               1038
+            ]
+          }
+        },
+        "struct_unpack_2_result": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "result",
+            "FIELD_COUNT": 7,
+            "FIELD_0_NAME": "address",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 16,
+            "FIELD_1_NAME": "mIndex",
+            "FIELD_1_OFFSET": 16,
+            "FIELD_1_WIDTH": 4,
+            "FIELD_2_NAME": "nIndex",
+            "FIELD_2_OFFSET": 20,
+            "FIELD_2_WIDTH": 4,
+            "FIELD_3_NAME": "kIndex",
+            "FIELD_3_OFFSET": 24,
+            "FIELD_3_WIDTH": 4,
+            "FIELD_4_NAME": "last",
+            "FIELD_4_OFFSET": 28,
+            "FIELD_4_WIDTH": 1,
+            "FIELD_5_NAME": "overflow",
+            "FIELD_5_OFFSET": 29,
+            "FIELD_5_WIDTH": 1,
+            "FIELD_6_NAME": "commandId",
+            "FIELD_6_OFFSET": 30,
+            "FIELD_6_WIDTH": 4
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "address": "output",
+            "mIndex": "output",
+            "nIndex": "output",
+            "kIndex": "output",
+            "last": "output",
+            "overflow": "output",
+            "commandId": "output"
+          },
+          "connections": {
+            "A": [
+              1141,
+              1142,
+              1143,
+              1144,
+              1145,
+              1146,
+              1147,
+              1148,
+              1149,
+              1150,
+              1151,
+              1152,
+              1153,
+              1154,
+              1155,
+              1156,
+              1157,
+              1158,
+              1159,
+              1160,
+              1161,
+              1162,
+              1163,
+              1164,
+              1165,
+              1166,
+              1167,
+              1168,
+              1169,
+              1170,
+              1171,
+              1172,
+              1173,
+              1174
+            ],
+            "address": [
+              367,
+              368,
+              369,
+              370,
+              371,
+              372,
+              373,
+              374,
+              375,
+              376,
+              377,
+              378,
+              379,
+              380,
+              381,
+              382
+            ],
+            "mIndex": [
+              1802,
+              1803,
+              1804,
+              1805
+            ],
+            "nIndex": [
+              1806,
+              1807,
+              1808,
+              1809
+            ],
+            "kIndex": [
+              1810,
+              1811,
+              1812,
+              1813
+            ],
+            "last": [
+              1242
+            ],
+            "overflow": [
+              1243
+            ],
+            "commandId": [
+              1814,
+              1815,
+              1816,
+              1817
+            ]
+          }
+        },
+        "struct_unpack_3_source_read_response_tensorScratchpadReadResponse": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "source_read_response_tensorScratchpadReadResponse",
+            "FIELD_COUNT": 3,
+            "FIELD_0_NAME": "data",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 16,
+            "FIELD_1_NAME": "tag",
+            "FIELD_1_OFFSET": 16,
+            "FIELD_1_WIDTH": 4,
+            "FIELD_2_NAME": "error",
+            "FIELD_2_OFFSET": 20,
+            "FIELD_2_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "data": "output",
+            "tag": "output",
+            "error": "output"
+          },
+          "connections": {
+            "A": [
+              150,
+              151,
+              152,
+              153,
+              154,
+              155,
+              156,
+              157,
+              158,
+              159,
+              160,
+              161,
+              162,
+              163,
+              164,
+              165,
+              166,
+              167,
+              168,
+              169,
+              170
+            ],
+            "data": [
+              1737,
+              1738,
+              1739,
+              1740,
+              1741,
+              1742,
+              1743,
+              1744,
+              1745,
+              1746,
+              1747,
+              1748,
+              1749,
+              1750,
+              1751,
+              1752
+            ],
+            "tag": [
+              1055,
+              1056,
+              1057,
+              1058
+            ],
+            "error": [
+              1059
             ]
           }
         },
@@ -24584,7 +24584,7 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "struct_unpack_1_result_mIndex": {
+        "struct_unpack_0_result_mIndex": {
           "bits": [
             1785,
             1786,
@@ -24594,7 +24594,7 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "struct_unpack_1_result_nIndex": {
+        "struct_unpack_0_result_nIndex": {
           "bits": [
             1789,
             1790,
@@ -24604,7 +24604,7 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "struct_unpack_1_result_kIndex": {
+        "struct_unpack_0_result_kIndex": {
           "bits": [
             1793,
             1794,
@@ -24614,14 +24614,14 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "struct_unpack_1_result_last": {
+        "struct_unpack_0_result_last": {
           "bits": [
             1797
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "struct_unpack_1_result_commandId": {
+        "struct_unpack_0_result_commandId": {
           "bits": [
             1798,
             1799,

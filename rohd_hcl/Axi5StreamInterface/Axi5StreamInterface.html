@@ -100,7 +100,7 @@
     if (useLast) Logic.port(&#39;TLAST&#39;),
     if (useWakeup) Logic.port(&#39;TWAKEUP&#39;),
     if (idWidth &gt; 0) Logic.port(&#39;TID&#39;, idWidth),
-    if (userWidth &gt; 0) Logic.port(&#39;TUSER&#39;),
+    if (userWidth &gt; 0) Logic.port(&#39;TUSER&#39;, userWidth),
   ], [
     PairDirection.fromProvider,
   ]);

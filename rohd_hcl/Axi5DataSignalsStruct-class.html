@@ -64,7 +64,7 @@
     <h2>Constructors</h2>
     <dl class="constructor-summary-list">
         <dt id="Axi5DataSignalsStruct.new" class="callable">
-          <span class="name"><a href="../rohd_hcl/Axi5DataSignalsStruct/Axi5DataSignalsStruct.html">Axi5DataSignalsStruct</a></span><span class="signature">({<span class="parameter" id="param-data"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/BigInt-class.html">BigInt</a></span> <span class="parameter-name">data</span>, </span><span class="parameter" id="param-last"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a>?</span> <span class="parameter-name">last</span>, </span><span class="parameter" id="param-strb"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">strb</span>, </span><span class="parameter" id="param-poison"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">poison</span></span>})</span>
+          <span class="name"><a href="../rohd_hcl/Axi5DataSignalsStruct/Axi5DataSignalsStruct.html">Axi5DataSignalsStruct</a></span><span class="signature">({<span class="parameter" id="param-data"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/BigInt-class.html">BigInt</a></span> <span class="parameter-name">data</span>, </span><span class="parameter" id="param-credit"><span class="type-annotation"><a href="../rohd_hcl/Axi5CreditSelection-class.html">Axi5CreditSelection</a>?</span> <span class="parameter-name">credit</span>, </span><span class="parameter" id="param-last"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a>?</span> <span class="parameter-name">last</span>, </span><span class="parameter" id="param-strb"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">strb</span>, </span><span class="parameter" id="param-poison"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">poison</span>, </span><span class="parameter" id="param-response"><span class="type-annotation"><a href="../rohd_hcl/Axi5ResponseSignalsStruct-class.html">Axi5ResponseSignalsStruct</a>?</span> <span class="parameter-name">response</span></span>})</span>
         </dt>
         <dd>
           Constructor
@@ -77,6 +77,18 @@
       id="instance-properties">
     <h2>Properties</h2>
     <dl class="properties">
+        <dt id="credit" class="property">
+  <span class="name"><a href="../rohd_hcl/Axi5DataSignalsStruct/credit.html">credit</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/Axi5CreditSelection-class.html">Axi5CreditSelection</a>?</span>
+  
+
+</dt>
+<dd>
+  Per-beat credit selection, overriding the packet default when present.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
         <dt id="data" class="property">
   <span class="name"><a href="../rohd_hcl/Axi5DataSignalsStruct/data.html">data</a></span>
   <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/BigInt-class.html">BigInt</a></span>
@@ -124,6 +136,18 @@ Width is always 1.
 <dd>
   Indicator of data corruption on a given chunk.
 Width is equal to ceil(dataWidth/64).
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="response" class="property">
+  <span class="name"><a href="../rohd_hcl/Axi5DataSignalsStruct/response.html">response</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/Axi5ResponseSignalsStruct-class.html">Axi5ResponseSignalsStruct</a>?</span>
+  
+
+</dt>
+<dd>
+  Optional per-beat response on AXI5 R, overriding the packet default.
   <div class="features"><span class="feature">final</span></div>
 
 </dd>

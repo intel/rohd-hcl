@@ -106,15 +106,15 @@
       id="instance-properties">
     <h2>Properties</h2>
     <dl class="properties">
-        <dt id="completed" class="property">
+        <dt id="completed" class="property inherited">
   <span class="name"><a href="../rohd_hcl/Axi5StreamPacket/completed.html">completed</a></span>
   <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
   
 
 </dt>
-<dd>
-  A <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a> that completes once the the read has been completed.
-  <div class="features"><span class="feature">no setter</span></div>
+<dd class="inherited">
+  Completes after the last scheduled beat or fails on interruption.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
 
 </dd>
 
@@ -272,16 +272,29 @@
 
 </dd>
 
-        <dt id="complete" class="callable">
+        <dt id="complete" class="callable inherited">
   <span class="name"><a href="../rohd_hcl/Axi5StreamPacket/complete.html">complete</a></span><span class="signature">(<wbr>)
     <span class="returntype parameter">&#8594; void</span>
   </span>
   
 
 </dt>
-<dd>
-  Called by a completer when a transfer is completed.
+<dd class="inherited">
+  Records a completed packet.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="fail" class="callable inherited">
+  <span class="name"><a href="../rohd_hcl/Axi5StreamPacket/fail.html">fail</a></span><span class="signature">(<wbr><span class="parameter" id="fail-param-error"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">error</span></span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
   
+
+</dt>
+<dd class="inherited">
+  Reports a packet that could not be sent.
+  <div class="features"><span class="feature">inherited</span></div>
 
 </dd>
 

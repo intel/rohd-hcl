@@ -92,23 +92,17 @@ Future&lt;void&gt; run(Phase phase) async {
     lm.active.put(0);
   });
 
-  &#47;&#47; wait for reset to complete before driving anything
-  await sys.resetN.nextPosedge;
-
   while (!Simulator.simulationHasEnded) {
-    if (_openReq) {
-      lm.openReq.put(1);
-    } else {
-      lm.openReq.put(0);
-    }
-
-    if (_active) {
-      lm.active.put(1);
-    } else {
-      lm.active.put(0);
-    }
-
     await sys.clk.nextPosedge;
+    if (Simulator.simulationHasEnded) {
+      return;
+    }
+    final released = sys.resetN.previousValue == LogicValue.one;
+    Simulator.injectAction(() {
+      final enabled = released &amp;&amp; sys.resetN.value == LogicValue.one;
+      lm.openReq.put(enabled &amp;&amp; _openReq);
+      lm.active.put(enabled &amp;&amp; _active);
+    });
   }
 }</code></pre>
 </section>

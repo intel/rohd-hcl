@@ -80,7 +80,7 @@
 
 </dt>
 <dd>
-  Checks stalled ACE4 channel stability, snoop responses and acknowledgements.
+  Checks ACE4 stalls, snoop lifetimes, and acknowledgements.
 </dd>
 
           <dt id="Ace4SnoopResponseChannelDriver">
@@ -257,7 +257,7 @@ handshake edge.
 
 </dt>
 <dd>
-  A checker for some of the rules defined in the AXI4 interface specification.
+  Checks sampled AXI4 and AXI4-Lite AR/R timing and burst rules.
 </dd>
 
           <dt id="Axi4ReadyDriver">
@@ -369,7 +369,7 @@ handshake edge.
 
 </dt>
 <dd>
-  A monitor for <a href="../rohd_hcl/Axi4StreamMonitor-class.html">Axi4StreamMonitor</a>s.
+  Reassembles accepted AXI4-Stream beats by <code>(TID, TDEST)</code> through TLAST.
 </dd>
 
           <dt id="Axi4StreamPacket">
@@ -459,7 +459,7 @@ in which the underlying target is a persistent memory.
 
 </dt>
 <dd>
-  A checker for some of the rules defined in the AXI4 interface specification.
+  Checks sampled AXI4 and AXI4-Lite AW/W/B timing and burst rules.
 </dd>
 
           <dt id="Axi5AcChannelDriver">
@@ -598,6 +598,30 @@ in which the underlying target is a persistent memory.
   A tracker for the AXI5 B channel.
 </dd>
 
+          <dt id="Axi5ChannelChecker">
+  <span class="name "><a href="../rohd_hcl/Axi5ChannelChecker-class.html">Axi5ChannelChecker</a></span> 
+
+</dt>
+<dd>
+  Passively checks one AXI5 memory-mapped channel at rising clock edges.
+</dd>
+
+          <dt id="Axi5ChannelDriver">
+  <span class="name "><a href="../rohd_hcl/Axi5ChannelDriver-class.html">Axi5ChannelDriver</a><span class="signature">&lt;<wbr><span class="type-parameter">PacketType extends <a href="../rohd_hcl/Axi5ChannelPacket-class.html">Axi5ChannelPacket</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Shared ready/credit scheduling for AXI5 AR, AW, W, R, and B drivers.
+</dd>
+
+          <dt id="Axi5ChannelPacket">
+  <span class="name "><a href="../rohd_hcl/Axi5ChannelPacket-class.html">Axi5ChannelPacket</a></span> 
+
+</dt>
+<dd>
+  A packet on an AXI5 request, data, or response channel.
+</dd>
+
           <dt id="Axi5ChunkSignalsStruct">
   <span class="name "><a href="../rohd_hcl/Axi5ChunkSignalsStruct-class.html">Axi5ChunkSignalsStruct</a></span> 
 
@@ -636,6 +660,22 @@ in which the underlying target is a persistent memory.
 </dt>
 <dd>
   A tracker for the AXI5 CR channel.
+</dd>
+
+          <dt id="Axi5CreditDriver">
+  <span class="name "><a href="../rohd_hcl/Axi5CreditDriver-class.html">Axi5CreditDriver</a></span> 
+
+</dt>
+<dd>
+  Receiver-side AXI5 credit provisioning and beat-by-beat credit recycling.
+</dd>
+
+          <dt id="Axi5CreditSelection">
+  <span class="name "><a href="../rohd_hcl/Axi5CreditSelection-class.html">Axi5CreditSelection</a></span> 
+
+</dt>
+<dd>
+  Credit selection for an AXI5 transfer.
 </dd>
 
           <dt id="Axi5DataSignalsStruct">
@@ -851,7 +891,7 @@ in which the underlying target is a persistent memory.
 
 </dt>
 <dd>
-  This corresponds to mixin Axi5RequestSignals from axi5_mixins.dart.
+  Request-side signal values shared by AXI5 channel mixins.
 </dd>
 
           <dt id="Axi5ResponseSignalsStruct">
@@ -891,7 +931,7 @@ in which the underlying target is a persistent memory.
 
 </dt>
 <dd>
-  A monitor for <a href="../rohd_hcl/Axi5StreamMonitor-class.html">Axi5StreamMonitor</a>s.
+  Emits one packet item per accepted AXI5-Stream beat.
 </dd>
 
           <dt id="Axi5StreamPacket">
@@ -1006,6 +1046,14 @@ in which the underlying target is a persistent memory.
   Wrapper agent around the AXI write channels (AW, W, B).
 </dd>
 
+          <dt id="Axi5TransactionChecker">
+  <span class="name "><a href="../rohd_hcl/Axi5TransactionChecker-class.html">Axi5TransactionChecker</a></span> 
+
+</dt>
+<dd>
+  Passively checks baseline AXI5 memory-mapped read and write transactions.
+</dd>
+
           <dt id="Axi5UserSignalsStruct">
   <span class="name "><a href="../rohd_hcl/Axi5UserSignalsStruct-class.html">Axi5UserSignalsStruct</a></span> 
 
@@ -1056,6 +1104,14 @@ AXI Subordinate. Regions can have access modes
 and can be leveraged for wrapping bursts.
 </dd>
 
+          <dt id="AxiStreamChannelChecker">
+  <span class="name "><a href="../rohd_hcl/AxiStreamChannelChecker-class.html">AxiStreamChannelChecker</a></span> 
+
+</dt>
+<dd>
+  Passively checks an AXI-Stream link at rising clock edges.
+</dd>
+
           <dt id="IndexAllocatorModel">
   <span class="name "><a href="../rohd_hcl/IndexAllocatorModel-class.html">IndexAllocatorModel</a></span> 
 
@@ -1070,6 +1126,14 @@ and can be leveraged for wrapping bursts.
 </dt>
 <dd>
   Result of returning an index to <a href="../rohd_hcl/IndexAllocatorModel-class.html">IndexAllocatorModel</a>.
+</dd>
+
+          <dt id="LtiComplianceChecker">
+  <span class="name "><a href="../rohd_hcl/LtiComplianceChecker-class.html">LtiComplianceChecker</a></span> 
+
+</dt>
+<dd>
+  Passively checks an LTI link using public Arm IHI 0089E.
 </dd>
 
           <dt id="LtiCreditDriver">
@@ -1708,6 +1772,21 @@ store data.
 
 
 
+    <section class="summary offset-anchor" id="extensions">
+      <h2>Extensions</h2>
+      <dl>
+          <dt id="Axi5TransportSampling">
+  <span class="name "><a href="../rohd_hcl/Axi5TransportSampling.html">Axi5TransportSampling</a></span>
+  on <a href="../rohd_hcl/Axi5TransportInterface-class.html">Axi5TransportInterface</a>
+  
+
+</dt>
+<dd>
+  Clock-edge sampling shared by AXI5 drivers and monitors.
+</dd>
+
+      </dl>
+    </section>
 
     <section class="summary offset-anchor" id="constants">
       <h2>Constants</h2>

@@ -64,7 +64,7 @@
     <h2>Constructors</h2>
     <dl class="constructor-summary-list">
         <dt id="Axi5ResponseSignalsStruct.new" class="callable">
-          <span class="name"><a href="../rohd_hcl/Axi5ResponseSignalsStruct/Axi5ResponseSignalsStruct.html">Axi5ResponseSignalsStruct</a></span><span class="signature">({<span class="parameter" id="param-resp"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">resp</span>, </span><span class="parameter" id="param-busy"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a>?</span> <span class="parameter-name">busy</span></span>})</span>
+          <span class="name"><a href="../rohd_hcl/Axi5ResponseSignalsStruct/Axi5ResponseSignalsStruct.html">Axi5ResponseSignalsStruct</a></span><span class="signature">({<span class="parameter" id="param-resp"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">resp</span>, </span><span class="parameter" id="param-busy"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a>?</span> <span class="parameter-name">busy</span>, </span><span class="parameter" id="param-busyLevel"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">busyLevel</span></span>})</span>
         </dt>
         <dd>
           Constructor
@@ -84,8 +84,19 @@
 
 </dt>
 <dd>
-  Busy indicator.
-Width is always 2 if present.
+  Boolean view of <a href="../rohd_hcl/Axi5ResponseSignalsStruct/busyLevel.html">busyLevel</a> for callers using the original API.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="busyLevel" class="property">
+  <span class="name"><a href="../rohd_hcl/Axi5ResponseSignalsStruct/busyLevel.html">busyLevel</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span>
+  
+
+</dt>
+<dd>
+  Exact two-bit AXI5 busy indicator, when present.
   <div class="features"><span class="feature">final</span></div>
 
 </dd>

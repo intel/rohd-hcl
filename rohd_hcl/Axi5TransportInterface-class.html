@@ -91,6 +91,7 @@
         
   <dt>Available extensions</dt>
   <dd><ul class="comma-separated clazz-relationships">
+      <li><a href="../rohd_hcl/Axi5TransportSampling.html">Axi5TransportSampling</a></li>
       <li><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/PairInterfaceSplit.html">PairInterfaceSplit</a></li>
   </ul></dd>
         
@@ -150,6 +151,18 @@
 <dd>
   Give one shared credit.
   <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="creditFlow" class="property">
+  <span class="name"><a href="../rohd_hcl/Axi5TransportInterface/creditFlow.html">creditFlow</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/CreditFlowControl-class.html">CreditFlowControl</a>?</span>
+  
+
+</dt>
+<dd>
+  Shared HCL accounting over the existing AXI credit pins.
+  <div class="features"><span class="feature">late</span><span class="feature">final</span></div>
 
 </dd>
 
@@ -283,6 +296,22 @@ of a <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Lo
 <dd class="inherited">
   A representation of the runtime type of the object.
   <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="sampledCredit" class="property">
+  <span class="name"><a href="../rohd_hcl/Axi5TransportSampling/sampledCredit.html">sampledCredit</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/Axi5CreditSelection-class.html">Axi5CreditSelection</a>?</span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../rohd_hcl/Axi5TransportInterface-class.html">Axi5TransportInterface</a>,
+        provided by the <a href="../rohd_hcl/Axi5TransportSampling.html">Axi5TransportSampling</a> extension</span>
+      </p>
+  Actual credit selection on a sampled transfer, or null in ready mode.
+  <div class="features"><span class="feature">no setter</span></div>
 
 </dd>
 
@@ -515,6 +544,40 @@ hierarchically for all <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Pa
 
 </dd>
 
+        <dt id="resolveCreditMode" class="callable">
+  <span class="name"><a href="../rohd_hcl/Axi5TransportSampling/resolveCreditMode.html">resolveCreditMode</a></span><span class="signature">(<wbr>{<span class="parameter" id="resolveCreditMode-param-requested"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a>?</span> <span class="parameter-name">requested</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../rohd_hcl/Axi5TransportInterface-class.html">Axi5TransportInterface</a>,
+        provided by the <a href="../rohd_hcl/Axi5TransportSampling.html">Axi5TransportSampling</a> extension</span>
+      </p>
+  Resolves an optional legacy agent setting against the actual wire shape.
+  
+
+</dd>
+
+        <dt id="sampledTransfer" class="callable">
+  <span class="name"><a href="../rohd_hcl/Axi5TransportSampling/sampledTransfer.html">sampledTransfer</a></span><span class="signature">(<wbr><span class="parameter" id="sampledTransfer-param-sys"><span class="type-annotation"><a href="../rohd_hcl/Axi5SystemInterface-class.html">Axi5SystemInterface</a></span> <span class="parameter-name">sys</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../rohd_hcl/Axi5TransportInterface-class.html">Axi5TransportInterface</a>,
+        provided by the <a href="../rohd_hcl/Axi5TransportSampling.html">Axi5TransportSampling</a> extension</span>
+      </p>
+  Whether a transfer was accepted at the current rising clock edge.
+  
+
+</dd>
+
         <dt id="setPorts" class="callable inherited">
   <span class="name"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Interface/setPorts.html">setPorts</a></span><span class="signature">(<wbr><span class="parameter" id="setPorts-param-ports"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">ports</span>, [</span><span class="parameter" id="setPorts-param-tags"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/PairDirection.html">PairDirection</a></span>&gt;</span>?</span> <span class="parameter-name">tags</span></span>])
     <span class="returntype parameter">&#8594; void</span>
@@ -599,6 +662,23 @@ of <code>tags</code>.
     
     
 
+  <section class="summary offset-anchor" id="constants">
+    <h2>Constants</h2>
+    <dl class="properties">
+        <dt id="maxCreditsPerPool" class="constant">
+    <span class="name "><a href="../rohd_hcl/Axi5TransportInterface/maxCreditsPerPool-constant.html">maxCreditsPerPool</a></span>
+  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+  Maximum outstanding dedicated or shared credits allowed by AXI5.
+  
+
+</dd>
+
+    </dl>
+  </section>
   </div> <!-- /.main-content -->
   <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
     <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->

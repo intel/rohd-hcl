@@ -75,11 +75,22 @@
   required super.main,
   this.useCrediting = false,
   this.sharedCredits = false,
-  this.numRp = 0,
-}) {
+  int numRp = 0,
+}) : numRp = useCrediting &amp;&amp; numRp == 0 ? 1 : numRp {
+  if (this.numRp &lt; 0 ||
+      this.numRp &gt; 8 ||
+      (!useCrediting &amp;&amp; (this.numRp &gt; 1 || sharedCredits)) ||
+      (sharedCredits &amp;&amp; this.numRp &lt; 2) ||
+      (useCrediting &amp;&amp;
+          (prefix == &#39;R&#39; || prefix == &#39;B&#39;) &amp;&amp;
+          (this.numRp != 1 || sharedCredits))) {
+    throw ArgumentError(
+        &#39;AXI credited AR&#47;AW&#47;W channels require 1-8 resource planes; R&#47;B &#39;
+        &#39;require one. Shared credits require multiple credited planes.&#39;);
+  }
   setPorts([
     if (!useCrediting) Logic.port(&#39;${prefix}READY&#39;),
-    if (useCrediting &amp;&amp; numRp &gt; 0) Logic.port(&#39;${prefix}CRDT&#39;, numRp),
+    if (useCrediting) Logic.port(&#39;${prefix}CRDT&#39;, this.numRp),
     if (useCrediting &amp;&amp; sharedCredits) Logic.port(&#39;${prefix}CRDTSH&#39;)
   ], [
     if (main) PairDirection.fromConsumer else PairDirection.fromProvider,
@@ -87,7 +98,8 @@
 
   setPorts([
     if (useCrediting) Logic.port(&#39;${prefix}PENDING&#39;),
-    if (useCrediting &amp;&amp; numRp &gt; 0) Logic.port(&#39;${prefix}RP&#39;, widthFor(numRp)),
+    if (useCrediting &amp;&amp; this.numRp &gt; 1)
+      Logic.port(&#39;${prefix}RP&#39;, widthFor(this.numRp)),
     if (useCrediting &amp;&amp; sharedCredits) Logic.port(&#39;${prefix}SHAREDCRD&#39;)
   ], [
     if (main) PairDirection.fromProvider else PairDirection.fromConsumer,
