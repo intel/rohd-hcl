@@ -13,6 +13,9 @@ import 'package:rohd_hcl/src/interfaces/amba/protocol_enum_view.dart';
 
 /// Next level in the hierarchy to handle the flow control schemes.
 abstract class LtiTransportInterface extends Axi5BaseInterface {
+  /// Maximum number of credits that can be held for each virtual channel.
+  static const int maxCreditsPerVc = 15;
+
   /// Number of virtual channels.
   final int vcCount;
 
@@ -25,6 +28,11 @@ abstract class LtiTransportInterface extends Axi5BaseInterface {
   ///
   /// Width is equal to [vcCount].
   Logic? get credit => tryPort('${prefix}CREDIT');
+
+  /// Unit-credit accounting over the elaborated LTI pins, if present.
+  late final CreditFlowControl? creditFlow = credit == null
+      ? null
+      : CreditFlowControl(valid: valid, creditReturn: credit!, pool: vc);
 
   /// Constructor.
   LtiTransportInterface({

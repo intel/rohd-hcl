@@ -7,16 +7,17 @@
 // 2025 August
 // Author: Josh Kimmel <joshua1.kimmel@intel.com>
 
-import 'dart:async';
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
+import 'package:rohd_hcl/src/exceptions.dart';
 import 'package:rohd_hcl/src/interfaces/interfaces.dart';
 import 'package:rohd_hcl/src/models/amba/amba4_bfm/axi4_bfm.dart';
+import 'package:rohd_hcl/src/models/amba/axi_stream_packet_driver.dart';
 import 'package:rohd_vf/rohd_vf.dart';
 
 /// A driver for the [Axi4StreamInterface] interface.
-class Axi4StreamDriver extends PendingClockedDriver<Axi4StreamPacket> {
+class Axi4StreamDriver extends AxiStreamPacketDriver<Axi4StreamPacket> {
   /// AXI4 System Interface.
   final Axi4SystemInterface sIntf;
 
@@ -36,88 +37,56 @@ class Axi4StreamDriver extends PendingClockedDriver<Axi4StreamPacket> {
           name,
           parent,
           clk: sIntf.clk,
+          resetN: sIntf.resetN,
+          valid: rIntf.valid,
+          ready: rIntf.ready,
         );
 
   @override
-  Future<void> run(Phase phase) async {
-    unawaited(super.run(phase));
+  void initializePayload() {
+    rIntf.id?.put(0);
+    rIntf.data.put(0);
+    rIntf.user?.put(0);
+    rIntf.strb.put(0);
+    rIntf.keep.put(0);
+    rIntf.dest?.put(0);
+    rIntf.last.put(0);
+  }
 
-    Simulator.injectAction(() {
-      rIntf.valid.put(0);
-      rIntf.id?.put(0);
-      rIntf.data.put(0);
-      rIntf.user?.put(0);
-      rIntf.strb.put(0);
-      rIntf.keep.put(0);
-      rIntf.dest?.put(0);
-    });
-
-    // wait for reset to complete before driving anything
-    await sIntf.resetN.nextPosedge;
-
-    while (!Simulator.simulationHasEnded) {
-      if (pendingSeqItems.isNotEmpty) {
-        await _drivePacket(pendingSeqItems.removeFirst());
-      } else {
-        await sIntf.clk.nextPosedge;
-      }
+  @override
+  AxiStreamOffer prepareOffer(Axi4StreamPacket packet) {
+    final width = rIntf.dataWidth;
+    final lanes = rIntf.strbWidth;
+    final length = max(1, (packet.data.width + width - 1) ~/ width);
+    final maskWidth = length * lanes;
+    final userByBeat = packet.userByBeat;
+    if ((packet.keep?.width ?? 0) > maskWidth ||
+        (packet.strb?.width ?? 0) > maskWidth) {
+      throw RohdHclException('AXI-Stream byte masks exceed the packet lanes.');
     }
-  }
+    if (userByBeat != null && userByBeat.length != length) {
+      throw RohdHclException('AXI-Stream userByBeat needs one value per beat.');
+    }
+    final data = packet.data.zeroExtend(length * width);
+    final byteCount = (packet.data.width + 7) ~/ 8;
+    final keep = packet.keep?.zeroExtend(maskWidth) ??
+        LogicValue.ofBigInt((BigInt.one << byteCount) - BigInt.one, maskWidth);
+    final strb = packet.strb?.zeroExtend(maskWidth) ?? keep;
+    validateAxiStreamQualifiers(keep, strb);
 
-  /// Drives a packet onto the interface.
-  Future<void> _drivePacket(Axi4StreamPacket packet) async {
-    logger.info('Driving stream packet.');
-    await _driveStreamPacket(packet);
-  }
-
-  Future<void> _driveStreamPacket(Axi4StreamPacket packet) async {
-    await sIntf.clk.nextPosedge;
-    Simulator.injectAction(() async {
-      if (packet.data.width <= rIntf.data.width) {
-        rIntf.valid.put(1);
-        rIntf.id?.put(packet.id);
-        rIntf.user?.put(packet.user);
-        rIntf.data.put(packet.data);
-        rIntf.strb.put(packet.strb);
-        rIntf.keep.put(packet.keep);
-        rIntf.dest?.put(packet.dest);
-        rIntf.last.put(1);
-
-        // need to hold the request until receiver is ready
-        await sIntf.clk.nextPosedge;
-        if (!rIntf.ready.previousValue!.toBool()) {
-          await rIntf.ready.nextPosedge;
-        }
-      } else {
-        final it = (packet.data.width / rIntf.data.width).ceil();
-        for (var i = 0; i < it; i++) {
-          final end = min(packet.data.width, (i + 1) * rIntf.data.width);
-          rIntf.valid.put(1);
-          rIntf.id?.put(packet.id);
-          rIntf.user?.put(packet.user);
-          rIntf.data.put(packet.data.getRange(i * rIntf.data.width, end));
-          final endS = min(packet.strb!.width, (i + 1) * rIntf.strbWidth);
-          rIntf.strb.put(packet.strb!.getRange(i * rIntf.strb.width, endS));
-          final endK = min(packet.keep!.width, (i + 1) * rIntf.strbWidth);
-          rIntf.strb.put(packet.keep!.getRange(i * rIntf.keep.width, endK));
-          rIntf.dest?.put(packet.dest);
-          rIntf.last.put(i == it - 1);
-
-          // need to hold the request until receiver is ready
-          await sIntf.clk.nextPosedge;
-          while (!rIntf.ready.previousValue!.toBool()) {
-            await sIntf.clk.nextPosedge;
-          }
-          await sIntf.clk.nextPosedge;
-        }
-      }
-    });
-
-    // now we can release the request
-    // in the future, we may want to wait for the response to complete
-    Simulator.injectAction(() {
-      rIntf.valid.put(0);
-      packet.complete();
-    });
+    return (
+      length: length,
+      drive: (beat) {
+        final start = beat * lanes;
+        final end = start + lanes;
+        rIntf.id?.put(packet.id ?? 0);
+        rIntf.user?.put(userByBeat?[beat] ?? packet.user ?? 0);
+        rIntf.data.put(data.getRange(beat * width, (beat + 1) * width));
+        rIntf.strb.put(strb.getRange(start, end));
+        rIntf.keep.put(keep.getRange(start, end));
+        rIntf.dest?.put(packet.dest ?? 0);
+        rIntf.last.put(beat + 1 == length);
+      },
+    );
   }
 }

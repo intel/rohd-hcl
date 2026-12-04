@@ -24,7 +24,7 @@ abstract class ApbPacket extends SequenceItem implements Trackable {
   /// Creates a new packet.
   ApbPacket({required this.addr, this.selectIndex = 0});
 
-  /// A [Future] that completes once the the read has been completed.
+  /// A [Future] that completes on transfer or fails when it cannot be issued.
   Future<void> get completed => _completer.future;
   final Completer<void> _completer = Completer<void>();
 
@@ -41,6 +41,9 @@ abstract class ApbPacket extends SequenceItem implements Trackable {
     _returnedSlvErr = slvErr;
     _completer.complete();
   }
+
+  /// Reports a transfer that could not be issued.
+  void fail(Object error) => _completer.completeError(error);
 
   @override
   String? trackerString(TrackerField field) {

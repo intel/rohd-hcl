@@ -45,48 +45,54 @@ class ApbRequesterDriver extends PendingClockedDriver<ApbPacket> {
       intf.write.put(0);
       intf.addr.put(0);
       intf.wData.put(0);
-      intf.strb.put(0);
+      intf.strbPort?.put(0);
     });
 
     // wait for reset to complete before driving anything
     await intf.resetN.nextPosedge;
+    await intf.clk.nextPosedge;
 
     while (!Simulator.simulationHasEnded) {
       if (pendingSeqItems.isNotEmpty) {
         await _drivePacket(pendingSeqItems.removeFirst());
       } else {
-        await intf.clk.nextPosedge;
         Simulator.injectAction(() {
           _deselectAll();
           intf.enable.put(0);
         });
+        await intf.clk.nextPosedge;
       }
     }
   }
 
   /// Drives a packet onto the interface.
   Future<void> _drivePacket(ApbPacket packet) async {
-    // first, SETUP
-
-    await intf.clk.nextPosedge;
-
-    // if we're not selecting this interface, then we need to select it
-    if (!intf.sel[packet.selectIndex].value.toBool()) {
-      _select(packet.selectIndex);
+    final strobes = intf.strbPort;
+    if (strobes == null && packet is ApbWritePacket) {
+      final allLanes = LogicValue.filled(intf.dataWidth ~/ 8, LogicValue.one);
+      if (packet.strobe != allLanes) {
+        final error = ArgumentError.value(
+            packet.strobe.toString(), 'strobe', 'Sparse writes require PSTRB.');
+        logger.warning(error);
+        packet.fail(error);
+        return;
+      }
     }
-
     Simulator.injectAction(() {
+      if (!intf.sel[packet.selectIndex].value.toBool()) {
+        _select(packet.selectIndex);
+      }
       intf.enable.put(0);
       intf.addr.put(packet.addr);
 
       if (packet is ApbWritePacket) {
         intf.write.put(1);
         intf.wData.put(packet.data);
-        intf.strb.put(packet.strobe);
+        strobes?.put(packet.strobe);
       } else if (packet is ApbReadPacket) {
         intf.write.put(0);
         intf.wData.put(0);
-        intf.strb.put(0);
+        strobes?.put(0);
       }
     });
 
@@ -95,19 +101,23 @@ class ApbRequesterDriver extends PendingClockedDriver<ApbPacket> {
     // now, ACCESS
     intf.enable.inject(1);
 
-    // wait for ready from completer, if not already asserted
-    if (!intf.ready.value.toBool()) {
-      await intf.ready.nextPosedge;
-    }
+    // PREADY, when present, is sampled on the access edge, not its own edge.
+    final ready = intf.readyPort;
+    do {
+      await intf.clk.nextPosedge;
+      if (Simulator.simulationHasEnded) {
+        return;
+      }
+    } while (ready != null && !ready.previousValue!.toBool());
 
     if (packet is ApbWritePacket) {
       packet.complete(
-        slvErr: intf.slvErr?.value,
+        slvErr: intf.slvErr?.previousValue,
       );
     } else if (packet is ApbReadPacket) {
       packet.complete(
-        data: intf.rData.value,
-        slvErr: intf.slvErr?.value,
+        data: intf.rData.previousValue,
+        slvErr: intf.slvErr?.previousValue,
       );
     }
 

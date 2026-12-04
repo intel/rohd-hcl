@@ -39,7 +39,8 @@ hardware module rather than drive its ports from a testbench, use a
 ## APB
 
 [`ApbInterface`](https://intel.github.io/rohd-hcl/rohd_hcl/ApbInterface-class.html)
-declares the AMBA APB signals. See [APB endpoints and testbench agents](amba/apb.md).
+declares the AMBA APB signals. Choose a [versioned APB interface](amba/apb.md#choose-an-apb-revision)
+before connecting an endpoint or testbench agent.
 
 ## SPI
 

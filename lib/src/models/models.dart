@@ -4,6 +4,7 @@
 export 'amba/amba4_bfm/axi4_bfm.dart';
 export 'amba/amba5_bfm/amba5_bfm.dart';
 export 'amba/apb_bfm/apb_bfm.dart';
+export 'amba/axi_stream_channel_checker.dart';
 export 'index_allocator_model.dart';
 export 'memory/memory.dart';
 export 'miss_status_table_model.dart';

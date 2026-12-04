@@ -30,8 +30,27 @@ enum ApbDirection {
   fromCompleter
 }
 
+/// AMBA APB revisions described by Arm IHI 0024E.
+enum ApbVersion {
+  /// Fixed-length transfers, without wait states or error signaling.
+  apb2,
+
+  /// Adds ready and optional error signaling.
+  apb3,
+
+  /// Adds optional protection and write strobes.
+  apb4,
+
+  /// Adds optional wake-up, user, and realm-management signals.
+  apb5,
+}
+
 /// A standard APB interface.
 class ApbInterface extends Interface<ApbDirection> {
+  /// The revision selected by a named constructor, or null for the legacy
+  /// pin layout.
+  final ApbVersion? version;
+
   /// The width of address port [addr].
   ///
   /// Equvalent to the `ADDR_WIDTH` parameter in the APB specification.
@@ -92,11 +111,19 @@ class ApbInterface extends Interface<ApbDirection> {
   ///
   /// Indicates the normal, privileged, or secure protection level of the
   /// transaction and whether the transaction is a data access or an instruction
-  /// access.
+  /// access. Use [protPort] if the pin may be absent.
   Logic get prot => port('PPROT');
 
+  /// Protection pin, if present.
+  Logic? get protPort => tryPort('PPROT');
+
   /// Extension to protection type.
+  ///
+  /// Use [nsePort] if the pin may be absent.
   Logic get nse => port('PNSE');
+
+  /// Realm-management extension pin, if present.
+  Logic? get nsePort => tryPort('PNSE');
 
   /// Select.
   ///
@@ -134,12 +161,21 @@ class ApbInterface extends Interface<ApbDirection> {
   /// The `n`th bit of [strb] corresponds to range `[(8n + 7):(8n)]` of [wData].
   ///
   /// Must not be active during a read transfer.
+  ///
+  /// Use [strbPort] if the pin may be absent.
   Logic get strb => port('PSTRB');
+
+  /// Write-strobe pin, if present. Its absence means whole-word writes.
+  Logic? get strbPort => tryPort('PSTRB');
 
   /// Ready.
   ///
   /// Used to extend an APB transfer by the Completer.
+  /// Use [readyPort] if the pin may be absent.
   Logic get ready => port('PREADY');
+
+  /// Ready pin, if present. Its absence means no wait states.
+  Logic? get readyPort => tryPort('PREADY');
 
   /// Read data.
   ///
@@ -189,13 +225,123 @@ class ApbInterface extends Interface<ApbDirection> {
   /// than `1`.
   final int numSelects;
 
-  /// If `true`, indicates that this interface supports wake-up.
-  ///
-  /// The interface will only include [wakeup] if this is `true`.
+  /// Whether [wakeup] is available. APB5 also uses this flag to elaborate
+  /// the requester-driven PWAKEUP pin.
   final bool includeWakeup;
 
-  /// Construct a new instance of an APB interface.
+  /// Constructs the legacy pin layout without declaring a revision.
+  ///
+  /// Prefer a named constructor for a revision-specific interface. This
+  /// constructor preserves the original port presence and directions.
   ApbInterface({
+    int addrWidth = 32,
+    int dataWidth = 32,
+    int userReqWidth = 0,
+    int userDataWidth = 0,
+    int userRespWidth = 0,
+    bool includeSlvErr = false,
+    bool includeWakeup = false,
+    int numSelects = 1,
+  }) : this._(
+          addrWidth: addrWidth,
+          dataWidth: dataWidth,
+          userReqWidth: userReqWidth,
+          userDataWidth: userDataWidth,
+          userRespWidth: userRespWidth,
+          includeSlvErr: includeSlvErr,
+          includeWakeup: includeWakeup,
+          numSelects: numSelects,
+          includeProt: true,
+          includeStrb: true,
+          rmeSupport: true,
+        );
+
+  /// Constructs an APB2 link with fixed-length, whole-word transfers.
+  ApbInterface.apb2({
+    int addrWidth = 32,
+    int dataWidth = 32,
+    int numSelects = 1,
+  }) : this._(
+          version: ApbVersion.apb2,
+          addrWidth: addrWidth,
+          dataWidth: dataWidth,
+          numSelects: numSelects,
+          includeReady: false,
+        );
+
+  /// Constructs an APB3 link with optional error signaling.
+  ///
+  /// Set [includeReady] to false only for a no-wait completer or a link
+  /// whose requester treats missing ready as tied high.
+  ApbInterface.apb3({
+    int addrWidth = 32,
+    int dataWidth = 32,
+    int numSelects = 1,
+    bool includeReady = true,
+    bool includeSlvErr = false,
+  }) : this._(
+          version: ApbVersion.apb3,
+          addrWidth: addrWidth,
+          dataWidth: dataWidth,
+          numSelects: numSelects,
+          includeReady: includeReady,
+          includeSlvErr: includeSlvErr,
+        );
+
+  /// Constructs an APB4 link with optional protection and write strobes.
+  ApbInterface.apb4({
+    int addrWidth = 32,
+    int dataWidth = 32,
+    int numSelects = 1,
+    bool includeReady = true,
+    bool includeSlvErr = false,
+    bool includeProt = true,
+    bool includeStrb = true,
+  }) : this._(
+          version: ApbVersion.apb4,
+          addrWidth: addrWidth,
+          dataWidth: dataWidth,
+          numSelects: numSelects,
+          includeReady: includeReady,
+          includeSlvErr: includeSlvErr,
+          includeProt: includeProt,
+          includeStrb: includeStrb,
+        );
+
+  /// Constructs an APB5 link, with optional wake-up, user, and RME pins.
+  ///
+  /// [rmeSupport] requires [includeProt]. Parity-check pins are not modeled.
+  ApbInterface.apb5({
+    int addrWidth = 32,
+    int dataWidth = 32,
+    int numSelects = 1,
+    bool includeReady = true,
+    bool includeSlvErr = false,
+    bool includeProt = true,
+    bool includeStrb = true,
+    bool includeWakeup = false,
+    bool rmeSupport = false,
+    int userReqWidth = 0,
+    int userDataWidth = 0,
+    int userRespWidth = 0,
+  }) : this._(
+          version: ApbVersion.apb5,
+          addrWidth: addrWidth,
+          dataWidth: dataWidth,
+          numSelects: numSelects,
+          includeReady: includeReady,
+          includeSlvErr: includeSlvErr,
+          includeProt: includeProt,
+          includeStrb: includeStrb,
+          includeWakeup: includeWakeup,
+          rmeSupport: rmeSupport,
+          userReqWidth: userReqWidth,
+          userDataWidth: userDataWidth,
+          userRespWidth: userRespWidth,
+        );
+
+  ApbInterface._({
+    this.version,
     this.addrWidth = 32,
     this.dataWidth = 32,
     this.userReqWidth = 0,
@@ -204,8 +350,15 @@ class ApbInterface extends Interface<ApbDirection> {
     this.includeSlvErr = false,
     this.includeWakeup = false,
     this.numSelects = 1,
+    bool includeReady = true,
+    bool includeProt = false,
+    bool includeStrb = false,
+    bool rmeSupport = false,
   }) {
     _validateParameters();
+    if (rmeSupport && !includeProt) {
+      throw ArgumentError('APB5 RME requires the PPROT pin.');
+    }
 
     setPorts([
       Logic.port('PCLK'),
@@ -216,12 +369,13 @@ class ApbInterface extends Interface<ApbDirection> {
 
     setPorts([
       Logic.port('PADDR', addrWidth),
-      Logic.port('PPROT', 3),
-      Logic.port('PNSE'),
+      if (includeProt) Logic.port('PPROT', 3),
+      if (rmeSupport) Logic.port('PNSE'),
       Logic.port('PENABLE'),
       Logic.port('PWRITE'),
       Logic.port('PWDATA', dataWidth),
-      Logic.port('PSTRB', dataWidth ~/ 8),
+      if (includeStrb) Logic.port('PSTRB', dataWidth ~/ 8),
+      if (version != null && includeWakeup) Logic.port('PWAKEUP'),
       if (userReqWidth != 0) Logic.port('PAUSER', userReqWidth),
       if (userDataWidth != 0) Logic.port('PWUSER', userDataWidth),
     ], [
@@ -236,10 +390,10 @@ class ApbInterface extends Interface<ApbDirection> {
     ]);
 
     setPorts([
-      Logic.port('PREADY'),
+      if (includeReady) Logic.port('PREADY'),
       Logic.port('PRDATA', dataWidth),
       if (includeSlvErr) Logic.port('PSLVERR'),
-      Logic.port('PWAKEUP'),
+      if (version == null) Logic.port('PWAKEUP'),
       if (userDataWidth != 0) Logic.port('PRUSER', userDataWidth),
       if (userRespWidth != 0) Logic.port('PBUSER', userRespWidth),
     ], [
@@ -249,7 +403,8 @@ class ApbInterface extends Interface<ApbDirection> {
 
   /// Clone this [ApbInterface].
   @override
-  ApbInterface clone() => ApbInterface(
+  ApbInterface clone() => ApbInterface._(
+        version: version,
         addrWidth: addrWidth,
         dataWidth: dataWidth,
         userReqWidth: userReqWidth,
@@ -258,14 +413,21 @@ class ApbInterface extends Interface<ApbDirection> {
         includeSlvErr: includeSlvErr,
         includeWakeup: includeWakeup,
         numSelects: numSelects,
+        includeReady: readyPort != null,
+        includeProt: protPort != null,
+        includeStrb: strbPort != null,
+        rmeSupport: nsePort != null,
       );
 
   /// Checks that the values set for parameters follow the specification's
   /// restrictions.
   void _validateParameters() {
-    if (addrWidth > 32 || addrWidth < 0) {
+    if (addrWidth > 32 || addrWidth < (version == null ? 0 : 1)) {
       throw RohdHclException(
           'addrWidth must be a positive number no greater than 32.');
+    }
+    if (version != null && numSelects < 1) {
+      throw ArgumentError.value(numSelects, 'numSelects', 'Must be positive.');
     }
 
     const legalDataWidths = [8, 16, 32];

@@ -7,6 +7,7 @@ export 'axi5_base.dart';
 export 'axi5_enums.dart';
 export 'axi5_lite.dart';
 export 'axi5_mixins.dart';
+export 'axi5_pin_configuration.dart';
 export 'axi5_s.dart';
 export 'axi5_system.dart';
 export 'lti.dart';

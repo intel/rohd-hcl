@@ -43,8 +43,13 @@ abstract class ApbCompleter extends Module {
   @protected
   late final Logic upstreamValid;
 
-  /// Constructor.
+  /// Constructs a completer that can wait for a downstream response.
+  ///
+  /// Requires [ApbInterface.readyPort].
   ApbCompleter({required ApbInterface apb, super.name = 'apb_completer'}) {
+    if (apb.readyPort == null) {
+      throw ArgumentError('ApbCompleter requires a PREADY pin.');
+    }
     this.apb = addInterfacePorts(apb,
         inputTags: {
           ApbDirection.fromRequester,

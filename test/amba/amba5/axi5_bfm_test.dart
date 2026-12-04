@@ -80,10 +80,12 @@ class SimpleAxi5MainBfm extends Agent {
         '${r.data.map((d) => d.data.toRadixString(16)).toList().join(',')}'));
 
     // generate n random transactions
+    const beatBytes = 4;
+    final busBytes = main.write.w.dataWidth ~/ 8;
     final numTrans = Test.random!.nextInt(100);
     for (var i = 0; i < numTrans; i++) {
       final isWr = Test.random!.nextBool();
-      final addr = Test.random!.nextInt(128);
+      final addr = Test.random!.nextInt(32) * beatBytes;
 
       // send a write
       if (isWr) {
@@ -92,7 +94,7 @@ class SimpleAxi5MainBfm extends Agent {
             request: Axi5RequestSignalsStruct(
                 addr: addr,
                 len: len,
-                size: Axi5SizeField.fromSize(32).value,
+                size: Axi5SizeField.fromSize(beatBytes * 8).value,
                 burst: Axi5BurstField.incr.value),
             prot: Axi5ProtSignalsStruct(prot: Axi4ProtField.instruction.value),
             memAttr: Axi5MemoryAttributeSignalsStruct(
@@ -103,13 +105,14 @@ class SimpleAxi5MainBfm extends Agent {
 
         // once the request has been sent, we can send the data
         final wrData = Axi5WChannelPacket(
-            data: List.generate(
-                len + 1,
-                (idx) => Axi5DataSignalsStruct(
-                    data: BigInt.from(Test.random!.nextInt(64)),
-                    strb: Test.random!
-                        .nextInt(pow(main.write.w.dataWidth ~/ 8, 2).toInt()),
-                    last: idx == len)));
+          data: List.generate(len + 1, (idx) {
+            final lane = (addr + idx * beatBytes) % busBytes;
+            return Axi5DataSignalsStruct(
+                data: BigInt.from(Test.random!.nextInt(64)) << (lane * 8),
+                strb: Test.random!.nextInt(1 << beatBytes) << lane,
+                last: idx == len);
+          }),
+        );
         main.write.dataAgent.sequencer.add(wrData);
         await wrData.completed;
       }
@@ -120,7 +123,7 @@ class SimpleAxi5MainBfm extends Agent {
             request: Axi5RequestSignalsStruct(
                 addr: addr,
                 len: Test.random!.nextInt(4),
-                size: Axi5SizeField.fromSize(32).value,
+                size: Axi5SizeField.fromSize(beatBytes * 8).value,
                 burst: Axi5BurstField.incr.value),
             prot: Axi5ProtSignalsStruct(prot: Axi4ProtField.instruction.value),
             memAttr: Axi5MemoryAttributeSignalsStruct(
@@ -388,7 +391,8 @@ class Axi5BfmTest extends Test {
   late final SimpleAxi5MainBfm main;
   late final SimpleAxi5SubordinateBfm sub;
 
-  Axi5BfmTest(super.name, {this.axiType = Axi5Cluster})
+  Axi5BfmTest(super.name,
+      {this.axiType = Axi5Cluster, bool useCrediting = false})
       : super(randomSeed: 123) {
     const outFolder = 'gen/axi5_bfm';
     Directory(outFolder).createSync(recursive: true);
@@ -396,11 +400,16 @@ class Axi5BfmTest extends Test {
     sIntf.clk <= SimpleClockGenerator(10).clk;
     sIntf.resetN.put(1);
     if (axiType == Axi5Cluster) {
-      final ar = Axi5ArChannelInterface(config: Axi5ArChannelConfig());
-      final r = Axi5RChannelInterface(config: Axi5RChannelConfig());
-      final aw = Axi5AwChannelInterface(config: Axi5AwChannelConfig());
-      final w = Axi5WChannelInterface(config: Axi5WChannelConfig());
-      final b = Axi5BChannelInterface(config: Axi5BChannelConfig());
+      final ar = Axi5ArChannelInterface(
+          config: Axi5ArChannelConfig(), useCrediting: useCrediting);
+      final r = Axi5RChannelInterface(
+          config: Axi5RChannelConfig(respWidth: 2), useCrediting: useCrediting);
+      final aw = Axi5AwChannelInterface(
+          config: Axi5AwChannelConfig(), useCrediting: useCrediting);
+      final w = Axi5WChannelInterface(
+          config: Axi5WChannelConfig(strbWidth: 8), useCrediting: useCrediting);
+      final b = Axi5BChannelInterface(
+          config: Axi5BChannelConfig(respWidth: 2), useCrediting: useCrediting);
       final ac = Axi5AcChannelInterface();
       final cr = Axi5CrChannelInterface();
       cluster = Axi5Cluster(
@@ -477,10 +486,12 @@ class Axi5BfmTest extends Test {
       sub.sub.snoop!.respAgent.monitor.stream.listen(crTracker.record);
     } else if (axiType == Axi5LiteCluster) {
       final ar = Axi5LiteArChannelInterface(config: Axi5LiteArChannelConfig());
-      final r = Axi5LiteRChannelInterface(config: Axi5LiteRChannelConfig());
+      final r = Axi5LiteRChannelInterface(
+          config: Axi5LiteRChannelConfig(respWidth: 2));
       final aw = Axi5LiteAwChannelInterface(config: Axi5LiteAwChannelConfig());
       final w = Axi5LiteWChannelInterface(config: Axi5LiteWChannelConfig());
-      final b = Axi5LiteBChannelInterface(config: Axi5LiteBChannelConfig());
+      final b = Axi5LiteBChannelInterface(
+          config: Axi5LiteBChannelConfig(respWidth: 2));
       cluster = Axi5LiteCluster(
           read: Axi5LiteReadCluster(ar: ar, r: r),
           write: Axi5LiteWriteCluster(aw: aw, w: w, b: b));
@@ -702,12 +713,89 @@ void main() {
     await axi5BfmTest.start();
   }
 
+  Future<void> runCheckedMemory(Axi5BfmTest test) async {
+    final manager = test.main.main;
+    final read = Axi5ReadCluster(ar: manager.read.ar, r: manager.read.r);
+    final write = Axi5WriteCluster(
+      aw: manager.write.aw,
+      w: manager.write.w,
+      b: manager.write.b,
+    );
+    expect(
+        checkAxi5PinConfiguration(
+          sys: test.sIntf,
+          read: read,
+          write: write,
+          profile: test.axiType == Axi5LiteCluster
+              ? Axi5PinProfile.axi5Lite
+              : Axi5PinProfile.axi5,
+        ),
+        isEmpty);
+    final checker = Axi5TransactionChecker(
+      sys: test.sIntf,
+      parent: test,
+      read: read,
+      write: write,
+    );
+    final channelCheckers = [
+      for (final channel in <Axi5TransportInterface>[
+        read.ar,
+        read.r,
+        write.aw,
+        write.w,
+        write.b,
+      ])
+        Axi5ChannelChecker(sys: test.sIntf, channel: channel, parent: test),
+    ];
+    await runTest(test);
+    expect(checker.violations, isEmpty);
+    for (final channelChecker in channelCheckers) {
+      expect(channelChecker.violations, isEmpty,
+          reason: '${channelChecker.channel.prefix} transport');
+    }
+  }
+
   test('simple run - axi5', () async {
-    await runTest(Axi5BfmTest('simple'));
+    await runCheckedMemory(Axi5BfmTest('simple'));
+  });
+
+  test('credited axi5 memory roundtrip', () async {
+    final test = Axi5BfmTest('credited', useCrediting: true);
+    final expectedReads = <List<BigInt>>[];
+    var reads = 0;
+    var writes = 0;
+    var writeResponses = 0;
+    test.sub.sub.read.reqAgent.monitor.stream.listen((request) {
+      expectedReads.add([
+        for (var beat = 0; beat <= (request.request.len ?? 0); beat++)
+          test.sub.storage
+              .readData(LogicValue.ofInt(
+                  request.request.addr + 4 * beat, test.sub.storage.addrWidth))
+              .toBigInt()
+      ]);
+    });
+    test.main.main.read.dataAgent.monitor.stream.listen((response) {
+      expect(response.data.map((beat) => beat.data), expectedReads.removeAt(0));
+      expect(response.data.every((beat) => beat.credit != null), isTrue);
+      reads++;
+    });
+    test.sub.sub.write.dataAgent.monitor.stream.listen((packet) {
+      expect(packet.data.every((beat) => beat.credit != null), isTrue);
+      writes++;
+    });
+    test.main.main.write.respAgent.monitor.stream.listen((response) {
+      expect(response.credit?.sharedCredit, isFalse);
+      writeResponses++;
+    });
+    await runCheckedMemory(test);
+    expect(reads, greaterThan(0));
+    expect(writes, greaterThan(0));
+    expect(writeResponses, writes);
+    expect(expectedReads, isEmpty);
   });
 
   test('simple run - axi5-lite', () async {
-    await runTest(Axi5BfmTest('simple', axiType: Axi5LiteCluster));
+    await runCheckedMemory(Axi5BfmTest('simple', axiType: Axi5LiteCluster));
   });
 
   test('simple run - ace5-lite', () async {

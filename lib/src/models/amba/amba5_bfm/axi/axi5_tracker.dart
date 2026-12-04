@@ -1,4 +1,4 @@
-// Copyright (C) 2024-2025 Intel Corporation
+// Copyright (C) 2024-2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
 // axi5_tracker.dart
@@ -12,6 +12,9 @@ import 'package:rohd_vf/rohd_vf.dart';
 
 /// A tracker for the AXI5 AW channel.
 class Axi5AwChannelTracker extends Tracker<Axi5AwChannelPacket> {
+  /// Per-beat resource plane and dedicated/shared/automatic credit source.
+  static const creditField = Axi5ChannelPacket.creditField;
+
   /// time
   static const timeField = 'time';
 
@@ -143,6 +146,7 @@ class Axi5AwChannelTracker extends Tracker<Axi5AwChannelPacket> {
     super.dumpTable,
     super.outputFolder,
     int timeColumnWidth = 12,
+    int creditColumnWidth = 0,
     int idColumnWidth = 0,
     int idUnqColumnWidth = 0,
     int addrColumnWidth = 12,
@@ -185,6 +189,8 @@ class Axi5AwChannelTracker extends Tracker<Axi5AwChannelPacket> {
     int actColumnWidth = 0,
   }) : super(name, [
           TrackerField(timeField, columnWidth: timeColumnWidth),
+          if (creditColumnWidth > 0)
+            TrackerField(creditField, columnWidth: creditColumnWidth),
           if (idColumnWidth > 0)
             TrackerField(idField, columnWidth: idColumnWidth),
           if (idUnqColumnWidth > 0)
@@ -269,6 +275,9 @@ class Axi5AwChannelTracker extends Tracker<Axi5AwChannelPacket> {
 
 /// A tracker for the AXI5 AR channel.
 class Axi5ArChannelTracker extends Tracker<Axi5ArChannelPacket> {
+  /// Per-beat resource plane and dedicated/shared/automatic credit source.
+  static const creditField = Axi5ChannelPacket.creditField;
+
   /// time
   static const timeField = 'time';
 
@@ -375,6 +384,7 @@ class Axi5ArChannelTracker extends Tracker<Axi5ArChannelPacket> {
     super.dumpTable,
     super.outputFolder,
     int timeColumnWidth = 12,
+    int creditColumnWidth = 0,
     int idColumnWidth = 0,
     int idUnqColumnWidth = 0,
     int addrColumnWidth = 12,
@@ -409,6 +419,8 @@ class Axi5ArChannelTracker extends Tracker<Axi5ArChannelPacket> {
     int chunkStrbColumnWidth = 0,
   }) : super(name, [
           TrackerField(timeField, columnWidth: timeColumnWidth),
+          if (creditColumnWidth > 0)
+            TrackerField(creditField, columnWidth: creditColumnWidth),
           if (idColumnWidth > 0)
             TrackerField(idField, columnWidth: idColumnWidth),
           if (idUnqColumnWidth > 0)
@@ -478,6 +490,9 @@ class Axi5ArChannelTracker extends Tracker<Axi5ArChannelPacket> {
 
 /// A tracker for the AXI5 W channel.
 class Axi5WChannelTracker extends Tracker<Axi5WChannelPacket> {
+  /// Per-beat resource plane and dedicated/shared/automatic credit source.
+  static const creditField = Axi5ChannelPacket.creditField;
+
   /// time
   static const timeField = 'time';
 
@@ -524,6 +539,7 @@ class Axi5WChannelTracker extends Tracker<Axi5WChannelPacket> {
     super.dumpTable,
     super.outputFolder,
     int timeColumnWidth = 12,
+    int creditColumnWidth = 0,
     int dataColumnWidth = 64,
     int lastColumnWidth = 0,
     int strbColumnWidth = 0,
@@ -538,6 +554,8 @@ class Axi5WChannelTracker extends Tracker<Axi5WChannelPacket> {
     int userColumnWidth = 0,
   }) : super(name, [
           TrackerField(timeField, columnWidth: timeColumnWidth),
+          if (creditColumnWidth > 0)
+            TrackerField(creditField, columnWidth: creditColumnWidth),
           if (dataColumnWidth > 0)
             TrackerField(dataField, columnWidth: dataColumnWidth),
           if (lastColumnWidth > 0)
@@ -567,6 +585,9 @@ class Axi5WChannelTracker extends Tracker<Axi5WChannelPacket> {
 
 /// A tracker for the AXI5 R channel.
 class Axi5RChannelTracker extends Tracker<Axi5RChannelPacket> {
+  /// Per-beat resource plane and dedicated/shared/automatic credit source.
+  static const creditField = Axi5ChannelPacket.creditField;
+
   /// timeField
   static const timeField = 'time';
 
@@ -637,6 +658,7 @@ class Axi5RChannelTracker extends Tracker<Axi5RChannelPacket> {
     super.dumpTable,
     super.outputFolder,
     int timeColumnWidth = 12,
+    int creditColumnWidth = 0,
     int userColumnWidth = 0,
     int dataColumnWidth = 64,
     int lastColumnWidth = 0,
@@ -659,6 +681,8 @@ class Axi5RChannelTracker extends Tracker<Axi5RChannelPacket> {
     int busyColumnWidth = 0,
   }) : super(name, [
           TrackerField(timeField, columnWidth: timeColumnWidth),
+          if (creditColumnWidth > 0)
+            TrackerField(creditField, columnWidth: creditColumnWidth),
           if (userColumnWidth > 0)
             TrackerField(userField, columnWidth: userColumnWidth),
           if (dataColumnWidth > 0)
@@ -704,6 +728,9 @@ class Axi5RChannelTracker extends Tracker<Axi5RChannelPacket> {
 
 /// A tracker for the AXI5 B channel.
 class Axi5BChannelTracker extends Tracker<Axi5BChannelPacket> {
+  /// Per-beat resource plane and dedicated/shared/automatic credit source.
+  static const creditField = Axi5ChannelPacket.creditField;
+
   /// time
   static const timeField = 'time';
 
@@ -750,6 +777,7 @@ class Axi5BChannelTracker extends Tracker<Axi5BChannelPacket> {
     super.dumpTable,
     super.outputFolder,
     int timeColumnWidth = 12,
+    int creditColumnWidth = 0,
     int userColumnWidth = 0,
     int idColumnWidth = 0,
     int idUnqColumnWidth = 0,
@@ -764,6 +792,8 @@ class Axi5BChannelTracker extends Tracker<Axi5BChannelPacket> {
     int busyColumnWidth = 0,
   }) : super(name, [
           TrackerField(timeField, columnWidth: timeColumnWidth),
+          if (creditColumnWidth > 0)
+            TrackerField(creditField, columnWidth: creditColumnWidth),
           if (userColumnWidth > 0)
             TrackerField(userField, columnWidth: userColumnWidth),
           if (idColumnWidth > 0)

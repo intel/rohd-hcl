@@ -7,14 +7,13 @@
 // 2025 August
 // Author: Josh Kimmel <joshua1.kimmel@intel.com>
 
-import 'dart:async';
-
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/src/models/amba/axi_stream_packet_driver.dart';
 import 'package:rohd_vf/rohd_vf.dart';
 
 /// A data packet on an AXI-S interface.
-class Axi5StreamPacket extends SequenceItem implements Trackable {
+class Axi5StreamPacket extends AxiStreamItem implements Trackable {
   /// Data.
   final BigInt data;
 
@@ -50,13 +49,6 @@ class Axi5StreamPacket extends SequenceItem implements Trackable {
     this.dest,
     this.wakeup,
   });
-
-  /// A [Future] that completes once the the read has been completed.
-  Future<void> get completed => _completer.future;
-  final Completer<void> _completer = Completer<void>();
-
-  /// Called by a completer when a transfer is completed.
-  void complete() => _completer.complete();
 
   /// Copy constructor.
   Axi5StreamPacket clone() => Axi5StreamPacket(

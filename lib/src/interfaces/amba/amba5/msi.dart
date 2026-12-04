@@ -9,11 +9,12 @@
 
 import 'package:rohd_hcl/rohd_hcl.dart';
 
-/// A standard AXI5 MSI interface.
+/// HCL's fixed 64-bit MSI profile over AXI5-Stream.
+///
+/// The payload is opaque to this interface. The endpoint supplies its
+/// interrupt message encoding and delivery semantics.
 class Axi5MsiInterface extends Axi5StreamInterface {
-  /// Construct a new instance of an MSI interface.
-  ///
-  /// Default values in constructor are from official spec.
+  /// Constructs the MSI stream with optional TWAKEUP.
   Axi5MsiInterface({
     super.useWakeup = false,
   }) : super(
