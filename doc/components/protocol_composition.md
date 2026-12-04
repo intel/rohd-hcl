@@ -1,23 +1,18 @@
 # Protocol Composition
 
-ROHD-HCL separates an action-driven hardware core from the protocol at its
-boundary. This lets a core describe its storage and legal actions without
-embedding a particular handshake, while directional attachments translate
-between a boundary and those actions.
-
-This is a construction pattern for component authors. For an application that
-needs a ready/valid queue, prefer
-[`ReadyValidQueue`](ready_valid.md#readyvalidqueue). The APIs described here are
-available from `package:rohd_hcl/rohd_hcl.dart`.
+Use an existing protocol shell when it matches the ports your design needs.
+Use the action core directly when the parent schedules transfers, or attach
+another protocol when no existing shell fits. The APIs are available from
+`package:rohd_hcl/rohd_hcl.dart`.
 
 ## Choosing a Boundary
 
-| Boundary | Use when | Parent responsibility |
+| Boundary | Use when | Start with |
 | --- | --- | --- |
-| Direct actions | The parent owns scheduling and legal state transitions | Drive actions only when the core can accept them and retain results if necessary |
-| Valid-only | A fixed-latency pipeline can always consume its valid results | Align operands, propagate bubbles, and provide any required external buffering |
-| Ready/valid | A producer must wait for consumer capacity | Select compatible dependency/stability contracts and honor stalled offers |
-| Credit | The sender consumes capacity provisioned before a transfer | Track capacity ownership, return credits, and coordinate reset and reprovisioning |
+| Direct actions | The parent schedules legal actions and consumes the resulting offers | A [memory core](#memory-cores-and-their-shells) or [scheduled layout engine](layout.md#engines-and-shells) |
+| Valid-only | Results advance on a known schedule; there is no local backpressure | `ValidOnlyDelay` for bubbles and sidebands, or [valid-only multiplication](multiplier.md#valid-only-carry-save-multiplier) for a compute stage |
+| Ready/valid | A producer and consumer can stall independently | [`ReadyValidQueue`](ready_valid.md#readyvalidqueue), or [`ReadyValidFixedLatency`](ready_valid.md#fixed-latency-compute) to wrap compute that cannot stall |
+| Credit | The sender launches against receiver capacity provisioned in advance | [`CreditFifo` or directional adapters](credit.md#choosing-a-component) |
 
 The payload's algorithm stays in the domain core. An ingress attachment
 translates acceptance into core actions; an egress attachment translates core
@@ -30,10 +25,10 @@ registered clones belong to the child and do not replace the caller's
 connection points. Capabilities describe a particular implementation, not a
 universal protocol or a proof that the composition is loop-free.
 
-See [ready/valid](ready_valid.md), [credit transport](credit.md),
-[divider wrappers](divider.md#choosing-a-control-interface),
-[valid-only multiplication](multiplier.md#valid-only-carry-save-multiplier),
-and [serialization](serialization.md) for concrete contracts.
+To choose a boundary for an entire pipeline, see
+[Building a Dataflow Pipeline](dataflow.md). For an operation with several
+boundary forms, compare the [serializer variants](serialization.md#choosing-a-stream-component)
+or [divider wrappers](divider.md#choosing-a-control-interface).
 
 For fixed-latency in-order compute, `FixedLatencyTracker` provides
 protocol-neutral admission, completion, and retirement scheduling. It enforces
@@ -128,8 +123,10 @@ storage or prove that a surrounding design is free of combinational loops.
 and validates that an action is one bit.
 
 `CreditIngressAttachmentPolicy<T>` maps a credited sender, which cannot be
-backpressured in its send cycle, onto the same admission action. It requires
-the upstream `CreditContract` to provision exactly the advertised `capacity`:
+backpressured in its send cycle, onto the same admission action. By default it
+requires a `CreditContract` with both the initial credits and the maximum
+credits equal to `capacity`. The attachment checks the contract but does not
+allocate storage:
 
 ```text
 accept                = upstream.valid & canAccept
@@ -168,12 +165,12 @@ These cores qualify their own actions, so their shells attach with
 `coreGatesAccept` and `coreGatesTransfer`. The arbiter requires it: a grant
 depends on the offer it answers.
 
-A shell for another protocol attaches the same actions with that protocol's
-policies. A protocol whose sender cannot be refused also needs each ingress to
-state its capacity and to report when a slot is released; these cores do not
-report that yet. The invalidator's update stream is a connection to an
-associative memory's update port rather than an external boundary, so it is
-attached directly or with ready/valid.
+A credit shell needs more than `canAccept`: the caller must reserve capacity
+for every legal send and return it at a defined release event. For example,
+space for one read response does not imply a grant to any bank on any cycle.
+Use a ready/valid arbiter at the bank boundary, or put a credit admission
+buffer in front of it. An invalidator's update goes directly or through
+ready/valid to the associative memory's update port.
 
 ### Scheduled and Retained Results
 
@@ -239,7 +236,8 @@ definition name.
 
 Each core below is a `Module` whose parent owns one-bit actions. A core takes
 an action only while the matching condition is high and ignores it otherwise,
-so a shell can drive `action = valid & condition` without qualifying it again.
+so the shell can pass the raw offer (`valid`) or consume signal (`ready`);
+use `coreGatesAccept` or `coreGatesTransfer` for that mapping.
 Conditions that account for a same-cycle action, such as a dequeue funding an
 enqueue into a full queue, are documented on each core.
 
@@ -470,7 +468,6 @@ enabled, downstream readiness can affect upstream readiness in the same cycle.
 Check the surrounding handshake contracts for combinational cycles. The example
 does not enable empty bypass.
 
-The deprecated `ReadyValidFifo` uses this core-and-attachment pattern for
-compatibility, and `CreditFifo` builds on the same `FifoCoreFunctor`.
-`ReadyValidQueue` is the preferred public queue; do not assume that every
-queue implementation uses this particular construction seam.
+`CreditFifo` uses the same `FifoCoreFunctor` with credit attachments. Use
+`ReadyValidQueue` for a ready/valid queue; not every queue uses this particular
+construction seam.

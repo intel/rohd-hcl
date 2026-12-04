@@ -3,7 +3,10 @@
 `SharedStorageQueue` lets several independent channels share one pool of
 entries while preserving push order within each channel. It is useful when
 traffic is bursty across channels and a separate FIFO per channel would waste
-storage.
+storage. Use it when the parent drives `push` and `pop` and lets the queue
+choose an eligible channel. For independent ready/valid consumers, choose a
+[private queue bank or a ready/valid shared multi-queue](tagged_flow.md#queueing-by-stream)
+according to how you want to allocate capacity and select a head.
 
 ## Behavior
 
@@ -16,7 +19,8 @@ storage.
   occupied and enabled by `channelEnable`. `popValid`, `popChannel`,
   `popIndex` and `popData` describe the offered entry. The arbiter's priority
   advances on every clock edge with a grant, whether or not `pop` is
-  asserted.
+  asserted. The offer can change while not popped; do not expose it directly
+  as an irrevocable ready/valid output.
 - **Simultaneous push and pop:** a channel holding one entry can push and pop
   in the same cycle; the pushed entry becomes the new head.
 - **Reset:** synchronous; all channels empty and every entry free.
@@ -25,16 +29,20 @@ storage.
 - `entryCount` must be at least 2.
 
 ```dart
+final push = Logic();
+final pop = Logic();
 final queue = SharedStorageQueue(
   clk: clk,
   reset: reset,
   push: push,
   pushChannel: pushChannel,
   pushData: payload,
-  pop: popReady & popValid,
+  pop: pop,
   channelEnable: channelEnable,
   entryCount: 32,
 );
+push <= pushRequested & ~queue.full;
+pop <= popRequested & queue.popValid;
 ```
 
 Pass `occupancyObserver` to receive each channel's occupancy signal for

@@ -17,8 +17,8 @@ import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 /// Upstream signals belong to the write clock domain and downstream signals
 /// belong to the read clock domain. The bridge's upstream ready response is
 /// capacity-derived in the write domain; its downstream offer is irrevocable
-/// in the read domain. Reset each domain independently and allow the pointer
-/// synchronizers to settle before expecting transferred data.
+/// in the read domain. Reset both domains on their own clocks and allow the
+/// pointer synchronizers to settle before resuming traffic.
 ///
 /// [LogicType] may be a scalar [Logic] or a typed [LogicStructure].
 /// {@category Memory}
@@ -33,7 +33,7 @@ class ReadyValidAsyncFifo<LogicType extends Logic> extends Module {
   @protected
   late final AsyncFifo<LogicType> fifo;
 
-  /// Logical FIFO capacity. May be any positive value.
+  /// FIFO capacity, a power of two of at least two.
   final int depth;
 
   /// Number of pointer synchronization stages.

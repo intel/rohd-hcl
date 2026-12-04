@@ -1,14 +1,21 @@
 # Memory
 
-ROHD-HCL provides a generic `abstract`
-[`Memory`](https://intel.github.io/rohd-hcl/rohd_hcl/Memory-class.html) class
-which accepts a dynamic number of `writePorts` and `readPorts`, where each port
-is of type
-[`DataPortInterface`](https://intel.github.io/rohd-hcl/rohd_hcl/DataPortInterface-class.html).
-A `DataPortInterface` is a simple interface with `en` and `addr` as `control`
-signals and `data` signal(s).  In a write interface, all signals are in the same
-direction.  In a read interface, the `control` signals are in the opposite
-direction of the `data` signal(s).
+## Choose a memory
+
+| Need | Start with |
+| --- | --- |
+| Several ports and combinational reads | [`RegisterFile`](#register-files) |
+| Fixed read latency with an explicit response-valid signal | [`SynchronousRegisterFile` or an external memory binding](#synchronous-memories) |
+| Concurrent ports with collisions or bank conflicts | [`TrueDualPortSynchronousMemory`](#synchronous-memories) or [`BankedSynchronousMemory`](#banked-memories) |
+| An inferred single-port SRAM or a replaceable word array | [Array factories and `InferredSram`](#shared-array-factories-and-sram) |
+| Share a raw memory port or buffer responses for a stalled sink | [Memory access composition](#memory-access-composition) |
+| Look up a key rather than read by address | [Associative memory](associative_memory.md#choose-an-associative-component) |
+| Substitute software storage for simulation | [Memory models](#memory-models) |
+
+[`Memory<T>`](https://intel.github.io/rohd-hcl/rohd_hcl/Memory-class.html)
+uses [`DataPortInterface<T>`](https://intel.github.io/rohd-hcl/rohd_hcl/DataPortInterface-class.html)
+for each read or write port. Both ports receive `en` and `addr`. Write data
+travels into the memory; read data travels out.
 
 ## Typed Payloads
 
@@ -45,10 +52,6 @@ plain `Logic` data ports. When a register file has an empty read or write list,
 specify its payload type explicitly if Dart cannot infer it, for example
 `RegisterFile<Logic>(clk, reset, [], [read])`.
 
-`ReadResponseTracker<T>` preserves issued metadata through its typed
-input, storage, and response output. It retains request order and supports
-same-cycle retirement and replacement when full.
-
 ## Masks
 
 A subclass of `DataPortInterface` is the
@@ -60,14 +63,12 @@ with byte-granular total widths.
 
 ## Register Files
 
-A subclass of `Memory` is the
-[`RegisterFile`](https://intel.github.io/rohd-hcl/rohd_hcl/RegisterFile-class.html),
-which inherits the same flexible interface from `Memory`.  It has a configurable
-number of entries via `entryCount` (formerly `numEntries`).
-
-The `RegisterFile` accepts masks on writes, but not on reads.
-
-Currently, `RegisterFile` only generates flop-based memory (no latches).
+[`RegisterFile`](https://intel.github.io/rohd-hcl/rohd_hcl/RegisterFile-class.html)
+is flop-based storage with combinational reads and optional masks on writes.
+Set the number of entries with `entryCount`.
+For a read and write to the same address, `readFirst` (the default) returns the
+stored value until the write edge. `writeFirst` forwards the value the winning
+write port will store.
 
 `RegisterFile<T>` stores entries in a `TypedLogicArray<T, LogicValue>` bank. For
 scalar entries, the generated SystemVerilog uses one indexed packed array for
@@ -82,8 +83,8 @@ are checked for width, not payload format, even when they have a declared
 schema. For enum payloads (including enum fields), choose reset encodings
 present in their mappings; an unmapped encoding is not a valid enum value.
 
-The default `RegisterFileFourStatePolicy.pessimistic` retains the 0.3.5
-contract: writes, reset values, and `setData` normalize stored Z to X. An
+With the default `RegisterFileFourStatePolicy.pessimistic`, writes, reset
+values, and `setData` normalize stored Z to X. An
 unknown read enable or an enabled read with an unknown address yields all X,
 and an unknown mask bit poisons its byte. Disabled reads still return zero.
 
@@ -92,15 +93,6 @@ X/Z and keep bits on which ambiguous read or mask choices agree. A partially
 unknown read address considers only compatible entries. In either mode,
 masked-off bytes retain their state, and an unknown write enable or address
 affects only compatible entries and bytes not masked off.
-
-Packed and mixed packed/unpacked payloads are checked with Icarus, with
-additional Verilator coverage for unpacked payloads. SystemC checks cover both
-plain and unpacked typed register files and FIFOs, including depth-three wrap,
-full replacement, and empty bypass. Explicit clock vectors are honored by the
-SystemC comparison harness rather than replaced by an automatic clock.
-
-The read path is combinational, so data is provided immediately according to the
-control signals.
 
 The `RegisterFile` can be initialized with data on reset using `resetValue`
 following the conventions of `ResettableEntries`.
@@ -147,13 +139,8 @@ final sram = InferredSram<Logic>(
 For a write of `0x1234` to address 2, assert the write enable and address/data
 before an edge. On a later edge, deassert write enable and assert the read
 enable with address 2; the registered read output then holds `0x1234` until
-another enabled read or reset. `DataPortInterface` names the address signal
-`addr`. In the configurator, this SRAM is shown as a cell in a small structural
-wrapper: its hand-written Verilog array is not expanded into ROHD logic in the
-ROHD schematic. The generated SystemVerilog contains the SRAM definition; actual
-macro inference depends on the synthesis flow. Typed payloads with unpacked
-dimensions retain their external shape and use a packed bridge to the inferred
-array cell.
+another enabled read or reset. Unpacked payloads retain their external shape
+and use a packed bridge at the inferred array cell.
 
 For generalized synchronous memories,
 `multiPortSynchronousMemoryModelFunctor` selects simulation-only sparse word
@@ -169,12 +156,9 @@ read pipeline and holds the words in a register-file `MemoryModel` with the
 same initial and reset contents, so reset never changes them. Unspecified words
 read as zero. The model is simulation-only.
 
-Designs containing a finite register-file or synchronous `MemoryModel` generate
-its behavioral Verilog as that leaf's module definition, so `dumpSystemVerilog`
-of a model-backed multi-port, true dual-port, banked, or read-only memory
-simulates in a Verilog simulator. `generateModelSystemCHierarchy` with a
-selector for `MemoryModel` leaves exports the same designs to SystemC. These
-generated designs remain simulation-only.
+Model-backed storage can supply behavioral Verilog or SystemC in a larger
+simulation. See [behavioral hierarchy export](behavioral_models.md#the-behavioral-model-capability)
+for model selection and port compatibility.
 
 `InferredSram` provides `peek`, `poke`, `snapshot`, `restore`, and
 `stateTransactions` for simulation. Its execution image includes the stored
@@ -282,10 +266,11 @@ The same rule applies to `MemoryWriteRequest.typed`,
 `TappedDelayLine`, and the scan core's `AssociativeLookupRequest.typed` and
 `AssociativeUpdateRequest.typed` keys.
 
-`MultiPortSynchronousMemory` and `TrueDualPortSynchronousMemory` are portable
-register-backed memories with several independent read and write ports. The
-true dual-port memory reports concurrent same-address writes through
-`writeGrants` instead of dropping one. `SynchronousReadOnlyMemory` embeds its
+`MultiPortSynchronousMemory` and `TrueDualPortSynchronousMemory` default to
+register backing. When both ports of a true dual-port memory write the same
+address, `writeConflictPolicy` denies both by default or grants the configured
+winner. A caller that needs the denied writes to complete must retry them
+based on `writeGrants`. `SynchronousReadOnlyMemory` embeds its
 initial words in RTL by default, keeps them in a simulation model with
 `MemoryBacking.model`, or delegates them to an external wrapper named by
 `externalDefinitionName`. `ExternalRegisterFile` and the
@@ -329,8 +314,11 @@ components make that contract explicit and composable:
   irrevocable ready/valid stream. Issue a read only while their `responseReady`
   is high; the buffer then retains each response until it is accepted.
 - `ReadResponseTracker<T>` keeps typed request metadata in issue order and
-  pairs it with each response. Its `maximumOutstanding` must match the
-  limiter. Reset cancels pending requests and suppresses their later responses.
+  pairs it with each response. Size `maximumOutstanding` to the request
+  limiter's bound. Reset clears retained metadata, not the memory's response
+  path. A response with no pending metadata raises `unexpectedResponse`
+  outside reset. Reset the memory as well, or drain old responses before
+  issuing new reads; the tracker cannot distinguish old and new replies.
 - `MemoryPortArbiter` shares one 1R1W port among clients. Each client reserves
   a slot in its own response buffer before its read is issued, so one stalled
   client cannot overflow the shared response path. Writes arbitrate
@@ -452,17 +440,10 @@ Please see [`Fifo`](./fifo.md)
 
 ## Memory Models
 
-There are two different things called a "memory model" in ROHD-HCL:
-
-- **Synthesizable RTL memories** (`Memory`, `RegisterFile`, `Cam`, `Fifo`)
-  produce hardware. Their behavior is what the generated SystemVerilog does.
-- **Simulation models** are non-synthesizable software that stands in for a
-  memory or register block during simulation or verification.
-
-`MemoryModel` is the second kind. It has the same port interface as a `Memory`,
-but is backed by a software `SparseMemoryStorage` instead of generated flops.
-This is useful for testing systems that have large memories, because only
-populated addresses use storage.
+`MemoryModel` is simulation-only. It uses the same addressed port types as RTL
+memories, but defaults to sparse software storage that allocates words as they
+are written. Use the [register-file model](#register-file-model) when a test
+needs the RTL register file's reset, collision, and disabled-read behavior.
 
 `MemoryModel<T>` preserves the same typed payload interfaces as `Memory<T>`:
 
@@ -482,11 +463,9 @@ when writing state; the generic value codec can still preserve Z on signals and
 in serialized values. Normal signal constraints still apply; for example, enum
 wires normalize invalid encodings to X.
 
-Read latencies, synchronous/asynchronous reset options, disabled reads, byte
-masks, and simultaneous-write priority remain configurable as before. Disabled
-`MemoryModel` reads return X, unlike disabled register-file reads. An unknown
-read enable or an enabled read with an unknown address returns X. This remains a
-simulation-only model, not a new synthesizable memory backend.
+The general sparse model returns X for disabled reads, unknown read enables,
+and enabled reads at an unknown address. A register-file model instead
+returns zero for disabled reads.
 
 Reset clears stored words and applies register-file reset values by default.
 Set `resetPolicy: MemoryModelResetPolicy.retain` to preserve the stored words
@@ -524,37 +503,12 @@ sequential scheduling can expose same-edge writes and propagate through
 multiple pipeline stages in one tick; the Dart model follows that ROHD
 behavior, while Verilog and SystemC implement the ordinary edge-based contract.
 
-For a reproducible 32-bit, one-read/one-masked-write workload, run each
-backing in a separate process:
-
-```sh
-dart compile exe tool/synchronous_memory_benchmark.dart -o .dart_tool/sync_memory_benchmark
-.dart_tool/sync_memory_benchmark --depth=512 --cycles=1000
-.dart_tool/sync_memory_benchmark --depth=512 --cycles=1000 --software
-```
-
-In one AOT run on a shared Linux host, the flop and software backings took
-12.77 s and 0.118 s respectively at depth 128, and 41.08 s and 0.042 s at
-depth 512. Peak process RSS was 52.1 MiB and 11.3 MiB at depth 128, and
-84.9 MiB and 11.1 MiB at depth 512. Each pair produced matching checked
-responses. These single-run figures include the benchmark process and are not
-a guarantee for other workloads or hosts.
-
 ### Memory backend benchmarks
 
-`tool/memory_benchmark.dart` compares RTL and model-backed memories for the
-register file, synchronous memory, SRAM, FIFO, asynchronous FIFO, parallel
-associative memory, cache and CSR families, in ROHD and native Verilog and SystemC simulation. Each run uses
-the same checked protocol for both implementations and records wall time and
-peak process memory for a matched empty-process baseline. For example:
-
-```sh
-dart run tool/memory_benchmark.dart --families=register_file,csr --sizes=16,64 \
-  --cycles=2000 --output=/tmp/memory_benchmark
-```
-
-Results depend on the host and workload; compare runs from the same machine.
-Recorded results are in the [memory backend benchmark report](../benchmarks/memory_backends.md).
+The [memory backend benchmark report](../benchmarks/memory_backends.md)
+compares RTL and model-backed implementations in Dart, Verilog, and
+SystemC. It includes reproduction commands, measured process time and
+memory, and the workloads used.
 
 ### Register-file model
 
@@ -593,12 +547,12 @@ For the default invalid-write policy, known write enables and addresses use
 direct indexed updates; uncertain write selection uses the per-entry
 four-state path. Disabled writes do not require a valid address.
 
-`generateModelSystemVerilog(model, moduleName)` also supports this finite
-register-file configuration, including ordered masked writes, static/dynamic
-reset values, read-first/write-first behavior, and packed typed payloads. Its
-initial state is uninitialized; exporting does not copy an existing instance's
-contents. Inputs must settle before clock edges. General unbounded
-`MemoryModel` configurations do not advertise behavioral Verilog.
+`generateModelSystemVerilog(model, moduleName)` supports the finite
+register-file configuration, including ordered masked writes, static or
+dynamic reset values, and read-first/write-first behavior. It uses
+constructor-provided `initialValues`, not the live instance's contents.
+Inputs must settle before clock edges. The general unbounded `MemoryModel`
+does not advertise behavioral Verilog.
 
 For generic sparse models, an unknown write enable at a known address makes the
 selected bits X. An uncertain address affects only compatible words and enabled
@@ -634,9 +588,9 @@ final model = MemoryModel<Logic>(clk, reset, writes, reads, storage: storage);
 ```
 
 Arbitrary callbacks, address mappings, and other custom storage implementations
-cannot be translated automatically and remain explicitly unsupported. The
-generated model starts with empty storage; transfer any initial contents
-explicitly. Two-state boundaries report unknown outputs; `zeroUntilReset`
+cannot be translated automatically. Export uses the declared initial state,
+not the live storage contents; transfer live state explicitly. Two-state
+boundaries report unknown outputs; `zeroUntilReset`
 permits zero only before reset. In particular, general
 sparse-memory disabled and unpopulated reads can produce unknown outputs even
 after reset with default storage. The behavioral hierarchy exporter can
@@ -682,129 +636,27 @@ Models](./behavioral_models.md).
 
 ## Parallel Associative Memory
 
-`ParallelAssociativeMemory` provides indexed updates and combinational lookups
-with typed-key support. See the [associative memory
-guide](associative_memory.md) for ports, supported contracts, implementation
-selection, matcher/selector building blocks, and important differences from the
-deprecated `Cam`.
+Use [parallel associative memory](associative_memory.md#parallel-memory-example)
+for indexed updates and enabled, combinational lookups by key.
 
 ## Legacy Cam
 
-A content-addressable memory or `Cam` is provided which allows for associative
-lookup using a `tag` that produces an index to help with building specialized
-forms of caches where the actual data is stored in a separate register file. The
-index is to be separately used as a linear address in another component (like a
-`RegisterFile`) to find the associated data.  In this case the `tag` is matched
-during a read and the position in memory is returned, which is the index. For
-the fill ports, the user can simply write a new tag at a given index location.
-This means the `Cam` is a fine-grained component for use in building associative
-look of positions of objects in another memory.
-
-Both write and lookup ports use the `TagInterface`, which provides a consistent
-interface for CAM operations:
-
-- For **writes**: `en` enables the write, `idx` specifies the destination
-  address, `tag` is the data to write, and `hit` sets/clears the valid bit for
-  the entry (hit=1 marks entry valid, hit=0 marks entry invalid).
-- For **lookups**: `tag` is the query, `idx` returns the matching index, and
-  `hit` indicates whether a valid match was found. Only entries with their valid
-  bit set will match.
-
-Each CAM entry has a valid bit that must be set for the entry to participate in
-lookups. This allows distinguishing between "entry contains tag 0x00" and "entry
-is empty/invalid".
+`Cam` and `TagInterface` are deprecated. See the
+[migration example](associative_memory.md#migrating-deprecated-hcl-cam) for
+`CaseAssociativeMemory`, which preserves legacy matching and precedence with
+separate lookup and update ports.
 
 ### Typed Tags
 
-`TagInterface<T>` and `Cam<T>` preserve the tag's type through interface clones,
-module ports, and typed-array storage. The width-based `TagInterface(idWidth,
-tagWidth)` constructor remains available for ordinary `Logic` tags. Supply a
-schema to the typed constructor:
-
-```dart
-final writePort = TagInterface<CacheTag>.typed(idWidth, CacheTag());
-final lookupPort = TagInterface<CacheTag>.typed(idWidth, CacheTag());
-final cam = Cam<CacheTag>(clk, reset, [writePort], [lookupPort],
-    numEntries: 8, enableValidTracking: true);
-writePort.tag.key <= requestedKey;
-lookupPort.tag.context <= requestedContext;
-```
-
-The schema is cloned, not connected to the interface; drive the returned
-interface's tag fields. Structures, enums, floating/fixed-point signals, and
-typed arrays retain their layouts, mappings, dimensions, and value codecs. All
-CAM ports must declare matching recursive tag layouts, and each index port must
-be wide enough to address every entry.
-
-Matching remains **bit identity**, not numeric equality. Floating-point signed
-zeros are distinct tags; a NaN matches its own encoding without quieting or
-canonicalizing its payload. Packing is restricted to the existing case-match
-boundary, including the valid bit; tag transport and storage remain typed.
-Existing case-statement four-state behavior is unchanged.
-
-Lookups remain combinational and are not gated by the lookup interface's `en`.
-The lowest-index valid duplicate wins; on simultaneous writes to one entry, the
-last enabled write port wins for both tag and validity. Reset clears all tags
-and valid bits. Optional occupancy tracking and the read-with-invalidate pattern
-below are unchanged.
+Existing `TagInterface<T>.typed(idWidth, schema)` call sites drive the port's
+cloned `tag`, not the supplied schema. Matching uses bit identity, not
+numeric equality: floating-point signed zeros are different keys.
 
 ### Read-with-Invalidate Pattern
 
-A read-with-invalidate operation can be implemented by using a dedicated write
-port wired to the lookup port's outputs:
-
-- Wire `invalidatePort.idx <= lookupPort.idx` to target the found entry
-- Wire `invalidatePort.tag <= lookupPort.tag` to match the lookup
-- Set `invalidatePort.hit = 0` (always invalidate, never validate)
-- Set `invalidatePort.en = lookupPort.hit` (only invalidate if found)
-
-This pattern allows atomic "find and remove" operations where the lookup returns
-the matching index while simultaneously invalidating that entry.
-
-An example use is:
-
-```dart
-      const tagWidth = 8;
-      const numEntries = 4;
-      const idWidth = 2;
-
-      final clk = SimpleClockGenerator(10).clk;
-      final reset = Logic();
-
-      final writePort = TagInterface(idWidth, tagWidth);
-      final invalidatePort = TagInterface(idWidth, tagWidth);
-      final lookupPort = TagInterface(idWidth, tagWidth);
-
-      final cam = Cam(
-        clk,
-        reset,
-        [writePort, invalidatePort],
-        [lookupPort],
-        numEntries: numEntries,
-      );
-
-      // Wire invalidatePort to use lookupPort's combinational output
-      invalidatePort.idx <= lookupPort.idx;
-      invalidatePort.tag <= lookupPort.tag;
-      invalidatePort.hit.inject(0);  // Always clear valid bit
-
-      // Write tag 0x99 to index position 1 (hit=1 marks it valid)
-      writePort.en.inject(1);
-      writePort.hit.inject(1);
-      writePort.idx.inject(1);
-      writePort.tag.inject(0x99);
-      await clk.nextPosedge;
-
-      // Lookup tag 0x99 without invalidate
-      lookupPort.tag.inject(0x99);
-      invalidatePort.en.inject(0);
-      await clk.nextPosedge;
-      // We found our matching tag at index 1 where we stored it!
-      expect(lookupPort.idx.value.toInt(), equals(1),
-          reason: 'Should return index 1');
-
-      // Lookup and invalidate: enable invalidatePort when hit
-      invalidatePort.en.inject(1);  // Invalidate on hit
-      await clk.nextPosedge;
-      // Entry is now invalidated - subsequent lookup will miss
-```
+To remove just the matching index, drive a dedicated legacy write port's
+`idx` and `tag` from the lookup, hold its `hit` low, and enable it only when
+removal is requested and the lookup hits. For `CaseAssociativeMemory`, the
+same pattern uses `index`, `key`, and `entryValid`. The lookup sees the entry
+before the write edge; the edge clears its validity. Put the invalidation
+port last if it must win against another write to that index.

@@ -300,9 +300,7 @@ when the allocation policy can use the offers available from separate banks.
 
 The flat pool's `allocationWithdraws` abandons an already retained offer
 without taking its index. A fresh offer still transfers or is retained
-normally; use `allocationRequests` to stop new offers as well. A prefetched
-bank's configurable release-buffer depth is part of its implementation
-identity.
+normally; use `allocationRequests` to stop new offers as well.
 
 `ReadyValidTagAllocator` joins an untagged payload with an offered tag
 atomically; `ReadyValidLaneTagAllocator` does so for a counted lane bundle and
@@ -310,9 +308,10 @@ atomically; `ReadyValidLaneTagAllocator` does so for a counted lane bundle and
 planned by `MultiPoolLaneAllocationPlan`. `AtomicDispatchCoordinator` is for
 accepting an entire bundle across participants when each already computes its
 own lane readiness; it does not allocate or restore ownership.
-`ReadyValidTagTranslator` replaces a wide caller tag with a compact one for
-the life of a request and restores it on the response; a custom completion
-predicate needs a stable `responseCompletionName`.
+`ReadyValidTagTranslator` replaces a caller tag with a compact one and
+restores it on the response. It correlates replies but does not order them.
+For a multibeat response, set the completion predicate to identify the
+final beat so the mapping survives the earlier transfers.
 
 ## Queueing by Stream
 
@@ -362,10 +361,12 @@ schema and the detached observation remains held until reset. Use the core's
 `retire` action for an explicitly scheduled consumer.
 `ReadyValidOrderWindowRetirementAdapter`
 turns the oldest entry of an order window into the token a selector consumes.
-`ReadyValidResponseRetirementGate` and `ReadyValidBufferedResponseRetirement`
-package these for keyed request and response streams. The default flop FIFOs
-in the completion buffer and buffered retirement normalize stored Z bits to X.
-The unbuffered retirement gate passes the payload through without storing it.
+Use `ReadyValidResponseRetirementGate` if the source can supply the head
+response without waiting behind a later one. If it cannot, use
+`ReadyValidBufferedResponseRetirement` to accept early responses. The buffered
+block allows just one outstanding request per key: use a distinct compact
+tag per request when the caller can repeat an ID. The default flop FIFOs
+normalize stored Z bits to X; the unbuffered gate does not store the payload.
 
 `ReadyValidGroupedCompletionTracker` merges per-operation status for
 compressed groups. Updates targeting no live group after release and

@@ -5,38 +5,25 @@ matching entry. ROHD-HCL separates the lookup/update contract, storage, and
 matching/selection building blocks. Import the APIs from
 `package:rohd_hcl/rohd_hcl.dart`.
 
+## Choose an associative component
+
+| Need | Start with |
+| --- | --- |
+| Combinational key lookup and indexed updates | [Parallel memory example](#parallel-memory-example) with the [typed import](#choosing-an-implementation) |
+| Fixed-latency lookup, an external macro, or a sequential SRAM scan | [Other associative implementations](#other-associative-implementations) |
+| Search keys you already store elsewhere | [Matcher and selector](#matching-and-selection-without-storage) |
+| Preserve legacy CAM semantics | [`CaseAssociativeMemory`](#migrating-deprecated-hcl-cam); use [`AssociativeInvalidateMemory`](#atcb-invalidate-by-key-cam) for ATCB all-match invalidation |
+| Store payloads in a cache as well as tags | [Cache presets](#cache-organization-examples) or [transactional cache contracts](#transactional-cache-composition-contracts) |
+| Choose a victim without storing keys or payloads | [Replacement policies](#replacement-policies) |
+| Substitute a simulation model | [Port-compatible model](#port-compatible-associative-behavioral-model) or [clock-stepped reference](#clock-stepped-software-reference), depending on the interface |
+
 ## RTL and Behavioral Implementations
 
-The associative-memory and replacement interfaces are the composition boundary.
-A designer can build a hierarchy with synthesizable RTL components or, where
-available, select port-compatible behavioral components in their place. The
-surrounding ROHD logic drives and observes the same ports in functional
-simulation. Behavioral components are simulation models, not hardware to
-synthesize: construct the RTL variants when generating SystemVerilog.
-
-For SystemC, `generateModelSystemCHierarchy` uses ROHD's SystemC
-synthesizer for the surrounding hierarchy and emits a behavioral SystemC
-implementation for each explicitly selected, supported component. The generated
-model is connected at that component's port boundary. The exporter checks names
-and widths; it does not prove behavioral or cycle equivalence. Selection is not
-automatic: the instance must expose a compatible behavioral model, and
-unsupported modules cause an error rather than a silent substitute. See
-[Behavioral Models](behavioral_models.md#the-behavioral-model-capability) for
-the hierarchy export rules.
-
-Today, the port-compatible parallel associative memory and replacement-policy
-models can be used as cache components. They do **not** yet provide a
-port-compatible behavioral replacement for every complete cache controller.
-
-`AssociativeMatcher<T>` retains structured query and stored-key ports and
-passes `T` to custom comparators. Its default comparison is four-state logical
-equality, not SystemVerilog case equality. The older flat-port
-`AssociativeMatcher` remains in the main barrel
-for compatibility and is deprecated. See the imports in
-[Matching and Selection Without Storage](#matching-and-selection-without-storage).
-
-Typed associative and cache port schemas must clone with the same declared
-payload type and semantic format.
+Use RTL variants when the result must be synthesizable. Supported behavioral
+variants can emit simulation-only Verilog or SystemC with the same ports.
+Replacing tag storage or a replacement policy leaves the cache controller
+structural. See [behavioral hierarchy export](behavioral_models.md#the-behavioral-model-capability)
+for how to select compatible models.
 
 ### Migrating deprecated HCL `Cam`
 
@@ -75,26 +62,16 @@ case-matching X/Z, and their full/empty reductions can differ when validity is
 unknown. Select lowest-index matching and highest-port-wins updates when
 migrating known-value designs to those components.
 
-The default `MemoryConfigurationScope` selects flop RTL for
-`CaseAssociativeMemory`; a model-backed scope or explicit `memoryConfiguration`
-selects the Dart model. SRAM is incompatible with its zero-cycle lookup.
-A model-backed `CaseAssociativeMemory` provides behavioral SystemVerilog and
-SystemC (four-state or two-state ports) through
-`CaseAssociativeMemoryModelDescription`. Generated SystemVerilog of an
-enclosing design simulates the model in place of the RTL, and
-`generateModelSystemCHierarchy` can select it as a SystemC leaf. Both backends
-match the Dart model cycle for cycle, including exact X/Z key matching,
-normalization of stored Z to X, and unknown clock, reset and update handling.
-The deprecated `Cam` constructor itself does not consult the configuration
-scope: migrate the call site and ports to select the model.
+Flop RTL is the default. Select the model with `memoryConfiguration` or a
+model-backed `MemoryConfigurationScope`; `Cam` itself does not use the scope.
+SRAM does not meet the zero-cycle lookup contract. The model exports behavioral
+Verilog and SystemC; four-state exports preserve the Dart model's exact X/Z
+matching (after normalizing stored Z to X). Use two-state SystemC for known
+inputs.
 
 ### ATCB invalidate-by-key CAM
 
-`AssociativeInvalidateMemory` provides the ATCB `CamInvalidate` behavior with
-either flop RTL or a Dart functional model. A model-backed instance likewise
-emits behavioral SystemVerilog and SystemC through
-`AssociativeInvalidateMemoryModelDescription`, so model-backed hierarchies
-simulate alike in Dart, Icarus and SystemC:
+`AssociativeInvalidateMemory` provides the ATCB `CamInvalidate` behavior:
 
 ```dart
 final write = DataPortInterface<Logic>(8, 4);
@@ -117,20 +94,15 @@ entry writes the **first write port's data**, even when that first port is not
 enabled or selects another entry. This is not a conventional multi-write
 arbitration policy.
 
-The default `MemoryConfigurationScope` selects RTL. Use
-`MemoryConfigurationScope.run(const MemoryConfiguration(backing:
-MemoryBacking.model), () => ...)` or the constructor's `memoryConfiguration`
-override for the behavioral implementation. SRAM is incompatible with the
-zero-cycle lookup. The model is simulation-only: generated SystemVerilog of a
-model-backed hierarchy contains its behavioral Verilog, and
-`generateModelSystemCHierarchy` can select it as a SystemC leaf.
+As with `CaseAssociativeMemory`, select the model with `memoryConfiguration`
+or a model-backed `MemoryConfigurationScope`. The zero-cycle lookup cannot
+use synchronous SRAM.
 
 Functional lookup deliberately uses ROHD's default `Case` semantics: an X/Z
 query or an unknown encountered entry pessimistically produces X. Generated
-SystemVerilog uses ordinary `case`, which compares X/Z exactly, so four-state
-RTL simulation can differ from ROHD in those cases, as with ATCB's original
-CAM. Invalidations and writes retain the original four-state equality and mux
-semantics.
+RTL uses ordinary `case`, which compares X/Z exactly, so four-state RTL
+simulation can differ from ROHD. The behavioral Verilog and four-state
+SystemC exports instead preserve the Dart model's semantics.
 
 ## Cache Organization Examples
 
@@ -154,15 +126,9 @@ Maturity](behavioral_models.md#api-maturity).
 | Track request tokens across a transport boundary | `CacheTransactionAdapter` | Connect an actual core and handle backing-store traffic |
 | Choose a victim for a custom structure | `RoundRobinReplacement` or `TreePseudoLruReplacement` | Own validity, eligibility, and victim data |
 
-The configurator's **Memory** catalog exposes these RTL components, plus the CSR
-example, register file and inferred SRAM. Cache entries are labeled
-experimental; simulation-only implementations are not configurator options. Each
-example below assumes `clk` and `reset` are one-bit signals in an enclosing
-design.
-
 Each example has four entries and starts empty. For simplicity, the numbers
 below are block addresses, not byte addresses. Each alternative uses its own
-caller-owned ports:
+caller-owned ports and one-bit clock and reset signals:
 
 ```dart
 final clk = Logic();
@@ -323,29 +289,13 @@ stable, distinct `identity` and a `build` callback matching
 validity, eligibility, access, and allocation ports. The factory must return a
 `ReplacementPolicy` for the supplied entry count and connect the given ports.
 
-`ReplacementPolicyModel` implements the same access, allocation, and
-deferred-commit ports in software, with round-robin and tree pseudo-LRU
-algorithms. `CacheReplacement.model(...)` supplies it to caches using the
-normal replacement factory. It is simulation-only; generated SystemVerilog of
-an enclosing design uses its behavioral Verilog, with the RTL policy's ports,
-and SystemC hierarchies can select it as a leaf. It follows the RTL policy's cycle and port ordering, including four-state selection
-and state updates. State starts unknown and synchronous reset clears it. An
-unknown reset merges the reset and next-state bits, preserving bits that agree.
-Policy snapshots preserve unknown state through `snapshot` and `restore`.
-
-The same behavioral policy can be selected as a leaf during SystemC hierarchy
-generation. Its SystemC ports match the replacement module's ports. Direct
-`generateSystemC` export is also available for an independently constructed
-SystemC testbench, with four-state or two-state ports. The hierarchy exporter
-uses two-state ports: these report unknown outputs unless `zeroUntilReset` is
-selected, in which case they drive zero until the first asserted reset edge and
-report unknown outputs thereafter. SystemC snapshots include the boundary's
-reset status as well as policy state; they do not include external signals or
-pending events. Restore between settled simulation steps and coordinate the
-inputs and clock with the caller. The three-way policy tests compare Dart,
-generated Verilog, and behavioral SystemC before and after clock edges for both
-algorithms, including multiple ports, unknown values, invalid indices, and
-snapshot replay.
+`CacheReplacement.model(...)` supplies a `ReplacementPolicyModel` with
+the same access, allocation, and deferred-commit ports for round robin or tree
+pseudo-LRU. The model preserves cycle and port ordering and supports snapshots.
+State starts unknown; synchronous reset clears it. With an unknown reset,
+bits survive only where the reset and next-state values agree. For native
+simulation and unknown-output policy, see
+[behavioral hierarchy export](behavioral_models.md#the-behavioral-model-capability).
 
 For a pipelined controller, `ReplacementReservations` provides a persistent,
 caller-owned reservation mask. A controller reserves a selected way, excludes
@@ -412,12 +362,8 @@ final hierarchy = generateModelSystemCHierarchy(
 // Include hierarchy.source and instantiate hierarchy.topClassName in SystemC.
 ```
 
-The hierarchy exporter uses two-state SystemC ports. Other behavioral leaves
-need their own supported model and selection; unselected modules must be
-supported by ROHD's SystemC synthesizer. In particular, selecting the default
-RTL tag memory does not automatically create a behavioral replacement. The
-serialized-cache regression also demonstrates selecting `InferredSram` alongside
-behavioral tags and replacement policy while the controller remains structural.
+Select only instances that already provide a model. The same exporter can
+also substitute an `InferredSram` data array without replacing the controller.
 
 Unknown address or control bits can produce unknown responses and state;
 uncertain set selection only affects sets compatible with known address bits. Z
@@ -738,11 +684,10 @@ operate on packed bits.
 The serialized RTL controller can be exercised with both a behavioral data array
 and `CacheReplacement.model(...)`; the controller itself remains RTL. Its
 outputs are compared each cycle against the flop-array and RTL-policy
-configuration for data latencies one through three. This is not yet a standalone
-software or SystemC implementation of the serialized cache. Its transactions are
-compared with the concurrent behavioral cache, including the backing-store
-operations, in the
-[cache miter tests](../../test/memory/cache/cache_model_miter_test.dart).
+configuration for data latencies one through three. To model the controller
+itself, use [`CacheModel.serialized`](#serialized-timing) for its supported
+round-robin and backing-store configuration. The concurrent model has a
+separate timing contract.
 
 ### Concurrent behavioral cache
 
@@ -750,10 +695,9 @@ Measured RTL/model runtime and process-memory comparisons, including parallel
 associative memory and the concurrent cache, are available in the
 [memory backend benchmark report](../benchmarks/memory_backends.md).
 
-`CacheModel<T, M, C, R>` implements `CacheTransactionCore` for ROHD
-functional simulation. It is not synthesizable. Supported configurations also
-export standalone behavioral Verilog and four-state SystemC models, described
-below; these are not implementations of the serialized RTL cache.
+The default `CacheModel<T, M, C, R>` implements `CacheTransactionCore` with
+concurrent timing for simulation, not the cycle timing of `SerializedCache`.
+Supported configurations export behavioral Verilog and SystemC.
 It accepts caller-owned typed transaction ports and has configurable set
 and way counts, total outstanding capacity, operation latency, and maximum
 operations begun per cycle. Several ports can transfer on the same edge. When
@@ -818,6 +762,8 @@ final model = CacheModel<Logic, Logic, Logic, Logic>.serialized(
 The [cache miter tests](../../test/memory/cache/cache_model_miter_test.dart)
 compare it with `SerializedCache` cycle for cycle in Dart, Icarus Verilog and a
 generated SystemC hierarchy.
+
+#### Snapshots and native replay
 
 The backing store implements `MemoryStateAccess`: `peek` distinguishes an absent
 block from stored X, and `poke` replaces its data while preserving existing
@@ -1064,22 +1010,10 @@ snapshots and `stateTransactions` capture stored keys, validity, and reset
 history; restore at a settled simulation boundary and coordinate external
 signals separately.
 
-For SystemC, the hierarchy exporter substitutes its port-compatible behavioral
-definition for selected instances while generating the parent normally. Direct
-`generateSystemC` export is also available when integrating the component into
-an independently written SystemC testbench. Direct exports support four-state or
-two-state boundaries and snapshots; hierarchy exports use two-state boundaries.
-Two-state exports report unknown outputs unless `zeroUntilReset` was explicitly
-selected and reset has not yet been sampled. Dart, Verilog, and SystemC
-regressions cover unknown enables and indices, reset, invalid side reads,
-collisions and both match priorities. This does not provide a behavioral model
-of the entire cache controller: cache-level snapshot and controller equivalence
-remain separate work.
-
-`generateModelSystemVerilog(model, 'Cam')` emits an independent,
-simulation-only behavioral definition. It does not change RTL generation or
-the default synthesizable implementation. Inputs must settle before clock
-edges; same-timestamp races are not portable.
+The [behavioral exporters](behavioral_models.md#the-behavioral-model-capability)
+can use this model as a hierarchy leaf or emit it standalone. The model replaces
+only tag storage, not cache control. Settle inputs before clock edges;
+same-timestamp races are not portable.
 
 The parallel model also supports portable **storage images**, distinct from
 execution snapshots:
@@ -1221,7 +1155,7 @@ only when the group containing `key` is selected.
 
 This example permits duplicate keys, chooses the lowest matching index, returns
 all matches, and makes the highest-numbered update port win if multiple ports
-update the same entry.
+update the same entry. Use the [generic `ParallelAssociativeMemory` import](#choosing-an-implementation).
 
 ```dart
 final update =
@@ -1436,12 +1370,7 @@ so module definition identities remain distinct.
 
 ## Migrating From Legacy CAM
 
-`Cam` and `TagInterface` remain available but are deprecated. The replacement is
-not behavior-identical: legacy lookup ignores `en` and uses case matching for
-unknown bits, whereas parallel associative lookup is enable-gated and uses
-logical equality. Stored Z bits are normalized to X in both. A legacy query
-containing Z therefore does not case-match the stored X; a query containing X
-can match it. Check duplicate selection, update precedence, reset, and timing
-against the new contract before
-migrating. See the [legacy CAM documentation](memory.md#legacy-cam) for its
-ports and behavior.
+Use [the `CaseAssociativeMemory` migration example](#migrating-deprecated-hcl-cam)
+to preserve legacy matching and precedence. Choose `ParallelAssociativeMemory`
+only if you want its enable-gated lookup and logical equality. For an existing
+`TagInterface` call site, see the [legacy port notes](memory.md#legacy-cam).

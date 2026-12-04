@@ -60,8 +60,7 @@ build independent packages or libraries, even if they may overlap.
 
 ## Component List
 
-The library is organized into the same component families used by the
-configurator. Examples include:
+Choose components by the job they do in a design:
 
 - **Arithmetic:** adders, multipliers, counters, and floating-point operations.
 - **Binary Math:** binary transforms, finite fields, recurrences, and PRBS.

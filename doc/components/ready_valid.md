@@ -3,6 +3,19 @@
 ROHD-HCL provides typed ready/valid interfaces and queues that buffer any
 `Logic` payload, including scalars, enums, structures, and typed arrays.
 
+## Choose a component
+
+| Need | Start with |
+| --- | --- |
+| Hold one item or bypass empty storage | [`ReadyValidRegister` or `ReadyValidFallThroughBuffer`](#elastic-buffers) |
+| Break a timing path or absorb a burst | [`ReadyValidSkidBuffer`, `ReadyValidRegisterSlice`, or `ReadyValidQueue`](#elastic-buffers) |
+| Route, broadcast, arbitrate, or join streams | [Routing and joining](#routing-and-joining) |
+| Buffer results from a compute pipeline that cannot stall | [`ReadyValidFixedLatency`](#fixed-latency-compute) |
+| Isolate queue capacity by destination or share it | [`ReadyValidQueueBank` or a shared multi-queue](tagged_flow.md#queueing-by-stream) |
+| Cross independent clocks | [`ReadyValidAsyncFifo`](async_fifo.md#usage) |
+| Limit work in flight without storing payloads | `ReadyValidOutstandingWindow`; keep completion handshakes separate |
+| Stop new work and coordinate a state change | [`ReadyValidQuiesceGate` and `ReadyValidRecoveryBarrier`](#quiescing-and-recovery) |
+
 ## Interfaces and handshaking
 
 `ReadyValidInterface<T>` pairs a `data` payload with `valid` and `ready`
@@ -12,9 +25,7 @@ valid offer waiting for ready.
 
 Every interface carries a `ReadyValidContract` value that records whether
 `valid` may depend on `ready`, whether `ready` may depend on `valid`, and
-whether `valid` and the payload must remain stable while stalled. The default
-`ReadyValidInterface<T>` contract is unconstrained to preserve existing
-constructor behavior.
+whether `valid` and the payload must remain stable while stalled.
 
 Choose the strongest contract that accurately describes the endpoints:
 
@@ -26,11 +37,6 @@ Choose the strongest contract that accurately describes the endpoints:
 | `ValidThenReadyInterface<T>` | `valid` is independent of `ready` | `ready` may wait for `valid` | A consumer reacts only after an offer appears |
 | `IrrevocableReadyValidInterface<T>` | Valid-first; payload and valid remain stable while stalled | May apply backpressure | An offered result must be retained until acceptance |
 
-Contracts compare by value, survive interface cloning, support requirement
-checks with `satisfies`, and can reject a direct provider/consumer dependency
-cycle with `requireComposable` or the corresponding interface convenience
-methods.
-
 ```dart
 final commands = ReadyAndValidInterface<Logic>(
   Logic(name: 'command', width: 32),
@@ -40,41 +46,25 @@ final responses = IrrevocableReadyValidInterface<Logic>(
 );
 ```
 
-These interfaces declare contracts; choosing a generic interface does not
-prove that a surrounding composition is free of combinational loops.
+An interface declares a contract; it does not add a buffer. For example, a
+producer that waits for `ready` cannot connect directly to a consumer that
+waits for `valid`. `requireComposable` can reject such a connection, but
+check longer dependency paths through the assembled design too.
 
 A `ReadyThenValidInterface` can be adapted with `toDownstreamReadyAndValid(clk,
 reset)`, which inserts a two-entry FIFO and returns an independently asserted
 ready/valid interface.
 
-Ready/valid registration with `addPairInterfacePorts` preserves the concrete
-payload type, including `LogicStructure` payloads, by using ROHD typed module
-ports for data and scalar ports for ready and valid. Subclass provider sidebands
-and nested pair subinterfaces continue through normal ROHD traversal. When an
-intentionally retyped connection uses a plain packed `Logic` on one side,
-registration creates a typed bridge from the target payload template after
-validating width; two declared payloads must also have matching recursive
-layout and declared semantic format, including GF field, fixed-point signedness,
-and floating-point format metadata. Pass `uniquify` when connecting or registering an
-interface to rename data, valid, ready, sidebands, and nested interface ports.
-Nested subinterface naming is applied before the connection's `uniquify`.
-Compatible structured constant sources with driveable clones are supported by
-ready/valid and valid-only registration. For scalar constant sources, use
-`ReadyValidInterface<Logic>` or `ValidOnlyInterface<Logic>` so the registered
-local payload can be driveable; a concrete `Const` payload type cannot be
-driven as a module port.
-Declared payload clones must preserve their runtime type and semantic format;
-interface cloning, typed bridge registration, and storage reject incompatible
-clones.
+Connect adjacent modules through caller-owned interfaces. Registration
+preserves declared payload types and metadata; an equal-width `Logic` port
+may intentionally bridge packed bits, but is not a format conversion. See
+[payload schemas](payload_schemas.md#compatibility) and
+[module registration](standard_interfaces.md#module-registration-helpers).
 
-Ready-only payload registration follows the same typed-port and packed-bridge
-rules. The ready-only, valid-only, and ready/valid conversion adapters validate
-their endpoint schemas and preserve typed boundaries. The valid-only ingress
-adapter still reports dropped items when its one-entry buffer is blocked.
-`ReadyValidAsyncFifo` also checks endpoint schemas; its generated definition
-and its backing `AsyncFifo` definition distinguish synchronizer depth and
-payload layout. Its default flop backing normalizes stored Z bits to X, as
-described in the [AsyncFifo guide](async_fifo.md#software-backed-storage).
+Use `ValidOnlyToReadyValidDropAdapter` only if loss is acceptable: it reports
+dropped inputs when its holding slot cannot accept another item. To preserve
+results from a pipeline you control, reserve capacity before starting work
+with [`ReadyValidFixedLatency`](#fixed-latency-compute).
 
 ## Elastic Buffers
 
@@ -88,11 +78,11 @@ registered stages have `depth` cycles of empty-pipeline latency; setting
 `fallThrough: true` allows bypass when all stages are empty. The depth must be
 at least one.
 
-`ReadyValidSkidBuffer<T>` cuts the downstream-ready path, while
-`ReadyValidRegisterSlice<T>` cuts both timing directions and optionally
-supports a destructive flush. Their generated definitions distinguish payload
-layouts and optional control ports. `ValidOnlyDelay<T>` likewise validates and
-preserves payload schemas across its globally stallable delay.
+`ReadyValidSkidBuffer<T>` cuts the downstream-ready path.
+`ReadyValidRegisterSlice<T>` cuts both timing directions. Use
+`ReadyValidQueue<T>` for burst capacity; queue depth alone does not cut a
+combinational ready path. Use `ValidOnlyDelay<T>` instead when the whole delay
+line advances with one common enable and cannot backpressure locally.
 
 `ReadyValidRegisterSlice` lowers ingress `ready` during `flush`. An already
 presented output can transfer on the flush edge, which discards any entries
@@ -106,41 +96,28 @@ These components expose `capacity`, `occupancy`, `empty`, and `full`; their
 occupancy counts retained entries, not an offer passing through an empty
 fall-through stage. Their downstream interfaces provide an irrevocable offer.
 
-`ReadyValidLifo<T>` and `ReadyValidRamLifo<T>` also validate payload layouts
-across push and output ports. The RAM-backed stack checks its optional
-replacement payload against both endpoints; plain packed bridges remain valid.
-Their generated definitions distinguish the payload layouts and replacement
-port configuration.
+For last-in, first-out behavior, use `ReadyValidLifo` or
+`ReadyValidRamLifo`, not a queue. For variable-sized enqueue or dequeue
+bundles, use `ReadyValidCountedQueue`; use
+`ReadyValidSynchronousPrefetchedCountedQueue` when the backing has synchronous
+reads and needs a prefetched head.
 
-The ready/valid demux and broadcast and selective forks validate each
-source-to-destination payload connection. A packed input can bridge to
-independently declared output schemas. `ReadyValidJoin` validates each input
-against its corresponding joined output field and preserves those field types.
-Their generated definitions distinguish endpoint schemas and port layouts.
+## Routing and joining
 
-`ReadyValidFramedResourceOwner`, `ReadyValidResponseRetirementGate`, and
-`ReadyValidBufferedResponseRetirement` validate input and output payload
-schemas while allowing explicit packed bridges. Their generated definitions
-distinguish endpoint layouts, the owner's optional control ports, and
-retirement key widths.
+| Need | Use |
+| --- | --- |
+| Send one item to one chosen output | `ReadyValidDemux` |
+| Route several inputs, with independent outputs able to transfer together | `ReadyValidSwitch`; `ReadyValidFrameSwitch` keeps each accepted frame together |
+| Send one copy to every sink on the same edge | `ReadyValidBroadcastFork`; every sink must assert `ready` without waiting for `valid` |
+| Let selected sinks accept their copies on different edges | `ReadyValidSelectiveFork`; it retains each pending copy |
+| Arbitrate sources | `ReadyValidRoundRobinMux` advances on accepted beats; `ReadyValidFrameLockingRoundRobinMux` locks after the first accepted nonfinal beat and advances on the final transfer |
+| Pair the next item from each input, even if they arrive at different times | `ReadyValidJoin`; it holds one item per input until the pair transfers |
+| Pair results from branches that can reorder | [`ReadyValidTaggedJoin`](tagged_flow.md#joining-independently-reordered-branches) |
 
-`ReadyValidStorageQueue` and its resolved storage bindings validate input and
-output payload schemas. `ReadyValidQueueBank` checks each queue output against
-the tagged enqueue payload independently, allowing packed bridges.
-
-`ReadyValidCountedQueue` and `ReadyValidSynchronousPrefetchedCountedQueue`
-validate all potentially shared input lane schemas and each routed output
-lane. They retain typed lanes and allow explicit packed bridges.
-
-`ReadyValidSharedMultiQueue` validates the enqueue and dequeue payload
-schemas. Its parallel cached-head variants preserve typed payloads in their
-head outputs and storage, including the synchronous-memory variant.
-
-`ReadyValidThermometerPopFifo` and `ReadyValidFifoIdTracker` retain typed
-payload schemas in their direct head windows and validate their clones.
-
-For authors building a custom protocol shell around an action-driven core, see
-[protocol composition](protocol_composition.md).
+An arbitrated path is not automatically irrevocable. If its offer may change
+while stalled, add a retaining stage at the output when the next component
+requires stability. Frame locking prevents interleaved **transfers**; it does
+not lock an unaccepted first beat.
 
 ## Fixed-latency compute
 
@@ -322,62 +299,10 @@ have been acknowledged.
 
 ## Legacy ReadyValidFifo
 
-`ReadyValidFifo` is deprecated but remains available for compatibility. For new
-designs use the queue above. Unlike the default legacy FIFO, a queue can accept
-a replacement on the same cycle a full queue drains, so check any upstream
-timing assumptions when migrating.
-
-`ReadyValidFifo<T extends Logic>` buffers a typed payload between upstream and
-downstream ready/valid interfaces. Its default depth is 8. The upstream side
-deasserts `ready` when full, and the downstream side deasserts `valid` when
-empty. It is a reference protocol shell: its storage is constructed
-through `FifoCoreFunctor`, while `ReadyValidIngressAttachmentPolicy` and
-`ReadyValidEgressAttachmentPolicy` map the two ready/valid boundaries to the
-core's enqueue and dequeue actions. Future protocol combinations reuse that
-core-and-directional-attachment pattern rather than introducing another FIFO
-wrapper architecture.
-
-Payload cloning preserves array rank, leaf types, and value codecs. By default,
-a full FIFO does not accept a replacement on the same cycle it dequeues:
-upstream `ready` becomes high after that edge releases a slot. Set
-`allowSameCycleReplacement: true` to opt into full-FIFO replacement; while full,
-upstream `ready` then reflects whether the downstream transfer will release the
-retained head on the edge. This changes only full-buffer admission, not
-empty-FIFO bypass behavior.
-
-Create and retain the interface instances at the composition boundary, then pass
-them into the FIFO. Continue to use those caller-owned interfaces to connect
-neighboring modules; the FIFO's connected internal interface clones are
-implementation details.
-
-```dart
-class Packet extends LogicStructure {
-  late final Logic payload;
-
-  Packet({String? name})
-      : super([Logic(name: 'payload', width: 8)], name: name ?? 'packet') {
-    payload = elements.single;
-  }
-
-  @override
-  Packet clone({String? name}) => Packet(name: name ?? this.name);
-}
-
-final upstream = ReadyValidInterface<Packet>(Packet(name: 'upstream_packet'));
-final downstream =
-    ReadyValidInterface<Packet>(Packet(name: 'downstream_packet'));
-
-final fifo = ReadyValidFifo<Packet>(
-  clk: clk,
-  reset: reset,
-  upstream: upstream,
-  downstream: downstream,
-  depth: 4,
-);
-```
-
-The upstream interface is the caller's producer-to-FIFO connection; the
-downstream interface is the caller's FIFO-to-consumer connection.
+Use [`ReadyValidQueue`](#readyvalidqueue) for new designs. When replacing a
+deprecated `ReadyValidFifo`, check full-buffer timing: `ReadyValidQueue` can
+accept on the same edge it drains, whereas `ReadyValidFifo` does so only with
+`allowSameCycleReplacement: true`.
 
 ---
 

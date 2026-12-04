@@ -1,8 +1,8 @@
 # Serialization / Deserialization
 
-ROHD-HCL implements a `Serializer` and `Deserializer` set of components that
-enable converting wide structures to a serialized narrow stream of data and
-vice-versa.
+Use serialization to send a wide array one slice or element at a time.
+Use deserialization to collect those transfers into a wide value. Choose
+framing separately from the transfer protocol.
 
 ## Choosing a stream component
 
@@ -29,14 +29,12 @@ Each boundary counts its own transfer unit:
   FIFO. It returns when that element moves from the FIFO into the frame
   collector, not when the complete array is accepted downstream.
 
-Use `ReadyValidPacketizer` when each element needs a `Frame<T>` marker on
-the wire, and `ReadyValidDepacketizer` to collect a delimited stream into a
-bounded `CollectedPacket<T>` with a valid element count and framing error
-flag. Use [frame width conversion](layout.md#frames) when the stream is
-already framed and you need to change the number of lanes per beat, or
-fragmentation/reassembly when a caller-defined transaction format determines
-the fragments. See [credit transport](credit.md) for capacity and reset
-considerations.
+| If the stream needs... | Use |
+| --- | --- |
+| An explicit end marker | `ReadyValidPacketizer` emits `Frame<T>` elements with `last` on the final beat. |
+| Variable frame length up to a bound | `ReadyValidDepacketizer` collects a `CollectedPacket<T>` with a count. It reports `framingError` if the final slot arrives without `last`. |
+| A different number of lanes per framed beat | [Frame packers and unpackers](layout.md#frames); the count keeps padding out of the result. |
+| Application-defined fragments rather than equal slices | [`ReadyValidFragmenter` and `ReadyValidReassembler`](layout.md#frames) |
 
 ## Typed arrays and dimensions
 
@@ -63,39 +61,14 @@ rank-zero input produces shape `[length]`.
 Structured constant inputs with driveable clones retain their leaf type.
 Array and leaf clones must retain their declared payload types and formats.
 
-Scheduled serializers and packetizers compare all serialized element schemas
-pairwise. Ready/valid and credit serializers also compare every source
-element with the output, including when the first source element is packed.
-Deserializers on those transports, depacketizers, and typed frame packers
-check each output lane against the input independently. Equal-width packed
-`Logic` remains an explicit bridge; it cannot make incompatible serialized
-input schemas interchangeable. The transport deserializer can change the
-outer array from packed to unpacked, but the array keeps the core's
-`LogicValueCodec.logicValue` codec. Generated serialization identities include
-declared semantic metadata and nested lane layouts.
+The direct deserializer's `valueCodec` describes a leaf, not an entire slice.
+Pass the input array's codec or `LogicValueCodec.logicValue` for packed
+`LogicValue` semantics. The ready/valid and credit shells above use
+one-dimensional arrays with `LogicValueCodec.logicValue`.
 
-Scheduled frame unpackers, counted-lane windows, and framed aligners retain
-typed lane ports and check input lane schemas pairwise. Their ready/valid
-wrappers also check every routed input/output pair, while allowing independent
-output schemas when the inputs are packed. Generated identities distinguish
-payload layouts and relevant control widths. Lane storage is packed internally
-for routing; the declared typed output shapes and four-state values are retained.
-
-Fragmentation and reassembly preserve typed transaction and fragment schemas
-through their scheduled engines and ready/valid shells. Their callback-generated
-payloads must be compatible with the declared outputs; a packed endpoint can
-bridge an equal-width structured payload. Supply a stable `generatorName` that
-is a valid SystemVerilog identifier and uniquely identifies each callback's
-behavior and output schema. Different generators must use different names so
-their generated module definitions cannot collide.
-
-Deserialization requires a `valueCodec` for each leaf, not for an entire slice.
-Pass the source array's `valueCodec` when reconstructing a transfer, or
-`LogicValueCodec.logicValue` when using packed `LogicValue` semantics. Existing
-plain-logic deserializer calls must add `valueCodec:
-LogicValueCodec.logicValue`; transfer timing is unchanged.
-For array inputs, the supplied codec must be identical to the input array's
-codec; deserialization does not convert between codecs.
+Match the declared schemas of slices sharing a stream and of lanes sharing
+a destination. An equal-width packed bridge does not change numeric
+formats. See [payload schemas](payload_schemas.md#compatibility).
 
 For example, with `clk` and `reset` supplied by the surrounding design:
 
@@ -118,101 +91,30 @@ final deserializer = Deserializer<LogicEnum<Phase>, LogicValue>(
 final LogicEnum<Phase> first = deserializer.deserialized.at([0, 0]);
 ```
 
-Ports, buffered inputs, and selected slices retain their hardware structure.
 Dimension sizes and the deserializer length must be positive. The serializer
 requires at least one input axis to remove; the deserializer accepts rank zero.
-Serializer slices must have matching declared formats, although different
-positions within each slice may have different formats. The deserializer
-currently requires every input leaf to have the same declared format, because
-its output array is constructed from one leaf prototype. Incompatible formats
-are rejected rather than silently reinterpreted.
-
-For combinational lane conversion, `PackedLanePacker<T, V>` accepts a
-one-dimensional `TypedLogicArray<T, V>` and produces a packed vector.
-`PackedLaneUnpacker<T, V>` takes a packed vector and a `lanes` array prototype;
-its output preserves the prototype's element type, codec, and packed or
-unpacked layout. Both support least- or most-significant lane first and require
-a non-empty array. The prototype width must match the packed vector.
-
-`TypedStaticPermutation` checks each mapped source against its output
-prototype. `TypedSelectablePermutation` checks every source that can reach each
-output under the selected static or runtime mappings; sources competing for an
-output must also be pairwise compatible. Input and output array value codecs
-must be the same object. Equal-width packed elements can bridge a declared
-payload without making different declared formats interchangeable.
-
-`LaneCompactor` likewise checks input lanes pairwise because any valid input
-can move to an earlier output lane. Its ready/valid and framed wrappers check
-every input against every output lane, retaining independent output formats
-when the inputs are packed.
-
-`ScheduledPermutationEngine<T>` retains typed input and output ports while
-using packed internal slots for replay. `ReadyValidBlockInterleaver<T>`
-attaches ready/valid ingress and egress to that engine. It validates endpoint
-payload schemas and accepts equal-width packed bridges. It collects a whole
-block before emitting, holds each output beat and its markers stable while
-stalled, and starts collecting the next block only after the last output beat
-transfers. An intermediate output transfer therefore does not free capacity
-that the ingress can use yet.
-
-`ReadyValidCountedLaneWindow<T>` attaches the same handshake policies to
-`ScheduledCountedLaneWindow<T>`. It accepts a counted input bundle only when
-there is room for a full-width bundle before the edge, even if a concurrent
-advance removes lanes. An output transfer consumes the requested prefix,
-not necessarily the entire advertised window. The shell blocks appends when
-a partial window is stalled so its count and lanes remain stable. A lane
-count is not a transport credit count.
-
-ROHD 0.7.4 supports RTL generation for locally assembled unnamed arrays of
-structured lanes.
-
-The shell owns transport retention and accounting while the engine owns
-serialization state and payload shape. See
-[building a dataflow pipeline](dataflow.md) for how to use other operations
-and transport boundaries together.
+Different positions within a serializer slice can have different formats if
+every slice has the same layout. The direct deserializer builds its array
+from one leaf prototype, so all input leaves must have the same format.
 
 ## Serializer
 
-By default, enabling `flopInput` captures the input and delays the serialized
-output, count, and done by one cycle. Set `alignOutputLatency: true` together
-with `flopInput: true` to match the timing without input flops: the first
-element passes through directly, and the remaining elements come from the
-input captured on the enabled clock edge at count zero. Keep the first element
-stable until that edge, including while stalled. The option has no effect when
-`flopInput` is false.
+`Serializer` offers the slice indexed by `count` and advances on each
+enabled edge. With no `enable` it steps every cycle. `done` marks the final
+slice. `endCount` can mark an earlier slice with `done` as well; it neither
+halts nor restarts the counter.
 
-`endCount` can assert `done` before the final element, but does not restart the
-counter; the counter continues to the final element unless reset.
-
-The `Serializer` is a module that accepts a wider `LogicArray` `deserialized`
-for input data and optionally a `Logic` `enable` to allow for pausing
-serialization. While `enable` is high, the `Serializer` sequentially outputs
-chunks of data on the Logic `serialized` output until the entire `LogicArray`
-`deserialized` has been transferred to the output.  At that point the
-`Serializer` raises Logic `done`.  This process will continue until the Logic
-`enable` is lowered, allowing for back-to-back transfers of wide data over the
-Logic `serialized` stream. Alternatively, an optional input `endCount` can cause
-serialization to be halted earlier than the number of steps implied by the width
-of the `deserialized` input array. The semantics of `endCount` are that
-serialization will drive the `done` output on the ith step where i==`endCount`.
-The number of serialization steps in the current transfer is available in Logic
-`count`. Lowering `enable` will pause the transfer and raising it will continue
-from where it paused.
+With `flopInput: true`, the serializer captures the array at the start and
+delays `serialized`, `count`, and `done` by a cycle. Add
+`alignOutputLatency: true` to bypass that delay on the first slice: keep
+the input stable through the enabled edge at count zero, and subsequent
+slices come from the captured array.
 
 ## Deserializer
 
-The `Deserializer` is a module that accepts a `Logic` `serialized` stream over a
-pre-defined `length` number of clocks.  It outputs a `LogicArray` `deserialized`
-of the same length of Logic words that match the width of Logic `serialized`.
-Deserialization runs while Logic `enable` is high, and Logic `done` is emitted
-when deserialization is complete. This process will continue when Logic `enable`
-is high, allowing for back-to-back deserialization transfers of a narrow stream
-of data into wider (`length`) `LogicArray`s during `length` number of
-serialization steps (clocks while `enable` is high) for each transfer.
-Alternatively, the optional input `last` allows for earlier termination of
-deserialization (i.e., driving of the `done` output) meaning only the first n
-elements in the `deserialized` output array will contain meaningful data from
-the given transfer where n is the number of cycles up to the point at which
-`last` was driven. The number of serialization steps in the current transfer is
-available in Logic `count`.  Lowering `enable` will pause the transfer and
-raising it will continue from where it paused.
+`Deserializer` writes one slice at the current `count` on each enabled edge.
+Use `done` to consume the assembled `deserialized` array. An enabled `last`
+ends collection early and makes the next enabled input start a new array.
+Only the slices written in the short transfer belong to it; the remaining
+slots are not cleared. Use `ReadyValidDepacketizer` if the consumer needs an
+explicit valid count and the ability to stall a completed packet.

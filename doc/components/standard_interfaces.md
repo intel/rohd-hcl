@@ -1,8 +1,16 @@
 # Standard Interfaces
 
-ROHD-HCL provides a set of standard interfaces using ROHD `Interface`s.  This
-makes it easy to instantiate and connect common interfaces in a configurable
-way.
+Use a standard interface to declare and connect protocol signals. An interface
+is a port bundle, not a controller. Use an RTL endpoint to implement a
+transaction in hardware or a bus functional model (BFM) to drive one in a
+testbench.
+
+| Need | Use |
+| --- | --- |
+| Connect AMBA memory-mapped, coherent, or streaming ports | [AXI, AXI-Lite, ACE, and AXI-Stream](amba/axi.md) |
+| Connect LTI request, response, and credit pins | [`LtiCluster` or an LTI channel interface](amba/lti.md) |
+| Expose control/status registers over APB | [`ApbCsrCompleter`](amba/apb.md#apb-completer-hw) |
+| Transfer words to or from a serial peripheral | [SPI main and subordinate endpoints](spi_gaskets.md) |
 
 ## Module Registration Helpers
 
@@ -23,20 +31,19 @@ ports are laid out.
 
 ## Modeling Versus RTL
 
-The interfaces above are synthesizable RTL. Some components also have
-non-synthesizable software or SystemC models for simulation and verification.
-Those are separate from the RTL and are opt-in. See [Behavioral
-Models](./behavioral_models.md) for when to use each form.
+RTL endpoints act on the interface's signals. Agents, drivers, and monitors
+are testbench components and are not synthesizable. To replace a supported
+hardware module rather than drive its ports from a testbench, use a
+[port-compatible behavioral model](behavioral_models.md).
 
 ## APB
 
-The [ABP Interface](https://developer.arm.com/documentation/ihi0024/latest/) is
-a standard AMBA interface.  ROHD HCL has a configurable version of the APB
-interface called
-[`ApbInterface`](https://intel.github.io/rohd-hcl/rohd_hcl/ApbInterface-class.html).
+[`ApbInterface`](https://intel.github.io/rohd-hcl/rohd_hcl/ApbInterface-class.html)
+declares the AMBA APB signals. See [APB endpoints and testbench agents](amba/apb.md).
 
 ## SPI
 
-The Serial Peripheral Interface (SPI) is a common serial communicaton interface.
-ROHD HCL has a configurable version of the SPI interface called
-[`SpiInterface`](https://intel.github.io/rohd-hcl/rohd_hcl/SpiInterface-class.html).
+[`SpiInterface`](https://intel.github.io/rohd-hcl/rohd_hcl/SpiInterface-class.html)
+connects the serial clock, select, and data signals. Use
+[`SpiMain` or `SpiSub`](spi_gaskets.md) to shift a parallel word over them,
+or an [SPI agent](spi_bfm.md) to exercise them in simulation.

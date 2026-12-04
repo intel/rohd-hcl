@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 //
 // floating_point_multiplier_simple.dart
-// Implementation of a non-rounding floating-point multiplier.
+// Floating-point multiplier with configurable rounding.
 //
 // 2024 December 30
 // Author: Desmond A Kirkpatrick <desmond.a.kirkpatrick@intel.com
@@ -23,10 +23,14 @@ class FloatingPointMultiplierSimple<FpTypeIn extends FloatingPoint,
   /// - [priorityGen] is a [PriorityEncoder] generator to be used in the
   /// leading one detection (default [RecursiveModulePriorityEncoder]).
   ///
-  /// The multiplier supports a [product] with narrower exponent and/or
-  /// mantissa fields than the inputs, in which case [roundingMode] is used to
-  /// round the result and overflow saturates to infinity (or the largest
-  /// finite value if [FloatingPoint.supportsInfinities] is `false`).
+  /// [outProduct] may specify narrower or wider output fields. [roundingMode]
+  /// applies even when the operand and output widths match, including when
+  /// the product is subnormal or rounds to zero. It defaults to
+  /// [FloatingPointRoundingMode.truncate].
+  ///
+  /// Finite overflow produces either infinity or the largest finite magnitude
+  /// according to the rounding mode and sign. Formats without infinities
+  /// always use the largest finite magnitude.
   FloatingPointMultiplierSimple(super.a, super.b,
       {super.clk,
       super.reset,

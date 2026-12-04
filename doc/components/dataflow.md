@@ -68,11 +68,12 @@ Choose the next boundary based on what changed:
 | --- | --- |
 | One elastic stage, or low empty-path latency | `ReadyValidRegister` for a registered stage; `ReadyValidFallThroughBuffer` to bypass when empty. |
 | A timing cut or more burst storage | `ReadyValidSkidBuffer` to cut the ready path, `ReadyValidRegisterSlice` to cut both directions, or `ReadyValidQueue` for a configurable FIFO. A deeper FIFO is not necessarily a timing cut. See [elastic buffers](ready_valid.md#elastic-buffers). |
-| Choose one receiver, deliver copies, or arbitrate between senders | `ReadyValidDemux` selects one destination; `ReadyValidSelectiveFork` delivers each item to selected destinations; `ReadyValidRoundRobinMux` arbitrates inputs. Use `ReadyValidFrameLockingRoundRobinMux` when beats from different frames must not interleave. |
+| Choose one receiver, deliver copies, or arbitrate between senders | [Routing and joining](ready_valid.md#routing-and-joining) distinguishes routing one copy, broadcasting, and locking arbitration to a frame. |
 | Recombine two streams | `ReadyValidJoin` pairs the next item from each input, even if they arrive on different cycles. For independently reordered branches, use [`ReadyValidTaggedJoin`](tagged_flow.md#joining-independently-reordered-branches). If a branch can drop an item, define what happens to its partner. |
 | Keep separate queues for several destinations or classes | Choose a [queue bank or shared multi-queue](tagged_flow.md#queueing-by-stream) based on whether capacity should be isolated or shared and whether scheduling needs all heads at once. |
 | Change data shape rather than transport | [Layout and framing](layout.md) covers permutation, compaction, lane windows, width conversion, and fragmentation. [Serialization](serialization.md#choosing-a-stream-component) covers arrays, beats, and framed packets. |
 | Break a long same-clock ready path with provisioned capacity | Use [credited transport](credit.md#when-to-choose-credits) if the link is better served by sending against reserved receiver slots. For a clock-domain crossing use `ReadyValidAsyncFifo` or a dedicated [credit CDC bridge](credit.md#choosing-a-component), not ordinary ready/valid or credit wires. |
+| Feed a stalled sink from a memory whose responses have no `ready` | Use [`ReadyValidMemoryPortArbiter` or a response buffer and admission limiter](memory.md#memory-access-composition). Reserve space before issuing reads. |
 | Allow several independent operations to finish in a different order | Use [tagged flow](tagged_flow.md#example-in-order-replies-from-variable-latency-workers). For an in-order path, a FIFO or an outstanding count is often sufficient. |
 
 For example, if four pixel lanes are `[p0, invalid, p2, invalid]`, a
@@ -83,17 +84,11 @@ valid and the goal is to combine several narrow beats into a wide one.
 Keep the count and marker with the typed payload through any intervening
 queue; a lane count is not a count of transport transfers.
 
-## How complete is the layer?
+## Check progress and capacity
 
-For bounded streaming and request/response dataflow, the main building blocks
-are in place: layout and rate conversion, buffering, fan-in and fan-out,
-admission, explicit clock crossings, and tagged allocation, completion,
-retirement, and replay. A same-clock in-order stream needs only a small subset
-of these. A variable-latency service can add bounded reordering without
-adopting processor-specific scheduling, memory ordering, or recovery policy.
-
-This is a set of components, not a complete dataflow fabric. Two places where
-composition still does real work:
+The components supply local contracts. The containing design still decides
+what can overtake, what must be reserved before a launch, and which transfers
+or cancellations release capacity:
 
 - **Ordering scope.** Joining by tag and retiring in request order are
   separate operations. Match independent operands first. When replies
@@ -106,11 +101,11 @@ composition still does real work:
   Use ready/valid at that boundary, or reserve the matching capacity or
   buffer credited arrivals before the operation.
 
-The containing design still owns queue sizing, arbitration, reset and
-cancellation across blocks, and progress through feedback paths. In particular,
-a cycle of full queues can prevent progress even if each link is locally
-correct. The [tag saturation example](tagged_flow.md#example-progress-under-tag-saturation)
-shows how one feedback slot lets a completed operation free its tag before
-the next iteration needs one. Check the assembled graph under backpressure
-before treating a new specialized primitive as the solution. See the [future development
-ideas](../README.md#ideas-for-future-development) for possible extensions.
+- **Progress through feedback.** A cycle of full queues can stall even when
+  each link is locally correct. The [tag saturation example](tagged_flow.md#example-progress-under-tag-saturation)
+  shows how one feedback slot lets a completed operation release its tag
+  before the next iteration needs one.
+
+Test what the assembled graph does when the sink stalls, capacity fills,
+and reset or cancellation arrives. Check the actual transfers and releases
+on those edges, not just the final occupancy.
