@@ -63,6 +63,7 @@ class ApbCsrCompleterHwTest extends Test {
   late final DataPortInterface csrWr;
   late final ApbCompleter completer;
   late final Module csrs;
+  late final ApbComplianceChecker checker;
 
   final int dataWidth = 32;
   final int addrWidth = 32;
@@ -158,7 +159,7 @@ class ApbCsrCompleterHwTest extends Test {
 
     numTransfers = blockConfig.registers.length;
 
-    ApbComplianceChecker(intf, parent: this);
+    checker = ApbComplianceChecker(intf, parent: this);
 
     Simulator.registerEndOfSimulationAction(() async {
       await tracker.terminate();
@@ -241,6 +242,7 @@ class ApbCsrCompleterHwTest extends Test {
   @override
   void check() {
     expect(numTransfersCompleted, numTransfers * 2);
+    expect(checker.violations, isEmpty);
   }
 }
 
@@ -367,12 +369,124 @@ void main() {
     expect(() => ApbInterface.apb2(numSelects: 0), throwsArgumentError);
   });
 
+  test('APB5 parity pins follow payload widths, presence, and direction', () {
+    final apb = ApbInterface.apb5(
+      includeParity: true,
+      addrWidth: 9,
+      dataWidth: 16,
+      numSelects: 2,
+      includeSlvErr: true,
+      includeWakeup: true,
+      rmeSupport: true,
+      userReqWidth: 9,
+      userDataWidth: 10,
+      userRespWidth: 17,
+    );
+    const widths = {
+      'PADDRCHK': 2,
+      'PCTRLCHK': 1,
+      'PSEL0CHK': 1,
+      'PSEL1CHK': 1,
+      'PENABLECHK': 1,
+      'PWDATACHK': 2,
+      'PSTRBCHK': 1,
+      'PREADYCHK': 1,
+      'PRDATACHK': 2,
+      'PSLVERRCHK': 1,
+      'PWAKEUPCHK': 1,
+      'PAUSERCHK': 2,
+      'PWUSERCHK': 2,
+      'PRUSERCHK': 2,
+      'PBUSERCHK': 3,
+    };
+    expect(apb.parityPayloads.keys, unorderedEquals(widths.keys));
+    for (final bus in [apb, apb.clone()]) {
+      expect(bus.includeParity, isTrue);
+      for (final entry in widths.entries) {
+        expect(bus.port(entry.key).width, entry.value);
+      }
+      final requester = bus.getPorts([ApbDirection.fromRequester]);
+      final completer = bus.getPorts([ApbDirection.fromCompleter]);
+      expect(requester, contains('PSEL1CHK'));
+      expect(requester, contains('PWAKEUPCHK'));
+      expect(completer, contains('PRUSERCHK'));
+      expect(completer, isNot(contains('PWAKEUPCHK')));
+      expect(
+        bus.getPorts([ApbDirection.fromRequesterExceptSelect]),
+        isNot(contains('PSEL1CHK')),
+      );
+    }
+    final minimal = ApbInterface.apb5(
+      includeParity: true,
+      includeReady: false,
+      includeProt: false,
+      includeStrb: false,
+    );
+    expect(
+        minimal.parityPayloads.keys,
+        unorderedEquals([
+          'PADDRCHK',
+          'PCTRLCHK',
+          'PSEL0CHK',
+          'PENABLECHK',
+          'PWDATACHK',
+          'PRDATACHK',
+        ]));
+    expect(minimal.parityPayloads['PCTRLCHK'], [minimal.write]);
+    for (final bus in [
+      ApbInterface(),
+      ApbInterface.apb2(),
+      ApbInterface.apb3(),
+      ApbInterface.apb4(),
+      ApbInterface.apb5(),
+    ]) {
+      expect(bus.parityPayloads, isEmpty);
+      expect(() => ApbParityChecker(bus), throwsArgumentError);
+    }
+    expect(
+      () => ApbParityGenerator(apb, direction: ApbDirection.misc),
+      throwsArgumentError,
+    );
+  });
+
   test('apb csr completer - zero latency', () async {
     await runTest(ApbCsrCompleterHwTest('test'));
   });
 
   test('apb csr completer - non zero latency', () async {
     await runTest(ApbCsrCompleterHwTest('test', apbClkLatency: 1));
+  });
+
+  test('APB5 CSR completer generates response parity with delayed reads',
+      () async {
+    final apbTest = ApbCsrCompleterHwTest(
+      'apb5-parity-csr',
+      interface: ApbInterface.apb5(
+        includeParity: true,
+        includeWakeup: true,
+        includeSlvErr: true,
+        rmeSupport: true,
+        userReqWidth: 9,
+        userDataWidth: 10,
+        userRespWidth: 17,
+      ),
+      apbClkLatency: 1,
+    );
+    await runTest(apbTest);
+    final dut = apbTest.completer;
+    final name = dut.name;
+    SimCompare.checkIverilogVector(dut, [
+      Vector({
+        '${name}_PCLK': 0,
+        '${name}_PRESETn': 0,
+        '${name}_rd_data': 0x80010055,
+      }, {
+        '${name}_PRDATACHK': 3,
+        '${name}_PSLVERRCHK': 1,
+        '${name}_PRUSERCHK': 3,
+        '${name}_PBUSERCHK': 7,
+      }),
+    ]);
   });
 
   test('APB3 CSR completer uses whole-word writes without PSTRB', () async {

@@ -141,7 +141,7 @@ class Axi5AwChannelPacket extends Axi5ChannelPacket {
       case Axi5AwChannelTracker.idUnqField:
         return id?.idUnq?.toString() ?? '';
       case Axi5AwChannelTracker.addrField:
-        return request.addr.toRadixString(16);
+        return request.address.toRadixString(16);
       case Axi5AwChannelTracker.lenField:
         return request.len?.toRadixString(16) ?? '';
       case Axi5AwChannelTracker.sizeField:
@@ -165,7 +165,7 @@ class Axi5AwChannelPacket extends Axi5ChannelPacket {
       case Axi5AwChannelTracker.regionField:
         return memAttr.region?.toRadixString(16) ?? '';
       case Axi5AwChannelTracker.userField:
-        return user?.user?.toRadixString(16) ?? '';
+        return user?.userValue?.toRadixString(16) ?? '';
       case Axi5AwChannelTracker.domainField:
         return stash?.domain?.toRadixString(16) ?? '';
       case Axi5AwChannelTracker.stashNidField:
@@ -302,7 +302,7 @@ class Axi5ArChannelPacket extends Axi5ChannelPacket {
       case Axi5ArChannelTracker.idUnqField:
         return id?.idUnq?.toString() ?? '';
       case Axi5ArChannelTracker.addrField:
-        return request.addr.toRadixString(16);
+        return request.address.toRadixString(16);
       case Axi5ArChannelTracker.lenField:
         return request.len?.toRadixString(16) ?? '';
       case Axi5ArChannelTracker.sizeField:
@@ -328,7 +328,7 @@ class Axi5ArChannelPacket extends Axi5ChannelPacket {
       case Axi5ArChannelTracker.qosField:
         return request.qos?.toRadixString(16) ?? '';
       case Axi5ArChannelTracker.userField:
-        return user?.user?.toRadixString(16) ?? '';
+        return user?.userValue?.toRadixString(16) ?? '';
       case Axi5ArChannelTracker.opcodeField:
         return opcode?.snoop?.toRadixString(16) ?? '';
       case Axi5ArChannelTracker.atomicField:
@@ -397,7 +397,7 @@ class Axi5WChannelPacket extends Axi5ChannelPacket {
             : '';
       case Axi5WChannelTracker.strbField:
         return data.isNotEmpty
-            ? data.map((e) => e.strb?.toRadixString(16) ?? 'N/A').join(',')
+            ? data.map((e) => e.strobes?.toRadixString(16) ?? 'N/A').join(',')
             : '';
       case Axi5WChannelTracker.poisonField:
         return data.isNotEmpty
@@ -418,7 +418,7 @@ class Axi5WChannelPacket extends Axi5ChannelPacket {
       case Axi5WChannelTracker.loopField:
         return debug?.loop?.toRadixString(16) ?? '';
       case Axi5WChannelTracker.userField:
-        return user?.user?.toRadixString(16) ?? '';
+        return user?.userValue?.toRadixString(16) ?? '';
       default:
         return super.trackerString(field);
     }
@@ -490,7 +490,7 @@ class Axi5RChannelPacket extends Axi5ChannelPacket {
       case Axi5RChannelTracker.timeField:
         return Simulator.time.toString();
       case Axi5RChannelTracker.userField:
-        return user?.user?.toRadixString(16) ?? '';
+        return user?.userValue?.toRadixString(16) ?? '';
       case Axi5RChannelTracker.dataField:
         return data.isNotEmpty
             ? data.map((e) => e.data.toRadixString(16)).join(',')
@@ -501,7 +501,7 @@ class Axi5RChannelPacket extends Axi5ChannelPacket {
             : '';
       case Axi5RChannelTracker.strbField:
         return data.isNotEmpty
-            ? data.map((e) => e.strb?.toRadixString(16) ?? 'N/A').join(',')
+            ? data.map((e) => e.strobes?.toRadixString(16) ?? 'N/A').join(',')
             : '';
       case Axi5RChannelTracker.poisonField:
         return data.isNotEmpty
@@ -578,7 +578,7 @@ class Axi5BChannelPacket extends Axi5ChannelPacket {
       case Axi5BChannelTracker.timeField:
         return Simulator.time.toString();
       case Axi5BChannelTracker.userField:
-        return user?.user?.toRadixString(16) ?? '';
+        return user?.userValue?.toRadixString(16) ?? '';
       case Axi5BChannelTracker.idField:
         return id?.id?.toRadixString(16) ?? '';
       case Axi5BChannelTracker.idUnqField:

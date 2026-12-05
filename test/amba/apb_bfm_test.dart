@@ -41,6 +41,8 @@ class ApbBfmTest extends Test {
 
   final bool withErrors;
 
+  late final ApbComplianceChecker checker;
+
   String get outFolder => 'tmp_test/apbbfm/$name/';
 
   ApbBfmTest(
@@ -75,6 +77,7 @@ class ApbBfmTest extends Test {
       responseDelay:
           withRandomRspDelays ? (request) => Test.random!.nextInt(5) : null,
       respondWithError: withErrors ? (request) => true : null,
+      invalidReadDataOnError: !intf.includeParity,
     );
 
     final monitor = ApbMonitor(intf: intf, parent: this);
@@ -87,7 +90,7 @@ class ApbBfmTest extends Test {
       outputFolder: outFolder,
     );
 
-    ApbComplianceChecker(intf, parent: this);
+    checker = ApbComplianceChecker(intf, parent: this);
 
     Simulator.registerEndOfSimulationAction(() async {
       await tracker.terminate();
@@ -175,7 +178,10 @@ class ApbBfmTest extends Test {
               : randomData[i];
           expect(
             rdPkt.returnedData,
-            withErrors ? LogicValue.filled(32, LogicValue.x) : expected,
+            withErrors
+                ? LogicValue.filled(
+                    32, intf.includeParity ? LogicValue.zero : LogicValue.x)
+                : expected,
           );
 
           expect(
@@ -204,6 +210,7 @@ class ApbBfmTest extends Test {
   void check() {
     expect(numTransfersCompleted, numTransfers * 2);
     expect(_completionTimes, _transferTimes);
+    expect(checker.violations, isEmpty);
 
     if (withErrors) {
       expect(storage.isEmpty, true);
@@ -310,5 +317,43 @@ void main() {
         withStrobes: true,
       ),
     );
+  });
+
+  test('APB5 parity covers sparse writes, waits, and optional sidebands',
+      () async {
+    await runTest(ApbBfmTest(
+      'apb5-parity',
+      interface: ApbInterface.apb5(
+        includeParity: true,
+        includeWakeup: true,
+        rmeSupport: true,
+        userReqWidth: 9,
+        userDataWidth: 10,
+        userRespWidth: 17,
+      ),
+      withStrobes: true,
+      withRandomRspDelays: true,
+    ));
+  });
+
+  test('APB5 parity works without ready, strobes, or protection', () async {
+    await runTest(ApbBfmTest(
+      'apb5-minimal-parity',
+      interface: ApbInterface.apb5(
+        includeParity: true,
+        includeReady: false,
+        includeStrb: false,
+        includeProt: false,
+      ),
+    ));
+  });
+
+  test('APB5 error responses can retain valid read-data parity', () async {
+    await runTest(ApbBfmTest(
+      'apb5-error-parity',
+      interface: ApbInterface.apb5(includeParity: true, includeSlvErr: true),
+      withErrors: true,
+      withRandomRspDelays: true,
+    ));
   });
 }

@@ -1,20 +1,100 @@
-# Error Correcting Codes (ECC)
+# Error Control
 
-ROHD-HCL implements [Hamming codes](https://en.wikipedia.org/wiki/Hamming_code)
-for error correction and detection. The Wikipedia article does a good job
-explaining the background and functionality of Hamming codes, for those
-unfamiliar.
+Use detection when the caller can discard or retry corrupt data, and
+correction when a bounded number of errors must be recovered in hardware.
+Choose the code and the transport separately.
 
-An error correcting code is a code that can be included in a transmission with
-some data that enables the receiver to check whether there was an error (up to
-some number of bit flips), and possibly correct the error (up to a limit). There
-is a trade-off where increasing the number of additional bits included in the
-code improves error checking/correction, but costs more bits
-(area/power/storage).
+| Need | Start with |
+| --- | --- |
+| Detect bit errors without correction | [Parity](parity.md), grouped parity, or a CRC over multiple beats |
+| Protect a word with single-bit correction and double-bit detection | `HammingEccTransmitter`/`HammingEccReceiver` with `HammingType.secded`, or `HsiaoEccTransmitter`/`HsiaoEccReceiver` |
+| Correct a bounded number of bit errors in a block | `BchCode` and a BCH decoder sized for the desired correction capacity |
+| Correct symbol errors or use known erasure positions | `ReedSolomonCode`, `ReedSolomonDecoder`, or `ReedSolomonErasureDecoder` |
+| Decode soft evidence or retry with better media reads | `LdpcCode` or `QcLdpcCode`, a min-sum decoder, and optionally `StorageLdpcRetryController` |
+| Protect a stored word with a reusable memory backing | [`ProtectedSynchronousMemory`](memory.md#protected-synchronous-memory) |
 
-ROHD-HCL only has Hamming codes currently, but there are many types of error
-correcting codes. The `HammingEccTransmitter` and `HammingEccReceiver` can
-support any data width, and support the following configurations:
+## Engines and transport
+
+Choose an encoding/decoding engine independently of ingress and egress.
+`CodecFrame<T>` and `CodecDecodeStatus` are protocol-neutral payloads.
+The ready/valid adapter import continues to export these payloads for existing
+callers.
+
+| Engine | Ready/valid shell |
+| --- | --- |
+| Combinational `BchEncoderCore` | `BchEncoder` |
+| `BchIterativeEncoderCore` | `BchIterativeEncoder` |
+| `BchPipelinedDecoderCore` | `BchPipelinedDecoder` |
+| `BchTwoErrorPipelinedDecoderCore` | `BchTwoErrorPipelinedDecoder` |
+| `BchGeneralPipelinedDecoderCore` | `BchGeneralPipelinedDecoder` |
+| `LdpcMinSumDecoderCore` | `LdpcMinSumDecoder` |
+| `QcLdpcLayeredMinSumDecoderCore` | `QcLdpcLayeredMinSumDecoder` |
+| `QcLdpcMemoryLayeredMinSumDecoderCore` | `QcLdpcMemoryLayeredMinSumDecoder` |
+| Combinational Reed-Solomon encoders/decoders | Existing `ReedSolomonReadyValid*` wrappers |
+
+CRC, parity, Hamming/Hsiao, combinational BCH decoders, and LDPC encoders
+already operate independently of transport. The new `Core` suffixes preserve
+the established BCH/LDPC ready/valid constructor names, defaults, and ports.
+Their shells attach the engine with the shared directional attachment policies;
+they do not implement another encoding/decoding algorithm.
+
+### Scheduled or retained results
+
+Clocked engines extend `CodecEngine<Input, Output>`:
+
+- The caller owns `accept` and `inputFrame`. An input is sampled at a rising
+  edge only when `accept & canAccept` is high.
+- `resultValid` identifies the associated typed `result` and decoder status.
+  Each input frame carries one complete block, including its `start`/`last`
+  markers. Input and result schemas may differ.
+- Omit `consumeResult`, or fix it true, when the consumer always takes a valid
+  result. No runtime consumption input is generated. A single isolated result
+  is valid for one cycle; consecutive pipeline results can remain valid on
+  consecutive cycles. Scheduled consumption does not make LDPC latency fixed.
+- Supply a runtime `StaticOrRuntimeParameter` to hold each result, its markers,
+  and status until a rising edge with `resultValid & consumeResult`. Fixing
+  consumption false is rejected.
+- Synchronous reset aborts pending work and clears result validity. Data and
+  status are meaningful only with `resultValid`.
+
+For example, a caller-scheduled iterative encoder needs no protocol interface:
+
+```dart
+final input = CodecFrame(message);
+final engine = BchIterativeEncoderCore(
+  clk: clk,
+  reset: reset,
+  code: code,
+  accept: launch,
+  inputFrame: input,
+  resultSchema: CodecFrame(codewordSchema),
+);
+// Launch only when engine.canAccept; sample engine.result with resultValid.
+```
+
+For a retained result, add
+`consumeResult: StaticOrRuntimeParameter.runtime(take, name: 'consumeResult')`.
+The iterative BCH encoder admits only one block and cannot replace a result
+on its consumption edge. Its polynomial division takes
+`code.fullLength - code.parityBits` cycles after acceptance.
+BCH pipelines keep their elastic stage storage (minimum depth two for the
+single-error decoder and three for the other decoders). LDPC cores admit a
+replacement on the consumption edge when not processing another block.
+Always use `canAccept`, rather than assuming an initiation interval.
+
+To attach ready/valid yourself, use
+`ReadyValidIngressAttachmentPolicy<CodecFrame<T>>(coreGatesAccept: true)`
+and `ReadyValidEgressAttachmentPolicy<CodecFrame<U>>(coreGatesTransfer: true)`.
+Create the engine's runtime consumption control with the egress policy's
+`transferControl`. For iterative BCH, also set
+`supportsSameCycleReplacement: false` on ingress. Existing shells do this
+already; [protocol composition](protocol_composition.md#codec-engines-and-their-shells)
+describes the shared boundary.
+
+## Hamming and Hsiao
+
+Hamming transmitters and receivers support the following policies for positive
+payload widths:
 
 | Type | Errors detectable | Errors correctable | Extra parity bit |
 | ------ | ------------------- | -------------------- | ------------------ |
@@ -23,10 +103,11 @@ support any data width, and support the following configurations:
 | Single Error Correction, Double Error Detection (SECDED) | 2 | 1 | Yes |
 | Triple Error Detection (SEDDEDTED) | 3 | 0 | Yes |
 
-## Typed payloads
+### Typed payloads and status
 
-`HammingEccTransmitter<T>` preserves structured inputs. Supply `dataSchema` to
-`HammingEccReceiver<T>` for typed `originalData` and `correctedData`:
+The Hamming and Hsiao transmitters preserve structured inputs. Supply
+`dataSchema` to a receiver for typed `originalData`, `correctedData`, and
+`decodeStatus.data`:
 
 ```dart
 final tx = HammingEccTransmitter<Packet>(
@@ -35,6 +116,7 @@ final rx = HammingEccReceiver<Packet>(
   tx.transmission, dataSchema: packet, hammingType: HammingType.secded);
 final Packet received = rx.originalData;
 final Packet? corrected = rx.correctedData;
+final BlockDecodeStatus<Packet> status = rx.decodeStatus;
 ```
 
 Structured constant transmitter inputs with driveable clones retain their type
@@ -51,6 +133,97 @@ operates on raw received bits before applying the output schema, so an invalid
 enum encoding caused by a bit flip can still be corrected. `correctedData` is
 null for SEDDED and SEDDEDTED, as before.
 
+`decodeStatus` is a module output and can be connected through a parent
+hierarchy. It carries the result and syndrome as well as mutually exclusive
+`corrected` and `uncorrectable` indications. Only consume the status with the
+associated data (and valid transfer at a transport boundary).
+
 Custom `ErrorCheckingReceiver` implementations must return corrected data with
 the output width and a compatible declared payload format. Plain packed results
 remain supported as raw bits.
+
+### Ready/valid protection
+
+`ReadyValidHammingEccAdapter` and `ReadyValidReedSolomonEccAdapter` protect one
+offer combinationally and propagate backpressure. Incompatible declared payload
+schemas are rejected; a plain `Logic` endpoint is an intentional packed
+bridge. `ReadyValidPackedLaneHammingAdapter.typed` derives its lane count and
+width from a one-dimensional `TypedLogicArray`; the width-based constructor
+takes a packed word and explicit dimensions. Lane zero occupies the
+least-significant bits of the word and of the injected fault mask.
+
+These adapters have no storage. Keep the fault mask stable along with a stalled
+valid input. Use a register or queue when the source cannot hold an offer.
+
+## BCH and Reed-Solomon blocks
+
+`BchCode` and `ReedSolomonCode` describe the finite field, code geometry, and
+shortening. Their software `encode` methods provide reference codewords.
+Use combinational decoders for a scheduled datapath, pipelined BCH cores
+for elastic registered stages, or `BchIterativeEncoderCore` when the
+next message can wait for the current result.
+
+Framed shells use `ReadyValidCodecInterface<T>`; an accepted beat carries a
+complete message or codeword and explicit `start` and `last` markers. Message
+and codeword schemas may differ because encoding changes the representation.
+The core operates on the packed bits, with Reed-Solomon symbol zero in the
+least-significant field element. A decoder's `CodecDecodeStatus` is associated
+with its valid output beat. For erasure decoding, supply an `erasureMask`
+with one bit per codeword symbol; the mask must accompany the
+input offer through any stall.
+
+## CRC
+
+`SerialCrc` consumes one bit and `ParallelCrc` one packed beat per enabled
+edge. Use `CrcConfiguration` or a preset from `CrcStandard` to set the
+polynomial, reflection, initial value, and final XOR. Reflected configurations
+consume the least-significant bit of a beat first. Reset and optional `clear`
+restore the initial remainder; read `checksum` for the finalized result.
+CRC detects corruption and does not provide corrected data.
+
+## LDPC soft reads
+
+`LdpcMinSumDecoderCore` is a flooding reference implementation. The QC layered
+decoders use the code's structured schedule; the memory-backed version keeps
+beliefs and messages in configurable synchronous storage. A decoder consumes
+one signed, two's-complement log-likelihood ratio (LLR) per code variable.
+Use a one-dimensional `TypedLogicArray` with variable zero at index zero, or
+pack variable zero into the least-significant bits of a plain `Logic` input.
+An array with the right total width but the wrong dimensions is rejected.
+
+Use `floodingMinSumLdpcDecoderCoreFunctor`,
+`layeredMinSumLdpcDecoderCoreFunctor`, or
+`memoryLayeredMinSumLdpcDecoderCoreFunctor` to select a neutral implementation.
+Their `buildTyped` accepts `accept`, `inputFrame`, `resultSchema`, and optional
+`consumeResult`, in addition to the clock, reset, code, LLR width, and name.
+Both sample arrays and message schemas retain their declared types:
+
+```dart
+final recipe = floodingMinSumLdpcDecoderCoreFunctor(maxIterations: 8);
+final decoder = recipe.buildTyped(
+  clk: clk,
+  reset: reset,
+  code: code,
+  llrWidth: llrWidth,
+  accept: launch,
+  inputFrame: CodecFrame(samples),
+  resultSchema: CodecFrame(messageSchema),
+  name: 'decoder',
+);
+```
+
+For a ready/valid composition, use the existing decoder functor's `buildTyped` with
+`ReadyValidCodecInterface(samples)` on the input and
+`ReadyValidCodecInterface(messageSchema)` on the output. The result preserves
+both types, and the message, frame markers, and status stay stable until an
+offered result is accepted. Calling the functor directly still supports
+packed ports; custom builders can use `LdpcDecoderFunctor.typed` to opt in
+to the typed API.
+
+`StorageLdpcSoftReadResponse.typed` carries a one-dimensional
+`TypedLogicArray<Logic, LogicValue>` with one element per variable.
+`StorageLdpcRetryController` verifies the array geometry and retains the
+typed vector through a typed decoder functor. It uses a packed bridge with
+a packed-only custom builder. The width-based response constructor remains
+available for packed media. Every retry consumes a full replacement vector,
+and the final result stays valid until accepted.

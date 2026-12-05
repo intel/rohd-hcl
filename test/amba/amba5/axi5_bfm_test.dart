@@ -107,9 +107,9 @@ class SimpleAxi5MainBfm extends Agent {
         final wrData = Axi5WChannelPacket(
           data: List.generate(len + 1, (idx) {
             final lane = (addr + idx * beatBytes) % busBytes;
-            return Axi5DataSignalsStruct(
+            return Axi5DataSignalsStruct.wide(
                 data: BigInt.from(Test.random!.nextInt(64)) << (lane * 8),
-                strb: Test.random!.nextInt(1 << beatBytes) << lane,
+                strb: BigInt.from(Test.random!.nextInt(1 << beatBytes)) << lane,
                 last: idx == len);
           }),
         );
@@ -217,18 +217,18 @@ class SimpleAxi5SubordinateBfm extends Agent {
       logger.info('Received write data');
       final currReq = _wrReqs[0];
       for (var j = 0; j < r.data.length; j++) {
-        final targ = currReq.request.addr + 4 * j;
+        final targ = currReq.request.address + BigInt.from(4 * j);
         final orig =
-            storage.readData(LogicValue.ofInt(targ, storage.addrWidth));
+            storage.readData(LogicValue.ofBigInt(targ, storage.addrWidth));
         final strbData = _strobeData(
             orig,
             LogicValue.ofBigInt(r.data[j].data, storage.dataWidth),
-            LogicValue.ofInt(
-                r.data[j].strb ??
-                    LogicValue.filled(storage.dataWidth ~/ 8, LogicValue.one)
-                        .toInt(),
+            LogicValue.ofBigInt(
+                r.data[j].strobes ??
+                    (BigInt.one << (storage.dataWidth ~/ 8)) - BigInt.one,
                 storage.dataWidth ~/ 8));
-        storage.writeData(LogicValue.ofInt(targ, storage.addrWidth), strbData);
+        storage.writeData(
+            LogicValue.ofBigInt(targ, storage.addrWidth), strbData);
       }
       _wrReqs.removeAt(0);
       final resp = Axi5BChannelPacket(
@@ -243,9 +243,9 @@ class SimpleAxi5SubordinateBfm extends Agent {
       logger.info('Received read request with ID ${r.id?.id ?? 0}');
       final dataQueue = <BigInt>[];
       for (var j = 0; j < (r.request.len ?? 0) + 1; j++) {
-        final targ = r.request.addr + 4 * j;
+        final targ = r.request.address + BigInt.from(4 * j);
         final data =
-            storage.readData(LogicValue.ofInt(targ, storage.addrWidth));
+            storage.readData(LogicValue.ofBigInt(targ, storage.addrWidth));
         dataQueue.add(data.toBigInt());
       }
       final resp = Axi5RChannelPacket(
@@ -769,8 +769,9 @@ void main() {
       expectedReads.add([
         for (var beat = 0; beat <= (request.request.len ?? 0); beat++)
           test.sub.storage
-              .readData(LogicValue.ofInt(
-                  request.request.addr + 4 * beat, test.sub.storage.addrWidth))
+              .readData(LogicValue.ofBigInt(
+                  request.request.address + BigInt.from(4 * beat),
+                  test.sub.storage.addrWidth))
               .toBigInt()
       ]);
     });

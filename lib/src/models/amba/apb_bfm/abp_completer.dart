@@ -41,6 +41,9 @@ class ApbCompleterAgent extends Agent {
   final bool Function(ApbPacket request)? respondWithError;
 
   /// If `true`, then returned data on an error will be `x`.
+  ///
+  /// On parity-enabled links this intentionally makes read-data check bits
+  /// unknown too. Set false to produce parity-valid error responses.
   final bool invalidReadDataOnError;
 
   /// If `true`, then writes that respond with an error will not store into the
@@ -73,6 +76,9 @@ class ApbCompleterAgent extends Agent {
         intf.version != null &&
         intf.slvErr == null) {
       throw ArgumentError('APB error responses require a PSLVERR pin.');
+    }
+    if (intf.includeParity) {
+      ApbParityGenerator(intf, direction: ApbDirection.fromCompleter);
     }
   }
 
@@ -169,6 +175,10 @@ class ApbCompleterAgent extends Agent {
   void _respond({required bool ready, bool? error, LogicValue? data}) {
     Simulator.injectAction(() {
       intf.readyPort?.put(ready);
+      if (intf.includeParity) {
+        intf.rUser?.put(0);
+        intf.bUser?.put(0);
+      }
 
       if (error == null) {
         intf.slvErr?.put(LogicValue.x);

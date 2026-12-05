@@ -243,6 +243,20 @@ configurator (`CamConfigurator` or `ReadyValidFifoConfigurator`).
 `ReadyValidChannelSourceAgent` with `LogicValueReadyValidChannelCodec`.
 Remove it at the breaking release once internal tests use the replacement.
 
+## AXI5 BFM
+
+`toggleLinkUtilization({bool on = true})` is deprecated on the AR, AW, W, R,
+B, AC, and CR channel drivers. Replace `toggleLinkUtilization(on: enabled)`
+with `linkUtilizationEnabled = enabled`, or `toggleLinkUtilization()` with
+`linkUtilizationEnabled = true`. The forwarding method remains available
+until a breaking release.
+
+`Axi5RequestSignalsStruct.addr`, `Axi5DataSignalsStruct.strb`, and
+`Axi5UserSignalsStruct.user` are deprecated integer views. Read `address`,
+`strobes`, and `userValue` instead. The integer getters throw when the
+value cannot fit exactly in `int`. Integer constructors remain available;
+use the `.wide` constructors for `BigInt` inputs.
+
 ## Cache backing operations
 
 `BehavioralCacheOperation` is a deprecated alias of `CacheBackingOperation`,

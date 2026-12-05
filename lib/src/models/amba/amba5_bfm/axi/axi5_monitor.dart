@@ -36,8 +36,8 @@ class Axi5ArChannelMonitor extends Monitor<Axi5ArChannelPacket> {
       if (ar.sampledTransfer(sys)) {
         add(Axi5ArChannelPacket(
           credit: ar.sampledCredit,
-          request: Axi5RequestSignalsStruct(
-            addr: ar.addr.previousValue!.toInt(),
+          request: Axi5RequestSignalsStruct.wide(
+            addr: ar.addr.previousValue!.toBigInt(),
             len: ar.len?.previousValue!.toInt(),
             size: ar.size?.previousValue!.toInt(),
             burst: ar.burst?.previousValue!.toInt(),
@@ -56,7 +56,8 @@ class Axi5ArChannelMonitor extends Monitor<Axi5ArChannelPacket> {
             mecId: ar.mecId?.previousValue!.toInt(),
           ),
           user: ar.user != null
-              ? Axi5UserSignalsStruct(user: ar.user?.previousValue!.toInt())
+              ? Axi5UserSignalsStruct.wide(
+                  user: ar.user!.previousValue!.toBigInt())
               : null,
           id: ar.id != null
               ? Axi5IdSignalsStruct(
@@ -141,8 +142,8 @@ class Axi5AwChannelMonitor extends Monitor<Axi5AwChannelPacket> {
       if (aw.sampledTransfer(sys)) {
         add(Axi5AwChannelPacket(
           credit: aw.sampledCredit,
-          request: Axi5RequestSignalsStruct(
-            addr: aw.addr.previousValue!.toInt(),
+          request: Axi5RequestSignalsStruct.wide(
+            addr: aw.addr.previousValue!.toBigInt(),
             len: aw.len?.previousValue!.toInt(),
             size: aw.size?.previousValue!.toInt(),
             burst: aw.burst?.previousValue!.toInt(),
@@ -161,7 +162,8 @@ class Axi5AwChannelMonitor extends Monitor<Axi5AwChannelPacket> {
             mecId: aw.mecId?.previousValue!.toInt(),
           ),
           user: aw.user != null
-              ? Axi5UserSignalsStruct(user: aw.user?.previousValue!.toInt())
+              ? Axi5UserSignalsStruct.wide(
+                  user: aw.user!.previousValue!.toBigInt())
               : null,
           id: aw.id != null
               ? Axi5IdSignalsStruct(
@@ -300,7 +302,8 @@ class Axi5RChannelMonitor extends Monitor<Axi5RChannelPacket> {
                   )
                 : null,
             user: r.user != null
-                ? Axi5UserSignalsStruct(user: r.user?.previousValue!.toInt())
+                ? Axi5UserSignalsStruct.wide(
+                    user: r.user!.previousValue!.toBigInt())
                 : null,
           ));
           _dataBuffers.remove(id ?? 0);
@@ -342,10 +345,10 @@ class Axi5WChannelMonitor extends Monitor<Axi5WChannelPacket> {
         final plane = credit?.resourcePlane ?? 0;
         final last = w.last?.previousValue!.toBool() ?? true;
         final data = _dataBuffers.putIfAbsent(plane, () => [])
-          ..add(Axi5DataSignalsStruct(
+          ..add(Axi5DataSignalsStruct.wide(
             data: w.data.previousValue!.toBigInt(),
             last: last,
-            strb: w.strb?.previousValue!.toInt(),
+            strb: w.strb?.previousValue!.toBigInt(),
             poison: w.poison?.previousValue!.toInt(),
             credit: credit,
           ));
@@ -368,7 +371,8 @@ class Axi5WChannelMonitor extends Monitor<Axi5WChannelPacket> {
                 trace: w.trace?.previousValue!.toBool(),
                 loop: w.loop?.previousValue!.toInt()),
             user: w.user != null
-                ? Axi5UserSignalsStruct(user: w.user?.previousValue!.toInt())
+                ? Axi5UserSignalsStruct.wide(
+                    user: w.user!.previousValue!.toBigInt())
                 : null,
           ));
           _dataBuffers.remove(plane);
@@ -423,7 +427,8 @@ class Axi5BChannelMonitor extends Monitor<Axi5BChannelPacket> {
               resp: b.resp?.previousValue!.toInt(),
               busyLevel: b.busy?.previousValue!.toInt()),
           user: b.user != null
-              ? Axi5UserSignalsStruct(user: b.user?.previousValue!.toInt())
+              ? Axi5UserSignalsStruct.wide(
+                  user: b.user!.previousValue!.toBigInt())
               : null,
         ));
       }

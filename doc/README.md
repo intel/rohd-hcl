@@ -37,7 +37,9 @@ from handshake loops, or CDC safety.
 
 ## Source Layout
 
-Sources under `lib/src` are organized by the component's primary function. Each
+The [component families overview](../README.md#component-families) summarizes
+the contents and links to family guides and source barrels.
+Sources under [`lib/src`](../lib/src) are organized by the component's primary function. Each
 category has a barrel file that exports its components directly or through
 subcategory barrels. The package barrel exports every category barrel.
 The website's API documentation groups these barrels into documentation-only
@@ -46,21 +48,6 @@ Family index pages are not public import paths; applications should continue
 to use the package barrel and the documented migration imports. The website
 build uses `tool/gh_actions/generate_documentation.sh`; plain `dart doc` does
 not generate the family indexes.
-
-| Category | Barrel | Subcategories |
-| --- | --- | --- |
-| [Arithmetic](#arithmetic) | [`arithmetic.dart`](../lib/src/arithmetic/arithmetic.dart) | `accumulation`, `addition`, `conversion`, `division_and_roots`, `finite_field`, `floating_point`, `multiplication`, `multiply_accumulate`, `normalization`, `prefix_networks`, `signals`, `values` |
-| [Binary math](#binary-math) | [`binary_math.dart`](../lib/src/binary_math/binary_math.dart) | `algebra`, `prbs`, `recurrence` |
-| [Bit operations](#bit-operations) | [`bit_operations.dart`](../lib/src/bit_operations/bit_operations.dart) | `population_count`, `search`, `selection`, `shifting` |
-| [Clocking](#clocking) | [`clocking.dart`](../lib/src/clocking/clocking.dart) | `cdc`, `event_detection`, `gating`, `generation` |
-| [Dataflow](#dataflow) | [`dataflow.dart`](../lib/src/dataflow/dataflow.dart) | `layout`, `ordering`, `reduction`, `selection`, `serialization` |
-| [Encodings](#encodings) | [`encodings.dart`](../lib/src/encodings/encodings.dart) | `gray`, `one_hot`, `priority`, `thermometer` |
-| [Error control](#error-control) | [`error_control.dart`](../lib/src/error_control/error_control.dart) | `protection` |
-| [Flow control](#flow-control) | [`flow_control.dart`](../lib/src/flow_control/flow_control.dart) | `arbitration`, `attachments`, `control`, `credit`, `ready_valid`, `storage`, `tagged` |
-| [Inference](./components/inference.md) | [`inference.dart`](../lib/src/inference/inference.dart) | Attention, tensor movement, storage, and numeric processing |
-| [Interfaces](#interfaces) | [`interfaces.dart`](../lib/src/interfaces/interfaces.dart) | `amba` (`amba4`, `amba5`, `endpoints`), `spi` (`endpoints`) |
-| [Memory](#memory) | [`memories.dart`](../lib/src/memory/memories.dart) | `access`, `allocation`, `associative`, `behavioral`, `cache`, `contracts`, `csr`, `miss_status`, `replacement`, `sequential`, `state`, `storage`, `tagged_state` |
-| [Models](#models) | [`models.dart`](../lib/src/models/models.dart) | `amba`, `memory`, `ready_valid_bfm`, `spi_bfm` |
 
 ## Components
 
@@ -160,8 +147,10 @@ not generate the family indexes.
 
 ### Error control
 
-- [Error-correcting codes](./components/ecc.md).
-- [Parity transmitter and receiver](./components/parity.md).
+- [Error-control selection, typed status, BCH, Reed-Solomon, CRC, and LDPC](./components/ecc.md).
+- [Protocol-neutral codec engines and transport shells](./components/ecc.md#engines-and-transport).
+- [Parity and grouped parity](./components/parity.md).
+- [Protected synchronous memory](./components/memory.md#protected-synchronous-memory).
 
 ### Flow control
 
@@ -196,8 +185,7 @@ not generate the family indexes.
 
 ### Interfaces
 
-- **AMBA:** [AXI, AXI-Lite, ACE, and AXI-S](./components/amba/axi.md),
-  [LTI](./components/amba/lti.md), and [APB](./components/amba/apb.md).
+- **AMBA:** [bus families, revisions, interfaces, and endpoints](./components/amba/README.md).
 - **SPI:** [interface](./components/standard_interfaces.md#spi) and
   [main and subordinate endpoints](./components/spi_gaskets.md).
 - [Interface registration helpers](./components/standard_interfaces.md#module-registration-helpers).
@@ -235,8 +223,7 @@ not generate the family indexes.
   [behavioral model capability and SystemC](./components/behavioral_models.md),
   [choosing a backing with `MemoryConfigurationScope`](./components/behavioral_models.md#explicit-selection-versus-scoped-defaults), and
   [associative software reference](./components/associative_memory.md#clock-stepped-software-reference).
-- **Bus functional models:** [AXI](./components/amba/axi.md#validation),
-  [LTI](./components/amba/lti.md#validation), [APB](./components/amba/apb.md#apb-bfm),
+- **Bus functional models:** [AMBA agents, monitors, and checkers](./components/amba/README.md#hardware-and-verification-boundaries),
   [ready/valid](./components/ready_valid_bfm.md), and [SPI](./components/spi_bfm.md).
 
 ## Ideas for Future Development

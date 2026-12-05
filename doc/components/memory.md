@@ -277,6 +277,39 @@ initial words in RTL by default, keeps them in a simulation model with
 `external*Functor` factories declare an implementation boundary: generated RTL
 instantiates the named module but does not define it.
 
+### Protected synchronous memory
+
+`ProtectedSynchronousMemory` encodes logical words with a
+`ProtectedMemoryLayout` before writing to its backing and decodes responses
+after a read. Select the codec separately from the memory implementation.
+For example, `hammingProtectionCodec` with `HammingType.secded` protects
+each lane independently. The [ECC guide](ecc.md) describes the available
+codes.
+
+Use `DataPortInterface.typed` for logical writes and
+`ProtectedSynchronousReadDataPortInterface.typed` for reads with correction
+status. Data and status correspond to the same `valid` response. The
+syndrome port must fit one lane's syndrome, and the count port must fit the
+sum over all lanes. A word with any uncorrectable lane reports
+`uncorrectable` instead of `corrected`, with a zero correction count. Its data
+is not guaranteed correct. A codec without a status decoder drives status
+fields low. Ordinary `SynchronousReadDataPortInterface` omits status.
+
+For masked updates, choose the policy when building the layout:
+
+| Policy | Write boundary |
+| --- | --- |
+| `none` | Replace a complete logical word through a normal write port. |
+| `independentLanes` | For byte-masked write ports, each logical lane is eight bits and the encoded lane occupies a whole number of bytes. |
+| `readModifyWrite` | Give each writer a ready/valid `ProtectedMemoryWriteRequest.typed` with one enable per logical lane. The controller accepts one request, issues one backing read, and commits one full encoded write before reopening `ready`. It requires one-cycle backing reads. |
+
+The width-based ports and request constructor remain available as packed
+bridges. Declared word schemas must agree across all ports, even if another
+port is a packed bridge. Set `entryCount` to the number of logical words.
+Reset prevents acceptance and cancels in-flight updates. The backing's
+reset contract determines the stored contents after reset. The caller must
+avoid concurrent read-modify-write updates to the same address across ports.
+
 ### Banked memories
 
 `BankedSynchronousMemory` composes a flat memory from independently addressed

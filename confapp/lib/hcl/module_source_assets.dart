@@ -60,6 +60,21 @@ const moduleSourceAssets = <String, String>{
   'ApbCsrCompleter':
       'rohd_src/interfaces/amba/endpoints/apb_csr_completer.dart',
   'AsyncFifo': 'rohd_src/flow_control/storage/async_fifo.dart',
+  'BchEncoder': 'rohd_src/error_control/bch/bch_encoder.dart',
+  'BchIterativeEncoder':
+      'rohd_src/error_control/bch/bch_iterative_encoder.dart',
+  'BchSingleErrorDecoder':
+      'rohd_src/error_control/bch/bch_single_error_decoder.dart',
+  'BchTwoErrorDecoder': 'rohd_src/error_control/bch/bch_two_error_decoder.dart',
+  'BchGeneralDecoder': 'rohd_src/error_control/bch/bch_general_decoder.dart',
+  'BchReadyValidDecoder':
+      'rohd_src/error_control/bch/bch_ready_valid_decoder.dart',
+  'BchPipelinedDecoder':
+      'rohd_src/error_control/bch/bch_pipelined_decoder.dart',
+  'BchTwoErrorPipelinedDecoder':
+      'rohd_src/error_control/bch/bch_two_error_pipelined_decoder.dart',
+  'BchGeneralPipelinedDecoder':
+      'rohd_src/error_control/bch/bch_general_pipelined_decoder.dart',
   'BinaryToOneHot': 'rohd_src/encodings/one_hot/binary_to_one_hot.dart',
   'BinaryToGrayConverter': 'rohd_src/encodings/gray/binary_gray.dart',
   'BinaryLinearTransform':
@@ -135,6 +150,31 @@ const moduleSourceAssets = <String, String>{
   'GfPolynomialEvaluator':
       'rohd_src/arithmetic/finite_field/gf_polynomial_evaluator.dart',
   'HammingEccReceiver': 'rohd_src/error_control/protection/ecc.dart',
+  'HammingEccTransmitter': 'rohd_src/error_control/protection/ecc.dart',
+  'HsiaoEccReceiver': 'rohd_src/error_control/protection/hsiao_ecc.dart',
+  'HsiaoEccTransmitter': 'rohd_src/error_control/protection/hsiao_ecc.dart',
+  'LdpcEncoder': 'rohd_src/error_control/ldpc/ldpc_encoder.dart',
+  'LdpcReadyValidEncoder':
+      'rohd_src/error_control/ldpc/ldpc_ready_valid_encoder.dart',
+  'LdpcMinSumDecoder': 'rohd_src/error_control/ldpc/ldpc_min_sum_decoder.dart',
+  'QcLdpcTriangularEncoder':
+      'rohd_src/error_control/ldpc/qc_ldpc_triangular_encoder.dart',
+  'QcLdpcLayeredMinSumDecoder':
+      'rohd_src/error_control/ldpc/qc_ldpc_layered_min_sum_decoder.dart',
+  'QcLdpcMemoryLayeredMinSumDecoder':
+      'rohd_src/error_control/ldpc/qc_ldpc_memory_layered_min_sum_decoder.dart',
+  'ReedSolomonEncoder':
+      'rohd_src/error_control/reed_solomon/reed_solomon_encoder.dart',
+  'ReedSolomonReadyValidEncoder':
+      'rohd_src/error_control/reed_solomon/reed_solomon_ready_valid_encoder.dart',
+  'ReedSolomonDecoder':
+      'rohd_src/error_control/reed_solomon/reed_solomon_decoder.dart',
+  'ReedSolomonReadyValidDecoder':
+      'rohd_src/error_control/reed_solomon/reed_solomon_ready_valid_decoder.dart',
+  'ReedSolomonErasureDecoder':
+      'rohd_src/error_control/reed_solomon/reed_solomon_erasure_decoder.dart',
+  'ReedSolomonErasureReadyValidDecoder':
+      'rohd_src/error_control/reed_solomon/reed_solomon_erasure_ready_valid_decoder.dart',
   'InferredSram': 'rohd_src/memory/storage/inferred_sram.dart',
   'IterativeDividerEngine':
       'rohd_src/arithmetic/division_and_roots/iterative_divider_engine.dart',
@@ -388,6 +428,17 @@ String? moduleSourceAsset(Module module) => switch (module) {
       Accumulator() => moduleSourceAssets['Accumulator'],
       ApbCsrCompleter() => moduleSourceAssets['ApbCsrCompleter'],
       AsyncFifo() => moduleSourceAssets['AsyncFifo'],
+      BchEncoder() => moduleSourceAssets['BchEncoder'],
+      BchIterativeEncoder() => moduleSourceAssets['BchIterativeEncoder'],
+      BchSingleErrorDecoder() => moduleSourceAssets['BchSingleErrorDecoder'],
+      BchTwoErrorDecoder() => moduleSourceAssets['BchTwoErrorDecoder'],
+      BchGeneralDecoder() => moduleSourceAssets['BchGeneralDecoder'],
+      BchReadyValidDecoder() => moduleSourceAssets['BchReadyValidDecoder'],
+      BchPipelinedDecoder() => moduleSourceAssets['BchPipelinedDecoder'],
+      BchTwoErrorPipelinedDecoder() =>
+        moduleSourceAssets['BchTwoErrorPipelinedDecoder'],
+      BchGeneralPipelinedDecoder() =>
+        moduleSourceAssets['BchGeneralPipelinedDecoder'],
       BinaryToOneHot() => moduleSourceAssets['BinaryToOneHot'],
       BinaryToGrayConverter() => moduleSourceAssets['BinaryToGrayConverter'],
       BinaryLinearTransform() => moduleSourceAssets['BinaryLinearTransform'],
@@ -465,6 +516,28 @@ String? moduleSourceAsset(Module module) => switch (module) {
       GfInverse() => moduleSourceAssets['GfInverse'],
       GfPolynomialEvaluator() => moduleSourceAssets['GfPolynomialEvaluator'],
       HammingEccReceiver() => moduleSourceAssets['HammingEccReceiver'],
+      HammingEccTransmitter() => moduleSourceAssets['HammingEccTransmitter'],
+      HsiaoEccReceiver() => moduleSourceAssets['HsiaoEccReceiver'],
+      HsiaoEccTransmitter() => moduleSourceAssets['HsiaoEccTransmitter'],
+      LdpcEncoder() => moduleSourceAssets['LdpcEncoder'],
+      LdpcReadyValidEncoder() => moduleSourceAssets['LdpcReadyValidEncoder'],
+      LdpcMinSumDecoder() => moduleSourceAssets['LdpcMinSumDecoder'],
+      QcLdpcTriangularEncoder() =>
+        moduleSourceAssets['QcLdpcTriangularEncoder'],
+      QcLdpcLayeredMinSumDecoder() =>
+        moduleSourceAssets['QcLdpcLayeredMinSumDecoder'],
+      QcLdpcMemoryLayeredMinSumDecoder() =>
+        moduleSourceAssets['QcLdpcMemoryLayeredMinSumDecoder'],
+      ReedSolomonEncoder() => moduleSourceAssets['ReedSolomonEncoder'],
+      ReedSolomonReadyValidEncoder() =>
+        moduleSourceAssets['ReedSolomonReadyValidEncoder'],
+      ReedSolomonDecoder() => moduleSourceAssets['ReedSolomonDecoder'],
+      ReedSolomonReadyValidDecoder() =>
+        moduleSourceAssets['ReedSolomonReadyValidDecoder'],
+      ReedSolomonErasureDecoder() =>
+        moduleSourceAssets['ReedSolomonErasureDecoder'],
+      ReedSolomonErasureReadyValidDecoder() =>
+        moduleSourceAssets['ReedSolomonErasureReadyValidDecoder'],
       InferredSram() => moduleSourceAssets['InferredSram'],
       IterativeDividerEngine() => moduleSourceAssets['IterativeDividerEngine'],
       LeadingDigitAnticipate() => moduleSourceAssets['LeadingDigitAnticipate'],

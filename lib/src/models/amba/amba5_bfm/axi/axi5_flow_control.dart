@@ -89,6 +89,12 @@ abstract class Axi5ChannelDriver<PacketType extends Axi5ChannelPacket>
   /// Whether offered-cycle and transferred-cycle statistics are collected.
   bool linkUtilizationEnabled = true;
 
+  /// Sets whether link utilization statistics are collected.
+  @Deprecated('Use linkUtilizationEnabled instead.')
+  // Keep the released method signature during migration.
+  // ignore: use_setters_to_change_properties
+  void toggleLinkUtilization({bool on = true}) => linkUtilizationEnabled = on;
+
   int _offeredCycles = 0;
   int _transferredCycles = 0;
 

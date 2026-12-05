@@ -1,5 +1,12 @@
 ## Unreleased
 
+### Error control
+
+- Added grouped parity, Hsiao SECDED, CRC, BCH, Reed-Solomon, LDPC, and protected synchronous memory. See the [error-control guide](doc/components/ecc.md) and [protected-memory guide](doc/components/memory.md#protected-synchronous-memory).
+- ECC receivers and ready/valid adapters preserve declared payloads and expose status through module ports. Typed lane arrays, storage LDPC soft reads, and protected-memory ports and requests are supported alongside packed inputs.
+- LDPC decoder functors preserve typed soft-sample arrays and decoded-message schemas with `buildTyped`; packed callers remain supported. Array dimensions must match the code and sample width, not just the total bit count.
+- Extracted protocol-neutral typed BCH and LDPC engines with scheduled or retained results; established ready/valid constructors remain attachment-based compatibility shells, and LDPC core functors preserve typed sample and message schemas. See [codec engines and transport](doc/components/ecc.md#engines-and-transport).
+
 ### Memory and storage
 
 - Memory configuration names are consistent: `entryCount` for addressable entries, `addrWidth` for address widths, `...Ports` for port lists, and `memoryConfiguration` for backing selection. Released `numEntries`, `addressWidth`, `updates`/`lookups` and `MultiPortCache` `lookups`/`fills` names are deprecated forwards; see the [deprecation plan](DEPRECATION_PLAN.md#memory-configuration-names). `SharedStorageQueue` selects its model through `memoryConfiguration` instead of a separate implementation enum and scope.
@@ -108,7 +115,11 @@
 - Added an opt-in AXI5 channel checker for reset and stalled offers, `PENDING` lead time, resource-plane selection, and credit timing, reusing ROHD-VF checkers. AXI5 channel drivers now hold `VALID` low through the reset-release edge.
 - Added `checkAxi5PinConfiguration` for opt-in static validation of ordinary AXI5 and AXI5-Lite pin widths, directions, transport options, and cross-channel properties without changing legacy interface defaults.
 - Credited AXI5 channels use one plane by default (`CRDT` without `RP`); R and B require one plane, and shared credits require multiple AR, AW, or W planes. Ready/valid remains the default transport, and existing packet constructors remain available.
+- The AXI5 AR/AW/W/R/B/AC/CR drivers retain `toggleLinkUtilization()` as a deprecated forward to `linkUtilizationEnabled`; see the [deprecation plan](DEPRECATION_PLAN.md#axi5-bfm).
+- Added direct AXI5 and AXI5-Lite endpoint compatibility checks and a two-sided scoreboard checking beat preservation across transparent paths, including per-ID response and per-plane request order. See [AXI5 validation](doc/components/amba/axi.md#comparing-both-sides-of-an-axi5-path).
+- AXI5 packet capture and replay preserve full-width addresses, USER values, and write strobes as `BigInt`. Existing integer constructors remain available; deprecated integer getters reject values they cannot represent.
 - Added APB2–APB5 named constructors with revision-specific pins and directions, preserving the legacy constructor. APB BFMs handle fixed-length and whole-word links, and complete packets on the accepting clock edge.
+- Added opt-in APB5 odd byte-parity check pins, synthesizable `ApbParityGenerator` and `ApbParityChecker` over grouped parity, automatic BFM and hardware-completer generation, and sampled compliance diagnostics with fault-injection and generated-RTL tests. Existing APB and grouped-parity defaults are unchanged; see [APB5 parity](doc/components/amba/apb.md#apb5-parity).
 - Strengthened the AXI4 and AXI4-Lite read/write checkers to count accepted transfers, allow W before AW, and detect premature responses, stalled payload changes, invalid framing, and AXI4 burst and byte-lane violations. AXI4 and AXI5 share burst address arithmetic.
 - Added sampled AXI4-Stream and AXI5-Stream checks for stalls, reset, byte qualifiers, and wake-up, plus opt-in continuous-packet rules. Stream BFMs complete on accepted beats, preserve AXI4 interleaved frames, and honor the configured AXI5 `TUSER` width.
 - Extended ACE4 verification to track early snoop data through CR, enforce CD framing and same-cache-line response ordering when configured, and optionally check for undrained snoops and acknowledgements.
