@@ -82,21 +82,27 @@ the <a href="../../rohd_hcl/ErrorCheckingReceiver/originalData.html">originalDat
     super.reserveDefinitionName,
     String? definitionName})
     : super(
-        codeWidth: _codeWidthFromTransmissionWidth(
-                transmission.width - hammingType._extraParityBits) +
-            hammingType._extraParityBits,
-        definitionName:
-            definitionName ?? &#39;hamming_ecc_receiver_${hammingType.name}&#39;,
+        codeWidth:
+            _validatedCodeWidth(transmission.width, hammingType: hammingType),
+        definitionName: definitionName ??
+            _hammingDefinitionName(
+              &#39;HammingEccReceiver_W${transmission.width}_${hammingType.name}&#39;,
+              dataSchema,
+            ),
         supportsErrorCorrection: hammingType.hasCorrection,
       ) {
+  final syndrome = addOutput(
+    &#39;syndrome&#39;,
+    width: code.width - hammingType._extraParityBits,
+  );
   final tx = HammingEccTransmitter(rawData, hammingType: hammingType);
   final hammingCode =
       hammingType.hasExtraParityBit ? code.getRange(0, -1) : code;
   final expectedHammingCode =
       tx.hammingType.hasExtraParityBit ? tx.code.getRange(0, -1) : tx.code;
 
-  _syndrome &lt;= hammingCode ^ expectedHammingCode;
-  final hammingError = _syndrome.or();
+  syndrome &lt;= hammingCode ^ expectedHammingCode;
+  final hammingError = syndrome.or();
 
   final hammingTransmissionWidth =
       transmission.width - hammingType._extraParityBits;
@@ -105,7 +111,7 @@ the <a href="../../rohd_hcl/ErrorCheckingReceiver/originalData.html">originalDat
     final correction =
         Logic(name: &#39;correction&#39;, width: hammingTransmissionWidth)
           ..gets(
-            (Const(1, width: hammingTransmissionWidth + 1) &lt;&lt; _syndrome)
+            (Const(1, width: hammingTransmissionWidth + 1) &lt;&lt; syndrome)
                 .getRange(1),
           );
 
@@ -148,6 +154,22 @@ the <a href="../../rohd_hcl/ErrorCheckingReceiver/originalData.html">originalDat
       _correctableError &lt;= Const(0);
       _uncorrectableError &lt;= extraErr! | hammingError;
   }
+
+  final decoded = correctedData ?? originalData;
+  decodeStatus = addTypedOutput(
+    &#39;decodeStatus&#39;,
+    BlockDecodeStatus(
+      cloneTypedPayload(decoded, name: &#39;data&#39;),
+      syndromeWidth: syndrome.width,
+      correctionCountWidth: 1,
+    ).clone,
+  );
+  connectPackedPayload(decodeStatus.data, decoded.packed);
+  decodeStatus.syndrome &lt;= syndrome;
+  decodeStatus.errorDetected &lt;= error;
+  decodeStatus.corrected &lt;= correctableError;
+  decodeStatus.uncorrectable &lt;= uncorrectableError;
+  decodeStatus.correctionCount &lt;= correctableError;
 }</code></pre>
 </section>
 

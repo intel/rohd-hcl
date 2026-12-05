@@ -90,7 +90,7 @@ String? trackerString(TrackerField field) {
           : &#39;&#39;;
     case Axi5WChannelTracker.strbField:
       return data.isNotEmpty
-          ? data.map((e) =&gt; e.strb?.toRadixString(16) ?? &#39;N&#47;A&#39;).join(&#39;,&#39;)
+          ? data.map((e) =&gt; e.strobes?.toRadixString(16) ?? &#39;N&#47;A&#39;).join(&#39;,&#39;)
           : &#39;&#39;;
     case Axi5WChannelTracker.poisonField:
       return data.isNotEmpty
@@ -111,7 +111,7 @@ String? trackerString(TrackerField field) {
     case Axi5WChannelTracker.loopField:
       return debug?.loop?.toRadixString(16) ?? &#39;&#39;;
     case Axi5WChannelTracker.userField:
-      return user?.user?.toRadixString(16) ?? &#39;&#39;;
+      return user?.userValue?.toRadixString(16) ?? &#39;&#39;;
     default:
       return super.trackerString(field);
   }

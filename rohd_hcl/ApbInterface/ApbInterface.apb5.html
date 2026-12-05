@@ -62,6 +62,7 @@
 <li><span class="parameter" id="apb5-param-includeProt"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">includeProt</span> = <span class="default-value">true</span>, </span></li>
 <li><span class="parameter" id="apb5-param-includeStrb"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">includeStrb</span> = <span class="default-value">true</span>, </span></li>
 <li><span class="parameter" id="apb5-param-includeWakeup"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">includeWakeup</span> = <span class="default-value">false</span>, </span></li>
+<li><span class="parameter" id="apb5-param-includeParity"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">includeParity</span> = <span class="default-value">false</span>, </span></li>
 <li><span class="parameter" id="apb5-param-rmeSupport"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">rmeSupport</span> = <span class="default-value">false</span>, </span></li>
 <li><span class="parameter" id="apb5-param-userReqWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">userReqWidth</span> = <span class="default-value">0</span>, </span></li>
 <li><span class="parameter" id="apb5-param-userDataWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">userDataWidth</span> = <span class="default-value">0</span>, </span></li>
@@ -71,7 +72,8 @@
     
 <section class="desc markdown">
   <p>Constructs an APB5 link, with optional wake-up, user, and RME pins.</p>
-<p><code>rmeSupport</code> requires <code>includeProt</code>. Parity-check pins are not modeled.</p>
+<p><code>rmeSupport</code> requires <code>includeProt</code>. Set <code>includeParity</code> for
+<code>Odd_Parity_Byte_All</code> interface protection from Arm IHI 0024E chapter 5.</p>
 </section>
 
 
@@ -87,6 +89,7 @@
   bool includeProt = true,
   bool includeStrb = true,
   bool includeWakeup = false,
+  bool includeParity = false,
   bool rmeSupport = false,
   int userReqWidth = 0,
   int userDataWidth = 0,
@@ -101,6 +104,7 @@
         includeProt: includeProt,
         includeStrb: includeStrb,
         includeWakeup: includeWakeup,
+        includeParity: includeParity,
         rmeSupport: rmeSupport,
         userReqWidth: userReqWidth,
         userDataWidth: userDataWidth,

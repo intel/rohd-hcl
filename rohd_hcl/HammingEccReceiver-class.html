@@ -56,6 +56,7 @@
 <section class="desc markdown">
   <p>A receiver for transmissions sent with a Hamming code for error detection
 and possibly correction.</p>
+<p><a href="https://intel.github.io/rohd-hcl/hamming_ecc_receiver_sec.html">Schematic</a></p>
 </section>
 
 
@@ -142,6 +143,18 @@ handle errors.
 <dd class="inherited">
   The <a href="../rohd_hcl/ErrorCheckingReceiver/originalData.html">originalData</a> with any possible corrections applied.
   <div class="features"><span class="feature">late</span><span class="feature">final</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="decodeStatus" class="property">
+  <span class="name"><a href="../rohd_hcl/HammingEccReceiver/decodeStatus.html">decodeStatus</a></span>
+  <span class="signature">&#8596; <a href="../rohd_hcl/BlockDecodeStatus-class.html">BlockDecodeStatus</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  A typed view of the decoded data and error-correction result.
+  <div class="features"><span class="feature">late</span><span class="feature">final</span></div>
 
 </dd>
 
@@ -404,6 +417,18 @@ inputs, outputs, and internal signals of this <a href="https://pub.dev/documenta
 <dd class="inherited">
   Whether or not data correction is supported.
   <div class="features"><span class="feature">final</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="syndrome" class="property">
+  <span class="name"><a href="../rohd_hcl/HammingEccReceiver/syndrome.html">syndrome</a></span>
+  <span class="signature">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>
+  
+
+</dt>
+<dd>
+  The Hamming syndrome identifying a single-bit error position.
+  <div class="features"><span class="feature">no setter</span></div>
 
 </dd>
 

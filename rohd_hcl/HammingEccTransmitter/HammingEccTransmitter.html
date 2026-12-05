@@ -80,8 +80,11 @@ the specified <code>hammingType</code>.</p>
   super.reserveDefinitionName,
   String? definitionName,
 }) : super(
-          definitionName:
-              definitionName ?? &#39;HammingEccTransmitter_${hammingType.name}&#39;,
+          definitionName: definitionName ??
+              _hammingDefinitionName(
+                &#39;HammingEccTransmitter_W${data.width}_${hammingType.name}&#39;,
+                data,
+              ),
           codeWidth:
               _parityBitsRequired(data.width) + hammingType._extraParityBits);</code></pre>
 </section>

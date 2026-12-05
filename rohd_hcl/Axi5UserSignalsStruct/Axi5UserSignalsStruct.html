@@ -59,16 +59,15 @@
     </section>
     
 <section class="desc markdown">
-  <p>Constructor</p>
+  <p>Creates a user extension from an integer value.</p>
 </section>
 
 
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">Axi5UserSignalsStruct({
-  this.user,
-});</code></pre>
+  <pre class="language-dart"><code class="language-dart">Axi5UserSignalsStruct({int? user})
+    : this.wide(user: user == null ? null : BigInt.from(user));</code></pre>
 </section>
 
 

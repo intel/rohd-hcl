@@ -81,7 +81,7 @@ String? trackerString(TrackerField field) {
     case LtiLcChannelTracker.timeField:
       return Simulator.time.toString();
     case LtiLcChannelTracker.userField:
-      return user?.user?.toRadixString(16) ?? &#39;&#39;;
+      return user?.userValue?.toRadixString(16) ?? &#39;&#39;;
     case LtiLcChannelTracker.tagField:
       return tag.toRadixString(16);
     default:

@@ -356,6 +356,22 @@ as defined in ROHD-HCL.
   A standard APB interface.
 </dd>
 
+          <dt id="ApbParityChecker">
+  <span class="name "><a href="../rohd_hcl/ApbParityChecker-class.html">ApbParityChecker</a></span> 
+
+</dt>
+<dd>
+  Checks APB5 parity in the enable windows of Arm IHI 0024E table 5-1.
+</dd>
+
+          <dt id="ApbParityGenerator">
+  <span class="name "><a href="../rohd_hcl/ApbParityGenerator-class.html">ApbParityGenerator</a></span> 
+
+</dt>
+<dd>
+  Drives APB5 check pins without driving their protected payload signals.
+</dd>
+
           <dt id="Axi4ArChannelInterface">
   <span class="name "><a href="../rohd_hcl/Axi4ArChannelInterface-class.html">Axi4ArChannelInterface</a></span> 
 
@@ -1378,6 +1394,19 @@ See A13.6.1-A13.6.4 for flow descriptions.
     <section class="summary offset-anchor" id="functions">
       <h2>Functions</h2>
       <dl class="callables">
+          <dt id="checkAxi5EndpointCompatibility" class="callable">
+  <span class="name"><a href="../rohd_hcl/checkAxi5EndpointCompatibility.html">checkAxi5EndpointCompatibility</a></span><span class="signature">(<wbr>{<span class="parameter" id="checkAxi5EndpointCompatibility-param-managerSys"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/Axi5SystemInterface-class.html">Axi5SystemInterface</a></span> <span class="parameter-name">managerSys</span>, </span><span class="parameter" id="checkAxi5EndpointCompatibility-param-subordinateSys"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/Axi5SystemInterface-class.html">Axi5SystemInterface</a></span> <span class="parameter-name">subordinateSys</span>, </span><span class="parameter" id="checkAxi5EndpointCompatibility-param-managerRead"><span class="type-annotation"><a href="../rohd_hcl/Axi5ReadCluster-class.html">Axi5ReadCluster</a>?</span> <span class="parameter-name">managerRead</span>, </span><span class="parameter" id="checkAxi5EndpointCompatibility-param-subordinateRead"><span class="type-annotation"><a href="../rohd_hcl/Axi5ReadCluster-class.html">Axi5ReadCluster</a>?</span> <span class="parameter-name">subordinateRead</span>, </span><span class="parameter" id="checkAxi5EndpointCompatibility-param-managerWrite"><span class="type-annotation"><a href="../rohd_hcl/Axi5WriteCluster-class.html">Axi5WriteCluster</a>?</span> <span class="parameter-name">managerWrite</span>, </span><span class="parameter" id="checkAxi5EndpointCompatibility-param-subordinateWrite"><span class="type-annotation"><a href="../rohd_hcl/Axi5WriteCluster-class.html">Axi5WriteCluster</a>?</span> <span class="parameter-name">subordinateWrite</span>, </span><span class="parameter" id="checkAxi5EndpointCompatibility-param-profile"><span class="type-annotation"><a href="../rohd_hcl/Axi5PinProfile.html">Axi5PinProfile</a></span> <span class="parameter-name">profile</span> = <span class="default-value">Axi5PinProfile.axi5</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Checks two ordinary AXI5 or AXI5-Lite endpoints for a direct connection.
+  
+
+</dd>
+
           <dt id="checkAxi5PinConfiguration" class="callable">
   <span class="name"><a href="../rohd_hcl/checkAxi5PinConfiguration.html">checkAxi5PinConfiguration</a></span><span class="signature">(<wbr>{<span class="parameter" id="checkAxi5PinConfiguration-param-sys"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/Axi5SystemInterface-class.html">Axi5SystemInterface</a></span> <span class="parameter-name">sys</span>, </span><span class="parameter" id="checkAxi5PinConfiguration-param-read"><span class="type-annotation"><a href="../rohd_hcl/Axi5ReadCluster-class.html">Axi5ReadCluster</a>?</span> <span class="parameter-name">read</span>, </span><span class="parameter" id="checkAxi5PinConfiguration-param-write"><span class="type-annotation"><a href="../rohd_hcl/Axi5WriteCluster-class.html">Axi5WriteCluster</a>?</span> <span class="parameter-name">write</span>, </span><span class="parameter" id="checkAxi5PinConfiguration-param-profile"><span class="type-annotation"><a href="../rohd_hcl/Axi5PinProfile.html">Axi5PinProfile</a></span> <span class="parameter-name">profile</span> = <span class="default-value">Axi5PinProfile.axi5</span></span>})
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span></span>

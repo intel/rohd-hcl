@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the errorLocator method from the ReedSolomonCode class, for the Dart programming language.">
+  <title>errorLocator method - ReedSolomonCode class - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/ReedSolomonCode-class.html">ReedSolomonCode</a></li>
+    <li class="self-crumb">errorLocator method</li>
+  </ol>
+  <div class="self-name">errorLocator</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="rohd_hcl&#47;ReedSolomonCode-class-sidebar.html"
+    data-below-sidebar="">
+    <div>
+<h1><span class="kind-method">errorLocator</span> method 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+<span class="returntype"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/GfValue-class.html">GfValue</a></span>&gt;</span></span>
+<span class="name ">errorLocator</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="errorLocator-param-received"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/GfValue-class.html">GfValue</a></span>&gt;</span></span> <span class="parameter-name">received</span>, {</span></li>
+<li><span class="parameter" id="errorLocator-param-erasures"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span> <span class="parameter-name">erasures</span> = <span class="default-value">const []</span>, </span></li>
+</ol>})
+
+      
+
+    </section>
+    
+<section class="desc markdown">
+  <p>Builds the combined error-and-erasure locator from <code>received</code>.</p>
+<p>The known <code>erasures</code> are removed from the syndrome sequence before
+Berlekamp--Massey solves the remaining error locator. The returned
+coefficients are ordered from constant term upward.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">List&lt;GfValue&gt; errorLocator(
+  Iterable&lt;GfValue&gt; received, {
+  Iterable&lt;int&gt; erasures = const [],
+}) {
+  final symbols = received.toList(growable: false);
+  if (symbols.length != length) {
+    throw ArgumentError.value(
+      symbols,
+      &#39;received&#39;,
+      &#39;Expected $length symbols.&#39;,
+    );
+  }
+  _requireSymbols(symbols);
+  final erasurePositions = _validateErasurePositions(erasures);
+  if (erasurePositions.length &gt; paritySymbols) {
+    throw ArgumentError.value(
+      erasures,
+      &#39;erasures&#39;,
+      &#39;The number of erasures cannot exceed the parity-symbol count.&#39;,
+    );
+  }
+  final erasure = erasureLocator(erasurePositions);
+  final receivedSyndromes = syndromes(symbols);
+  final modified = &lt;GfValue&gt;[];
+  for (var index = 0; index &lt; paritySymbols; index++) {
+    var value = field.zero;
+    for (var offset = 0;
+        offset &lt; erasure.length &amp;&amp; offset &lt;= index;
+        offset++) {
+      value += erasure[offset] * receivedSyndromes[index - offset];
+    }
+    modified.add(value);
+  }
+  final error = _berlekampMassey(modified.skip(erasure.length).toList());
+  final combined = _multiplyPolynomials(erasure, error);
+  return List&lt;GfValue&gt;.unmodifiable(combined);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/ReedSolomonCode-class.html">ReedSolomonCode</a></li>
+    <li class="self-crumb">errorLocator method</li>
+</ol>
+
+    <h5>ReedSolomonCode class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+</div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

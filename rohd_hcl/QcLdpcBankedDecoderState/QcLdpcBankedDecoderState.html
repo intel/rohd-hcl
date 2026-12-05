@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the QcLdpcBankedDecoderState.new constructor from Class QcLdpcBankedDecoderState from the rohd_hcl library, for the Dart programming language.">
+  <title>QcLdpcBankedDecoderState.new constructor - QcLdpcBankedDecoderState - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/QcLdpcBankedDecoderState-class.html">QcLdpcBankedDecoderState</a></li>
+    <li class="self-crumb">QcLdpcBankedDecoderState.new constructor</li>
+  </ol>
+  <div class="self-name">QcLdpcBankedDecoderState.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;QcLdpcBankedDecoderState-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">QcLdpcBankedDecoderState</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">QcLdpcBankedDecoderState</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-schedule"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/QcLdpcLayerSchedule-class.html">QcLdpcLayerSchedule</a></span> <span class="parameter-name">schedule</span>, </span></li>
+<li><span class="parameter" id="param-llrWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">llrWidth</span>, </span></li>
+<li><span class="parameter" id="param-readEnable"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">readEnable</span>, </span></li>
+<li><span class="parameter" id="param-readStep"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">readStep</span>, </span></li>
+<li><span class="parameter" id="param-updateEnable"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">updateEnable</span>, </span></li>
+<li><span class="parameter" id="param-updateStep"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">updateStep</span>, </span></li>
+<li><span class="parameter" id="param-updateBeliefs"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">updateBeliefs</span>, </span></li>
+<li><span class="parameter" id="param-updateMessages"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">updateMessages</span>, </span></li>
+<li><span class="parameter" id="param-beliefInitializeEnable"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">beliefInitializeEnable</span>, </span></li>
+<li><span class="parameter" id="param-beliefInitializeVariable"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">beliefInitializeVariable</span>, </span></li>
+<li><span class="parameter" id="param-beliefInitializeData"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">beliefInitializeData</span>, </span></li>
+<li><span class="parameter" id="param-messageInitializeEnable"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">messageInitializeEnable</span>, </span></li>
+<li><span class="parameter" id="param-messageInitializeEdge"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">messageInitializeEdge</span>, </span></li>
+<li><span class="parameter" id="param-messageInitializeData"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">messageInitializeData</span>, </span></li>
+<li><span class="parameter" id="param-memoryFunctor"><span class="type-annotation"><a href="../../rohd_hcl/SynchronousMemoryFunctor-class.html">SynchronousMemoryFunctor</a></span> <span class="parameter-name">memoryFunctor</span> = <span class="default-value">synchronousRegisterFileFunctor</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;qc_ldpc_banked_decoder_state&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates banked decoder-state storage.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">QcLdpcBankedDecoderState({
+  required Logic clk,
+  required Logic reset,
+  required this.schedule,
+  required this.llrWidth,
+  required Logic readEnable,
+  required Logic readStep,
+  required Logic updateEnable,
+  required Logic updateStep,
+  required Logic updateBeliefs,
+  required Logic updateMessages,
+  required Logic beliefInitializeEnable,
+  required Logic beliefInitializeVariable,
+  required Logic beliefInitializeData,
+  required Logic messageInitializeEnable,
+  required Logic messageInitializeEdge,
+  required Logic messageInitializeData,
+  this.memoryFunctor = synchronousRegisterFileFunctor,
+  super.name = &#39;qc_ldpc_banked_decoder_state&#39;,
+}) : super(
+        definitionName: &#39;QcLdpcBankedDecoderState_&#39;
+            &#39;N${schedule.code.length}_Z${schedule.code.liftingSize}_&#39;
+            &#39;P${schedule.parallelism}_Q${llrWidth}_&#39;
+            &#39;M${memoryFunctor.identity}_&#39;
+            &#39;${schedule.code.configurationSignature}&#39;,
+      ) {
+  if (llrWidth &lt; 3) {
+    throw ArgumentError.value(
+        llrWidth, &#39;llrWidth&#39;, &#39;Must be at least three.&#39;);
+  }
+  final stepWidth = max(1, schedule.stepCount.log2Ceil);
+  final variableWidth = max(1, schedule.code.length.log2Ceil);
+  final edgeWidth = max(1, schedule.code.edgeCount.log2Ceil);
+  final slotCount = stateContract.slotCount;
+  final packedUpdateWidth = slotCount * llrWidth;
+  if (readStep.width != stepWidth) {
+    throw PortWidthMismatchException(readStep, stepWidth);
+  }
+  if (updateStep.width != stepWidth) {
+    throw PortWidthMismatchException(updateStep, stepWidth);
+  }
+  if (updateBeliefs.width != packedUpdateWidth) {
+    throw PortWidthMismatchException(updateBeliefs, packedUpdateWidth);
+  }
+  if (updateMessages.width != packedUpdateWidth) {
+    throw PortWidthMismatchException(updateMessages, packedUpdateWidth);
+  }
+  if (beliefInitializeVariable.width != variableWidth) {
+    throw PortWidthMismatchException(
+      beliefInitializeVariable,
+      variableWidth,
+    );
+  }
+  if (messageInitializeEdge.width != edgeWidth) {
+    throw PortWidthMismatchException(messageInitializeEdge, edgeWidth);
+  }
+  if (beliefInitializeData.width != llrWidth) {
+    throw PortWidthMismatchException(beliefInitializeData, llrWidth);
+  }
+  if (messageInitializeData.width != llrWidth) {
+    throw PortWidthMismatchException(messageInitializeData, llrWidth);
+  }
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  readEnable = addInput(&#39;readEnable&#39;, readEnable);
+  readStep = addInput(&#39;readStep&#39;, readStep, width: stepWidth);
+  updateEnable = addInput(&#39;updateEnable&#39;, updateEnable);
+  updateStep = addInput(&#39;updateStep&#39;, updateStep, width: stepWidth);
+  updateBeliefs = addInput(
+    &#39;updateBeliefs&#39;,
+    updateBeliefs,
+    width: packedUpdateWidth,
+  );
+  updateMessages = addInput(
+    &#39;updateMessages&#39;,
+    updateMessages,
+    width: packedUpdateWidth,
+  );
+  beliefInitializeEnable =
+      addInput(&#39;beliefInitializeEnable&#39;, beliefInitializeEnable);
+  beliefInitializeVariable = addInput(
+    &#39;beliefInitializeVariable&#39;,
+    beliefInitializeVariable,
+    width: variableWidth,
+  );
+  beliefInitializeData = addInput(
+    &#39;beliefInitializeData&#39;,
+    beliefInitializeData,
+    width: llrWidth,
+  );
+  messageInitializeEnable =
+      addInput(&#39;messageInitializeEnable&#39;, messageInitializeEnable);
+  messageInitializeEdge = addInput(
+    &#39;messageInitializeEdge&#39;,
+    messageInitializeEdge,
+    width: edgeWidth,
+  );
+  messageInitializeData = addInput(
+    &#39;messageInitializeData&#39;,
+    messageInitializeData,
+    width: llrWidth,
+  );
+  final readValidOutput = addOutput(&#39;readValid&#39;);
+  final readActiveMaskOutput = addOutput(&#39;readActiveMask&#39;, width: slotCount);
+  final writeConflictOutput = addOutput(&#39;writeConflict&#39;);
+  readBeliefs = [
+    for (var slot = 0; slot &lt; slotCount; slot++)
+      addOutput(&#39;readBelief$slot&#39;, width: llrWidth),
+  ];
+  readMessages = [
+    for (var slot = 0; slot &lt; slotCount; slot++)
+      addOutput(&#39;readMessage$slot&#39;, width: llrWidth),
+  ];
+  readVariables = [
+    for (var slot = 0; slot &lt; slotCount; slot++)
+      addOutput(&#39;readVariable$slot&#39;, width: variableWidth),
+  ];
+  readEdges = [
+    for (var slot = 0; slot &lt; slotCount; slot++)
+      addOutput(&#39;readEdge$slot&#39;, width: edgeWidth),
+  ];
+
+  final readSelections = _selectScheduleSlots(
+    readStep,
+    schedule,
+    stateContract.slotsPerLane,
+    &#39;${name}_read&#39;,
+  );
+  final updateSelections = _selectScheduleSlots(
+    updateStep,
+    schedule,
+    stateContract.slotsPerLane,
+    &#39;${name}_update&#39;,
+  );
+  final variableBankWidth = max(1, schedule.variableBankCount.log2Ceil);
+  final variableAddressWidth = max(1, schedule.variableBankDepth.log2Ceil);
+  final messageBankWidth = max(1, schedule.messageBankCount.log2Ceil);
+  final messageAddressWidth = max(1, schedule.messageBankDepth.log2Ceil);
+
+  final variableBankByIndex = [
+    for (var variable = 0; variable &lt; schedule.code.length; variable++)
+      _variableBank(schedule, variable),
+  ];
+  final variableAddressByIndex = [
+    for (var variable = 0; variable &lt; schedule.code.length; variable++)
+      _variableAddress(schedule, variable),
+  ];
+  final messageBankByEdge = List&lt;int&gt;.filled(schedule.code.edgeCount, 0);
+  final messageAddressByEdge = List&lt;int&gt;.filled(schedule.code.edgeCount, 0);
+  for (final step in schedule.steps) {
+    for (final edge in step.laneEdges.expand((lane) =&gt; lane)) {
+      messageBankByEdge[edge.edgeIndex] = edge.messageBank;
+      messageAddressByEdge[edge.edgeIndex] = edge.messageAddress;
+    }
+  }
+  final initializeVariableBank = _selectConstant(
+    beliefInitializeVariable,
+    variableBankByIndex,
+    width: variableBankWidth,
+    name: &#39;${name}_initialize_variable_bank&#39;,
+  );
+  final initializeVariableAddress = _selectConstant(
+    beliefInitializeVariable,
+    variableAddressByIndex,
+    width: variableAddressWidth,
+    name: &#39;${name}_initialize_variable_address&#39;,
+  );
+  final initializeMessageBank = _selectConstant(
+    messageInitializeEdge,
+    messageBankByEdge,
+    width: messageBankWidth,
+    name: &#39;${name}_initialize_message_bank&#39;,
+  );
+  final initializeMessageAddress = _selectConstant(
+    messageInitializeEdge,
+    messageAddressByEdge,
+    width: messageAddressWidth,
+    name: &#39;${name}_initialize_message_address&#39;,
+  );
+
+  final variableWrites = [
+    for (var bank = 0; bank &lt; schedule.variableBankCount; bank++)
+      DataPortInterface(llrWidth, variableAddressWidth),
+  ];
+  final variableReads = [
+    for (var bank = 0; bank &lt; schedule.variableBankCount; bank++)
+      SynchronousReadDataPortInterface(llrWidth, variableAddressWidth),
+  ];
+  final messageWrites = [
+    for (var bank = 0; bank &lt; schedule.messageBankCount; bank++)
+      DataPortInterface(llrWidth, messageAddressWidth),
+  ];
+  final messageReads = [
+    for (var bank = 0; bank &lt; schedule.messageBankCount; bank++)
+      SynchronousReadDataPortInterface(llrWidth, messageAddressWidth),
+  ];
+  final updateBeliefValues = [
+    for (var slot = 0; slot &lt; slotCount; slot++)
+      updateBeliefs.slice(
+        (slot + 1) * llrWidth - 1,
+        slot * llrWidth,
+      ),
+  ];
+  final updateMessageValues = [
+    for (var slot = 0; slot &lt; slotCount; slot++)
+      updateMessages.slice(
+        (slot + 1) * llrWidth - 1,
+        slot * llrWidth,
+      ),
+  ];
+
+  for (var bank = 0; bank &lt; schedule.variableBankCount; bank++) {
+    final readHits = [
+      for (final selection in readSelections)
+        selection.valid &amp; selection.variableBank.eq(bank),
+    ];
+    variableReads[bank].en &lt;= readEnable &amp; readHits.concat().or();
+    variableReads[bank].addr &lt;=
+        _selectByHits(
+          readHits,
+          [for (final selection in readSelections) selection.variableAddress],
+          width: variableAddressWidth,
+          name: &#39;${name}_variable_bank_${bank}_read_address&#39;,
+        );
+
+    final updateHits = [
+      for (final selection in updateSelections)
+        selection.valid &amp; selection.variableBank.eq(bank),
+    ];
+    final updateHit = updateEnable &amp; updateHits.concat().or();
+    final initializeHit = beliefInitializeEnable &amp;
+        initializeVariableBank.eq(Const(bank, width: variableBankWidth));
+    variableWrites[bank].en &lt;= initializeHit | updateHit;
+    variableWrites[bank].addr &lt;=
+        mux(
+          initializeHit,
+          initializeVariableAddress,
+          _selectByHits(
+            updateHits,
+            [
+              for (final selection in updateSelections)
+                selection.variableAddress,
+            ],
+            width: variableAddressWidth,
+            name: &#39;${name}_variable_bank_${bank}_update_address&#39;,
+          ),
+        );
+    variableWrites[bank].data &lt;=
+        mux(
+          initializeHit,
+          beliefInitializeData,
+          _selectByHits(
+            updateHits,
+            updateBeliefValues,
+            width: llrWidth,
+            name: &#39;${name}_variable_bank_${bank}_update_data&#39;,
+          ),
+        );
+    memoryFunctor(
+      clk: localClk,
+      reset: localReset,
+      writePorts: [variableWrites[bank]],
+      readPorts: [variableReads[bank]],
+      entryCount: schedule.variableBankDepth,
+      readLatency: 1,
+      readUnderWrite: SynchronousRamReadUnderWrite.readFirst,
+      name: &#39;${name}_variable_bank_$bank&#39;,
+    );
+  }
+
+  for (var bank = 0; bank &lt; schedule.messageBankCount; bank++) {
+    final readHits = [
+      for (final selection in readSelections)
+        selection.valid &amp; selection.messageBank.eq(bank),
+    ];
+    messageReads[bank].en &lt;= readEnable &amp; readHits.concat().or();
+    messageReads[bank].addr &lt;=
+        _selectByHits(
+          readHits,
+          [for (final selection in readSelections) selection.messageAddress],
+          width: messageAddressWidth,
+          name: &#39;${name}_message_bank_${bank}_read_address&#39;,
+        );
+
+    final updateHits = [
+      for (final selection in updateSelections)
+        selection.valid &amp; selection.messageBank.eq(bank),
+    ];
+    final updateHit = updateEnable &amp; updateHits.concat().or();
+    final initializeHit = messageInitializeEnable &amp;
+        initializeMessageBank.eq(Const(bank, width: messageBankWidth));
+    messageWrites[bank].en &lt;= initializeHit | updateHit;
+    messageWrites[bank].addr &lt;=
+        mux(
+          initializeHit,
+          initializeMessageAddress,
+          _selectByHits(
+            updateHits,
+            [
+              for (final selection in updateSelections)
+                selection.messageAddress,
+            ],
+            width: messageAddressWidth,
+            name: &#39;${name}_message_bank_${bank}_update_address&#39;,
+          ),
+        );
+    messageWrites[bank].data &lt;=
+        mux(
+          initializeHit,
+          messageInitializeData,
+          _selectByHits(
+            updateHits,
+            updateMessageValues,
+            width: llrWidth,
+            name: &#39;${name}_message_bank_${bank}_update_data&#39;,
+          ),
+        );
+    memoryFunctor(
+      clk: localClk,
+      reset: localReset,
+      writePorts: [messageWrites[bank]],
+      readPorts: [messageReads[bank]],
+      entryCount: schedule.messageBankDepth,
+      readLatency: 1,
+      readUnderWrite: SynchronousRamReadUnderWrite.readFirst,
+      name: &#39;${name}_message_bank_$bank&#39;,
+    );
+  }
+
+  final conflictBits = &lt;Logic&gt;[];
+  for (var slot = 0; slot &lt; slotCount; slot++) {
+    final readSelection = readSelections[slot];
+    final delayedValid = flop(
+      localClk,
+      readEnable &amp; readSelection.valid,
+      reset: localReset,
+    );
+    final delayedVariableBank = flop(
+      localClk,
+      readSelection.variableBank,
+      en: readEnable,
+      reset: localReset,
+    );
+    final delayedMessageBank = flop(
+      localClk,
+      readSelection.messageBank,
+      en: readEnable,
+      reset: localReset,
+    );
+    final delayedVariable = flop(
+      localClk,
+      readSelection.variable,
+      en: readEnable,
+      reset: localReset,
+    );
+    final delayedEdge = flop(
+      localClk,
+      readSelection.edge,
+      en: readEnable,
+      reset: localReset,
+    );
+
+    Logic beliefBypass = Const(0, width: llrWidth);
+    Logic beliefCollision = Const(0);
+    Logic messageBypass = Const(0, width: llrWidth);
+    Logic messageCollision = Const(0);
+    for (var updateSlot = 0; updateSlot &lt; slotCount; updateSlot++) {
+      final updateSelection = updateSelections[updateSlot];
+      final beliefHit = updateEnable &amp;
+          updateSelection.valid &amp;
+          readSelection.variableBank.eq(updateSelection.variableBank) &amp;
+          readSelection.variableAddress.eq(updateSelection.variableAddress);
+      beliefBypass = mux(
+        beliefHit,
+        updateBeliefValues[updateSlot],
+        beliefBypass,
+      );
+      beliefCollision = beliefCollision | beliefHit;
+      final messageHit = updateEnable &amp;
+          updateSelection.valid &amp;
+          readSelection.messageBank.eq(updateSelection.messageBank) &amp;
+          readSelection.messageAddress.eq(updateSelection.messageAddress);
+      messageBypass = mux(
+        messageHit,
+        updateMessageValues[updateSlot],
+        messageBypass,
+      );
+      messageCollision = messageCollision | messageHit;
+    }
+    final beliefInitializeHit = beliefInitializeEnable &amp;
+        readSelection.variableBank.eq(initializeVariableBank) &amp;
+        readSelection.variableAddress.eq(initializeVariableAddress);
+    beliefBypass =
+        mux(beliefInitializeHit, beliefInitializeData, beliefBypass);
+    beliefCollision = beliefCollision | beliefInitializeHit;
+    final messageInitializeHit = messageInitializeEnable &amp;
+        readSelection.messageBank.eq(initializeMessageBank) &amp;
+        readSelection.messageAddress.eq(initializeMessageAddress);
+    messageBypass =
+        mux(messageInitializeHit, messageInitializeData, messageBypass);
+    messageCollision = messageCollision | messageInitializeHit;
+
+    final delayedBeliefCollision = flop(
+      localClk,
+      readEnable &amp; readSelection.valid &amp; beliefCollision,
+      reset: localReset,
+    );
+    final delayedMessageCollision = flop(
+      localClk,
+      readEnable &amp; readSelection.valid &amp; messageCollision,
+      reset: localReset,
+    );
+    final delayedBeliefBypass = flop(
+      localClk,
+      beliefBypass,
+      en: readEnable &amp; readSelection.valid,
+      reset: localReset,
+    );
+    final delayedMessageBypass = flop(
+      localClk,
+      messageBypass,
+      en: readEnable &amp; readSelection.valid,
+      reset: localReset,
+    );
+    final beliefResponse = [
+      for (final port in variableReads) port.data,
+    ].selectIndex(delayedVariableBank);
+    final messageResponse = [
+      for (final port in messageReads) port.data,
+    ].selectIndex(delayedMessageBank);
+    readBeliefs[slot] &lt;=
+        mux(
+          delayedValid,
+          mux(delayedBeliefCollision, delayedBeliefBypass, beliefResponse),
+          Const(0, width: llrWidth),
+        );
+    readMessages[slot] &lt;=
+        mux(
+          delayedValid,
+          mux(delayedMessageCollision, delayedMessageBypass, messageResponse),
+          Const(0, width: llrWidth),
+        );
+    readVariables[slot] &lt;= delayedVariable;
+    readEdges[slot] &lt;= delayedEdge;
+  }
+
+  final delayedActiveMask = flop(
+    localClk,
+    [for (final selection in readSelections) selection.valid].rconcat(),
+    en: readEnable,
+    reset: localReset,
+  );
+  readValidOutput &lt;= flop(localClk, readEnable, reset: localReset);
+  readActiveMaskOutput &lt;= delayedActiveMask;
+
+  for (final updateSelection in updateSelections) {
+    conflictBits.addAll([
+      beliefInitializeEnable &amp;
+          updateEnable &amp;
+          updateSelection.valid &amp;
+          initializeVariableBank.eq(updateSelection.variableBank) &amp;
+          initializeVariableAddress.eq(updateSelection.variableAddress),
+      messageInitializeEnable &amp;
+          updateEnable &amp;
+          updateSelection.valid &amp;
+          initializeMessageBank.eq(updateSelection.messageBank) &amp;
+          initializeMessageAddress.eq(updateSelection.messageAddress),
+    ]);
+  }
+  writeConflictOutput &lt;= conflictBits.concat().or();
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/QcLdpcBankedDecoderState-class.html">QcLdpcBankedDecoderState</a></li>
+    <li class="self-crumb">QcLdpcBankedDecoderState.new constructor</li>
+</ol>
+
+    <h5>QcLdpcBankedDecoderState class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

@@ -112,7 +112,8 @@ Future&lt;void&gt; run(Phase phase) async {
             resp: b.resp?.previousValue!.toInt(),
             busyLevel: b.busy?.previousValue!.toInt()),
         user: b.user != null
-            ? Axi5UserSignalsStruct(user: b.user?.previousValue!.toInt())
+            ? Axi5UserSignalsStruct.wide(
+                user: b.user!.previousValue!.toBigInt())
             : null,
       ));
     }

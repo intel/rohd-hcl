@@ -54,7 +54,7 @@
 
     
 <section class="desc markdown">
-  <p>A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for <a href="../rohd_hcl/HammingEccReceiver-class.html">HammingEccReceiver</a> and <a href="../rohd_hcl/HammingEccTransmitter-class.html">HammingEccTransmitter</a>.</p>
+  <p>A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for Hamming, Hsiao, BCH, Reed--Solomon, and LDPC modules.</p>
 </section>
 
 
@@ -119,6 +119,18 @@
 </dt>
 <dd>
   A knob controlling the data width.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="familyKnob" class="property">
+  <span class="name"><a href="../rohd_hcl/EccConfigurator/familyKnob.html">familyKnob</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/ChoiceConfigKnob-class.html">ChoiceConfigKnob</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/EccCodeFamily.html">EccCodeFamily</a></span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  A knob selecting the generated ECC/FEC family.
   <div class="features"><span class="feature">final</span></div>
 
 </dd>

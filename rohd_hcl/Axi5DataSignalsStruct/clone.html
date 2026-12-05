@@ -69,11 +69,11 @@
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">Axi5DataSignalsStruct clone() =&gt; Axi5DataSignalsStruct(
+  <pre class="language-dart"><code class="language-dart">Axi5DataSignalsStruct clone() =&gt; Axi5DataSignalsStruct.wide(
       data: data,
       credit: credit,
       last: last,
-      strb: strb,
+      strb: strobes,
       poison: poison,
       response: response?.clone(),
     );</code></pre>

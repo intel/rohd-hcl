@@ -82,15 +82,15 @@ void drivePayload(Axi5WChannelPacket packet, int i) {
     w.valid.put(1);
     w.data.put(packet.data[i].data);
     w.last?.put(packet.data[i].last ?? (i == packet.data.length - 1));
-    w.strb?.put(packet.data[i].strb ??
-        LogicValue.filled(w.strbWidth, LogicValue.one));
+    w.strb?.put(
+        packet.data[i].strobes ?? (BigInt.one &lt;&lt; w.strbWidth) - BigInt.one);
     w.poison?.put(packet.data[i].poison ?? 0);
     w.tag?.put(packet.tag?.tag ?? 0);
     w.tagUpdate?.put(packet.tag?.tagUpdate ?? 0);
     w.tagMatch?.put(packet.tag?.tagMatch ?? 0);
     w.trace?.put(packet.debug?.trace ?? 0);
     w.loop?.put(packet.debug?.loop ?? 0);
-    w.user?.put(packet.user?.user ?? 0);
+    w.user?.put(packet.user?.userValue ?? BigInt.zero);
   });
 }</code></pre>
 </section>

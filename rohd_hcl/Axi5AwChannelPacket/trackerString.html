@@ -85,7 +85,7 @@ String? trackerString(TrackerField field) {
     case Axi5AwChannelTracker.idUnqField:
       return id?.idUnq?.toString() ?? &#39;&#39;;
     case Axi5AwChannelTracker.addrField:
-      return request.addr.toRadixString(16);
+      return request.address.toRadixString(16);
     case Axi5AwChannelTracker.lenField:
       return request.len?.toRadixString(16) ?? &#39;&#39;;
     case Axi5AwChannelTracker.sizeField:
@@ -109,7 +109,7 @@ String? trackerString(TrackerField field) {
     case Axi5AwChannelTracker.regionField:
       return memAttr.region?.toRadixString(16) ?? &#39;&#39;;
     case Axi5AwChannelTracker.userField:
-      return user?.user?.toRadixString(16) ?? &#39;&#39;;
+      return user?.userValue?.toRadixString(16) ?? &#39;&#39;;
     case Axi5AwChannelTracker.domainField:
       return stash?.domain?.toRadixString(16) ?? &#39;&#39;;
     case Axi5AwChannelTracker.stashNidField:

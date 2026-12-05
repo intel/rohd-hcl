@@ -97,10 +97,10 @@ Future&lt;void&gt; run(Phase phase) async {
       final plane = credit?.resourcePlane ?? 0;
       final last = w.last?.previousValue!.toBool() ?? true;
       final data = _dataBuffers.putIfAbsent(plane, () =&gt; [])
-        ..add(Axi5DataSignalsStruct(
+        ..add(Axi5DataSignalsStruct.wide(
           data: w.data.previousValue!.toBigInt(),
           last: last,
-          strb: w.strb?.previousValue!.toInt(),
+          strb: w.strb?.previousValue!.toBigInt(),
           poison: w.poison?.previousValue!.toInt(),
           credit: credit,
         ));
@@ -123,7 +123,8 @@ Future&lt;void&gt; run(Phase phase) async {
               trace: w.trace?.previousValue!.toBool(),
               loop: w.loop?.previousValue!.toInt()),
           user: w.user != null
-              ? Axi5UserSignalsStruct(user: w.user?.previousValue!.toInt())
+              ? Axi5UserSignalsStruct.wide(
+                  user: w.user!.previousValue!.toBigInt())
               : null,
         ));
         _dataBuffers.remove(plane);

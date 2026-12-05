@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the StorageLdpcReliabilityMonitor.new constructor from Class StorageLdpcReliabilityMonitor from the rohd_hcl library, for the Dart programming language.">
+  <title>StorageLdpcReliabilityMonitor.new constructor - StorageLdpcReliabilityMonitor - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/StorageLdpcReliabilityMonitor-class.html">StorageLdpcReliabilityMonitor</a></li>
+    <li class="self-crumb">StorageLdpcReliabilityMonitor.new constructor</li>
+  </ol>
+  <div class="self-name">StorageLdpcReliabilityMonitor.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;StorageLdpcReliabilityMonitor-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">StorageLdpcReliabilityMonitor</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">StorageLdpcReliabilityMonitor</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/StorageLdpcDecodeResult-class.html">StorageLdpcDecodeResult</a></span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
+<li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/StorageLdpcDecodeResult-class.html">StorageLdpcDecodeResult</a></span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
+<li><span class="parameter" id="param-counterWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">counterWidth</span> = <span class="default-value">32</span>, </span></li>
+<li><span class="parameter" id="param-refreshRetryThreshold"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">refreshRetryThreshold</span> = <span class="default-value">1</span>, </span></li>
+<li><span class="parameter" id="param-refreshIterationThreshold"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">refreshIterationThreshold</span> = <span class="default-value">1</span>, </span></li>
+<li><span class="parameter" id="param-clear"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">clear</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;storage_ldpc_reliability_monitor&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a transparent storage LDPC reliability monitor.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">StorageLdpcReliabilityMonitor({
+  required Logic clk,
+  required Logic reset,
+  required ReadyValidInterface&lt;StorageLdpcDecodeResult&gt; upstream,
+  required ReadyValidInterface&lt;StorageLdpcDecodeResult&gt; downstream,
+  this.counterWidth = 32,
+  this.refreshRetryThreshold = 1,
+  this.refreshIterationThreshold = 1,
+  Logic? clear,
+  super.name = &#39;storage_ldpc_reliability_monitor&#39;,
+}) : super(
+        definitionName: &#39;StorageLdpcReliabilityMonitor_&#39;
+            &#39;C${counterWidth}_R${refreshRetryThreshold}_&#39;
+            &#39;I${refreshIterationThreshold}_&#39;
+            &#39;ID${upstream.data.requestIdWidth}_&#39;
+            &#39;D${upstream.data.messageWidth}_&#39;
+            &#39;${clear == null ? &#39;NoClear&#39; : &#39;Clear&#39;}_&#39;
+            &#39;${payloadShapesIdentity([upstream.data, downstream.data])}&#39;,
+      ) {
+  if (counterWidth &lt; 1 ||
+      refreshRetryThreshold &lt; 0 ||
+      refreshIterationThreshold &lt; 0) {
+    throw ArgumentError(
+      &#39;Counter width and maintenance thresholds must be non-negative, &#39;
+      &#39;with a positive counter width.&#39;,
+    );
+  }
+  if (upstream.data.width != downstream.data.width ||
+      upstream.data.requestIdWidth != downstream.data.requestIdWidth ||
+      upstream.data.blockAddressWidth != downstream.data.blockAddressWidth ||
+      upstream.data.messageWidth != downstream.data.messageWidth ||
+      upstream.data.codewordWidth != downstream.data.codewordWidth ||
+      upstream.data.syndromeWidth != downstream.data.syndromeWidth ||
+      upstream.data.retryLevelWidth != downstream.data.retryLevelWidth ||
+      upstream.data.iterationWidth != downstream.data.iterationWidth) {
+    throw ArgumentError(
+        &#39;Telemetry input and output result shapes must match.&#39;);
+  }
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localClear = clear == null ? Const(0) : addInput(&#39;clear&#39;, clear);
+  this.upstream = addPairInterfacePorts(
+    upstream,
+    PairRole.consumer,
+    uniquify: (original) =&gt; &#39;upstream_$original&#39;,
+  );
+  this.downstream = addPairInterfacePorts(
+    downstream,
+    PairRole.provider,
+    uniquify: (original) =&gt; &#39;downstream_$original&#39;,
+  );
+  this.downstream.valid &lt;= this.upstream.valid;
+  this.downstream.data &lt;= this.upstream.data;
+  this.upstream.ready &lt;= this.downstream.ready;
+  final accepted = this.downstream.accepted;
+
+  Logic counter(
+    String counterName, {
+    required Logic amount,
+    required Logic enable,
+  }) =&gt;
+      Accumulator(
+        amount,
+        clk: localClk,
+        reset: localReset,
+        clear: localClear,
+        enable: enable,
+        width: counterWidth,
+        saturates: true,
+        name: &#39;${name}_$counterName&#39;,
+      ).value;
+
+  final completed = counter(
+    &#39;completed&#39;,
+    amount: Const(1),
+    enable: accepted,
+  );
+  final corrected = counter(
+    &#39;corrected&#39;,
+    amount: Const(1),
+    enable: accepted &amp; this.upstream.data.corrected,
+  );
+  final retried = counter(
+    &#39;retried&#39;,
+    amount: Const(1),
+    enable: accepted &amp; this.upstream.data.retried,
+  );
+  final uncorrectable = counter(
+    &#39;uncorrectable&#39;,
+    amount: Const(1),
+    enable: accepted &amp; this.upstream.data.uncorrectable,
+  );
+  final failedMedia = counter(
+    &#39;media_failure&#39;,
+    amount: Const(1),
+    enable: accepted &amp; this.upstream.data.mediaFailure,
+  );
+  final retries = counter(
+    &#39;total_retries&#39;,
+    amount: this.upstream.data.retryLevelUsed,
+    enable: accepted,
+  );
+  final iterations = counter(
+    &#39;total_iterations&#39;,
+    amount: this.upstream.data.iterationsUsed,
+    enable: accepted,
+  );
+
+  addOutput(&#39;completedBlocks&#39;, width: counterWidth) &lt;= completed;
+  addOutput(&#39;correctedBlocks&#39;, width: counterWidth) &lt;= corrected;
+  addOutput(&#39;retriedBlocks&#39;, width: counterWidth) &lt;= retried;
+  addOutput(&#39;uncorrectableBlocks&#39;, width: counterWidth) &lt;= uncorrectable;
+  addOutput(&#39;mediaFailures&#39;, width: counterWidth) &lt;= failedMedia;
+  addOutput(&#39;totalRetries&#39;, width: counterWidth) &lt;= retries;
+  addOutput(&#39;totalIterations&#39;, width: counterWidth) &lt;= iterations;
+  final maximumRetry = addOutput(
+    &#39;maximumRetryLevel&#39;,
+    width: this.upstream.data.retryLevelWidth,
+  );
+  final maximumIteration = addOutput(
+    &#39;maximumIterations&#39;,
+    width: this.upstream.data.iterationWidth,
+  );
+  final acceptedSuccess = accepted &amp;
+      ~this.upstream.data.uncorrectable &amp;
+      ~this.upstream.data.mediaFailure;
+  final retryThresholdReached =
+      this.upstream.data.retryLevelUsed.gte(refreshRetryThreshold);
+  final iterationThresholdReached =
+      this.upstream.data.iterationsUsed.gte(refreshIterationThreshold);
+  addOutput(&#39;refreshRecommended&#39;) &lt;=
+      acceptedSuccess &amp; (retryThresholdReached | iterationThresholdReached);
+  addOutput(&#39;relocationRecommended&#39;) &lt;=
+      accepted &amp;
+          (this.upstream.data.uncorrectable |
+              this.upstream.data.mediaFailure);
+
+  Sequential(localClk, reset: localReset, resetValues: {
+    maximumRetry: 0,
+    maximumIteration: 0,
+  }, [
+    If(localClear, then: [
+      maximumRetry &lt; 0,
+      maximumIteration &lt; 0,
+    ], orElse: [
+      If(
+        accepted &amp; maximumRetry.lt(this.upstream.data.retryLevelUsed),
+        then: [
+          maximumRetry &lt; this.upstream.data.retryLevelUsed,
+        ],
+      ),
+      If(
+        accepted &amp; maximumIteration.lt(this.upstream.data.iterationsUsed),
+        then: [
+          maximumIteration &lt; this.upstream.data.iterationsUsed,
+        ],
+      ),
+    ]),
+  ]);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/StorageLdpcReliabilityMonitor-class.html">StorageLdpcReliabilityMonitor</a></li>
+    <li class="self-crumb">StorageLdpcReliabilityMonitor.new constructor</li>
+</ol>
+
+    <h5>StorageLdpcReliabilityMonitor class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

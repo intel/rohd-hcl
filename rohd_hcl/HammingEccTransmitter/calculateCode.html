@@ -79,46 +79,35 @@ implementations.</p>
   <pre class="language-dart"><code class="language-dart">@override
 @protected
 Logic calculateCode() {
-  final parityBits = List&lt;Logic?&gt;.generate(code.width, (index) =&gt; null);
-  &#47;&#47; Materialize the bit-oriented encoding boundary so structured leaves do
-  &#47;&#47; not produce chained part-selects when individual bits are indexed.
   final payloadBits =
       data.packed.named(&#39;payloadBits&#39;, naming: Naming.reserved);
-  final dataBits = List&lt;Logic&gt;.generate(data.width,
-      (index) =&gt; Logic(name: &#39;d${index + 1}&#39;)..gets(payloadBits[index]));
-
   final hammingCodeWidth = code.width - hammingType._extraParityBits;
-
+  final parityRows = List&lt;BigInt&gt;.filled(hammingCodeWidth, BigInt.zero);
   var dataIdx = 0;
   for (var i = 1;
       i &lt;= transmission.width - hammingType._extraParityBits;
       i++) {
     if (!i.isPowerOfTwo) {
-      final ilv = LogicValue.ofInt(i, hammingCodeWidth);
-
       for (var p = 0; p &lt; hammingCodeWidth; p++) {
-        if (ilv[p].toBool()) {
-          if (parityBits[p] == null) {
-            parityBits[p] = dataBits[dataIdx];
-          } else {
-            parityBits[p] = parityBits[p]! ^ dataBits[dataIdx];
-          }
+        if ((i &amp; (1 &lt;&lt; p)) != 0) {
+          parityRows[p] |= BigInt.one &lt;&lt; dataIdx;
         }
       }
       dataIdx++;
     }
   }
 
-  var calculatedCode = [
-    for (var i = 0; i &lt; hammingCodeWidth; i++)
-      Logic(name: &#39;p${1 &lt;&lt; i}&#39;)..gets(parityBits[i]!),
-  ].rconcat();
+  var calculatedCode = BinaryLinearTransform(
+    payloadBits,
+    matrix: BinaryMatrix(parityRows, columnCount: data.width),
+    name: &#39;hammingParityTransform&#39;,
+  ).result;
 
   if (hammingType.hasExtraParityBit) {
     &#47;&#47; extra parity bit is calculated by calculating parity across entire rest
     &#47;&#47; of the transmission
     final pExtra = Logic(name: &#39;pExtra&#39;)
-      ..gets(ParityTransmitter([calculatedCode, data].concat()).code);
+      ..gets(ParityTransmitter([calculatedCode, payloadBits].concat()).code);
     calculatedCode = [pExtra, calculatedCode].concat();
   }
 

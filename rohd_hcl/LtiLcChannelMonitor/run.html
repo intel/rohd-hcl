@@ -95,7 +95,8 @@ Future&lt;void&gt; run(Phase phase) async {
     if (lc.valid.previousValue!.isValid &amp;&amp; lc.valid.previousValue!.toBool()) {
       add(LtiLcChannelPacket(
         user: lc.userMixInEnable
-            ? Axi5UserSignalsStruct(user: lc.user?.previousValue!.toInt())
+            ? Axi5UserSignalsStruct.wide(
+                user: lc.user!.previousValue!.toBigInt())
             : null,
         tag: lc.ctag.previousValue!.toInt(),
       ));

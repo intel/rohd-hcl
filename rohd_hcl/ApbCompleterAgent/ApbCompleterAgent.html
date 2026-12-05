@@ -101,6 +101,9 @@
       intf.slvErr == null) {
     throw ArgumentError(&#39;APB error responses require a PSLVERR pin.&#39;);
   }
+  if (intf.includeParity) {
+    ApbParityGenerator(intf, direction: ApbDirection.fromCompleter);
+  }
 }</code></pre>
 </section>
 

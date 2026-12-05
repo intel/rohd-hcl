@@ -5793,7 +5793,43 @@
             ]
           }
         },
-        "struct_unpack_1_selectedReplay": {
+        "struct_unpack_1_cancel_tag_cancel": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "cancel_tag_cancel",
+            "FIELD_COUNT": 2,
+            "FIELD_0_NAME": "tag",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 2,
+            "FIELD_1_NAME": "reason",
+            "FIELD_1_OFFSET": 2,
+            "FIELD_1_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "tag": "output",
+            "reason": "output"
+          },
+          "connections": {
+            "A": [
+              18,
+              19,
+              20
+            ],
+            "tag": [
+              67,
+              68
+            ],
+            "reason": [
+              69
+            ]
+          }
+        },
+        "struct_unpack_2_selectedReplay": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -5848,42 +5884,6 @@
             ],
             "reason": [
               80
-            ]
-          }
-        },
-        "struct_unpack_2_cancel_tag_cancel": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "cancel_tag_cancel",
-            "FIELD_COUNT": 2,
-            "FIELD_0_NAME": "tag",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 2,
-            "FIELD_1_NAME": "reason",
-            "FIELD_1_OFFSET": 2,
-            "FIELD_1_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "tag": "output",
-            "reason": "output"
-          },
-          "connections": {
-            "A": [
-              18,
-              19,
-              20
-            ],
-            "tag": [
-              67,
-              68
-            ],
-            "reason": [
-              69
             ]
           }
         },

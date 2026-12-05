@@ -81,7 +81,7 @@ String? trackerString(TrackerField field) {
     case Axi5BChannelTracker.timeField:
       return Simulator.time.toString();
     case Axi5BChannelTracker.userField:
-      return user?.user?.toRadixString(16) ?? &#39;&#39;;
+      return user?.userValue?.toRadixString(16) ?? &#39;&#39;;
     case Axi5BChannelTracker.idField:
       return id?.id?.toRadixString(16) ?? &#39;&#39;;
     case Axi5BChannelTracker.idUnqField:

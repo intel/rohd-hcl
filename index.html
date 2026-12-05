@@ -92,25 +92,89 @@ SystemVerilog</li>
 <li>Add <code>extension</code>s to other classes to make component usage easier, when
 appropriate</li>
 </ul>
-<h2 id="component-list">Component List</h2>
-<p>Choose components by the job they do in a design:</p>
-<ul>
-<li><strong>Arithmetic:</strong> adders, multipliers, counters, and floating-point operations.</li>
-<li><strong>Binary Math:</strong> binary transforms, finite fields, recurrences, and PRBS.</li>
-<li><strong>Bit Operations:</strong> searching, population counts, multiplexers, and shifting.</li>
-<li><strong>Clocking:</strong> clock gating, event detection, and clock-domain crossing.</li>
-<li><strong>Dataflow:</strong> sorting, selection, reduction, and serialization.</li>
-<li><strong>Encodings:</strong> Gray code, one-hot encoding, and priority encoders.</li>
-<li><strong>Error Control:</strong> error correction and parity.</li>
-<li><strong>Flow Control:</strong> arbiters, FIFOs, and ready/valid queues.</li>
-<li><strong>Inference:</strong> <a href="doc/components/inference.md">fixed-point attention, tensor movement, storage, and layout</a>, with a runnable <a href="example/attention_engine_example.dart">attention engine example</a>.</li>
-<li><strong>Interfaces:</strong> AMBA and SPI interfaces and endpoints.</li>
-<li><strong>Memory:</strong> register files, synchronous and banked memories, memory access and index allocation, associative memories and caches, shift registers, and CSRs.</li>
-<li><strong>Models:</strong> memory models and protocol bus functional models.</li>
-</ul>
-<p>The <a href="doc/README.md">component list</a> describes the source layout, links to
-component documentation, and includes ideas for future development. The
-configurator offers a subset of the library's components.</p>
+<h2 id="component-families">Component Families</h2>
+<p>Choose a family by the job it does in a design. The guides explain how to
+select and compose related components; the <a href="doc/README.md#components">component index</a>
+has direct links to individual components and their contracts. Family names
+below link to source barrels, but applications should import
+<code>package:rohd_hcl/rohd_hcl.dart</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Contents</th>
+<th>Guides</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="lib/src/arithmetic/arithmetic.dart">Arithmetic</a></td>
+<td>Accumulation, addition, multiplication, division and roots, rounding, normalization, and numeric conversion</td>
+<td><a href="doc/components/arithmetic_primitives.md">Arithmetic primitives</a>, <a href="doc/components/fixed_point.md">fixed point</a>, <a href="doc/components/floating_point.md">floating point</a></td>
+</tr>
+<tr>
+<td><a href="lib/src/binary_math/binary_math.dart">Binary math</a></td>
+<td>Binary transforms, finite fields, recurrences, LFSRs, signatures, and PRBS</td>
+<td><a href="doc/components/binary_math.md">Binary math</a></td>
+</tr>
+<tr>
+<td><a href="lib/src/bit_operations/bit_operations.dart">Bit operations</a></td>
+<td>Bit and pattern search, population counts, selection, multiplexing, shifting, and bit manipulation</td>
+<td><a href="doc/components/bit_operations.md">Bit operations</a></td>
+</tr>
+<tr>
+<td><a href="lib/src/clocking/clocking.dart">Clocking</a></td>
+<td>Clock and toggle gating, clock enables, event detection, and clock-domain crossing</td>
+<td><a href="doc/README.md#clocking">Clocking overview</a></td>
+</tr>
+<tr>
+<td><a href="lib/src/dataflow/dataflow.dart">Dataflow</a></td>
+<td>Sorting, selection, reduction, lane layout, framing, and serialization</td>
+<td><a href="doc/components/dataflow.md">Dataflow pipelines</a>, <a href="doc/components/layout.md">layout and framing</a>, <a href="doc/components/serialization.md">serialization</a></td>
+</tr>
+<tr>
+<td><a href="lib/src/encodings/encodings.dart">Encodings</a></td>
+<td>Gray, one-hot, thermometer, and priority encoding</td>
+<td><a href="doc/README.md#encodings">Encoding overview</a></td>
+</tr>
+<tr>
+<td><a href="lib/src/error_control/error_control.dart">Error control</a></td>
+<td>Parity, Hamming/Hsiao protection, BCH, Reed-Solomon, CRC, and LDPC decoding and soft-read retry</td>
+<td><a href="doc/components/ecc.md">Error-control selection and composition</a></td>
+</tr>
+<tr>
+<td><a href="lib/src/flow_control/flow_control.dart">Flow control</a></td>
+<td>Arbitration, FIFO storage, elastic buffering, routing, credit accounting, tagged scheduling and retirement, and recovery</td>
+<td><a href="doc/components/ready_valid.md">Ready/valid</a>, <a href="doc/components/credit.md">credit transport</a>, <a href="doc/components/tagged_flow.md">tagged flow</a>, <a href="doc/components/protocol_composition.md">protocol composition</a></td>
+</tr>
+<tr>
+<td><a href="lib/src/inference/inference.dart">Inference</a></td>
+<td>Fixed-point attention, tensor movement, storage, layout conversion, and pooling windows</td>
+<td><a href="doc/components/inference.md">Inference building blocks</a></td>
+</tr>
+<tr>
+<td><a href="lib/src/interfaces/interfaces.dart">Interfaces</a></td>
+<td>AMBA interfaces, including AXI4/AXI5, AXI-Lite, ACE, AXI-Stream, LTI, and APB, plus SPI interfaces and endpoints</td>
+<td><a href="doc/components/standard_interfaces.md">Standard interfaces</a>, <a href="doc/components/amba/README.md">AMBA bus families and revisions</a></td>
+</tr>
+<tr>
+<td><a href="lib/src/memory/memories.dart">Memory</a></td>
+<td>Register files, synchronous and banked memories, protected storage, access and allocation, associative lookup, caches, replacement, tagged state, sequential windows, and CSRs</td>
+<td><a href="doc/components/memory.md">Memory selection and composition</a>, <a href="doc/components/associative_memory.md">associative memories and caches</a>, <a href="doc/components/csr.md">CSRs</a></td>
+</tr>
+<tr>
+<td><a href="lib/src/models/models.dart">Models</a></td>
+<td>Simulation-only memory and behavioral models, protocol bus functional models, agents, and compliance checkers</td>
+<td><a href="doc/components/behavioral_models.md">Behavioral models</a>, <a href="doc/README.md#models">protocol models and verification</a></td>
+</tr>
+</tbody>
+</table>
+<p>For cross-family designs, start with <a href="doc/components/dataflow.md">building a dataflow pipeline</a>,
+<a href="doc/components/protocol_composition.md">protocol composition</a>, and
+<a href="doc/components/payload_schemas.md">payload schemas and typed boundaries</a>.
+The <a href="example/attention_engine_example.dart">attention engine example</a> shows
+inference building blocks in a runnable design. The configurator offers a subset
+of the library's components.</p>
 <p>Copyright (C) 2023-2026 Intel Corporation<br>
 SPDX-License-Identifier: BSD-3-Clause</p>
 </section>

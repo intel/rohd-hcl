@@ -68,11 +68,8 @@
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">Axi5ResponseSignalsStruct({
-  this.resp,
-  bool? busy,
-  int? busyLevel,
-}) : busyLevel = busyLevel ?? (busy == null ? null : (busy ? 1 : 0)) {
+  <pre class="language-dart"><code class="language-dart">Axi5ResponseSignalsStruct({this.resp, bool? busy, int? busyLevel})
+    : busyLevel = busyLevel ?? (busy == null ? null : (busy ? 1 : 0)) {
   if (busyLevel != null) {
     if (busy != null) {
       throw ArgumentError(&#39;Provide busy or busyLevel, not both.&#39;);

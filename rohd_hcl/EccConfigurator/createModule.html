@@ -75,13 +75,55 @@
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@override
-Module createModule() =&gt; HammingEccReceiver(
-      HammingEccTransmitter(
-        Logic(width: dataWidthKnob.value),
+Module createModule() {
+  switch (familyKnob.value) {
+    case EccCodeFamily.hamming:
+      return HammingEccReceiver(
+        HammingEccTransmitter(
+          Logic(width: dataWidthKnob.value),
+          hammingType: typeKnob.value,
+        ).transmission,
         hammingType: typeKnob.value,
-      ).transmission,
-      hammingType: typeKnob.value,
-    );</code></pre>
+      );
+    case EccCodeFamily.hsiao:
+      return HsiaoEccReceiver(
+        HsiaoEccTransmitter(Logic(width: dataWidthKnob.value)).transmission,
+      );
+    case EccCodeFamily.bch:
+      final code = BchCode(
+        field: BinaryExtensionField(
+          modulus: BinaryPolynomial.fromBinary(&#39;10011&#39;),
+        ),
+        designedDistance: 3,
+      );
+      return BchGeneralDecoder(
+        Logic(width: code.length),
+        code: code,
+        correctionCapacity: 1,
+      );
+    case EccCodeFamily.reedSolomon:
+      final code = ReedSolomonCode(
+        field: BinaryExtensionField(
+          modulus: BinaryPolynomial.fromBinary(&#39;1011&#39;),
+        ),
+        length: 7,
+        messageSymbols: 3,
+      );
+      return ReedSolomonDecoder(
+        Logic(width: code.length * code.field.degree),
+        code: code,
+        correctionCapacity: 2,
+      );
+    case EccCodeFamily.ldpc:
+      final code = LdpcCode(
+        parityCheckMatrix: BinaryMatrix(
+          [BigInt.from(0x55), BigInt.from(0x66), BigInt.from(0x78)],
+          columnCount: 7,
+        ),
+      );
+      return LdpcEncoder(Logic(width: code.messageBits), code: code);
+  }
+}</code></pre>
 </section>
 
 

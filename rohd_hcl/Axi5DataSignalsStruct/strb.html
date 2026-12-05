@@ -27,7 +27,7 @@
     <li><a href="../../index.html">rohd_hcl</a></li>
     <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
     <li><a href="../../rohd_hcl/Axi5DataSignalsStruct-class.html">Axi5DataSignalsStruct</a></li>
-    <li class="self-crumb">strb property</li>
+    <li class="self-crumb"><span class="deprecated">strb</span> property</li>
   </ol>
   <div class="self-name">strb</div>
   <form class="search navbar-right" role="search">
@@ -53,27 +53,41 @@
 </h1></div>
 
     
-      <section class="multi-line-signature">
-        
-        <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?
-        <span class="name ">strb</span>
-        <div class="features"><span class="feature">final</span></div>
-
-      </section>
-      
-<section class="desc markdown">
-  <p>Write strobes, indicate which byte lanes hold valid data.
-Width is equal to strbWidth.</p>
-</section>
-
-      
-<section class="summary source-code" id="source">
-  <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">final int? strb;</code></pre>
-</section>
-
 
     
+        
+  <section id="getter">
+    <section class="multi-line-signature">
+      
+  <div>
+    <ol class="annotation-list">
+        <li>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use strobes for the full-width value.&#39;)</li>
+    </ol>
+  </div>
+      <span class="returntype"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span>
+      get
+      <span class="name deprecated">strb</span>
+      
+
+    </section>
+    
+<section class="desc markdown">
+  <p>Integer view of <a href="../../rohd_hcl/Axi5DataSignalsStruct/strobes.html">strobes</a>, throwing if the value cannot fit exactly.</p>
+</section>
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">@Deprecated(&#39;Use strobes for the full-width value.&#39;)
+int? get strb {
+  final value = strobes;
+  return value == null ? null : _legacyInt(value, &#39;strobes&#39;);
+}</code></pre>
+</section>
+
+  </section>
+
+
 </div> <!-- /.main-content -->
 <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
   <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
@@ -86,7 +100,7 @@ Width is equal to strbWidth.</p>
     <li><a href="../../index.html">rohd_hcl</a></li>
     <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
     <li><a href="../../rohd_hcl/Axi5DataSignalsStruct-class.html">Axi5DataSignalsStruct</a></li>
-    <li class="self-crumb">strb property</li>
+    <li class="self-crumb"><span class="deprecated">strb</span> property</li>
 </ol>
 
   <h5>Axi5DataSignalsStruct class</h5>

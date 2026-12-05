@@ -98,7 +98,8 @@ Future&lt;void&gt; run(Phase phase) async {
         hwattr: lr.hwAttr.previousValue!.toInt(),
         attr: lr.attr.previousValue!.toInt(),
         user: lr.userMixInEnable
-            ? Axi5UserSignalsStruct(user: lr.user?.previousValue!.toInt())
+            ? Axi5UserSignalsStruct.wide(
+                user: lr.user!.previousValue!.toBigInt())
             : null,
         id: lr.idMixInEnable
             ? Axi5IdSignalsStruct(

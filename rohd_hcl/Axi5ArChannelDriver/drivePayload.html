@@ -80,7 +80,7 @@
 void drivePayload(Axi5ArChannelPacket packet, int beat) {
   Simulator.injectAction(() {
     ar.valid.put(1);
-    ar.addr.put(packet.request.addr);
+    ar.addr.put(packet.request.address);
     ar.len?.put(packet.request.len ?? 0);
     ar.size?.put(packet.request.size ?? 0);
     ar.burst?.put(packet.request.burst ?? 0);
@@ -120,7 +120,7 @@ void drivePayload(Axi5ArChannelPacket packet, int beat) {
     ar.chunkNum?.put(packet.chunk?.chunkNum ?? 0);
     ar.chunkStrb?.put(packet.chunk?.chunkStrb ?? 0);
     ar.snoop?.put(packet.opcode?.snoop ?? 0);
-    ar.user?.put(packet.user?.user ?? 0);
+    ar.user?.put(packet.user?.userValue ?? BigInt.zero);
   });
 }</code></pre>
 </section>

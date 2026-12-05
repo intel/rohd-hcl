@@ -81,7 +81,7 @@ String? trackerString(TrackerField field) {
     case Axi5RChannelTracker.timeField:
       return Simulator.time.toString();
     case Axi5RChannelTracker.userField:
-      return user?.user?.toRadixString(16) ?? &#39;&#39;;
+      return user?.userValue?.toRadixString(16) ?? &#39;&#39;;
     case Axi5RChannelTracker.dataField:
       return data.isNotEmpty
           ? data.map((e) =&gt; e.data.toRadixString(16)).join(&#39;,&#39;)
@@ -92,7 +92,7 @@ String? trackerString(TrackerField field) {
           : &#39;&#39;;
     case Axi5RChannelTracker.strbField:
       return data.isNotEmpty
-          ? data.map((e) =&gt; e.strb?.toRadixString(16) ?? &#39;N&#47;A&#39;).join(&#39;,&#39;)
+          ? data.map((e) =&gt; e.strobes?.toRadixString(16) ?? &#39;N&#47;A&#39;).join(&#39;,&#39;)
           : &#39;&#39;;
     case Axi5RChannelTracker.poisonField:
       return data.isNotEmpty

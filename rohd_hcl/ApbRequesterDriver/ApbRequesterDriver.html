@@ -82,7 +82,11 @@
         name,
         parent,
         clk: intf.clk,
-      );</code></pre>
+      ) {
+  if (intf.includeParity) {
+    ApbParityGenerator(intf, direction: ApbDirection.fromRequester);
+  }
+}</code></pre>
 </section>
 
 

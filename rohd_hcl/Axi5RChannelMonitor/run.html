@@ -138,7 +138,8 @@ Future&lt;void&gt; run(Phase phase) async {
                 )
               : null,
           user: r.user != null
-              ? Axi5UserSignalsStruct(user: r.user?.previousValue!.toInt())
+              ? Axi5UserSignalsStruct.wide(
+                  user: r.user!.previousValue!.toBigInt())
               : null,
         ));
         _dataBuffers.remove(id ?? 0);

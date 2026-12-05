@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ReedSolomonCode class from the rohd_hcl library, for the Dart programming language.">
+  <title>ReedSolomonCode class - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">rohd_hcl</a></li>
+    <li><a href="../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li class="self-crumb">ReedSolomonCode class</li>
+  </ol>
+  <div class="self-name">ReedSolomonCode</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="rohd_hcl&#47;rohd_hcl-library-sidebar.html"
+    data-below-sidebar="rohd_hcl&#47;ReedSolomonCode-class-sidebar.html">
+    <div>
+<h1><span class="kind-class">ReedSolomonCode</span> class 
+ 
+</h1></div>
+
+    
+<section class="desc markdown">
+  <p>A systematic Reed--Solomon code descriptor and reference encoder.</p>
+<p>Symbols are ordered from the constant polynomial coefficient upward. The
+descriptor keeps the generator and reference operations independent from
+any hardware or streaming protocol.</p>
+</section>
+
+
+
+    
+  <section class="summary offset-anchor" id="constructors">
+    <h2>Constructors</h2>
+    <dl class="constructor-summary-list">
+        <dt id="ReedSolomonCode.new" class="callable">
+          <span class="name"><a href="../rohd_hcl/ReedSolomonCode/ReedSolomonCode.html">ReedSolomonCode</a></span><span class="signature">({<span class="parameter" id="param-field"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/BinaryExtensionField-class.html">BinaryExtensionField</a></span> <span class="parameter-name">field</span>, </span><span class="parameter" id="param-length"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">length</span>, </span><span class="parameter" id="param-messageSymbols"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">messageSymbols</span>, </span><span class="parameter" id="param-firstRoot"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">firstRoot</span> = <span class="default-value">0</span>, </span><span class="parameter" id="param-shortening"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">shortening</span> = <span class="default-value">0</span></span>})</span>
+        </dt>
+        <dd>
+          Creates a Reed--Solomon descriptor.
+        </dd>
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor"
+      id="instance-properties">
+    <h2>Properties</h2>
+    <dl class="properties">
+        <dt id="configurationSignature" class="property">
+  <span class="name"><a href="../rohd_hcl/ReedSolomonCode/configurationSignature.html">configurationSignature</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd>
+  Identifier for RTL built from this code geometry and field.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="field" class="property">
+  <span class="name"><a href="../rohd_hcl/ReedSolomonCode/field.html">field</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/BinaryExtensionField-class.html">BinaryExtensionField</a></span>
+  
+
+</dt>
+<dd>
+  The extension field containing the symbols.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="firstRoot" class="property">
+  <span class="name"><a href="../rohd_hcl/ReedSolomonCode/firstRoot.html">firstRoot</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+  Exponent of the first consecutive generator root.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="fullLength" class="property">
+  <span class="name"><a href="../rohd_hcl/ReedSolomonCode/fullLength.html">fullLength</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+  The parent code length, equal to the non-zero field-element count.
+  <div class="features"><span class="feature">late</span><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="generatorPolynomial" class="property">
+  <span class="name"><a href="../rohd_hcl/ReedSolomonCode/generatorPolynomial.html">generatorPolynomial</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/GfValue-class.html">GfValue</a></span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  Generator polynomial coefficients, constant term first.
+  <div class="features"><span class="feature">late</span><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="hashCode" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/hashCode.html">hashCode</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  The hash code for this object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="length" class="property">
+  <span class="name"><a href="../rohd_hcl/ReedSolomonCode/length.html">length</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+  Number of transmitted symbols, including parity.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="messageSymbols" class="property">
+  <span class="name"><a href="../rohd_hcl/ReedSolomonCode/messageSymbols.html">messageSymbols</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+  Number of information symbols.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="paritySymbols" class="property">
+  <span class="name"><a href="../rohd_hcl/ReedSolomonCode/paritySymbols.html">paritySymbols</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+  Number of parity symbols.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="runtimeType" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/runtimeType.html">runtimeType</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Type-class.html">Type</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  A representation of the runtime type of the object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="shortening" class="property">
+  <span class="name"><a href="../rohd_hcl/ReedSolomonCode/shortening.html">shortening</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+  Number of omitted leading parent-code symbols.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+
+    
+  <section
+      class="summary offset-anchor"
+      id="instance-methods">
+    <h2>Methods</h2>
+    <dl class="callables">
+        <dt id="correct" class="callable">
+  <span class="name"><a href="../rohd_hcl/ReedSolomonCode/correct.html">correct</a></span><span class="signature">(<wbr><span class="parameter" id="correct-param-received"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/GfValue-class.html">GfValue</a></span>&gt;</span></span> <span class="parameter-name">received</span>, </span><span class="parameter" id="correct-param-positions"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span> <span class="parameter-name">positions</span>, </span><span class="parameter" id="correct-param-magnitudes"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/GfValue-class.html">GfValue</a></span>&gt;</span></span> <span class="parameter-name">magnitudes</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/GfValue-class.html">GfValue</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Applies <code>magnitudes</code> at <code>positions</code> and returns the corrected codeword.
+  
+
+</dd>
+
+        <dt id="encode" class="callable">
+  <span class="name"><a href="../rohd_hcl/ReedSolomonCode/encode.html">encode</a></span><span class="signature">(<wbr><span class="parameter" id="encode-param-message"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/GfValue-class.html">GfValue</a></span>&gt;</span></span> <span class="parameter-name">message</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/GfValue-class.html">GfValue</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Encodes <code>message</code> systematically into a transmitted codeword.
+  
+
+</dd>
+
+        <dt id="erasureLocator" class="callable">
+  <span class="name"><a href="../rohd_hcl/ReedSolomonCode/erasureLocator.html">erasureLocator</a></span><span class="signature">(<wbr><span class="parameter" id="erasureLocator-param-positions"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span> <span class="parameter-name">positions</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/GfValue-class.html">GfValue</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Builds the erasure-locator polynomial for transmitted symbol positions.
+  
+
+</dd>
+
+        <dt id="errorLocator" class="callable">
+  <span class="name"><a href="../rohd_hcl/ReedSolomonCode/errorLocator.html">errorLocator</a></span><span class="signature">(<wbr><span class="parameter" id="errorLocator-param-received"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/GfValue-class.html">GfValue</a></span>&gt;</span></span> <span class="parameter-name">received</span>, {</span><span class="parameter" id="errorLocator-param-erasures"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span> <span class="parameter-name">erasures</span> = <span class="default-value">const []</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/GfValue-class.html">GfValue</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Builds the combined error-and-erasure locator from <code>received</code>.
+  
+
+</dd>
+
+        <dt id="forneyMagnitudes" class="callable">
+  <span class="name"><a href="../rohd_hcl/ReedSolomonCode/forneyMagnitudes.html">forneyMagnitudes</a></span><span class="signature">(<wbr><span class="parameter" id="forneyMagnitudes-param-received"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/GfValue-class.html">GfValue</a></span>&gt;</span></span> <span class="parameter-name">received</span>, </span><span class="parameter" id="forneyMagnitudes-param-locator"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/GfValue-class.html">GfValue</a></span>&gt;</span></span> <span class="parameter-name">locator</span>, </span><span class="parameter" id="forneyMagnitudes-param-positions"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span> <span class="parameter-name">positions</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/GfValue-class.html">GfValue</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Evaluates Forney magnitudes at the supplied error <code>positions</code>.
+  
+
+</dd>
+
+        <dt id="noSuchMethod" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/noSuchMethod.html">noSuchMethod</a></span><span class="signature">(<wbr><span class="parameter" id="noSuchMethod-param-invocation"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Invocation-class.html">Invocation</a></span> <span class="parameter-name">invocation</span></span>)
+    <span class="returntype parameter">&#8594; dynamic</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Invoked when a nonexistent method or property is accessed.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="syndromes" class="callable">
+  <span class="name"><a href="../rohd_hcl/ReedSolomonCode/syndromes.html">syndromes</a></span><span class="signature">(<wbr><span class="parameter" id="syndromes-param-received"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/GfValue-class.html">GfValue</a></span>&gt;</span></span> <span class="parameter-name">received</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/GfValue-class.html">GfValue</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Evaluates consecutive syndromes for <code>received</code>.
+  
+
+</dd>
+
+        <dt id="toString" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/toString.html">toString</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  A string representation of this object.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="operators">
+    <h2>Operators</h2>
+    <dl class="callables">
+        <dt id="operator ==" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/operator_equals.html">operator ==</a></span><span class="signature">(<wbr><span class="parameter" id="==-param-other"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">other</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  The equality operator.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+    
+    
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">rohd_hcl</a></li>
+    <li><a href="../rohd_hcl/">rohd_hcl</a></li>
+    <li class="self-crumb">ReedSolomonCode class</li>
+</ol>
+
+    <h5>rohd_hcl library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div>
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

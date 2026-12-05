@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the LdpcMinSumDecoderCore.new constructor from Class LdpcMinSumDecoderCore from the rohd_hcl library, for the Dart programming language.">
+  <title>LdpcMinSumDecoderCore.new constructor - LdpcMinSumDecoderCore - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/LdpcMinSumDecoderCore-class.html">LdpcMinSumDecoderCore<span class="signature">&lt;<wbr><span class="type-parameter">Input extends Logic</span>, <span class="type-parameter">Output extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">LdpcMinSumDecoderCore.new constructor</li>
+  </ol>
+  <div class="self-name">LdpcMinSumDecoderCore.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;LdpcMinSumDecoderCore-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">LdpcMinSumDecoderCore&lt;<wbr><span class="type-parameter">Input extends Logic</span>, <span class="type-parameter">Output extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">LdpcMinSumDecoderCore&lt;<wbr><span class="type-parameter">Input extends Logic</span>, <span class="type-parameter">Output extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-code"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/LdpcCode-class.html">LdpcCode</a></span> <span class="parameter-name">code</span>, </span></li>
+<li><span class="parameter" id="param-llrWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">llrWidth</span>, </span></li>
+<li><span class="parameter" id="param-maxIterations"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maxIterations</span>, </span></li>
+<li><span class="parameter" id="param-accept"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">accept</span>, </span></li>
+<li><span class="parameter" id="param-inputFrame"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CodecFrame-class.html">CodecFrame</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>&gt;</span></span> <span class="parameter-name">inputFrame</span>, </span></li>
+<li><span class="parameter" id="param-resultSchema"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CodecFrame-class.html">CodecFrame</a><span class="signature">&lt;<wbr><span class="type-parameter">Output</span>&gt;</span></span> <span class="parameter-name">resultSchema</span>, </span></li>
+<li><span class="parameter" id="param-consumeResult"><span class="type-annotation"><a href="../../rohd_hcl/StaticOrRuntimeParameter-class.html">StaticOrRuntimeParameter</a>?</span> <span class="parameter-name">consumeResult</span>, </span></li>
+<li><span class="parameter" id="param-normalizationNumerator"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">normalizationNumerator</span> = <span class="default-value">1</span>, </span></li>
+<li><span class="parameter" id="param-normalizationShift"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">normalizationShift</span> = <span class="default-value">0</span>, </span></li>
+<li><span class="parameter" id="param-offset"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">offset</span> = <span class="default-value">0</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ldpc_min_sum_decoder&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates an iterative soft-decision min-sum decoder.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">LdpcMinSumDecoderCore({
+  required Logic clk,
+  required Logic reset,
+  required this.code,
+  required this.llrWidth,
+  required this.maxIterations,
+  required super.accept,
+  required super.inputFrame,
+  required super.resultSchema,
+  super.consumeResult,
+  this.normalizationNumerator = 1,
+  this.normalizationShift = 0,
+  this.offset = 0,
+  super.name = &#39;ldpc_min_sum_decoder&#39;,
+}) : super(
+        definitionName: schemaQualifiedDefinitionName(
+          &#39;LdpcMinSumDecoderCore_N${code.length}_&#39;
+          &#39;K${code.messageBits}_Q${llrWidth}_I${maxIterations}_&#39;
+          &#39;A${normalizationNumerator}S${normalizationShift}_O${offset}_&#39;
+          &#39;${code.configurationSignature}_&#39;,
+          [inputFrame, resultSchema],
+        ),
+      ) {
+  validateLdpcMinSumConfiguration(
+    llrWidth: llrWidth,
+    maxIterations: maxIterations,
+    normalizationNumerator: normalizationNumerator,
+    normalizationShift: normalizationShift,
+    offset: offset,
+  );
+  validateLdpcDecoderPayloads(inputFrame.data, result.data,
+      code: code, llrWidth: llrWidth);
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  addOutput(&#39;decodedCodeword&#39;, width: code.length);
+  addOutput(&#39;syndrome&#39;, width: code.parityBits);
+  addOutput(&#39;busy&#39;);
+  final iterationWidth = _maximum(1, (maxIterations + 1).log2Ceil);
+  status = addTypedOutput(
+    &#39;status&#39;,
+    CodecDecodeStatus(iterationWidth: iterationWidth).clone,
+  );
+
+  final processing = Logic(name: &#39;${name}_processing&#39;);
+  final outputValid = Logic(name: &#39;${name}_output_valid&#39;);
+  final iteration = Logic(name: &#39;${name}_iteration&#39;, width: iterationWidth);
+  final inputHadError = Logic(name: &#39;${name}_input_had_error&#39;);
+  final channelLlrs = [
+    for (var variable = 0; variable &lt; code.length; variable++)
+      Logic(name: &#39;${name}_channel_$variable&#39;, width: llrWidth),
+  ];
+  final variableToCheck = [
+    for (var edge = 0; edge &lt; code.edgeCount; edge++)
+      Logic(name: &#39;${name}_variable_to_check_$edge&#39;, width: llrWidth),
+  ];
+  final outputMessage =
+      Logic(name: &#39;${name}_output_message&#39;, width: code.messageBits);
+  final outputCodeword =
+      Logic(name: &#39;${name}_output_codeword&#39;, width: code.length);
+  final outputSyndrome =
+      Logic(name: &#39;${name}_output_syndrome&#39;, width: code.parityBits);
+  final outputStart = Logic(name: &#39;${name}_output_start&#39;);
+  final outputLast = Logic(name: &#39;${name}_output_last&#39;);
+  final outputErrorDetected = Logic(name: &#39;${name}_output_error_detected&#39;);
+  final outputCorrected = Logic(name: &#39;${name}_output_corrected&#39;);
+  final outputUncorrectable = Logic(name: &#39;${name}_output_uncorrectable&#39;);
+  final outputIterations =
+      Logic(name: &#39;${name}_output_iterations&#39;, width: iterationWidth);
+
+  final packedInput = inputFrame.data.packed;
+  final inputLlrs = [
+    for (var variable = 0; variable &lt; code.length; variable++)
+      packedInput.getRange(variable * llrWidth, (variable + 1) * llrWidth),
+  ];
+  final inputHardCodeword = _packHardDecisions(inputLlrs);
+  final inputSyndrome = BinaryLinearTransform(
+    inputHardCodeword,
+    matrix: code.parityCheckMatrix,
+    name: &#39;${name}_input_syndrome&#39;,
+  ).result;
+
+  final checkToVariable = List&lt;Logic&gt;.filled(
+    code.edgeCount,
+    Const(0, width: llrWidth),
+  );
+  for (var check = 0; check &lt; code.parityBits; check++) {
+    final incident = code.checkEdges[check];
+    final node = LdpcMinSumCheckNode(
+      [
+        for (final edgeIndex in incident) variableToCheck[edgeIndex],
+      ],
+      normalizationNumerator: normalizationNumerator,
+      normalizationShift: normalizationShift,
+      offset: offset,
+      name: &#39;${name}_check_$check&#39;,
+    );
+    for (var localEdge = 0; localEdge &lt; incident.length; localEdge++) {
+      final edgeIndex = incident[localEdge];
+      checkToVariable[edgeIndex] = node.messages[localEdge];
+    }
+  }
+
+  final posterior = &lt;Logic&gt;[];
+  for (var variable = 0; variable &lt; code.length; variable++) {
+    posterior.add(
+      saturatingLdpcSignedSum(
+        [
+          channelLlrs[variable],
+          for (final edgeIndex in code.variableEdges[variable])
+            checkToVariable[edgeIndex],
+        ],
+        width: llrWidth,
+        name: &#39;${name}_posterior_$variable&#39;,
+      ),
+    );
+  }
+  final nextVariableToCheck = &lt;Logic&gt;[];
+  for (var edgeIndex = 0; edgeIndex &lt; code.edgeCount; edgeIndex++) {
+    final variable = code.edges[edgeIndex].variable;
+    nextVariableToCheck.add(
+      saturatingLdpcSignedSum(
+        [
+          channelLlrs[variable],
+          for (final otherEdge in code.variableEdges[variable])
+            if (otherEdge != edgeIndex) checkToVariable[otherEdge],
+        ],
+        width: llrWidth,
+        name: &#39;${name}_next_variable_to_check_$edgeIndex&#39;,
+      ),
+    );
+  }
+  final nextHardCodeword = _packHardDecisions(posterior);
+  final nextSyndrome = BinaryLinearTransform(
+    nextHardCodeword,
+    matrix: code.parityCheckMatrix,
+    name: &#39;${name}_next_syndrome&#39;,
+  ).result;
+  final nextMessage = _extractMessage(nextHardCodeword, code);
+  final inputMessage = _extractMessage(inputHardCodeword, code);
+  final inputAccepted = accepted;
+  final outputAccepted = outputValid &amp; resultReady;
+  final inputClean = ~inputSyndrome.or();
+  final nextConverged = ~nextSyndrome.or();
+  final nextIteration = iteration + Const(1, width: iterationWidth);
+  final finalIteration = nextIteration.eq(maxIterations);
+
+  canAccept &lt;= ~processing &amp; (~outputValid | resultReady);
+  resultValid &lt;= outputValid;
+  connectPackedPayload(result.data, outputMessage);
+  result.start &lt;= outputStart;
+  result.last &lt;= outputLast;
+  decodedCodeword &lt;= outputCodeword;
+  syndrome &lt;= outputSyndrome;
+  busy &lt;= processing;
+  status.errorDetected &lt;= outputErrorDetected;
+  status.corrected &lt;= outputCorrected;
+  status.uncorrectable &lt;= outputUncorrectable;
+  status.frameDone &lt;= outputValid &amp; outputLast;
+  status.iterationCount &lt;= outputIterations;
+
+  Sequential(localClk, reset: localReset, resetValues: {
+    processing: 0,
+    outputValid: 0,
+    iteration: 0,
+    inputHadError: 0,
+    outputMessage: 0,
+    outputCodeword: 0,
+    outputSyndrome: 0,
+    outputStart: 0,
+    outputLast: 0,
+    outputErrorDetected: 0,
+    outputCorrected: 0,
+    outputUncorrectable: 0,
+    outputIterations: 0,
+    for (final llr in channelLlrs) llr: 0,
+    for (final message in variableToCheck) message: 0,
+  }, [
+    If(outputAccepted, then: [outputValid &lt; 0]),
+    If(inputAccepted, then: [
+      outputStart &lt; inputFrame.start,
+      outputLast &lt; inputFrame.last,
+      inputHadError &lt; ~inputClean,
+      If(inputClean, then: [
+        processing &lt; 0,
+        outputValid &lt; 1,
+        outputMessage &lt; inputMessage,
+        outputCodeword &lt; inputHardCodeword,
+        outputSyndrome &lt; inputSyndrome,
+        outputErrorDetected &lt; 0,
+        outputCorrected &lt; 0,
+        outputUncorrectable &lt; 0,
+        outputIterations &lt; 0,
+      ], orElse: [
+        processing &lt; 1,
+        iteration &lt; 0,
+        for (var variable = 0; variable &lt; code.length; variable++)
+          channelLlrs[variable] &lt; inputLlrs[variable],
+        for (var edge = 0; edge &lt; code.edgeCount; edge++)
+          variableToCheck[edge] &lt; inputLlrs[code.edges[edge].variable],
+      ]),
+    ]),
+    If(processing, then: [
+      for (var edge = 0; edge &lt; code.edgeCount; edge++)
+        variableToCheck[edge] &lt; nextVariableToCheck[edge],
+      iteration &lt; nextIteration,
+      If(nextConverged | finalIteration, then: [
+        processing &lt; 0,
+        outputValid &lt; 1,
+        outputMessage &lt; nextMessage,
+        outputCodeword &lt; nextHardCodeword,
+        outputSyndrome &lt; nextSyndrome,
+        outputErrorDetected &lt; inputHadError,
+        outputCorrected &lt; inputHadError &amp; nextConverged,
+        outputUncorrectable &lt; ~nextConverged,
+        outputIterations &lt; nextIteration,
+      ]),
+    ]),
+  ]);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/LdpcMinSumDecoderCore-class.html">LdpcMinSumDecoderCore<span class="signature">&lt;<wbr><span class="type-parameter">Input extends Logic</span>, <span class="type-parameter">Output extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">LdpcMinSumDecoderCore.new constructor</li>
+</ol>
+
+    <h5>LdpcMinSumDecoderCore class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

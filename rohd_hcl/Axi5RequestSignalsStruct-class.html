@@ -67,7 +67,13 @@
           <span class="name"><a href="../rohd_hcl/Axi5RequestSignalsStruct/Axi5RequestSignalsStruct.html">Axi5RequestSignalsStruct</a></span><span class="signature">({<span class="parameter" id="param-addr"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">addr</span>, </span><span class="parameter" id="param-len"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">len</span>, </span><span class="parameter" id="param-size"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">size</span>, </span><span class="parameter" id="param-burst"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">burst</span>, </span><span class="parameter" id="param-qos"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">qos</span></span>})</span>
         </dt>
         <dd>
-          Constructor
+          Creates a request using an address already representable as an <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>.
+        </dd>
+        <dt id="Axi5RequestSignalsStruct.wide" class="callable">
+          <span class="name"><a href="../rohd_hcl/Axi5RequestSignalsStruct/Axi5RequestSignalsStruct.wide.html">Axi5RequestSignalsStruct.wide</a></span><span class="signature">({<span class="parameter" id="wide-param-addr"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/BigInt-class.html">BigInt</a></span> <span class="parameter-name">addr</span>, </span><span class="parameter" id="wide-param-len"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">len</span>, </span><span class="parameter" id="wide-param-size"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">size</span>, </span><span class="parameter" id="wide-param-burst"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">burst</span>, </span><span class="parameter" id="wide-param-qos"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">qos</span></span>})</span>
+        </dt>
+        <dd>
+          Creates a request without narrowing its address to an <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>.
         </dd>
     </dl>
   </section>
@@ -78,8 +84,20 @@
     <h2>Properties</h2>
     <dl class="properties">
         <dt id="addr" class="property">
-  <span class="name"><a href="../rohd_hcl/Axi5RequestSignalsStruct/addr.html">addr</a></span>
+  <span class="name"><a class="deprecated" href="../rohd_hcl/Axi5RequestSignalsStruct/addr.html">addr</a></span>
   <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+  Integer view of <a href="../rohd_hcl/Axi5RequestSignalsStruct/address.html">address</a>, throwing if the value cannot fit exactly.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="address" class="property">
+  <span class="name"><a href="../rohd_hcl/Axi5RequestSignalsStruct/address.html">address</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/BigInt-class.html">BigInt</a></span>
   
 
 </dt>

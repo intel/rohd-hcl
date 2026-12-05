@@ -94,6 +94,13 @@ Future&lt;void&gt; run(Phase phase) async {
     intf.addr.put(0);
     intf.wData.put(0);
     intf.strbPort?.put(0);
+    if (intf.includeParity) {
+      intf.protPort?.put(0);
+      intf.nsePort?.put(0);
+      intf.wakeup?.put(0);
+      intf.aUser?.put(0);
+      intf.wUser?.put(0);
+    }
   });
 
   &#47;&#47; wait for reset to complete before driving anything

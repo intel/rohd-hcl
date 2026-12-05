@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the decode method from the BchCode class, for the Dart programming language.">
+  <title>decode method - BchCode class - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/BchCode-class.html">BchCode</a></li>
+    <li class="self-crumb">decode method</li>
+  </ol>
+  <div class="self-name">decode</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="rohd_hcl&#47;BchCode-class-sidebar.html"
+    data-below-sidebar="">
+    <div>
+<h1><span class="kind-method">decode</span> method 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+<span class="returntype"><a href="../../rohd_hcl/BchDecodeResult-class.html">BchDecodeResult</a></span>
+<span class="name ">decode</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="decode-param-received"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/BigInt-class.html">BigInt</a></span> <span class="parameter-name">received</span>, {</span></li>
+<li><span class="parameter" id="decode-param-correctionCapacity"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">correctionCapacity</span>, </span></li>
+</ol>})
+
+      
+
+    </section>
+    
+<section class="desc markdown">
+  <p>Decodes up to the BCH correction capacity using Berlekamp--Massey and
+Chien search.</p>
+<p>The default capacity is the guaranteed BCH capacity
+<code>floor((designedDistance - 1) / 2)</code>. Patterns with too many errors or
+with an invalid locator are returned as uncorrectable.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">BchDecodeResult decode(BigInt received, {int? correctionCapacity}) {
+  final capacity = correctionCapacity ?? (designedDistance - 1) ~&#47; 2;
+  if (capacity &lt; 1) {
+    throw ArgumentError.value(correctionCapacity, &#39;correctionCapacity&#39;);
+  }
+  final receivedSyndromes = [
+    for (var index = 0; index &lt; capacity * 2; index++)
+      _evaluateAt(received, (firstRoot + index) % fullLength),
+  ];
+  if (receivedSyndromes.every((syndrome) =&gt; syndrome.isZero)) {
+    return BchDecodeResult(
+      codeword: received,
+      message: received &gt;&gt; parityBits,
+      status: const CodecOracleStatus(),
+    );
+  }
+
+  final locator = _berlekampMassey(receivedSyndromes);
+  final errorCount = locator.length - 1;
+  if (errorCount &lt; 1 || errorCount &gt; capacity) {
+    return _uncorrectableResult(received);
+  }
+
+  final errorPositions = &lt;int&gt;[];
+  for (var position = 0; position &lt; length; position++) {
+    final inverseRoot =
+        field.x.pow(BigInt.from((fullLength - position) % fullLength));
+    var value = field.zero;
+    for (var coefficient = locator.length - 1;
+        coefficient &gt;= 0;
+        coefficient--) {
+      value *= inverseRoot;
+      value += locator[coefficient];
+    }
+    if (value.isZero) {
+      errorPositions.add(position);
+    }
+  }
+  if (errorPositions.length != errorCount) {
+    return _uncorrectableResult(received);
+  }
+
+  var corrected = received;
+  for (final position in errorPositions) {
+    corrected ^= BigInt.one &lt;&lt; position;
+  }
+  return BchDecodeResult(
+    codeword: corrected,
+    message: corrected &gt;&gt; parityBits,
+    status: const CodecOracleStatus(errorDetected: true, corrected: true),
+  );
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/BchCode-class.html">BchCode</a></li>
+    <li class="self-crumb">decode method</li>
+</ol>
+
+    <h5>BchCode class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+</div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

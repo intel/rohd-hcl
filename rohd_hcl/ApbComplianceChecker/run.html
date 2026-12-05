@@ -104,6 +104,28 @@ Future&lt;void&gt; run(Phase phase) async {
 
   final ready = intf.readyPort;
   intf.clk.posedge.listen((event) {
+    if (intf.resetN.previousValue != LogicValue.one) {
+      accessLastCycle = false;
+      lastWrite = null;
+      lastAddr = null;
+      lastSel = null;
+      lastWriteData = null;
+      lastStrb = null;
+      lastProt = null;
+      lastNse = null;
+      lastAuser = null;
+      lastWuser = null;
+      return;
+    }
+    final parityChecker = _parityChecker;
+    if (parityChecker != null) {
+      for (final entry in parityChecker.errors.entries) {
+        if (entry.value.previousValue != LogicValue.zero) {
+          _record(&#39;apb.parity.${entry.key}: parity mismatch or unknown &#39;
+              &#39;protected payload&#47;check bits.&#39;);
+        }
+      }
+    }
     final currSels = intf.sel.map((e) =&gt; e.previousValue!).toList();
     final selected = currSels.contains(LogicValue.one);
     final access = selected &amp;&amp; intf.enable.previousValue == LogicValue.one;
@@ -116,57 +138,57 @@ Future&lt;void&gt; run(Phase phase) async {
     if (selected) {
       &#47;&#47; valid checks
       if (!intf.write.previousValue!.isValid) {
-        logger.severe(&#39;Write must be valid during select.&#39;);
+        _record(&#39;Write must be valid during select.&#39;);
       }
       if (!intf.addr.previousValue!.isValid) {
-        logger.severe(&#39;Addr must be valid during select.&#39;);
+        _record(&#39;Addr must be valid during select.&#39;);
       }
       if (!intf.wData.previousValue!.isValid) {
-        logger.severe(&#39;WData must be valid during select.&#39;);
+        _record(&#39;WData must be valid during select.&#39;);
       }
       if (strobe?.isValid == false) {
-        logger.severe(&#39;Strobe must be valid during select.&#39;);
+        _record(&#39;Strobe must be valid during select.&#39;);
       }
       if (!intf.enable.previousValue!.isValid) {
-        logger.severe(&#39;Enable must be valid during select.&#39;);
+        _record(&#39;Enable must be valid during select.&#39;);
       }
 
       &#47;&#47; stability checks
       if (access) {
         if (sampledReady?.isValid != true) {
-          logger.severe(&#39;Ready must be valid during access.&#39;);
+          _record(&#39;Ready must be valid during access.&#39;);
         }
         if (lastWrite != null &amp;&amp; lastWrite != intf.write.previousValue!) {
-          logger.severe(&#39;Write must be stable until ready.&#39;);
+          _record(&#39;Write must be stable until ready.&#39;);
         }
         if (lastAddr != null &amp;&amp; lastAddr != intf.addr.previousValue!) {
-          logger.severe(&#39;Addr must be stable until ready.&#39;);
+          _record(&#39;Addr must be stable until ready.&#39;);
         }
         if (lastSel != null) {
           for (var i = 0; i &lt; intf.numSelects; i++) {
             if (intf.sel[i].previousValue! != lastSel![i]) {
-              logger.severe(&#39;Sel must be stable until ready.&#39;);
+              _record(&#39;Sel must be stable until ready.&#39;);
             }
           }
         }
         if (lastWriteData != null &amp;&amp;
             lastWriteData != intf.wData.previousValue!) {
-          logger.severe(&#39;Write data must be stable until ready.&#39;);
+          _record(&#39;Write data must be stable until ready.&#39;);
         }
         if (lastStrb != null &amp;&amp; lastStrb != strobe) {
-          logger.severe(&#39;Strobe must be stable until ready.&#39;);
+          _record(&#39;Strobe must be stable until ready.&#39;);
         }
         if (lastProt != null &amp;&amp; lastProt != prot) {
-          logger.severe(&#39;Prot must be stable until ready.&#39;);
+          _record(&#39;Prot must be stable until ready.&#39;);
         }
         if (lastNse != null &amp;&amp; lastNse != nse) {
-          logger.severe(&#39;Nse must be stable until ready.&#39;);
+          _record(&#39;Nse must be stable until ready.&#39;);
         }
         if (lastAuser != null &amp;&amp; lastAuser != intf.aUser?.previousValue!) {
-          logger.severe(&#39;AUser must be stable until ready.&#39;);
+          _record(&#39;AUser must be stable until ready.&#39;);
         }
         if (lastWuser != null &amp;&amp; lastWuser != intf.wUser?.previousValue!) {
-          logger.severe(&#39;WUser must be stable until ready.&#39;);
+          _record(&#39;WUser must be stable until ready.&#39;);
         }
 
         &#47;&#47; collect &quot;last&quot; items for next check
@@ -200,16 +222,16 @@ Future&lt;void&gt; run(Phase phase) async {
         strobe.isValid &amp;&amp;
         strobe.toInt() &gt; 0) {
       &#47;&#47; strobe must not be &quot;active&quot; during read xfer (all low during read)
-      logger.severe(&#39;Strobe must not be active during read transfer.&#39;);
+      _record(&#39;Strobe must not be active during read transfer.&#39;);
     }
 
     if (transferred) {
       if (accessLastCycle) {
-        logger.severe(&#39;Cannot have back-to-back accesses.&#39;);
+        _record(&#39;Cannot have back-to-back accesses.&#39;);
       }
 
       if (intf.includeSlvErr &amp;&amp; !intf.slvErr!.previousValue!.isValid) {
-        logger.severe(&#39;SlvErr must be valid during transfer.&#39;);
+        _record(&#39;SlvErr must be valid during transfer.&#39;);
       }
 
       accessLastCycle = true;

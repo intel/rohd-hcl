@@ -99,7 +99,7 @@ void drivePayload(Axi5RChannelPacket packet, int i) {
     r.chunkV?.put(packet.chunk?.chunkV ?? 0);
     r.chunkNum?.put(packet.chunk?.chunkNum ?? 0);
     r.chunkStrb?.put(packet.chunk?.chunkStrb ?? 0);
-    r.user?.put(packet.user?.user ?? 0);
+    r.user?.put(packet.user?.userValue ?? BigInt.zero);
   });
 }</code></pre>
 </section>

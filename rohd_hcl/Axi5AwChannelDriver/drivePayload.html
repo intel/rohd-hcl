@@ -80,7 +80,7 @@
 void drivePayload(Axi5AwChannelPacket packet, int beat) {
   Simulator.injectAction(() {
     aw.valid.put(1);
-    aw.addr.put(packet.request.addr);
+    aw.addr.put(packet.request.address);
     aw.len?.put(packet.request.len ?? 0);
     aw.size?.put(packet.request.size ?? 0);
     aw.burst?.put(packet.request.burst ?? 0);
@@ -116,7 +116,7 @@ void drivePayload(Axi5AwChannelPacket packet, int beat) {
     aw.mpam?.put(packet.tag?.mpam ?? 0);
     aw.tagOp?.put(packet.tag?.tagOp ?? 0);
     aw.snoop?.put(packet.opcode?.snoop ?? 0);
-    aw.user?.put(packet.user?.user ?? 0);
+    aw.user?.put(packet.user?.userValue ?? BigInt.zero);
     aw.domain?.put(packet.stash?.domain ?? 0);
     aw.stashNid?.put(packet.stash?.stashNid ?? 0);
     aw.stashNidEn?.put(packet.stash?.stashNidEn ?? 0);

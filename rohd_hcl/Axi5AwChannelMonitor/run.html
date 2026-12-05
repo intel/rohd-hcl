@@ -91,8 +91,8 @@ Future&lt;void&gt; run(Phase phase) async {
     if (aw.sampledTransfer(sys)) {
       add(Axi5AwChannelPacket(
         credit: aw.sampledCredit,
-        request: Axi5RequestSignalsStruct(
-          addr: aw.addr.previousValue!.toInt(),
+        request: Axi5RequestSignalsStruct.wide(
+          addr: aw.addr.previousValue!.toBigInt(),
           len: aw.len?.previousValue!.toInt(),
           size: aw.size?.previousValue!.toInt(),
           burst: aw.burst?.previousValue!.toInt(),
@@ -111,7 +111,8 @@ Future&lt;void&gt; run(Phase phase) async {
           mecId: aw.mecId?.previousValue!.toInt(),
         ),
         user: aw.user != null
-            ? Axi5UserSignalsStruct(user: aw.user?.previousValue!.toInt())
+            ? Axi5UserSignalsStruct.wide(
+                user: aw.user!.previousValue!.toBigInt())
             : null,
         id: aw.id != null
             ? Axi5IdSignalsStruct(

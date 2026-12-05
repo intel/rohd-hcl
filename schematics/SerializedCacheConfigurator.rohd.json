@@ -25413,227 +25413,7 @@
             ]
           }
         },
-        "struct_unpack_0_out": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "out",
-            "FIELD_COUNT": 7,
-            "FIELD_0_NAME": "operation",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 2,
-            "FIELD_1_NAME": "address",
-            "FIELD_1_OFFSET": 2,
-            "FIELD_1_WIDTH": 8,
-            "FIELD_2_NAME": "token",
-            "FIELD_2_OFFSET": 10,
-            "FIELD_2_WIDTH": 2,
-            "FIELD_3_NAME": "data",
-            "FIELD_3_OFFSET": 12,
-            "FIELD_3_WIDTH": 8,
-            "FIELD_4_NAME": "writeMask",
-            "FIELD_4_OFFSET": 20,
-            "FIELD_4_WIDTH": 1,
-            "FIELD_5_NAME": "lineMetadata",
-            "FIELD_5_OFFSET": 21,
-            "FIELD_5_WIDTH": 2,
-            "FIELD_6_NAME": "requestContext",
-            "FIELD_6_OFFSET": 23,
-            "FIELD_6_WIDTH": 2
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "operation": "output",
-            "address": "output",
-            "token": "output",
-            "data": "output",
-            "writeMask": "output",
-            "lineMetadata": "output",
-            "requestContext": "output"
-          },
-          "connections": {
-            "A": [
-              730,
-              731,
-              732,
-              733,
-              734,
-              735,
-              736,
-              737,
-              738,
-              739,
-              740,
-              741,
-              742,
-              743,
-              744,
-              745,
-              746,
-              747,
-              748,
-              749,
-              750,
-              751,
-              752,
-              753,
-              754
-            ],
-            "operation": [
-              755,
-              756
-            ],
-            "address": [
-              757,
-              758,
-              759,
-              760,
-              761,
-              762,
-              763,
-              764
-            ],
-            "token": [
-              765,
-              766
-            ],
-            "data": [
-              767,
-              768,
-              769,
-              770,
-              771,
-              772,
-              773,
-              774
-            ],
-            "writeMask": [
-              775
-            ],
-            "lineMetadata": [
-              776,
-              777
-            ],
-            "requestContext": [
-              778,
-              779
-            ]
-          }
-        },
-        "struct_unpack_1_out": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "out",
-            "FIELD_COUNT": 7,
-            "FIELD_0_NAME": "operation",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 2,
-            "FIELD_1_NAME": "address",
-            "FIELD_1_OFFSET": 2,
-            "FIELD_1_WIDTH": 8,
-            "FIELD_2_NAME": "token",
-            "FIELD_2_OFFSET": 10,
-            "FIELD_2_WIDTH": 2,
-            "FIELD_3_NAME": "data",
-            "FIELD_3_OFFSET": 12,
-            "FIELD_3_WIDTH": 8,
-            "FIELD_4_NAME": "writeMask",
-            "FIELD_4_OFFSET": 20,
-            "FIELD_4_WIDTH": 1,
-            "FIELD_5_NAME": "lineMetadata",
-            "FIELD_5_OFFSET": 21,
-            "FIELD_5_WIDTH": 2,
-            "FIELD_6_NAME": "requestContext",
-            "FIELD_6_OFFSET": 23,
-            "FIELD_6_WIDTH": 2
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "operation": "output",
-            "address": "output",
-            "token": "output",
-            "data": "output",
-            "writeMask": "output",
-            "lineMetadata": "output",
-            "requestContext": "output"
-          },
-          "connections": {
-            "A": [
-              580,
-              581,
-              582,
-              583,
-              584,
-              585,
-              586,
-              587,
-              588,
-              589,
-              590,
-              591,
-              592,
-              593,
-              594,
-              595,
-              596,
-              597,
-              598,
-              599,
-              600,
-              601,
-              602,
-              603,
-              604
-            ],
-            "operation": [
-              605,
-              606
-            ],
-            "address": [
-              607,
-              608,
-              609,
-              610,
-              611,
-              612,
-              613,
-              614
-            ],
-            "token": [
-              615,
-              616
-            ],
-            "data": [
-              617,
-              618,
-              619,
-              620,
-              621,
-              622,
-              623,
-              624
-            ],
-            "writeMask": [
-              625
-            ],
-            "lineMetadata": [
-              626,
-              627
-            ],
-            "requestContext": [
-              628,
-              629
-            ]
-          }
-        },
-        "struct_unpack_2_port_0_request_cache_request": {
+        "struct_unpack_0_port_0_request_cache_request": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -25743,7 +25523,7 @@
             ]
           }
         },
-        "struct_unpack_3_q": {
+        "struct_unpack_1_q": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -25850,6 +25630,226 @@
             "requestContext": [
               219,
               220
+            ]
+          }
+        },
+        "struct_unpack_2_out": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "out",
+            "FIELD_COUNT": 7,
+            "FIELD_0_NAME": "operation",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 2,
+            "FIELD_1_NAME": "address",
+            "FIELD_1_OFFSET": 2,
+            "FIELD_1_WIDTH": 8,
+            "FIELD_2_NAME": "token",
+            "FIELD_2_OFFSET": 10,
+            "FIELD_2_WIDTH": 2,
+            "FIELD_3_NAME": "data",
+            "FIELD_3_OFFSET": 12,
+            "FIELD_3_WIDTH": 8,
+            "FIELD_4_NAME": "writeMask",
+            "FIELD_4_OFFSET": 20,
+            "FIELD_4_WIDTH": 1,
+            "FIELD_5_NAME": "lineMetadata",
+            "FIELD_5_OFFSET": 21,
+            "FIELD_5_WIDTH": 2,
+            "FIELD_6_NAME": "requestContext",
+            "FIELD_6_OFFSET": 23,
+            "FIELD_6_WIDTH": 2
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "operation": "output",
+            "address": "output",
+            "token": "output",
+            "data": "output",
+            "writeMask": "output",
+            "lineMetadata": "output",
+            "requestContext": "output"
+          },
+          "connections": {
+            "A": [
+              730,
+              731,
+              732,
+              733,
+              734,
+              735,
+              736,
+              737,
+              738,
+              739,
+              740,
+              741,
+              742,
+              743,
+              744,
+              745,
+              746,
+              747,
+              748,
+              749,
+              750,
+              751,
+              752,
+              753,
+              754
+            ],
+            "operation": [
+              755,
+              756
+            ],
+            "address": [
+              757,
+              758,
+              759,
+              760,
+              761,
+              762,
+              763,
+              764
+            ],
+            "token": [
+              765,
+              766
+            ],
+            "data": [
+              767,
+              768,
+              769,
+              770,
+              771,
+              772,
+              773,
+              774
+            ],
+            "writeMask": [
+              775
+            ],
+            "lineMetadata": [
+              776,
+              777
+            ],
+            "requestContext": [
+              778,
+              779
+            ]
+          }
+        },
+        "struct_unpack_3_out": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "out",
+            "FIELD_COUNT": 7,
+            "FIELD_0_NAME": "operation",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 2,
+            "FIELD_1_NAME": "address",
+            "FIELD_1_OFFSET": 2,
+            "FIELD_1_WIDTH": 8,
+            "FIELD_2_NAME": "token",
+            "FIELD_2_OFFSET": 10,
+            "FIELD_2_WIDTH": 2,
+            "FIELD_3_NAME": "data",
+            "FIELD_3_OFFSET": 12,
+            "FIELD_3_WIDTH": 8,
+            "FIELD_4_NAME": "writeMask",
+            "FIELD_4_OFFSET": 20,
+            "FIELD_4_WIDTH": 1,
+            "FIELD_5_NAME": "lineMetadata",
+            "FIELD_5_OFFSET": 21,
+            "FIELD_5_WIDTH": 2,
+            "FIELD_6_NAME": "requestContext",
+            "FIELD_6_OFFSET": 23,
+            "FIELD_6_WIDTH": 2
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "operation": "output",
+            "address": "output",
+            "token": "output",
+            "data": "output",
+            "writeMask": "output",
+            "lineMetadata": "output",
+            "requestContext": "output"
+          },
+          "connections": {
+            "A": [
+              580,
+              581,
+              582,
+              583,
+              584,
+              585,
+              586,
+              587,
+              588,
+              589,
+              590,
+              591,
+              592,
+              593,
+              594,
+              595,
+              596,
+              597,
+              598,
+              599,
+              600,
+              601,
+              602,
+              603,
+              604
+            ],
+            "operation": [
+              605,
+              606
+            ],
+            "address": [
+              607,
+              608,
+              609,
+              610,
+              611,
+              612,
+              613,
+              614
+            ],
+            "token": [
+              615,
+              616
+            ],
+            "data": [
+              617,
+              618,
+              619,
+              620,
+              621,
+              622,
+              623,
+              624
+            ],
+            "writeMask": [
+              625
+            ],
+            "lineMetadata": [
+              626,
+              627
+            ],
+            "requestContext": [
+              628,
+              629
             ]
           }
         },

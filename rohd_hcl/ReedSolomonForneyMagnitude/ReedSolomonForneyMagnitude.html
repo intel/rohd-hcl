@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ReedSolomonForneyMagnitude.new constructor from Class ReedSolomonForneyMagnitude from the rohd_hcl library, for the Dart programming language.">
+  <title>ReedSolomonForneyMagnitude.new constructor - ReedSolomonForneyMagnitude - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/ReedSolomonForneyMagnitude-class.html">ReedSolomonForneyMagnitude</a></li>
+    <li class="self-crumb">ReedSolomonForneyMagnitude.new constructor</li>
+  </ol>
+  <div class="self-name">ReedSolomonForneyMagnitude.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;ReedSolomonForneyMagnitude-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ReedSolomonForneyMagnitude</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ReedSolomonForneyMagnitude</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="param-locator"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">locator</span>, </span></li>
+<li><span class="parameter" id="param-syndromes"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">syndromes</span>, </span></li>
+<li><span class="parameter" id="param-errorMask"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">errorMask</span>, {</span></li>
+<li><span class="parameter" id="param-code"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReedSolomonCode-class.html">ReedSolomonCode</a></span> <span class="parameter-name">code</span>, </span></li>
+<li><span class="parameter" id="param-correctionCapacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">correctionCapacity</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;reed_solomon_forney_magnitude&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a fixed-capacity Forney magnitude evaluator.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ReedSolomonForneyMagnitude(
+  Logic locator,
+  Logic syndromes,
+  Logic errorMask, {
+  required ReedSolomonCode code,
+  required int correctionCapacity,
+  super.name = &#39;reed_solomon_forney_magnitude&#39;,
+}) : super(
+        definitionName: &#39;ReedSolomonForneyMagnitude_N${code.length}_T&#39;
+            &#39;$correctionCapacity&#39;,
+      ) {
+  final width = code.field.degree;
+  final locatorWidth = width * (correctionCapacity + 1);
+  final syndromeWidth = width * code.paritySymbols;
+  if (locator.width != locatorWidth) {
+    throw PortWidthMismatchException(locator, locatorWidth);
+  }
+  if (syndromes.width != syndromeWidth) {
+    throw PortWidthMismatchException(syndromes, syndromeWidth);
+  }
+  if (errorMask.width != code.length) {
+    throw PortWidthMismatchException(errorMask, code.length);
+  }
+  final localLocator = addInput(&#39;locator&#39;, locator, width: locatorWidth);
+  final localSyndromes =
+      addInput(&#39;syndromes&#39;, syndromes, width: syndromeWidth);
+  final localMask = addInput(&#39;errorMask&#39;, errorMask, width: code.length);
+  GfLogic syndrome(int index) =&gt; GfLogic.of(
+        localSyndromes.slice((index + 1) * width - 1, index * width),
+        field: code.field,
+      );
+  GfLogic locatorCoefficient(int index) =&gt; GfLogic.of(
+        localLocator.slice((index + 1) * width - 1, index * width),
+        field: code.field,
+      );
+
+  final omega = &lt;GfLogic&gt;[
+    for (var index = 0; index &lt; code.paritySymbols; index++)
+      GfLogic.constant(code.field.zero),
+  ];
+  for (var left = 0; left &lt;= correctionCapacity; left++) {
+    for (var right = 0;
+        right &lt; code.paritySymbols &amp;&amp; left + right &lt; code.paritySymbols;
+        right++) {
+      omega[left + right] =
+          omega[left + right] + locatorCoefficient(left) * syndrome(right);
+    }
+  }
+
+  Logic packed = Const(0, width: code.length * width);
+  for (var position = 0; position &lt; code.length; position++) {
+    final inverseRoot = GfLogic.constant(
+      code.field.x.pow(
+        BigInt.from((code.fullLength - position) % code.fullLength),
+      ),
+    );
+    var evaluator = omega.last;
+    for (var coefficient = omega.length - 2;
+        coefficient &gt;= 0;
+        coefficient--) {
+      evaluator = evaluator * inverseRoot + omega[coefficient];
+    }
+    var derivative = GfLogic.constant(code.field.zero);
+    for (var coefficient = correctionCapacity;
+        coefficient &gt; 0;
+        coefficient--) {
+      derivative = derivative * inverseRoot;
+      if (coefficient.isOdd) {
+        derivative += locatorCoefficient(coefficient);
+      }
+    }
+    final inverseDerivative = GfInverse.typed(derivative);
+    final location = code.field.x.pow(BigInt.from(position));
+    final scale = GfLogic.constant(
+      location.pow(BigInt.from((1 - code.firstRoot) % code.fullLength)),
+    );
+    final magnitude = evaluator * scale * inverseDerivative.gfResult;
+    final selected = GfLogic.of(
+      mux(
+        localMask[position],
+        magnitude,
+        GfLogic.constant(code.field.zero),
+      ),
+      field: code.field,
+    );
+    packed = packed | selected.zeroExtend(packed.width) &lt;&lt; (position * width);
+  }
+  addOutput(&#39;magnitudes&#39;, width: packed.width) &lt;= packed;
+  addOutput(&#39;valid&#39;) &lt;= localMask.or();
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/ReedSolomonForneyMagnitude-class.html">ReedSolomonForneyMagnitude</a></li>
+    <li class="self-crumb">ReedSolomonForneyMagnitude.new constructor</li>
+</ol>
+
+    <h5>ReedSolomonForneyMagnitude class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

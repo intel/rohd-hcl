@@ -63,7 +63,7 @@
     </section>
     
 <section class="desc markdown">
-  <p>Constructor</p>
+  <p>Creates a request using an address already representable as an <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>.</p>
 </section>
 
 
@@ -71,12 +71,18 @@
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">Axi5RequestSignalsStruct({
-  required this.addr,
-  this.len,
-  this.size,
-  this.burst,
-  this.qos,
-});</code></pre>
+  required int addr,
+  int? len,
+  int? size,
+  int? burst,
+  int? qos,
+}) : this.wide(
+        addr: BigInt.from(addr),
+        len: len,
+        size: size,
+        burst: burst,
+        qos: qos,
+      );</code></pre>
 </section>
 
 

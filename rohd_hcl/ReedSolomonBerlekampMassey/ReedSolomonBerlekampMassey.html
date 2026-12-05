@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ReedSolomonBerlekampMassey.new constructor from Class ReedSolomonBerlekampMassey from the rohd_hcl library, for the Dart programming language.">
+  <title>ReedSolomonBerlekampMassey.new constructor - ReedSolomonBerlekampMassey - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/ReedSolomonBerlekampMassey-class.html">ReedSolomonBerlekampMassey</a></li>
+    <li class="self-crumb">ReedSolomonBerlekampMassey.new constructor</li>
+  </ol>
+  <div class="self-name">ReedSolomonBerlekampMassey.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;ReedSolomonBerlekampMassey-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ReedSolomonBerlekampMassey</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ReedSolomonBerlekampMassey</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="param-syndromes"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">syndromes</span>, {</span></li>
+<li><span class="parameter" id="param-field"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/BinaryExtensionField-class.html">BinaryExtensionField</a></span> <span class="parameter-name">field</span>, </span></li>
+<li><span class="parameter" id="param-correctionCapacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">correctionCapacity</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;reed_solomon_berlekamp_massey&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a bounded finite-field Berlekamp--Massey locator.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ReedSolomonBerlekampMassey(
+  Logic syndromes, {
+  required BinaryExtensionField field,
+  required int correctionCapacity,
+  super.name = &#39;reed_solomon_berlekamp_massey&#39;,
+}) : super(
+        definitionName: &#39;ReedSolomonBerlekampMassey_D${field.degree}_T&#39;
+            &#39;$correctionCapacity&#39;,
+      ) {
+  if (correctionCapacity &lt; 1) {
+    throw ArgumentError.value(correctionCapacity, &#39;correctionCapacity&#39;);
+  }
+  if (syndromes.width % field.degree != 0) {
+    throw PortWidthMismatchException(
+      syndromes,
+      syndromes.width,
+    );
+  }
+  final syndromeCount = syndromes.width ~&#47; field.degree;
+  if (syndromeCount &lt; correctionCapacity * 2) {
+    throw ArgumentError.value(
+      syndromeCount,
+      &#39;syndromes&#39;,
+      &#39;At least twice the correction capacity is required.&#39;,
+    );
+  }
+  final localSyndromes =
+      addInput(&#39;syndromes&#39;, syndromes, width: syndromes.width);
+  GfLogic syndrome(int index) =&gt; GfLogic.of(
+        localSyndromes.slice(
+          (index + 1) * field.degree - 1,
+          index * field.degree,
+        ),
+        field: field,
+      );
+  if (correctionCapacity == 2 &amp;&amp; syndromeCount == 4) {
+    final s1 = syndrome(0);
+    final s2 = syndrome(1);
+    final s3 = syndrome(2);
+    final s4 = syndrome(3);
+    final denominator = s1 * s3 + s2 * s2;
+    final inverse = GfInverse.typed(denominator);
+    final sigmaOne = (s1 * s4 + s2 * s3) * inverse.gfResult;
+    final sigmaTwo = (s2 * s4 + s3 * s3) * inverse.gfResult;
+    final nonzero = denominator.neq(GfLogic.constant(field.zero));
+    final packed = Const(1, width: field.degree * 3) |
+        (sigmaOne.zeroExtend(field.degree * 3) &lt;&lt; field.degree) |
+        (sigmaTwo.zeroExtend(field.degree * 3) &lt;&lt; (2 * field.degree));
+    addOutput(&#39;locator&#39;, width: field.degree * 3) &lt;=
+        mux(nonzero, packed, Const(0, width: field.degree * 3));
+    addOutput(&#39;locatorDegree&#39;, width: 3) &lt;=
+        mux(
+          nonzero,
+          Logic.from(Const(2, width: 3)),
+          Logic.from(Const(0, width: 3)),
+        );
+    addOutput(&#39;valid&#39;) &lt;= nonzero;
+    return;
+  }
+
+  var coefficients = &lt;GfLogic&gt;[
+    GfLogic.constant(field.one),
+    for (var index = 0; index &lt; correctionCapacity; index++)
+      GfLogic.constant(field.zero),
+  ];
+  var previous = List&lt;GfLogic&gt;.from(coefficients);
+  &#47;&#47; The shift counter spans the entire supplied syndrome sequence.
+  final stateWidth = (syndromeCount + 1).bitLength;
+  Logic degree = Const(0, width: stateWidth);
+  Logic shift = Const(1, width: stateWidth);
+  var scale = GfLogic.constant(field.one);
+
+  for (var index = 0; index &lt; syndromeCount; index++) {
+    var discrepancy = syndrome(index);
+    for (var coefficient = 1;
+        coefficient &lt;= correctionCapacity &amp;&amp; coefficient &lt;= index;
+        coefficient++) {
+      final term = coefficients[coefficient] * syndrome(index - coefficient);
+      discrepancy += GfLogic.of(
+        mux(
+          degree.gte(Const(coefficient, width: degree.width)),
+          term,
+          GfLogic.constant(field.zero),
+        ),
+        field: field,
+      );
+    }
+
+    final inverse = GfInverse.typed(scale);
+    final factor = discrepancy * inverse.gfResult;
+    final nonzero = discrepancy.neq(GfLogic.constant(field.zero));
+    final update =
+        nonzero &amp; (degree + degree).lte(Const(index, width: degree.width));
+    final nextCoefficients = &lt;GfLogic&gt;[];
+    for (var coefficient = 0;
+        coefficient &lt;= correctionCapacity;
+        coefficient++) {
+      Logic shifted = GfLogic.constant(field.zero);
+      for (var amount = 1; amount &lt;= syndromeCount + 1; amount++) {
+        final source = coefficient &gt;= amount
+            ? previous[coefficient - amount]
+            : GfLogic.constant(field.zero);
+        shifted = GfLogic.of(
+          mux(
+            shift.eq(Const(amount, width: shift.width)),
+            source,
+            shifted,
+          ),
+          field: field,
+        );
+      }
+      final updated = coefficients[coefficient] +
+          GfLogic.of(
+            factor * GfLogic.of(shifted, field: field),
+            field: field,
+          );
+      nextCoefficients.add(
+        GfLogic.of(
+          mux(nonzero, updated, coefficients[coefficient]),
+          field: field,
+        ),
+      );
+    }
+    final nextDegree = mux(
+      update,
+      Const(index + 1, width: degree.width) - degree,
+      degree,
+    );
+    final nextShift = mux(
+      nonzero,
+      mux(
+        update,
+        Const(1, width: shift.width),
+        shift + Const(1, width: shift.width),
+      ),
+      shift + Const(1, width: shift.width),
+    );
+    final nextPrevious = [
+      for (var coefficient = 0;
+          coefficient &lt;= correctionCapacity;
+          coefficient++)
+        GfLogic.of(
+          mux(update, coefficients[coefficient], previous[coefficient]),
+          field: field,
+        ),
+    ];
+    coefficients = nextCoefficients;
+    previous = nextPrevious;
+    degree = nextDegree;
+    shift = nextShift;
+    scale = GfLogic.of(
+      mux(update, discrepancy, scale),
+      field: field,
+    );
+  }
+
+  Logic packed = Const(0, width: field.degree * (correctionCapacity + 1));
+  for (var coefficient = 0;
+      coefficient &lt;= correctionCapacity;
+      coefficient++) {
+    packed = packed |
+        coefficients[coefficient].zeroExtend(packed.width) &lt;&lt;
+            (coefficient * field.degree);
+  }
+  addOutput(&#39;locator&#39;, width: packed.width) &lt;= packed;
+  addOutput(&#39;locatorDegree&#39;, width: degree.width) &lt;= degree;
+  addOutput(&#39;valid&#39;) &lt;=
+      degree.lte(Const(correctionCapacity, width: degree.width));
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/ReedSolomonBerlekampMassey-class.html">ReedSolomonBerlekampMassey</a></li>
+    <li class="self-crumb">ReedSolomonBerlekampMassey.new constructor</li>
+</ol>
+
+    <h5>ReedSolomonBerlekampMassey class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

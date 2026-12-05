@@ -91,7 +91,7 @@ void drivePayload(Axi5BChannelPacket packet, int beat) {
     b.loop?.put(packet.debug?.loop ?? 0);
     b.resp?.put(packet.response.resp ?? 0);
     b.busy?.put(packet.response.busyLevel ?? 0);
-    b.user?.put(packet.user?.user ?? 0);
+    b.user?.put(packet.user?.userValue ?? BigInt.zero);
   });
 }</code></pre>
 </section>

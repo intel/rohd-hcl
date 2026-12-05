@@ -87,7 +87,7 @@ String? trackerString(TrackerField field) {
     case LtiLrChannelTracker.attrField:
       return attr.toRadixString(16);
     case LtiLrChannelTracker.userField:
-      return user?.user?.toRadixString(16) ?? &#39;&#39;;
+      return user?.userValue?.toRadixString(16) ?? &#39;&#39;;
     case LtiLrChannelTracker.idField:
       return id?.id?.toRadixString(16) ?? &#39;&#39;;
     case LtiLrChannelTracker.nseField:

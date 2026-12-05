@@ -64,7 +64,7 @@
     </section>
     
 <section class="desc markdown">
-  <p>Constructor</p>
+  <p>Creates a data beat with an optional integer strobe mask.</p>
 </section>
 
 
@@ -72,13 +72,20 @@
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">Axi5DataSignalsStruct({
-  required this.data,
-  this.credit,
-  this.last,
-  this.strb,
-  this.poison,
-  this.response,
-});</code></pre>
+  required BigInt data,
+  Axi5CreditSelection? credit,
+  bool? last,
+  int? strb,
+  int? poison,
+  Axi5ResponseSignalsStruct? response,
+}) : this.wide(
+        data: data,
+        credit: credit,
+        last: last,
+        strb: strb == null ? null : BigInt.from(strb),
+        poison: poison,
+        response: response,
+      );</code></pre>
 </section>
 
 

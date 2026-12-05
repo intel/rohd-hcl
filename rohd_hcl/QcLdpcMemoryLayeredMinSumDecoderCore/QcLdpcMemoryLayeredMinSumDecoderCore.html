@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the QcLdpcMemoryLayeredMinSumDecoderCore.new constructor from Class QcLdpcMemoryLayeredMinSumDecoderCore from the rohd_hcl library, for the Dart programming language.">
+  <title>QcLdpcMemoryLayeredMinSumDecoderCore.new constructor - QcLdpcMemoryLayeredMinSumDecoderCore - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/QcLdpcMemoryLayeredMinSumDecoderCore-class.html">QcLdpcMemoryLayeredMinSumDecoderCore<span class="signature">&lt;<wbr><span class="type-parameter">In extends Logic</span>, <span class="type-parameter">Out extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">QcLdpcMemoryLayeredMinSumDecoderCore.new constructor</li>
+  </ol>
+  <div class="self-name">QcLdpcMemoryLayeredMinSumDecoderCore.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;QcLdpcMemoryLayeredMinSumDecoderCore-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">QcLdpcMemoryLayeredMinSumDecoderCore&lt;<wbr><span class="type-parameter">In extends Logic</span>, <span class="type-parameter">Out extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">QcLdpcMemoryLayeredMinSumDecoderCore&lt;<wbr><span class="type-parameter">In extends Logic</span>, <span class="type-parameter">Out extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-code"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/QcLdpcCode-class.html">QcLdpcCode</a></span> <span class="parameter-name">code</span>, </span></li>
+<li><span class="parameter" id="param-schedule"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/QcLdpcLayerSchedule-class.html">QcLdpcLayerSchedule</a></span> <span class="parameter-name">schedule</span>, </span></li>
+<li><span class="parameter" id="param-llrWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">llrWidth</span>, </span></li>
+<li><span class="parameter" id="param-maxIterations"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maxIterations</span>, </span></li>
+<li><span class="parameter" id="param-accept"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">accept</span>, </span></li>
+<li><span class="parameter" id="param-inputFrame"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CodecFrame-class.html">CodecFrame</a><span class="signature">&lt;<wbr><span class="type-parameter">In</span>&gt;</span></span> <span class="parameter-name">inputFrame</span>, </span></li>
+<li><span class="parameter" id="param-resultSchema"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CodecFrame-class.html">CodecFrame</a><span class="signature">&lt;<wbr><span class="type-parameter">Out</span>&gt;</span></span> <span class="parameter-name">resultSchema</span>, </span></li>
+<li><span class="parameter" id="param-consumeResult"><span class="type-annotation"><a href="../../rohd_hcl/StaticOrRuntimeParameter-class.html">StaticOrRuntimeParameter</a>?</span> <span class="parameter-name">consumeResult</span>, </span></li>
+<li><span class="parameter" id="param-normalizationNumerator"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">normalizationNumerator</span> = <span class="default-value">1</span>, </span></li>
+<li><span class="parameter" id="param-normalizationShift"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">normalizationShift</span> = <span class="default-value">0</span>, </span></li>
+<li><span class="parameter" id="param-offset"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">offset</span> = <span class="default-value">0</span>, </span></li>
+<li><span class="parameter" id="param-stateFunctor"><span class="type-annotation"><a href="../../rohd_hcl/QcLdpcDecoderStateFunctor-class.html">QcLdpcDecoderStateFunctor</a></span> <span class="parameter-name">stateFunctor</span> = <span class="default-value">registerQcLdpcDecoderStateFunctor</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;qc_ldpc_memory_layered_min_sum_decoder&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a memory-backed partially parallel layered decoder.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">QcLdpcMemoryLayeredMinSumDecoderCore({
+  required Logic clk,
+  required Logic reset,
+  required this.code,
+  required this.schedule,
+  required this.llrWidth,
+  required this.maxIterations,
+  required super.accept,
+  required super.inputFrame,
+  required super.resultSchema,
+  super.consumeResult,
+  this.normalizationNumerator = 1,
+  this.normalizationShift = 0,
+  this.offset = 0,
+  this.stateFunctor = registerQcLdpcDecoderStateFunctor,
+  super.name = &#39;qc_ldpc_memory_layered_min_sum_decoder&#39;,
+}) : super(
+        definitionName: schemaQualifiedDefinitionName(
+          &#39;QcLdpcMemoryLayeredMinSumDecoderCore_&#39;
+          &#39;N${code.length}_K${code.messageBits}_Z${code.liftingSize}_&#39;
+          &#39;P${schedule.parallelism}_Q${llrWidth}_I${maxIterations}_&#39;
+          &#39;A${normalizationNumerator}S${normalizationShift}_O${offset}_&#39;
+          &#39;M${stateFunctor.identity}_${code.configurationSignature}_&#39;,
+          [inputFrame, resultSchema],
+        ),
+      ) {
+  if (!identical(schedule.code, code)) {
+    throw ArgumentError(
+      &#39;The QC schedule must have been constructed from this code object.&#39;,
+    );
+  }
+  if (code.checkDegrees.any((degree) =&gt; degree &lt; 2)) {
+    throw ArgumentError(&#39;Every scheduled parity check must have degree 2+.&#39;);
+  }
+  validateLdpcMinSumConfiguration(
+    llrWidth: llrWidth,
+    maxIterations: maxIterations,
+    normalizationNumerator: normalizationNumerator,
+    normalizationShift: normalizationShift,
+    offset: offset,
+  );
+  validateLdpcDecoderPayloads(inputFrame.data, result.data,
+      code: code, llrWidth: llrWidth);
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  const idleState = 0;
+  const initializeState = 1;
+  const issueReadState = 2;
+  const awaitReadState = 3;
+  const stateWidth = 2;
+  final stepWidth = max(1, schedule.stepCount.log2Ceil);
+  final iterationWidth = max(1, (maxIterations + 1).log2Ceil);
+  final initializationCycles = max(code.length, code.edgeCount);
+  final initializationWidth = max(1, initializationCycles.log2Ceil);
+  final variableWidth = max(1, code.length.log2Ceil);
+  final edgeWidth = max(1, code.edgeCount.log2Ceil);
+  final maximumDegree = code.checkDegrees.reduce(max);
+  final slotCount = schedule.parallelism * maximumDegree;
+  final packedStateWidth = slotCount * llrWidth;
+
+  addOutput(&#39;decodedCodeword&#39;, width: code.length);
+  addOutput(&#39;syndrome&#39;, width: code.parityBits);
+  addOutput(&#39;busy&#39;);
+  addOutput(&#39;scheduleStep&#39;, width: stepWidth);
+  addOutput(&#39;currentIteration&#39;, width: iterationWidth);
+  addOutput(&#39;stateWriteConflict&#39;);
+  status = addTypedOutput(
+    &#39;status&#39;,
+    CodecDecodeStatus(iterationWidth: iterationWidth).clone,
+  );
+
+  final state = Logic(name: &#39;${name}_state&#39;, width: stateWidth);
+  final outputValid = Logic(name: &#39;${name}_output_valid&#39;);
+  final step = Logic(name: &#39;${name}_step&#39;, width: stepWidth);
+  final iteration = Logic(name: &#39;${name}_iteration&#39;, width: iterationWidth);
+  final initializationIndex = Logic(
+    name: &#39;${name}_initialization_index&#39;,
+    width: initializationWidth,
+  );
+  final retainedLlrs =
+      cloneTypedPayload(inputFrame.data, name: &#39;${name}_retained_llrs&#39;);
+  final hardCodeword =
+      Logic(name: &#39;${name}_hard_codeword&#39;, width: code.length);
+  final inputHadError = Logic(name: &#39;${name}_input_had_error&#39;);
+  final outputMessage =
+      Logic(name: &#39;${name}_output_message&#39;, width: code.messageBits);
+  final outputCodeword =
+      Logic(name: &#39;${name}_output_codeword&#39;, width: code.length);
+  final outputSyndrome =
+      Logic(name: &#39;${name}_output_syndrome&#39;, width: code.parityBits);
+  final outputStart = Logic(name: &#39;${name}_output_start&#39;);
+  final outputLast = Logic(name: &#39;${name}_output_last&#39;);
+  final outputErrorDetected = Logic(name: &#39;${name}_output_error_detected&#39;);
+  final outputCorrected = Logic(name: &#39;${name}_output_corrected&#39;);
+  final outputUncorrectable = Logic(name: &#39;${name}_output_uncorrectable&#39;);
+  final outputIterations =
+      Logic(name: &#39;${name}_output_iterations&#39;, width: iterationWidth);
+
+  final packedInput = inputFrame.data.packed;
+  final packedRetained = retainedLlrs.packed;
+  final inputLlrs = [
+    for (var variable = 0; variable &lt; code.length; variable++)
+      packedInput.getRange(variable * llrWidth, (variable + 1) * llrWidth),
+  ];
+  final retainedLlrValues = [
+    for (var variable = 0; variable &lt; code.length; variable++)
+      packedRetained.getRange(variable * llrWidth, (variable + 1) * llrWidth),
+  ];
+  final inputHardCodeword = _packHardDecisions(inputLlrs);
+  final inputSyndrome = BinaryLinearTransform(
+    inputHardCodeword,
+    matrix: code.parityCheckMatrix,
+    name: &#39;${name}_input_syndrome&#39;,
+  ).result;
+  final inputClean = ~inputSyndrome.or();
+
+  final readEnable = state.eq(issueReadState);
+  final updateEnable = Logic(name: &#39;${name}_update_enable&#39;);
+  final initializeEnable = state.eq(initializeState);
+  final beliefInitializeEnable =
+      initializeEnable &amp; initializationIndex.lt(code.length);
+  final messageInitializeEnable =
+      initializeEnable &amp; initializationIndex.lt(code.edgeCount);
+  final beliefInitializeVariable =
+      initializationIndex.getRange(0, variableWidth);
+  final messageInitializeEdge = initializationIndex.getRange(0, edgeWidth);
+  final beliefInitializeData =
+      retainedLlrValues.selectIndex(beliefInitializeVariable);
+  final beliefUpdateInput =
+      Logic(name: &#39;${name}_belief_update&#39;, width: packedStateWidth);
+  final messageUpdateInput =
+      Logic(name: &#39;${name}_message_update&#39;, width: packedStateWidth);
+  final stateStorage = stateFunctor(
+    clk: localClk,
+    reset: localReset,
+    schedule: schedule,
+    llrWidth: llrWidth,
+    readEnable: readEnable,
+    readStep: step,
+    updateEnable: updateEnable,
+    updateStep: step,
+    updateBeliefs: beliefUpdateInput,
+    updateMessages: messageUpdateInput,
+    beliefInitializeEnable: beliefInitializeEnable,
+    beliefInitializeVariable: beliefInitializeVariable,
+    beliefInitializeData: beliefInitializeData,
+    messageInitializeEnable: messageInitializeEnable,
+    messageInitializeEdge: messageInitializeEdge,
+    messageInitializeData: Const(0, width: llrWidth),
+    name: &#39;${name}_state_storage&#39;,
+  );
+  updateEnable &lt;= state.eq(awaitReadState) &amp; stateStorage.readValid;
+
+  final updatedMessages = &lt;Logic&gt;[];
+  final updatedBeliefs = &lt;Logic&gt;[];
+  for (var lane = 0; lane &lt; schedule.parallelism; lane++) {
+    final laneStart = lane * maximumDegree;
+    final activeMask = stateStorage.readActiveMask.slice(
+      laneStart + maximumDegree - 1,
+      laneStart,
+    );
+    final extrinsic = [
+      for (var slot = 0; slot &lt; maximumDegree; slot++)
+        saturatingLdpcSignedDifference(
+          stateStorage.readBeliefs[laneStart + slot],
+          stateStorage.readMessages[laneStart + slot],
+          width: llrWidth,
+          name: &#39;${name}_lane_${lane}_slot_${slot}_extrinsic&#39;,
+        ),
+    ];
+    final node = LdpcMinSumCheckNode(
+      extrinsic,
+      activeMask: activeMask,
+      normalizationNumerator: normalizationNumerator,
+      normalizationShift: normalizationShift,
+      offset: offset,
+      name: &#39;${name}_lane_${lane}_check&#39;,
+    );
+    for (var slot = 0; slot &lt; maximumDegree; slot++) {
+      updatedMessages.add(node.messages[slot]);
+      updatedBeliefs.add(
+        saturatingLdpcSignedSum(
+          [extrinsic[slot], node.messages[slot]],
+          width: llrWidth,
+          name: &#39;${name}_lane_${lane}_slot_${slot}_belief&#39;,
+        ),
+      );
+    }
+  }
+  final packedUpdatedBeliefs = updatedBeliefs.rconcat();
+  final packedUpdatedMessages = updatedMessages.rconcat();
+  beliefUpdateInput &lt;= packedUpdatedBeliefs;
+  messageUpdateInput &lt;= packedUpdatedMessages;
+
+  final nextHardBits = &lt;Logic&gt;[];
+  for (var variable = 0; variable &lt; code.length; variable++) {
+    var bit = hardCodeword[variable];
+    for (var slot = 0; slot &lt; slotCount; slot++) {
+      final matches = stateStorage.readActiveMask[slot] &amp;
+          stateStorage.readVariables[slot].eq(variable);
+      bit = mux(matches, updatedBeliefs[slot][-1], bit);
+    }
+    nextHardBits.add(bit);
+  }
+  final nextHardCodeword = nextHardBits.rconcat();
+  final nextSyndrome = BinaryLinearTransform(
+    nextHardCodeword,
+    matrix: code.parityCheckMatrix,
+    name: &#39;${name}_next_syndrome&#39;,
+  ).result;
+  final inputMessage = _extractMessage(inputHardCodeword, code);
+  final nextMessage = _extractMessage(nextHardCodeword, code);
+  final inputAccepted = accepted;
+  final outputAccepted = outputValid &amp; resultReady;
+  final lastStep = step.eq(schedule.stepCount - 1);
+  final nextIteration = iteration + Const(1, width: iterationWidth);
+  final finalIteration = nextIteration.eq(maxIterations);
+  final nextConverged = ~nextSyndrome.or();
+  final initializationLast = initializationIndex.eq(initializationCycles - 1);
+
+  canAccept &lt;= state.eq(idleState) &amp; (~outputValid | resultReady);
+  resultValid &lt;= outputValid;
+  connectPackedPayload(result.data, outputMessage);
+  result.start &lt;= outputStart;
+  result.last &lt;= outputLast;
+  decodedCodeword &lt;= outputCodeword;
+  syndrome &lt;= outputSyndrome;
+  busy &lt;= state.neq(idleState);
+  scheduleStep &lt;= step;
+  currentIteration &lt;= iteration;
+  stateWriteConflict &lt;= stateStorage.writeConflict;
+  status.errorDetected &lt;= outputErrorDetected;
+  status.corrected &lt;= outputCorrected;
+  status.uncorrectable &lt;= outputUncorrectable;
+  status.frameDone &lt;= outputValid &amp; outputLast;
+  status.iterationCount &lt;= outputIterations;
+
+  Sequential(localClk, reset: localReset, resetValues: {
+    state: idleState,
+    outputValid: 0,
+    step: 0,
+    iteration: 0,
+    initializationIndex: 0,
+    retainedLlrs: 0,
+    hardCodeword: 0,
+    inputHadError: 0,
+    outputMessage: 0,
+    outputCodeword: 0,
+    outputSyndrome: 0,
+    outputStart: 0,
+    outputLast: 0,
+    outputErrorDetected: 0,
+    outputCorrected: 0,
+    outputUncorrectable: 0,
+    outputIterations: 0,
+  }, [
+    If(outputAccepted, then: [outputValid &lt; 0]),
+    If(inputAccepted, then: [
+      retainedLlrs &lt; inputFrame.data,
+      hardCodeword &lt; inputHardCodeword,
+      inputHadError &lt; ~inputClean,
+      outputStart &lt; inputFrame.start,
+      outputLast &lt; inputFrame.last,
+      If(inputClean, then: [
+        state &lt; idleState,
+        outputValid &lt; 1,
+        outputMessage &lt; inputMessage,
+        outputCodeword &lt; inputHardCodeword,
+        outputSyndrome &lt; inputSyndrome,
+        outputErrorDetected &lt; 0,
+        outputCorrected &lt; 0,
+        outputUncorrectable &lt; 0,
+        outputIterations &lt; 0,
+      ], orElse: [
+        state &lt; initializeState,
+        initializationIndex &lt; 0,
+        step &lt; 0,
+        iteration &lt; 0,
+      ]),
+    ]),
+    If(state.eq(initializeState), then: [
+      If(initializationLast, then: [
+        state &lt; issueReadState,
+        initializationIndex &lt; 0,
+      ], orElse: [
+        initializationIndex &lt; initializationIndex + 1,
+      ]),
+    ]),
+    If(state.eq(issueReadState), then: [
+      state &lt; awaitReadState,
+    ]),
+    If(state.eq(awaitReadState) &amp; stateStorage.readValid, then: [
+      hardCodeword &lt; nextHardCodeword,
+      If(lastStep, then: [
+        iteration &lt; nextIteration,
+        If(nextConverged | finalIteration, then: [
+          state &lt; idleState,
+          outputValid &lt; 1,
+          outputMessage &lt; nextMessage,
+          outputCodeword &lt; nextHardCodeword,
+          outputSyndrome &lt; nextSyndrome,
+          outputErrorDetected &lt; inputHadError,
+          outputCorrected &lt; inputHadError &amp; nextConverged,
+          outputUncorrectable &lt; ~nextConverged,
+          outputIterations &lt; nextIteration,
+        ], orElse: [
+          step &lt; 0,
+          state &lt; issueReadState,
+        ]),
+      ], orElse: [
+        step &lt; step + 1,
+        state &lt; issueReadState,
+      ]),
+    ]),
+  ]);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/QcLdpcMemoryLayeredMinSumDecoderCore-class.html">QcLdpcMemoryLayeredMinSumDecoderCore<span class="signature">&lt;<wbr><span class="type-parameter">In extends Logic</span>, <span class="type-parameter">Out extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">QcLdpcMemoryLayeredMinSumDecoderCore.new constructor</li>
+</ol>
+
+    <h5>QcLdpcMemoryLayeredMinSumDecoderCore class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

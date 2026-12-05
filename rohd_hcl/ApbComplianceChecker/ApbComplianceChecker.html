@@ -56,6 +56,7 @@
       
       <span class="name ">ApbComplianceChecker</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="param-intf"><span class="type-annotation"><a href="../../rohd_hcl/ApbInterface-class.html">ApbInterface</a></span> <span class="parameter-name">intf</span>, {</span></li>
 <li><span class="parameter" id="param-parent"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd_vf/0.7.0/rohd_vf/Component-class.html">Component</a></span> <span class="parameter-name">parent</span>, </span></li>
+<li><span class="parameter" id="param-reportViolations"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">reportViolations</span> = <span class="default-value">true</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;apbComplianceChecker&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -71,8 +72,10 @@
   <pre class="language-dart"><code class="language-dart">ApbComplianceChecker(
   this.intf, {
   required Component parent,
+  this.reportViolations = true,
   String name = &#39;apbComplianceChecker&#39;,
-}) : super(name, parent);</code></pre>
+})  : _parityChecker = intf.includeParity ? ApbParityChecker(intf) : null,
+      super(name, parent);</code></pre>
 </section>
 
 
