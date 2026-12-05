@@ -70,6 +70,122 @@ void main() {
     await Simulator.endSimulation();
   });
 
+  for (final kind in ['single', 'two', 'general']) {
+    for (final retained in [false, true]) {
+      test('$kind core ${retained ? "retains" : "schedules"} typed results',
+          () async {
+        final code = BchCode(
+          field: BinaryExtensionField(
+            modulus: BinaryPolynomial.fromBinary('10011'),
+          ),
+          designedDistance: 5,
+          shortening: 3,
+        );
+        final clk = SimpleClockGenerator(10).clk;
+        final reset = Logic()..put(1);
+        final accept = Logic()..put(0);
+        final consume = Logic()..put(0);
+        final frame = CodecFrame(Logic(width: code.length));
+        final schema = CodecFrame(_Message());
+        final consumeResult = retained
+            ? StaticOrRuntimeParameter.runtime(consume, name: 'consumeResult')
+            : null;
+        final CodecEngine<Logic, _Message> decoder;
+        final CodecDecodeStatus status;
+        switch (kind) {
+          case 'single':
+            final core = BchPipelinedDecoderCore(
+              clk: clk,
+              reset: reset,
+              code: code,
+              accept: accept,
+              inputFrame: frame,
+              resultSchema: schema,
+              consumeResult: consumeResult,
+              pipelineDepth: 3,
+            );
+            decoder = core;
+            status = core.status;
+          case 'two':
+            final core = BchTwoErrorPipelinedDecoderCore(
+              clk: clk,
+              reset: reset,
+              code: code,
+              accept: accept,
+              inputFrame: frame,
+              resultSchema: schema,
+              consumeResult: consumeResult,
+            );
+            decoder = core;
+            status = core.status;
+          case 'general':
+            final core = BchGeneralPipelinedDecoderCore(
+              clk: clk,
+              reset: reset,
+              code: code,
+              accept: accept,
+              inputFrame: frame,
+              resultSchema: schema,
+              consumeResult: consumeResult,
+              correctionCapacity: 2,
+            );
+            decoder = core;
+            status = core.status;
+          default:
+            fail('Unknown decoder kind: $kind');
+        }
+        await decoder.build();
+        expect(decoder.inputs.containsKey('consumeResult'), retained);
+        unawaited(Simulator.run());
+        await clk.nextPosedge;
+        reset.inject(0);
+        final message = BigInt.from(0xb);
+        final errors = kind == 'single'
+            ? BigInt.one << 3
+            : (BigInt.one << 3) | (BigInt.one << 5);
+        frame.data.inject(code.encode(message) ^ errors);
+        frame.start.inject(1);
+        frame.last.inject(1);
+        accept.inject(1);
+        await clk.nextPosedge;
+        accept.inject(0);
+        await clk.nextPosedge;
+        await clk.nextPosedge;
+        expect(decoder.resultValid.value, LogicValue.one);
+        expect(decoder.result.data.low.value.toInt(), 3);
+        expect(decoder.result.data.high.value.toInt(), 2);
+        expect(status.corrected.value, LogicValue.one);
+        expect(status.frameDone.value, LogicValue.one);
+        expect(status.iterationCount.value.toInt(), 3);
+        expect(decoder.result.start.value, LogicValue.one);
+        expect(decoder.result.last.value, LogicValue.one);
+        final keptStatus = status.value;
+        await clk.nextPosedge;
+        expect(decoder.resultValid.value,
+            retained ? LogicValue.one : LogicValue.zero);
+        if (retained) {
+          expect(status.value, keptStatus);
+          expect(decoder.result.data.value.toBigInt(), message);
+          consume.inject(1);
+          await clk.nextPosedge;
+          expect(decoder.resultValid.value, LogicValue.zero);
+        }
+        accept.inject(1);
+        await clk.nextPosedge;
+        accept.inject(0);
+        reset.inject(1);
+        await clk.nextPosedge;
+        reset.inject(0);
+        for (var cycle = 0; cycle < 3; cycle++) {
+          await clk.nextPosedge;
+          expect(decoder.resultValid.value, LogicValue.zero);
+        }
+        expect(decoder.canAccept.value, LogicValue.one);
+        await Simulator.endSimulation();
+      });
+    }
+  }
+
   test('corrects a shortened codeword into a typed held response', () async {
     final code = BchCode(
       field: BinaryExtensionField(

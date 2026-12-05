@@ -29,8 +29,8 @@ import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 /// registers while exposing the same conflict-free schedule intended for a
 /// later synchronous-memory-backed implementation.
 /// {@category Error Control}
-class QcLdpcLayeredMinSumDecoder<Input extends Logic, Output extends Logic>
-    extends Module implements LdpcDecoder<Input, Output> {
+class QcLdpcLayeredMinSumDecoderCore<Input extends Logic, Output extends Logic>
+    extends LdpcDecoderCore<Input, Output> {
   /// Quasi-cyclic code descriptor.
   @override
   final QcLdpcCode code;
@@ -55,25 +55,12 @@ class QcLdpcLayeredMinSumDecoder<Input extends Logic, Output extends Logic>
   final int offset;
 
   @override
-  late final LdpcDecoderContract decoderContract = LdpcDecoderContract(
-    inputKind: LdpcDecoderInputKind.softDecision,
+  late final LdpcDecoderContract decoderContract = LdpcDecoderContract.minSum(
     schedule: LdpcDecoderScheduleKind.layered,
     stateStorage: LdpcDecoderStateStorageKind.registers,
     maximumIterations: maxIterations,
     checkParallelism: schedule.parallelism,
-    supportsEarlyTermination: true,
-    supportsNormalization: true,
-    supportsOffset: true,
-    supportsInPlaceRefinement: false,
   );
-
-  /// Framed soft-input codeword channel.
-  @override
-  late final ReadyValidCodecInterface<Input> upstream;
-
-  /// Decoded systematic-message channel.
-  @override
-  late final ReadyValidCodecInterface<Output> downstream;
 
   /// Decode status associated with the retained output.
   @override
@@ -98,27 +85,29 @@ class QcLdpcLayeredMinSumDecoder<Input extends Logic, Output extends Logic>
   Logic get currentIteration => output('currentIteration');
 
   /// Creates a partially parallel layered decoder.
-  QcLdpcLayeredMinSumDecoder({
+  QcLdpcLayeredMinSumDecoderCore({
     required Logic clk,
     required Logic reset,
     required this.code,
     required this.schedule,
     required this.llrWidth,
     required this.maxIterations,
-    required ReadyValidCodecInterface<Input> upstream,
-    required ReadyValidCodecInterface<Output> downstream,
+    required super.accept,
+    required super.inputFrame,
+    required super.resultSchema,
+    super.consumeResult,
     this.normalizationNumerator = 1,
     this.normalizationShift = 0,
     this.offset = 0,
     super.name = 'qc_ldpc_layered_min_sum_decoder',
   }) : super(
           definitionName: schemaQualifiedDefinitionName(
-            'QcLdpcLayeredMinSumDecoder_'
+            'QcLdpcLayeredMinSumDecoderCore_'
             'N${code.length}_K${code.messageBits}_Z${code.liftingSize}_'
             'P${schedule.parallelism}_Q${llrWidth}_I${maxIterations}_'
             'A${normalizationNumerator}S${normalizationShift}_O${offset}_'
             '${code.configurationSignature}_',
-            [upstream.data, downstream.data],
+            [inputFrame, resultSchema],
           ),
         ) {
     if (!identical(schedule.code, code)) {
@@ -133,21 +122,11 @@ class QcLdpcLayeredMinSumDecoder<Input extends Logic, Output extends Logic>
       normalizationShift: normalizationShift,
       offset: offset,
     );
-    validateLdpcDecoderPayloads(upstream.data.data, downstream.data.data,
+    validateLdpcDecoderPayloads(inputFrame.data, result.data,
         code: code, llrWidth: llrWidth);
 
     final localClk = addInput('clk', clk);
     final localReset = addInput('reset', reset);
-    this.upstream = addPairInterfacePorts(
-      upstream,
-      PairRole.consumer,
-      uniquify: (original) => 'upstream_$original',
-    );
-    this.downstream = addPairInterfacePorts(
-      downstream,
-      PairRole.provider,
-      uniquify: (original) => 'downstream_$original',
-    );
     final stepWidth = max(1, schedule.stepCount.log2Ceil);
     final iterationWidth = max(1, (maxIterations + 1).log2Ceil);
     addOutput('decodedCodeword', width: code.length);
@@ -187,7 +166,7 @@ class QcLdpcLayeredMinSumDecoder<Input extends Logic, Output extends Logic>
     final outputIterations =
         Logic(name: '${name}_output_iterations', width: iterationWidth);
 
-    final packedInput = this.upstream.data.data.packed;
+    final packedInput = inputFrame.data.packed;
     final inputLlrs = [
       for (var variable = 0; variable < code.length; variable++)
         packedInput.getRange(variable * llrWidth, (variable + 1) * llrWidth),
@@ -311,19 +290,19 @@ class QcLdpcLayeredMinSumDecoder<Input extends Logic, Output extends Logic>
     ).result;
     final inputMessage = _extractMessage(inputHardCodeword, code);
     final nextMessage = _extractMessage(nextHardCodeword, code);
-    final inputAccepted = this.upstream.accepted;
-    final outputAccepted = outputValid & this.downstream.ready;
+    final inputAccepted = accepted;
+    final outputAccepted = outputValid & resultReady;
     final inputClean = ~inputSyndrome.or();
     final nextConverged = ~nextSyndrome.or();
     final lastStep = step.eq(schedule.stepCount - 1);
     final nextIteration = iteration + Const(1, width: iterationWidth);
     final finalIteration = nextIteration.eq(maxIterations);
 
-    this.upstream.ready <= ~processing & (~outputValid | this.downstream.ready);
-    this.downstream.valid <= outputValid;
-    connectPackedPayload(this.downstream.data.data, outputMessage);
-    this.downstream.data.start <= outputStart;
-    this.downstream.data.last <= outputLast;
+    canAccept <= ~processing & (~outputValid | resultReady);
+    resultValid <= outputValid;
+    connectPackedPayload(result.data, outputMessage);
+    result.start <= outputStart;
+    result.last <= outputLast;
     decodedCodeword <= outputCodeword;
     syndrome <= outputSyndrome;
     busy <= processing;
@@ -355,8 +334,8 @@ class QcLdpcLayeredMinSumDecoder<Input extends Logic, Output extends Logic>
     }, [
       If(outputAccepted, then: [outputValid < 0]),
       If(inputAccepted, then: [
-        outputStart < this.upstream.data.start,
-        outputLast < this.upstream.data.last,
+        outputStart < inputFrame.start,
+        outputLast < inputFrame.last,
         inputHadError < ~inputClean,
         If(inputClean, then: [
           processing < 0,
@@ -428,7 +407,162 @@ class QcLdpcLayeredMinSumDecoder<Input extends Logic, Output extends Logic>
       [for (final column in code.messageColumns) codeword[column]].rconcat();
 }
 
+/// Compatible ready/valid shell over [QcLdpcLayeredMinSumDecoderCore].
+class QcLdpcLayeredMinSumDecoder<Input extends Logic, Output extends Logic>
+    extends ReadyValidCodecEngineShell<Input, Output,
+        QcLdpcLayeredMinSumDecoderCore<Input, Output>>
+    implements LdpcDecoder<Input, Output> {
+  @override
+  final QcLdpcCode code;
+  @override
+  final int llrWidth;
+
+  /// Conflict-free layer schedule.
+  final QcLdpcLayerSchedule schedule;
+
+  /// Maximum complete layer sweeps.
+  final int maxIterations;
+
+  /// Numerator of the normalization factor.
+  final int normalizationNumerator;
+
+  /// Power-of-two normalization denominator shift.
+  final int normalizationShift;
+
+  /// Offset subtracted from normalized check magnitudes.
+  final int offset;
+  @override
+  LdpcDecoderContract get decoderContract => engine.decoderContract;
+  @override
+  late final CodecDecodeStatus status;
+  @override
+  Logic get decodedCodeword => output('decodedCodeword');
+  @override
+  Logic get syndrome => output('syndrome');
+  @override
+  Logic get busy => output('busy');
+
+  /// Current schedule-step index.
+  Logic get scheduleStep => output('scheduleStep');
+
+  /// Number of complete iterations preceding the current step.
+  Logic get currentIteration => output('currentIteration');
+
+  /// Attaches ready/valid transport without changing the established API.
+  QcLdpcLayeredMinSumDecoder({
+    required super.clk,
+    required super.reset,
+    required this.code,
+    required this.schedule,
+    required this.llrWidth,
+    required this.maxIterations,
+    required super.upstream,
+    required super.downstream,
+    this.normalizationNumerator = 1,
+    this.normalizationShift = 0,
+    this.offset = 0,
+    super.name = 'qc_ldpc_layered_min_sum_decoder',
+  }) : super(
+          definitionName: schemaQualifiedDefinitionName(
+            'QcLdpcLayeredMinSumDecoder_'
+            'N${code.length}_K${code.messageBits}_Z${code.liftingSize}_'
+            'P${schedule.parallelism}_Q${llrWidth}_I${maxIterations}_'
+            'A${normalizationNumerator}S${normalizationShift}_O${offset}_'
+            '${code.configurationSignature}_',
+            [upstream.data, downstream.data],
+          ),
+          buildEngine: ({
+            required clk,
+            required reset,
+            required accept,
+            required inputFrame,
+            required resultSchema,
+            required consumeResult,
+            required name,
+          }) =>
+              QcLdpcLayeredMinSumDecoderCore<Input, Output>(
+            clk: clk,
+            reset: reset,
+            code: code,
+            schedule: schedule,
+            llrWidth: llrWidth,
+            maxIterations: maxIterations,
+            accept: accept,
+            inputFrame: inputFrame,
+            resultSchema: resultSchema,
+            consumeResult: consumeResult,
+            normalizationNumerator: normalizationNumerator,
+            normalizationShift: normalizationShift,
+            offset: offset,
+            name: name,
+          ),
+        ) {
+    status = addTypedOutput('status', engine.status.clone)..gets(engine.status);
+    addOutput('decodedCodeword', width: code.length) <= engine.decodedCodeword;
+    addOutput('syndrome', width: code.parityBits) <= engine.syndrome;
+    addOutput('busy') <= engine.busy;
+    addOutput('scheduleStep', width: engine.scheduleStep.width) <=
+        engine.scheduleStep;
+    addOutput('currentIteration', width: engine.currentIteration.width) <=
+        engine.currentIteration;
+  }
+}
+
 /// Creates a replaceable register-backed layered QC-LDPC decoder.
+LdpcDecoderCoreFunctor layeredMinSumLdpcDecoderCoreFunctor({
+  required int parallelism,
+  required int maxIterations,
+  int normalizationNumerator = 1,
+  int normalizationShift = 0,
+  int offset = 0,
+}) =>
+    LdpcDecoderCoreFunctor(
+      identity: 'layeredMinSum_P${parallelism}_I${maxIterations}_'
+          'A${normalizationNumerator}S${normalizationShift}_O$offset',
+      contract: LdpcDecoderContract.minSum(
+        schedule: LdpcDecoderScheduleKind.layered,
+        stateStorage: LdpcDecoderStateStorageKind.registers,
+        maximumIterations: maxIterations,
+        checkParallelism: parallelism,
+      ),
+      build: <Input extends Logic, Output extends Logic>({
+        required clk,
+        required reset,
+        required code,
+        required llrWidth,
+        required accept,
+        required inputFrame,
+        required resultSchema,
+        required consumeResult,
+        required name,
+      }) {
+        if (code is! QcLdpcCode) {
+          throw ArgumentError.value(
+            code,
+            'code',
+            'The layered decoder requires QcLdpcCode.',
+          );
+        }
+        return QcLdpcLayeredMinSumDecoderCore<Input, Output>(
+          clk: clk,
+          reset: reset,
+          code: code,
+          schedule: QcLdpcLayerSchedule(code: code, parallelism: parallelism),
+          llrWidth: llrWidth,
+          maxIterations: maxIterations,
+          accept: accept,
+          inputFrame: inputFrame,
+          resultSchema: resultSchema,
+          consumeResult: consumeResult,
+          normalizationNumerator: normalizationNumerator,
+          normalizationShift: normalizationShift,
+          offset: offset,
+          name: name,
+        );
+      },
+    );
+
+/// Creates the ready/valid shell recipe for the layered min-sum engine.
 LdpcDecoderFunctor layeredMinSumLdpcDecoderFunctor({
   required int parallelism,
   required int maxIterations,
@@ -439,16 +573,11 @@ LdpcDecoderFunctor layeredMinSumLdpcDecoderFunctor({
     LdpcDecoderFunctor.typed(
       identity: 'layeredMinSum_P${parallelism}_I${maxIterations}_'
           'A${normalizationNumerator}S${normalizationShift}_O$offset',
-      contract: LdpcDecoderContract(
-        inputKind: LdpcDecoderInputKind.softDecision,
+      contract: LdpcDecoderContract.minSum(
         schedule: LdpcDecoderScheduleKind.layered,
         stateStorage: LdpcDecoderStateStorageKind.registers,
         maximumIterations: maxIterations,
         checkParallelism: parallelism,
-        supportsEarlyTermination: true,
-        supportsNormalization: true,
-        supportsOffset: true,
-        supportsInPlaceRefinement: false,
       ),
       build: <Input extends Logic, Output extends Logic>({
         required clk,

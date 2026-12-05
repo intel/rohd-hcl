@@ -9,51 +9,42 @@
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/error_control/bch/bch_code.dart';
+import 'package:rohd_hcl/src/error_control/protection/codec_engine.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/adapters/ready_valid_codec.dart';
-import 'package:rohd_hcl/src/flow_control/ready_valid/transport/ready_valid_interface.dart';
-import 'package:rohd_hcl/src/interfaces/interface_port_helpers.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// A registered, one-entry iterative BCH encoder.
 ///
-/// One accepted message beat is divided by the generator polynomial over
-/// [BchCode.parityBits] clock cycles. The completed codeword remains valid and
-/// stable until the downstream interface accepts it.
-class BchIterativeEncoder<Input extends Logic, Output extends Logic>
-    extends Module {
-  /// Input message channel.
-  late final ReadyValidInterface<CodecFrame<Input>> upstream;
-
-  /// Output codeword channel.
-  late final ReadyValidInterface<CodecFrame<Output>> downstream;
-
+/// One accepted message is divided by the generator polynomial over
+/// `code.fullLength - code.parityBits` clock cycles. A runtime consumption
+/// control holds the completed codeword; omission schedules consumption.
+class BchIterativeEncoderCore<Input extends Logic, Output extends Logic>
+    extends CodecEngine<Input, Output> {
   /// Creates a registered BCH encoder.
-  BchIterativeEncoder({
+  BchIterativeEncoderCore({
     required Logic clk,
     required Logic reset,
     required BchCode code,
-    required ReadyValidCodecInterface<Input> upstream,
-    required ReadyValidCodecInterface<Output> downstream,
+    required super.accept,
+    required super.inputFrame,
+    required super.resultSchema,
+    super.consumeResult,
     super.name = 'bch_iterative_encoder',
   }) : super(
           definitionName: schemaQualifiedDefinitionName(
-            'BchIterativeEncoder_${code.configurationSignature}_',
-            [upstream.data, downstream.data],
+            'BchIterativeEncoderCore_${code.configurationSignature}_',
+            [inputFrame, resultSchema],
           ),
         ) {
-    if (upstream.data.data.width != code.messageBits) {
-      throw PortWidthMismatchException(upstream.data.data, code.messageBits);
+    if (inputFrame.data.width != code.messageBits) {
+      throw PortWidthMismatchException(inputFrame.data, code.messageBits);
     }
-    if (downstream.data.data.width != code.length) {
-      throw PortWidthMismatchException(downstream.data.data, code.length);
+    if (result.data.width != code.length) {
+      throw PortWidthMismatchException(result.data, code.length);
     }
 
     final localClk = addInput('clk', clk);
     final localReset = addInput('reset', reset);
-    this.upstream = addPairInterface(upstream, PairRole.consumer,
-        uniquify: (original) => 'upstream_$original');
-    this.downstream = addPairInterface(downstream, PairRole.provider,
-        uniquify: (original) => 'downstream_$original');
 
     final processing = Logic(name: 'processing');
     final outputValid = Logic(name: 'outputValid');
@@ -66,24 +57,22 @@ class BchIterativeEncoder<Input extends Logic, Output extends Logic>
     final outputStart = Logic(name: 'outputStart');
     final outputLast = Logic(name: 'outputLast');
     final shiftedInput =
-        this.upstream.data.data.packed.zeroExtend(code.fullLength) <<
-            code.parityBits;
+        inputFrame.data.packed.zeroExtend(code.fullLength) << code.parityBits;
     final generator = Const(
       code.generatorPolynomial.coefficients,
       width: code.fullLength,
     );
     final divisionRemainder = mux(remainder[exponent],
         remainder ^ (generator << (exponent - code.parityBits)), remainder);
-    final accepted = this.upstream.valid & this.upstream.ready;
     final completed =
         processing & exponent.eq(Const(code.parityBits, width: exponentWidth));
-    final outputAccepted = outputValid & this.downstream.ready;
+    final outputAccepted = outputValid & resultReady;
 
-    this.upstream.ready <= ~processing & ~outputValid;
-    this.downstream.valid <= outputValid;
-    connectPackedPayload(this.downstream.data.data, outputData);
-    this.downstream.data.start <= outputStart;
-    this.downstream.data.last <= outputLast;
+    canAccept <= ~processing & ~outputValid;
+    resultValid <= outputValid;
+    connectPackedPayload(result.data, outputData);
+    result.start <= outputStart;
+    result.last <= outputLast;
 
     Sequential(localClk, reset: localReset, resetValues: {
       processing: 0,
@@ -97,8 +86,8 @@ class BchIterativeEncoder<Input extends Logic, Output extends Logic>
         shiftedMessage < shiftedInput,
         remainder < shiftedInput,
         exponent < code.fullLength - 1,
-        outputStart < this.upstream.data.start,
-        outputLast < this.upstream.data.last,
+        outputStart < inputFrame.start,
+        outputLast < inputFrame.last,
         processing < 1,
       ]),
       If(processing, then: [
@@ -114,4 +103,44 @@ class BchIterativeEncoder<Input extends Logic, Output extends Logic>
       ]),
     ]);
   }
+}
+
+/// Compatible ready/valid shell over [BchIterativeEncoderCore].
+class BchIterativeEncoder<Input extends Logic, Output extends Logic>
+    extends ReadyValidCodecEngineShell<Input, Output,
+        BchIterativeEncoderCore<Input, Output>> {
+  /// Creates the established registered BCH encoder boundary.
+  BchIterativeEncoder({
+    required super.clk,
+    required super.reset,
+    required BchCode code,
+    required super.upstream,
+    required super.downstream,
+    super.name = 'bch_iterative_encoder',
+  }) : super(
+          supportsSameCycleReplacement: false,
+          definitionName: schemaQualifiedDefinitionName(
+            'BchIterativeEncoder_${code.configurationSignature}_',
+            [upstream.data, downstream.data],
+          ),
+          buildEngine: ({
+            required clk,
+            required reset,
+            required accept,
+            required inputFrame,
+            required resultSchema,
+            required consumeResult,
+            required name,
+          }) =>
+              BchIterativeEncoderCore<Input, Output>(
+            clk: clk,
+            reset: reset,
+            code: code,
+            accept: accept,
+            inputFrame: inputFrame,
+            resultSchema: resultSchema,
+            consumeResult: consumeResult,
+            name: name,
+          ),
+        );
 }

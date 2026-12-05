@@ -2,94 +2,19 @@
 // SPDX-License-Identifier: BSD-3-Clause
 //
 // ready_valid_codec.dart
-// Implementation of Ready Valid Codec.
+// Ready/valid codec interfaces and attachment-based engine shells.
 //
-// 2026 September 5
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// 2026 December 4
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
+import 'package:rohd_hcl/src/error_control/protection/codec_engine.dart';
+import 'package:rohd_hcl/src/error_control/protection/codec_payloads.dart';
+import 'package:rohd_hcl/src/flow_control/attachments/directional_attachments.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/transport/ready_valid_interface.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
-/// A payload beat with explicit frame boundaries for a streaming codec.
-///
-/// [start] and [last] are carried with the payload and are sampled only when
-/// the enclosing ready/valid interface is accepted.
-class CodecFrame<LogicType extends Logic> extends LogicStructure {
-  /// The codec input or output payload.
-  LogicType get data => elements[0] as LogicType;
-
-  /// High on the first beat of a frame.
-  Logic get start => elements[1];
-
-  /// High on the final beat of a frame.
-  Logic get last => elements[2];
-
-  /// Creates a framed codec payload.
-  CodecFrame(LogicType data, {String? name})
-      : super(
-          [data, Logic(name: 'start'), Logic(name: 'last')],
-          name: name ?? '${data.name}_codec_frame',
-        );
-
-  CodecFrame._clone(LogicStructure original, {String? name})
-      : super(
-          original.elements.map((element) => element.cloneTyped()).toList(),
-          name: name ?? original.name,
-        );
-
-  @override
-  CodecFrame<LogicType> clone({String? name}) =>
-      CodecFrame<LogicType>._clone(this, name: name);
-}
-
-/// Decoder status carried alongside the final response beat.
-class CodecDecodeStatus extends LogicStructure {
-  /// Whether any error was detected in the decoded frame.
-  Logic get errorDetected => elements[0];
-
-  /// Whether the decoder corrected an error.
-  Logic get corrected => elements[1];
-
-  /// Whether the frame is not guaranteed to be correct.
-  Logic get uncorrectable => elements[2];
-
-  /// High when the response completes the frame.
-  Logic get frameDone => elements[3];
-
-  /// Current or final iterative decoder count.
-  Logic get iterationCount => elements[4];
-
-  /// Width of [iterationCount].
-  final int iterationWidth;
-
-  /// Creates a codec response status structure.
-  CodecDecodeStatus({this.iterationWidth = 1, String? name})
-      : super(
-          [
-            Logic(name: 'errorDetected'),
-            Logic(name: 'corrected'),
-            Logic(name: 'uncorrectable'),
-            Logic(name: 'frameDone'),
-            Logic(name: 'iterationCount', width: iterationWidth),
-          ],
-          name: name ?? 'codec_decode_status',
-        );
-
-  CodecDecodeStatus._clone(LogicStructure original,
-      {required this.iterationWidth, String? name})
-      : super(
-          original.elements.map((element) => element.cloneTyped()).toList(),
-          name: name ?? original.name,
-        );
-
-  @override
-  CodecDecodeStatus clone({String? name}) => CodecDecodeStatus._clone(
-        this,
-        iterationWidth: iterationWidth,
-        name: name,
-      );
-}
+export 'package:rohd_hcl/src/error_control/protection/codec_payloads.dart';
 
 /// A ready/valid channel for framed codec input or output.
 ///
@@ -102,9 +27,7 @@ class ReadyValidCodecInterface<LogicType extends Logic>
     LogicType data, {
     super.contract = ReadyValidContract.irrevocable,
     String? name,
-  }) : super(
-          CodecFrame<LogicType>(data, name: name),
-        );
+  }) : super(CodecFrame<LogicType>(data, name: name));
 
   @override
   ReadyValidCodecInterface<LogicType> clone() =>
@@ -113,4 +36,68 @@ class ReadyValidCodecInterface<LogicType extends Logic>
         contract: contract,
         name: data.name,
       );
+}
+
+/// Attaches ready/valid transport to a protocol-neutral codec engine.
+///
+/// Concrete shells retain their existing constructors and forward status
+/// outputs while this class owns only registration and directional attachment.
+class ReadyValidCodecEngineShell<Input extends Logic, Output extends Logic,
+    Engine extends CodecEngine<Input, Output>> extends Module {
+  /// Registered upstream interface.
+  late final ReadyValidCodecInterface<Input> upstream;
+
+  /// Registered downstream interface.
+  late final ReadyValidCodecInterface<Output> downstream;
+
+  /// The independently usable codec engine.
+  late final Engine engine;
+
+  /// Creates an attachment-based codec shell.
+  ReadyValidCodecEngineShell({
+    required Logic clk,
+    required Logic reset,
+    required ReadyValidCodecInterface<Input> upstream,
+    required ReadyValidCodecInterface<Output> downstream,
+    required CodecEngineBuilder<Input, Output, Engine> buildEngine,
+    required String definitionName,
+    bool supportsSameCycleReplacement = true,
+    String name = 'ready_valid_codec_engine',
+  }) : super(name: name, definitionName: definitionName) {
+    clk = addInput('clk', clk);
+    reset = addInput('reset', reset);
+    this.upstream = addPairInterfacePorts(upstream, PairRole.consumer,
+        uniquify: (original) => 'upstream_$original');
+    this.downstream = addPairInterfacePorts(downstream, PairRole.provider,
+        uniquify: (original) => 'downstream_$original');
+    final frame = cloneTypedPayload(this.upstream.data, name: 'input_frame');
+    final accept = Logic(name: 'accept');
+    final consume = Logic(name: 'consume_result');
+    final egress = ReadyValidEgressAttachmentPolicy<CodecFrame<Output>>(
+        coreGatesTransfer: true);
+    engine = buildEngine(
+      clk: clk,
+      reset: reset,
+      accept: accept,
+      inputFrame: frame,
+      resultSchema: this.downstream.data,
+      consumeResult: egress.transferControl(consume, name: 'consumeResult'),
+      name: '${name}_engine',
+    );
+    ReadyValidIngressAttachmentPolicy<CodecFrame<Input>>(
+      supportsSameCycleReplacement: supportsSameCycleReplacement,
+      coreGatesAccept: true,
+    ).attach(
+      upstream: this.upstream,
+      canAccept: engine.canAccept,
+      accept: accept,
+      payload: frame,
+    );
+    egress.attach(
+      downstream: this.downstream,
+      offerValid: engine.resultValid,
+      payload: engine.result,
+      transfer: consume,
+    );
+  }
 }

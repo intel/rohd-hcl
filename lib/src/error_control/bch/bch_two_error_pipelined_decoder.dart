@@ -12,8 +12,8 @@ import 'package:rohd_hcl/src/error_control/bch/bch_berlekamp_massey.dart';
 import 'package:rohd_hcl/src/error_control/bch/bch_code.dart';
 import 'package:rohd_hcl/src/error_control/bch/bch_correction_stage.dart';
 import 'package:rohd_hcl/src/error_control/bch/bch_syndrome_calculator.dart';
+import 'package:rohd_hcl/src/error_control/protection/codec_engine.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/adapters/ready_valid_codec.dart';
-import 'package:rohd_hcl/src/interfaces/interface_port_helpers.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// A pipelined, backpressured bounded two-error BCH decoder.
@@ -22,14 +22,8 @@ import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 /// and correction respectively. Additional stages are registered pass-through
 /// stages, allowing timing-oriented retiming without changing the algorithmic
 /// partition.
-class BchTwoErrorPipelinedDecoder<Input extends Logic, Output extends Logic>
-    extends Module {
-  /// Input codeword channel.
-  late final ReadyValidCodecInterface<Input> upstream;
-
-  /// Output message channel.
-  late final ReadyValidCodecInterface<Output> downstream;
-
+class BchTwoErrorPipelinedDecoderCore<Input extends Logic, Output extends Logic>
+    extends CodecEngine<Input, Output> {
   /// Decode status associated with the output beat.
   late final CodecDecodeStatus status;
 
@@ -37,19 +31,21 @@ class BchTwoErrorPipelinedDecoder<Input extends Logic, Output extends Logic>
   final int pipelineDepth;
 
   /// Creates a pipelined bounded two-error decoder.
-  BchTwoErrorPipelinedDecoder({
+  BchTwoErrorPipelinedDecoderCore({
     required Logic clk,
     required Logic reset,
     required BchCode code,
-    required ReadyValidCodecInterface<Input> upstream,
-    required ReadyValidCodecInterface<Output> downstream,
+    required super.accept,
+    required super.inputFrame,
+    required super.resultSchema,
+    super.consumeResult,
     this.pipelineDepth = 3,
     super.name = 'bch_two_error_pipelined_decoder',
   }) : super(
           definitionName: schemaQualifiedDefinitionName(
-            'BchTwoErrorPipelinedDecoder_${code.configurationSignature}_'
+            'BchTwoErrorPipelinedDecoderCore_${code.configurationSignature}_'
             'P${pipelineDepth}_',
-            [upstream.data, downstream.data],
+            [inputFrame, resultSchema],
           ),
         ) {
     if (pipelineDepth < 3) {
@@ -59,24 +55,19 @@ class BchTwoErrorPipelinedDecoder<Input extends Logic, Output extends Logic>
         'Must be at least three.',
       );
     }
-    if (upstream.data.data.width != code.length) {
-      throw PortWidthMismatchException(upstream.data.data, code.length);
+    if (inputFrame.data.width != code.length) {
+      throw PortWidthMismatchException(inputFrame.data, code.length);
     }
-    if (downstream.data.data.width != code.messageBits) {
+    if (result.data.width != code.messageBits) {
       throw PortWidthMismatchException(
-        downstream.data.data,
+        result.data,
         code.messageBits,
       );
     }
 
     final localClk = addInput('clk', clk);
     final localReset = addInput('reset', reset);
-    this.upstream = addPairInterface(upstream, PairRole.consumer,
-        uniquify: (original) => 'upstream_$original');
-    this.downstream = addPairInterface(downstream, PairRole.provider,
-        uniquify: (original) => 'downstream_$original');
-
-    final codeword = this.upstream.data.data.packed;
+    final codeword = inputFrame.data.packed;
     final syndromeCalculator = BchSyndromeCalculator(codeword, code: code);
     final syndromes = syndromeCalculator.syndromes;
     final locator = Logic(
@@ -130,14 +121,14 @@ class BchTwoErrorPipelinedDecoder<Input extends Logic, Output extends Logic>
 
     final pipeline = ReadyValidPipeline(
       localClk,
-      this.upstream.valid,
-      this.downstream.ready,
+      accept,
+      resultReady,
       reset: localReset,
       signals: [
         codeword,
         syndromes,
-        this.upstream.data.start,
-        this.upstream.data.last,
+        inputFrame.start,
+        inputFrame.last,
         locator,
         locatorDegree,
         correctedCodeword,
@@ -149,11 +140,11 @@ class BchTwoErrorPipelinedDecoder<Input extends Logic, Output extends Logic>
       stages: stageOperations,
     );
 
-    this.upstream.ready <= pipeline.readyPipeIn;
-    this.downstream.valid <= pipeline.validPipeOut;
-    connectPackedPayload(this.downstream.data.data, pipeline.get(message));
-    this.downstream.data.start <= pipeline.get(this.upstream.data.start);
-    this.downstream.data.last <= pipeline.get(this.upstream.data.last);
+    canAccept <= pipeline.readyPipeIn;
+    resultValid <= pipeline.validPipeOut;
+    connectPackedPayload(result.data, pipeline.get(message));
+    result.start <= pipeline.get(inputFrame.start);
+    result.last <= pipeline.get(inputFrame.last);
 
     status = addTypedOutput(
       'status',
@@ -162,8 +153,58 @@ class BchTwoErrorPipelinedDecoder<Input extends Logic, Output extends Logic>
     status.errorDetected <= pipeline.get(errorDetected);
     status.corrected <= pipeline.get(corrected);
     status.uncorrectable <= pipeline.get(uncorrectable);
-    status.frameDone <= pipeline.get(this.upstream.data.last);
+    status.frameDone <= pipeline.get(inputFrame.last);
     status.iterationCount <=
         Const(pipelineDepth, width: status.iterationCount.width);
+  }
+}
+
+/// Compatible ready/valid shell over [BchTwoErrorPipelinedDecoderCore].
+class BchTwoErrorPipelinedDecoder<Input extends Logic, Output extends Logic>
+    extends ReadyValidCodecEngineShell<Input, Output,
+        BchTwoErrorPipelinedDecoderCore<Input, Output>> {
+  /// Number of registered pipeline stages.
+  final int pipelineDepth;
+
+  /// Decode status associated with the output frame.
+  late final CodecDecodeStatus status;
+
+  /// Creates the established bounded two-error BCH decoder boundary.
+  BchTwoErrorPipelinedDecoder({
+    required super.clk,
+    required super.reset,
+    required BchCode code,
+    required super.upstream,
+    required super.downstream,
+    this.pipelineDepth = 3,
+    super.name = 'bch_two_error_pipelined_decoder',
+  }) : super(
+          definitionName: schemaQualifiedDefinitionName(
+            'BchTwoErrorPipelinedDecoder_${code.configurationSignature}_'
+            'P${pipelineDepth}_',
+            [upstream.data, downstream.data],
+          ),
+          buildEngine: ({
+            required clk,
+            required reset,
+            required accept,
+            required inputFrame,
+            required resultSchema,
+            required consumeResult,
+            required name,
+          }) =>
+              BchTwoErrorPipelinedDecoderCore<Input, Output>(
+            clk: clk,
+            reset: reset,
+            code: code,
+            accept: accept,
+            inputFrame: inputFrame,
+            resultSchema: resultSchema,
+            consumeResult: consumeResult,
+            pipelineDepth: pipelineDepth,
+            name: name,
+          ),
+        ) {
+    status = addTypedOutput('status', engine.status.clone)..gets(engine.status);
   }
 }

@@ -28,13 +28,13 @@ import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 /// min-sum; a fractional normalization implements normalized min-sum.
 ///
 /// A clean hard decision completes with zero iterations. Otherwise decoding
-/// stops early when all parity checks pass or after [maxIterations]. The
-/// retained output and [status] remain stable under downstream backpressure.
+/// stops early when all parity checks pass or after [maxIterations]. With
+/// runtime consumption, the output and [status] remain stable until consumed.
 /// Convergence proves only that a codeword was found; LDPC decoding does not
 /// provide a bounded-distance correction guarantee.
 /// {@category Error Control}
-class LdpcMinSumDecoder<Input extends Logic, Output extends Logic>
-    extends Module implements LdpcDecoder<Input, Output> {
+class LdpcMinSumDecoderCore<Input extends Logic, Output extends Logic>
+    extends LdpcDecoderCore<Input, Output> {
   /// Code descriptor used by this decoder.
   @override
   final LdpcCode code;
@@ -56,25 +56,12 @@ class LdpcMinSumDecoder<Input extends Logic, Output extends Logic>
   final int offset;
 
   @override
-  late final LdpcDecoderContract decoderContract = LdpcDecoderContract(
-    inputKind: LdpcDecoderInputKind.softDecision,
+  late final LdpcDecoderContract decoderContract = LdpcDecoderContract.minSum(
     schedule: LdpcDecoderScheduleKind.flooding,
     stateStorage: LdpcDecoderStateStorageKind.registers,
     maximumIterations: maxIterations,
     checkParallelism: 0,
-    supportsEarlyTermination: true,
-    supportsNormalization: true,
-    supportsOffset: true,
-    supportsInPlaceRefinement: false,
   );
-
-  /// Framed soft-input codeword channel.
-  @override
-  late final ReadyValidCodecInterface<Input> upstream;
-
-  /// Decoded systematic-message channel.
-  @override
-  late final ReadyValidCodecInterface<Output> downstream;
 
   /// Decode status associated with the retained output.
   @override
@@ -93,25 +80,27 @@ class LdpcMinSumDecoder<Input extends Logic, Output extends Logic>
   Logic get busy => output('busy');
 
   /// Creates an iterative soft-decision min-sum decoder.
-  LdpcMinSumDecoder({
+  LdpcMinSumDecoderCore({
     required Logic clk,
     required Logic reset,
     required this.code,
     required this.llrWidth,
     required this.maxIterations,
-    required ReadyValidCodecInterface<Input> upstream,
-    required ReadyValidCodecInterface<Output> downstream,
+    required super.accept,
+    required super.inputFrame,
+    required super.resultSchema,
+    super.consumeResult,
     this.normalizationNumerator = 1,
     this.normalizationShift = 0,
     this.offset = 0,
     super.name = 'ldpc_min_sum_decoder',
   }) : super(
           definitionName: schemaQualifiedDefinitionName(
-            'LdpcMinSumDecoder_N${code.length}_'
+            'LdpcMinSumDecoderCore_N${code.length}_'
             'K${code.messageBits}_Q${llrWidth}_I${maxIterations}_'
             'A${normalizationNumerator}S${normalizationShift}_O${offset}_'
             '${code.configurationSignature}_',
-            [upstream.data, downstream.data],
+            [inputFrame, resultSchema],
           ),
         ) {
     validateLdpcMinSumConfiguration(
@@ -121,21 +110,11 @@ class LdpcMinSumDecoder<Input extends Logic, Output extends Logic>
       normalizationShift: normalizationShift,
       offset: offset,
     );
-    validateLdpcDecoderPayloads(upstream.data.data, downstream.data.data,
+    validateLdpcDecoderPayloads(inputFrame.data, result.data,
         code: code, llrWidth: llrWidth);
 
     final localClk = addInput('clk', clk);
     final localReset = addInput('reset', reset);
-    this.upstream = addPairInterfacePorts(
-      upstream,
-      PairRole.consumer,
-      uniquify: (original) => 'upstream_$original',
-    );
-    this.downstream = addPairInterfacePorts(
-      downstream,
-      PairRole.provider,
-      uniquify: (original) => 'downstream_$original',
-    );
     addOutput('decodedCodeword', width: code.length);
     addOutput('syndrome', width: code.parityBits);
     addOutput('busy');
@@ -171,7 +150,7 @@ class LdpcMinSumDecoder<Input extends Logic, Output extends Logic>
     final outputIterations =
         Logic(name: '${name}_output_iterations', width: iterationWidth);
 
-    final packedInput = this.upstream.data.data.packed;
+    final packedInput = inputFrame.data.packed;
     final inputLlrs = [
       for (var variable = 0; variable < code.length; variable++)
         packedInput.getRange(variable * llrWidth, (variable + 1) * llrWidth),
@@ -241,18 +220,18 @@ class LdpcMinSumDecoder<Input extends Logic, Output extends Logic>
     ).result;
     final nextMessage = _extractMessage(nextHardCodeword, code);
     final inputMessage = _extractMessage(inputHardCodeword, code);
-    final inputAccepted = this.upstream.accepted;
-    final outputAccepted = outputValid & this.downstream.ready;
+    final inputAccepted = accepted;
+    final outputAccepted = outputValid & resultReady;
     final inputClean = ~inputSyndrome.or();
     final nextConverged = ~nextSyndrome.or();
     final nextIteration = iteration + Const(1, width: iterationWidth);
     final finalIteration = nextIteration.eq(maxIterations);
 
-    this.upstream.ready <= ~processing & (~outputValid | this.downstream.ready);
-    this.downstream.valid <= outputValid;
-    connectPackedPayload(this.downstream.data.data, outputMessage);
-    this.downstream.data.start <= outputStart;
-    this.downstream.data.last <= outputLast;
+    canAccept <= ~processing & (~outputValid | resultReady);
+    resultValid <= outputValid;
+    connectPackedPayload(result.data, outputMessage);
+    result.start <= outputStart;
+    result.last <= outputLast;
     decodedCodeword <= outputCodeword;
     syndrome <= outputSyndrome;
     busy <= processing;
@@ -281,8 +260,8 @@ class LdpcMinSumDecoder<Input extends Logic, Output extends Logic>
     }, [
       If(outputAccepted, then: [outputValid < 0]),
       If(inputAccepted, then: [
-        outputStart < this.upstream.data.start,
-        outputLast < this.upstream.data.last,
+        outputStart < inputFrame.start,
+        outputLast < inputFrame.last,
         inputHadError < ~inputClean,
         If(inputClean, then: [
           processing < 0,
@@ -331,7 +310,136 @@ class LdpcMinSumDecoder<Input extends Logic, Output extends Logic>
 
 int _maximum(int left, int right) => left > right ? left : right;
 
+/// Compatible ready/valid shell over [LdpcMinSumDecoderCore].
+class LdpcMinSumDecoder<Input extends Logic, Output extends Logic>
+    extends ReadyValidCodecEngineShell<Input, Output,
+        LdpcMinSumDecoderCore<Input, Output>>
+    implements LdpcDecoder<Input, Output> {
+  @override
+  final LdpcCode code;
+  @override
+  final int llrWidth;
+
+  /// Maximum flooding iterations per accepted block.
+  final int maxIterations;
+
+  /// Numerator of the normalization factor.
+  final int normalizationNumerator;
+
+  /// Power-of-two normalization denominator shift.
+  final int normalizationShift;
+
+  /// Offset subtracted from normalized check magnitudes.
+  final int offset;
+  @override
+  LdpcDecoderContract get decoderContract => engine.decoderContract;
+  @override
+  late final CodecDecodeStatus status;
+  @override
+  Logic get decodedCodeword => output('decodedCodeword');
+  @override
+  Logic get syndrome => output('syndrome');
+  @override
+  Logic get busy => output('busy');
+
+  /// Attaches ready/valid transport without changing the established API.
+  LdpcMinSumDecoder({
+    required super.clk,
+    required super.reset,
+    required this.code,
+    required this.llrWidth,
+    required this.maxIterations,
+    required super.upstream,
+    required super.downstream,
+    this.normalizationNumerator = 1,
+    this.normalizationShift = 0,
+    this.offset = 0,
+    super.name = 'ldpc_min_sum_decoder',
+  }) : super(
+          definitionName: schemaQualifiedDefinitionName(
+            'LdpcMinSumDecoder_N${code.length}_'
+            'K${code.messageBits}_Q${llrWidth}_I${maxIterations}_'
+            'A${normalizationNumerator}S${normalizationShift}_O${offset}_'
+            '${code.configurationSignature}_',
+            [upstream.data, downstream.data],
+          ),
+          buildEngine: ({
+            required clk,
+            required reset,
+            required accept,
+            required inputFrame,
+            required resultSchema,
+            required consumeResult,
+            required name,
+          }) =>
+              LdpcMinSumDecoderCore<Input, Output>(
+            clk: clk,
+            reset: reset,
+            code: code,
+            llrWidth: llrWidth,
+            maxIterations: maxIterations,
+            accept: accept,
+            inputFrame: inputFrame,
+            resultSchema: resultSchema,
+            consumeResult: consumeResult,
+            normalizationNumerator: normalizationNumerator,
+            normalizationShift: normalizationShift,
+            offset: offset,
+            name: name,
+          ),
+        ) {
+    status = addTypedOutput('status', engine.status.clone)..gets(engine.status);
+    addOutput('decodedCodeword', width: code.length) <= engine.decodedCodeword;
+    addOutput('syndrome', width: code.parityBits) <= engine.syndrome;
+    addOutput('busy') <= engine.busy;
+  }
+}
+
 /// Creates a replaceable flooding min-sum decoder implementation.
+LdpcDecoderCoreFunctor floodingMinSumLdpcDecoderCoreFunctor({
+  required int maxIterations,
+  int normalizationNumerator = 1,
+  int normalizationShift = 0,
+  int offset = 0,
+}) =>
+    LdpcDecoderCoreFunctor(
+      identity: 'floodingMinSum_I${maxIterations}_'
+          'A${normalizationNumerator}S${normalizationShift}_O$offset',
+      contract: LdpcDecoderContract.minSum(
+        schedule: LdpcDecoderScheduleKind.flooding,
+        stateStorage: LdpcDecoderStateStorageKind.registers,
+        maximumIterations: maxIterations,
+        checkParallelism: 0,
+      ),
+      build: <Input extends Logic, Output extends Logic>({
+        required clk,
+        required reset,
+        required code,
+        required llrWidth,
+        required accept,
+        required inputFrame,
+        required resultSchema,
+        required consumeResult,
+        required name,
+      }) =>
+          LdpcMinSumDecoderCore<Input, Output>(
+        clk: clk,
+        reset: reset,
+        code: code,
+        llrWidth: llrWidth,
+        maxIterations: maxIterations,
+        accept: accept,
+        inputFrame: inputFrame,
+        resultSchema: resultSchema,
+        consumeResult: consumeResult,
+        normalizationNumerator: normalizationNumerator,
+        normalizationShift: normalizationShift,
+        offset: offset,
+        name: name,
+      ),
+    );
+
+/// Creates the ready/valid shell recipe for the flooding min-sum engine.
 LdpcDecoderFunctor floodingMinSumLdpcDecoderFunctor({
   required int maxIterations,
   int normalizationNumerator = 1,
@@ -341,16 +449,11 @@ LdpcDecoderFunctor floodingMinSumLdpcDecoderFunctor({
     LdpcDecoderFunctor.typed(
       identity: 'floodingMinSum_I${maxIterations}_'
           'A${normalizationNumerator}S${normalizationShift}_O$offset',
-      contract: LdpcDecoderContract(
-        inputKind: LdpcDecoderInputKind.softDecision,
+      contract: LdpcDecoderContract.minSum(
         schedule: LdpcDecoderScheduleKind.flooding,
         stateStorage: LdpcDecoderStateStorageKind.registers,
         maximumIterations: maxIterations,
         checkParallelism: 0,
-        supportsEarlyTermination: true,
-        supportsNormalization: true,
-        supportsOffset: true,
-        supportsInPlaceRefinement: false,
       ),
       build: <Input extends Logic, Output extends Logic>({
         required clk,

@@ -9,7 +9,7 @@ another protocol when no existing shell fits. The APIs are available from
 
 | Boundary | Use when | Start with |
 | --- | --- | --- |
-| Direct actions | The parent schedules legal actions and consumes the resulting offers | A [memory core](#memory-cores-and-their-shells) or [scheduled layout engine](layout.md#engines-and-shells) |
+| Direct actions | The parent schedules legal actions and consumes the resulting offers | A [memory core](#memory-cores-and-their-shells), [codec engine](#codec-engines-and-their-shells), or [scheduled layout engine](layout.md#engines-and-shells) |
 | Valid-only | Results advance on a known schedule; there is no local backpressure | `ValidOnlyDelay` for bubbles and sidebands, or [valid-only multiplication](multiplier.md#valid-only-carry-save-multiplier) for a compute stage |
 | Ready/valid | A producer and consumer can stall independently | [`ReadyValidQueue`](ready_valid.md#readyvalidqueue), or [`ReadyValidFixedLatency`](ready_valid.md#fixed-latency-compute) to wrap compute that cannot stall |
 | Credit | The sender launches against receiver capacity provisioned in advance | [`CreditFifo` or directional adapters](credit.md#choosing-a-component) |
@@ -53,6 +53,28 @@ Neither component stalls the compute core.
 The functor's identity must be a SystemVerilog-safe identifier fragment.
 Capabilities describe the specific core; they are not a universal protocol or a
 promise that an attachment can implement every transport policy.
+
+## Codec Engines and Their Shells
+
+Clocked BCH and LDPC engines expose a typed `CodecEngine<Input, Output>`
+boundary: `accept`, `canAccept`, `inputFrame`, `resultValid`, and `result`.
+Omitting `consumeResult` selects a scheduled consumer; a runtime
+`StaticOrRuntimeParameter` retains the result until consumed.
+`CodecFrame<T>` and `CodecDecodeStatus` belong to error control, not transport.
+
+`ReadyValidCodecEngineShell` registers caller-owned interfaces and connects
+an engine through the shared ingress and egress attachment policies, with
+`coreGatesAccept` and `coreGatesTransfer` enabled. The iterative BCH shell
+also disables same-cycle replacement. Concrete shells preserve their existing
+constructors and expose decoder status through actual parent output ports.
+The `Core`-suffixed BCH/LDPC engines avoid renaming established protocol APIs;
+see the [engine inventory and timing contracts](ecc.md#engines-and-transport).
+
+Use the engine directly for parent-owned scheduling, or use a shell where the
+composition genuinely needs ready/valid. For example,
+`StorageLdpcRetryController` still uses a ready/valid LDPC shell to sequence
+media responses and hold the final result. Neither the LDPC algorithm nor its
+typed construction recipe requires that transport.
 
 ## FIFO Core
 

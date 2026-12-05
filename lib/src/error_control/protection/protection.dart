@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 export 'codec_conformance.dart';
+export 'codec_engine.dart';
+export 'codec_payloads.dart';
 export 'decode_status.dart';
 export 'ecc.dart';
 export 'error_checker.dart';

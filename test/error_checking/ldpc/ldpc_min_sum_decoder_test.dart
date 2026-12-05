@@ -16,9 +16,7 @@ import 'package:rohd_hcl/src/error_control/ldpc/ldpc_min_sum_decoder.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/qc_ldpc_layered_min_sum_decoder.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/qc_ldpc_memory_layered_min_sum_decoder.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/adapters/ready_valid_codec.dart';
-// Required when the supported ROHD release lacks module convenience APIs.
-// ignore: unused_import
-import 'package:rohd_hcl/src/rohd_compatibility.dart';
+import 'package:rohd_hcl/src/static_or_runtime_control.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -298,6 +296,135 @@ void main() {
       await Simulator.endSimulation();
     });
   }
+
+  for (final (label, functor) in [
+    ('flooding', floodingMinSumLdpcDecoderCoreFunctor(maxIterations: 8)),
+    (
+      'layered',
+      layeredMinSumLdpcDecoderCoreFunctor(parallelism: 3, maxIterations: 8),
+    ),
+    (
+      'memory-backed layered',
+      memoryLayeredMinSumLdpcDecoderCoreFunctor(
+          parallelism: 3, maxIterations: 8),
+    ),
+  ]) {
+    for (final retained in [false, true]) {
+      test('$label core ${retained ? "retains" : "schedules"} typed results',
+          () async {
+        final code = _createCode();
+        const llrWidth = 5;
+        final clk = SimpleClockGenerator(10).clk;
+        final reset = Logic()..put(1);
+        final accept = Logic()..put(0);
+        final consume = Logic()..put(0);
+        final frame = CodecFrame(_samples(code.length, llrWidth));
+        final decoder = functor.buildTyped(
+          clk: clk,
+          reset: reset,
+          code: code,
+          llrWidth: llrWidth,
+          accept: accept,
+          inputFrame: frame,
+          resultSchema: CodecFrame(_Message()),
+          consumeResult: retained
+              ? StaticOrRuntimeParameter.runtime(consume, name: 'consumeResult')
+              : null,
+          name: 'typedCore',
+        );
+        await decoder.build();
+        expect(decoder.inputs.containsKey('consumeResult'), retained);
+        unawaited(Simulator.run());
+        await clk.nextPosedge;
+        reset.inject(0);
+        final message = BigInt.from(0x2d);
+        final codeword = code.encode(message);
+        final llrs = _llrValues(codeword ^ (BigInt.one << 5), code.length);
+        for (final (index, sample) in frame.data.arrayElements.indexed) {
+          sample.inject(llrs[index].toUnsigned(llrWidth));
+        }
+        frame.start.inject(1);
+        frame.last.inject(1);
+        accept.inject(1);
+        await clk.nextPosedge;
+        await clk.nextNegedge;
+        expect(decoder.canAccept.value, LogicValue.zero);
+        expect(decoder.inputFrame.data.arrayElements[5].value.toInt(),
+            llrs[5].toUnsigned(llrWidth));
+
+        // A different offer during processing must not replace the block.
+        for (final sample in frame.data.arrayElements) {
+          sample.inject(7);
+        }
+        frame.start.inject(0);
+        await clk.nextPosedge;
+        accept.inject(0);
+        for (var cycle = 0; cycle < 128; cycle++) {
+          await clk.nextNegedge;
+          if (decoder.resultValid.value == LogicValue.one) {
+            break;
+          }
+        }
+        expect(decoder.resultValid.value, LogicValue.one);
+        expect(decoder.decodedCodeword.value.toBigInt(), codeword);
+        expect(decoder.syndrome.value.toInt(), 0);
+        expect(decoder.result.data.low.value.toInt(), 5);
+        expect(decoder.result.data.high.value.toInt(), 5);
+        expect(decoder.status.corrected.value, LogicValue.one);
+        expect(decoder.result.start.value, LogicValue.one);
+        expect(decoder.result.last.value, LogicValue.one);
+        final keptStatus = decoder.status.value;
+        await clk.nextPosedge;
+        expect(decoder.resultValid.value,
+            retained ? LogicValue.one : LogicValue.zero);
+        if (retained) {
+          expect(decoder.status.value, keptStatus);
+          expect(decoder.result.data.value.toBigInt(), message);
+          expect(decoder.canAccept.value, LogicValue.zero);
+          consume.inject(1);
+          accept.inject(1);
+          await clk.nextNegedge;
+          expect(decoder.canAccept.value, LogicValue.one);
+          await clk.nextPosedge;
+          accept.inject(0);
+          expect(decoder.resultValid.value, LogicValue.one);
+          expect(decoder.result.data.value.toInt(), 0);
+          expect(decoder.status.iterationCount.value.toInt(), 0);
+        }
+        reset.inject(1);
+        await clk.nextPosedge;
+        expect(decoder.resultValid.value, LogicValue.zero);
+        expect(decoder.busy.value, LogicValue.zero);
+        await Simulator.endSimulation();
+      });
+    }
+  }
+
+  test('core validates sample geometry and action controls', () {
+    final code = _createCode();
+    final functor = floodingMinSumLdpcDecoderCoreFunctor(maxIterations: 1);
+    for (final invalid in ['geometry', 'accept', 'consume']) {
+      expect(
+        () => functor.buildTyped(
+          clk: Logic(),
+          reset: Logic(),
+          code: code,
+          llrWidth: 5,
+          accept: Logic(width: invalid == 'accept' ? 2 : 1),
+          inputFrame: CodecFrame(invalid == 'geometry'
+              ? _samples(code.length ~/ 2, 10)
+              : _samples(code.length, 5)),
+          resultSchema: CodecFrame(_Message()),
+          consumeResult: invalid == 'consume'
+              ? StaticOrRuntimeParameter.staticValue(value: false)
+              : null,
+          name: 'invalidCore',
+        ),
+        throwsArgumentError,
+        reason: invalid,
+      );
+    }
+  });
 
   test('typed decoder rejects an equal-width array with the wrong geometry',
       () {

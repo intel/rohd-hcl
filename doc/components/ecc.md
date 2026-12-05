@@ -13,6 +13,84 @@ Choose the code and the transport separately.
 | Decode soft evidence or retry with better media reads | `LdpcCode` or `QcLdpcCode`, a min-sum decoder, and optionally `StorageLdpcRetryController` |
 | Protect a stored word with a reusable memory backing | [`ProtectedSynchronousMemory`](memory.md#protected-synchronous-memory) |
 
+## Engines and transport
+
+Choose an encoding/decoding engine independently of ingress and egress.
+`CodecFrame<T>` and `CodecDecodeStatus` are protocol-neutral payloads.
+The ready/valid adapter import continues to export these payloads for existing
+callers.
+
+| Engine | Ready/valid shell |
+| --- | --- |
+| Combinational `BchEncoderCore` | `BchEncoder` |
+| `BchIterativeEncoderCore` | `BchIterativeEncoder` |
+| `BchPipelinedDecoderCore` | `BchPipelinedDecoder` |
+| `BchTwoErrorPipelinedDecoderCore` | `BchTwoErrorPipelinedDecoder` |
+| `BchGeneralPipelinedDecoderCore` | `BchGeneralPipelinedDecoder` |
+| `LdpcMinSumDecoderCore` | `LdpcMinSumDecoder` |
+| `QcLdpcLayeredMinSumDecoderCore` | `QcLdpcLayeredMinSumDecoder` |
+| `QcLdpcMemoryLayeredMinSumDecoderCore` | `QcLdpcMemoryLayeredMinSumDecoder` |
+| Combinational Reed-Solomon encoders/decoders | Existing `ReedSolomonReadyValid*` wrappers |
+
+CRC, parity, Hamming/Hsiao, combinational BCH decoders, and LDPC encoders
+already operate independently of transport. The new `Core` suffixes preserve
+the established BCH/LDPC ready/valid constructor names, defaults, and ports.
+Their shells attach the engine with the shared directional attachment policies;
+they do not implement another encoding/decoding algorithm.
+
+### Scheduled or retained results
+
+Clocked engines extend `CodecEngine<Input, Output>`:
+
+- The caller owns `accept` and `inputFrame`. An input is sampled at a rising
+  edge only when `accept & canAccept` is high.
+- `resultValid` identifies the associated typed `result` and decoder status.
+  Each input frame carries one complete block, including its `start`/`last`
+  markers. Input and result schemas may differ.
+- Omit `consumeResult`, or fix it true, when the consumer always takes a valid
+  result. No runtime consumption input is generated. A single isolated result
+  is valid for one cycle; consecutive pipeline results can remain valid on
+  consecutive cycles. Scheduled consumption does not make LDPC latency fixed.
+- Supply a runtime `StaticOrRuntimeParameter` to hold each result, its markers,
+  and status until a rising edge with `resultValid & consumeResult`. Fixing
+  consumption false is rejected.
+- Synchronous reset aborts pending work and clears result validity. Data and
+  status are meaningful only with `resultValid`.
+
+For example, a caller-scheduled iterative encoder needs no protocol interface:
+
+```dart
+final input = CodecFrame(message);
+final engine = BchIterativeEncoderCore(
+  clk: clk,
+  reset: reset,
+  code: code,
+  accept: launch,
+  inputFrame: input,
+  resultSchema: CodecFrame(codewordSchema),
+);
+// Launch only when engine.canAccept; sample engine.result with resultValid.
+```
+
+For a retained result, add
+`consumeResult: StaticOrRuntimeParameter.runtime(take, name: 'consumeResult')`.
+The iterative BCH encoder admits only one block and cannot replace a result
+on its consumption edge. Its polynomial division takes
+`code.fullLength - code.parityBits` cycles after acceptance.
+BCH pipelines keep their elastic stage storage (minimum depth two for the
+single-error decoder and three for the other decoders). LDPC cores admit a
+replacement on the consumption edge when not processing another block.
+Always use `canAccept`, rather than assuming an initiation interval.
+
+To attach ready/valid yourself, use
+`ReadyValidIngressAttachmentPolicy<CodecFrame<T>>(coreGatesAccept: true)`
+and `ReadyValidEgressAttachmentPolicy<CodecFrame<U>>(coreGatesTransfer: true)`.
+Create the engine's runtime consumption control with the egress policy's
+`transferControl`. For iterative BCH, also set
+`supportsSameCycleReplacement: false` on ingress. Existing shells do this
+already; [protocol composition](protocol_composition.md#codec-engines-and-their-shells)
+describes the shared boundary.
+
 ## Hamming and Hsiao
 
 Hamming transmitters and receivers support the following policies for positive
@@ -81,8 +159,8 @@ valid input. Use a register or queue when the source cannot hold an offer.
 
 `BchCode` and `ReedSolomonCode` describe the finite field, code geometry, and
 shortening. Their software `encode` methods provide reference codewords.
-Use combinational decoders for a scheduled datapath, pipelined BCH decoders
-for registered stages with backpressure, or `BchIterativeEncoder` when the
+Use combinational decoders for a scheduled datapath, pipelined BCH cores
+for elastic registered stages, or `BchIterativeEncoderCore` when the
 next message can wait for the current result.
 
 Framed shells use `ReadyValidCodecInterface<T>`; an accepted beat carries a
@@ -105,7 +183,7 @@ CRC detects corruption and does not provide corrected data.
 
 ## LDPC soft reads
 
-`LdpcMinSumDecoder` is a flooding reference implementation. The QC layered
+`LdpcMinSumDecoderCore` is a flooding reference implementation. The QC layered
 decoders use the code's structured schedule; the memory-backed version keeps
 beliefs and messages in configurable synchronous storage. A decoder consumes
 one signed, two's-complement log-likelihood ratio (LLR) per code variable.
@@ -113,7 +191,28 @@ Use a one-dimensional `TypedLogicArray` with variable zero at index zero, or
 pack variable zero into the least-significant bits of a plain `Logic` input.
 An array with the right total width but the wrong dimensions is rejected.
 
-Use the built-in decoder functor's `buildTyped` with
+Use `floodingMinSumLdpcDecoderCoreFunctor`,
+`layeredMinSumLdpcDecoderCoreFunctor`, or
+`memoryLayeredMinSumLdpcDecoderCoreFunctor` to select a neutral implementation.
+Their `buildTyped` accepts `accept`, `inputFrame`, `resultSchema`, and optional
+`consumeResult`, in addition to the clock, reset, code, LLR width, and name.
+Both sample arrays and message schemas retain their declared types:
+
+```dart
+final recipe = floodingMinSumLdpcDecoderCoreFunctor(maxIterations: 8);
+final decoder = recipe.buildTyped(
+  clk: clk,
+  reset: reset,
+  code: code,
+  llrWidth: llrWidth,
+  accept: launch,
+  inputFrame: CodecFrame(samples),
+  resultSchema: CodecFrame(messageSchema),
+  name: 'decoder',
+);
+```
+
+For a ready/valid composition, use the existing decoder functor's `buildTyped` with
 `ReadyValidCodecInterface(samples)` on the input and
 `ReadyValidCodecInterface(messageSchema)` on the output. The result preserves
 both types, and the message, frame markers, and status stay stable until an

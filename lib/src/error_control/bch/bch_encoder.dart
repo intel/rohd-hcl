@@ -61,8 +61,51 @@ class BchEncoder<Input extends Logic, Output extends Logic> extends Module {
 
   static CodecFrame<T> _encodeFrame<T extends Logic>(
       CodecFrame<Logic> frame, BchCode code, CodecFrame<T> prototype) {
+    final encoder = BchEncoderCore(
+      message: frame.data,
+      codewordSchema: prototype.data,
+      code: code,
+    );
+    final result = prototype.cloneTyped(name: 'encoded_frame');
+    connectPackedPayload(result.data, encoder.codeword.packed);
+    result.start <= frame.start;
+    result.last <= frame.last;
+    return result;
+  }
+}
+
+/// A protocol-neutral combinational BCH encoder.
+///
+/// The message and encoded codeword retain their independently declared types.
+class BchEncoderCore<Input extends Logic, Output extends Logic> extends Module {
+  /// Registered message payload.
+  late final Input message;
+
+  /// Encoded codeword with the declared output schema.
+  late final Output codeword;
+
+  /// Creates a BCH encoder without transport or frame-handshake ports.
+  BchEncoderCore({
+    required Input message,
+    required Output codewordSchema,
+    required BchCode code,
+    super.name = 'bch_encoder_core',
+  }) : super(
+          definitionName: schemaQualifiedDefinitionName(
+            'BchEncoderCore_${code.configurationSignature}_',
+            [message, codewordSchema],
+          ),
+        ) {
+    if (message.width != code.messageBits) {
+      throw PortWidthMismatchException(message, code.messageBits);
+    }
+    if (codewordSchema.width != code.length) {
+      throw PortWidthMismatchException(codewordSchema, code.length);
+    }
+    this.message = addTypedInput('message', message);
+    codeword = addTypedPayloadOutput(this, 'codeword', codewordSchema);
     final shiftedMessage =
-        frame.data.packed.zeroExtend(code.fullLength) << code.parityBits;
+        this.message.packed.zeroExtend(code.fullLength) << code.parityBits;
     var remainder = shiftedMessage;
     for (var exponent = code.fullLength - 1;
         exponent >= code.parityBits;
@@ -75,12 +118,6 @@ class BchEncoder<Input extends Logic, Output extends Logic> extends Module {
     }
 
     final fullCodeword = shiftedMessage | remainder;
-    final codeword = Logic(name: 'codeword', width: code.length)
-      ..gets(fullCodeword.slice(code.length - 1, 0));
-    final result = prototype.cloneTyped(name: 'encoded_frame');
-    connectPackedPayload(result.data, codeword);
-    result.start <= frame.start;
-    result.last <= frame.last;
-    return result;
+    connectPackedPayload(codeword, fullCodeword.slice(code.length - 1, 0));
   }
 }
