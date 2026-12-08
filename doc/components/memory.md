@@ -471,6 +471,48 @@ which receives a one-cycle result and needs no retention.
 
 Please see [`Fifo`](./fifo.md)
 
+## In-order Write Coalescing
+
+`InOrderWriteCoalescingBuffer` retains `ByteMaskedWriteRequest` entries in
+first-allocation order. Addresses are normalized write-word addresses, not
+byte addresses. An accepted write merges into the oldest matching entry
+that is not already offered to the consumer. Its byte enables are unioned
+with the retained enables; newly enabled bytes replace the old bytes.
+An unmatched write allocates a tail entry.
+
+Use the core when the parent schedules transfers:
+
+```dart
+final buffer = InOrderWriteCoalescingBuffer(
+  clk: clk,
+  reset: reset,
+  enqueue: writeAction,
+  enqueueData: writeRequest,
+  drainEnable: drainEnable,
+  capacity: 4,
+);
+// The parent samples buffer.head on each rising edge with buffer.headValid.
+```
+
+An enqueue transfers only when `canEnqueue` is high. A full buffer can
+still accept a merge or reuse the slot released by a same-cycle drain.
+There is no empty-buffer bypass. `addressMatchMask` describes physical slots,
+not age order; `coalesceBlockedByHead` indicates an offer matched the
+protected head, even if a later entry can be merged instead.
+
+By default, the parent consumes every valid head on its offer edge. Supply
+a runtime `consumeHead` to let the parent stall. A sampled stalled head
+cannot be withdrawn or modified, even if `drainEnable` goes low. Disabling
+draining stops only the next offer. Reset or optional destructive `flush`
+blocks transfers and discards all pending writes, including a stalled head.
+
+`ReadyValidInOrderWriteCoalescingBuffer` attaches the same core to typed
+ready/valid ingress and irrevocable egress. It supplies `consumeHead` from
+the egress policy and adds no buffering or cycles. Address matching and
+same-cycle slot reuse are combinational in the admission path. Use a tagged
+load/store component if the address and data must be updated on separate
+cycles.
+
 ## Memory Models
 
 `MemoryModel` is simulation-only. It uses the same addressed port types as RTL

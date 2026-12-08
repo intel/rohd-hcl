@@ -207,6 +207,7 @@ not generate the family indexes.
   and [legacy CAM migration](./components/associative_memory.md#migrating-from-legacy-cam).
 - **Tagged and shared state:** [direct-indexed tables, miss coalescing, and
   reference-counted entries](./components/tagged_flow.md#state).
+- **Write coalescing:** [in-order write buffer core and ready/valid shell](./components/memory.md#in-order-write-coalescing).
 - **Cache:** [cache organization and RTL components](./components/associative_memory.md#cache-organization-examples),
   [transaction contracts, scheduling, and adapters](./components/associative_memory.md#transactional-cache-composition-contracts),
   the [concurrent behavioral cache](./components/associative_memory.md#concurrent-behavioral-cache),

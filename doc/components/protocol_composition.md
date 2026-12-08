@@ -179,6 +179,7 @@ directional attachment policy.
 | --- | --- | --- | --- |
 | `MemoryIndexAllocator`, `FreeIndexQueue` | `allocate`, `release` with `releaseIndex` | `canAllocate` with `allocatedIndex`, `canRelease` | `ReadyValidMemoryIndexAllocator`, `ReadyValidFreeIndexQueue` |
 | `MemoryPortArbiter` | `readOffers` with addresses, `writeOffers` with requests, `consumeResponses` | `readAccepted`, `writeAccepted`, `responseAvailable` with `responseData` | `ReadyValidMemoryPortArbiter` |
+| [`InOrderWriteCoalescingBuffer`](memory.md#in-order-write-coalescing) | `enqueue` with `enqueueData`, `drainEnable`, `consumeHead` | `canEnqueue`, `headValid` with `head` | `ReadyValidInOrderWriteCoalescingBuffer` |
 | `SramScanAssociativeMemory` | `update`, `lookup`, `consumeResponse` | `canUpdate`, `canLookup`, `responseValid` with `response` | `ReadyValidSramScanAssociativeMemory` |
 | `AssociativeInvalidator` | `load`, `advance`, `consumeCompletion` | `canLoad`, `updateValid` with `updateIndex`, `completionValid` | `ReadyValidAssociativeInvalidator` |
 | `KvCacheBlockTable` | `install`, `lookup`, `invalidate`, `consumeResult`, `consumeInvalidationCompletion` | `canInstall`, `canLookup`, `canInvalidate`, `resultValid` with `result`, `invalidationCompletionValid` | `ReadyValidKvCacheBlockTable` |
@@ -191,8 +192,10 @@ A credit shell needs more than `canAccept`: the caller must reserve capacity
 for every legal send and return it at a defined release event. For example,
 space for one read response does not imply a grant to any bank on any cycle.
 Use a ready/valid arbiter at the bank boundary, or put a credit admission
-buffer in front of it. An invalidator's update goes directly or through
-ready/valid to the associative memory's update port.
+buffer in front of it. A write coalescer may accept several writes that
+merge into one entry, so one credit return per drain would not account for
+each input. An invalidator's update goes directly or through ready/valid to
+the associative memory's update port.
 
 ### Scheduled and Retained Results
 
@@ -237,6 +240,7 @@ control.
 | Core | Control | Generated only for a runtime control |
 | --- | --- | --- |
 | `MemoryPortArbiter` | Each client's entry in `consumeResponses` | That client's response buffer, its reservation counter and its reservation term in read arbitration |
+| `InOrderWriteCoalescingBuffer` | `consumeHead` | The state that locks a stalled head in the existing buffer; no extra word storage |
 | `SramScanAssociativeMemory` | `consumeResponse` | The response register and the admission term that waits for it |
 | `AssociativeInvalidator` | `advance`, `consumeCompletion` | The input that paces the updates or holds the completion |
 | `KvCacheBlockTable` | `consumeResult`, `consumeInvalidationCompletion` | Whatever its scan memory and invalidator generate; the choice passes to them |
