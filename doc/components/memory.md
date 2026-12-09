@@ -641,6 +641,17 @@ default and may throw if the testbench considers the event an error.
 Alternatively, an ROHD-VF test can configure its warning failure level. A
 throwing callback does not guarantee storage rollback.
 
+The warning means that the write address or a write control (enable or byte
+mask) contains X/Z bits, so the model cannot determine the write precisely.
+It is not a Dart exception, but may indicate a testbench initialization problem.
+Assert reset before the first clock edge when write controls are driven by
+uninitialized flops; consecutive, back-to-back writes are legal and do not by
+themselves cause this warning. In tests that deliberately exercise uncertainty,
+capture the default warning with `expect(action, prints(...))`, or supply an
+`onInvalidWrite` callback and assert its invocation count and the resulting
+storage contents. Normal-access tests should assert that the callback is never
+invoked, rather than silently discarding warnings.
+
 `MemoryModel.generateSystemC` exports a behavioral model with four-state or
 two-state ports using compatible sparse storage. It supports multiple ports,
 masks, uncertain writes, dynamic reset values, latency-aligned synchronous

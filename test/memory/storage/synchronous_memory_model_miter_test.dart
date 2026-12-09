@@ -89,7 +89,7 @@ void main() {
   tearDown(Simulator.reset);
 
   for (final latency in [1, 2, 3]) {
-    test('sparse synchronous memory matches RTL at latency $latency', () async {
+    Future<void> exerciseMemory() async {
       const addressWidth = 72;
       final clk = Logic()..put(0);
       final reset = Logic()..put(0);
@@ -321,6 +321,16 @@ void main() {
         clk.inject(0);
         await Simulator.tick();
       }
+    }
+
+    test('sparse synchronous memory matches RTL at latency $latency', () async {
+      const warning =
+          'WARNING: Memory write has unknown (X/Z) address or control bits '
+          '(enable/mask). Storage follows its invalid-write policy. '
+          'Check reset and write-control initialization before the first clock '
+          'edge if this is unintended.\n';
+      await expectLater(
+          exerciseMemory, prints(List.filled(32, warning).join()));
     });
   }
 

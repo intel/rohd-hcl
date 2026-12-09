@@ -9,6 +9,7 @@
 
 ### Memory and storage
 
+- Clarified uncertain-write warnings to explain unknown X/Z address or control bits and initialization checks; memory tests now assert expected diagnostics and avoid pre-reset writes from uninitialized control flops.
 - Memory configuration names are consistent: `entryCount` for addressable entries, `addrWidth` for address widths, `...Ports` for port lists, and `memoryConfiguration` for backing selection. Released `numEntries`, `addressWidth`, `updates`/`lookups` and `MultiPortCache` `lookups`/`fills` names are deprecated forwards; see the [deprecation plan](DEPRECATION_PLAN.md#memory-configuration-names). `SharedStorageQueue` selects its model through `memoryConfiguration` instead of a separate implementation enum and scope.
 - The CSR Example configurator supports a variable register list with per-register addresses, widths, access rules, reset values, and frontdoor/backdoor permissions. Unset widths display the inherited frontdoor width, and explicit widths must be positive.
 - Added synchronous-read contracts with explicit response validity, a flop-backed `SynchronousRegisterFile`, and banked, multi-port, true dual-port, read-only and external memories. Implementations are selected through `SynchronousMemoryFunctor`, `MemoryConfiguration`, or a scoped `MemoryConfigurationScope`; see the [memory guide](doc/components/memory.md#synchronous-memories).
