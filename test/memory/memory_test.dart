@@ -25,6 +25,13 @@ void main() {
     const dataWidth = 32;
     const addrWidth = 5;
 
+    var invalidWrites = 0;
+    setUp(() => invalidWrites = 0);
+    tearDown(() {
+      expect(invalidWrites, 0,
+          reason: 'Normal memory accesses must not produce uncertain writes.');
+    });
+
     final memoriesToTestGenerators = {
       'rf': (Logic clk, Logic reset, List<DataPortInterface> wrPorts,
               List<DataPortInterface> rdPorts) =>
@@ -43,6 +50,7 @@ void main() {
               storage: SparseMemoryStorage(
                 addrWidth: addrWidth,
                 dataWidth: dataWidth,
+                onInvalidWrite: () => invalidWrites++,
                 onInvalidRead: (addr, dataWidth) =>
                     LogicValue.filled(dataWidth, LogicValue.zero),
               ),
@@ -167,7 +175,7 @@ void main() {
         const numRd = 1;
 
         final clk = SimpleClockGenerator(10).clk;
-        final reset = Logic();
+        final reset = Logic()..put(1);
 
         var wrPorts = [
           for (var i = 0; i < numWr; i++)

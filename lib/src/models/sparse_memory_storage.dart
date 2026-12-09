@@ -68,12 +68,18 @@ abstract class MemoryStorage {
   /// A function called when a write has uncertain control or address bits.
   ///
   /// By default, this logs a warning to the active ROHD-VF test, or prints a
-  /// warning when no test is active.
+  /// warning when no test is active. Unknown (X/Z) address, enable, or mask bits
+  /// can make the write destination or affected bits uncertain. Storage follows
+  /// its invalid-write policy; reporting does not stop simulation.
   final void Function() onInvalidWrite;
 
   /// Default behavior for [onInvalidWrite].
   static void _defaultOnInvalidWrite() {
-    const message = 'Memory received an uncertain write!';
+    const message =
+        'Memory write has unknown (X/Z) address or control bits (enable/mask). '
+        'Storage follows its invalid-write policy. '
+        'Check reset and write-control initialization before the first clock '
+        'edge if this is unintended.';
     if (vf.Test.instance case final test?) {
       test.logger.warning(message);
     } else {

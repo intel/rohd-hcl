@@ -7,8 +7,6 @@
 // 2026 November
 // Author: ROHD-HCL contributors
 
-import 'dart:async';
-
 import 'package:logging/logging.dart';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
@@ -21,20 +19,28 @@ class _VerificationTest extends vf.Test {
             printLevel: Level.OFF, failLevel: Level.WARNING);
 }
 
+const _expectedWarning =
+    'Memory write has unknown (X/Z) address or control bits (enable/mask). '
+    'Storage follows its invalid-write policy. '
+    'Check reset and write-control initialization before the first clock '
+    'edge if this is unintended.';
+
 void main() {
   tearDown(vf.Test.reset);
 
   test('default warning prints without an active verification test', () {
     expect(vf.Test.instance, isNull);
-    final messages = <String>[];
-    final storage = SparseMemoryStorage(addrWidth: 2, dataWidth: 8);
-    runZoned(
+    final storage = SparseMemoryStorage(addrWidth: 2, dataWidth: 8)
+      ..setData(LogicValue.ofInt(0, 2), LogicValue.ofInt(0x5a, 8))
+      ..setData(LogicValue.ofInt(2, 2), LogicValue.ofInt(0xa5, 8));
+    expect(
       () => storage.writeUncertainAddress(
           LogicValue.ofString('0x'), LogicValue.ofInt(0xff, 8)),
-      zoneSpecification: ZoneSpecification(
-          print: (self, parent, zone, line) => messages.add(line)),
+      prints('WARNING: $_expectedWarning\n'),
     );
-    expect(messages, ['WARNING: Memory received an uncertain write!']);
+    expect(storage.readData(LogicValue.ofInt(0, 2)),
+        LogicValue.filled(8, LogicValue.x));
+    expect(storage.readData(LogicValue.ofInt(2, 2)), LogicValue.ofInt(0xa5, 8));
   });
 
   test('default warning uses the active verification test logger', () async {
@@ -44,9 +50,9 @@ void main() {
     try {
       SparseMemoryStorage(addrWidth: 2, dataWidth: 8).writeUncertainAddress(
           LogicValue.ofString('0x'), LogicValue.ofInt(0xff, 8));
-      final warnings = records.where(
-          (record) => record.message == 'Memory received an uncertain write!');
+      final warnings = records.where((record) => record.level == Level.WARNING);
       expect(warnings, hasLength(1));
+      expect(warnings.single.message, _expectedWarning);
       expect(warnings.single.level, Level.WARNING);
       expect(warnings.single.loggerName, 'memory_verification');
       expect(verification.failureDetected, isTrue);
@@ -62,20 +68,17 @@ void main() {
 
   test('custom invalid-write callback replaces the default warning', () {
     var calls = 0;
-    final messages = <String>[];
     final storage = SparseMemoryStorage(
       addrWidth: 2,
       dataWidth: 8,
       onInvalidWrite: () => calls++,
     );
-    runZoned(
+    expect(
       () => storage.writeUncertainAddress(
           LogicValue.ofString('0x'), LogicValue.ofInt(0xff, 8)),
-      zoneSpecification: ZoneSpecification(
-          print: (self, parent, zone, line) => messages.add(line)),
+      prints(isEmpty),
     );
     expect(calls, 1);
-    expect(messages, isEmpty);
   });
 
   test('custom invalid-write callback can throw without rolling back state',
