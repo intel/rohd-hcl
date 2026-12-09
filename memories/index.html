@@ -956,6 +956,14 @@ or reset when <code>replace</code> is requested.
   A detached SRAM execution image, including the registered read output.
 </dd>
 
+          <dt id="InOrderWriteCoalescingBuffer">
+  <span class="name "><a href="../rohd_hcl/InOrderWriteCoalescingBuffer-class.html">InOrderWriteCoalescingBuffer</a></span> 
+
+</dt>
+<dd>
+  Buffers byte-masked writes in first-allocation order.
+</dd>
+
           <dt id="InvalidatingAssociativeCache">
   <span class="name "><a href="../rohd_hcl/InvalidatingAssociativeCache-class.html">InvalidatingAssociativeCache</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
@@ -1349,6 +1357,14 @@ ports.
 </dt>
 <dd>
   Common contract implemented by ready/valid free-index allocators.
+</dd>
+
+          <dt id="ReadyValidInOrderWriteCoalescingBuffer">
+  <span class="name "><a href="../rohd_hcl/ReadyValidInOrderWriteCoalescingBuffer-class.html">ReadyValidInOrderWriteCoalescingBuffer</a></span> 
+
+</dt>
+<dd>
+  Ready/valid shell for <a href="../rohd_hcl/InOrderWriteCoalescingBuffer-class.html">InOrderWriteCoalescingBuffer</a>.
 </dd>
 
           <dt id="ReadyValidKvCacheBlockTable">

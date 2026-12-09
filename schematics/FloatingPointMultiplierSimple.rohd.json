@@ -9038,11 +9038,11 @@
             ]
           }
         },
-        "struct_unpack_1_b": {
+        "struct_unpack_0_out": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
-            "STRUCT_NAME": "b",
+            "STRUCT_NAME": "out",
             "FIELD_COUNT": 3,
             "FIELD_0_NAME": "mantissa",
             "FIELD_0_OFFSET": 0,
@@ -9065,36 +9065,36 @@
           },
           "connections": {
             "A": [
-              12,
-              13,
-              14,
-              15,
-              16,
-              17,
-              18,
-              19,
-              20,
-              21
+              363,
+              364,
+              365,
+              366,
+              367,
+              368,
+              369,
+              370,
+              371,
+              372
             ],
             "mantissa": [
-              266,
-              267,
-              268,
-              269,
-              270
+              373,
+              374,
+              375,
+              376,
+              377
             ],
             "exponent": [
-              271,
-              272,
-              273,
-              274
+              378,
+              379,
+              380,
+              381
             ],
             "sign": [
-              253
+              382
             ]
           }
         },
-        "struct_unpack_2_a": {
+        "struct_unpack_1_a": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -9150,11 +9150,11 @@
             ]
           }
         },
-        "struct_unpack_3_out": {
+        "struct_unpack_2_b": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
-            "STRUCT_NAME": "out",
+            "STRUCT_NAME": "b",
             "FIELD_COUNT": 3,
             "FIELD_0_NAME": "mantissa",
             "FIELD_0_OFFSET": 0,
@@ -9177,32 +9177,32 @@
           },
           "connections": {
             "A": [
-              363,
-              364,
-              365,
-              366,
-              367,
-              368,
-              369,
-              370,
-              371,
-              372
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
             ],
             "mantissa": [
-              373,
-              374,
-              375,
-              376,
-              377
+              266,
+              267,
+              268,
+              269,
+              270
             ],
             "exponent": [
-              378,
-              379,
-              380,
-              381
+              271,
+              272,
+              273,
+              274
             ],
             "sign": [
-              382
+              253
             ]
           }
         },

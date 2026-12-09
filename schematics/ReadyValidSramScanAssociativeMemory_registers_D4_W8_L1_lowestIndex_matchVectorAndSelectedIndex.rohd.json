@@ -4053,43 +4053,53 @@
             ]
           }
         },
-        "struct_unpack_0_lookupRequest_associativeLookupRequest": {
+        "struct_unpack_0_response": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
-            "STRUCT_NAME": "lookupRequest_associativeLookupRequest",
-            "FIELD_COUNT": 1,
-            "FIELD_0_NAME": "key",
+            "STRUCT_NAME": "response",
+            "FIELD_COUNT": 3,
+            "FIELD_0_NAME": "hit",
             "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8
+            "FIELD_0_WIDTH": 1,
+            "FIELD_1_NAME": "index",
+            "FIELD_1_OFFSET": 1,
+            "FIELD_1_WIDTH": 2,
+            "FIELD_2_NAME": "matchVector",
+            "FIELD_2_OFFSET": 3,
+            "FIELD_2_WIDTH": 4
           },
           "attributes": {},
           "is_synthetic": true,
           "synthetic_origin": "structureUnpack",
           "port_directions": {
             "A": "input",
-            "key": "output"
+            "hit": "output",
+            "index": "output",
+            "matchVector": "output"
           },
           "connections": {
             "A": [
-              4,
-              5,
-              6,
-              7,
-              8,
-              9,
-              10,
-              11
+              116,
+              117,
+              118,
+              119,
+              120,
+              121,
+              122
             ],
-            "key": [
-              81,
-              82,
-              83,
-              84,
-              85,
-              86,
-              87,
-              88
+            "hit": [
+              74
+            ],
+            "index": [
+              75,
+              76
+            ],
+            "matchVector": [
+              77,
+              78,
+              79,
+              80
             ]
           }
         },
@@ -4151,53 +4161,43 @@
             ]
           }
         },
-        "struct_unpack_2_response": {
+        "struct_unpack_2_lookupRequest_associativeLookupRequest": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
-            "STRUCT_NAME": "response",
-            "FIELD_COUNT": 3,
-            "FIELD_0_NAME": "hit",
+            "STRUCT_NAME": "lookupRequest_associativeLookupRequest",
+            "FIELD_COUNT": 1,
+            "FIELD_0_NAME": "key",
             "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 1,
-            "FIELD_1_NAME": "index",
-            "FIELD_1_OFFSET": 1,
-            "FIELD_1_WIDTH": 2,
-            "FIELD_2_NAME": "matchVector",
-            "FIELD_2_OFFSET": 3,
-            "FIELD_2_WIDTH": 4
+            "FIELD_0_WIDTH": 8
           },
           "attributes": {},
           "is_synthetic": true,
           "synthetic_origin": "structureUnpack",
           "port_directions": {
             "A": "input",
-            "hit": "output",
-            "index": "output",
-            "matchVector": "output"
+            "key": "output"
           },
           "connections": {
             "A": [
-              116,
-              117,
-              118,
-              119,
-              120,
-              121,
-              122
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11
             ],
-            "hit": [
-              74
-            ],
-            "index": [
-              75,
-              76
-            ],
-            "matchVector": [
-              77,
-              78,
-              79,
-              80
+            "key": [
+              81,
+              82,
+              83,
+              84,
+              85,
+              86,
+              87,
+              88
             ]
           }
         },
@@ -4883,7 +4883,7 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "struct_unpack_0_lookupRequest_associativeLookupRequest_key": {
+        "struct_unpack_2_lookupRequest_associativeLookupRequest_key": {
           "bits": [
             81,
             82,

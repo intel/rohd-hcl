@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the InOrderWriteCoalescingBuffer.new constructor from Class InOrderWriteCoalescingBuffer from the rohd_hcl library, for the Dart programming language.">
+  <title>InOrderWriteCoalescingBuffer.new constructor - InOrderWriteCoalescingBuffer - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/InOrderWriteCoalescingBuffer-class.html">InOrderWriteCoalescingBuffer</a></li>
+    <li class="self-crumb">InOrderWriteCoalescingBuffer.new constructor</li>
+  </ol>
+  <div class="self-name">InOrderWriteCoalescingBuffer.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;InOrderWriteCoalescingBuffer-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">InOrderWriteCoalescingBuffer</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">InOrderWriteCoalescingBuffer</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-enqueue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">enqueue</span>, </span></li>
+<li><span class="parameter" id="param-enqueueData"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ByteMaskedWriteRequest-class.html">ByteMaskedWriteRequest</a></span> <span class="parameter-name">enqueueData</span>, </span></li>
+<li><span class="parameter" id="param-drainEnable"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">drainEnable</span>, </span></li>
+<li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
+<li><span class="parameter" id="param-consumeHead"><span class="type-annotation"><a href="../../rohd_hcl/StaticOrRuntimeParameter-class.html">StaticOrRuntimeParameter</a>?</span> <span class="parameter-name">consumeHead</span>, </span></li>
+<li><span class="parameter" id="param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;in_order_write_coalescing_buffer&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates an action-driven, in-order coalescer.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">InOrderWriteCoalescingBuffer({
+  required Logic clk,
+  required Logic reset,
+  required Logic enqueue,
+  required ByteMaskedWriteRequest enqueueData,
+  required Logic drainEnable,
+  required this.capacity,
+  StaticOrRuntimeParameter? consumeHead,
+  Logic? flush,
+  super.name = &#39;in_order_write_coalescing_buffer&#39;,
+}) : super(
+        definitionName: schemaQualifiedDefinitionName(
+          &#39;InOrderWriteCoalescingBuffer_C${capacity}_&#39;
+          &#39;A${enqueueData.addrWidth}_D${enqueueData.dataWidth}_&#39;
+          &#39;${flush == null ? &#39;NoFlush&#39; : &#39;Flush&#39;}_&#39;,
+          [enqueueData],
+          suffix: scheduledTransferSuffix(consumeHead, &#39;Scheduled&#39;),
+        ),
+      ) {
+  if (capacity &lt; 1) {
+    throw ArgumentError.value(capacity, &#39;capacity&#39;, &#39;Must be positive.&#39;);
+  }
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localFlush = flush == null ? Const(0) : addInput(&#39;flush&#39;, flush);
+  final localEnqueue = addInput(&#39;enqueue&#39;, enqueue);
+  final request = addTypedInput(&#39;enqueueData&#39;, enqueueData);
+  final localDrainEnable = addInput(&#39;drainEnable&#39;, drainEnable);
+  final consume =
+      resolveTransferControl(consumeHead, name: &#39;consumeHead&#39;).getLogic(this);
+  final storageReset = localReset | localFlush;
+
+  final occupancyWidth = widthFor(capacity + 1);
+  final pointerWidth = widthFor(capacity);
+  final occupancyRegister = Logic(
+    name: &#39;stored_count&#39;,
+    width: occupancyWidth,
+  );
+  final retainedOffer =
+      transferIsRetained(consumeHead) ? Logic(name: &#39;retained_offer&#39;) : null;
+  final bank = TypedLogicArray&lt;ByteMaskedWriteRequest, LogicValue&gt;(
+    [capacity],
+    ({name}) =&gt; cloneTypedPayload(request, name: name),
+    name: &#39;entries&#39;,
+  );
+  final entries = bank.arrayElements;
+  final entryValid = [
+    for (var slot = 0; slot &lt; capacity; slot++)
+      Logic(name: &#39;entry_valid_$slot&#39;),
+  ];
+
+  head = addTypedPayloadOutput(this, &#39;head&#39;, request);
+  addOutput(&#39;headValid&#39;) &lt;=
+      occupancyRegister.neq(0) &amp;
+          (localDrainEnable | (retainedOffer ?? Const(0))) &amp;
+          ~storageReset;
+  final dequeue = headValid &amp; consume;
+  Logic pointer(Logic increment, String name) =&gt; capacity == 1
+      ? Const(0)
+      : CircularPointer(
+          localClk,
+          storageReset,
+          increment,
+          slots: capacity,
+          name: name,
+        ).pointer;
+
+  final readPointer = pointer(dequeue, &#39;read_pointer&#39;);
+  final addressMatches = [
+    for (var slot = 0; slot &lt; capacity; slot++)
+      entryValid[slot] &amp; entries[slot].address.eq(request.address),
+  ];
+  var headData = entries.first.packed;
+  var headAddressMatch = addressMatches.first;
+  for (var slot = capacity - 1; slot &gt;= 0; slot--) {
+    final isHead = readPointer.eq(slot);
+    headData = mux(isHead, entries[slot].packed, headData);
+    headAddressMatch = mux(isHead, addressMatches[slot], headAddressMatch);
+  }
+  connectPackedPayload(head, headData);
+
+  var selectedSlot = Logic.from(Const(0, width: pointerWidth));
+  var selectedMatch = Logic.from(Const(0));
+  final eligibleMatches = [
+    for (var slot = 0; slot &lt; capacity; slot++)
+      addressMatches[slot] &amp; ~(headValid &amp; readPointer.eq(slot)),
+  ];
+  for (var age = capacity - 1; age &gt;= 0; age--) {
+    for (var base = capacity - 1; base &gt;= 0; base--) {
+      final slot = (base + age) % capacity;
+      final candidate = readPointer.eq(base) &amp; eligibleMatches[slot];
+      selectedSlot =
+          mux(candidate, Const(slot, width: pointerWidth), selectedSlot);
+      selectedMatch = selectedMatch | candidate;
+    }
+  }
+
+  addOutput(&#39;canEnqueue&#39;) &lt;=
+      (selectedMatch | occupancyRegister.lt(capacity) | dequeue) &amp;
+          ~storageReset;
+  final accepted = localEnqueue &amp; canEnqueue;
+  final coalesce = accepted &amp; selectedMatch;
+  final allocate = accepted &amp; ~selectedMatch;
+  final writePointer = pointer(allocate, &#39;write_pointer&#39;);
+  final arithmeticWidth = occupancyWidth + 1;
+  final nextOccupancy = occupancyRegister.zeroExtend(arithmeticWidth) -
+      dequeue.zeroExtend(arithmeticWidth) +
+      allocate.zeroExtend(arithmeticWidth);
+
+  final mergers = [
+    for (var slot = 0; slot &lt; capacity; slot++)
+      ProtectedMemoryWriteMerger(
+        oldData: entries[slot].data,
+        newData: request.data,
+        laneMask: request.byteEnable,
+        laneWidth: 8,
+        name: &#39;merge_$slot&#39;,
+      ),
+  ];
+  addOutput(&#39;occupancy&#39;, width: occupancyWidth) &lt;= occupancyRegister;
+  addOutput(&#39;empty&#39;) &lt;= occupancyRegister.eq(0);
+  addOutput(&#39;full&#39;) &lt;= occupancyRegister.eq(capacity);
+  addOutput(&#39;coalescedWrite&#39;) &lt;= coalesce;
+  addOutput(&#39;allocatedWrite&#39;) &lt;= allocate;
+  addOutput(&#39;addressMatchMask&#39;, width: capacity) &lt;= addressMatches.rconcat();
+  addOutput(&#39;coalesceBlockedByHead&#39;) &lt;=
+      localEnqueue &amp; headValid &amp; headAddressMatch;
+
+  Sequential(localClk, reset: storageReset, resetValues: {
+    occupancyRegister: 0,
+    if (retainedOffer != null) retainedOffer: 0,
+    for (final valid in entryValid) valid: 0,
+    for (final entry in entries) entry: 0,
+  }, [
+    occupancyRegister &lt; nextOccupancy.getRange(0, occupancyWidth),
+    if (retainedOffer != null) retainedOffer &lt; (headValid &amp; ~dequeue),
+    for (var slot = 0; slot &lt; capacity; slot++)
+      If(allocate &amp; writePointer.eq(slot), then: [
+        entryValid[slot] &lt; 1,
+        entries[slot] &lt; request,
+      ], orElse: [
+        If(dequeue &amp; readPointer.eq(slot), then: [
+          entryValid[slot] &lt; 0,
+        ], orElse: [
+          If(coalesce &amp; selectedSlot.eq(slot), then: [
+            entries[slot].data &lt; mergers[slot].result,
+            entries[slot].byteEnable &lt;
+                (entries[slot].byteEnable | request.byteEnable),
+          ]),
+        ]),
+      ]),
+  ]);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/InOrderWriteCoalescingBuffer-class.html">InOrderWriteCoalescingBuffer</a></li>
+    <li class="self-crumb">InOrderWriteCoalescingBuffer.new constructor</li>
+</ol>
+
+    <h5>InOrderWriteCoalescingBuffer class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

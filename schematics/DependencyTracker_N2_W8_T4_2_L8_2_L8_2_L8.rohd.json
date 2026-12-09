@@ -2064,7 +2064,39 @@
             ]
           }
         },
-        "struct_unpack_2_wakeup_1_wakeup_1_data_wakeup": {
+        "struct_unpack_2_invalidation_wakeup_invalidation": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "invalidation_wakeup_invalidation",
+            "FIELD_COUNT": 1,
+            "FIELD_0_NAME": "tag",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 4
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "tag": "output"
+          },
+          "connections": {
+            "A": [
+              47,
+              48,
+              49,
+              50
+            ],
+            "tag": [
+              112,
+              113,
+              114,
+              115
+            ]
+          }
+        },
+        "struct_unpack_3_wakeup_1_wakeup_1_data_wakeup": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -2123,38 +2155,6 @@
             ],
             "speculative": [
               108
-            ]
-          }
-        },
-        "struct_unpack_3_invalidation_wakeup_invalidation": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "invalidation_wakeup_invalidation",
-            "FIELD_COUNT": 1,
-            "FIELD_0_NAME": "tag",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 4
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "tag": "output"
-          },
-          "connections": {
-            "A": [
-              47,
-              48,
-              49,
-              50
-            ],
-            "tag": [
-              112,
-              113,
-              114,
-              115
             ]
           }
         },

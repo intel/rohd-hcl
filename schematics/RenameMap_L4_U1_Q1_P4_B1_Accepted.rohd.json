@@ -3269,7 +3269,49 @@
             ]
           }
         },
-        "struct_unpack_0_recovery_recovery_data_recovery_event": {
+        "struct_unpack_0_update_0_update_0_rename": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "update_0_update_0_rename",
+            "FIELD_COUNT": 2,
+            "FIELD_0_NAME": "logicalTag",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 2,
+            "FIELD_1_NAME": "physicalTag",
+            "FIELD_1_OFFSET": 2,
+            "FIELD_1_WIDTH": 4
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "logicalTag": "output",
+            "physicalTag": "output"
+          },
+          "connections": {
+            "A": [
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "logicalTag": [
+              103,
+              104
+            ],
+            "physicalTag": [
+              105,
+              106,
+              107,
+              108
+            ]
+          }
+        },
+        "struct_unpack_1_recovery_recovery_data_recovery_event": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -3324,48 +3366,6 @@
             ],
             "writeEnable": [
               161
-            ]
-          }
-        },
-        "struct_unpack_1_update_0_update_0_rename": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "update_0_update_0_rename",
-            "FIELD_COUNT": 2,
-            "FIELD_0_NAME": "logicalTag",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 2,
-            "FIELD_1_NAME": "physicalTag",
-            "FIELD_1_OFFSET": 2,
-            "FIELD_1_WIDTH": 4
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "logicalTag": "output",
-            "physicalTag": "output"
-          },
-          "connections": {
-            "A": [
-              7,
-              8,
-              9,
-              10,
-              11,
-              12
-            ],
-            "logicalTag": [
-              103,
-              104
-            ],
-            "physicalTag": [
-              105,
-              106,
-              107,
-              108
             ]
           }
         },

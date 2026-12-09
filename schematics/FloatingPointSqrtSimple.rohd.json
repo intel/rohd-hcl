@@ -31080,69 +31080,7 @@
             ]
           }
         },
-        "struct_unpack_1_sqrt": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "sqrt",
-            "FIELD_COUNT": 2,
-            "FIELD_0_NAME": "fraction",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 13,
-            "FIELD_1_NAME": "integer_",
-            "FIELD_1_OFFSET": 13,
-            "FIELD_1_WIDTH": 3
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "fraction": "output",
-            "integer_": "output"
-          },
-          "connections": {
-            "A": [
-              971,
-              972,
-              973,
-              974,
-              975,
-              976,
-              977,
-              978,
-              979,
-              980,
-              981,
-              982,
-              983,
-              984,
-              985,
-              986
-            ],
-            "fraction": [
-              987,
-              988,
-              989,
-              990,
-              991,
-              992,
-              993,
-              994,
-              995,
-              996,
-              997,
-              998,
-              999
-            ],
-            "integer_": [
-              1000,
-              1001,
-              1002
-            ]
-          }
-        },
-        "struct_unpack_2_out": {
+        "struct_unpack_1_out": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -31201,6 +31139,68 @@
               107,
               108,
               109
+            ]
+          }
+        },
+        "struct_unpack_2_sqrt": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "sqrt",
+            "FIELD_COUNT": 2,
+            "FIELD_0_NAME": "fraction",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 13,
+            "FIELD_1_NAME": "integer_",
+            "FIELD_1_OFFSET": 13,
+            "FIELD_1_WIDTH": 3
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "fraction": "output",
+            "integer_": "output"
+          },
+          "connections": {
+            "A": [
+              971,
+              972,
+              973,
+              974,
+              975,
+              976,
+              977,
+              978,
+              979,
+              980,
+              981,
+              982,
+              983,
+              984,
+              985,
+              986
+            ],
+            "fraction": [
+              987,
+              988,
+              989,
+              990,
+              991,
+              992,
+              993,
+              994,
+              995,
+              996,
+              997,
+              998,
+              999
+            ],
+            "integer_": [
+              1000,
+              1001,
+              1002
             ]
           }
         },

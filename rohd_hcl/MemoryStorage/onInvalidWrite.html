@@ -64,7 +64,9 @@
 <section class="desc markdown">
   <p>A function called when a write has uncertain control or address bits.</p>
 <p>By default, this logs a warning to the active ROHD-VF test, or prints a
-warning when no test is active.</p>
+warning when no test is active. Unknown (X/Z) address, enable, or mask bits
+can make the write destination or affected bits uncertain. Storage follows
+its invalid-write policy; reporting does not stop simulation.</p>
 </section>
 
       
