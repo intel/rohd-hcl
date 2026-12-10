@@ -1,0 +1,87 @@
+# Ready/Valid Interconnect
+
+Start with the [ready/valid routing primitives](ready_valid.md#routing-and-joining).
+Use `ReadyValidSwitch` when each input offers one destination at a time, or
+`ReadyValidFrameSwitch` when accepted beats must stay together until the final
+beat of a frame. The components below add state those switches do not track.
+
+| Need | Component | Key requirement |
+| --- | --- | --- |
+| Share one memory, accelerator, or other ordered target among several clients | `ReadyValidRequestResponseRouter` | The target returns complete replies in accepted-request order. |
+| Let one input send to a free destination while another destination is stalled | `ReadyValidVirtualOutputQueueSwitch` | Traffic is single-beat or independently routed per beat; order is preserved per input/output pair, not across destinations. |
+| Route results that can overtake each other | [Tagged flow](tagged_flow.md) | Requests and responses carry a live identity. An owner FIFO is not enough. |
+
+These are same-clock components, not AXI controllers or a network topology.
+Use [protocol adapters and dedicated CDC](dataflow.md) where required.
+
+## Ordered Request/Response Router
+
+Connect the per-client `upstreamRequests` and `upstreamResponses` lists in
+matching order. `downstreamRequests` and `downstreamResponses` are the single
+target's channels. The router arbitrates one request per cycle round-robin.
+Each accepted request allocates one owner slot. Only acceptance of the final
+response beat frees it; a final beat and a new request can share the edge
+when the owner FIFO was full.
+
+For example, two clients can share a block that queues its replies. If both
+requests were accepted but the first client stalls on its reply, the target
+is backpressured. The second client does not see that reply. It gets its own
+reply after the first one completes. Use a different design if the target
+must let the second reply bypass the first.
+
+```dart
+final router = ReadyValidRequestResponseRouter<Command, Frame<Result>>(
+  clk: clk,
+  reset: reset,
+  upstreamRequests: clientRequests,
+  downstreamRequests: targetRequests,
+  downstreamResponses: targetResponses,
+  upstreamResponses: clientResponses,
+  maximumOutstanding: 4,
+  responseCompletion: (reply) => reply.last,
+  responseCompletionName: 'lastBeat',
+);
+```
+
+Omit the predicate for single-beat replies. Give a custom predicate a stable
+name distinct from `everyBeat` and other predicates used in the same design.
+The router stores only owners, not data. Add a register slice if the target
+requires an irrevocable request offer; response data follows the selected
+target offer and inherits its stall behavior. A target whose response `valid`
+waits for `ready` cannot feed a client whose `ready` waits for `valid`
+without a buffer between them.
+
+There is no empty-owner bypass: the target must not offer a same-edge
+response to a request when no older request is outstanding. Such a response
+is consumed and flagged on `invalidResponse`. Reset blocks both directions
+and clears pending owners. Reset the target as well, or otherwise ensure
+pre-reset work cannot return after new owners have been allocated.
+
+## Buffered Virtual Output Queue Switch
+
+Each input supplies a typed `PoolRequest<T>` with one destination index in
+`pool`. The switch keeps a separate logical queue per input/output pair,
+sharing `inputCapacity` entries across the queues for each input. An
+out-of-range destination is backpressured and reported on `invalidDestination`.
+
+Each output has a two-entry `ReadyValidRegisterSlice`. Arbitration considers
+only outputs with an available slice slot, independently of external
+`ready`. This adds one minimum cycle after the match, holds offered output
+beats stable under stalls, and allows unrelated traffic to progress when an
+eligible but stalled output has filled its slice. This does not reserve
+ingress capacity per destination: one destination can still fill an input's
+shared queue pool. A full output slice resumes admitting matches on the
+cycle after it drains a slot.
+
+The switch can commit at most one item per input and per output per cycle.
+`grant` is an input-major match matrix; `committed` records acceptance
+**into an output slice**, not final acceptance by the external sink. Check
+external delivery with each output's `accepted`. `outputEnable` limits new
+matches but never retracts a buffered offer. Reset and optional destructive
+`flush` suppress transfers and clear both input queues and output slices.
+
+The storage functor selects the per-input queue implementation, and
+arbitration can use fixed priority or iSLIP-style round-robin. Neither
+configuration implies a maximum matching or a network-wide progress
+guarantee. Use the simpler destination switch when one head per input is
+sufficient, or use a frame-aware fabric when packets must not interleave.

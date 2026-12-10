@@ -183,6 +183,13 @@ not generate the family indexes.
 - [Attention, tensor movement, storage, and layout](./components/inference.md),
   with guidance on [direct actions versus ready/valid](./components/inference.md#choose-action-cores-or-protocol-adapters).
 
+### Interconnect
+
+- [Ordered request/response router](./components/interconnect.md#ordered-requestresponse-router)
+  for sharing a target that replies in accepted-request order.
+- [Buffered virtual output queue switch](./components/interconnect.md#buffered-virtual-output-queue-switch)
+  for independent service across destinations under backpressure.
+
 ### Interfaces
 
 - **AMBA:** [bus families, revisions, interfaces, and endpoints](./components/amba/README.md).

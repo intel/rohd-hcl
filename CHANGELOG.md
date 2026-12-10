@@ -128,6 +128,11 @@
 - Added opt-in LTI checks for link state, per-VC credit epochs, response association, and completion tags. LTI management BFMs keep control pins low at reset release. Verified the existing 64-bit MSI Stream profile under backpressure.
 - Documented how ROHD-VF agents and checkers exercise HCL ready/valid contracts, with a worked [quiesce and recovery example](doc/components/ready_valid.md#example-drain-a-command-pipeline-before-reconfiguring).
 
+### Interconnect
+
+- Added `ReadyValidRequestResponseRouter` for sharing an ordered target, retaining each request owner until the final response beat transfers.
+- Added `ReadyValidVirtualOutputQueueSwitch` with shared queue capacity per input and irrevocable outputs; arbitration uses output slice capacity so a stalled destination does not prevent progress to other outputs. See the [interconnect guide](doc/components/interconnect.md).
+
 ### Compatibility
 
 - Standardized behavioral implementations as `<Component>Model`, `<Component>ModelVerilog`, or `<Component>ModelSystemC`; released names and import paths remain deprecated aliases and forwarding shims. CSR models expose `.model` with deprecated `.softwareModel` getters. See [model naming](doc/components/behavioral_models.md#model-naming) and `DEPRECATION_PLAN.md`.
