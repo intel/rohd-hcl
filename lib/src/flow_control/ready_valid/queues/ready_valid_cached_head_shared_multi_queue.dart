@@ -170,6 +170,9 @@ class ReadyValidCachedHeadSharedMultiQueue<LogicType extends Logic>
   @override
   late final ReadyValidInterface<Logic> dequeueRequest;
 
+  /// Protocol-neutral register-backed storage used by this shell.
+  late final CachedHeadSharedMultiQueueCore<LogicType> core;
+
   @override
   late final List<LogicType> queueHeads;
 
@@ -298,223 +301,37 @@ class ReadyValidCachedHeadSharedMultiQueue<LogicType extends Logic>
     addOutput('dequeueHeadUnavailable');
     addOutput('capacityExhausted');
 
-    final storageReset =
-        (this.reset | this.flush).named('${name}_storage_reset');
-    final heads = List.generate(
-      queueCount,
-      (queue) => Logic(name: '${name}_head_$queue', width: slotIndexWidth),
-    );
-    final tails = List.generate(
-      queueCount,
-      (queue) => Logic(name: '${name}_tail_$queue', width: slotIndexWidth),
-    );
-    final counts = List.generate(
-      queueCount,
-      (queue) => Logic(name: '${name}_count_$queue', width: countWidth),
-    );
-    final cachedHeads = List.generate(
-      queueCount,
-      (queue) =>
-          this.enqueue.data.data.cloneTyped(name: '${name}_cached_head_$queue'),
-    );
-    final cachedNextSlots = List.generate(
-      queueCount,
-      (queue) =>
-          Logic(name: '${name}_cached_next_$queue', width: slotIndexWidth),
-    );
-    final payloads = List.generate(
-      capacity,
-      (slot) =>
-          this.enqueue.data.data.cloneTyped(name: '${name}_payload_$slot'),
-    );
-    final nextSlots = List.generate(
-      capacity,
-      (slot) => Logic(name: '${name}_next_$slot', width: slotIndexWidth),
-    );
-
-    final enqueueSelections = List.generate(
-      queueCount,
-      (queue) => this
-          .enqueue
-          .data
-          .pool
-          .eq(Const(queue, width: queueIndexWidth))
-          .named('${name}_enqueue_queue_$queue'),
-    );
-    final dequeueSelections = List.generate(
-      queueCount,
-      (queue) => this
-          .dequeueRequest
-          .data
-          .eq(Const(queue, width: queueIndexWidth))
-          .named('${name}_dequeue_queue_$queue'),
-    );
-    final enqueueQueueValid =
-        enqueueSelections.rconcat().or().named('${name}_enqueue_queue_valid');
-    final dequeueQueueValid =
-        dequeueSelections.rconcat().or().named('${name}_dequeue_queue_valid');
-    final headAvailable = [
-      for (var queue = 0; queue < queueCount; queue++)
-        counts[queue].neq(0).named('${name}_head_available_$queue'),
-    ];
-
-    Logic selectedHead = Const(0, width: slotIndexWidth);
-    Logic selectedCount = Const(0, width: countWidth);
-    Logic selectedNext = Const(0, width: slotIndexWidth);
-    for (var queue = queueCount - 1; queue >= 0; queue--) {
-      selectedHead = mux(dequeueSelections[queue], heads[queue], selectedHead);
-      selectedCount =
-          mux(dequeueSelections[queue], counts[queue], selectedCount);
-      selectedNext =
-          mux(dequeueSelections[queue], cachedNextSlots[queue], selectedNext);
-    }
-    Logic successorPayload = Const(0, width: this.enqueue.data.data.width);
-    Logic successorNext = Const(0, width: slotIndexWidth);
-    for (var slot = capacity - 1; slot >= 0; slot--) {
-      successorPayload =
-          mux(selectedNext.eq(slot), payloads[slot], successorPayload);
-      successorNext =
-          mux(selectedNext.eq(slot), nextSlots[slot], successorNext);
-    }
-
-    final selectedQueueNonEmpty =
-        selectedCount.neq(0).named('${name}_selected_queue_non_empty');
-    final selectedHeadAvailable = selectedQueueNonEmpty;
-    this.dequeueRequest.ready <=
-        dequeueQueueValid & selectedHeadAvailable & ~this.flush;
-    final dequeueAccepted =
-        this.dequeueRequest.accepted.named('${name}_dequeue_accepted');
-
-    final slotAllocation = IrrevocableReadyValidInterface<Logic>(
-      Logic(name: '${name}_allocated_slot', width: slotIndexWidth),
-    );
-    final slotRelease = ReadyAndValidInterface<TagRelease>(
-      TagRelease(tagWidth: slotIndexWidth, name: '${name}_slot_release'),
-    );
-    final allocator = ReadyValidIndexPool(
+    core = CachedHeadSharedMultiQueueCore<LogicType>(
       clk: this.clk,
-      reset: storageReset,
-      allocation: slotAllocation,
-      release: slotRelease,
+      reset: this.reset,
+      flush: this.flush,
+      enqueue: this.enqueue.valid,
+      enqueueData: this.enqueue.data,
+      dequeue: this.dequeueRequest.valid,
+      dequeueQueue: this.dequeueRequest.data,
+      queueCount: queueCount,
       capacity: capacity,
-      name: '${name}_slot_allocator',
+      name: '${name}_core',
     );
-    slotRelease.valid <= dequeueAccepted;
-    slotRelease.data.tag <= selectedHead;
-    final enqueueEligible = enqueueQueueValid & ~this.flush;
-    slotAllocation.ready <= this.enqueue.valid & enqueueEligible;
-    this.enqueue.ready <= enqueueEligible & slotAllocation.valid;
-    final enqueueAccepted =
-        this.enqueue.accepted.named('${name}_enqueue_accepted');
-
-    final enqueueToQueue = List.generate(
-      queueCount,
-      (queue) => (enqueueAccepted & enqueueSelections[queue])
-          .named('${name}_enqueue_to_$queue'),
-    );
-    final dequeueFromQueue = List.generate(
-      queueCount,
-      (queue) => (dequeueAccepted & dequeueSelections[queue])
-          .named('${name}_dequeue_from_$queue'),
-    );
-    final appendToQueue = List.generate(
-      queueCount,
-      (queue) => (enqueueToQueue[queue] &
-              counts[queue].neq(0) &
-              ~(dequeueFromQueue[queue] & counts[queue].eq(1)))
-          .named('${name}_append_to_$queue'),
-    );
-
-    occupancy <= allocator.allocatedCount;
-    availableCount <= allocator.availableCount;
-    empty <= allocator.allocatedCount.eq(0);
-    full <= allocator.exhausted;
-    nonEmptyQueues <=
-        counts.map((count) => count.neq(0)).toList(growable: false).rconcat();
-    headAvailableQueues <=
-        mux(this.flush, Const(0, width: queueCount), headAvailable.rconcat());
-    headRefillPendingQueues <= Const(0, width: queueCount);
-    dequeueAcceptedQueues <= dequeueFromQueue.rconcat();
+    this.enqueue.ready <= core.canEnqueue;
+    this.dequeueRequest.ready <= core.canDequeue;
+    occupancy <= core.occupancy;
+    availableCount <= core.availableCount;
+    empty <= core.empty;
+    full <= core.full;
+    nonEmptyQueues <= core.nonEmptyQueues;
+    headAvailableQueues <= core.headAvailableQueues;
+    headRefillPendingQueues <= core.headRefillPendingQueues;
+    dequeueAcceptedQueues <= core.dequeueAcceptedQueues;
     for (var queue = 0; queue < queueCount; queue++) {
-      queueHeads[queue] <= cachedHeads[queue];
-      queueOccupancies[queue] <= counts[queue];
+      queueHeads[queue] <= core.queueHeads[queue];
+      queueOccupancies[queue] <= core.queueOccupancies[queue];
     }
-    invalidEnqueueQueue <= this.enqueue.valid & ~enqueueQueueValid;
-    invalidDequeueQueue <= this.dequeueRequest.valid & ~dequeueQueueValid;
-    dequeueEmpty <=
-        this.dequeueRequest.valid & dequeueQueueValid & ~selectedQueueNonEmpty;
-    dequeueHeadUnavailable <=
-        this.dequeueRequest.valid &
-            dequeueQueueValid &
-            selectedQueueNonEmpty &
-            ~selectedHeadAvailable;
-    capacityExhausted <=
-        this.enqueue.valid & enqueueQueueValid & ~slotAllocation.valid;
-
-    Sequential(this.clk, reset: storageReset, resetValues: {
-      for (final head in heads) head: 0,
-      for (final tail in tails) tail: 0,
-      for (final count in counts) count: 0,
-      for (final next in cachedNextSlots) next: 0,
-    }, [
-      for (var slot = 0; slot < capacity; slot++) ...[
-        If(enqueueAccepted & slotAllocation.data.eq(slot), then: [
-          payloads[slot] < this.enqueue.data.data,
-        ]),
-        for (var queue = 0; queue < queueCount; queue++)
-          If(appendToQueue[queue] & tails[queue].eq(slot), then: [
-            nextSlots[slot] < slotAllocation.data,
-          ]),
-      ],
-      for (var queue = 0; queue < queueCount; queue++)
-        If(enqueueToQueue[queue] & dequeueFromQueue[queue], then: [
-          If(counts[queue].eq(1), then: [
-            heads[queue] < slotAllocation.data,
-            tails[queue] < slotAllocation.data,
-            cachedHeads[queue] < this.enqueue.data.data,
-            cachedNextSlots[queue] < 0,
-          ], orElse: [
-            heads[queue] < selectedNext,
-            tails[queue] < slotAllocation.data,
-            cachedHeads[queue] < successorPayload,
-            If(counts[queue].eq(2), then: [
-              cachedNextSlots[queue] < slotAllocation.data,
-            ], orElse: [
-              cachedNextSlots[queue] < successorNext,
-            ]),
-          ]),
-        ], orElse: [
-          If(enqueueToQueue[queue], then: [
-            If(counts[queue].eq(0), then: [
-              heads[queue] < slotAllocation.data,
-              cachedHeads[queue] < this.enqueue.data.data,
-              cachedNextSlots[queue] < 0,
-            ], orElse: [
-              If(counts[queue].eq(1), then: [
-                cachedNextSlots[queue] < slotAllocation.data,
-              ]),
-            ]),
-            tails[queue] < slotAllocation.data,
-            counts[queue] < counts[queue] + 1,
-          ]),
-          If(dequeueFromQueue[queue], then: [
-            If(counts[queue].eq(1), then: [
-              heads[queue] < 0,
-              tails[queue] < 0,
-              cachedNextSlots[queue] < 0,
-            ], orElse: [
-              heads[queue] < selectedNext,
-              cachedHeads[queue] < successorPayload,
-              If(counts[queue].eq(2), then: [
-                cachedNextSlots[queue] < 0,
-              ], orElse: [
-                cachedNextSlots[queue] < successorNext,
-              ]),
-            ]),
-            counts[queue] < counts[queue] - 1,
-          ]),
-        ]),
-    ]);
+    invalidEnqueueQueue <= core.invalidEnqueueQueue;
+    invalidDequeueQueue <= core.invalidDequeueQueue;
+    dequeueEmpty <= core.dequeueEmpty;
+    dequeueHeadUnavailable <= core.dequeueHeadUnavailable;
+    capacityExhausted <= core.capacityExhausted;
   }
 }
 

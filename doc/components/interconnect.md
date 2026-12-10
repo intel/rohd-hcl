@@ -109,3 +109,34 @@ arbitration can use fixed priority or iSLIP-style round-robin. Neither
 configuration implies a maximum matching or a network-wide progress
 guarantee. Use the simpler destination switch when one head per input is
 sufficient, or use a frame-aware fabric when packets must not interleave.
+
+### VOQ Action Core and Storage
+
+`VirtualOutputQueueSwitch<T>` separates the queueing and matching from any
+particular transport. For each input, drive an `enqueue` offer and typed
+`enqueueData`; an offer transfers when `canEnqueue` is high. Each
+`outputServices` bit means its recipient has capacity to take a selected head
+on that edge. `outputSelected` and `outputData` describe the selected transfers;
+`committed` records them in input-major order. `outputEnable` additionally
+restricts eligibility. A selected head must be dequeued on that edge, so a
+storage implementation must clear its head-availability bit during any
+refill or other hazard that prevents dequeue.
+
+These are scheduled actions, not held output offers: selections depend on
+`outputServices` and are not retained if capacity is withdrawn. An output
+protocol requiring stable, irrevocable offers needs a retaining buffer.
+In particular, do not connect a ready/valid consumer's `ready` directly to a
+service if that consumer waits for `valid` before asserting `ready`; use a
+register slice or another independently available receiving slot. Credits
+likewise require real reserved capacity and returns.
+
+The default `CachedHeadSharedMultiQueueCore<T>` uses shared register-backed
+slots and provides parallel typed heads and explicit enqueue/dequeue actions.
+The released `ReadyValidCachedHeadSharedMultiQueue<T>` wraps this core. The
+ready/valid switch keeps its existing storage-functor parameter: an adapter
+preserves custom and synchronous-memory `ParallelHeadSharedMultiQueueFunctor`
+implementations, including their temporary head-refill stalls. A custom action
+implementation can instead be supplied to the core through
+`ParallelHeadSharedMultiQueueActionFunctor<T>`. Full storage can accept an
+enqueue on the edge that a dequeue releases a slot. Reset and destructive
+flush clear the queues; flush does not reset arbiter policy state.

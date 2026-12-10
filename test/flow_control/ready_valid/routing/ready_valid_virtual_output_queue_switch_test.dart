@@ -55,6 +55,64 @@ void main() {
     );
   });
 
+  test('action core validates schemas across packed inputs', () {
+    VirtualOutputQueueSwitch<Logic> build(List<Logic> outputs) =>
+        VirtualOutputQueueSwitch<Logic>(
+          clk: Logic(),
+          reset: Logic(),
+          enqueue: [Logic()],
+          enqueueData: [PoolRequest<Logic>(Logic(width: 8), poolCount: 2)],
+          outputServices: [Logic(), Logic()],
+          outputPayloads: outputs,
+          inputCapacity: 1,
+        );
+    expect(() => build([_Domain('a'), _Domain('b')]), throwsArgumentError);
+    expect(() => build([_Domain('a'), _Domain('a')]), returnsNormally);
+  });
+
+  test('legacy storage receives each ingress protocol contract', () {
+    final contracts = <ReadyValidContract>[];
+    final defaultStorage = readyValidCachedHeadSharedMultiQueueFunctor<Logic>();
+    final custom = ParallelHeadSharedMultiQueueFunctor<Logic>(
+      'inspectIngressContract',
+      ({
+        required clk,
+        required reset,
+        required flush,
+        required enqueue,
+        required dequeueRequest,
+        required queueCount,
+        required capacity,
+        required name,
+      }) {
+        contracts.add(enqueue.contract);
+        return defaultStorage(
+          clk: clk,
+          reset: reset,
+          flush: flush,
+          enqueue: enqueue,
+          dequeueRequest: dequeueRequest,
+          queueCount: queueCount,
+          capacity: capacity,
+          name: name,
+        );
+      },
+    );
+    ReadyValidVirtualOutputQueueSwitch<Logic>(
+      clk: Logic(),
+      reset: Logic(),
+      upstreams: [
+        ReadyAndValidInterface(PoolRequest(Logic(width: 8), poolCount: 1)),
+        ReadyThenValidInterface(PoolRequest(Logic(width: 8), poolCount: 1)),
+      ],
+      downstreams: [ReadyValidInterface(Logic(width: 8))],
+      inputCapacity: 2,
+      storageImplementation: custom,
+    );
+    expect(contracts,
+        [ReadyValidContract.readyAndValid, ReadyValidContract.readyThenValid]);
+  });
+
   test('independent VOQ heads avoid head-of-line blocking', () async {
     final clk = SimpleClockGenerator(10).clk;
     final reset = Logic();
@@ -221,6 +279,154 @@ void main() {
     expect(downstreams[1].valid.value, LogicValue.zero);
     await Simulator.endSimulation();
   });
+
+  test('action switch honors independent output services', () async {
+    final clk = SimpleClockGenerator(10).clk;
+    final reset = Logic();
+    final flush = Logic();
+    final enqueue = Logic();
+    final data = PoolRequest(Logic(width: 8), poolCount: 2);
+    final services = [Logic(), Logic()];
+    final core = VirtualOutputQueueSwitch(
+      clk: clk,
+      reset: reset,
+      flush: flush,
+      enqueue: [enqueue],
+      enqueueData: [data],
+      outputServices: services,
+      outputPayloads: [Logic(width: 8), Logic(width: 8)],
+      inputCapacity: 2,
+    );
+    await core.build();
+    unawaited(Simulator.run());
+    reset.inject(1);
+    flush.inject(0);
+    enqueue.inject(0);
+    data.pool.inject(0);
+    data.data.inject(0);
+    for (final service in services) {
+      service.inject(0);
+    }
+    await clk.nextPosedge;
+    reset.inject(0);
+    enqueue.inject(1);
+    data.data.inject(0xa0);
+    await clk.nextPosedge;
+    data.pool.inject(1);
+    data.data.inject(0xb1);
+    await clk.nextPosedge;
+    enqueue.inject(0);
+    services[1].inject(1);
+    await Simulator.tick();
+    expect(core.outputSelected.value.toInt(), 2);
+    expect(core.outputData[1].value.toInt(), 0xb1);
+    expect(core.committed.value.toInt(), 2);
+    expect(core.invalidStorageCommit.value.toInt(), 0);
+    await clk.nextPosedge;
+    services[1].inject(0);
+    services[0].inject(1);
+    await Simulator.tick();
+    expect(core.outputSelected.value.toInt(), 1);
+    expect(core.outputData[0].value.toInt(), 0xa0);
+    flush.inject(1);
+    await Simulator.tick();
+    expect(core.outputSelected.value.toInt(), 0);
+    await clk.nextPosedge;
+    flush.inject(0);
+    await Simulator.tick();
+    expect(core.nonEmptyVoqs.value.toInt(), 0);
+    await Simulator.endSimulation();
+  });
+
+  for (final synchronous in [false, true]) {
+    test('legacy ${synchronous ? 'synchronous' : 'custom register'} storage',
+        () async {
+      final clk = SimpleClockGenerator(10).clk;
+      final reset = Logic();
+      final outputEnable = Logic();
+      final upstream = ReadyAndValidInterface(
+        PoolRequest(Logic(width: 8), poolCount: 1),
+      );
+      final downstream = ReadyValidInterface(Logic(width: 8));
+      final implementation = synchronous
+          ? readyValidSynchronousCachedHeadSharedMultiQueueFunctor<Logic>()
+          : readyValidCachedHeadSharedMultiQueueFunctor<Logic>();
+      var constructed = 0;
+      final custom = ParallelHeadSharedMultiQueueFunctor<Logic>(
+        'custom_${implementation.identity}',
+        ({
+          required clk,
+          required reset,
+          required flush,
+          required enqueue,
+          required dequeueRequest,
+          required queueCount,
+          required capacity,
+          required name,
+        }) {
+          constructed++;
+          return implementation(
+            clk: clk,
+            reset: reset,
+            flush: flush,
+            enqueue: enqueue,
+            dequeueRequest: dequeueRequest,
+            queueCount: queueCount,
+            capacity: capacity,
+            name: name,
+          );
+        },
+      );
+      final voqSwitch = ReadyValidVirtualOutputQueueSwitch(
+        clk: clk,
+        reset: reset,
+        outputEnable: outputEnable,
+        upstreams: [upstream],
+        downstreams: [downstream],
+        inputCapacity: 3,
+        storageImplementation: custom,
+      );
+      expect(constructed, 1);
+      await voqSwitch.build();
+      unawaited(Simulator.run());
+      reset.inject(1);
+      outputEnable.inject(0);
+      upstream.valid.inject(0);
+      upstream.data.pool.inject(0);
+      upstream.data.data.inject(0);
+      downstream.ready.inject(1);
+      await clk.nextPosedge;
+      reset.inject(0);
+      for (final value in [0x11, 0x22, 0x33]) {
+        await clk.nextNegedge;
+        upstream.valid.inject(1);
+        upstream.data.data.inject(value);
+        await Simulator.tick();
+        expect(upstream.ready.value, LogicValue.one);
+        await clk.nextPosedge;
+      }
+      upstream.valid.inject(0);
+      outputEnable.inject(1);
+      final received = <int>[];
+      var sawRefill = false;
+      for (var cycle = 0; cycle < 20 && received.length < 3; cycle++) {
+        await clk.nextNegedge;
+        await Simulator.tick();
+        if (voqSwitch.nonEmptyVoqs.value.toInt() != 0 &&
+            voqSwitch.availableVoqHeads.value.toInt() == 0) {
+          sawRefill = true;
+        }
+        expect(voqSwitch.invalidStorageCommit.value.toInt(), 0);
+        if (downstream.valid.value == LogicValue.one) {
+          received.add(downstream.data.value.toInt());
+        }
+        await clk.nextPosedge;
+      }
+      expect(received, [0x11, 0x22, 0x33]);
+      expect(sawRefill, synchronous);
+      await Simulator.endSimulation();
+    });
+  }
 
   test('flush suppresses service and invalid destinations are diagnosed',
       () async {

@@ -8,3 +8,4 @@
 // Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 export 'ready_valid_virtual_output_queue_switch.dart';
+export 'virtual_output_queue_switch.dart';

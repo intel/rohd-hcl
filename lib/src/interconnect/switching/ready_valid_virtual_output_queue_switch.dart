@@ -66,6 +66,9 @@ class ReadyValidVirtualOutputQueueSwitch<LogicType extends Logic>
   /// Independently backpressured, irrevocable switch outputs.
   late final List<IrrevocableReadyValidInterface<LogicType>> downstreams;
 
+  /// Protocol-neutral queueing and matching core.
+  late final VirtualOutputQueueSwitch<LogicType> core;
+
   /// Input-major legal match matrix.
   Logic get grant => output('grant');
 
@@ -130,6 +133,10 @@ class ReadyValidVirtualOutputQueueSwitch<LogicType extends Logic>
       throw ArgumentError(
           'Every ingress pool count must equal the output count.');
     }
+    for (final upstream in upstreams) {
+      upstream.requireProviderComposableWith(ReadyValidContract.readyAndValid,
+          consumerName: name);
+    }
     final inputs = upstreams.map((port) => port.data.data).toList();
     if (!rohdPayloadsCompatible(
         [...inputs, ...downstreams.map((output) => output.data)],
@@ -176,30 +183,6 @@ class ReadyValidVirtualOutputQueueSwitch<LogicType extends Logic>
     addOutput('nonEmptyVoqs', width: matrixWidth);
     addOutput('availableVoqHeads', width: matrixWidth);
 
-    final storageBuilder = storageImplementation ??
-        readyValidCachedHeadSharedMultiQueueFunctor<LogicType>();
-    final queues = <ParallelHeadSharedMultiQueue<LogicType>>[];
-    final dequeueRequests = <ReadyValidInterface<Logic>>[];
-    for (var input = 0; input < inputCount; input++) {
-      final dequeueRequest = ReadyAndValidInterface(
-        Logic(
-          name: '${name}_input_${input}_selected_output',
-          width: _indexWidth(outputCount),
-        ),
-      );
-      dequeueRequests.add(dequeueRequest);
-      queues.add(storageBuilder(
-        clk: localClk,
-        reset: localReset,
-        flush: clear,
-        enqueue: this.upstreams[input],
-        dequeueRequest: dequeueRequest,
-        queueCount: outputCount,
-        capacity: inputCapacity,
-        name: '${name}_input_${input}_voqs',
-      ));
-    }
-
     final sliceInputs = <ReadyValidInterface<LogicType>>[];
     for (var output = 0; output < outputCount; output++) {
       final destination = this.downstreams[output];
@@ -221,84 +204,40 @@ class ReadyValidVirtualOutputQueueSwitch<LogicType extends Logic>
       sliceInputs.add(sliceInput);
     }
 
-    final requestBits = [
-      for (var input = 0; input < inputCount; input++)
-        for (var output = 0; output < outputCount; output++)
-          queues[input].headAvailableQueues[output] &
-              localOutputEnable[output] &
-              sliceInputs[output].ready &
-              ~clear,
-    ];
-    final requestMatrix = Logic(name: '${name}_requests', width: matrixWidth)
-      ..gets(requestBits.reversed.toList(growable: false).concat());
-    final committedMatrix =
-        Logic(name: '${name}_committed', width: matrixWidth);
-    final arbiter = IterativeBipartiteArbiter(
+    core = VirtualOutputQueueSwitch<LogicType>(
       clk: localClk,
       reset: localReset,
-      requests: requestMatrix,
-      committed: committedMatrix,
-      inputCount: inputCount,
-      outputCount: outputCount,
+      flush: localFlush,
+      outputEnable: localOutputEnable,
+      enqueue: [for (final upstream in this.upstreams) upstream.valid],
+      enqueueData: [for (final upstream in this.upstreams) upstream.data],
+      outputServices: [for (final input in sliceInputs) input.ready],
+      outputPayloads: [for (final input in sliceInputs) input.data],
+      inputCapacity: inputCapacity,
       iterationCount: this.iterationCount,
-      policy: arbiterPolicy,
-      name: '${name}_arbiter',
+      arbiterPolicy: arbiterPolicy,
+      storageImplementation: storageImplementation == null
+          ? null
+          : _legacyStorageAdapter(
+              storageImplementation,
+              [for (final upstream in this.upstreams) upstream.contract],
+            ),
+      name: '${name}_core',
     );
-    grant <= arbiter.grant;
-    committed <= committedMatrix;
-
-    final commitBits = <Logic>[];
     for (var input = 0; input < inputCount; input++) {
-      Logic selectedOutput = Const(0, width: dequeueRequests[input].data.width);
-      Logic dequeueValid = Const(0);
-      for (var output = 0; output < outputCount; output++) {
-        final commit = arbiter.grant[input * outputCount + output] &
-            sliceInputs[output].ready;
-        commitBits.add(commit);
-        dequeueValid = dequeueValid | commit;
-        selectedOutput = mux(
-          commit,
-          Const(output, width: selectedOutput.width),
-          selectedOutput,
-        );
-      }
-      dequeueRequests[input].valid <= dequeueValid;
-      dequeueRequests[input].data <= selectedOutput;
+      this.upstreams[input].ready <= core.canEnqueue[input];
     }
-    committedMatrix <= commitBits.reversed.toList(growable: false).concat();
-
     for (var output = 0; output < outputCount; output++) {
-      Logic selectedValid = Const(0);
-      var selectedData = queues.first.queueHeads[output].packed;
-      for (var input = inputCount - 1; input >= 0; input--) {
-        final selected = arbiter.grant[input * outputCount + output];
-        selectedValid = selectedValid | selected;
-        selectedData = mux(
-            selected, queues[input].queueHeads[output].packed, selectedData);
-      }
-      sliceInputs[output].valid <= selectedValid;
-      connectPackedPayload(sliceInputs[output].data, selectedData);
+      sliceInputs[output].valid <= core.outputSelected[output];
+      connectPackedPayload(
+          sliceInputs[output].data, core.outputData[output].packed);
     }
-
-    invalidDestination <=
-        queues.map((queue) => queue.invalidEnqueueQueue).toList().rconcat();
-    invalidStorageCommit <=
-        [
-          for (var input = 0; input < inputCount; input++)
-            dequeueRequests[input].valid & ~dequeueRequests[input].ready,
-        ].rconcat();
-    nonEmptyVoqs <=
-        [
-          for (final queue in queues)
-            for (var output = 0; output < outputCount; output++)
-              queue.nonEmptyQueues[output],
-        ].reversed.toList(growable: false).concat();
-    availableVoqHeads <=
-        [
-          for (final queue in queues)
-            for (var output = 0; output < outputCount; output++)
-              queue.headAvailableQueues[output],
-        ].reversed.toList(growable: false).concat();
+    grant <= core.grant;
+    committed <= core.committed;
+    invalidDestination <= core.invalidDestination;
+    invalidStorageCommit <= core.invalidStorageCommit;
+    nonEmptyVoqs <= core.nonEmptyVoqs;
+    availableVoqHeads <= core.availableVoqHeads;
   }
 
   static int _defaultIterationCount(
@@ -308,6 +247,88 @@ class ReadyValidVirtualOutputQueueSwitch<LogicType extends Logic>
       upstreams.length < downstreams.length
           ? upstreams.length
           : downstreams.length;
+}
 
-  static int _indexWidth(int count) => count <= 1 ? 1 : (count - 1).bitLength;
+ParallelHeadSharedMultiQueueActionFunctor<T>
+    _legacyStorageAdapter<T extends Logic>(
+  ParallelHeadSharedMultiQueueFunctor<T> implementation,
+  List<ReadyValidContract> ingressContracts,
+) {
+  // The core constructs one storage instance per input, in input order.
+  final contracts = ingressContracts.iterator;
+  return ParallelHeadSharedMultiQueueActionFunctor(
+    implementation.identity,
+    ({
+      required clk,
+      required reset,
+      required flush,
+      required enqueue,
+      required enqueueData,
+      required dequeue,
+      required dequeueQueue,
+      required queueCount,
+      required capacity,
+      required name,
+    }) {
+      if (!contracts.moveNext()) {
+        throw StateError('Storage constructed without an ingress contract.');
+      }
+      final enqueuePort = ReadyValidInterface<PoolRequest<T>>(
+        enqueueData.cloneTyped(),
+        contract: contracts.current,
+      );
+      final dequeuePort = ReadyAndValidInterface<Logic>(dequeueQueue.clone());
+      enqueuePort.valid <= enqueue;
+      enqueuePort.data <= enqueueData;
+      dequeuePort.valid <= dequeue;
+      dequeuePort.data <= dequeueQueue;
+      final queue = implementation(
+        clk: clk,
+        reset: reset,
+        flush: flush,
+        enqueue: enqueuePort,
+        dequeueRequest: dequeuePort,
+        queueCount: queueCount,
+        capacity: capacity,
+        name: name,
+      );
+      return _LegacyQueueActions(queue, enqueuePort, dequeuePort);
+    },
+  );
+}
+
+class _LegacyQueueActions<T extends Logic>
+    implements ParallelHeadSharedMultiQueueAction<T> {
+  final ParallelHeadSharedMultiQueue<T> queue;
+  final ReadyValidInterface<PoolRequest<T>> enqueue;
+  final ReadyValidInterface<Logic> dequeue;
+
+  _LegacyQueueActions(this.queue, this.enqueue, this.dequeue);
+
+  @override
+  Logic get canEnqueue => enqueue.ready;
+  @override
+  Logic get canDequeue => dequeue.ready;
+  @override
+  List<T> get queueHeads => queue.queueHeads;
+  @override
+  Logic get headAvailableQueues => queue.headAvailableQueues;
+  @override
+  Logic get dequeueAcceptedQueues => queue.dequeueAcceptedQueues;
+  @override
+  Logic get nonEmptyQueues => queue.nonEmptyQueues;
+  @override
+  Logic get headRefillPendingQueues => queue.headRefillPendingQueues;
+  @override
+  List<Logic> get queueOccupancies => queue.queueOccupancies;
+  @override
+  Logic get occupancy => queue.occupancy;
+  @override
+  Logic get availableCount => queue.availableCount;
+  @override
+  Logic get empty => queue.empty;
+  @override
+  Logic get full => queue.full;
+  @override
+  Logic get invalidEnqueueQueue => queue.invalidEnqueueQueue;
 }

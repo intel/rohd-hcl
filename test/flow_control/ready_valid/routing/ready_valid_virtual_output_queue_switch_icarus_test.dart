@@ -142,6 +142,81 @@ void main() {
       directory.deleteSync(recursive: true);
     }
   });
+
+  test(
+    'action ingress to buffered ready/valid egress replays in Icarus',
+    () async {
+      final fixture = _ActionToReadyValidSwitch();
+      await fixture.build();
+      final vectors = <Vector>[];
+
+      void cycle(
+        Map<String, int> inputs, {
+        Map<String, int> before = const {},
+        Map<String, int> after = const {},
+      }) {
+        vectors
+          ..add(Vector({'clk': 0, ...inputs}, before))
+          ..add(Vector({'clk': 1}, after));
+      }
+
+      cycle(
+        {'reset': 1, 'flush': 0, 'offer': 0, 'data': 0, 'ready': 0},
+        after: {'valid': 0},
+      );
+      cycle({'reset': 0, 'offer': 1, 'data': 0x42}, before: {'canEnqueue': 1});
+      cycle({'offer': 0}, after: {'valid': 1, 'outputData': 0x42});
+      cycle({}, after: {'valid': 1, 'outputData': 0x42});
+      cycle(
+        {'ready': 1},
+        before: {'valid': 1, 'outputData': 0x42},
+        after: {'valid': 0},
+      );
+      cycle({'offer': 1, 'data': 0x55});
+      cycle({'offer': 0, 'flush': 1}, after: {'valid': 0});
+      cycle({'flush': 0}, after: {'valid': 0});
+
+      await SimCompare.checkFunctionalVector(fixture, vectors);
+      await checkPackedIcarusVectors(fixture, vectors);
+    },
+  );
+}
+
+class _ActionToReadyValidSwitch extends Module {
+  _ActionToReadyValidSwitch() : super(definitionName: 'ActionToReadyValidVoq') {
+    final clk = addInput('clk', Logic());
+    final reset = addInput('reset', Logic());
+    final flush = addInput('flush', Logic());
+    final offer = addInput('offer', Logic());
+    final data = PoolRequest(Logic(width: 8), poolCount: 1);
+    data.pool <= Const(0);
+    data.data <= addInput('data', Logic(width: 8), width: 8);
+    final sliceInput = ReadyAndValidInterface(Logic(width: 8));
+    final sliceOutput = ReadyValidInterface(Logic(width: 8));
+    sliceOutput.ready <= addInput('ready', Logic());
+    final core = VirtualOutputQueueSwitch(
+      clk: clk,
+      reset: reset,
+      flush: flush,
+      enqueue: [offer],
+      enqueueData: [data],
+      outputServices: [sliceInput.ready],
+      outputPayloads: [sliceInput.data],
+      inputCapacity: 2,
+    );
+    sliceInput.valid <= core.outputSelected[0];
+    sliceInput.data <= core.outputData[0];
+    ReadyValidRegisterSlice(
+      clk: clk,
+      reset: reset,
+      flush: flush,
+      upstream: sliceInput,
+      downstream: sliceOutput,
+    );
+    addOutput('canEnqueue') <= core.canEnqueue[0];
+    addOutput('valid') <= sliceOutput.valid & ~(reset | flush);
+    addOutput('outputData', width: 8) <= sliceOutput.data;
+  }
 }
 
 class _BackpressuredSwitch extends Module {

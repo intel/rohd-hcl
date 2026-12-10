@@ -311,6 +311,86 @@ void main() {
     await Simulator.endSimulation();
   });
 
+  test(
+    'uncertain dequeue selection preserves diagnostic uncertainty',
+    () async {
+      final harness = _Harness(queueCount: 2, capacity: 2);
+      await harness.start();
+      await harness.add(0, 0x42);
+      harness.dequeueRequest
+        ..valid.inject(1)
+        ..data.inject(LogicValue.x);
+      await Simulator.tick();
+      expect(harness.queue.dequeueHeadUnavailable.value, LogicValue.x);
+      await Simulator.endSimulation();
+    },
+  );
+
+  test('action core replaces a full typed queue without ready/valid', () async {
+    final clk = SimpleClockGenerator(10).clk;
+    final reset = Logic();
+    final flush = Logic();
+    final enqueue = Logic();
+    final data = PoolRequest(_WorkItem(), poolCount: 2);
+    final dequeue = Logic();
+    final selected = Logic();
+    final queue = CachedHeadSharedMultiQueueCore(
+      clk: clk,
+      reset: reset,
+      flush: flush,
+      enqueue: enqueue,
+      enqueueData: data,
+      dequeue: dequeue,
+      dequeueQueue: selected,
+      queueCount: 2,
+      capacity: 1,
+    );
+    await queue.build();
+    unawaited(Simulator.run());
+    reset.inject(1);
+    flush.inject(0);
+    enqueue.inject(0);
+    dequeue.inject(0);
+    selected.inject(0);
+    data.pool.inject(0);
+    data.data.kind.inject(1);
+    data.data.payload.inject(0x123);
+    await clk.nextPosedge;
+    reset.inject(0);
+    enqueue.inject(1);
+    await clk.nextPosedge;
+    enqueue.inject(0);
+    await Simulator.tick();
+    expect(queue.full.value, LogicValue.one);
+    expect(queue.queueHeads[0].kind.value.toInt(), 1);
+    expect(queue.queueHeads[0].payload.value.toInt(), 0x123);
+
+    dequeue.inject(1);
+    enqueue.inject(1);
+    data.pool.inject(1);
+    data.data.kind.inject(2);
+    data.data.payload.inject(0x155);
+    await Simulator.tick();
+    expect(queue.canDequeue.value, LogicValue.one);
+    expect(queue.canEnqueue.value, LogicValue.one);
+    expect(queue.dequeueAcceptedQueues.value.toInt(), 1);
+    await clk.nextPosedge;
+    enqueue.inject(0);
+    dequeue.inject(0);
+    await Simulator.tick();
+    expect(queue.headAvailableQueues.value.toInt(), 2);
+    expect(queue.queueHeads[1].kind.value.toInt(), 2);
+    expect(queue.queueHeads[1].payload.value.toInt(), 0x155);
+    flush.inject(1);
+    await Simulator.tick();
+    expect(queue.headAvailableQueues.value.toInt(), 0);
+    await clk.nextPosedge;
+    flush.inject(0);
+    await Simulator.tick();
+    expect(queue.empty.value, LogicValue.one);
+    await Simulator.endSimulation();
+  });
+
   test('matches independent queues under randomized concurrent traffic',
       () async {
     const queueCount = 3;
