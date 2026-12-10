@@ -8,3 +8,4 @@
 // Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 export 'ready_valid_request_response_router.dart';
+export 'request_response_router.dart';

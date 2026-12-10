@@ -13,8 +13,47 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+class _Domain extends Logic implements PayloadShapeMetadata {
+  @override
+  final String payloadShapeMetadata;
+
+  _Domain(this.payloadShapeMetadata, {super.name}) : super(width: 8);
+
+  @override
+  _Domain clone({String? name}) =>
+      _Domain(payloadShapeMetadata, name: name ?? this.name);
+}
+
 void main() {
   tearDown(Simulator.reset);
+
+  test('validates all input and output schemas across packed bridges', () {
+    ReadyValidVirtualOutputQueueSwitch<Logic> build(
+            Logic input, List<Logic> outputs) =>
+        ReadyValidVirtualOutputQueueSwitch<Logic>(
+          clk: Logic(),
+          reset: Logic(),
+          upstreams: [
+            ReadyAndValidInterface<PoolRequest<Logic>>(
+              PoolRequest<Logic>(input, poolCount: 2),
+            ),
+          ],
+          downstreams: [
+            for (final payload in outputs)
+              ReadyAndValidInterface<Logic>(payload),
+          ],
+          inputCapacity: 2,
+        );
+
+    expect(
+      () => build(Logic(width: 8), [_Domain('a'), _Domain('b')]),
+      throwsArgumentError,
+    );
+    expect(
+      () => build(Logic(width: 8), [_Domain('a'), _Domain('a')]),
+      returnsNormally,
+    );
+  });
 
   test('independent VOQ heads avoid head-of-line blocking', () async {
     final clk = SimpleClockGenerator(10).clk;

@@ -8,7 +8,6 @@
 // Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'dart:collection';
-import 'dart:math';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
@@ -69,6 +68,9 @@ class ReadyValidRequestResponseRouter<RequestType extends Logic,
   /// Response channels returned to initiators.
   late final List<ReadyValidInterface<ResponseType>> upstreamResponses;
 
+  /// Protocol-neutral request arbitration and ordered response routing.
+  late final RequestResponseRouter<RequestType, ResponseType> core;
+
   /// One-hot requester selected for the current request transfer.
   Logic get requestGrant => output('requestGrant');
 
@@ -123,9 +125,10 @@ class ReadyValidRequestResponseRouter<RequestType extends Logic,
           ...upstreamRequests.map((port) => port.data),
           downstreamRequests.data,
         ], allowRenamedClones: true) ||
-        upstreamResponses.any((port) => !rohdPayloadsCompatible(
-            [downstreamResponses.data, port.data],
-            allowRenamedClones: true))) {
+        !rohdPayloadsCompatible([
+          downstreamResponses.data,
+          ...upstreamResponses.map((port) => port.data),
+        ], allowRenamedClones: true)) {
       throw ArgumentError(
           'Request or response payload shapes are incompatible.');
     }
@@ -133,6 +136,12 @@ class ReadyValidRequestResponseRouter<RequestType extends Logic,
       response.requireConsumerComposableWith(
         downstreamResponses.contract,
         providerName: '$name target response',
+      );
+    }
+    for (var index = 0; index < requesterCount; index++) {
+      upstreamRequests[index].requireProviderComposableWith(
+        ReadyValidContract.validThenReady,
+        consumerName: '$name request $index',
       );
     }
 
@@ -156,65 +165,83 @@ class ReadyValidRequestResponseRouter<RequestType extends Logic,
     ]);
     addOutput('requestGrant', width: requesterCount);
     addOutput('invalidResponse');
-    final outstandingWidth = max(1, (maximumOutstanding + 1).log2Ceil);
+    final outstandingWidth = (maximumOutstanding + 1).log2Ceil;
     addOutput('outstanding', width: outstandingWidth);
 
-    final routedRequest = ReadyAndValidInterface<RequestType>(
-        cloneTypedPayload(this.downstreamRequests.data));
-    final requestMux = ReadyValidRoundRobinMux<RequestType>(
-        clk: localClk,
-        reset: localReset,
-        upstreams: this.upstreamRequests,
-        downstream: routedRequest,
-        name: '${name}_request_mux');
-    final responseAccepted =
-        this.downstreamResponses.accepted.named('response_accepted');
-    final responseComplete = responseCompletion(this.downstreamResponses.data)
-        .named('${name}_response_complete');
+    final requestOffers = [
+      for (var index = 0; index < requesterCount; index++)
+        Logic(name: '${name}_request_offer_$index'),
+    ];
+    final requestPayloads = [
+      for (final request in this.upstreamRequests)
+        cloneTypedPayload(request.data),
+    ];
+    final requestService = Logic(name: '${name}_request_service');
+    final responseOffer = Logic(name: '${name}_response_offer');
+    final responsePayload = cloneTypedPayload(this.downstreamResponses.data);
+    final responseServices = [
+      for (var index = 0; index < requesterCount; index++)
+        Logic(name: '${name}_response_service_$index'),
+    ];
+    final responseComplete =
+        responseCompletion(responsePayload).named('${name}_response_complete');
     if (responseComplete.width != 1) {
       throw ArgumentError.value(responseCompletion, 'responseCompletion',
           'Must produce a one-bit completion predicate.');
     }
-    final responseCompleted = (responseAccepted & responseComplete)
-        .named('${name}_response_completed');
-    final retireOwner = Logic(name: 'retire_owner');
-    final ownerFifo = Fifo<Logic>(localClk, localReset,
-        writeEnable: this.downstreamRequests.accepted,
-        writeData: requestMux.grant,
-        readEnable: retireOwner,
-        depth: maximumOutstanding,
-        generateOccupancy: true,
-        name: '${name}_owners');
-    retireOwner <= responseCompleted & ~ownerFifo.empty;
-    requestGrant <= requestMux.grant;
-    outstanding <= ownerFifo.occupancy!;
-    final ownerSlotAvailable = (ownerFifo.canEnqueue & ~localReset)
-        .named('${name}_owner_slot_available');
-    routedRequest.ready <= this.downstreamRequests.ready & ownerSlotAvailable;
-    this.downstreamRequests.valid <= routedRequest.valid & ownerSlotAvailable;
-    connectPackedPayload(
-      this.downstreamRequests.data,
-      routedRequest.data.packed,
+    core = RequestResponseRouter<RequestType, ResponseType>(
+      clk: localClk,
+      reset: localReset,
+      requestOffers: requestOffers,
+      requestPayloads: requestPayloads,
+      requestService: requestService,
+      responseOffer: responseOffer,
+      responsePayload: responsePayload,
+      responseComplete: responseComplete,
+      responseServices: responseServices,
+      maximumOutstanding: maximumOutstanding,
+      name: '${name}_core',
+    );
+    requestGrant <= core.requestGrant;
+    outstanding <= core.outstanding;
+    ReadyValidEgressAttachmentPolicy<RequestType>(
+      requiresRetention: false,
+      coreGatesTransfer: true,
+    ).attach(
+      downstream: this.downstreamRequests,
+      offerValid: core.requestAvailable,
+      payload: core.requestData,
+      transfer: requestService,
+    );
+    ReadyValidIngressAttachmentPolicy<ResponseType>(
+      supportsSameCycleReplacement: true,
+      coreGatesAccept: true,
+    ).attach(
+      upstream: this.downstreamResponses,
+      canAccept: core.responseCanAccept,
+      accept: responseOffer,
+      payload: responsePayload,
     );
     for (var requester = 0; requester < requesterCount; requester++) {
-      this.upstreamResponses[requester].valid <=
-          this.downstreamResponses.valid &
-              ~ownerFifo.empty &
-              ownerFifo.readData[requester] &
-              ~localReset;
-      connectPackedPayload(this.upstreamResponses[requester].data,
-          this.downstreamResponses.data.packed);
+      ReadyValidIngressAttachmentPolicy<RequestType>(
+        supportsSameCycleReplacement: true,
+        coreGatesAccept: true,
+      ).attach(
+        upstream: this.upstreamRequests[requester],
+        canAccept: core.requestAccepted[requester],
+        accept: requestOffers[requester],
+        payload: requestPayloads[requester],
+      );
+      ReadyValidEgressAttachmentPolicy<ResponseType>(
+        requiresRetention: false,
+        coreGatesTransfer: true,
+      ).attach(
+        downstream: this.upstreamResponses[requester],
+        offerValid: core.responseAvailable[requester],
+        payload: core.responseData,
+        transfer: responseServices[requester],
+      );
     }
-    Logic selectedReady = Const(0);
-    for (var requester = 0; requester < requesterCount; requester++) {
-      selectedReady = (selectedReady |
-              (ownerFifo.readData[requester] &
-                  this.upstreamResponses[requester].ready))
-          .named('${name}_selected_ready_$requester');
-    }
-    this.downstreamResponses.ready <=
-        (ownerFifo.empty | selectedReady) & ~localReset;
-    invalidResponse <=
-        this.downstreamResponses.valid & ownerFifo.empty & ~localReset;
+    invalidResponse <= core.invalidResponse;
   }
 }

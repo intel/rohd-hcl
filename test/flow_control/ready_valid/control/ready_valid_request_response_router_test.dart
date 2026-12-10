@@ -13,6 +13,17 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+class _Domain extends Logic implements PayloadShapeMetadata {
+  @override
+  final String payloadShapeMetadata;
+
+  _Domain(this.payloadShapeMetadata, {super.name}) : super(width: 8);
+
+  @override
+  _Domain clone({String? name}) =>
+      _Domain(payloadShapeMetadata, name: name ?? this.name);
+}
+
 void main() {
   tearDown(() async {
     await Simulator.reset();
@@ -32,6 +43,105 @@ void main() {
       throwsArgumentError,
     );
   });
+
+  test('validates all request and response schemas across packed bridges', () {
+    Logic domain(String name) => _Domain(name);
+    Logic packed() => Logic(width: 8);
+
+    ReadyValidRequestResponseRouter<Logic, Logic> router(
+      List<Logic> requestSources,
+      Logic requestTarget,
+      Logic responseSource,
+      List<Logic> responseTargets,
+    ) =>
+        ReadyValidRequestResponseRouter<Logic, Logic>(
+          clk: Logic(),
+          reset: Logic(),
+          upstreamRequests: [
+            for (final payload in requestSources)
+              ReadyAndValidInterface<Logic>(payload),
+          ],
+          downstreamRequests: ReadyAndValidInterface<Logic>(requestTarget),
+          downstreamResponses: ReadyAndValidInterface<Logic>(responseSource),
+          upstreamResponses: [
+            for (final payload in responseTargets)
+              ReadyAndValidInterface<Logic>(payload),
+          ],
+          maximumOutstanding: 2,
+        );
+
+    expect(
+      () => router(
+        [domain('requestA'), domain('requestB')],
+        packed(),
+        packed(),
+        [packed(), packed()],
+      ),
+      throwsArgumentError,
+    );
+    expect(
+      () => router(
+        [packed(), packed()],
+        packed(),
+        packed(),
+        [domain('responseA'), domain('responseB')],
+      ),
+      throwsArgumentError,
+    );
+    expect(
+      () => router(
+        [domain('request'), packed()],
+        packed(),
+        packed(),
+        [domain('response'), domain('response')],
+      ),
+      returnsNormally,
+    );
+  });
+
+  test(
+    'action core validates controls and retains independent schemas',
+    () async {
+      RequestResponseRouter<Logic, Logic> core({
+        required Logic service,
+        required List<Logic> payloads,
+      }) =>
+          RequestResponseRouter<Logic, Logic>(
+            clk: Logic(),
+            reset: Logic(),
+            requestOffers: [Logic(), Logic()],
+            requestPayloads: payloads,
+            requestService: service,
+            responseOffer: Logic(),
+            responsePayload: _Domain('response'),
+            responseComplete: Logic(),
+            responseServices: [Logic(), Logic()],
+            maximumOutstanding: 2,
+          );
+
+      expect(
+        () => core(
+          service: Logic(width: 2),
+          payloads: [_Domain('request'), Logic(width: 8)],
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => core(
+          service: Logic(),
+          payloads: [_Domain('requestA'), _Domain('requestB')],
+        ),
+        throwsArgumentError,
+      );
+      final dut = core(
+        service: Logic(),
+        payloads: [_Domain('request'), Logic(width: 8)],
+      );
+      expect((dut.requestData as _Domain).payloadShapeMetadata, 'request');
+      expect((dut.responseData as _Domain).payloadShapeMetadata, 'response');
+      await dut.build();
+    },
+  );
 
   test('returns ordered multi-beat responses to accepted request owners',
       () async {

@@ -19,6 +19,9 @@ Use [protocol adapters and dedicated CDC](dataflow.md) where required.
 Connect the per-client `upstreamRequests` and `upstreamResponses` lists in
 matching order. `downstreamRequests` and `downstreamResponses` are the single
 target's channels. The router arbitrates one request per cycle round-robin.
+Declared request schemas must be mutually compatible, as must declared
+response schemas; requests and responses may use different schemas. A packed
+port can bridge a declared schema but does not reconcile incompatible schemas.
 Each accepted request allocates one owner slot. Only acceptance of the final
 response beat frees it; a final beat and a new request can share the edge
 when the owner FIFO was full.
@@ -57,12 +60,33 @@ is consumed and flagged on `invalidResponse`. Reset blocks both directions
 and clears pending owners. Reset the target as well, or otherwise ensure
 pre-reset work cannot return after new owners have been allocated.
 
+### Action Core and Protocol Boundaries
+
+`RequestResponseRouter<Request, Response>` is the protocol-neutral core used by
+the ready/valid shell. Each requester supplies `requestOffers` and typed
+`requestPayloads`. The core presents `requestAvailable` and `requestData`;
+`requestService` accepts the selected offer and `requestAccepted` identifies
+the requester. The target supplies a response offer, payload and completion
+bit. `responseAvailable` selects the oldest recipient, its corresponding
+`responseServices` action accepts the beat, and `responseCanAccept` reports
+whether the target offer can transfer. An unexpected response without an owner
+is accepted and flagged.
+
+The parent can drive these actions directly and use directional attachments at
+either boundary, for example an action-scheduled requester and a ready/valid
+target. Requests and responses are not retained by the core: the surrounding
+protocol must meet the chosen stall and retention contract. A credit boundary
+needs actual reserved receiving capacity and appropriate credit returns;
+the owner FIFO alone is not payload storage or a credit reservation.
+
 ## Buffered Virtual Output Queue Switch
 
 Each input supplies a typed `PoolRequest<T>` with one destination index in
 `pool`. The switch keeps a separate logical queue per input/output pair,
 sharing `inputCapacity` entries across the queues for each input. An
 out-of-range destination is backpressured and reported on `invalidDestination`.
+All declared input and output payload schemas must be mutually compatible;
+a packed port does not reconcile incompatible declared schemas.
 
 Each output has a two-entry `ReadyValidRegisterSlice`. Arbitration considers
 only outputs with an available slice slot, independently of external

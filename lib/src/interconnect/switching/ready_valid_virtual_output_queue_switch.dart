@@ -131,10 +131,9 @@ class ReadyValidVirtualOutputQueueSwitch<LogicType extends Logic>
           'Every ingress pool count must equal the output count.');
     }
     final inputs = upstreams.map((port) => port.data.data).toList();
-    if (!rohdPayloadsCompatible(inputs, allowRenamedClones: true) ||
-        downstreams.any((output) => inputs.any((input) =>
-            !rohdPayloadsCompatible([output.data, input],
-                allowRenamedClones: true)))) {
+    if (!rohdPayloadsCompatible(
+        [...inputs, ...downstreams.map((output) => output.data)],
+        allowRenamedClones: true)) {
       throw ArgumentError(
           'Every ingress and egress payload must be compatible.');
     }
