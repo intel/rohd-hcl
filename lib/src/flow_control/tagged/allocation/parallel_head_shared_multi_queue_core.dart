@@ -5,7 +5,7 @@
 // Action-driven shared queues with concurrently visible heads.
 //
 // 2026 December 9
-// Author: Desmond A. Kirkpatrick and Copilot
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'dart:collection';
 import 'dart:math';
@@ -196,7 +196,8 @@ class CachedHeadSharedMultiQueueCore<T extends Logic> extends Module
         enqueueData.pool.width != queueIndexWidth ||
         dequeueQueue.width != queueIndexWidth) {
       throw ArgumentError(
-          'Every queue identity must select exactly $queueCount queues.');
+        'Every queue identity must select exactly $queueCount queues.',
+      );
     }
     if (enqueue.width != 1 || dequeue.width != 1) {
       throw ArgumentError('Queue actions must be one bit.');
@@ -208,8 +209,11 @@ class CachedHeadSharedMultiQueueCore<T extends Logic> extends Module
     final localEnqueue = addInput('enqueue', enqueue);
     final localData = addTypedInput('enqueueData', enqueueData);
     final localDequeue = addInput('dequeue', dequeue);
-    final localQueue =
-        addInput('dequeueQueue', dequeueQueue, width: queueIndexWidth);
+    final localQueue = addInput(
+      'dequeueQueue',
+      dequeueQueue,
+      width: queueIndexWidth,
+    );
     final countWidth = max(1, (capacity + 1).log2Ceil);
     queueHeads = UnmodifiableListView([
       for (var queue = 0; queue < queueCount; queue++)
@@ -236,26 +240,39 @@ class CachedHeadSharedMultiQueueCore<T extends Logic> extends Module
     addOutput('capacityExhausted');
 
     final storageReset = localReset | localFlush;
-    final heads = List.generate(queueCount,
-        (queue) => Logic(name: '${name}_head_$queue', width: slotIndexWidth));
-    final tails = List.generate(queueCount,
-        (queue) => Logic(name: '${name}_tail_$queue', width: slotIndexWidth));
-    final counts = List.generate(queueCount,
-        (queue) => Logic(name: '${name}_count_$queue', width: countWidth));
+    final heads = List.generate(
+      queueCount,
+      (queue) => Logic(name: '${name}_head_$queue', width: slotIndexWidth),
+    );
+    final tails = List.generate(
+      queueCount,
+      (queue) => Logic(name: '${name}_tail_$queue', width: slotIndexWidth),
+    );
+    final counts = List.generate(
+      queueCount,
+      (queue) => Logic(name: '${name}_count_$queue', width: countWidth),
+    );
     final cachedHeads = List.generate(
-        queueCount,
-        (queue) =>
-            localData.data.cloneTyped(name: '${name}_cached_head_$queue'));
+      queueCount,
+      (queue) => localData.data.cloneTyped(name: '${name}_cached_head_$queue'),
+    );
     final cachedNext = List.generate(
-        queueCount,
-        (queue) =>
-            Logic(name: '${name}_cached_next_$queue', width: slotIndexWidth));
-    final payloads = List.generate(capacity,
-        (slot) => localData.data.cloneTyped(name: '${name}_payload_$slot'));
-    final nextSlots = List.generate(capacity,
-        (slot) => Logic(name: '${name}_next_$slot', width: slotIndexWidth));
-    final enqueueSelections =
-        List.generate(queueCount, (queue) => localData.pool.eq(queue));
+      queueCount,
+      (queue) =>
+          Logic(name: '${name}_cached_next_$queue', width: slotIndexWidth),
+    );
+    final payloads = List.generate(
+      capacity,
+      (slot) => localData.data.cloneTyped(name: '${name}_payload_$slot'),
+    );
+    final nextSlots = List.generate(
+      capacity,
+      (slot) => Logic(name: '${name}_next_$slot', width: slotIndexWidth),
+    );
+    final enqueueSelections = List.generate(
+      queueCount,
+      (queue) => localData.pool.eq(queue),
+    );
     final dequeueSelections = List.generate(queueCount, localQueue.eq);
     final enqueueQueueValid = enqueueSelections.rconcat().or();
     final dequeueQueueValid = dequeueSelections.rconcat().or();
@@ -266,18 +283,30 @@ class CachedHeadSharedMultiQueueCore<T extends Logic> extends Module
     Logic selectedNext = Const(0, width: slotIndexWidth);
     for (var queue = queueCount - 1; queue >= 0; queue--) {
       selectedHead = mux(dequeueSelections[queue], heads[queue], selectedHead);
-      selectedCount =
-          mux(dequeueSelections[queue], counts[queue], selectedCount);
-      selectedNext =
-          mux(dequeueSelections[queue], cachedNext[queue], selectedNext);
+      selectedCount = mux(
+        dequeueSelections[queue],
+        counts[queue],
+        selectedCount,
+      );
+      selectedNext = mux(
+        dequeueSelections[queue],
+        cachedNext[queue],
+        selectedNext,
+      );
     }
     Logic successorPayload = Const(0, width: localData.data.width);
     Logic successorNext = Const(0, width: slotIndexWidth);
     for (var slot = capacity - 1; slot >= 0; slot--) {
-      successorPayload =
-          mux(selectedNext.eq(slot), payloads[slot], successorPayload);
-      successorNext =
-          mux(selectedNext.eq(slot), nextSlots[slot], successorNext);
+      successorPayload = mux(
+        selectedNext.eq(slot),
+        payloads[slot],
+        successorPayload,
+      );
+      successorNext = mux(
+        selectedNext.eq(slot),
+        nextSlots[slot],
+        successorNext,
+      );
     }
 
     final selectedNonEmpty = selectedCount.neq(0);
@@ -339,70 +368,100 @@ class CachedHeadSharedMultiQueueCore<T extends Logic> extends Module
         localDequeue & dequeueQueueValid & selectedNonEmpty & ~selectedNonEmpty;
     capacityExhausted <= localEnqueue & enqueueQueueValid & ~allocationValid;
 
-    Sequential(localClk, reset: storageReset, resetValues: {
-      for (final head in heads) head: 0,
-      for (final tail in tails) tail: 0,
-      for (final count in counts) count: 0,
-      for (final next in cachedNext) next: 0,
-    }, [
-      for (var slot = 0; slot < capacity; slot++) ...[
-        If(enqueueAccepted & allocatedSlot.eq(slot), then: [
-          payloads[slot] < localData.data,
-        ]),
+    Sequential(
+      localClk,
+      reset: storageReset,
+      resetValues: {
+        for (final head in heads) head: 0,
+        for (final tail in tails) tail: 0,
+        for (final count in counts) count: 0,
+        for (final next in cachedNext) next: 0,
+      },
+      [
+        for (var slot = 0; slot < capacity; slot++) ...[
+          If(
+            enqueueAccepted & allocatedSlot.eq(slot),
+            then: [payloads[slot] < localData.data],
+          ),
+          for (var queue = 0; queue < queueCount; queue++)
+            If(
+              appendToQueue[queue] & tails[queue].eq(slot),
+              then: [nextSlots[slot] < allocatedSlot],
+            ),
+        ],
         for (var queue = 0; queue < queueCount; queue++)
-          If(appendToQueue[queue] & tails[queue].eq(slot), then: [
-            nextSlots[slot] < allocatedSlot,
-          ]),
+          If(
+            enqueueToQueue[queue] & dequeueFromQueue[queue],
+            then: [
+              If(
+                counts[queue].eq(1),
+                then: [
+                  heads[queue] < allocatedSlot,
+                  tails[queue] < allocatedSlot,
+                  cachedHeads[queue] < localData.data,
+                  cachedNext[queue] < 0,
+                ],
+                orElse: [
+                  heads[queue] < selectedNext,
+                  tails[queue] < allocatedSlot,
+                  cachedHeads[queue] < successorPayload,
+                  If(
+                    counts[queue].eq(2),
+                    then: [cachedNext[queue] < allocatedSlot],
+                    orElse: [cachedNext[queue] < successorNext],
+                  ),
+                ],
+              ),
+            ],
+            orElse: [
+              If(
+                enqueueToQueue[queue],
+                then: [
+                  If(
+                    counts[queue].eq(0),
+                    then: [
+                      heads[queue] < allocatedSlot,
+                      cachedHeads[queue] < localData.data,
+                      cachedNext[queue] < 0,
+                    ],
+                    orElse: [
+                      If(
+                        counts[queue].eq(1),
+                        then: [cachedNext[queue] < allocatedSlot],
+                      ),
+                    ],
+                  ),
+                  tails[queue] < allocatedSlot,
+                  counts[queue] < counts[queue] + 1,
+                ],
+              ),
+              If(
+                dequeueFromQueue[queue],
+                then: [
+                  If(
+                    counts[queue].eq(1),
+                    then: [
+                      heads[queue] < 0,
+                      tails[queue] < 0,
+                      cachedNext[queue] < 0,
+                    ],
+                    orElse: [
+                      heads[queue] < selectedNext,
+                      cachedHeads[queue] < successorPayload,
+                      If(
+                        counts[queue].eq(2),
+                        then: [cachedNext[queue] < 0],
+                        orElse: [cachedNext[queue] < successorNext],
+                      ),
+                    ],
+                  ),
+                  counts[queue] < counts[queue] - 1,
+                ],
+              ),
+            ],
+          ),
       ],
-      for (var queue = 0; queue < queueCount; queue++)
-        If(enqueueToQueue[queue] & dequeueFromQueue[queue], then: [
-          If(counts[queue].eq(1), then: [
-            heads[queue] < allocatedSlot,
-            tails[queue] < allocatedSlot,
-            cachedHeads[queue] < localData.data,
-            cachedNext[queue] < 0,
-          ], orElse: [
-            heads[queue] < selectedNext,
-            tails[queue] < allocatedSlot,
-            cachedHeads[queue] < successorPayload,
-            If(counts[queue].eq(2), then: [
-              cachedNext[queue] < allocatedSlot,
-            ], orElse: [
-              cachedNext[queue] < successorNext,
-            ]),
-          ]),
-        ], orElse: [
-          If(enqueueToQueue[queue], then: [
-            If(counts[queue].eq(0), then: [
-              heads[queue] < allocatedSlot,
-              cachedHeads[queue] < localData.data,
-              cachedNext[queue] < 0,
-            ], orElse: [
-              If(counts[queue].eq(1), then: [
-                cachedNext[queue] < allocatedSlot,
-              ]),
-            ]),
-            tails[queue] < allocatedSlot,
-            counts[queue] < counts[queue] + 1,
-          ]),
-          If(dequeueFromQueue[queue], then: [
-            If(counts[queue].eq(1), then: [
-              heads[queue] < 0,
-              tails[queue] < 0,
-              cachedNext[queue] < 0,
-            ], orElse: [
-              heads[queue] < selectedNext,
-              cachedHeads[queue] < successorPayload,
-              If(counts[queue].eq(2), then: [
-                cachedNext[queue] < 0,
-              ], orElse: [
-                cachedNext[queue] < successorNext,
-              ]),
-            ]),
-            counts[queue] < counts[queue] - 1,
-          ]),
-        ]),
-    ]);
+    );
   }
 }
 

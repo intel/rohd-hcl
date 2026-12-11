@@ -8,6 +8,8 @@
 // Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'dart:async';
+import 'dart:collection';
+import 'dart:math';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
@@ -195,6 +197,128 @@ void main() {
     await clk.nextPosedge;
     await Simulator.tick();
     expect(voqSwitch.nonEmptyVoqs.value.toInt(), 0);
+    await Simulator.endSimulation();
+  });
+
+  test('preserves each VOQ under concurrent randomized traffic', () async {
+    const inputCount = 2;
+    const outputCount = 2;
+    const transfersPerInput = 48;
+    final clk = SimpleClockGenerator(10).clk;
+    final reset = Logic();
+    final outputEnable = Logic(width: outputCount);
+    final upstreams = [
+      for (var input = 0; input < inputCount; input++)
+        ReadyAndValidInterface(
+          PoolRequest(Logic(width: 8), poolCount: outputCount),
+        ),
+    ];
+    final downstreams = [
+      for (var output = 0; output < outputCount; output++)
+        ReadyValidInterface(Logic(width: 8)),
+    ];
+    final dut = ReadyValidVirtualOutputQueueSwitch(
+      clk: clk,
+      reset: reset,
+      outputEnable: outputEnable,
+      upstreams: upstreams,
+      downstreams: downstreams,
+      inputCapacity: 4,
+      iterationCount: 2,
+    );
+    await dut.build();
+    unawaited(Simulator.run());
+    reset.inject(1);
+    outputEnable.inject(0);
+    for (final upstream in upstreams) {
+      upstream.valid.inject(0);
+      upstream.data.pool.inject(0);
+      upstream.data.data.inject(0);
+    }
+    for (final downstream in downstreams) {
+      downstream.ready.inject(0);
+    }
+    await clk.nextPosedge;
+    reset.inject(0);
+
+    final expected = [
+      for (var input = 0; input < inputCount; input++)
+        [for (var output = 0; output < outputCount; output++) Queue<int>()],
+    ];
+    final sent = List.filled(inputCount, 0);
+    final random = Random(737);
+    var delivered = 0;
+    var inputStalls = 0;
+    var outputStalls = 0;
+    var parallelMatches = 0;
+    for (var cycle = 0;
+        cycle < 1000 && delivered < inputCount * transfersPerInput;
+        cycle++) {
+      await clk.nextNegedge;
+      final draining = sent.every((count) => count == transfersPerInput);
+      outputEnable.inject(draining ? 3 : random.nextInt(4));
+      for (var input = 0; input < inputCount; input++) {
+        final sequence = sent[input];
+        upstreams[input].valid.inject(sequence < transfersPerInput ? 1 : 0);
+        upstreams[input].data.pool.inject((sequence + input) % outputCount);
+        upstreams[input].data.data.inject((input << 7) | sequence);
+      }
+      for (final downstream in downstreams) {
+        downstream.ready.inject(draining || random.nextBool() ? 1 : 0);
+      }
+      await Simulator.tick();
+      expect(
+        dut.invalidStorageCommit.value.toInt(),
+        0,
+        reason: 'Unaccepted match at cycle $cycle.',
+      );
+      final committed = dut.committed.value.toInt();
+      if (committed == 6 || committed == 9) {
+        parallelMatches++;
+      }
+      for (var input = 0; input < inputCount; input++) {
+        if (upstreams[input].stalled.value == LogicValue.one) {
+          inputStalls++;
+        }
+        if (upstreams[input].accepted.value == LogicValue.one) {
+          final output = upstreams[input].data.pool.value.toInt();
+          expected[input][output].addLast(
+            upstreams[input].data.data.value.toInt(),
+          );
+          sent[input]++;
+        }
+      }
+      for (var output = 0; output < outputCount; output++) {
+        if (downstreams[output].stalled.value == LogicValue.one) {
+          outputStalls++;
+        }
+        if (downstreams[output].accepted.value == LogicValue.one) {
+          final data = downstreams[output].data.value.toInt();
+          final input = data >> 7;
+          expect(
+            expected[input][output],
+            isNotEmpty,
+            reason: 'Unexpected output $output payload at cycle $cycle.',
+          );
+          expect(
+            data,
+            expected[input][output].removeFirst(),
+            reason: 'VOQ $input/$output reordered at cycle $cycle.',
+          );
+          delivered++;
+        }
+      }
+      await clk.nextPosedge;
+    }
+    expect(sent, [transfersPerInput, transfersPerInput]);
+    expect(delivered, inputCount * transfersPerInput);
+    expect(inputStalls, greaterThan(0));
+    expect(outputStalls, greaterThan(0));
+    expect(parallelMatches, greaterThan(0));
+    expect(
+      expected.expand((queues) => queues).every((queue) => queue.isEmpty),
+      isTrue,
+    );
     await Simulator.endSimulation();
   });
 

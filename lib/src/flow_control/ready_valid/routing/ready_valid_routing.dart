@@ -904,6 +904,7 @@ class ReadyValidJoin<FirstLogicType extends Logic,
 /// The crossbar is contract-generic and has combinational paths in both
 /// directions. Add storage around it when either boundary requires an
 /// irrevocable offer or a broken ready timing path.
+/// The [Crossbar] core exposes the same datapath without ready/valid ports.
 /// {@category Flow Control}
 class ReadyValidCrossbar<LogicType extends Logic> extends Module {
   /// Number of input interfaces.
@@ -981,34 +982,25 @@ class ReadyValidCrossbar<LogicType extends Logic> extends Module {
     ]);
     this.grant = addInput('grant', grant, width: grant.width);
 
+    final core = Crossbar<LogicType>(
+      inputData: [for (final upstream in this.upstreams) upstream.data],
+      inputOffers:
+          [for (final upstream in this.upstreams) upstream.valid].rconcat(),
+      outputServices: [
+        for (final downstream in this.downstreams) downstream.ready,
+      ].rconcat(),
+      grant: this.grant,
+      outputSchemas: [
+        for (final downstream in this.downstreams) downstream.data,
+      ],
+      name: '${name}_core',
+    );
     for (var output = 0; output < outputCount; output++) {
-      Logic outputValid = Const(0);
-      Logic selectedData = this.upstreams.last.data;
-      for (var input = inputCount - 1; input >= 0; input--) {
-        final crosspoint = this.grant[input * outputCount + output];
-        outputValid = (outputValid | (crosspoint & this.upstreams[input].valid))
-            .named('${name}_output_${output}_valid_through_$input');
-        if (input < inputCount - 1) {
-          selectedData = mux(
-            crosspoint,
-            this.upstreams[input].data,
-            selectedData,
-          ).named('${name}_output_${output}_data_through_$input');
-        }
-      }
-      this.downstreams[output].valid <= outputValid;
-      this.downstreams[output].data <= selectedData;
+      this.downstreams[output].valid <= core.outputOffered[output];
+      this.downstreams[output].data <= core.outputData[output];
     }
-
     for (var input = 0; input < inputCount; input++) {
-      Logic inputReady = Const(0);
-      for (var output = 0; output < outputCount; output++) {
-        inputReady = (inputReady |
-                (this.grant[input * outputCount + output] &
-                    this.downstreams[output].ready))
-            .named('${name}_input_${input}_ready_through_$output');
-      }
-      this.upstreams[input].ready <= inputReady;
+      this.upstreams[input].ready <= core.inputCanAccept[input];
     }
   }
 }

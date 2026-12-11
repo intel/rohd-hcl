@@ -3,16 +3,54 @@
 Start with the [ready/valid routing primitives](ready_valid.md#routing-and-joining).
 Use `ReadyValidSwitch` when each input offers one destination at a time, or
 `ReadyValidFrameSwitch` when accepted beats must stay together until the final
-beat of a frame. The components below add state those switches do not track.
+beat of a frame. The same routing mechanisms are also available without
+ready/valid ports.
 
 | Need | Component | Key requirement |
 | --- | --- | --- |
+| Connect independently scheduled ports without buffering | [`Crossbar` or `Switch`](#lightweight-action-fabrics) | Supply matches or per-input destinations and service actions from the parent. |
 | Share one memory, accelerator, or other ordered target among several clients | `ReadyValidRequestResponseRouter` | The target returns complete replies in accepted-request order. |
 | Let one input send to a free destination while another destination is stalled | `ReadyValidVirtualOutputQueueSwitch` | Traffic is single-beat or independently routed per beat; order is preserved per input/output pair, not across destinations. |
+| Route several ordered words per port per cycle | [`ReadyValidCountedSpeedupSwitch`](#counted-speedup-switch) | Endpoints exchange counted bundles and the input storage supports the requested lane count. |
+| Route independent beats between rectangular mesh neighbors | [`MeshRouter` or `ReadyValidMeshRouter`](ready_valid.md#xy-mesh-routers) | Each beat carries its own typed destination coordinate. |
+| Share a physical link among credit-gated virtual channels | [`ReadyValidVirtualChannelRouter`](ready_valid.md#routing-and-joining) or its [recoverable variant](ready_valid.md#recoverable-virtual-channel-links) | Return credits when receiver slots are freed. Select the recoverable variant when partial packets must be aborted hop by hop. |
 | Route results that can overtake each other | [Tagged flow](tagged_flow.md) | Requests and responses carry a live identity. An owner FIFO is not enough. |
 
-These are same-clock components, not AXI controllers or a network topology.
-Use [protocol adapters and dedicated CDC](dataflow.md) where required.
+These are same-clock components, not AXI controllers. Use
+[protocol adapters and dedicated CDC](dataflow.md) where required.
+
+## Lightweight Action Fabrics
+
+`Crossbar<T>` moves typed payloads through a caller-supplied legal matching
+matrix. Bit `input * outputCount + output` selects a connection, with at
+most one selection per row and column. The parent supplies `inputOffers`
+and `outputServices`; `inputAccepted` and `outputAccepted` identify the
+transfers on that edge. Use it when the parent already owns arbitration.
+
+`Switch<T>` builds the match from one destination per input. It arbitrates
+each output independently and defaults to round-robin advancement on
+accepted transfers. Choose an extra destination encoding if an address
+decoder can miss, even when the number of outputs is a power of two.
+An offered out-of-range destination asserts `invalidRoute` and does not
+transfer. Neither core adds storage or guarantees a held offer. Reset
+resets switch arbitration, not the surrounding queues.
+
+`ReadyValidCrossbar` and `ReadyValidSwitch` preserve the transparent
+ready/valid boundaries, with no added cycles. In direct compositions,
+attach each direction separately. For example, put a `StorageQueue` behind a
+`CreditIngressAttachmentPolicy`, provision credits to its actual capacity,
+and return a credit when the switch takes its head. If the egress needs an
+irrevocable offer, add a retaining stage; a match alone does not retain one.
+Use the [VOQ switch](#buffered-virtual-output-queue-switch) when destination
+queues, rather than a single input head, need to advance independently.
+
+A request/response fabric can use two switches without a global owner FIFO:
+decode requests by address, and route replies by a reversible client-ID
+namespace. The [mixed fabric test](../../test/flow_control/control/switch_fabric_test.dart)
+composes a credited client, a ready/valid client, and two ready/valid
+managers. It checks slot returns under a stall and restores the clients'
+original IDs even when replies overtake. Packet locking and protocol-specific
+ordering remain separate from this per-beat datapath.
 
 ## Ordered Request/Response Router
 
@@ -140,3 +178,15 @@ implementation can instead be supplied to the core through
 `ParallelHeadSharedMultiQueueActionFunctor<T>`. Full storage can accept an
 enqueue on the edge that a dequeue releases a slot. Reset and destructive
 flush clear the queues; flush does not reset arbiter policy state.
+
+## Counted Speedup Switch
+
+`ReadyValidCountedSpeedupSwitch<T>` routes the leading valid lanes in a
+`CompactedLanes<T>` bundle. It arbitrates over ordered prefixes of the retained
+input queues, so a word never bypasses an older word on its input. Outputs use
+register slices to hold their counted bundles stable under backpressure.
+
+The [banked synchronous example](../../example/counted_speedup_switch_example.dart)
+uses two inputs, two outputs, and two lanes per port. With both sinks ready,
+it delivers four words in one active output cycle. That measures burst output
+bandwidth, not reduced end-to-end latency or sustained throughput under stalls.

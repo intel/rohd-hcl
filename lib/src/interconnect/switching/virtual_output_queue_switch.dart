@@ -5,7 +5,7 @@
 // Action-driven input-queued switching with parallel virtual output queues.
 //
 // 2026 December 9
-// Author: Desmond A. Kirkpatrick and Copilot
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'dart:collection';
 
@@ -109,11 +109,13 @@ class VirtualOutputQueueSwitch<T extends Logic> extends Module {
     if (enqueueData.any((data) => data.poolCount != outputCount)) {
       throw ArgumentError('Every ingress pool count must equal output count.');
     }
-    if (!rohdPayloadsCompatible(
-        [...enqueueData.map((data) => data.data), ...outputPayloads],
-        allowRenamedClones: true)) {
+    if (!rohdPayloadsCompatible([
+      ...enqueueData.map((data) => data.data),
+      ...outputPayloads,
+    ], allowRenamedClones: true)) {
       throw ArgumentError(
-          'Every ingress and egress payload must be compatible.');
+        'Every ingress and egress payload must be compatible.',
+      );
     }
     if (outputEnable != null && outputEnable.width != outputCount) {
       throw ArgumentError('outputEnable must have one bit per output.');
@@ -145,7 +147,10 @@ class VirtualOutputQueueSwitch<T extends Logic> extends Module {
     outputData = UnmodifiableListView([
       for (var output = 0; output < outputCount; output++)
         addTypedPayloadOutput(
-            this, 'outputData_$output', outputPayloads[output]),
+          this,
+          'outputData_$output',
+          outputPayloads[output],
+        ),
     ]);
     final matrixWidth = inputCount * outputCount;
     addOutput('outputSelected', width: outputCount);
@@ -197,8 +202,10 @@ class VirtualOutputQueueSwitch<T extends Logic> extends Module {
               ~clear,
     ];
     final requests = requestBits.reversed.toList(growable: false).concat();
-    final committedMatrix =
-        Logic(name: '${name}_committed', width: matrixWidth);
+    final committedMatrix = Logic(
+      name: '${name}_committed',
+      width: matrixWidth,
+    );
     final arbiter = IterativeBipartiteArbiter(
       clk: localClk,
       reset: localReset,
@@ -222,7 +229,10 @@ class VirtualOutputQueueSwitch<T extends Logic> extends Module {
         commitBits.add(commit);
         dequeue = dequeue | commit;
         selectedOutput = mux(
-            commit, Const(output, width: selectedOutput.width), selectedOutput);
+          commit,
+          Const(output, width: selectedOutput.width),
+          selectedOutput,
+        );
       }
       dequeueActions[input] <= dequeue;
       dequeueQueues[input] <= selectedOutput;
@@ -236,8 +246,11 @@ class VirtualOutputQueueSwitch<T extends Logic> extends Module {
       for (var input = inputCount - 1; input >= 0; input--) {
         final choice = arbiter.grant[input * outputCount + output];
         selected = selected | choice;
-        selectedData =
-            mux(choice, queues[input].queueHeads[output].packed, selectedData);
+        selectedData = mux(
+          choice,
+          queues[input].queueHeads[output].packed,
+          selectedData,
+        );
       }
       selectedOutputs.add(selected);
       connectPackedPayload(outputData[output], selectedData);

@@ -185,9 +185,13 @@ not generate the family indexes.
 
 ### Interconnect
 
+- [Lightweight action fabrics](./components/interconnect.md#lightweight-action-fabrics)
 - [Ordered request/response router](./components/interconnect.md#ordered-requestresponse-router)
   for sharing a target that replies in accepted-request order.
 - [Buffered virtual output queue switch](./components/interconnect.md#buffered-virtual-output-queue-switch)
+- [Counted speedup switch](./components/interconnect.md#counted-speedup-switch)
+- [XY mesh routers](./components/ready_valid.md#xy-mesh-routers)
+- [Recoverable virtual-channel links](./components/ready_valid.md#recoverable-virtual-channel-links)
   for independent service across destinations under backpressure.
 
 ### Interfaces

@@ -144,6 +144,17 @@ storage or prove that a surrounding design is free of combinational loops.
 `SynchronousActionAttachmentPolicy` is available for direct synchronous actions
 and validates that an action is one bit.
 
+For [lightweight fabrics](interconnect.md#lightweight-action-fabrics),
+`Crossbar` applies a supplied match, while `Switch` generates one from
+destinations and per-output arbitration. Both qualify offers and service
+actions themselves. They expose actual acceptance separately from the grant
+and do not reserve any storage for a credited boundary.
+
+The [mesh router](ready_valid.md#xy-mesh-routers) keeps routing, arbitration,
+and typed ingress and egress slots in `MeshRouter`. Its ready/valid shell
+attaches each direction separately. An ingress slot is released when its
+head enters egress storage, not when the destination consumes the flit.
+
 `CreditIngressAttachmentPolicy<T>` maps a credited sender, which cannot be
 backpressured in its send cycle, onto the same admission action. By default it
 requires a `CreditContract` with both the initial credits and the maximum

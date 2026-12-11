@@ -130,9 +130,14 @@
 
 ### Interconnect
 
+- Extracted protocol-neutral `Crossbar` and `Switch` cores beneath the existing ready/valid shells. Their matches, payloads, and transfer actions support independent transport attachments without adding latency; the switch now reports invalid destinations for single-output configurations. See [lightweight action fabrics](doc/components/interconnect.md#lightweight-action-fabrics).
 - Added `RequestResponseRouter` and its `ReadyValidRequestResponseRouter` shell for sharing an ordered target, retaining each request owner until the final response beat transfers.
 - Added `ReadyValidVirtualOutputQueueSwitch` with shared queue capacity per input and irrevocable outputs; arbitration uses output slice capacity so a stalled destination does not prevent progress to other outputs. See the [interconnect guide](doc/components/interconnect.md).
 - Extracted `VirtualOutputQueueSwitch` and `CachedHeadSharedMultiQueueCore` action-driven cores; existing ready/valid switches retain custom and synchronous queue functors through an adapter. See [VOQ action cores](doc/components/interconnect.md#voq-action-core-and-storage).
+- Added `ReadyValidCountedSpeedupSwitch` for routing ordered prefixes of counted lanes, with a [banked synchronous example](example/counted_speedup_switch_example.dart) and diagnostics for out-of-range destinations.
+- Added `ReadyValidVirtualChannelRouter` with private or shared input queues and slot-based credit returns; local cancellation prevents stale pipeline tokens from reappearing after epoch wrap.
+- Added `ReadyValidRecoverableVirtualChannelRouter` and a terminal recovery core and shell for typed, hop-by-hop packet abort. Ordered fences, buffered abort resolution, and ordinary slot returns allow safe VC reuse without resetting credits. See [recoverable virtual-channel links](doc/components/ready_valid.md#recoverable-virtual-channel-links).
+- Added typed X-then-Y mesh routing with `DimensionOrderedRouteComputer`, a scheduled `MeshRouter` core with registered input and output slots, and a `ReadyValidMeshRouter` shell with independent ingress and egress attachments. See [XY mesh routers](doc/components/ready_valid.md#xy-mesh-routers).
 
 ### Compatibility
 
