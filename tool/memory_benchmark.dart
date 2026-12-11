@@ -30,7 +30,7 @@ MemoryBenchmarkCase _make(String family, int size, bool software) => [
       'async_fifo'
     ].contains(family)
         ? makeBasicBenchmarkCase(family, size, software: software)
-        : makeExtraBenchmarkCase(family, size, software);
+        : makeExtraBenchmarkCase(family, size, software: software);
 
 /// Runs a size sweep, or one isolated worker when invoked with `--worker`.
 Future<void> main(List<String> args) async {

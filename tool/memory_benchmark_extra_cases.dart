@@ -14,11 +14,10 @@ import 'memory_benchmark_case.dart';
 
 /// Constructs an associative, concurrent-cache, or CSR benchmark workload.
 MemoryBenchmarkCase makeExtraBenchmarkCase(
-    String family,
-    int size,
-    // Keep the shared runner's positional factory signature.
-    // ignore: avoid_positional_boolean_parameters
-    bool software) {
+  String family,
+  int size, {
+  required bool software,
+}) {
   if (size < 1) {
     throw ArgumentError.value(size, 'size', 'Must be positive.');
   }
