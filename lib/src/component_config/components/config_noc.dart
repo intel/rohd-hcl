@@ -51,8 +51,7 @@ class MeshRouteComputerConfigurator extends Configurator
   String get subcategory => 'routing';
 
   @override
-  String get documentationPath =>
-      'components/interconnect.md#route-computers';
+  String get documentationPath => 'components/interconnect.md#route-computers';
 
   /// Selected route-computer variant.
   final ChoiceConfigKnob<MeshRouteComputerMode> modeKnob = ChoiceConfigKnob(
@@ -139,8 +138,7 @@ class RingRouteComputerConfigurator extends Configurator
   String get subcategory => 'routing';
 
   @override
-  String get documentationPath =>
-      'components/interconnect.md#route-computers';
+  String get documentationPath => 'components/interconnect.md#route-computers';
 
   /// Number of nodes on the ring.
   final IntConfigKnob nodeCountKnob = IntConfigKnob(value: 4, minValue: 2);
@@ -176,8 +174,7 @@ class TableRouteComputerConfigurator extends Configurator
   String get subcategory => 'routing';
 
   @override
-  String get documentationPath =>
-      'components/interconnect.md#route-computers';
+  String get documentationPath => 'components/interconnect.md#route-computers';
 
   /// Width of the lookup address.
   final IntConfigKnob addressWidthKnob = IntConfigKnob(value: 8, minValue: 2);
@@ -373,10 +370,10 @@ class VirtualChannelRouterConfigurator extends Configurator
     final creditReturns = [
       for (var i = 0; i < totalOutVcs; i++) Logic(name: 'cr_$i', width: 2),
     ];
-    final pipeline = allocatorKnob.value ==
-            VirtualChannelSwitchAllocator.iterativeISlip
-        ? const VirtualChannelRouterPipelineConfig(routeVcAllocation: true)
-        : const VirtualChannelRouterPipelineConfig();
+    final pipeline =
+        allocatorKnob.value == VirtualChannelSwitchAllocator.iterativeISlip
+            ? const VirtualChannelRouterPipelineConfig(routeVcAllocation: true)
+            : const VirtualChannelRouterPipelineConfig();
 
     Logic routeGen(Logic data) => Const(1, width: ports);
     Logic alwaysOne(Logic data) => Const(1);
