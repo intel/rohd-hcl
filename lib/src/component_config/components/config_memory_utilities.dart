@@ -10,7 +10,147 @@
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
+import 'package:rohd_hcl/memory/associative/synchronous_associative_lookup_port_interface.dart'
+    as typed;
 import 'package:rohd_hcl/rohd_hcl.dart';
+
+/// Selectable architecture for [AssociativeMemoryConfigurator].
+/// {@category Component Config}
+enum AssociativeMemoryArchitecture {
+  /// Combinational parallel-flop lookup.
+  parallel,
+
+  /// Fixed-latency pipelined parallel-flop lookup.
+  synchronousParallel,
+
+  /// Ready/valid full scan over synchronous storage.
+  sramScan,
+}
+
+/// Configures associative lookup and indexed updates across architectures.
+/// {@category Component Config}
+class AssociativeMemoryConfigurator extends Configurator {
+  /// Associative lookup architecture.
+  final ChoiceConfigKnob<AssociativeMemoryArchitecture> architectureKnob =
+      ChoiceConfigKnob(
+    AssociativeMemoryArchitecture.values,
+    value: AssociativeMemoryArchitecture.parallel,
+  );
+
+  /// Number of searchable entries.
+  final IntConfigKnob entryCountKnob = PositiveIntConfigKnob(value: 4);
+
+  /// Width of each key.
+  final IntConfigKnob keyWidthKnob = PositiveIntConfigKnob(value: 8);
+
+  /// Latency of the registered lookup or synchronous scan backing.
+  final IntConfigKnob readLatencyKnob = PositiveIntConfigKnob(value: 1);
+
+  /// Whether to select the highest matching index instead of the lowest.
+  final ToggleConfigKnob highestMatchKnob = ToggleConfigKnob(value: false);
+
+  /// Whether to include the full match vector.
+  final ToggleConfigKnob matchVectorKnob = ToggleConfigKnob(value: true);
+
+  @override
+  ComponentCategory get category => ComponentCategory.memory;
+
+  @override
+  String get subcategory => 'associative';
+
+  @override
+  Module createModule() {
+    final entryCount = entryCountKnob.value;
+    final keyWidth = keyWidthKnob.value;
+    final indexWidth = max(1, entryCount.log2Ceil);
+    final readLatency = readLatencyKnob.value;
+    final clk = Logic(name: 'clk');
+    final reset = Logic(name: 'reset');
+    final matchSelection = highestMatchKnob.value
+        ? AssociativeMatchSelection.highestIndex
+        : AssociativeMatchSelection.lowestIndex;
+    final resultShape = matchVectorKnob.value
+        ? AssociativeResultShape.matchVectorAndSelectedIndex
+        : AssociativeResultShape.selectedIndex;
+
+    if (architectureKnob.value == AssociativeMemoryArchitecture.sramScan) {
+      final request = AssociativeLookupRequest(keyWidth: keyWidth);
+      final response = AssociativeLookupResponse(
+        indexWidth: indexWidth,
+        entryCount: entryCount,
+      );
+      return ReadyValidSramScanAssociativeMemory(
+        clk: clk,
+        reset: reset,
+        lookupRequest: ReadyAndValidInterface(request),
+        updateRequest: ReadyAndValidInterface(AssociativeUpdateRequest(
+          keyWidth: keyWidth,
+          indexWidth: indexWidth,
+        )),
+        lookupResponse: IrrevocableReadyValidInterface(response),
+        entryCount: entryCount,
+        readLatency: readLatency,
+        matchSelection: matchSelection,
+        resultShape: resultShape,
+      );
+    }
+
+    final parallel =
+        architectureKnob.value == AssociativeMemoryArchitecture.parallel;
+    final implementation = parallel
+        ? parallelAssociativeMemoryFunctor
+        : synchronousParallelAssociativeMemoryFunctor;
+    final matchEntryCount = matchVectorKnob.value ? entryCount : null;
+    return implementation(
+      clk: clk,
+      reset: reset,
+      updatePorts: [
+        TypedAssociativeUpdatePortInterface(
+          Logic(name: 'key', width: keyWidth),
+          indexWidth: indexWidth,
+        ),
+      ],
+      lookupPorts: [
+        if (parallel)
+          TypedAssociativeLookupPortInterface(
+            Logic(name: 'key', width: keyWidth),
+            indexWidth: indexWidth,
+            matchEntryCount: matchEntryCount,
+          )
+        else
+          typed.SynchronousAssociativeLookupPortInterface(
+            Logic(name: 'key', width: keyWidth),
+            indexWidth: indexWidth,
+            matchEntryCount: matchEntryCount,
+          ),
+      ],
+      entryCount: entryCount,
+      lookupLatency: parallel ? 0 : readLatency,
+      duplicateKeyPolicy: AssociativeDuplicateKeyPolicy.allow,
+      matchSelection: matchSelection,
+      resultShape: resultShape,
+      lookupUpdatePolicy: AssociativeLookupUpdatePolicy.lookupAfterUpdate,
+      updateCollisionPolicy: AssociativeUpdateCollisionPolicy.highestPortWins,
+      requiredResetBehavior: AssociativeMemoryResetBehavior.clearValidity,
+      name: parallel
+          ? 'parallel_associative_memory'
+          : 'synchronous_parallel_associative_memory',
+    ).memory!;
+  }
+
+  @override
+  Map<String, ConfigKnob<dynamic>> get knobs => {
+        'Architecture': architectureKnob,
+        'Entry Count': entryCountKnob,
+        'Key Width': keyWidthKnob,
+        'Read Latency': readLatencyKnob,
+        'Highest Match': highestMatchKnob,
+        'Match Vector': matchVectorKnob,
+      };
+
+  @override
+  String get name => 'Associative Memory';
+}
 
 /// A [Configurator] for [MemoryFrontBuffer].
 /// {@category Component Config}
@@ -157,6 +297,53 @@ class HeadMetadataCacheConfigurator extends Configurator {
 
   @override
   String get name => 'Head Metadata Cache';
+}
+
+/// A [Configurator] for [ReferenceCountedAssociativeTable].
+/// {@category Component Config}
+class ReferenceCountedAssociativeTableConfigurator extends Configurator {
+  /// Number of associatively allocated entries.
+  final IntConfigKnob capacityKnob = PositiveIntConfigKnob(value: 4);
+
+  /// Width of each tag.
+  final IntConfigKnob tagWidthKnob = PositiveIntConfigKnob(value: 8);
+
+  /// Maximum retained references per entry.
+  final IntConfigKnob maximumReferencesKnob = PositiveIntConfigKnob(value: 4);
+
+  @override
+  ComponentCategory get category => ComponentCategory.memory;
+
+  @override
+  String get subcategory => 'associative';
+
+  @override
+  Module createModule() {
+    final capacity = capacityKnob.value;
+    final tagWidth = tagWidthKnob.value;
+    return ReferenceCountedAssociativeTable(
+      clk: Logic(name: 'clk'),
+      reset: Logic(name: 'reset'),
+      acquireEnable: Logic(name: 'acquireEnable'),
+      acquireTag: Logic(name: 'acquireTag', width: tagWidth),
+      releaseEnable: Logic(name: 'releaseEnable'),
+      releaseIndex:
+          Logic(name: 'releaseIndex', width: max(1, capacity.log2Ceil)),
+      lookupTag: Logic(name: 'lookupTag', width: tagWidth),
+      capacity: capacity,
+      maximumReferences: maximumReferencesKnob.value,
+    );
+  }
+
+  @override
+  Map<String, ConfigKnob<dynamic>> get knobs => {
+        'Capacity': capacityKnob,
+        'Tag Width': tagWidthKnob,
+        'Maximum References': maximumReferencesKnob,
+      };
+
+  @override
+  String get name => 'Reference-Counted Associative Table';
 }
 
 /// A [Configurator] for [ReadyValidMemoryIndexAllocator].

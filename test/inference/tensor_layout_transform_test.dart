@@ -150,6 +150,50 @@ void main() {
     await Simulator.endSimulation();
   });
 
+  test('ready/valid transpose retains the transposed tile when stalled',
+      () async {
+    final clk = SimpleClockGenerator(10).clk;
+    final reset = Logic();
+    final upstream =
+        ReadyValidInterface(_tile(rows: 2, columns: 3, name: 'source'));
+    final downstream =
+        ReadyValidInterface(_tile(rows: 3, columns: 2, name: 'destination'));
+    final dut = ReadyValidTensorTileTranspose(
+      clk: clk,
+      reset: reset,
+      upstream: upstream,
+      downstream: downstream,
+    );
+    await dut.build();
+    reset.inject(1);
+    upstream.valid.inject(0);
+    downstream.ready.inject(0);
+    unawaited(Simulator.run());
+    await clk.nextPosedge;
+    reset.inject(0);
+    _driveTile(upstream.data, [1, 2, 3, 4, 5, 6],
+        rowMask: 0x1, columnMask: 0x5);
+    upstream.valid.inject(1);
+    await clk.nextNegedge;
+    expect(upstream.ready.value, LogicValue.one);
+    await clk.nextPosedge;
+    upstream.valid.inject(0);
+    await clk.nextNegedge;
+    expect(downstream.valid.value, LogicValue.one);
+    expect(_tileValues(downstream.data), [1, 4, 2, 5, 3, 6]);
+    expect(downstream.data.rowMask.value.toInt(), 0x5);
+    expect(downstream.data.columnMask.value.toInt(), 0x1);
+    final retained = downstream.data.value;
+    await clk.nextNegedge;
+    expect(downstream.valid.value, LogicValue.one);
+    expect(downstream.data.value, retained);
+    downstream.ready.inject(1);
+    await clk.nextPosedge;
+    await clk.nextNegedge;
+    expect(downstream.valid.value, LogicValue.zero);
+    await Simulator.endSimulation();
+  });
+
   for (final (rows, columns) in [(1, 1), (1, 4), (4, 1), (3, 2)]) {
     test('transpose $rows x $columns is invertible with empty runtime masks',
         () async {

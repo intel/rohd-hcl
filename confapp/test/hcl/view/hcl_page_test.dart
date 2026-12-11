@@ -428,6 +428,32 @@ knobs:
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Reed-Solomon architecture changes controls and generates RTL',
+      (tester) async {
+    await pumpHclPage(tester);
+    await showOnlyGeneratedSv(tester);
+    await tapSidebarComponent(tester, 'Reed-Solomon');
+    await tester.pump();
+
+    expect(find.byKey(const Key('Correction Capacity')), findsOneWidget);
+    expect(find.byKey(const Key('Erasure Count')), findsNothing);
+    final architecture = find.byKey(const Key('Architecture'));
+    await tester.ensureVisible(architecture);
+    await tester.tap(architecture);
+    await tester.pump(const Duration(milliseconds: 300));
+    final erasureChoice = find.text('Errors and Erasures Decoder').last;
+    await tester.ensureVisible(erasureChoice);
+    await tester.tap(erasureChoice);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byKey(const Key('Erasure Count')), findsOneWidget);
+
+    final generate = find.byKey(const Key('generateRTL'));
+    await tester.ensureVisible(generate);
+    await tester.tap(generate);
+    await pumpUntilOutputContains(tester, 'ReedSolomonErasureDecoder');
+    expect(tester.takeException(), isNull);
+  });
+
   test('sorts components alphabetically without mutating the input', () {
     final input = <Configurator>[
       RotateConfigurator(),

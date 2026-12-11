@@ -102,6 +102,7 @@
 
 ### Confapp
 
+- Added catalog examples and source links for LIFO, associative memory, ready/valid buffering and routing, and the multi-pool credit gate; the round-robin configurator exposes advancement and retention policies, and the sidebar preserves BCH and LDPC capitalization.
 - Decoupled `confapp` from the root Pub workspace so standalone `dart pub get` and `dart test` work at the repository root without Flutter; `confapp/pubspec.yaml` now overrides `rohd_hcl` to `..` and resolves independently with `flutter pub get`.
 - Restored the optional YAML configuration tab after the output format icons. Apply & Generate and Open YAML validate settings, refresh the knobs, and regenerate the enabled outputs. Save YAML validates the draft without applying it.
 - The configuration panel links to the selected component's Markdown guide or its family guide. Code viewers use the available output-pane width and scroll horizontally only for longer lines.
@@ -147,6 +148,7 @@
 
 ### Compatibility
 
+- Grouped AMBA, SPI, and population-count exports through their family barrels while preserving existing public types and direct import paths.
 - Standardized behavioral implementations as `<Component>Model`, `<Component>ModelVerilog`, or `<Component>ModelSystemC`; released names and import paths remain deprecated aliases and forwarding shims. CSR models expose `.model` with deprecated `.softwareModel` getters. See [model naming](doc/components/behavioral_models.md#model-naming) and `DEPRECATION_PLAN.md`.
 - Under a model-backed `MemoryConfigurationScope`, released defaults now select behavioral forms: `parallelAssociativeMemoryFunctor` and `synchronousParallelAssociativeMemoryFunctor` build their behavioral memories (`AssociativeMemoryFunctor.modelImplementation`), `Cache` and `MultiPortCache` use behavioral data storage when `dataStorage` is omitted (the parameter is now nullable), and `CsrImplementationScope.current` selects software CSRs with RTL-compatible ports unless a `CsrImplementationScope` is active. Without such a scope, behavior is unchanged.
 - `BehavioralCacheOperation` is deprecated in favor of `CacheBackingOperation`, which `SerializedCache` shares; the alias remains. See `DEPRECATION_PLAN.md`.

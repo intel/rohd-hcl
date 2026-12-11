@@ -19,6 +19,35 @@ import 'package:rohd_hcl/src/component_config/components/component_registry.dart
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('all ECC architectures have loadable implementation source assets',
+      () async {
+    final configurations = <Configurator>[
+      for (final direction in EccDirection.values) ...[
+        HammingEccConfigurator()..directionKnob.value = direction,
+        HsiaoEccConfigurator()..directionKnob.value = direction,
+      ],
+      for (final architecture in BchArchitecture.values)
+        BchConfigurator()..architectureKnob.value = architecture,
+      for (final architecture in ReedSolomonArchitecture.values)
+        ReedSolomonConfigurator()..architectureKnob.value = architecture,
+      for (final architecture in LdpcArchitecture.values)
+        LdpcConfigurator()..architectureKnob.value = architecture,
+      for (final family in EccCodeFamily.values)
+        EccConfigurator()..familyKnob.value = family,
+    ];
+    for (final config in configurations) {
+      final module = config.createModule();
+      final source = moduleSourceAsset(module);
+      expect(source, isNotNull,
+          reason: '${config.name}: ${module.runtimeType}');
+      final contents = await rootBundle.loadString(
+        bundledSourceAssetPath(source!),
+      );
+      final className = module.runtimeType.toString().split('<').first;
+      expect(contents, matches('class $className(?:<|\\s)'));
+    }
+  });
+
   test('every configured component has an indexed source asset', () {
     for (final configurator in componentRegistry) {
       final module = configurator.createModule();
@@ -292,6 +321,44 @@ void main() {
             .createModule(),
         asset:
             'rohd_src/flow_control/arbitration/rotate_round_robin_arbiter.dart',
+      ),
+      (
+        name: 'transfer-gated round-robin policy',
+        module: (RoundRobinArbiterConfigurator()
+              ..advancementKnob.value = ArbitrationAdvanceMode.onAccepted)
+            .createModule(),
+        asset: 'rohd_src/flow_control/arbitration/policy_arbiter.dart',
+      ),
+      (
+        name: 'round-robin ready/valid mux',
+        module: (ReadyValidMuxConfigurator()
+              ..policyKnob.value = ReadyValidRoundRobinMux)
+            .createModule(),
+        asset:
+            'rohd_src/flow_control/ready_valid/routing/ready_valid_routing.dart',
+      ),
+      (
+        name: 'ready/valid LIFO',
+        module:
+            (LifoConfigurator()..readyValidKnob.value = true).createModule(),
+        asset: 'rohd_src/flow_control/ready_valid/stacks/ready_valid_lifo.dart',
+      ),
+      (
+        name: 'synchronous associative memory',
+        module: (AssociativeMemoryConfigurator()
+              ..architectureKnob.value =
+                  AssociativeMemoryArchitecture.synchronousParallel)
+            .createModule(),
+        asset:
+            'rohd_src/memory/associative/synchronous_parallel_associative_memory.dart',
+      ),
+      (
+        name: 'SRAM scan associative memory',
+        module: (AssociativeMemoryConfigurator()
+              ..architectureKnob.value = AssociativeMemoryArchitecture.sramScan)
+            .createModule(),
+        asset:
+            'rohd_src/memory/associative/ready_valid_associative_memory.dart',
       ),
       (
         name: 'deserialize direction',

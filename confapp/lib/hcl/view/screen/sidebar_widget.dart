@@ -165,13 +165,17 @@ class _ComponentsSidebarState extends State<ComponentsSidebar> {
                           shape: const Border(),
                           collapsedShape: const Border(),
                           title: Text(
-                            subcategory
-                                .split('-')
-                                .map((word) => word.isEmpty
-                                    ? word
-                                    : '${word[0].toUpperCase()}'
-                                        '${word.substring(1)}')
-                                .join(' '),
+                            switch (subcategory) {
+                              'bch' => 'BCH',
+                              'ldpc' => 'LDPC',
+                              _ => subcategory
+                                  .split('-')
+                                  .map((word) => word.isEmpty
+                                      ? word
+                                      : '${word[0].toUpperCase()}'
+                                          '${word.substring(1)}')
+                                  .join(' '),
+                            },
                             style: TextStyle(
                               color: white.withValues(alpha: 0.72),
                               fontSize: 12,
