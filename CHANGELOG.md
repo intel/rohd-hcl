@@ -99,6 +99,7 @@
 
 ### Confapp
 
+- Decoupled `confapp` from the root Pub workspace so standalone `dart pub get` and `dart test` work at the repository root without Flutter; `confapp/pubspec.yaml` now overrides `rohd_hcl` to `..` and resolves independently with `flutter pub get`.
 - Restored the optional YAML configuration tab after the output format icons. Apply & Generate and Open YAML validate settings, refresh the knobs, and regenerate the enabled outputs. Save YAML validates the draft without applying it.
 - The configuration panel links to the selected component's Markdown guide or its family guide. Code viewers use the available output-pane width and scroll horizontally only for longer lines.
 
@@ -138,6 +139,7 @@
 - Added `ReadyValidVirtualChannelRouter` with private or shared input queues and slot-based credit returns; local cancellation prevents stale pipeline tokens from reappearing after epoch wrap.
 - Added `ReadyValidRecoverableVirtualChannelRouter` and a terminal recovery core and shell for typed, hop-by-hop packet abort. Ordered fences, buffered abort resolution, and ordinary slot returns allow safe VC reuse without resetting credits. See [recoverable virtual-channel links](doc/components/ready_valid.md#recoverable-virtual-channel-links).
 - Added typed X-then-Y mesh routing with `DimensionOrderedRouteComputer`, a scheduled `MeshRouter` core with registered input and output slots, and a `ReadyValidMeshRouter` shell with independent ingress and egress attachments. See [XY mesh routers](doc/components/ready_valid.md#xy-mesh-routers).
+- Expanded NoC building blocks with YX/turn-pruning support on `DimensionOrderedRouteComputer`, `MeshRouteCandidateComputer` (XY, YX, West-First, North-Last, Odd-Even, minimal adaptive), `LookaheadRouteComputer`, `RingRouteComputer` (with dateline detection), `TableRouteComputer`, configurable `MeshRouter` knobs, protocol-neutral `VirtualChannelRouter` core with iSLIP and output-VC class masking, `MeshNetwork` and `RingNetwork` (with optional bubble flow control) topology generators, `NocPacketizer`/`NocDepacketizer` and `FlitWidthDownsizer`/`FlitWidthUpsizer` built on `ScheduledSerializerCore`/`ScheduledDeserializerCore`, and `AxiStreamMeshIngressBridge`/`AxiStreamMeshEgressBridge`. See [Network-on-Chip building blocks](doc/components/interconnect.md#network-on-chip-building-blocks).
 
 ### Compatibility
 

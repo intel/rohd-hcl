@@ -130,15 +130,61 @@ class MeshCoordinate extends LogicStructure implements PayloadShapeMetadata {
       MeshCoordinate._clone(this, name: name);
 }
 
-/// Computes the next port for a deterministic X-then-Y mesh route.
+/// Dimension traversal order for deterministic mesh routing.
+/// {@category Interconnect}
+enum DimensionOrder {
+  /// Route along X first, then Y.
+  xy,
+
+  /// Route along Y first, then X.
+  yx,
+}
+
+/// Returns whether a turn from [from] to [to] is legal under [order]
+/// dimension-ordered routing.
 ///
-/// Moves along X first, then Y, and selects local delivery when both
-/// coordinates match. Valid coordinates never select a missing neighbor.
-/// An out-of-range coordinate asserts [invalidCoordinate]; [port] is then
-/// not a route. Unknown coordinate bits can make the result indeterminate.
-/// This calculation does not provide a network-level deadlock guarantee.
+/// Reversing back out the same neighbor port is never allowed. Once a packet
+/// enters along the second dimension, turning back into the first dimension is
+/// forbidden (for example, `north`/`south` to `east`/`west` in XY order).
+/// {@category Interconnect}
+bool dimensionOrderedTurnAllowed(
+  MeshPort from,
+  MeshPort to, {
+  DimensionOrder order = DimensionOrder.xy,
+  bool allowLocalLoopback = true,
+}) {
+  if (from == MeshPort.local && to == MeshPort.local) {
+    return allowLocalLoopback;
+  }
+  if (from == to) {
+    return false;
+  }
+  if (from == MeshPort.local || to == MeshPort.local) {
+    return true;
+  }
+  final fromIsY = from == MeshPort.north || from == MeshPort.south;
+  final toIsX = to == MeshPort.east || to == MeshPort.west;
+  final fromIsX = from == MeshPort.east || from == MeshPort.west;
+  final toIsY = to == MeshPort.north || to == MeshPort.south;
+  return switch (order) {
+    DimensionOrder.xy => !(fromIsY && toIsX),
+    DimensionOrder.yx => !(fromIsX && toIsY),
+  };
+}
+
+/// Computes the next port for a deterministic dimension-ordered mesh route.
+///
+/// Moves along [order] (`X` then `Y` by default, or `Y` then `X`) and selects
+/// local delivery when both coordinates match. Valid coordinates never select a
+/// missing neighbor. An out-of-range coordinate asserts [invalidCoordinate];
+/// [port] is then not a route. Unknown coordinate bits can make the result
+/// indeterminate. This calculation does not provide a network-level deadlock
+/// guarantee.
 /// {@category Interconnect}
 class DimensionOrderedRouteComputer extends Module {
+  /// Dimension traversal order.
+  final DimensionOrder order;
+
   /// Selected next port, meaningful when [invalidCoordinate] is low.
   late final LogicEnum<MeshPort> port;
 
@@ -149,10 +195,12 @@ class DimensionOrderedRouteComputer extends Module {
   DimensionOrderedRouteComputer({
     required MeshCoordinate current,
     required MeshCoordinate destination,
+    this.order = DimensionOrder.xy,
     super.name = 'dimension_ordered_route_computer',
   }) : super(
           definitionName: 'DimensionOrderedRouteComputer_'
-              '${current.columns}x${current.rows}',
+              '${current.columns}x${current.rows}'
+              '${order == DimensionOrder.xy ? '' : '_${order.name}'}',
         ) {
     if (!sameRohdPayloadShape(current, destination,
         ignoreConstantNames: true)) {
@@ -181,8 +229,12 @@ class DimensionOrderedRouteComputer extends Module {
         mux(to.x.lt(from.x), encode(MeshPort.west), encode(MeshPort.east));
     final alongY =
         mux(to.y.lt(from.y), encode(MeshPort.north), encode(MeshPort.south));
-    final next = mux(to.x.neq(from.x), alongX,
-        mux(to.y.neq(from.y), alongY, encode(MeshPort.local)));
+    final next = switch (order) {
+      DimensionOrder.xy => mux(to.x.neq(from.x), alongX,
+          mux(to.y.neq(from.y), alongY, encode(MeshPort.local))),
+      DimensionOrder.yx => mux(to.y.neq(from.y), alongY,
+          mux(to.x.neq(from.x), alongX, encode(MeshPort.local))),
+    };
     port <= mux(invalidCoordinate, encode(MeshPort.local), next);
   }
 }

@@ -158,17 +158,18 @@ assets. The same SystemVerilog service supplies the displayed text and its
 cross-probe line positions. Point to the source path beneath `lib/src/`, using
 the `rohd_src/` asset prefix.
 
-Resolve the workspace, then run the source asset generator from the repository
+Resolve dependencies, then run the source asset generator from the repository
 root after source changes:
 
 ```bash
-flutter pub get
+dart pub get
+(cd confapp && flutter pub get)
 bash tool/generate_confapp_assets.sh
 ```
 
 It creates an ignored Confapp build project under `build/confapp`, with its own
 generated source mirror and asset-directory list. It does not modify the
-workspace manifest.
+checked-in manifests.
 
 Source cross-probing uses Dart locations directly in debug builds. For
 optimized JavaScript and experimental Wasm builds, Confapp loads the compiler's

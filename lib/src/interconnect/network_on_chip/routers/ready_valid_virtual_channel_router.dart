@@ -22,6 +22,24 @@ part 'ready_valid_recoverable_virtual_channel_router.dart';
 typedef ReadyValidRouteCandidateGenerator<LogicType extends Logic> = Logic
     Function(LogicType data);
 
+/// Produces an allowed output-VC mask (`width == outputVcCount`) for a routed
+/// payload arriving on `(inputPort, inputVc)`.
+///
+/// Use this to enforce virtual subnetworks (protocol-deadlock isolation),
+/// escape VCs, or dateline VC switching.
+typedef ReadyValidOutputVcCandidateGenerator<LogicType extends Logic> = Logic
+    Function(LogicType data, int inputPort, int inputVc);
+
+/// Switch-allocator algorithm used by [ReadyValidVirtualChannelRouter].
+enum VirtualChannelSwitchAllocator {
+  /// Single-pass grouped separable bipartite matching.
+  separable,
+
+  /// Multi-iteration iSLIP bipartite matching (requires
+  /// `pipelineConfig.routeVcAllocation == true` or `inputVcCount == 1`).
+  iterativeISlip,
+}
+
 /// Physical organization of each router input's virtual-channel storage.
 enum VirtualChannelInputBufferOrganization {
   /// One independently allocated queue per virtual channel.
@@ -127,6 +145,14 @@ String _inputStorageIdentity<LogicType extends Logic>(
         sharedImplementation!.identity,
     };
 
+String _switchAllocatorIdentity(
+  VirtualChannelSwitchAllocator allocator,
+  int? iterations,
+) =>
+    allocator == VirtualChannelSwitchAllocator.separable
+        ? ''
+        : 'MiSlip${iterations ?? ''}_';
+
 class _VirtualChannelRecoveryHooks {
   final Logic aborting;
   final Logic retire;
@@ -206,6 +232,9 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
 
   /// Switch-matching policy.
   final BipartiteArbiterPolicy switchPolicy;
+
+  /// Switch-allocator algorithm.
+  final VirtualChannelSwitchAllocator switchAllocator;
 
   /// Enabled route, switch, and traversal register boundaries.
   final VirtualChannelRouterPipelineConfig pipelineConfig;
@@ -303,6 +332,10 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
     int inputOutputBufferDepth = 1,
     ReadyValidStorageQueueFunctor<LogicType>? inputStorageImplementation,
     BipartiteArbiterPolicy switchPolicy = BipartiteArbiterPolicy.roundRobin,
+    VirtualChannelSwitchAllocator switchAllocator =
+        VirtualChannelSwitchAllocator.separable,
+    int? switchAllocatorIterations,
+    ReadyValidOutputVcCandidateGenerator<LogicType>? outputVcCandidateGenerator,
     VirtualChannelRouterPipelineConfig pipelineConfig =
         const VirtualChannelRouterPipelineConfig(),
     Logic? flush,
@@ -323,6 +356,7 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
       maximumOutputVcCredits: maximumOutputVcCredits,
       initialOutputVcCredits: initialOutputVcCredits,
       routeCandidateGenerator: routeCandidateGenerator,
+      outputVcCandidateGenerator: outputVcCandidateGenerator,
       isFirst: isFirst,
       isFinal: isFinal,
       requestedInputStorageLatency: requestedInputStorageLatency,
@@ -332,6 +366,8 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
           VirtualChannelInputBufferOrganization.privateQueues,
       sharedInputStorageImplementation: null,
       switchPolicy: switchPolicy,
+      switchAllocator: switchAllocator,
+      switchAllocatorIterations: switchAllocatorIterations,
       pipelineConfig: pipelineConfig,
       flush: flush,
       cancelInputVcs: cancelInputVcs,
@@ -357,6 +393,10 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
     required TransactionCompletionPredicate<LogicType> isFinal,
     ParallelHeadSharedMultiQueueFunctor<LogicType>? inputStorageImplementation,
     BipartiteArbiterPolicy switchPolicy = BipartiteArbiterPolicy.roundRobin,
+    VirtualChannelSwitchAllocator switchAllocator =
+        VirtualChannelSwitchAllocator.separable,
+    int? switchAllocatorIterations,
+    ReadyValidOutputVcCandidateGenerator<LogicType>? outputVcCandidateGenerator,
     VirtualChannelRouterPipelineConfig pipelineConfig =
         const VirtualChannelRouterPipelineConfig(),
     Logic? flush,
@@ -375,6 +415,7 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
         maximumOutputVcCredits: maximumOutputVcCredits,
         initialOutputVcCredits: initialOutputVcCredits,
         routeCandidateGenerator: routeCandidateGenerator,
+        outputVcCandidateGenerator: outputVcCandidateGenerator,
         isFirst: isFirst,
         isFinal: isFinal,
         requestedInputStorageLatency: 0,
@@ -386,6 +427,8 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
         sharedInputStorageImplementation: inputStorageImplementation ??
             readyValidCachedHeadSharedMultiQueueFunctor<LogicType>(),
         switchPolicy: switchPolicy,
+        switchAllocator: switchAllocator,
+        switchAllocatorIterations: switchAllocatorIterations,
         pipelineConfig: pipelineConfig,
         flush: flush,
         cancelInputVcs: cancelInputVcs,
@@ -415,6 +458,9 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
     required this.switchPolicy,
     required this.pipelineConfig,
     required String name,
+    this.switchAllocator = VirtualChannelSwitchAllocator.separable,
+    int? switchAllocatorIterations,
+    ReadyValidOutputVcCandidateGenerator<LogicType>? outputVcCandidateGenerator,
     Logic? flush,
     Logic? cancelInputVcs,
     _VirtualChannelRecoveryHooks? recovery,
@@ -433,6 +479,11 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
             sharedInputStorageImplementation,
           )}_'
               'A${switchPolicy.name}_'
+              '${_switchAllocatorIdentity(
+            switchAllocator,
+            switchAllocatorIterations,
+          )}'
+              '${outputVcCandidateGenerator == null ? '' : 'VCMask_'}'
               'P${pipelineConfig.routeVcAllocation ? 1 : 0}'
               '${pipelineConfig.switchAllocation ? 1 : 0}'
               '${pipelineConfig.traversal ? 1 : 0}_'
@@ -830,11 +881,27 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
               ~this.cancelInputVcs[lane])
           .named('${name}_lane_${lane}_allocation_request');
       allocationRequests.add(request);
-      missingRoute.add(request & ~routeCandidates.or());
-      allocationMasks.add([
+      final inputPort = lane ~/ inputVcCount;
+      final inputVc = lane % inputVcCount;
+      final vcCandidates = outputVcCandidateGenerator?.call(
+        queueHeads[lane].data,
+        inputPort,
+        inputVc,
+      );
+      if (vcCandidates != null && vcCandidates.width != outputVcCount) {
+        throw ArgumentError(
+            'outputVcCandidateGenerator must return $outputVcCount bits.');
+      }
+      final mask = [
         for (var output = 0; output < outputCount; output++)
-          for (var vc = 0; vc < outputVcCount; vc++) routeCandidates[output],
-      ].reversed.toList(growable: false).concat());
+          for (var vc = 0; vc < outputVcCount; vc++)
+            if (vcCandidates == null)
+              routeCandidates[output]
+            else
+              routeCandidates[output] & vcCandidates[vc],
+      ].reversed.toList(growable: false).concat();
+      missingRoute.add(request & ~mask.or());
+      allocationMasks.add(mask);
     }
     noRouteCandidate <= missingRoute.rconcat();
 
@@ -1044,16 +1111,44 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
       name: '${name}_switch_committed',
       width: candidates.length * outputCount,
     );
-    final switchArbiter = GroupedBipartiteArbiter(
-      clk: this.clk,
-      reset: this.reset,
-      requests: switchRequests,
-      committed: switchCommitted,
-      groupSizes: candidateGroupSizes,
-      outputCount: outputCount,
-      policy: switchPolicy,
-      name: '${name}_switch_arbiter',
-    );
+    late final Logic switchGrant;
+    late final Logic switchInvalidCommit;
+    if (switchAllocator == VirtualChannelSwitchAllocator.iterativeISlip) {
+      if (candidateGroupSizes.any((size) => size != 1)) {
+        throw ArgumentError(
+          'VirtualChannelSwitchAllocator.iterativeISlip requires '
+          'pipelineConfig.routeVcAllocation == true or inputVcCount == 1.',
+        );
+      }
+      final iterative = IterativeBipartiteArbiter(
+        clk: this.clk,
+        reset: this.reset,
+        requests: switchRequests,
+        committed: switchCommitted,
+        inputCount: candidates.length,
+        outputCount: outputCount,
+        iterationCount: switchAllocatorIterations,
+        policy: switchPolicy == BipartiteArbiterPolicy.fixedPriority
+            ? IterativeBipartiteArbiterPolicy.fixedPriority
+            : IterativeBipartiteArbiterPolicy.iSlip,
+        name: '${name}_switch_arbiter',
+      );
+      switchGrant = iterative.grant;
+      switchInvalidCommit = iterative.invalidCommit;
+    } else {
+      final grouped = GroupedBipartiteArbiter(
+        clk: this.clk,
+        reset: this.reset,
+        requests: switchRequests,
+        committed: switchCommitted,
+        groupSizes: candidateGroupSizes,
+        outputCount: outputCount,
+        policy: switchPolicy,
+        name: '${name}_switch_arbiter',
+      );
+      switchGrant = grouped.grant;
+      switchInvalidCommit = grouped.invalidCommit;
+    }
 
     final switchInputs = [
       for (var output = 0; output < outputCount; output++)
@@ -1074,7 +1169,7 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
       Logic candidateReady = Const(0);
       for (var output = 0; output < outputCount; output++) {
         candidateReady = candidateReady |
-            (switchArbiter.grant[candidate * outputCount + output] &
+            (switchGrant[candidate * outputCount + output] &
                 switchInputs[output].ready);
       }
       candidates[candidate].ready <= candidateReady;
@@ -1089,7 +1184,7 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
       var selectedFinal = candidates.first.data.finalBeat;
       var selectedEpoch = candidates.first.data.epoch;
       for (var candidate = candidates.length - 1; candidate >= 0; candidate--) {
-        final granted = switchArbiter.grant[candidate * outputCount + output];
+        final granted = switchGrant[candidate * outputCount + output];
         selectedValid = selectedValid | granted;
         selectedData =
             mux(granted, candidates[candidate].data.data, selectedData);
@@ -1247,13 +1342,13 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
     for (var candidate = 0; candidate < candidates.length; candidate++) {
       for (var output = 0; output < outputCount; output++) {
         committedBits.add(
-          (switchArbiter.grant[candidate * outputCount + output] &
+          (switchGrant[candidate * outputCount + output] &
                   switchInputs[output].accepted)
               .named('${name}_committed_${candidate}_to_$output'),
         );
       }
     }
     switchCommitted <= committedBits.reversed.toList(growable: false).concat();
-    invalidSwitchCommit <= switchArbiter.invalidCommit;
+    invalidSwitchCommit <= switchInvalidCommit;
   }
 }

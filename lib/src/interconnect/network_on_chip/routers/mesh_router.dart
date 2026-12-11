@@ -80,14 +80,42 @@ class _RoutedMeshFlit<Payload extends Logic> extends LogicStructure {
       _RoutedMeshFlit<Payload>._clone(this, name: name);
 }
 
+String _meshRouterDefinitionPrefix(
+  String base,
+  MeshPosition position,
+  DimensionOrder dimensionOrder,
+  int ingressDepth,
+  int egressDepth,
+  ArbitrationPolicy arbitrationPolicy,
+  bool pruneIllegalTurns,
+) {
+  final orderTag =
+      dimensionOrder == DimensionOrder.xy ? '' : '${dimensionOrder.name}_';
+  final depthTag = ingressDepth == 1 && egressDepth == 1
+      ? ''
+      : 'D${ingressDepth}_${egressDepth}_';
+  final policyTag =
+      arbitrationPolicy.identity == roundRobinArbitrationPolicy.identity
+          ? ''
+          : '${arbitrationPolicy.identity}_';
+  final pruneTag = pruneIllegalTurns ? 'pruned_' : '';
+  return '${base}_${position.columns}x${position.rows}_'
+      'X${position.x}_Y${position.y}_'
+      '$orderTag$depthTag$policyTag$pruneTag';
+}
+
 /// A protocol-neutral router for independently routed beats on a 2-D mesh.
 ///
-/// Each physical port has a one-entry ingress and egress queue, with full
-/// replacement when a retained entry leaves. X-then-Y routing is calculated
-/// on admission. Each egress arbitrates round-robin among ingress heads for
-/// that port and advances only when it stores the selected flit. Distinct
-/// egresses can accept concurrently; a blocked ingress head cannot be
-/// bypassed by a later flit at the same ingress.
+/// Each physical port has an ingress queue of depth [ingressDepth] and an
+/// egress queue of depth [egressDepth], with full replacement when a retained
+/// entry leaves. Dimension-ordered routing ([dimensionOrder], X-then-Y by
+/// default) is calculated on admission. Each egress arbitrates using
+/// [arbitrationPolicy] (round-robin by default) among ingress heads for that
+/// port and advances only when it stores the selected flit. When
+/// [pruneIllegalTurns] is true, ingress-to-egress paths forbidden by
+/// [dimensionOrder] are omitted from the egress muxes. Distinct egresses can
+/// accept concurrently; a blocked ingress head cannot be bypassed by a later
+/// flit at the same ingress.
 ///
 /// A flit admitted on edge N can be taken from its egress no earlier than
 /// edge N + 2. A stalled offer stays stable until taken. Synchronous reset
@@ -96,6 +124,21 @@ class _RoutedMeshFlit<Payload extends Logic> extends LogicStructure {
 class MeshRouter<Payload extends Logic> extends Module {
   /// Topology and physical ports of this node.
   final MeshPosition position;
+
+  /// Dimension traversal order used for routing.
+  final DimensionOrder dimensionOrder;
+
+  /// Depth of each physical port's ingress queue.
+  final int ingressDepth;
+
+  /// Depth of each physical port's egress queue.
+  final int egressDepth;
+
+  /// Arbitration policy used by each egress port.
+  final ArbitrationPolicy arbitrationPolicy;
+
+  /// Whether illegal dimension-ordered turns are pruned from egress muxes.
+  final bool pruneIllegalTurns;
 
   /// Conditions and observed actions, keyed by [MeshPosition.ports].
   late final Map<MeshPort, MeshRouterIngressStatus> ingressStatus;
@@ -113,17 +156,32 @@ class MeshRouter<Payload extends Logic> extends Module {
     required this.position,
     required Map<MeshPort, MeshRouterIngress<Payload>> ingress,
     required Map<MeshPort, Logic> take,
+    this.dimensionOrder = DimensionOrder.xy,
+    this.ingressDepth = 1,
+    this.egressDepth = 1,
+    this.arbitrationPolicy = roundRobinArbitrationPolicy,
+    this.pruneIllegalTurns = false,
     super.name = 'mesh_router',
   }) : super(
           definitionName: schemaQualifiedDefinitionName(
-            'MeshRouter_${position.columns}x${position.rows}_'
-            'X${position.x}_Y${position.y}_',
+            _meshRouterDefinitionPrefix(
+              'MeshRouter',
+              position,
+              dimensionOrder,
+              ingressDepth,
+              egressDepth,
+              arbitrationPolicy,
+              pruneIllegalTurns,
+            ),
             [
               for (final port in position.ports)
                 if (ingress[port] case final action?) action.flit,
             ],
           ),
         ) {
+    if (ingressDepth < 1 || egressDepth < 1) {
+      throw ArgumentError('ingressDepth and egressDepth must be positive.');
+    }
     position
       ..validatePorts(ingress.keys, 'ingress')
       ..validatePorts(take.keys, 'take');
@@ -146,7 +204,7 @@ class MeshRouter<Payload extends Logic> extends Module {
       for (final port in ports)
         port: Logic(name: '${name}_${port.name}_dequeue'),
     };
-    final queues = <StorageQueue<_RoutedMeshFlit<Payload>>>[];
+    final queues = <MeshPort, StorageQueue<_RoutedMeshFlit<Payload>>>{};
     final status = <MeshPort, MeshRouterIngressStatus>{};
     for (final port in ports) {
       final input = ingress[port]!;
@@ -155,6 +213,7 @@ class MeshRouter<Payload extends Logic> extends Module {
       final route = DimensionOrderedRouteComputer(
         current: here,
         destination: flit.destination,
+        order: dimensionOrder,
         name: '${name}_${port.name}_route',
       );
       final routed = _RoutedMeshFlit(flit.cloneTyped(), route.port.clone());
@@ -167,11 +226,11 @@ class MeshRouter<Payload extends Logic> extends Module {
         enqueue: admit & eligible,
         enqueueData: routed,
         dequeue: dequeue[port]!,
-        storageDepth: 1,
+        storageDepth: ingressDepth,
         outputBufferDepth: 0,
         name: '${name}_${port.name}_input',
       );
-      queues.add(queue);
+      queues[port] = queue;
       status[port] = (
         canAdmit: addOutput('canAdmit_${port.name}')
           ..gets(eligible & queue.canEnqueue),
@@ -183,28 +242,36 @@ class MeshRouter<Payload extends Logic> extends Module {
     }
     ingressStatus = Map.unmodifiable(status);
 
-    final arbiter = PolicyMuxCoreFunctor<MeshFlit<Payload>>(
-      inputCount: ports.length,
-      policy: roundRobinArbitrationPolicy,
-    );
-    final heads = [for (final queue in queues) queue.head.flit];
-    final accepted = <Logic>[];
+    final acceptedByInput = {for (final port in ports) port: <Logic>[]};
     final outputs = <MeshPort, MeshRouterOffer<Payload>>{};
-    for (final port in ports) {
-      final takeOutput = addInput('take_${port.name}', take[port]!);
-      final service = Logic(name: '${name}_${port.name}_service');
+    for (final outPort in ports) {
+      final takeOutput = addInput('take_${outPort.name}', take[outPort]!);
+      final eligibleInputs = [
+        for (final inPort in ports)
+          if (!pruneIllegalTurns ||
+              dimensionOrderedTurnAllowed(inPort, outPort,
+                  order: dimensionOrder))
+            inPort,
+      ];
+      final service = Logic(name: '${name}_${outPort.name}_service');
+      final arbiter = PolicyMuxCoreFunctor<MeshFlit<Payload>>(
+        inputCount: eligibleInputs.length,
+        policy: arbitrationPolicy,
+      );
       final selected = arbiter.construct(
         PolicyMuxCoreRequest(
           clk: clock,
           reset: rst,
-          payloads: heads,
+          payloads: [
+            for (final inPort in eligibleInputs) queues[inPort]!.head.flit,
+          ],
           requests: [
-            for (final queue in queues)
-              queue.headValid & queue.head.port.eq(port),
+            for (final inPort in eligibleInputs)
+              queues[inPort]!.headValid & queues[inPort]!.head.port.eq(outPort),
           ],
           service: service,
         ),
-        name: '${name}_${port.name}_select',
+        name: '${name}_${outPort.name}_select',
       );
       final queue = StorageQueue<MeshFlit<Payload>>(
         clk: clock,
@@ -212,23 +279,25 @@ class MeshRouter<Payload extends Logic> extends Module {
         enqueue: selected.accepted,
         enqueueData: selected.selectedData,
         dequeue: takeOutput & ~rst,
-        storageDepth: 1,
+        storageDepth: egressDepth,
         outputBufferDepth: 0,
-        name: '${name}_${port.name}_output',
+        name: '${name}_${outPort.name}_output',
       );
       service <= queue.canEnqueue & ~rst;
-      accepted.add(selected.acceptedGrant);
-      outputs[port] = (
-        valid: addOutput('offerValid_${port.name}')
+      for (final (idx, inPort) in eligibleInputs.indexed) {
+        acceptedByInput[inPort]!.add(selected.acceptedGrant[idx]);
+      }
+      outputs[outPort] = (
+        valid: addOutput('offerValid_${outPort.name}')
           ..gets(queue.headValid & ~rst),
-        flit: addTypedPayloadOutput(this, 'egress_${port.name}', queue.head)
+        flit: addTypedPayloadOutput(this, 'egress_${outPort.name}', queue.head)
           ..gets(queue.head),
       );
     }
     offers = Map.unmodifiable(outputs);
-    for (final (index, port) in ports.indexed) {
-      dequeue[port]! <=
-          accepted.map((grant) => grant[index]).toList().rconcat().or();
+    for (final port in ports) {
+      final grants = acceptedByInput[port]!;
+      dequeue[port]! <= (grants.isEmpty ? Const(0) : grants.rconcat().or());
     }
   }
 }

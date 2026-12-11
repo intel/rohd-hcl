@@ -20,7 +20,8 @@ flutter_bin="$(command -v "$flutter_bin")" || {
 }
 
 cd "$repo_root"
-"$flutter_bin" pub get
+dart pub get
+(cd "$repo_root/confapp" && "$flutter_bin" pub get)
 bash "$repo_root/tool/generate_confapp_assets.sh"
 cd build/confapp
 exec "$flutter_bin" run \

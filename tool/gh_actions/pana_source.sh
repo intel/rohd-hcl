@@ -12,25 +12,21 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
+export PATH="$HOME/.pub-cache/bin:$PATH"
+
+pana_args=(
+  --project-root "$repo_root"
+  --exit-code-threshold 0
+)
+
 flutter_sdk="${FLUTTER_ROOT:-}"
-if [[ -z "$flutter_sdk" ]]; then
-  flutter_bin="$(command -v flutter)" || {
-    echo "Flutter is required to analyze this workspace with pana." >&2
-    exit 1
-  }
+if [[ -z "$flutter_sdk" ]] && flutter_bin="$(command -v flutter 2>/dev/null)"; then
   flutter_sdk="$(cd "$(dirname "$flutter_bin")/.." && pwd)"
 fi
-
-if [[ ! -x "$flutter_sdk/bin/flutter" ]]; then
-  echo "FLUTTER_ROOT must identify a Flutter SDK, got: $flutter_sdk" >&2
-  exit 1
+if [[ -n "$flutter_sdk" && -x "$flutter_sdk/bin/flutter" ]]; then
+  export PATH="$flutter_sdk/bin:$PATH"
+  pana_args+=(--flutter-sdk "$flutter_sdk")
 fi
 
-export PATH="$flutter_sdk/bin:$HOME/.pub-cache/bin:$PATH"
-
 cd "$repo_root"
-pana \
-  --flutter-sdk "$flutter_sdk" \
-  --project-root "$repo_root" \
-  --exit-code-threshold 0 \
-  .
+pana "${pana_args[@]}" .

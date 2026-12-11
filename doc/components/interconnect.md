@@ -190,3 +190,50 @@ The [banked synchronous example](../../example/counted_speedup_switch_example.da
 uses two inputs, two outputs, and two lanes per port. With both sinks ready,
 it delivers four words in one active output cycle. That measures burst output
 bandwidth, not reduced end-to-end latency or sustained throughput under stalls.
+
+## Network-on-Chip Building Blocks
+
+### Route Computers
+
+- `DimensionOrderedRouteComputer` supports `DimensionOrder.xy` (default) and
+  `DimensionOrder.yx`, with `dimensionOrderedTurnAllowed` for compile-time
+  turn pruning.
+- `MeshRouteCandidateComputer` produces a 5-bit `MeshPort` candidate mask for
+  `xy`, `yx`, `westFirst`, `northLast`, `oddEven`, and `minimalAdaptive`
+  algorithms.
+- `LookaheadRouteComputer` precomputes both the current-hop and next-hop
+  dimension-ordered `MeshPort` to take route computation off the downstream
+  critical path.
+- `RingRouteComputer` computes unidirectional or bidirectional shortest-path
+  `RingPort` routes and asserts `crossesDateline` on wraparound hops for
+  dateline virtual-channel switching.
+- `TableRouteComputer` evaluates inclusive `RouteTableEntry` ranges (system
+  address map) into a port index, bitmask, `noMatch`, and `multipleMatch`.
+
+### Routers and Topologies
+
+- `MeshRouter` and `ReadyValidMeshRouter` accept `dimensionOrder`,
+  `ingressDepth`, `egressDepth`, `arbitrationPolicy`, and `pruneIllegalTurns`.
+- `VirtualChannelRouter` exposes a protocol-neutral action core (`admit`,
+  `take`, `ingressStatus`, `offers`) alongside `ReadyValidVirtualChannelRouter`.
+  Both support `VirtualChannelSwitchAllocator.iterativeISlip` (when
+  `routeVcAllocation` is enabled or `inputVcCount == 1`) and
+  `outputVcCandidateGenerator` for virtual subnetworks and escape VCs.
+- `MeshNetwork` / `ReadyValidMeshNetwork` wire a `columns x rows` grid of
+  `MeshRouter` nodes, exposing only local endpoint ports.
+- `RingRouter`, `RingNetwork`, and `ReadyValidRingNetwork` build unidirectional
+  or bidirectional 1-D rings with optional `bubbleFlowControl` (requiring at
+  least two free ring egress slots before local injection).
+
+### Packetization, Width Conversion, and AXI4-Stream Bridges
+
+- `NocPacketizer` / `NocDepacketizer` (and their `ReadyValid*` shells) reuse
+  `ScheduledSerializerCore` and `ScheduledDeserializerCore` to frame typed
+  `NocPacket<Header, Body>` payloads into `FlitType` (`single`, `head`, `body`,
+  `tail`) `NocFlit` beats and reassemble them.
+- `FlitWidthDownsizer` / `FlitWidthUpsizer` (and their `ReadyValid*` shells)
+  reuse the same serializer/deserializer cores to convert between wide and
+  narrow `Frame` beats while preserving `last` boundaries.
+- `AxiStreamMeshIngressBridge` and `AxiStreamMeshEgressBridge` map
+  `Axi4StreamInterface` beats onto `MeshFlit<AxiStreamFlitPayload>` streams
+  using `TableRouteComputer` for `TDEST`-to-coordinate lookup.

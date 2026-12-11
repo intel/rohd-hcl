@@ -63,12 +63,8 @@ USAGE
 }
 
 check_workspace_overrides() {
-  if [[ ! -f "$root_overrides" ]]; then
-    echo "Missing $root_overrides; restore the checked-in workspace file." >&2
-    exit 1
-  fi
   if [[ ! -f .dart_tool/package_config.json ]]; then
-    echo "Resolve the workspace first: flutter pub get" >&2
+    echo "Resolve root dependencies first: dart pub get" >&2
     exit 1
   fi
 }

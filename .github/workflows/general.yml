@@ -35,22 +35,8 @@ jobs:
       - name: Setup Dart
         uses: dart-lang/setup-dart@v1
 
-      - name: Setup Flutter SDK
-        uses: flutter-actions/setup-flutter@v2
-        with:
-          channel: stable
-          version: 3.47.2
-
-      - name: Prefer Flutter SDK for workspace tooling
-        shell: bash
+      - name: Report Dart SDK
         run: |
-          flutter_root="$(cd "$(dirname "$(command -v flutter)")/.." && pwd)"
-          echo "FLUTTER_ROOT=$flutter_root" >> "$GITHUB_ENV"
-          echo "$flutter_root/bin" >> "$GITHUB_PATH"
-
-      - name: Report workspace SDKs
-        run: |
-          flutter --version
           command -v dart
           dart --version
 
@@ -137,7 +123,7 @@ jobs:
           version: 3.47.2
 
       - name: Install project dependencies
-        run: tool/gh_actions/install_dependencies.sh
+        run: tool/gh_actions/install_dependencies_generator_site.sh
 
       - name: Analyze flutter source
         run: tool/gh_actions/analyze_flutter_source.sh

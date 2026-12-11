@@ -12,4 +12,7 @@
 
 set -euo pipefail
 
-flutter pub get
+repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
+
+(cd "$repo_root" && dart pub get)
+(cd "$repo_root/confapp" && flutter pub get)

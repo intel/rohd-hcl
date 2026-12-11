@@ -11,6 +11,28 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
+String _rvMeshDefPrefix(
+  MeshPosition position,
+  DimensionOrder dimensionOrder,
+  int ingressDepth,
+  int egressDepth,
+  ArbitrationPolicy arbitrationPolicy,
+  bool pruneIllegalTurns,
+) {
+  final orderTag = dimensionOrder == DimensionOrder.xy ? '' : 'yx_';
+  final depthTag = ingressDepth == 1 && egressDepth == 1
+      ? ''
+      : 'D${ingressDepth}_${egressDepth}_';
+  final policyTag =
+      arbitrationPolicy.identity == roundRobinArbitrationPolicy.identity
+          ? ''
+          : '${arbitrationPolicy.identity}_';
+  final pruneTag = pruneIllegalTurns ? 'pruned_' : '';
+  return 'ReadyValidMeshRouter_${position.columns}x${position.rows}_'
+      'X${position.x}_Y${position.y}_'
+      '$orderTag$depthTag$policyTag$pruneTag';
+}
+
 /// A ready/valid shell around a [MeshRouter] with independent attachments.
 ///
 /// Ingress providers must present the flit and valid without waiting for
@@ -39,11 +61,22 @@ class ReadyValidMeshRouter<Payload extends Logic> extends Module {
     required this.position,
     required Map<MeshPort, ReadyValidInterface<MeshFlit<Payload>>> upstreams,
     required Map<MeshPort, ReadyValidInterface<MeshFlit<Payload>>> downstreams,
+    DimensionOrder dimensionOrder = DimensionOrder.xy,
+    int ingressDepth = 1,
+    int egressDepth = 1,
+    ArbitrationPolicy arbitrationPolicy = roundRobinArbitrationPolicy,
+    bool pruneIllegalTurns = false,
     super.name = 'ready_valid_mesh_router',
   }) : super(
           definitionName: schemaQualifiedDefinitionName(
-            'ReadyValidMeshRouter_${position.columns}x${position.rows}_'
-            'X${position.x}_Y${position.y}_',
+            _rvMeshDefPrefix(
+              position,
+              dimensionOrder,
+              ingressDepth,
+              egressDepth,
+              arbitrationPolicy,
+              pruneIllegalTurns,
+            ),
             [
               for (final port in position.ports) ...[
                 if (upstreams[port] case final upstream?) upstream.data,
@@ -102,12 +135,17 @@ class ReadyValidMeshRouter<Payload extends Logic> extends Module {
       position: position,
       ingress: ingress,
       take: take,
+      dimensionOrder: dimensionOrder,
+      ingressDepth: ingressDepth,
+      egressDepth: egressDepth,
+      arbitrationPolicy: arbitrationPolicy,
+      pruneIllegalTurns: pruneIllegalTurns,
       name: '${name}_core',
     );
     final status = <MeshPort, MeshRouterIngressStatus>{};
     final ingressPolicy = ReadyValidIngressAttachmentPolicy<MeshFlit<Payload>>(
       supportsSameCycleReplacement: true,
-      storageDepth: 1,
+      storageDepth: ingressDepth,
       coreGatesAccept: true,
     );
     final egressPolicy = ReadyValidEgressAttachmentPolicy<MeshFlit<Payload>>(
