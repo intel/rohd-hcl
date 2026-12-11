@@ -963,6 +963,23 @@ build a scheduled associative memory from a synchronous key store:
 | `synchronousAssociativeMemoryModelFunctor` | `SynchronousAssociativeMemoryModel`, a simulation-only module with the `SynchronousAssociativeLookupPortInterface` ports of the synchronous parallel memory, backed by the generic `AssociativeModel`. It exports SystemC and behavioral Verilog under its own port names, can be selected as a SystemC hierarchy leaf, and is compared with the RTL, Icarus Verilog and SystemC in the [associative miter tests](../../test/memory/associative/synchronous_associative_memory_model_miter_test.dart). |
 | `SramScanAssociativeMemory` | A deterministic full scan of a synchronous 1R1W key store; see below. |
 
+### Bounded hash-table CAM reference
+
+Use `HashTableCamModel` to model exact-key insertion into a table with a
+bounded probe window. This is different from the indexed updates and parallel
+lookup of `AssociativeModel`. `HashTableCamModel` starts at the unsigned key
+modulo `entryCount` and tries at most `maximumProbeCount` consecutive slots,
+wrapping at the end of the table. Keys are fixed-width, fully known
+`LogicValue`s; an X/Z bit or a mismatched width is an error.
+
+Insertion returns the new slot or the existing slot for a duplicate key.
+When the window is full, it reports `probeLimitReached` without evicting
+anything, even if a slot is free elsewhere. Lookup returns the slot index
+or `null` on a miss. Removing a key frees its slot without moving other keys;
+later lookups continue through that vacancy. Reset invalidates all slots.
+This reference models placement and collision outcomes in Dart, not a
+cycle-accurate or port-compatible substitute for an external CAM macro.
+
 ### Scheduled scan and invalidation cores
 
 `SramScanAssociativeMemory` stores keys in a `SynchronousMemoryFunctor`

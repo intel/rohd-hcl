@@ -116,6 +116,32 @@ Only consume results when the product channel is valid. If the consumer may
 stall, provide sufficient storage and admission control. See
 [protocol composition](protocol_composition.md#choosing-a-boundary).
 
+## Credit Carry-Save Multiplier
+
+`CreditCarrySaveMultiplier` connects the existing stallable carry-save
+datapath to a `CreditInterface<CarrySaveOperandPair>` and a product
+`CreditInterface<Logic>`. Each operand is unsigned and has the same width;
+the product has twice that width. The pair is one transfer, so independent
+operand channels cannot become misaligned.
+
+The operand link must advertise `operandDepth` initial and maximum credits.
+Each credit reserves a FIFO slot for one pair and returns when that pair
+dispatches into the multiply pipeline, not when its result is sent. The
+input FIFO has no empty bypass. The product link has a separate explicit
+contract: one credit represents one product slot at the receiver. A stalled
+product remains in the pipeline until it can be sent, preserving order.
+The product link's same-cycle policy determines whether a return can fund
+a send on the same edge.
+
+For a same-clock composition, a `ReadyValidToCreditAdapter` can feed
+operand pairs and a `CreditToReadyValidAdapter` can receive products.
+Provision product credits to match the receiver's actual capacity and
+return them only when it releases a slot. Monitor `operandOverflow` and
+`downstreamCreditOverflow` for protocol violations. Reset the multiplier
+and both peers together; reset discards pending work and reprovisions the
+balances without per-pair returns. There is no independent flush.
+See the [credit guide](credit.md#transfer-semantics).
+
 ## Compression Tree Multiplier
 
 A compression tree multiplier is a digital circuit used for performing

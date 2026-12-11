@@ -38,6 +38,7 @@
 
 ### Behavioral models
 
+- Added `HashTableCamModel` as a Dart reference for bounded linear probing, with stable slot indices and explicit insertion failure without eviction.
 - Every memory model with behavioral Verilog emits it as its module definition, so generated SystemVerilog of an enclosing design simulates the model; this includes model-backed `CsrTop`, CSR blocks, `ParallelAssociativeMemoryModel` and the scheduler model, which previously threw. Added behavioral Verilog for `ReplacementPolicyModel`, and behavioral Verilog and SystemC for model-backed `CaseAssociativeMemory`, `AssociativeInvalidateMemory` and `SharedStorageQueue`. The FIFO SystemC model gains two-state ports, and the two-state SystemC adapter waits for the first reset edge to settle before reporting unknown outputs. Four-way miters compare each model with its RTL in Dart, Icarus and SystemC.
 - Model discovery, export and implementation-selection APIs now use consistent model terminology. The released CSR and cache enum strings, deprecated factory identities, and model instance defaults are retained for existing consumers.
 - Extended `MemoryModel` with latency-aligned synchronous read validity, configurable clear-or-retain reset behavior, configurable invalid-write handling, a finite synchronous configuration (`synchronousMemoryModelFunctor`), behavioral Verilog for finite register-file and synchronous configurations, two-state SystemC ports, dynamic reset values, optional power-on `initialValues` for register files, and portable sparse storage and execution images.
@@ -55,6 +56,8 @@
 
 ### Ready/valid and credit transport
 
+- Exposed `ReadyValidTensorTileMulticast` as a compatible name for `TensorTileMulticast`, with unchanged RTL and delivery semantics.
+- Added `CreditCarrySaveMultiplier` with typed operand pairs and separate operand-buffer and downstream-product credits; operand credits return on dispatch.
 - Extracted protocol-neutral action cores from ready/valid components: `CountedQueue`, `StorageQueue`, `QueueBank`, `RamLifo`, `FramedResourceOwner`, `RecoveryBarrier`, and `TokenBucket`. A parent drives each core's one-bit actions and reads its conditions and offers; `ReadyValidCountedQueue`, `ReadyValidStorageQueue`, `ReadyValidQueueBank`, `ReadyValidRamLifo`, `ReadyValidFramedResourceOwner`, `ReadyValidRecoveryBarrier`, and `ReadyValidTokenBucket` are shells over them with unchanged ports, definition names and timing. See [cores and their shells](doc/components/protocol_composition.md#transport-cores-and-their-shells).
 - Added `CreditIngressAttachmentPolicy` and `CreditEgressAttachmentPolicy` beside the ready/valid attachments, so a core can be attached to a credited boundary; the guide shows the `StorageQueue` core under credit attachments.
 - Added credit transport: `CreditInterface` and `MultiPoolCreditInterface` with a `CreditContract` for provisioned capacity and same-cycle policy, `CreditCounter`, `CountedCreditCounter`, `ModuloCreditTracker`, `CreditReturnCoalescer`, `MultiPoolCreditAdmissionController`, and `CreditFifo` on the existing FIFO core. See the [credit guide](doc/components/credit.md).

@@ -80,6 +80,7 @@ private quota and a shared aggregate limit.
 | Multiple credited sources | `CreditPolicyMux` or `CreditRoundRobinMux` | Each source owns its own returned capacity. |
 | One credited source to selected destinations | `CreditSelectiveFork` | Upstream capacity returns after the final selected delivery completes. |
 | Ready/Valid ingress or egress | `ReadyValidToCreditAdapter`, `CreditToReadyValidAdapter` | Select direction explicitly; conversion adds storage. |
+| Multiply unsigned operand pairs between credited endpoints | [`CreditCarrySaveMultiplier`](multiplier.md#credit-carry-save-multiplier) | Input credits reserve operand-pair slots; output credits reserve separate receiver slots for products. |
 | Give each traffic class its own receive capacity | `MultiPoolCreditToReadyValidAdapter` | A full pool does not consume another pool's credits. |
 | Limit aggregate outstanding beats across traffic classes | `SharedPoolCreditToReadyValidAdapter` | Per-pool FIFOs share an admission budget, not one physical RAM. A busy pool can consume the whole budget unless the sender and receiver enforce reservations. |
 | Fairly admit several backpressured sources into a shared budget | `RoundRobinSharedPoolAdapter` | Inputs are ready/valid. Return pulses identify the source whose stored beat was consumed. |
