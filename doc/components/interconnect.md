@@ -10,6 +10,7 @@ ready/valid ports.
 | --- | --- | --- |
 | Connect independently scheduled ports without buffering | [`Crossbar` or `Switch`](#lightweight-action-fabrics) | Supply matches or per-input destinations and service actions from the parent. |
 | Share one memory, accelerator, or other ordered target among several clients | `ReadyValidRequestResponseRouter` | The target returns complete replies in accepted-request order. |
+| Connect tagged clients to multiple address-mapped managers | [`RequestResponseFabric` or `ReadyValidRequestResponseFabric`](#non-coherent-requestresponse-fabric) | One beat per transaction direction; managers echo client identity and tag. |
 | Let one input send to a free destination while another destination is stalled | `ReadyValidVirtualOutputQueueSwitch` | Traffic is single-beat or independently routed per beat; order is preserved per input/output pair, not across destinations. |
 | Route several ordered words per port per cycle | [`ReadyValidCountedSpeedupSwitch`](#counted-speedup-switch) | Endpoints exchange counted bundles and the input storage supports the requested lane count. |
 | Route independent beats between rectangular mesh neighbors | [`MeshRouter` or `ReadyValidMeshRouter`](ready_valid.md#xy-mesh-routers) | Each beat carries its own typed destination coordinate. |
@@ -51,6 +52,80 @@ composes a credited client, a ready/valid client, and two ready/valid
 managers. It checks slot returns under a stall and restores the clients'
 original IDs even when replies overtake. Packet locking and protocol-specific
 ordering remain separate from this per-beat datapath.
+
+## Non-Coherent Request/Response Fabric
+
+Use `ReadyValidRequestResponseFabric` with several independently paced
+clients and managers. The fabric decodes unsigned addresses against disjoint
+inclusive `RouteTableEntry` ranges, and two `Switch` cores arbitrate requests
+and replies round-robin per output. It does not impose global reply order.
+Client and manager request data must agree pairwise, as must reply data.
+Packing the data field preserves its bits; it does not convert formats.
+
+For example, given a typed `Command` with an `address` field and a typed
+`Result`, connect two clients to two managers as follows:
+
+```dart
+const clients = 2;
+const tagWidth = 2;
+final clientRequests = List.generate(clients, (_) =>
+    IrrevocableReadyValidInterface(Tagged(Command(), tagWidth: tagWidth)));
+final clientResponses = List.generate(clients, (_) =>
+    IrrevocableReadyValidInterface(
+        Tagged(FabricResponse(Result()), tagWidth: tagWidth)));
+final managerRequests = List.generate(2, (_) =>
+    IrrevocableReadyValidInterface(ResourceTransaction(Command(),
+        tagWidth: tagWidth, resourceCount: clients)));
+final managerResponses = List.generate(2, (_) =>
+    IrrevocableReadyValidInterface(ResourceTransaction(Result(),
+        tagWidth: tagWidth, resourceCount: clients)));
+final fabric = ReadyValidRequestResponseFabric(
+  clk: clk,
+  reset: reset,
+  clientRequests: clientRequests,
+  clientResponses: clientResponses,
+  managerRequests: managerRequests,
+  managerResponses: managerResponses,
+  addressOf: (command) => command.address,
+  addressOfName: 'commandAddress',
+  addressMap: [
+    RouteTableEntry.range(start: 0x10, end: 0x1f, outputPort: 0),
+    RouteTableEntry.range(start: 0x20, end: 0x2f, outputPort: 1),
+  ],
+);
+```
+
+- A manager receives the original tag and the source client in
+  `ResourceTransaction.resource`. It must echo both and may reorder replies.
+  The earliest reply transfer is the edge after that manager takes its request.
+- An accepted client request reserves its tag until the client takes the reply.
+  The same tag is usable the following cycle, not on the reply transfer edge.
+  Different clients may use the same local tag at once. The dense ownership
+  table allocates one entry per representable tag per client.
+- Each manager request port and client reply port has a one-entry, non-bypassing
+  queue, so the first offer is visible after the enqueue edge and remains
+  stable under backpressure. An unmapped request goes through one shared
+  decode-error queue instead of a manager and returns the original tag with
+  `decodeError` set and zero data. It follows the same tag lifetime as a normal
+  request.
+- A premature, unowned, wrong-manager, or duplicate buffered reply is accepted
+  and discarded with the corresponding bit of `invalidResponse` asserted. An
+  endpoint must return exactly one reply; there is no generation check that
+  can distinguish a late duplicate from new work with the same client and tag.
+- Synchronous reset suppresses transfers and clears queues and ownership.
+  Reset peers together so pre-reset replies cannot alias newly issued work.
+  Drive known control signals, addresses, and tags on offers.
+
+Use the action-driven `RequestResponseFabric` to choose each transport
+boundary independently. Its input acceptance bits take the offered payloads;
+the parent drives each output's service action. For credit ingress, store the
+offer in a provisioned queue and return the slot credit when the fabric takes
+it, not when the client's transaction completes.
+
+The [fabric regression](../../test/flow_control/control/request_response_fabric_test.dart)
+checks actual transfers, out-of-order replies, errors and stalls in Dart and
+generated SystemVerilog. The fabric itself does not implement AXI, TileLink,
+coherence, or burst framing.
 
 ## Ordered Request/Response Router
 

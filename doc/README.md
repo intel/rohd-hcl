@@ -186,6 +186,8 @@ not generate the family indexes.
 ### Interconnect
 
 - [Lightweight action fabrics](./components/interconnect.md#lightweight-action-fabrics)
+- [Non-coherent request/response fabric](./components/interconnect.md#non-coherent-requestresponse-fabric)
+  for address-mapped managers that may reorder tagged replies.
 - [Ordered request/response router](./components/interconnect.md#ordered-requestresponse-router)
   for sharing a target that replies in accepted-request order.
 - [Buffered virtual output queue switch](./components/interconnect.md#buffered-virtual-output-queue-switch)
