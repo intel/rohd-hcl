@@ -19,6 +19,9 @@ class ReadyValidFrameSwitchConfigurator extends Configurator {
   @override
   ComponentCategory get category => ComponentCategory.flowControl;
 
+  @override
+  String get subcategory => 'ready-valid';
+
   /// Controls the number of framed inputs.
   final IntConfigKnob inputCountKnob = IntConfigKnob(value: 2);
 

@@ -29,6 +29,9 @@ class ReadyValidAsyncFifoConfigurator extends Configurator {
   ComponentCategory get category => ComponentCategory.flowControl;
 
   @override
+  String get subcategory => 'ready-valid';
+
+  @override
   Module createModule() {
     final data = Logic(name: 'data', width: dataWidthKnob.value);
     return ReadyValidAsyncFifo<Logic>(
@@ -64,6 +67,9 @@ class ReadyValidRegisterConfigurator extends Configurator {
   ComponentCategory get category => ComponentCategory.flowControl;
 
   @override
+  String get subcategory => 'ready-valid';
+
+  @override
   Module createModule() {
     final data = Logic(name: 'data', width: dataWidthKnob.value);
     return ReadyValidRegister<Logic>(
@@ -89,6 +95,9 @@ class ReadyValidFallThroughBufferConfigurator extends Configurator {
 
   @override
   ComponentCategory get category => ComponentCategory.flowControl;
+
+  @override
+  String get subcategory => 'ready-valid';
 
   @override
   Module createModule() {
@@ -122,6 +131,9 @@ class ReadyValidElasticPipelineConfigurator extends Configurator {
 
   @override
   ComponentCategory get category => ComponentCategory.flowControl;
+
+  @override
+  String get subcategory => 'ready-valid';
 
   @override
   Module createModule() {

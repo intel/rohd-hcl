@@ -147,6 +147,60 @@ class MemoryArrayFunctor<T extends Logic> {
     required MemoryArrayBuilder<T> build,
   }) : _build = build;
 
+  /// Checks the static port and timing requirements without building storage.
+  ///
+  /// A cycle-equivalent controller model can use the same check as the RTL
+  /// even when the model replaces the entire array.
+  void validateAccess({
+    required int readPortCount,
+    required int writePortCount,
+    required int readLatency,
+    required int maxConcurrentReads,
+    required int maxConcurrentWrites,
+    int? maxConcurrentAccesses,
+    bool maskedWrites = false,
+    MemoryArrayReadCollision? requiredReadCollision,
+    MemoryArrayWriteCollision? requiredWriteCollision,
+  }) {
+    capabilities._validate();
+    if (!RegExp(r'^[A-Za-z][A-Za-z0-9_]*$').hasMatch(identity)) {
+      throw ArgumentError.value(identity, 'identity',
+          'Must be a valid SystemVerilog identifier fragment.');
+    }
+    final combined =
+        maxConcurrentAccesses ?? maxConcurrentReads + maxConcurrentWrites;
+    if ((readPortCount == 0 && writePortCount == 0) ||
+        maxConcurrentReads < 0 ||
+        maxConcurrentReads > readPortCount ||
+        maxConcurrentWrites < 0 ||
+        maxConcurrentWrites > writePortCount ||
+        combined < maxConcurrentReads ||
+        combined < maxConcurrentWrites ||
+        combined > maxConcurrentReads + maxConcurrentWrites) {
+      throw ArgumentError('Invalid memory-array concurrency requirement.');
+    }
+    if ((!capabilities.supportsMaskedWrites && maskedWrites) ||
+        (capabilities.maxReadPorts != null &&
+            readPortCount > capabilities.maxReadPorts!) ||
+        (capabilities.maxWritePorts != null &&
+            writePortCount > capabilities.maxWritePorts!) ||
+        (capabilities.maxConcurrentReads != null &&
+            maxConcurrentReads > capabilities.maxConcurrentReads!) ||
+        (capabilities.maxConcurrentWrites != null &&
+            maxConcurrentWrites > capabilities.maxConcurrentWrites!) ||
+        (capabilities.maxConcurrentAccesses != null &&
+            combined > capabilities.maxConcurrentAccesses!) ||
+        (requiredReadCollision != null &&
+            requiredReadCollision != capabilities.readCollision) ||
+        (requiredWriteCollision != null &&
+            requiredWriteCollision != capabilities.writeCollision) ||
+        readLatency != capabilities.readLatency) {
+      throw ArgumentError('Memory-array implementation $identity does not '
+          'satisfy the requested ports, concurrency, collision, masking, '
+          'or latency.');
+    }
+  }
+
   /// Validates and instantiates an array.
   ///
   /// [maxConcurrentReads] and [maxConcurrentWrites] are the maximum
@@ -170,28 +224,22 @@ class MemoryArrayFunctor<T extends Logic> {
     MemoryArrayReadCollision? requiredReadCollision,
     MemoryArrayWriteCollision? requiredWriteCollision,
   }) {
-    capabilities._validate();
-    if (!RegExp(r'^[A-Za-z][A-Za-z0-9_]*$').hasMatch(identity)) {
-      throw ArgumentError.value(identity, 'identity',
-          'Must be a valid SystemVerilog identifier fragment.');
-    }
     if (clk.width != 1 ||
         reset.width != 1 ||
         entryCount < 1 ||
         (readPorts.isEmpty && writePorts.isEmpty)) {
       throw ArgumentError('Invalid memory-array clock, reset, or geometry.');
     }
-    final combined =
-        maxConcurrentAccesses ?? maxConcurrentReads + maxConcurrentWrites;
-    if (maxConcurrentReads < 0 ||
-        maxConcurrentReads > readPorts.length ||
-        maxConcurrentWrites < 0 ||
-        maxConcurrentWrites > writePorts.length ||
-        combined < maxConcurrentReads ||
-        combined < maxConcurrentWrites ||
-        combined > maxConcurrentReads + maxConcurrentWrites) {
-      throw ArgumentError('Invalid memory-array concurrency requirement.');
-    }
+    validateAccess(
+        readPortCount: readPorts.length,
+        writePortCount: writePorts.length,
+        readLatency: readLatency,
+        maxConcurrentReads: maxConcurrentReads,
+        maxConcurrentWrites: maxConcurrentWrites,
+        maxConcurrentAccesses: maxConcurrentAccesses,
+        maskedWrites: writePorts.any((p) => p is MaskedDataPortInterface<T>),
+        requiredReadCollision: requiredReadCollision,
+        requiredWriteCollision: requiredWriteCollision);
     final ports = [...writePorts, ...readPorts];
     final first = ports.first;
     if (BigInt.from(entryCount) > (BigInt.one << first.addrWidth) ||
@@ -207,27 +255,6 @@ class MemoryArrayFunctor<T extends Logic> {
     }
     if (readPorts.any((port) => port is MaskedDataPortInterface<T>)) {
       throw ArgumentError('Masked read ports are not supported.');
-    }
-    if ((!capabilities.supportsMaskedWrites &&
-            writePorts.any((port) => port is MaskedDataPortInterface<T>)) ||
-        (capabilities.maxReadPorts != null &&
-            readPorts.length > capabilities.maxReadPorts!) ||
-        (capabilities.maxWritePorts != null &&
-            writePorts.length > capabilities.maxWritePorts!) ||
-        (capabilities.maxConcurrentReads != null &&
-            maxConcurrentReads > capabilities.maxConcurrentReads!) ||
-        (capabilities.maxConcurrentWrites != null &&
-            maxConcurrentWrites > capabilities.maxConcurrentWrites!) ||
-        (capabilities.maxConcurrentAccesses != null &&
-            combined > capabilities.maxConcurrentAccesses!) ||
-        (requiredReadCollision != null &&
-            requiredReadCollision != capabilities.readCollision) ||
-        (requiredWriteCollision != null &&
-            requiredWriteCollision != capabilities.writeCollision) ||
-        readLatency != capabilities.readLatency) {
-      throw ArgumentError('Memory-array implementation $identity does not '
-          'satisfy the requested ports, concurrency, collision, masking, '
-          'or latency.');
     }
     final memory = _build(
       clk: clk,

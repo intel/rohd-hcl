@@ -26,6 +26,9 @@ class LifoConfigurator extends Configurator {
   ComponentCategory get category => ComponentCategory.flowControl;
 
   @override
+  String get subcategory => 'storage';
+
+  @override
   Module createModule() {
     final data = Logic(name: 'data', width: dataWidthKnob.value);
     if (readyValidKnob.value) {

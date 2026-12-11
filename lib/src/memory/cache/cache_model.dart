@@ -9,6 +9,7 @@
 
 import 'dart:collection';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';
@@ -798,7 +799,7 @@ class CacheModel<T extends Logic, M extends Logic, C extends Logic,
         waysPerSet < 1 ||
         operationsPerCycle < 1 ||
         operationLatency < 1 ||
-        dataReadLatency < 1 ||
+        dataReadLatency < 0 ||
         backingReadLatency < 0) {
       throw ArgumentError('Invalid behavioral-cache geometry or timing.');
     }

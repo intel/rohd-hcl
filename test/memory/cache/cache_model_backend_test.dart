@@ -205,13 +205,14 @@ void main() {
     expect(rig.cache.portableExecutionImage(), json);
   });
 
-  for (final (wide, serialized) in [
-    (false, false),
-    (true, false),
-    (false, true),
-    (true, true),
+  for (final (wide, serialized, latency) in [
+    (false, false, 1),
+    (true, false, 2),
+    (false, true, 0),
+    (false, true, 1),
+    (true, true, 2),
   ]) {
-    test('whole-cache backend replay wide=$wide serialized=$serialized',
+    test('cache backend replay wide=$wide serialized=$serialized L$latency',
         timeout: const Timeout(Duration(minutes: 3)), () async {
       // For serialized timing, latency and operations are the data-array
       // and backing read latencies.
@@ -219,7 +220,7 @@ void main() {
           addressWidth: wide ? 80 : 8,
           dataWidth: wide ? 72 : 16,
           ways: wide ? 3 : 1,
-          latency: wide ? 2 : 1,
+          latency: latency,
           operations: wide ? 1 : 2,
           serialized: serialized);
       await rig.initialize();
@@ -472,7 +473,7 @@ List<String> _invalidStreams(_Rig rig, String stream) {
       replace(registers + 9, '${rig.ways}'),
       replace(registers + 13, '0' * rig.dataWidth),
       replace(registers + 14, '4'),
-      replace(registers + 16, '${rig.latency}'),
+      replace(registers + 16, '${max(1, rig.latency)}'),
       replace(registers + 17, '${rig.operations + 1}'),
     ];
   }

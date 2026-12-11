@@ -112,9 +112,11 @@ requirements, and the maximum simultaneous accesses promised by the caller. The
 same factory can be used by any compatible memory consumer; it does not itself
 arbitrate requests.
 
-The supplied factories are `registerFileArray<T>()`,
-`registerFileModelArray<T>()`, and `inferredSramArray<T>()`. The first two
-have matching register-file semantics and combinational reads. The SRAM factory
+`registerFileArray<T>()` and `registerFileModelArray<T>()` have matching
+register-file semantics and combinational reads.
+`synchronousRegisterFileArray<T>(readLatency: n)` provides a synthesizable
+flop array with a positive fixed latency, read-first collisions and synchronous
+clear. `inferredSramArray<T>()`, by contrast,
 emits a synthesizable Verilog array intended for single-port SRAM inference; the
 synthesis flow determines whether it maps to a particular physical macro. Its
 single shared port permits at most one read or write per edge, has one-cycle

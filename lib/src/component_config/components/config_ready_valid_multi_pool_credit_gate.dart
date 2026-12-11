@@ -19,6 +19,9 @@ class ReadyValidMultiPoolCreditGateConfigurator extends Configurator {
   @override
   ComponentCategory get category => ComponentCategory.flowControl;
 
+  @override
+  String get subcategory => 'credit';
+
   /// Controls the number of independently accounted pools.
   final IntConfigKnob poolCountKnob = IntConfigKnob(value: 2);
 

@@ -101,6 +101,7 @@ const moduleSourceAssets = <String, String>{
   'ByteMaskedStoreForwarder':
       'rohd_src/flow_control/tagged/memory/byte_masked_store_forwarder.dart',
   'Cache': 'rohd_src/memory/cache/cache.dart',
+  'CacheMissRefillTable': 'rohd_src/memory/cache/cache_miss_refill_table.dart',
   'CacheModel': 'rohd_src/memory/cache/cache_model.dart',
   'CacheTransactionAdapter':
       'rohd_src/memory/cache/cache_transaction_adapter.dart',
@@ -392,6 +393,7 @@ const moduleSourceAssets = <String, String>{
       'rohd_src/interconnect/network_on_chip/packetization/noc_packetizer.dart',
   'NocPacketizer':
       'rohd_src/interconnect/network_on_chip/packetization/noc_packetizer.dart',
+  'NonblockingCache': 'rohd_src/memory/cache/nonblocking_cache.dart',
   'NumericNarrowing': 'rohd_src/arithmetic/conversion/numeric_narrowing.dart',
   'OlderStoreMaskTracker':
       'rohd_src/flow_control/tagged/memory/older_store_mask_tracker.dart',
@@ -1212,6 +1214,7 @@ String? moduleSourceAsset(Module module) => switch (module) {
       ByteMaskedStoreForwarder() =>
         moduleSourceAssets['ByteMaskedStoreForwarder'],
       Cache() => moduleSourceAssets['Cache'],
+      CacheMissRefillTable() => moduleSourceAssets['CacheMissRefillTable'],
       CacheModel() => moduleSourceAssets['CacheModel'],
       CacheTransactionAdapter() =>
         moduleSourceAssets['CacheTransactionAdapter'],
@@ -1387,6 +1390,7 @@ String? moduleSourceAsset(Module module) => switch (module) {
         moduleSourceAssets['MultiTagGenerationTracker'],
       NocDepacketizer() => moduleSourceAssets['NocDepacketizer'],
       NocPacketizer() => moduleSourceAssets['NocPacketizer'],
+      NonblockingCache() => moduleSourceAssets['NonblockingCache'],
       NumericNarrowing() => moduleSourceAssets['NumericNarrowing'],
       OlderStoreMaskTracker() => moduleSourceAssets['OlderStoreMaskTracker'],
       OneHotMux() => moduleSourceAssets['OneHotMux'],

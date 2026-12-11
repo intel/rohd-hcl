@@ -115,7 +115,6 @@ class SerializedCache<T extends Logic, M extends Logic, C extends Logic,
         setCount < 1 ||
         (setCount & (setCount - 1)) != 0 ||
         waysPerSet < 1 ||
-        dataMemory.capabilities.readLatency < 1 ||
         (metadataMemory != null &&
             metadataMemory.capabilities.readLatency != 0) ||
         replacement.buildWithCommits == null) {
@@ -266,17 +265,7 @@ class SerializedCache<T extends Logic, M extends Logic, C extends Logic,
     final victimAddresses = <Logic>[];
     final readData = <Logic>[];
     final readMetadata = <Logic>[];
-    final writeUnitWidth =
-        requestSchema.data.width ~/ requestSchema.writeMask.width;
-    final updatedData = [
-      for (var unit = 0; unit < requestSchema.writeMask.width; unit++)
-        mux(
-          savedRequest.writeMask[unit],
-          savedRequest.data
-              .getRange(unit * writeUnitWidth, (unit + 1) * writeUnitWidth),
-          oldData.getRange(unit * writeUnitWidth, (unit + 1) * writeUnitWidth),
-        )
-    ].rconcat();
+    final updatedData = savedRequest.mergeWriteData(oldData);
     final writeData = normalizeStoredLogic(mux(
         merges, updatedData, mux(isReadThrough, oldData, savedRequest.data)));
 
@@ -450,18 +439,26 @@ class SerializedCache<T extends Logic, M extends Logic, C extends Logic,
             reset: localReset);
 
     final latency = dataMemory.capabilities.readLatency;
-    final countWidth = max(1, (latency - 1).bitLength);
-    final count = Logic(name: 'read_count', width: countWidth);
-    final readComplete = waitData & count.eq(0);
-    count <=
-        flop(
-            localClk,
-            mux(
-                probe & needsRead,
-                Const(latency - 1, width: countWidth),
-                mux(waitData & ~count.eq(0),
-                    count - Const(1, width: countWidth), count)),
-            reset: localReset);
+    final Logic readComplete;
+    if (latency == 0) {
+      readComplete = probe & needsRead;
+    } else {
+      final countWidth = max(1, (latency - 1).bitLength);
+      final count = Logic(name: 'read_count', width: countWidth);
+      readComplete = waitData & count.eq(0);
+      count <=
+          flop(
+              localClk,
+              mux(
+                  probe & needsRead,
+                  Const(latency - 1, width: countWidth),
+                  mux(waitData & ~count.eq(0),
+                      count - Const(1, width: countWidth), count)),
+              reset: localReset);
+    }
+    // At probe completion the registered miss flag still belongs to the
+    // preceding operation.
+    final readMiss = latency == 0 ? allocates & ~hit : fillMiss;
     oldData <=
         flop(
             localClk,
@@ -487,7 +484,7 @@ class SerializedCache<T extends Logic, M extends Logic, C extends Logic,
                   mux(
                       isFill,
                       statusValue(CacheTransactionStatus.completed),
-                      mux(fillMiss, statusValue(CacheTransactionStatus.miss),
+                      mux(readMiss, statusValue(CacheTransactionStatus.miss),
                           statusValue(CacheTransactionStatus.hit))),
                   status),
             ),
@@ -538,8 +535,10 @@ class SerializedCache<T extends Logic, M extends Logic, C extends Logic,
     }
     var nextState = state;
     nextState = mux(accept, stateValue(_CacheState.probe), nextState);
-    nextState =
-        mux(probe & needsRead, stateValue(_CacheState.waitData), nextState);
+    if (latency > 0) {
+      nextState =
+          mux(probe & needsRead, stateValue(_CacheState.waitData), nextState);
+    }
     nextState = mux(
         probe & ~needsRead,
         mux(
@@ -552,9 +551,9 @@ class SerializedCache<T extends Logic, M extends Logic, C extends Logic,
     nextState = mux(
         readComplete,
         mux(
-            readsHit & ~fillMiss,
+            readsHit & ~readMiss,
             stateValue(_CacheState.respond),
-            mux(merges & ~fillMiss, stateValue(_CacheState.write),
+            mux(merges & ~readMiss, stateValue(_CacheState.write),
                 stateValue(_CacheState.evict))),
         nextState);
     nextState = mux(

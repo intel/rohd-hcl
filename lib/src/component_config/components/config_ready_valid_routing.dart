@@ -41,6 +41,9 @@ class ReadyValidMuxConfigurator extends Configurator {
   ComponentCategory get category => ComponentCategory.flowControl;
 
   @override
+  String get subcategory => 'ready-valid';
+
+  @override
   Module createModule() {
     final inputCount = max(1, inputCountKnob.value);
     final inputs = _channels(inputCount, dataWidthKnob.value);
@@ -83,6 +86,9 @@ class ReadyValidDemuxConfigurator extends Configurator {
   ComponentCategory get category => ComponentCategory.flowControl;
 
   @override
+  String get subcategory => 'ready-valid';
+
+  @override
   Module createModule() {
     final outputCount = max(1, outputCountKnob.value);
     return ReadyValidDemux<Logic>(
@@ -116,6 +122,9 @@ class ReadyValidBroadcastForkConfigurator extends Configurator {
   ComponentCategory get category => ComponentCategory.flowControl;
 
   @override
+  String get subcategory => 'ready-valid';
+
+  @override
   Module createModule() => ReadyValidBroadcastFork<Logic>(
       upstream: ReadyAndValidInterface<Logic>(
           Logic(name: 'data', width: dataWidthKnob.value)),
@@ -143,6 +152,9 @@ class ReadyValidSelectiveForkConfigurator extends Configurator {
 
   @override
   ComponentCategory get category => ComponentCategory.flowControl;
+
+  @override
+  String get subcategory => 'ready-valid';
 
   @override
   Module createModule() {
@@ -175,6 +187,9 @@ class ReadyValidJoinConfigurator extends Configurator {
 
   @override
   ComponentCategory get category => ComponentCategory.flowControl;
+
+  @override
+  String get subcategory => 'ready-valid';
 
   @override
   Module createModule() {
@@ -211,6 +226,9 @@ class ReadyValidSwitchConfigurator extends Configurator {
 
   @override
   ComponentCategory get category => ComponentCategory.flowControl;
+
+  @override
+  String get subcategory => 'ready-valid';
 
   @override
   Module createModule() {
@@ -252,6 +270,9 @@ class ReadyValidCrossbarConfigurator extends Configurator {
 
   @override
   ComponentCategory get category => ComponentCategory.flowControl;
+
+  @override
+  String get subcategory => 'ready-valid';
 
   @override
   Module createModule() {

@@ -372,7 +372,9 @@ class _SerializedDevice extends MiterDevice {
         ports: ports,
         setCount: _setCount,
         waysPerSet: _ways,
-        dataMemory: _latencyArray(dataLatency),
+        dataMemory: dataLatency == 0
+            ? registerFileArray<Logic>()
+            : _latencyArray(dataLatency),
         backing: backing,
       );
     }
@@ -660,6 +662,7 @@ void main() {
   });
 
   for (final (dataLatency, backingLatency) in [
+    (0, 1),
     (1, 0),
     (1, 1),
     (2, 2),

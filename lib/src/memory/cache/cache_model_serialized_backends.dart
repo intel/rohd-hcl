@@ -7,6 +7,8 @@
 // 2026 November 29
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
+import 'dart:math';
+
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 import 'package:rohd_hcl/src/memory/behavioral/systemc_two_state_adapter.dart';
@@ -190,6 +192,12 @@ SC_MODULE($className) {
       SC_REPORT_FATAL("$className","Cache sampled unknown ready");
     return valid.read()==sc_dt::SC_LOGIC_1 && ready.read()==sc_dt::SC_LOGIC_1;
   }
+  void complete_read() {
+    old_data=pending_read;
+    status=is_fill() ? 2 : fill_miss ? 1 : 0;
+    state=reads_hit() && !fill_miss ? RESPOND :
+        merges() && !fill_miss ? WRITE : EVICT;
+  }
   void probe() {
     int set=set_of();
     auto& ways=lines[set];
@@ -209,8 +217,7 @@ SC_MODULE($className) {
     if(needs_read) {
       old_metadata=ways[way].metadata;
       pending_read=ways[way].data;
-      count=${d.dataReadLatency - 1};
-      state=WAIT;
+      ${d.dataReadLatency == 0 ? 'complete_read();' : 'count=${d.dataReadLatency - 1}; state=WAIT;'}
       return;
     }
     status=is_fill() ? 2 : supported() ? 1 : 3;
@@ -244,12 +251,7 @@ SC_MODULE($className) {
         break;
       case PROBE: probe(); break;
       case WAIT:
-        if(count==0) {
-          old_data=pending_read;
-          status=is_fill() ? 2 : fill_miss ? 1 : 0;
-          state=reads_hit() && !fill_miss ? RESPOND :
-              merges() && !fill_miss ? WRITE : EVICT;
-        } else count--;
+        if(count==0) complete_read(); else count--;
         break;
       case EVICT: {
         bool done=false;
@@ -448,12 +450,12 @@ $imgFieldsScLoad
     Data loaded_old_data=bits<${l.dw}>(take(input));
     Metadata loaded_old_metadata=bits<${l.mw}>(take(input));
     auto pending_text=take(input);
-    if((pending_text=="-")!=(loaded_state!=WAIT))
+    if((pending_text=="-")!=(loaded_state!=WAIT) || (${d.dataReadLatency}==0 && loaded_state==WAIT))
       throw std::invalid_argument("Inconsistent serialized cache read");
     Data loaded_pending=pending_text=="-" ? Data(0) : bits<${l.dw}>(pending_text);
     int loaded_status=int(number(input,0,3));
     bool loaded_fill_miss=number(input,0,1)==1;
-    int loaded_count=int(number(input,0,${d.dataReadLatency - 1}));
+    int loaded_count=int(number(input,0,${max(0, d.dataReadLatency - 1)}));
     int loaded_fetch=int(number(input,0,${d.backingReadLatency}));
     std::string extra;
     if(input >> extra) throw std::invalid_argument("Trailing cache image data");
@@ -587,6 +589,12 @@ ${[
 ${d.initialBacking.entries.map((e) => "    write_backing(${l.a}'b${_bits(LogicValue.ofBigInt(e.key, l.a))},${l.dw}'b${_bits(e.value.data)},${l.mw}'b${_bits(e.value.metadata)});").join('\n')}
     clear();
   end
+  task automatic complete_read();
+    old_data=pending_read;
+    status=op()==1 ? 2 : fill_miss ? 1 : 0;
+    state=reads_hit() && !fill_miss ? RESPOND :
+        merges() && !fill_miss ? WRITE : EVICT;
+  endtask
   task automatic probe();
     integer set, hit_way, allocation, way, base;
     logic evicts, needs_read;
@@ -610,8 +618,7 @@ ${d.initialBacking.entries.map((e) => "    write_backing(${l.a}'b${_bits(LogicVa
       if (needs_read) begin
         old_metadata=line_metadata[base+way];
         pending_read=line_data[base+way];
-        count=${d.dataReadLatency - 1};
-        state=WAIT;
+        ${d.dataReadLatency == 0 ? 'complete_read();' : 'count=${d.dataReadLatency - 1}; state=WAIT;'}
       end else begin
         status=op()==1 ? 2 : supported() ? 1 : 3;
         state=op()==1 ? WRITE : (op()==4 || op()==5) && hit_way<0 ? FETCH : RESPOND;
@@ -809,11 +816,12 @@ $imageLoad
       loaded_old_data=parse_bits(read_token(fd),${l.dw},0);
       loaded_old_metadata=parse_bits(read_token(fd),${l.mw},0);
       text=read_token(fd);
-      if ((text=="-")!=(loaded_state!=WAIT)) \$fatal(1,"Inconsistent serialized cache read");
+      if ((text=="-")!=(loaded_state!=WAIT) || (${d.dataReadLatency}==0 && loaded_state==WAIT))
+        \$fatal(1,"Inconsistent serialized cache read");
       loaded_pending=text=="-" ? '0 : parse_bits(text,${l.dw},0);
       loaded_status=parse_integer(read_token(fd),3);
       loaded_fill_miss=parse_integer(read_token(fd),1);
-      loaded_count=parse_integer(read_token(fd),${d.dataReadLatency - 1});
+      loaded_count=parse_integer(read_token(fd),${max(0, d.dataReadLatency - 1)});
       loaded_fetch=parse_integer(read_token(fd),${d.backingReadLatency});
       if (\$fscanf(fd,"%s",text)==1) \$fatal(1,"Trailing cache image data");
       \$fclose(fd);
@@ -841,12 +849,7 @@ $imageLoad
       end
       PROBE: probe();
       WAIT:
-        if (count==0) begin
-          old_data=pending_read;
-          status=op()==1 ? 2 : fill_miss ? 1 : 0;
-          state=reads_hit() && !fill_miss ? RESPOND :
-              merges() && !fill_miss ? WRITE : EVICT;
-        end else count=count-1;
+        if (count==0) complete_read(); else count=count-1;
       EVICT:
         if (${ports.map((p) => "(owner==$p && port_${p}_eviction_ready===1'b1)").join(' || ')}) begin
           write_backing(op()==3 ? ${request('address')} : victim, old_data, old_metadata);

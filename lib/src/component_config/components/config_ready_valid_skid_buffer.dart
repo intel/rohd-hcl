@@ -20,6 +20,9 @@ class ReadyValidSkidBufferConfigurator extends Configurator {
   ComponentCategory get category => ComponentCategory.flowControl;
 
   @override
+  String get subcategory => 'ready-valid';
+
+  @override
   Module createModule() {
     final data = Logic(name: 'data', width: dataWidthKnob.value);
     return ReadyValidSkidBuffer<Logic>(

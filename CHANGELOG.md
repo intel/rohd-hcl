@@ -30,6 +30,8 @@
 
 ### Caches
 
+- Added `NonblockingCache` with hit-under-miss service, tagged refills, ordered per-line replay, masked write allocation, and backpressured eviction events. The default resident data array is one-cycle inferred SRAM; `registerFileArray` reads small flop arrays in the tag-probe cycle and `synchronousRegisterFileArray` provides pipelined flops. RTL and models honor the selected latency. See [the nonblocking transactional cache](doc/components/associative_memory.md#nonblocking-transactional-cache).
+- Added `CacheRefillPorts` and `CacheMissRefillTable` for coalesced, tagged backing reads with out-of-order returns and model-backed refill storage. See [tagged backing reads and refills](doc/components/associative_memory.md#tagged-backing-reads-and-refills).
 - `CacheModel` now keeps cycle counters in `BigInt` and uses versioned JSON V2 images for exact signed-64-bit cycle values across Dart and JavaScript; V1 images remain readable.
 - `SerializedCache` accepts an optional `backing` store through `CacheBackingPorts` and `CacheBackingLine`. With it, every accepted eviction writes back, and the cache implements the `CacheBackingOperation` read-through and write-allocate extensions. See [the serialized cache](doc/components/associative_memory.md#transactional-cache-composition-contracts).
 - `CacheModel` exports behavioral Verilog and four-state or two-state SystemC, with portable execution images shared by Dart, Verilog and SystemC. Generated models start with the backing contents present when the cache was constructed, generated SystemVerilog for an enclosing design uses the behavioral Verilog as the cache's definition, and the cache can be a leaf of a two-state generated SystemC hierarchy.
@@ -102,7 +104,7 @@
 
 ### Confapp
 
-- Added catalog examples and source links for LIFO, associative memory, ready/valid buffering and routing, and the multi-pool credit gate; the round-robin configurator exposes advancement and retention policies, and the sidebar preserves BCH and LDPC capitalization.
+- Added catalog examples and source links for LIFO, associative memory, ready/valid buffering and routing, and the multi-pool credit gate. The flow-control examples are grouped under storage, ready-valid, and credit; the round-robin configurator exposes advancement and retention policies, and the sidebar preserves BCH and LDPC capitalization.
 - Decoupled `confapp` from the root Pub workspace so standalone `dart pub get` and `dart test` work at the repository root without Flutter; `confapp/pubspec.yaml` now overrides `rohd_hcl` to `..` and resolves independently with `flutter pub get`.
 - Restored the optional YAML configuration tab after the output format icons. Apply & Generate and Open YAML validate settings, refresh the knobs, and regenerate the enabled outputs. Save YAML validates the draft without applying it.
 - The configuration panel links to the selected component's Markdown guide or its family guide. Code viewers use the available output-pane width and scroll horizontally only for longer lines.
