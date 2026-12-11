@@ -41,6 +41,8 @@ rsync -a --delete --exclude='/rohd_src/' \
 rsync -a --delete --include='*/' --include='*.dart' --exclude='*' \
   "$repo_root/lib/src/" "$asset_dir/"
 
+dart "$repo_root/tool/generate_module_source_assets.dart"
+
 missing_assets=0
 while IFS= read -r source_asset; do
   if [[ ! -f "$build_dir/assets/$source_asset" ]]; then

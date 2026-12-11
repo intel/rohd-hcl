@@ -48,6 +48,7 @@ export 'config_multi_cycle_divider.dart';
 export 'config_multiplier.dart';
 export 'config_multiply_accumulate.dart';
 export 'config_mux.dart';
+export 'config_noc.dart';
 export 'config_one_hot.dart';
 export 'config_parallel_associative_memory.dart';
 export 'config_parallel_prefix_adder.dart';
