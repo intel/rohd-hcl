@@ -45,7 +45,7 @@ void main() {
             'async_fifo'
           ].contains(family)
               ? makeBasicBenchmarkCase(family, 8, software: software)
-              : makeExtraBenchmarkCase(family, 8, software);
+              : makeExtraBenchmarkCase(family, 8, software: software);
       final software = make(software: true);
       final hardware = make(software: !software.hasRtl);
       await software.build();
