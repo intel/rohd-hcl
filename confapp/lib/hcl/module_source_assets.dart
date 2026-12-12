@@ -101,6 +101,7 @@ const moduleSourceAssets = <String, String>{
   'ByteMaskedStoreForwarder':
       'rohd_src/flow_control/tagged/memory/byte_masked_store_forwarder.dart',
   'Cache': 'rohd_src/memory/cache/cache.dart',
+  'CacheMissRefillTable': 'rohd_src/memory/cache/cache_miss_refill_table.dart',
   'CacheModel': 'rohd_src/memory/cache/cache_model.dart',
   'CacheTransactionAdapter':
       'rohd_src/memory/cache/cache_transaction_adapter.dart',
@@ -153,6 +154,8 @@ const moduleSourceAssets = <String, String>{
   'Counter': 'rohd_src/arithmetic/accumulation/counter.dart',
   'CreditAsyncFifoBridge':
       'rohd_src/flow_control/credit/cdc/credit_async_fifo_bridge.dart',
+  'CreditCarrySaveMultiplier':
+      'rohd_src/flow_control/credit/adapters/credit_carry_save_multiplier.dart',
   'CreditCounter':
       'rohd_src/flow_control/credit/accounting/credit_counter.dart',
   'CreditDeserializer':
@@ -390,6 +393,7 @@ const moduleSourceAssets = <String, String>{
       'rohd_src/interconnect/network_on_chip/packetization/noc_packetizer.dart',
   'NocPacketizer':
       'rohd_src/interconnect/network_on_chip/packetization/noc_packetizer.dart',
+  'NonblockingCache': 'rohd_src/memory/cache/nonblocking_cache.dart',
   'NumericNarrowing': 'rohd_src/arithmetic/conversion/numeric_narrowing.dart',
   'OlderStoreMaskTracker':
       'rohd_src/flow_control/tagged/memory/older_store_mask_tracker.dart',
@@ -664,6 +668,8 @@ const moduleSourceAssets = <String, String>{
       'rohd_src/flow_control/ready_valid/buffers/ready_valid_register_slice.dart',
   'ReadyValidRenameUndoLog':
       'rohd_src/flow_control/tagged/recovery/ready_valid_rename_undo_log.dart',
+  'ReadyValidRequestResponseFabric':
+      'rohd_src/interconnect/request_response/ready_valid_request_response_fabric.dart',
   'ReadyValidRequestResponseRouter':
       'rohd_src/interconnect/request_response/ready_valid_request_response_router.dart',
   'ReadyValidResourceClassifier':
@@ -800,6 +806,8 @@ const moduleSourceAssets = <String, String>{
       'rohd_src/memory/replacement/replacement_policy_model.dart',
   'ReplacementReservations':
       'rohd_src/memory/replacement/replacement_reservations.dart',
+  'RequestResponseFabric':
+      'rohd_src/interconnect/request_response/request_response_fabric.dart',
   'RequestResponseRouter':
       'rohd_src/interconnect/request_response/request_response_router.dart',
   'ResourceSelectionEncoder':
@@ -1206,6 +1214,7 @@ String? moduleSourceAsset(Module module) => switch (module) {
       ByteMaskedStoreForwarder() =>
         moduleSourceAssets['ByteMaskedStoreForwarder'],
       Cache() => moduleSourceAssets['Cache'],
+      CacheMissRefillTable() => moduleSourceAssets['CacheMissRefillTable'],
       CacheModel() => moduleSourceAssets['CacheModel'],
       CacheTransactionAdapter() =>
         moduleSourceAssets['CacheTransactionAdapter'],
@@ -1230,6 +1239,8 @@ String? moduleSourceAsset(Module module) => switch (module) {
       CountedCreditCounter() => moduleSourceAssets['CountedCreditCounter'],
       CountedQueue() => moduleSourceAssets['CountedQueue'],
       CreditAsyncFifoBridge() => moduleSourceAssets['CreditAsyncFifoBridge'],
+      CreditCarrySaveMultiplier() =>
+        moduleSourceAssets['CreditCarrySaveMultiplier'],
       CreditCounter() => moduleSourceAssets['CreditCounter'],
       CreditDeserializer() => moduleSourceAssets['CreditDeserializer'],
       CreditFifo() => moduleSourceAssets['CreditFifo'],
@@ -1379,6 +1390,7 @@ String? moduleSourceAsset(Module module) => switch (module) {
         moduleSourceAssets['MultiTagGenerationTracker'],
       NocDepacketizer() => moduleSourceAssets['NocDepacketizer'],
       NocPacketizer() => moduleSourceAssets['NocPacketizer'],
+      NonblockingCache() => moduleSourceAssets['NonblockingCache'],
       NumericNarrowing() => moduleSourceAssets['NumericNarrowing'],
       OlderStoreMaskTracker() => moduleSourceAssets['OlderStoreMaskTracker'],
       OneHotMux() => moduleSourceAssets['OneHotMux'],
@@ -1584,6 +1596,8 @@ String? moduleSourceAsset(Module module) => switch (module) {
         moduleSourceAssets['ReadyValidRegisterSlice'],
       ReadyValidRenameUndoLog() =>
         moduleSourceAssets['ReadyValidRenameUndoLog'],
+      ReadyValidRequestResponseFabric() =>
+        moduleSourceAssets['ReadyValidRequestResponseFabric'],
       ReadyValidRequestResponseRouter() =>
         moduleSourceAssets['ReadyValidRequestResponseRouter'],
       ReadyValidResourceClassifier() =>
@@ -1689,6 +1703,7 @@ String? moduleSourceAsset(Module module) => switch (module) {
       RenameUndoLog() => moduleSourceAssets['RenameUndoLog'],
       ReplacementReservations() =>
         moduleSourceAssets['ReplacementReservations'],
+      RequestResponseFabric() => moduleSourceAssets['RequestResponseFabric'],
       RequestResponseRouter() => moduleSourceAssets['RequestResponseRouter'],
       ResourceSelectionEncoder() =>
         moduleSourceAssets['ResourceSelectionEncoder'],

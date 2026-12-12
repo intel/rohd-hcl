@@ -122,6 +122,8 @@ Maturity](behavioral_models.md#api-maturity).
 | Track keyed entries that are dropped or recycled without stalling | `InvalidatingAssociativeCache` | Decide when to remove entries; observe `fillEvicts` if replacing a live entry matters |
 | Share a cache between two requesters | `MultiPortCache` | Retry unaccepted fills and consume buffered evictions |
 | Access a one-cycle SRAM with transactions | `SerializedCache` | Service misses and consume responses and evictions |
+| Let a hit complete before an older backing read | [`NonblockingCache`](#nonblocking-transactional-cache) | Return tagged refills and consume responses and writeback events |
+| Coalesce misses and retain out-of-order backing reads | [`CacheMissRefillTable`](#tagged-backing-reads-and-refills) | Probe resident tags, retain each client request for replay, and install the returned line |
 | Arbitrate tag and data resources | `FixedPriorityCacheScheduler` | Supply resource availability and track multi-cycle reservations |
 | Track request tokens across a transport boundary | `CacheTransactionAdapter` | Connect an actual core and handle backing-store traffic |
 | Choose a victim for a custom structure | `RoundRobinReplacement` or `TreePseudoLruReplacement` | Own validity, eligibility, and victim data |
@@ -617,7 +619,7 @@ can be associated with new tokens.
 
 `SerializedCache` is a simple reference implementation with one outstanding
 operation globally and lowest-port-first request arbitration. It supports fixed
-positive-latency data arrays, all four built-in operations, masked updates, and
+read latencies including zero, all four built-in operations, masked updates, and
 invalidation events. The default tags are parallel flops; custom tags must meet
 its zero-latency lookup, validity-mask and indexed-side-read requirements.
 Metadata uses registers, and replacement must support deferred commits. A fill
@@ -663,7 +665,7 @@ final cached = SerializedCache<Logic, Logic, Logic, Logic>(
 );
 ```
 
-The factory supplies one data array per set with a fixed positive read latency
+The factory supplies one data array per set with a fixed read latency
 and one read and one write port. The core guarantees at most one enabled data
 access per set per cycle. More generally, callers can pass
 `maxConcurrentAccesses` to `MemoryArrayFunctor.call` when their scheduler
@@ -690,6 +692,133 @@ configuration for data latencies one through three. To model the controller
 itself, use [`CacheModel.serialized`](#serialized-timing) for its supported
 round-robin and backing-store configuration. The concurrent model has a
 separate timing contract.
+
+### Tagged backing reads and refills
+
+`CacheRefillPorts<T, M>` is a variable-latency, block-addressed alternative
+to the **read** side of `CacheBackingPorts`. Its two irrevocable channels are
+independent. Each accepted request carries a block address and a miss tag.
+The backing peer returns exactly one `CacheBackingLine<T, M>` and that tag,
+in any order, no earlier than the cycle after request transfer. The producer
+holds valid and payload until transfer on each channel. These are whole-line
+successful reads, not a byte, burst, writeback, or error-response protocol.
+The miss tag is private to this interface, not the client's transaction token.
+
+```dart
+final reads = CacheRefillPorts(
+  addrWidth: 32, tagWidth: 2,
+  dataSchema: Logic(width: 128), lineMetadataSchema: Logic(width: 2),
+);
+final misses = CacheMissRefillTable(
+  clk: clk, reset: reset, backing: reads, capacity: 4, maximumMerges: 3,
+  acquire: missOffer, blockAddress: missAddress,
+  acceptRefill: enableReturns, selectedTag: replayTag, release: replayTaken,
+);
+```
+
+1. Retain the client operation, token, and context for replay **only** on
+   `acquired`, indexed by `acquiredTag`. A new block reserves one slot and
+   registers a backing read. A same-block acquire increments the reference
+   count without issuing another read, even while the first read is stalled.
+   At the merge limit, or with no available slot for a new block, retry the
+   offer. A stalled issue register also blocks new distinct allocations.
+2. The table can accept a refill for any issued, uncompleted tag when
+   `acceptRefill` is high. No ordering FIFO is needed: the tag selects the
+   reserved line slot. An unsolicited, duplicate, or out-of-range refill
+   asserts `unexpectedRefill` and does not transfer or modify storage.
+3. Use `completedTags` to schedule installation or replay. `selectedValid`
+   and `selectedLine` are a combinational query, **not** an irrevocable
+   output channel; hold `selectedTag` fixed when the consumer stalls.
+   `release` takes one completed reference. Release has priority over a
+   simultaneous acquire; the final release asserts `reclaimed`, and a later
+   acquire can reuse the tag. A refill cannot be consumed on its arrival edge.
+
+Synchronous reset cancels outstanding reads and clears all ownership. Reset
+the backing peer together with the table, or drain old traffic before reuse:
+a late pre-reset return cannot be distinguished from a new use of the same
+tag. Neither reset nor tag release retracts an accepted external side effect.
+
+The line store can use `MemoryConfiguration(backing: MemoryBacking.model)`;
+the miss controller and its timing stay unchanged. The
+[refill test](../../test/memory/cache/cache_miss_refill_table_test.dart)
+checks the same pin-level trace in Dart, generated Verilog, and two-state
+SystemC, including return stalls and overtaking. This is a cache **building
+block**: it does not itself implement resident lookup, same-line replay order,
+response-token lifetime, or eviction transfer before victim overwrite.
+
+### Nonblocking transactional cache
+
+`NonblockingCache<T, M, C, R>` connects a single `CacheTransactionPort`
+(`operationWidth: 3` or greater) to tagged backing reads. It implements
+lookup, fill, masked update, invalidate, read-through and write-allocate.
+For example, with the typed `port` and `reads` described above:
+
+```dart
+final cache = NonblockingCache(
+  clk: clk, reset: reset, port: port, backing: reads,
+  setCount: 16, waysPerSet: 4, missCapacity: 4, maximumMerges: 3,
+);
+```
+
+The default resident data store is one-cycle inferred SRAM. For small arrays,
+pass `dataMemory: registerFileArray<Logic>()` to read flops combinationally
+in the tag-probe cycle. An isolated lookup hit then takes three cycles instead
+of four: the data wait disappears, but the client response is still registered.
+For pipelined flops, use `synchronousRegisterFileArray<Logic>(readLatency: n)`
+with a positive latency. A custom
+`MemoryArrayFunctor<Logic>` can bind a target macro. Each set needs one
+unmasked packed write port and one read port, but the scheduler enables at
+most one access per set per clock, so a shared physical port suffices.
+The factory declares the fixed `dataReadLatency`; it is not
+the total client response latency. Tags still use combinational matching,
+and line metadata stays on the separate combinational-read path.
+
+The resident engine uses round-robin replacement within each set. It
+processes one operation at a time, but a
+backing miss leaves the engine after its probe. Two different blocks can
+have outstanding reads even if they map to the same set. A resident hit
+can return on the client port while either read is stalled. Responses may
+overtake: correlate them by client token, **not** by arrival position.
+`tokenConflict` rejects a live token through its response-transfer edge.
+The advertised outstanding bound is `missCapacity * maximumMerges + 1`,
+including staged client work. It is not a guarantee of admission on every
+cycle: finite per-line capacity and the single ingress stage can cause
+head-of-line blocking.
+
+A read-through or write-allocate for a pending line can join its FIFO of
+waiters. Other operation types for that line wait. Completed groups take
+priority over new resident probes (lowest completed tag first). Once a
+group starts, its waiters drain in acceptance order without an intervening
+victim selection by another group. The first waiter gets `miss` with the
+original fetched data and metadata; later waiters get `hit` with the
+pre-operation line, including changes by preceding masked writes. A
+backpressured client response or eviction can stall the resident engine;
+other already-issued refills can still land in their reserved slots.
+`acceptRefill`, when provided, can independently pause the backing returns.
+
+The transaction eviction channel **is the writeback handshake**. Connect
+it to a consumer that assumes responsibility for the full old address,
+data, and metadata on transfer, including ordering against later reads. A
+stalled event holds the victim unchanged. There are no separate durability
+acknowledgements, bus errors, partial backing beats, or coherence messages.
+Reset drops queued work and invalidates the resident cache; as for the
+refill table, cancel old backing responses before reusing tags.
+
+With `MemoryConfiguration(backing: MemoryBacking.model)` (explicit or
+scoped), the resident engine is `CacheModel.serialized`, not the concurrent
+transaction-level model. It uses the selected data factory's read latency
+without instantiating the physical array. Only resident operations reach
+it: external reads still cross the tagged backing interface. The replay FIFOs and refill line
+storage also use their model backings. This preserves the scheduler and
+external handshakes for cycle-level comparison, rather than treating a
+fast backing lookup as a zero-cycle cache miss.
+
+The [integration tests](../../test/memory/cache/nonblocking_cache_test.dart)
+use a seeded scoreboard to check returned blocks, merged writes, and
+evictions with independently stalled channels. They reset during a stalled
+eviction and during replay. At zero-, one-, and two-cycle data latencies, the
+checked RTL trace is replayed against generated RTL and the Dart, Verilog,
+and two-state SystemC model configurations.
 
 ### Concurrent behavioral cache
 
@@ -901,8 +1030,8 @@ final adapter = CacheTransactionAdapter(
 
 Connect the external request, response, and eviction channels to their
 producer/consumers. This adapter does not implement a bus protocol, service
-misses, issue backing-store traffic, or enforce durability. Protocol-specific
-adapters and nonblocking, multi-outstanding SRAM cores remain separate work. For
+misses, issue backing-store traffic, or enforce durability. Use a separate
+core such as `NonblockingCache` for miss handling. For
 example, a frontend can submit token 1 and hold its request stable until
 accepted. The adapter stages the request and prevents another request using
 token 1 until the matching response transfers. Configure `maxOutstanding` for
@@ -962,6 +1091,23 @@ build a scheduled associative memory from a synchronous key store:
 | `externalAssociativeMemoryFunctor`, `parallelSramAssociativeMemoryFunctor`, `hashedProbedAssociativeMemoryFunctor` | `ExternalAssociativeMemory` instantiates a macro supplied by the target flow, with explicit timing and a declared parallel or bounded hashed/probed search contract. |
 | `synchronousAssociativeMemoryModelFunctor` | `SynchronousAssociativeMemoryModel`, a simulation-only module with the `SynchronousAssociativeLookupPortInterface` ports of the synchronous parallel memory, backed by the generic `AssociativeModel`. It exports SystemC and behavioral Verilog under its own port names, can be selected as a SystemC hierarchy leaf, and is compared with the RTL, Icarus Verilog and SystemC in the [associative miter tests](../../test/memory/associative/synchronous_associative_memory_model_miter_test.dart). |
 | `SramScanAssociativeMemory` | A deterministic full scan of a synchronous 1R1W key store; see below. |
+
+### Bounded hash-table CAM reference
+
+Use `HashTableCamModel` to model exact-key insertion into a table with a
+bounded probe window. This is different from the indexed updates and parallel
+lookup of `AssociativeModel`. `HashTableCamModel` starts at the unsigned key
+modulo `entryCount` and tries at most `maximumProbeCount` consecutive slots,
+wrapping at the end of the table. Keys are fixed-width, fully known
+`LogicValue`s; an X/Z bit or a mismatched width is an error.
+
+Insertion returns the new slot or the existing slot for a duplicate key.
+When the window is full, it reports `probeLimitReached` without evicting
+anything, even if a slot is free elsewhere. Lookup returns the slot index
+or `null` on a miss. Removing a key frees its slot without moving other keys;
+later lookups continue through that vacancy. Reset invalidates all slots.
+This reference models placement and collision outcomes in Dart, not a
+cycle-accurate or port-compatible substitute for an external CAM macro.
 
 ### Scheduled scan and invalidation cores
 

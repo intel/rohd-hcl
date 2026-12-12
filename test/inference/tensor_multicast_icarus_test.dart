@@ -119,7 +119,7 @@ class _TensorMulticastHarness extends Module {
     downstreams[0].ready <= ready0;
     downstreams[1].ready <= ready1;
 
-    final multicast = TensorTileMulticast<Logic, LogicValue>(
+    final multicast = ReadyValidTensorTileMulticast<Logic, LogicValue>(
       clk: clk,
       reset: reset,
       upstream: upstream,

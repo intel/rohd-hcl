@@ -30,6 +30,8 @@
 
 ### Caches
 
+- Added `NonblockingCache` with hit-under-miss service, tagged refills, ordered per-line replay, masked write allocation, and backpressured eviction events. The default resident data array is one-cycle inferred SRAM; `registerFileArray` reads small flop arrays in the tag-probe cycle and `synchronousRegisterFileArray` provides pipelined flops. RTL and models honor the selected latency. See [the nonblocking transactional cache](doc/components/associative_memory.md#nonblocking-transactional-cache).
+- Added `CacheRefillPorts` and `CacheMissRefillTable` for coalesced, tagged backing reads with out-of-order returns and model-backed refill storage. See [tagged backing reads and refills](doc/components/associative_memory.md#tagged-backing-reads-and-refills).
 - `CacheModel` now keeps cycle counters in `BigInt` and uses versioned JSON V2 images for exact signed-64-bit cycle values across Dart and JavaScript; V1 images remain readable.
 - `SerializedCache` accepts an optional `backing` store through `CacheBackingPorts` and `CacheBackingLine`. With it, every accepted eviction writes back, and the cache implements the `CacheBackingOperation` read-through and write-allocate extensions. See [the serialized cache](doc/components/associative_memory.md#transactional-cache-composition-contracts).
 - `CacheModel` exports behavioral Verilog and four-state or two-state SystemC, with portable execution images shared by Dart, Verilog and SystemC. Generated models start with the backing contents present when the cache was constructed, generated SystemVerilog for an enclosing design uses the behavioral Verilog as the cache's definition, and the cache can be a leaf of a two-state generated SystemC hierarchy.
@@ -38,6 +40,7 @@
 
 ### Behavioral models
 
+- Added `HashTableCamModel` as a Dart reference for bounded linear probing, with stable slot indices and explicit insertion failure without eviction.
 - Every memory model with behavioral Verilog emits it as its module definition, so generated SystemVerilog of an enclosing design simulates the model; this includes model-backed `CsrTop`, CSR blocks, `ParallelAssociativeMemoryModel` and the scheduler model, which previously threw. Added behavioral Verilog for `ReplacementPolicyModel`, and behavioral Verilog and SystemC for model-backed `CaseAssociativeMemory`, `AssociativeInvalidateMemory` and `SharedStorageQueue`. The FIFO SystemC model gains two-state ports, and the two-state SystemC adapter waits for the first reset edge to settle before reporting unknown outputs. Four-way miters compare each model with its RTL in Dart, Icarus and SystemC.
 - Model discovery, export and implementation-selection APIs now use consistent model terminology. The released CSR and cache enum strings, deprecated factory identities, and model instance defaults are retained for existing consumers.
 - Extended `MemoryModel` with latency-aligned synchronous read validity, configurable clear-or-retain reset behavior, configurable invalid-write handling, a finite synchronous configuration (`synchronousMemoryModelFunctor`), behavioral Verilog for finite register-file and synchronous configurations, two-state SystemC ports, dynamic reset values, optional power-on `initialValues` for register files, and portable sparse storage and execution images.
@@ -55,6 +58,8 @@
 
 ### Ready/valid and credit transport
 
+- Exposed `ReadyValidTensorTileMulticast` as a compatible name for `TensorTileMulticast`, with unchanged RTL and delivery semantics.
+- Added `CreditCarrySaveMultiplier` with typed operand pairs and separate operand-buffer and downstream-product credits; operand credits return on dispatch.
 - Extracted protocol-neutral action cores from ready/valid components: `CountedQueue`, `StorageQueue`, `QueueBank`, `RamLifo`, `FramedResourceOwner`, `RecoveryBarrier`, and `TokenBucket`. A parent drives each core's one-bit actions and reads its conditions and offers; `ReadyValidCountedQueue`, `ReadyValidStorageQueue`, `ReadyValidQueueBank`, `ReadyValidRamLifo`, `ReadyValidFramedResourceOwner`, `ReadyValidRecoveryBarrier`, and `ReadyValidTokenBucket` are shells over them with unchanged ports, definition names and timing. See [cores and their shells](doc/components/protocol_composition.md#transport-cores-and-their-shells).
 - Added `CreditIngressAttachmentPolicy` and `CreditEgressAttachmentPolicy` beside the ready/valid attachments, so a core can be attached to a credited boundary; the guide shows the `StorageQueue` core under credit attachments.
 - Added credit transport: `CreditInterface` and `MultiPoolCreditInterface` with a `CreditContract` for provisioned capacity and same-cycle policy, `CreditCounter`, `CountedCreditCounter`, `ModuloCreditTracker`, `CreditReturnCoalescer`, `MultiPoolCreditAdmissionController`, and `CreditFifo` on the existing FIFO core. See the [credit guide](doc/components/credit.md).
@@ -99,6 +104,7 @@
 
 ### Confapp
 
+- Added catalog examples and source links for LIFO, associative memory, ready/valid buffering and routing, and the multi-pool credit gate. The flow-control examples are grouped under storage, ready-valid, and credit; the round-robin configurator exposes advancement and retention policies, and the sidebar preserves BCH and LDPC capitalization.
 - Decoupled `confapp` from the root Pub workspace so standalone `dart pub get` and `dart test` work at the repository root without Flutter; `confapp/pubspec.yaml` now overrides `rohd_hcl` to `..` and resolves independently with `flutter pub get`.
 - Restored the optional YAML configuration tab after the output format icons. Apply & Generate and Open YAML validate settings, refresh the knobs, and regenerate the enabled outputs. Save YAML validates the draft without applying it.
 - The configuration panel links to the selected component's Markdown guide or its family guide. Code viewers use the available output-pane width and scroll horizontally only for longer lines.
@@ -144,6 +150,7 @@
 
 ### Compatibility
 
+- Grouped AMBA, SPI, and population-count exports through their family barrels while preserving existing public types and direct import paths.
 - Standardized behavioral implementations as `<Component>Model`, `<Component>ModelVerilog`, or `<Component>ModelSystemC`; released names and import paths remain deprecated aliases and forwarding shims. CSR models expose `.model` with deprecated `.softwareModel` getters. See [model naming](doc/components/behavioral_models.md#model-naming) and `DEPRECATION_PLAN.md`.
 - Under a model-backed `MemoryConfigurationScope`, released defaults now select behavioral forms: `parallelAssociativeMemoryFunctor` and `synchronousParallelAssociativeMemoryFunctor` build their behavioral memories (`AssociativeMemoryFunctor.modelImplementation`), `Cache` and `MultiPortCache` use behavioral data storage when `dataStorage` is omitted (the parameter is now nullable), and `CsrImplementationScope.current` selects software CSRs with RTL-compatible ports unless a `CsrImplementationScope` is active. Without such a scope, behavior is unchanged.
 - `BehavioralCacheOperation` is deprecated in favor of `CacheBackingOperation`, which `SerializedCache` shares; the alias remains. See `DEPRECATION_PLAN.md`.

@@ -173,7 +173,7 @@ String _cacheStreamToJson(
           optionalBits(),
           number(0, 3),
           number(0, 1),
-          number(0, cache.dataReadLatency - 1),
+          number(0, max(0, cache.dataReadLatency - 1)),
           number(0, cache.backingReadLatency),
         ]
       : null;

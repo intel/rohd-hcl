@@ -239,6 +239,22 @@ class CacheTransactionRequest<T extends Logic, M extends Logic, C extends Logic>
   /// Agreed extension operations may also interpret its contents.
   C get context => elements[6] as C;
 
+  /// Applies the write mask to the packed old block, least-significant unit
+  /// first. The returned bits can be stored in a clone of the data schema.
+  Logic mergeWriteData(Logic oldData) {
+    if (oldData.width != data.width) {
+      throw ArgumentError('Old and new block widths must match.');
+    }
+    final unitWidth = data.width ~/ writeMask.width;
+    return [
+      for (var unit = 0; unit < writeMask.width; unit++)
+        mux(
+            writeMask[unit],
+            data.getRange(unit * unitWidth, (unit + 1) * unitWidth),
+            oldData.getRange(unit * unitWidth, (unit + 1) * unitWidth)),
+    ].rconcat();
+  }
+
   /// Creates a request schema.
   ///
   /// `addressWidth` is the deprecated former name of `addrWidth`.

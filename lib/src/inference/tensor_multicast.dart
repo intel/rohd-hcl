@@ -89,7 +89,7 @@ class TensorTileMulticastCore<TLogic extends Logic, TValue> extends Module {
 /// to every consumer.
 ///
 /// Storage and per-destination completion tracking are delegated to
-/// [TensorTileMulticastCore]. This adapter is internal to inference.
+/// [TensorTileMulticastCore]. The shell also has a protocol-prefixed alias.
 /// {@category Inference}
 class TensorTileMulticast<TLogic extends Logic, TValue> extends Module {
   /// Number of independently completed destinations.
@@ -197,3 +197,10 @@ class TensorTileMulticast<TLogic extends Logic, TValue> extends Module {
     addOutput('occupied') <= core.occupied;
   }
 }
+
+/// Protocol-prefixed name for the existing [TensorTileMulticast] shell.
+///
+/// Both names construct the same component, with identical ports and RTL.
+/// Use [TensorTileMulticastCore] for scheduled actions or other transports.
+typedef ReadyValidTensorTileMulticast<TLogic extends Logic, TValue>
+    = TensorTileMulticast<TLogic, TValue>;

@@ -184,18 +184,8 @@ class _SerializedCacheEngine {
         _probe();
       case _SerializedState.waitData:
         if (_count == 0) {
-          _oldData = _pendingRead!;
+          _completeRead(_pendingRead!);
           _pendingRead = null;
-          _status = _isFill
-              ? CacheTransactionStatus.completed.code
-              : _fillMiss
-                  ? CacheTransactionStatus.miss.code
-                  : CacheTransactionStatus.hit.code;
-          _state = _readsHit && !_fillMiss
-              ? _SerializedState.respond
-              : _merges && !_fillMiss
-                  ? _SerializedState.write
-                  : _SerializedState.evict;
         } else {
           _count--;
         }
@@ -256,9 +246,13 @@ class _SerializedCacheEngine {
     if (needsRead) {
       final line = ways[way]!;
       _oldMetadata = line.metadata;
-      _pendingRead = line.data;
-      _count = cache.dataReadLatency - 1;
-      _state = _SerializedState.waitData;
+      if (cache.dataReadLatency == 0) {
+        _completeRead(line.data);
+      } else {
+        _pendingRead = line.data;
+        _count = cache.dataReadLatency - 1;
+        _state = _SerializedState.waitData;
+      }
       return;
     }
     final canFetch = (_isReadThrough || _isWriteAllocate) && !hit;
@@ -272,6 +266,20 @@ class _SerializedCacheEngine {
         : canFetch
             ? _SerializedState.fetch
             : _SerializedState.respond;
+  }
+
+  void _completeRead(LogicValue data) {
+    _oldData = data;
+    _status = _isFill
+        ? CacheTransactionStatus.completed.code
+        : _fillMiss
+            ? CacheTransactionStatus.miss.code
+            : CacheTransactionStatus.hit.code;
+    _state = _readsHit && !_fillMiss
+        ? _SerializedState.respond
+        : _merges && !_fillMiss
+            ? _SerializedState.write
+            : _SerializedState.evict;
   }
 
   void _write() {
@@ -344,13 +352,14 @@ class _SerializedCacheEngine {
         fields[13] == null ? null : _cacheBits(fields[13], _dataWidth);
     final status = _cacheInt(fields[14], 0, 3);
     final fillMiss = _cacheInt(fields[15], 0, 1) == 1;
-    final count = _cacheInt(fields[16], 0, cache.dataReadLatency - 1);
+    final count = _cacheInt(fields[16], 0, max(0, cache.dataReadLatency - 1));
     final fetchCount = _cacheInt(fields[17], 0, cache.backingReadLatency);
     if (state != _SerializedState.idle &&
         (!operation.isValid || !address.isValid)) {
       throw const FormatException('Unknown serialized cache request.');
     }
-    if ((state == _SerializedState.waitData) != (pending != null)) {
+    if ((state == _SerializedState.waitData) != (pending != null) ||
+        (pending != null && cache.dataReadLatency == 0)) {
       throw const FormatException('Inconsistent serialized cache read.');
     }
     return () {

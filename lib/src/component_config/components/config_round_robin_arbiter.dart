@@ -12,8 +12,14 @@ import 'dart:collection';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 
-/// A [Configurator] for [PriorityArbiter].
+/// A [Configurator] for round-robin arbitration composition.
+/// {@category Component Config}
 class RoundRobinArbiterConfigurator extends Configurator {
+  static final _policyByImplementation = <Type, ArbitrationPolicy>{
+    MaskRoundRobinArbiter: maskRoundRobinArbitrationPolicy,
+    RotateRoundRobinArbiter: rotateRoundRobinArbitrationPolicy,
+  };
+
   @override
   ComponentCategory get category => ComponentCategory.flowControl;
 
@@ -33,6 +39,20 @@ class RoundRobinArbiterConfigurator extends Configurator {
     },
   );
 
+  /// A knob selecting which event advances the arbitration policy.
+  final ChoiceConfigKnob<ArbitrationAdvanceMode> advancementKnob =
+      ChoiceConfigKnob(
+    ArbitrationAdvanceMode.values,
+    value: ArbitrationAdvanceMode.onGrant,
+  );
+
+  /// A knob selecting how the granted owner is retained.
+  final ChoiceConfigKnob<ArbitrationRetentionPolicy> retentionKnob =
+      ChoiceConfigKnob(
+    ArbitrationRetentionPolicy.values,
+    value: ArbitrationRetentionPolicy.none,
+  );
+
   @override
   final String name = 'Round Robin Arbiter';
 
@@ -40,24 +60,50 @@ class RoundRobinArbiterConfigurator extends Configurator {
   late final Map<String, ConfigKnob<dynamic>> knobs = UnmodifiableMapView({
     'Number of Requestors': numRequestKnob,
     'Implementation': implementationKnob,
+    'Advancement': advancementKnob,
+    'Retention': retentionKnob,
   });
 
   @override
   Module createModule() {
     final reqs = List.generate(numRequestKnob.value, (i) => Logic());
 
-    if (implementationKnob.value == MaskRoundRobinArbiter) {
+    if (advancementKnob.value == ArbitrationAdvanceMode.onGrant &&
+        retentionKnob.value == ArbitrationRetentionPolicy.none &&
+        implementationKnob.value == MaskRoundRobinArbiter) {
       return MaskRoundRobinArbiter(reqs,
           clk: Logic(),
           reset: Logic(),
           definitionName: 'MaskRoundRobinArbiter');
-    } else if (implementationKnob.value == RotateRoundRobinArbiter) {
+    } else if (advancementKnob.value == ArbitrationAdvanceMode.onGrant &&
+        retentionKnob.value == ArbitrationRetentionPolicy.none &&
+        implementationKnob.value == RotateRoundRobinArbiter) {
       return RotateRoundRobinArbiter(reqs,
           clk: Logic(),
           reset: Logic(),
           definitionName: 'RotateRoundRobinArbiter');
     }
 
-    throw RohdHclException('Unknown round robin type.');
+    final policy = _policyByImplementation[implementationKnob.value] ??
+        (throw RohdHclException('Unknown round robin type.'));
+    final usesAcceptance =
+        advancementKnob.value == ArbitrationAdvanceMode.onAccepted ||
+            retentionKnob.value == ArbitrationRetentionPolicy.holdUntilAccepted;
+    final usesCompletion =
+        advancementKnob.value == ArbitrationAdvanceMode.onCompletion;
+    final usesExplicitRelease =
+        retentionKnob.value == ArbitrationRetentionPolicy.lockUntilRelease;
+    return PolicyArbiter(
+      reqs,
+      clk: Logic(name: 'clk'),
+      reset: Logic(name: 'reset'),
+      policy: policy,
+      advanceMode: advancementKnob.value,
+      retentionPolicy: retentionKnob.value,
+      accepted: usesAcceptance ? Logic(name: 'accepted') : null,
+      complete: usesCompletion ? Logic(name: 'complete') : null,
+      captureOwner: usesExplicitRelease ? Logic(name: 'captureOwner') : null,
+      releaseOwner: usesExplicitRelease ? Logic(name: 'releaseOwner') : null,
+    );
   }
 }

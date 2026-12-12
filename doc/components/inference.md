@@ -163,6 +163,9 @@ Storage selection and port mapping are separate from the tensor's Dart type.
 `TensorTileMulticastCore` retains a tile until all selected outputs advance.
 Drive each advance bit from acceptance of its current copy. The final advance
 can coincide with a new load; a zero selection retains nothing.
+Use `ReadyValidTensorTileMulticast` for ready/valid inputs and outputs. It is
+a compatible name for `TensorTileMulticast`, with the same ports, generated
+RTL, and independent delivery to each selected destination.
 `GroupedQueryAttentionTileDistributor` wraps this pattern with a ready/valid
 mapping from KV heads to their query heads.
 

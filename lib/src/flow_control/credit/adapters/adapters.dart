@@ -7,6 +7,7 @@
 // 2026
 // Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
+export 'credit_carry_save_multiplier.dart';
 export 'credit_to_ready_valid_adapter.dart';
 export 'multi_pool_credit_to_ready_valid_adapter.dart';
 export 'ready_valid_credit_gate.dart';

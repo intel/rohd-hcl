@@ -11,6 +11,7 @@
 library;
 
 import 'package:rohd/rohd.dart';
+import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
@@ -53,6 +54,81 @@ MemoryArrayFunctor<Logic> _factory({
 
 void main() {
   tearDown(Simulator.reset);
+
+  test('nonblocking cache rejects incompatible arrays in RTL and model modes',
+      () {
+    for (final mode in [MemoryBacking.flop, MemoryBacking.model]) {
+      for (final factory in [
+        _factory(maxConcurrentReads: 0),
+        _factory(latency: 2, maxConcurrentWrites: 0),
+      ]) {
+        expect(
+            () => NonblockingCache(
+                  clk: Logic(),
+                  reset: Logic(),
+                  port: CacheTransactionPort(
+                      addrWidth: 3,
+                      tokenWidth: 2,
+                      operationWidth: 3,
+                      dataSchema: Logic(width: 8),
+                      writeMaskWidth: 1,
+                      lineMetadataSchema: Logic(),
+                      contextSchema: Logic(),
+                      resultSchema: Logic()),
+                  backing: CacheRefillPorts(
+                      addrWidth: 3,
+                      tagWidth: 1,
+                      dataSchema: Logic(width: 8),
+                      lineMetadataSchema: Logic()),
+                  setCount: 2,
+                  waysPerSet: 2,
+                  missCapacity: 2,
+                  maximumMerges: 2,
+                  dataMemory: factory,
+                  memoryConfiguration: MemoryConfiguration(backing: mode),
+                ),
+            throwsArgumentError);
+      }
+    }
+  });
+
+  test('synchronous flop array aligns read-first data and valid after bubbles',
+      () async {
+    final word = CacheBackingLine(
+        dataSchema: Logic(width: 8), lineMetadataSchema: Logic(width: 8));
+    final dut = synchronousRegisterFileArray<Logic>(readLatency: 2)(
+        clk: Logic(),
+        reset: Logic(),
+        writePorts: [DataPortInterface<Logic>.typed(word, 1)],
+        readPorts: [SynchronousReadDataPortInterface<Logic>.typed(word, 1)],
+        entryCount: 2,
+        readLatency: 2,
+        maxConcurrentReads: 1,
+        maxConcurrentWrites: 1,
+        name: 'array');
+    await dut.build();
+    final vectors = <Vector>[];
+    void edge(Map<String, int> input, Map<String, int> after) {
+      vectors
+        ..add(Vector({'clk': 0, ...input}, {}))
+        ..add(Vector({'clk': 1}, after));
+    }
+
+    edge({
+      'reset': 1,
+      'wr_en_0': 0,
+      'wr_data_0': 0,
+      'wr_addr_0': 1,
+      'rd_en_0': 0,
+      'rd_addr_0': 1,
+    }, {});
+    edge({'reset': 0, 'wr_en_0': 1, 'wr_data_0': 0xabcd}, {});
+    edge({'rd_en_0': 1, 'wr_data_0': 0x5678}, {'rd_valid_0': 0});
+    edge({'wr_en_0': 0, 'rd_en_0': 0}, {'rd_valid_0': 1, 'rd_data_0': 0xabcd});
+    edge({'rd_en_0': 1}, {'rd_valid_0': 0});
+    edge({'rd_en_0': 0}, {'rd_valid_0': 1, 'rd_data_0': 0x5678});
+    await SimCompare.checkFunctionalVector(dut, vectors);
+  });
 
   test('validates port geometry, masks, and simultaneous demand', () {
     final read = DataPortInterface<Logic>(8, 2);

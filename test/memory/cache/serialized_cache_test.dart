@@ -732,8 +732,7 @@ void main() {
     SimCompare.checkIverilogVector(dut, vectors);
   });
 
-  test('rejects zero-latency arrays for the serialized core', () {
-    expect(() => _Harness(0, behavioral: false), throwsArgumentError);
+  test('rejects synchronous metadata for the serialized core', () {
     expect(() => _Harness(1, behavioral: false, synchronousMetadata: true),
         throwsArgumentError);
   });

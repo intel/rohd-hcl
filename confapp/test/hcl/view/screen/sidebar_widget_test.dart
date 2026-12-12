@@ -97,6 +97,8 @@ void main() {
     expect(find.text('Ready/Valid Queue'), findsOneWidget);
     expect(find.text('Ready/Valid FIFO'), findsNothing);
 
+    await tester.tap(find.text('Flow Control'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Memory'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Associative'));
