@@ -183,6 +183,19 @@ not generate the family indexes.
 - [Attention, tensor movement, storage, and layout](./components/inference.md),
   with guidance on [direct actions versus ready/valid](./components/inference.md#choose-action-cores-or-protocol-adapters).
 
+### Interconnect
+
+- [Lightweight action fabrics](./components/interconnect.md#lightweight-action-fabrics)
+- [Non-coherent request/response fabric](./components/interconnect.md#non-coherent-requestresponse-fabric)
+  for address-mapped managers that may reorder tagged replies.
+- [Ordered request/response router](./components/interconnect.md#ordered-requestresponse-router)
+  for sharing a target that replies in accepted-request order.
+- [Buffered virtual output queue switch](./components/interconnect.md#buffered-virtual-output-queue-switch)
+- [Counted speedup switch](./components/interconnect.md#counted-speedup-switch)
+- [XY mesh routers](./components/ready_valid.md#xy-mesh-routers)
+- [Recoverable virtual-channel links](./components/ready_valid.md#recoverable-virtual-channel-links)
+  for independent service across destinations under backpressure.
+
 ### Interfaces
 
 - **AMBA:** [bus families, revisions, interfaces, and endpoints](./components/amba/README.md).

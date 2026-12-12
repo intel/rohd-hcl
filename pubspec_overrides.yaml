@@ -1,3 +1,0 @@
-# Local workspace membership is excluded from the published package.
-workspace:
-  - confapp

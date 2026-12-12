@@ -24,8 +24,9 @@ tool/gh_codespaces/install_flutter.sh
 # Make Flutter available to this setup process before resolving dependencies.
 export PATH="/usr/local/flutter/bin:$PATH"
 
-# Install Pub workspace dependencies.
+# Install root and Confapp dependencies.
 tool/gh_actions/install_dependencies.sh
+(cd confapp && flutter pub get)
 
 # Install CAD Suite (includes yosys)
 tool/gh_actions/install_opencadsuite.sh

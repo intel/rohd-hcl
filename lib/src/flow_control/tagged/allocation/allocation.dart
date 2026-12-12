@@ -11,6 +11,7 @@ export 'banked_index_pool_core.dart';
 export 'index_allocator.dart';
 export 'multi_index_pool_core.dart';
 export 'multi_pool_lane_allocation_plan.dart';
+export 'parallel_head_shared_multi_queue_core.dart';
 export 'prefetched_index_pool_core.dart';
 export 'ready_valid_banked_index_pool.dart';
 export 'ready_valid_index_pool.dart';

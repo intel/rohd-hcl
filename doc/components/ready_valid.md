@@ -117,10 +117,152 @@ reads and needs a prefetched head.
 | Pair the next item from each input, even if they arrive at different times | `ReadyValidJoin`; it holds one item per input until the pair transfers |
 | Pair results from branches that can reorder | [`ReadyValidTaggedJoin`](tagged_flow.md#joining-independently-reordered-branches) |
 
+`ReadyValidVirtualChannelRouter` exposes `inputVcDequeued` in input-major VC
+order. A bit indicates one queue-head transfer that frees an input slot on the
+edge, not packet completion. For a same-clock link, route each receiver bit to
+the corresponding sender output VC's `creditReturnCounts` entry. Provision
+credits only for receiver slots reserved for that sender; for shared input
+storage, the sum of reservations across VCs must fit the shared capacity.
+Account separately for link latency and any other senders. A flush discards
+entries without returning their credits individually, and does not reset output
+credit balances: coordinate recovery and reinitialize the affected credit
+accounts and partial packets before resuming.
+
+On `cancelInputVcs`, a router blocks the affected input VC from entering
+another packet into its pipeline until its canceled pipeline tokens drain.
+`cancelPendingInputVcs` reports this wait in input-major VC order. A blocked
+token belonging to another VC can delay the drain. This only prevents stale
+pipeline tokens from reappearing: cancellation does not purge the input VC or
+recover partial packets already sent downstream.
+
 An arbitrated path is not automatically irrevocable. If its offer may change
 while stalled, add a retaining stage at the output when the next component
 requires stability. Frame locking prevents interleaved **transfers**; it does
 not lock an unaccepted first beat.
+
+### XY mesh routers
+
+`DimensionOrderedRouteComputer` chooses a next port from two typed
+`MeshCoordinate` values in a rectangular mesh. X increases east, Y increases
+south, and X is routed before Y. Matching coordinates select local delivery.
+Spare encodings, including `1` on a one-position axis, are invalid. The
+coordinate schema includes the mesh bounds, not just its packed width.
+
+`MeshRouter<T>` uses that calculation to route each `MeshFlit<T>` independently.
+Construct a node with a `MeshPosition`; maps use `MeshPort` keys and include
+exactly `position.ports`. Local is always present, and missing neighbors are
+omitted. For example, a two-node horizontal mesh can use:
+
+```dart
+final west = MeshPosition(columns: 2, rows: 1, x: 0, y: 0);
+final east = MeshPosition(columns: 2, rows: 1, x: 1, y: 0);
+final eastbound = IrrevocableReadyValidInterface(MeshFlit(
+  Logic(name: 'word', width: 16),
+  destination: MeshCoordinate(columns: 2, rows: 1),
+));
+```
+
+Pass `eastbound` as `MeshPort.east` in the west node's downstream map and
+`MeshPort.west` in the east node's upstream map. Supply local interfaces on
+both nodes and a separate channel for the reverse direction.
+
+- Use `MeshRouter` directly with scheduled `admit` and `take` actions.
+  `canAdmit` qualifies input admission, and `slotReleased` reports that a
+  flit moved from the input slot into an output slot, not that it was delivered.
+- Use `ReadyValidMeshRouter` to attach ready/valid independently at ingress
+  and egress. Present the valid flit, including its destination, without
+  waiting for input ready. An invalid destination is reported and not
+  accepted; the upstream is responsible for handling it.
+- Each port has one ingress and one egress slot. A transfer on edge N can
+  leave the router no earlier than edge N + 2. A full slot can replace its
+  entry on the same edge that the old entry leaves. An offered output stays
+  stable under backpressure. Synchronous reset discards both stages.
+- Distinct outputs can advance together. Each output arbitrates round-robin
+  when it admits a flit; a blocked ingress head holds up following flits
+  on that ingress. This is same-clock, per-beat routing, not wormhole packet
+  ownership, virtual-channel recovery, or a network deadlock guarantee.
+
+### Recoverable virtual-channel links
+
+Use `ReadyValidRecoverableVirtualChannelRouter<T>` when a partial packet must
+be aborted without resetting the link or disturbing other VCs. It reuses the
+legacy router's allocation, traversal, and private or shared input storage,
+but admits only one live packet per VC until packet completion. The legacy
+`ReadyValidVirtualChannelRouter` and its destructive cancellation do not
+participate in this protocol.
+
+A `VirtualChannelRecoveryLink<T>` groups three caller-owned irrevocable
+ready/valid channels. Connect matching VC counts at both ends:
+
+| Channel | Payload and direction |
+| --- | --- |
+| `forward` | `PoolRequest<VirtualChannelLinkBeat<T>>`: VC-tagged flits and in-band fences, sent toward the destination. Route and framing predicates see only the flit `T`. |
+| `abortRequests` | `VirtualChannelAbortRequest`: the VC and generation to abort, sent toward the destination. |
+| `completions` | `VirtualChannelCompletion`: packet completion or abort-request resolution for a VC and generation, sent back toward the source. |
+
+For example, one link carrying two VCs with an explicit tail marker can be
+constructed as follows and passed to the sender's `downstreams` and the
+receiver's `upstreams`:
+
+```dart
+final VirtualChannelRecoveryLink<Frame<Logic>> hop = (
+  forward: IrrevocableReadyValidInterface(PoolRequest(
+    VirtualChannelLinkBeat(Frame(Logic(name: 'flit', width: 16))),
+    poolCount: 2,
+  )),
+  abortRequests:
+      IrrevocableReadyValidInterface(VirtualChannelAbortRequest(vcCount: 2)),
+  completions:
+      IrrevocableReadyValidInterface(VirtualChannelCompletion(vcCount: 2)),
+);
+```
+
+For each link and VC, a source starts at generation zero and follows this
+sequence:
+
+1. Send one framed packet. To abort it, issue one request for that VC and
+   generation, possibly before any flit has transferred. Stop sending new
+   flits for that packet; honor any offer that is already stalled.
+2. A return with `isAbortResolution` high resolves the request, not the
+   packet. If its `aborted` bit is set, send one fence after all of the old
+   flits. The fence closes the packet even if its tail never arrives. If the
+   resolution is negative, do not send a fence.
+3. Wait for the packet completion (`isAbortResolution` low) **and** the
+   resolution of any request sent for that packet before offering another
+   packet on the VC. Then toggle the generation. The completion's `aborted`
+   bit is the final outcome, which may be normal even after a hop granted
+   the request if a farther downstream participant already finished.
+
+The control channels can be buffered independently of the forward link. A
+request delivered after normal completion gets a negative resolution for its
+original generation; it cannot abort the next packet. If a tail and a
+granted request transfer on the same edge, the participant waits for the
+fence. Each hop retains the output VC until local cleanup, downstream packet
+completion and request resolution, and transfer of the upstream completion.
+The links must neither duplicate nor drop accepted events, and must preserve
+the order of forward beats.
+
+The recoverable router takes a `LogicArray` of counted credit returns per
+physical output, indexed by that output's VC. Connect each element to the
+matching receiver slot releases, optionally delayed or coalesced. A dequeue
+for discard returns one data slot just like an ordinary dequeue; a fence or
+control message consumes none. An old slot return may arrive after recovery,
+and does not authorize a transfer before the credit gate has counted it.
+
+Terminate the last link with `ReadyValidVirtualChannelRecoveryEndpoint`. It
+honors a stalled downstream offer and discards subsequent aborted flits
+through the fence. If the consumer retains partial state, use
+`cleanupPendingVcs` and acknowledge its cleanup through `abortCleanupDone`
+before the endpoint returns the packet completion. Already committed
+consumer effects are not undone. For scheduled use, the endpoint also
+provides `VirtualChannelRecoveryEndpointCore`.
+
+All ports are same-clock. Use coordinated reset of peers, queues, and control
+and return paths; there is no selective credit reset. When neither switch
+allocation nor traversal has a slice, the recoverable router inserts an
+output slice to retain a stalled offer. Other VCs remain eligible, but a
+blocked shared path can still cause head-of-line blocking. Recovery does not
+guarantee network-level deadlock freedom.
 
 ## Fixed-latency compute
 

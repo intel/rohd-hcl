@@ -41,6 +41,8 @@ rsync -a --delete --exclude='/rohd_src/' \
 rsync -a --delete --include='*/' --include='*.dart' --exclude='*' \
   "$repo_root/lib/src/" "$asset_dir/"
 
+dart "$repo_root/tool/generate_module_source_assets.dart"
+
 missing_assets=0
 while IFS= read -r source_asset; do
   if [[ ! -f "$build_dir/assets/$source_asset" ]]; then
@@ -55,12 +57,14 @@ if [[ "$missing_assets" -ne 0 ]]; then
   exit 1
 fi
 
-if [[ ! -f "$repo_root/pubspec.lock" ]]; then
-  echo "Resolve the workspace first: flutter pub get" >&2
+if [[ ! -f "$repo_root/.dart_tool/package_config.json" ]]; then
+  echo "Resolve root dependencies first: dart pub get" >&2
   exit 1
 fi
 dart "$repo_root/tool/generate_confapp_build.dart" "$build_dir"
-cp "$repo_root/pubspec.lock" "$build_dir/pubspec.lock"
+if [[ -f "$repo_root/confapp/pubspec.lock" ]]; then
+  cp "$repo_root/confapp/pubspec.lock" "$build_dir/pubspec.lock"
+fi
 (
   cd "$build_dir"
   "$flutter_bin" pub get

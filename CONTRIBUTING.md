@@ -65,10 +65,10 @@ Feel free to join the call!
 
 ### Requirements
 
-You must have [Flutter](https://docs.flutter.dev/get-started/install) installed
-to develop ROHD-HCL. Flutter provides the Dart SDK and is required because the
-pub workspace contains both the Dart `rohd_hcl` package and the Flutter
-`confapp` package.
+You must have [Dart](https://dart.dev/get-dart) installed to develop and test
+the root `rohd_hcl` package. [Flutter](https://docs.flutter.dev/get-started/install)
+is only required when developing, analyzing, or testing the `confapp`
+configuration app or `doc/schematic_viewer`.
 
 The root test suite uses Icarus Verilog. Verilator and SystemC checks are
 optional locally and skip when their toolchains are unavailable. On Ubuntu,
@@ -195,7 +195,8 @@ To run the component Configurator, especially useful for visualizing the RTL
 output of your component using different parameters:
 
 ```shell
-flutter pub get
+dart pub get
+(cd confapp && flutter pub get)
 bash tool/generate_confapp_assets.sh
 cd build/confapp
 flutter run --no-pub --profile -d web-server --web-hostname=0.0.0.0 --web-port=3000
@@ -208,7 +209,7 @@ Once requirements are installed, you can clone and run the test suite:
 ```shell
 git clone https://github.com/intel/rohd-hcl.git
 cd rohd-hcl
-flutter pub get
+dart pub get
 dart test
 ```
 
@@ -221,28 +222,30 @@ when ROHD support is present, an explicitly configured but invalid `ROHD_YOSYS`
 fails. These are two-state combinational checks, and their techmaps are
 specific to the tested configurations, not general models for every design.
 
-The checked-in root `pubspec_overrides.yaml` defines the local Pub workspace
-containing `confapp`, so dependency resolution is shared and should be run from
-the repository root. Pub excludes this override and Confapp from the published
-`rohd_hcl` package.
+The root `rohd_hcl` package resolves independently with `dart pub get` and does
+not require Flutter. `confapp/pubspec.yaml` declares a local `dependency_overrides`
+entry pointing `rohd_hcl` to `..`, so Confapp resolves against the local
+checkout with `(cd confapp && flutter pub get)`. Pub excludes Confapp and any
+local `pubspec_overrides.yaml` from the published `rohd_hcl` package.
 Confapp's source assets are generated only for app builds and tests. The
-generator creates an ignored project in `build/confapp`, leaving the workspace
+generator creates an ignored project in `build/confapp`, leaving the root
 manifest and ordinary root tests independent of the generated assets.
 
 The app includes the root `analysis_options.yaml`, keeping both packages on the same
 analyzer policy while retaining app-specific generated-file exclusions. Open
-`rohd-hcl-multipackage.code-workspace` in VS Code to load both workspace
-packages as top-level folders.
+`rohd-hcl-multipackage.code-workspace` in VS Code to load both packages as
+top-level folders.
 
 See [confapp/DEVELOPER.md](confapp/DEVELOPER.md) for the local checkout
 assumptions, dependency-source selection, and generated override workflow.
 
-To validate both workspace packages:
+To validate both packages:
 
 ```shell
+dart pub get
 dart analyze --fatal-infos
 dart test
-(cd confapp && flutter analyze --fatal-infos)
+(cd confapp && flutter pub get && flutter analyze --fatal-infos)
 bash tool/generate_confapp_assets.sh
 (cd build/confapp && flutter test --no-pub --platform chrome)
 ```

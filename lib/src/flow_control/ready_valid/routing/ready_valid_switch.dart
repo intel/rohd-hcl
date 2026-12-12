@@ -125,6 +125,8 @@ List<Logic> roundRobinReadyValidSwitchGrantGenerator(
 /// one output are arbitrated independently; the default round-robin policy
 /// advances only after that output accepts a transfer. Invalid destinations
 /// are backpressured and reported through [invalidRoute].
+///
+/// This shell attaches ready/valid ingress and egress to the [Switch] core.
 /// {@category Flow Control}
 class ReadyValidSwitch<LogicType extends Logic> extends Module {
   /// Number of switch inputs.
@@ -177,10 +179,6 @@ class ReadyValidSwitch<LogicType extends Logic> extends Module {
         addPairInterface(downstreams[output], PairRole.provider,
             uniquify: (original) => 'downstream_${output}_$original')
     ]);
-    final grantMatrix =
-        Logic(name: '${name}_grant_matrix', width: inputCount * outputCount);
-    addOutput('grant', width: grantMatrix.width) <= grantMatrix;
-    addOutput('invalidRoute', width: inputCount);
     final destinationWidth = max(1, outputCount.log2Ceil);
     final destinations = <Logic>[];
     for (var input = 0; input < inputCount; input++) {
@@ -191,70 +189,42 @@ class ReadyValidSwitch<LogicType extends Logic> extends Module {
       }
       destinations.add(destination.named('${name}_destination_$input'));
     }
-    final outputCountIsPowerOfTwo = (outputCount & (outputCount - 1)) == 0;
-    final routeKnown = List.generate(
-        inputCount,
-        (input) => (outputCountIsPowerOfTwo
-                ? Const(1)
-                : destinations[input]
-                    .lt(Const(outputCount, width: destinationWidth)))
-            .named('${name}_route_known_$input'));
-    invalidRoute <=
-        List.generate(inputCount,
-                (input) => this.upstreams[input].valid & ~routeKnown[input])
-            .rconcat();
-
-    final grantsByOutput = <List<Logic>>[];
+    final core = Switch<LogicType>(
+      clk: localClk,
+      reset: localReset,
+      inputData: [for (final upstream in this.upstreams) upstream.data],
+      inputOffers:
+          [for (final upstream in this.upstreams) upstream.valid].rconcat(),
+      destinations: destinations,
+      outputServices: [
+        for (final downstream in this.downstreams) downstream.ready
+      ].rconcat(),
+      outputSchemas: [
+        for (final downstream in this.downstreams) downstream.data
+      ],
+      grantGenerator: (
+              {required requests,
+              required service,
+              required clk,
+              required reset,
+              required name}) =>
+          grantGenerator(
+        requests: requests,
+        transferReady: service,
+        clk: clk,
+        reset: reset,
+        name: name,
+      ),
+      name: '${name}_core',
+    );
+    addOutput('grant', width: core.grant.width) <= core.grant;
+    addOutput('invalidRoute', width: inputCount) <= core.invalidRoute;
     for (var output = 0; output < outputCount; output++) {
-      final requests = List.generate(
-          inputCount,
-          (input) => (this.upstreams[input].valid &
-                  destinations[input]
-                      .eq(Const(output, width: destinationWidth)))
-              .named('${name}_request_${input}_to_$output'));
-      final outputGrants = grantGenerator(
-          requests: requests,
-          transferReady: this.downstreams[output].ready,
-          clk: localClk,
-          reset: localReset,
-          name: '${name}_output_$output');
-      if (outputGrants.length != inputCount) {
-        throw ArgumentError.value(grantGenerator, 'grantGenerator',
-            'Must produce one grant bit for every switch input.');
-      }
-      grantsByOutput.add(outputGrants);
-    }
-    grantMatrix <=
-        [
-          for (var input = 0; input < inputCount; input++)
-            for (var output = 0; output < outputCount; output++)
-              grantsByOutput[output][input]
-        ].reversed.toList().concat();
-
-    for (var output = 0; output < outputCount; output++) {
-      Logic outputValid = Const(0);
-      Logic selectedData = this.upstreams.last.data;
-      for (var input = inputCount - 1; input >= 0; input--) {
-        final crosspoint = grantMatrix[input * outputCount + output];
-        outputValid = (outputValid | (crosspoint & this.upstreams[input].valid))
-            .named('${name}_output_${output}_valid_through_$input');
-        if (input < inputCount - 1) {
-          selectedData =
-              mux(crosspoint, this.upstreams[input].data, selectedData)
-                  .named('${name}_output_${output}_data_through_$input');
-        }
-      }
-      this.downstreams[output].valid <= outputValid;
-      this.downstreams[output].data <= selectedData;
+      this.downstreams[output].valid <= core.outputOffered[output];
+      this.downstreams[output].data <= core.outputData[output];
     }
     for (var input = 0; input < inputCount; input++) {
-      Logic inputReady = Const(0);
-      for (var output = 0; output < outputCount; output++) {
-        inputReady = inputReady |
-            (grantMatrix[input * outputCount + output] &
-                this.downstreams[output].ready);
-      }
-      this.upstreams[input].ready <= inputReady;
+      this.upstreams[input].ready <= core.inputCanAccept[input];
     }
   }
 }

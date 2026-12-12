@@ -75,9 +75,7 @@ class FloatingPointValuePopulator<FpvType extends FloatingPointValue> {
       ..sign = sign
       ..exponent = exponent
       ..mantissa = mantissa
-      // This package helper finalizes the otherwise protected value lifecycle.
-      // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_overriding_member
-      ..validate();
+      ..validatePopulated();
   }
 
   /// This is a helper function to canonicalize the sign, exponent, and mantissa

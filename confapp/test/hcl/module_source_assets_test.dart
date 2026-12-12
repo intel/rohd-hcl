@@ -202,7 +202,9 @@ void main() {
     final module = ParallelAssociativeMemoryConfigurator().createModule();
     final asset = moduleSourceAsset(module);
     expect(
-        asset, 'rohd_src/memory/associative/parallel_associative_memory.dart');
+      asset,
+      'rohd_src/memory/associative/typed_parallel_associative_memory.dart',
+    );
     final source = await rootBundle.loadString('assets/$asset');
     expect(source, contains('class ParallelAssociativeMemory'));
   });
@@ -296,7 +298,7 @@ void main() {
         module: (SerializationConfigurator()
               ..directionKnob.value = Deserializer)
             .createModule(),
-        asset: 'rohd_src/dataflow/serialization/serialization.dart',
+        asset: 'rohd_src/dataflow/serialization/deserializer.dart',
       ),
       (
         name: 'left rotation',
@@ -325,7 +327,7 @@ void main() {
             MuxImplementation.oneHot =>
               'rohd_src/bit_operations/selection/one_hot_mux.dart',
             MuxImplementation.priority =>
-              'rohd_src/bit_operations/selection/priority_mux.dart',
+              'rohd_src/bit_operations/selection/typed_priority_mux.dart',
           },
         ),
       (
@@ -422,7 +424,7 @@ void main() {
         name: 'SPI sub gasket',
         module:
             (SpiConfigurator()..roleKnob.value = SpiRole.sub).createModule(),
-        asset: 'rohd_src/interfaces/spi/endpoints/spi_sub.dart',
+        asset: 'rohd_src/interfaces/spi/endpoints/typed_spi_sub.dart',
       ),
     ];
 

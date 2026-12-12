@@ -1,41 +1,43 @@
 # ROHD-HCL Configuration App Development
 
-## Workspace
+## Package Setup
 
-The root `rohd_hcl` package and `confapp` form one Pub workspace. Resolve
-dependencies from the repository root:
+The root `rohd_hcl` package is a standalone Dart package, and `confapp` is a
+separate Flutter package that overrides `rohd_hcl` to `..` in
+`confapp/pubspec.yaml`. Resolve each package from its own directory:
 
 ```bash
-flutter pub get
+dart pub get
+(cd confapp && flutter pub get)
 ```
 
-Confapp source assets are not needed for workspace resolution or root tests.
-For Confapp builds and tests, `bash tool/generate_confapp_assets.sh` creates an
-ignored project in `build/confapp`, including a generated `pubspec.yaml` and a
-mirror of `lib/src/`. Asset entries are written to that generated manifest, not
-to either `pubspec_overrides.yaml`. The generated project resolves dependencies
-using the workspace lockfile and existing dependency overrides without modifying
-them. It links to the Confapp source and
+Confapp source assets are not needed for root dependency resolution or root
+tests. For Confapp builds and tests, `bash tool/generate_confapp_assets.sh`
+creates an ignored project in `build/confapp`, including a generated
+`pubspec.yaml` and a mirror of `lib/src/`. Asset entries are written to that
+generated manifest, not to either `pubspec_overrides.yaml`. The generated
+project reuses `confapp/pubspec.lock` when present and merges any existing
+dependency overrides without modifying them. It links to the Confapp source and
 tests; rerun the generator after changing ROHD-HCL source files, dependencies,
 overrides, or static assets. It requires `rsync`. In VS Code, the **Generate
 Confapp Assets** task runs the generator.
 
-The workspace has one root `pubspec.lock` and
-`.dart_tool/package_config.json`. The checked-in root `pubspec_overrides.yaml`
-declares the workspace; it and Confapp are excluded from the published package.
+Each package owns its own `pubspec.lock` and `.dart_tool/package_config.json`.
+Confapp and any local `pubspec_overrides.yaml` are excluded from the published
+`rohd_hcl` package.
 
-Each workspace member still owns a `pubspec.yaml` and declares only its direct
-dependencies. The root `rohd_hcl` package depends directly on `rohd`, while
-the Flutter, schematic-viewer, hierarchy, widget, and source-navigator
-dependencies belong to `confapp/pubspec.yaml`. Pub resolves both manifests
-together. The helper writes all temporary dependency overrides, including
-`rohd`, to `confapp/pubspec_overrides.yaml`. Pub applies them to the entire
-workspace.
+Each package declares only its direct dependencies. The root `rohd_hcl` package
+depends directly on `rohd`, while the Flutter, schematic-viewer, hierarchy,
+widget, and source-navigator dependencies belong to `confapp/pubspec.yaml`. The
+helper writes temporary Confapp dependency overrides to
+`confapp/pubspec_overrides.yaml` while preserving the `rohd_hcl: { path: .. }`
+override from `confapp/pubspec.yaml`.
 
 ## Dependency sources
 
-The checked-in manifests use hosted release constraints. After resolving the
-workspace with `flutter pub get`, the helper updates the ignored Confapp
+The checked-in manifests use hosted release constraints (plus the local
+`rohd_hcl` path override in `confapp/pubspec.yaml`). After resolving root
+dependencies with `dart pub get`, the helper updates the ignored Confapp
 override file when a dependency source differs from its manifest entry:
 
 ```bash
@@ -98,7 +100,8 @@ local paths so configuring one dependency group does not reset another.
 ## Running Confapp
 
 ```bash
-flutter pub get
+dart pub get
+(cd confapp && flutter pub get)
 bash tool/generate_confapp_assets.sh
 cd build/confapp
 flutter run --no-pub --profile -d web-server --web-hostname=0.0.0.0 --web-port=3000
@@ -156,6 +159,7 @@ launcher is experimental.
 bash -n tool/confapp_dev_mode.sh tool/confapp_web_debug.sh \
   tool/confapp_web_release.sh tool/confapp_web_wasm.sh
 python3 -m json.tool .vscode/tasks.json >/dev/null
-flutter pub get
+dart pub get
 dart analyze --fatal-infos
+(cd confapp && flutter pub get && flutter analyze --fatal-infos)
 ```

@@ -25,24 +25,29 @@ void main() {
     await fixture.delete(recursive: true);
   });
 
-  test('workspace membership is local, not in the package manifest', () async {
+  test('root package resolves standalone without Confapp or Flutter', () async {
     final manifest =
         loadYaml(await File('pubspec.yaml').readAsString()) as YamlMap;
-    final workspace =
-        loadYaml(await File('pubspec_overrides.yaml').readAsString())
-            as YamlMap;
     final confapp =
         loadYaml(await File('confapp/pubspec.yaml').readAsString()) as YamlMap;
+    final confappOverrides = confapp['dependency_overrides'] as YamlMap;
 
     expect(manifest, isNot(contains('workspace')));
-    expect(workspace['workspace'], ['confapp']);
-    expect(confapp['resolution'], 'workspace');
+    expect(File('pubspec_overrides.yaml').existsSync(), isFalse);
+    expect(confapp, isNot(contains('resolution')));
+    expect((confappOverrides['rohd_hcl'] as YamlMap)['path'], '..');
 
     final result = await Process.run(
-        Platform.resolvedExecutable, ['pub', 'workspace', 'list']);
+        Platform.resolvedExecutable, ['pub', 'deps', '--json']);
     expect(result.exitCode, 0, reason: '${result.stderr}');
-    expect(result.stdout, contains('rohd_hcl'));
-    expect(result.stdout, contains('confapp'));
+    final graph = jsonDecode(result.stdout as String) as Map<String, dynamic>;
+    final packages = (graph['packages'] as List<dynamic>)
+        .cast<Map<String, dynamic>>()
+        .map((package) => package['name'] as String)
+        .toSet();
+    expect(packages, contains('rohd_hcl'));
+    expect(packages, isNot(contains('confapp')));
+    expect(packages, isNot(contains('flutter')));
   });
 
   test('dependency configuration preserves unrelated existing overrides',
@@ -188,6 +193,51 @@ dependency_overrides:
         as YamlMap;
     expect(resetRoot['workspace'], ['confapp']);
     expect(resetRoot['dependency_overrides'], isEmpty);
+  });
+
+  test(
+      'confapp_dev_mode works without root pubspec_overrides and keeps '
+      'rohd_hcl path', () async {
+    await Directory('${fixture.path}/tool').create();
+    await Directory('${fixture.path}/confapp').create();
+    await Directory('${fixture.path}/.dart_tool').create();
+    await File('tool/confapp_dev_mode.sh')
+        .copy('${fixture.path}/tool/confapp_dev_mode.sh');
+    await File('tool/update_confapp_overrides.dart')
+        .copy('${fixture.path}/tool/update_confapp_overrides.dart');
+    await File('.dart_tool/package_config.json')
+        .copy('${fixture.path}/.dart_tool/package_config.json');
+    await File('pubspec.yaml').copy('${fixture.path}/pubspec.yaml');
+    await File('confapp/pubspec.yaml')
+        .copy('${fixture.path}/confapp/pubspec.yaml');
+
+    final configured = await Process.run('bash', [
+      '${fixture.path}/tool/confapp_dev_mode.sh',
+      'configure',
+      'rohd',
+      'git',
+    ]);
+    expect(configured.exitCode, 0, reason: '${configured.stderr}');
+    expect(
+        File('${fixture.path}/pubspec_overrides.yaml').existsSync(), isFalse);
+    final app = loadYaml(
+        await File('${fixture.path}/confapp/pubspec_overrides.yaml')
+            .readAsString()) as YamlMap;
+    final appDeps = app['dependency_overrides'] as YamlMap;
+    expect((appDeps['rohd_hcl'] as YamlMap)['path'], '..');
+    expect((appDeps['rohd'] as YamlMap)['git'], isNotNull);
+
+    final reset = await Process.run('bash', [
+      '${fixture.path}/tool/confapp_dev_mode.sh',
+      'manifest',
+    ]);
+    expect(reset.exitCode, 0, reason: '${reset.stderr}');
+    final afterReset = loadYaml(
+        await File('${fixture.path}/confapp/pubspec_overrides.yaml')
+            .readAsString()) as YamlMap;
+    expect(afterReset['dependency_overrides'], {
+      'rohd_hcl': {'path': '..'},
+    });
   });
 
   test('a consumer without Confapp resolves hosted ROHD', () async {
