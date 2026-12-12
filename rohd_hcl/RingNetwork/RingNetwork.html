@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the RingNetwork.new constructor from Class RingNetwork from the rohd_hcl library, for the Dart programming language.">
+  <title>RingNetwork.new constructor - RingNetwork - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/RingNetwork-class.html">RingNetwork<span class="signature">&lt;<wbr><span class="type-parameter">Payload extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">RingNetwork.new constructor</li>
+  </ol>
+  <div class="self-name">RingNetwork.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;RingNetwork-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">RingNetwork&lt;<wbr><span class="type-parameter">Payload extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">RingNetwork&lt;<wbr><span class="type-parameter">Payload extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-nodeCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">nodeCount</span>, </span></li>
+<li><span class="parameter" id="param-ingress"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/RingRouterIngress.html">RingRouterIngress</a><span class="signature">&lt;<wbr><span class="type-parameter">Payload</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">ingress</span>, </span></li>
+<li><span class="parameter" id="param-take"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">take</span>, </span></li>
+<li><span class="parameter" id="param-bidirectional"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">bidirectional</span> = <span class="default-value">false</span>, </span></li>
+<li><span class="parameter" id="param-ingressDepth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">ingressDepth</span> = <span class="default-value">1</span>, </span></li>
+<li><span class="parameter" id="param-egressDepth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">egressDepth</span> = <span class="default-value">2</span>, </span></li>
+<li><span class="parameter" id="param-arbitrationPolicy"><span class="type-annotation"><a href="../../rohd_hcl/ArbitrationPolicy-class.html">ArbitrationPolicy</a></span> <span class="parameter-name">arbitrationPolicy</span> = <span class="default-value">roundRobinArbitrationPolicy</span>, </span></li>
+<li><span class="parameter" id="param-bubbleFlowControl"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">bubbleFlowControl</span> = <span class="default-value">true</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ring_network&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a protocol-neutral <code>nodeCount</code>-node ring network.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">RingNetwork({
+  required Logic clk,
+  required Logic reset,
+  required this.nodeCount,
+  required List&lt;RingRouterIngress&lt;Payload&gt;&gt; ingress,
+  required List&lt;Logic&gt; take,
+  this.bidirectional = false,
+  int ingressDepth = 1,
+  int egressDepth = 2,
+  ArbitrationPolicy arbitrationPolicy = roundRobinArbitrationPolicy,
+  bool bubbleFlowControl = true,
+  super.name = &#39;ring_network&#39;,
+}) : super(
+        definitionName: schemaQualifiedDefinitionName(
+          &#39;RingNetwork_N${nodeCount}_${bidirectional ? &#39;bi&#39; : &#39;uni&#39;}_&#39;
+          &#39;D${ingressDepth}_${egressDepth}_&#39;
+          &#39;${bubbleFlowControl ? &#39;bubble_&#39; : &#39;&#39;}&#39;,
+          [for (final endpoint in ingress) endpoint.flit],
+        ),
+      ) {
+  if (nodeCount &lt; 2) {
+    throw ArgumentError.value(nodeCount, &#39;nodeCount&#39;, &#39;Must be at least 2.&#39;);
+  }
+  if (ingress.length != nodeCount || take.length != nodeCount) {
+    throw ArgumentError(&#39;ingress and take must have length $nodeCount.&#39;);
+  }
+  final clock = addInput(&#39;clk&#39;, clk);
+  final rst = addInput(&#39;reset&#39;, reset);
+  final templateFlit = ingress.first.flit;
+
+  final nodeIngress = List.generate(nodeCount, (i) {
+    final pos = RingPosition(
+      nodeCount: nodeCount,
+      index: i,
+      bidirectional: bidirectional,
+    );
+    return &lt;RingPort, RingRouterIngress&lt;Payload&gt;&gt;{
+      for (final port in pos.ports)
+        if (port == RingPort.local)
+          RingPort.local: (
+            admit: addInput(&#39;admit_$i&#39;, ingress[i].admit),
+            flit: addTypedInput(&#39;ingress_$i&#39;, ingress[i].flit),
+          )
+        else
+          port: (
+            admit: Logic(name: &#39;${name}_n_${i}_${port.name}_admit&#39;),
+            flit: templateFlit.cloneTyped(
+                name: &#39;${name}_n_${i}_${port.name}_flit&#39;),
+          ),
+    };
+  });
+  final nodeTake = List.generate(nodeCount, (i) {
+    final pos = RingPosition(
+      nodeCount: nodeCount,
+      index: i,
+      bidirectional: bidirectional,
+    );
+    return &lt;RingPort, Logic&gt;{
+      for (final port in pos.ports)
+        if (port == RingPort.local)
+          RingPort.local: addInput(&#39;take_$i&#39;, take[i])
+        else
+          port: Logic(name: &#39;${name}_n_${i}_${port.name}_take&#39;),
+    };
+  });
+
+  final routers = List.generate(
+    nodeCount,
+    (i) =&gt; RingRouter&lt;Payload&gt;(
+      clk: clock,
+      reset: rst,
+      position: RingPosition(
+        nodeCount: nodeCount,
+        index: i,
+        bidirectional: bidirectional,
+      ),
+      ingress: nodeIngress[i],
+      take: nodeTake[i],
+      ingressDepth: ingressDepth,
+      egressDepth: egressDepth,
+      arbitrationPolicy: arbitrationPolicy,
+      bubbleFlowControl: bubbleFlowControl,
+      name: &#39;${name}_r_$i&#39;,
+    ),
+  );
+
+  for (var i = 0; i &lt; nodeCount; i++) {
+    final cwNext = (i + 1) % nodeCount;
+    nodeIngress[cwNext][RingPort.clockwise]!.admit &lt;=
+        routers[i].offers[RingPort.clockwise]!.valid;
+    nodeIngress[cwNext][RingPort.clockwise]!.flit &lt;=
+        routers[i].offers[RingPort.clockwise]!.flit;
+    nodeTake[i][RingPort.clockwise]! &lt;=
+        routers[cwNext].ingressStatus[RingPort.clockwise]!.canAdmit;
+
+    if (bidirectional) {
+      final ccwNext = (i - 1 + nodeCount) % nodeCount;
+      nodeIngress[ccwNext][RingPort.counterClockwise]!.admit &lt;=
+          routers[i].offers[RingPort.counterClockwise]!.valid;
+      nodeIngress[ccwNext][RingPort.counterClockwise]!.flit &lt;=
+          routers[i].offers[RingPort.counterClockwise]!.flit;
+      nodeTake[i][RingPort.counterClockwise]! &lt;=
+          routers[ccwNext].ingressStatus[RingPort.counterClockwise]!.canAdmit;
+    }
+  }
+
+  ingressStatus = List.unmodifiable([
+    for (var i = 0; i &lt; nodeCount; i++)
+      (
+        canAdmit: addOutput(&#39;canAdmit_$i&#39;)
+          ..gets(routers[i].ingressStatus[RingPort.local]!.canAdmit),
+        slotReleased: addOutput(&#39;slotReleased_$i&#39;)
+          ..gets(routers[i].ingressStatus[RingPort.local]!.slotReleased),
+        invalidDestination: addOutput(&#39;invalidDestination_$i&#39;)
+          ..gets(
+              routers[i].ingressStatus[RingPort.local]!.invalidDestination),
+      ),
+  ]);
+
+  offers = List.unmodifiable([
+    for (var i = 0; i &lt; nodeCount; i++)
+      (
+        valid: addOutput(&#39;offerValid_$i&#39;)
+          ..gets(routers[i].offers[RingPort.local]!.valid),
+        flit: addTypedPayloadOutput(
+          this,
+          &#39;egress_$i&#39;,
+          routers[i].offers[RingPort.local]!.flit,
+        )..gets(routers[i].offers[RingPort.local]!.flit),
+      ),
+  ]);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/RingNetwork-class.html">RingNetwork<span class="signature">&lt;<wbr><span class="type-parameter">Payload extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">RingNetwork.new constructor</li>
+</ol>
+
+    <h5>RingNetwork class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

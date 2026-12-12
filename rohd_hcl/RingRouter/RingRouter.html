@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the RingRouter.new constructor from Class RingRouter from the rohd_hcl library, for the Dart programming language.">
+  <title>RingRouter.new constructor - RingRouter - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/RingRouter-class.html">RingRouter<span class="signature">&lt;<wbr><span class="type-parameter">Payload extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">RingRouter.new constructor</li>
+  </ol>
+  <div class="self-name">RingRouter.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;RingRouter-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">RingRouter&lt;<wbr><span class="type-parameter">Payload extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">RingRouter&lt;<wbr><span class="type-parameter">Payload extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-position"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/RingPosition-class.html">RingPosition</a></span> <span class="parameter-name">position</span>, </span></li>
+<li><span class="parameter" id="param-ingress"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/RingPort.html">RingPort</a></span>, <span class="type-parameter"><a href="../../rohd_hcl/RingRouterIngress.html">RingRouterIngress</a><span class="signature">&lt;<wbr><span class="type-parameter">Payload</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">ingress</span>, </span></li>
+<li><span class="parameter" id="param-take"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/RingPort.html">RingPort</a></span>, <span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">take</span>, </span></li>
+<li><span class="parameter" id="param-ingressDepth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">ingressDepth</span> = <span class="default-value">1</span>, </span></li>
+<li><span class="parameter" id="param-egressDepth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">egressDepth</span> = <span class="default-value">2</span>, </span></li>
+<li><span class="parameter" id="param-arbitrationPolicy"><span class="type-annotation"><a href="../../rohd_hcl/ArbitrationPolicy-class.html">ArbitrationPolicy</a></span> <span class="parameter-name">arbitrationPolicy</span> = <span class="default-value">roundRobinArbitrationPolicy</span>, </span></li>
+<li><span class="parameter" id="param-bubbleFlowControl"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">bubbleFlowControl</span> = <span class="default-value">true</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ring_router&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a protocol-neutral ring router.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">RingRouter({
+  required Logic clk,
+  required Logic reset,
+  required this.position,
+  required Map&lt;RingPort, RingRouterIngress&lt;Payload&gt;&gt; ingress,
+  required Map&lt;RingPort, Logic&gt; take,
+  int ingressDepth = 1,
+  int egressDepth = 2,
+  ArbitrationPolicy arbitrationPolicy = roundRobinArbitrationPolicy,
+  this.bubbleFlowControl = true,
+  super.name = &#39;ring_router&#39;,
+}) : super(
+        definitionName: schemaQualifiedDefinitionName(
+          &#39;RingRouter_N${position.nodeCount}_I${position.index}_&#39;
+          &#39;${position.bidirectional ? &#39;bi&#39; : &#39;uni&#39;}_&#39;
+          &#39;D${ingressDepth}_${egressDepth}_&#39;
+          &#39;${bubbleFlowControl ? &#39;bubble_&#39; : &#39;&#39;}&#39;,
+          [
+            for (final port in position.ports)
+              if (ingress[port] case final action?) action.flit,
+          ],
+        ),
+      ) {
+  if (ingressDepth &lt; 1 || egressDepth &lt; 1) {
+    throw ArgumentError(&#39;ingressDepth and egressDepth must be positive.&#39;);
+  }
+  if (bubbleFlowControl &amp;&amp; egressDepth &lt; 2) {
+    throw ArgumentError(
+        &#39;bubbleFlowControl requires egressDepth &gt;= 2 to maintain a bubble.&#39;);
+  }
+  position
+    ..validatePorts(ingress.keys, &#39;ingress&#39;)
+    ..validatePorts(take.keys, &#39;take&#39;);
+
+  final clock = addInput(&#39;clk&#39;, clk);
+  final rst = addInput(&#39;reset&#39;, reset);
+  final here = RingCoordinate(nodeCount: position.nodeCount);
+  here.index &lt;= Const(position.index, width: here.index.width);
+  final ports = position.ports;
+  final dequeue = {
+    for (final port in ports)
+      port: Logic(name: &#39;${name}_${port.name}_dequeue&#39;),
+  };
+  final queues = &lt;RingPort, StorageQueue&lt;_RoutedRingFlit&lt;Payload&gt;&gt;&gt;{};
+  final status = &lt;RingPort, RingRouterIngressStatus&gt;{};
+
+  for (final port in ports) {
+    final input = ingress[port]!;
+    final admit = addInput(&#39;admit_${port.name}&#39;, input.admit);
+    final flit = addTypedInput(&#39;ingress_${port.name}&#39;, input.flit);
+    final route = RingRouteComputer(
+      current: here,
+      destination: flit.destination,
+      bidirectional: position.bidirectional,
+      name: &#39;${name}_${port.name}_route&#39;,
+    );
+    final routed = _RoutedRingFlit(flit.cloneTyped(), route.port.clone());
+    routed.flit &lt;= flit;
+    routed.port &lt;= route.port;
+    final eligible = ~route.invalidCoordinate &amp; ~rst;
+    final queue = StorageQueue&lt;_RoutedRingFlit&lt;Payload&gt;&gt;(
+      clk: clock,
+      reset: rst,
+      enqueue: admit &amp; eligible,
+      enqueueData: routed,
+      dequeue: dequeue[port]!,
+      storageDepth: ingressDepth,
+      outputBufferDepth: 0,
+      name: &#39;${name}_${port.name}_input&#39;,
+    );
+    queues[port] = queue;
+    status[port] = (
+      canAdmit: addOutput(&#39;canAdmit_${port.name}&#39;)
+        ..gets(eligible &amp; queue.canEnqueue),
+      slotReleased: addOutput(&#39;slotReleased_${port.name}&#39;)
+        ..gets(dequeue[port]!),
+      invalidDestination: addOutput(&#39;invalidDestination_${port.name}&#39;)
+        ..gets(admit &amp; route.invalidCoordinate &amp; ~rst),
+    );
+  }
+  ingressStatus = Map.unmodifiable(status);
+
+  final acceptedByInput = {for (final port in ports) port: &lt;Logic&gt;[]};
+  final outputs = &lt;RingPort, RingRouterOffer&lt;Payload&gt;&gt;{};
+  for (final outPort in ports) {
+    final takeOutput = addInput(&#39;take_${outPort.name}&#39;, take[outPort]!);
+    final isRingLink = outPort != RingPort.local;
+    final bubbleOk = Logic(name: &#39;${name}_${outPort.name}_bubble_ok&#39;);
+    final service = Logic(name: &#39;${name}_${outPort.name}_service&#39;);
+    final arbiter = PolicyMuxCoreFunctor&lt;RingFlit&lt;Payload&gt;&gt;(
+      inputCount: ports.length,
+      policy: arbitrationPolicy,
+    );
+    final selected = arbiter.construct(
+      PolicyMuxCoreRequest(
+        clk: clock,
+        reset: rst,
+        payloads: [for (final inPort in ports) queues[inPort]!.head.flit],
+        requests: [
+          for (final inPort in ports)
+            queues[inPort]!.headValid &amp;
+                queues[inPort]!.head.port.eq(outPort) &amp;
+                ((bubbleFlowControl &amp;&amp; isRingLink &amp;&amp; inPort == RingPort.local)
+                    ? bubbleOk
+                    : Const(1)),
+        ],
+        service: service,
+      ),
+      name: &#39;${name}_${outPort.name}_select&#39;,
+    );
+    final queue = StorageQueue&lt;RingFlit&lt;Payload&gt;&gt;(
+      clk: clock,
+      reset: rst,
+      enqueue: selected.accepted,
+      enqueueData: selected.selectedData,
+      dequeue: takeOutput &amp; ~rst,
+      storageDepth: egressDepth,
+      outputBufferDepth: 0,
+      almostFullThreshold:
+          (bubbleFlowControl &amp;&amp; isRingLink) ? egressDepth - 1 : null,
+      name: &#39;${name}_${outPort.name}_output&#39;,
+    );
+    bubbleOk &lt;= ~queue.almostFull;
+    service &lt;= queue.canEnqueue &amp; ~rst;
+    for (final (idx, inPort) in ports.indexed) {
+      acceptedByInput[inPort]!.add(selected.acceptedGrant[idx]);
+    }
+    outputs[outPort] = (
+      valid: addOutput(&#39;offerValid_${outPort.name}&#39;)
+        ..gets(queue.headValid &amp; ~rst),
+      flit: addTypedPayloadOutput(this, &#39;egress_${outPort.name}&#39;, queue.head)
+        ..gets(queue.head),
+    );
+  }
+  offers = Map.unmodifiable(outputs);
+  for (final port in ports) {
+    final grants = acceptedByInput[port]!;
+    dequeue[port]! &lt;= (grants.isEmpty ? Const(0) : grants.rconcat().or());
+  }
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/RingRouter-class.html">RingRouter<span class="signature">&lt;<wbr><span class="type-parameter">Payload extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">RingRouter.new constructor</li>
+</ol>
+
+    <h5>RingRouter class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the VirtualOutputQueueSwitch.new constructor from Class VirtualOutputQueueSwitch from the rohd_hcl library, for the Dart programming language.">
+  <title>VirtualOutputQueueSwitch.new constructor - VirtualOutputQueueSwitch - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/VirtualOutputQueueSwitch-class.html">VirtualOutputQueueSwitch<span class="signature">&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">VirtualOutputQueueSwitch.new constructor</li>
+  </ol>
+  <div class="self-name">VirtualOutputQueueSwitch.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;VirtualOutputQueueSwitch-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">VirtualOutputQueueSwitch&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">VirtualOutputQueueSwitch&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-enqueue"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">enqueue</span>, </span></li>
+<li><span class="parameter" id="param-enqueueData"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/PoolRequest-class.html">PoolRequest</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">enqueueData</span>, </span></li>
+<li><span class="parameter" id="param-outputServices"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">outputServices</span>, </span></li>
+<li><span class="parameter" id="param-outputPayloads"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">outputPayloads</span>, </span></li>
+<li><span class="parameter" id="param-inputCapacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">inputCapacity</span>, </span></li>
+<li><span class="parameter" id="param-iterationCount"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">iterationCount</span>, </span></li>
+<li><span class="parameter" id="param-arbiterPolicy"><span class="type-annotation"><a href="../../rohd_hcl/IterativeBipartiteArbiterPolicy.html">IterativeBipartiteArbiterPolicy</a></span> <span class="parameter-name">arbiterPolicy</span> = <span class="default-value">IterativeBipartiteArbiterPolicy.iSlip</span>, </span></li>
+<li><span class="parameter" id="param-storageImplementation"><span class="type-annotation"><a href="../../rohd_hcl/ParallelHeadSharedMultiQueueActionFunctor-class.html">ParallelHeadSharedMultiQueueActionFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>?</span> <span class="parameter-name">storageImplementation</span>, </span></li>
+<li><span class="parameter" id="param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
+<li><span class="parameter" id="param-outputEnable"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">outputEnable</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;virtual_output_queue_switch&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a protocol-independent VOQ switch.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">VirtualOutputQueueSwitch({
+  required Logic clk,
+  required Logic reset,
+  required List&lt;Logic&gt; enqueue,
+  required List&lt;PoolRequest&lt;T&gt;&gt; enqueueData,
+  required List&lt;Logic&gt; outputServices,
+  required List&lt;T&gt; outputPayloads,
+  required int inputCapacity,
+  int? iterationCount,
+  IterativeBipartiteArbiterPolicy arbiterPolicy =
+      IterativeBipartiteArbiterPolicy.iSlip,
+  ParallelHeadSharedMultiQueueActionFunctor&lt;T&gt;? storageImplementation,
+  Logic? flush,
+  Logic? outputEnable,
+  super.name = &#39;virtual_output_queue_switch&#39;,
+})  : inputCount = enqueue.length,
+      outputCount = outputServices.length,
+      super(
+        definitionName: schemaQualifiedDefinitionName(
+          &#39;VirtualOutputQueueSwitch_I${enqueue.length}_&#39;
+          &#39;O${outputServices.length}_C${inputCapacity}_&#39;
+          &#39;N${iterationCount ?? _defaultIterations(
+                enqueue.length,
+                outputServices.length,
+              )}_&#39;
+          &#39;${arbiterPolicy.name}_&#39;
+          &#39;${storageImplementation?.identity ?? &#39;registerLinkedCachedHeads&#39;}_&#39;
+          &#39;${flush == null ? &#39;NoFlush&#39; : &#39;Flush&#39;}_&#39;
+          &#39;${outputEnable == null ? &#39;All&#39; : &#39;Enabled&#39;}_&#39;,
+          [...enqueueData, ...outputPayloads],
+        ),
+      ) {
+  final iterations =
+      iterationCount ?? _defaultIterations(inputCount, outputCount);
+  if (inputCount &lt; 1 ||
+      outputCount &lt; 1 ||
+      inputCapacity &lt; 1 ||
+      iterations &lt; 1 ||
+      enqueueData.length != inputCount ||
+      outputPayloads.length != outputCount) {
+    throw ArgumentError(&#39;Switch dimensions and list lengths are invalid.&#39;);
+  }
+  if ([...enqueue, ...outputServices].any((action) =&gt; action.width != 1)) {
+    throw ArgumentError(&#39;Every switch action must be one bit.&#39;);
+  }
+  if (enqueueData.any((data) =&gt; data.poolCount != outputCount)) {
+    throw ArgumentError(&#39;Every ingress pool count must equal output count.&#39;);
+  }
+  if (!rohdPayloadsCompatible([
+    ...enqueueData.map((data) =&gt; data.data),
+    ...outputPayloads,
+  ], allowRenamedClones: true)) {
+    throw ArgumentError(
+      &#39;Every ingress and egress payload must be compatible.&#39;,
+    );
+  }
+  if (outputEnable != null &amp;&amp; outputEnable.width != outputCount) {
+    throw ArgumentError(&#39;outputEnable must have one bit per output.&#39;);
+  }
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localFlush = flush == null ? Const(0) : addInput(&#39;flush&#39;, flush);
+  final clear = localReset | localFlush;
+  final localEnable = outputEnable == null
+      ? Const(-1, width: outputCount)
+      : addInput(&#39;outputEnable&#39;, outputEnable, width: outputCount);
+  final localEnqueue = [
+    for (var input = 0; input &lt; inputCount; input++)
+      addInput(&#39;enqueue_$input&#39;, enqueue[input]),
+  ];
+  final localData = [
+    for (var input = 0; input &lt; inputCount; input++)
+      addTypedInput(&#39;enqueueData_$input&#39;, enqueueData[input]),
+  ];
+  final localServices = [
+    for (var output = 0; output &lt; outputCount; output++)
+      addInput(&#39;outputService_$output&#39;, outputServices[output]),
+  ];
+  canEnqueue = UnmodifiableListView([
+    for (var input = 0; input &lt; inputCount; input++)
+      addOutput(&#39;canEnqueue_$input&#39;),
+  ]);
+  outputData = UnmodifiableListView([
+    for (var output = 0; output &lt; outputCount; output++)
+      addTypedPayloadOutput(
+        this,
+        &#39;outputData_$output&#39;,
+        outputPayloads[output],
+      ),
+  ]);
+  final matrixWidth = inputCount * outputCount;
+  addOutput(&#39;outputSelected&#39;, width: outputCount);
+  addOutput(&#39;grant&#39;, width: matrixWidth);
+  addOutput(&#39;committed&#39;, width: matrixWidth);
+  addOutput(&#39;invalidDestination&#39;, width: inputCount);
+  addOutput(&#39;invalidStorageCommit&#39;, width: inputCount);
+  addOutput(&#39;nonEmptyVoqs&#39;, width: matrixWidth);
+  addOutput(&#39;availableVoqHeads&#39;, width: matrixWidth);
+
+  final builder =
+      storageImplementation ?? cachedHeadSharedMultiQueueCoreFunctor&lt;T&gt;();
+  final dequeueActions = [
+    for (var input = 0; input &lt; inputCount; input++)
+      Logic(name: &#39;${name}_dequeue_$input&#39;),
+  ];
+  final dequeueQueues = [
+    for (var input = 0; input &lt; inputCount; input++)
+      Logic(
+        name: &#39;${name}_selected_output_$input&#39;,
+        width: outputCount &lt;= 1 ? 1 : (outputCount - 1).bitLength,
+      ),
+  ];
+  final queues = [
+    for (var input = 0; input &lt; inputCount; input++)
+      builder(
+        clk: localClk,
+        reset: localReset,
+        flush: clear,
+        enqueue: localEnqueue[input],
+        enqueueData: localData[input],
+        dequeue: dequeueActions[input],
+        dequeueQueue: dequeueQueues[input],
+        queueCount: outputCount,
+        capacity: inputCapacity,
+        name: &#39;${name}_input_${input}_voqs&#39;,
+      ),
+  ];
+  for (var input = 0; input &lt; inputCount; input++) {
+    canEnqueue[input] &lt;= queues[input].canEnqueue;
+  }
+
+  final requestBits = [
+    for (var input = 0; input &lt; inputCount; input++)
+      for (var output = 0; output &lt; outputCount; output++)
+        queues[input].headAvailableQueues[output] &amp;
+            localEnable[output] &amp;
+            localServices[output] &amp;
+            ~clear,
+  ];
+  final requests = requestBits.reversed.toList(growable: false).concat();
+  final committedMatrix = Logic(
+    name: &#39;${name}_committed&#39;,
+    width: matrixWidth,
+  );
+  final arbiter = IterativeBipartiteArbiter(
+    clk: localClk,
+    reset: localReset,
+    requests: requests,
+    committed: committedMatrix,
+    inputCount: inputCount,
+    outputCount: outputCount,
+    iterationCount: iterations,
+    policy: arbiterPolicy,
+    name: &#39;${name}_arbiter&#39;,
+  );
+  grant &lt;= arbiter.grant;
+  committed &lt;= committedMatrix;
+  final commitBits = &lt;Logic&gt;[];
+  for (var input = 0; input &lt; inputCount; input++) {
+    Logic selectedOutput = Const(0, width: dequeueQueues[input].width);
+    Logic dequeue = Const(0);
+    for (var output = 0; output &lt; outputCount; output++) {
+      final commit =
+          arbiter.grant[input * outputCount + output] &amp; localServices[output];
+      commitBits.add(commit);
+      dequeue = dequeue | commit;
+      selectedOutput = mux(
+        commit,
+        Const(output, width: selectedOutput.width),
+        selectedOutput,
+      );
+    }
+    dequeueActions[input] &lt;= dequeue;
+    dequeueQueues[input] &lt;= selectedOutput;
+  }
+  committedMatrix &lt;= commitBits.reversed.toList(growable: false).concat();
+
+  final selectedOutputs = &lt;Logic&gt;[];
+  for (var output = 0; output &lt; outputCount; output++) {
+    Logic selected = Const(0);
+    var selectedData = queues.first.queueHeads[output].packed;
+    for (var input = inputCount - 1; input &gt;= 0; input--) {
+      final choice = arbiter.grant[input * outputCount + output];
+      selected = selected | choice;
+      selectedData = mux(
+        choice,
+        queues[input].queueHeads[output].packed,
+        selectedData,
+      );
+    }
+    selectedOutputs.add(selected);
+    connectPackedPayload(outputData[output], selectedData);
+  }
+  outputSelected &lt;= selectedOutputs.rconcat();
+  invalidDestination &lt;=
+      queues.map((queue) =&gt; queue.invalidEnqueueQueue).toList().rconcat();
+  invalidStorageCommit &lt;=
+      [
+        for (var input = 0; input &lt; inputCount; input++)
+          dequeueActions[input] &amp; ~queues[input].canDequeue,
+      ].rconcat();
+  nonEmptyVoqs &lt;=
+      [
+        for (final queue in queues)
+          for (var output = 0; output &lt; outputCount; output++)
+            queue.nonEmptyQueues[output],
+      ].reversed.toList(growable: false).concat();
+  availableVoqHeads &lt;=
+      [
+        for (final queue in queues)
+          for (var output = 0; output &lt; outputCount; output++)
+            queue.headAvailableQueues[output],
+      ].reversed.toList(growable: false).concat();
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/VirtualOutputQueueSwitch-class.html">VirtualOutputQueueSwitch<span class="signature">&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">VirtualOutputQueueSwitch.new constructor</li>
+</ol>
+
+    <h5>VirtualOutputQueueSwitch class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

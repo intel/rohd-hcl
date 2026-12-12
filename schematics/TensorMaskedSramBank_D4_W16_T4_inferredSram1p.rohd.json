@@ -6889,7 +6889,49 @@
             ]
           }
         },
-        "struct_unpack_0_write_byte_masked_write_request": {
+        "struct_unpack_0_read_tensorScratchpadReadRequest": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "read_tensorScratchpadReadRequest",
+            "FIELD_COUNT": 2,
+            "FIELD_0_NAME": "address",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 2,
+            "FIELD_1_NAME": "tag",
+            "FIELD_1_OFFSET": 2,
+            "FIELD_1_WIDTH": 4
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "address": "output",
+            "tag": "output"
+          },
+          "connections": {
+            "A": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "address": [
+              214,
+              215
+            ],
+            "tag": [
+              216,
+              217,
+              218,
+              219
+            ]
+          }
+        },
+        "struct_unpack_1_write_byte_masked_write_request": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -6965,7 +7007,7 @@
             ]
           }
         },
-        "struct_unpack_1_downstream_bankResponse": {
+        "struct_unpack_2_downstream_bankResponse": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -7040,48 +7082,6 @@
             ],
             "error": [
               205
-            ]
-          }
-        },
-        "struct_unpack_2_read_tensorScratchpadReadRequest": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "read_tensorScratchpadReadRequest",
-            "FIELD_COUNT": 2,
-            "FIELD_0_NAME": "address",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 2,
-            "FIELD_1_NAME": "tag",
-            "FIELD_1_OFFSET": 2,
-            "FIELD_1_WIDTH": 4
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "address": "output",
-            "tag": "output"
-          },
-          "connections": {
-            "A": [
-              4,
-              5,
-              6,
-              7,
-              8,
-              9
-            ],
-            "address": [
-              214,
-              215
-            ],
-            "tag": [
-              216,
-              217,
-              218,
-              219
             ]
           }
         },

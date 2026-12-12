@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ReadyValidRecoverableVirtualChannelRouter.new constructor from Class ReadyValidRecoverableVirtualChannelRouter from the rohd_hcl library, for the Dart programming language.">
+  <title>ReadyValidRecoverableVirtualChannelRouter.new constructor - ReadyValidRecoverableVirtualChannelRouter - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidRecoverableVirtualChannelRouter-class.html">ReadyValidRecoverableVirtualChannelRouter<span class="signature">&lt;<wbr><span class="type-parameter">Flit extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidRecoverableVirtualChannelRouter.new constructor</li>
+  </ol>
+  <div class="self-name">ReadyValidRecoverableVirtualChannelRouter.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;ReadyValidRecoverableVirtualChannelRouter-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ReadyValidRecoverableVirtualChannelRouter&lt;<wbr><span class="type-parameter">Flit extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ReadyValidRecoverableVirtualChannelRouter&lt;<wbr><span class="type-parameter">Flit extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-upstreams"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/VirtualChannelRecoveryLink.html">VirtualChannelRecoveryLink</a><span class="signature">&lt;<wbr><span class="type-parameter">Flit</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstreams</span>, </span></li>
+<li><span class="parameter" id="param-downstreams"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/VirtualChannelRecoveryLink.html">VirtualChannelRecoveryLink</a><span class="signature">&lt;<wbr><span class="type-parameter">Flit</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstreams</span>, </span></li>
+<li><span class="parameter" id="param-creditReturnCounts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicArray-class.html">LogicArray</a></span>&gt;</span></span> <span class="parameter-name">creditReturnCounts</span>, </span></li>
+<li><span class="parameter" id="param-inputVcDepth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">inputVcDepth</span>, </span></li>
+<li><span class="parameter" id="param-maximumOutputVcCredits"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span> <span class="parameter-name">maximumOutputVcCredits</span>, </span></li>
+<li><span class="parameter" id="param-initialOutputVcCredits"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span> <span class="parameter-name">initialOutputVcCredits</span>, </span></li>
+<li><span class="parameter" id="param-routeCandidateGenerator"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidRouteCandidateGenerator.html">ReadyValidRouteCandidateGenerator</a><span class="signature">&lt;<wbr><span class="type-parameter">Flit</span>&gt;</span></span> <span class="parameter-name">routeCandidateGenerator</span>, </span></li>
+<li><span class="parameter" id="param-isFirst"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/TransactionStartPredicate.html">TransactionStartPredicate</a><span class="signature">&lt;<wbr><span class="type-parameter">Flit</span>&gt;</span></span> <span class="parameter-name">isFirst</span>, </span></li>
+<li><span class="parameter" id="param-isFinal"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/TransactionCompletionPredicate.html">TransactionCompletionPredicate</a><span class="signature">&lt;<wbr><span class="type-parameter">Flit</span>&gt;</span></span> <span class="parameter-name">isFinal</span>, </span></li>
+<li><span class="parameter" id="param-inputBufferOrganization"><span class="type-annotation"><a href="../../rohd_hcl/VirtualChannelInputBufferOrganization.html">VirtualChannelInputBufferOrganization</a></span> <span class="parameter-name">inputBufferOrganization</span> = <span class="default-value">VirtualChannelInputBufferOrganization.privateQueues</span>, </span></li>
+<li><span class="parameter" id="param-switchPolicy"><span class="type-annotation"><a href="../../rohd_hcl/BipartiteArbiterPolicy.html">BipartiteArbiterPolicy</a></span> <span class="parameter-name">switchPolicy</span> = <span class="default-value">BipartiteArbiterPolicy.roundRobin</span>, </span></li>
+<li><span class="parameter" id="param-pipelineConfig"><span class="type-annotation"><a href="../../rohd_hcl/VirtualChannelRouterPipelineConfig-class.html">VirtualChannelRouterPipelineConfig</a></span> <span class="parameter-name">pipelineConfig</span> = <span class="default-value">const VirtualChannelRouterPipelineConfig()</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_recoverable_virtual_channel_router&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a router on ordered, same-clock forward links.</p>
+<p><code>inputVcDepth</code> is the depth per private queue or the total number of
+shared slots per physical input. Each <code>creditReturnCounts</code> array holds
+the counts returned to one physical output, indexed by its output VC.
+<code>maximumOutputVcCredits</code> and <code>initialOutputVcCredits</code> are output-major.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ReadyValidRecoverableVirtualChannelRouter({
+  required Logic clk,
+  required Logic reset,
+  required List&lt;VirtualChannelRecoveryLink&lt;Flit&gt;&gt; upstreams,
+  required List&lt;VirtualChannelRecoveryLink&lt;Flit&gt;&gt; downstreams,
+  required List&lt;LogicArray&gt; creditReturnCounts,
+  required int inputVcDepth,
+  required List&lt;int&gt; maximumOutputVcCredits,
+  required List&lt;int&gt; initialOutputVcCredits,
+  required ReadyValidRouteCandidateGenerator&lt;Flit&gt; routeCandidateGenerator,
+  required TransactionStartPredicate&lt;Flit&gt; isFirst,
+  required TransactionCompletionPredicate&lt;Flit&gt; isFinal,
+  VirtualChannelInputBufferOrganization inputBufferOrganization =
+      VirtualChannelInputBufferOrganization.privateQueues,
+  BipartiteArbiterPolicy switchPolicy = BipartiteArbiterPolicy.roundRobin,
+  VirtualChannelRouterPipelineConfig pipelineConfig =
+      const VirtualChannelRouterPipelineConfig(),
+  super.name = &#39;ready_valid_recoverable_virtual_channel_router&#39;,
+}) : super(
+        definitionName: &#39;ReadyValidRecoverableVirtualChannelRouter_&#39;
+            &#39;I${upstreams.length}_O${downstreams.length}_D${inputVcDepth}_&#39;
+            &#39;${inputBufferOrganization.name}_${switchPolicy.name}_&#39;
+            &#39;P${pipelineConfig.routeVcAllocation ? 1 : 0}&#39;
+            &#39;${pipelineConfig.switchAllocation ? 1 : 0}&#39;
+            &#39;${pipelineConfig.traversal ? 1 : 0}_&#39;
+            &#39;${payloadShapesIdentity([
+              for (final link in [...upstreams, ...downstreams]) ...[
+                link.forward.data,
+                link.abortRequests.data,
+                link.completions.data,
+              ],
+              ...creditReturnCounts,
+            ])}&#39;,
+      ) {
+  if (upstreams.isEmpty || downstreams.isEmpty) {
+    throw ArgumentError(&#39;Provide at least one input and output link.&#39;);
+  }
+  final inputVcCount = upstreams.first.forward.data.poolCount;
+  final outputVcCount = downstreams.first.forward.data.poolCount;
+  bool matches(VirtualChannelRecoveryLink&lt;Flit&gt; link, int count) =&gt;
+      link.forward.data.poolCount == count &amp;&amp;
+      link.abortRequests.data.vcCount == count &amp;&amp;
+      link.completions.data.vcCount == count;
+  if (upstreams.any((link) =&gt; !matches(link, inputVcCount)) ||
+      downstreams.any((link) =&gt; !matches(link, outputVcCount))) {
+    throw ArgumentError(&#39;Data and control VC counts must agree per link &#39;
+        &#39;and across links in the same direction.&#39;);
+  }
+  if (creditReturnCounts.length != downstreams.length ||
+      creditReturnCounts.any((counts) =&gt;
+          counts.dimensions.length != 1 ||
+          counts.dimensions.single != outputVcCount ||
+          counts.elementWidth &lt; 1)) {
+    throw ArgumentError(&#39;Provide one array of counted returns per output &#39;
+        &#39;with one element per VC.&#39;);
+  }
+  final inputCount = upstreams.length;
+  final outputCount = downstreams.length;
+  final laneCount = inputCount * inputVcCount;
+  final resourceCount = outputCount * outputVcCount;
+  final clock = addInput(&#39;clk&#39;, clk);
+  final rst = addInput(&#39;reset&#39;, reset);
+  VirtualChannelRecoveryLink&lt;Flit&gt; register(
+          VirtualChannelRecoveryLink&lt;Flit&gt; link,
+          PairRole role,
+          String prefix) =&gt;
+      (
+        forward: addPairInterface(link.forward, role,
+            uniquify: (port) =&gt; &#39;${prefix}_forward_$port&#39;),
+        abortRequests: addPairInterface(link.abortRequests, role,
+            uniquify: (port) =&gt; &#39;${prefix}_abort_$port&#39;),
+        completions: addPairInterface(link.completions,
+            role == PairRole.consumer ? PairRole.provider : PairRole.consumer,
+            uniquify: (port) =&gt; &#39;${prefix}_completion_$port&#39;),
+      );
+  this.upstreams = List.unmodifiable([
+    for (var input = 0; input &lt; inputCount; input++)
+      register(upstreams[input], PairRole.consumer, &#39;input$input&#39;),
+  ]);
+  this.downstreams = List.unmodifiable([
+    for (var output = 0; output &lt; outputCount; output++)
+      register(downstreams[output], PairRole.provider, &#39;output$output&#39;),
+  ]);
+  final returns = [
+    for (var output = 0; output &lt; outputCount; output++)
+      addTypedInput(&#39;creditReturnCounts$output&#39;, creditReturnCounts[output]),
+  ];
+  final dataInputs = [
+    for (final link in this.upstreams)
+      ReadyAndValidInterface(PoolRequest(
+          link.forward.data.data.data.cloneTyped(),
+          poolCount: inputVcCount)),
+  ];
+  final dataOutputs = [
+    for (final link in this.downstreams)
+      IrrevocableReadyValidInterface(PoolRequest(
+          link.forward.data.data.data.cloneTyped(),
+          poolCount: outputVcCount)),
+  ];
+  final recovering = Logic(name: &#39;${name}_recovering&#39;, width: laneCount);
+  final retire = Logic(name: &#39;${name}_retire&#39;, width: laneCount);
+  final held = Logic(name: &#39;${name}_held_outputs&#39;, width: outputCount);
+  final shared = inputBufferOrganization ==
+      VirtualChannelInputBufferOrganization.sharedCachedHeads;
+  final datapath = ReadyValidVirtualChannelRouter&lt;Flit&gt;._(
+    clk: clock,
+    reset: rst,
+    upstreams: dataInputs,
+    downstreams: dataOutputs,
+    creditReturnCounts: [
+      for (final output in returns) ...output.elements,
+    ],
+    inputVcCount: inputVcCount,
+    outputVcCount: outputVcCount,
+    inputVcDepth: inputVcDepth,
+    maximumOutputVcCredits: maximumOutputVcCredits,
+    initialOutputVcCredits: initialOutputVcCredits,
+    routeCandidateGenerator: routeCandidateGenerator,
+    isFirst: isFirst,
+    isFinal: isFinal,
+    requestedInputStorageLatency: shared ? 0 : 1,
+    inputOutputBufferDepth: shared ? 0 : 1,
+    inputStorageImplementation:
+        readyValidPortableStorageQueueImplementation&lt;Flit&gt;(),
+    sharedInputStorageImplementation:
+        shared ? readyValidCachedHeadSharedMultiQueueFunctor&lt;Flit&gt;() : null,
+    inputBufferOrganization: inputBufferOrganization,
+    switchPolicy: switchPolicy,
+    pipelineConfig: pipelineConfig,
+    recovery: _VirtualChannelRecoveryHooks(recovering, retire, held),
+    name: &#39;${name}_datapath&#39;,
+  );
+  final owns = [
+    for (var resource = 0; resource &lt; resourceCount; resource++)
+      [
+        for (var lane = 0; lane &lt; laneCount; lane++)
+          datapath._ownershipActive[lane] &amp;
+              datapath._resourceByLane.elements[lane].eq(resource),
+      ].rconcat(),
+  ];
+  final fenced = Logic(name: &#39;${name}_fenced&#39;, width: laneCount);
+  final transmitters = [
+    for (var output = 0; output &lt; outputCount; output++)
+      _VirtualChannelRecoveryOutput&lt;Flit&gt;(
+        clk: clock,
+        reset: rst,
+        data: dataOutputs[output],
+        link: this.downstreams[output],
+        abort: [
+          for (var vc = 0; vc &lt; outputVcCount; vc++)
+            (owns[output * outputVcCount + vc] &amp; recovering).or(),
+        ].rconcat(),
+        fenceReady: [
+          for (var vc = 0; vc &lt; outputVcCount; vc++)
+            (owns[output * outputVcCount + vc] &amp; fenced &amp; ~datapath._inFlight)
+                .or(),
+        ].rconcat(),
+        retire: [
+          for (var vc = 0; vc &lt; outputVcCount; vc++)
+            (owns[output * outputVcCount + vc] &amp; retire).or(),
+        ].rconcat(),
+        isFinal: isFinal,
+        name: &#39;${name}_output_$output&#39;,
+      ),
+  ];
+  held &lt;= transmitters.map((output) =&gt; output.dataHeld).toList().rconcat();
+  final peerStarted =
+      transmitters.map((output) =&gt; output.peerStarted).toList().rconcat();
+  final settled =
+      transmitters.map((output) =&gt; output.settled).toList().rconcat();
+  final aborted =
+      transmitters.map((output) =&gt; output.aborted).toList().rconcat();
+  final finishReady = &lt;Logic&gt;[];
+  final finishAborted = &lt;Logic&gt;[];
+  for (var lane = 0; lane &lt; laneCount; lane++) {
+    final resources = [for (final owner in owns) owner[lane]].rconcat();
+    final hasPeer = (resources &amp; peerStarted).or();
+    final locallyDrained =
+        datapath.inputVcOccupancies[lane].eq(0) &amp; ~datapath._inFlight[lane];
+    finishReady.add(
+      ((resources &amp; settled).or() | (recovering[lane] &amp; ~hasPeer)) &amp;
+          (~recovering[lane] | locallyDrained),
+    );
+    finishAborted.add(~hasPeer | (resources &amp; aborted).or());
+  }
+  final receivers = &lt;VirtualChannelRecoveryInput&lt;Flit&gt;&gt;[];
+  for (var input = 0; input &lt; inputCount; input++) {
+    final link = this.upstreams[input];
+    final data = dataInputs[input];
+    final start = input * inputVcCount;
+    final end = start + inputVcCount;
+    final receiver = VirtualChannelRecoveryInput&lt;Flit&gt;(
+      clk: clock,
+      reset: rst,
+      inputValid: link.forward.valid,
+      inputBeat: link.forward.data,
+      takeData: data.ready,
+      abortValid: link.abortRequests.valid,
+      abortRequest: link.abortRequests.data,
+      takeReply: link.completions.ready,
+      finishReady: finishReady.sublist(start, end).rconcat(),
+      finishAborted: finishAborted.sublist(start, end).rconcat(),
+      isFirst: isFirst,
+      isFinal: isFinal,
+      name: &#39;${name}_input_$input&#39;,
+    );
+    link.forward.ready &lt;= receiver.inputReady;
+    data.valid &lt;= receiver.dataValid;
+    data.data.pool &lt;= link.forward.data.pool;
+    data.data.data &lt;= link.forward.data.data.data;
+    link.abortRequests.ready &lt;= receiver.abortReady;
+    link.completions.valid &lt;= receiver.replyValid;
+    link.completions.data &lt;= receiver.reply;
+    receivers.add(receiver);
+  }
+  recovering &lt;= receivers.map((input) =&gt; input.aborting).toList().rconcat();
+  fenced &lt;= receivers.map((input) =&gt; input.fenced).toList().rconcat();
+  retire &lt;=
+      receivers.map((input) =&gt; input.completionTaken).toList().rconcat();
+
+  inputVcOccupancies = List.unmodifiable([
+    for (var lane = 0; lane &lt; laneCount; lane++)
+      addOutput(&#39;inputVcOccupancy$lane&#39;,
+          width: datapath.inputVcOccupancies[lane].width)
+        ..gets(datapath.inputVcOccupancies[lane]),
+  ]);
+  addOutput(&#39;abortingInputVcs&#39;, width: laneCount) &lt;= recovering;
+  addOutput(&#39;invalidInputLinks&#39;, width: inputCount) &lt;=
+      [
+        for (final input in receivers)
+          input.invalidInputVc | input.invalidAbortVc | input.invalidFraming,
+      ].rconcat();
+  addOutput(&#39;invalidReplies&#39;, width: outputCount) &lt;=
+      transmitters.map((output) =&gt; output.invalidReply).toList().rconcat();
+  addOutput(&#39;invalidDatapathCommit&#39;) &lt;=
+      datapath.invalidOutputVcRelease.or() |
+          datapath.duplicateOutputVcRelease.or() |
+          datapath.invalidSwitchCommit.or();
+  for (final port in [
+    datapath.inputVcDequeued,
+    datapath.allocatedOutputVcs,
+    datapath.creditLimitedOutputs,
+    datapath.invalidInputStorageCommit,
+    datapath.noRouteCandidate,
+  ]) {
+    addOutput(port.name, width: port.width) &lt;= port;
+  }
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidRecoverableVirtualChannelRouter-class.html">ReadyValidRecoverableVirtualChannelRouter<span class="signature">&lt;<wbr><span class="type-parameter">Flit extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidRecoverableVirtualChannelRouter.new constructor</li>
+</ol>
+
+    <h5>ReadyValidRecoverableVirtualChannelRouter class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

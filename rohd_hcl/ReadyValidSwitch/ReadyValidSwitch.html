@@ -103,10 +103,6 @@
       addPairInterface(downstreams[output], PairRole.provider,
           uniquify: (original) =&gt; &#39;downstream_${output}_$original&#39;)
   ]);
-  final grantMatrix =
-      Logic(name: &#39;${name}_grant_matrix&#39;, width: inputCount * outputCount);
-  addOutput(&#39;grant&#39;, width: grantMatrix.width) &lt;= grantMatrix;
-  addOutput(&#39;invalidRoute&#39;, width: inputCount);
   final destinationWidth = max(1, outputCount.log2Ceil);
   final destinations = &lt;Logic&gt;[];
   for (var input = 0; input &lt; inputCount; input++) {
@@ -117,70 +113,42 @@
     }
     destinations.add(destination.named(&#39;${name}_destination_$input&#39;));
   }
-  final outputCountIsPowerOfTwo = (outputCount &amp; (outputCount - 1)) == 0;
-  final routeKnown = List.generate(
-      inputCount,
-      (input) =&gt; (outputCountIsPowerOfTwo
-              ? Const(1)
-              : destinations[input]
-                  .lt(Const(outputCount, width: destinationWidth)))
-          .named(&#39;${name}_route_known_$input&#39;));
-  invalidRoute &lt;=
-      List.generate(inputCount,
-              (input) =&gt; this.upstreams[input].valid &amp; ~routeKnown[input])
-          .rconcat();
-
-  final grantsByOutput = &lt;List&lt;Logic&gt;&gt;[];
+  final core = Switch&lt;LogicType&gt;(
+    clk: localClk,
+    reset: localReset,
+    inputData: [for (final upstream in this.upstreams) upstream.data],
+    inputOffers:
+        [for (final upstream in this.upstreams) upstream.valid].rconcat(),
+    destinations: destinations,
+    outputServices: [
+      for (final downstream in this.downstreams) downstream.ready
+    ].rconcat(),
+    outputSchemas: [
+      for (final downstream in this.downstreams) downstream.data
+    ],
+    grantGenerator: (
+            {required requests,
+            required service,
+            required clk,
+            required reset,
+            required name}) =&gt;
+        grantGenerator(
+      requests: requests,
+      transferReady: service,
+      clk: clk,
+      reset: reset,
+      name: name,
+    ),
+    name: &#39;${name}_core&#39;,
+  );
+  addOutput(&#39;grant&#39;, width: core.grant.width) &lt;= core.grant;
+  addOutput(&#39;invalidRoute&#39;, width: inputCount) &lt;= core.invalidRoute;
   for (var output = 0; output &lt; outputCount; output++) {
-    final requests = List.generate(
-        inputCount,
-        (input) =&gt; (this.upstreams[input].valid &amp;
-                destinations[input]
-                    .eq(Const(output, width: destinationWidth)))
-            .named(&#39;${name}_request_${input}_to_$output&#39;));
-    final outputGrants = grantGenerator(
-        requests: requests,
-        transferReady: this.downstreams[output].ready,
-        clk: localClk,
-        reset: localReset,
-        name: &#39;${name}_output_$output&#39;);
-    if (outputGrants.length != inputCount) {
-      throw ArgumentError.value(grantGenerator, &#39;grantGenerator&#39;,
-          &#39;Must produce one grant bit for every switch input.&#39;);
-    }
-    grantsByOutput.add(outputGrants);
-  }
-  grantMatrix &lt;=
-      [
-        for (var input = 0; input &lt; inputCount; input++)
-          for (var output = 0; output &lt; outputCount; output++)
-            grantsByOutput[output][input]
-      ].reversed.toList().concat();
-
-  for (var output = 0; output &lt; outputCount; output++) {
-    Logic outputValid = Const(0);
-    Logic selectedData = this.upstreams.last.data;
-    for (var input = inputCount - 1; input &gt;= 0; input--) {
-      final crosspoint = grantMatrix[input * outputCount + output];
-      outputValid = (outputValid | (crosspoint &amp; this.upstreams[input].valid))
-          .named(&#39;${name}_output_${output}_valid_through_$input&#39;);
-      if (input &lt; inputCount - 1) {
-        selectedData =
-            mux(crosspoint, this.upstreams[input].data, selectedData)
-                .named(&#39;${name}_output_${output}_data_through_$input&#39;);
-      }
-    }
-    this.downstreams[output].valid &lt;= outputValid;
-    this.downstreams[output].data &lt;= selectedData;
+    this.downstreams[output].valid &lt;= core.outputOffered[output];
+    this.downstreams[output].data &lt;= core.outputData[output];
   }
   for (var input = 0; input &lt; inputCount; input++) {
-    Logic inputReady = Const(0);
-    for (var output = 0; output &lt; outputCount; output++) {
-      inputReady = inputReady |
-          (grantMatrix[input * outputCount + output] &amp;
-              this.downstreams[output].ready);
-    }
-    this.upstreams[input].ready &lt;= inputReady;
+    this.upstreams[input].ready &lt;= core.inputCanAccept[input];
   }
 }</code></pre>
 </section>

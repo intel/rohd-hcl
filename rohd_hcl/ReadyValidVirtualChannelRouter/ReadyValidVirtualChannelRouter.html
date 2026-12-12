@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ReadyValidVirtualChannelRouter.new constructor from Class ReadyValidVirtualChannelRouter from the rohd_hcl library, for the Dart programming language.">
+  <title>ReadyValidVirtualChannelRouter.new constructor - ReadyValidVirtualChannelRouter - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidVirtualChannelRouter-class.html">ReadyValidVirtualChannelRouter<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidVirtualChannelRouter.new factory constructor</li>
+  </ol>
+  <div class="self-name">ReadyValidVirtualChannelRouter.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;ReadyValidVirtualChannelRouter-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ReadyValidVirtualChannelRouter&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ReadyValidVirtualChannelRouter&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-upstreams"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/PoolRequest-class.html">PoolRequest</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstreams</span>, </span></li>
+<li><span class="parameter" id="param-downstreams"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/PoolRequest-class.html">PoolRequest</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstreams</span>, </span></li>
+<li><span class="parameter" id="param-creditReturnCounts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">creditReturnCounts</span>, </span></li>
+<li><span class="parameter" id="param-inputVcCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">inputVcCount</span>, </span></li>
+<li><span class="parameter" id="param-outputVcCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">outputVcCount</span>, </span></li>
+<li><span class="parameter" id="param-inputVcDepth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">inputVcDepth</span>, </span></li>
+<li><span class="parameter" id="param-maximumOutputVcCredits"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span> <span class="parameter-name">maximumOutputVcCredits</span>, </span></li>
+<li><span class="parameter" id="param-initialOutputVcCredits"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span> <span class="parameter-name">initialOutputVcCredits</span>, </span></li>
+<li><span class="parameter" id="param-routeCandidateGenerator"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidRouteCandidateGenerator.html">ReadyValidRouteCandidateGenerator</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">routeCandidateGenerator</span>, </span></li>
+<li><span class="parameter" id="param-isFirst"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/TransactionStartPredicate.html">TransactionStartPredicate</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">isFirst</span>, </span></li>
+<li><span class="parameter" id="param-isFinal"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/TransactionCompletionPredicate.html">TransactionCompletionPredicate</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">isFinal</span>, </span></li>
+<li><span class="parameter" id="param-requestedInputStorageLatency"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">requestedInputStorageLatency</span> = <span class="default-value">1</span>, </span></li>
+<li><span class="parameter" id="param-inputOutputBufferDepth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">inputOutputBufferDepth</span> = <span class="default-value">1</span>, </span></li>
+<li><span class="parameter" id="param-inputStorageImplementation"><span class="type-annotation"><a href="../../rohd_hcl/ReadyValidStorageQueueFunctor-class.html">ReadyValidStorageQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span>?</span> <span class="parameter-name">inputStorageImplementation</span>, </span></li>
+<li><span class="parameter" id="param-switchPolicy"><span class="type-annotation"><a href="../../rohd_hcl/BipartiteArbiterPolicy.html">BipartiteArbiterPolicy</a></span> <span class="parameter-name">switchPolicy</span> = <span class="default-value">BipartiteArbiterPolicy.roundRobin</span>, </span></li>
+<li><span class="parameter" id="param-switchAllocator"><span class="type-annotation"><a href="../../rohd_hcl/VirtualChannelSwitchAllocator.html">VirtualChannelSwitchAllocator</a></span> <span class="parameter-name">switchAllocator</span> = <span class="default-value">VirtualChannelSwitchAllocator.separable</span>, </span></li>
+<li><span class="parameter" id="param-switchAllocatorIterations"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">switchAllocatorIterations</span>, </span></li>
+<li><span class="parameter" id="param-outputVcCandidateGenerator"><span class="type-annotation"><a href="../../rohd_hcl/ReadyValidOutputVcCandidateGenerator.html">ReadyValidOutputVcCandidateGenerator</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span>?</span> <span class="parameter-name">outputVcCandidateGenerator</span>, </span></li>
+<li><span class="parameter" id="param-pipelineConfig"><span class="type-annotation"><a href="../../rohd_hcl/VirtualChannelRouterPipelineConfig-class.html">VirtualChannelRouterPipelineConfig</a></span> <span class="parameter-name">pipelineConfig</span> = <span class="default-value">const VirtualChannelRouterPipelineConfig()</span>, </span></li>
+<li><span class="parameter" id="param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
+<li><span class="parameter" id="param-cancelInputVcs"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">cancelInputVcs</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_virtual_channel_router&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a baseline private-buffered virtual-channel router.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">factory ReadyValidVirtualChannelRouter({
+  required Logic clk,
+  required Logic reset,
+  required List&lt;ReadyValidInterface&lt;PoolRequest&lt;LogicType&gt;&gt;&gt; upstreams,
+  required List&lt;ReadyValidInterface&lt;PoolRequest&lt;LogicType&gt;&gt;&gt; downstreams,
+  required List&lt;Logic&gt; creditReturnCounts,
+  required int inputVcCount,
+  required int outputVcCount,
+  required int inputVcDepth,
+  required List&lt;int&gt; maximumOutputVcCredits,
+  required List&lt;int&gt; initialOutputVcCredits,
+  required ReadyValidRouteCandidateGenerator&lt;LogicType&gt;
+      routeCandidateGenerator,
+  required TransactionStartPredicate&lt;LogicType&gt; isFirst,
+  required TransactionCompletionPredicate&lt;LogicType&gt; isFinal,
+  int requestedInputStorageLatency = 1,
+  int inputOutputBufferDepth = 1,
+  ReadyValidStorageQueueFunctor&lt;LogicType&gt;? inputStorageImplementation,
+  BipartiteArbiterPolicy switchPolicy = BipartiteArbiterPolicy.roundRobin,
+  VirtualChannelSwitchAllocator switchAllocator =
+      VirtualChannelSwitchAllocator.separable,
+  int? switchAllocatorIterations,
+  ReadyValidOutputVcCandidateGenerator&lt;LogicType&gt;? outputVcCandidateGenerator,
+  VirtualChannelRouterPipelineConfig pipelineConfig =
+      const VirtualChannelRouterPipelineConfig(),
+  Logic? flush,
+  Logic? cancelInputVcs,
+  String name = &#39;ready_valid_virtual_channel_router&#39;,
+}) {
+  final selectedStorage = inputStorageImplementation ??
+      readyValidPortableStorageQueueImplementation&lt;LogicType&gt;();
+  return ReadyValidVirtualChannelRouter&lt;LogicType&gt;._(
+    clk: clk,
+    reset: reset,
+    upstreams: upstreams,
+    downstreams: downstreams,
+    creditReturnCounts: creditReturnCounts,
+    inputVcCount: inputVcCount,
+    outputVcCount: outputVcCount,
+    inputVcDepth: inputVcDepth,
+    maximumOutputVcCredits: maximumOutputVcCredits,
+    initialOutputVcCredits: initialOutputVcCredits,
+    routeCandidateGenerator: routeCandidateGenerator,
+    outputVcCandidateGenerator: outputVcCandidateGenerator,
+    isFirst: isFirst,
+    isFinal: isFinal,
+    requestedInputStorageLatency: requestedInputStorageLatency,
+    inputOutputBufferDepth: inputOutputBufferDepth,
+    inputStorageImplementation: selectedStorage,
+    inputBufferOrganization:
+        VirtualChannelInputBufferOrganization.privateQueues,
+    sharedInputStorageImplementation: null,
+    switchPolicy: switchPolicy,
+    switchAllocator: switchAllocator,
+    switchAllocatorIterations: switchAllocatorIterations,
+    pipelineConfig: pipelineConfig,
+    flush: flush,
+    cancelInputVcs: cancelInputVcs,
+    name: name,
+  );
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidVirtualChannelRouter-class.html">ReadyValidVirtualChannelRouter<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidVirtualChannelRouter.new factory constructor</li>
+</ol>
+
+    <h5>ReadyValidVirtualChannelRouter class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

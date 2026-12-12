@@ -27420,7 +27420,89 @@
             ]
           }
         },
-        "struct_unpack_1_right": {
+        "struct_unpack_1_left": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "left",
+            "FIELD_COUNT": 6,
+            "FIELD_0_NAME": "maximum",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 4,
+            "FIELD_1_NAME": "normalizer",
+            "FIELD_1_OFFSET": 4,
+            "FIELD_1_WIDTH": 6,
+            "FIELD_2_NAME": "valid",
+            "FIELD_2_OFFSET": 10,
+            "FIELD_2_WIDTH": 1,
+            "FIELD_3_NAME": "overflow",
+            "FIELD_3_OFFSET": 11,
+            "FIELD_3_WIDTH": 1,
+            "FIELD_4_NAME": "inexact",
+            "FIELD_4_OFFSET": 12,
+            "FIELD_4_WIDTH": 1,
+            "FIELD_5_NAME": "approximationError",
+            "FIELD_5_OFFSET": 13,
+            "FIELD_5_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "maximum": "output",
+            "normalizer": "output",
+            "valid": "output",
+            "overflow": "output",
+            "inexact": "output",
+            "approximationError": "output"
+          },
+          "connections": {
+            "A": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "maximum": [
+              92,
+              93,
+              94,
+              95
+            ],
+            "normalizer": [
+              58,
+              59,
+              60,
+              61,
+              62,
+              63
+            ],
+            "valid": [
+              102
+            ],
+            "overflow": [
+              103
+            ],
+            "inexact": [
+              104
+            ],
+            "approximationError": [
+              105
+            ]
+          }
+        },
+        "struct_unpack_2_right": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -27502,7 +27584,7 @@
             ]
           }
         },
-        "struct_unpack_2_status": {
+        "struct_unpack_3_status": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -27549,88 +27631,6 @@
             ],
             "inexact": [
               152
-            ]
-          }
-        },
-        "struct_unpack_3_left": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "left",
-            "FIELD_COUNT": 6,
-            "FIELD_0_NAME": "maximum",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 4,
-            "FIELD_1_NAME": "normalizer",
-            "FIELD_1_OFFSET": 4,
-            "FIELD_1_WIDTH": 6,
-            "FIELD_2_NAME": "valid",
-            "FIELD_2_OFFSET": 10,
-            "FIELD_2_WIDTH": 1,
-            "FIELD_3_NAME": "overflow",
-            "FIELD_3_OFFSET": 11,
-            "FIELD_3_WIDTH": 1,
-            "FIELD_4_NAME": "inexact",
-            "FIELD_4_OFFSET": 12,
-            "FIELD_4_WIDTH": 1,
-            "FIELD_5_NAME": "approximationError",
-            "FIELD_5_OFFSET": 13,
-            "FIELD_5_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "maximum": "output",
-            "normalizer": "output",
-            "valid": "output",
-            "overflow": "output",
-            "inexact": "output",
-            "approximationError": "output"
-          },
-          "connections": {
-            "A": [
-              2,
-              3,
-              4,
-              5,
-              6,
-              7,
-              8,
-              9,
-              10,
-              11,
-              12,
-              13,
-              14,
-              15
-            ],
-            "maximum": [
-              92,
-              93,
-              94,
-              95
-            ],
-            "normalizer": [
-              58,
-              59,
-              60,
-              61,
-              62,
-              63
-            ],
-            "valid": [
-              102
-            ],
-            "overflow": [
-              103
-            ],
-            "inexact": [
-              104
-            ],
-            "approximationError": [
-              105
             ]
           }
         },
@@ -36496,7 +36496,89 @@
             ]
           }
         },
-        "struct_unpack_0_right": {
+        "struct_unpack_0_mergedState": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "mergedState",
+            "FIELD_COUNT": 6,
+            "FIELD_0_NAME": "maximum",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 4,
+            "FIELD_1_NAME": "normalizer",
+            "FIELD_1_OFFSET": 4,
+            "FIELD_1_WIDTH": 6,
+            "FIELD_2_NAME": "valid",
+            "FIELD_2_OFFSET": 10,
+            "FIELD_2_WIDTH": 1,
+            "FIELD_3_NAME": "overflow",
+            "FIELD_3_OFFSET": 11,
+            "FIELD_3_WIDTH": 1,
+            "FIELD_4_NAME": "inexact",
+            "FIELD_4_OFFSET": 12,
+            "FIELD_4_WIDTH": 1,
+            "FIELD_5_NAME": "approximationError",
+            "FIELD_5_OFFSET": 13,
+            "FIELD_5_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "maximum": "output",
+            "normalizer": "output",
+            "valid": "output",
+            "overflow": "output",
+            "inexact": "output",
+            "approximationError": "output"
+          },
+          "connections": {
+            "A": [
+              176,
+              177,
+              178,
+              179,
+              180,
+              181,
+              182,
+              183,
+              184,
+              185,
+              186,
+              187,
+              188,
+              189
+            ],
+            "maximum": [
+              190,
+              191,
+              192,
+              193
+            ],
+            "normalizer": [
+              194,
+              195,
+              196,
+              197,
+              198,
+              199
+            ],
+            "valid": [
+              200
+            ],
+            "overflow": [
+              201
+            ],
+            "inexact": [
+              202
+            ],
+            "approximationError": [
+              203
+            ]
+          }
+        },
+        "struct_unpack_1_right": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -36608,7 +36690,7 @@
             ]
           }
         },
-        "struct_unpack_1_left": {
+        "struct_unpack_2_left": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -36717,88 +36799,6 @@
               213,
               214,
               215
-            ]
-          }
-        },
-        "struct_unpack_2_mergedState": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "mergedState",
-            "FIELD_COUNT": 6,
-            "FIELD_0_NAME": "maximum",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 4,
-            "FIELD_1_NAME": "normalizer",
-            "FIELD_1_OFFSET": 4,
-            "FIELD_1_WIDTH": 6,
-            "FIELD_2_NAME": "valid",
-            "FIELD_2_OFFSET": 10,
-            "FIELD_2_WIDTH": 1,
-            "FIELD_3_NAME": "overflow",
-            "FIELD_3_OFFSET": 11,
-            "FIELD_3_WIDTH": 1,
-            "FIELD_4_NAME": "inexact",
-            "FIELD_4_OFFSET": 12,
-            "FIELD_4_WIDTH": 1,
-            "FIELD_5_NAME": "approximationError",
-            "FIELD_5_OFFSET": 13,
-            "FIELD_5_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "maximum": "output",
-            "normalizer": "output",
-            "valid": "output",
-            "overflow": "output",
-            "inexact": "output",
-            "approximationError": "output"
-          },
-          "connections": {
-            "A": [
-              176,
-              177,
-              178,
-              179,
-              180,
-              181,
-              182,
-              183,
-              184,
-              185,
-              186,
-              187,
-              188,
-              189
-            ],
-            "maximum": [
-              190,
-              191,
-              192,
-              193
-            ],
-            "normalizer": [
-              194,
-              195,
-              196,
-              197,
-              198,
-              199
-            ],
-            "valid": [
-              200
-            ],
-            "overflow": [
-              201
-            ],
-            "inexact": [
-              202
-            ],
-            "approximationError": [
-              203
             ]
           }
         },
@@ -46775,18 +46775,30 @@
             ]
           }
         },
-        "struct_unpack_0_mergedState": {
+        "struct_unpack_0_scalar": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
-            "STRUCT_NAME": "mergedState",
-            "FIELD_COUNT": 2,
+            "STRUCT_NAME": "scalar",
+            "FIELD_COUNT": 6,
             "FIELD_0_NAME": "maximum",
             "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 14,
-            "FIELD_1_NAME": "weightedValues",
-            "FIELD_1_OFFSET": 14,
-            "FIELD_1_WIDTH": 12
+            "FIELD_0_WIDTH": 4,
+            "FIELD_1_NAME": "normalizer",
+            "FIELD_1_OFFSET": 4,
+            "FIELD_1_WIDTH": 6,
+            "FIELD_2_NAME": "valid",
+            "FIELD_2_OFFSET": 10,
+            "FIELD_2_WIDTH": 1,
+            "FIELD_3_NAME": "overflow",
+            "FIELD_3_OFFSET": 11,
+            "FIELD_3_WIDTH": 1,
+            "FIELD_4_NAME": "inexact",
+            "FIELD_4_OFFSET": 12,
+            "FIELD_4_WIDTH": 1,
+            "FIELD_5_NAME": "approximationError",
+            "FIELD_5_OFFSET": 13,
+            "FIELD_5_WIDTH": 1
           },
           "attributes": {},
           "is_synthetic": true,
@@ -46794,66 +46806,54 @@
           "port_directions": {
             "A": "input",
             "maximum": "output",
-            "weightedValues": "output"
+            "normalizer": "output",
+            "valid": "output",
+            "overflow": "output",
+            "inexact": "output",
+            "approximationError": "output"
           },
           "connections": {
             "A": [
-              187,
-              188,
-              189,
-              190,
-              191,
-              192,
-              193,
-              194,
-              195,
-              196,
-              197,
-              198,
-              199,
-              200,
-              201,
-              202,
-              203,
-              204,
-              205,
-              206,
-              207,
-              208,
-              209,
-              210,
-              211,
-              212
+              310,
+              311,
+              312,
+              313,
+              314,
+              315,
+              316,
+              317,
+              318,
+              319,
+              320,
+              321,
+              322,
+              323
             ],
             "maximum": [
-              296,
-              297,
-              298,
-              299,
-              300,
-              301,
-              302,
-              303,
-              304,
-              305,
-              306,
-              307,
-              308,
-              309
+              213,
+              214,
+              215,
+              216
             ],
-            "weightedValues": [
-              272,
-              273,
-              274,
-              275,
-              276,
-              277,
-              278,
-              279,
-              280,
-              281,
-              282,
-              283
+            "normalizer": [
+              217,
+              218,
+              219,
+              220,
+              221,
+              222
+            ],
+            "valid": [
+              223
+            ],
+            "overflow": [
+              224
+            ],
+            "inexact": [
+              225
+            ],
+            "approximationError": [
+              226
             ]
           }
         },
@@ -46954,8 +46954,6 @@
               122
             ],
             "weightedValues": [
-              284,
-              285,
               286,
               287,
               288,
@@ -46965,34 +46963,24 @@
               292,
               293,
               294,
-              295
+              295,
+              296,
+              297
             ]
           }
         },
-        "struct_unpack_2_scalar": {
+        "struct_unpack_2_mergedState": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
-            "STRUCT_NAME": "scalar",
-            "FIELD_COUNT": 6,
+            "STRUCT_NAME": "mergedState",
+            "FIELD_COUNT": 2,
             "FIELD_0_NAME": "maximum",
             "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 4,
-            "FIELD_1_NAME": "normalizer",
-            "FIELD_1_OFFSET": 4,
-            "FIELD_1_WIDTH": 6,
-            "FIELD_2_NAME": "valid",
-            "FIELD_2_OFFSET": 10,
-            "FIELD_2_WIDTH": 1,
-            "FIELD_3_NAME": "overflow",
-            "FIELD_3_OFFSET": 11,
-            "FIELD_3_WIDTH": 1,
-            "FIELD_4_NAME": "inexact",
-            "FIELD_4_OFFSET": 12,
-            "FIELD_4_WIDTH": 1,
-            "FIELD_5_NAME": "approximationError",
-            "FIELD_5_OFFSET": 13,
-            "FIELD_5_WIDTH": 1
+            "FIELD_0_WIDTH": 14,
+            "FIELD_1_NAME": "weightedValues",
+            "FIELD_1_OFFSET": 14,
+            "FIELD_1_WIDTH": 12
           },
           "attributes": {},
           "is_synthetic": true,
@@ -47000,16 +46988,54 @@
           "port_directions": {
             "A": "input",
             "maximum": "output",
-            "normalizer": "output",
-            "valid": "output",
-            "overflow": "output",
-            "inexact": "output",
-            "approximationError": "output"
+            "weightedValues": "output"
           },
           "connections": {
             "A": [
-              296,
-              297,
+              187,
+              188,
+              189,
+              190,
+              191,
+              192,
+              193,
+              194,
+              195,
+              196,
+              197,
+              198,
+              199,
+              200,
+              201,
+              202,
+              203,
+              204,
+              205,
+              206,
+              207,
+              208,
+              209,
+              210,
+              211,
+              212
+            ],
+            "maximum": [
+              310,
+              311,
+              312,
+              313,
+              314,
+              315,
+              316,
+              317,
+              318,
+              319,
+              320,
+              321,
+              322,
+              323
+            ],
+            "weightedValues": [
               298,
               299,
               300,
@@ -47022,32 +47048,6 @@
               307,
               308,
               309
-            ],
-            "maximum": [
-              213,
-              214,
-              215,
-              216
-            ],
-            "normalizer": [
-              217,
-              218,
-              219,
-              220,
-              221,
-              222
-            ],
-            "valid": [
-              223
-            ],
-            "overflow": [
-              224
-            ],
-            "inexact": [
-              225
-            ],
-            "approximationError": [
-              226
             ]
           }
         },
@@ -47124,20 +47124,20 @@
               226
             ],
             "weightedValues": [
-              272,
-              273,
-              274,
-              275,
-              276,
-              277
+              298,
+              299,
+              300,
+              301,
+              302,
+              303
             ],
             "weightedValues_7": [
-              278,
-              279,
-              280,
-              281,
-              282,
-              283
+              304,
+              305,
+              306,
+              307,
+              308,
+              309
             ],
             "Y": [
               45,
@@ -47242,20 +47242,20 @@
               122
             ],
             "weightedValues": [
-              284,
-              285,
               286,
               287,
               288,
-              289
+              289,
+              290,
+              291
             ],
             "weightedValues_7": [
-              290,
-              291,
               292,
               293,
               294,
-              295
+              295,
+              296,
+              297
             ],
             "Y": [
               135,
@@ -48029,12 +48029,12 @@
         },
         "state_weightedValues[0]": {
           "bits": [
-            284,
-            285,
             286,
             287,
             288,
-            289
+            289,
+            290,
+            291
           ],
           "logic_type": {
             "width": 6
@@ -48045,12 +48045,12 @@
         },
         "state_weightedValues[1]": {
           "bits": [
-            290,
-            291,
             292,
             293,
             294,
-            295
+            295,
+            296,
+            297
           ],
           "logic_type": {
             "width": 6
@@ -48540,12 +48540,12 @@
         },
         "nextState_weightedValues[0]": {
           "bits": [
-            272,
-            273,
-            274,
-            275,
-            276,
-            277
+            298,
+            299,
+            300,
+            301,
+            302,
+            303
           ],
           "logic_type": {
             "width": 6
@@ -48556,12 +48556,12 @@
         },
         "nextState_weightedValues[1]": {
           "bits": [
-            278,
-            279,
-            280,
-            281,
-            282,
-            283
+            304,
+            305,
+            306,
+            307,
+            308,
+            309
           ],
           "logic_type": {
             "width": 6
@@ -48602,36 +48602,8 @@
             "preserved_name": 1
           }
         },
-        "nextState_weightedValues": {
-          "bits": [
-            272,
-            273,
-            274,
-            275,
-            276,
-            277,
-            278,
-            279,
-            280,
-            281,
-            282,
-            283
-          ],
-          "logic_type": {
-            "width": 12,
-            "arrayDims": [
-              2
-            ],
-            "elementWidth": 6
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
-        },
         "state_weightedValues": {
           "bits": [
-            284,
-            285,
             286,
             287,
             288,
@@ -48641,7 +48613,9 @@
             292,
             293,
             294,
-            295
+            295,
+            296,
+            297
           ],
           "logic_type": {
             "width": 12,
@@ -48654,10 +48628,8 @@
             "preserved_name": 1
           }
         },
-        "mergedState_scalar": {
+        "nextState_weightedValues": {
           "bits": [
-            296,
-            297,
             298,
             299,
             300,
@@ -48672,56 +48644,84 @@
             309
           ],
           "logic_type": {
+            "width": 12,
+            "arrayDims": [
+              2
+            ],
+            "elementWidth": 6
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "mergedState_scalar": {
+          "bits": [
+            310,
+            311,
+            312,
+            313,
+            314,
+            315,
+            316,
+            317,
+            318,
+            319,
+            320,
+            321,
+            322,
+            323
+          ],
+          "logic_type": {
             "typeName": "OnlineSoftmaxState",
             "fields": [
               {
                 "name": "maximum",
                 "width": 4,
                 "bits": [
-                  296,
-                  297,
-                  298,
-                  299
+                  310,
+                  311,
+                  312,
+                  313
                 ]
               },
               {
                 "name": "normalizer",
                 "width": 6,
                 "bits": [
-                  300,
-                  301,
-                  302,
-                  303,
-                  304,
-                  305
+                  314,
+                  315,
+                  316,
+                  317,
+                  318,
+                  319
                 ]
               },
               {
                 "name": "valid",
                 "width": 1,
                 "bits": [
-                  306
+                  320
                 ]
               },
               {
                 "name": "overflow",
                 "width": 1,
                 "bits": [
-                  307
+                  321
                 ]
               },
               {
                 "name": "inexact",
                 "width": 1,
                 "bits": [
-                  308
+                  322
                 ]
               },
               {
                 "name": "approximationError",
                 "width": 1,
                 "bits": [
-                  309
+                  323
                 ]
               }
             ]
@@ -51588,7 +51588,171 @@
             ]
           }
         },
-        "struct_unpack_0_request": {
+        "struct_unpack_0_scalar": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "scalar",
+            "FIELD_COUNT": 6,
+            "FIELD_0_NAME": "maximum",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 4,
+            "FIELD_1_NAME": "normalizer",
+            "FIELD_1_OFFSET": 4,
+            "FIELD_1_WIDTH": 6,
+            "FIELD_2_NAME": "valid",
+            "FIELD_2_OFFSET": 10,
+            "FIELD_2_WIDTH": 1,
+            "FIELD_3_NAME": "overflow",
+            "FIELD_3_OFFSET": 11,
+            "FIELD_3_WIDTH": 1,
+            "FIELD_4_NAME": "inexact",
+            "FIELD_4_OFFSET": 12,
+            "FIELD_4_WIDTH": 1,
+            "FIELD_5_NAME": "approximationError",
+            "FIELD_5_OFFSET": 13,
+            "FIELD_5_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "maximum": "output",
+            "normalizer": "output",
+            "valid": "output",
+            "overflow": "output",
+            "inexact": "output",
+            "approximationError": "output"
+          },
+          "connections": {
+            "A": [
+              964,
+              965,
+              966,
+              967,
+              968,
+              969,
+              970,
+              971,
+              972,
+              973,
+              974,
+              975,
+              976,
+              977
+            ],
+            "maximum": [
+              226,
+              227,
+              228,
+              229
+            ],
+            "normalizer": [
+              248,
+              249,
+              250,
+              251,
+              252,
+              253
+            ],
+            "valid": [
+              254
+            ],
+            "overflow": [
+              792
+            ],
+            "inexact": [
+              793
+            ],
+            "approximationError": [
+              440
+            ]
+          }
+        },
+        "struct_unpack_1_nextState": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "nextState",
+            "FIELD_COUNT": 2,
+            "FIELD_0_NAME": "maximum",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 14,
+            "FIELD_1_NAME": "weightedValues",
+            "FIELD_1_OFFSET": 14,
+            "FIELD_1_WIDTH": 12
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "maximum": "output",
+            "weightedValues": "output"
+          },
+          "connections": {
+            "A": [
+              754,
+              755,
+              756,
+              757,
+              758,
+              759,
+              760,
+              761,
+              762,
+              763,
+              764,
+              765,
+              766,
+              767,
+              768,
+              769,
+              770,
+              771,
+              772,
+              773,
+              774,
+              775,
+              776,
+              777,
+              778,
+              779
+            ],
+            "maximum": [
+              964,
+              965,
+              966,
+              967,
+              968,
+              969,
+              970,
+              971,
+              972,
+              973,
+              974,
+              975,
+              976,
+              977
+            ],
+            "weightedValues": [
+              230,
+              231,
+              232,
+              233,
+              234,
+              235,
+              236,
+              237,
+              238,
+              239,
+              240,
+              241
+            ]
+          }
+        },
+        "struct_unpack_2_request": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -51691,6 +51855,46 @@
               61
             ],
             "query": [
+              1036,
+              1037,
+              1038,
+              1039,
+              1040,
+              1041,
+              1042,
+              1043
+            ],
+            "keys": [
+              1044,
+              1045,
+              1046,
+              1047,
+              1048,
+              1049,
+              1050,
+              1051,
+              1052,
+              1053,
+              1054,
+              1055,
+              1056,
+              1057,
+              1058,
+              1059
+            ],
+            "values": [
+              1012,
+              1013,
+              1014,
+              1015,
+              1016,
+              1017,
+              1018,
+              1019,
+              1020,
+              1021,
+              1022,
+              1023,
               1024,
               1025,
               1026,
@@ -51698,51 +51902,11 @@
               1028,
               1029,
               1030,
-              1031
-            ],
-            "keys": [
-              952,
-              953,
-              954,
-              955,
-              956,
-              957,
-              958,
-              959,
-              960,
-              961,
-              962,
-              963,
-              964,
-              965,
-              966,
-              967
-            ],
-            "values": [
-              976,
-              977,
-              978,
-              979,
-              980,
-              981,
-              982,
-              983,
-              984,
-              985,
-              986,
-              987,
-              988,
-              989,
-              990,
-              991,
-              992,
-              993,
-              994,
-              995,
-              996,
-              997,
-              998,
-              999
+              1031,
+              1032,
+              1033,
+              1034,
+              1035
             ],
             "keyMask": [
               541,
@@ -51761,170 +51925,6 @@
               548,
               549,
               550
-            ]
-          }
-        },
-        "struct_unpack_1_nextState": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "nextState",
-            "FIELD_COUNT": 2,
-            "FIELD_0_NAME": "maximum",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 14,
-            "FIELD_1_NAME": "weightedValues",
-            "FIELD_1_OFFSET": 14,
-            "FIELD_1_WIDTH": 12
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "maximum": "output",
-            "weightedValues": "output"
-          },
-          "connections": {
-            "A": [
-              754,
-              755,
-              756,
-              757,
-              758,
-              759,
-              760,
-              761,
-              762,
-              763,
-              764,
-              765,
-              766,
-              767,
-              768,
-              769,
-              770,
-              771,
-              772,
-              773,
-              774,
-              775,
-              776,
-              777,
-              778,
-              779
-            ],
-            "maximum": [
-              1046,
-              1047,
-              1048,
-              1049,
-              1050,
-              1051,
-              1052,
-              1053,
-              1054,
-              1055,
-              1056,
-              1057,
-              1058,
-              1059
-            ],
-            "weightedValues": [
-              230,
-              231,
-              232,
-              233,
-              234,
-              235,
-              236,
-              237,
-              238,
-              239,
-              240,
-              241
-            ]
-          }
-        },
-        "struct_unpack_2_scalar": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "scalar",
-            "FIELD_COUNT": 6,
-            "FIELD_0_NAME": "maximum",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 4,
-            "FIELD_1_NAME": "normalizer",
-            "FIELD_1_OFFSET": 4,
-            "FIELD_1_WIDTH": 6,
-            "FIELD_2_NAME": "valid",
-            "FIELD_2_OFFSET": 10,
-            "FIELD_2_WIDTH": 1,
-            "FIELD_3_NAME": "overflow",
-            "FIELD_3_OFFSET": 11,
-            "FIELD_3_WIDTH": 1,
-            "FIELD_4_NAME": "inexact",
-            "FIELD_4_OFFSET": 12,
-            "FIELD_4_WIDTH": 1,
-            "FIELD_5_NAME": "approximationError",
-            "FIELD_5_OFFSET": 13,
-            "FIELD_5_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "maximum": "output",
-            "normalizer": "output",
-            "valid": "output",
-            "overflow": "output",
-            "inexact": "output",
-            "approximationError": "output"
-          },
-          "connections": {
-            "A": [
-              1046,
-              1047,
-              1048,
-              1049,
-              1050,
-              1051,
-              1052,
-              1053,
-              1054,
-              1055,
-              1056,
-              1057,
-              1058,
-              1059
-            ],
-            "maximum": [
-              226,
-              227,
-              228,
-              229
-            ],
-            "normalizer": [
-              248,
-              249,
-              250,
-              251,
-              252,
-              253
-            ],
-            "valid": [
-              254
-            ],
-            "overflow": [
-              792
-            ],
-            "inexact": [
-              793
-            ],
-            "approximationError": [
-              440
             ]
           }
         },
@@ -53675,10 +53675,10 @@
         },
         "request_query[0]": {
           "bits": [
-            1024,
-            1025,
-            1026,
-            1027
+            1036,
+            1037,
+            1038,
+            1039
           ],
           "logic_type": {
             "width": 4
@@ -53689,10 +53689,10 @@
         },
         "request_query[1]": {
           "bits": [
-            1028,
-            1029,
-            1030,
-            1031
+            1040,
+            1041,
+            1042,
+            1043
           ],
           "logic_type": {
             "width": 4
@@ -53703,10 +53703,10 @@
         },
         "request_keys[0][0]": {
           "bits": [
-            952,
-            953,
-            954,
-            955
+            1044,
+            1045,
+            1046,
+            1047
           ],
           "logic_type": {
             "width": 4
@@ -53717,10 +53717,10 @@
         },
         "request_keys[0][1]": {
           "bits": [
-            956,
-            957,
-            958,
-            959
+            1048,
+            1049,
+            1050,
+            1051
           ],
           "logic_type": {
             "width": 4
@@ -53731,10 +53731,10 @@
         },
         "request_keys[1][0]": {
           "bits": [
-            960,
-            961,
-            962,
-            963
+            1052,
+            1053,
+            1054,
+            1055
           ],
           "logic_type": {
             "width": 4
@@ -53745,10 +53745,10 @@
         },
         "request_keys[1][1]": {
           "bits": [
-            964,
-            965,
-            966,
-            967
+            1056,
+            1057,
+            1058,
+            1059
           ],
           "logic_type": {
             "width": 4
@@ -53759,12 +53759,12 @@
         },
         "request_values[0][0]": {
           "bits": [
-            976,
-            977,
-            978,
-            979,
-            980,
-            981
+            1012,
+            1013,
+            1014,
+            1015,
+            1016,
+            1017
           ],
           "logic_type": {
             "width": 6
@@ -53775,12 +53775,12 @@
         },
         "request_values[0][1]": {
           "bits": [
-            982,
-            983,
-            984,
-            985,
-            986,
-            987
+            1018,
+            1019,
+            1020,
+            1021,
+            1022,
+            1023
           ],
           "logic_type": {
             "width": 6
@@ -53791,12 +53791,12 @@
         },
         "request_values[1][0]": {
           "bits": [
-            988,
-            989,
-            990,
-            991,
-            992,
-            993
+            1024,
+            1025,
+            1026,
+            1027,
+            1028,
+            1029
           ],
           "logic_type": {
             "width": 6
@@ -53807,12 +53807,12 @@
         },
         "request_values[1][1]": {
           "bits": [
-            994,
-            995,
-            996,
-            997,
-            998,
-            999
+            1030,
+            1031,
+            1032,
+            1033,
+            1034,
+            1035
           ],
           "logic_type": {
             "width": 6
@@ -54753,16 +54753,42 @@
             "preserved_name": 1
           }
         },
+        "request_values[1]": {
+          "bits": [
+            1024,
+            1025,
+            1026,
+            1027,
+            1028,
+            1029,
+            1030,
+            1031,
+            1032,
+            1033,
+            1034,
+            1035
+          ],
+          "logic_type": {
+            "width": 12,
+            "arrayDims": [
+              2
+            ],
+            "elementWidth": 6
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
         "request_keys[0]": {
           "bits": [
-            952,
-            953,
-            954,
-            955,
-            956,
-            957,
-            958,
-            959
+            1044,
+            1045,
+            1046,
+            1047,
+            1048,
+            1049,
+            1050,
+            1051
           ],
           "logic_type": {
             "width": 8,
@@ -54775,39 +54801,101 @@
             "preserved_name": 1
           }
         },
-        "request_keys": {
+        "nextState_scalar": {
           "bits": [
-            952,
-            953,
-            954,
-            955,
-            956,
-            957,
-            958,
-            959,
-            960,
-            961,
-            962,
-            963,
             964,
             965,
             966,
-            967
+            967,
+            968,
+            969,
+            970,
+            971,
+            972,
+            973,
+            974,
+            975,
+            976,
+            977
           ],
           "logic_type": {
-            "width": 16,
+            "typeName": "OnlineSoftmaxState",
+            "fields": [
+              {
+                "name": "maximum",
+                "width": 4,
+                "bits": [
+                  964,
+                  965,
+                  966,
+                  967
+                ]
+              },
+              {
+                "name": "normalizer",
+                "width": 6,
+                "bits": [
+                  968,
+                  969,
+                  970,
+                  971,
+                  972,
+                  973
+                ]
+              },
+              {
+                "name": "valid",
+                "width": 1,
+                "bits": [
+                  974
+                ]
+              },
+              {
+                "name": "overflow",
+                "width": 1,
+                "bits": [
+                  975
+                ]
+              },
+              {
+                "name": "inexact",
+                "width": 1,
+                "bits": [
+                  976
+                ]
+              },
+              {
+                "name": "approximationError",
+                "width": 1,
+                "bits": [
+                  977
+                ]
+              }
+            ]
+          },
+          "attributes": {}
+        },
+        "request_values[0]": {
+          "bits": [
+            1012,
+            1013,
+            1014,
+            1015,
+            1016,
+            1017,
+            1018,
+            1019,
+            1020,
+            1021,
+            1022,
+            1023
+          ],
+          "logic_type": {
+            "width": 12,
             "arrayDims": [
-              2,
               2
             ],
-            "elementWidth": 4,
-            "elementType": {
-              "width": 8,
-              "arrayDims": [
-                2
-              ],
-              "elementWidth": 4
-            }
+            "elementWidth": 6
           },
           "attributes": {
             "preserved_name": 1
@@ -54815,14 +54903,14 @@
         },
         "request_keys[1]": {
           "bits": [
-            960,
-            961,
-            962,
-            963,
-            964,
-            965,
-            966,
-            967
+            1052,
+            1053,
+            1054,
+            1055,
+            1056,
+            1057,
+            1058,
+            1059
           ],
           "logic_type": {
             "width": 8,
@@ -54837,30 +54925,30 @@
         },
         "request_values": {
           "bits": [
-            976,
-            977,
-            978,
-            979,
-            980,
-            981,
-            982,
-            983,
-            984,
-            985,
-            986,
-            987,
-            988,
-            989,
-            990,
-            991,
-            992,
-            993,
-            994,
-            995,
-            996,
-            997,
-            998,
-            999
+            1012,
+            1013,
+            1014,
+            1015,
+            1016,
+            1017,
+            1018,
+            1019,
+            1020,
+            1021,
+            1022,
+            1023,
+            1024,
+            1025,
+            1026,
+            1027,
+            1028,
+            1029,
+            1030,
+            1031,
+            1032,
+            1033,
+            1034,
+            1035
           ],
           "logic_type": {
             "width": 24,
@@ -54881,68 +54969,16 @@
             "preserved_name": 1
           }
         },
-        "request_values[0]": {
-          "bits": [
-            976,
-            977,
-            978,
-            979,
-            980,
-            981,
-            982,
-            983,
-            984,
-            985,
-            986,
-            987
-          ],
-          "logic_type": {
-            "width": 12,
-            "arrayDims": [
-              2
-            ],
-            "elementWidth": 6
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
-        },
-        "request_values[1]": {
-          "bits": [
-            988,
-            989,
-            990,
-            991,
-            992,
-            993,
-            994,
-            995,
-            996,
-            997,
-            998,
-            999
-          ],
-          "logic_type": {
-            "width": 12,
-            "arrayDims": [
-              2
-            ],
-            "elementWidth": 6
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
-        },
         "request_query": {
           "bits": [
-            1024,
-            1025,
-            1026,
-            1027,
-            1028,
-            1029,
-            1030,
-            1031
+            1036,
+            1037,
+            1038,
+            1039,
+            1040,
+            1041,
+            1042,
+            1043
           ],
           "logic_type": {
             "width": 8,
@@ -54955,8 +54991,10 @@
             "preserved_name": 1
           }
         },
-        "nextState_scalar": {
+        "request_keys": {
           "bits": [
+            1044,
+            1045,
             1046,
             1047,
             1048,
@@ -54973,61 +55011,23 @@
             1059
           ],
           "logic_type": {
-            "typeName": "OnlineSoftmaxState",
-            "fields": [
-              {
-                "name": "maximum",
-                "width": 4,
-                "bits": [
-                  1046,
-                  1047,
-                  1048,
-                  1049
-                ]
-              },
-              {
-                "name": "normalizer",
-                "width": 6,
-                "bits": [
-                  1050,
-                  1051,
-                  1052,
-                  1053,
-                  1054,
-                  1055
-                ]
-              },
-              {
-                "name": "valid",
-                "width": 1,
-                "bits": [
-                  1056
-                ]
-              },
-              {
-                "name": "overflow",
-                "width": 1,
-                "bits": [
-                  1057
-                ]
-              },
-              {
-                "name": "inexact",
-                "width": 1,
-                "bits": [
-                  1058
-                ]
-              },
-              {
-                "name": "approximationError",
-                "width": 1,
-                "bits": [
-                  1059
-                ]
-              }
-            ]
+            "width": 16,
+            "arrayDims": [
+              2,
+              2
+            ],
+            "elementWidth": 4,
+            "elementType": {
+              "width": 8,
+              "arrayDims": [
+                2
+              ],
+              "elementWidth": 4
+            }
           },
-          "attributes": {}
+          "attributes": {
+            "preserved_name": 1
+          }
         },
         "const_0_1_h0": {
           "bits": [

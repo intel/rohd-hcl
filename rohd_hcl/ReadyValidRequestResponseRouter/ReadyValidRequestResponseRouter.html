@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ReadyValidRequestResponseRouter.new constructor from Class ReadyValidRequestResponseRouter from the rohd_hcl library, for the Dart programming language.">
+  <title>ReadyValidRequestResponseRouter.new constructor - ReadyValidRequestResponseRouter - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidRequestResponseRouter-class.html">ReadyValidRequestResponseRouter<span class="signature">&lt;<wbr><span class="type-parameter">RequestType extends Logic</span>, <span class="type-parameter">ResponseType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidRequestResponseRouter.new constructor</li>
+  </ol>
+  <div class="self-name">ReadyValidRequestResponseRouter.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;ReadyValidRequestResponseRouter-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ReadyValidRequestResponseRouter&lt;<wbr><span class="type-parameter">RequestType extends Logic</span>, <span class="type-parameter">ResponseType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ReadyValidRequestResponseRouter&lt;<wbr><span class="type-parameter">RequestType extends Logic</span>, <span class="type-parameter">ResponseType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-upstreamRequests"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">RequestType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstreamRequests</span>, </span></li>
+<li><span class="parameter" id="param-downstreamRequests"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">RequestType</span>&gt;</span></span> <span class="parameter-name">downstreamRequests</span>, </span></li>
+<li><span class="parameter" id="param-downstreamResponses"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">ResponseType</span>&gt;</span></span> <span class="parameter-name">downstreamResponses</span>, </span></li>
+<li><span class="parameter" id="param-upstreamResponses"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">ResponseType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstreamResponses</span>, </span></li>
+<li><span class="parameter" id="param-maximumOutstanding"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maximumOutstanding</span>, </span></li>
+<li><span class="parameter" id="param-responseCompletion"><span class="type-annotation"><a href="../../rohd_hcl/TransactionCompletionPredicate.html">TransactionCompletionPredicate</a><span class="signature">&lt;<wbr><span class="type-parameter">ResponseType</span>&gt;</span></span> <span class="parameter-name">responseCompletion</span> = <span class="default-value">completesTransactionOnEveryBeat</span>, </span></li>
+<li><span class="parameter" id="param-responseCompletionName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">responseCompletionName</span> = <span class="default-value">&#39;everyBeat&#39;</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_request_response_router&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates an ordered many-to-one request/response router.</p>
+<p>A custom <code>responseCompletion</code> needs a distinct, stable
+SystemVerilog-safe <code>responseCompletionName</code>.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ReadyValidRequestResponseRouter(
+    {required Logic clk,
+    required Logic reset,
+    required List&lt;ReadyValidInterface&lt;RequestType&gt;&gt; upstreamRequests,
+    required ReadyValidInterface&lt;RequestType&gt; downstreamRequests,
+    required ReadyValidInterface&lt;ResponseType&gt; downstreamResponses,
+    required List&lt;ReadyValidInterface&lt;ResponseType&gt;&gt; upstreamResponses,
+    required this.maximumOutstanding,
+    TransactionCompletionPredicate&lt;ResponseType&gt; responseCompletion =
+        completesTransactionOnEveryBeat,
+    String responseCompletionName = &#39;everyBeat&#39;,
+    super.name = &#39;ready_valid_request_response_router&#39;})
+    : requesterCount = upstreamRequests.length,
+      super(
+          definitionName: _requestResponseRouterDefinitionName(
+              upstreamRequests,
+              downstreamRequests,
+              downstreamResponses,
+              upstreamResponses,
+              maximumOutstanding,
+              responseCompletionName)) {
+  if (requesterCount &lt; 1 ||
+      upstreamResponses.length != requesterCount ||
+      maximumOutstanding &lt; 1) {
+    throw ArgumentError(
+        &#39;Requester lists must be non-empty and equally sized, and &#39;
+        &#39;maximumOutstanding must be positive.&#39;);
+  }
+  if (!RegExp(r&#39;^[A-Za-z][A-Za-z0-9_]*$&#39;).hasMatch(responseCompletionName) ||
+      (!identical(responseCompletion, completesTransactionOnEveryBeat) &amp;&amp;
+          responseCompletionName == &#39;everyBeat&#39;)) {
+    throw ArgumentError.value(
+      responseCompletionName,
+      &#39;responseCompletionName&#39;,
+      &#39;Use a distinct identifier for a custom completion predicate.&#39;,
+    );
+  }
+  if (!rohdPayloadsCompatible([
+        ...upstreamRequests.map((port) =&gt; port.data),
+        downstreamRequests.data,
+      ], allowRenamedClones: true) ||
+      !rohdPayloadsCompatible([
+        downstreamResponses.data,
+        ...upstreamResponses.map((port) =&gt; port.data),
+      ], allowRenamedClones: true)) {
+    throw ArgumentError(
+        &#39;Request or response payload shapes are incompatible.&#39;);
+  }
+  for (final response in upstreamResponses) {
+    response.requireConsumerComposableWith(
+      downstreamResponses.contract,
+      providerName: &#39;$name target response&#39;,
+    );
+  }
+  for (var index = 0; index &lt; requesterCount; index++) {
+    upstreamRequests[index].requireProviderComposableWith(
+      ReadyValidContract.validThenReady,
+      consumerName: &#39;$name request $index&#39;,
+    );
+  }
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  this.upstreamRequests = UnmodifiableListView([
+    for (var requester = 0; requester &lt; requesterCount; requester++)
+      addPairInterface(upstreamRequests[requester], PairRole.consumer,
+          uniquify: (original) =&gt; &#39;request_${requester}_$original&#39;)
+  ]);
+  this.downstreamRequests = addPairInterface(
+      downstreamRequests, PairRole.provider,
+      uniquify: (original) =&gt; &#39;downstream_request_$original&#39;);
+  this.downstreamResponses = addPairInterface(
+      downstreamResponses, PairRole.consumer,
+      uniquify: (original) =&gt; &#39;downstream_response_$original&#39;);
+  this.upstreamResponses = UnmodifiableListView([
+    for (var requester = 0; requester &lt; requesterCount; requester++)
+      addPairInterface(upstreamResponses[requester], PairRole.provider,
+          uniquify: (original) =&gt; &#39;response_${requester}_$original&#39;)
+  ]);
+  addOutput(&#39;requestGrant&#39;, width: requesterCount);
+  addOutput(&#39;invalidResponse&#39;);
+  final outstandingWidth = (maximumOutstanding + 1).log2Ceil;
+  addOutput(&#39;outstanding&#39;, width: outstandingWidth);
+
+  final requestOffers = [
+    for (var index = 0; index &lt; requesterCount; index++)
+      Logic(name: &#39;${name}_request_offer_$index&#39;),
+  ];
+  final requestPayloads = [
+    for (final request in this.upstreamRequests)
+      cloneTypedPayload(request.data),
+  ];
+  final requestService = Logic(name: &#39;${name}_request_service&#39;);
+  final responseOffer = Logic(name: &#39;${name}_response_offer&#39;);
+  final responsePayload = cloneTypedPayload(this.downstreamResponses.data);
+  final responseServices = [
+    for (var index = 0; index &lt; requesterCount; index++)
+      Logic(name: &#39;${name}_response_service_$index&#39;),
+  ];
+  final responseComplete =
+      responseCompletion(responsePayload).named(&#39;${name}_response_complete&#39;);
+  if (responseComplete.width != 1) {
+    throw ArgumentError.value(responseCompletion, &#39;responseCompletion&#39;,
+        &#39;Must produce a one-bit completion predicate.&#39;);
+  }
+  core = RequestResponseRouter&lt;RequestType, ResponseType&gt;(
+    clk: localClk,
+    reset: localReset,
+    requestOffers: requestOffers,
+    requestPayloads: requestPayloads,
+    requestService: requestService,
+    responseOffer: responseOffer,
+    responsePayload: responsePayload,
+    responseComplete: responseComplete,
+    responseServices: responseServices,
+    maximumOutstanding: maximumOutstanding,
+    name: &#39;${name}_core&#39;,
+  );
+  requestGrant &lt;= core.requestGrant;
+  outstanding &lt;= core.outstanding;
+  ReadyValidEgressAttachmentPolicy&lt;RequestType&gt;(
+    requiresRetention: false,
+    coreGatesTransfer: true,
+  ).attach(
+    downstream: this.downstreamRequests,
+    offerValid: core.requestAvailable,
+    payload: core.requestData,
+    transfer: requestService,
+  );
+  ReadyValidIngressAttachmentPolicy&lt;ResponseType&gt;(
+    supportsSameCycleReplacement: true,
+    coreGatesAccept: true,
+  ).attach(
+    upstream: this.downstreamResponses,
+    canAccept: core.responseCanAccept,
+    accept: responseOffer,
+    payload: responsePayload,
+  );
+  for (var requester = 0; requester &lt; requesterCount; requester++) {
+    ReadyValidIngressAttachmentPolicy&lt;RequestType&gt;(
+      supportsSameCycleReplacement: true,
+      coreGatesAccept: true,
+    ).attach(
+      upstream: this.upstreamRequests[requester],
+      canAccept: core.requestAccepted[requester],
+      accept: requestOffers[requester],
+      payload: requestPayloads[requester],
+    );
+    ReadyValidEgressAttachmentPolicy&lt;ResponseType&gt;(
+      requiresRetention: false,
+      coreGatesTransfer: true,
+    ).attach(
+      downstream: this.upstreamResponses[requester],
+      offerValid: core.responseAvailable[requester],
+      payload: core.responseData,
+      transfer: responseServices[requester],
+    );
+  }
+  invalidResponse &lt;= core.invalidResponse;
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidRequestResponseRouter-class.html">ReadyValidRequestResponseRouter<span class="signature">&lt;<wbr><span class="type-parameter">RequestType extends Logic</span>, <span class="type-parameter">ResponseType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidRequestResponseRouter.new constructor</li>
+</ol>
+
+    <h5>ReadyValidRequestResponseRouter class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

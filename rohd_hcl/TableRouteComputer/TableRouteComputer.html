@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the TableRouteComputer.new constructor from Class TableRouteComputer from the rohd_hcl library, for the Dart programming language.">
+  <title>TableRouteComputer.new constructor - TableRouteComputer - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/TableRouteComputer-class.html">TableRouteComputer</a></li>
+    <li class="self-crumb">TableRouteComputer.new constructor</li>
+  </ol>
+  <div class="self-name">TableRouteComputer.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;TableRouteComputer-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">TableRouteComputer</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">TableRouteComputer</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-address"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">address</span>, </span></li>
+<li><span class="parameter" id="param-outputCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">outputCount</span>, </span></li>
+<li><span class="parameter" id="param-entries"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/RouteTableEntry-class.html">RouteTableEntry</a></span>&gt;</span></span> <span class="parameter-name">entries</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;table_route_computer&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a combinational table route computer.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">TableRouteComputer({
+  required Logic address,
+  required this.outputCount,
+  required List&lt;RouteTableEntry&gt; entries,
+  super.name = &#39;table_route_computer&#39;,
+})  : entries = List.unmodifiable(entries),
+      super(
+        definitionName:
+            &#39;TableRouteComputer_W${address.width}_O${outputCount}_&#39;
+            &#39;E${entries.length}&#39;,
+      ) {
+  if (outputCount &lt; 1) {
+    throw ArgumentError.value(outputCount, &#39;outputCount&#39;, &#39;Must be &gt;= 1.&#39;);
+  }
+  if (address.width &lt; 1) {
+    throw ArgumentError.value(address.width, &#39;address.width&#39;, &#39;Must be &gt;= 1&#39;);
+  }
+  final maxAddr = (BigInt.one &lt;&lt; address.width) - BigInt.one;
+  for (final entry in entries) {
+    if (entry.outputPort &gt;= outputCount) {
+      throw ArgumentError(
+        &#39;Entry outputPort ${entry.outputPort} out of range for &#39;
+        &#39;outputCount $outputCount.&#39;,
+      );
+    }
+    if (entry.end &gt; maxAddr) {
+      throw ArgumentError(
+        &#39;Entry end ${entry.end} exceeds ${address.width}-bit address space.&#39;,
+      );
+    }
+  }
+
+  final addr = addInput(&#39;address&#39;, address, width: address.width);
+  final portWidth = max(1, (outputCount - 1).bitLength);
+  addOutput(&#39;outputPort&#39;, width: portWidth);
+  addOutput(&#39;outputMask&#39;, width: outputCount);
+  addOutput(&#39;noMatch&#39;);
+  addOutput(&#39;multipleMatch&#39;);
+
+  final entryMatches = &lt;Logic&gt;[];
+  for (var i = 0; i &lt; entries.length; i++) {
+    final entry = entries[i];
+    final startConst = Const(entry.start, width: addr.width);
+    final endConst = Const(entry.end, width: addr.width);
+    final match = (addr.gte(startConst) &amp; addr.lte(endConst))
+        .named(&#39;${name}_entry_${i}_match&#39;);
+    entryMatches.add(match);
+  }
+
+  final maskBits = &lt;Logic&gt;[];
+  for (var port = 0; port &lt; outputCount; port++) {
+    final matchesForPort = [
+      for (var i = 0; i &lt; entries.length; i++)
+        if (entries[i].outputPort == port) entryMatches[i],
+    ];
+    maskBits.add(
+      matchesForPort.isEmpty ? Const(0) : matchesForPort.rconcat().or(),
+    );
+  }
+  outputMask &lt;= maskBits.rconcat();
+
+  if (entryMatches.isEmpty) {
+    noMatch &lt;= Const(1);
+    multipleMatch &lt;= Const(0);
+    outputPort &lt;= Const(0, width: portWidth);
+  } else {
+    final anyMatch = entryMatches.rconcat().or();
+    noMatch &lt;= ~anyMatch;
+
+    Logic seenOne = Const(0);
+    Logic seenTwo = Const(0);
+    for (final match in entryMatches) {
+      seenTwo = seenTwo | (seenOne &amp; match);
+      seenOne = seenOne | match;
+    }
+    multipleMatch &lt;= seenTwo;
+
+    Logic selected = Const(0, width: portWidth);
+    for (var i = entries.length - 1; i &gt;= 0; i--) {
+      selected = mux(
+        entryMatches[i],
+        Const(entries[i].outputPort, width: portWidth),
+        selected,
+      );
+    }
+    outputPort &lt;= selected;
+  }
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/TableRouteComputer-class.html">TableRouteComputer</a></li>
+    <li class="self-crumb">TableRouteComputer.new constructor</li>
+</ol>
+
+    <h5>TableRouteComputer class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

@@ -127,34 +127,25 @@
   ]);
   this.grant = addInput(&#39;grant&#39;, grant, width: grant.width);
 
+  final core = Crossbar&lt;LogicType&gt;(
+    inputData: [for (final upstream in this.upstreams) upstream.data],
+    inputOffers:
+        [for (final upstream in this.upstreams) upstream.valid].rconcat(),
+    outputServices: [
+      for (final downstream in this.downstreams) downstream.ready,
+    ].rconcat(),
+    grant: this.grant,
+    outputSchemas: [
+      for (final downstream in this.downstreams) downstream.data,
+    ],
+    name: &#39;${name}_core&#39;,
+  );
   for (var output = 0; output &lt; outputCount; output++) {
-    Logic outputValid = Const(0);
-    Logic selectedData = this.upstreams.last.data;
-    for (var input = inputCount - 1; input &gt;= 0; input--) {
-      final crosspoint = this.grant[input * outputCount + output];
-      outputValid = (outputValid | (crosspoint &amp; this.upstreams[input].valid))
-          .named(&#39;${name}_output_${output}_valid_through_$input&#39;);
-      if (input &lt; inputCount - 1) {
-        selectedData = mux(
-          crosspoint,
-          this.upstreams[input].data,
-          selectedData,
-        ).named(&#39;${name}_output_${output}_data_through_$input&#39;);
-      }
-    }
-    this.downstreams[output].valid &lt;= outputValid;
-    this.downstreams[output].data &lt;= selectedData;
+    this.downstreams[output].valid &lt;= core.outputOffered[output];
+    this.downstreams[output].data &lt;= core.outputData[output];
   }
-
   for (var input = 0; input &lt; inputCount; input++) {
-    Logic inputReady = Const(0);
-    for (var output = 0; output &lt; outputCount; output++) {
-      inputReady = (inputReady |
-              (this.grant[input * outputCount + output] &amp;
-                  this.downstreams[output].ready))
-          .named(&#39;${name}_input_${input}_ready_through_$output&#39;);
-    }
-    this.upstreams[input].ready &lt;= inputReady;
+    this.upstreams[input].ready &lt;= core.inputCanAccept[input];
   }
 }</code></pre>
 </section>

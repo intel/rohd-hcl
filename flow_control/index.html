@@ -171,6 +171,14 @@
   Merges bytes from ordered stores over a baseline data word.
 </dd>
 
+          <dt id="CachedHeadSharedMultiQueueCore">
+  <span class="name "><a href="../rohd_hcl/CachedHeadSharedMultiQueueCore-class.html">CachedHeadSharedMultiQueueCore</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Register-backed shared queues with one cached head per queue.
+</dd>
+
           <dt id="CodecDecodeStatus">
   <span class="name "><a href="../rohd_hcl/CodecDecodeStatus-class.html">CodecDecodeStatus</a></span> 
 
@@ -433,6 +441,14 @@
 </dt>
 <dd>
   One credited input selectively delivered to ReadyValid outputs.
+</dd>
+
+          <dt id="Crossbar">
+  <span class="name "><a href="../rohd_hcl/Crossbar-class.html">Crossbar</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A combinational typed crossbar driven by parent-owned actions.
 </dd>
 
           <dt id="DependencyOperand">
@@ -1052,6 +1068,22 @@ accepted.
 </dt>
 <dd>
   Shared-capacity queues with stable, concurrently visible heads.
+</dd>
+
+          <dt id="ParallelHeadSharedMultiQueueAction">
+  <span class="name "><a href="../rohd_hcl/ParallelHeadSharedMultiQueueAction-class.html">ParallelHeadSharedMultiQueueAction</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Output contract for action-driven shared queues with parallel heads.
+</dd>
+
+          <dt id="ParallelHeadSharedMultiQueueActionFunctor">
+  <span class="name "><a href="../rohd_hcl/ParallelHeadSharedMultiQueueActionFunctor-class.html">ParallelHeadSharedMultiQueueActionFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Named construction recipe for an action-driven parallel-head queue.
 </dd>
 
           <dt id="ParallelHeadSharedMultiQueueFunctor">
@@ -2446,6 +2478,14 @@ optional output staging.
   Predicts the youngest unresolved store dependency for an instruction.
 </dd>
 
+          <dt id="Switch">
+  <span class="name "><a href="../rohd_hcl/Switch-class.html">Switch</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A destination-routed action switch with independent output arbitration.
+</dd>
+
           <dt id="SynchronousActionAttachmentPolicy">
   <span class="name "><a href="../rohd_hcl/SynchronousActionAttachmentPolicy-class.html">SynchronousActionAttachmentPolicy</a></span> 
 
@@ -2856,6 +2896,19 @@ optional output staging.
     <section class="summary offset-anchor" id="functions">
       <h2>Functions</h2>
       <dl class="callables">
+          <dt id="cachedHeadSharedMultiQueueCoreFunctor" class="callable">
+  <span class="name"><a href="../rohd_hcl/cachedHeadSharedMultiQueueCoreFunctor.html">cachedHeadSharedMultiQueueCoreFunctor</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/ParallelHeadSharedMultiQueueActionFunctor-class.html">ParallelHeadSharedMultiQueueActionFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates the register-backed action queue recipe.
+  
+
+</dd>
+
           <dt id="classAwareIssueStructuralReady" class="callable">
   <span class="name"><a href="../rohd_hcl/classAwareIssueStructuralReady.html">classAwareIssueStructuralReady</a></span><span class="signature">(<wbr>{<span class="parameter" id="classAwareIssueStructuralReady-param-entryResourceMasks"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">entryResourceMasks</span>, </span><span class="parameter" id="classAwareIssueStructuralReady-param-issueLaneResourceMasks"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">issueLaneResourceMasks</span>, </span><span class="parameter" id="classAwareIssueStructuralReady-param-resourceAvailableMasks"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">resourceAvailableMasks</span>, </span><span class="parameter" id="classAwareIssueStructuralReady-param-resourceCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">resourceCount</span>, </span><span class="parameter" id="classAwareIssueStructuralReady-param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span></span>})
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>
@@ -3487,6 +3540,20 @@ optional output staging.
   </dd>
 
           
+  <dt id="ParallelHeadSharedMultiQueueActionBuilder" class="callable">
+    <span class="name"><a href="../rohd_hcl/ParallelHeadSharedMultiQueueActionBuilder.html">ParallelHeadSharedMultiQueueActionBuilder</a></span>&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;<span class="signature">
+      <span class="returntype parameter">= <a href="../rohd_hcl/ParallelHeadSharedMultiQueueAction-class.html">ParallelHeadSharedMultiQueueAction</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span> Function<span class="signature">({<span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-dequeue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeue</span>, </span><span class="parameter" id="param-dequeueQueue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeueQueue</span>, </span><span class="parameter" id="param-enqueue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">enqueue</span>, </span><span class="parameter" id="param-enqueueData"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/PoolRequest-class.html">PoolRequest</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">enqueueData</span>, </span><span class="parameter" id="param-flush"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">flush</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-queueCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">queueCount</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span></span>})</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Constructs an action-driven parallel-head queue implementation.
+    
+
+  </dd>
+
+          
   <dt id="ParallelHeadSharedMultiQueueBuilder" class="callable">
     <span class="name"><a href="../rohd_hcl/ParallelHeadSharedMultiQueueBuilder.html">ParallelHeadSharedMultiQueueBuilder</a></span>&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;<span class="signature">
       <span class="returntype parameter">= <a href="../rohd_hcl/ParallelHeadSharedMultiQueue-class.html">ParallelHeadSharedMultiQueue</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span> Function<span class="signature">({<span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-dequeueRequest"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">dequeueRequest</span>, </span><span class="parameter" id="param-enqueue"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/PoolRequest-class.html">PoolRequest</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">enqueue</span>, </span><span class="parameter" id="param-flush"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">flush</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-queueCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">queueCount</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span></span>})</span></span>
@@ -3739,6 +3806,20 @@ optional output staging.
   </dd>
 
           
+  <dt id="SwitchGrantGenerator" class="callable">
+    <span class="name"><a href="../rohd_hcl/SwitchGrantGenerator.html">SwitchGrantGenerator</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span> Function<span class="signature">({<span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-requests"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">requests</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-service"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">service</span></span>})</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Selects at most one requesting input for one output of a <a href="../rohd_hcl/Switch-class.html">Switch</a>.
+    
+
+  </dd>
+
+          
   <dt id="TokenBucketRefillGenerator" class="callable">
     <span class="name"><a href="../rohd_hcl/TokenBucketRefillGenerator.html">TokenBucketRefillGenerator</a></span><span class="signature">
       <span class="returntype parameter">= <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a> Function<span class="signature">({<span class="parameter" id="param-accepted"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">accepted</span>, </span><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-tokenWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">tokenWidth</span>, </span><span class="parameter" id="param-tokens"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">tokens</span></span>})</span></span>
@@ -3822,6 +3903,7 @@ optional output staging.
       <li><a href="../encodings/">encodings</a></li>
       <li><a href="../error_control/">error_control</a></li>
       <li><a href="../flow_control/">flow_control</a></li>
+      <li><a href="../interconnect/">interconnect</a></li>
       <li><a href="../interfaces/">interfaces</a></li>
       <li><a href="../memories/">memories</a></li>
       <li><a href="../models/">models</a></li>

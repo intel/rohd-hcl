@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ReadyValidCountedSpeedupSwitch.new constructor from Class ReadyValidCountedSpeedupSwitch from the rohd_hcl library, for the Dart programming language.">
+  <title>ReadyValidCountedSpeedupSwitch.new constructor - ReadyValidCountedSpeedupSwitch - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidCountedSpeedupSwitch-class.html">ReadyValidCountedSpeedupSwitch<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidCountedSpeedupSwitch.new constructor</li>
+  </ol>
+  <div class="self-name">ReadyValidCountedSpeedupSwitch.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;ReadyValidCountedSpeedupSwitch-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ReadyValidCountedSpeedupSwitch&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ReadyValidCountedSpeedupSwitch&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-upstreams"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstreams</span>, </span></li>
+<li><span class="parameter" id="param-downstreams"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstreams</span>, </span></li>
+<li><span class="parameter" id="param-destinationGenerator"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidDestinationGenerator.html">ReadyValidDestinationGenerator</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">destinationGenerator</span>, </span></li>
+<li><span class="parameter" id="param-inputCapacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">inputCapacity</span>, </span></li>
+<li><span class="parameter" id="param-speedup"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">speedup</span>, </span></li>
+<li><span class="parameter" id="param-inputStorageImplementation"><span class="type-annotation"><a href="../../rohd_hcl/CountedWideQueueFunctor-class.html">CountedWideQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span>?</span> <span class="parameter-name">inputStorageImplementation</span>, </span></li>
+<li><span class="parameter" id="param-iterationCount"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">iterationCount</span>, </span></li>
+<li><span class="parameter" id="param-arbiterPolicy"><span class="type-annotation"><a href="../../rohd_hcl/IterativeBipartiteArbiterPolicy.html">IterativeBipartiteArbiterPolicy</a></span> <span class="parameter-name">arbiterPolicy</span> = <span class="default-value">IterativeBipartiteArbiterPolicy.iSlip</span>, </span></li>
+<li><span class="parameter" id="param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
+<li><span class="parameter" id="param-outputEnable"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">outputEnable</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_counted_speedup_switch&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a counted speedup switch.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ReadyValidCountedSpeedupSwitch({
+  required Logic clk,
+  required Logic reset,
+  required List&lt;ReadyValidInterface&lt;CompactedLanes&lt;LogicType&gt;&gt;&gt; upstreams,
+  required List&lt;ReadyValidInterface&lt;CompactedLanes&lt;LogicType&gt;&gt;&gt; downstreams,
+  required ReadyValidDestinationGenerator&lt;LogicType&gt; destinationGenerator,
+  required this.inputCapacity,
+  required this.speedup,
+  CountedWideQueueFunctor&lt;LogicType&gt;? inputStorageImplementation,
+  int? iterationCount,
+  this.arbiterPolicy = IterativeBipartiteArbiterPolicy.iSlip,
+  Logic? flush,
+  Logic? outputEnable,
+  super.name = &#39;ready_valid_counted_speedup_switch&#39;,
+})  : inputCount = upstreams.length,
+      outputCount = downstreams.length,
+      iterationCount =
+          iterationCount ?? min(upstreams.length, downstreams.length),
+      super(
+        definitionName: &#39;ReadyValidCountedSpeedupSwitch_&#39;
+            &#39;I${upstreams.length}_O${downstreams.length}_S${speedup}_&#39;
+            &#39;C${inputCapacity}_&#39;
+            &#39;N${iterationCount ?? min(upstreams.length, downstreams.length)}_&#39;
+            &#39;${arbiterPolicy.name}_&#39;
+            &#39;${inputStorageImplementation?.identity ?? &#39;registerRing&#39;}_&#39;
+            &#39;${payloadShapesIdentity([
+              ...upstreams.map((port) =&gt; port.data),
+              ...downstreams.map((port) =&gt; port.data)
+            ])}&#39;,
+      ) {
+  if (inputCount &lt; 1 || outputCount &lt; 1 || speedup &lt; 1 || inputCapacity &lt; 1) {
+    throw ArgumentError(
+        &#39;Input count, output count, speedup, and capacity must be positive.&#39;);
+  }
+  if (this.iterationCount &lt; 1) {
+    throw ArgumentError(&#39;iterationCount must be positive.&#39;);
+  }
+  if (upstreams.any((port) =&gt; port.data.laneCount != speedup) ||
+      downstreams.any((port) =&gt; port.data.laneCount != speedup)) {
+    throw ArgumentError(
+        &#39;Every input and output must expose exactly $speedup lanes.&#39;);
+  }
+  final inputLanes = [
+    for (final port in upstreams) ...port.data.lanes.arrayElements,
+  ];
+  if (!rohdPayloadsCompatible(inputLanes, ignoreConstantNames: true) ||
+      downstreams.any((port) =&gt; port.data.lanes.arrayElements.any((output) =&gt;
+          inputLanes.any((input) =&gt; !rohdPayloadsCompatible([output, input],
+              ignoreConstantNames: true))))) {
+    throw ArgumentError(&#39;Every switch lane must have a compatible payload.&#39;);
+  }
+  if (outputEnable != null &amp;&amp; outputEnable.width != outputCount) {
+    throw ArgumentError(
+        &#39;outputEnable must contain one bit per physical output.&#39;);
+  }
+  final destinationWidth = max(1, outputCount.log2Ceil);
+  for (final upstream in upstreams) {
+    for (final lane in upstream.data.lanes.arrayElements) {
+      if (destinationGenerator(lane).width != destinationWidth) {
+        throw ArgumentError(
+            &#39;destinationGenerator must produce $destinationWidth bits.&#39;);
+      }
+    }
+  }
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localFlush = flush == null ? Const(0) : addInput(&#39;flush&#39;, flush);
+  final localOutputEnable = outputEnable == null
+      ? Const(-1, width: outputCount)
+      : addInput(&#39;outputEnable&#39;, outputEnable, width: outputCount);
+  this.upstreams = UnmodifiableListView([
+    for (var input = 0; input &lt; inputCount; input++)
+      addPairInterface(
+        upstreams[input],
+        PairRole.consumer,
+        uniquify: (original) =&gt; &#39;upstream_${input}_$original&#39;,
+      ),
+  ]);
+  this.downstreams = UnmodifiableListView([
+    for (var output = 0; output &lt; outputCount; output++)
+      addPairInterfaceFrom(
+        IrrevocableReadyValidInterface&lt;CompactedLanes&lt;LogicType&gt;&gt;(
+          downstreams[output].data.cloneTyped(),
+        ),
+        downstreams[output],
+        PairRole.provider,
+        uniquify: (original) =&gt; &#39;downstream_${output}_$original&#39;,
+      ),
+  ]);
+
+  final tensorWidth = speedup * inputCount * outputCount;
+  addOutput(&#39;grant&#39;, width: tensorWidth);
+  addOutput(&#39;committed&#39;, width: tensorWidth);
+  addOutput(&#39;invalidDestination&#39;, width: inputCount * speedup);
+  addOutput(&#39;nonPrefixCommit&#39;, width: inputCount);
+  final countWidth = max(1, (speedup + 1).log2Ceil);
+  inputTransferCounts = UnmodifiableListView([
+    for (var input = 0; input &lt; inputCount; input++)
+      addOutput(&#39;inputTransferCount$input&#39;, width: countWidth),
+  ]);
+  outputTransferCounts = UnmodifiableListView([
+    for (var output = 0; output &lt; outputCount; output++)
+      addOutput(&#39;outputTransferCount$output&#39;, width: countWidth),
+  ]);
+
+  final storageBuilder = inputStorageImplementation ??
+      readyValidCountedQueueFunctor&lt;LogicType&gt;();
+  final queueOutputs = &lt;ReadyValidInterface&lt;CompactedLanes&lt;LogicType&gt;&gt;&gt;[];
+  final queueDequeueCounts = &lt;Logic&gt;[];
+  final queues = &lt;CountedWideQueue&lt;LogicType&gt;&gt;[];
+  for (var input = 0; input &lt; inputCount; input++) {
+    final queueOutput = ReadyAndValidInterface(
+      this
+          .upstreams[input]
+          .data
+          .cloneTyped(name: &#39;${name}_input_${input}_head&#39;),
+    );
+    final dequeueCount = Logic(
+      name: &#39;${name}_input_${input}_dequeue_count&#39;,
+      width: this.upstreams[input].data.countWidth,
+    );
+    queueOutputs.add(queueOutput);
+    queueDequeueCounts.add(dequeueCount);
+    queues.add(storageBuilder(
+      clk: localClk,
+      reset: localReset,
+      flush: localFlush,
+      upstream: this.upstreams[input],
+      downstream: queueOutput,
+      dequeueCount: dequeueCount,
+      capacity: inputCapacity,
+      almostFullThreshold: inputCapacity,
+      almostEmptyThreshold: 0,
+      name: &#39;${name}_input_${input}_queue&#39;,
+    ));
+  }
+
+  final switchOutputs = &lt;ReadyValidInterface&lt;CompactedLanes&lt;LogicType&gt;&gt;&gt;[];
+  final outputSlices = &lt;ReadyValidRegisterSlice&lt;CompactedLanes&lt;LogicType&gt;&gt;&gt;[];
+  for (var output = 0; output &lt; outputCount; output++) {
+    final switchOutput = ReadyAndValidInterface(
+      this
+          .downstreams[output]
+          .data
+          .cloneTyped(name: &#39;${name}_output_${output}_switch&#39;),
+    );
+    switchOutputs.add(switchOutput);
+    outputSlices.add(ReadyValidRegisterSlice(
+      clk: localClk,
+      reset: localReset,
+      flush: localFlush,
+      upstream: switchOutput,
+      downstream: this.downstreams[output],
+      name: &#39;${name}_output_${output}_slice&#39;,
+    ));
+  }
+
+  final destinations = &lt;List&lt;Logic&gt;&gt;[];
+  final laneValid = &lt;List&lt;Logic&gt;&gt;[];
+  final invalidDestinationBits = &lt;Logic&gt;[];
+  for (var input = 0; input &lt; inputCount; input++) {
+    final inputDestinations = &lt;Logic&gt;[];
+    final inputLaneValid = &lt;Logic&gt;[];
+    for (var lane = 0; lane &lt; speedup; lane++) {
+      final destination = destinationGenerator(
+        queueOutputs[input].data.lanes.arrayElements[lane],
+      ).named(&#39;${name}_input_${input}_lane_${lane}_destination&#39;);
+      final valid = queueOutputs[input].valid &amp;
+          Const(lane, width: queueOutputs[input].data.validCount.width)
+              .lt(queueOutputs[input].data.validCount);
+      inputDestinations.add(destination);
+      inputLaneValid.add(valid);
+      final destinationInRange = outputCount == 1 &lt;&lt; destinationWidth
+          ? Const(1)
+          : destination.lt(Const(outputCount, width: destinationWidth));
+      invalidDestinationBits.add(valid &amp; ~destinationInRange);
+    }
+    destinations.add(inputDestinations);
+    laneValid.add(inputLaneValid);
+  }
+  invalidDestination &lt;=
+      invalidDestinationBits.reversed.toList(growable: false).concat();
+
+  final requestBits = [
+    for (var lane = 0; lane &lt; speedup; lane++)
+      for (var input = 0; input &lt; inputCount; input++)
+        for (var output = 0; output &lt; outputCount; output++)
+          laneValid[input][lane] &amp;
+              destinations[input][lane].eq(output) &amp;
+              switchOutputs[output].ready &amp;
+              localOutputEnable[output] &amp;
+              ~localFlush &amp;
+              ~localReset,
+  ];
+  final requests = Logic(name: &#39;${name}_requests&#39;, width: tensorWidth)
+    ..gets(requestBits.reversed.toList(growable: false).concat());
+  final commits = Logic(name: &#39;${name}_commits&#39;, width: tensorWidth);
+  final matcher = OrderedBipartiteCapacityArbiter(
+    clk: localClk,
+    reset: localReset,
+    requests: requests,
+    committed: commits,
+    inputCount: inputCount,
+    outputCount: outputCount,
+    capacity: speedup,
+    iterationCount: this.iterationCount,
+    policy: arbiterPolicy,
+    name: &#39;${name}_matcher&#39;,
+  );
+  grant &lt;= matcher.grant;
+  commits &lt;= matcher.grant;
+  committed &lt;= commits;
+  nonPrefixCommit &lt;= matcher.nonPrefixCommit;
+
+  for (var input = 0; input &lt; inputCount; input++) {
+    queueDequeueCounts[input] &lt;= matcher.inputGrantCounts[input];
+    queueOutputs[input].ready &lt;= matcher.inputGrantCounts[input].neq(0);
+    inputTransferCounts[input] &lt;= matcher.inputGrantCounts[input];
+  }
+
+  for (var output = 0; output &lt; outputCount; output++) {
+    final transferCount = matcher.outputGrantCounts[output];
+    outputTransferCounts[output] &lt;= transferCount;
+    switchOutputs[output].valid &lt;= transferCount.neq(0);
+    switchOutputs[output].data.validCount &lt;= transferCount;
+    switchOutputs[output].data.consumedMask &lt;=
+        [
+          for (var lane = 0; lane &lt; speedup; lane++)
+            Const(lane, width: countWidth).lt(transferCount),
+        ].reversed.toList(growable: false).concat();
+
+    final earlierOutputGrants = &lt;Logic&gt;[Const(0, width: countWidth)];
+    for (var lane = 0; lane &lt; speedup; lane++) {
+      final roundHasGrant = [
+        for (var input = 0; input &lt; inputCount; input++)
+          matcher.grant[
+              lane * inputCount * outputCount + input * outputCount + output],
+      ].rconcat().or();
+      earlierOutputGrants.add(
+        earlierOutputGrants.last + roundHasGrant.zeroExtend(countWidth),
+      );
+    }
+    for (var outputLane = 0; outputLane &lt; speedup; outputLane++) {
+      var selected = queueOutputs.first.data.lanes.arrayElements.first
+          .cloneTyped(name: &#39;${name}_output_${output}_lane_$outputLane&#39;);
+      selected &lt;= Const(0, width: selected.width);
+      for (var lane = speedup - 1; lane &gt;= 0; lane--) {
+        for (var input = inputCount - 1; input &gt;= 0; input--) {
+          final selectedCrosspoint = matcher.grant[
+                  lane * inputCount * outputCount +
+                      input * outputCount +
+                      output] &amp;
+              earlierOutputGrants[lane].eq(outputLane);
+          selected = mux(
+            selectedCrosspoint,
+            queueOutputs[input].data.lanes.arrayElements[lane],
+            selected,
+          );
+        }
+      }
+      switchOutputs[output].data.lanes.arrayElements[outputLane] &lt;= selected;
+    }
+  }
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidCountedSpeedupSwitch-class.html">ReadyValidCountedSpeedupSwitch<span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidCountedSpeedupSwitch.new constructor</li>
+</ol>
+
+    <h5>ReadyValidCountedSpeedupSwitch class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

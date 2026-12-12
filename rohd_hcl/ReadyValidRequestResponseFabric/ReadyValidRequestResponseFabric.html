@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ReadyValidRequestResponseFabric.new constructor from Class ReadyValidRequestResponseFabric from the rohd_hcl library, for the Dart programming language.">
+  <title>ReadyValidRequestResponseFabric.new constructor - ReadyValidRequestResponseFabric - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidRequestResponseFabric-class.html">ReadyValidRequestResponseFabric<span class="signature">&lt;<wbr><span class="type-parameter">RequestType extends Logic</span>, <span class="type-parameter">ResponseType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidRequestResponseFabric.new constructor</li>
+  </ol>
+  <div class="self-name">ReadyValidRequestResponseFabric.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;ReadyValidRequestResponseFabric-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ReadyValidRequestResponseFabric&lt;<wbr><span class="type-parameter">RequestType extends Logic</span>, <span class="type-parameter">ResponseType extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ReadyValidRequestResponseFabric&lt;<wbr><span class="type-parameter">RequestType extends Logic</span>, <span class="type-parameter">ResponseType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-clientRequests"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Tagged-class.html">Tagged</a><span class="signature">&lt;<wbr><span class="type-parameter">RequestType</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">clientRequests</span>, </span></li>
+<li><span class="parameter" id="param-clientResponses"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Tagged-class.html">Tagged</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/FabricResponse-class.html">FabricResponse</a><span class="signature">&lt;<wbr><span class="type-parameter">ResponseType</span>&gt;</span></span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">clientResponses</span>, </span></li>
+<li><span class="parameter" id="param-managerRequests"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ResourceTransaction-class.html">ResourceTransaction</a><span class="signature">&lt;<wbr><span class="type-parameter">RequestType</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">managerRequests</span>, </span></li>
+<li><span class="parameter" id="param-managerResponses"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ResourceTransaction-class.html">ResourceTransaction</a><span class="signature">&lt;<wbr><span class="type-parameter">ResponseType</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">managerResponses</span>, </span></li>
+<li><span class="parameter" id="param-addressOf"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/TransactionKeyGenerator.html">TransactionKeyGenerator</a><span class="signature">&lt;<wbr><span class="type-parameter">RequestType</span>&gt;</span></span> <span class="parameter-name">addressOf</span>, </span></li>
+<li><span class="parameter" id="param-addressOfName"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">addressOfName</span>, </span></li>
+<li><span class="parameter" id="param-addressMap"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/RouteTableEntry-class.html">RouteTableEntry</a></span>&gt;</span></span> <span class="parameter-name">addressMap</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_request_response_fabric&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Connects client and manager channels using a disjoint <code>addressMap</code>.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ReadyValidRequestResponseFabric({
+  required Logic clk,
+  required Logic reset,
+  required List&lt;ReadyValidInterface&lt;Tagged&lt;RequestType&gt;&gt;&gt; clientRequests,
+  required List&lt;ReadyValidInterface&lt;Tagged&lt;FabricResponse&lt;ResponseType&gt;&gt;&gt;&gt;
+      clientResponses,
+  required List&lt;ReadyValidInterface&lt;ResourceTransaction&lt;RequestType&gt;&gt;&gt;
+      managerRequests,
+  required List&lt;ReadyValidInterface&lt;ResourceTransaction&lt;ResponseType&gt;&gt;&gt;
+      managerResponses,
+  required TransactionKeyGenerator&lt;RequestType&gt; addressOf,
+  required String addressOfName,
+  required List&lt;RouteTableEntry&gt; addressMap,
+  super.name = &#39;ready_valid_request_response_fabric&#39;,
+}) : super(
+        definitionName: schemaQualifiedDefinitionName(
+          &#39;ReadyValidRequestResponseFabric_C${clientRequests.length}_&#39;
+          &#39;M${managerRequests.length}_A${addressOfName}_&#39;,
+          [
+            for (final port in clientRequests) port.data,
+            for (final port in clientResponses) port.data,
+            for (final port in managerRequests) port.data,
+            for (final port in managerResponses) port.data,
+          ],
+        ),
+      ) {
+  final clientCount = clientRequests.length;
+  final managerCount = managerRequests.length;
+  if (clientCount == 0 ||
+      managerCount == 0 ||
+      clientResponses.length != clientCount ||
+      managerResponses.length != managerCount) {
+    throw ArgumentError(
+      &#39;Provide nonempty paired request and reply lists for both sides.&#39;,
+    );
+  }
+  final tagWidth = clientRequests.first.data.tagWidth;
+  if (clientResponses.any((port) =&gt; port.data.tagWidth != tagWidth) ||
+      managerRequests.any(
+        (port) =&gt;
+            port.data.tagWidth != tagWidth ||
+            port.data.resourceCount != clientCount,
+      )) {
+    throw ArgumentError(
+      &#39;All tag widths must match, and manager requests must have &#39;
+      &#39;one selectable resource per client.&#39;,
+    );
+  }
+  if (!rohdPayloadsCompatible([
+        for (final port in clientRequests) port.data.data,
+        for (final port in managerRequests) port.data.data,
+      ], allowRenamedClones: true) ||
+      !rohdPayloadsCompatible([
+        for (final port in managerResponses) port.data.data,
+        for (final port in clientResponses) port.data.data.data,
+      ], allowRenamedClones: true)) {
+    throw ArgumentError(&#39;Request or reply payload shapes are incompatible.&#39;);
+  }
+  List&lt;ReadyValidInterface&lt;T&gt;&gt; register&lt;T extends Logic&gt;(
+    List&lt;ReadyValidInterface&lt;T&gt;&gt; ports,
+    PairRole role,
+    String prefix,
+  ) =&gt;
+      List.unmodifiable([
+        for (final (index, port) in ports.indexed)
+          addPairInterface(
+            port,
+            role,
+            uniquify: (original) =&gt; &#39;${prefix}_${index}_$original&#39;,
+          ),
+      ]);
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  this.clientRequests = register(
+    clientRequests,
+    PairRole.consumer,
+    &#39;client_req&#39;,
+  );
+  this.clientResponses = register(
+    clientResponses,
+    PairRole.provider,
+    &#39;client_rsp&#39;,
+  );
+  this.managerRequests = register(
+    managerRequests,
+    PairRole.provider,
+    &#39;manager_req&#39;,
+  );
+  this.managerResponses = register(
+    managerResponses,
+    PairRole.consumer,
+    &#39;manager_rsp&#39;,
+  );
+
+  List&lt;FabricOffer&lt;T&gt;&gt; prepare&lt;T extends Logic&gt;(
+    List&lt;ReadyValidInterface&lt;T&gt;&gt; ports,
+    String role,
+  ) {
+    for (final port in ports) {
+      port.requireProviderComposableWith(
+        ReadyValidContract.validThenReady,
+        consumerName: &#39;$name $role&#39;,
+      );
+    }
+    return [
+      for (final port in ports)
+        (valid: Logic(), payload: cloneTypedPayload(port.data)),
+    ];
+  }
+
+  final requests = prepare(this.clientRequests, &#39;client requests&#39;);
+  final responses = prepare(this.managerResponses, &#39;manager replies&#39;);
+  final requestServices = List.generate(managerCount, (_) =&gt; Logic());
+  final responseServices = List.generate(clientCount, (_) =&gt; Logic());
+  core = RequestResponseFabric(
+    clk: localClk,
+    reset: localReset,
+    clientRequests: requests,
+    clientResponseServices: responseServices.rconcat(),
+    managerResponses: responses,
+    managerRequestServices: requestServices.rconcat(),
+    addressOf: addressOf,
+    addressOfName: addressOfName,
+    addressMap: addressMap,
+    name: &#39;${name}_core&#39;,
+  );
+  addOutput(&#39;invalidResponse&#39;, width: managerCount) &lt;= core.invalidResponse;
+
+  void attachIngress&lt;T extends Logic&gt;(
+    List&lt;ReadyValidInterface&lt;T&gt;&gt; ports,
+    List&lt;FabricOffer&lt;T&gt;&gt; offers,
+    Logic accepted,
+  ) {
+    final policy = ReadyValidIngressAttachmentPolicy&lt;T&gt;(
+      supportsSameCycleReplacement: true,
+      coreGatesAccept: true,
+    );
+    for (final (index, port) in ports.indexed) {
+      policy.attach(
+        upstream: port,
+        canAccept: accepted[index],
+        accept: offers[index].valid,
+        payload: offers[index].payload,
+      );
+    }
+  }
+
+  void attachEgress&lt;T extends Logic&gt;(
+    List&lt;ReadyValidInterface&lt;T&gt;&gt; ports,
+    List&lt;FabricOffer&lt;T&gt;&gt; offers,
+    List&lt;Logic&gt; services,
+  ) {
+    final policy = ReadyValidEgressAttachmentPolicy&lt;T&gt;(
+      coreGatesTransfer: true,
+    );
+    for (final (index, port) in ports.indexed) {
+      &#47;&#47; The data field inside the typed envelope may be a packed bridge.
+      final payload = cloneTypedPayload(port.data)
+        ..gets(offers[index].payload);
+      policy.attach(
+        downstream: port,
+        offerValid: offers[index].valid,
+        payload: payload,
+        transfer: services[index],
+      );
+    }
+  }
+
+  attachIngress(this.clientRequests, requests, core.clientRequestAccepted);
+  attachIngress(
+    this.managerResponses,
+    responses,
+    core.managerResponseAccepted,
+  );
+  attachEgress(this.managerRequests, core.requestOffers, requestServices);
+  attachEgress(this.clientResponses, core.clientResponses, responseServices);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/ReadyValidRequestResponseFabric-class.html">ReadyValidRequestResponseFabric<span class="signature">&lt;<wbr><span class="type-parameter">RequestType extends Logic</span>, <span class="type-parameter">ResponseType extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">ReadyValidRequestResponseFabric.new constructor</li>
+</ol>
+
+    <h5>ReadyValidRequestResponseFabric class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

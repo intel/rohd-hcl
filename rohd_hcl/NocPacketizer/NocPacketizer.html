@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the NocPacketizer.new constructor from Class NocPacketizer from the rohd_hcl library, for the Dart programming language.">
+  <title>NocPacketizer.new constructor - NocPacketizer - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/NocPacketizer-class.html">NocPacketizer<span class="signature">&lt;<wbr><span class="type-parameter">Header extends Logic</span>, <span class="type-parameter">Body extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">NocPacketizer.new constructor</li>
+  </ol>
+  <div class="self-name">NocPacketizer.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;NocPacketizer-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">NocPacketizer&lt;<wbr><span class="type-parameter">Header extends Logic</span>, <span class="type-parameter">Body extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">NocPacketizer&lt;<wbr><span class="type-parameter">Header extends Logic</span>, <span class="type-parameter">Body extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-packet"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/NocPacket-class.html">NocPacket</a><span class="signature">&lt;<wbr><span class="type-parameter">Header</span>, <span class="type-parameter">Body</span>&gt;</span></span> <span class="parameter-name">packet</span>, </span></li>
+<li><span class="parameter" id="param-load"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">load</span>, </span></li>
+<li><span class="parameter" id="param-advance"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">advance</span>, </span></li>
+<li><span class="parameter" id="param-clear"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">clear</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;noc_packetizer&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a protocol-neutral NoC packetizer core.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">NocPacketizer({
+  required Logic clk,
+  required Logic reset,
+  required NocPacket&lt;Header, Body&gt; packet,
+  required Logic load,
+  required Logic advance,
+  Logic? clear,
+  super.name = &#39;noc_packetizer&#39;,
+})  : flitCount = packet.flitCount,
+      super(
+        definitionName: schemaQualifiedDefinitionName(
+          &#39;NocPacketizer_F${packet.flitCount}_&#39;,
+          [packet],
+        ),
+      ) {
+  final clock = addInput(&#39;clk&#39;, clk);
+  final rst = addInput(&#39;reset&#39;, reset);
+  final inPacket = addTypedInput(&#39;packet&#39;, packet);
+  final loadIn = addInput(&#39;load&#39;, load);
+  final advanceIn = addInput(&#39;advance&#39;, advance);
+  final clearIn = clear == null ? Const(0) : addInput(&#39;clear&#39;, clear);
+
+  final serializer = ScheduledSerializerCore&lt;Body&gt;(
+    clk: clock,
+    reset: rst,
+    loadData: inPacket.payload,
+    load: loadIn,
+    advance: advanceIn,
+    clear: clearIn,
+    name: &#39;${name}_serializer&#39;,
+  );
+
+  final latchedHeader = inPacket.header.cloneTyped(name: &#39;${name}_header&#39;);
+  Sequential(clock, reset: rst, [
+    If(clearIn, then: [
+      latchedHeader &lt; 0,
+    ], orElse: [
+      If(serializer.loadAccepted, then: [
+        latchedHeader &lt; inPacket.header,
+      ]),
+    ]),
+  ]);
+
+  final isFirst = serializer.index.eq(0);
+  final isLast = serializer.last;
+  final flitOut = NocFlit&lt;Header, Body&gt;(
+    header: inPacket.header.cloneTyped(),
+    data: serializer.data.cloneTyped(),
+    name: &#39;${name}_flit_wire&#39;,
+  );
+  Logic encodeType(FlitType type) =&gt;
+      Const(type.index, width: flitOut.flitType.width);
+  flitOut.flitType &lt;=
+      mux(
+        isFirst &amp; isLast,
+        encodeType(FlitType.single),
+        mux(
+          isFirst,
+          encodeType(FlitType.head),
+          mux(isLast, encodeType(FlitType.tail), encodeType(FlitType.body)),
+        ),
+      );
+  flitOut.header &lt;= latchedHeader;
+  flitOut.data &lt;= serializer.data;
+
+  offerFlit = addTypedPayloadOutput(this, &#39;offerFlit&#39;, flitOut)
+    ..gets(flitOut);
+  addOutput(&#39;offerValid&#39;) &lt;= serializer.active;
+  addOutput(&#39;canLoad&#39;) &lt;= serializer.canLoad;
+  addOutput(&#39;loadAccepted&#39;) &lt;= serializer.loadAccepted;
+  addOutput(&#39;packetReleased&#39;) &lt;= serializer.frameReleased;
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/NocPacketizer-class.html">NocPacketizer<span class="signature">&lt;<wbr><span class="type-parameter">Header extends Logic</span>, <span class="type-parameter">Body extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">NocPacketizer.new constructor</li>
+</ol>
+
+    <h5>NocPacketizer class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

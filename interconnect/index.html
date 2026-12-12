@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="interconnect library API docs, for the Dart programming language.">
+  <title>interconnect library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">rohd_hcl</a></li>
+    <li class="self-crumb">interconnect.dart</li>
+  </ol>
+  <div class="self-name">interconnect</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar=""
+    data-below-sidebar="interconnect&#47;interconnect-library-sidebar.html">
+  
+    <div>
+      
+
+      <h1>
+        <span class="kind-library">interconnect</span>
+        library 
+ 
+
+      </h1>
+    </div>
+
+    
+<section class="desc markdown">
+  <p>Documentation-only family index. Import <code>package:rohd_hcl/rohd_hcl.dart</code>.</p>
+</section>
+
+
+    <section class="summary offset-anchor" id="classes">
+      <h2>Classes</h2>
+      <dl>
+          <dt id="AxiStreamFlitPayload">
+  <span class="name "><a href="../rohd_hcl/AxiStreamFlitPayload-class.html">AxiStreamFlitPayload</a></span> 
+
+</dt>
+<dd>
+  Typed payload carrying an AXI4-Stream beat across a NoC flit.
+</dd>
+
+          <dt id="AxiStreamMeshEgressBridge">
+  <span class="name "><a href="../rohd_hcl/AxiStreamMeshEgressBridge-class.html">AxiStreamMeshEgressBridge</a></span> 
+
+</dt>
+<dd>
+  Bridges a mesh network's local <a href="../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a> of
+<code>MeshFlit&lt;AxiStreamFlitPayload&gt;</code> onto an <a href="../rohd_hcl/Axi4StreamInterface-class.html">Axi4StreamInterface</a> sink.
+</dd>
+
+          <dt id="AxiStreamMeshIngressBridge">
+  <span class="name "><a href="../rohd_hcl/AxiStreamMeshIngressBridge-class.html">AxiStreamMeshIngressBridge</a></span> 
+
+</dt>
+<dd>
+  Bridges an <a href="../rohd_hcl/Axi4StreamInterface-class.html">Axi4StreamInterface</a> source onto a mesh network's local
+<a href="../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a> of <code>MeshFlit&lt;AxiStreamFlitPayload&gt;</code>.
+</dd>
+
+          <dt id="DimensionOrderedRouteComputer">
+  <span class="name "><a href="../rohd_hcl/DimensionOrderedRouteComputer-class.html">DimensionOrderedRouteComputer</a></span> 
+
+</dt>
+<dd>
+  Computes the next port for a deterministic dimension-ordered mesh route.
+</dd>
+
+          <dt id="FabricResponse">
+  <span class="name "><a href="../rohd_hcl/FabricResponse-class.html">FabricResponse</a><span class="signature">&lt;<wbr><span class="type-parameter">Payload extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A client reply with a fabric-generated address-decode status.
+</dd>
+
+          <dt id="FlitWidthDownsizer">
+  <span class="name "><a href="../rohd_hcl/FlitWidthDownsizer-class.html">FlitWidthDownsizer</a><span class="signature">&lt;<wbr><span class="type-parameter">Narrow extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Protocol-neutral flit width downsizer built on <a href="../rohd_hcl/ScheduledSerializerCore-class.html">ScheduledSerializerCore</a>.
+</dd>
+
+          <dt id="FlitWidthUpsizer">
+  <span class="name "><a href="../rohd_hcl/FlitWidthUpsizer-class.html">FlitWidthUpsizer</a><span class="signature">&lt;<wbr><span class="type-parameter">Narrow extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Protocol-neutral flit width upsizer built on <a href="../rohd_hcl/ScheduledDeserializerCore-class.html">ScheduledDeserializerCore</a>.
+</dd>
+
+          <dt id="LookaheadRouteComputer">
+  <span class="name "><a href="../rohd_hcl/LookaheadRouteComputer-class.html">LookaheadRouteComputer</a></span> 
+
+</dt>
+<dd>
+  Computes both the current-hop and next-hop (lookahead) <a href="../rohd_hcl/MeshPort.html">MeshPort</a> for
+dimension-ordered routing.
+</dd>
+
+          <dt id="MeshCoordinate">
+  <span class="name "><a href="../rohd_hcl/MeshCoordinate-class.html">MeshCoordinate</a></span> 
+
+</dt>
+<dd>
+  A hardware coordinate with the declared bounds of its rectangular mesh.
+</dd>
+
+          <dt id="MeshFlit">
+  <span class="name "><a href="../rohd_hcl/MeshFlit-class.html">MeshFlit</a><span class="signature">&lt;<wbr><span class="type-parameter">Payload extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  One independently routed mesh beat with a typed destination and payload.
+</dd>
+
+          <dt id="MeshNetwork">
+  <span class="name "><a href="../rohd_hcl/MeshNetwork-class.html">MeshNetwork</a><span class="signature">&lt;<wbr><span class="type-parameter">Payload extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A protocol-neutral <code>columns x rows</code> 2-D mesh network composed of
+<a href="../rohd_hcl/MeshRouter-class.html">MeshRouter</a> nodes.
+</dd>
+
+          <dt id="MeshPosition">
+  <span class="name "><a href="../rohd_hcl/MeshPosition-class.html">MeshPosition</a></span> 
+
+</dt>
+<dd>
+  Construction-time position of a router in a rectangular mesh.
+</dd>
+
+          <dt id="MeshRouteCandidateComputer">
+  <span class="name "><a href="../rohd_hcl/MeshRouteCandidateComputer-class.html">MeshRouteCandidateComputer</a></span> 
+
+</dt>
+<dd>
+  Computes a bitmask of legal next <a href="../rohd_hcl/MeshPort.html">MeshPort</a> candidates for a 2-D mesh.
+</dd>
+
+          <dt id="MeshRouter">
+  <span class="name "><a href="../rohd_hcl/MeshRouter-class.html">MeshRouter</a><span class="signature">&lt;<wbr><span class="type-parameter">Payload extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A protocol-neutral router for independently routed beats on a 2-D mesh.
+</dd>
+
+          <dt id="NocDepacketizer">
+  <span class="name "><a href="../rohd_hcl/NocDepacketizer-class.html">NocDepacketizer</a><span class="signature">&lt;<wbr><span class="type-parameter">Header extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Body extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Protocol-neutral NoC depacketizer core built on <a href="../rohd_hcl/ScheduledDeserializerCore-class.html">ScheduledDeserializerCore</a>.
+</dd>
+
+          <dt id="NocFlit">
+  <span class="name "><a href="../rohd_hcl/NocFlit-class.html">NocFlit</a><span class="signature">&lt;<wbr><span class="type-parameter">Header extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Body extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  One framed NoC flit carrying a <a href="../rohd_hcl/FlitType.html">FlitType</a>, <code>Header</code>, and <code>Body</code> payload.
+</dd>
+
+          <dt id="NocPacket">
+  <span class="name "><a href="../rohd_hcl/NocPacket-class.html">NocPacket</a><span class="signature">&lt;<wbr><span class="type-parameter">Header extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Body extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A typed packet composed of a <code>Header</code> and a fixed-length array of <code>Body</code>
+flit payloads.
+</dd>
+
+          <dt id="NocPacketizer">
+  <span class="name "><a href="../rohd_hcl/NocPacketizer-class.html">NocPacketizer</a><span class="signature">&lt;<wbr><span class="type-parameter">Header extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Body extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Protocol-neutral NoC packetizer core built on <a href="../rohd_hcl/ScheduledSerializerCore-class.html">ScheduledSerializerCore</a>.
+</dd>
+
+          <dt id="ReadyValidCountedSpeedupSwitch">
+  <span class="name "><a href="../rohd_hcl/ReadyValidCountedSpeedupSwitch-class.html">ReadyValidCountedSpeedupSwitch</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  An end-to-end counted input-queued switch with explicit speedup.
+</dd>
+
+          <dt id="ReadyValidFlitWidthDownsizer">
+  <span class="name "><a href="../rohd_hcl/ReadyValidFlitWidthDownsizer-class.html">ReadyValidFlitWidthDownsizer</a><span class="signature">&lt;<wbr><span class="type-parameter">Narrow extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Ready/valid shell around <a href="../rohd_hcl/FlitWidthDownsizer-class.html">FlitWidthDownsizer</a>.
+</dd>
+
+          <dt id="ReadyValidFlitWidthUpsizer">
+  <span class="name "><a href="../rohd_hcl/ReadyValidFlitWidthUpsizer-class.html">ReadyValidFlitWidthUpsizer</a><span class="signature">&lt;<wbr><span class="type-parameter">Narrow extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Ready/valid shell around <a href="../rohd_hcl/FlitWidthUpsizer-class.html">FlitWidthUpsizer</a>.
+</dd>
+
+          <dt id="ReadyValidMeshNetwork">
+  <span class="name "><a href="../rohd_hcl/ReadyValidMeshNetwork-class.html">ReadyValidMeshNetwork</a><span class="signature">&lt;<wbr><span class="type-parameter">Payload extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A ready/valid shell around <a href="../rohd_hcl/MeshNetwork-class.html">MeshNetwork</a> with independent local attachments.
+</dd>
+
+          <dt id="ReadyValidMeshRouter">
+  <span class="name "><a href="../rohd_hcl/ReadyValidMeshRouter-class.html">ReadyValidMeshRouter</a><span class="signature">&lt;<wbr><span class="type-parameter">Payload extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A ready/valid shell around a <a href="../rohd_hcl/MeshRouter-class.html">MeshRouter</a> with independent attachments.
+</dd>
+
+          <dt id="ReadyValidNocDepacketizer">
+  <span class="name "><a href="../rohd_hcl/ReadyValidNocDepacketizer-class.html">ReadyValidNocDepacketizer</a><span class="signature">&lt;<wbr><span class="type-parameter">Header extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Body extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Ready/valid shell around <a href="../rohd_hcl/NocDepacketizer-class.html">NocDepacketizer</a>.
+</dd>
+
+          <dt id="ReadyValidNocPacketizer">
+  <span class="name "><a href="../rohd_hcl/ReadyValidNocPacketizer-class.html">ReadyValidNocPacketizer</a><span class="signature">&lt;<wbr><span class="type-parameter">Header extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Body extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Ready/valid shell around <a href="../rohd_hcl/NocPacketizer-class.html">NocPacketizer</a>.
+</dd>
+
+          <dt id="ReadyValidRecoverableVirtualChannelRouter">
+  <span class="name "><a href="../rohd_hcl/ReadyValidRecoverableVirtualChannelRouter-class.html">ReadyValidRecoverableVirtualChannelRouter</a><span class="signature">&lt;<wbr><span class="type-parameter">Flit extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  An input-buffered router with hop-by-hop packet completion and abort.
+</dd>
+
+          <dt id="ReadyValidRequestResponseFabric">
+  <span class="name "><a href="../rohd_hcl/ReadyValidRequestResponseFabric-class.html">ReadyValidRequestResponseFabric</a><span class="signature">&lt;<wbr><span class="type-parameter">RequestType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">ResponseType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Ready/valid shell for a single-beat <a href="../rohd_hcl/RequestResponseFabric-class.html">RequestResponseFabric</a>.
+</dd>
+
+          <dt id="ReadyValidRequestResponseRouter">
+  <span class="name "><a href="../rohd_hcl/ReadyValidRequestResponseRouter-class.html">ReadyValidRequestResponseRouter</a><span class="signature">&lt;<wbr><span class="type-parameter">RequestType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">ResponseType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Arbitrates requests to one target and returns ordered responses to owners.
+</dd>
+
+          <dt id="ReadyValidRingNetwork">
+  <span class="name "><a href="../rohd_hcl/ReadyValidRingNetwork-class.html">ReadyValidRingNetwork</a><span class="signature">&lt;<wbr><span class="type-parameter">Payload extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A ready/valid shell around <a href="../rohd_hcl/RingNetwork-class.html">RingNetwork</a> with independent local attachments.
+</dd>
+
+          <dt id="ReadyValidVirtualChannelRecoveryEndpoint">
+  <span class="name "><a href="../rohd_hcl/ReadyValidVirtualChannelRecoveryEndpoint-class.html">ReadyValidVirtualChannelRecoveryEndpoint</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Terminates a virtual-channel link with packet completion and abort recovery.
+</dd>
+
+          <dt id="ReadyValidVirtualChannelRouter">
+  <span class="name "><a href="../rohd_hcl/ReadyValidVirtualChannelRouter-class.html">ReadyValidVirtualChannelRouter</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A baseline input-buffered virtual-channel router.
+</dd>
+
+          <dt id="ReadyValidVirtualOutputQueueSwitch">
+  <span class="name "><a href="../rohd_hcl/ReadyValidVirtualOutputQueueSwitch-class.html">ReadyValidVirtualOutputQueueSwitch</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  An input-queued switch with one logical queue per input/output pair.
+</dd>
+
+          <dt id="RequestResponseFabric">
+  <span class="name "><a href="../rohd_hcl/RequestResponseFabric-class.html">RequestResponseFabric</a><span class="signature">&lt;<wbr><span class="type-parameter">RequestType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">ResponseType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Routes single-beat requests by address and replies by client and tag.
+</dd>
+
+          <dt id="RequestResponseRouter">
+  <span class="name "><a href="../rohd_hcl/RequestResponseRouter-class.html">RequestResponseRouter</a><span class="signature">&lt;<wbr><span class="type-parameter">RequestType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">ResponseType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Routes requests to an ordered target and responses to their owners.
+</dd>
+
+          <dt id="RingCoordinate">
+  <span class="name "><a href="../rohd_hcl/RingCoordinate-class.html">RingCoordinate</a></span> 
+
+</dt>
+<dd>
+  A hardware node coordinate for a 1-D ring.
+</dd>
+
+          <dt id="RingFlit">
+  <span class="name "><a href="../rohd_hcl/RingFlit-class.html">RingFlit</a><span class="signature">&lt;<wbr><span class="type-parameter">Payload extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  One independently routed 1-D ring beat with a typed destination and payload.
+</dd>
+
+          <dt id="RingNetwork">
+  <span class="name "><a href="../rohd_hcl/RingNetwork-class.html">RingNetwork</a><span class="signature">&lt;<wbr><span class="type-parameter">Payload extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A protocol-neutral 1-D ring network composed of <a href="../rohd_hcl/RingRouter-class.html">RingRouter</a> nodes.
+</dd>
+
+          <dt id="RingPosition">
+  <span class="name "><a href="../rohd_hcl/RingPosition-class.html">RingPosition</a></span> 
+
+</dt>
+<dd>
+  Construction-time position of a router on a 1-D ring.
+</dd>
+
+          <dt id="RingRouteComputer">
+  <span class="name "><a href="../rohd_hcl/RingRouteComputer-class.html">RingRouteComputer</a></span> 
+
+</dt>
+<dd>
+  Computes the next <a href="../rohd_hcl/RingPort.html">RingPort</a> and dateline-crossing indication on a 1-D ring.
+</dd>
+
+          <dt id="RingRouter">
+  <span class="name "><a href="../rohd_hcl/RingRouter-class.html">RingRouter</a><span class="signature">&lt;<wbr><span class="type-parameter">Payload extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A protocol-neutral 1-D ring router (unidirectional or bidirectional).
+</dd>
+
+          <dt id="RouteTableEntry">
+  <span class="name "><a href="../rohd_hcl/RouteTableEntry-class.html">RouteTableEntry</a></span> 
+
+</dt>
+<dd>
+  One inclusive address or ID range mapped to a destination output port.
+</dd>
+
+          <dt id="TableRouteComputer">
+  <span class="name "><a href="../rohd_hcl/TableRouteComputer-class.html">TableRouteComputer</a></span> 
+
+</dt>
+<dd>
+  Combinational system address map / route-table lookup.
+</dd>
+
+          <dt id="VirtualChannelAbortRequest">
+  <span class="name "><a href="../rohd_hcl/VirtualChannelAbortRequest-class.html">VirtualChannelAbortRequest</a></span> 
+
+</dt>
+<dd>
+  A request to abort the current packet on one input virtual channel.
+</dd>
+
+          <dt id="VirtualChannelCompletion">
+  <span class="name "><a href="../rohd_hcl/VirtualChannelCompletion-class.html">VirtualChannelCompletion</a></span> 
+
+</dt>
+<dd>
+  A packet completion or abort-request resolution for one link.
+</dd>
+
+          <dt id="VirtualChannelLinkBeat">
+  <span class="name "><a href="../rohd_hcl/VirtualChannelLinkBeat-class.html">VirtualChannelLinkBeat</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A flit or an ordered end-of-abort fence on a virtual-channel link.
+</dd>
+
+          <dt id="VirtualChannelRecoveryEndpointCore">
+  <span class="name "><a href="../rohd_hcl/VirtualChannelRecoveryEndpointCore-class.html">VirtualChannelRecoveryEndpointCore</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Terminal virtual-channel recovery with parent-scheduled transfers.
+</dd>
+
+          <dt id="VirtualChannelRouter">
+  <span class="name "><a href="../rohd_hcl/VirtualChannelRouter-class.html">VirtualChannelRouter</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A protocol-neutral virtual-channel router with independent ingress <code>admit</code>
+and egress <code>take</code> actions.
+</dd>
+
+          <dt id="VirtualChannelRouterPipelineConfig">
+  <span class="name "><a href="../rohd_hcl/VirtualChannelRouterPipelineConfig-class.html">VirtualChannelRouterPipelineConfig</a></span> 
+
+</dt>
+<dd>
+  Independently configurable virtual-channel router pipeline boundaries.
+</dd>
+
+          <dt id="VirtualOutputQueueSwitch">
+  <span class="name "><a href="../rohd_hcl/VirtualOutputQueueSwitch-class.html">VirtualOutputQueueSwitch</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Input-queued switch with protocol-independent enqueue and service actions.
+</dd>
+
+      </dl>
+    </section>
+
+    <section class="summary offset-anchor" id="enums">
+      <h2>Enums</h2>
+      <dl>
+          <dt id="DimensionOrder">
+  <span class="name "><a href="../rohd_hcl/DimensionOrder.html">DimensionOrder</a></span> 
+
+</dt>
+<dd>
+  Dimension traversal order for deterministic mesh routing.
+</dd>
+
+          <dt id="FlitType">
+  <span class="name "><a href="../rohd_hcl/FlitType.html">FlitType</a></span> 
+
+</dt>
+<dd>
+  Multi-flit packet framing classification.
+</dd>
+
+          <dt id="MeshPort">
+  <span class="name "><a href="../rohd_hcl/MeshPort.html">MeshPort</a></span> 
+
+</dt>
+<dd>
+  Physical ports of a two-dimensional mesh, in canonical port order.
+</dd>
+
+          <dt id="MeshRoutingAlgorithm">
+  <span class="name "><a href="../rohd_hcl/MeshRoutingAlgorithm.html">MeshRoutingAlgorithm</a></span> 
+
+</dt>
+<dd>
+  Routing algorithm for a 2-D rectangular mesh.
+</dd>
+
+          <dt id="RingPort">
+  <span class="name "><a href="../rohd_hcl/RingPort.html">RingPort</a></span> 
+
+</dt>
+<dd>
+  Physical ports of a 1-D ring router in canonical order.
+</dd>
+
+          <dt id="VirtualChannelInputBufferOrganization">
+  <span class="name "><a href="../rohd_hcl/VirtualChannelInputBufferOrganization.html">VirtualChannelInputBufferOrganization</a></span> 
+
+</dt>
+<dd>
+  Physical organization of each router input's virtual-channel storage.
+</dd>
+
+          <dt id="VirtualChannelSwitchAllocator">
+  <span class="name "><a href="../rohd_hcl/VirtualChannelSwitchAllocator.html">VirtualChannelSwitchAllocator</a></span> 
+
+</dt>
+<dd>
+  Switch-allocator algorithm used by <a href="../rohd_hcl/ReadyValidVirtualChannelRouter-class.html">ReadyValidVirtualChannelRouter</a>.
+</dd>
+
+      </dl>
+    </section>
+
+
+
+
+
+
+    <section class="summary offset-anchor" id="functions">
+      <h2>Functions</h2>
+      <dl class="callables">
+          <dt id="dimensionOrderedTurnAllowed" class="callable">
+  <span class="name"><a href="../rohd_hcl/dimensionOrderedTurnAllowed.html">dimensionOrderedTurnAllowed</a></span><span class="signature">(<wbr><span class="parameter" id="dimensionOrderedTurnAllowed-param-from"><span class="type-annotation"><a href="../rohd_hcl/MeshPort.html">MeshPort</a></span> <span class="parameter-name">from</span>, </span><span class="parameter" id="dimensionOrderedTurnAllowed-param-to"><span class="type-annotation"><a href="../rohd_hcl/MeshPort.html">MeshPort</a></span> <span class="parameter-name">to</span>, {</span><span class="parameter" id="dimensionOrderedTurnAllowed-param-order"><span class="type-annotation"><a href="../rohd_hcl/DimensionOrder.html">DimensionOrder</a></span> <span class="parameter-name">order</span> = <span class="default-value">DimensionOrder.xy</span>, </span><span class="parameter" id="dimensionOrderedTurnAllowed-param-allowLocalLoopback"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">allowLocalLoopback</span> = <span class="default-value">true</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Returns whether a turn from <code>from</code> to <code>to</code> is legal under <code>order</code>
+dimension-ordered routing.
+  
+
+</dd>
+
+      </dl>
+    </section>
+
+    <section class="summary offset-anchor" id="typedefs">
+      <h2>Typedefs</h2>
+      <dl>
+          
+  <dt id="FabricOffer" class="">
+  <span class="name"><a href="../rohd_hcl/FabricOffer.html">FabricOffer</a></span>&lt;<wbr><span class="type-parameter">Payload extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;
+    = (<span class="field">{<span class="type-annotation">Payload</span> <span class="field-name">payload</span>, </span><span class="field"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="field-name">valid</span>}</span>)
+  </span>
+  
+
+</dt>
+<dd>
+  A payload offered to or by an action-driven <a href="../rohd_hcl/RequestResponseFabric-class.html">RequestResponseFabric</a>.
+  
+
+</dd>
+
+
+          
+  <dt id="MeshRouterIngress" class="">
+  <span class="name"><a href="../rohd_hcl/MeshRouterIngress.html">MeshRouterIngress</a></span>&lt;<wbr><span class="type-parameter">Payload extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;
+    = (<span class="field">{<span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="field-name">admit</span>, </span><span class="field"><span class="type-annotation"><a href="../rohd_hcl/MeshFlit-class.html">MeshFlit</a><span class="signature">&lt;<wbr><span class="type-parameter">Payload</span>&gt;</span></span> <span class="field-name">flit</span>}</span>)
+  </span>
+  
+
+</dt>
+<dd>
+  One parent-driven <code>admit</code> action and the typed flit it presents.
+  
+
+</dd>
+
+
+          
+  <dt id="MeshRouterIngressStatus" class="">
+  <span class="name"><a href="../rohd_hcl/MeshRouterIngressStatus.html">MeshRouterIngressStatus</a></span>
+    = (<span class="field">{<span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="field-name">canAdmit</span>, </span><span class="field"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="field-name">invalidDestination</span>, </span><span class="field"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="field-name">slotReleased</span>}</span>)
+  </span>
+  
+
+</dt>
+<dd>
+  Conditions and events for one mesh input port.
+  
+
+</dd>
+
+
+          
+  <dt id="MeshRouterOffer" class="">
+  <span class="name"><a href="../rohd_hcl/MeshRouterOffer.html">MeshRouterOffer</a></span>&lt;<wbr><span class="type-parameter">Payload extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;
+    = (<span class="field">{<span class="type-annotation"><a href="../rohd_hcl/MeshFlit-class.html">MeshFlit</a><span class="signature">&lt;<wbr><span class="type-parameter">Payload</span>&gt;</span></span> <span class="field-name">flit</span>, </span><span class="field"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="field-name">valid</span>}</span>)
+  </span>
+  
+
+</dt>
+<dd>
+  One retained <code>flit</code> and its <code>valid</code> indication on a mesh output port.
+  
+
+</dd>
+
+
+          
+  <dt id="ReadyValidOutputVcCandidateGenerator" class="callable">
+    <span class="name"><a href="../rohd_hcl/ReadyValidOutputVcCandidateGenerator.html">ReadyValidOutputVcCandidateGenerator</a></span>&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;<span class="signature">
+      <span class="returntype parameter">= <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a> Function<span class="signature">(<span class="parameter" id="param-data"><span class="type-annotation">LogicType</span> <span class="parameter-name">data</span>, </span><span class="parameter" id="param-inputPort"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">inputPort</span>, </span><span class="parameter" id="param-inputVc"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">inputVc</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Produces an allowed output-VC mask (<code>width == outputVcCount</code>) for a routed
+payload arriving on <code>(inputPort, inputVc)</code>.
+    
+
+  </dd>
+
+          
+  <dt id="ReadyValidRouteCandidateGenerator" class="callable">
+    <span class="name"><a href="../rohd_hcl/ReadyValidRouteCandidateGenerator.html">ReadyValidRouteCandidateGenerator</a></span>&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;<span class="signature">
+      <span class="returntype parameter">= <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a> Function<span class="signature">(<span class="parameter" id="param-data"><span class="type-annotation">LogicType</span> <span class="parameter-name">data</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Produces an allowed physical-output mask for a routed payload.
+    
+
+  </dd>
+
+          
+  <dt id="RingRouterIngress" class="">
+  <span class="name"><a href="../rohd_hcl/RingRouterIngress.html">RingRouterIngress</a></span>&lt;<wbr><span class="type-parameter">Payload extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;
+    = (<span class="field">{<span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="field-name">admit</span>, </span><span class="field"><span class="type-annotation"><a href="../rohd_hcl/RingFlit-class.html">RingFlit</a><span class="signature">&lt;<wbr><span class="type-parameter">Payload</span>&gt;</span></span> <span class="field-name">flit</span>}</span>)
+  </span>
+  
+
+</dt>
+<dd>
+  One parent-driven <code>admit</code> action and the typed ring flit it presents.
+  
+
+</dd>
+
+
+          
+  <dt id="RingRouterIngressStatus" class="">
+  <span class="name"><a href="../rohd_hcl/RingRouterIngressStatus.html">RingRouterIngressStatus</a></span>
+    = (<span class="field">{<span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="field-name">canAdmit</span>, </span><span class="field"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="field-name">invalidDestination</span>, </span><span class="field"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="field-name">slotReleased</span>}</span>)
+  </span>
+  
+
+</dt>
+<dd>
+  Admission, slot-release, and invalid-destination status for one ring port.
+  
+
+</dd>
+
+
+          
+  <dt id="RingRouterOffer" class="">
+  <span class="name"><a href="../rohd_hcl/RingRouterOffer.html">RingRouterOffer</a></span>&lt;<wbr><span class="type-parameter">Payload extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;
+    = (<span class="field">{<span class="type-annotation"><a href="../rohd_hcl/RingFlit-class.html">RingFlit</a><span class="signature">&lt;<wbr><span class="type-parameter">Payload</span>&gt;</span></span> <span class="field-name">flit</span>, </span><span class="field"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="field-name">valid</span>}</span>)
+  </span>
+  
+
+</dt>
+<dd>
+  One retained ring flit offer and its <code>valid</code> indication.
+  
+
+</dd>
+
+
+          
+  <dt id="VirtualChannelRecoveryLink" class="">
+  <span class="name"><a href="../rohd_hcl/VirtualChannelRecoveryLink.html">VirtualChannelRecoveryLink</a></span>&lt;<wbr><span class="type-parameter">Flit extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;
+    = (<span class="field">{<span class="type-annotation"><a href="../rohd_hcl/IrrevocableReadyValidInterface-class.html">IrrevocableReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/VirtualChannelAbortRequest-class.html">VirtualChannelAbortRequest</a></span>&gt;</span></span> <span class="field-name">abortRequests</span>, </span><span class="field"><span class="type-annotation"><a href="../rohd_hcl/IrrevocableReadyValidInterface-class.html">IrrevocableReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/VirtualChannelCompletion-class.html">VirtualChannelCompletion</a></span>&gt;</span></span> <span class="field-name">completions</span>, </span><span class="field"><span class="type-annotation"><a href="../rohd_hcl/IrrevocableReadyValidInterface-class.html">IrrevocableReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/PoolRequest-class.html">PoolRequest</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/VirtualChannelLinkBeat-class.html">VirtualChannelLinkBeat</a><span class="signature">&lt;<wbr><span class="type-parameter">Flit</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="field-name">forward</span>}</span>)
+  </span>
+  
+
+</dt>
+<dd>
+  Caller-owned channels for one same-clock recoverable virtual-channel link.
+  
+
+</dd>
+
+
+          
+  <dt id="VirtualChannelRouterIngress" class="">
+  <span class="name"><a href="../rohd_hcl/VirtualChannelRouterIngress.html">VirtualChannelRouterIngress</a></span>&lt;<wbr><span class="type-parameter">Payload extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;
+    = (<span class="field">{<span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="field-name">admit</span>, </span><span class="field"><span class="type-annotation"><a href="../rohd_hcl/PoolRequest-class.html">PoolRequest</a><span class="signature">&lt;<wbr><span class="type-parameter">Payload</span>&gt;</span></span> <span class="field-name">request</span>}</span>)
+  </span>
+  
+
+</dt>
+<dd>
+  One parent-driven <code>admit</code> action and the VC-tagged flit it presents.
+  
+
+</dd>
+
+
+          
+  <dt id="VirtualChannelRouterIngressStatus" class="">
+  <span class="name"><a href="../rohd_hcl/VirtualChannelRouterIngressStatus.html">VirtualChannelRouterIngressStatus</a></span>
+    = (<span class="field">{<span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="field-name">canAdmit</span>, </span><span class="field"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="field-name">invalidInputVc</span>}</span>)
+  </span>
+  
+
+</dt>
+<dd>
+  Admission condition and invalid-VC flag for one physical ingress port.
+  
+
+</dd>
+
+
+          
+  <dt id="VirtualChannelRouterOffer" class="">
+  <span class="name"><a href="../rohd_hcl/VirtualChannelRouterOffer.html">VirtualChannelRouterOffer</a></span>&lt;<wbr><span class="type-parameter">Payload extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;
+    = (<span class="field">{<span class="type-annotation"><a href="../rohd_hcl/PoolRequest-class.html">PoolRequest</a><span class="signature">&lt;<wbr><span class="type-parameter">Payload</span>&gt;</span></span> <span class="field-name">request</span>, </span><span class="field"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="field-name">valid</span>}</span>)
+  </span>
+  
+
+</dt>
+<dd>
+  One retained VC-tagged egress offer and its <code>valid</code> indication.
+  
+
+</dd>
+
+
+      </dl>
+    </section>
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">rohd_hcl</a></li>
+    <li class="self-crumb">interconnect.dart</li>
+</ol>
+
+    <h5><span class="package-name">rohd_hcl</span> <span class="package-kind">package</span></h5>
+    <ol>
+      <li class="section-title">Libraries</li>
+      <li><a href="../arithmetic/">arithmetic</a></li>
+      <li><a href="../binary_math/">binary_math</a></li>
+      <li><a href="../bit_operations/">bit_operations</a></li>
+      <li><a href="../clocking/">clocking</a></li>
+      <li><a href="../component_config/">component_config</a></li>
+      <li><a href="../dataflow/">dataflow</a></li>
+      <li><a href="../encodings/">encodings</a></li>
+      <li><a href="../error_control/">error_control</a></li>
+      <li><a href="../flow_control/">flow_control</a></li>
+      <li><a href="../interconnect/">interconnect</a></li>
+      <li><a href="../interfaces/">interfaces</a></li>
+      <li><a href="../memories/">memories</a></li>
+      <li><a href="../models/">models</a></li>
+      <li><a href="../rohd_hcl/">rohd_hcl</a></li>
+      <li class="section-subtitle">Generic migration entry points</li>
+        <li class="section-subitem"><a href="../bit_operations_selection_priority_mux/">bit_operations/selection/priority_mux</a></li>
+        <li class="section-subitem"><a href="../interfaces_spi_endpoints_spi_main/">interfaces/spi/endpoints/spi_main</a></li>
+        <li class="section-subitem"><a href="../interfaces_spi_endpoints_spi_sub/">interfaces/spi/endpoints/spi_sub</a></li>
+        <li class="section-subitem"><a href="../memory_associative_associative_match_selector/">memory/associative/associative_match_selector</a></li>
+        <li class="section-subitem"><a href="../memory_associative_associative_matcher/">memory/associative/associative_matcher</a></li>
+        <li class="section-subitem"><a href="../memory_associative_parallel_associative_memory/">memory/associative/parallel_associative_memory</a></li>
+        <li class="section-subitem"><a href="../memory_associative_synchronous_associative_lookup_port_interface/">memory/associative/synchronous_associative_lookup_port_interface</a></li>
+</ol>
+
+  </div>
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+    <h5>interconnect library</h5>
+  </div><!--/sidebar-offcanvas-right-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

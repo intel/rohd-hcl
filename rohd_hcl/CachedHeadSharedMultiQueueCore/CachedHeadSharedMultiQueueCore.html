@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the CachedHeadSharedMultiQueueCore.new constructor from Class CachedHeadSharedMultiQueueCore from the rohd_hcl library, for the Dart programming language.">
+  <title>CachedHeadSharedMultiQueueCore.new constructor - CachedHeadSharedMultiQueueCore - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/CachedHeadSharedMultiQueueCore-class.html">CachedHeadSharedMultiQueueCore<span class="signature">&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">CachedHeadSharedMultiQueueCore.new constructor</li>
+  </ol>
+  <div class="self-name">CachedHeadSharedMultiQueueCore.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;CachedHeadSharedMultiQueueCore-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">CachedHeadSharedMultiQueueCore&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">CachedHeadSharedMultiQueueCore&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-enqueue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">enqueue</span>, </span></li>
+<li><span class="parameter" id="param-enqueueData"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/PoolRequest-class.html">PoolRequest</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">enqueueData</span>, </span></li>
+<li><span class="parameter" id="param-dequeue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeue</span>, </span></li>
+<li><span class="parameter" id="param-dequeueQueue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeueQueue</span>, </span></li>
+<li><span class="parameter" id="param-queueCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">queueCount</span>, </span></li>
+<li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
+<li><span class="parameter" id="param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;cached_head_shared_multi_queue_core&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a register-backed action-driven queue bank.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">CachedHeadSharedMultiQueueCore({
+  required Logic clk,
+  required Logic reset,
+  required Logic enqueue,
+  required PoolRequest&lt;T&gt; enqueueData,
+  required Logic dequeue,
+  required Logic dequeueQueue,
+  required this.queueCount,
+  required this.capacity,
+  Logic? flush,
+  super.name = &#39;cached_head_shared_multi_queue_core&#39;,
+}) : super(
+        definitionName: &#39;CachedHeadSharedMultiQueueCore_&#39;
+            &#39;Q${queueCount}_C${capacity}_&#39;
+            &#39;${flush == null ? &#39;NoFlush&#39; : &#39;Flush&#39;}_&#39;
+            &#39;${payloadShapeIdentity(enqueueData)}&#39;,
+      ) {
+  if (queueCount &lt; 1 || capacity &lt; 1) {
+    throw ArgumentError(&#39;queueCount and capacity must be positive.&#39;);
+  }
+  final queueIndexWidth = max(1, queueCount.log2Ceil);
+  final slotIndexWidth = max(1, capacity.log2Ceil);
+  if (enqueueData.poolCount != queueCount ||
+      enqueueData.pool.width != queueIndexWidth ||
+      dequeueQueue.width != queueIndexWidth) {
+    throw ArgumentError(
+      &#39;Every queue identity must select exactly $queueCount queues.&#39;,
+    );
+  }
+  if (enqueue.width != 1 || dequeue.width != 1) {
+    throw ArgumentError(&#39;Queue actions must be one bit.&#39;);
+  }
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final localFlush = flush == null ? Const(0) : addInput(&#39;flush&#39;, flush);
+  final localEnqueue = addInput(&#39;enqueue&#39;, enqueue);
+  final localData = addTypedInput(&#39;enqueueData&#39;, enqueueData);
+  final localDequeue = addInput(&#39;dequeue&#39;, dequeue);
+  final localQueue = addInput(
+    &#39;dequeueQueue&#39;,
+    dequeueQueue,
+    width: queueIndexWidth,
+  );
+  final countWidth = max(1, (capacity + 1).log2Ceil);
+  queueHeads = UnmodifiableListView([
+    for (var queue = 0; queue &lt; queueCount; queue++)
+      addTypedPayloadOutput(this, &#39;queueHead$queue&#39;, localData.data),
+  ]);
+  queueOccupancies = UnmodifiableListView([
+    for (var queue = 0; queue &lt; queueCount; queue++)
+      addOutput(&#39;queueOccupancy$queue&#39;, width: countWidth),
+  ]);
+  addOutput(&#39;canEnqueue&#39;);
+  addOutput(&#39;canDequeue&#39;);
+  addOutput(&#39;headAvailableQueues&#39;, width: queueCount);
+  addOutput(&#39;dequeueAcceptedQueues&#39;, width: queueCount);
+  addOutput(&#39;nonEmptyQueues&#39;, width: queueCount);
+  addOutput(&#39;headRefillPendingQueues&#39;, width: queueCount);
+  addOutput(&#39;occupancy&#39;, width: countWidth);
+  addOutput(&#39;availableCount&#39;, width: countWidth);
+  addOutput(&#39;empty&#39;);
+  addOutput(&#39;full&#39;);
+  addOutput(&#39;invalidEnqueueQueue&#39;);
+  addOutput(&#39;invalidDequeueQueue&#39;);
+  addOutput(&#39;dequeueEmpty&#39;);
+  addOutput(&#39;dequeueHeadUnavailable&#39;);
+  addOutput(&#39;capacityExhausted&#39;);
+
+  final storageReset = localReset | localFlush;
+  final heads = List.generate(
+    queueCount,
+    (queue) =&gt; Logic(name: &#39;${name}_head_$queue&#39;, width: slotIndexWidth),
+  );
+  final tails = List.generate(
+    queueCount,
+    (queue) =&gt; Logic(name: &#39;${name}_tail_$queue&#39;, width: slotIndexWidth),
+  );
+  final counts = List.generate(
+    queueCount,
+    (queue) =&gt; Logic(name: &#39;${name}_count_$queue&#39;, width: countWidth),
+  );
+  final cachedHeads = List.generate(
+    queueCount,
+    (queue) =&gt; localData.data.cloneTyped(name: &#39;${name}_cached_head_$queue&#39;),
+  );
+  final cachedNext = List.generate(
+    queueCount,
+    (queue) =&gt;
+        Logic(name: &#39;${name}_cached_next_$queue&#39;, width: slotIndexWidth),
+  );
+  final payloads = List.generate(
+    capacity,
+    (slot) =&gt; localData.data.cloneTyped(name: &#39;${name}_payload_$slot&#39;),
+  );
+  final nextSlots = List.generate(
+    capacity,
+    (slot) =&gt; Logic(name: &#39;${name}_next_$slot&#39;, width: slotIndexWidth),
+  );
+  final enqueueSelections = List.generate(
+    queueCount,
+    (queue) =&gt; localData.pool.eq(queue),
+  );
+  final dequeueSelections = List.generate(queueCount, localQueue.eq);
+  final enqueueQueueValid = enqueueSelections.rconcat().or();
+  final dequeueQueueValid = dequeueSelections.rconcat().or();
+  final headAvailable = [for (final count in counts) count.neq(0)];
+
+  Logic selectedHead = Const(0, width: slotIndexWidth);
+  Logic selectedCount = Const(0, width: countWidth);
+  Logic selectedNext = Const(0, width: slotIndexWidth);
+  for (var queue = queueCount - 1; queue &gt;= 0; queue--) {
+    selectedHead = mux(dequeueSelections[queue], heads[queue], selectedHead);
+    selectedCount = mux(
+      dequeueSelections[queue],
+      counts[queue],
+      selectedCount,
+    );
+    selectedNext = mux(
+      dequeueSelections[queue],
+      cachedNext[queue],
+      selectedNext,
+    );
+  }
+  Logic successorPayload = Const(0, width: localData.data.width);
+  Logic successorNext = Const(0, width: slotIndexWidth);
+  for (var slot = capacity - 1; slot &gt;= 0; slot--) {
+    successorPayload = mux(
+      selectedNext.eq(slot),
+      payloads[slot],
+      successorPayload,
+    );
+    successorNext = mux(
+      selectedNext.eq(slot),
+      nextSlots[slot],
+      successorNext,
+    );
+  }
+
+  final selectedNonEmpty = selectedCount.neq(0);
+  canDequeue &lt;= dequeueQueueValid &amp; selectedNonEmpty &amp; ~localFlush;
+  final dequeueAccepted = localDequeue &amp; canDequeue;
+  final allocationAction = Logic(name: &#39;${name}_allocate&#39;);
+  final allocator = MultiIndexPool(
+    clk: localClk,
+    reset: storageReset,
+    quiesce: Const(0),
+    allocate: [allocationAction],
+    release: [dequeueAccepted],
+    releaseIndices: [selectedHead],
+    restore: Const(0),
+    restoreMask: Const(0, width: capacity),
+    capacity: capacity,
+    selectionMode: IndexAllocationSelectionMode.scalarCompatibility,
+    name: &#39;${name}_allocator&#39;,
+  );
+  final allocationValid = allocator.allocationValid.single;
+  final allocatedSlot = allocator.allocationIndices.single;
+  final enqueueEligible = enqueueQueueValid &amp; ~localFlush;
+  allocationAction &lt;= localEnqueue &amp; enqueueEligible;
+  canEnqueue &lt;= enqueueEligible &amp; allocationValid;
+  final enqueueAccepted = localEnqueue &amp; canEnqueue;
+  final enqueueToQueue = [
+    for (var queue = 0; queue &lt; queueCount; queue++)
+      enqueueAccepted &amp; enqueueSelections[queue],
+  ];
+  final dequeueFromQueue = [
+    for (var queue = 0; queue &lt; queueCount; queue++)
+      dequeueAccepted &amp; dequeueSelections[queue],
+  ];
+  final appendToQueue = [
+    for (var queue = 0; queue &lt; queueCount; queue++)
+      enqueueToQueue[queue] &amp;
+          counts[queue].neq(0) &amp;
+          ~(dequeueFromQueue[queue] &amp; counts[queue].eq(1)),
+  ];
+
+  occupancy &lt;= allocator.allocatedCount;
+  availableCount &lt;= allocator.availableCount;
+  empty &lt;= allocator.allocatedCount.eq(0);
+  full &lt;= allocator.exhausted;
+  nonEmptyQueues &lt;= headAvailable.rconcat();
+  headAvailableQueues &lt;=
+      mux(localFlush, Const(0, width: queueCount), headAvailable.rconcat());
+  headRefillPendingQueues &lt;= Const(0, width: queueCount);
+  dequeueAcceptedQueues &lt;= dequeueFromQueue.rconcat();
+  for (var queue = 0; queue &lt; queueCount; queue++) {
+    queueHeads[queue] &lt;= cachedHeads[queue];
+    queueOccupancies[queue] &lt;= counts[queue];
+  }
+  invalidEnqueueQueue &lt;= localEnqueue &amp; ~enqueueQueueValid;
+  invalidDequeueQueue &lt;= localDequeue &amp; ~dequeueQueueValid;
+  dequeueEmpty &lt;= localDequeue &amp; dequeueQueueValid &amp; ~selectedNonEmpty;
+  &#47;&#47; No refill stalls occur, but an unknown selection remains diagnostic X.
+  dequeueHeadUnavailable &lt;=
+      localDequeue &amp; dequeueQueueValid &amp; selectedNonEmpty &amp; ~selectedNonEmpty;
+  capacityExhausted &lt;= localEnqueue &amp; enqueueQueueValid &amp; ~allocationValid;
+
+  Sequential(
+    localClk,
+    reset: storageReset,
+    resetValues: {
+      for (final head in heads) head: 0,
+      for (final tail in tails) tail: 0,
+      for (final count in counts) count: 0,
+      for (final next in cachedNext) next: 0,
+    },
+    [
+      for (var slot = 0; slot &lt; capacity; slot++) ...[
+        If(
+          enqueueAccepted &amp; allocatedSlot.eq(slot),
+          then: [payloads[slot] &lt; localData.data],
+        ),
+        for (var queue = 0; queue &lt; queueCount; queue++)
+          If(
+            appendToQueue[queue] &amp; tails[queue].eq(slot),
+            then: [nextSlots[slot] &lt; allocatedSlot],
+          ),
+      ],
+      for (var queue = 0; queue &lt; queueCount; queue++)
+        If(
+          enqueueToQueue[queue] &amp; dequeueFromQueue[queue],
+          then: [
+            If(
+              counts[queue].eq(1),
+              then: [
+                heads[queue] &lt; allocatedSlot,
+                tails[queue] &lt; allocatedSlot,
+                cachedHeads[queue] &lt; localData.data,
+                cachedNext[queue] &lt; 0,
+              ],
+              orElse: [
+                heads[queue] &lt; selectedNext,
+                tails[queue] &lt; allocatedSlot,
+                cachedHeads[queue] &lt; successorPayload,
+                If(
+                  counts[queue].eq(2),
+                  then: [cachedNext[queue] &lt; allocatedSlot],
+                  orElse: [cachedNext[queue] &lt; successorNext],
+                ),
+              ],
+            ),
+          ],
+          orElse: [
+            If(
+              enqueueToQueue[queue],
+              then: [
+                If(
+                  counts[queue].eq(0),
+                  then: [
+                    heads[queue] &lt; allocatedSlot,
+                    cachedHeads[queue] &lt; localData.data,
+                    cachedNext[queue] &lt; 0,
+                  ],
+                  orElse: [
+                    If(
+                      counts[queue].eq(1),
+                      then: [cachedNext[queue] &lt; allocatedSlot],
+                    ),
+                  ],
+                ),
+                tails[queue] &lt; allocatedSlot,
+                counts[queue] &lt; counts[queue] + 1,
+              ],
+            ),
+            If(
+              dequeueFromQueue[queue],
+              then: [
+                If(
+                  counts[queue].eq(1),
+                  then: [
+                    heads[queue] &lt; 0,
+                    tails[queue] &lt; 0,
+                    cachedNext[queue] &lt; 0,
+                  ],
+                  orElse: [
+                    heads[queue] &lt; selectedNext,
+                    cachedHeads[queue] &lt; successorPayload,
+                    If(
+                      counts[queue].eq(2),
+                      then: [cachedNext[queue] &lt; 0],
+                      orElse: [cachedNext[queue] &lt; successorNext],
+                    ),
+                  ],
+                ),
+                counts[queue] &lt; counts[queue] - 1,
+              ],
+            ),
+          ],
+        ),
+    ],
+  );
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/CachedHeadSharedMultiQueueCore-class.html">CachedHeadSharedMultiQueueCore<span class="signature">&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">CachedHeadSharedMultiQueueCore.new constructor</li>
+</ol>
+
+    <h5>CachedHeadSharedMultiQueueCore class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+
