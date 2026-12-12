@@ -11,7 +11,6 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/dataflow/layout/packed_lane_order.dart';
 import 'package:rohd_hcl/src/dataflow/layout/permutation_descriptor.dart';
 import 'package:rohd_hcl/src/dataflow/layout/static_permutation.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// Packs a one-dimensional typed lane array into one vector.
 /// {@category Dataflow}
@@ -40,8 +39,7 @@ class PackedLanePacker<T extends Logic, V> extends Module {
         laneWidth = lanes.elementWidth,
         super(
           definitionName: 'PackedLanePacker_L${lanes.arrayElements.length}_'
-              'W${lanes.elementWidth}_${laneOrder.name}_'
-              '${payloadShapeIdentity(lanes)}',
+              'W${lanes.elementWidth}_${laneOrder.name}',
         ) {
     if (lanes.dimensions.length != 1 || lanes.arrayElements.isEmpty) {
       throw ArgumentError('Input lanes must be a non-empty 1-D typed array.');
@@ -53,7 +51,7 @@ class PackedLanePacker<T extends Logic, V> extends Module {
           ? PermutationDescriptor.identity(laneCount)
           : PermutationDescriptor.reverse(laneCount),
       elementWidth: laneWidth,
-      name: '${name}_permutation',
+      name: 'permutation',
     );
     addOutput('packedData', width: this.lanes.width) <= permutation.result;
   }

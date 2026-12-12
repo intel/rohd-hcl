@@ -11,7 +11,6 @@ import 'dart:math';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// Joins one typed operand from each input for every reserved tag.
 ///
@@ -91,13 +90,8 @@ class ReadyValidTaggedJoin<FirstLogicType extends Logic,
   })  : tagWidth = reserve.data.width,
         super(
           definitionName: 'ReadyValidTaggedJoin_C${capacity}_'
-              '${payloadShapesIdentity([
-                reserve.data,
-                first.data,
-                second.data,
-                downstream.data,
-                if (cancel != null) cancel.data,
-              ])}',
+              'T${reserve.data.width}_A${first.data.data.width}_'
+              'B${second.data.data.width}_CR${cancel?.data.reasonWidth ?? 0}',
         ) {
     if (capacity < 1) {
       throw ArgumentError.value(capacity, 'capacity', 'Must be positive.');
@@ -187,7 +181,7 @@ class ReadyValidTaggedJoin<FirstLogicType extends Logic,
         cancellationMask: noCancel,
         lookupTags: [selectedTag],
         capacity: capacity,
-        name: '${name}_${side}_operands',
+        name: '${side}_operands',
       );
       final operandMatches = matches(operand.data.tag);
       final slotAvailable =
@@ -216,7 +210,7 @@ class ReadyValidTaggedJoin<FirstLogicType extends Logic,
       advanceMode: ArbitrationAdvanceMode.onAccepted,
       retentionPolicy: ArbitrationRetentionPolicy.holdUntilAccepted,
       accepted: this.downstream.ready,
-      name: '${name}_pairs',
+      name: 'pairs',
     );
     final cancelMatches = localCancel == null
         ? Const(0, width: capacity)

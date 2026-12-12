@@ -23,16 +23,11 @@ int _oneDimensionalLength<T extends Logic, V>(TypedLogicArray<T, V> array) {
 }
 
 String _readyValidSerializerDefinitionName(
-    TypedLogicArray<Logic, LogicValue> frame, Logic element) {
-  final name = 'ReadyValidSerializer_L${_oneDimensionalLength(frame)}'
-      '_W${frame.elementWidth}';
-  if (frame.numUnpackedDimensions == 0 &&
-      !frame.arrayElements.any(hasDeclaredPayloadShape) &&
-      !hasDeclaredPayloadShape(element)) {
-    return name;
-  }
-  return '${name}_F${serializationPayloadShapeIdentity(frame)}'
-      '_E${serializationPayloadShapeIdentity(element)}';
+    TypedLogicArray<Logic, LogicValue> frame) {
+  final unpacked = frame.numUnpackedDimensions;
+  return 'ReadyValidSerializer_L${_oneDimensionalLength(frame)}_'
+      'W${frame.elementWidth}'
+      '${unpacked == 0 ? '' : '_U$unpacked'}';
 }
 
 /// Serializes a buffered one-dimensional array across a ready/valid channel.
@@ -77,8 +72,7 @@ class ReadyValidSerializer<LogicType extends Logic> extends Module {
       String name = 'ready_valid_serializer'})
       : length = _oneDimensionalLength(upstream.data),
         super(
-            definitionName: _readyValidSerializerDefinitionName(
-                upstream.data, downstream.data),
+            definitionName: _readyValidSerializerDefinitionName(upstream.data),
             name: name) {
     validateSerializationPayload(upstream.data.arrayElements, downstream.data);
     this.clk = addInput('clk', clk);
@@ -103,9 +97,9 @@ class ReadyValidSerializer<LogicType extends Logic> extends Module {
       uniquify: (original) => 'downstream_$original',
     );
 
-    final inputAccepted = Logic(name: '${name}_input_accepted');
-    final outputAccepted = Logic(name: '${name}_output_accepted');
-    final inputFrame = _upstream.data.cloneTyped(name: '${name}_input_frame');
+    final inputAccepted = Logic(name: 'input_accepted');
+    final outputAccepted = Logic(name: 'output_accepted');
+    final inputFrame = _upstream.data.cloneTyped(name: 'input_frame');
     final core =
         ScheduledSerializerCoreFunctor<LogicType>(length: length).construct(
       ScheduledSerializerCoreRequest<LogicType>(
@@ -120,7 +114,7 @@ class ReadyValidSerializer<LogicType extends Logic> extends Module {
           frameRelease: true,
         ),
       ),
-      name: '${name}_core',
+      name: 'core',
     );
 
     ReadyValidIngressAttachmentPolicy<TypedLogicArray<LogicType, LogicValue>>(

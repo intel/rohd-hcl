@@ -95,7 +95,7 @@ class LdpcMinSumDecoderCore<Input extends Logic, Output extends Logic>
     this.offset = 0,
     super.name = 'ldpc_min_sum_decoder',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'LdpcMinSumDecoderCore_N${code.length}_'
             'K${code.messageBits}_Q${llrWidth}_I${maxIterations}_'
             'A${normalizationNumerator}S${normalizationShift}_O${offset}_'
@@ -124,31 +124,30 @@ class LdpcMinSumDecoderCore<Input extends Logic, Output extends Logic>
       CodecDecodeStatus(iterationWidth: iterationWidth).clone,
     );
 
-    final processing = Logic(name: '${name}_processing');
-    final outputValid = Logic(name: '${name}_output_valid');
-    final iteration = Logic(name: '${name}_iteration', width: iterationWidth);
-    final inputHadError = Logic(name: '${name}_input_had_error');
+    final processing = Logic(name: 'processing');
+    final outputValid = Logic(name: 'output_valid');
+    final iteration = Logic(name: 'iteration', width: iterationWidth);
+    final inputHadError = Logic(name: 'input_had_error');
     final channelLlrs = [
       for (var variable = 0; variable < code.length; variable++)
-        Logic(name: '${name}_channel_$variable', width: llrWidth),
+        Logic(name: 'channel_$variable', width: llrWidth),
     ];
     final variableToCheck = [
       for (var edge = 0; edge < code.edgeCount; edge++)
-        Logic(name: '${name}_variable_to_check_$edge', width: llrWidth),
+        Logic(name: 'variable_to_check_$edge', width: llrWidth),
     ];
     final outputMessage =
-        Logic(name: '${name}_output_message', width: code.messageBits);
-    final outputCodeword =
-        Logic(name: '${name}_output_codeword', width: code.length);
+        Logic(name: 'output_message', width: code.messageBits);
+    final outputCodeword = Logic(name: 'output_codeword', width: code.length);
     final outputSyndrome =
-        Logic(name: '${name}_output_syndrome', width: code.parityBits);
-    final outputStart = Logic(name: '${name}_output_start');
-    final outputLast = Logic(name: '${name}_output_last');
-    final outputErrorDetected = Logic(name: '${name}_output_error_detected');
-    final outputCorrected = Logic(name: '${name}_output_corrected');
-    final outputUncorrectable = Logic(name: '${name}_output_uncorrectable');
+        Logic(name: 'output_syndrome', width: code.parityBits);
+    final outputStart = Logic(name: 'output_start');
+    final outputLast = Logic(name: 'output_last');
+    final outputErrorDetected = Logic(name: 'output_error_detected');
+    final outputCorrected = Logic(name: 'output_corrected');
+    final outputUncorrectable = Logic(name: 'output_uncorrectable');
     final outputIterations =
-        Logic(name: '${name}_output_iterations', width: iterationWidth);
+        Logic(name: 'output_iterations', width: iterationWidth);
 
     final packedInput = inputFrame.data.packed;
     final inputLlrs = [
@@ -159,7 +158,7 @@ class LdpcMinSumDecoderCore<Input extends Logic, Output extends Logic>
     final inputSyndrome = BinaryLinearTransform(
       inputHardCodeword,
       matrix: code.parityCheckMatrix,
-      name: '${name}_input_syndrome',
+      name: 'input_syndrome',
     ).result;
 
     final checkToVariable = List<Logic>.filled(
@@ -175,7 +174,7 @@ class LdpcMinSumDecoderCore<Input extends Logic, Output extends Logic>
         normalizationNumerator: normalizationNumerator,
         normalizationShift: normalizationShift,
         offset: offset,
-        name: '${name}_check_$check',
+        name: 'check_$check',
       );
       for (var localEdge = 0; localEdge < incident.length; localEdge++) {
         final edgeIndex = incident[localEdge];
@@ -193,7 +192,7 @@ class LdpcMinSumDecoderCore<Input extends Logic, Output extends Logic>
               checkToVariable[edgeIndex],
           ],
           width: llrWidth,
-          name: '${name}_posterior_$variable',
+          name: 'posterior_$variable',
         ),
       );
     }
@@ -208,7 +207,7 @@ class LdpcMinSumDecoderCore<Input extends Logic, Output extends Logic>
               if (otherEdge != edgeIndex) checkToVariable[otherEdge],
           ],
           width: llrWidth,
-          name: '${name}_next_variable_to_check_$edgeIndex',
+          name: 'next_variable_to_check_$edgeIndex',
         ),
       );
     }
@@ -216,7 +215,7 @@ class LdpcMinSumDecoderCore<Input extends Logic, Output extends Logic>
     final nextSyndrome = BinaryLinearTransform(
       nextHardCodeword,
       matrix: code.parityCheckMatrix,
-      name: '${name}_next_syndrome',
+      name: 'next_syndrome',
     ).result;
     final nextMessage = _extractMessage(nextHardCodeword, code);
     final inputMessage = _extractMessage(inputHardCodeword, code);
@@ -356,7 +355,7 @@ class LdpcMinSumDecoder<Input extends Logic, Output extends Logic>
     this.offset = 0,
     super.name = 'ldpc_min_sum_decoder',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'LdpcMinSumDecoder_N${code.length}_'
             'K${code.messageBits}_Q${llrWidth}_I${maxIterations}_'
             'A${normalizationNumerator}S${normalizationShift}_O${offset}_'

@@ -18,6 +18,7 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
 import '../../systemc_test_utils.dart';
+import 'memory_model_warnings.dart';
 
 class _PackedWord extends LogicStructure {
   _PackedWord({String? name})
@@ -673,6 +674,7 @@ int sc_main(int, char**) {
     final model = MemoryModel<Logic>(clk, reset, [], [read],
         asyncReset: false, synchronousReadValidity: true);
     await model.build();
+    MemoryStorageState(model.storage).poke(0, LogicValue.ofInt(0xa5, 8));
     final controls = [
       (LogicValue.x, LogicValue.zero),
       (LogicValue.x, LogicValue.one),
@@ -712,6 +714,7 @@ int sc_main(int, char**) {
   dut.clk(clk); dut.reset(reset); dut.rd_en_0(en); dut.rd_addr_0(addr);
   dut.rd_data_0(data); dut.rd_valid_0(valid);
   clk=SC_LOGIC_0; reset=SC_LOGIC_0; en=SC_LOGIC_0; addr=SC_LOGIC_0;
+  dut.poke("0",sc_lv<8>(0xa5));
   sc_start(1,SC_NS);
   auto pulse=[&]() {
     clk=SC_LOGIC_1; sc_start(1,SC_NS);
@@ -1153,7 +1156,9 @@ int sc_main(int, char**) {
 ''');
   });
 
-  test('masked symbolic writes and delayed reads replay in SystemC and Dart',
+  testWithMemoryWarnings(
+      'masked symbolic writes and delayed reads replay in SystemC and Dart',
+      warnings: [invalidWriteWarning, invalidWriteWarning],
       timeout: const Timeout(Duration(minutes: 3)), () async {
     final clk = Logic()..put(0);
     final reset = Logic()..put(0);
@@ -1284,7 +1289,16 @@ int sc_main(int, char**) {
 ''');
   });
 
-  test('multiport four-state pipeline matches Dart across resets',
+  testWithMemoryWarnings(
+      'multiport four-state pipeline matches Dart across resets',
+      // The seeded trace includes uncertain writes and reads of absent words
+      // (including the old word for a partial write following reset).
+      warnings: [
+        ...List.filled(21, invalidWriteWarning),
+        for (final (address, count) in [2, 2, 4, 4].indexed)
+          ...List.filled(count,
+              "WARNING: reading from address 3'h$address that has no data!"),
+      ],
       timeout: const Timeout(Duration(minutes: 3)), () async {
     final clk = Logic()..put(0);
     final reset = Logic()..put(0);

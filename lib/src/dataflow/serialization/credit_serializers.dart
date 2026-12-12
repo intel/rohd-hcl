@@ -10,6 +10,7 @@
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_hcl/src/dataflow/serialization/scheduled_serialization_core_support.dart';
+import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 int _creditSerializerLength<T extends Logic, V>(
   TypedLogicArray<T, V> frame,
@@ -38,12 +39,10 @@ String _creditSerializerDefinitionName(
       _readyValidDefinitionIdentity(inputReadyValidContract);
   final outputIdentity = outputContract?.configurationIdentity ??
       _readyValidDefinitionIdentity(outputReadyValidContract);
-  final elementSuffix = hasDeclaredPayloadShape(element)
-      ? '_E${serializationPayloadShapeIdentity(element)}'
-      : '';
   return '${direction}_scheduled_serializer_core_L$length'
-      '_R1_F1_P${serializationPayloadShapeIdentity(frame)}'
-      '${elementSuffix}_IN${inputIdentity}_OUT${outputIdentity}_B1';
+      '_R1_F1_P${payloadWidthLabel(frame)}'
+      '_E${payloadWidthLabel(element)}'
+      '_IN${inputIdentity}_OUT${outputIdentity}_B1';
 }
 
 String _readyValidDefinitionIdentity(ReadyValidContract? contract) {
@@ -183,9 +182,9 @@ class CreditSerializer<LogicType extends Logic> extends Module {
       uniquify: (original) => 'downstream_$original',
     );
 
-    final load = Logic(name: '${name}_load');
-    final advance = Logic(name: '${name}_advance');
-    final inputFrame = _upstream.data.cloneTyped(name: '${name}_input_frame');
+    final load = Logic(name: 'load');
+    final advance = Logic(name: 'advance');
+    final inputFrame = _upstream.data.cloneTyped(name: 'input_frame');
     final core =
         ScheduledSerializerCoreFunctor<LogicType>(length: length).construct(
       ScheduledSerializerCoreRequest<LogicType>(
@@ -200,7 +199,7 @@ class CreditSerializer<LogicType extends Logic> extends Module {
           frameRelease: true,
         ),
       ),
-      name: '${name}_core',
+      name: 'core',
     );
     CreditIngressAttachmentPolicy<TypedLogicArray<LogicType, LogicValue>>(
       capacity: inputCapacity,
@@ -222,7 +221,7 @@ class CreditSerializer<LogicType extends Logic> extends Module {
       offerValid: core.active,
       payload: core.data,
       emit: advance,
-      name: '${name}_egress',
+      name: 'egress',
     );
 
     index <= core.index;
@@ -313,9 +312,9 @@ class CreditToReadyValidSerializer<LogicType extends Logic> extends Module {
       uniquify: (original) => 'downstream_$original',
     );
 
-    final load = Logic(name: '${name}_load');
-    final advance = Logic(name: '${name}_advance');
-    final inputFrame = _upstream.data.cloneTyped(name: '${name}_input_frame');
+    final load = Logic(name: 'load');
+    final advance = Logic(name: 'advance');
+    final inputFrame = _upstream.data.cloneTyped(name: 'input_frame');
     final core =
         ScheduledSerializerCoreFunctor<LogicType>(length: length).construct(
       ScheduledSerializerCoreRequest<LogicType>(
@@ -330,7 +329,7 @@ class CreditToReadyValidSerializer<LogicType extends Logic> extends Module {
           frameRelease: true,
         ),
       ),
-      name: '${name}_core',
+      name: 'core',
     );
     CreditIngressAttachmentPolicy<TypedLogicArray<LogicType, LogicValue>>(
       capacity: inputCapacity,
@@ -465,9 +464,9 @@ class ReadyValidToCreditSerializer<LogicType extends Logic> extends Module {
       uniquify: (original) => 'downstream_$original',
     );
 
-    final load = Logic(name: '${name}_load');
-    final advance = Logic(name: '${name}_advance');
-    final inputFrame = _upstream.data.cloneTyped(name: '${name}_input_frame');
+    final load = Logic(name: 'load');
+    final advance = Logic(name: 'advance');
+    final inputFrame = _upstream.data.cloneTyped(name: 'input_frame');
     final core =
         ScheduledSerializerCoreFunctor<LogicType>(length: length).construct(
       ScheduledSerializerCoreRequest<LogicType>(
@@ -482,7 +481,7 @@ class ReadyValidToCreditSerializer<LogicType extends Logic> extends Module {
           frameRelease: true,
         ),
       ),
-      name: '${name}_core',
+      name: 'core',
     );
     ReadyValidIngressAttachmentPolicy<TypedLogicArray<LogicType, LogicValue>>(
       supportsSameCycleReplacement: true,
@@ -501,7 +500,7 @@ class ReadyValidToCreditSerializer<LogicType extends Logic> extends Module {
       offerValid: core.active,
       payload: core.data,
       emit: advance,
-      name: '${name}_egress',
+      name: 'egress',
     );
 
     index <= core.index;

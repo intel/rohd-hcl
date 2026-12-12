@@ -337,7 +337,7 @@ void main() {
     checkVerilatorVector(dut, vectors);
   });
 
-  test('lane shapes distinguish module definitions and reject invalid ranks',
+  test('equal-width lane types share naming and invalid ranks are rejected',
       () {
     final beats = TypedLogicArray<_Beat, LogicValue>([2], _Beat.new);
     final other = TypedLogicArray<_OtherBeat, LogicValue>([2], _OtherBeat.new);
@@ -345,10 +345,10 @@ void main() {
     final unpacker = PackedLaneUnpacker(Logic(width: 16), lanes: beats);
     expect(unpacker.lanes.arrayElements.first, isA<_Beat>());
     expect(
-        packer.definitionName, isNot(PackedLanePacker(other).definitionName));
+        packer.definitionName, equals(PackedLanePacker(other).definitionName));
     expect(
         unpacker.definitionName,
-        isNot(
+        equals(
             PackedLaneUnpacker(Logic(width: 16), lanes: other).definitionName));
     expect(
         () => PackedLanePacker(
@@ -427,7 +427,7 @@ void main() {
     expect(() => fixed(swapped, reverse), returnsNormally);
     expect(() => fixed(packed, reverse), returnsNormally);
     expect(fixed(matching, identity).definitionName,
-        isNot(fixed(packed, identity).definitionName));
+        equals(fixed(packed, identity).definitionName));
 
     TypedSelectablePermutation<Logic, LogicValue> select(
             TypedLogicArray<Logic, LogicValue> output, dynamic selection) =>
@@ -505,7 +505,7 @@ void main() {
       expect(() => create(['a', null], [null, 'b']), throwsArgumentError);
       expect(() => create([null, null], ['a', 'b']), returnsNormally);
       expect(create([null, null], ['a', 'a']).definitionName,
-          isNot(create([null, null], ['b', 'b']).definitionName));
+          equals(create([null, null], ['b', 'b']).definitionName));
     }
   });
 
@@ -610,12 +610,12 @@ void main() {
     expect(engine(_Beat()).element, isA<_Beat>());
     expect(engine(_Beat()).data, isA<_Beat>());
     expect(engine(_Domain('a')).definitionName,
-        isNot(engine(_Domain('b')).definitionName));
+        equals(engine(_Domain('b')).definitionName));
     expect(() => engine(_MisclonedBeat('a')), throwsA(isA<Exception>()));
     expect(() => interleave(_Domain('a'), _Domain('b')), throwsArgumentError);
     expect(() => interleave(Logic(width: 8), _Domain('b')), returnsNormally);
     expect(interleave(Logic(width: 8), _Domain('a')).definitionName,
-        isNot(interleave(Logic(width: 8), _Domain('b')).definitionName));
+        equals(interleave(Logic(width: 8), _Domain('b')).definitionName));
     expect(() => interleave(Logic(width: 8), _MisclonedBeat('a')),
         throwsA(isA<Exception>()));
     expect(() => interleave(Const(0xa5, width: 8), Logic(width: 8)),

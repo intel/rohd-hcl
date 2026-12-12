@@ -38,7 +38,7 @@ class ReadyValidReedSolomonEccAdapter<T extends Logic> extends Module {
     required Logic errorMask,
     String name = 'ready_valid_reed_solomon_ecc_adapter',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'ReadyValidReedSolomonEccAdapter_${code.configurationSignature}_'
             'T${correctionCapacity}_',
             [upstream.data, downstream.data],
@@ -75,20 +75,20 @@ class ReadyValidReedSolomonEccAdapter<T extends Logic> extends Module {
     final encoder = ReedSolomonEncoder(
       this.upstream.data.packed,
       code: code,
-      name: '${name}_tx',
+      name: 'tx',
     );
     final localErrorMask =
         addInput('errorMask', errorMask, width: codewordWidth);
     final injector = XorErrorInjector(
       encoder.codeword,
       localErrorMask,
-      name: '${name}_injector',
+      name: 'injector',
     );
     final decoder = ReedSolomonDecoder(
       injector.result,
       code: code,
       correctionCapacity: correctionCapacity,
-      name: '${name}_rx',
+      name: 'rx',
     );
 
     this.upstream.ready <= this.downstream.ready;

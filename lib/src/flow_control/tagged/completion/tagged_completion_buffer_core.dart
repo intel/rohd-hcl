@@ -90,7 +90,7 @@ class TaggedCompletionBuffer<LogicType extends Logic> extends Module {
     super.name = 'tagged_completion_buffer',
   }) : super(
           definitionName: 'TaggedCompletionBuffer_T${tagCount}_D${depthPerTag}_'
-              '${payloadShapeIdentity(enqueueData)}'
+              'W${enqueueData.data.width}_TW${enqueueData.tagWidth}'
               '${scheduledTransferSuffix(dequeue, 'Scheduled')}',
         ) {
     if (tagCount < 1) {
@@ -122,8 +122,8 @@ class TaggedCompletionBuffer<LogicType extends Logic> extends Module {
     final held = localDequeue == null
         ? null
         : (
-            valid: Logic(name: '${name}_selection_retained'),
-            tag: Logic(name: '${name}_retained_selected_tag', width: tagWidth),
+            valid: Logic(name: 'selection_retained'),
+            tag: Logic(name: 'retained_selected_tag', width: tagWidth),
           );
     final effectiveSelectedTag = held == null
         ? localSelectedTag
@@ -133,7 +133,7 @@ class TaggedCompletionBuffer<LogicType extends Logic> extends Module {
           for (var tag = 0; tag < tagCount; tag++)
             key
                 .eq(Const(tag, width: tagWidth))
-                .named('${name}_${operation}_matches_$tag'),
+                .named('${operation}_matches_$tag'),
         ];
     final responseMatches = matchTags(localEnqueueData.tag, 'completion');
     final cancelMatches = matchTags(localCancelTag, 'cancel');
@@ -156,19 +156,19 @@ class TaggedCompletionBuffer<LogicType extends Logic> extends Module {
     final writeEnables = <Logic>[];
     final readEnables = <Logic>[];
     for (var tag = 0; tag < tagCount; tag++) {
-      final writeEnable = Logic(name: '${name}_write_$tag');
-      final readEnable = Logic(name: '${name}_read_$tag');
+      final writeEnable = Logic(name: 'write_$tag');
+      final readEnable = Logic(name: 'read_$tag');
       writeEnables.add(writeEnable);
       readEnables.add(readEnable);
       final fifoReset =
-          (localReset | canceledTags[tag]).named('${name}_tag_${tag}_reset');
+          (localReset | canceledTags[tag]).named('tag_${tag}_reset');
       fifos.add(Fifo<TaggedCompletion<LogicType>>(localClk, fifoReset,
           writeEnable: writeEnable,
           writeData: localEnqueueData,
           readEnable: readEnable,
           depth: depthPerTag,
           generateOccupancy: true,
-          name: '${name}_tag_$tag'));
+          name: 'tag_$tag'));
     }
 
     final selectedValid = [
@@ -190,7 +190,7 @@ class TaggedCompletionBuffer<LogicType extends Logic> extends Module {
     for (var tag = tagCount - 2; tag >= 0; tag--) {
       selectedData =
           mux(selectedMatches[tag], fifos[tag].readData, selectedData)
-              .named('${name}_selected_data_$tag');
+              .named('selected_data_$tag');
       canceledFifoEmpty =
           mux(cancelMatches[tag], fifos[tag].empty, canceledFifoEmpty);
     }

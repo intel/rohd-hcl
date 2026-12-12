@@ -112,7 +112,8 @@ more detail.
 
  Try to minimize the addition of new internal signals, by just reusing the
  signals created by the ports or by subcomponents.  Use `.named` to create clean
- SystemVerilog names.
+ SystemVerilog names. Use module-local roles for these names and for child
+ instances; see [naming generated modules](./components/payload_schemas.md#naming-generated-modules).
 
 ### Debug
 

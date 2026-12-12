@@ -386,7 +386,7 @@ class SramScanAssociativeMemory<KeyType extends Logic> extends Module {
     required AssociativeResultShape resultShape,
     required AssociativeMemoryResetTiming resetTiming,
     required SynchronousMemoryFunctor memoryFunctor,
-    required String name,
+    required super.name,
   })  : contract = sramScanAssociativeMemoryContract(
           keyWidth: lookupRequest.key.width,
           entryCount: entryCount,
@@ -399,8 +399,7 @@ class SramScanAssociativeMemory<KeyType extends Logic> extends Module {
         ),
         retainsResponse = transferIsRetained(consumeResponse),
         super(
-          name: name,
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
               'SramScanAssociativeMemory'
               '_${memoryFunctor.identity}'
               '_D$entryCount'
@@ -448,18 +447,16 @@ class SramScanAssociativeMemory<KeyType extends Logic> extends Module {
     final memoryWrite =
         DataPortInterface<KeyType>.typed(localLookup.key, indexWidth);
     final entryValid = List.generate(
-        entryCount, (index) => Logic(name: '${name}_entry_${index}_valid'));
-    final scanning = Logic(name: '${name}_scanning');
-    final readPending = Logic(name: '${name}_read_pending');
-    final scanIndex = Logic(name: '${name}_scan_index', width: indexWidth);
-    final lookupKey =
-        Logic(name: '${name}_lookup_key', width: contract.keyWidth);
-    final found = Logic(name: '${name}_found');
-    final selectedIndex =
-        Logic(name: '${name}_selected_index', width: indexWidth);
+        entryCount, (index) => Logic(name: 'entry_${index}_valid'));
+    final scanning = Logic(name: 'scanning');
+    final readPending = Logic(name: 'read_pending');
+    final scanIndex = Logic(name: 'scan_index', width: indexWidth);
+    final lookupKey = Logic(name: 'lookup_key', width: contract.keyWidth);
+    final found = Logic(name: 'found');
+    final selectedIndex = Logic(name: 'selected_index', width: indexWidth);
     final accumulatedMatches =
-        Logic(name: '${name}_accumulated_matches', width: entryCount);
-    final held = Logic(name: '${name}_response_valid');
+        Logic(name: 'accumulated_matches', width: entryCount);
+    final held = Logic(name: 'response_valid');
     final reportsMatches =
         resultShape == AssociativeResultShape.matchVectorAndSelectedIndex;
 
@@ -467,10 +464,9 @@ class SramScanAssociativeMemory<KeyType extends Logic> extends Module {
     final admissionAvailable = (consume == null
             ? ~scanning & ~reset
             : ~scanning & (~held | responseRetiring) & ~reset)
-        .named('${name}_admission_available');
-    final updateTaken = (update & admissionAvailable).named('${name}_update');
-    final lookupTaken =
-        (lookup & admissionAvailable & ~update).named('${name}_lookup');
+        .named('admission_available');
+    final updateTaken = (update & admissionAvailable).named('update');
+    final lookupTaken = (lookup & admissionAvailable & ~update).named('lookup');
     addOutput('canUpdate') <= admissionAvailable;
     addOutput('canLookup') <= admissionAvailable & ~update;
     addOutput('updateAccepted') <= updateTaken;
@@ -487,19 +483,19 @@ class SramScanAssociativeMemory<KeyType extends Logic> extends Module {
     final selectedEntryValid = entryValid.selectIndex(scanIndex);
     final currentMatch =
         (selectedEntryValid & memoryRead.data.packed.eq(lookupKey))
-            .named('${name}_current_match');
+            .named('current_match');
     final currentMatchMask = mux(currentMatch,
         Const(1, width: entryCount) << scanIndex, Const(0, width: entryCount));
     final nextMatches =
-        (accumulatedMatches | currentMatchMask).named('${name}_next_matches');
-    final nextFound = (found | currentMatch).named('${name}_next_found');
+        (accumulatedMatches | currentMatchMask).named('next_matches');
+    final nextFound = (found | currentMatch).named('next_found');
     final chooseCurrent =
         matchSelection == AssociativeMatchSelection.lowestIndex
             ? currentMatch & ~found
             : currentMatch;
-    final nextSelected = mux(chooseCurrent, scanIndex, selectedIndex)
-        .named('${name}_next_index');
-    final isLast = scanIndex.eq(entryCount - 1).named('${name}_last_entry');
+    final nextSelected =
+        mux(chooseCurrent, scanIndex, selectedIndex).named('next_index');
+    final isLast = scanIndex.eq(entryCount - 1).named('last_entry');
 
     final asyncReset = resetTiming == AssociativeMemoryResetTiming.asynchronous;
     final scanResetValues = {
@@ -557,11 +553,10 @@ class SramScanAssociativeMemory<KeyType extends Logic> extends Module {
         ]),
       ]);
     } else {
-      final responseHit = Logic(name: '${name}_response_hit');
-      final responseIndex =
-          Logic(name: '${name}_response_index', width: indexWidth);
+      final responseHit = Logic(name: 'response_hit');
+      final responseIndex = Logic(name: 'response_index', width: indexWidth);
       final responseMatches =
-          Logic(name: '${name}_response_matches', width: entryCount);
+          Logic(name: 'response_matches', width: entryCount);
       response.hit <= responseHit;
       response.index <= responseIndex;
       response.matchVector <= responseMatches;
@@ -604,7 +599,7 @@ class SramScanAssociativeMemory<KeyType extends Logic> extends Module {
       entryCount: entryCount,
       readLatency: readLatency,
       readUnderWrite: SynchronousRamReadUnderWrite.readFirst,
-      name: '${name}_keys',
+      name: 'keys',
     );
   }
 }

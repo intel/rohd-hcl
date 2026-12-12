@@ -206,8 +206,7 @@ class StorageQueue<LogicType extends Logic> extends Module {
 
     // The late-bound storage and the output stages are built on handshakes,
     // so each action is presented to them as one side of an internal one.
-    final storageReset =
-        (localReset | localFlush).named('${name}_storage_reset');
+    final storageReset = (localReset | localFlush).named('storage_reset');
     final storageInput =
         ReadyAndValidInterface<LogicType>(localData.cloneTyped());
     final storageOutput =
@@ -218,7 +217,7 @@ class StorageQueue<LogicType extends Logic> extends Module {
         flush: localFlush,
         upstream: storageInput,
         downstream: storageOutput,
-        name: '${name}_storage');
+        name: 'storage');
     storageInput.valid <= localEnqueue & ~localFlush;
     storageInput.data <= localData;
     canEnqueue <= storageInput.ready & ~localFlush;
@@ -234,20 +233,18 @@ class StorageQueue<LogicType extends Logic> extends Module {
           upstream: storageOutput,
           downstream: offer,
           depth: outputBufferDepth,
-          name: '${name}_front_buffer');
+          name: 'front_buffer');
     }
     headValid <= offer.valid;
     head <= offer.data;
     offer.ready <= localDequeue;
 
-    final enqueueTaken =
-        (localEnqueue & canEnqueue).named('${name}_enqueue_taken');
-    final dequeueTaken =
-        (localDequeue & headValid).named('${name}_dequeue_taken');
+    final enqueueTaken = (localEnqueue & canEnqueue).named('enqueue_taken');
+    final dequeueTaken = (localDequeue & headValid).named('dequeue_taken');
     final enqueueOnlyTaken =
-        (enqueueTaken & ~dequeueTaken).named('${name}_enqueue_only_taken');
+        (enqueueTaken & ~dequeueTaken).named('enqueue_only_taken');
     final dequeueOnlyTaken =
-        (~enqueueTaken & dequeueTaken).named('${name}_dequeue_only_taken');
+        (~enqueueTaken & dequeueTaken).named('dequeue_only_taken');
     empty <= occupancy.eq(0);
     full <= occupancy.eq(capacity);
     almostFull <=
@@ -276,6 +273,6 @@ class StorageQueue<LogicType extends Logic> extends Module {
         'B${outputBufferDepth}_S${binding.identity}_'
         'AF${almostFullThreshold ?? capacity}_AE${almostEmptyThreshold ?? 0}_'
         '${hasFlush ? 'Flush' : 'NoFlush'}_'
-        '${payloadShapesIdentity([payload])}';
+        'W${payload.width}';
   }
 }

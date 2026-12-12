@@ -39,9 +39,7 @@ class PriorityMuxImplementation<T extends Logic> extends Module {
       String? definitionName})
       : super(
             definitionName: definitionName ??
-                'PriorityMux_N${cases.length}_W${defaultValue.width}'
-                    '${flatPorts ? '' : '_'}'
-                    '${flatPorts ? '' : payloadShapeIdentity(defaultValue)}') {
+                'PriorityMux_N${cases.length}_W${defaultValue.width}') {
     if (cases.isEmpty) {
       throw Exception('At least one case is required.');
     }

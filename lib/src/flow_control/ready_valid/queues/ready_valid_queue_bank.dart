@@ -184,11 +184,7 @@ class ReadyValidQueueBank<LogicType extends Logic> extends Module
               'L${requestedStorageLatency}_B${outputBufferDepth}_'
               'S${storageImplementation.identity}_'
               '${flush == null ? 'NoFlush' : 'Flush'}_'
-              '${enqueue.data.data.name}_'
-              '${payloadShapesIdentity([
-                enqueue.data,
-                ...downstreams.map((downstream) => downstream.data)
-              ])}',
+              'W${enqueue.data.data.width}',
           name: name,
         ) {
     if (enqueue.data.poolCount != queueCount ||
@@ -250,13 +246,12 @@ class ReadyValidQueueBank<LogicType extends Logic> extends Module
         ),
     ]);
 
-    final enqueueAction = Logic(name: '${name}_enqueue');
+    final enqueueAction = Logic(name: 'enqueue');
     final dequeueActions = [
       for (var queue = 0; queue < queueCount; queue++)
-        Logic(name: '${name}_dequeue_$queue'),
+        Logic(name: 'dequeue_$queue'),
     ];
-    final request =
-        this.enqueue.data.cloneTyped(name: '${name}_enqueue_request');
+    final request = this.enqueue.data.cloneTyped(name: 'enqueue_request');
     final core = QueueBank<LogicType>.fromBindings(
       clk: this.clk,
       reset: this.reset,
@@ -267,7 +262,7 @@ class ReadyValidQueueBank<LogicType extends Logic> extends Module
       dequeue: dequeueActions.rconcat(),
       storageBindings: this.storageBindings,
       outputBufferDepth: outputBufferDepth,
-      name: '${name}_core',
+      name: 'core',
     );
     // Whether a dequeue admits a replacement depends on the bound storage.
     ReadyValidIngressAttachmentPolicy<PoolRequest<LogicType>>(

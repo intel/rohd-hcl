@@ -164,7 +164,7 @@ void main() {
         final systemVerilog = harness.dumpSystemVerilog();
         expect(
           systemVerilog,
-          contains('FifoCore_fifo_core_D${depth}_R1_B0_S1_O0_E0_PL8_W8'),
+          contains('FifoCore_fifo_core_D${depth}_R1_B0_S1_O0_E0_W8'),
         );
 
         final directory = Directory(
@@ -195,25 +195,20 @@ void main() {
     );
   }
 
-  test('payload shape identities merge and compile in one hierarchy', () async {
+  test('equal-width FIFO layouts compile together in one hierarchy', () async {
     final harness = _ShapeIdentityIcarusHarness();
     await harness.build();
     final firstDefinition = harness.first.module.definitionName;
     final repeatedDefinition = harness.repeated.module.definitionName;
     final distinctDefinition = harness.distinct.module.definitionName;
     expect(firstDefinition, repeatedDefinition);
-    expect(firstDefinition, isNot(distinctDefinition));
+    expect(firstDefinition, distinctDefinition);
 
     final systemVerilog = harness.dumpSystemVerilog();
     expect(
-      RegExp('module ${RegExp.escape(firstDefinition)}\\b')
+      RegExp('module ${RegExp.escape(firstDefinition)}\\w*\\s*\\(')
           .allMatches(systemVerilog),
-      hasLength(1),
-    );
-    expect(
-      RegExp('module ${RegExp.escape(distinctDefinition)}\\b')
-          .allMatches(systemVerilog),
-      hasLength(1),
+      hasLength(2),
     );
 
     final directory = Directory('build/p00_fifo_core_icarus/shape_identity');

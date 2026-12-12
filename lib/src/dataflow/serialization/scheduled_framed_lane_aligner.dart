@@ -83,15 +83,14 @@ class ScheduledFramedLaneAligner<LogicType extends Logic> extends Module {
     required Logic outputOffset,
     required Logic advanceCount,
     this.bufferBeats = 2,
-    String name = 'scheduled_framed_lane_aligner',
+    super.name = 'scheduled_framed_lane_aligner',
   })  : laneCount = inputFrame.data.laneCount,
         super(
           definitionName: 'ScheduledFramedLaneAligner_L'
               '${inputFrame.data.laneCount}_B$bufferBeats'
               '_W${inputFrame.data.lanes.elementWidth}_'
               'I${inputOffset.width}_O${outputOffset.width}_'
-              'A${advanceCount.width}_${payloadShapeIdentity(inputFrame)}',
-          name: name,
+              'A${advanceCount.width}_C${inputFrame.data.countWidth}',
         ) {
     if (bufferBeats < 1) {
       throw ArgumentError.value(
@@ -131,11 +130,11 @@ class ScheduledFramedLaneAligner<LogicType extends Logic> extends Module {
       'alignedFrame',
       Frame<MaskedLanes<LogicType>>(
         MaskedLanes<LogicType>(
-          this.inputFrame.data.lanes.cloneTyped(name: '${name}_aligned_lanes'),
-          Logic(name: '${name}_aligned_mask', width: laneCount),
-          name: '${name}_aligned_payload',
+          this.inputFrame.data.lanes.cloneTyped(name: 'aligned_lanes'),
+          Logic(name: 'aligned_mask', width: laneCount),
+          name: 'aligned_payload',
         ),
-        name: '${name}_aligned_frame',
+        name: 'aligned_frame',
       ),
     );
     addOutput('presenting');
@@ -165,12 +164,12 @@ class ScheduledFramedLaneAligner<LogicType extends Logic> extends Module {
         this.inputFrame.data.lanes.arrayElements.first.cloneTyped(name: 'data'),
         name: name,
       ),
-      name: '${name}_rotated_lanes',
+      name: 'rotated_lanes',
     );
     final rotatedInput = CompactedLanes<_ScheduledFramedLane<LogicType>>(
       rotatedLanes,
       countWidth: this.inputFrame.data.countWidth,
-      name: '${name}_rotated_input',
+      name: 'rotated_input',
     );
     rotatedInput.validCount <= this.inputFrame.data.validCount;
     rotatedInput.consumedMask <= this.inputFrame.data.consumedMask;
@@ -201,12 +200,12 @@ class ScheduledFramedLaneAligner<LogicType extends Logic> extends Module {
               this.inputFrame.data.validCount.eq(streamLane + 1);
     }
 
-    final outputOccupied = Logic(name: '${name}_output_occupied');
+    final outputOccupied = Logic(name: 'output_occupied');
     final outputConsumed =
-        Logic(name: '${name}_output_consumed', width: queueCountWidth);
+        Logic(name: 'output_consumed', width: queueCountWidth);
     final effectiveAdvance =
         (this.advance & outputOccupied & ~this.start).named(
-      '${name}_effective_advance',
+      'effective_advance',
     );
     final queue = ScheduledCountedLaneWindow<_ScheduledFramedLane<LogicType>>(
       clk: clk,
@@ -218,12 +217,12 @@ class ScheduledFramedLaneAligner<LogicType extends Logic> extends Module {
       advanceCount: outputConsumed,
       clear: this.start & ~this.write,
       bufferBeats: bufferBeats,
-      name: '${name}_window',
+      name: 'window',
     );
 
-    final firstOutputPending = Logic(name: '${name}_first_output_pending');
+    final firstOutputPending = Logic(name: 'first_output_pending');
     final frameOutputOffset = Logic(
-      name: '${name}_frame_output_offset',
+      name: 'frame_output_offset',
       width: this.outputOffset.width,
     );
     final current = queue.bufferedCount.zeroExtend(arithmeticWidth);

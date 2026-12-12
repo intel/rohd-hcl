@@ -9,7 +9,6 @@
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// Crosses a credit-controlled channel between independent clock domains.
 ///
@@ -53,14 +52,12 @@ class CreditAsyncFifoBridge<LogicType extends Logic> extends Module {
       required this.depth,
       int? returnDepth,
       int syncStages = 2,
-      String name = 'credit_async_fifo_bridge'})
+      super.name = 'credit_async_fifo_bridge'})
       : returnDepth = returnDepth ?? depth,
         super(
             definitionName: 'CreditAsyncFifoBridge_D${depth}_R'
                 '${returnDepth ?? depth}_'
-                'S${syncStages}_W${upstream.data.width}_'
-                '${payloadShapesIdentity([upstream.data, downstream.data])}',
-            name: name) {
+                'S${syncStages}_W${upstream.data.width}') {
     if (!rohdPayloadsCompatible([upstream.data, downstream.data],
         ignoreConstantNames: true)) {
       throw ArgumentError('CDC bridge payload shapes must be compatible.');
@@ -100,7 +97,7 @@ class CreditAsyncFifoBridge<LogicType extends Logic> extends Module {
       depthPerPool: depth,
       returnDepth: this.returnDepth,
       syncStages: syncStages,
-      name: '${name}_independent_pool',
+      name: 'independent_pool',
     );
     this.upstream.creditReturn <= multiPoolLink.creditReturn[0];
     overflow <= implementation.overflow;

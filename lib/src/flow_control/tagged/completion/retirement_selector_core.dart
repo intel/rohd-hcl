@@ -69,8 +69,7 @@ class RetirementSelector<LogicType extends Logic> extends Module {
   })  : tagWidth = completion.tagWidth,
         super(
           definitionName: 'RetirementSelector_'
-              'W${completion.data.width}_TW${completion.tagWidth}_'
-              '${payloadShapeIdentity(completion)}',
+              'W${completion.data.width}_TW${completion.tagWidth}',
         ) {
     if (orderTag.width != tagWidth) {
       throw ArgumentError('Order and completion tag widths must match.');
@@ -82,12 +81,10 @@ class RetirementSelector<LogicType extends Logic> extends Module {
     final localCompletion = addTypedInput('completion', completion);
     final localRetire = addInput('retire', retire);
 
-    final tagsMatch =
-        localOrderTag.eq(localCompletion.tag).named('${name}_tags_match');
+    final tagsMatch = localOrderTag.eq(localCompletion.tag).named('tags_match');
     addOutput('retirementValid') <=
         localOrderValid & localCompletionValid & tagsMatch;
-    final retired =
-        (retirementValid & localRetire).named('${name}_completion_retired');
+    final retired = (retirementValid & localRetire).named('completion_retired');
 
     retirement = addTypedPayloadOutput(this, 'retirement', localCompletion)
       ..gets(localCompletion);

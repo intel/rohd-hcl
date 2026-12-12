@@ -84,15 +84,14 @@ class ScheduledCountedLaneWindow<LogicType extends Logic> extends Module {
     required Logic advanceCount,
     required Logic clear,
     this.bufferBeats = 2,
-    String name = 'scheduled_counted_lane_window',
+    super.name = 'scheduled_counted_lane_window',
   })  : laneCount = inputLanes.laneCount,
         capacity = inputLanes.laneCount * bufferBeats,
         super(
           definitionName: 'ScheduledCountedLaneWindow_L'
               '${inputLanes.laneCount}_B$bufferBeats'
               '_W${inputLanes.lanes.elementWidth}_A${advanceCount.width}_'
-              '${payloadShapeIdentity(inputLanes)}',
-          name: name,
+              'C${inputLanes.countWidth}',
         ) {
     if (bufferBeats < 1) {
       throw ArgumentError.value(
@@ -123,9 +122,9 @@ class ScheduledCountedLaneWindow<LogicType extends Logic> extends Module {
       this,
       'window',
       CompactedLanes<LogicType>(
-        this.inputLanes.lanes.cloneTyped(name: '${name}_window_lanes'),
+        this.inputLanes.lanes.cloneTyped(name: 'window_lanes'),
         countWidth: this.inputLanes.countWidth,
-        name: '${name}_window',
+        name: 'window',
       ),
     );
     bufferedLanes = addTypedPayloadOutput(
@@ -134,7 +133,7 @@ class ScheduledCountedLaneWindow<LogicType extends Logic> extends Module {
       TypedLogicArray<LogicType, LogicValue>(
         [capacity],
         this.inputLanes.lanes.arrayElements.first.cloneTyped,
-        name: '${name}_buffered_lanes',
+        name: 'buffered_lanes',
       ),
     );
     addOutput(
@@ -151,16 +150,16 @@ class ScheduledCountedLaneWindow<LogicType extends Logic> extends Module {
           max(this.advanceCount.width, this.inputLanes.validCount.width),
         ) +
         1;
-    final storedCount = Logic(name: '${name}_stored_count', width: countWidth);
+    final storedCount = Logic(name: 'stored_count', width: countWidth);
     // Keep routed state packed to avoid mixed field and register RTL drivers.
     final storedLanes = List<Logic>.generate(
       capacity,
       (index) => Logic(
-          name: '${name}_stored_lane_$index',
+          name: 'stored_lane_$index',
           width: this.inputLanes.lanes.elementWidth),
     );
     final current = storedCount.zeroExtend(arithmeticWidth);
-    final replacing = (this.load & ~this.clear).named('${name}_replacing');
+    final replacing = (this.load & ~this.clear).named('replacing');
     final baseCurrent = mux(
       this.clear | replacing,
       Const(0, width: arithmeticWidth),
@@ -178,8 +177,8 @@ class ScheduledCountedLaneWindow<LogicType extends Logic> extends Module {
         current.lte(Const(capacity - laneCount, width: arithmeticWidth));
     final appending =
         (this.write & ~this.load & ~this.clear & capacityForFullBeat)
-            .named('${name}_appending');
-    final inputAction = (replacing | appending).named('${name}_input_action');
+            .named('appending');
+    final inputAction = (replacing | appending).named('input_action');
     final acceptedInputCount = mux(
       inputAction & inputCountValid,
       inputCount,
@@ -187,7 +186,7 @@ class ScheduledCountedLaneWindow<LogicType extends Logic> extends Module {
     );
     final requestedAdvance = this.advanceCount.zeroExtend(arithmeticWidth);
     final advanceAction =
-        (this.advance & ~this.clear & ~replacing).named('${name}_advance');
+        (this.advance & ~this.clear & ~replacing).named('advance');
     final hasOfferedData = offeredWide.neq(0);
     final advanceValid = requestedAdvance.neq(0) &
         requestedAdvance.lte(offeredWide) &

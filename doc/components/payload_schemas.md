@@ -41,6 +41,22 @@ an internal implementation library, not a public application import. The
 checks run during construction and add no checking hardware. Reject
 incompatible declared shapes rather than silently reinterpreting them.
 
+### Naming generated modules
+
+The requested RTL definition name is a label, not a schema identity. Include
+the hardware choices a reader needs: for example, case count and data width
+for a mux, depth and width for a FIFO, or exponent and mantissa widths for
+arithmetic that interprets those fields. For opaque payloads, use the packed
+width rather than field names, enum mappings, format metadata, or a hash.
+Keep exact schema checks independent of this label.
+
+Name internal signals and child instances by their role **within** the
+module (`read_accepted`, `stage_0`), without the enclosing instance name.
+Keep public port names and explicit caller overrides intact. When emitted
+ports, parameters, and logic match, ROHD can reuse the same definition;
+when they differ, ROHD can number unreserved names. Do not rely on the
+particular numeric suffix in scripts or testbenches.
+
 ### Choosing a compatibility check
 
 | Requirement | Check |
@@ -125,8 +141,3 @@ import 'package:rohd_hcl/bit_operations/selection/priority_mux.dart';
 
 The generic `SynchronousAssociativeLookupPortInterface` uses the same import
 pattern; see [Associative Memory](associative_memory.md#choosing-an-implementation).
-
-For generated module names, `payloadShapeIdentity` encodes layout and declared
-semantic metadata; also include relevant widths, optional ports, and
-configuration. These layout identities do not encode array value codecs and
-are not a substitute for compatibility checks.

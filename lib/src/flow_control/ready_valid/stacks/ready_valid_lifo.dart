@@ -49,11 +49,10 @@ class ReadyValidLifo<LogicType extends Logic> extends Module
       required ReadyValidInterface<LogicType> upstream,
       required ReadyValidInterface<LogicType> downstream,
       required this.depth,
-      String name = 'ready_valid_lifo'})
+      super.name = 'ready_valid_lifo'})
       : super(
             definitionName: 'ReadyValidLifo_D${depth}_'
-                '${payloadShapesIdentity([upstream.data, downstream.data])}',
-            name: name) {
+                'W${upstream.data.width}') {
     downstream.validatePayloadCompatibility(upstream.data);
     final localClk = addInput('clk', clk);
     final localReset = addInput('reset', reset);
@@ -73,7 +72,7 @@ class ReadyValidLifo<LogicType extends Logic> extends Module
         replaceTopEnable: Const(0),
         replaceTopData: this.upstream.data,
         depth: depth,
-        name: '${name}_storage');
+        name: 'storage');
     addOutput('occupancy', width: lifo.occupancy.width) <= lifo.occupancy;
     addOutput('empty') <= lifo.empty;
     addOutput('full') <= lifo.full;
@@ -164,11 +163,7 @@ class ReadyValidRamLifo<LogicType extends Logic> extends Module
                     memoryReadLatency: memoryReadLatency,
                     readUnderWrite: readUnderWrite,
                   )).identity}_'
-              '${payloadShapesIdentity([
-                upstream.data,
-                downstream.data,
-                if (replaceTop != null) replaceTop.data,
-              ])}_R${replaceTop == null ? 0 : 1}',
+              'W${upstream.data.width}_R${replaceTop == null ? 0 : 1}',
           name: name,
         ) {
     if (!rohdPayloadsCompatible([
@@ -205,14 +200,14 @@ class ReadyValidRamLifo<LogicType extends Logic> extends Module
       this.replaceTop = null;
     }
 
-    final push = Logic(name: '${name}_push');
-    final pop = Logic(name: '${name}_pop');
-    final pushData = this.upstream.data.cloneTyped(name: '${name}_push_data');
+    final push = Logic(name: 'push');
+    final pop = Logic(name: 'pop');
+    final pushData = this.upstream.data.cloneTyped(name: 'push_data');
     final replaceTopInterface = this.replaceTop;
     final replace =
-        replaceTopInterface == null ? null : Logic(name: '${name}_replace_top');
+        replaceTopInterface == null ? null : Logic(name: 'replace_top');
     final replaceData =
-        replaceTopInterface?.data.cloneTyped(name: '${name}_replace_top_data');
+        replaceTopInterface?.data.cloneTyped(name: 'replace_top_data');
     final core = RamLifo<LogicType>(
       clk: localClk,
       reset: localReset,
@@ -226,7 +221,7 @@ class ReadyValidRamLifo<LogicType extends Logic> extends Module
       memoryConfiguration: memoryConfiguration,
       readUnderWrite: readUnderWrite,
       memoryReadLatency: memoryReadLatency,
-      name: '${name}_core',
+      name: 'core',
     );
     this.memoryFunctor = core.memoryFunctor;
     memoryBinding = core.memoryBinding;

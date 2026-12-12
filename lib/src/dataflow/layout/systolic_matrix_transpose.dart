@@ -54,7 +54,8 @@ class SystolicMatrixTranspose<T extends Logic, V> extends Module {
         elementWidth = dataIn.elementWidth,
         super(
           definitionName:
-              'SystolicMatrixTranspose_${payloadShapeIdentity(dataIn)}',
+              'SystolicMatrixTranspose_N${dataIn.arrayElements.length}_'
+              'W${dataIn.elementWidth}',
         ) {
     if (dimension < 1 || elementWidth < 1) {
       throw ArgumentError('Matrix input must be a nonempty typed row.');
@@ -89,9 +90,9 @@ class SystolicMatrixTranspose<T extends Logic, V> extends Module {
               clk: clk,
               enable: step & ~reset,
               depth: 1,
-              name: '${name}_${row}_$column',
+              name: 'cell_${row}_$column',
               definitionName:
-                  'SystolicTransposeCell_${payloadShapeIdentity(fromRight)}',
+                  'SystolicTransposeCell_${payloadWidthLabel(fromRight)}',
             ).dataOut;
       }
     }

@@ -421,83 +421,80 @@ class ScratchpadFixedPointAttention extends Module {
       uniquify: (original) => 'result_$original',
     );
 
-    final transactionActive = Logic(name: '${name}_transaction_active');
-    final loadingRows = Logic(name: '${name}_loading_rows');
-    final currentIndex = Logic(name: '${name}_load_index', width: indexWidth);
-    final keyIssued = Logic(name: '${name}_key_issued');
-    final valueIssued = Logic(name: '${name}_value_issued');
-    final keyReceived = Logic(name: '${name}_key_received');
-    final valueReceived = Logic(name: '${name}_value_received');
-    final rowCommandPending = Logic(name: '${name}_row_command_pending');
+    final transactionActive = Logic(name: 'transaction_active');
+    final loadingRows = Logic(name: 'loading_rows');
+    final currentIndex = Logic(name: 'load_index', width: indexWidth);
+    final keyIssued = Logic(name: 'key_issued');
+    final valueIssued = Logic(name: 'value_issued');
+    final keyReceived = Logic(name: 'key_received');
+    final valueReceived = Logic(name: 'value_received');
+    final rowCommandPending = Logic(name: 'row_command_pending');
     final storedQuery = LogicArray(
       [headDimension],
       elementWidth,
-      name: '${name}_query',
+      name: 'query',
     );
     final keyRow = LogicArray(
       [headDimension],
       elementWidth,
-      name: '${name}_key_row',
+      name: 'key_row',
     );
     final valueRow = LogicArray(
       [valueDimension],
       valueWidth,
-      name: '${name}_value_row',
+      name: 'value_row',
     );
-    final keyRowError = Logic(name: '${name}_key_row_error');
-    final valueRowError = Logic(name: '${name}_value_row_error');
-    final keyRowProtocolError = Logic(name: '${name}_key_row_protocol_error');
-    final valueRowProtocolError =
-        Logic(name: '${name}_value_row_protocol_error');
+    final keyRowError = Logic(name: 'key_row_error');
+    final valueRowError = Logic(name: 'value_row_error');
+    final keyRowProtocolError = Logic(name: 'key_row_protocol_error');
+    final valueRowProtocolError = Logic(name: 'value_row_protocol_error');
     final storedKeyBase = Logic(
-      name: '${name}_key_base',
+      name: 'key_base',
       width: command.data.keyAddressWidth,
     );
     final storedValueBase = Logic(
-      name: '${name}_value_base',
+      name: 'value_base',
       width: command.data.valueAddressWidth,
     );
-    final storedKeyMask =
-        Logic(name: '${name}_key_mask', width: sequenceLength);
-    final storedLaneMask =
-        Logic(name: '${name}_lane_mask', width: headDimension);
+    final storedKeyMask = Logic(name: 'key_mask', width: sequenceLength);
+    final storedLaneMask = Logic(name: 'lane_mask', width: headDimension);
     final storedCausalCount = Logic(
-      name: '${name}_causal_count',
+      name: 'causal_count',
       width: command.data.causalCountWidth,
     );
     final storedRequestId = Logic(
-      name: '${name}_request_id',
+      name: 'request_id',
       width: command.data.requestIdWidth,
     );
-    final memoryError = Logic(name: '${name}_memory_error');
-    final protocolError = Logic(name: '${name}_protocol_error');
-    final addressOverflow = Logic(name: '${name}_address_overflow');
+    final memoryError = Logic(name: 'memory_error');
+    final protocolError = Logic(name: 'protocol_error');
+    final addressOverflow = Logic(name: 'address_overflow');
 
     final keyAddressWidth = command.data.keyAddressWidth;
     final valueAddressWidth = command.data.valueAddressWidth;
     final keyExtendedAddress = (storedKeyBase.zeroExtend(keyAddressWidth + 1) +
             currentIndex.zeroExtend(keyAddressWidth + 1))
-        .named('${name}_key_extended_address');
+        .named('key_extended_address');
     final valueExtendedAddress =
         (storedValueBase.zeroExtend(valueAddressWidth + 1) +
                 currentIndex.zeroExtend(valueAddressWidth + 1))
-            .named('${name}_value_extended_address');
-    final nextIndex = (currentIndex + Const(1, width: indexWidth))
-        .named('${name}_next_load_index');
+            .named('value_extended_address');
+    final nextIndex =
+        (currentIndex + Const(1, width: indexWidth)).named('next_load_index');
     final nextKeyExtendedAddress =
         (storedKeyBase.zeroExtend(keyAddressWidth + 1) +
                 nextIndex.zeroExtend(keyAddressWidth + 1))
-            .named('${name}_next_key_extended_address');
+            .named('next_key_extended_address');
     final nextValueExtendedAddress =
         (storedValueBase.zeroExtend(valueAddressWidth + 1) +
                 nextIndex.zeroExtend(valueAddressWidth + 1))
-            .named('${name}_next_value_extended_address');
+            .named('next_value_extended_address');
     final keyAddressOverflow = keyExtendedAddress[keyAddressWidth];
     final valueAddressOverflow = valueExtendedAddress[valueAddressWidth];
     final nextKeyAddressOverflow = nextKeyExtendedAddress[keyAddressWidth];
     final nextValueAddressOverflow =
         nextValueExtendedAddress[valueAddressWidth];
-    final prefetchNextRow = Logic(name: '${name}_prefetch_next_row');
+    final prefetchNextRow = Logic(name: 'prefetch_next_row');
     final keyRequestValid = (loadingRows & ~keyIssued & ~keyAddressOverflow) |
         (prefetchNextRow & ~nextKeyAddressOverflow);
     final valueRequestValid =
@@ -532,24 +529,24 @@ class ScratchpadFixedPointAttention extends Module {
       headDimension: headDimension,
       elementWidth: elementWidth,
       requestIdWidth: command.data.requestIdWidth,
-      name: '${name}_row_command',
+      name: 'row_command',
     );
     final rowInput = FixedPointAttentionRow(
       headDimension: headDimension,
       valueDimension: valueDimension,
       elementWidth: elementWidth,
       valueWidth: valueWidth,
-      name: '${name}_row',
+      name: 'row',
     );
     final rowResultSchema = FixedPointAttentionResult(
       valueDimension: valueDimension,
       outputWidth: outputWidth,
       requestIdWidth: command.data.requestIdWidth,
-      name: '${name}_row_result',
+      name: 'row_result',
     );
-    final loadCompute = Logic(name: '${name}_load_compute');
-    final writeComputeRow = Logic(name: '${name}_write_compute_row');
-    final retireCompute = Logic(name: '${name}_retire_compute');
+    final loadCompute = Logic(name: 'load_compute');
+    final writeComputeRow = Logic(name: 'write_compute_row');
+    final retireCompute = Logic(name: 'retire_compute');
     for (var lane = 0; lane < headDimension; lane++) {
       rowCommand.query.arrayElements[lane] <= storedQuery.arrayElements[lane];
       rowInput.key.arrayElements[lane] <= keyRow.arrayElements[lane];
@@ -600,7 +597,7 @@ class ScratchpadFixedPointAttention extends Module {
       reciprocalImplementation: reciprocalImplementation,
       roundingMode: roundingMode,
       overflowMode: overflowMode,
-      name: '${name}_core',
+      name: 'core',
     );
     loadCompute <= rowCommandPending & core.canLoad;
     writeComputeRow <= rowOffered & core.canWriteRow;
@@ -759,7 +756,7 @@ class ScratchpadFixedPointAttention extends Module {
           enable: enable,
           width: counterWidth,
           saturates: true,
-          name: '${name}_$counterName',
+          name: counterName,
         ).value;
 
     final queryBytes = (headDimension * elementWidth + 7) ~/ 8;
@@ -776,7 +773,7 @@ class ScratchpadFixedPointAttention extends Module {
               Logic.from(Const(valueBytes, width: readByteAmountWidth)),
               Logic.from(Const(0, width: readByteAmountWidth)),
             ))
-        .named('${name}_read_bytes_this_cycle');
+        .named('read_bytes_this_cycle');
     addOutput('commandInputBytes', width: counterWidth) <=
         counter(
           'command_input_bytes',

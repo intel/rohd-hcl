@@ -148,12 +148,11 @@ class OnlineSoftmaxWeightedMerge extends Module {
       expFractionBits: expFractionBits,
       exp2Implementation: exp2Implementation,
       roundingMode: roundingMode,
-      name: '${name}_scalar_merge',
+      name: 'scalar_merge',
     );
-    final leftScaleArray =
-        LogicArray(const [1], expWidth, name: '${name}_left_scale');
+    final leftScaleArray = LogicArray(const [1], expWidth, name: 'left_scale');
     final rightScaleArray =
-        LogicArray(const [1], expWidth, name: '${name}_right_scale');
+        LogicArray(const [1], expWidth, name: 'right_scale');
     leftScaleArray.arrayElements.single <= scalarMerge.leftScale;
     rightScaleArray.arrayElements.single <= scalarMerge.rightScale;
     final scaledLeft = GroupScaleApply(
@@ -166,7 +165,7 @@ class OnlineSoftmaxWeightedMerge extends Module {
       multiplierImplementation: multiplierImplementation,
       roundingMode: roundingMode,
       overflowMode: overflowMode,
-      name: '${name}_left_values',
+      name: 'left_values',
     );
     final scaledRight = GroupScaleApply(
       right.weightedValues,
@@ -178,7 +177,7 @@ class OnlineSoftmaxWeightedMerge extends Module {
       multiplierImplementation: multiplierImplementation,
       roundingMode: roundingMode,
       overflowMode: overflowMode,
-      name: '${name}_right_values',
+      name: 'right_values',
     );
 
     final outputState = OnlineSoftmaxWeightedState(
@@ -219,7 +218,7 @@ class OnlineSoftmaxWeightedMerge extends Module {
         outputWidth: left.valueWidth,
         signed: true,
         overflowMode: overflowMode,
-        name: '${name}_value_${index}_sum',
+        name: 'value_${index}_sum',
       );
       mergedState.weightedValues.arrayElements[index] <= narrowed.result;
       mergedOverflow =
@@ -284,7 +283,7 @@ class OnlineSoftmaxWeightedUpdate extends Module {
       valueCount: state.valueCount,
       valueWidth: state.valueWidth,
       valueFractionBits: state.valueFractionBits,
-      name: '${name}_singleton',
+      name: 'singleton',
     );
     singleton.scalar.maximum <= score;
     singleton.scalar.normalizer <=
@@ -310,7 +309,7 @@ class OnlineSoftmaxWeightedUpdate extends Module {
       multiplierImplementation: multiplierImplementation,
       roundingMode: roundingMode,
       overflowMode: overflowMode,
-      name: '${name}_merge',
+      name: 'merge',
     );
     final outputState = state.clone(name: 'nextState');
     nextState = addTypedOutput('nextState', outputState.clone);
@@ -388,12 +387,12 @@ class OnlineSoftmaxNormalize extends Module {
       minimumInputRaw: 1,
       maximumInputRaw: (1 << state.scalar.normalizerWidth) - 1,
       roundingMode: roundingMode,
-      name: '${name}_reciprocal',
+      name: 'reciprocal',
     );
     final scales = LogicArray(
       const [1],
       reciprocalWidth,
-      name: '${name}_scale',
+      name: 'scale',
     );
     scales.arrayElements.single <= reciprocal.result;
     final normalized = GroupScaleApply(
@@ -407,7 +406,7 @@ class OnlineSoftmaxNormalize extends Module {
       multiplierImplementation: multiplierImplementation,
       roundingMode: roundingMode,
       overflowMode: overflowMode,
-      name: '${name}_values',
+      name: 'values',
     );
     final outputValues = LogicArray(
       [state.valueCount],

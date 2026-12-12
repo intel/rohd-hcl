@@ -58,7 +58,7 @@ class TappedDelayLine<T extends Logic> extends ShiftRegister<T> {
           depth: _maximumDelay(tapDelays),
           name: name ?? '${dataName}_tapped_delay_line',
           definitionName: definitionName ??
-              schemaQualifiedDefinitionName('TappedDelayLine_', [dataIn],
+              widthQualifiedDefinitionName('TappedDelayLine_', [dataIn],
                   suffix: '_T${_tapSuffix(tapDelays)}'),
         ) {
     for (final delay in this.tapDelays) {

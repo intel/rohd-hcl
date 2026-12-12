@@ -222,7 +222,7 @@ class _TensorScratchpadReadPortController<T extends Logic> extends Module {
     required int tagWidth,
     super.name = 'tensor_scratchpad_read_port_controller',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'TensorScratchpadReadPortController_',
             [rawResponseData],
             suffix: '_T$tagWidth',
@@ -241,13 +241,12 @@ class _TensorScratchpadReadPortController<T extends Logic> extends Module {
     final localRawValid = addInput('rawResponseValid', rawResponseValid);
     final localRawData = addTypedInput<T>('rawResponseData', rawResponseData);
     final localDownstreamReady = addInput('downstreamReady', downstreamReady);
-    final outstanding = Logic(name: '${name}_outstanding');
-    final occupied = Logic(name: '${name}_occupied');
-    final pendingTag = Logic(name: '${name}_pending_tag', width: tagWidth);
-    final storedData =
-        cloneTypedPayload<T>(localRawData, name: '${name}_stored_data');
-    final storedTag = Logic(name: '${name}_stored_tag', width: tagWidth);
-    final storedError = Logic(name: '${name}_stored_error');
+    final outstanding = Logic(name: 'outstanding');
+    final occupied = Logic(name: 'occupied');
+    final pendingTag = Logic(name: 'pending_tag', width: tagWidth);
+    final storedData = cloneTypedPayload<T>(localRawData, name: 'stored_data');
+    final storedTag = Logic(name: 'stored_tag', width: tagWidth);
+    final storedError = Logic(name: 'stored_error');
     final canAcceptRequest = ~outstanding & (~occupied | localDownstreamReady);
     final candidate = localRequestValid & localAddressValid & canAcceptRequest;
     final requestIssued = candidate & localRequestGrant;
@@ -425,7 +424,7 @@ class TensorScratchpadCore<T extends Logic> extends Module {
         addressWidth = max(1, max(depth, 1).log2Ceil),
         tagWidth = _firstPort(readRequests, 'readRequests').tagWidth,
         super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
               'TensorScratchpadCore_'
               'D${depth}_W${writeRequests.first.dataWidth}_'
               'B${bankCount}_R${readRequests.length}_'
@@ -510,16 +509,16 @@ class TensorScratchpadCore<T extends Logic> extends Module {
     );
     final readCapacity = [
       for (var port = 0; port < readRequests.length; port++)
-        Logic(name: '${name}_read_${port}_capacity'),
+        Logic(name: 'read_${port}_capacity'),
     ];
     final writeCapacity = [
       for (var port = 0; port < writeRequests.length; port++)
-        Logic(name: '${name}_write_${port}_capacity'),
+        Logic(name: 'write_${port}_capacity'),
     ];
 
     final readGrantSignals = [
       for (var port = 0; port < readRequests.length; port++)
-        Logic(name: '${name}_read_${port}_grant'),
+        Logic(name: 'read_${port}_grant'),
     ];
     final rawReads = [
       for (var port = 0; port < readRequests.length; port++)
@@ -547,7 +546,7 @@ class TensorScratchpadCore<T extends Logic> extends Module {
         downstreamReady: _consumeResponses[port],
         dataWidth: dataWidth,
         tagWidth: tagWidth,
-        name: '${name}_read_${port}_controller',
+        name: 'read_${port}_controller',
       );
       readCapacity[port] <= controller.requestReady;
       response.data <= controller.responseData;
@@ -687,7 +686,7 @@ class TensorScratchpadCore<T extends Logic> extends Module {
         maxConcurrentWrites: 1,
         maxConcurrentAccesses: 1,
         requiredReadCollision: latency == 1 ? readUnderWrite : null,
-        name: '${name}_bank_$bank',
+        name: 'bank_$bank',
       );
       // Route the one-cycle result using the grant sampled with the address.
       bankReturns.add((
@@ -842,7 +841,7 @@ class TensorScratchpad<T extends Logic> extends Module {
     MemoryArrayReadCollision? readUnderWrite,
     super.name = 'tensor_scratchpad',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
               'TensorScratchpad_D${depth}_'
               'W${_firstPort(writeRequests, 'writeRequests').data.dataWidth}_'
               'B${bankCount}_R${readRequests.length}_'
@@ -886,7 +885,7 @@ class TensorScratchpad<T extends Logic> extends Module {
     ];
     final consumes = [
       for (var port = 0; port < outputs.length; port++)
-        Logic(name: '${name}_consume_$port'),
+        Logic(name: 'consume_$port'),
     ];
     _core = TensorScratchpadCore<T>(
       clk: localClk,
@@ -903,7 +902,7 @@ class TensorScratchpad<T extends Logic> extends Module {
       bankConflictPolicy: bankConflictPolicy,
       bankMapping: bankMapping,
       readUnderWrite: readUnderWrite,
-      name: '${name}_core',
+      name: 'core',
     );
     for (var port = 0; port < inputs.length; port++) {
       ReadyValidIngressAttachmentPolicy<TensorScratchpadReadRequest>(
@@ -911,7 +910,7 @@ class TensorScratchpad<T extends Logic> extends Module {
       ).attach(
         upstream: inputs[port],
         canAccept: _core.canRead[port],
-        accept: Logic(name: '${name}_read_${port}_accepted'),
+        accept: Logic(name: 'read_${port}_accepted'),
         payload: readPayloads[port],
       );
       ReadyValidEgressAttachmentPolicy<TensorScratchpadReadResponse<T>>()
@@ -928,7 +927,7 @@ class TensorScratchpad<T extends Logic> extends Module {
       ).attach(
         upstream: writes[port],
         canAccept: _core.canWrite[port],
-        accept: Logic(name: '${name}_write_${port}_accepted'),
+        accept: Logic(name: 'write_${port}_accepted'),
         payload: writePayloads[port],
       );
     }

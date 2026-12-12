@@ -105,7 +105,7 @@ class CaseAssociativeMemory extends Module
   })  : backing = resolveMemoryConfiguration(memoryConfiguration).backing,
         super(
           definitionName: definitionName ??
-              schemaQualifiedDefinitionName(
+              widthQualifiedDefinitionName(
                 'CaseAssociative_U${updates.length}_'
                 'L${lookups.length}_E${entryCount}_',
                 [if (lookups.isNotEmpty) lookups.first.key],

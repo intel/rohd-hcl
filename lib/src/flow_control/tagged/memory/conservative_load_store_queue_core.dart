@@ -219,7 +219,7 @@ class ConservativeLoadStoreQueue<MetadataType extends Logic> extends Module {
                 'L${loadCount}_S${storeCount}_Q${sequenceWidth}_'
                 'A${request.access.address.width}_D${request.data.width}_'
                 'B${request.access.byteEnable.width}_'
-                '${payloadShapeIdentity(request)}'
+                'M${request.metadata.width}_T${request.destinationTagWidth}'
                 '${storageImplementation == null ? '' : '_'}'
                 '${storageImplementation?.identity ?? ''}') {
     if (loadCount < 1 || storeCount < 1 || sequenceWidth < 2) {
@@ -339,11 +339,11 @@ class ConservativeLoadStoreQueue<MetadataType extends Logic> extends Module {
 
     final storedLoads = [
       for (var slot = 0; slot < loadCount; slot++)
-        loadEntryPrototype.cloneTyped(name: '${name}_load_$slot')
+        loadEntryPrototype.cloneTyped(name: 'load_$slot')
     ];
     final storedStores = [
       for (var slot = 0; slot < storeCount; slot++)
-        storeEntryPrototype.cloneTyped(name: '${name}_store_$slot')
+        storeEntryPrototype.cloneTyped(name: 'store_$slot')
     ];
     loadEntries = [
       for (var slot = 0; slot < loadCount; slot++)
@@ -403,16 +403,13 @@ class ConservativeLoadStoreQueue<MetadataType extends Logic> extends Module {
         storageImplementation: storageImplementation,
         name: 'store_slot_pool');
 
-    final memorySequence =
-        Logic(name: '${name}_memory_sequence', width: sequenceWidth);
-    final loadSequence =
-        Logic(name: '${name}_load_sequence', width: sequenceWidth);
-    final storeSequence =
-        Logic(name: '${name}_store_sequence', width: sequenceWidth);
-    final cancellationOffered = (localCancelLoads | localCancelStores)
-        .named('${name}_cancellation_offered');
-    final allocationAllowed = (~localQuiesce & ~cancellationOffered)
-        .named('${name}_allocation_allowed');
+    final memorySequence = Logic(name: 'memory_sequence', width: sequenceWidth);
+    final loadSequence = Logic(name: 'load_sequence', width: sequenceWidth);
+    final storeSequence = Logic(name: 'store_sequence', width: sequenceWidth);
+    final cancellationOffered =
+        (localCancelLoads | localCancelStores).named('cancellation_offered');
+    final allocationAllowed =
+        (~localQuiesce & ~cancellationOffered).named('allocation_allowed');
     final selectedSlotValid =
         mux(localRequest.isStore, storeSlot.valid, loadSlot.valid);
     final selectedQueueTag = mux(
@@ -422,18 +419,18 @@ class ConservativeLoadStoreQueue<MetadataType extends Logic> extends Module {
     final selectedQueueSequence =
         mux(localRequest.isStore, storeSequence, loadSequence);
     final proposedAllocation =
-        allocation.cloneTyped(name: '${name}_proposed_allocation');
+        allocation.cloneTyped(name: 'proposed_allocation');
     proposedAllocation.request <= localRequest;
     proposedAllocation.queueTag <= selectedQueueTag;
     proposedAllocation.memorySequence <= memorySequence;
     proposedAllocation.queueSequence <= selectedQueueSequence;
     final retainedAllocation =
-        allocation.cloneTyped(name: '${name}_retained_allocation');
-    final allocationBusy = Logic(name: '${name}_allocation_busy');
-    final acceptedAllocation = (localTakeAllocation & allocationBusy)
-        .named('${name}_allocation_accepted');
+        allocation.cloneTyped(name: 'retained_allocation');
+    final allocationBusy = Logic(name: 'allocation_busy');
+    final acceptedAllocation =
+        (localTakeAllocation & allocationBusy).named('allocation_accepted');
     final allocationSlotAvailable = (~allocationBusy | acceptedAllocation)
-        .named('${name}_allocation_slot_available');
+        .named('allocation_slot_available');
     allocationValid <= allocationBusy;
     allocation <= retainedAllocation;
     canAllocate <=
@@ -449,14 +446,13 @@ class ConservativeLoadStoreQueue<MetadataType extends Logic> extends Module {
             allocationSlotAvailable &
             allocationAllowed;
     final acceptedRequest =
-        (canAllocate & localAllocate).named('${name}_request_accepted');
+        (canAllocate & localAllocate).named('request_accepted');
     final acceptedLoadAllocation = (acceptedRequest & ~localRequest.isStore)
-        .named('${name}_load_allocation_accepted');
+        .named('load_allocation_accepted');
     final acceptedStoreAllocation = (acceptedRequest & localRequest.isStore)
-        .named('${name}_store_allocation_accepted');
+        .named('store_allocation_accepted');
 
-    final proposedLoad =
-        loadEntryPrototype.cloneTyped(name: '${name}_proposed_load');
+    final proposedLoad = loadEntryPrototype.cloneTyped(name: 'proposed_load');
     proposedLoad.metadata <= localRequest.metadata;
     proposedLoad.address <= localRequest.access.address;
     proposedLoad.byteEnable <= localRequest.access.byteEnable;
@@ -467,7 +463,7 @@ class ConservativeLoadStoreQueue<MetadataType extends Logic> extends Module {
     proposedLoad.executed <= Const(0);
     proposedLoad.waitingForMiss <= Const(0);
     final proposedStore =
-        storeEntryPrototype.cloneTyped(name: '${name}_proposed_store');
+        storeEntryPrototype.cloneTyped(name: 'proposed_store');
     proposedStore.metadata <= localRequest.metadata;
     proposedStore.data <= localRequest.data;
     proposedStore.address <= localRequest.access.address;
@@ -479,12 +475,10 @@ class ConservativeLoadStoreQueue<MetadataType extends Logic> extends Module {
     proposedStore.committed <= Const(0);
     proposedStore.draining <= Const(0);
 
-    Logic inRange(Logic tag, int count, String operation) =>
-        count == (1 << tag.width)
-            ? Const(1)
-            : tag
-                .lt(Const(count, width: tag.width))
-                .named('${name}_${operation}_in_range');
+    Logic inRange(Logic tag, int count, String operation) => count ==
+            (1 << tag.width)
+        ? Const(1)
+        : tag.lt(Const(count, width: tag.width)).named('${operation}_in_range');
     Logic selectOccupied(Logic occupied, Logic tag) {
       var selected = occupied[occupied.width - 1];
       for (var slot = occupied.width - 2; slot >= 0; slot--) {
@@ -505,16 +499,15 @@ class ConservativeLoadStoreQueue<MetadataType extends Logic> extends Module {
         ReadyAndValidInterface(Logic(width: loadCount));
     final storeTrackerCancellation =
         ReadyAndValidInterface(Logic(width: storeCount));
-    final retainedLoadIssue =
-        loadIssue.cloneTyped(name: '${name}_retained_load_issue');
-    final loadIssueBusy = Logic(name: '${name}_load_issue_busy');
-    final acceptedLoadIssue = (localTakeLoadIssue & loadIssueBusy)
-        .named('${name}_load_issue_accepted');
+    final retainedLoadIssue = loadIssue.cloneTyped(name: 'retained_load_issue');
+    final loadIssueBusy = Logic(name: 'load_issue_busy');
+    final acceptedLoadIssue =
+        (localTakeLoadIssue & loadIssueBusy).named('load_issue_accepted');
     final retainedStoreDrain =
-        storeDrain.cloneTyped(name: '${name}_retained_store_drain');
-    final storeDrainBusy = Logic(name: '${name}_store_drain_busy');
-    final acceptedStoreDrain = (localTakeStoreDrain & storeDrainBusy)
-        .named('${name}_store_drain_accepted');
+        storeDrain.cloneTyped(name: 'retained_store_drain');
+    final storeDrainBusy = Logic(name: 'store_drain_busy');
+    final acceptedStoreDrain =
+        (localTakeStoreDrain & storeDrainBusy).named('store_drain_accepted');
     final releaseMatchesIssue = localLoadRelease.tag.eq(retainedLoadIssue.tag);
     addOutput('canReleaseLoad') <=
         ~(loadIssueBusy & releaseMatchesIssue & ~localTakeLoadIssue);
@@ -548,13 +541,13 @@ class ConservativeLoadStoreQueue<MetadataType extends Logic> extends Module {
 
     final cancellationReady =
         (localQuiesce & ~allocationBusy & ~loadIssueBusy & ~storeDrainBusy)
-            .named('${name}_cancellation_ready');
+            .named('cancellation_ready');
     canCancel <= cancellationReady;
     quiesced <= cancellationReady;
-    final acceptedLoadCancellation = (canCancel & localCancelLoads)
-        .named('${name}_load_cancellation_accepted');
-    final acceptedStoreCancellation = (canCancel & localCancelStores)
-        .named('${name}_store_cancellation_accepted');
+    final acceptedLoadCancellation =
+        (canCancel & localCancelLoads).named('load_cancellation_accepted');
+    final acceptedStoreCancellation =
+        (canCancel & localCancelStores).named('store_cancellation_accepted');
     loadTrackerAllocation.valid <= acceptedLoadAllocation;
     loadTrackerAllocation.data <= loadSlot.data;
     storeTrackerAllocation.valid <= acceptedStoreAllocation;
@@ -593,8 +586,7 @@ class ConservativeLoadStoreQueue<MetadataType extends Logic> extends Module {
     unresolvedOlderStoreLoads <= policy.unresolvedOlderStoreLoads;
     partialOverlapLoads <= policy.partialOverlapLoads;
     forwardingDataWaitLoads <= policy.forwardingDataWaitLoads;
-    final proposedLoadIssue =
-        loadIssue.cloneTyped(name: '${name}_proposed_load_issue');
+    final proposedLoadIssue = loadIssue.cloneTyped(name: 'proposed_load_issue');
     proposedLoadIssue.tag <= policy.selectedLoadTag;
     proposedLoadIssue.data <= policy.selectedLoad;
     final captureLoadIssue = ~loadIssueBusy &
@@ -606,7 +598,7 @@ class ConservativeLoadStoreQueue<MetadataType extends Logic> extends Module {
     loadIssue <= retainedLoadIssue;
 
     final proposedStoreDrain =
-        storeDrain.cloneTyped(name: '${name}_proposed_store_drain');
+        storeDrain.cloneTyped(name: 'proposed_store_drain');
     proposedStoreDrain.tag <= policy.selectedStoreTag;
     for (var field = 0;
         field < proposedStoreDrain.data.elements.length;
@@ -767,7 +759,7 @@ class ConservativeLoadStoreQueue<MetadataType extends Logic> extends Module {
         resetValues: List.filled(loadCount,
             LogicValue.filled(storedLoads.first.width, LogicValue.zero)),
         implementation: storageImplementation,
-        name: '${name}_load_storage',
+        name: 'load_storage',
       );
       connectRegisterFileBank(
         clk: localClk,
@@ -777,7 +769,7 @@ class ConservativeLoadStoreQueue<MetadataType extends Logic> extends Module {
         resetValues: List.filled(storeCount,
             LogicValue.filled(storedStores.first.width, LogicValue.zero)),
         implementation: storageImplementation,
-        name: '${name}_store_storage',
+        name: 'store_storage',
       );
     }
   }

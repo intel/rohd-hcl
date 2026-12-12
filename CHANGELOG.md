@@ -1,5 +1,8 @@
 ## Unreleased
 
+- Generated module names now favor hardware configuration and payload widths over encoded schemas. For example, `ReadyValidRegister_W32` can be reused across differently named stages. Payload compatibility checks and public port names are unchanged; see [naming generated modules](doc/components/payload_schemas.md#naming-generated-modules).
+- For tensor RTL names, use `InferenceTensorTile.definitionLayoutLabel`. The deprecated `tensorTileStreamShapeIdentity` retains its previous output for callers that need to recognize legacy names.
+
 ### Error control
 
 - Added grouped parity, Hsiao SECDED, CRC, BCH, Reed-Solomon, LDPC, and protected synchronous memory. See the [error-control guide](doc/components/ecc.md) and [protected-memory guide](doc/components/memory.md#protected-synchronous-memory).
@@ -73,7 +76,7 @@
 - Added Confapp configurators for the storage queue, queue bank, counted queue, RAM-backed stack, framed resource owner, recovery barrier, and token bucket, each with a `Boundary` choice between the action core and its ready/valid shell.
 - Added the `MaskedLanes` and `CompactedLanes` payloads beside `Frame` and `CountedFrame`, and the `TransactionStartPredicate` and `TransactionCompletionPredicate` types.
 - Fixed `ReadyValidRamLifo` accepting a push after a pop's refill read had returned but before the new top was loaded, which made later pops return a stale entry.
-- Ready/valid and credit components validate declared payload schemas across the endpoints that share storage or selection and distinguish them in generated definition names; a plain `Logic` endpoint remains a packed bridge.
+- Ready/valid and credit components validate declared payload schemas across the endpoints that share storage or selection; a plain `Logic` endpoint remains a packed bridge.
 
 ### Dataflow and tagged flow
 

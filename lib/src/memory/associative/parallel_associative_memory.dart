@@ -57,7 +57,6 @@ typedef ParallelAssociativeLookupSignals = ({
   required int keyWidth,
   required int indexWidth,
   required AssociativeMemoryContract contract,
-  required String name,
   bool unknownValidityIsInvalid = false,
   Logic? keySchema,
 }) {
@@ -65,19 +64,19 @@ typedef ParallelAssociativeLookupSignals = ({
   // representable for every schema, including enumerations.
   final storedKeys = [
     for (var index = 0; index < entryCount; index++)
-      Logic(name: '${name}_storedKey_$index', width: keyWidth)
+      Logic(name: 'storedKey_$index', width: keyWidth)
   ];
   // A key schema matches through typed matcher ports over typed views.
   final storedKeyViews = keySchema == null
       ? storedKeys
       : [
           for (var index = 0; index < entryCount; index++)
-            keySchema.cloneTyped(name: '${name}_storedKeyView_$index')
+            keySchema.cloneTyped(name: 'storedKeyView_$index')
               ..gets(storedKeys[index]),
         ];
   final entryValid = [
     for (var index = 0; index < entryCount; index++)
-      Logic(name: '${name}_entryValid_$index')
+      Logic(name: 'entryValid_$index')
   ];
   final orderedUpdates = switch (contract.updateCollisionPolicy) {
     AssociativeUpdateCollisionPolicy.lowestPortWins =>
@@ -125,7 +124,7 @@ typedef ParallelAssociativeLookupSignals = ({
   final matchingValidity = unknownValidityIsInvalid
       ? [
           for (var index = 0; index < entryCount; index++)
-            Logic(name: '${name}_matchingValid_$index')
+            Logic(name: 'matchingValid_$index')
         ]
       : entryValid;
   if (unknownValidityIsInvalid) {
@@ -139,8 +138,8 @@ typedef ParallelAssociativeLookupSignals = ({
       ]);
     }
   }
-  final validMask = matchingValidity.rconcat().named('${name}_validMask');
-  final storedValidMask = entryValid.rconcat().named('${name}_storedValidMask');
+  final validMask = matchingValidity.rconcat().named('validMask');
+  final storedValidMask = entryValid.rconcat().named('storedValidMask');
   for (var lookupIndex = 0; lookupIndex < lookups.length; lookupIndex++) {
     final lookup = lookups[lookupIndex];
     final AssociativeMatcherImplementation<Logic> matcher;
@@ -151,17 +150,17 @@ typedef ParallelAssociativeLookupSignals = ({
         query: lookup.key,
         storedKeys: storedKeys,
         validMask: validMask,
-        name: '${name}_matcher_$lookupIndex',
+        name: 'matcher_$lookupIndex',
       );
     } else {
       // A packed lookup key is an explicit bridge to the declared schema.
-      final query = keySchema.cloneTyped(name: '${name}_query_$lookupIndex')
+      final query = keySchema.cloneTyped(name: 'query_$lookupIndex')
         ..gets(lookup.key);
       matcher = AssociativeMatcherImplementation<Logic>(
         query: query,
         storedKeys: storedKeyViews,
         validMask: validMask,
-        name: '${name}_matcher_$lookupIndex',
+        name: 'matcher_$lookupIndex',
       );
     }
     // Index selection uses the compatibility selector's built-in indices.
@@ -173,7 +172,7 @@ typedef ParallelAssociativeLookupSignals = ({
               ? lowerAssociativeSelectionValue
               : higherAssociativeSelectionValue,
       selectionName: contract.matchSelection.name,
-      name: '${name}_selector_$lookupIndex',
+      name: 'selector_$lookupIndex',
     );
     final enabledHit = lookup.en & matcher.hit;
     lookup.hit <= enabledHit;
@@ -313,7 +312,7 @@ class ParallelAssociativeMemoryImplementation<KeyType extends Logic>
                   '${contract.resultShape.name}_'
                   'T${enableValidTracking ? 1 : 0}_'
                   'S${_sideReadCount(sideReadRequest, sideReadRequests)}'
-              : schemaQualifiedDefinitionName(
+              : widthQualifiedDefinitionName(
                   'ParallelAssociativeMemory_'
                   'U${updateList.length}_Q${lookupList.length}_E${entryCount}_',
                   [_declaredKey<KeyType>(updateList, lookupList)],
@@ -392,7 +391,6 @@ class ParallelAssociativeMemoryImplementation<KeyType extends Logic>
       keyWidth: keyWidth,
       indexWidth: indexWidth,
       contract: contract,
-      name: name,
       keySchema: _flatPorts ? null : keySchema,
     );
     if (enableValidTracking) {

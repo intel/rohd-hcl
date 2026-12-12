@@ -37,7 +37,7 @@ class LdpcReadyValidEncoder<Input extends Logic, Output extends Logic>
     LdpcEncoderFunctor? encoderImplementation,
     super.name = 'ldpc_ready_valid_encoder',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'LdpcReadyValidEncoder_N${code.length}_K${code.messageBits}_'
             '${_encoderIdentity(encoderImplementation)}_'
             '${code.configurationSignature}_',
@@ -69,7 +69,7 @@ class LdpcReadyValidEncoder<Input extends Logic, Output extends Logic>
     final encoder = selectedEncoder(
       message: this.upstream.data.data.packed,
       code: code,
-      name: '${name}_block',
+      name: 'block',
     );
     this.upstream.ready <= this.downstream.ready;
     this.downstream.valid <= this.upstream.valid;

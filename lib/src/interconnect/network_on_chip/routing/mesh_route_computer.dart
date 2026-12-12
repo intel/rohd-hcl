@@ -190,7 +190,7 @@ class LookaheadRouteComputer extends Module {
       current: from,
       destination: to,
       order: order,
-      name: '${name}_first_hop',
+      name: 'first_hop',
     );
     port <= firstHop.port;
     invalidCoordinate <= firstHop.invalidCoordinate;
@@ -198,7 +198,7 @@ class LookaheadRouteComputer extends Module {
     final nextCoord = MeshCoordinate(
       columns: from.columns,
       rows: from.rows,
-      name: '${name}_next_coord',
+      name: 'next_coord',
     );
     final oneX = Const(1, width: from.x.width);
     final oneY = Const(1, width: from.y.width);
@@ -219,7 +219,7 @@ class LookaheadRouteComputer extends Module {
       current: nextCoord,
       destination: to,
       order: order,
-      name: '${name}_second_hop',
+      name: 'second_hop',
     );
     nextPort <=
         mux(

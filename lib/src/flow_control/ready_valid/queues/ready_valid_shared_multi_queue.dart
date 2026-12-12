@@ -200,8 +200,7 @@ class ReadyValidSharedMultiQueue<LogicType extends Logic> extends Module
         super(
           definitionName: 'ReadyValidSharedMultiQueue_Q${queueCount}_'
               'C${capacity}_${flush == null ? 'NoFlush' : 'Flush'}_'
-              '${enqueue.data.data.name}_'
-              '${payloadShapesIdentity([enqueue.data, dequeueResponse.data])}',
+              'W${enqueue.data.data.width}',
         ) {
     if (dequeueResponse.data.poolCount != queueCount ||
         dequeueResponse.data.pool.width != queueIndexWidth) {
@@ -242,11 +241,11 @@ class ReadyValidSharedMultiQueue<LogicType extends Logic> extends Module
       uniquify: (original) => 'dequeueResponse_$original',
     );
 
-    final enqueueAction = Logic(name: '${name}_enqueue');
+    final enqueueAction = Logic(name: 'enqueue');
     final enqueueData = cloneTypedPayload(this.enqueue.data);
-    final dequeueAction = Logic(name: '${name}_dequeue');
+    final dequeueAction = Logic(name: 'dequeue');
     final dequeueQueue = cloneInterfacePayload(this.dequeueRequest.data);
-    final consumeResponse = Logic(name: '${name}_consume_response');
+    final consumeResponse = Logic(name: 'consume_response');
     final egress = ReadyValidEgressAttachmentPolicy<PoolRequest<LogicType>>(
       coreGatesTransfer: true,
     );
@@ -262,7 +261,7 @@ class ReadyValidSharedMultiQueue<LogicType extends Logic> extends Module
       consumeResponse:
           egress.transferControl(consumeResponse, name: 'consumeResponse'),
       flush: flush == null ? null : this.flush,
-      name: '${name}_core',
+      name: 'core',
     );
 
     ReadyValidIngressAttachmentPolicy<PoolRequest<LogicType>>(

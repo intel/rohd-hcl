@@ -218,7 +218,7 @@ class QcLdpcMemoryLayeredMinSumDecoderCore<In extends Logic, Out extends Logic>
     this.stateFunctor = registerQcLdpcDecoderStateFunctor,
     super.name = 'qc_ldpc_memory_layered_min_sum_decoder',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'QcLdpcMemoryLayeredMinSumDecoderCore_'
             'N${code.length}_K${code.messageBits}_Z${code.liftingSize}_'
             'P${schedule.parallelism}_Q${llrWidth}_I${maxIterations}_'
@@ -273,32 +273,30 @@ class QcLdpcMemoryLayeredMinSumDecoderCore<In extends Logic, Out extends Logic>
       CodecDecodeStatus(iterationWidth: iterationWidth).clone,
     );
 
-    final state = Logic(name: '${name}_state', width: stateWidth);
-    final outputValid = Logic(name: '${name}_output_valid');
-    final step = Logic(name: '${name}_step', width: stepWidth);
-    final iteration = Logic(name: '${name}_iteration', width: iterationWidth);
+    final state = Logic(name: 'state', width: stateWidth);
+    final outputValid = Logic(name: 'output_valid');
+    final step = Logic(name: 'step', width: stepWidth);
+    final iteration = Logic(name: 'iteration', width: iterationWidth);
     final initializationIndex = Logic(
-      name: '${name}_initialization_index',
+      name: 'initialization_index',
       width: initializationWidth,
     );
     final retainedLlrs =
-        cloneTypedPayload(inputFrame.data, name: '${name}_retained_llrs');
-    final hardCodeword =
-        Logic(name: '${name}_hard_codeword', width: code.length);
-    final inputHadError = Logic(name: '${name}_input_had_error');
+        cloneTypedPayload(inputFrame.data, name: 'retained_llrs');
+    final hardCodeword = Logic(name: 'hard_codeword', width: code.length);
+    final inputHadError = Logic(name: 'input_had_error');
     final outputMessage =
-        Logic(name: '${name}_output_message', width: code.messageBits);
-    final outputCodeword =
-        Logic(name: '${name}_output_codeword', width: code.length);
+        Logic(name: 'output_message', width: code.messageBits);
+    final outputCodeword = Logic(name: 'output_codeword', width: code.length);
     final outputSyndrome =
-        Logic(name: '${name}_output_syndrome', width: code.parityBits);
-    final outputStart = Logic(name: '${name}_output_start');
-    final outputLast = Logic(name: '${name}_output_last');
-    final outputErrorDetected = Logic(name: '${name}_output_error_detected');
-    final outputCorrected = Logic(name: '${name}_output_corrected');
-    final outputUncorrectable = Logic(name: '${name}_output_uncorrectable');
+        Logic(name: 'output_syndrome', width: code.parityBits);
+    final outputStart = Logic(name: 'output_start');
+    final outputLast = Logic(name: 'output_last');
+    final outputErrorDetected = Logic(name: 'output_error_detected');
+    final outputCorrected = Logic(name: 'output_corrected');
+    final outputUncorrectable = Logic(name: 'output_uncorrectable');
     final outputIterations =
-        Logic(name: '${name}_output_iterations', width: iterationWidth);
+        Logic(name: 'output_iterations', width: iterationWidth);
 
     final packedInput = inputFrame.data.packed;
     final packedRetained = retainedLlrs.packed;
@@ -314,12 +312,12 @@ class QcLdpcMemoryLayeredMinSumDecoderCore<In extends Logic, Out extends Logic>
     final inputSyndrome = BinaryLinearTransform(
       inputHardCodeword,
       matrix: code.parityCheckMatrix,
-      name: '${name}_input_syndrome',
+      name: 'input_syndrome',
     ).result;
     final inputClean = ~inputSyndrome.or();
 
     final readEnable = state.eq(issueReadState);
-    final updateEnable = Logic(name: '${name}_update_enable');
+    final updateEnable = Logic(name: 'update_enable');
     final initializeEnable = state.eq(initializeState);
     final beliefInitializeEnable =
         initializeEnable & initializationIndex.lt(code.length);
@@ -331,9 +329,9 @@ class QcLdpcMemoryLayeredMinSumDecoderCore<In extends Logic, Out extends Logic>
     final beliefInitializeData =
         retainedLlrValues.selectIndex(beliefInitializeVariable);
     final beliefUpdateInput =
-        Logic(name: '${name}_belief_update', width: packedStateWidth);
+        Logic(name: 'belief_update', width: packedStateWidth);
     final messageUpdateInput =
-        Logic(name: '${name}_message_update', width: packedStateWidth);
+        Logic(name: 'message_update', width: packedStateWidth);
     final stateStorage = stateFunctor(
       clk: localClk,
       reset: localReset,
@@ -351,7 +349,7 @@ class QcLdpcMemoryLayeredMinSumDecoderCore<In extends Logic, Out extends Logic>
       messageInitializeEnable: messageInitializeEnable,
       messageInitializeEdge: messageInitializeEdge,
       messageInitializeData: Const(0, width: llrWidth),
-      name: '${name}_state_storage',
+      name: 'state_storage',
     );
     updateEnable <= state.eq(awaitReadState) & stateStorage.readValid;
 
@@ -369,7 +367,7 @@ class QcLdpcMemoryLayeredMinSumDecoderCore<In extends Logic, Out extends Logic>
             stateStorage.readBeliefs[laneStart + slot],
             stateStorage.readMessages[laneStart + slot],
             width: llrWidth,
-            name: '${name}_lane_${lane}_slot_${slot}_extrinsic',
+            name: 'lane_${lane}_slot_${slot}_extrinsic',
           ),
       ];
       final node = LdpcMinSumCheckNode(
@@ -378,7 +376,7 @@ class QcLdpcMemoryLayeredMinSumDecoderCore<In extends Logic, Out extends Logic>
         normalizationNumerator: normalizationNumerator,
         normalizationShift: normalizationShift,
         offset: offset,
-        name: '${name}_lane_${lane}_check',
+        name: 'lane_${lane}_check',
       );
       for (var slot = 0; slot < maximumDegree; slot++) {
         updatedMessages.add(node.messages[slot]);
@@ -386,7 +384,7 @@ class QcLdpcMemoryLayeredMinSumDecoderCore<In extends Logic, Out extends Logic>
           saturatingLdpcSignedSum(
             [extrinsic[slot], node.messages[slot]],
             width: llrWidth,
-            name: '${name}_lane_${lane}_slot_${slot}_belief',
+            name: 'lane_${lane}_slot_${slot}_belief',
           ),
         );
       }
@@ -410,7 +408,7 @@ class QcLdpcMemoryLayeredMinSumDecoderCore<In extends Logic, Out extends Logic>
     final nextSyndrome = BinaryLinearTransform(
       nextHardCodeword,
       matrix: code.parityCheckMatrix,
-      name: '${name}_next_syndrome',
+      name: 'next_syndrome',
     ).result;
     final inputMessage = _extractMessage(inputHardCodeword, code);
     final nextMessage = _extractMessage(nextHardCodeword, code);
@@ -590,7 +588,7 @@ class QcLdpcMemoryLayeredMinSumDecoder<In extends Logic, Out extends Logic>
     this.stateFunctor = registerQcLdpcDecoderStateFunctor,
     super.name = 'qc_ldpc_memory_layered_min_sum_decoder',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'QcLdpcMemoryLayeredMinSumDecoder_'
             'N${code.length}_K${code.messageBits}_Z${code.liftingSize}_'
             'P${schedule.parallelism}_Q${llrWidth}_I${maxIterations}_'

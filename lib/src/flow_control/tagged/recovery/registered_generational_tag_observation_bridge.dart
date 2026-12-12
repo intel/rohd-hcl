@@ -27,7 +27,9 @@ class RegisteredGenerationalTagObservationBridge extends Module {
     super.name = 'registered_generational_tag_observation_bridge',
   }) : super(
           definitionName: 'RegisteredGenerationalTagObservationBridge_'
-              'N${identities.length}_${payloadShapesIdentity(identities)}',
+              'N${identities.length}_'
+              'T${payloadWidthsLabel(identities.map((id) => id.tag))}_'
+              'G${payloadWidthsLabel(identities.map((id) => id.generation))}',
         ) {
     if (identities.isEmpty) {
       throw ArgumentError.value(identities, 'identities', 'Must not be empty.');

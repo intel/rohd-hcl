@@ -96,7 +96,7 @@ class HeadMetadataCache<T extends Logic> extends Module {
     super.name = 'head_metadata_cache',
   })  : indexWidth = max(1, entryCount.log2Ceil),
         super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
               'HeadMetadataCache_E$entryCount'
               '${_storageSuffix(memoryConfiguration)}_',
               [writeEntry]),
@@ -135,7 +135,7 @@ class HeadMetadataCache<T extends Logic> extends Module {
         [write],
         [read],
         entryCount: entryCount,
-        name: '${name}_entries',
+        name: 'entries',
       );
     } else {
       storage(
@@ -145,7 +145,7 @@ class HeadMetadataCache<T extends Logic> extends Module {
         readPorts: [read],
         entryCount: entryCount,
         readUnderWrite: RegisterFileReadUnderWrite.readFirst,
-        name: '${name}_entries',
+        name: 'entries',
       );
     }
     addTypedPayloadOutput(this, 'lookupEntry', localWriteEntry) <= read.data;

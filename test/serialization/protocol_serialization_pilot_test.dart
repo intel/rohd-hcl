@@ -184,7 +184,7 @@ void main() {
     });
   }
 
-  test('serializer core definitions include shape and length', () {
+  test('serializer core definitions include width, layout and length', () {
     final clk = Logic();
     final reset = Logic();
     final controls = (load: Logic(), advance: Logic(), clear: Logic());
@@ -325,7 +325,7 @@ void main() {
       unpackedDeserializer.definitionName,
       isNot(packedDeserializer.definitionName),
     );
-    expect(unpackedDeserializer.definitionName, contains('_U1_'));
+    expect(unpackedDeserializer.definitionName, endsWith('_U1'));
   });
 
   test(

@@ -121,7 +121,7 @@ class RewindableOrderWindow<LogicType extends Logic> extends Module {
                 'S${sequenceWidth ?? max(2, capacity.log2Ceil + 2)}_'
                 'RWRT${allowRetireWithRewind ? 1 : 0}_'
                 'R${retireCount.width}_'
-                '${payloadShapeIdentity(enqueueData)}'
+                'W${enqueueData.lanes.elementWidth}'
                 '${storageImplementation == null ? '' : '_'}'
                 '${storageImplementation?.identity ?? ''}') {
     if (capacity < 1 || laneCount < 1 || laneCount > capacity) {
@@ -160,16 +160,15 @@ class RewindableOrderWindow<LogicType extends Logic> extends Module {
     final stored = [
       for (var index = 0; index < capacity; index++)
         localEnqueueData.lanes.arrayElements.first
-            .cloneTyped(name: '${name}_entry_$index')
+            .cloneTyped(name: 'entry_$index')
     ];
-    final headPointer = Logic(name: '${name}_head', width: indexWidth);
-    final tailPointer = Logic(name: '${name}_tail', width: indexWidth);
+    final headPointer = Logic(name: 'head', width: indexWidth);
+    final tailPointer = Logic(name: 'tail', width: indexWidth);
     final headSequence =
-        Logic(name: '${name}_head_sequence', width: this.sequenceWidth);
+        Logic(name: 'head_sequence', width: this.sequenceWidth);
     final tailSequence =
-        Logic(name: '${name}_tail_sequence', width: this.sequenceWidth);
-    final occupancyRegister =
-        Logic(name: '${name}_occupancy', width: countWidth);
+        Logic(name: 'tail_sequence', width: this.sequenceWidth);
+    final occupancyRegister = Logic(name: 'occupancy', width: countWidth);
 
     Logic pointerAtOffset(Logic pointer, int offset, String signalName) {
       Logic selected = Const(offset % capacity, width: indexWidth);
@@ -205,7 +204,7 @@ class RewindableOrderWindow<LogicType extends Logic> extends Module {
     final boundedInputCount = resizeCount(inputCount, arithmeticWidth);
     final proposedInputCount =
         mux(localEnqueue & inputCountValid, boundedInputCount, zeroCount)
-            .named('${name}_proposed_input_count');
+            .named('proposed_input_count');
 
     final retireComparisonWidth = max(arithmeticWidth, localRetireCount.width);
     final retireWithinOccupancy =
@@ -220,7 +219,7 @@ class RewindableOrderWindow<LogicType extends Logic> extends Module {
                 retireWithinOccupancy,
                 resizeCount(localRetireCount, arithmeticWidth),
                 currentOccupancy))
-        .named('${name}_effective_retire_count');
+        .named('effective_retire_count');
 
     final normalTraffic = ~localFlush & ~localRewind;
     addOutput('canRetire') <=
@@ -228,7 +227,7 @@ class RewindableOrderWindow<LogicType extends Logic> extends Module {
     final acceptedRetire = localRetire & canRetire;
     final acceptedRetireCount =
         mux(acceptedRetire, effectiveRetireCount, zeroCount)
-            .named('${name}_accepted_retire_count');
+            .named('accepted_retire_count');
     final occupancyAfterRetire = currentOccupancy - acceptedRetireCount;
     final availableAfterRetire =
         Const(capacity, width: arithmeticWidth) - occupancyAfterRetire;
@@ -239,16 +238,16 @@ class RewindableOrderWindow<LogicType extends Logic> extends Module {
     final acceptedEnqueue = localEnqueue & canEnqueue;
     final acceptedInputCount =
         mux(acceptedEnqueue & inputCountValid, boundedInputCount, zeroCount)
-            .named('${name}_accepted_input_count');
+            .named('accepted_input_count');
 
-    final rewindDistance = (localRewindCheckpoint.age - headSequence)
-        .named('${name}_rewind_distance');
+    final rewindDistance =
+        (localRewindCheckpoint.age - headSequence).named('rewind_distance');
     final rewindComparisonWidth = max(this.sequenceWidth, arithmeticWidth);
     final rewindWithinLive = rewindDistance
         .zeroExtend(rewindComparisonWidth)
         .lte(currentOccupancy.zeroExtend(rewindComparisonWidth));
-    final expectedRewindPointer = pointerAfterCount(headPointer, rewindDistance,
-        capacity, '${name}_expected_rewind_pointer');
+    final expectedRewindPointer = pointerAfterCount(
+        headPointer, rewindDistance, capacity, 'expected_rewind_pointer');
     final rewindPointerMatches =
         localRewindCheckpoint.tag.eq(expectedRewindPointer);
     final checkpointMatches = rewindWithinLive & rewindPointerMatches;
@@ -270,8 +269,7 @@ class RewindableOrderWindow<LogicType extends Logic> extends Module {
       final laneValid = offeredCount.gt(lane);
       consumedMask = consumedMask | (laneValid.zeroExtend(laneCount) << lane);
       Logic selected = stored.first;
-      final lanePointer =
-          pointerAtOffset(headPointer, lane, '${name}_head_lane_$lane');
+      final lanePointer = pointerAtOffset(headPointer, lane, 'head_lane_$lane');
       for (var index = capacity - 1; index >= 0; index--) {
         selected = mux(lanePointer.eq(index), stored[index], selected);
       }
@@ -299,7 +297,7 @@ class RewindableOrderWindow<LogicType extends Logic> extends Module {
           proposedInputCount, Const(prefix, width: arithmeticWidth));
       checkpoint.tag <=
           pointerAfterCount(tailPointer, includedCount, laneCount,
-              '${name}_tail_after_prefix_$prefix');
+              'tail_after_prefix_$prefix');
       checkpoint.age <=
           tailSequence + includedCount.zeroExtend(this.sequenceWidth);
       tailCheckpointsAfterLanePrefixes.add(checkpoint);
@@ -315,9 +313,9 @@ class RewindableOrderWindow<LogicType extends Logic> extends Module {
     addOutput('invalidRewind') <= acceptedRewind & ~rewindValid;
 
     final nextHead = pointerAfterCount(
-        headPointer, acceptedRetireCount, capacity, '${name}_next_head');
+        headPointer, acceptedRetireCount, capacity, 'next_head');
     final nextTail = pointerAfterCount(
-        tailPointer, acceptedInputCount, laneCount, '${name}_next_tail');
+        tailPointer, acceptedInputCount, laneCount, 'next_tail');
     final nextOccupancy = occupancyAfterRetire + acceptedInputCount;
     List<Conditional> dataWrites(List<Logic> target) => [
           for (var lane = 0; lane < laneCount; lane++)
@@ -326,8 +324,8 @@ class RewindableOrderWindow<LogicType extends Logic> extends Module {
                   acceptedEnqueue &
                       inputCountValid &
                       inputCount.gt(lane) &
-                      pointerAtOffset(tailPointer, lane,
-                              '${name}_write_${lane}_pointer')
+                      pointerAtOffset(
+                              tailPointer, lane, 'write_${lane}_pointer')
                           .eq(index),
                   then: [
                     target[index] < localEnqueueData.lanes.arrayElements[lane]
@@ -372,7 +370,7 @@ class RewindableOrderWindow<LogicType extends Logic> extends Module {
     if (storageImplementation != null) {
       final next = [
         for (var index = 0; index < capacity; index++)
-          Logic(name: '${name}_next_$index', width: stored[index].width)
+          Logic(name: 'next_$index', width: stored[index].width)
       ];
       Combinational([
         for (var index = 0; index < capacity; index++)
@@ -389,7 +387,7 @@ class RewindableOrderWindow<LogicType extends Logic> extends Module {
         resetValues: List.filled(
             capacity, LogicValue.filled(stored.first.width, LogicValue.zero)),
         implementation: storageImplementation,
-        name: '${name}_storage',
+        name: 'storage',
       );
     }
   }

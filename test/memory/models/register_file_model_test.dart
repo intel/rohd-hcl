@@ -14,6 +14,8 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import 'memory_model_warnings.dart';
+
 void main() {
   tearDown(Simulator.reset);
 
@@ -145,7 +147,9 @@ void main() {
     MemoryStorageInvalidWritePolicy.clearAll,
     MemoryStorageInvalidWritePolicy.ignore,
   ]) {
-    test('MemoryModel applies ${policy.name} invalid-write policy', () async {
+    testWithMemoryWarnings(
+        'MemoryModel applies ${policy.name} invalid-write policy',
+        warnings: [invalidWriteWarning, invalidWriteWarning], () async {
       final clock = Logic()..put(0);
       final reset = Logic()..put(0);
       final write = DataPortInterface<Logic>(8, 2)
@@ -153,7 +157,7 @@ void main() {
         ..addr.put(0)
         ..data.put(0x5a);
       final read = DataPortInterface<Logic>(8, 2)
-        ..en.put(1)
+        ..en.put(0)
         ..addr.put(0);
       final model = MemoryModel<Logic>(
         clock,
@@ -188,7 +192,9 @@ void main() {
         ..en.put(0)
         ..addr.put(0)
         ..data.put(0);
-      final syncRead = SynchronousReadDataPortInterface(8, 1);
+      final syncRead = SynchronousReadDataPortInterface(8, 1)
+        ..en.put(0)
+        ..addr.put(0);
       final syncModel = MemoryModel<Logic>(
         syncClock,
         syncReset,

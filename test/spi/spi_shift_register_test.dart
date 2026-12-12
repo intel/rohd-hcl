@@ -346,7 +346,7 @@ void main() {
     SimCompare.checkIverilogVector(dut, vectors);
   });
 
-  test('typed SPI definition names distinguish payload layouts', () {
+  test('typed SPI definition names describe transfer widths', () {
     general.SpiMain<Logic, Logic> main(Logic input, Logic output) =>
         general.SpiMain<Logic, Logic>(SpiInterface(dataLength: 8),
             clk: Logic(),
@@ -358,11 +358,10 @@ void main() {
         general.SpiSub<Logic, Logic>(
             intf: SpiInterface(dataLength: 8), busOutSchema: output);
     expect(main(_Command(), _Response()).definitionName,
-        isNot(main(_Response(), _Response()).definitionName));
+        main(_Response(), _Response()).definitionName);
     expect(main(_Command(), _Response()).definitionName,
-        isNot(main(_Command(), _Command()).definitionName));
-    expect(
-        sub(_Response()).definitionName, isNot(sub(_Command()).definitionName));
+        main(_Command(), _Command()).definitionName);
+    expect(sub(_Response()).definitionName, sub(_Command()).definitionName);
   });
 
   test('typed SPI endpoints validate both payload widths', () {

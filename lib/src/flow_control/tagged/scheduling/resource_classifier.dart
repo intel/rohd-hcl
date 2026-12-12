@@ -9,7 +9,6 @@
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/flow_control/tagged/scheduling/resource_selection_encoder.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// Elaborates one resource-selection bit for each configured resource.
 typedef ResourceSelectionGenerator<LogicType extends Logic> = List<Logic>
@@ -59,8 +58,7 @@ class ResourceClassifier<LogicType extends Logic> extends Module {
     super.name = 'resource_classifier',
   }) : super(
           definitionName: 'ResourceClassifier_N${resourceCount}_'
-              'W${request.width}_${readableSchemaName(selectionName)}_'
-              '${payloadShapeIdentity(request)}',
+              'W${request.width}_$selectionName',
         ) {
     if (selectionName.trim().isEmpty) {
       throw ArgumentError.value(selectionName, 'selectionName',
@@ -78,7 +76,7 @@ class ResourceClassifier<LogicType extends Logic> extends Module {
     final selection = selectionGenerator(
       request: this.request,
       resourceCount: resourceCount,
-      name: name,
+      name: 'selection',
     );
     if (selection.length != resourceCount ||
         selection.any((entry) => entry.width != 1)) {
@@ -88,10 +86,10 @@ class ResourceClassifier<LogicType extends Logic> extends Module {
         'Must produce one single-bit selection for every resource.',
       );
     }
-    final generatedMask = selection.rconcat().named('${name}_selection_mask');
+    final generatedMask = selection.rconcat().named('selection_mask');
     final encoder = ResourceSelectionEncoder(
       selectionMask: generatedMask,
-      name: '${name}_encoder',
+      name: 'encoder',
     );
 
     addOutput('selectionMask', width: resourceCount) <= generatedMask;

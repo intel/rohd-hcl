@@ -1049,7 +1049,7 @@ The generic `ParallelAssociativeMemory<KeyType>` matches keys through typed
 matcher ports and returns typed indexed side-read keys, using the memory's
 `keySchema`: the first port declaring `KeyType`. Stored keys remain packed bits
 so that reset and unknown updates are representable for every schema. Its
-definition name distinguishes key schemas. The main barrel retains the
+definition name need not encode the key schema. The main barrel retains the
 deprecated packed form under the same name; `parallelAssociativeMemoryFunctor`
 continues to build that form for its synthesizable binding. Import the generic
 class with:

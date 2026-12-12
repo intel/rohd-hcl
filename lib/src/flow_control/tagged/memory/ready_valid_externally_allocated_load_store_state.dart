@@ -119,13 +119,10 @@ class ReadyValidExternallyAllocatedLoadStoreState<MetadataType extends Logic>
           definitionName: 'ReadyValidExternallyAllocatedLoadStoreState_'
               'L${loadCount}_S${storeCount}_'
               'Q${allocation.data.sequenceWidth}_'
-              '${payloadShapesIdentity([
-                allocation.data,
-                loadAddressUpdate.data,
-                storeAddressUpdate.data,
-                storeDataUpdate.data,
-                loadExecutionUpdate.data
-              ])}',
+              'A${allocation.data.request.access.address.width}_'
+              'D${allocation.data.request.data.width}_'
+              'M${allocation.data.request.metadata.width}_'
+              'T${allocation.data.request.destinationTagWidth}',
         ) {
     final localClk = addInput('clk', clk);
     final localReset = addInput('reset', reset);
@@ -156,26 +153,26 @@ class ReadyValidExternallyAllocatedLoadStoreState<MetadataType extends Logic>
         storeCancellationMask, PairRole.consumer,
         uniquify: (original) => 'store_cancel_$original');
 
-    final allocate = Logic(name: '${name}_allocate');
+    final allocate = Logic(name: 'allocate');
     final allocationData = cloneTypedPayload(this.allocation.data);
-    final updateLoadAddress = Logic(name: '${name}_update_load_address');
+    final updateLoadAddress = Logic(name: 'update_load_address');
     final loadAddressData = cloneTypedPayload(this.loadAddressUpdate.data);
-    final updateStoreAddress = Logic(name: '${name}_update_store_address');
+    final updateStoreAddress = Logic(name: 'update_store_address');
     final storeAddressData = cloneTypedPayload(this.storeAddressUpdate.data);
-    final updateStoreData = Logic(name: '${name}_update_store_data');
+    final updateStoreData = Logic(name: 'update_store_data');
     final storeData = cloneTypedPayload(this.storeDataUpdate.data);
-    final updateLoadExecution = Logic(name: '${name}_update_load_execution');
+    final updateLoadExecution = Logic(name: 'update_load_execution');
     final loadExecutionData = cloneTypedPayload(this.loadExecutionUpdate.data);
-    final releaseLoad = Logic(name: '${name}_release_load');
+    final releaseLoad = Logic(name: 'release_load');
     final loadReleaseData = cloneTypedPayload(this.loadRelease.data);
-    final commitStore = Logic(name: '${name}_commit_store');
+    final commitStore = Logic(name: 'commit_store');
     final storeCommitData = cloneTypedPayload(this.storeCommit.data);
-    final releaseStore = Logic(name: '${name}_release_store');
+    final releaseStore = Logic(name: 'release_store');
     final storeReleaseData = cloneTypedPayload(this.storeRelease.data);
-    final cancelLoads = Logic(name: '${name}_cancel_loads');
+    final cancelLoads = Logic(name: 'cancel_loads');
     final loadCancellationData =
         cloneInterfacePayload(this.loadCancellationMask.data);
-    final cancelStores = Logic(name: '${name}_cancel_stores');
+    final cancelStores = Logic(name: 'cancel_stores');
     final storeCancellationData =
         cloneInterfacePayload(this.storeCancellationMask.data);
     final core = ExternallyAllocatedLoadStoreState<MetadataType>(
@@ -204,7 +201,7 @@ class ReadyValidExternallyAllocatedLoadStoreState<MetadataType extends Logic>
       storeCancellationMask: storeCancellationData,
       loadCount: loadCount,
       storeCount: storeCount,
-      name: '${name}_core',
+      name: 'core',
     );
 
     // The core always takes an action that has no condition, so that

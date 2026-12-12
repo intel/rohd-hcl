@@ -110,7 +110,7 @@ class _VirtualChannelRouterToken<LogicType extends Logic>
             Logic(name: 'finalBeat'),
             Logic(name: 'epoch', width: 2),
           ],
-          name: name ?? '${data.name}_router_token',
+          name: name ?? 'router_token',
         );
 
   _VirtualChannelRouterToken._clone(
@@ -457,7 +457,7 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
     required this.sharedInputStorageImplementation,
     required this.switchPolicy,
     required this.pipelineConfig,
-    required String name,
+    required super.name,
     this.switchAllocator = VirtualChannelSwitchAllocator.separable,
     int? switchAllocatorIterations,
     ReadyValidOutputVcCandidateGenerator<LogicType>? outputVcCandidateGenerator,
@@ -488,11 +488,10 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
               '${pipelineConfig.switchAllocation ? 1 : 0}'
               '${pipelineConfig.traversal ? 1 : 0}_'
               '${recovery == null ? '' : 'Recovery_'}'
-              '${payloadShapesIdentity([
+              '${payloadWidthsLabel([
                 ...upstreams.map((port) => port.data.data),
                 ...downstreams.map((port) => port.data.data)
               ])}',
-          name: name,
         ) {
     if (inputCount < 1 ||
         outputCount < 1 ||
@@ -593,7 +592,7 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
                 .upstreams[input]
                 .data
                 .data
-                .cloneTyped(name: '${name}_input_${input}_vc_${vc}_head'),
+                .cloneTyped(name: 'input_${input}_vc_${vc}_head'),
           ),
       ];
       if (inputBufferOrganization ==
@@ -608,7 +607,7 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
           requestedStorageLatency: requestedInputStorageLatency,
           outputBufferDepth: inputOutputBufferDepth,
           storageImplementation: inputStorageImplementation,
-          name: '${name}_input_${input}_queues',
+          name: 'input_${input}_queues',
         );
         queueOccupanciesByInput.add(bank.queueOccupancies);
         invalidInputVcSignals.add(bank.invalidEnqueueQueue);
@@ -616,7 +615,7 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
       } else {
         final dequeueRequest = ReadyAndValidInterface<Logic>(
           Logic(
-            name: '${name}_input_${input}_dequeue_queue',
+            name: 'input_${input}_dequeue_queue',
             width: max(1, inputVcCount.log2Ceil),
           ),
         );
@@ -628,7 +627,7 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
           dequeueRequest: dequeueRequest,
           queueCount: inputVcCount,
           capacity: inputVcDepth,
-          name: '${name}_input_${input}_shared_queues',
+          name: 'input_${input}_shared_queues',
         );
         Logic selectedVc = Const(0, width: dequeueRequest.data.width);
         Logic anyAccepted = Const(0);
@@ -637,7 +636,7 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
           heads[vc].valid <= shared.headAvailableQueues[vc];
           heads[vc].data <= shared.queueHeads[vc];
           final accepted =
-              heads[vc].accepted.named('${name}_input_${input}_vc_${vc}_pop');
+              heads[vc].accepted.named('input_${input}_vc_${vc}_pop');
           multipleAccepted = multipleAccepted | (anyAccepted & accepted);
           anyAccepted = anyAccepted | accepted;
           selectedVc = mux(
@@ -652,7 +651,7 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
         invalidInputVcSignals.add(shared.invalidEnqueueQueue);
         invalidStorageCommitSignals.add(
           (multipleAccepted | (anyAccepted & ~dequeueRequest.ready))
-              .named('${name}_input_${input}_invalid_storage_commit'),
+              .named('input_${input}_invalid_storage_commit'),
         );
       }
       queueHeads.addAll(heads);
@@ -716,7 +715,7 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
           }
         } else {
           // Give each class turns at the single shared dequeue port.
-          final discardTurn = Logic(name: '${name}_discard_turn_$input');
+          final discardTurn = Logic(name: 'discard_turn_$input');
           final anyDiscard = discards.rconcat().or();
           final reserveForDiscard = discardTurn & anyDiscard;
           final normalPop = [
@@ -730,7 +729,7 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
             policy: roundRobinArbitrationPolicy,
             advanceMode: ArbitrationAdvanceMode.onAccepted,
             accepted: anyDiscard & ~normalPop,
-            name: '${name}_discard_arbiter_$input',
+            name: 'discard_arbiter_$input',
           ).grants;
           for (var vc = 0; vc < inputVcCount; vc++) {
             final lane = firstLane + vc;
@@ -754,7 +753,7 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
       for (var lane = 0; lane < inputLaneCount; lane++)
         IrrevocableReadyValidInterface<Logic>(
           Logic(
-            name: '${name}_allocation_$lane',
+            name: 'allocation_$lane',
             width: resourceWidth,
           ),
         ),
@@ -764,17 +763,17 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
         ReadyAndValidInterface<TagRelease>(
           TagRelease(
             tagWidth: resourceWidth,
-            name: '${name}_release_$lane',
+            name: 'release_$lane',
           ),
         ),
     ];
     final completionByLane = [
       for (var lane = 0; lane < inputLaneCount; lane++)
-        Logic(name: '${name}_lane_${lane}_completion'),
+        Logic(name: 'lane_${lane}_completion'),
     ];
     final laneEpochs = [
       for (var lane = 0; lane < inputLaneCount; lane++)
-        Logic(name: '${name}_lane_${lane}_epoch', width: 2),
+        Logic(name: 'lane_${lane}_epoch', width: 2),
     ];
     final retainOutput = recovery != null &&
         !pipelineConfig.switchAllocation &&
@@ -784,16 +783,16 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
     final inFlightWidth = max(1, (pipelineCapacity + 2).log2Ceil);
     final laneInFlight = [
       for (var lane = 0; lane < inputLaneCount; lane++)
-        Logic(name: '${name}_lane_${lane}_in_flight', width: inFlightWidth),
+        Logic(name: 'lane_${lane}_in_flight', width: inFlightWidth),
     ];
     final laneCancelPending = [
       for (var lane = 0; lane < inputLaneCount; lane++)
-        Logic(name: '${name}_lane_${lane}_cancel_pending'),
+        Logic(name: 'lane_${lane}_cancel_pending'),
     ];
     cancelPendingInputVcs <= laneCancelPending.rconcat();
     final cancelWasHigh = [
       for (var lane = 0; lane < inputLaneCount; lane++)
-        Logic(name: '${name}_lane_${lane}_cancel_was_high'),
+        Logic(name: 'lane_${lane}_cancel_was_high'),
     ];
     Sequential(
       this.clk,
@@ -827,7 +826,7 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
     final ownerOutputs = [
       for (var lane = 0; lane < inputLaneCount; lane++)
         ReadyAndValidInterface<LogicType>(
-          queueHeads[lane].data.cloneTyped(name: '${name}_owned_$lane'),
+          queueHeads[lane].data.cloneTyped(name: 'owned_$lane'),
         ),
     ];
     final owners = [
@@ -846,7 +845,7 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
               this.cancelInputVcs[lane] |
               (retire?[lane] ?? Const(0)),
           completion: completionByLane[lane],
-          name: '${name}_owner_$lane',
+          name: 'owner_$lane',
         ),
     ];
     if (recovery != null) {
@@ -866,8 +865,7 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
     final allocationMasks = <Logic>[];
     final missingRoute = <Logic>[];
     for (var lane = 0; lane < inputLaneCount; lane++) {
-      final first =
-          isFirst(queueHeads[lane].data).named('${name}_lane_${lane}_first');
+      final first = isFirst(queueHeads[lane].data).named('lane_${lane}_first');
       final routeCandidates = routeCandidateGenerator(queueHeads[lane].data);
       if (routeCandidates.width != outputCount) {
         throw ArgumentError(
@@ -879,7 +877,7 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
               ~this.flush &
               ~laneCancelPending[lane] &
               ~this.cancelInputVcs[lane])
-          .named('${name}_lane_${lane}_allocation_request');
+          .named('lane_${lane}_allocation_request');
       allocationRequests.add(request);
       final inputPort = lane ~/ inputVcCount;
       final inputVc = lane % inputVcCount;
@@ -926,7 +924,7 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
               laneCancelPending[lane] |
               (recovering?[lane] ?? Const(0)),
       ],
-      name: '${name}_output_vc_pool',
+      name: 'output_vc_pool',
     );
     allocatedOutputVcs <= outputVcPool.allocatedMask;
     invalidOutputVcRelease <= outputVcPool.invalidReleases;
@@ -938,7 +936,7 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
     ) {
       final downstream =
           ReadyAndValidInterface<_VirtualChannelRouterToken<LogicType>>(
-        upstream.data.cloneTyped(name: '${name}_${stageName}_token'),
+        upstream.data.cloneTyped(name: '${stageName}_token'),
       );
       ReadyValidRegisterSlice<_VirtualChannelRouterToken<LogicType>>(
         clk: this.clk,
@@ -946,7 +944,7 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
         flush: this.flush,
         upstream: upstream,
         downstream: downstream,
-        name: '${name}_$stageName',
+        name: stageName,
       );
       return downstream;
     }
@@ -967,12 +965,10 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
       for (var lane = 0; lane < inputLaneCount; lane++)
         ReadyAndValidInterface<_VirtualChannelRouterToken<LogicType>>(
           _VirtualChannelRouterToken<LogicType>(
-            ownerOutputs[lane]
-                .data
-                .cloneTyped(name: '${name}_owner_${lane}_token_data'),
+            ownerOutputs[lane].data.cloneTyped(name: 'data'),
             resourceCount: outputResourceCount,
             laneCount: inputLaneCount,
-            name: '${name}_owner_${lane}_token',
+            name: 'owner_${lane}_token',
           ),
         ),
     ];
@@ -1003,12 +999,11 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
             ReadyAndValidInterface<_VirtualChannelRouterToken<LogicType>>(
           ownerTokens[firstLane]
               .data
-              .cloneTyped(name: '${name}_route_${input}_input_token'),
+              .cloneTyped(name: 'route_${input}_input_token'),
         );
         final grants = switch (switchPolicy) {
           BipartiteArbiterPolicy.fixedPriority =>
-            PriorityArbiter(requests, name: '${name}_route_${input}_priority')
-                .grants,
+            PriorityArbiter(requests, name: 'route_${input}_priority').grants,
           BipartiteArbiterPolicy.roundRobin => PolicyArbiter(
               requests,
               clk: this.clk,
@@ -1016,15 +1011,15 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
               policy: roundRobinArbitrationPolicy,
               advanceMode: ArbitrationAdvanceMode.onAccepted,
               accepted: routeInput.accepted,
-              name: '${name}_route_${input}_round_robin',
+              name: 'route_${input}_round_robin',
             ).grants,
         };
-        var selectedValid = Logic(name: '${name}_route_${input}_selected_valid')
+        var selectedValid = Logic(name: 'route_${input}_selected_valid')
           ..gets(Const(0));
         var selectedData = ownerTokens[firstLane]
             .data
             .data
-            .named('${name}_route_${input}_selected_data');
+            .named('route_${input}_selected_data');
         var selectedResource = ownerTokens[firstLane].data.resource;
         var selectedLane = ownerTokens[firstLane].data.lane;
         var selectedFinal = ownerTokens[firstLane].data.finalBeat;
@@ -1075,10 +1070,10 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
       final upstream = unfilteredCandidates[candidate];
       final downstream =
           ReadyAndValidInterface<_VirtualChannelRouterToken<LogicType>>(
-        upstream.data.cloneTyped(name: '${name}_candidate_${candidate}_token'),
+        upstream.data.cloneTyped(name: 'candidate_${candidate}_token'),
       );
       final cancelled = tokenCancelled(upstream.data)
-          .named('${name}_candidate_${candidate}_cancelled');
+          .named('candidate_${candidate}_cancelled');
       downstream.valid <= upstream.valid & ~cancelled;
       downstream.data <= upstream.data;
       upstream.ready <= cancelled | downstream.ready;
@@ -1097,18 +1092,18 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
         }
         switchRequestBits.add(
           (candidates[candidate].valid & targetsOutput)
-              .named('${name}_request_${candidate}_to_$output'),
+              .named('request_${candidate}_to_$output'),
         );
       }
     }
     final switchRequests = Logic(
-      name: '${name}_switch_requests',
+      name: 'switch_requests',
       width: candidates.length * outputCount,
     );
     switchRequests <=
         switchRequestBits.reversed.toList(growable: false).concat();
     final switchCommitted = Logic(
-      name: '${name}_switch_committed',
+      name: 'switch_committed',
       width: candidates.length * outputCount,
     );
     late final Logic switchGrant;
@@ -1131,7 +1126,7 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
         policy: switchPolicy == BipartiteArbiterPolicy.fixedPriority
             ? IterativeBipartiteArbiterPolicy.fixedPriority
             : IterativeBipartiteArbiterPolicy.iSlip,
-        name: '${name}_switch_arbiter',
+        name: 'switch_arbiter',
       );
       switchGrant = iterative.grant;
       switchInvalidCommit = iterative.invalidCommit;
@@ -1144,7 +1139,7 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
         groupSizes: candidateGroupSizes,
         outputCount: outputCount,
         policy: switchPolicy,
-        name: '${name}_switch_arbiter',
+        name: 'switch_arbiter',
       );
       switchGrant = grouped.grant;
       switchInvalidCommit = grouped.invalidCommit;
@@ -1154,14 +1149,10 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
       for (var output = 0; output < outputCount; output++)
         ReadyAndValidInterface<_VirtualChannelRouterToken<LogicType>>(
           _VirtualChannelRouterToken<LogicType>(
-            this
-                .downstreams[output]
-                .data
-                .data
-                .cloneTyped(name: '${name}_switch_${output}_data'),
+            this.downstreams[output].data.data.cloneTyped(name: 'data'),
             resourceCount: outputResourceCount,
             laneCount: inputLaneCount,
-            name: '${name}_switch_${output}_token',
+            name: 'switch_${output}_token',
           ),
         ),
     ];
@@ -1175,10 +1166,10 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
       candidates[candidate].ready <= candidateReady;
     }
     for (var output = 0; output < outputCount; output++) {
-      var selectedValid = Logic(name: '${name}_switch_${output}_selected_valid')
+      var selectedValid = Logic(name: 'switch_${output}_selected_valid')
         ..gets(Const(0));
-      var selectedData = candidates.first.data.data
-          .named('${name}_switch_${output}_selected_data');
+      var selectedData =
+          candidates.first.data.data.named('switch_${output}_selected_data');
       var selectedResource = candidates.first.data.resource;
       var selectedLane = candidates.first.data.lane;
       var selectedFinal = candidates.first.data.finalBeat;
@@ -1239,11 +1230,11 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
           : traversalOutputs[output];
       final downstream =
           ReadyAndValidInterface<_VirtualChannelRouterToken<LogicType>>(
-        upstream.data.cloneTyped(name: '${name}_egress_${output}_token'),
+        upstream.data.cloneTyped(name: 'egress_${output}_token'),
       );
       final cancelled =
           (tokenCancelled(upstream.data) & ~(heldOutputs?[output] ?? Const(0)))
-              .named('${name}_egress_${output}_cancelled');
+              .named('egress_${output}_cancelled');
       downstream.valid <= upstream.valid & ~cancelled;
       downstream.data <= upstream.data;
       upstream.ready <= cancelled | downstream.ready;
@@ -1257,9 +1248,7 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
       final firstResource = output * outputVcCount;
       final creditOutput =
           ReadyAndValidInterface<_VirtualChannelRouterToken<LogicType>>(
-        creditInputs[output]
-            .data
-            .cloneTyped(name: '${name}_credit_${output}_token'),
+        creditInputs[output].data.cloneTyped(name: 'credit_${output}_token'),
       );
       final gate =
           ReadyValidMultiPoolCreditGate<_VirtualChannelRouterToken<LogicType>>(
@@ -1287,7 +1276,7 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
           firstResource,
           firstResource + outputVcCount,
         ),
-        name: '${name}_output_${output}_credit_gate',
+        name: 'output_${output}_credit_gate',
       );
       creditLimited.add(gate.creditLimited);
       this.downstreams[output].valid <= creditOutput.valid;
@@ -1344,7 +1333,7 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
         committedBits.add(
           (switchGrant[candidate * outputCount + output] &
                   switchInputs[output].accepted)
-              .named('${name}_committed_${candidate}_to_$output'),
+              .named('committed_${candidate}_to_$output'),
         );
       }
     }

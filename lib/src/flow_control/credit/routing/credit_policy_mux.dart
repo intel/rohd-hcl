@@ -19,7 +19,6 @@ import 'package:rohd_hcl/src/flow_control/credit/accounting/credit_same_cycle_po
 import 'package:rohd_hcl/src/flow_control/credit/control/credit_admission_calculation.dart';
 import 'package:rohd_hcl/src/flow_control/credit/transport/credit_interface.dart';
 import 'package:rohd_hcl/src/interfaces/interface_port_helpers.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 class _CreditPolicyMuxConfiguration {
   final List<int> inputDepths;
@@ -186,7 +185,7 @@ class CreditPolicyMux<LogicType extends Logic> extends Module {
     required Logic? complete,
     required Logic? captureOwner,
     required Logic? releaseOwner,
-    required String name,
+    required super.name,
     required String? definitionName,
   })  : inputCount = upstreams.length,
         inputDepths = configuration.inputDepths,
@@ -202,12 +201,7 @@ class CreditPolicyMux<LogicType extends Logic> extends Module {
                   'R${retentionPolicy.name}_'
                   '${configuration.downstream.configurationIdentity}_'
                   'I${_policyInputIdentity(policyInputs)}_'
-                  'W${upstreams.first.data.width}_'
-                  '${payloadShapesIdentity([
-                    ...upstreams.map((port) => port.data),
-                    downstream.data
-                  ])}',
-          name: name,
+                  'W${upstreams.first.data.width}',
         ) {
     final localClk = addInput('clk', clk);
     final localReset = addInput('reset', reset);
@@ -260,11 +254,11 @@ class CreditPolicyMux<LogicType extends Logic> extends Module {
 
     final enqueue = [
       for (var index = 0; index < inputCount; index++)
-        Logic(name: '${name}_enqueue_$index'),
+        Logic(name: 'enqueue_$index'),
     ];
     final dequeue = [
       for (var index = 0; index < inputCount; index++)
-        Logic(name: '${name}_dequeue_$index'),
+        Logic(name: 'dequeue_$index'),
     ];
     final fifoPayloads = [
       for (var index = 0; index < inputCount; index++)
@@ -284,12 +278,12 @@ class CreditPolicyMux<LogicType extends Logic> extends Module {
             payload: fifoPayloads[index],
             requirements: const FifoCoreRequirements(fullReplacement: true),
           ),
-          name: '${name}_input_fifo_$index',
+          name: 'input_fifo_$index',
         ),
     ];
 
-    final emit = Logic(name: '${name}_emit');
-    final service = Logic(name: '${name}_service');
+    final emit = Logic(name: 'emit');
+    final service = Logic(name: 'service');
     final creditCounter = CreditCounter(
       clk: localClk,
       reset: localReset,
@@ -298,7 +292,7 @@ class CreditPolicyMux<LogicType extends Logic> extends Module {
       maximumCredits: maximumDownstreamCredits,
       initialCredits: initialDownstreamCredits,
       sameCyclePolicy: sameCyclePolicy,
-      name: '${name}_downstream_credit_counter',
+      name: 'downstream_credit_counter',
     );
     final emissionEligible = creditRequirementIsMet(
       currentCredits: creditCounter.count,
@@ -306,11 +300,11 @@ class CreditPolicyMux<LogicType extends Logic> extends Module {
       returnsThisCycle: _downstream.creditReturn,
       maximumCredits: maximumDownstreamCredits,
       sameCyclePolicy: sameCyclePolicy,
-      name: '${name}_emission_eligible',
+      name: 'emission_eligible',
     );
     final requests = [
       for (var index = 0; index < inputCount; index++)
-        Logic(name: '${name}_request_$index'),
+        Logic(name: 'request_$index'),
     ];
     final headPayloads = [
       for (var index = 0; index < inputCount; index++)
@@ -318,22 +312,22 @@ class CreditPolicyMux<LogicType extends Logic> extends Module {
     ];
     final overflowStatus = [
       for (var index = 0; index < inputCount; index++)
-        Logic(name: '${name}_overflow_$index'),
+        Logic(name: 'overflow_$index'),
     ];
     final fullStatus = [
       for (var index = 0; index < inputCount; index++)
-        Logic(name: '${name}_full_$index'),
+        Logic(name: 'full_$index'),
     ];
     final emptyStatus = [
       for (var index = 0; index < inputCount; index++)
-        Logic(name: '${name}_empty_$index'),
+        Logic(name: 'empty_$index'),
     ];
     final completionAction =
-        localComplete == null ? null : Logic(name: '${name}_completion_action');
+        localComplete == null ? null : Logic(name: 'completion_action');
     final captureAction =
-        localCapture == null ? null : Logic(name: '${name}_capture_action');
+        localCapture == null ? null : Logic(name: 'capture_action');
     final releaseAction =
-        localRelease == null ? null : Logic(name: '${name}_release_action');
+        localRelease == null ? null : Logic(name: 'release_action');
     final coreFunctor = PolicyMuxCoreFunctor<LogicType>(
       inputCount: inputCount,
       policy: policy,
@@ -353,7 +347,7 @@ class CreditPolicyMux<LogicType extends Logic> extends Module {
         captureOwner: captureAction,
         releaseOwner: releaseAction,
       ),
-      name: '${name}_core',
+      name: 'core',
     );
 
     for (var index = 0; index < inputCount; index++) {
@@ -531,10 +525,6 @@ class CreditRoundRobinMux<LogicType extends Logic>
               'N${upstreams.length}_'
               'D${configuration.inputDepths.join('_')}_'
               '${configuration.downstream.configurationIdentity}_'
-              'W${upstreams.first.data.width}_'
-              '${payloadShapesIdentity([
-                ...upstreams.map((port) => port.data),
-                downstream.data
-              ])}',
+              'W${upstreams.first.data.width}',
         );
 }

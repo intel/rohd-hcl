@@ -102,7 +102,7 @@ class ReadyValidMultiPoolCreditGate<LogicType extends Logic> extends Module {
                 '_I${initialCredits.join('x')}'
                 '_T${_criticalThresholdName(criticalThresholds)}'
                 '_R${creditReturnCounts == null ? 'E' : 'V'}'
-                '_${upstream.data.name}',
+                '_W${upstream.data.width}',
             name: name) {
     if (this.maximumCredits.isEmpty ||
         this.maximumCredits.length != this.initialCredits.length) {
@@ -169,10 +169,8 @@ class ReadyValidMultiPoolCreditGate<LogicType extends Logic> extends Module {
       throw ArgumentError.value(requirementGenerator, 'requirementGenerator',
           'Must produce one non-empty requirement for every pool.');
     }
-    final poolRequirements = List<Logic>.generate(
-        poolCount,
-        (pool) =>
-            generatedPoolRequirements[pool].named('${name}_requirement_$pool'));
+    final poolRequirements = List<Logic>.generate(poolCount,
+        (pool) => generatedPoolRequirements[pool].named('requirement_$pool'));
 
     late final Logic returnAccepted;
     late final Logic validReturnPool;
@@ -182,7 +180,7 @@ class ReadyValidMultiPoolCreditGate<LogicType extends Logic> extends Module {
       validReturnPool = Const(1);
       returnCounts = localCreditReturnCounts!;
     } else {
-      returnAccepted = Logic(name: '${name}_return_accepted');
+      returnAccepted = Logic(name: 'return_accepted');
       this.creditReturns!.ready <= ~localReset;
       returnAccepted <= this.creditReturns!.accepted;
       final returnPoolMatches = List.generate(
@@ -192,19 +190,19 @@ class ReadyValidMultiPoolCreditGate<LogicType extends Logic> extends Module {
               .data
               .pool
               .eq(Const(pool, width: this.creditReturns!.data.pool.width))
-              .named('${name}_return_pool_matches_$pool'));
+              .named('return_pool_matches_$pool'));
       validReturnPool =
-          returnPoolMatches.rconcat().or().named('${name}_valid_return_pool');
+          returnPoolMatches.rconcat().or().named('valid_return_pool');
       returnCounts = List.generate(
           poolCount,
           (pool) => mux(
                   returnAccepted & returnPoolMatches[pool],
                   this.creditReturns!.data.count,
                   Const(0, width: this.creditReturns!.data.count.width))
-              .named('${name}_return_count_$pool'));
+              .named('return_count_$pool'));
     }
-    final commitRequest = (this.upstream.valid & this.downstream.ready)
-        .named('${name}_commit_request');
+    final commitRequest =
+        (this.upstream.valid & this.downstream.ready).named('commit_request');
     final controller = MultiPoolCreditAdmissionController(
       clk: localClk,
       reset: localReset,
@@ -215,7 +213,7 @@ class ReadyValidMultiPoolCreditGate<LogicType extends Logic> extends Module {
       initialCredits: this.initialCredits,
       criticalThresholds: this.criticalThresholds,
       sameCyclePolicy: sameCyclePolicy,
-      name: '${name}_controller',
+      name: 'controller',
     );
     requirements = addOutputArray(
       'requirements',

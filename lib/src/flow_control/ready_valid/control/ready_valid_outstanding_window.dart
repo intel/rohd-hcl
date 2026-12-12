@@ -47,7 +47,7 @@ class ReadyValidOutstandingWindow<LogicType extends Logic> extends Module {
       super.name = 'ready_valid_outstanding_window'})
       : super(
             definitionName: 'ReadyValidOutstandingWindow_M$maximumOutstanding'
-                '_C${completionCount.width}_${upstream.data.name}') {
+                '_C${completionCount.width}_W${upstream.data.width}') {
     if (maximumOutstanding < 1) {
       throw ArgumentError.value(
           maximumOutstanding, 'maximumOutstanding', 'Must be positive.');
@@ -66,14 +66,14 @@ class ReadyValidOutstandingWindow<LogicType extends Logic> extends Module {
     this.downstream = addPairInterface(downstream, PairRole.provider,
         uniquify: (original) => 'downstream_$original');
 
-    final issue = Logic(name: '${name}_issue');
+    final issue = Logic(name: 'issue');
     final window = InFlightWindowCore(
       clk: localClk,
       reset: localReset,
       issue: issue,
       retireCount: localCompletionCount,
       maximumInFlight: maximumOutstanding,
-      name: '${name}_window',
+      name: 'window',
     );
     addOutput('outstanding', width: window.occupancy.width) <= window.occupancy;
     addOutput('full') <= window.full;

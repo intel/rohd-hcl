@@ -10,7 +10,6 @@
 import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// Converts a single-pool credit channel to a buffered ready/valid channel.
 ///
@@ -58,8 +57,7 @@ class CreditToReadyValidAdapter<LogicType extends Logic> extends Module {
     String name = 'credit_to_ready_valid_adapter',
   }) : super(
           definitionName: 'CreditToReadyValidAdapter_D$depth'
-              '_${upstream.data.name}_${payloadShapeIdentity(upstream.data)}_'
-              '${payloadShapeIdentity(downstream.data)}',
+              '_W${upstream.data.width}',
           name: name,
         ) {
     if (depth < 1) {
@@ -93,8 +91,8 @@ class CreditToReadyValidAdapter<LogicType extends Logic> extends Module {
     );
 
     final writeData = this.upstream.data.cloneTyped();
-    final writeEnable = Logic(name: '${name}_write_enable');
-    final readEnable = Logic(name: '${name}_read_enable');
+    final writeEnable = Logic(name: 'write_enable');
+    final readEnable = Logic(name: 'read_enable');
     final core = FifoCoreFunctor<LogicType>(
       depth: depth,
       generateOccupancy: true,
@@ -107,7 +105,7 @@ class CreditToReadyValidAdapter<LogicType extends Logic> extends Module {
         dequeue: readEnable,
         payload: writeData,
       ),
-      name: '${name}_fifo',
+      name: 'fifo',
     );
     CreditIngressAttachmentPolicy<LogicType>(
       capacity: depth,

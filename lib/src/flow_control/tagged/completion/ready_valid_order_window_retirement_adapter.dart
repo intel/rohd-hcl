@@ -49,8 +49,7 @@ class ReadyValidOrderWindowRetirementAdapter<LogicType extends Logic>
       : super(
             definitionName: 'ReadyValidOrderWindowRetirementAdapter_'
                 'L${headWindow.laneCount}_W${headWindow.lanes.elementWidth}_'
-                'R${retire.data.width}_'
-                '${payloadShapesIdentity([headWindow, order.data])}') {
+                'R${retire.data.width}') {
     if (headWindow.laneCount < 1 ||
         retire.data.width < headWindow.validCount.width) {
       throw ArgumentError(
@@ -86,10 +85,9 @@ class ReadyValidOrderWindowRetirementAdapter<LogicType extends Logic>
     addOutput('busy');
     addOutput('quiesced');
 
-    final orderOccupied = Logic(name: '${name}_order_occupied');
-    final retirePending = Logic(name: '${name}_retire_pending');
-    final retainedOrder =
-        this.order.data.cloneTyped(name: '${name}_retained_order');
+    final orderOccupied = Logic(name: 'order_occupied');
+    final retirePending = Logic(name: 'retire_pending');
+    final retainedOrder = this.order.data.cloneTyped(name: 'retained_order');
     final headAvailable = localHeadWindow.validCount.neq(0);
     final captureHead =
         ~localQuiesce & ~orderOccupied & ~retirePending & headAvailable;

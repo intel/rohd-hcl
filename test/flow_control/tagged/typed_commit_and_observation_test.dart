@@ -338,12 +338,11 @@ void main() {
     final second = _event(_Domain('b', name: 'metadata'));
     final gate = PreciseCommitEffectGate(first);
     expect(gate.normalized.metadata, isA<_Domain>());
-    expect(gate.definitionName,
-        isNot(PreciseCommitEffectGate(second).definitionName));
+    expect(gate.definitionName, PreciseCommitEffectGate(second).definitionName);
     expect(() => PreciseCommitEffectGate(_event(_BadDomain())),
         throwsA(isA<Exception>()));
     expect(_selector(_Domain('a', name: 'metadata')).definitionName,
-        isNot(_selector(_Domain('b', name: 'metadata')).definitionName));
+        _selector(_Domain('b', name: 'metadata')).definitionName);
     expect(() => _selector(_Domain('a', name: 'metadata'), empty: true),
         throwsArgumentError);
   });
@@ -365,18 +364,18 @@ void main() {
             .definitionName));
   });
 
-  test('recovery status clones validate and identify participant schemas', () {
+  test('recovery status validates clones independently of RTL names', () {
     expect(_status('a').clone().quiesced, isA<_StatusBit>());
     expect(
         () => _status('a', badClone: true).clone(), throwsA(isA<Exception>()));
     expect(
         RecoveryParticipantAcknowledgmentBoundary(participants: [_status('a')])
             .definitionName,
-        isNot(RecoveryParticipantAcknowledgmentBoundary(
-            participants: [_status('b')]).definitionName));
+        RecoveryParticipantAcknowledgmentBoundary(participants: [_status('b')])
+            .definitionName);
   });
 
-  test('resource classifier validates and identifies payload schemas', () {
+  test('resource classifier checks schemas but names RTL by width', () {
     ReadyValidResourceClassifier<Logic> create(Logic input, Logic output) =>
         ReadyValidResourceClassifier<Logic>(
           upstream: ReadyAndValidInterface(Tagged<Logic>(input, tagWidth: 2)),
@@ -391,7 +390,7 @@ void main() {
     expect(() => create(domain('a'), domain('b')), throwsArgumentError);
     expect(() => create(packed(), domain('b')), returnsNormally);
     expect(create(domain('a'), packed()).definitionName,
-        isNot(create(domain('b'), packed()).definitionName));
+        create(domain('b'), packed()).definitionName);
     expect(
         ResourceClassifier<Logic>(
                 request: domain('a'),
@@ -399,12 +398,12 @@ void main() {
                 selectionGenerator: _selection,
                 selectionName: 'firstBit')
             .definitionName,
-        isNot(ResourceClassifier<Logic>(
+        ResourceClassifier<Logic>(
                 request: domain('b'),
                 resourceCount: 1,
                 selectionGenerator: _selection,
                 selectionName: 'firstBit')
-            .definitionName));
+            .definitionName);
   });
 
   test('precise gate retains four-state metadata while suppressing effects',

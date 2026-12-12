@@ -83,7 +83,7 @@ void main() {
         () => status('a', badClone: true).clone(), throwsA(isA<Exception>()));
     expect(
         RecoveryParticipantBoundary(participants: [status('a')]).definitionName,
-        isNot(RecoveryParticipantBoundary(participants: [status('b')])
+        equals(RecoveryParticipantBoundary(participants: [status('b')])
             .definitionName));
   });
 

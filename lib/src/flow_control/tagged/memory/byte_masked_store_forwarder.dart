@@ -9,7 +9,6 @@
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// Merges bytes from ordered stores over a baseline data word.
 ///
@@ -54,8 +53,7 @@ class ByteMaskedStoreForwarder<StoreType extends ByteMaskedStore>
         super(
           definitionName: 'ByteMaskedStoreForwarder_'
               'E${candidates.arrayElements.length}_'
-              'A${queryAddress.width}_D${baseData.width}_'
-              '${payloadShapeIdentity(candidates)}',
+              'A${queryAddress.width}_D${baseData.width}',
         ) {
     if (candidateCount < 1) {
       throw ArgumentError.value(
@@ -131,8 +129,7 @@ class ByteMaskedStoreForwarder<StoreType extends ByteMaskedStore>
       forwardedBytes.add(forwarded);
     }
 
-    final forwardedMask =
-        forwardedBytes.rconcat().named('${name}_forwarded_byte_mask');
+    final forwardedMask = forwardedBytes.rconcat().named('forwarded_byte_mask');
     mergedData <= mergedBytes.rconcat();
     forwardedByteMask <= forwardedMask;
     anyForwarded <= forwardedMask.or();

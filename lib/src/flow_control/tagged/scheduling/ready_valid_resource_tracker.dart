@@ -11,7 +11,6 @@ import 'dart:math';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// Tracks one outstanding resource-attributed request for every response key.
 ///
@@ -95,16 +94,11 @@ class ReadyValidResourceTracker<RequestType extends Logic,
           completesTransactionOnEveryBeat,
       String name = 'ready_valid_resource_tracker'})
       : super(
-            definitionName: schemaQualifiedDefinitionName(
-              'ReadyValidResourceTracker_R${resourceCount}_'
-              'K${maxTrackedKeys}_${upstreamRequests.data.tag.width}_',
-              [
-                upstreamRequests.data,
-                downstreamRequests.data,
-                downstreamResponses.data,
-                upstreamResponses.data,
-              ],
-            ),
+            definitionName: 'ReadyValidResourceTracker_R${resourceCount}_'
+                'K${maxTrackedKeys}_T${upstreamRequests.data.tag.width}_'
+                'Req${upstreamRequests.data.data.width}_'
+                'Rsp${downstreamResponses.data.data.width}_'
+                'CR${cancellation?.data.reasonWidth ?? 0}',
             name: name) {
     if (resourceCount < 1 || maxTrackedKeys < 1) {
       throw ArgumentError(
@@ -192,7 +186,7 @@ class ReadyValidResourceTracker<RequestType extends Logic,
         release: lifecycleRelease,
         lookupTag: this.downstreamResponses.data.tag,
         capacity: maxTrackedKeys,
-        name: '${name}_lifecycle');
+        name: 'lifecycle');
     final requestMatches = List.generate(
         maxTrackedKeys,
         (index) => this
@@ -200,69 +194,66 @@ class ReadyValidResourceTracker<RequestType extends Logic,
             .data
             .tag
             .eq(Const(index, width: this.upstreamRequests.data.tag.width))
-            .named('${name}_request_matches_$index'));
+            .named('request_matches_$index'));
     final responseMatches = List.generate(
         maxTrackedKeys,
         (index) => (lifecycle.liveTags[index] &
                 this.downstreamResponses.data.tag.eq(Const(index,
                     width: this.downstreamResponses.data.tag.width)))
-            .named('${name}_response_matches_$index'));
+            .named('response_matches_$index'));
     final cancelMatches = List.generate(
         maxTrackedKeys,
         (index) => (lifecycle.liveTags[index] &
                 ~lifecycle.canceledTags[index] &
                 localCancelTag.eq(
                     Const(index, width: this.upstreamRequests.data.tag.width)))
-            .named('${name}_cancel_matches_$index'));
-    final requestKnown =
-        requestMatches.rconcat().or().named('${name}_request_known');
+            .named('cancel_matches_$index'));
+    final requestKnown = requestMatches.rconcat().or().named('request_known');
     final requestAllocated = List.generate(maxTrackedKeys,
             (index) => requestMatches[index] & lifecycle.liveTags[index])
         .rconcat()
         .or()
-        .named('${name}_request_allocated');
+        .named('request_allocated');
     final resourceCountIsPowerOfTwo =
         (resourceCount & (resourceCount - 1)) == 0;
     final resourceKnown = (resourceCountIsPowerOfTwo
             ? Const(1)
             : this.upstreamRequests.data.resource.lt(Const(resourceCount,
                 width: this.upstreamRequests.data.resource.width)))
-        .named('${name}_resource_known');
+        .named('resource_known');
     final activeResponseMatches = List.generate(
         maxTrackedKeys,
         (index) => (responseMatches[index] & ~lifecycle.canceledTags[index])
-            .named('${name}_active_response_matches_$index'));
+            .named('active_response_matches_$index'));
     final canceledResponseMatches = List.generate(
         maxTrackedKeys,
         (index) => (responseMatches[index] & lifecycle.canceledTags[index])
-            .named('${name}_canceled_response_matches_$index'));
+            .named('canceled_response_matches_$index'));
     final responseMapped =
-        activeResponseMatches.rconcat().or().named('${name}_response_mapped');
-    final responseCanceled = canceledResponseMatches
-        .rconcat()
-        .or()
-        .named('${name}_response_canceled');
-    final requestAccepted = Logic(name: '${name}_request_accepted');
-    final responseAccepted = Logic(name: '${name}_response_accepted');
+        activeResponseMatches.rconcat().or().named('response_mapped');
+    final responseCanceled =
+        canceledResponseMatches.rconcat().or().named('response_canceled');
+    final requestAccepted = Logic(name: 'request_accepted');
+    final responseAccepted = Logic(name: 'response_accepted');
     final responseComplete =
         responseCompletion(this.downstreamResponses.data.data)
-            .named('${name}_response_complete');
+            .named('response_complete');
     if (responseComplete.width != 1) {
       throw ArgumentError.value(responseCompletion, 'responseCompletion',
           'Must produce a one-bit completion predicate.');
     }
-    final responseCompleted = (responseAccepted & responseComplete)
-        .named('${name}_response_completed');
+    final responseCompleted =
+        (responseAccepted & responseComplete).named('response_completed');
     final requestCompletesResponse = (List.generate(
               maxTrackedKeys,
               (index) => requestMatches[index] & responseMatches[index],
             ).rconcat().or() &
             responseCompleted)
-        .named('${name}_request_completes_response');
+        .named('request_completes_response');
     final requestAvailable = (requestKnown &
             (~requestAllocated | requestCompletesResponse) &
             resourceKnown)
-        .named('${name}_request_available');
+        .named('request_available');
 
     this.downstreamRequests.valid <=
         this.upstreamRequests.valid & requestAvailable;
@@ -288,7 +279,7 @@ class ReadyValidResourceTracker<RequestType extends Logic,
     for (var index = maxTrackedKeys - 1; index >= 0; index--) {
       responseResource = mux(responseMatches[index], lifecycle.entryData[index],
               responseResource)
-          .named('${name}_response_resource_$index');
+          .named('response_resource_$index');
     }
     this.upstreamResponses.data.resource <= responseResource;
     invalidResponse <=
@@ -299,10 +290,10 @@ class ReadyValidResourceTracker<RequestType extends Logic,
       for (var key = 0; key < maxTrackedKeys; key++) {
         final resourceMatches = lifecycle.entryData[key]
             .eq(Const(resource, width: lifecycle.entryData[key].width))
-            .named('${name}_resource_${resource}_matches_key_$key');
+            .named('resource_${resource}_matches_key_$key');
         creditReturns[resource] = (creditReturns[resource] |
                 (responseCompleted & responseMatches[key] & resourceMatches))
-            .named('${name}_credit_return_${resource}_through_$key');
+            .named('credit_return_${resource}_through_$key');
       }
     }
     creditReturn <= creditReturns.rconcat();
@@ -314,16 +305,16 @@ class ReadyValidResourceTracker<RequestType extends Logic,
             (responseMapped | responseCanceled) &
             this.downstreamResponses.ready;
     final cancellationMapped =
-        cancelMatches.rconcat().or().named('${name}_cancellation_mapped');
+        cancelMatches.rconcat().or().named('cancellation_mapped');
     final cancellationCompletesResponse = (responseCompleted &
             List.generate(maxTrackedKeys,
                     (index) => cancelMatches[index] & responseMatches[index])
                 .rconcat()
                 .or())
-        .named('${name}_cancellation_completes_response');
+        .named('cancellation_completes_response');
     final cancellationAccepted =
         (localCancelValid & cancellationMapped & ~cancellationCompletesResponse)
-            .named('${name}_cancellation_accepted');
+            .named('cancellation_accepted');
     cancelAccepted <= cancellationAccepted;
     cancelMiss <= localCancelValid & ~cancellationMapped;
     canceledResponse <= responseAccepted & responseCanceled;

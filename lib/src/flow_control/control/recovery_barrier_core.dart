@@ -96,8 +96,7 @@ class RecoveryBarrier<ContextType extends Logic> extends Module {
   })  : participantCount = participantReady.width,
         super(
           definitionName: 'RecoveryBarrier_'
-              'P${participantReady.width}_W${requestContext.width}_'
-              '${payloadShapesIdentity([requestContext])}',
+              'P${participantReady.width}_W${requestContext.width}',
         ) {
     if (participantCount < 1 ||
         participantDone.width != participantCount ||
@@ -133,11 +132,11 @@ class RecoveryBarrier<ContextType extends Logic> extends Module {
     const quiescing = 1;
     const recovering = 2;
     const completing = 3;
-    final phase = Logic(name: '${name}_phase', width: 2);
+    final phase = Logic(name: 'phase', width: 2);
     final retainedContext =
-        localRequestContext.cloneTyped(name: '${name}_retained_context');
-    final failures = Logic(name: '${name}_failures', width: participantCount);
-    final completed = Logic(name: '${name}_completed', width: participantCount);
+        localRequestContext.cloneTyped(name: 'retained_context');
+    final failures = Logic(name: 'failures', width: participantCount);
+    final completed = Logic(name: 'completed', width: participantCount);
     final isIdle = phase.eq(idle);
     final isQuiescing = phase.eq(quiescing);
     final isRecovering = phase.eq(recovering);

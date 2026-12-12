@@ -82,7 +82,8 @@ class LoadStoreQueuePolicy<MetadataType extends Logic> extends Module {
               'L${loadEntries.length}_S${storeEntries.length}_'
               'M$maximumLiveEntries'
               '${storeCandidateMasks == null ? '' : '_Masked'}_'
-              '${payloadShapesIdentity([...loadEntries, ...storeEntries])}',
+              'LW${loadEntries.firstOrNull?.width ?? 0}_'
+              'SW${storeEntries.firstOrNull?.width ?? 0}',
         ) {
     if (loadCount < 1 ||
         storeCount < 1 ||
@@ -150,9 +151,9 @@ class LoadStoreQueuePolicy<MetadataType extends Logic> extends Module {
     addOutput('selectedLoadValid');
     addOutput('selectedLoadTag', width: max(1, loadCount.log2Ceil));
     final selectedLoadPrototype = ConservativeLoadIssue<MetadataType>(
-      loadPrototype.cloneTyped(name: '${name}_selected_load_entry'),
+      loadPrototype.cloneTyped(name: 'selected_load_entry'),
       dataWidth: storePrototype.data.width,
-      name: '${name}_selected_load',
+      name: 'selected_load',
     );
     selectedLoad =
         addTypedPayloadOutput(this, 'selectedLoad', selectedLoadPrototype);
@@ -176,11 +177,10 @@ class LoadStoreQueuePolicy<MetadataType extends Logic> extends Module {
               isOlderWrappingAge(
                 candidateAge: localStores[store].memorySequence,
                 selectedAge: localLoads[load].memorySequence,
-                name: '${name}_store_${store}_older_than_load_$load',
+                name: 'store_${store}_older_than_load_$load',
               ),
       ];
-      final older =
-          olderBits.rconcat().named('${name}_load_${load}_older_stores');
+      final older = olderBits.rconcat().named('load_${load}_older_stores');
       final resolvedOlder = [
         for (var store = storeCount - 1; store >= 0; store--)
           localOccupiedStores[store] & localStores[store].addressValid,
@@ -195,7 +195,7 @@ class LoadStoreQueuePolicy<MetadataType extends Logic> extends Module {
         candidateByteEnables: [
           for (final store in localStores) store.byteEnable,
         ],
-        name: '${name}_load_${load}_address_matcher',
+        name: 'load_${load}_address_matcher',
       );
       final selector = StoreForwardSelector(
         olderStores: older,
@@ -206,7 +206,7 @@ class LoadStoreQueuePolicy<MetadataType extends Logic> extends Module {
           for (final store in localStores) store.memorySequence,
         ],
         maximumLiveEntries: maximumLiveEntries,
-        name: '${name}_load_${load}_forward_selector',
+        name: 'load_${load}_forward_selector',
       );
       addressMatchers.add(matcher);
       forwardSelectors.add(selector);
@@ -249,7 +249,7 @@ class LoadStoreQueuePolicy<MetadataType extends Logic> extends Module {
       eligible: loadEligibleBits.rconcat(),
       ages: [for (final load in localLoads) load.memorySequence],
       maximumLiveEntries: maximumLiveEntries,
-      name: '${name}_oldest_eligible_load',
+      name: 'oldest_eligible_load',
     );
     // Select bits before reconstructing the output for packed metadata bridges.
     var selectedLoadEntry = localLoads.last.packed;
@@ -260,7 +260,7 @@ class LoadStoreQueuePolicy<MetadataType extends Logic> extends Module {
         loadSelection.selectedIndex.eq(load),
         localLoads[load].packed,
         selectedLoadEntry,
-        name: '${name}_selected_load_entry_$load',
+        name: 'selected_load_entry_$load',
       );
       selectedForwardData = mux(
         loadSelection.selectedIndex.eq(load),
@@ -283,7 +283,7 @@ class LoadStoreQueuePolicy<MetadataType extends Logic> extends Module {
       eligible: localOccupiedStores,
       ages: [for (final store in localStores) store.memorySequence],
       maximumLiveEntries: maximumLiveEntries,
-      name: '${name}_oldest_store',
+      name: 'oldest_store',
     );
     var selectedStoreEntry = localStores.last.packed;
     var selectedStoreReady = localStores.last.committed &
@@ -294,7 +294,7 @@ class LoadStoreQueuePolicy<MetadataType extends Logic> extends Module {
         storeSelection.selectedIndex.eq(store),
         localStores[store].packed,
         selectedStoreEntry,
-        name: '${name}_selected_store_entry_$store',
+        name: 'selected_store_entry_$store',
       );
       selectedStoreReady = mux(
         storeSelection.selectedIndex.eq(store),

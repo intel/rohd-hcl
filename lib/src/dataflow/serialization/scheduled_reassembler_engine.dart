@@ -80,11 +80,10 @@ class ScheduledReassemblerEngine<FragmentLogicType extends Logic,
     required ReassemblyPayloadGenerator<FragmentLogicType, OutputLogicType>
         reassemblyGenerator,
     required String generatorName,
-    String name = 'scheduled_reassembler_engine',
+    super.name = 'scheduled_reassembler_engine',
   }) : super(
           definitionName: 'ScheduledReassemblerEngine_M$maximumFragments'
-              '_G${generatorName}_${payloadShapeIdentity(fragment)}',
-          name: name,
+              '_G${generatorName}_${payloadWidthLabel(fragment)}',
         ) {
     if (maximumFragments < 1) {
       throw ArgumentError.value(
@@ -113,15 +112,14 @@ class ScheduledReassemblerEngine<FragmentLogicType extends Logic,
 
     final storedFragments = List<FragmentLogicType>.generate(
       maximumFragments,
-      (index) =>
-          this.fragment.cloneTyped(name: '${name}_stored_fragment_$index'),
+      (index) => this.fragment.cloneTyped(name: 'stored_fragment_$index'),
     );
     final collectingCount = Logic(
-      name: '${name}_collecting_count',
+      name: 'collecting_count',
       width: countWidth,
     );
     final completedCount = Logic(
-      name: '${name}_completed_count',
+      name: 'completed_count',
       width: countWidth,
     );
     final finalSlot = collectingCount.eq(
@@ -129,7 +127,7 @@ class ScheduledReassemblerEngine<FragmentLogicType extends Logic,
     );
     final localCanWrite = ~outputAvailable | this.release;
     final effectiveWrite = (this.write & localCanWrite & ~this.clear).named(
-      '${name}_effective_write',
+      'effective_write',
     );
     final generated = reassemblyGenerator(storedFragments, completedCount);
     data = addTypedPayloadOutput(this, 'data', generated);

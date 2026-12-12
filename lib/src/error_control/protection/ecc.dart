@@ -14,11 +14,6 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
-String _hammingDefinitionName(String name, Logic? schema) =>
-    schema == null || schema.runtimeType == Logic || schema is Const
-        ? name
-        : schemaQualifiedDefinitionName('${name}_', [schema]);
-
 /// Type of Hamming code, with different characteristics for error correction,
 /// error detection, and number of check bits required.
 /// {@category Error Control}
@@ -70,10 +65,7 @@ class HammingEccTransmitter<T extends Logic>
     String? definitionName,
   }) : super(
             definitionName: definitionName ??
-                _hammingDefinitionName(
-                  'HammingEccTransmitter_W${data.width}_${hammingType.name}',
-                  data,
-                ),
+                'HammingEccTransmitter_W${data.width}_${hammingType.name}',
             codeWidth:
                 _parityBitsRequired(data.width) + hammingType._extraParityBits);
 
@@ -164,10 +156,7 @@ class HammingEccReceiver<T extends Logic> extends ErrorCheckingReceiver<T> {
           codeWidth:
               _validatedCodeWidth(transmission.width, hammingType: hammingType),
           definitionName: definitionName ??
-              _hammingDefinitionName(
-                'HammingEccReceiver_W${transmission.width}_${hammingType.name}',
-                dataSchema,
-              ),
+              'HammingEccReceiver_W${transmission.width}_${hammingType.name}',
           supportsErrorCorrection: hammingType.hasCorrection,
         ) {
     final syndrome = addOutput(

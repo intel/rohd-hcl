@@ -17,7 +17,6 @@ String _laneTagAllocatorDefinitionName<LogicType extends Logic>(
     ReadyValidInterface<CompactedLanes<LogicType>> upstream,
     List<ReadyValidInterface<Logic>> allocations,
     List<Logic> allocationMasksAfterPrefixes,
-    ReadyValidInterface<CompactedLanes<AllocatedLane<LogicType>>> downstream,
     bool hasDiscard) {
   final tagWidth = allocations.isEmpty ? 0 : allocations.first.data.width;
   final capacity = allocationMasksAfterPrefixes.isEmpty
@@ -26,7 +25,7 @@ String _laneTagAllocatorDefinitionName<LogicType extends Logic>(
   return 'ReadyValidLaneTagAllocator_'
       'L${upstream.data.laneCount}_A${allocations.length}_'
       'T${tagWidth}_C${capacity}_${hasDiscard ? 'Discard' : 'NoDiscard'}_'
-      '${payloadShapesIdentity([upstream.data, downstream.data])}';
+      'W${upstream.data.lanes.elementWidth}';
 }
 
 /// A payload lane with an optional allocated tag.
@@ -148,7 +147,6 @@ class ReadyValidLaneTagAllocator<LogicType extends Logic> extends Module {
                 upstream,
                 allocations,
                 allocationMasksAfterPrefixes,
-                downstream,
                 discardAllocations != null)) {
     if (laneCount < 1 || allocationLaneCount < 1 || allocationCapacity < 1) {
       throw ArgumentError(
@@ -230,12 +228,12 @@ class ReadyValidLaneTagAllocator<LogicType extends Logic> extends Module {
             .data
             .validCount
             .gt(Const(lane, width: this.upstream.data.countWidth))
-            .named('${name}_lane_${lane}_valid')
+            .named('lane_${lane}_valid')
     ];
     final effectiveDemand = [
       for (var lane = 0; lane < laneCount; lane++)
         (validLanes[lane] & localAllocationRequired[lane])
-            .named('${name}_lane_${lane}_demands_allocation')
+            .named('lane_${lane}_demands_allocation')
     ];
     // Excess counts historically demand all physical lanes and pass through
     // unchanged. Clamp only the planner's view, not the transported count.
@@ -251,21 +249,19 @@ class ReadyValidLaneTagAllocator<LogicType extends Logic> extends Module {
         [for (final allocation in this.allocations) allocation.valid].rconcat(),
       ],
       laneDemandMask: localAllocationRequired,
-      name: '${name}_plan',
+      name: 'plan',
     );
     final demandCount = plan.poolDemandCounts.single.zeroExtend(countWidth);
     final offerCount = plan.poolOfferCounts.single.zeroExtend(countWidth);
 
     final proposedOutput =
-        this.downstream.data.cloneTyped(name: '${name}_proposed_output');
+        this.downstream.data.cloneTyped(name: 'proposed_output');
     final proposedOutputLanes = proposedOutput.lanes.arrayElements;
     final proposedAllocationSelection = plan.selectedOfferMasks.single;
-    final locked = Logic(name: '${name}_locked');
-    final lockedOutput =
-        this.downstream.data.cloneTyped(name: '${name}_locked_output');
-    final lockedAllocationSelection = Logic(
-        name: '${name}_locked_allocation_selection',
-        width: allocationLaneCount);
+    final locked = Logic(name: 'locked');
+    final lockedOutput = this.downstream.data.cloneTyped(name: 'locked_output');
+    final lockedAllocationSelection =
+        Logic(name: 'locked_allocation_selection', width: allocationLaneCount);
     final enoughAllocations = plan.enoughOffers;
     final proposedValid =
         this.upstream.valid & enoughAllocations & ~localDiscardAllocations;
@@ -302,8 +298,8 @@ class ReadyValidLaneTagAllocator<LogicType extends Logic> extends Module {
               this.downstream.data.lanes.arrayElements[lane].allocated &
               this.downstream.data.lanes.arrayElements[lane].tag.eq(index)
       ].concat();
-      ownership = (ownership | allocatedOneHot)
-          .named('${name}_ownership_after_lane_$lane');
+      ownership =
+          (ownership | allocatedOneHot).named('ownership_after_lane_$lane');
       allocatedMasksAfterLanePrefixes.add(addOutput(
           'allocatedMaskAfterLanePrefix${lane + 1}',
           width: allocationCapacity)

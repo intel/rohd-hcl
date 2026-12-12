@@ -21,7 +21,7 @@ String _requestResponseRouterDefinitionName<RequestType extends Logic,
         List<ReadyValidInterface<ResponseType>> upstreamResponses,
         int maximumOutstanding,
         String responseCompletionName) =>
-    schemaQualifiedDefinitionName(
+    widthQualifiedDefinitionName(
       'ReadyValidRequestResponseRouter_N${upstreamRequests.length}_'
       'D${maximumOutstanding}_C${responseCompletionName}_',
       [
@@ -170,21 +170,21 @@ class ReadyValidRequestResponseRouter<RequestType extends Logic,
 
     final requestOffers = [
       for (var index = 0; index < requesterCount; index++)
-        Logic(name: '${name}_request_offer_$index'),
+        Logic(name: 'request_offer_$index'),
     ];
     final requestPayloads = [
       for (final request in this.upstreamRequests)
         cloneTypedPayload(request.data),
     ];
-    final requestService = Logic(name: '${name}_request_service');
-    final responseOffer = Logic(name: '${name}_response_offer');
+    final requestService = Logic(name: 'request_service');
+    final responseOffer = Logic(name: 'response_offer');
     final responsePayload = cloneTypedPayload(this.downstreamResponses.data);
     final responseServices = [
       for (var index = 0; index < requesterCount; index++)
-        Logic(name: '${name}_response_service_$index'),
+        Logic(name: 'response_service_$index'),
     ];
     final responseComplete =
-        responseCompletion(responsePayload).named('${name}_response_complete');
+        responseCompletion(responsePayload).named('response_complete');
     if (responseComplete.width != 1) {
       throw ArgumentError.value(responseCompletion, 'responseCompletion',
           'Must produce a one-bit completion predicate.');
@@ -200,7 +200,7 @@ class ReadyValidRequestResponseRouter<RequestType extends Logic,
       responseComplete: responseComplete,
       responseServices: responseServices,
       maximumOutstanding: maximumOutstanding,
-      name: '${name}_core',
+      name: 'core',
     );
     requestGrant <= core.requestGrant;
     outstanding <= core.outstanding;

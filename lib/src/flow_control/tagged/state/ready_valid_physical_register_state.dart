@@ -128,7 +128,7 @@ class ReadyValidPhysicalRegisterState<LogicType extends Logic> extends Module
     super.name = 'ready_valid_physical_register_state',
   }) : super(
           definitionName: definitionNameOverride ??
-              schemaQualifiedDefinitionName(
+              widthQualifiedDefinitionName(
                 'ReadyValidPhysicalRegisterState_'
                 'C${capacity}_V${valueWidth}_B${markBusy.length}_'
                 'W${writebacks.length}_R${readTags.length}_'
@@ -169,14 +169,14 @@ class ReadyValidPhysicalRegisterState<LogicType extends Logic> extends Module
 
     final busyActions = [
       for (var lane = 0; lane < localMarkBusy.length; lane++)
-        Logic(name: '${name}_mark_busy_$lane'),
+        Logic(name: 'mark_busy_$lane'),
     ];
     final busyTags = [
       for (final update in localMarkBusy) cloneInterfacePayload(update.data),
     ];
     final writebackActions = [
       for (var lane = 0; lane < this.writebacks.length; lane++)
-        Logic(name: '${name}_writeback_$lane'),
+        Logic(name: 'writeback_$lane'),
     ];
     final writebackData = [
       for (final writeback in this.writebacks)
@@ -184,10 +184,9 @@ class ReadyValidPhysicalRegisterState<LogicType extends Logic> extends Module
     ];
     final wakeupTransfers = [
       for (var lane = 0; lane < this.wakeups.length; lane++)
-        Logic(name: '${name}_wakeup_transfer_$lane'),
+        Logic(name: 'wakeup_transfer_$lane'),
     ];
-    final restoreAction =
-        localRestore == null ? null : Logic(name: '${name}_restore');
+    final restoreAction = localRestore == null ? null : Logic(name: 'restore');
     final restoreData =
         localRestore == null ? null : cloneInterfacePayload(localRestore.data);
     final wakeupEgress = ReadyValidEgressAttachmentPolicy<WakeupEvent<Logic>>(
@@ -214,23 +213,17 @@ class ReadyValidPhysicalRegisterState<LogicType extends Logic> extends Module
       restoreBusyResources: restoreData,
       writebackPredicate: writebackPredicate,
       writebackValue: writebackValue,
-      // Only a custom factory needs the shell's port names.
       writePortFactory:
           identical(writePortFactory, _defaultPhysicalWritePortFactory)
               ? null
-              : ({required valueWidth, required tagWidth, required name}) =>
-                  writePortFactory(
-                      valueWidth: valueWidth,
-                      tagWidth: tagWidth,
-                      name: name.replaceFirst(
-                          '${this.name}_core_', '${this.name}_')),
+              : writePortFactory,
       writePortConfigurer: writePortConfigurer,
       registerFileFunctor: registerFileFunctor,
       policyIdentity: policyIdentity,
       definitionNameOverride: definitionNameOverride == null
           ? null
           : '${definitionNameOverride}_Core',
-      name: '${name}_core',
+      name: 'core',
     );
     if (this.wakeups.any((wakeup) =>
         wakeup.data.tagWidth != core.tagWidth ||

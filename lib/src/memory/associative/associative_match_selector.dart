@@ -10,20 +10,14 @@
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 String _selectorDefinitionName(
-    Logic matchVector, List<Logic>? selectionValues, String selectionName,
-    {required bool flatPorts}) {
+    Logic matchVector, List<Logic>? selectionValues, String selectionName) {
   final valuesName = selectionValues == null || selectionValues.isEmpty
       ? 'I'
       : 'V${selectionValues.first.width}';
-  final shapeName =
-      flatPorts || selectionValues == null || selectionValues.isEmpty
-          ? ''
-          : '${payloadShapeIdentity(selectionValues.first)}_';
   return 'AssociativeMatchSelector_E${matchVector.width}_'
-      '${valuesName}_$shapeName$selectionName';
+      '${valuesName}_$selectionName';
 }
 
 /// Determines whether a candidate should replace the selected match.
@@ -129,8 +123,7 @@ class AssociativeMatchSelectorImplementation<T extends Logic> extends Module {
         indexWidth = max(1, (matchVector.width - 1).bitLength),
         super(
           definitionName: _selectorDefinitionName(
-              matchVector, selectionValues, selectionName,
-              flatPorts: flatPorts),
+              matchVector, selectionValues, selectionName),
         ) {
     if (matchVector.width < 1) {
       throw ArgumentError.value(
@@ -185,29 +178,29 @@ class AssociativeMatchSelectorImplementation<T extends Logic> extends Module {
           selectedValue: selectedValue,
           candidateIndex: index,
           selectedIndex: selected,
-          name: name);
+          name: 'compare');
       if (preferred.width != 1) {
         throw ArgumentError.value(
             preference, 'preference', 'Must return a one-bit result.');
       }
-      final choose = (localMatches[index] & (~found | preferred))
-          .named('${name}_choose_$index');
+      final choose =
+          (localMatches[index] & (~found | preferred)).named('choose_$index');
       selected = mux(choose, Const(index, width: indexWidth), selected)
-          .named('${name}_selected_index_$index');
+          .named('selected_index_$index');
       selectedValue = flatPorts
           ? mux<T>(choose, localValues[index], selectedValue)
-              .named('${name}_selected_value_$index') as T
+              .named('selected_value_$index') as T
           : mux<T>(choose, localValues[index], selectedValue,
               outputGenerator: ({name}) =>
                   localValues.first.cloneTyped(name: name));
-      found = (found | localMatches[index]).named('${name}_found_$index');
+      found = (found | localMatches[index]).named('found_$index');
     }
     final oneHot = List.generate(
             entryCount,
-            (index) => (found & selected.eq(index))
-                .named('${name}_selected_one_hot_$index'))
+            (index) =>
+                (found & selected.eq(index)).named('selected_one_hot_$index'))
         .rconcat()
-        .named('${name}_selected_one_hot');
+        .named('selected_one_hot');
 
     addOutput('valid') <= found;
     addOutput('selectedIndex', width: indexWidth) <= selected;

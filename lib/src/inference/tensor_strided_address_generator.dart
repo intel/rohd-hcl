@@ -305,26 +305,26 @@ class TensorStridedAddressGeneratorCore extends Module {
       mTiles: command.mExtent,
       nTiles: command.nExtent,
       kTiles: command.kExtent,
-      name: '${name}_iterator',
+      name: 'iterator',
     );
     final retainedBase = Logic(
-      name: '${name}_base',
+      name: 'base',
       width: command.addressWidth,
     );
     final retainedMStride = Logic(
-      name: '${name}_m_stride',
+      name: 'm_stride',
       width: command.addressWidth,
     );
     final retainedNStride = Logic(
-      name: '${name}_n_stride',
+      name: 'n_stride',
       width: command.addressWidth,
     );
     final retainedKStride = Logic(
-      name: '${name}_k_stride',
+      name: 'k_stride',
       width: command.addressWidth,
     );
     final retainedId = Logic(
-      name: '${name}_command_id',
+      name: 'command_id',
       width: command.commandIdWidth,
     );
     final address = TensorStridedAddress(
@@ -337,7 +337,7 @@ class TensorStridedAddressGeneratorCore extends Module {
       strides: [retainedMStride, retainedNStride, retainedKStride],
       addressWidth: command.addressWidth,
       multiplierImplementation: multiplierImplementation,
-      name: '${name}_address',
+      name: 'address',
     );
     final addressOverflow = address.overflow;
 
@@ -381,7 +381,7 @@ class TensorStridedAddressGeneratorCore extends Module {
           enable: enable,
           width: counterWidth,
           saturates: true,
-          name: '${name}_$counterName',
+          name: counterName,
         ).value;
 
     addOutput('commandsAccepted', width: counterWidth) <=
@@ -479,9 +479,9 @@ class TensorStridedAddressGenerator extends Module {
       PairRole.provider,
       uniquify: (original) => 'downstream_$original',
     );
-    final load = Logic(name: '${name}_load');
-    final advance = Logic(name: '${name}_advance');
-    final payload = cloneTypedPayload(input.data, name: '${name}_command');
+    final load = Logic(name: 'load');
+    final advance = Logic(name: 'advance');
+    final payload = cloneTypedPayload(input.data, name: 'command');
     _core = TensorStridedAddressGeneratorCore(
       clk: localClk,
       reset: localReset,
@@ -492,7 +492,7 @@ class TensorStridedAddressGenerator extends Module {
       clearCounters: localClear,
       counterWidth: counterWidth,
       multiplierImplementation: multiplierImplementation,
-      name: '${name}_core',
+      name: 'core',
     );
     ReadyValidIngressAttachmentPolicy<TensorAddressCommand>(
       supportsSameCycleReplacement: true,

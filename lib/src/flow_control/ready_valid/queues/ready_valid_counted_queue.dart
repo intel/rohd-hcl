@@ -9,7 +9,6 @@
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// Contract for an ordered queue that accepts and removes dense lane prefixes.
 ///
@@ -216,8 +215,8 @@ class ReadyValidCountedQueue<LogicType extends Logic> extends Module
               'AE${almostEmptyThreshold ?? 0}_'
               '${bankingTopology?.identity ?? 'flat'}_'
               'W${upstream.data.lanes.elementWidth}_'
-              'D${dequeueCount.width}_${flush == null ? 'NoFlush' : 'Flush'}_'
-              '${payloadShapesIdentity([upstream.data, downstream.data])}',
+              'Count${upstream.data.countWidth}_'
+              'D${dequeueCount.width}_${flush == null ? 'NoFlush' : 'Flush'}',
         ) {
     if (downstream.data.laneCount != laneCount ||
         downstream.data.lanes.elementWidth !=
@@ -256,9 +255,9 @@ class ReadyValidCountedQueue<LogicType extends Logic> extends Module
     final localDequeueCount =
         addInput('dequeueCount', dequeueCount, width: dequeueCount.width);
 
-    final enqueue = Logic(name: '${name}_enqueue');
-    final dequeue = Logic(name: '${name}_dequeue');
-    final payload = this.upstream.data.cloneTyped(name: '${name}_enqueue_data');
+    final enqueue = Logic(name: 'enqueue');
+    final dequeue = Logic(name: 'dequeue');
+    final payload = this.upstream.data.cloneTyped(name: 'enqueue_data');
     final core = CountedQueue<LogicType>(
       clk: localClk,
       reset: localReset,
@@ -271,7 +270,7 @@ class ReadyValidCountedQueue<LogicType extends Logic> extends Module
       almostEmptyThreshold: this.almostEmptyThreshold,
       bankingTopology: bankingTopology,
       flush: localFlush,
-      name: '${name}_core',
+      name: 'core',
     );
     ReadyValidIngressAttachmentPolicy<CompactedLanes<LogicType>>(
       supportsSameCycleReplacement: true,
@@ -284,7 +283,7 @@ class ReadyValidCountedQueue<LogicType extends Logic> extends Module
     );
     // The boundary may be a packed bridge of the stored lane schema, so the
     // head is carried to it field by field.
-    final head = this.downstream.data.cloneTyped(name: '${name}_head');
+    final head = this.downstream.data.cloneTyped(name: 'head');
     for (var lane = 0; lane < laneCount; lane++) {
       head.lanes.arrayElements[lane] <= core.head.lanes.arrayElements[lane];
     }

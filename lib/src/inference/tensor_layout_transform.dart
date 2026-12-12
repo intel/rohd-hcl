@@ -84,10 +84,9 @@ class InferenceTensorStreamElement<TLogic extends Logic>
       );
 }
 
-/// Readable parameters for canonical scalar tensor streams and tiles.
-///
-/// Custom fields and semantic lanes use the full schema representation instead
-/// of dropping distinctions from the name.
+/// Released schema-qualified suffix, retained for compatibility only.
+/// Generated modules now use [InferenceTensorTile.definitionLayoutLabel].
+@Deprecated('Use tile.definitionLayoutLabel for RTL names.')
 String tensorTileStreamShapeIdentity<TLogic extends Logic, TValue>(
   InferenceTensorTile<TLogic, TValue> tile,
   InferenceTensorStreamElement<TLogic> stream, {
@@ -169,16 +168,16 @@ String tensorTileStreamShapeIdentity<TLogic extends Logic, TValue>(
       ].map((parameter) => '_$parameter').join();
       final customName = stream.name == '${stream.data.name}_tensor_element'
           ? ''
-          : '_Name${readableSchemaName(stream.name)}';
+          : '_Name${legacyReadableSchemaName(stream.name)}';
       readable = 'R${tile.rowCount}_C${tile.columnCount}_$numeric$nondefaults'
           '_U${tile.data.numUnpackedDimensions}'
           '${tile.data is LogicArray ? '' : '_Typed'}'
-          '_N${readableSchemaName(stream.data.name)}'
+          '_N${legacyReadableSchemaName(stream.data.name)}'
           '$customName'
           '${frame != null ? '_Frame' : ''}';
     }
   }
-  return compactPayloadShapesIdentity(payloads,
+  return legacyCompactPayloadShapesIdentity(payloads,
       definitionPrefix: definitionPrefix, readableIdentity: readable);
 }
 
@@ -203,15 +202,14 @@ class TensorTileTranspose<TLogic extends Logic, TValue> extends Module {
           columns: inputTile.columnCount,
         ),
         super(
-          definitionName: 'TensorTileTranspose_'
-              'R${inputTile.rowCount}_C${inputTile.columnCount}_'
-              '${inputTile.format.configurationSignature}',
+          definitionName:
+              'TensorTileTranspose_${inputTile.definitionLayoutLabel}',
         ) {
     final outputPrototype = _tileLike(
       inputTile,
       rows: inputTile.columnCount,
       columns: inputTile.rowCount,
-      name: '${name}_result_prototype',
+      name: 'result_prototype',
     );
     final localInput = addTypedInput<InferenceTensorTile<TLogic, TValue>>(
       'inputTile',
@@ -223,7 +221,7 @@ class TensorTileTranspose<TLogic extends Logic, TValue> extends Module {
       localInput.data,
       outputPrototype: outputPrototype.data,
       descriptor: descriptor.permutation,
-      name: '${name}_permutation',
+      name: 'permutation',
     );
 
     for (var index = 0;
@@ -268,11 +266,7 @@ class TensorTileUntiler<TLogic extends Logic, TValue> extends Module {
     super.name = 'tensor_tile_untiler',
   }) : super(
           definitionName: 'TensorTileUntiler_'
-              '${tensorTileStreamShapeIdentity(
-            inputTile,
-            elementSchema,
-            definitionPrefix: 'TensorTileUntiler_',
-          )}',
+              '${inputTile.definitionLayoutLabel}',
         ) {
     _validateTileStream(inputTile, elementSchema);
     advance ??= Const(1);
@@ -303,7 +297,7 @@ class TensorTileUntiler<TLogic extends Logic, TValue> extends Module {
         TypedLogicArray<InferenceTensorStreamElement<TLogic>, LogicValue>(
       [descriptor.elementCount],
       result.data.clone,
-      name: '${name}_flattened',
+      name: 'flattened',
     );
     for (var outputIndex = 0;
         outputIndex < descriptor.elementCount;
@@ -323,7 +317,7 @@ class TensorTileUntiler<TLogic extends Logic, TValue> extends Module {
       load: localLoad,
       advance: localAdvance,
       clear: Const(0),
-      name: '${name}_engine',
+      name: 'engine',
     );
     result.data <= engine.data;
     result.last <= engine.last;
@@ -374,12 +368,7 @@ class TensorTileTiler<TLogic extends Logic, TValue> extends Module {
     super.name = 'tensor_tile_tiler',
   }) : super(
           definitionName: 'TensorTileTiler_'
-              '${tensorTileStreamShapeIdentity(
-            tileSchema,
-            element.data,
-            definitionPrefix: 'TensorTileTiler_',
-            frame: element,
-          )}',
+              '${tileSchema.definitionLayoutLabel}',
         ) {
     _validateTileStream(tileSchema, element.data);
     const SynchronousActionAttachmentPolicy()
@@ -408,13 +397,13 @@ class TensorTileTiler<TLogic extends Logic, TValue> extends Module {
       last: localElement.last,
       clear: Const(0),
       length: descriptor.elementCount,
-      name: '${name}_engine',
+      name: 'engine',
     );
     final count = Logic(
-      name: '${name}_count',
+      name: 'count',
       width: widthFor(descriptor.elementCount + 1),
     );
-    final missingLast = Logic(name: '${name}_missing_last');
+    final missingLast = Logic(name: 'missing_last');
     Sequential(localClk, reset: localReset, resetValues: {
       count: 0,
       missingLast: 0,

@@ -432,7 +432,7 @@ class Cache<T extends Logic> extends Module {
   })  : dataStorage = _resolveDataStorage(dataStorage),
         super(
           definitionName: 'Cache_S${setCount}_W${waysPerSet}_'
-              'A${fill.address.width}_${payloadShapeIdentity(fill.data)}_'
+              'A${fill.address.width}_${payloadWidthLabel(fill.data)}_'
               '${replacement.identity}_'
               '${_dataIdentity(dataMemory, dataStorage)}_'
               '${readDuringFill.name}_'
@@ -792,7 +792,7 @@ class MultiPortCache<T extends Logic> extends Module {
           definitionName: 'MultiPortCache_S${setCount}_W${waysPerSet}_'
               'R${lookups.length}_F${fills.length}_'
               'A${fills.isEmpty ? 0 : fills.first.address.width}_'
-              '${fills.isEmpty ? 'D0' : payloadShapeIdentity(fills.first.data)}'
+              '${fills.isEmpty ? 'D0' : payloadWidthLabel(fills.first.data)}'
               '_'
               '${replacement.identity}_'
               '${_dataIdentity(dataMemory, dataStorage)}_'

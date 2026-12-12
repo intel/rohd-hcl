@@ -77,7 +77,8 @@ class ReadyValidTaggedReplayBuffer<LogicType extends Logic> extends Module {
   }) : super(
           definitionName: 'ReadyValidTaggedReplayBuffer_'
               'T${tagCount}_B${backoffCycles}_W${upstream.data.data.width}_'
-              '${payloadShapesIdentity([upstream.data, downstream.data])}',
+              'TW${upstream.data.tagWidth}_R${upstream.data.reasonWidth}_'
+              'CR${cancel.data.reasonWidth}',
         ) {
     if (downstream.data.tagWidth != upstream.data.tagWidth ||
         downstream.data.reasonWidth != upstream.data.reasonWidth ||
@@ -112,9 +113,9 @@ class ReadyValidTaggedReplayBuffer<LogicType extends Logic> extends Module {
     );
     this.cancel.ready <= Const(1);
 
-    final enqueue = Logic(name: '${name}_enqueue');
+    final enqueue = Logic(name: 'enqueue');
     final enqueueData = cloneTypedPayload(this.upstream.data);
-    final dequeue = Logic(name: '${name}_dequeue');
+    final dequeue = Logic(name: 'dequeue');
     final core = TaggedReplayBuffer<LogicType>(
       clk: localClk,
       reset: localReset,
@@ -126,7 +127,7 @@ class ReadyValidTaggedReplayBuffer<LogicType extends Logic> extends Module {
       cancelTag: this.cancel.data.tag,
       tagCount: tagCount,
       backoffCycles: backoffCycles,
-      name: '${name}_core',
+      name: 'core',
     );
     ReadyValidIngressAttachmentPolicy<TaggedReplay<LogicType>>(
       supportsSameCycleReplacement: true,

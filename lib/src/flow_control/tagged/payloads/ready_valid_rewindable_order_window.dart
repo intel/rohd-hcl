@@ -129,8 +129,7 @@ class ReadyValidRewindableOrderWindow<LogicType extends Logic> extends Module
                 'S${sequenceWidth ?? max(2, capacity.log2Ceil + 2)}_'
                 'RWRT${allowRetireWithRewind ? 1 : 0}_'
                 'W${enqueue.data.lanes.elementWidth}_'
-                'R${retire.data.width}_'
-                '${payloadShapeIdentity(enqueue.data)}'
+                'R${retire.data.width}'
                 '${storageImplementation == null ? '' : '_'}'
                 '${storageImplementation?.identity ?? ''}') {
     enqueue.requireProviderComposableWith(ReadyValidContract.irrevocable,
@@ -150,11 +149,11 @@ class ReadyValidRewindableOrderWindow<LogicType extends Logic> extends Module
     this.rewind = addPairInterface(rewind, PairRole.consumer,
         uniquify: (original) => 'rewind_$original');
 
-    final enqueueAction = Logic(name: '${name}_enqueue');
+    final enqueueAction = Logic(name: 'enqueue');
     final enqueueData = cloneTypedPayload(this.enqueue.data);
-    final retireAction = Logic(name: '${name}_retire');
+    final retireAction = Logic(name: 'retire');
     final retireCount = cloneInterfacePayload(this.retire.data);
-    final rewindAction = Logic(name: '${name}_rewind');
+    final rewindAction = Logic(name: 'rewind');
     final rewindCheckpoint = cloneTypedPayload(this.rewind.data);
     final core = RewindableOrderWindow(
       clk: localClk,
@@ -170,7 +169,7 @@ class ReadyValidRewindableOrderWindow<LogicType extends Logic> extends Module
       sequenceWidth: this.sequenceWidth,
       allowRetireWithRewind: allowRetireWithRewind,
       storageImplementation: storageImplementation,
-      name: '${name}_core',
+      name: 'core',
     );
     ReadyValidIngressAttachmentPolicy<CompactedLanes<LogicType>>(
       supportsSameCycleReplacement: true,

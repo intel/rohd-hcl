@@ -68,7 +68,7 @@ class VirtualChannelRecoveryInput<Flit extends Logic> extends Module {
   }) : super(
           definitionName: 'VirtualChannelRecoveryInput_'
               '${inputBeat.poolCount}_'
-              '${payloadShapesIdentity([inputBeat, abortRequest])}',
+              '${payloadWidthsLabel([inputBeat, abortRequest])}',
         ) {
     final vcCount = inputBeat.poolCount;
     if (abortRequest.vcCount != vcCount) {
@@ -98,8 +98,7 @@ class VirtualChannelRecoveryInput<Flit extends Logic> extends Module {
         this, 'reply', VirtualChannelCompletion(vcCount: vcCount));
 
     List<Logic> stateBits(String field) => [
-          for (var vc = 0; vc < vcCount; vc++)
-            Logic(name: '${name}_${field}_$vc'),
+          for (var vc = 0; vc < vcCount; vc++) Logic(name: '${field}_$vc'),
         ];
     final started = stateBits('started');
     final tailSeen = stateBits('tail');
@@ -149,9 +148,9 @@ class VirtualChannelRecoveryInput<Flit extends Logic> extends Module {
     final fenceTaken = valid & inputReady & fence;
 
     final resolution = VirtualChannelCompletion(vcCount: vcCount);
-    final resolutionPending = Logic(name: '${name}_resolution_pending');
-    final held = Logic(name: '${name}_completion_held');
-    final heldVc = Logic(name: '${name}_held_vc', width: reply.vc.width);
+    final resolutionPending = Logic(name: 'resolution_pending');
+    final held = Logic(name: 'completion_held');
+    final heldVc = Logic(name: 'held_vc', width: reply.vc.width);
     abortReady <= abortInRange & ~resolutionPending & ~rst;
     final resolved = requestValid & abortReady;
     final completionRequests = [
@@ -167,7 +166,7 @@ class VirtualChannelRecoveryInput<Flit extends Logic> extends Module {
     ];
     // Stale generations receive a negative resolution without touching state.
     final useResolution = resolutionPending & ~held;
-    final takePacket = Logic(name: '${name}_take_packet');
+    final takePacket = Logic(name: 'take_packet');
     final selection = PolicyArbiter(
       [
         for (var vc = 0; vc < vcCount; vc++)
@@ -178,7 +177,7 @@ class VirtualChannelRecoveryInput<Flit extends Logic> extends Module {
       policy: roundRobinArbitrationPolicy,
       advanceMode: ArbitrationAdvanceMode.onAccepted,
       accepted: takePacket,
-      name: '${name}_completion_arbiter',
+      name: 'completion_arbiter',
     ).grants;
     final packet = VirtualChannelCompletion(vcCount: vcCount);
     Logic vcIndex = Const(0, width: reply.vc.width);

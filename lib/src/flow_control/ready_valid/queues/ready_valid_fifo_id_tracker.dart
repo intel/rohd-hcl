@@ -88,8 +88,7 @@ class ReadyValidFifoIdTracker<LogicType extends Logic> extends Module
           definitionName: 'ReadyValidFifoIdTracker_'
               'I${idCount}_L${laneCount}_C${capacity}_'
               '${flush == null ? 'NoFlush' : 'Flush'}_'
-              '${upstream.data.data.name}_'
-              '${payloadShapeIdentity(upstream.data)}',
+              'W${upstream.data.width}',
         ) {
     if (idCount < 2 ||
         idCount != (1 << upstream.data.tagWidth) ||
@@ -119,7 +118,7 @@ class ReadyValidFifoIdTracker<LogicType extends Logic> extends Module
       popMask: localPopMask,
       laneCount: laneCount,
       capacity: capacity,
-      name: '${name}_fifo',
+      name: 'fifo',
     );
     head = addTypedPayloadOutput(this, 'head', fifo.head);
     head <= fifo.head;
@@ -136,7 +135,7 @@ class ReadyValidFifoIdTracker<LogicType extends Logic> extends Module
     final referenceCounts = [
       for (var id = 0; id < idCount; id++)
         Logic(
-          name: '${name}_reference_count_$id',
+          name: 'reference_count_$id',
           width: referenceCountWidth,
         ),
     ];
@@ -150,9 +149,8 @@ class ReadyValidFifoIdTracker<LogicType extends Logic> extends Module
           max(1, (laneCount + 1).log2Ceil),
         ) +
         1;
-    final pushAccepted = this.upstream.accepted.named('${name}_push_accepted');
-    final storageReset =
-        (localReset | localFlush).named('${name}_storage_reset');
+    final pushAccepted = this.upstream.accepted.named('push_accepted');
+    final storageReset = (localReset | localFlush).named('storage_reset');
     Sequential(localClk, reset: storageReset, resetValues: {
       for (final count in referenceCounts) count: 0,
     }, [
@@ -176,12 +174,12 @@ class ReadyValidFifoIdTracker<LogicType extends Logic> extends Module
                               ),
                             ))
                         .zeroExtend(arithmeticWidth))
-                .named('${name}_id_${id}_pop_count_$lane');
+                .named('id_${id}_pop_count_$lane');
           }
           final nextCount = (referenceCounts[id].zeroExtend(arithmeticWidth) +
                   pushForId -
                   popForId)
-              .named('${name}_id_${id}_next_count');
+              .named('id_${id}_next_count');
           return referenceCounts[id] <
               nextCount.slice(referenceCountWidth - 1, 0);
         }(),

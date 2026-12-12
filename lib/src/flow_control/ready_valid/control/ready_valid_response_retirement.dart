@@ -11,7 +11,6 @@ import 'dart:math';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// Retires keyed responses in request order through a completion predicate.
 ///
@@ -60,8 +59,8 @@ class ReadyValidResponseRetirementGate<ResponseLogicType extends Logic>
       String name = 'ready_valid_response_retirement_gate'})
       : super(
             definitionName: 'ReadyValidResponseRetirementGate_D${depth}_'
-                'K${requestKey.width}_${upstream.data.name}_'
-                '${payloadShapesIdentity([upstream.data, downstream.data])}',
+                'K${requestKey.width}_'
+                'W${upstream.data.width}',
             name: name) {
     if (depth < 1) {
       throw ArgumentError.value(depth, 'depth', 'Must be positive.');
@@ -89,26 +88,26 @@ class ReadyValidResponseRetirementGate<ResponseLogicType extends Logic>
     addOutput('empty');
 
     final responseKeyValue =
-        responseKey(this.upstream.data).named('${name}_response_key');
-    final completes = responseCompletion(this.upstream.data)
-        .named('${name}_response_complete');
+        responseKey(this.upstream.data).named('response_key');
+    final completes =
+        responseCompletion(this.upstream.data).named('response_complete');
     if (responseKeyValue.width != requestKey.width || completes.width != 1) {
       throw ArgumentError('Response key must match requestKey width and '
           'completion must be one bit.');
     }
-    final responseAccepted = Logic(name: '${name}_response_accepted');
-    final requestAccepted = Logic(name: '${name}_request_accepted');
+    final responseAccepted = Logic(name: 'response_accepted');
+    final requestAccepted = Logic(name: 'request_accepted');
     final completesAccepted =
-        (responseAccepted & completes).named('${name}_completes_accepted');
+        (responseAccepted & completes).named('completes_accepted');
     final tokenFifo = Fifo(localClk, localReset,
         writeEnable: requestAccepted,
         writeData: localRequestKey,
         readEnable: completesAccepted,
         depth: depth,
-        name: '${name}_keys');
+        name: 'keys');
     final keyMatches =
         (~tokenFifo.empty & tokenFifo.readData.eq(responseKeyValue))
-            .named('${name}_key_matches');
+            .named('key_matches');
 
     requestReady <= ~tokenFifo.full | completesAccepted;
     requestAccepted <= localRequestValid & requestReady;
@@ -183,8 +182,8 @@ class ReadyValidBufferedResponseRetirement<ResponseLogicType extends Logic>
       : super(
             definitionName: 'ReadyValidBufferedResponseRetirement_K${keyCount}_'
                 'R${requestDepth}_B${responseDepthPerKey}_'
-                'W${requestKey.width}_${upstream.data.name}_'
-                '${payloadShapesIdentity([upstream.data, downstream.data])}',
+                'K${requestKey.width}_'
+                'W${upstream.data.width}',
             name: name) {
     if (keyCount < 1 || requestDepth < 1 || responseDepthPerKey < 1) {
       throw ArgumentError('Key count and FIFO depths must be positive.');
@@ -221,9 +220,9 @@ class ReadyValidBufferedResponseRetirement<ResponseLogicType extends Logic>
     addOutput('empty');
 
     final responseKeyValue =
-        responseKey(this.upstream.data).named('${name}_response_key');
-    final completes = responseCompletion(this.upstream.data)
-        .named('${name}_response_complete');
+        responseKey(this.upstream.data).named('response_key');
+    final completes =
+        responseCompletion(this.upstream.data).named('response_complete');
     if (responseKeyValue.width != requestKey.width || completes.width != 1) {
       throw ArgumentError('Response key must match requestKey width and '
           'completion must be one bit.');
@@ -232,20 +231,20 @@ class ReadyValidBufferedResponseRetirement<ResponseLogicType extends Logic>
         keyCount,
         (key) => localRequestKey
             .eq(Const(key, width: localRequestKey.width))
-            .named('${name}_request_matches_$key'));
+            .named('request_matches_$key'));
     final responseMatches = List.generate(
         keyCount,
         (key) => responseKeyValue
             .eq(Const(key, width: responseKeyValue.width))
-            .named('${name}_response_matches_$key'));
+            .named('response_matches_$key'));
     final requestKeyValid =
-        requestMatches.rconcat().or().named('${name}_request_key_valid');
+        requestMatches.rconcat().or().named('request_key_valid');
     final responseKeyValid =
-        responseMatches.rconcat().or().named('${name}_response_key_valid');
-    final requestAccepted = Logic(name: '${name}_request_accepted');
-    final responseCompleted = Logic(name: '${name}_response_completed');
+        responseMatches.rconcat().or().named('response_key_valid');
+    final requestAccepted = Logic(name: 'request_accepted');
+    final responseCompleted = Logic(name: 'response_completed');
     final outstanding =
-        List.generate(keyCount, (key) => Logic(name: '${name}_key_$key'));
+        List.generate(keyCount, (key) => Logic(name: 'key_$key'));
     final requestTokens = ReadyAndValidInterface<Logic>(
         Logic(name: 'requestKey', width: keyWidth));
     final orderedTokens = IrrevocableReadyValidInterface<Logic>(
@@ -256,7 +255,7 @@ class ReadyValidBufferedResponseRetirement<ResponseLogicType extends Logic>
         upstream: requestTokens,
         downstream: orderedTokens,
         depth: requestDepth,
-        name: '${name}_requests');
+        name: 'requests');
     final completionInput =
         ValidThenReadyInterface<TaggedCompletion<ResponseLogicType>>(
             TaggedCompletion<ResponseLogicType>(
@@ -282,7 +281,7 @@ class ReadyValidBufferedResponseRetirement<ResponseLogicType extends Logic>
         downstream: selectedCompletion,
         tagCount: keyCount,
         depthPerTag: responseDepthPerKey,
-        name: '${name}_responses');
+        name: 'responses');
     final retiredCompletion =
         IrrevocableReadyValidInterface<TaggedCompletion<ResponseLogicType>>(
             TaggedCompletion<ResponseLogicType>(
@@ -293,19 +292,19 @@ class ReadyValidBufferedResponseRetirement<ResponseLogicType extends Logic>
         order: orderedTokens,
         completion: selectedCompletion,
         downstream: retiredCompletion,
-        name: '${name}_selector');
+        name: 'selector');
     final headMatches = List.generate(
         keyCount,
         (key) => (orderedTokens.valid &
                 orderedTokens.data.eq(Const(key, width: keyWidth)))
-            .named('${name}_head_matches_$key'));
+            .named('head_matches_$key'));
 
     final requestKeyCompletes = (List.generate(
               keyCount,
               (key) => requestMatches[key] & headMatches[key],
             ).rconcat().or() &
             responseCompleted)
-        .named('${name}_request_key_completes');
+        .named('request_key_completes');
     requestReady <=
         requestTokens.ready &
             requestKeyValid &
@@ -322,7 +321,7 @@ class ReadyValidBufferedResponseRetirement<ResponseLogicType extends Logic>
             keyCount, (key) => responseMatches[key] & outstanding[key])
         .rconcat()
         .or()
-        .named('${name}_response_owned');
+        .named('response_owned');
     invalidResponseKey <=
         this.upstream.valid & ~(responseKeyValid & responseOwned);
     this.upstream.ready <=

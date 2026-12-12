@@ -73,6 +73,11 @@ with [`ReadyValidFixedLatency`](#fixed-latency-compute).
 
 `ReadyValidRegister<T>` is a one-entry registered stage. An occupied stage can
 accept a replacement on the same edge its current item transfers.
+Its RTL definition name is `ReadyValidRegister_W<width>`. Stages with the same
+emitted ports and logic share a definition even when their instance names
+differ. Payload port names are preserved, so different port names or layouts
+can still produce a numbered variant of the same width.
+
 `ReadyValidFallThroughBuffer<T>` instead presents an upstream offer directly
 when empty and retains it if the offer stalls.
 

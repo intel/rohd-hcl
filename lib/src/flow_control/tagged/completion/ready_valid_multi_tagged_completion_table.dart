@@ -20,7 +20,7 @@ String _multiCompletionTableDefinitionName<LogicType extends Logic>(
         RegisterFileFunctor? metadataStorageImplementation) =>
     'ReadyValidMultiTaggedCompletionTable_C${capacity}_'
     'W${writes.length}_Q${lookupCount}_D${writes.first.data.data.width}_'
-    '${payloadShapesIdentity(writes.map((write) => write.data))}'
+    'T${writes.first.data.tagWidth}'
     '${metadataStorageImplementation == null ? '' : '_'}'
     '${metadataStorageImplementation?.identity ?? ''}';
 
@@ -369,7 +369,7 @@ class ReadyValidMultiTaggedCompletionTable<LogicType extends Logic>
 
     final occupied = [
       for (var index = 0; index < capacity; index++)
-        Logic(name: '${name}_occupied_$index')
+        Logic(name: 'occupied_$index')
     ];
     final metadata = ReadyValidMultiMetadataTable(
       clk: localClk,
@@ -378,31 +378,31 @@ class ReadyValidMultiTaggedCompletionTable<LogicType extends Logic>
       lookupTags: localLookupTags,
       capacity: capacity,
       storageImplementation: metadataStorageImplementation,
-      name: '${name}_metadata',
+      name: 'metadata',
     );
     final stored = metadata.registeredEntryData;
     final acceptedRelease = mux(this.releaseMask.accepted,
             this.releaseMask.data, Const(0, width: capacity))
-        .named('${name}_accepted_release');
+        .named('accepted_release');
     final acceptedCancellation = mux(this.cancellationMask.accepted,
             this.cancellationMask.data, Const(0, width: capacity))
-        .named('${name}_accepted_cancellation');
+        .named('accepted_cancellation');
     var updatedOccupied = [
       for (var index = 0; index < capacity; index++)
         (occupied[index] & ~acceptedRelease[index])
-            .named('${name}_occupied_${index}_after_release')
+            .named('occupied_${index}_after_release')
     ];
     final capacityFillsTagSpace = capacity == (1 << tagWidth);
     Logic inRange(Logic tag, String operation) => capacityFillsTagSpace
         ? Const(1)
         : tag
             .lt(Const(capacity, width: tagWidth))
-            .named('${name}_${operation}_in_range');
+            .named('${operation}_in_range');
     Logic selectBit(List<Logic> bits, Logic tag, String operation) {
       Logic selected = Const(0);
       for (var index = capacity - 1; index >= 0; index--) {
         selected = mux(tag.eq(index), bits[index], selected)
-            .named('${name}_${operation}_through_$index');
+            .named('${operation}_through_$index');
       }
       return selected;
     }
@@ -411,8 +411,8 @@ class ReadyValidMultiTaggedCompletionTable<LogicType extends Logic>
     final duplicateWriteBits = <Logic>[];
     for (var lane = 0; lane < writeLaneCount; lane++) {
       final range = inRange(this.writes[lane].data.tag, 'write_$lane');
-      final accepted = (this.writes[lane].accepted & range)
-          .named('${name}_write_${lane}_accepted');
+      final accepted =
+          (this.writes[lane].accepted & range).named('write_${lane}_accepted');
       final wasOccupied = selectBit(
           updatedOccupied, this.writes[lane].data.tag, 'write_${lane}_state');
       invalidWriteBits.add(this.writes[lane].accepted & ~range);
@@ -424,14 +424,14 @@ class ReadyValidMultiTaggedCompletionTable<LogicType extends Logic>
       updatedOccupied = [
         for (var index = 0; index < capacity; index++)
           (updatedOccupied[index] | entries[index])
-              .named('${name}_occupied_${index}_after_write_$lane')
+              .named('occupied_${index}_after_write_$lane')
       ];
     }
     final occupiedBeforeCancellation = updatedOccupied.rconcat();
     final nextOccupied = [
       for (var index = 0; index < capacity; index++)
         (updatedOccupied[index] & ~acceptedCancellation[index])
-            .named('${name}_next_occupied_$index')
+            .named('next_occupied_$index')
     ];
 
     final lookupValidBits = <Logic>[];
@@ -459,7 +459,7 @@ class ReadyValidMultiTaggedCompletionTable<LogicType extends Logic>
     final occupiedSum = occupied
         .map((bit) => bit.zeroExtend(countWidth))
         .reduce((left, right) => left + right)
-        .named('${name}_occupancy_sum');
+        .named('occupancy_sum');
     occupancy <= occupiedSum;
     empty <= occupiedSum.eq(0);
     full <= occupiedSum.eq(capacity);

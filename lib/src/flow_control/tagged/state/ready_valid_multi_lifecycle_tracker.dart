@@ -23,7 +23,7 @@ String _multiLifecycleDefinitionName<LogicType extends Logic>(
   return 'ReadyValidMultiLifecycleTracker_'
       'C${capacity}_A${allocations.length}_Q${lookupCount}_'
       'W${ownerWidth}_'
-      '${payloadShapesIdentity(allocations.map((port) => port.data))}'
+      'T${allocations.firstOrNull?.data.tagWidth ?? 0}'
       '${metadataStorageImplementation == null ? '' : '_'}'
       '${metadataStorageImplementation?.identity ?? ''}';
 }
@@ -417,19 +417,18 @@ class ReadyValidMultiLifecycleTracker<LogicType extends Logic>
     this.releaseMask.ready <= Const(1);
 
     final live = [
-      for (var index = 0; index < capacity; index++)
-        Logic(name: '${name}_live_$index')
+      for (var index = 0; index < capacity; index++) Logic(name: 'live_$index')
     ];
     final canceled = [
       for (var index = 0; index < capacity; index++)
-        Logic(name: '${name}_canceled_$index')
+        Logic(name: 'canceled_$index')
     ];
     final metadataWrites = [
       for (var lane = 0; lane < allocationLaneCount; lane++)
         ReadyAndValidInterface(this
             .allocations[lane]
             .data
-            .cloneTyped(name: '${name}_metadata_write_$lane')),
+            .cloneTyped(name: 'metadata_write_$lane')),
     ];
     for (var lane = 0; lane < allocationLaneCount; lane++) {
       metadataWrites[lane].valid <= this.allocations[lane].accepted;
@@ -442,7 +441,7 @@ class ReadyValidMultiLifecycleTracker<LogicType extends Logic>
       lookupTags: localLookupTags,
       capacity: capacity,
       storageImplementation: metadataStorageImplementation,
-      name: '${name}_metadata',
+      name: 'metadata',
     );
     entryData = [
       for (var index = 0; index < capacity; index++)
@@ -473,23 +472,23 @@ class ReadyValidMultiLifecycleTracker<LogicType extends Logic>
 
     final acceptedReleaseMask = mux(this.releaseMask.accepted,
             this.releaseMask.data, Const(0, width: capacity))
-        .named('${name}_accepted_release_mask');
+        .named('accepted_release_mask');
     var updatedLive = [
       for (var index = 0; index < capacity; index++)
         (live[index] & ~acceptedReleaseMask[index])
-            .named('${name}_live_${index}_after_release')
+            .named('live_${index}_after_release')
     ];
     var updatedCanceled = [
       for (var index = 0; index < capacity; index++)
         (canceled[index] & ~acceptedReleaseMask[index])
-            .named('${name}_canceled_${index}_after_release')
+            .named('canceled_${index}_after_release')
     ];
     final capacityFillsTagSpace = capacity == (1 << tagWidth);
     Logic inRange(Logic tag, String operation) => capacityFillsTagSpace
         ? Const(1)
         : tag
             .lt(Const(capacity, width: tagWidth))
-            .named('${name}_${operation}_in_range');
+            .named('${operation}_in_range');
     final allocationInRange = [
       for (var lane = 0; lane < allocationLaneCount; lane++)
         inRange(this.allocations[lane].data.tag, 'allocation_$lane')
@@ -497,7 +496,7 @@ class ReadyValidMultiLifecycleTracker<LogicType extends Logic>
     final acceptedAllocations = [
       for (var lane = 0; lane < allocationLaneCount; lane++)
         (this.allocations[lane].accepted & allocationInRange[lane])
-            .named('${name}_allocation_${lane}_accepted')
+            .named('allocation_${lane}_accepted')
     ];
     final invalidAllocationLanes = [
       for (var lane = 0; lane < allocationLaneCount; lane++)
@@ -518,18 +517,18 @@ class ReadyValidMultiLifecycleTracker<LogicType extends Logic>
       updatedLive = [
         for (var index = 0; index < capacity; index++)
           (updatedLive[index] | laneEntries[index])
-              .named('${name}_live_${index}_after_allocation_$lane')
+              .named('live_${index}_after_allocation_$lane')
       ];
       updatedCanceled = [
         for (var index = 0; index < capacity; index++)
           (updatedCanceled[index] & ~laneEntries[index])
-              .named('${name}_canceled_${index}_after_allocation_$lane')
+              .named('canceled_${index}_after_allocation_$lane')
       ];
     }
 
     final acceptedCancellationMask = mux(this.cancellationMask.accepted,
             this.cancellationMask.data, Const(0, width: capacity))
-        .named('${name}_accepted_cancellation_mask');
+        .named('accepted_cancellation_mask');
     final cancelUnallocated = [
       for (var index = 0; index < capacity; index++)
         acceptedCancellationMask[index] & ~updatedLive[index]
@@ -543,7 +542,7 @@ class ReadyValidMultiLifecycleTracker<LogicType extends Logic>
       for (var index = 0; index < capacity; index++)
         (updatedCanceled[index] |
                 (acceptedCancellationMask[index] & updatedLive[index]))
-            .named('${name}_next_canceled_$index')
+            .named('next_canceled_$index')
     ];
 
     liveTags <= live.rconcat();
@@ -578,7 +577,7 @@ class ReadyValidMultiLifecycleTracker<LogicType extends Logic>
     final liveSum = live
         .map((entry) => entry.zeroExtend(countWidth))
         .reduce((left, right) => left + right)
-        .named('${name}_live_sum');
+        .named('live_sum');
     liveCount <= liveSum;
     empty <= liveSum.eq(0);
     full <= liveSum.eq(capacity);

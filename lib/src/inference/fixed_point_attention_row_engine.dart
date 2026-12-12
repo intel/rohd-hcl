@@ -331,29 +331,27 @@ class FixedPointAttentionRowCore extends Module {
     final localWriteRow = addInput('writeRow', writeRow);
     final localRetire = addInput('retire', retire ?? Const(1));
 
-    final processingRows = Logic(name: '${name}_processing');
-    final outputValid = Logic(name: '${name}_output_valid');
+    final processingRows = Logic(name: 'processing');
+    final outputValid = Logic(name: 'output_valid');
     final storedQuery = LogicArray(
       [headDimension],
       elementWidth,
-      name: '${name}_query',
+      name: 'query',
     );
-    final storedLaneMask =
-        Logic(name: '${name}_lane_mask', width: headDimension);
+    final storedLaneMask = Logic(name: 'lane_mask', width: headDimension);
     final outputValues = LogicArray(
       [valueDimension],
       outputWidth,
-      name: '${name}_output_values',
+      name: 'output_values',
     );
     final outputRequestId = Logic(
-      name: '${name}_output_request_id',
+      name: 'output_request_id',
       width: command.requestIdWidth,
     );
-    final outputInvalid = Logic(name: '${name}_output_invalid');
-    final outputOverflow = Logic(name: '${name}_output_overflow');
-    final outputInexact = Logic(name: '${name}_output_inexact');
-    final outputApproximationError =
-        Logic(name: '${name}_output_approximation_error');
+    final outputInvalid = Logic(name: 'output_invalid');
+    final outputOverflow = Logic(name: 'output_overflow');
+    final outputInexact = Logic(name: 'output_inexact');
+    final outputApproximationError = Logic(name: 'output_approximation_error');
     final state = OnlineSoftmaxWeightedState(
       scoreWidth: scoreWidth,
       scoreFractionBits: scoreFractionBits,
@@ -362,7 +360,7 @@ class FixedPointAttentionRowCore extends Module {
       valueCount: valueDimension,
       valueWidth: valueWidth,
       valueFractionBits: valueFractionBits,
-      name: '${name}_state',
+      name: 'state',
     );
     final rowAccepted = localWriteRow;
     final positionActive = _rows.active & storedLaneMask.or();
@@ -376,7 +374,7 @@ class FixedPointAttentionRowCore extends Module {
       signedRight: true,
       signedResult: true,
       multiplierImplementation: multiplierImplementation,
-      name: '${name}_score',
+      name: 'score',
     );
     final scoreNarrow = NumericNarrowing(
       scoreDotProduct.result,
@@ -385,7 +383,7 @@ class FixedPointAttentionRowCore extends Module {
       shiftRight: scoreShiftRight,
       roundingMode: roundingMode,
       overflowMode: overflowMode,
-      name: '${name}_score_narrow',
+      name: 'score_narrow',
     );
     final update = OnlineSoftmaxWeightedUpdate(
       state,
@@ -398,7 +396,7 @@ class FixedPointAttentionRowCore extends Module {
       multiplierImplementation: multiplierImplementation,
       roundingMode: roundingMode,
       overflowMode: overflowMode,
-      name: '${name}_softmax_update',
+      name: 'softmax_update',
     );
     final updatedState = OnlineSoftmaxWeightedState(
       scoreWidth: scoreWidth,
@@ -408,7 +406,7 @@ class FixedPointAttentionRowCore extends Module {
       valueCount: valueDimension,
       valueWidth: valueWidth,
       valueFractionBits: valueFractionBits,
-      name: '${name}_updated_state',
+      name: 'updated_state',
     );
     updatedState.scalar.maximum <= update.nextState.scalar.maximum;
     updatedState.scalar.normalizer <= update.nextState.scalar.normalizer;
@@ -436,7 +434,7 @@ class FixedPointAttentionRowCore extends Module {
       multiplierImplementation: multiplierImplementation,
       roundingMode: roundingMode,
       overflowMode: overflowMode,
-      name: '${name}_normalize',
+      name: 'normalize',
     );
 
     final commandAccepted = localLoad;
@@ -513,8 +511,7 @@ class FixedPointAttentionRowCore extends Module {
       ]),
     ]);
 
-    final activeLaneCount =
-        Count(storedLaneMask, name: '${name}_active_lanes').count;
+    final activeLaneCount = Count(storedLaneMask, name: 'active_lanes').count;
     Logic counter(
       String counterName, {
       required Logic amount,
@@ -528,7 +525,7 @@ class FixedPointAttentionRowCore extends Module {
           enable: enable,
           width: counterWidth,
           saturates: true,
-          name: '${name}_$counterName',
+          name: counterName,
         ).value;
 
     addOutput('rowsAccepted', width: counterWidth) <=
@@ -695,9 +692,9 @@ class FixedPointAttentionRowEngine extends Module {
       PairRole.provider,
       uniquify: (original) => 'result_$original',
     );
-    final load = Logic(name: '${name}_load');
-    final writeRow = Logic(name: '${name}_write_row');
-    final retire = Logic(name: '${name}_retire');
+    final load = Logic(name: 'load');
+    final writeRow = Logic(name: 'write_row');
+    final retire = Logic(name: 'retire');
     final queryPayload = cloneTypedPayload(localCommand.data);
     final rowPayload = cloneTypedPayload(localRows.data);
     _core = FixedPointAttentionRowCore(
@@ -727,7 +724,7 @@ class FixedPointAttentionRowEngine extends Module {
       reciprocalImplementation: reciprocalImplementation,
       roundingMode: roundingMode,
       overflowMode: overflowMode,
-      name: '${name}_core',
+      name: 'core',
     );
     ReadyValidIngressAttachmentPolicy<FixedPointAttentionRowCommand>(
       supportsSameCycleReplacement: true,

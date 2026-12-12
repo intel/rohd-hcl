@@ -66,7 +66,7 @@ class ReadyValidFramePacker extends Module {
     required Logic reset,
     required ReadyValidInterface<Frame<Logic>> upstream,
     required ReadyValidInterface<CountedFrame<Logic>> downstream,
-    String name = 'ready_valid_frame_packer',
+    super.name = 'ready_valid_frame_packer',
   })  : lanes = _laneCount(
           downstream.data.data.width,
           upstream.data.data.width,
@@ -75,8 +75,7 @@ class ReadyValidFramePacker extends Module {
         super(
           definitionName: 'ReadyValidFramePacker_W${upstream.data.data.width}'
               '_To_W${downstream.data.data.width}_'
-              '${payloadShapesIdentity([upstream.data, downstream.data])}',
-          name: name,
+              '${payloadWidthsLabel([upstream.data, downstream.data])}',
         ) {
     if (downstream.data.countWidth < widthFor(lanes + 1)) {
       throw ArgumentError.value(
@@ -103,9 +102,9 @@ class ReadyValidFramePacker extends Module {
       uniquify: (original) => 'downstream_$original',
     );
 
-    final inputAccepted = Logic(name: '${name}_input_accepted');
-    final outputAccepted = Logic(name: '${name}_output_accepted');
-    final input = cloneTypedPayload(_upstream.data, name: '${name}_input');
+    final inputAccepted = Logic(name: 'input_accepted');
+    final outputAccepted = Logic(name: 'output_accepted');
+    final input = cloneTypedPayload(_upstream.data, name: 'input');
     final core = ScheduledTypedFramePacker<Logic>(
       clk: this.clk,
       reset: this.reset,
@@ -116,7 +115,7 @@ class ReadyValidFramePacker extends Module {
       clear: Const(0),
       lanes: lanes,
       countWidth: _downstream.data.countWidth,
-      name: '${name}_core',
+      name: 'core',
     );
 
     ReadyValidIngressAttachmentPolicy<Frame<Logic>>(
@@ -127,7 +126,7 @@ class ReadyValidFramePacker extends Module {
       accept: inputAccepted,
       payload: input,
     );
-    final offer = cloneTypedPayload(_downstream.data, name: '${name}_offer');
+    final offer = cloneTypedPayload(_downstream.data, name: 'offer');
     offer.data <= core.packedFrame.data.packed;
     offer.last <= core.packedFrame.last;
     offer.validElements <= core.packedFrame.validElements;
@@ -178,7 +177,7 @@ class ReadyValidFrameUnpacker extends Module {
     required Logic reset,
     required ReadyValidInterface<CountedFrame<Logic>> upstream,
     required ReadyValidInterface<Frame<Logic>> downstream,
-    String name = 'ready_valid_frame_unpacker',
+    super.name = 'ready_valid_frame_unpacker',
   })  : lanes = _laneCount(
           upstream.data.data.width,
           downstream.data.data.width,
@@ -188,8 +187,7 @@ class ReadyValidFrameUnpacker extends Module {
           definitionName: 'ReadyValidFrameUnpacker_W'
               '${upstream.data.data.width}'
               '_To_W${downstream.data.data.width}_'
-              '${payloadShapesIdentity([upstream.data, downstream.data])}',
-          name: name,
+              '${payloadWidthsLabel([upstream.data, downstream.data])}',
         ) {
     if (upstream.data.countWidth < widthFor(lanes + 1)) {
       throw ArgumentError.value(
@@ -216,11 +214,11 @@ class ReadyValidFrameUnpacker extends Module {
       uniquify: (original) => 'downstream_$original',
     );
 
-    final input = cloneTypedPayload(_upstream.data, name: '${name}_input');
+    final input = cloneTypedPayload(_upstream.data, name: 'input');
     final typedLanes = LogicArray(
       [lanes],
       _downstream.data.data.width,
-      name: '${name}_input_lanes',
+      name: 'input_lanes',
     );
     for (var lane = 0; lane < lanes; lane++) {
       typedLanes.arrayElements[lane] <=
@@ -232,13 +230,13 @@ class ReadyValidFrameUnpacker extends Module {
     final typedFrame = CountedFrame<TypedLogicArray<Logic, LogicValue>>(
       typedLanes,
       countWidth: _upstream.data.countWidth,
-      name: '${name}_typed_input',
+      name: 'typed_input',
     );
     typedFrame.last <= input.last;
     typedFrame.validElements <= input.validElements;
 
-    final inputAccepted = Logic(name: '${name}_input_accepted');
-    final outputAccepted = Logic(name: '${name}_output_accepted');
+    final inputAccepted = Logic(name: 'input_accepted');
+    final outputAccepted = Logic(name: 'output_accepted');
     final core = ScheduledFrameUnpacker<Logic>(
       clk: this.clk,
       reset: this.reset,
@@ -246,7 +244,7 @@ class ReadyValidFrameUnpacker extends Module {
       load: inputAccepted,
       advance: outputAccepted,
       clear: Const(0),
-      name: '${name}_core',
+      name: 'core',
     );
 
     ReadyValidIngressAttachmentPolicy<CountedFrame<Logic>>(
@@ -257,7 +255,7 @@ class ReadyValidFrameUnpacker extends Module {
       accept: inputAccepted,
       payload: input,
     );
-    final offer = cloneTypedPayload(_downstream.data, name: '${name}_offer');
+    final offer = cloneTypedPayload(_downstream.data, name: 'offer');
     offer.data <= core.frame.data;
     offer.last <= core.frame.last;
     ReadyValidEgressAttachmentPolicy<Frame<Logic>>().attach(

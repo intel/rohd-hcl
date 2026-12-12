@@ -79,7 +79,19 @@ void main() {
     cycle({'retire': 1, 'load': 1, 'request': maskedRequest},
         {'canLoad': 1, 'resultValid': 1, 'result': activeResult});
     cycle({'load': 0, 'retire': 0}, {'busy': 1, 'resultValid': 0});
-    cycle(const {}, {'busy': 0, 'resultValid': 1, 'result': maskedResult});
+    cycle(const {}, {
+      'busy': 0,
+      'resultValid': 1,
+      'result': maskedResult,
+      'currentKey': 0,
+      'scoreProducts': 1,
+      'activeValues': 1,
+      'inputBytes': 4,
+      'avoidedScoreWriteBytes': 1,
+      'busyCycles': 2,
+      'outputStallCycles': 2,
+      'completedRequests': 1,
+    });
     cycle({'reset': 1}, {'resultValid': 1});
     cycle({'reset': 0}, {'busy': 0, 'resultValid': 0, 'canLoad': 1});
     await SimCompare.checkFunctionalVector(dut, vectors);
@@ -360,6 +372,7 @@ void main() {
       'commandsAccepted': 2,
       'addressesAccepted': 2,
       'overflowedAddresses': 1,
+      'stallCycles': 0,
     });
     cycle(0, 0, command, {'busy': 0, 'invalidCommand': 0});
     await SimCompare.checkFunctionalVector(dut, vectors);

@@ -494,8 +494,8 @@ last reference is released.
 ## Typed Payloads and Storage
 
 Payloads keep their declared schema through ports and storage. Components
-compare the payloads that share storage or selection pairwise at construction
-and name the schema in their generated definitions; an equal-width plain
+compare the payloads that share storage or selection pairwise at construction;
+an equal-width plain
 `Logic` endpoint is an explicit packed bridge. See
 [payload schemas](payload_schemas.md).
 

@@ -16,7 +16,6 @@ import 'package:rohd_hcl/src/flow_control/credit/accounting/credit_same_cycle_po
 import 'package:rohd_hcl/src/flow_control/credit/transport/credit_interface.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/transport/ready_valid_interface.dart';
 import 'package:rohd_hcl/src/interfaces/interface_port_helpers.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 List<ResolvedCreditContract> _resolveOutputContracts<LogicType extends Logic>({
   required ReadyValidInterface<LogicType> upstream,
@@ -103,11 +102,7 @@ class CreditToReadyValidSelectiveFork<LogicType extends Logic> extends Module {
   })  : outputCount = downstreams.length,
         super(
           definitionName: 'CreditToReadyValidSelectiveFork_selective_fork_core_'
-              'N${downstreams.length}_W${upstream.data.width}_'
-              '${payloadShapesIdentity([
-                upstream.data,
-                ...downstreams.map((port) => port.data)
-              ])}',
+              'N${downstreams.length}_W${upstream.data.width}',
           name: name,
         ) {
     if (downstreams.isEmpty || selection.width != downstreams.length) {
@@ -143,8 +138,8 @@ class CreditToReadyValidSelectiveFork<LogicType extends Logic> extends Module {
     addOutput('occupied');
     addOutput('overflow');
 
-    final load = Logic(name: '${name}_load');
-    final advance = Logic(name: '${name}_advance', width: outputCount);
+    final load = Logic(name: 'load');
+    final advance = Logic(name: 'advance', width: outputCount);
     final payload = _upstream.data.cloneTyped();
     final core =
         SelectiveForkCoreFunctor<LogicType>(outputCount: outputCount).construct(
@@ -156,11 +151,11 @@ class CreditToReadyValidSelectiveFork<LogicType extends Logic> extends Module {
         load: load,
         advance: advance,
       ),
-      name: '${name}_core',
+      name: 'core',
     );
     final transferBits = List.generate(
       outputCount,
-      (index) => Logic(name: '${name}_transfer_$index'),
+      (index) => Logic(name: 'transfer_$index'),
     );
     for (var index = 0; index < outputCount; index++) {
       ReadyValidEgressAttachmentPolicy<LogicType>().attach(
@@ -172,18 +167,18 @@ class CreditToReadyValidSelectiveFork<LogicType extends Logic> extends Module {
     }
     advance <= transferBits.rconcat();
     final remainingAfter = (core.remaining & ~advance).named(
-      '${name}_remaining_after',
+      'remaining_after',
     );
     final finalRelease =
         (core.occupied & core.remaining.or() & ~remainingAfter.or()).named(
-      '${name}_final_release',
+      'final_release',
     );
     final emptyRelease = (core.loadAccepted & ~localSelection.or()).named(
-      '${name}_empty_release',
+      'empty_release',
     );
-    final pendingReturn = Logic(name: '${name}_pending_return');
+    final pendingReturn = Logic(name: 'pending_return');
     final upstreamReturn = (pendingReturn | finalRelease).named(
-      '${name}_upstream_return',
+      'upstream_return',
     );
     Sequential(
       localClk,
@@ -264,10 +259,7 @@ class ReadyValidToCreditSelectiveFork<LogicType extends Logic> extends Module {
             policies: sameCyclePolicies,
             commonPolicy: sameCyclePolicy,
             name: name,
-          )}_W${upstream.data.width}_${payloadShapesIdentity([
-                upstream.data,
-                ...downstreams.map((port) => port.data)
-              ])}',
+          )}_W${upstream.data.width}',
           name: name,
         ) {
     final localClk = addInput('clk', clk);
@@ -300,8 +292,8 @@ class ReadyValidToCreditSelectiveFork<LogicType extends Logic> extends Module {
           width: (downstreamContracts[index].maximumCredits + 1).log2Ceil,
         ),
     ];
-    final load = Logic(name: '${name}_load');
-    final advance = Logic(name: '${name}_advance', width: outputCount);
+    final load = Logic(name: 'load');
+    final advance = Logic(name: 'advance', width: outputCount);
     final payload = _upstream.data.cloneTyped();
     final core =
         SelectiveForkCoreFunctor<LogicType>(outputCount: outputCount).construct(
@@ -313,7 +305,7 @@ class ReadyValidToCreditSelectiveFork<LogicType extends Logic> extends Module {
         load: load,
         advance: advance,
       ),
-      name: '${name}_core',
+      name: 'core',
     );
     ReadyValidIngressAttachmentPolicy<LogicType>(
       supportsSameCycleReplacement: true,
@@ -325,7 +317,7 @@ class ReadyValidToCreditSelectiveFork<LogicType extends Logic> extends Module {
     );
     final emitBits = List.generate(
       outputCount,
-      (index) => Logic(name: '${name}_emit_$index'),
+      (index) => Logic(name: 'emit_$index'),
     );
     final counters = [
       for (var index = 0; index < outputCount; index++)
@@ -338,7 +330,7 @@ class ReadyValidToCreditSelectiveFork<LogicType extends Logic> extends Module {
           offerValid: core.outputValidMask[index],
           payload: core.retainedPayload,
           emit: emitBits[index],
-          name: '${name}_egress_$index',
+          name: 'egress_$index',
         ),
     ];
     advance <= emitBits.rconcat();

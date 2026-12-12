@@ -66,12 +66,10 @@ class ScheduledTypedFramePacker<LogicType extends Logic> extends Module {
     required Logic clear,
     required this.lanes,
     required this.countWidth,
-    String name = 'scheduled_typed_frame_packer',
+    super.name = 'scheduled_typed_frame_packer',
   }) : super(
           definitionName: 'ScheduledTypedFramePacker_N$lanes'
-              '_W${element.width}_C${countWidth}_'
-              '${payloadShapeIdentity(element)}',
-          name: name,
+              '_W${element.width}_C$countWidth',
         ) {
     if (lanes < 1) {
       throw ArgumentError.value(lanes, 'lanes', 'Must be positive.');
@@ -96,10 +94,10 @@ class ScheduledTypedFramePacker<LogicType extends Logic> extends Module {
       TypedLogicArray<LogicType, LogicValue>(
         [lanes],
         this.element.cloneTyped,
-        name: '${name}_lanes',
+        name: 'lanes',
       ),
       countWidth: countWidth,
-      name: '${name}_packed_frame',
+      name: 'packed_frame',
     );
     packedFrame = addTypedPayloadOutput(this, 'packedFrame', packedPrototype);
     addOutput('index', width: widthFor(lanes));
@@ -108,10 +106,10 @@ class ScheduledTypedFramePacker<LogicType extends Logic> extends Module {
 
     final localCanWrite = ~outputOccupied | this.release;
     final effectiveWrite = (this.write & localCanWrite & ~this.clear).named(
-      '${name}_effective_write',
+      'effective_write',
     );
     final completesGroup =
-        (this.last | index.eq(lanes - 1)).named('${name}_completes_group');
+        (this.last | index.eq(lanes - 1)).named('completes_group');
 
     canWrite <= localCanWrite;
 

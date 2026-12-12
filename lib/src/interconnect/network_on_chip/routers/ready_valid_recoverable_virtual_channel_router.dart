@@ -96,7 +96,7 @@ class ReadyValidRecoverableVirtualChannelRouter<Flit extends Logic>
               'P${pipelineConfig.routeVcAllocation ? 1 : 0}'
               '${pipelineConfig.switchAllocation ? 1 : 0}'
               '${pipelineConfig.traversal ? 1 : 0}_'
-              '${payloadShapesIdentity([
+              '${payloadWidthsLabel([
                 for (final link in [...upstreams, ...downstreams]) ...[
                   link.forward.data,
                   link.abortRequests.data,
@@ -161,18 +161,18 @@ class ReadyValidRecoverableVirtualChannelRouter<Flit extends Logic>
     final dataInputs = [
       for (final link in this.upstreams)
         ReadyAndValidInterface(PoolRequest(
-            link.forward.data.data.data.cloneTyped(),
+            link.forward.data.data.data.cloneTyped(name: 'data'),
             poolCount: inputVcCount)),
     ];
     final dataOutputs = [
       for (final link in this.downstreams)
         IrrevocableReadyValidInterface(PoolRequest(
-            link.forward.data.data.data.cloneTyped(),
+            link.forward.data.data.data.cloneTyped(name: 'data'),
             poolCount: outputVcCount)),
     ];
-    final recovering = Logic(name: '${name}_recovering', width: laneCount);
-    final retire = Logic(name: '${name}_retire', width: laneCount);
-    final held = Logic(name: '${name}_held_outputs', width: outputCount);
+    final recovering = Logic(name: 'recovering', width: laneCount);
+    final retire = Logic(name: 'retire', width: laneCount);
+    final held = Logic(name: 'held_outputs', width: outputCount);
     final shared = inputBufferOrganization ==
         VirtualChannelInputBufferOrganization.sharedCachedHeads;
     final datapath = ReadyValidVirtualChannelRouter<Flit>._(
@@ -201,7 +201,7 @@ class ReadyValidRecoverableVirtualChannelRouter<Flit extends Logic>
       switchPolicy: switchPolicy,
       pipelineConfig: pipelineConfig,
       recovery: _VirtualChannelRecoveryHooks(recovering, retire, held),
-      name: '${name}_datapath',
+      name: 'datapath',
     );
     final owns = [
       for (var resource = 0; resource < resourceCount; resource++)
@@ -211,7 +211,7 @@ class ReadyValidRecoverableVirtualChannelRouter<Flit extends Logic>
                 datapath._resourceByLane.elements[lane].eq(resource),
         ].rconcat(),
     ];
-    final fenced = Logic(name: '${name}_fenced', width: laneCount);
+    final fenced = Logic(name: 'fenced', width: laneCount);
     final transmitters = [
       for (var output = 0; output < outputCount; output++)
         _VirtualChannelRecoveryOutput<Flit>(
@@ -233,7 +233,7 @@ class ReadyValidRecoverableVirtualChannelRouter<Flit extends Logic>
               (owns[output * outputVcCount + vc] & retire).or(),
           ].rconcat(),
           isFinal: isFinal,
-          name: '${name}_output_$output',
+          name: 'output_$output',
         ),
     ];
     held <= transmitters.map((output) => output.dataHeld).toList().rconcat();
@@ -275,7 +275,7 @@ class ReadyValidRecoverableVirtualChannelRouter<Flit extends Logic>
         finishAborted: finishAborted.sublist(start, end).rconcat(),
         isFirst: isFirst,
         isFinal: isFinal,
-        name: '${name}_input_$input',
+        name: 'input_$input',
       );
       link.forward.ready <= receiver.inputReady;
       data.valid <= receiver.dataValid;
@@ -340,7 +340,7 @@ class _VirtualChannelRecoveryOutput<Flit extends Logic> extends Module {
     required super.name,
   }) : super(
           definitionName: 'VirtualChannelRecoveryOutput_'
-              '${payloadShapesIdentity([
+              '${payloadWidthsLabel([
                 data.data,
                 link.forward.data,
                 link.abortRequests.data,
@@ -367,8 +367,7 @@ class _VirtualChannelRecoveryOutput<Flit extends Logic> extends Module {
     addOutput('aborted', width: count);
     addOutput('invalidReply');
     List<Logic> bits(String field) => [
-          for (var vc = 0; vc < count; vc++)
-            Logic(name: '${name}_${field}_$vc'),
+          for (var vc = 0; vc < count; vc++) Logic(name: '${field}_$vc'),
         ];
     final generations = bits('generation');
     final flitOffered = bits('flit_offered');
@@ -396,21 +395,20 @@ class _VirtualChannelRecoveryOutput<Flit extends Logic> extends Module {
       reset: rst,
       upstreams: offers,
       downstream: selected,
-      name: '${name}_abort_mux',
+      name: 'abort_mux',
     );
     ReadyValidRegisterSlice<VirtualChannelAbortRequest>(
       clk: clock,
       reset: rst,
       upstream: selected,
       downstream: requests,
-      name: '${name}_abort_queue',
+      name: 'abort_queue',
     );
 
-    final heldData = Logic(name: '${name}_hold_data');
-    final heldFence = Logic(name: '${name}_hold_fence');
-    final heldVc =
-        Logic(name: '${name}_held_vc', width: forward.data.pool.width);
-    final fenceTaken = Logic(name: '${name}_fence_taken');
+    final heldData = Logic(name: 'hold_data');
+    final heldFence = Logic(name: 'hold_fence');
+    final heldVc = Logic(name: 'held_vc', width: forward.data.pool.width);
+    final fenceTaken = Logic(name: 'fence_taken');
     final fenceGrants = PolicyArbiter(
       [
         for (var vc = 0; vc < count; vc++)
@@ -422,7 +420,7 @@ class _VirtualChannelRecoveryOutput<Flit extends Logic> extends Module {
       policy: roundRobinArbitrationPolicy,
       advanceMode: ArbitrationAdvanceMode.onAccepted,
       accepted: fenceTaken,
-      name: '${name}_fence_arbiter',
+      name: 'fence_arbiter',
     ).grants;
     final offerFence = fenceGrants.rconcat().or() & ~heldData;
     Logic fenceVc = Const(0, width: heldVc.width);
