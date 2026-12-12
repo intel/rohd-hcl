@@ -54,13 +54,13 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">TaggedCompletionBuffer&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="param-enqueue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">enqueue</span>, </span></li>
+      <span class="name ">TaggedCompletionBuffer&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-enqueue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">enqueue</span>, </span></li>
 <li><span class="parameter" id="param-enqueueData"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/TaggedCompletion-class.html">TaggedCompletion</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">enqueueData</span>, </span></li>
-<li><span class="parameter" id="param-selectedTag"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">selectedTag</span>, </span></li>
-<li><span class="parameter" id="param-cancel"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">cancel</span>, </span></li>
-<li><span class="parameter" id="param-cancelTag"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">cancelTag</span>, </span></li>
+<li><span class="parameter" id="param-selectedTag"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">selectedTag</span>, </span></li>
+<li><span class="parameter" id="param-cancel"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">cancel</span>, </span></li>
+<li><span class="parameter" id="param-cancelTag"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">cancelTag</span>, </span></li>
 <li><span class="parameter" id="param-tagCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">tagCount</span>, </span></li>
 <li><span class="parameter" id="param-depthPerTag"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">depthPerTag</span>, </span></li>
 <li><span class="parameter" id="param-dequeue"><span class="type-annotation"><a href="../../rohd_hcl/StaticOrRuntimeParameter-class.html">StaticOrRuntimeParameter</a>?</span> <span class="parameter-name">dequeue</span>, </span></li>
@@ -90,7 +90,7 @@
   super.name = &#39;tagged_completion_buffer&#39;,
 }) : super(
         definitionName: &#39;TaggedCompletionBuffer_T${tagCount}_D${depthPerTag}_&#39;
-            &#39;${payloadShapeIdentity(enqueueData)}&#39;
+            &#39;W${enqueueData.data.width}_TW${enqueueData.tagWidth}&#39;
             &#39;${scheduledTransferSuffix(dequeue, &#39;Scheduled&#39;)}&#39;,
       ) {
   if (tagCount &lt; 1) {
@@ -122,8 +122,8 @@
   final held = localDequeue == null
       ? null
       : (
-          valid: Logic(name: &#39;${name}_selection_retained&#39;),
-          tag: Logic(name: &#39;${name}_retained_selected_tag&#39;, width: tagWidth),
+          valid: Logic(name: &#39;selection_retained&#39;),
+          tag: Logic(name: &#39;retained_selected_tag&#39;, width: tagWidth),
         );
   final effectiveSelectedTag = held == null
       ? localSelectedTag
@@ -133,7 +133,7 @@
         for (var tag = 0; tag &lt; tagCount; tag++)
           key
               .eq(Const(tag, width: tagWidth))
-              .named(&#39;${name}_${operation}_matches_$tag&#39;),
+              .named(&#39;${operation}_matches_$tag&#39;),
       ];
   final responseMatches = matchTags(localEnqueueData.tag, &#39;completion&#39;);
   final cancelMatches = matchTags(localCancelTag, &#39;cancel&#39;);
@@ -156,19 +156,19 @@
   final writeEnables = &lt;Logic&gt;[];
   final readEnables = &lt;Logic&gt;[];
   for (var tag = 0; tag &lt; tagCount; tag++) {
-    final writeEnable = Logic(name: &#39;${name}_write_$tag&#39;);
-    final readEnable = Logic(name: &#39;${name}_read_$tag&#39;);
+    final writeEnable = Logic(name: &#39;write_$tag&#39;);
+    final readEnable = Logic(name: &#39;read_$tag&#39;);
     writeEnables.add(writeEnable);
     readEnables.add(readEnable);
     final fifoReset =
-        (localReset | canceledTags[tag]).named(&#39;${name}_tag_${tag}_reset&#39;);
+        (localReset | canceledTags[tag]).named(&#39;tag_${tag}_reset&#39;);
     fifos.add(Fifo&lt;TaggedCompletion&lt;LogicType&gt;&gt;(localClk, fifoReset,
         writeEnable: writeEnable,
         writeData: localEnqueueData,
         readEnable: readEnable,
         depth: depthPerTag,
         generateOccupancy: true,
-        name: &#39;${name}_tag_$tag&#39;));
+        name: &#39;tag_$tag&#39;));
   }
 
   final selectedValid = [
@@ -190,7 +190,7 @@
   for (var tag = tagCount - 2; tag &gt;= 0; tag--) {
     selectedData =
         mux(selectedMatches[tag], fifos[tag].readData, selectedData)
-            .named(&#39;${name}_selected_data_$tag&#39;);
+            .named(&#39;selected_data_$tag&#39;);
     canceledFifoEmpty =
         mux(cancelMatches[tag], fifos[tag].empty, canceledFifoEmpty);
   }

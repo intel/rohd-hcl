@@ -54,8 +54,8 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidBufferedMetadataAdapter&lt;<wbr><span class="type-parameter">InputLogicType extends Logic</span>, <span class="type-parameter">OutputLogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidBufferedMetadataAdapter&lt;<wbr><span class="type-parameter">InputLogicType extends Logic</span>, <span class="type-parameter">OutputLogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">InputLogicType</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">OutputLogicType</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
 <li><span class="parameter" id="param-transform"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidPayloadTransform.html">ReadyValidPayloadTransform</a><span class="signature">&lt;<wbr><span class="type-parameter">InputLogicType</span>, <span class="type-parameter">OutputLogicType</span>&gt;</span></span> <span class="parameter-name">transform</span>, </span></li>
@@ -82,12 +82,11 @@ transform's behavior and output schema.</p>
     required ReadyValidPayloadTransform&lt;InputLogicType, OutputLogicType&gt;
         transform,
     required String transformName,
-    String name = &#39;ready_valid_buffered_metadata_adapter&#39;})
+    super.name = &#39;ready_valid_buffered_metadata_adapter&#39;})
     : super(
           definitionName: &#39;ReadyValidBufferedMetadataAdapter_T&#39;
               &#39;${transformName}_&#39;
-              &#39;${payloadShapesIdentity([upstream.data, downstream.data])}&#39;,
-          name: name) {
+              &#39;W${upstream.data.width}x${downstream.data.width}&#39;) {
   _validateTransformName(transformName);
   final localClk = addInput(&#39;clk&#39;, clk);
   final localReset = addInput(&#39;reset&#39;, reset);
@@ -103,18 +102,18 @@ transform's behavior and output schema.</p>
   );
 
   final storedData =
-      Logic(name: &#39;${name}_stored_data&#39;, width: _downstream.data.width);
+      Logic(name: &#39;stored_data&#39;, width: _downstream.data.width);
   final transformedData = transform(_upstream.data);
   _validateTransformedPayload(transformedData, _downstream.data);
-  final inputAccepted = Logic(name: &#39;${name}_input_accepted&#39;);
-  final outputAccepted = Logic(name: &#39;${name}_output_accepted&#39;);
+  final inputAccepted = Logic(name: &#39;input_accepted&#39;);
+  final outputAccepted = Logic(name: &#39;output_accepted&#39;);
   _upstream.ready &lt;= ~occupied | _downstream.ready;
   inputAccepted &lt;= _upstream.valid &amp; _upstream.ready;
   outputAccepted &lt;= occupied &amp; _downstream.ready;
   _downstream.valid &lt;= occupied;
   connectPackedPayload(_downstream.data, storedData);
-  final nextOccupied = (inputAccepted | (occupied &amp; ~outputAccepted))
-      .named(&#39;${name}_next_occupied&#39;);
+  final nextOccupied =
+      (inputAccepted | (occupied &amp; ~outputAccepted)).named(&#39;next_occupied&#39;);
 
   Sequential(localClk, reset: localReset, resetValues: {
     occupied: 0

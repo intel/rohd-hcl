@@ -54,8 +54,8 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidTensorTileTiler&lt;<wbr><span class="type-parameter">TLogic extends Logic</span>, <span class="type-parameter">TValue</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidTensorTileTiler&lt;<wbr><span class="type-parameter">TLogic extends Logic</span>, <span class="type-parameter">TValue</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Frame-class.html">Frame</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/InferenceTensorStreamElement-class.html">InferenceTensorStreamElement</a><span class="signature">&lt;<wbr><span class="type-parameter">TLogic</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/InferenceTensorTile-class.html">InferenceTensorTile</a><span class="signature">&lt;<wbr><span class="type-parameter">TLogic</span>, <span class="type-parameter">TValue</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_tensor_tile_tiler&#39;</span>, </span></li>
@@ -80,12 +80,7 @@
   super.name = &#39;ready_valid_tensor_tile_tiler&#39;,
 }) : super(
         definitionName: &#39;ReadyValidTensorTileTiler_&#39;
-            &#39;${tensorTileStreamShapeIdentity(
-          downstream.data,
-          upstream.data.data,
-          definitionPrefix: &#39;ReadyValidTensorTileTiler_&#39;,
-          frame: upstream.data,
-        )}&#39;,
+            &#39;${downstream.data.definitionLayoutLabel}&#39;,
       ) {
   final localClk = addInput(&#39;clk&#39;, clk);
   final localReset = addInput(&#39;reset&#39;, reset);
@@ -97,18 +92,18 @@
     PairRole.provider,
     uniquify: (original) =&gt; &#39;downstream_$original&#39;,
   );
-  final write = Logic(name: &#39;${name}_write&#39;);
-  final consume = Logic(name: &#39;${name}_consume&#39;);
-  final retained = Logic(name: &#39;${name}_retained&#39;);
-  final occupied = Logic(name: &#39;${name}_occupied&#39;);
-  final payload = cloneTypedPayload(input.data, name: &#39;${name}_payload&#39;);
+  final write = Logic(name: &#39;write&#39;);
+  final consume = Logic(name: &#39;consume&#39;);
+  final retained = Logic(name: &#39;retained&#39;);
+  final occupied = Logic(name: &#39;occupied&#39;);
+  final payload = cloneTypedPayload(input.data, name: &#39;payload&#39;);
   final core = TensorTileTiler&lt;TLogic, TValue&gt;(
     clk: localClk,
     reset: localReset,
     element: payload,
     write: write,
     tileSchema: output.data,
-    name: &#39;${name}_core&#39;,
+    name: &#39;core&#39;,
   );
   occupied &lt;= retained | core.complete;
   Sequential(localClk, reset: localReset, resetValues: {

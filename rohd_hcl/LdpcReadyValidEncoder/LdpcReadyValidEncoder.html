@@ -77,7 +77,7 @@
   LdpcEncoderFunctor? encoderImplementation,
   super.name = &#39;ldpc_ready_valid_encoder&#39;,
 }) : super(
-        definitionName: schemaQualifiedDefinitionName(
+        definitionName: widthQualifiedDefinitionName(
           &#39;LdpcReadyValidEncoder_N${code.length}_K${code.messageBits}_&#39;
           &#39;${_encoderIdentity(encoderImplementation)}_&#39;
           &#39;${code.configurationSignature}_&#39;,
@@ -109,7 +109,7 @@
   final encoder = selectedEncoder(
     message: this.upstream.data.data.packed,
     code: code,
-    name: &#39;${name}_block&#39;,
+    name: &#39;block&#39;,
   );
   this.upstream.ready &lt;= this.downstream.ready;
   this.downstream.valid &lt;= this.upstream.valid;

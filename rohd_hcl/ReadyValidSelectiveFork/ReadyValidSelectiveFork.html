@@ -54,11 +54,11 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidSelectiveFork&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidSelectiveFork&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstreams"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstreams</span>, </span></li>
-<li><span class="parameter" id="param-selection"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">selection</span>, </span></li>
+<li><span class="parameter" id="param-selection"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">selection</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_selective_fork&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -82,10 +82,7 @@
       super(
         definitionName: &#39;ReadyValidSelectiveFork_selective_fork_core_&#39;
             &#39;N${downstreams.length}_&#39;
-            &#39;${_routingPayloadIdentity([
-              upstream.data,
-              for (final downstream in downstreams) downstream.data,
-            ])}&#39;,
+            &#39;W${upstream.data.width}&#39;,
         name: name,
       ) {
   if (downstreams.isEmpty) {
@@ -136,8 +133,8 @@
   ]);
   addOutput(&#39;occupied&#39;);
 
-  final load = Logic(name: &#39;${name}_load&#39;);
-  final advance = Logic(name: &#39;${name}_advance&#39;, width: outputCount);
+  final load = Logic(name: &#39;load&#39;);
+  final advance = Logic(name: &#39;advance&#39;, width: outputCount);
   final payload = this.upstream.data.cloneTyped();
   final coreFunctor = SelectiveForkCoreFunctor&lt;LogicType&gt;(
     outputCount: outputCount,
@@ -151,7 +148,7 @@
       load: load,
       advance: advance,
     ),
-    name: &#39;${name}_core&#39;,
+    name: &#39;core&#39;,
   );
 
   payload &lt;= this.upstream.data;

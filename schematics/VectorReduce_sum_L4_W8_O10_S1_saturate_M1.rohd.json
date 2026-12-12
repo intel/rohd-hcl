@@ -2576,7 +2576,7 @@
         }
       },
       "cells": {
-        "vector_reduce_narrow": {
+        "narrow": {
           "hide_name": 0,
           "type": "NumericNarrowing_I11_O10_S1_R0_truncate_saturate",
           "parameters": {},
@@ -3500,7 +3500,7 @@
             ]
           }
         },
-        "vector_reduce_active_count": {
+        "active_count": {
           "hide_name": 0,
           "type": "Count_W4_One_R2",
           "parameters": {},
@@ -4569,7 +4569,7 @@
             "computed": 1
           }
         },
-        "vector_reduce_narrow_inexact": {
+        "narrow_inexact": {
           "bits": [
             67
           ],

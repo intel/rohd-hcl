@@ -54,8 +54,8 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">LdpcMinSumCheckNode</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="param-variableMessages"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">variableMessages</span>, {</span></li>
-<li><span class="parameter" id="param-activeMask"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">activeMask</span>, </span></li>
+      <span class="name ">LdpcMinSumCheckNode</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="param-variableMessages"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">variableMessages</span>, {</span></li>
+<li><span class="parameter" id="param-activeMask"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">activeMask</span>, </span></li>
 <li><span class="parameter" id="param-normalizationNumerator"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">normalizationNumerator</span> = <span class="default-value">1</span>, </span></li>
 <li><span class="parameter" id="param-normalizationShift"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">normalizationShift</span> = <span class="default-value">0</span>, </span></li>
 <li><span class="parameter" id="param-offset"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">offset</span> = <span class="default-value">0</span>, </span></li>
@@ -122,7 +122,7 @@
       : addInput(&#39;activeMask&#39;, activeMask, width: inputCount);
   final activeCount = Count(
     localActive,
-    name: &#39;${name}_active_count&#39;,
+    name: &#39;active_count&#39;,
   ).count;
   addOutput(&#39;invalidActiveCount&#39;) &lt;= activeCount.lt(2);
 
@@ -137,14 +137,14 @@
         localActive[index],
         ldpcAbsoluteMagnitude(
           localMessages[index],
-          &#39;${name}_magnitude_$index&#39;,
+          &#39;magnitude_$index&#39;,
         ),
         maximumMagnitude,
       ),
   ];
   final minima = MinimumAndSecondMinimum(
     magnitudes,
-    name: &#39;${name}_minima&#39;,
+    name: &#39;minima&#39;,
   );
   messages = [
     for (var index = 0; index &lt; inputCount; index++)
@@ -163,7 +163,7 @@
       normalizationNumerator: normalizationNumerator,
       normalizationShift: normalizationShift,
       offset: offset,
-      name: &#39;${name}_adjusted_$index&#39;,
+      name: &#39;adjusted_$index&#39;,
     );
     messages[index] &lt;=
         mux(
@@ -171,7 +171,7 @@
           applyLdpcMessageSign(
             adjusted,
             totalSign ^ localMessages[index][-1],
-            &#39;${name}_signed_$index&#39;,
+            &#39;signed_$index&#39;,
           ),
           Const(0, width: llrWidth),
         );

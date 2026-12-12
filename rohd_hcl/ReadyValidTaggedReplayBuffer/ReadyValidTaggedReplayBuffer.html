@@ -54,11 +54,11 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidTaggedReplayBuffer&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidTaggedReplayBuffer&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TaggedReplay-class.html">TaggedReplay</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-cancel"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TagCancel-class.html">TagCancel</a></span>&gt;</span></span> <span class="parameter-name">cancel</span>, </span></li>
-<li><span class="parameter" id="param-selectedTag"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">selectedTag</span>, </span></li>
+<li><span class="parameter" id="param-selectedTag"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">selectedTag</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TaggedReplay-class.html">TaggedReplay</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
 <li><span class="parameter" id="param-tagCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">tagCount</span>, </span></li>
 <li><span class="parameter" id="param-backoffCycles"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">backoffCycles</span> = <span class="default-value">0</span>, </span></li>
@@ -87,7 +87,8 @@
 }) : super(
         definitionName: &#39;ReadyValidTaggedReplayBuffer_&#39;
             &#39;T${tagCount}_B${backoffCycles}_W${upstream.data.data.width}_&#39;
-            &#39;${payloadShapesIdentity([upstream.data, downstream.data])}&#39;,
+            &#39;TW${upstream.data.tagWidth}_R${upstream.data.reasonWidth}_&#39;
+            &#39;CR${cancel.data.reasonWidth}&#39;,
       ) {
   if (downstream.data.tagWidth != upstream.data.tagWidth ||
       downstream.data.reasonWidth != upstream.data.reasonWidth ||
@@ -122,9 +123,9 @@
   );
   this.cancel.ready &lt;= Const(1);
 
-  final enqueue = Logic(name: &#39;${name}_enqueue&#39;);
+  final enqueue = Logic(name: &#39;enqueue&#39;);
   final enqueueData = cloneTypedPayload(this.upstream.data);
-  final dequeue = Logic(name: &#39;${name}_dequeue&#39;);
+  final dequeue = Logic(name: &#39;dequeue&#39;);
   final core = TaggedReplayBuffer&lt;LogicType&gt;(
     clk: localClk,
     reset: localReset,
@@ -136,7 +137,7 @@
     cancelTag: this.cancel.data.tag,
     tagCount: tagCount,
     backoffCycles: backoffCycles,
-    name: &#39;${name}_core&#39;,
+    name: &#39;core&#39;,
   );
   ReadyValidIngressAttachmentPolicy&lt;TaggedReplay&lt;LogicType&gt;&gt;(
     supportsSameCycleReplacement: true,

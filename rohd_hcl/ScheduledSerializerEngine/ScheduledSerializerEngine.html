@@ -54,12 +54,12 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ScheduledSerializerEngine&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="param-loadData"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/TypedLogicArray-class.html">TypedLogicArray</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>, <span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span>&gt;</span></span> <span class="parameter-name">loadData</span>, </span></li>
-<li><span class="parameter" id="param-load"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">load</span>, </span></li>
-<li><span class="parameter" id="param-advance"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">advance</span>, </span></li>
-<li><span class="parameter" id="param-clear"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clear</span>, </span></li>
+      <span class="name ">ScheduledSerializerEngine&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-loadData"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/TypedLogicArray-class.html">TypedLogicArray</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>, <span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/LogicValue-class.html">LogicValue</a></span>&gt;</span></span> <span class="parameter-name">loadData</span>, </span></li>
+<li><span class="parameter" id="param-load"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">load</span>, </span></li>
+<li><span class="parameter" id="param-advance"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">advance</span>, </span></li>
+<li><span class="parameter" id="param-clear"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clear</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;scheduled_serializer_engine&#39;</span>, </span></li>
 <li><span class="parameter" id="param-definitionName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">definitionName</span>, </span></li>
 </ol>})
@@ -80,15 +80,14 @@
   required Logic load,
   required Logic advance,
   required Logic clear,
-  String name = &#39;scheduled_serializer_engine&#39;,
+  super.name = &#39;scheduled_serializer_engine&#39;,
   String? definitionName,
 })  : length = _scheduledSerializerLength(loadData),
       super(
         definitionName: definitionName ??
             &#39;ScheduledSerializerEngine_L&#39;
                 &#39;${_scheduledSerializerLength(loadData)}_W&#39;
-                &#39;${loadData.elementWidth}_${payloadShapeIdentity(loadData)}&#39;,
-        name: name,
+                &#39;${loadData.elementWidth}&#39;,
       ) {
   if (!rohdPayloadsCompatible(loadData.arrayElements,
       ignoreConstantNames: true)) {
@@ -104,13 +103,13 @@
     loadData,
   );
 
-  final storedData = loadData.cloneTyped(name: &#39;${name}_stored_data&#39;);
+  final storedData = loadData.cloneTyped(name: &#39;stored_data&#39;);
   final localIndex = Logic(
-    name: &#39;${name}_index&#39;,
+    name: &#39;index&#39;,
     width: widthFor(length),
   );
-  final localActive = Logic(name: &#39;${name}_active&#39;);
-  final localLast = Logic(name: &#39;${name}_last&#39;);
+  final localActive = Logic(name: &#39;active&#39;);
+  final localLast = Logic(name: &#39;last&#39;);
   data = addTypedPayloadOutput(this, &#39;data&#39;, loadData.arrayElements.first);
 
   addOutput(&#39;index&#39;, width: localIndex.width) &lt;= localIndex;

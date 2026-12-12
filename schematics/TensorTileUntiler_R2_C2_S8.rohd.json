@@ -1,0 +1,3942 @@
+{
+  "creator": "NetlistSynthesizer (rohd)",
+  "version": "0.1.0",
+  "modules": {
+    "ScheduledSerializerEngine_L4_W10": {
+      "attributes": {
+        "src": "generated"
+      },
+      "ports": {
+        "clk": {
+          "direction": "input",
+          "bits": [
+            2
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "reset": {
+          "direction": "input",
+          "bits": [
+            3
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "load": {
+          "direction": "input",
+          "bits": [
+            4
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "advance": {
+          "direction": "input",
+          "bits": [
+            5
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "clear": {
+          "direction": "input",
+          "bits": [
+            6
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "loadData": {
+          "direction": "input",
+          "bits": [
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "logic_type": {
+            "width": 40,
+            "arrayDims": [
+              4
+            ],
+            "elementWidth": 10,
+            "elementType": {
+              "typeName": "InferenceTensorStreamElement<Logic>",
+              "fields": [
+                {
+                  "name": "_s",
+                  "width": 8
+                },
+                {
+                  "name": "rowActive",
+                  "width": 1
+                },
+                {
+                  "name": "columnActive",
+                  "width": 1
+                }
+              ]
+            }
+          }
+        },
+        "data": {
+          "direction": "output",
+          "bits": [
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56
+          ],
+          "logic_type": {
+            "typeName": "InferenceTensorStreamElement<Logic>",
+            "fields": [
+              {
+                "name": "_s",
+                "width": 8,
+                "bits": [
+                  47,
+                  48,
+                  49,
+                  50,
+                  51,
+                  52,
+                  53,
+                  54
+                ]
+              },
+              {
+                "name": "rowActive",
+                "width": 1,
+                "bits": [
+                  55
+                ]
+              },
+              {
+                "name": "columnActive",
+                "width": 1,
+                "bits": [
+                  56
+                ]
+              }
+            ]
+          }
+        },
+        "index": {
+          "direction": "output",
+          "bits": [
+            57,
+            58
+          ],
+          "logic_type": {
+            "width": 2
+          }
+        },
+        "active": {
+          "direction": "output",
+          "bits": [
+            59
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "last": {
+          "direction": "output",
+          "bits": [
+            60
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        }
+      },
+      "cells": {
+        "combinational": {
+          "hide_name": 0,
+          "type": "Combinational",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "index": "input",
+            "stored_data_0___s": "input",
+            "stored_data_0__rowActive": "input",
+            "stored_data_0__columnActive": "input",
+            "stored_data_1___s": "input",
+            "stored_data_1__rowActive": "input",
+            "stored_data_1__columnActive": "input",
+            "stored_data_2___s": "input",
+            "stored_data_2__rowActive": "input",
+            "stored_data_2__columnActive": "input",
+            "stored_data_3___s": "input",
+            "stored_data_3__rowActive": "input",
+            "stored_data_3__columnActive": "input",
+            "data__s": "output",
+            "selectFrom_rowActive": "output",
+            "selectFrom_columnActive": "output"
+          },
+          "connections": {
+            "index": [
+              57,
+              58
+            ],
+            "stored_data_0___s": [
+              70,
+              71,
+              72,
+              73,
+              74,
+              75,
+              76,
+              77
+            ],
+            "stored_data_0__rowActive": [
+              188
+            ],
+            "stored_data_0__columnActive": [
+              189
+            ],
+            "stored_data_1___s": [
+              138,
+              139,
+              140,
+              141,
+              142,
+              143,
+              144,
+              145
+            ],
+            "stored_data_1__rowActive": [
+              146
+            ],
+            "stored_data_1__columnActive": [
+              147
+            ],
+            "stored_data_2___s": [
+              158,
+              159,
+              160,
+              161,
+              162,
+              163,
+              164,
+              165
+            ],
+            "stored_data_2__rowActive": [
+              166
+            ],
+            "stored_data_2__columnActive": [
+              167
+            ],
+            "stored_data_3___s": [
+              178,
+              179,
+              180,
+              181,
+              182,
+              183,
+              184,
+              185
+            ],
+            "stored_data_3__rowActive": [
+              186
+            ],
+            "stored_data_3__columnActive": [
+              187
+            ],
+            "data__s": [
+              61,
+              62,
+              63,
+              64,
+              65,
+              66,
+              67,
+              68
+            ],
+            "selectFrom_rowActive": [
+              69
+            ],
+            "selectFrom_columnActive": [
+              190
+            ]
+          }
+        },
+        "equals": {
+          "hide_name": 0,
+          "type": "$eq",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 2,
+            "B_SIGNED": 0,
+            "B_WIDTH": 2,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              57,
+              58
+            ],
+            "B": [
+              209,
+              210
+            ],
+            "Y": [
+              211
+            ]
+          }
+        },
+        "and_": {
+          "hide_name": 0,
+          "type": "$and",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              59
+            ],
+            "B": [
+              211
+            ],
+            "Y": [
+              60
+            ]
+          }
+        },
+        "sequential": {
+          "hide_name": 0,
+          "type": "Sequential",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "reset": "input",
+            "clear": "input",
+            "load": "input",
+            "loadData_0___s": "input",
+            "loadData_0__rowActive": "input",
+            "loadData_0__columnActive": "input",
+            "loadData_1___s": "input",
+            "loadData_1__rowActive": "input",
+            "loadData_1__columnActive": "input",
+            "loadData_2___s": "input",
+            "loadData_2__rowActive": "input",
+            "loadData_2__columnActive": "input",
+            "loadData_3___s": "input",
+            "loadData_3__rowActive": "input",
+            "loadData_3__columnActive": "input",
+            "_advance_and_active": "input",
+            "last": "input",
+            "_index_add_const_1": "input",
+            "clk": "input",
+            "index": "output",
+            "active": "output",
+            "stored_data_0___s": "output",
+            "stored_data_0__rowActive": "output",
+            "stored_data_0__columnActive": "output",
+            "stored_data_1___s": "output",
+            "stored_data_1__rowActive": "output",
+            "stored_data_1__columnActive": "output",
+            "stored_data_2___s": "output",
+            "stored_data_2__rowActive": "output",
+            "stored_data_2__columnActive": "output",
+            "stored_data_3___s": "output",
+            "stored_data_3__rowActive": "output",
+            "stored_data_3__columnActive": "output"
+          },
+          "connections": {
+            "reset": [
+              3
+            ],
+            "clear": [
+              6
+            ],
+            "load": [
+              4
+            ],
+            "loadData_0___s": [
+              260,
+              261,
+              262,
+              263,
+              264,
+              265,
+              266,
+              267
+            ],
+            "loadData_0__rowActive": [
+              268
+            ],
+            "loadData_0__columnActive": [
+              269
+            ],
+            "loadData_1___s": [
+              270,
+              271,
+              272,
+              273,
+              274,
+              275,
+              276,
+              277
+            ],
+            "loadData_1__rowActive": [
+              278
+            ],
+            "loadData_1__columnActive": [
+              279
+            ],
+            "loadData_2___s": [
+              280,
+              281,
+              282,
+              283,
+              284,
+              285,
+              286,
+              287
+            ],
+            "loadData_2__rowActive": [
+              288
+            ],
+            "loadData_2__columnActive": [
+              289
+            ],
+            "loadData_3___s": [
+              290,
+              291,
+              292,
+              293,
+              294,
+              295,
+              296,
+              297
+            ],
+            "loadData_3__rowActive": [
+              298
+            ],
+            "loadData_3__columnActive": [
+              299
+            ],
+            "_advance_and_active": [
+              304
+            ],
+            "last": [
+              60
+            ],
+            "_index_add_const_1": [
+              309,
+              310
+            ],
+            "clk": [
+              2
+            ],
+            "index": [
+              57,
+              58
+            ],
+            "active": [
+              59
+            ],
+            "stored_data_0___s": [
+              70,
+              71,
+              72,
+              73,
+              74,
+              75,
+              76,
+              77
+            ],
+            "stored_data_0__rowActive": [
+              188
+            ],
+            "stored_data_0__columnActive": [
+              189
+            ],
+            "stored_data_1___s": [
+              138,
+              139,
+              140,
+              141,
+              142,
+              143,
+              144,
+              145
+            ],
+            "stored_data_1__rowActive": [
+              146
+            ],
+            "stored_data_1__columnActive": [
+              147
+            ],
+            "stored_data_2___s": [
+              158,
+              159,
+              160,
+              161,
+              162,
+              163,
+              164,
+              165
+            ],
+            "stored_data_2__rowActive": [
+              166
+            ],
+            "stored_data_2__columnActive": [
+              167
+            ],
+            "stored_data_3___s": [
+              178,
+              179,
+              180,
+              181,
+              182,
+              183,
+              184,
+              185
+            ],
+            "stored_data_3__rowActive": [
+              186
+            ],
+            "stored_data_3__columnActive": [
+              187
+            ]
+          }
+        },
+        "and__0": {
+          "hide_name": 0,
+          "type": "$and",
+          "parameters": {
+            "A_SIGNED": 0,
+            "A_WIDTH": 1,
+            "B_SIGNED": 0,
+            "B_WIDTH": 1,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              5
+            ],
+            "B": [
+              59
+            ],
+            "Y": [
+              304
+            ]
+          }
+        },
+        "add": {
+          "hide_name": 0,
+          "type": "$add",
+          "parameters": {
+            "A_WIDTH": 2,
+            "B_WIDTH": 2,
+            "Y_WIDTH": 3
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              57,
+              58
+            ],
+            "B": [
+              311,
+              312
+            ],
+            "Y": [
+              309,
+              310,
+              313
+            ]
+          }
+        },
+        "array_slice": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 0,
+            "A_WIDTH": 40,
+            "Y_WIDTH": 10
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "arraySlice",
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46
+            ],
+            "Y": [
+              356,
+              357,
+              358,
+              359,
+              360,
+              361,
+              362,
+              363,
+              364,
+              365
+            ]
+          }
+        },
+        "array_slice_0": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 10,
+            "A_WIDTH": 40,
+            "Y_WIDTH": 10
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "arraySlice",
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46
+            ],
+            "Y": [
+              366,
+              367,
+              368,
+              369,
+              370,
+              371,
+              372,
+              373,
+              374,
+              375
+            ]
+          }
+        },
+        "array_slice_1": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 20,
+            "A_WIDTH": 40,
+            "Y_WIDTH": 10
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "arraySlice",
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46
+            ],
+            "Y": [
+              376,
+              377,
+              378,
+              379,
+              380,
+              381,
+              382,
+              383,
+              384,
+              385
+            ]
+          }
+        },
+        "array_slice_2": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 30,
+            "A_WIDTH": 40,
+            "Y_WIDTH": 10
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "arraySlice",
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46
+            ],
+            "Y": [
+              386,
+              387,
+              388,
+              389,
+              390,
+              391,
+              392,
+              393,
+              394,
+              395
+            ]
+          }
+        },
+        "struct_unpack_0_d0_3": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "d0_3",
+            "FIELD_COUNT": 3,
+            "FIELD_0_NAME": "anonymous_0",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "rowActive",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 1,
+            "FIELD_2_NAME": "columnActive",
+            "FIELD_2_OFFSET": 9,
+            "FIELD_2_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "anonymous_0": "output",
+            "rowActive": "output",
+            "columnActive": "output"
+          },
+          "connections": {
+            "A": [
+              386,
+              387,
+              388,
+              389,
+              390,
+              391,
+              392,
+              393,
+              394,
+              395
+            ],
+            "anonymous_0": [
+              290,
+              291,
+              292,
+              293,
+              294,
+              295,
+              296,
+              297
+            ],
+            "rowActive": [
+              298
+            ],
+            "columnActive": [
+              299
+            ]
+          }
+        },
+        "struct_unpack_2_d0_0": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "d0_0",
+            "FIELD_COUNT": 3,
+            "FIELD_0_NAME": "anonymous_0",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "rowActive",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 1,
+            "FIELD_2_NAME": "columnActive",
+            "FIELD_2_OFFSET": 9,
+            "FIELD_2_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "anonymous_0": "output",
+            "rowActive": "output",
+            "columnActive": "output"
+          },
+          "connections": {
+            "A": [
+              356,
+              357,
+              358,
+              359,
+              360,
+              361,
+              362,
+              363,
+              364,
+              365
+            ],
+            "anonymous_0": [
+              260,
+              261,
+              262,
+              263,
+              264,
+              265,
+              266,
+              267
+            ],
+            "rowActive": [
+              268
+            ],
+            "columnActive": [
+              269
+            ]
+          }
+        },
+        "struct_unpack_3_d0_1": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "d0_1",
+            "FIELD_COUNT": 3,
+            "FIELD_0_NAME": "anonymous_0",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "rowActive",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 1,
+            "FIELD_2_NAME": "columnActive",
+            "FIELD_2_OFFSET": 9,
+            "FIELD_2_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "anonymous_0": "output",
+            "rowActive": "output",
+            "columnActive": "output"
+          },
+          "connections": {
+            "A": [
+              366,
+              367,
+              368,
+              369,
+              370,
+              371,
+              372,
+              373,
+              374,
+              375
+            ],
+            "anonymous_0": [
+              270,
+              271,
+              272,
+              273,
+              274,
+              275,
+              276,
+              277
+            ],
+            "rowActive": [
+              278
+            ],
+            "columnActive": [
+              279
+            ]
+          }
+        },
+        "struct_unpack_7_d0_2": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "d0_2",
+            "FIELD_COUNT": 3,
+            "FIELD_0_NAME": "anonymous_0",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "rowActive",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 1,
+            "FIELD_2_NAME": "columnActive",
+            "FIELD_2_OFFSET": 9,
+            "FIELD_2_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "anonymous_0": "output",
+            "rowActive": "output",
+            "columnActive": "output"
+          },
+          "connections": {
+            "A": [
+              376,
+              377,
+              378,
+              379,
+              380,
+              381,
+              382,
+              383,
+              384,
+              385
+            ],
+            "anonymous_0": [
+              280,
+              281,
+              282,
+              283,
+              284,
+              285,
+              286,
+              287
+            ],
+            "rowActive": [
+              288
+            ],
+            "columnActive": [
+              289
+            ]
+          }
+        },
+        "struct_concat_6_data": {
+          "hide_name": 0,
+          "type": "$struct_pack",
+          "parameters": {
+            "STRUCT_NAME": "data",
+            "FIELD_COUNT": 3,
+            "FIELD_0_NAME": "_s",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "rowActive",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 1,
+            "FIELD_2_NAME": "columnActive",
+            "FIELD_2_OFFSET": 9,
+            "FIELD_2_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structurePack",
+          "port_directions": {
+            "_s": "input",
+            "rowActive": "input",
+            "columnActive": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "_s": [
+              61,
+              62,
+              63,
+              64,
+              65,
+              66,
+              67,
+              68
+            ],
+            "rowActive": [
+              69
+            ],
+            "columnActive": [
+              190
+            ],
+            "Y": [
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56
+            ]
+          }
+        },
+        "const_0_2_h3_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "2'h3": "output"
+          },
+          "connections": {
+            "2'h3": [
+              209,
+              210
+            ]
+          }
+        },
+        "const_1_2_h1_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "2'h1": "output"
+          },
+          "connections": {
+            "2'h1": [
+              311,
+              312
+            ]
+          }
+        }
+      },
+      "netnames": {
+        "clk": {
+          "bits": [
+            2
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "reset": {
+          "bits": [
+            3
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "load": {
+          "bits": [
+            4
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "advance": {
+          "bits": [
+            5
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "clear": {
+          "bits": [
+            6
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "loadData": {
+          "bits": [
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "logic_type": {
+            "width": 40,
+            "arrayDims": [
+              4
+            ],
+            "elementWidth": 10,
+            "elementType": {
+              "typeName": "InferenceTensorStreamElement<Logic>",
+              "fields": [
+                {
+                  "name": "_s",
+                  "width": 8
+                },
+                {
+                  "name": "rowActive",
+                  "width": 1
+                },
+                {
+                  "name": "columnActive",
+                  "width": 1
+                }
+              ]
+            }
+          },
+          "attributes": {}
+        },
+        "data": {
+          "bits": [
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56
+          ],
+          "logic_type": {
+            "typeName": "InferenceTensorStreamElement<Logic>",
+            "fields": [
+              {
+                "name": "_s",
+                "width": 8,
+                "bits": [
+                  47,
+                  48,
+                  49,
+                  50,
+                  51,
+                  52,
+                  53,
+                  54
+                ]
+              },
+              {
+                "name": "rowActive",
+                "width": 1,
+                "bits": [
+                  55
+                ]
+              },
+              {
+                "name": "columnActive",
+                "width": 1,
+                "bits": [
+                  56
+                ]
+              }
+            ]
+          },
+          "attributes": {}
+        },
+        "index": {
+          "bits": [
+            57,
+            58
+          ],
+          "logic_type": {
+            "width": 2
+          },
+          "attributes": {}
+        },
+        "active": {
+          "bits": [
+            59
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "last": {
+          "bits": [
+            60
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "data__s": {
+          "bits": [
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "selectFrom_rowActive": {
+          "bits": [
+            69
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "stored_data[0][7:0]": {
+          "bits": [
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "stored_data[1][7:0]": {
+          "bits": [
+            138,
+            139,
+            140,
+            141,
+            142,
+            143,
+            144,
+            145
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "stored_data[1][8]": {
+          "bits": [
+            146
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "stored_data[1][9]": {
+          "bits": [
+            147
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "stored_data[2][7:0]": {
+          "bits": [
+            158,
+            159,
+            160,
+            161,
+            162,
+            163,
+            164,
+            165
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "stored_data[2][8]": {
+          "bits": [
+            166
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "stored_data[2][9]": {
+          "bits": [
+            167
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "stored_data[3][7:0]": {
+          "bits": [
+            178,
+            179,
+            180,
+            181,
+            182,
+            183,
+            184,
+            185
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "stored_data[3][8]": {
+          "bits": [
+            186
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "stored_data[3][9]": {
+          "bits": [
+            187
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "stored_data[0][8]": {
+          "bits": [
+            188
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "stored_data[0][9]": {
+          "bits": [
+            189
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "selectFrom_columnActive": {
+          "bits": [
+            190
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "_index_equals_const_3": {
+          "bits": [
+            211
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "loadData[0][7:0]": {
+          "bits": [
+            260,
+            261,
+            262,
+            263,
+            264,
+            265,
+            266,
+            267
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "loadData[0][8]": {
+          "bits": [
+            268
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "loadData[0][9]": {
+          "bits": [
+            269
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "loadData[1][7:0]": {
+          "bits": [
+            270,
+            271,
+            272,
+            273,
+            274,
+            275,
+            276,
+            277
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "loadData[1][8]": {
+          "bits": [
+            278
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "loadData[1][9]": {
+          "bits": [
+            279
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "loadData[2][7:0]": {
+          "bits": [
+            280,
+            281,
+            282,
+            283,
+            284,
+            285,
+            286,
+            287
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "loadData[2][8]": {
+          "bits": [
+            288
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "loadData[2][9]": {
+          "bits": [
+            289
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "loadData[3][7:0]": {
+          "bits": [
+            290,
+            291,
+            292,
+            293,
+            294,
+            295,
+            296,
+            297
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "loadData[3][8]": {
+          "bits": [
+            298
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "loadData[3][9]": {
+          "bits": [
+            299
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "_advance_and_active": {
+          "bits": [
+            304
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_index_add_const_1": {
+          "bits": [
+            309,
+            310
+          ],
+          "logic_type": {
+            "width": 2
+          },
+          "attributes": {}
+        },
+        "_index_add_const_1_carry": {
+          "bits": [
+            313
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "loadData[0]": {
+          "bits": [
+            356,
+            357,
+            358,
+            359,
+            360,
+            361,
+            362,
+            363,
+            364,
+            365
+          ],
+          "logic_type": {
+            "typeName": "InferenceTensorStreamElement<Logic>",
+            "fields": [
+              {
+                "name": "_s",
+                "width": 8,
+                "bits": [
+                  356,
+                  357,
+                  358,
+                  359,
+                  360,
+                  361,
+                  362,
+                  363
+                ]
+              },
+              {
+                "name": "rowActive",
+                "width": 1,
+                "bits": [
+                  364
+                ]
+              },
+              {
+                "name": "columnActive",
+                "width": 1,
+                "bits": [
+                  365
+                ]
+              }
+            ]
+          },
+          "attributes": {}
+        },
+        "loadData[1]": {
+          "bits": [
+            366,
+            367,
+            368,
+            369,
+            370,
+            371,
+            372,
+            373,
+            374,
+            375
+          ],
+          "logic_type": {
+            "typeName": "InferenceTensorStreamElement<Logic>",
+            "fields": [
+              {
+                "name": "_s",
+                "width": 8,
+                "bits": [
+                  366,
+                  367,
+                  368,
+                  369,
+                  370,
+                  371,
+                  372,
+                  373
+                ]
+              },
+              {
+                "name": "rowActive",
+                "width": 1,
+                "bits": [
+                  374
+                ]
+              },
+              {
+                "name": "columnActive",
+                "width": 1,
+                "bits": [
+                  375
+                ]
+              }
+            ]
+          },
+          "attributes": {}
+        },
+        "loadData[2]": {
+          "bits": [
+            376,
+            377,
+            378,
+            379,
+            380,
+            381,
+            382,
+            383,
+            384,
+            385
+          ],
+          "logic_type": {
+            "typeName": "InferenceTensorStreamElement<Logic>",
+            "fields": [
+              {
+                "name": "_s",
+                "width": 8,
+                "bits": [
+                  376,
+                  377,
+                  378,
+                  379,
+                  380,
+                  381,
+                  382,
+                  383
+                ]
+              },
+              {
+                "name": "rowActive",
+                "width": 1,
+                "bits": [
+                  384
+                ]
+              },
+              {
+                "name": "columnActive",
+                "width": 1,
+                "bits": [
+                  385
+                ]
+              }
+            ]
+          },
+          "attributes": {}
+        },
+        "loadData[3]": {
+          "bits": [
+            386,
+            387,
+            388,
+            389,
+            390,
+            391,
+            392,
+            393,
+            394,
+            395
+          ],
+          "logic_type": {
+            "typeName": "InferenceTensorStreamElement<Logic>",
+            "fields": [
+              {
+                "name": "_s",
+                "width": 8,
+                "bits": [
+                  386,
+                  387,
+                  388,
+                  389,
+                  390,
+                  391,
+                  392,
+                  393
+                ]
+              },
+              {
+                "name": "rowActive",
+                "width": 1,
+                "bits": [
+                  394
+                ]
+              },
+              {
+                "name": "columnActive",
+                "width": 1,
+                "bits": [
+                  395
+                ]
+              }
+            ]
+          },
+          "attributes": {}
+        },
+        "data_rowActive": {
+          "bits": [
+            69
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "data_columnActive": {
+          "bits": [
+            190
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "const_0_2_h3": {
+          "bits": [
+            209,
+            210
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        },
+        "const_1_2_h1": {
+          "bits": [
+            311,
+            312
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        }
+      }
+    },
+    "TensorTileUntiler_R2_C2_S8": {
+      "attributes": {
+        "src": "generated",
+        "top": 1
+      },
+      "ports": {
+        "clk": {
+          "direction": "input",
+          "bits": [
+            2
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "reset": {
+          "direction": "input",
+          "bits": [
+            3
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "load": {
+          "direction": "input",
+          "bits": [
+            4
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "advance": {
+          "direction": "input",
+          "bits": [
+            5
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        },
+        "inputTile": {
+          "direction": "input",
+          "bits": [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41
+          ],
+          "logic_type": {
+            "typeName": "InferenceTensorTile<Logic, LogicValue>",
+            "fields": [
+              {
+                "name": "data",
+                "width": 32,
+                "bits": [
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37
+                ],
+                "type": {
+                  "width": 32,
+                  "arrayDims": [
+                    2,
+                    2
+                  ],
+                  "elementWidth": 8,
+                  "elementType": {
+                    "width": 16,
+                    "arrayDims": [
+                      2
+                    ],
+                    "elementWidth": 8
+                  }
+                }
+              },
+              {
+                "name": "rowMask",
+                "width": 2,
+                "bits": [
+                  38,
+                  39
+                ]
+              },
+              {
+                "name": "columnMask",
+                "width": 2,
+                "bits": [
+                  40,
+                  41
+                ]
+              }
+            ]
+          }
+        },
+        "result": {
+          "direction": "output",
+          "bits": [
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52
+          ],
+          "logic_type": {
+            "typeName": "Frame<InferenceTensorStreamElement<Logic>>",
+            "fields": [
+              {
+                "name": "_s_tensor_element",
+                "bits": [
+                  42,
+                  43,
+                  44,
+                  45,
+                  46,
+                  47,
+                  48,
+                  49,
+                  50,
+                  51
+                ],
+                "type": {
+                  "typeName": "InferenceTensorStreamElement<Logic>",
+                  "fields": [
+                    {
+                      "name": "_s",
+                      "width": 8,
+                      "bits": [
+                        42,
+                        43,
+                        44,
+                        45,
+                        46,
+                        47,
+                        48,
+                        49
+                      ]
+                    },
+                    {
+                      "name": "rowActive",
+                      "width": 1,
+                      "bits": [
+                        50
+                      ]
+                    },
+                    {
+                      "name": "columnActive",
+                      "width": 1,
+                      "bits": [
+                        51
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "last",
+                "width": 1,
+                "bits": [
+                  52
+                ]
+              }
+            ]
+          }
+        },
+        "index": {
+          "direction": "output",
+          "bits": [
+            53,
+            54
+          ],
+          "logic_type": {
+            "width": 2
+          }
+        },
+        "active": {
+          "direction": "output",
+          "bits": [
+            55
+          ],
+          "logic_type": {
+            "width": 1
+          }
+        }
+      },
+      "cells": {
+        "struct_slice": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 0,
+            "A_WIDTH": 36,
+            "Y_WIDTH": 8
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureSlice",
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41
+            ],
+            "Y": [
+              354,
+              355,
+              356,
+              357,
+              358,
+              359,
+              360,
+              361
+            ]
+          }
+        },
+        "struct_slice_0": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 8,
+            "A_WIDTH": 36,
+            "Y_WIDTH": 8
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureSlice",
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41
+            ],
+            "Y": [
+              362,
+              363,
+              364,
+              365,
+              366,
+              367,
+              368,
+              369
+            ]
+          }
+        },
+        "struct_slice_1": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 16,
+            "A_WIDTH": 36,
+            "Y_WIDTH": 8
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureSlice",
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41
+            ],
+            "Y": [
+              370,
+              371,
+              372,
+              373,
+              374,
+              375,
+              376,
+              377
+            ]
+          }
+        },
+        "struct_slice_2": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 24,
+            "A_WIDTH": 36,
+            "Y_WIDTH": 8
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureSlice",
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41
+            ],
+            "Y": [
+              378,
+              379,
+              380,
+              381,
+              382,
+              383,
+              384,
+              385
+            ]
+          }
+        },
+        "engine": {
+          "hide_name": 0,
+          "type": "ScheduledSerializerEngine_L4_W10",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "clk": "input",
+            "reset": "input",
+            "load": "input",
+            "advance": "input",
+            "clear": "input",
+            "loadData": "input",
+            "data": "output",
+            "index": "output",
+            "active": "output",
+            "last": "output"
+          },
+          "connections": {
+            "clk": [
+              2
+            ],
+            "reset": [
+              3
+            ],
+            "load": [
+              4
+            ],
+            "advance": [
+              5
+            ],
+            "clear": [
+              212
+            ],
+            "loadData": [
+              264,
+              265,
+              266,
+              267,
+              268,
+              269,
+              270,
+              271,
+              272,
+              273,
+              274,
+              275,
+              276,
+              277,
+              278,
+              279,
+              280,
+              281,
+              282,
+              283,
+              284,
+              285,
+              286,
+              287,
+              288,
+              289,
+              290,
+              291,
+              292,
+              293,
+              294,
+              295,
+              296,
+              297,
+              298,
+              299,
+              300,
+              301,
+              302,
+              303
+            ],
+            "data": [
+              253,
+              254,
+              255,
+              256,
+              257,
+              258,
+              259,
+              260,
+              261,
+              262
+            ],
+            "index": [
+              53,
+              54
+            ],
+            "active": [
+              55
+            ],
+            "last": [
+              263
+            ]
+          }
+        },
+        "bussubset": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 0,
+            "A_WIDTH": 2,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              208,
+              209
+            ],
+            "Y": [
+              132
+            ]
+          }
+        },
+        "bussubset_0": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 1,
+            "A_WIDTH": 2,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              210,
+              211
+            ],
+            "Y": [
+              133
+            ]
+          }
+        },
+        "bussubset_1": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 1,
+            "A_WIDTH": 2,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              208,
+              209
+            ],
+            "Y": [
+              152
+            ]
+          }
+        },
+        "bussubset_2": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 0,
+            "A_WIDTH": 2,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              210,
+              211
+            ],
+            "Y": [
+              153
+            ]
+          }
+        },
+        "bussubset_3": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 1,
+            "A_WIDTH": 2,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              208,
+              209
+            ],
+            "Y": [
+              172
+            ]
+          }
+        },
+        "bussubset_4": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 1,
+            "A_WIDTH": 2,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              210,
+              211
+            ],
+            "Y": [
+              173
+            ]
+          }
+        },
+        "bussubset_5": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 0,
+            "A_WIDTH": 2,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              208,
+              209
+            ],
+            "Y": [
+              174
+            ]
+          }
+        },
+        "bussubset_6": {
+          "hide_name": 0,
+          "type": "$slice",
+          "parameters": {
+            "OFFSET": 0,
+            "A_WIDTH": 2,
+            "Y_WIDTH": 1
+          },
+          "attributes": {},
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [
+              210,
+              211
+            ],
+            "Y": [
+              175
+            ]
+          }
+        },
+        "struct_unpack_2_data": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "data",
+            "FIELD_COUNT": 3,
+            "FIELD_0_NAME": "anonymous_0",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "rowActive",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 1,
+            "FIELD_2_NAME": "columnActive",
+            "FIELD_2_OFFSET": 9,
+            "FIELD_2_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "anonymous_0": "output",
+            "rowActive": "output",
+            "columnActive": "output"
+          },
+          "connections": {
+            "A": [
+              253,
+              254,
+              255,
+              256,
+              257,
+              258,
+              259,
+              260,
+              261,
+              262
+            ],
+            "anonymous_0": [
+              304,
+              305,
+              306,
+              307,
+              308,
+              309,
+              310,
+              311
+            ],
+            "rowActive": [
+              312
+            ],
+            "columnActive": [
+              313
+            ]
+          }
+        },
+        "struct_unpack_4_inputTile": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "inputTile",
+            "FIELD_COUNT": 3,
+            "FIELD_0_NAME": "data",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 32,
+            "FIELD_1_NAME": "rowMask",
+            "FIELD_1_OFFSET": 32,
+            "FIELD_1_WIDTH": 2,
+            "FIELD_2_NAME": "columnMask",
+            "FIELD_2_OFFSET": 34,
+            "FIELD_2_WIDTH": 2
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "data": "output",
+            "rowMask": "output",
+            "columnMask": "output"
+          },
+          "connections": {
+            "A": [
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41
+            ],
+            "data": [
+              354,
+              355,
+              356,
+              357,
+              358,
+              359,
+              360,
+              361,
+              362,
+              363,
+              364,
+              365,
+              366,
+              367,
+              368,
+              369,
+              370,
+              371,
+              372,
+              373,
+              374,
+              375,
+              376,
+              377,
+              378,
+              379,
+              380,
+              381,
+              382,
+              383,
+              384,
+              385
+            ],
+            "rowMask": [
+              208,
+              209
+            ],
+            "columnMask": [
+              210,
+              211
+            ]
+          }
+        },
+        "struct_concat_5_result": {
+          "hide_name": 0,
+          "type": "$struct_pack",
+          "parameters": {
+            "STRUCT_NAME": "result",
+            "FIELD_COUNT": 4,
+            "FIELD_0_NAME": "_s",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "rowActive",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 1,
+            "FIELD_2_NAME": "columnActive",
+            "FIELD_2_OFFSET": 9,
+            "FIELD_2_WIDTH": 1,
+            "FIELD_3_NAME": "last",
+            "FIELD_3_OFFSET": 10,
+            "FIELD_3_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structurePack",
+          "port_directions": {
+            "_s": "input",
+            "rowActive": "input",
+            "columnActive": "input",
+            "last": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "_s": [
+              304,
+              305,
+              306,
+              307,
+              308,
+              309,
+              310,
+              311
+            ],
+            "rowActive": [
+              312
+            ],
+            "columnActive": [
+              313
+            ],
+            "last": [
+              263
+            ],
+            "Y": [
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52
+            ]
+          }
+        },
+        "const_0_1_h0_driver": {
+          "hide_name": 0,
+          "type": "$const",
+          "parameters": {},
+          "attributes": {},
+          "port_directions": {
+            "1'h0": "output"
+          },
+          "connections": {
+            "1'h0": [
+              212
+            ]
+          }
+        }
+      },
+      "netnames": {
+        "clk": {
+          "bits": [
+            2
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "reset": {
+          "bits": [
+            3
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "load": {
+          "bits": [
+            4
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "advance": {
+          "bits": [
+            5
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "inputTile": {
+          "bits": [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41
+          ],
+          "logic_type": {
+            "typeName": "InferenceTensorTile<Logic, LogicValue>",
+            "fields": [
+              {
+                "name": "data",
+                "width": 32,
+                "bits": [
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37
+                ],
+                "type": {
+                  "width": 32,
+                  "arrayDims": [
+                    2,
+                    2
+                  ],
+                  "elementWidth": 8,
+                  "elementType": {
+                    "width": 16,
+                    "arrayDims": [
+                      2
+                    ],
+                    "elementWidth": 8
+                  }
+                }
+              },
+              {
+                "name": "rowMask",
+                "width": 2,
+                "bits": [
+                  38,
+                  39
+                ]
+              },
+              {
+                "name": "columnMask",
+                "width": 2,
+                "bits": [
+                  40,
+                  41
+                ]
+              }
+            ]
+          },
+          "attributes": {}
+        },
+        "result": {
+          "bits": [
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52
+          ],
+          "logic_type": {
+            "typeName": "Frame<InferenceTensorStreamElement<Logic>>",
+            "fields": [
+              {
+                "name": "_s_tensor_element",
+                "bits": [
+                  42,
+                  43,
+                  44,
+                  45,
+                  46,
+                  47,
+                  48,
+                  49,
+                  50,
+                  51
+                ],
+                "type": {
+                  "typeName": "InferenceTensorStreamElement<Logic>",
+                  "fields": [
+                    {
+                      "name": "_s",
+                      "width": 8,
+                      "bits": [
+                        42,
+                        43,
+                        44,
+                        45,
+                        46,
+                        47,
+                        48,
+                        49
+                      ]
+                    },
+                    {
+                      "name": "rowActive",
+                      "width": 1,
+                      "bits": [
+                        50
+                      ]
+                    },
+                    {
+                      "name": "columnActive",
+                      "width": 1,
+                      "bits": [
+                        51
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "last",
+                "width": 1,
+                "bits": [
+                  52
+                ]
+              }
+            ]
+          },
+          "attributes": {}
+        },
+        "index": {
+          "bits": [
+            53,
+            54
+          ],
+          "logic_type": {
+            "width": 2
+          },
+          "attributes": {}
+        },
+        "active": {
+          "bits": [
+            55
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "flattened[0][7:0]": {
+          "bits": [
+            354,
+            355,
+            356,
+            357,
+            358,
+            359,
+            360,
+            361
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "flattened[1][7:0]": {
+          "bits": [
+            362,
+            363,
+            364,
+            365,
+            366,
+            367,
+            368,
+            369
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "flattened[1][8]": {
+          "bits": [
+            132
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "flattened[1][9]": {
+          "bits": [
+            133
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "flattened[2][7:0]": {
+          "bits": [
+            370,
+            371,
+            372,
+            373,
+            374,
+            375,
+            376,
+            377
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "flattened[2][8]": {
+          "bits": [
+            152
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "flattened[2][9]": {
+          "bits": [
+            153
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "flattened[3][7:0]": {
+          "bits": [
+            378,
+            379,
+            380,
+            381,
+            382,
+            383,
+            384,
+            385
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "flattened[3][8]": {
+          "bits": [
+            172
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "flattened[3][9]": {
+          "bits": [
+            173
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "flattened[0][8]": {
+          "bits": [
+            174
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "flattened[0][9]": {
+          "bits": [
+            175
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "inputTile_data[0][0]": {
+          "bits": [
+            354,
+            355,
+            356,
+            357,
+            358,
+            359,
+            360,
+            361
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "inputTile_data[0][1]": {
+          "bits": [
+            362,
+            363,
+            364,
+            365,
+            366,
+            367,
+            368,
+            369
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "inputTile_data[1][0]": {
+          "bits": [
+            370,
+            371,
+            372,
+            373,
+            374,
+            375,
+            376,
+            377
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "inputTile_data[1][1]": {
+          "bits": [
+            378,
+            379,
+            380,
+            381,
+            382,
+            383,
+            384,
+            385
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "inputTile_rowMask": {
+          "bits": [
+            208,
+            209
+          ],
+          "logic_type": {
+            "width": 2
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "inputTile_columnMask": {
+          "bits": [
+            210,
+            211
+          ],
+          "logic_type": {
+            "width": 2
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "data": {
+          "bits": [
+            253,
+            254,
+            255,
+            256,
+            257,
+            258,
+            259,
+            260,
+            261,
+            262
+          ],
+          "logic_type": {
+            "typeName": "InferenceTensorStreamElement<Logic>",
+            "fields": [
+              {
+                "name": "_s",
+                "width": 8,
+                "bits": [
+                  253,
+                  254,
+                  255,
+                  256,
+                  257,
+                  258,
+                  259,
+                  260
+                ]
+              },
+              {
+                "name": "rowActive",
+                "width": 1,
+                "bits": [
+                  261
+                ]
+              },
+              {
+                "name": "columnActive",
+                "width": 1,
+                "bits": [
+                  262
+                ]
+              }
+            ]
+          },
+          "attributes": {}
+        },
+        "result_last": {
+          "bits": [
+            263
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "result__s_tensor_element__s": {
+          "bits": [
+            304,
+            305,
+            306,
+            307,
+            308,
+            309,
+            310,
+            311
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "result__s_tensor_element_rowActive": {
+          "bits": [
+            312
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "result__s_tensor_element_columnActive": {
+          "bits": [
+            313
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "loadData[0][7:0]": {
+          "bits": [
+            354,
+            355,
+            356,
+            357,
+            358,
+            359,
+            360,
+            361
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "loadData[0][8]": {
+          "bits": [
+            174
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "loadData[0][9]": {
+          "bits": [
+            175
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "loadData[1][7:0]": {
+          "bits": [
+            362,
+            363,
+            364,
+            365,
+            366,
+            367,
+            368,
+            369
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "loadData[1][8]": {
+          "bits": [
+            132
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "loadData[1][9]": {
+          "bits": [
+            133
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "loadData[2][7:0]": {
+          "bits": [
+            370,
+            371,
+            372,
+            373,
+            374,
+            375,
+            376,
+            377
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "loadData[2][8]": {
+          "bits": [
+            152
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "loadData[2][9]": {
+          "bits": [
+            153
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "loadData[3][7:0]": {
+          "bits": [
+            378,
+            379,
+            380,
+            381,
+            382,
+            383,
+            384,
+            385
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "loadData[3][8]": {
+          "bits": [
+            172
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "loadData[3][9]": {
+          "bits": [
+            173
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "inputTile_data": {
+          "bits": [
+            354,
+            355,
+            356,
+            357,
+            358,
+            359,
+            360,
+            361,
+            362,
+            363,
+            364,
+            365,
+            366,
+            367,
+            368,
+            369,
+            370,
+            371,
+            372,
+            373,
+            374,
+            375,
+            376,
+            377,
+            378,
+            379,
+            380,
+            381,
+            382,
+            383,
+            384,
+            385
+          ],
+          "logic_type": {
+            "width": 32,
+            "arrayDims": [
+              2,
+              2
+            ],
+            "elementWidth": 8,
+            "elementType": {
+              "width": 16,
+              "arrayDims": [
+                2
+              ],
+              "elementWidth": 8
+            }
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "inputTile_data[0]": {
+          "bits": [
+            354,
+            355,
+            356,
+            357,
+            358,
+            359,
+            360,
+            361,
+            362,
+            363,
+            364,
+            365,
+            366,
+            367,
+            368,
+            369
+          ],
+          "logic_type": {
+            "width": 16,
+            "arrayDims": [
+              2
+            ],
+            "elementWidth": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "inputTile_data[1]": {
+          "bits": [
+            370,
+            371,
+            372,
+            373,
+            374,
+            375,
+            376,
+            377,
+            378,
+            379,
+            380,
+            381,
+            382,
+            383,
+            384,
+            385
+          ],
+          "logic_type": {
+            "width": 16,
+            "arrayDims": [
+              2
+            ],
+            "elementWidth": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "const_0_1_h0": {
+          "bits": [
+            212
+          ],
+          "attributes": {
+            "computed": 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -54,10 +54,10 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidBufferedResponseRetirement&lt;<wbr><span class="type-parameter">ResponseLogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="param-requestValid"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">requestValid</span>, </span></li>
-<li><span class="parameter" id="param-requestKey"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">requestKey</span>, </span></li>
+      <span class="name ">ReadyValidBufferedResponseRetirement&lt;<wbr><span class="type-parameter">ResponseLogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-requestValid"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">requestValid</span>, </span></li>
+<li><span class="parameter" id="param-requestKey"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">requestKey</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">ResponseLogicType</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">ResponseLogicType</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
 <li><span class="parameter" id="param-keyCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">keyCount</span>, </span></li>
@@ -94,8 +94,8 @@
     : super(
           definitionName: &#39;ReadyValidBufferedResponseRetirement_K${keyCount}_&#39;
               &#39;R${requestDepth}_B${responseDepthPerKey}_&#39;
-              &#39;W${requestKey.width}_${upstream.data.name}_&#39;
-              &#39;${payloadShapesIdentity([upstream.data, downstream.data])}&#39;,
+              &#39;K${requestKey.width}_&#39;
+              &#39;W${upstream.data.width}&#39;,
           name: name) {
   if (keyCount &lt; 1 || requestDepth &lt; 1 || responseDepthPerKey &lt; 1) {
     throw ArgumentError(&#39;Key count and FIFO depths must be positive.&#39;);
@@ -132,9 +132,9 @@
   addOutput(&#39;empty&#39;);
 
   final responseKeyValue =
-      responseKey(this.upstream.data).named(&#39;${name}_response_key&#39;);
-  final completes = responseCompletion(this.upstream.data)
-      .named(&#39;${name}_response_complete&#39;);
+      responseKey(this.upstream.data).named(&#39;response_key&#39;);
+  final completes =
+      responseCompletion(this.upstream.data).named(&#39;response_complete&#39;);
   if (responseKeyValue.width != requestKey.width || completes.width != 1) {
     throw ArgumentError(&#39;Response key must match requestKey width and &#39;
         &#39;completion must be one bit.&#39;);
@@ -143,20 +143,20 @@
       keyCount,
       (key) =&gt; localRequestKey
           .eq(Const(key, width: localRequestKey.width))
-          .named(&#39;${name}_request_matches_$key&#39;));
+          .named(&#39;request_matches_$key&#39;));
   final responseMatches = List.generate(
       keyCount,
       (key) =&gt; responseKeyValue
           .eq(Const(key, width: responseKeyValue.width))
-          .named(&#39;${name}_response_matches_$key&#39;));
+          .named(&#39;response_matches_$key&#39;));
   final requestKeyValid =
-      requestMatches.rconcat().or().named(&#39;${name}_request_key_valid&#39;);
+      requestMatches.rconcat().or().named(&#39;request_key_valid&#39;);
   final responseKeyValid =
-      responseMatches.rconcat().or().named(&#39;${name}_response_key_valid&#39;);
-  final requestAccepted = Logic(name: &#39;${name}_request_accepted&#39;);
-  final responseCompleted = Logic(name: &#39;${name}_response_completed&#39;);
+      responseMatches.rconcat().or().named(&#39;response_key_valid&#39;);
+  final requestAccepted = Logic(name: &#39;request_accepted&#39;);
+  final responseCompleted = Logic(name: &#39;response_completed&#39;);
   final outstanding =
-      List.generate(keyCount, (key) =&gt; Logic(name: &#39;${name}_key_$key&#39;));
+      List.generate(keyCount, (key) =&gt; Logic(name: &#39;key_$key&#39;));
   final requestTokens = ReadyAndValidInterface&lt;Logic&gt;(
       Logic(name: &#39;requestKey&#39;, width: keyWidth));
   final orderedTokens = IrrevocableReadyValidInterface&lt;Logic&gt;(
@@ -167,7 +167,7 @@
       upstream: requestTokens,
       downstream: orderedTokens,
       depth: requestDepth,
-      name: &#39;${name}_requests&#39;);
+      name: &#39;requests&#39;);
   final completionInput =
       ValidThenReadyInterface&lt;TaggedCompletion&lt;ResponseLogicType&gt;&gt;(
           TaggedCompletion&lt;ResponseLogicType&gt;(
@@ -193,7 +193,7 @@
       downstream: selectedCompletion,
       tagCount: keyCount,
       depthPerTag: responseDepthPerKey,
-      name: &#39;${name}_responses&#39;);
+      name: &#39;responses&#39;);
   final retiredCompletion =
       IrrevocableReadyValidInterface&lt;TaggedCompletion&lt;ResponseLogicType&gt;&gt;(
           TaggedCompletion&lt;ResponseLogicType&gt;(
@@ -204,19 +204,19 @@
       order: orderedTokens,
       completion: selectedCompletion,
       downstream: retiredCompletion,
-      name: &#39;${name}_selector&#39;);
+      name: &#39;selector&#39;);
   final headMatches = List.generate(
       keyCount,
       (key) =&gt; (orderedTokens.valid &amp;
               orderedTokens.data.eq(Const(key, width: keyWidth)))
-          .named(&#39;${name}_head_matches_$key&#39;));
+          .named(&#39;head_matches_$key&#39;));
 
   final requestKeyCompletes = (List.generate(
             keyCount,
             (key) =&gt; requestMatches[key] &amp; headMatches[key],
           ).rconcat().or() &amp;
           responseCompleted)
-      .named(&#39;${name}_request_key_completes&#39;);
+      .named(&#39;request_key_completes&#39;);
   requestReady &lt;=
       requestTokens.ready &amp;
           requestKeyValid &amp;
@@ -233,7 +233,7 @@
           keyCount, (key) =&gt; responseMatches[key] &amp; outstanding[key])
       .rconcat()
       .or()
-      .named(&#39;${name}_response_owned&#39;);
+      .named(&#39;response_owned&#39;);
   invalidResponseKey &lt;=
       this.upstream.valid &amp; ~(responseKeyValid &amp; responseOwned);
   this.upstream.ready &lt;=

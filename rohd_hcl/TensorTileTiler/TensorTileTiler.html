@@ -54,10 +54,10 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">TensorTileTiler&lt;<wbr><span class="type-parameter">TLogic extends Logic</span>, <span class="type-parameter">TValue</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">TensorTileTiler&lt;<wbr><span class="type-parameter">TLogic extends Logic</span>, <span class="type-parameter">TValue</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-element"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/Frame-class.html">Frame</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/InferenceTensorStreamElement-class.html">InferenceTensorStreamElement</a><span class="signature">&lt;<wbr><span class="type-parameter">TLogic</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">element</span>, </span></li>
-<li><span class="parameter" id="param-write"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">write</span>, </span></li>
+<li><span class="parameter" id="param-write"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">write</span>, </span></li>
 <li><span class="parameter" id="param-tileSchema"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/InferenceTensorTile-class.html">InferenceTensorTile</a><span class="signature">&lt;<wbr><span class="type-parameter">TLogic</span>, <span class="type-parameter">TValue</span>&gt;</span></span> <span class="parameter-name">tileSchema</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;tensor_tile_tiler&#39;</span>, </span></li>
 </ol>})
@@ -80,12 +80,7 @@
   super.name = &#39;tensor_tile_tiler&#39;,
 }) : super(
         definitionName: &#39;TensorTileTiler_&#39;
-            &#39;${tensorTileStreamShapeIdentity(
-          tileSchema,
-          element.data,
-          definitionPrefix: &#39;TensorTileTiler_&#39;,
-          frame: element,
-        )}&#39;,
+            &#39;${tileSchema.definitionLayoutLabel}&#39;,
       ) {
   _validateTileStream(tileSchema, element.data);
   const SynchronousActionAttachmentPolicy()
@@ -114,13 +109,13 @@
     last: localElement.last,
     clear: Const(0),
     length: descriptor.elementCount,
-    name: &#39;${name}_engine&#39;,
+    name: &#39;engine&#39;,
   );
   final count = Logic(
-    name: &#39;${name}_count&#39;,
+    name: &#39;count&#39;,
     width: widthFor(descriptor.elementCount + 1),
   );
-  final missingLast = Logic(name: &#39;${name}_missing_last&#39;);
+  final missingLast = Logic(name: &#39;missing_last&#39;);
   Sequential(localClk, reset: localReset, resetValues: {
     count: 0,
     missingLast: 0,

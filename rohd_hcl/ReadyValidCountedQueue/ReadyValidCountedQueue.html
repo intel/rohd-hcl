@@ -54,16 +54,16 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidCountedQueue&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidCountedQueue&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
-<li><span class="parameter" id="param-dequeueCount"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeueCount</span>, </span></li>
+<li><span class="parameter" id="param-dequeueCount"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeueCount</span>, </span></li>
 <li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
 <li><span class="parameter" id="param-almostFullThreshold"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">almostFullThreshold</span>, </span></li>
 <li><span class="parameter" id="param-almostEmptyThreshold"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">almostEmptyThreshold</span>, </span></li>
 <li><span class="parameter" id="param-bankingTopology"><span class="type-annotation"><a href="../../rohd_hcl/CountedQueueBankingTopology-class.html">CountedQueueBankingTopology</a>?</span> <span class="parameter-name">bankingTopology</span>, </span></li>
-<li><span class="parameter" id="param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
+<li><span class="parameter" id="param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_counted_queue&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -98,8 +98,8 @@
             &#39;AE${almostEmptyThreshold ?? 0}_&#39;
             &#39;${bankingTopology?.identity ?? &#39;flat&#39;}_&#39;
             &#39;W${upstream.data.lanes.elementWidth}_&#39;
-            &#39;D${dequeueCount.width}_${flush == null ? &#39;NoFlush&#39; : &#39;Flush&#39;}_&#39;
-            &#39;${payloadShapesIdentity([upstream.data, downstream.data])}&#39;,
+            &#39;Count${upstream.data.countWidth}_&#39;
+            &#39;D${dequeueCount.width}_${flush == null ? &#39;NoFlush&#39; : &#39;Flush&#39;}&#39;,
       ) {
   if (downstream.data.laneCount != laneCount ||
       downstream.data.lanes.elementWidth !=
@@ -138,9 +138,9 @@
   final localDequeueCount =
       addInput(&#39;dequeueCount&#39;, dequeueCount, width: dequeueCount.width);
 
-  final enqueue = Logic(name: &#39;${name}_enqueue&#39;);
-  final dequeue = Logic(name: &#39;${name}_dequeue&#39;);
-  final payload = this.upstream.data.cloneTyped(name: &#39;${name}_enqueue_data&#39;);
+  final enqueue = Logic(name: &#39;enqueue&#39;);
+  final dequeue = Logic(name: &#39;dequeue&#39;);
+  final payload = this.upstream.data.cloneTyped(name: &#39;enqueue_data&#39;);
   final core = CountedQueue&lt;LogicType&gt;(
     clk: localClk,
     reset: localReset,
@@ -153,7 +153,7 @@
     almostEmptyThreshold: this.almostEmptyThreshold,
     bankingTopology: bankingTopology,
     flush: localFlush,
-    name: &#39;${name}_core&#39;,
+    name: &#39;core&#39;,
   );
   ReadyValidIngressAttachmentPolicy&lt;CompactedLanes&lt;LogicType&gt;&gt;(
     supportsSameCycleReplacement: true,
@@ -166,7 +166,7 @@
   );
   &#47;&#47; The boundary may be a packed bridge of the stored lane schema, so the
   &#47;&#47; head is carried to it field by field.
-  final head = this.downstream.data.cloneTyped(name: &#39;${name}_head&#39;);
+  final head = this.downstream.data.cloneTyped(name: &#39;head&#39;);
   for (var lane = 0; lane &lt; laneCount; lane++) {
     head.lanes.arrayElements[lane] &lt;= core.head.lanes.arrayElements[lane];
   }

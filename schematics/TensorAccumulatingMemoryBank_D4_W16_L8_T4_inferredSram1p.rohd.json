@@ -673,9 +673,9 @@
             ]
           }
         },
-        "tensor_accumulating_memory_bank_storage": {
+        "storage": {
           "hide_name": 0,
-          "type": "InferredSram_E4_A2_D16_L16",
+          "type": "InferredSram_E4_A2_D16",
           "parameters": {},
           "attributes": {},
           "port_directions": {
@@ -791,7 +791,7 @@
             ]
           }
         },
-        "tensor_accumulating_memory_bank_add_0": {
+        "add_0": {
           "hide_name": 0,
           "type": "NativeAdder_W8",
           "parameters": {},
@@ -2108,7 +2108,7 @@
             ]
           }
         },
-        "tensor_accumulating_memory_bank_add_1": {
+        "add_1": {
           "hide_name": 0,
           "type": "NativeAdder_W8",
           "parameters": {},

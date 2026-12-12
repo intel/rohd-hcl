@@ -54,20 +54,20 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">TensorAccumulatingMemoryBank</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="param-write"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">write</span>, </span></li>
-<li><span class="parameter" id="param-writeAddress"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writeAddress</span>, </span></li>
-<li><span class="parameter" id="param-writeData"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writeData</span>, </span></li>
-<li><span class="parameter" id="param-writeMask"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writeMask</span>, </span></li>
-<li><span class="parameter" id="param-writeAccumulate"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writeAccumulate</span>, </span></li>
-<li><span class="parameter" id="param-read"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">read</span>, </span></li>
-<li><span class="parameter" id="param-readAddress"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">readAddress</span>, </span></li>
-<li><span class="parameter" id="param-readTag"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">readTag</span>, </span></li>
+      <span class="name ">TensorAccumulatingMemoryBank</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-write"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">write</span>, </span></li>
+<li><span class="parameter" id="param-writeAddress"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writeAddress</span>, </span></li>
+<li><span class="parameter" id="param-writeData"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writeData</span>, </span></li>
+<li><span class="parameter" id="param-writeMask"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writeMask</span>, </span></li>
+<li><span class="parameter" id="param-writeAccumulate"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writeAccumulate</span>, </span></li>
+<li><span class="parameter" id="param-read"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">read</span>, </span></li>
+<li><span class="parameter" id="param-readAddress"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">readAddress</span>, </span></li>
+<li><span class="parameter" id="param-readTag"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">readTag</span>, </span></li>
 <li><span class="parameter" id="param-depth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">depth</span>, </span></li>
 <li><span class="parameter" id="param-laneWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">laneWidth</span>, </span></li>
-<li><span class="parameter" id="param-consumeResponse"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">consumeResponse</span>, </span></li>
-<li><span class="parameter" id="param-memoryArray"><span class="type-annotation"><a href="../../rohd_hcl/MemoryArrayFunctor-class.html">MemoryArrayFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span>?</span> <span class="parameter-name">memoryArray</span>, </span></li>
+<li><span class="parameter" id="param-consumeResponse"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">consumeResponse</span>, </span></li>
+<li><span class="parameter" id="param-memoryArray"><span class="type-annotation"><a href="../../rohd_hcl/MemoryArrayFunctor-class.html">MemoryArrayFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span>?</span> <span class="parameter-name">memoryArray</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;tensor_accumulating_memory_bank&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -161,7 +161,7 @@ has one bit per byte, with bit zero selecting the least significant byte.</p>
     final start = lane * laneWidth;
     final previous = memoryRead.data.getRange(start, start + laneWidth);
     final incoming = savedData.getRange(start, start + laneWidth);
-    final sum = NativeAdder(previous, incoming, name: &#39;${name}_add_$lane&#39;)
+    final sum = NativeAdder(previous, incoming, name: &#39;add_$lane&#39;)
         .sum
         .getRange(0, laneWidth);
     newLanes.add(mux(savedAccumulate, sum, incoming));
@@ -186,7 +186,7 @@ has one bit per byte, with bit zero selecting the least significant byte.</p>
     maxConcurrentReads: 1,
     maxConcurrentWrites: 1,
     maxConcurrentAccesses: 1,
-    name: &#39;${name}_storage&#39;,
+    name: &#39;storage&#39;,
   );
 
   addOutput(&#39;canWrite&#39;) &lt;= canWrite;

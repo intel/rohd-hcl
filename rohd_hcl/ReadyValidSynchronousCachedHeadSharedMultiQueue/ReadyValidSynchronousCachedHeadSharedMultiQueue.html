@@ -54,17 +54,17 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidSynchronousCachedHeadSharedMultiQueue&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidSynchronousCachedHeadSharedMultiQueue&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-enqueue"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/PoolRequest-class.html">PoolRequest</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">enqueue</span>, </span></li>
-<li><span class="parameter" id="param-dequeueRequest"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">dequeueRequest</span>, </span></li>
+<li><span class="parameter" id="param-dequeueRequest"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">dequeueRequest</span>, </span></li>
 <li><span class="parameter" id="param-queueCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">queueCount</span>, </span></li>
 <li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
 <li><span class="parameter" id="param-payloadMemoryFunctor"><span class="type-annotation"><a href="../../rohd_hcl/SynchronousMemoryFunctor-class.html">SynchronousMemoryFunctor</a>?</span> <span class="parameter-name">payloadMemoryFunctor</span>, </span></li>
 <li><span class="parameter" id="param-linkMemoryFunctor"><span class="type-annotation"><a href="../../rohd_hcl/SynchronousMemoryFunctor-class.html">SynchronousMemoryFunctor</a>?</span> <span class="parameter-name">linkMemoryFunctor</span>, </span></li>
 <li><span class="parameter" id="param-memoryConfiguration"><span class="type-annotation"><a href="../../rohd_hcl/MemoryConfiguration-class.html">MemoryConfiguration</a>?</span> <span class="parameter-name">memoryConfiguration</span>, </span></li>
 <li><span class="parameter" id="param-memoryReadLatency"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">memoryReadLatency</span> = <span class="default-value">1</span>, </span></li>
-<li><span class="parameter" id="param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
+<li><span class="parameter" id="param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_synchronous_cached_head_shared_multi_queue&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -110,7 +110,7 @@
                   readLatency: memoryReadLatency,
                 )).identity}_&#39;
             &#39;${flush == null ? &#39;NoFlush&#39; : &#39;Flush&#39;}_&#39;
-            &#39;${enqueue.data.data.name}_${payloadShapeIdentity(enqueue.data)}&#39;,
+            &#39;W${enqueue.data.data.width}&#39;,
       ) {
   this.payloadMemoryFunctor = payloadMemoryFunctor ??
       _selectSharedQueueMemoryFunctor(
@@ -184,42 +184,38 @@
   addOutput(&#39;staleResponse&#39;);
   addOutput(&#39;corruptRefillResponse&#39;);
 
-  final storageReset =
-      (this.reset | this.flush).named(&#39;${name}_storage_reset&#39;);
+  final storageReset = (this.reset | this.flush).named(&#39;storage_reset&#39;);
   final heads = List.generate(
     queueCount,
-    (queue) =&gt; Logic(name: &#39;${name}_head_$queue&#39;, width: slotIndexWidth),
+    (queue) =&gt; Logic(name: &#39;head_$queue&#39;, width: slotIndexWidth),
   );
   final tails = List.generate(
     queueCount,
-    (queue) =&gt; Logic(name: &#39;${name}_tail_$queue&#39;, width: slotIndexWidth),
+    (queue) =&gt; Logic(name: &#39;tail_$queue&#39;, width: slotIndexWidth),
   );
   final counts = List.generate(
     queueCount,
-    (queue) =&gt; Logic(name: &#39;${name}_count_$queue&#39;, width: countWidth),
+    (queue) =&gt; Logic(name: &#39;count_$queue&#39;, width: countWidth),
   );
   final cachedHeads = List.generate(
     queueCount,
-    (queue) =&gt;
-        this.enqueue.data.data.cloneTyped(name: &#39;${name}_cached_head_$queue&#39;),
+    (queue) =&gt; this.enqueue.data.data.cloneTyped(name: &#39;cached_head_$queue&#39;),
   );
   final cachedNextSlots = List.generate(
     queueCount,
-    (queue) =&gt;
-        Logic(name: &#39;${name}_cached_next_$queue&#39;, width: slotIndexWidth),
+    (queue) =&gt; Logic(name: &#39;cached_next_$queue&#39;, width: slotIndexWidth),
   );
   final refillPending = List.generate(
     queueCount,
-    (queue) =&gt; Logic(name: &#39;${name}_refill_pending_$queue&#39;),
+    (queue) =&gt; Logic(name: &#39;refill_pending_$queue&#39;),
   );
   final pendingNextOverrideValid = List.generate(
     queueCount,
-    (queue) =&gt; Logic(name: &#39;${name}_next_override_valid_$queue&#39;),
+    (queue) =&gt; Logic(name: &#39;next_override_valid_$queue&#39;),
   );
   final pendingNextOverride = List.generate(
     queueCount,
-    (queue) =&gt;
-        Logic(name: &#39;${name}_next_override_$queue&#39;, width: slotIndexWidth),
+    (queue) =&gt; Logic(name: &#39;next_override_$queue&#39;, width: slotIndexWidth),
   );
 
   final enqueueSelections = List.generate(
@@ -229,7 +225,7 @@
         .data
         .pool
         .eq(Const(queue, width: queueIndexWidth))
-        .named(&#39;${name}_enqueue_queue_$queue&#39;),
+        .named(&#39;enqueue_queue_$queue&#39;),
   );
   final dequeueSelections = List.generate(
     queueCount,
@@ -237,16 +233,16 @@
         .dequeueRequest
         .data
         .eq(Const(queue, width: queueIndexWidth))
-        .named(&#39;${name}_dequeue_queue_$queue&#39;),
+        .named(&#39;dequeue_queue_$queue&#39;),
   );
   final enqueueQueueValid =
-      enqueueSelections.rconcat().or().named(&#39;${name}_enqueue_queue_valid&#39;);
+      enqueueSelections.rconcat().or().named(&#39;enqueue_queue_valid&#39;);
   final dequeueQueueValid =
-      dequeueSelections.rconcat().or().named(&#39;${name}_dequeue_queue_valid&#39;);
+      dequeueSelections.rconcat().or().named(&#39;dequeue_queue_valid&#39;);
   final headAvailable = [
     for (var queue = 0; queue &lt; queueCount; queue++)
       (counts[queue].neq(0) &amp; ~refillPending[queue])
-          .named(&#39;${name}_head_available_$queue&#39;),
+          .named(&#39;head_available_$queue&#39;),
   ];
 
   Logic selectedHead = Const(0, width: slotIndexWidth);
@@ -275,13 +271,13 @@
   this.dequeueRequest.ready &lt;=
       dequeueQueueValid &amp; selectedHeadAvailable &amp; ~this.flush;
   final dequeueAccepted =
-      this.dequeueRequest.accepted.named(&#39;${name}_dequeue_accepted&#39;);
+      this.dequeueRequest.accepted.named(&#39;dequeue_accepted&#39;);
 
   final slotAllocation = IrrevocableReadyValidInterface&lt;Logic&gt;(
-    Logic(name: &#39;${name}_allocated_slot&#39;, width: slotIndexWidth),
+    Logic(name: &#39;allocated_slot&#39;, width: slotIndexWidth),
   );
   final slotRelease = ReadyAndValidInterface&lt;TagRelease&gt;(
-    TagRelease(tagWidth: slotIndexWidth, name: &#39;${name}_slot_release&#39;),
+    TagRelease(tagWidth: slotIndexWidth, name: &#39;slot_release&#39;),
   );
   final allocator = ReadyValidIndexPool(
     clk: this.clk,
@@ -289,25 +285,24 @@
     allocation: slotAllocation,
     release: slotRelease,
     capacity: capacity,
-    name: &#39;${name}_slot_allocator&#39;,
+    name: &#39;slot_allocator&#39;,
   );
   slotRelease.valid &lt;= dequeueAccepted;
   slotRelease.data.tag &lt;= selectedHead;
   final enqueueEligible = enqueueQueueValid &amp; ~this.flush;
   slotAllocation.ready &lt;= this.enqueue.valid &amp; enqueueEligible;
   this.enqueue.ready &lt;= enqueueEligible &amp; slotAllocation.valid;
-  final enqueueAccepted =
-      this.enqueue.accepted.named(&#39;${name}_enqueue_accepted&#39;);
+  final enqueueAccepted = this.enqueue.accepted.named(&#39;enqueue_accepted&#39;);
 
   final enqueueToQueue = List.generate(
     queueCount,
     (queue) =&gt; (enqueueAccepted &amp; enqueueSelections[queue])
-        .named(&#39;${name}_enqueue_to_$queue&#39;),
+        .named(&#39;enqueue_to_$queue&#39;),
   );
   final dequeueFromQueue = List.generate(
     queueCount,
     (queue) =&gt; (dequeueAccepted &amp; dequeueSelections[queue])
-        .named(&#39;${name}_dequeue_from_$queue&#39;),
+        .named(&#39;dequeue_from_$queue&#39;),
   );
   final sameQueueTransfer = [
     for (var queue = 0; queue &lt; queueCount; queue++)
@@ -316,9 +311,9 @@
   final append = (enqueueAccepted &amp;
           selectedEnqueueCount.neq(0) &amp;
           ~(sameQueueTransfer &amp; selectedEnqueueCount.eq(1)))
-      .named(&#39;${name}_append&#39;);
+      .named(&#39;append&#39;);
   final refillIssue =
-      (dequeueAccepted &amp; selectedCount.gt(1)).named(&#39;${name}_refill_issue&#39;);
+      (dequeueAccepted &amp; selectedCount.gt(1)).named(&#39;refill_issue&#39;);
 
   final payloadWrite =
       DataPortInterface(this.enqueue.data.data.width, slotIndexWidth);
@@ -348,7 +343,7 @@
     entryCount: capacity,
     readLatency: memoryReadLatency,
     readUnderWrite: SynchronousRamReadUnderWrite.readFirst,
-    name: &#39;${name}_payload_memory&#39;,
+    name: &#39;payload_memory&#39;,
   );
   linkMemoryBinding = this.linkMemoryFunctor(
     clk: this.clk,
@@ -358,24 +353,24 @@
     entryCount: capacity,
     readLatency: memoryReadLatency,
     readUnderWrite: SynchronousRamReadUnderWrite.readFirst,
-    name: &#39;${name}_link_memory&#39;,
+    name: &#39;link_memory&#39;,
   );
 
   final refillTagValid = List.generate(
     memoryReadLatency,
-    (stage) =&gt; Logic(name: &#39;${name}_refill_tag_valid_$stage&#39;),
+    (stage) =&gt; Logic(name: &#39;refill_tag_valid_$stage&#39;),
   );
   final refillTagQueue = List.generate(
     memoryReadLatency,
     (stage) =&gt; Logic(
-      name: &#39;${name}_refill_tag_queue_$stage&#39;,
+      name: &#39;refill_tag_queue_$stage&#39;,
       width: queueIndexWidth,
     ),
   );
   final refillTagSlot = List.generate(
     memoryReadLatency,
     (stage) =&gt; Logic(
-      name: &#39;${name}_refill_tag_slot_$stage&#39;,
+      name: &#39;refill_tag_slot_$stage&#39;,
       width: slotIndexWidth,
     ),
   );
@@ -412,7 +407,7 @@
   final responseOwned =
       responseTagValid &amp; responseQueuePending &amp; responseHeadMatches;
   final validRefillResponse =
-      (responsesMatch &amp; responseOwned).named(&#39;${name}_valid_refill_response&#39;);
+      (responsesMatch &amp; responseOwned).named(&#39;valid_refill_response&#39;);
   final anyMemoryResponse = payloadRead.valid | linkRead.valid;
   mismatchedMemoryResponse &lt;= payloadRead.valid ^ linkRead.valid;
   staleResponse &lt;=

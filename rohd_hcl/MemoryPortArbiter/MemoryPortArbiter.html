@@ -54,11 +54,11 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">MemoryPortArbiter&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="param-readOffers"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">readOffers</span>, </span></li>
-<li><span class="parameter" id="param-readAddresses"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">readAddresses</span>, </span></li>
-<li><span class="parameter" id="param-writeOffers"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">writeOffers</span>, </span></li>
+      <span class="name ">MemoryPortArbiter&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-readOffers"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">readOffers</span>, </span></li>
+<li><span class="parameter" id="param-readAddresses"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">readAddresses</span>, </span></li>
+<li><span class="parameter" id="param-writeOffers"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">writeOffers</span>, </span></li>
 <li><span class="parameter" id="param-writeRequests"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/MemoryWriteRequest-class.html">MemoryWriteRequest</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">writeRequests</span>, </span></li>
 <li><span class="parameter" id="param-responseSchema"><span>required</span> <span class="type-annotation">LogicType</span> <span class="parameter-name">responseSchema</span>, </span></li>
 <li><span class="parameter" id="param-depth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">depth</span>, </span></li>
@@ -103,7 +103,7 @@
 })  : dataWidth = responseSchema.width,
       addrWidth = readAddresses.isEmpty ? 0 : readAddresses.first.width,
       super(
-        definitionName: schemaQualifiedDefinitionName(
+        definitionName: widthQualifiedDefinitionName(
           &#39;MemoryPortArbiter_R${readOffers.length}&#39;
           &#39;_W${writeOffers.length}_D$depth&#39;
           &#39;_A${readAddresses.isEmpty ? 0 : readAddresses.first.width}&#39;
@@ -205,15 +205,15 @@
       responseSchema, addrWidth);
   final memoryWrite =
       DataPortInterface&lt;LogicType&gt;.typed(responseSchema, addrWidth);
-  final readRequested = Logic(name: &#39;${name}_read_requested&#39;);
-  final requestOwner = Logic(name: &#39;${name}_read_owner&#39;, width: ownerWidth);
+  final readRequested = Logic(name: &#39;read_requested&#39;);
+  final requestOwner = Logic(name: &#39;read_owner&#39;, width: ownerWidth);
   final readLimiter = OutstandingRequestLimiter(
     clk: localClk,
     reset: localReset,
     requestRequested: readRequested,
     responseValid: memoryRead.valid,
     maximumOutstanding: maximumOutstandingReads,
-    name: &#39;${name}_read_limiter&#39;,
+    name: &#39;read_limiter&#39;,
   );
   final responseTracker = ReadResponseTracker&lt;Logic&gt;(
     clk: localClk,
@@ -222,7 +222,7 @@
     requestMetadata: requestOwner,
     responseValid: memoryRead.valid,
     maximumOutstanding: maximumOutstandingReads,
-    name: &#39;${name}_response_tracker&#39;,
+    name: &#39;response_tracker&#39;,
   );
 
   final responseBuffers = &lt;MemoryFrontBuffer&lt;LogicType&gt;&gt;[];
@@ -238,7 +238,7 @@
               responseTracker.trackedResponseValid &amp;
               responseTracker.responseMetadata
                   .eq(Const(client, width: ownerWidth)))
-          .named(&#39;${name}_response_for_$client&#39;);
+          .named(&#39;response_for_$client&#39;);
       responseAvailable.add(
           addOutput(&#39;responseAvailable_$client&#39;)..gets(responseForClient));
       responseData.add(
@@ -248,7 +248,7 @@
       continue;
     }
     final held = IrrevocableReadyValidInterface&lt;LogicType&gt;(
-        responseSchema.cloneTyped(name: &#39;${name}_held_$client&#39;));
+        responseSchema.cloneTyped(name: &#39;held_$client&#39;));
     held.ready &lt;= consume;
     final retainedForClient = memoryRead.valid &amp;
         responseTracker.trackedResponseValid &amp;
@@ -260,7 +260,7 @@
       responseData: memoryRead.data,
       downstream: held,
       depth: responseBufferDepth,
-      name: &#39;${name}_response_$client&#39;,
+      name: &#39;response_$client&#39;,
     );
     responseBuffers.add(buffer);
     responseAvailable
@@ -269,8 +269,8 @@
         addTypedPayloadOutput(this, &#39;responseData_$client&#39;, responseSchema)
           ..gets(held.data));
     final countWidth = max(1, (responseBufferDepth + 1).log2Ceil);
-    final outstanding = Logic(
-        name: &#39;${name}_client_${client}_outstanding&#39;, width: countWidth);
+    final outstanding =
+        Logic(name: &#39;client_${client}_outstanding&#39;, width: countWidth);
     final reserved = buffer.occupancy.zeroExtend(countWidth + 1) +
         outstanding.zeroExtend(countWidth + 1);
     clientCanReserve.add(reserved.lt(responseBufferDepth));
@@ -292,7 +292,7 @@
   }
 
   final readSelect = List.generate(
-      clientCount, (client) =&gt; Logic(name: &#39;${name}_read_select_$client&#39;));
+      clientCount, (client) =&gt; Logic(name: &#39;read_select_$client&#39;));
   switch (policy) {
     case MemoryArbitrationPolicy.fixedPriority:
       Combinational([
@@ -323,7 +323,7 @@
   requestOwner &lt;= selectedOwner;
 
   final writeSelect = List.generate(
-      writes.length, (client) =&gt; Logic(name: &#39;${name}_write_select_$client&#39;));
+      writes.length, (client) =&gt; Logic(name: &#39;write_select_$client&#39;));
   Combinational([
     for (var client = 0; client &lt; writes.length; client++)
       writeSelect[client] &lt;
@@ -373,7 +373,7 @@
     entryCount: depth,
     readLatency: readLatency,
     readUnderWrite: readUnderWrite,
-    name: &#39;${name}_memory&#39;,
+    name: &#39;memory&#39;,
   );
 }</code></pre>
 </section>

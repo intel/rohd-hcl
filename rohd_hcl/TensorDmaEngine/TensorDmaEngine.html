@@ -54,8 +54,8 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">TensorDmaEngine&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">TensorDmaEngine&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-command"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TensorDmaCommand-class.html">TensorDmaCommand</a></span>&gt;</span></span> <span class="parameter-name">command</span>, </span></li>
 <li><span class="parameter" id="param-sourceReadRequest"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TensorScratchpadReadRequest-class.html">TensorScratchpadReadRequest</a></span>&gt;</span></span> <span class="parameter-name">sourceReadRequest</span>, </span></li>
 <li><span class="parameter" id="param-sourceReadResponse"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TensorScratchpadReadResponse-class.html">TensorScratchpadReadResponse</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">sourceReadResponse</span>, </span></li>
@@ -63,7 +63,7 @@
 <li><span class="parameter" id="param-completion"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TensorDmaCompletion-class.html">TensorDmaCompletion</a></span>&gt;</span></span> <span class="parameter-name">completion</span>, </span></li>
 <li><span class="parameter" id="param-sourceDepth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">sourceDepth</span>, </span></li>
 <li><span class="parameter" id="param-destinationDepth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">destinationDepth</span>, </span></li>
-<li><span class="parameter" id="param-clearCounters"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">clearCounters</span>, </span></li>
+<li><span class="parameter" id="param-clearCounters"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">clearCounters</span>, </span></li>
 <li><span class="parameter" id="param-counterWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">counterWidth</span> = <span class="default-value">32</span>, </span></li>
 <li><span class="parameter" id="param-multiplierImplementation"><span class="type-annotation"><a href="../../rohd_hcl/InferenceMultiplierFunctor-class.html">InferenceMultiplierFunctor</a></span> <span class="parameter-name">multiplierImplementation</span> = <span class="default-value">nativeInferenceMultiplierFunctor</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;tensor_dma_engine&#39;</span>, </span></li>
@@ -95,7 +95,7 @@
   this.multiplierImplementation = nativeInferenceMultiplierFunctor,
   super.name = &#39;tensor_dma_engine&#39;,
 }) : super(
-        definitionName: schemaQualifiedDefinitionName(
+        definitionName: widthQualifiedDefinitionName(
             &#39;TensorDmaEngine_&#39;
             &#39;SA${command.data.sourceAddressWidth}_&#39;
             &#39;DA${command.data.destinationAddressWidth}_&#39;
@@ -176,38 +176,37 @@
     uniquify: (original) =&gt; &#39;completion_$original&#39;,
   );
 
-  final active = Logic(name: &#39;${name}_active&#39;);
-  final readOutstanding = Logic(name: &#39;${name}_read_outstanding&#39;);
-  final writePending = Logic(name: &#39;${name}_write_pending&#39;);
-  final completionPending = Logic(name: &#39;${name}_completion_pending&#39;);
+  final active = Logic(name: &#39;active&#39;);
+  final readOutstanding = Logic(name: &#39;read_outstanding&#39;);
+  final writePending = Logic(name: &#39;write_pending&#39;);
+  final completionPending = Logic(name: &#39;completion_pending&#39;);
   final pendingDestination = Logic(
-    name: &#39;${name}_pending_destination&#39;,
+    name: &#39;pending_destination&#39;,
     width: command.data.destinationAddressWidth,
   );
-  final pendingLast = Logic(name: &#39;${name}_pending_last&#39;);
+  final pendingLast = Logic(name: &#39;pending_last&#39;);
   final pendingReadTag = Logic(
-    name: &#39;${name}_pending_read_tag&#39;,
+    name: &#39;pending_read_tag&#39;,
     width: sourceReadRequest.data.tagWidth,
   );
   final nextReadTag = Logic(
-    name: &#39;${name}_next_read_tag&#39;,
+    name: &#39;next_read_tag&#39;,
     width: sourceReadRequest.data.tagWidth,
   );
   final bufferedWriteData = cloneTypedPayload&lt;T&gt;(
       _sourceReadResponse.data.data,
-      name: &#39;${name}_buffered_write_data&#39;);
+      name: &#39;buffered_write_data&#39;);
   final transferredCount =
-      Logic(name: &#39;${name}_transferred_count&#39;, width: countWidth);
-  final completionCount =
-      Logic(name: &#39;${name}_completion_count&#39;, width: countWidth);
+      Logic(name: &#39;transferred_count&#39;, width: countWidth);
+  final completionCount = Logic(name: &#39;completion_count&#39;, width: countWidth);
   final completionCommandId = Logic(
-    name: &#39;${name}_completion_command_id&#39;,
+    name: &#39;completion_command_id&#39;,
     width: command.data.commandIdWidth,
   );
-  final invalidCommandSeen = Logic(name: &#39;${name}_invalid_command_seen&#39;);
-  final sourceErrorSeen = Logic(name: &#39;${name}_source_error_seen&#39;);
-  final addressErrorSeen = Logic(name: &#39;${name}_address_error_seen&#39;);
-  final protocolErrorSeen = Logic(name: &#39;${name}_protocol_error_seen&#39;);
+  final invalidCommandSeen = Logic(name: &#39;invalid_command_seen&#39;);
+  final sourceErrorSeen = Logic(name: &#39;source_error_seen&#39;);
+  final addressErrorSeen = Logic(name: &#39;address_error_seen&#39;);
+  final protocolErrorSeen = Logic(name: &#39;protocol_error_seen&#39;);
 
   final sourceAddressCommand = TensorAddressCommand(
     addressWidth: command.data.sourceAddressWidth,
@@ -215,7 +214,7 @@
     nWidth: command.data.nWidth,
     kWidth: command.data.kWidth,
     commandIdWidth: command.data.commandIdWidth,
-    name: &#39;${name}_source_address_command&#39;,
+    name: &#39;source_address_command&#39;,
   );
   final destinationAddressCommand = TensorAddressCommand(
     addressWidth: command.data.destinationAddressWidth,
@@ -223,7 +222,7 @@
     nWidth: command.data.nWidth,
     kWidth: command.data.kWidth,
     commandIdWidth: command.data.commandIdWidth,
-    name: &#39;${name}_destination_address_command&#39;,
+    name: &#39;destination_address_command&#39;,
   );
   final sourceAddressSchema = TensorAddressBeat(
     addressWidth: command.data.sourceAddressWidth,
@@ -231,7 +230,7 @@
     nWidth: command.data.nWidth,
     kWidth: command.data.kWidth,
     commandIdWidth: command.data.commandIdWidth,
-    name: &#39;${name}_source_address&#39;,
+    name: &#39;source_address&#39;,
   );
   final destinationAddressSchema = TensorAddressBeat(
     addressWidth: command.data.destinationAddressWidth,
@@ -239,10 +238,10 @@
     nWidth: command.data.nWidth,
     kWidth: command.data.kWidth,
     commandIdWidth: command.data.commandIdWidth,
-    name: &#39;${name}_destination_address&#39;,
+    name: &#39;destination_address&#39;,
   );
-  final loadAddresses = Logic(name: &#39;${name}_load_addresses&#39;);
-  final advanceAddresses = Logic(name: &#39;${name}_advance_addresses&#39;);
+  final loadAddresses = Logic(name: &#39;load_addresses&#39;);
+  final advanceAddresses = Logic(name: &#39;advance_addresses&#39;);
   _driveAddressCommand(
     sourceAddressCommand,
     _command.data,
@@ -263,7 +262,7 @@
     clearCounters: localClear,
     counterWidth: counterWidth,
     multiplierImplementation: multiplierImplementation,
-    name: &#39;${name}_source_addresses&#39;,
+    name: &#39;source_addresses&#39;,
   );
   final destinationAddresses = TensorStridedAddressGeneratorCore(
     clk: localClk,
@@ -275,7 +274,7 @@
     clearCounters: localClear,
     counterWidth: counterWidth,
     multiplierImplementation: multiplierImplementation,
-    name: &#39;${name}_destination_addresses&#39;,
+    name: &#39;destination_addresses&#39;,
   );
 
   final sourceAddressBeat = sourceAddresses.result;
@@ -424,7 +423,7 @@
         enable: enable,
         width: counterWidth,
         saturates: true,
-        name: &#39;${name}_$counterName&#39;,
+        name: counterName,
       ).value;
 
   addOutput(&#39;commandsAccepted&#39;, width: counterWidth) &lt;=

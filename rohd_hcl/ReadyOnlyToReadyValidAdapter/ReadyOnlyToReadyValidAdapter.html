@@ -54,8 +54,8 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyOnlyToReadyValidAdapter&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyOnlyToReadyValidAdapter&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyOnlyInterface-class.html">ReadyOnlyInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_only_to_ready_valid_adapter&#39;</span>, </span></li>
@@ -75,11 +75,10 @@
     required Logic reset,
     required ReadyOnlyInterface&lt;LogicType&gt; upstream,
     required ReadyValidInterface&lt;LogicType&gt; downstream,
-    String name = &#39;ready_only_to_ready_valid_adapter&#39;})
+    super.name = &#39;ready_only_to_ready_valid_adapter&#39;})
     : super(
           definitionName: &#39;ReadyOnlyToReadyValidAdapter_&#39;
-              &#39;${payloadShapesIdentity([upstream.data, downstream.data])}&#39;,
-          name: name) {
+              &#39;W${upstream.data.width}&#39;) {
   _validatePayloads(upstream.data, downstream.data);
   this.clk = addInput(&#39;clk&#39;, clk);
   this.reset = addInput(&#39;reset&#39;, reset);
@@ -98,9 +97,9 @@
     uniquify: (original) =&gt; &#39;downstream_$original&#39;,
   );
 
-  final occupied = Logic(name: &#39;${name}_occupied&#39;);
+  final occupied = Logic(name: &#39;occupied&#39;);
   final storedData = Logic(width: this.upstream.data.width);
-  final readAccepted = Logic(name: &#39;${name}_read_accepted&#39;);
+  final readAccepted = Logic(name: &#39;read_accepted&#39;);
 
   readAccepted &lt;= occupied &amp; this.downstream.ready;
   this.upstream.ready &lt;= ~occupied | readAccepted;
@@ -108,9 +107,9 @@
   connectPackedPayload(this.downstream.data,
       mux(occupied, storedData, this.upstream.data.packed));
   final capture = (this.upstream.ready &amp; (occupied | ~this.downstream.ready))
-      .named(&#39;${name}_capture&#39;);
+      .named(&#39;capture&#39;);
   final nextOccupied =
-      ((occupied &amp; ~readAccepted) | capture).named(&#39;${name}_next_occupied&#39;);
+      ((occupied &amp; ~readAccepted) | capture).named(&#39;next_occupied&#39;);
 
   Sequential(this.clk, reset: this.reset, resetValues: {
     occupied: 0

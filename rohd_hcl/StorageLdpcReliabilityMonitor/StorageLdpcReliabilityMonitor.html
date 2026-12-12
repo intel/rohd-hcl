@@ -54,14 +54,14 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">StorageLdpcReliabilityMonitor</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">StorageLdpcReliabilityMonitor</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/StorageLdpcDecodeResult-class.html">StorageLdpcDecodeResult</a></span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/StorageLdpcDecodeResult-class.html">StorageLdpcDecodeResult</a></span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
 <li><span class="parameter" id="param-counterWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">counterWidth</span> = <span class="default-value">32</span>, </span></li>
 <li><span class="parameter" id="param-refreshRetryThreshold"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">refreshRetryThreshold</span> = <span class="default-value">1</span>, </span></li>
 <li><span class="parameter" id="param-refreshIterationThreshold"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">refreshIterationThreshold</span> = <span class="default-value">1</span>, </span></li>
-<li><span class="parameter" id="param-clear"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">clear</span>, </span></li>
+<li><span class="parameter" id="param-clear"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">clear</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;storage_ldpc_reliability_monitor&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -91,7 +91,7 @@
             &#39;ID${upstream.data.requestIdWidth}_&#39;
             &#39;D${upstream.data.messageWidth}_&#39;
             &#39;${clear == null ? &#39;NoClear&#39; : &#39;Clear&#39;}_&#39;
-            &#39;${payloadShapesIdentity([upstream.data, downstream.data])}&#39;,
+            &#39;${payloadWidthsLabel([upstream.data, downstream.data])}&#39;,
       ) {
   if (counterWidth &lt; 1 ||
       refreshRetryThreshold &lt; 0 ||
@@ -144,7 +144,7 @@
         enable: enable,
         width: counterWidth,
         saturates: true,
-        name: &#39;${name}_$counterName&#39;,
+        name: counterName,
       ).value;
 
   final completed = counter(

@@ -54,12 +54,12 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">NocPacketizer&lt;<wbr><span class="type-parameter">Header extends Logic</span>, <span class="type-parameter">Body extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">NocPacketizer&lt;<wbr><span class="type-parameter">Header extends Logic</span>, <span class="type-parameter">Body extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-packet"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/NocPacket-class.html">NocPacket</a><span class="signature">&lt;<wbr><span class="type-parameter">Header</span>, <span class="type-parameter">Body</span>&gt;</span></span> <span class="parameter-name">packet</span>, </span></li>
-<li><span class="parameter" id="param-load"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">load</span>, </span></li>
-<li><span class="parameter" id="param-advance"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">advance</span>, </span></li>
-<li><span class="parameter" id="param-clear"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">clear</span>, </span></li>
+<li><span class="parameter" id="param-load"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">load</span>, </span></li>
+<li><span class="parameter" id="param-advance"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">advance</span>, </span></li>
+<li><span class="parameter" id="param-clear"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">clear</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;noc_packetizer&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -82,7 +82,7 @@
   super.name = &#39;noc_packetizer&#39;,
 })  : flitCount = packet.flitCount,
       super(
-        definitionName: schemaQualifiedDefinitionName(
+        definitionName: widthQualifiedDefinitionName(
           &#39;NocPacketizer_F${packet.flitCount}_&#39;,
           [packet],
         ),
@@ -101,10 +101,10 @@
     load: loadIn,
     advance: advanceIn,
     clear: clearIn,
-    name: &#39;${name}_serializer&#39;,
+    name: &#39;serializer&#39;,
   );
 
-  final latchedHeader = inPacket.header.cloneTyped(name: &#39;${name}_header&#39;);
+  final latchedHeader = inPacket.header.cloneTyped(name: &#39;header&#39;);
   Sequential(clock, reset: rst, [
     If(clearIn, then: [
       latchedHeader &lt; 0,
@@ -120,7 +120,7 @@
   final flitOut = NocFlit&lt;Header, Body&gt;(
     header: inPacket.header.cloneTyped(),
     data: serializer.data.cloneTyped(),
-    name: &#39;${name}_flit_wire&#39;,
+    name: &#39;flit_wire&#39;,
   );
   Logic encodeType(FlitType type) =&gt;
       Const(type.index, width: flitOut.flitType.width);

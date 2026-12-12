@@ -1256,7 +1256,7 @@
         }
       }
     },
-    "MemoryFrontBuffer_D2_2_L2_2_L2": {
+    "MemoryFrontBuffer_D2_W2": {
       "attributes": {
         "src": "generated"
       },
@@ -1478,23 +1478,23 @@
           "port_directions": {
             "_in13__out": "input",
             "reset": "input",
-            "_responseValid_and__ready_valid_free_index_queue_core_prefetch_count_lessthan_const_2_or_ready": "input",
-            "_ready_valid_free_index_queue_core_prefetch_write_pointer_equals_const_0": "input",
+            "_responseValid_and__count_lessthan_const_2_or_ready": "input",
+            "_write_pointer_equals_const_0": "input",
             "responseData": "input",
-            "_ready_valid_free_index_queue_core_prefetch_write_pointer_equals_const_1": "input",
+            "_write_pointer_equals_const_1": "input",
             "_out": "input",
             "ready_valid_free_index_queue_core_held_index_accepted": "input",
-            "_responseValid_and__ready_valid_free_index_queue_core_prefetch_count_lessthan_const_2_or_ready_and__ready_valid_free_index_queue_core_held_index_accepted_b": "input",
-            "_ready_valid_free_index_queue_core_prefetch_count_add_const_1": "input",
-            "_responseValid_and__ready_valid_free_index_queue_core_prefetch_count_lessthan_const_2_or_ready_b_and_ready_valid_free_index_queue_core_held_index_accepted": "input",
-            "_ready_valid_free_index_queue_core_prefetch_count_subtract_const_1": "input",
+            "_responseValid_and__count_lessthan_const_2_or_ready_and__ready_valid_free_index_queue_core_held_index_accepted_b": "input",
+            "_count_add_const_1": "input",
+            "_responseValid_and__count_lessthan_const_2_or_ready_b_and_ready_valid_free_index_queue_core_held_index_accepted": "input",
+            "_count_subtract_const_1": "input",
             "responseData__in9_responseData_0": "input",
             "clk": "input",
-            "ready_valid_free_index_queue_core_prefetch_count": "output",
-            "ready_valid_free_index_queue_core_prefetch_read_pointer": "output",
-            "ready_valid_free_index_queue_core_prefetch_write_pointer": "output",
-            "ready_valid_free_index_queue_core_prefetch_entry_0": "output",
-            "ready_valid_free_index_queue_core_prefetch_entry_1": "output"
+            "count": "output",
+            "read_pointer": "output",
+            "write_pointer": "output",
+            "entry_0": "output",
+            "entry_1": "output"
           },
           "connections": {
             "_in13__out": [
@@ -1503,17 +1503,17 @@
             "reset": [
               3
             ],
-            "_responseValid_and__ready_valid_free_index_queue_core_prefetch_count_lessthan_const_2_or_ready": [
+            "_responseValid_and__count_lessthan_const_2_or_ready": [
               29
             ],
-            "_ready_valid_free_index_queue_core_prefetch_write_pointer_equals_const_0": [
+            "_write_pointer_equals_const_0": [
               41
             ],
             "responseData": [
               5,
               6
             ],
-            "_ready_valid_free_index_queue_core_prefetch_write_pointer_equals_const_1": [
+            "_write_pointer_equals_const_1": [
               42
             ],
             "_out": [
@@ -1522,17 +1522,17 @@
             "ready_valid_free_index_queue_core_held_index_accepted": [
               25
             ],
-            "_responseValid_and__ready_valid_free_index_queue_core_prefetch_count_lessthan_const_2_or_ready_and__ready_valid_free_index_queue_core_held_index_accepted_b": [
+            "_responseValid_and__count_lessthan_const_2_or_ready_and__ready_valid_free_index_queue_core_held_index_accepted_b": [
               31
             ],
-            "_ready_valid_free_index_queue_core_prefetch_count_add_const_1": [
+            "_count_add_const_1": [
               45,
               46
             ],
-            "_responseValid_and__ready_valid_free_index_queue_core_prefetch_count_lessthan_const_2_or_ready_b_and_ready_valid_free_index_queue_core_held_index_accepted": [
+            "_responseValid_and__count_lessthan_const_2_or_ready_b_and_ready_valid_free_index_queue_core_held_index_accepted": [
               47
             ],
-            "_ready_valid_free_index_queue_core_prefetch_count_subtract_const_1": [
+            "_count_subtract_const_1": [
               48,
               49
             ],
@@ -1543,21 +1543,21 @@
             "clk": [
               2
             ],
-            "ready_valid_free_index_queue_core_prefetch_count": [
+            "count": [
               15,
               16
             ],
-            "ready_valid_free_index_queue_core_prefetch_read_pointer": [
+            "read_pointer": [
               17
             ],
-            "ready_valid_free_index_queue_core_prefetch_write_pointer": [
+            "write_pointer": [
               24
             ],
-            "ready_valid_free_index_queue_core_prefetch_entry_0": [
+            "entry_0": [
               18,
               19
             ],
-            "ready_valid_free_index_queue_core_prefetch_entry_1": [
+            "entry_1": [
               22,
               23
             ]
@@ -2425,7 +2425,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_free_index_queue_core_prefetch_count": {
+        "count": {
           "bits": [
             15,
             16
@@ -2437,7 +2437,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_free_index_queue_core_prefetch_read_pointer": {
+        "read_pointer": {
           "bits": [
             17
           ],
@@ -2448,7 +2448,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_free_index_queue_core_prefetch_entry_0": {
+        "entry_0": {
           "bits": [
             18,
             19
@@ -2460,7 +2460,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_free_index_queue_core_prefetch_entry_1": {
+        "entry_1": {
           "bits": [
             22,
             23
@@ -2472,7 +2472,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_free_index_queue_core_prefetch_write_pointer": {
+        "write_pointer": {
           "bits": [
             24
           ],
@@ -2494,7 +2494,7 @@
             "preserved_name": 1
           }
         },
-        "_ready_valid_free_index_queue_core_prefetch_count_lessthan_const_2": {
+        "_count_lessthan_const_2": {
           "bits": [
             28
           ],
@@ -2503,7 +2503,7 @@
           },
           "attributes": {}
         },
-        "_responseValid_and__ready_valid_free_index_queue_core_prefetch_count_lessthan_const_2_or_ready": {
+        "_responseValid_and__count_lessthan_const_2_or_ready": {
           "bits": [
             29
           ],
@@ -2521,7 +2521,7 @@
           },
           "attributes": {}
         },
-        "_responseValid_and__ready_valid_free_index_queue_core_prefetch_count_lessthan_const_2_or_ready_and__ready_valid_free_index_queue_core_held_index_accepted_b": {
+        "_responseValid_and__count_lessthan_const_2_or_ready_and__ready_valid_free_index_queue_core_held_index_accepted_b": {
           "bits": [
             31
           ],
@@ -2530,7 +2530,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_free_index_queue_core_prefetch_write_pointer_equals_const_0": {
+        "_write_pointer_equals_const_0": {
           "bits": [
             41
           ],
@@ -2539,7 +2539,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_free_index_queue_core_prefetch_write_pointer_equals_const_1": {
+        "_write_pointer_equals_const_1": {
           "bits": [
             42
           ],
@@ -2566,7 +2566,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_free_index_queue_core_prefetch_count_add_const_1": {
+        "_count_add_const_1": {
           "bits": [
             45,
             46
@@ -2576,7 +2576,7 @@
           },
           "attributes": {}
         },
-        "_responseValid_and__ready_valid_free_index_queue_core_prefetch_count_lessthan_const_2_or_ready_b_and_ready_valid_free_index_queue_core_held_index_accepted": {
+        "_responseValid_and__count_lessthan_const_2_or_ready_b_and_ready_valid_free_index_queue_core_held_index_accepted": {
           "bits": [
             47
           ],
@@ -2585,7 +2585,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_free_index_queue_core_prefetch_count_subtract_const_1": {
+        "_count_subtract_const_1": {
           "bits": [
             48,
             49
@@ -2595,7 +2595,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_free_index_queue_core_prefetch_read_pointer_equals_const_1": {
+        "_read_pointer_equals_const_1": {
           "bits": [
             51
           ],
@@ -2614,7 +2614,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_free_index_queue_core_prefetch_read_pointer_equals_const_0": {
+        "_read_pointer_equals_const_0": {
           "bits": [
             54
           ],
@@ -2623,7 +2623,7 @@
           },
           "attributes": {}
         },
-        "_control__ready_valid_free_index_queue_core_prefetch_read_pointer_equals_const_1": {
+        "_control__read_pointer_equals_const_1": {
           "bits": [
             57
           ],
@@ -2632,7 +2632,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_free_index_queue_core_prefetch_read_pointer_add_const_1": {
+        "_read_pointer_add_const_1": {
           "bits": [
             58
           ],
@@ -2641,7 +2641,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_free_index_queue_core_prefetch_read_pointer_add_const_1_carry": {
+        "_read_pointer_add_const_1_carry": {
           "bits": [
             61
           ],
@@ -2650,7 +2650,7 @@
           },
           "attributes": {}
         },
-        "_control__ready_valid_free_index_queue_core_prefetch_write_pointer_equals_const_1": {
+        "_control__write_pointer_equals_const_1": {
           "bits": [
             62
           ],
@@ -2659,7 +2659,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_free_index_queue_core_prefetch_write_pointer_add_const_1": {
+        "_write_pointer_add_const_1": {
           "bits": [
             63
           ],
@@ -2668,7 +2668,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_free_index_queue_core_prefetch_write_pointer_add_const_1_carry": {
+        "_write_pointer_add_const_1_carry": {
           "bits": [
             66
           ],
@@ -2677,7 +2677,7 @@
           },
           "attributes": {}
         },
-        "_responseValid_and__ready_valid_free_index_queue_core_prefetch_count_lessthan_const_2_or_ready_b": {
+        "_responseValid_and__count_lessthan_const_2_or_ready_b": {
           "bits": [
             69
           ],
@@ -2686,7 +2686,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_free_index_queue_core_prefetch_count_add_const_1_carry": {
+        "_count_add_const_1_carry": {
           "bits": [
             74
           ],
@@ -2695,7 +2695,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_free_index_queue_core_prefetch_count_lessthan_const_2_or_ready_b": {
+        "_count_lessthan_const_2_or_ready_b": {
           "bits": [
             77
           ],
@@ -4003,7 +4003,7 @@
         },
         "ready_valid_free_index_queue_core_prefetch": {
           "hide_name": 0,
-          "type": "MemoryFrontBuffer_D2_2_L2_2_L2",
+          "type": "MemoryFrontBuffer_D2_W2",
           "parameters": {},
           "attributes": {},
           "port_directions": {

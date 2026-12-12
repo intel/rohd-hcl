@@ -54,12 +54,12 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidMultiTaggedCompletionTable&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidMultiTaggedCompletionTable&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-writes"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Tagged-class.html">Tagged</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">writes</span>, </span></li>
-<li><span class="parameter" id="param-releaseMask"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">releaseMask</span>, </span></li>
-<li><span class="parameter" id="param-cancellationMask"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">cancellationMask</span>, </span></li>
-<li><span class="parameter" id="param-lookupTags"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">lookupTags</span>, </span></li>
+<li><span class="parameter" id="param-releaseMask"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">releaseMask</span>, </span></li>
+<li><span class="parameter" id="param-cancellationMask"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">cancellationMask</span>, </span></li>
+<li><span class="parameter" id="param-lookupTags"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">lookupTags</span>, </span></li>
 <li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
 <li><span class="parameter" id="param-metadataStorageImplementation"><span class="type-annotation"><a href="../../rohd_hcl/RegisterFileFunctor-class.html">RegisterFileFunctor</a>?</span> <span class="parameter-name">metadataStorageImplementation</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_multi_tagged_completion_table&#39;</span>, </span></li>
@@ -161,7 +161,7 @@
 
   final occupied = [
     for (var index = 0; index &lt; capacity; index++)
-      Logic(name: &#39;${name}_occupied_$index&#39;)
+      Logic(name: &#39;occupied_$index&#39;)
   ];
   final metadata = ReadyValidMultiMetadataTable(
     clk: localClk,
@@ -170,31 +170,31 @@
     lookupTags: localLookupTags,
     capacity: capacity,
     storageImplementation: metadataStorageImplementation,
-    name: &#39;${name}_metadata&#39;,
+    name: &#39;metadata&#39;,
   );
   final stored = metadata.registeredEntryData;
   final acceptedRelease = mux(this.releaseMask.accepted,
           this.releaseMask.data, Const(0, width: capacity))
-      .named(&#39;${name}_accepted_release&#39;);
+      .named(&#39;accepted_release&#39;);
   final acceptedCancellation = mux(this.cancellationMask.accepted,
           this.cancellationMask.data, Const(0, width: capacity))
-      .named(&#39;${name}_accepted_cancellation&#39;);
+      .named(&#39;accepted_cancellation&#39;);
   var updatedOccupied = [
     for (var index = 0; index &lt; capacity; index++)
       (occupied[index] &amp; ~acceptedRelease[index])
-          .named(&#39;${name}_occupied_${index}_after_release&#39;)
+          .named(&#39;occupied_${index}_after_release&#39;)
   ];
   final capacityFillsTagSpace = capacity == (1 &lt;&lt; tagWidth);
   Logic inRange(Logic tag, String operation) =&gt; capacityFillsTagSpace
       ? Const(1)
       : tag
           .lt(Const(capacity, width: tagWidth))
-          .named(&#39;${name}_${operation}_in_range&#39;);
+          .named(&#39;${operation}_in_range&#39;);
   Logic selectBit(List&lt;Logic&gt; bits, Logic tag, String operation) {
     Logic selected = Const(0);
     for (var index = capacity - 1; index &gt;= 0; index--) {
       selected = mux(tag.eq(index), bits[index], selected)
-          .named(&#39;${name}_${operation}_through_$index&#39;);
+          .named(&#39;${operation}_through_$index&#39;);
     }
     return selected;
   }
@@ -203,8 +203,8 @@
   final duplicateWriteBits = &lt;Logic&gt;[];
   for (var lane = 0; lane &lt; writeLaneCount; lane++) {
     final range = inRange(this.writes[lane].data.tag, &#39;write_$lane&#39;);
-    final accepted = (this.writes[lane].accepted &amp; range)
-        .named(&#39;${name}_write_${lane}_accepted&#39;);
+    final accepted =
+        (this.writes[lane].accepted &amp; range).named(&#39;write_${lane}_accepted&#39;);
     final wasOccupied = selectBit(
         updatedOccupied, this.writes[lane].data.tag, &#39;write_${lane}_state&#39;);
     invalidWriteBits.add(this.writes[lane].accepted &amp; ~range);
@@ -216,14 +216,14 @@
     updatedOccupied = [
       for (var index = 0; index &lt; capacity; index++)
         (updatedOccupied[index] | entries[index])
-            .named(&#39;${name}_occupied_${index}_after_write_$lane&#39;)
+            .named(&#39;occupied_${index}_after_write_$lane&#39;)
     ];
   }
   final occupiedBeforeCancellation = updatedOccupied.rconcat();
   final nextOccupied = [
     for (var index = 0; index &lt; capacity; index++)
       (updatedOccupied[index] &amp; ~acceptedCancellation[index])
-          .named(&#39;${name}_next_occupied_$index&#39;)
+          .named(&#39;next_occupied_$index&#39;)
   ];
 
   final lookupValidBits = &lt;Logic&gt;[];
@@ -251,7 +251,7 @@
   final occupiedSum = occupied
       .map((bit) =&gt; bit.zeroExtend(countWidth))
       .reduce((left, right) =&gt; left + right)
-      .named(&#39;${name}_occupancy_sum&#39;);
+      .named(&#39;occupancy_sum&#39;);
   occupancy &lt;= occupiedSum;
   empty &lt;= occupiedSum.eq(0);
   full &lt;= occupiedSum.eq(capacity);

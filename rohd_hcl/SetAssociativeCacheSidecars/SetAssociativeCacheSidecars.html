@@ -54,15 +54,15 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">SetAssociativeCacheSidecars&lt;<wbr><span class="type-parameter">DataType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="param-update"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">update</span>, </span></li>
+      <span class="name ">SetAssociativeCacheSidecars&lt;<wbr><span class="type-parameter">DataType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-update"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">update</span>, </span></li>
 <li><span class="parameter" id="param-updateRequest"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/SetAssociativeCacheUpdate-class.html">SetAssociativeCacheUpdate</a><span class="signature">&lt;<wbr><span class="type-parameter">DataType</span>&gt;</span></span> <span class="parameter-name">updateRequest</span>, </span></li>
-<li><span class="parameter" id="param-lookup"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">lookup</span>, </span></li>
+<li><span class="parameter" id="param-lookup"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">lookup</span>, </span></li>
 <li><span class="parameter" id="param-lookupRequest"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/SetAssociativeCacheLookup-class.html">SetAssociativeCacheLookup</a></span> <span class="parameter-name">lookupRequest</span>, </span></li>
-<li><span class="parameter" id="param-invalidateAll"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">invalidateAll</span>, </span></li>
+<li><span class="parameter" id="param-invalidateAll"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">invalidateAll</span>, </span></li>
 <li><span class="parameter" id="param-layout"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/SetAssociativeCacheLayout-class.html">SetAssociativeCacheLayout</a></span> <span class="parameter-name">layout</span>, </span></li>
-<li><span class="parameter" id="param-invalidate"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">invalidate</span>, </span></li>
+<li><span class="parameter" id="param-invalidate"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">invalidate</span>, </span></li>
 <li><span class="parameter" id="param-invalidateRequest"><span class="type-annotation"><a href="../../rohd_hcl/SetAssociativeCacheSlot-class.html">SetAssociativeCacheSlot</a>?</span> <span class="parameter-name">invalidateRequest</span>, </span></li>
 <li><span class="parameter" id="param-memoryConfiguration"><span class="type-annotation"><a href="../../rohd_hcl/MemoryConfiguration-class.html">MemoryConfiguration</a>?</span> <span class="parameter-name">memoryConfiguration</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;set_associative_cache_sidecars&#39;</span>, </span></li>
@@ -92,7 +92,7 @@
   super.name = &#39;set_associative_cache_sidecars&#39;,
 })  : dataWidth = updateRequest.data.width,
       super(
-        definitionName: schemaQualifiedDefinitionName(
+        definitionName: widthQualifiedDefinitionName(
             &#39;SetAssociativeCacheSidecars&#39;
             &#39;_S${layout.setCount}_W${layout.wayCount}&#39;
             &#39;_T${layout.tagWidth}&#39;
@@ -171,7 +171,7 @@
         readPorts: [read],
         entryCount: layout.setCount,
         readUnderWrite: RegisterFileReadUnderWrite.readFirst,
-        name: &#39;${name}_way_$way&#39;,
+        name: &#39;way_$way&#39;,
       );
       wayReads.add(read.data);
     }

@@ -56,7 +56,7 @@
       
       <span class="name ">PreciseStoreCommitBoundary&lt;<wbr><span class="type-parameter">MetadataType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-commit"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/PreciseCommitEvent-class.html">PreciseCommitEvent</a><span class="signature">&lt;<wbr><span class="type-parameter">MetadataType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">commit</span>, </span></li>
 <li><span class="parameter" id="param-storeCommit"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TagRelease-class.html">TagRelease</a></span>&gt;</span></span> <span class="parameter-name">storeCommit</span>, </span></li>
-<li><span class="parameter" id="param-isStore"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">isStore</span>(<ol class="parameter-list single-line"> <li><span class="parameter" id="param-normalized"><span class="type-annotation"><a href="../../rohd_hcl/PreciseCommitEvent-class.html">PreciseCommitEvent</a><span class="signature">&lt;<wbr><span class="type-parameter">MetadataType</span>&gt;</span></span> <span class="parameter-name">normalized</span></span></li>
+<li><span class="parameter" id="param-isStore"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">isStore</span>(<ol class="parameter-list single-line"> <li><span class="parameter" id="param-normalized"><span class="type-annotation"><a href="../../rohd_hcl/PreciseCommitEvent-class.html">PreciseCommitEvent</a><span class="signature">&lt;<wbr><span class="type-parameter">MetadataType</span>&gt;</span></span> <span class="parameter-name">normalized</span></span></li>
 </ol>), </span></li>
 <li><span class="parameter" id="param-storePredicateName"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">storePredicateName</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;precise_store_commit_boundary&#39;</span>, </span></li>
@@ -82,8 +82,7 @@
 }) : super(
         definitionName: &#39;PreciseStoreCommitBoundary_&#39;
             &#39;M${commit.data.metadata.width}_S${commit.data.storeTagWidth}_&#39;
-            &#39;${readableSchemaName(storePredicateName)}_&#39;
-            &#39;${payloadShapesIdentity([commit.data, storeCommit.data])}&#39;,
+            &#39;$storePredicateName&#39;,
       ) {
   if (storePredicateName.trim().isEmpty) {
     throw ArgumentError.value(storePredicateName, &#39;storePredicateName&#39;,

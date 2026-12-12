@@ -54,8 +54,8 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">RmsNorm</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="param-values"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicArray-class.html">LogicArray</a></span> <span class="parameter-name">values</span>, </span></li>
-<li><span class="parameter" id="param-weights"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicArray-class.html">LogicArray</a></span> <span class="parameter-name">weights</span>, {</span></li>
+      <span class="name ">RmsNorm</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="param-values"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/LogicArray-class.html">LogicArray</a></span> <span class="parameter-name">values</span>, </span></li>
+<li><span class="parameter" id="param-weights"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/LogicArray-class.html">LogicArray</a></span> <span class="parameter-name">weights</span>, {</span></li>
 <li><span class="parameter" id="param-valueFractionBits"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">valueFractionBits</span>, </span></li>
 <li><span class="parameter" id="param-weightFractionBits"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">weightFractionBits</span>, </span></li>
 <li><span class="parameter" id="param-meanSquareWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">meanSquareWidth</span>, </span></li>
@@ -65,7 +65,7 @@
 <li><span class="parameter" id="param-inverseRmsFractionBits"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">inverseRmsFractionBits</span>, </span></li>
 <li><span class="parameter" id="param-outputWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">outputWidth</span>, </span></li>
 <li><span class="parameter" id="param-epsilonRaw"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">epsilonRaw</span>, </span></li>
-<li><span class="parameter" id="param-activeMask"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">activeMask</span>, </span></li>
+<li><span class="parameter" id="param-activeMask"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">activeMask</span>, </span></li>
 <li><span class="parameter" id="param-signedWeights"><span class="type-annotation">dynamic</span> <span class="parameter-name">signedWeights</span> = <span class="default-value">true</span>, </span></li>
 <li><span class="parameter" id="param-multiplierImplementation"><span class="type-annotation"><a href="../../rohd_hcl/InferenceMultiplierFunctor-class.html">InferenceMultiplierFunctor</a></span> <span class="parameter-name">multiplierImplementation</span> = <span class="default-value">nativeInferenceMultiplierFunctor</span>, </span></li>
 <li><span class="parameter" id="param-reciprocalImplementation"><span class="type-annotation"><a href="../../rohd_hcl/PositiveApproximationFunctor-class.html">PositiveApproximationFunctor</a></span> <span class="parameter-name">reciprocalImplementation</span> = <span class="default-value">lookupReciprocalApproximationFunctor</span>, </span></li>
@@ -168,7 +168,7 @@
   final localMask = activeMask == null
       ? Const(-1, width: laneCount)
       : addInput(&#39;activeMask&#39;, activeMask, width: laneCount);
-  final count = Count(localMask, name: &#39;${name}_active_count&#39;).count;
+  final count = Count(localMask, name: &#39;active_count&#39;).count;
   addOutput(&#39;activeCount&#39;, width: count.width) &lt;= count;
 
   final squareSumWidth = values.elementWidth * 2 + laneCount.log2Ceil;
@@ -181,7 +181,7 @@
     signedRight: true,
     signedResult: false,
     multiplierImplementation: multiplierImplementation,
-    name: &#39;${name}_square_sum&#39;,
+    name: &#39;square_sum&#39;,
   );
   final countReciprocal = reciprocalImplementation(
     count,
@@ -191,18 +191,18 @@
     minimumInputRaw: 1,
     maximumInputRaw: laneCount,
     roundingMode: roundingMode,
-    name: &#39;${name}_count_reciprocal&#39;,
+    name: &#39;count_reciprocal&#39;,
   );
   final squareSumArray = LogicArray(
     const [1],
     squareSumWidth,
-    name: &#39;${name}_square_sum_value&#39;,
+    name: &#39;square_sum_value&#39;,
   );
   squareSumArray.arrayElements.single &lt;= squareSum.result;
   final countScaleArray = LogicArray(
     const [1],
     countReciprocalWidth,
-    name: &#39;${name}_count_scale&#39;,
+    name: &#39;count_scale&#39;,
   );
   countScaleArray.arrayElements.single &lt;= countReciprocal.result;
   final meanScale = GroupScaleApply(
@@ -217,7 +217,7 @@
     multiplierImplementation: multiplierImplementation,
     roundingMode: roundingMode,
     overflowMode: overflowMode,
-    name: &#39;${name}_mean&#39;,
+    name: &#39;mean&#39;,
   );
   final meanWithEpsilon = (meanScale.scaledValues.arrayElements.single
               .zeroExtend(meanSquareWidth + 1) +
@@ -227,7 +227,7 @@
     meanWithEpsilon,
     outputWidth: meanSquareWidth,
     overflowMode: overflowMode,
-    name: &#39;${name}_epsilon&#39;,
+    name: &#39;epsilon&#39;,
   );
   addOutput(&#39;meanSquare&#39;, width: meanSquareWidth) &lt;= epsilonNarrow.result;
 
@@ -239,7 +239,7 @@
     minimumInputRaw: 1,
     maximumInputRaw: (1 &lt;&lt; meanSquareWidth) - 1,
     roundingMode: roundingMode,
-    name: &#39;${name}_inverse_rms&#39;,
+    name: &#39;inverse_rms&#39;,
   );
   addOutput(&#39;inverseRms&#39;, width: inverseRmsWidth) &lt;= inverse.result;
   final normalizedIntermediateWidth = max(
@@ -257,7 +257,7 @@
     multiplierImplementation: multiplierImplementation,
     roundingMode: roundingMode,
     overflowMode: overflowMode,
-    name: &#39;${name}_normalize&#39;,
+    name: &#39;normalize&#39;,
   );
   final weighted = GroupScaleApply(
     normalized.scaledValues,
@@ -271,7 +271,7 @@
     multiplierImplementation: multiplierImplementation,
     roundingMode: roundingMode,
     overflowMode: overflowMode,
-    name: &#39;${name}_weights&#39;,
+    name: &#39;weights&#39;,
   );
   final outputValues = LogicArray(
     [laneCount],
@@ -286,7 +286,7 @@
 
   final internalStatus = RmsNormStatus(
     laneCount: laneCount,
-    name: &#39;${name}_internal_status&#39;,
+    name: &#39;internal_status&#39;,
   );
   internalStatus.invalidInput &lt;= ~count.or();
   internalStatus.approximationError &lt;=

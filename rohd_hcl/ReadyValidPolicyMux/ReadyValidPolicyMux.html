@@ -54,17 +54,17 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidPolicyMux&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidPolicyMux&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstreams"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstreams</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
 <li><span class="parameter" id="param-policy"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ArbitrationPolicy-class.html">ArbitrationPolicy</a></span> <span class="parameter-name">policy</span>, </span></li>
 <li><span class="parameter" id="param-advanceMode"><span class="type-annotation"><a href="../../rohd_hcl/ArbitrationAdvanceMode.html">ArbitrationAdvanceMode</a></span> <span class="parameter-name">advanceMode</span> = <span class="default-value">ArbitrationAdvanceMode.onAccepted</span>, </span></li>
 <li><span class="parameter" id="param-retentionPolicy"><span class="type-annotation"><a href="../../rohd_hcl/ArbitrationRetentionPolicy.html">ArbitrationRetentionPolicy</a></span> <span class="parameter-name">retentionPolicy</span> = <span class="default-value">ArbitrationRetentionPolicy.none</span>, </span></li>
-<li><span class="parameter" id="param-policyInputs"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">policyInputs</span> = <span class="default-value">const []</span>, </span></li>
-<li><span class="parameter" id="param-complete"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">complete</span>, </span></li>
-<li><span class="parameter" id="param-captureOwner"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">captureOwner</span>, </span></li>
-<li><span class="parameter" id="param-releaseOwner"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">releaseOwner</span>, </span></li>
+<li><span class="parameter" id="param-policyInputs"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">policyInputs</span> = <span class="default-value">const []</span>, </span></li>
+<li><span class="parameter" id="param-complete"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">complete</span>, </span></li>
+<li><span class="parameter" id="param-captureOwner"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">captureOwner</span>, </span></li>
+<li><span class="parameter" id="param-releaseOwner"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">releaseOwner</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_policy_mux&#39;</span>, </span></li>
 <li><span class="parameter" id="param-definitionName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">definitionName</span>, </span></li>
 </ol>})
@@ -96,7 +96,7 @@
       super(
         definitionName: definitionName ??
             &#39;ReadyValidPolicyMux_policy_mux_core_N${upstreams.length}_&#39;
-                &#39;${upstreams.isEmpty ? &#39;empty&#39; : upstreams.first.data.name}_&#39;
+                &#39;W${upstreams.firstOrNull?.data.width ?? 0}_&#39;
                 &#39;P${policy.identity}_A${advanceMode.name}_&#39;
                 &#39;R${retentionPolicy.name}_&#39;
                 &#39;I${policyInputs.map((input) =&gt; input.width).join(&#39;_&#39;)}&#39;,
@@ -171,14 +171,14 @@
   final localRelease =
       releaseOwner == null ? null : addInput(&#39;releaseOwner&#39;, releaseOwner);
 
-  final service = Logic(name: &#39;${name}_service&#39;);
+  final service = Logic(name: &#39;service&#39;);
   final payloads = [
     for (var index = 0; index &lt; inputCount; index++)
       _upstreams[index].data.clone() as LogicType,
   ];
   final requests = [
     for (var index = 0; index &lt; inputCount; index++)
-      Logic(name: &#39;${name}_request_$index&#39;),
+      Logic(name: &#39;request_$index&#39;),
   ];
   for (var index = 0; index &lt; inputCount; index++) {
     payloads[index] &lt;= _upstreams[index].data;
@@ -203,7 +203,7 @@
       captureOwner: localCapture,
       releaseOwner: localRelease,
     ),
-    name: &#39;${name}_core&#39;,
+    name: &#39;core&#39;,
   );
   service &lt;= _downstream.ready;
   addOutput(&#39;candidate&#39;, width: inputCount) &lt;= binding.candidate;

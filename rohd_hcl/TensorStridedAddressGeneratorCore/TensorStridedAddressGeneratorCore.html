@@ -54,13 +54,13 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">TensorStridedAddressGeneratorCore</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">TensorStridedAddressGeneratorCore</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-command"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/TensorAddressCommand-class.html">TensorAddressCommand</a></span> <span class="parameter-name">command</span>, </span></li>
 <li><span class="parameter" id="param-resultSchema"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/TensorAddressBeat-class.html">TensorAddressBeat</a></span> <span class="parameter-name">resultSchema</span>, </span></li>
-<li><span class="parameter" id="param-load"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">load</span>, </span></li>
-<li><span class="parameter" id="param-advance"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">advance</span>, </span></li>
-<li><span class="parameter" id="param-clearCounters"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">clearCounters</span>, </span></li>
+<li><span class="parameter" id="param-load"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">load</span>, </span></li>
+<li><span class="parameter" id="param-advance"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">advance</span>, </span></li>
+<li><span class="parameter" id="param-clearCounters"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">clearCounters</span>, </span></li>
 <li><span class="parameter" id="param-counterWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">counterWidth</span> = <span class="default-value">32</span>, </span></li>
 <li><span class="parameter" id="param-multiplierImplementation"><span class="type-annotation"><a href="../../rohd_hcl/InferenceMultiplierFunctor-class.html">InferenceMultiplierFunctor</a></span> <span class="parameter-name">multiplierImplementation</span> = <span class="default-value">nativeInferenceMultiplierFunctor</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;tensor_strided_address_generator_core&#39;</span>, </span></li>
@@ -115,26 +115,26 @@
     mTiles: command.mExtent,
     nTiles: command.nExtent,
     kTiles: command.kExtent,
-    name: &#39;${name}_iterator&#39;,
+    name: &#39;iterator&#39;,
   );
   final retainedBase = Logic(
-    name: &#39;${name}_base&#39;,
+    name: &#39;base&#39;,
     width: command.addressWidth,
   );
   final retainedMStride = Logic(
-    name: &#39;${name}_m_stride&#39;,
+    name: &#39;m_stride&#39;,
     width: command.addressWidth,
   );
   final retainedNStride = Logic(
-    name: &#39;${name}_n_stride&#39;,
+    name: &#39;n_stride&#39;,
     width: command.addressWidth,
   );
   final retainedKStride = Logic(
-    name: &#39;${name}_k_stride&#39;,
+    name: &#39;k_stride&#39;,
     width: command.addressWidth,
   );
   final retainedId = Logic(
-    name: &#39;${name}_command_id&#39;,
+    name: &#39;command_id&#39;,
     width: command.commandIdWidth,
   );
   final address = TensorStridedAddress(
@@ -147,7 +147,7 @@
     strides: [retainedMStride, retainedNStride, retainedKStride],
     addressWidth: command.addressWidth,
     multiplierImplementation: multiplierImplementation,
-    name: &#39;${name}_address&#39;,
+    name: &#39;address&#39;,
   );
   final addressOverflow = address.overflow;
 
@@ -191,7 +191,7 @@
         enable: enable,
         width: counterWidth,
         saturates: true,
-        name: &#39;${name}_$counterName&#39;,
+        name: counterName,
       ).value;
 
   addOutput(&#39;commandsAccepted&#39;, width: counterWidth) &lt;=

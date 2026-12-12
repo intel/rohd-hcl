@@ -73,7 +73,8 @@
 }) : super(
         definitionName:
             &#39;GenerationalTagObservationBridge_N${identities.length}_&#39;
-            &#39;${payloadShapesIdentity(identities)}&#39;,
+            &#39;T${payloadWidthsLabel(identities.map((id) =&gt; id.tag))}_&#39;
+            &#39;G${payloadWidthsLabel(identities.map((id) =&gt; id.generation))}&#39;,
       ) {
   if (identities.isEmpty) {
     throw ArgumentError.value(identities, &#39;identities&#39;, &#39;Must not be empty.&#39;);

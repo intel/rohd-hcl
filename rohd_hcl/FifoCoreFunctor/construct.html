@@ -96,7 +96,6 @@ FifoCoreBinding&lt;LogicType&gt; construct(
     }
   }
   request.requirements._validate(capabilities);
-  final payloadIdentity = payloadShapeIdentity(request.payload);
   final fifo = Fifo&lt;LogicType&gt;(
     request.clk,
     request.reset,
@@ -110,7 +109,7 @@ FifoCoreBinding&lt;LogicType&gt; construct(
     storageImplementation: storageImplementation,
     definitionName: &#39;FifoCore_${definitionIdentity}_&#39;
         &#39;${capabilities.configurationIdentity}_&#39;
-        &#39;P${payloadIdentity}_W${request.payload.width}&#39;,
+        &#39;W${request.payload.width}&#39;,
     name: name,
   );
   return FifoCoreBinding&lt;LogicType&gt;(fifo, capabilities);

@@ -54,11 +54,11 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">HeadMetadataCache&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="param-lookupIndex"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">lookupIndex</span>, </span></li>
-<li><span class="parameter" id="param-writeEnable"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writeEnable</span>, </span></li>
-<li><span class="parameter" id="param-writeIndex"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writeIndex</span>, </span></li>
+      <span class="name ">HeadMetadataCache&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-lookupIndex"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">lookupIndex</span>, </span></li>
+<li><span class="parameter" id="param-writeEnable"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writeEnable</span>, </span></li>
+<li><span class="parameter" id="param-writeIndex"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writeIndex</span>, </span></li>
 <li><span class="parameter" id="param-writeEntry"><span>required</span> <span class="type-annotation">T</span> <span class="parameter-name">writeEntry</span>, </span></li>
 <li><span class="parameter" id="param-entryCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">entryCount</span>, </span></li>
 <li><span class="parameter" id="param-memoryConfiguration"><span class="type-annotation"><a href="../../rohd_hcl/MemoryConfiguration-class.html">MemoryConfiguration</a>?</span> <span class="parameter-name">memoryConfiguration</span>, </span></li>
@@ -86,7 +86,7 @@
   super.name = &#39;head_metadata_cache&#39;,
 })  : indexWidth = max(1, entryCount.log2Ceil),
       super(
-        definitionName: schemaQualifiedDefinitionName(
+        definitionName: widthQualifiedDefinitionName(
             &#39;HeadMetadataCache_E$entryCount&#39;
             &#39;${_storageSuffix(memoryConfiguration)}_&#39;,
             [writeEntry]),
@@ -125,7 +125,7 @@
       [write],
       [read],
       entryCount: entryCount,
-      name: &#39;${name}_entries&#39;,
+      name: &#39;entries&#39;,
     );
   } else {
     storage(
@@ -135,7 +135,7 @@
       readPorts: [read],
       entryCount: entryCount,
       readUnderWrite: RegisterFileReadUnderWrite.readFirst,
-      name: &#39;${name}_entries&#39;,
+      name: &#39;entries&#39;,
     );
   }
   addTypedPayloadOutput(this, &#39;lookupEntry&#39;, localWriteEntry) &lt;= read.data;

@@ -54,11 +54,11 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ScheduledLaneCompactor&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ScheduledLaneCompactor&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-maskedLanes"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/MaskedLanes-class.html">MaskedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">maskedLanes</span>, </span></li>
-<li><span class="parameter" id="param-capture"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">capture</span>, </span></li>
-<li><span class="parameter" id="param-release"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">release</span>, </span></li>
+<li><span class="parameter" id="param-capture"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">capture</span>, </span></li>
+<li><span class="parameter" id="param-release"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">release</span>, </span></li>
 <li><span class="parameter" id="param-countWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">countWidth</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;scheduled_lane_compactor&#39;</span>, </span></li>
 </ol>})
@@ -79,13 +79,12 @@
   required Logic capture,
   required Logic release,
   required this.countWidth,
-  String name = &#39;scheduled_lane_compactor&#39;,
+  super.name = &#39;scheduled_lane_compactor&#39;,
 })  : laneCount = maskedLanes.laneCount,
       super(
         definitionName: &#39;ScheduledLaneCompactor_L&#39;
             &#39;${maskedLanes.laneCount}_W${maskedLanes.lanes.elementWidth}_&#39;
-            &#39;C${countWidth}_${payloadShapeIdentity(maskedLanes.lanes)}&#39;,
-        name: name,
+            &#39;C$countWidth&#39;,
       ) {
   clk = addInput(&#39;clk&#39;, clk);
   reset = addInput(&#39;reset&#39;, reset);
@@ -96,9 +95,9 @@
     this,
     &#39;compactedLanes&#39;,
     CompactedLanes&lt;LogicType&gt;(
-      this.maskedLanes.lanes.cloneTyped(name: &#39;${name}_retained_lanes&#39;),
+      this.maskedLanes.lanes.cloneTyped(name: &#39;retained_lanes&#39;),
       countWidth: countWidth,
-      name: &#39;${name}_retained&#39;,
+      name: &#39;retained&#39;,
     ),
   );
   addOutput(&#39;occupied&#39;);
@@ -106,10 +105,10 @@
   final compactor = LaneCompactor&lt;LogicType&gt;(
     maskedLanes: this.maskedLanes,
     countWidth: countWidth,
-    name: &#39;${name}_datapath&#39;,
+    name: &#39;datapath&#39;,
   );
-  final nextOccupied = ((occupied &amp; ~this.release) | this.capture)
-      .named(&#39;${name}_next_occupied&#39;);
+  final nextOccupied =
+      ((occupied &amp; ~this.release) | this.capture).named(&#39;next_occupied&#39;);
 
   Sequential(clk, reset: reset, resetValues: {
     occupied: 0,

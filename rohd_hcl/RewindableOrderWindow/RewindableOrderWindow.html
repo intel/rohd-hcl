@@ -54,14 +54,14 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">RewindableOrderWindow&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="param-flush"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">flush</span>, </span></li>
-<li><span class="parameter" id="param-enqueue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">enqueue</span>, </span></li>
+      <span class="name ">RewindableOrderWindow&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-flush"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">flush</span>, </span></li>
+<li><span class="parameter" id="param-enqueue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">enqueue</span>, </span></li>
 <li><span class="parameter" id="param-enqueueData"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">enqueueData</span>, </span></li>
-<li><span class="parameter" id="param-retire"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">retire</span>, </span></li>
-<li><span class="parameter" id="param-retireCount"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">retireCount</span>, </span></li>
-<li><span class="parameter" id="param-rewind"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">rewind</span>, </span></li>
+<li><span class="parameter" id="param-retire"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">retire</span>, </span></li>
+<li><span class="parameter" id="param-retireCount"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">retireCount</span>, </span></li>
+<li><span class="parameter" id="param-rewind"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">rewind</span>, </span></li>
 <li><span class="parameter" id="param-rewindCheckpoint"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/OrderedTag-class.html">OrderedTag</a></span> <span class="parameter-name">rewindCheckpoint</span>, </span></li>
 <li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
 <li><span class="parameter" id="param-sequenceWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">sequenceWidth</span>, </span></li>
@@ -103,7 +103,7 @@
               &#39;S${sequenceWidth ?? max(2, capacity.log2Ceil + 2)}_&#39;
               &#39;RWRT${allowRetireWithRewind ? 1 : 0}_&#39;
               &#39;R${retireCount.width}_&#39;
-              &#39;${payloadShapeIdentity(enqueueData)}&#39;
+              &#39;W${enqueueData.lanes.elementWidth}&#39;
               &#39;${storageImplementation == null ? &#39;&#39; : &#39;_&#39;}&#39;
               &#39;${storageImplementation?.identity ?? &#39;&#39;}&#39;) {
   if (capacity &lt; 1 || laneCount &lt; 1 || laneCount &gt; capacity) {
@@ -142,16 +142,15 @@
   final stored = [
     for (var index = 0; index &lt; capacity; index++)
       localEnqueueData.lanes.arrayElements.first
-          .cloneTyped(name: &#39;${name}_entry_$index&#39;)
+          .cloneTyped(name: &#39;entry_$index&#39;)
   ];
-  final headPointer = Logic(name: &#39;${name}_head&#39;, width: indexWidth);
-  final tailPointer = Logic(name: &#39;${name}_tail&#39;, width: indexWidth);
+  final headPointer = Logic(name: &#39;head&#39;, width: indexWidth);
+  final tailPointer = Logic(name: &#39;tail&#39;, width: indexWidth);
   final headSequence =
-      Logic(name: &#39;${name}_head_sequence&#39;, width: this.sequenceWidth);
+      Logic(name: &#39;head_sequence&#39;, width: this.sequenceWidth);
   final tailSequence =
-      Logic(name: &#39;${name}_tail_sequence&#39;, width: this.sequenceWidth);
-  final occupancyRegister =
-      Logic(name: &#39;${name}_occupancy&#39;, width: countWidth);
+      Logic(name: &#39;tail_sequence&#39;, width: this.sequenceWidth);
+  final occupancyRegister = Logic(name: &#39;occupancy&#39;, width: countWidth);
 
   Logic pointerAtOffset(Logic pointer, int offset, String signalName) {
     Logic selected = Const(offset % capacity, width: indexWidth);
@@ -187,7 +186,7 @@
   final boundedInputCount = resizeCount(inputCount, arithmeticWidth);
   final proposedInputCount =
       mux(localEnqueue &amp; inputCountValid, boundedInputCount, zeroCount)
-          .named(&#39;${name}_proposed_input_count&#39;);
+          .named(&#39;proposed_input_count&#39;);
 
   final retireComparisonWidth = max(arithmeticWidth, localRetireCount.width);
   final retireWithinOccupancy =
@@ -202,7 +201,7 @@
               retireWithinOccupancy,
               resizeCount(localRetireCount, arithmeticWidth),
               currentOccupancy))
-      .named(&#39;${name}_effective_retire_count&#39;);
+      .named(&#39;effective_retire_count&#39;);
 
   final normalTraffic = ~localFlush &amp; ~localRewind;
   addOutput(&#39;canRetire&#39;) &lt;=
@@ -210,7 +209,7 @@
   final acceptedRetire = localRetire &amp; canRetire;
   final acceptedRetireCount =
       mux(acceptedRetire, effectiveRetireCount, zeroCount)
-          .named(&#39;${name}_accepted_retire_count&#39;);
+          .named(&#39;accepted_retire_count&#39;);
   final occupancyAfterRetire = currentOccupancy - acceptedRetireCount;
   final availableAfterRetire =
       Const(capacity, width: arithmeticWidth) - occupancyAfterRetire;
@@ -221,16 +220,16 @@
   final acceptedEnqueue = localEnqueue &amp; canEnqueue;
   final acceptedInputCount =
       mux(acceptedEnqueue &amp; inputCountValid, boundedInputCount, zeroCount)
-          .named(&#39;${name}_accepted_input_count&#39;);
+          .named(&#39;accepted_input_count&#39;);
 
-  final rewindDistance = (localRewindCheckpoint.age - headSequence)
-      .named(&#39;${name}_rewind_distance&#39;);
+  final rewindDistance =
+      (localRewindCheckpoint.age - headSequence).named(&#39;rewind_distance&#39;);
   final rewindComparisonWidth = max(this.sequenceWidth, arithmeticWidth);
   final rewindWithinLive = rewindDistance
       .zeroExtend(rewindComparisonWidth)
       .lte(currentOccupancy.zeroExtend(rewindComparisonWidth));
-  final expectedRewindPointer = pointerAfterCount(headPointer, rewindDistance,
-      capacity, &#39;${name}_expected_rewind_pointer&#39;);
+  final expectedRewindPointer = pointerAfterCount(
+      headPointer, rewindDistance, capacity, &#39;expected_rewind_pointer&#39;);
   final rewindPointerMatches =
       localRewindCheckpoint.tag.eq(expectedRewindPointer);
   final checkpointMatches = rewindWithinLive &amp; rewindPointerMatches;
@@ -252,8 +251,7 @@
     final laneValid = offeredCount.gt(lane);
     consumedMask = consumedMask | (laneValid.zeroExtend(laneCount) &lt;&lt; lane);
     Logic selected = stored.first;
-    final lanePointer =
-        pointerAtOffset(headPointer, lane, &#39;${name}_head_lane_$lane&#39;);
+    final lanePointer = pointerAtOffset(headPointer, lane, &#39;head_lane_$lane&#39;);
     for (var index = capacity - 1; index &gt;= 0; index--) {
       selected = mux(lanePointer.eq(index), stored[index], selected);
     }
@@ -281,7 +279,7 @@
         proposedInputCount, Const(prefix, width: arithmeticWidth));
     checkpoint.tag &lt;=
         pointerAfterCount(tailPointer, includedCount, laneCount,
-            &#39;${name}_tail_after_prefix_$prefix&#39;);
+            &#39;tail_after_prefix_$prefix&#39;);
     checkpoint.age &lt;=
         tailSequence + includedCount.zeroExtend(this.sequenceWidth);
     tailCheckpointsAfterLanePrefixes.add(checkpoint);
@@ -297,9 +295,9 @@
   addOutput(&#39;invalidRewind&#39;) &lt;= acceptedRewind &amp; ~rewindValid;
 
   final nextHead = pointerAfterCount(
-      headPointer, acceptedRetireCount, capacity, &#39;${name}_next_head&#39;);
+      headPointer, acceptedRetireCount, capacity, &#39;next_head&#39;);
   final nextTail = pointerAfterCount(
-      tailPointer, acceptedInputCount, laneCount, &#39;${name}_next_tail&#39;);
+      tailPointer, acceptedInputCount, laneCount, &#39;next_tail&#39;);
   final nextOccupancy = occupancyAfterRetire + acceptedInputCount;
   List&lt;Conditional&gt; dataWrites(List&lt;Logic&gt; target) =&gt; [
         for (var lane = 0; lane &lt; laneCount; lane++)
@@ -308,8 +306,8 @@
                 acceptedEnqueue &amp;
                     inputCountValid &amp;
                     inputCount.gt(lane) &amp;
-                    pointerAtOffset(tailPointer, lane,
-                            &#39;${name}_write_${lane}_pointer&#39;)
+                    pointerAtOffset(
+                            tailPointer, lane, &#39;write_${lane}_pointer&#39;)
                         .eq(index),
                 then: [
                   target[index] &lt; localEnqueueData.lanes.arrayElements[lane]
@@ -354,7 +352,7 @@
   if (storageImplementation != null) {
     final next = [
       for (var index = 0; index &lt; capacity; index++)
-        Logic(name: &#39;${name}_next_$index&#39;, width: stored[index].width)
+        Logic(name: &#39;next_$index&#39;, width: stored[index].width)
     ];
     Combinational([
       for (var index = 0; index &lt; capacity; index++)
@@ -371,7 +369,7 @@
       resetValues: List.filled(
           capacity, LogicValue.filled(stored.first.width, LogicValue.zero)),
       implementation: storageImplementation,
-      name: &#39;${name}_storage&#39;,
+      name: &#39;storage&#39;,
     );
   }
 }</code></pre>

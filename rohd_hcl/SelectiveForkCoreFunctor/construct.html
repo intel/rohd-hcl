@@ -113,7 +113,7 @@ SelectiveForkCoreBinding&lt;LogicType&gt; construct(
     capabilities: capabilities,
     definitionName: &#39;SelectiveForkCore_${definitionIdentity}_&#39;
         &#39;${capabilities.configurationIdentity}_&#39;
-        &#39;${payloadShapeIdentity(request.payload)}&#39;,
+        &#39;W${request.payload.width}&#39;,
     name: name,
   );
   return SelectiveForkCoreBinding&lt;LogicType&gt;(module, capabilities);

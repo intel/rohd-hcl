@@ -54,12 +54,12 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">MeshNetwork&lt;<wbr><span class="type-parameter">Payload extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">MeshNetwork&lt;<wbr><span class="type-parameter">Payload extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-columns"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">columns</span>, </span></li>
 <li><span class="parameter" id="param-rows"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">rows</span>, </span></li>
 <li><span class="parameter" id="param-ingress"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/MeshRouterIngress.html">MeshRouterIngress</a><span class="signature">&lt;<wbr><span class="type-parameter">Payload</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">ingress</span>, </span></li>
-<li><span class="parameter" id="param-take"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">take</span>, </span></li>
+<li><span class="parameter" id="param-take"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">take</span>, </span></li>
 <li><span class="parameter" id="param-dimensionOrder"><span class="type-annotation"><a href="../../rohd_hcl/DimensionOrder.html">DimensionOrder</a></span> <span class="parameter-name">dimensionOrder</span> = <span class="default-value">DimensionOrder.xy</span>, </span></li>
 <li><span class="parameter" id="param-ingressDepth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">ingressDepth</span> = <span class="default-value">1</span>, </span></li>
 <li><span class="parameter" id="param-egressDepth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">egressDepth</span> = <span class="default-value">1</span>, </span></li>
@@ -91,7 +91,7 @@
   bool pruneIllegalTurns = false,
   super.name = &#39;mesh_network&#39;,
 }) : super(
-        definitionName: schemaQualifiedDefinitionName(
+        definitionName: widthQualifiedDefinitionName(
           &#39;MeshNetwork_${columns}x${rows}_${dimensionOrder.name}_&#39;
           &#39;D${ingressDepth}_${egressDepth}_&#39;
           &#39;${pruneIllegalTurns ? &#39;pruned_&#39; : &#39;&#39;}&#39;,
@@ -128,9 +128,9 @@
             )
           else
             port: (
-              admit: Logic(name: &#39;${name}_n_${x}_${y}_${port.name}_admit&#39;),
+              admit: Logic(name: &#39;n_${x}_${y}_${port.name}_admit&#39;),
               flit: templateFlit.cloneTyped(
-                  name: &#39;${name}_n_${x}_${y}_${port.name}_flit&#39;),
+                  name: &#39;n_${x}_${y}_${port.name}_flit&#39;),
             ),
       };
     }),
@@ -144,7 +144,7 @@
           if (port == MeshPort.local)
             MeshPort.local: addInput(&#39;take_${x}_$y&#39;, take[y][x])
           else
-            port: Logic(name: &#39;${name}_n_${x}_${y}_${port.name}_take&#39;),
+            port: Logic(name: &#39;n_${x}_${y}_${port.name}_take&#39;),
       };
     }),
   );
@@ -164,7 +164,7 @@
         egressDepth: egressDepth,
         arbitrationPolicy: arbitrationPolicy,
         pruneIllegalTurns: pruneIllegalTurns,
-        name: &#39;${name}_r_${x}_$y&#39;,
+        name: &#39;r_${x}_$y&#39;,
       ),
     ),
   );

@@ -54,8 +54,8 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">SharedPoolCreditToReadyValidAdapter&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">SharedPoolCreditToReadyValidAdapter&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/MultiPoolCreditInterface-class.html">MultiPoolCreditInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstreams"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstreams</span>, </span></li>
 <li><span class="parameter" id="param-totalCapacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">totalCapacity</span>, </span></li>
@@ -82,17 +82,12 @@
     this.allowSameCycleRefill = false,
     SharedPoolAdmissionGenerator admissionGenerator =
         sharedCapacityAdmissionGenerator,
-    String name = &#39;shared_pool_credit_to_ready_valid_adapter&#39;})
+    super.name = &#39;shared_pool_credit_to_ready_valid_adapter&#39;})
     : poolCount = downstreams.length,
       super(
           definitionName: &#39;SharedPoolCreditToReadyValidAdapter_N&#39;
               &#39;${downstreams.length}_C${totalCapacity}_&#39;
-              &#39;${upstream.data.name}_${payloadShapeIdentity(upstream.data)}_&#39;
-              &#39;${downstreams.map((port) {
-            final shape = payloadShapeIdentity(port.data);
-            return &#39;${shape.length}_$shape&#39;;
-          }).join(&#39;_&#39;)}&#39;,
-          name: name) {
+              &#39;W${upstream.data.width}&#39;) {
   if (poolCount &lt; 1) {
     throw ArgumentError.value(
         downstreams, &#39;downstreams&#39;, &#39;Must not be empty.&#39;);
@@ -142,9 +137,8 @@
           .upstream
           .pool
           .eq(Const(pool, width: max(1, poolCount.log2Ceil)))
-          .named(&#39;${name}_selected_pool_$pool&#39;));
-  final poolIsValid =
-      selectedPool.rconcat().or().named(&#39;${name}_pool_is_valid&#39;);
+          .named(&#39;selected_pool_$pool&#39;));
+  final poolIsValid = selectedPool.rconcat().or().named(&#39;pool_is_valid&#39;);
   final dequeueEvents =
       List.generate(poolCount, (pool) =&gt; Logic(name: &#39;dequeue_$pool&#39;));
   final fifoOccupancies = &lt;Logic&gt;[];
@@ -157,29 +151,29 @@
       Logic(name: &#39;total_occupancy&#39;, width: occupancyWidth);
   final capacityExhaustedBeforeDequeue =
       (~totalOccupancy.lt(Const(totalCapacity, width: occupancyWidth)))
-          .named(&#39;${name}_capacity_exhausted_before_dequeue&#39;);
+          .named(&#39;capacity_exhausted_before_dequeue&#39;);
   final refillAvailable =
       (allowSameCycleRefill ? dequeueEvents.rconcat().or() : Const(0))
-          .named(&#39;${name}_refill_available&#39;);
+          .named(&#39;refill_available&#39;);
   final capacityAvailable =
       (~capacityExhaustedBeforeDequeue | refillAvailable)
-          .named(&#39;${name}_capacity_available&#39;);
-  final accepted = Logic(name: &#39;${name}_accepted&#39;);
+          .named(&#39;capacity_available&#39;);
+  final accepted = Logic(name: &#39;accepted&#39;);
   final writeEnables = &lt;Logic&gt;[];
   for (var pool = 0; pool &lt; poolCount; pool++) {
     final writeData = this.upstream.data.cloneTyped();
-    final writeEnable = Logic(name: &#39;${name}_write_enable_$pool&#39;);
+    final writeEnable = Logic(name: &#39;write_enable_$pool&#39;);
     writeEnables.add(writeEnable);
-    final readEnable = Logic(name: &#39;${name}_read_enable_$pool&#39;);
+    final readEnable = Logic(name: &#39;read_enable_$pool&#39;);
     final fifo = Fifo&lt;LogicType&gt;(localClk, localReset,
         writeEnable: writeEnable,
         readEnable: readEnable,
         writeData: writeData,
         depth: totalCapacity,
         generateOccupancy: true,
-        name: &#39;${name}_fifo_$pool&#39;);
+        name: &#39;fifo_$pool&#39;);
     final downstreamAccepted = (this.downstreams[pool].ready &amp; ~fifo.empty)
-        .named(&#39;${name}_downstream_accepted_$pool&#39;);
+        .named(&#39;downstream_accepted_$pool&#39;);
     dequeueEvents[pool] &lt;= downstreamAccepted;
     writeData &lt;= this.upstream.data;
     readEnable &lt;= downstreamAccepted;
@@ -189,13 +183,13 @@
     creditReturnBits[pool] &lt;= downstreamAccepted;
     fifoOccupancies.add(fifo.occupancy!
         .zeroExtend(occupancyWidth)
-        .named(&#39;${name}_fifo_occupancy_$pool&#39;));
+        .named(&#39;fifo_occupancy_$pool&#39;));
   }
 
   final aggregateOccupancy = fifoOccupancies
       .reduce((sum, poolOccupancy) =&gt;
           (sum + poolOccupancy).zeroExtend(occupancyWidth))
-      .named(&#39;${name}_aggregate_occupancy&#39;);
+      .named(&#39;aggregate_occupancy&#39;);
   totalOccupancy &lt;= aggregateOccupancy;
   final policyAdmits = admissionGenerator(
           poolSelected: selectedPool,
@@ -204,14 +198,14 @@
           accepted: accepted,
           clk: localClk,
           reset: localReset,
-          name: name)
-      .named(&#39;${name}_policy_admits&#39;);
+          name: &#39;admission_policy&#39;)
+      .named(&#39;policy_admits&#39;);
   if (policyAdmits.width != 1) {
     throw ArgumentError.value(admissionGenerator, &#39;admissionGenerator&#39;,
         &#39;Must produce a one-bit admission decision.&#39;);
   }
   final admissionAvailable =
-      (capacityAvailable &amp; policyAdmits).named(&#39;${name}_admission_available&#39;);
+      (capacityAvailable &amp; policyAdmits).named(&#39;admission_available&#39;);
   accepted &lt;= this.upstream.valid &amp; poolIsValid &amp; admissionAvailable;
   for (var pool = 0; pool &lt; poolCount; pool++) {
     writeEnables[pool] &lt;=

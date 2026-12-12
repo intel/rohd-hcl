@@ -54,7 +54,7 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">StorageLdpcPageEncoder</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="param-pageData"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">pageData</span>, {</span></li>
+      <span class="name ">StorageLdpcPageEncoder</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="param-pageData"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">pageData</span>, {</span></li>
 <li><span class="parameter" id="param-layout"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/StorageLdpcPageLayout-class.html">StorageLdpcPageLayout</a></span> <span class="parameter-name">layout</span>, </span></li>
 <li><span class="parameter" id="param-encoderImplementation"><span class="type-annotation"><a href="../../rohd_hcl/LdpcEncoderFunctor-class.html">LdpcEncoderFunctor</a>?</span> <span class="parameter-name">encoderImplementation</span>, </span></li>
 <li><span class="parameter" id="param-outerCheckFunctor"><span class="type-annotation"><a href="../../rohd_hcl/StorageOuterCheckFunctor-class.html">StorageOuterCheckFunctor</a>?</span> <span class="parameter-name">outerCheckFunctor</span>, </span></li>
@@ -106,13 +106,13 @@
         : outerCheckFunctor!(
             data,
             blockIndex: block,
-            name: &#39;${name}_outer_check_$block&#39;,
+            name: &#39;outer_check_$block&#39;,
           );
     final message = check == null ? data : [data, check].rconcat();
     final encoder = this.encoderImplementation(
       message: message,
       code: layout.code,
-      name: &#39;${name}_block_$block&#39;,
+      name: &#39;block_$block&#39;,
     );
     codewords.add(encoder.codeword);
   }
@@ -120,7 +120,7 @@
   final interleaved = StaticPermutation(
     logical,
     descriptor: layout.encodedBitPermutation,
-    name: &#39;${name}_interleaver&#39;,
+    name: &#39;interleaver&#39;,
   ).result;
   addOutput(&#39;logicalCodewords&#39;, width: layout.encodedPageBits) &lt;= logical;
   addOutput(&#39;encodedPage&#39;, width: layout.encodedPageBits) &lt;= interleaved;

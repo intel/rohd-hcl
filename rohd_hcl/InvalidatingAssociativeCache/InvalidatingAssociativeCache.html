@@ -54,16 +54,16 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">InvalidatingAssociativeCache&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="param-lookupEnable"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">lookupEnable</span>, </span></li>
-<li><span class="parameter" id="param-lookupKey"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">lookupKey</span>, </span></li>
-<li><span class="parameter" id="param-fillEnable"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">fillEnable</span>, </span></li>
-<li><span class="parameter" id="param-fillValid"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">fillValid</span>, </span></li>
-<li><span class="parameter" id="param-fillKey"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">fillKey</span>, </span></li>
+      <span class="name ">InvalidatingAssociativeCache&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-lookupEnable"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">lookupEnable</span>, </span></li>
+<li><span class="parameter" id="param-lookupKey"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">lookupKey</span>, </span></li>
+<li><span class="parameter" id="param-fillEnable"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">fillEnable</span>, </span></li>
+<li><span class="parameter" id="param-fillValid"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">fillValid</span>, </span></li>
+<li><span class="parameter" id="param-fillKey"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">fillKey</span>, </span></li>
 <li><span class="parameter" id="param-fillData"><span>required</span> <span class="type-annotation">T</span> <span class="parameter-name">fillData</span>, </span></li>
 <li><span class="parameter" id="param-ways"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">ways</span>, </span></li>
-<li><span class="parameter" id="param-lookupInvalidate"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">lookupInvalidate</span>, </span></li>
+<li><span class="parameter" id="param-lookupInvalidate"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">lookupInvalidate</span>, </span></li>
 <li><span class="parameter" id="param-replacement"><span class="type-annotation"><a href="../../rohd_hcl/CacheReplacement-class.html">CacheReplacement</a>?</span> <span class="parameter-name">replacement</span>, </span></li>
 <li><span class="parameter" id="param-memoryConfiguration"><span class="type-annotation"><a href="../../rohd_hcl/MemoryConfiguration-class.html">MemoryConfiguration</a>?</span> <span class="parameter-name">memoryConfiguration</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;invalidating_associative_cache&#39;</span>, </span></li>
@@ -95,7 +95,7 @@
 })  : replacement = _resolveReplacement(replacement, memoryConfiguration),
       super(
           definitionName: &#39;InvalidatingAssociativeCache_W${ways}_&#39;
-              &#39;K${lookupKey.width}_${payloadShapeIdentity(fillData)}_&#39;
+              &#39;K${lookupKey.width}_${payloadWidthLabel(fillData)}_&#39;
               &#39;${_replacementIdentity(replacement, memoryConfiguration)}&#39;
               &#39;${lookupInvalidate == null ? &#39;&#39; : &#39;_LI&#39;}_&#39;
               &#39;${_backingIdentity(memoryConfiguration)}&#39;) {

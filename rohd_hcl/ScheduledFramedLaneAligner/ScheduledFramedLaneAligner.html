@@ -54,15 +54,15 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ScheduledFramedLaneAligner&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ScheduledFramedLaneAligner&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-inputFrame"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/Frame-class.html">Frame</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">inputFrame</span>, </span></li>
-<li><span class="parameter" id="param-start"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">start</span>, </span></li>
-<li><span class="parameter" id="param-write"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">write</span>, </span></li>
-<li><span class="parameter" id="param-advance"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">advance</span>, </span></li>
-<li><span class="parameter" id="param-inputOffset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">inputOffset</span>, </span></li>
-<li><span class="parameter" id="param-outputOffset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">outputOffset</span>, </span></li>
-<li><span class="parameter" id="param-advanceCount"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">advanceCount</span>, </span></li>
+<li><span class="parameter" id="param-start"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">start</span>, </span></li>
+<li><span class="parameter" id="param-write"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">write</span>, </span></li>
+<li><span class="parameter" id="param-advance"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">advance</span>, </span></li>
+<li><span class="parameter" id="param-inputOffset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">inputOffset</span>, </span></li>
+<li><span class="parameter" id="param-outputOffset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">outputOffset</span>, </span></li>
+<li><span class="parameter" id="param-advanceCount"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">advanceCount</span>, </span></li>
 <li><span class="parameter" id="param-bufferBeats"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">bufferBeats</span> = <span class="default-value">2</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;scheduled_framed_lane_aligner&#39;</span>, </span></li>
 </ol>})
@@ -87,15 +87,14 @@
   required Logic outputOffset,
   required Logic advanceCount,
   this.bufferBeats = 2,
-  String name = &#39;scheduled_framed_lane_aligner&#39;,
+  super.name = &#39;scheduled_framed_lane_aligner&#39;,
 })  : laneCount = inputFrame.data.laneCount,
       super(
         definitionName: &#39;ScheduledFramedLaneAligner_L&#39;
             &#39;${inputFrame.data.laneCount}_B$bufferBeats&#39;
             &#39;_W${inputFrame.data.lanes.elementWidth}_&#39;
             &#39;I${inputOffset.width}_O${outputOffset.width}_&#39;
-            &#39;A${advanceCount.width}_${payloadShapeIdentity(inputFrame)}&#39;,
-        name: name,
+            &#39;A${advanceCount.width}_C${inputFrame.data.countWidth}&#39;,
       ) {
   if (bufferBeats &lt; 1) {
     throw ArgumentError.value(
@@ -135,11 +134,11 @@
     &#39;alignedFrame&#39;,
     Frame&lt;MaskedLanes&lt;LogicType&gt;&gt;(
       MaskedLanes&lt;LogicType&gt;(
-        this.inputFrame.data.lanes.cloneTyped(name: &#39;${name}_aligned_lanes&#39;),
-        Logic(name: &#39;${name}_aligned_mask&#39;, width: laneCount),
-        name: &#39;${name}_aligned_payload&#39;,
+        this.inputFrame.data.lanes.cloneTyped(name: &#39;aligned_lanes&#39;),
+        Logic(name: &#39;aligned_mask&#39;, width: laneCount),
+        name: &#39;aligned_payload&#39;,
       ),
-      name: &#39;${name}_aligned_frame&#39;,
+      name: &#39;aligned_frame&#39;,
     ),
   );
   addOutput(&#39;presenting&#39;);
@@ -169,12 +168,12 @@
       this.inputFrame.data.lanes.arrayElements.first.cloneTyped(name: &#39;data&#39;),
       name: name,
     ),
-    name: &#39;${name}_rotated_lanes&#39;,
+    name: &#39;rotated_lanes&#39;,
   );
   final rotatedInput = CompactedLanes&lt;_ScheduledFramedLane&lt;LogicType&gt;&gt;(
     rotatedLanes,
     countWidth: this.inputFrame.data.countWidth,
-    name: &#39;${name}_rotated_input&#39;,
+    name: &#39;rotated_input&#39;,
   );
   rotatedInput.validCount &lt;= this.inputFrame.data.validCount;
   rotatedInput.consumedMask &lt;= this.inputFrame.data.consumedMask;
@@ -205,12 +204,12 @@
             this.inputFrame.data.validCount.eq(streamLane + 1);
   }
 
-  final outputOccupied = Logic(name: &#39;${name}_output_occupied&#39;);
+  final outputOccupied = Logic(name: &#39;output_occupied&#39;);
   final outputConsumed =
-      Logic(name: &#39;${name}_output_consumed&#39;, width: queueCountWidth);
+      Logic(name: &#39;output_consumed&#39;, width: queueCountWidth);
   final effectiveAdvance =
       (this.advance &amp; outputOccupied &amp; ~this.start).named(
-    &#39;${name}_effective_advance&#39;,
+    &#39;effective_advance&#39;,
   );
   final queue = ScheduledCountedLaneWindow&lt;_ScheduledFramedLane&lt;LogicType&gt;&gt;(
     clk: clk,
@@ -222,12 +221,12 @@
     advanceCount: outputConsumed,
     clear: this.start &amp; ~this.write,
     bufferBeats: bufferBeats,
-    name: &#39;${name}_window&#39;,
+    name: &#39;window&#39;,
   );
 
-  final firstOutputPending = Logic(name: &#39;${name}_first_output_pending&#39;);
+  final firstOutputPending = Logic(name: &#39;first_output_pending&#39;);
   final frameOutputOffset = Logic(
-    name: &#39;${name}_frame_output_offset&#39;,
+    name: &#39;frame_output_offset&#39;,
     width: this.outputOffset.width,
   );
   final current = queue.bufferedCount.zeroExtend(arithmeticWidth);

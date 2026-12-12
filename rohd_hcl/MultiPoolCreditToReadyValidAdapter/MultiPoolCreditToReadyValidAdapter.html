@@ -54,8 +54,8 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">MultiPoolCreditToReadyValidAdapter&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">MultiPoolCreditToReadyValidAdapter&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/MultiPoolCreditInterface-class.html">MultiPoolCreditInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstreams"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstreams</span>, </span></li>
 <li><span class="parameter" id="param-depthPerPool"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">depthPerPool</span>, </span></li>
@@ -79,7 +79,7 @@
     required List&lt;ReadyValidInterface&lt;LogicType&gt;&gt; downstreams,
     required this.depthPerPool,
     List&lt;int&gt;? poolDepths,
-    String name = &#39;multi_pool_credit_to_ready_valid_adapter&#39;})
+    super.name = &#39;multi_pool_credit_to_ready_valid_adapter&#39;})
     : poolCount = downstreams.length,
       poolDepths = List.unmodifiable(
           poolDepths ?? List.filled(downstreams.length, depthPerPool)),
@@ -87,12 +87,7 @@
           definitionName: &#39;MultiPoolCreditToReadyValidAdapter_N&#39;
               &#39;${downstreams.length}_D&#39;
               &#39;${poolDepths?.join(&#39;x&#39;) ?? depthPerPool}_&#39;
-              &#39;${upstream.data.name}_${payloadShapeIdentity(upstream.data)}_&#39;
-              &#39;${downstreams.map((port) {
-            final shape = payloadShapeIdentity(port.data);
-            return &#39;${shape.length}_$shape&#39;;
-          }).join(&#39;_&#39;)}&#39;,
-          name: name) {
+              &#39;W${upstream.data.width}&#39;) {
   if (poolCount &lt; 1) {
     throw ArgumentError.value(
         downstreams, &#39;downstreams&#39;, &#39;Must not be empty.&#39;);
@@ -148,24 +143,23 @@
           .upstream
           .pool
           .eq(Const(pool, width: max(1, poolCount.log2Ceil)))
-          .named(&#39;${name}_selected_pool_$pool&#39;));
-  final poolIsValid =
-      selectedPool.rconcat().or().named(&#39;${name}_pool_is_valid&#39;);
+          .named(&#39;selected_pool_$pool&#39;));
+  final poolIsValid = selectedPool.rconcat().or().named(&#39;pool_is_valid&#39;);
   final creditReturnBits =
       List.generate(poolCount, (pool) =&gt; Logic(name: &#39;credit_return_$pool&#39;));
 
   for (var pool = 0; pool &lt; poolCount; pool++) {
     final writeData = this.upstream.data.cloneTyped();
-    final writeEnable = Logic(name: &#39;${name}_write_enable_$pool&#39;);
-    final readEnable = Logic(name: &#39;${name}_read_enable_$pool&#39;);
+    final writeEnable = Logic(name: &#39;write_enable_$pool&#39;);
+    final readEnable = Logic(name: &#39;read_enable_$pool&#39;);
     final fifo = Fifo&lt;LogicType&gt;(localClk, localReset,
         writeEnable: writeEnable,
         readEnable: readEnable,
         writeData: writeData,
         depth: this.poolDepths[pool],
-        name: &#39;${name}_fifo_$pool&#39;);
+        name: &#39;fifo_$pool&#39;);
     final downstreamAccepted = (this.downstreams[pool].ready &amp; ~fifo.empty)
-        .named(&#39;${name}_downstream_accepted_$pool&#39;);
+        .named(&#39;downstream_accepted_$pool&#39;);
     writeData &lt;= this.upstream.data;
     writeEnable &lt;= this.upstream.valid &amp; selectedPool[pool] &amp; ~fifo.full;
     readEnable &lt;= downstreamAccepted;

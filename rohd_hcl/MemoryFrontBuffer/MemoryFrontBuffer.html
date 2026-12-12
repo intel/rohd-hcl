@@ -54,9 +54,9 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">MemoryFrontBuffer&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="param-responseValid"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">responseValid</span>, </span></li>
+      <span class="name ">MemoryFrontBuffer&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-responseValid"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">responseValid</span>, </span></li>
 <li><span class="parameter" id="param-responseData"><span>required</span> <span class="type-annotation">LogicType</span> <span class="parameter-name">responseData</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
 <li><span class="parameter" id="param-depth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">depth</span>, </span></li>
@@ -81,7 +81,7 @@
   required this.depth,
   super.name = &#39;memory_front_buffer&#39;,
 }) : super(
-        definitionName: schemaQualifiedDefinitionName(
+        definitionName: widthQualifiedDefinitionName(
             &#39;MemoryFrontBuffer_D${depth}_&#39;, [responseData, downstream.data]),
       ) {
   if (depth &lt; 1) {
@@ -97,15 +97,13 @@
   final localResponseData = addTypedInput(&#39;responseData&#39;, responseData);
   final countWidth = max(1, (depth + 1).log2Ceil);
   final pointerWidth = max(1, depth.log2Ceil);
-  final count = Logic(name: &#39;${name}_count&#39;, width: countWidth);
+  final count = Logic(name: &#39;count&#39;, width: countWidth);
   addOutput(&#39;occupancy&#39;, width: countWidth) &lt;= count;
-  final readPointer =
-      Logic(name: &#39;${name}_read_pointer&#39;, width: pointerWidth);
-  final writePointer =
-      Logic(name: &#39;${name}_write_pointer&#39;, width: pointerWidth);
+  final readPointer = Logic(name: &#39;read_pointer&#39;, width: pointerWidth);
+  final writePointer = Logic(name: &#39;write_pointer&#39;, width: pointerWidth);
   final entries = List.generate(
     depth,
-    (index) =&gt; localResponseData.cloneTyped(name: &#39;${name}_entry_$index&#39;),
+    (index) =&gt; localResponseData.cloneTyped(name: &#39;entry_$index&#39;),
     growable: false,
   );
   _downstream = addPairInterfaceFrom(
@@ -117,7 +115,7 @@
     uniquify: (original) =&gt; &#39;downstream_$original&#39;,
   );
 
-  var headData = localResponseData.cloneTyped(name: &#39;${name}_head&#39;);
+  var headData = localResponseData.cloneTyped(name: &#39;head&#39;);
   for (var index = depth - 1; index &gt;= 0; index--) {
     headData = mux&lt;LogicType&gt;(readPointer.eq(index), entries[index], headData,
         outputGenerator: localResponseData.cloneTyped);

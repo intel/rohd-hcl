@@ -1439,7 +1439,7 @@
         }
       }
     },
-    "HsiaoEccTransmitter_W4_P5L4": {
+    "HsiaoEccTransmitter_W4_P5": {
       "attributes": {
         "src": "generated"
       },
@@ -2084,7 +2084,7 @@
         },
         "hsiao_expected": {
           "hide_name": 0,
-          "type": "HsiaoEccTransmitter_W4_P5L4",
+          "type": "HsiaoEccTransmitter_W4_P5",
           "parameters": {},
           "attributes": {},
           "port_directions": {

@@ -80,8 +80,7 @@
   super.name = &#39;resource_classifier&#39;,
 }) : super(
         definitionName: &#39;ResourceClassifier_N${resourceCount}_&#39;
-            &#39;W${request.width}_${readableSchemaName(selectionName)}_&#39;
-            &#39;${payloadShapeIdentity(request)}&#39;,
+            &#39;W${request.width}_$selectionName&#39;,
       ) {
   if (selectionName.trim().isEmpty) {
     throw ArgumentError.value(selectionName, &#39;selectionName&#39;,
@@ -99,7 +98,7 @@
   final selection = selectionGenerator(
     request: this.request,
     resourceCount: resourceCount,
-    name: name,
+    name: &#39;selection&#39;,
   );
   if (selection.length != resourceCount ||
       selection.any((entry) =&gt; entry.width != 1)) {
@@ -109,10 +108,10 @@
       &#39;Must produce one single-bit selection for every resource.&#39;,
     );
   }
-  final generatedMask = selection.rconcat().named(&#39;${name}_selection_mask&#39;);
+  final generatedMask = selection.rconcat().named(&#39;selection_mask&#39;);
   final encoder = ResourceSelectionEncoder(
     selectionMask: generatedMask,
-    name: &#39;${name}_encoder&#39;,
+    name: &#39;encoder&#39;,
   );
 
   addOutput(&#39;selectionMask&#39;, width: resourceCount) &lt;= generatedMask;

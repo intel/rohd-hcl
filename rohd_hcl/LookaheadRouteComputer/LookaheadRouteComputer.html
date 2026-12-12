@@ -93,7 +93,7 @@
     current: from,
     destination: to,
     order: order,
-    name: &#39;${name}_first_hop&#39;,
+    name: &#39;first_hop&#39;,
   );
   port &lt;= firstHop.port;
   invalidCoordinate &lt;= firstHop.invalidCoordinate;
@@ -101,7 +101,7 @@
   final nextCoord = MeshCoordinate(
     columns: from.columns,
     rows: from.rows,
-    name: &#39;${name}_next_coord&#39;,
+    name: &#39;next_coord&#39;,
   );
   final oneX = Const(1, width: from.x.width);
   final oneY = Const(1, width: from.y.width);
@@ -122,7 +122,7 @@
     current: nextCoord,
     destination: to,
     order: order,
-    name: &#39;${name}_second_hop&#39;,
+    name: &#39;second_hop&#39;,
   );
   nextPort &lt;=
       mux(

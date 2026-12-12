@@ -2,7 +2,7 @@
   "creator": "NetlistSynthesizer (rohd)",
   "version": "0.1.0",
   "modules": {
-    "Lifo_D4_242_S4_N006c006f0067006900630061006c005400610067_L4_N007300740061006c00650050006800790073006900630061006c005400610067_L4_N0063006800650063006b0070006f0069006e0074004d00610072006b00650072_L1_N0063006800650063006b0070006f0069006e0074005400610067_L4_242_S4_N006c006f0067006900630061006c005400610067_L4_N007300740061006c00650050006800790073006900630061006c005400610067_L4_N0063006800650063006b0070006f0069006e0074004d00610072006b00650072_L1_N0063006800650063006b0070006f0069006e0074005400610067_L4": {
+    "Lifo_D4_W13": {
       "attributes": {
         "src": "generated"
       },
@@ -337,10 +337,10 @@
           "parameters": {},
           "attributes": {},
           "port_directions": {
-            "ready_valid_rename_undo_log_core_storage_entry_0": "output",
-            "ready_valid_rename_undo_log_core_storage_entry_1": "output",
-            "ready_valid_rename_undo_log_core_storage_entry_2": "output",
-            "ready_valid_rename_undo_log_core_storage_entry_3": "output",
+            "entry_0": "output",
+            "entry_1": "output",
+            "entry_2": "output",
+            "entry_3": "output",
             "reset": "input",
             "_pushAccepted_and__popAccepted_b": "input",
             "_occupancy_add_const_1": "input",
@@ -410,7 +410,7 @@
             "occupancy": "output"
           },
           "connections": {
-            "ready_valid_rename_undo_log_core_storage_entry_0": [
+            "entry_0": [
               55,
               56,
               57,
@@ -425,7 +425,7 @@
               157,
               158
             ],
-            "ready_valid_rename_undo_log_core_storage_entry_1": [
+            "entry_1": [
               141,
               142,
               143,
@@ -440,7 +440,7 @@
               152,
               153
             ],
-            "ready_valid_rename_undo_log_core_storage_entry_2": [
+            "entry_2": [
               115,
               116,
               117,
@@ -455,7 +455,7 @@
               126,
               127
             ],
-            "ready_valid_rename_undo_log_core_storage_entry_3": [
+            "entry_3": [
               89,
               90,
               91,
@@ -4465,7 +4465,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_rename_undo_log_core_storage_entry_0_logicalTag": {
+        "entry_0_logicalTag": {
           "bits": [
             55,
             56,
@@ -4477,7 +4477,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_rename_undo_log_core_storage_entry_0_stalePhysicalTag": {
+        "entry_0_stalePhysicalTag": {
           "bits": [
             59,
             60,
@@ -4489,7 +4489,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_rename_undo_log_core_storage_entry_0": {
+        "entry_0": {
           "bits": [
             63,
             64,
@@ -4510,7 +4510,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_rename_undo_log_core_storage_entry_3": {
+        "entry_3": {
           "bits": [
             76,
             77,
@@ -4531,7 +4531,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_rename_undo_log_core_storage_entry_3_logicalTag": {
+        "entry_3_logicalTag": {
           "bits": [
             89,
             90,
@@ -4543,7 +4543,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_rename_undo_log_core_storage_entry_3_stalePhysicalTag": {
+        "entry_3_stalePhysicalTag": {
           "bits": [
             93,
             94,
@@ -4555,7 +4555,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_rename_undo_log_core_storage_entry_3_checkpointMarker": {
+        "entry_3_checkpointMarker": {
           "bits": [
             97
           ],
@@ -4564,7 +4564,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_rename_undo_log_core_storage_entry_3_checkpointTag": {
+        "entry_3_checkpointTag": {
           "bits": [
             98,
             99,
@@ -4576,7 +4576,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_rename_undo_log_core_storage_entry_2": {
+        "entry_2": {
           "bits": [
             102,
             103,
@@ -4597,7 +4597,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_rename_undo_log_core_storage_entry_2_logicalTag": {
+        "entry_2_logicalTag": {
           "bits": [
             115,
             116,
@@ -4609,7 +4609,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_rename_undo_log_core_storage_entry_2_stalePhysicalTag": {
+        "entry_2_stalePhysicalTag": {
           "bits": [
             119,
             120,
@@ -4621,7 +4621,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_rename_undo_log_core_storage_entry_2_checkpointMarker": {
+        "entry_2_checkpointMarker": {
           "bits": [
             123
           ],
@@ -4630,7 +4630,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_rename_undo_log_core_storage_entry_2_checkpointTag": {
+        "entry_2_checkpointTag": {
           "bits": [
             124,
             125,
@@ -4642,7 +4642,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_rename_undo_log_core_storage_entry_1": {
+        "entry_1": {
           "bits": [
             128,
             129,
@@ -4663,7 +4663,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_rename_undo_log_core_storage_entry_1_logicalTag": {
+        "entry_1_logicalTag": {
           "bits": [
             141,
             142,
@@ -4675,7 +4675,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_rename_undo_log_core_storage_entry_1_stalePhysicalTag": {
+        "entry_1_stalePhysicalTag": {
           "bits": [
             145,
             146,
@@ -4687,7 +4687,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_rename_undo_log_core_storage_entry_1_checkpointMarker": {
+        "entry_1_checkpointMarker": {
           "bits": [
             149
           ],
@@ -4696,7 +4696,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_rename_undo_log_core_storage_entry_1_checkpointTag": {
+        "entry_1_checkpointTag": {
           "bits": [
             150,
             151,
@@ -4708,7 +4708,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_rename_undo_log_core_storage_entry_0_checkpointMarker": {
+        "entry_0_checkpointMarker": {
           "bits": [
             154
           ],
@@ -4717,7 +4717,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_rename_undo_log_core_storage_entry_0_checkpointTag": {
+        "entry_0_checkpointTag": {
           "bits": [
             155,
             156,
@@ -4729,7 +4729,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_rename_undo_log_core_storage_replace_conflict": {
+        "replace_conflict": {
           "bits": [
             159
           ],
@@ -5494,7 +5494,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_rename_undo_log_core_storage_replace_conflict_or__pushEnable_and__replaceTopEnable_b_and_full_and__popEnable_b_or__popEnable_and__replaceTopEnable_b_and_empty": {
+        "_replace_conflict_or__pushEnable_and__replaceTopEnable_b_and_full_and__popEnable_b_or__popEnable_and__replaceTopEnable_b_and_empty": {
           "bits": [
             443
           ],
@@ -5512,7 +5512,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_rename_undo_log_core_storage_replace_conflict_or__pushEnable_and__replaceTopEnable_b_and_full_and__popEnable_b": {
+        "_replace_conflict_or__pushEnable_and__replaceTopEnable_b_and_full_and__popEnable_b": {
           "bits": [
             445
           ],
@@ -6114,7 +6114,7 @@
       "cells": {
         "ready_valid_rename_undo_log_core_storage": {
           "hide_name": 0,
-          "type": "Lifo_D4_242_S4_N006c006f0067006900630061006c005400610067_L4_N007300740061006c00650050006800790073006900630061006c005400610067_L4_N0063006800650063006b0070006f0069006e0074004d00610072006b00650072_L1_N0063006800650063006b0070006f0069006e0074005400610067_L4_242_S4_N006c006f0067006900630061006c005400610067_L4_N007300740061006c00650050006800790073006900630061006c005400610067_L4_N0063006800650063006b0070006f0069006e0074004d00610072006b00650072_L1_N0063006800650063006b0070006f0069006e0074005400610067_L4",
+          "type": "Lifo_D4_W13",
           "parameters": {},
           "attributes": {},
           "port_directions": {

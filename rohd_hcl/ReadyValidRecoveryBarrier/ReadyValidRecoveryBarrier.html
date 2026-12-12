@@ -54,12 +54,12 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidRecoveryBarrier&lt;<wbr><span class="type-parameter">ContextType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidRecoveryBarrier&lt;<wbr><span class="type-parameter">ContextType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-request"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">ContextType</span>&gt;</span></span> <span class="parameter-name">request</span>, </span></li>
-<li><span class="parameter" id="param-participantReady"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">participantReady</span>, </span></li>
-<li><span class="parameter" id="param-participantDone"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">participantDone</span>, </span></li>
-<li><span class="parameter" id="param-participantFailed"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">participantFailed</span>, </span></li>
+<li><span class="parameter" id="param-participantReady"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">participantReady</span>, </span></li>
+<li><span class="parameter" id="param-participantDone"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">participantDone</span>, </span></li>
+<li><span class="parameter" id="param-participantFailed"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">participantFailed</span>, </span></li>
 <li><span class="parameter" id="param-completion"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">ContextType</span>&gt;</span></span> <span class="parameter-name">completion</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_recovery_barrier&#39;</span>, </span></li>
 </ol>})
@@ -85,9 +85,7 @@
     : participantCount = participantReady.width,
       super(
           definitionName: &#39;ReadyValidRecoveryBarrier_&#39;
-              &#39;P${participantReady.width}_W${request.data.width}_&#39;
-              &#39;${request.data.name}_&#39;
-              &#39;${payloadShapesIdentity([request.data, completion.data])}&#39;) {
+              &#39;P${participantReady.width}_W${request.data.width}&#39;) {
   if (completion.data.width != request.data.width) {
     throw ArgumentError(
         &#39;Participant vectors and request&#47;completion contexts must match.&#39;);
@@ -128,10 +126,10 @@
   addOutput(&#39;failedParticipants&#39;, width: participantCount);
   addOutput(&#39;completedParticipants&#39;, width: participantCount);
 
-  final requestTaken = Logic(name: &#39;${name}_request&#39;);
-  final completionTaken = Logic(name: &#39;${name}_complete&#39;);
+  final requestTaken = Logic(name: &#39;request&#39;);
+  final completionTaken = Logic(name: &#39;complete&#39;);
   final requestContext =
-      this.request.data.cloneTyped(name: &#39;${name}_request_context&#39;);
+      this.request.data.cloneTyped(name: &#39;request_context&#39;);
   final core = RecoveryBarrier&lt;ContextType&gt;(
     clk: localClk,
     reset: localReset,
@@ -141,7 +139,7 @@
     participantDone: localParticipantDone,
     participantFailed: localParticipantFailed,
     complete: completionTaken,
-    name: &#39;${name}_core&#39;,
+    name: &#39;core&#39;,
   );
   ReadyValidIngressAttachmentPolicy&lt;ContextType&gt;(
     supportsSameCycleReplacement: false,
@@ -157,7 +155,7 @@
   final completionContext = this
       .completion
       .data
-      .cloneTyped(name: &#39;${name}_completion_context&#39;)
+      .cloneTyped(name: &#39;completion_context&#39;)
     ..gets(core.context);
   ReadyValidEgressAttachmentPolicy&lt;ContextType&gt;().attach(
     downstream: this.completion,

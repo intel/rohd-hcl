@@ -76,8 +76,7 @@
             &#39;L${candidate.logicalDestinationWidth}_&#39;
             &#39;P${candidate.physicalDestinationWidth}_&#39;
             &#39;S${candidate.storeTagWidth}_D${candidate.statusDomainCount}_&#39;
-            &#39;C${candidate.causeWidth}_A${candidate.addressWidth}_&#39;
-            &#39;${payloadShapeIdentity(candidate)}&#39;,
+            &#39;C${candidate.causeWidth}_A${candidate.addressWidth}&#39;,
       ) {
   final localCandidate = addTypedInput(&#39;candidate&#39;, candidate);
   normalized = addTypedPayloadOutput(this, &#39;normalized&#39;, localCandidate);

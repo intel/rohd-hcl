@@ -54,11 +54,11 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ProtectedMemoryRmwController</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="param-request"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ProtectedMemoryWriteRequest-class.html">ProtectedMemoryWriteRequest</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">request</span>, </span></li>
-<li><span class="parameter" id="param-memoryRead"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/SynchronousReadDataPortInterface-class.html">SynchronousReadDataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">memoryRead</span>, </span></li>
-<li><span class="parameter" id="param-memoryWrite"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">memoryWrite</span>, </span></li>
+      <span class="name ">ProtectedMemoryRmwController</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-request"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ProtectedMemoryWriteRequest-class.html">ProtectedMemoryWriteRequest</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">request</span>, </span></li>
+<li><span class="parameter" id="param-memoryRead"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/SynchronousReadDataPortInterface-class.html">SynchronousReadDataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">memoryRead</span>, </span></li>
+<li><span class="parameter" id="param-memoryWrite"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">memoryWrite</span>, </span></li>
 <li><span class="parameter" id="param-layout"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ProtectedMemoryLayout-class.html">ProtectedMemoryLayout</a></span> <span class="parameter-name">layout</span>, </span></li>
 <li><span class="parameter" id="param-readLatency"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">readLatency</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;protected_memory_rmw_controller&#39;</span>, </span></li>
@@ -81,14 +81,13 @@
   required DataPortInterface memoryWrite,
   required ProtectedMemoryLayout layout,
   required int readLatency,
-  String name = &#39;protected_memory_rmw_controller&#39;,
+  super.name = &#39;protected_memory_rmw_controller&#39;,
 }) : super(
-        name: name,
-        definitionName: schemaQualifiedDefinitionName(
+        definitionName: widthQualifiedDefinitionName(
           &#39;ProtectedMemoryRmwController_&#39;
           &#39;W${layout.logicalWidth}_P${layout.protectedWidth}_&#39;
           &#39;L${layout.laneCount}_R${readLatency}_&#39;
-          &#39;C${readableSchemaName(layout.laneCodec.identity)}_&#39;,
+          &#39;C${layout.laneCodec.identity}_&#39;,
           [request.data, memoryRead.data, memoryWrite.data],
         ),
       ) {
@@ -138,7 +137,7 @@
     newData: saved.data.packed,
     laneMask: saved.laneMask,
     laneWidth: layout.laneCodec.logicalWidth,
-    name: &#39;${name}_merge&#39;,
+    name: &#39;merge&#39;,
   );
 
   this.request.ready &lt;= state.eq(idle) &amp; ~localReset;

@@ -54,13 +54,13 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">RamLifo&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="param-push"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">push</span>, </span></li>
+      <span class="name ">RamLifo&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-push"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">push</span>, </span></li>
 <li><span class="parameter" id="param-pushData"><span>required</span> <span class="type-annotation">LogicType</span> <span class="parameter-name">pushData</span>, </span></li>
-<li><span class="parameter" id="param-pop"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">pop</span>, </span></li>
+<li><span class="parameter" id="param-pop"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">pop</span>, </span></li>
 <li><span class="parameter" id="param-depth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">depth</span>, </span></li>
-<li><span class="parameter" id="param-replaceTop"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">replaceTop</span>, </span></li>
+<li><span class="parameter" id="param-replaceTop"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">replaceTop</span>, </span></li>
 <li><span class="parameter" id="param-replaceTopData"><span class="type-annotation">LogicType?</span> <span class="parameter-name">replaceTopData</span>, </span></li>
 <li><span class="parameter" id="param-memoryFunctor"><span class="type-annotation"><a href="../../rohd_hcl/SynchronousMemoryFunctor-class.html">SynchronousMemoryFunctor</a>?</span> <span class="parameter-name">memoryFunctor</span>, </span></li>
 <li><span class="parameter" id="param-memoryConfiguration"><span class="type-annotation"><a href="../../rohd_hcl/MemoryConfiguration-class.html">MemoryConfiguration</a>?</span> <span class="parameter-name">memoryConfiguration</span>, </span></li>
@@ -114,10 +114,7 @@
                   memoryReadLatency: memoryReadLatency,
                   readUnderWrite: readUnderWrite,
                 )).identity}_&#39;
-            &#39;${payloadShapesIdentity([
-              pushData,
-              if (replaceTopData != null) replaceTopData,
-            ])}_R${replaceTop == null ? 0 : 1}&#39;,
+            &#39;W${pushData.width}_R${replaceTop == null ? 0 : 1}&#39;,
       ) {
   if (depth &lt; 1 || memoryReadLatency &lt; 1) {
     throw ArgumentError(&#39;depth and memoryReadLatency must be positive.&#39;);
@@ -142,8 +139,8 @@
 
   final addressWidth = max(1, depth.log2Ceil);
   final countWidth = max(1, (depth + 1).log2Ceil);
-  final cachedTop = localPushData.cloneTyped(name: &#39;${name}_top_data&#39;);
-  final cachedTopValid = Logic(name: &#39;${name}_top_valid&#39;);
+  final cachedTop = localPushData.cloneTyped(name: &#39;top_data&#39;);
+  final cachedTopValid = Logic(name: &#39;top_valid&#39;);
   final localReplaceTopData = replaceTopData == null
       ? cachedTop
       : addTypedInput(&#39;replaceTopData&#39;, replaceTopData);
@@ -163,7 +160,7 @@
     addressWidth,
   );
   final refill = ReadyAndValidInterface&lt;Logic&gt;(
-    Logic(width: localPushData.width, name: &#39;${name}_refill&#39;),
+    Logic(width: localPushData.width, name: &#39;refill&#39;),
   );
   ReadResponseBuffer&lt;Logic&gt;(
     clk: localClk,
@@ -171,29 +168,28 @@
     responseValid: read.valid,
     responseData: read.data,
     downstream: refill,
-    name: &#39;${name}_refill_buffer&#39;,
+    name: &#39;refill_buffer&#39;,
   );
-  final refillData = localPushData.cloneTyped(name: &#39;${name}_refill_data&#39;)
+  final refillData = localPushData.cloneTyped(name: &#39;refill_data&#39;)
     ..gets(refill.data);
   refill.ready &lt;= ~cachedTopValid;
 
-  final pushTaken = (localPush &amp; canPush).named(&#39;${name}_push_taken&#39;);
-  final popTaken = (localPop &amp; cachedTopValid).named(&#39;${name}_pop_taken&#39;);
-  final moreThanOneEntry = occupancy
-      .gt(Const(1, width: countWidth))
-      .named(&#39;${name}_more_than_one_entry&#39;);
-  final needsRefill = (popTaken &amp; ~pushTaken &amp; moreThanOneEntry)
-      .named(&#39;${name}_needs_refill&#39;);
+  final pushTaken = (localPush &amp; canPush).named(&#39;push_taken&#39;);
+  final popTaken = (localPop &amp; cachedTopValid).named(&#39;pop_taken&#39;);
+  final moreThanOneEntry =
+      occupancy.gt(Const(1, width: countWidth)).named(&#39;more_than_one_entry&#39;);
+  final needsRefill =
+      (popTaken &amp; ~pushTaken &amp; moreThanOneEntry).named(&#39;needs_refill&#39;);
   final readLimiter = OutstandingRequestLimiter(
     clk: localClk,
     reset: localReset,
     requestRequested: needsRefill,
     responseValid: read.valid,
     maximumOutstanding: 1,
-    name: &#39;${name}_read_limiter&#39;,
+    name: &#39;read_limiter&#39;,
   );
   &#47;&#47; Entries remain but none is cached: the next top is still on its way.
-  final refilling = (~cachedTopValid &amp; ~empty).named(&#39;${name}_refilling&#39;);
+  final refilling = (~cachedTopValid &amp; ~empty).named(&#39;refilling&#39;);
   canPush &lt;=
       readLimiter.requestReady &amp;
           ~refilling &amp;
@@ -203,8 +199,7 @@
     final canReplace = addOutput(&#39;canReplaceTop&#39;)
       ..gets(
           cachedTopValid &amp; readLimiter.requestReady &amp; ~pushTaken &amp; ~popTaken);
-    replaceTaken =
-        (localReplaceTop &amp; canReplace).named(&#39;${name}_replace_top_taken&#39;);
+    replaceTaken = (localReplaceTop &amp; canReplace).named(&#39;replace_top_taken&#39;);
   }
 
   &#47;&#47; A push over a retained top spills that top to the slot beneath it.
@@ -223,7 +218,7 @@
     entryCount: depth,
     readLatency: memoryReadLatency,
     readUnderWrite: readUnderWrite,
-    name: &#39;${name}_memory&#39;,
+    name: &#39;memory&#39;,
   );
 
   Sequential(localClk, reset: localReset, resetValues: {

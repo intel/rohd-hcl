@@ -54,13 +54,13 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">FlitWidthUpsizer&lt;<wbr><span class="type-parameter">Narrow extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">FlitWidthUpsizer&lt;<wbr><span class="type-parameter">Narrow extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-narrowBeat"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/Frame-class.html">Frame</a><span class="signature">&lt;<wbr><span class="type-parameter">Narrow</span>&gt;</span></span> <span class="parameter-name">narrowBeat</span>, </span></li>
 <li><span class="parameter" id="param-ratio"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">ratio</span>, </span></li>
-<li><span class="parameter" id="param-write"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">write</span>, </span></li>
-<li><span class="parameter" id="param-release"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">release</span>, </span></li>
-<li><span class="parameter" id="param-clear"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">clear</span>, </span></li>
+<li><span class="parameter" id="param-write"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">write</span>, </span></li>
+<li><span class="parameter" id="param-release"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">release</span>, </span></li>
+<li><span class="parameter" id="param-clear"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">clear</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;flit_width_upsizer&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -83,7 +83,7 @@
   Logic? clear,
   super.name = &#39;flit_width_upsizer&#39;,
 }) : super(
-        definitionName: schemaQualifiedDefinitionName(
+        definitionName: widthQualifiedDefinitionName(
           &#39;FlitWidthUpsizer_R${ratio}_&#39;,
           [narrowBeat],
         ),
@@ -107,10 +107,10 @@
     last: inNarrow.last,
     clear: clearIn,
     release: releaseIn,
-    name: &#39;${name}_deserializer&#39;,
+    name: &#39;deserializer&#39;,
   );
 
-  final outputLast = Logic(name: &#39;${name}_output_last&#39;);
+  final outputLast = Logic(name: &#39;output_last&#39;);
   final completingNow = deserializer.writeAccepted &amp;
       (inNarrow.last | deserializer.index.eq(ratio - 1));
   Sequential(clock, reset: rst, resetValues: {
@@ -127,7 +127,7 @@
 
   final outWide = Frame&lt;TypedLogicArray&lt;Narrow, LogicValue&gt;&gt;(
     deserializer.data.cloneTyped(),
-    name: &#39;${name}_wide_wire&#39;,
+    name: &#39;wide_wire&#39;,
   );
   outWide.data &lt;= deserializer.data;
   outWide.last &lt;= outputLast;

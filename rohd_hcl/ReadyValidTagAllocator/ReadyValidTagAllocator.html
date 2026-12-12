@@ -55,7 +55,7 @@
     <section class="multi-line-signature">
       
       <span class="name ">ReadyValidTagAllocator&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
-<li><span class="parameter" id="param-allocation"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/IrrevocableReadyValidInterface-class.html">IrrevocableReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">allocation</span>, </span></li>
+<li><span class="parameter" id="param-allocation"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/IrrevocableReadyValidInterface-class.html">IrrevocableReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">allocation</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Tagged-class.html">Tagged</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_tag_allocator&#39;</span>, </span></li>
 </ol>})
@@ -76,8 +76,7 @@
   super.name = &#39;ready_valid_tag_allocator&#39;,
 }) : super(
         definitionName: &#39;ReadyValidTagAllocator_&#39;
-            &#39;W${upstream.data.width}_TW${allocation.data.width}_&#39;
-            &#39;${payloadShapesIdentity([upstream.data, downstream.data])}&#39;,
+            &#39;W${upstream.data.width}_TW${allocation.data.width}&#39;,
       ) {
   if (downstream.data.tag.width != allocation.data.width ||
       !rohdPayloadsCompatible([upstream.data, downstream.data.data],
@@ -109,8 +108,8 @@
     uniquify: (original) =&gt; &#39;downstream_$original&#39;,
   );
 
-  final joinedValid = (this.upstream.valid &amp; this.allocation.valid)
-      .named(&#39;${name}_joined_valid&#39;);
+  final joinedValid =
+      (this.upstream.valid &amp; this.allocation.valid).named(&#39;joined_valid&#39;);
   final transferReady = this.downstream.ready;
 
   this.downstream.valid &lt;= joinedValid;

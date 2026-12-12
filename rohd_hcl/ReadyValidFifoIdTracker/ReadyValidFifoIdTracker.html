@@ -54,14 +54,14 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidFifoIdTracker&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidFifoIdTracker&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Tagged-class.html">Tagged</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
-<li><span class="parameter" id="param-popMask"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">popMask</span>, </span></li>
+<li><span class="parameter" id="param-popMask"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">popMask</span>, </span></li>
 <li><span class="parameter" id="param-idCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">idCount</span>, </span></li>
 <li><span class="parameter" id="param-laneCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">laneCount</span>, </span></li>
 <li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
-<li><span class="parameter" id="param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
+<li><span class="parameter" id="param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_fifo_id_tracker&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -89,8 +89,7 @@
         definitionName: &#39;ReadyValidFifoIdTracker_&#39;
             &#39;I${idCount}_L${laneCount}_C${capacity}_&#39;
             &#39;${flush == null ? &#39;NoFlush&#39; : &#39;Flush&#39;}_&#39;
-            &#39;${upstream.data.data.name}_&#39;
-            &#39;${payloadShapeIdentity(upstream.data)}&#39;,
+            &#39;W${upstream.data.width}&#39;,
       ) {
   if (idCount &lt; 2 ||
       idCount != (1 &lt;&lt; upstream.data.tagWidth) ||
@@ -120,7 +119,7 @@
     popMask: localPopMask,
     laneCount: laneCount,
     capacity: capacity,
-    name: &#39;${name}_fifo&#39;,
+    name: &#39;fifo&#39;,
   );
   head = addTypedPayloadOutput(this, &#39;head&#39;, fifo.head);
   head &lt;= fifo.head;
@@ -137,7 +136,7 @@
   final referenceCounts = [
     for (var id = 0; id &lt; idCount; id++)
       Logic(
-        name: &#39;${name}_reference_count_$id&#39;,
+        name: &#39;reference_count_$id&#39;,
         width: referenceCountWidth,
       ),
   ];
@@ -151,9 +150,8 @@
         max(1, (laneCount + 1).log2Ceil),
       ) +
       1;
-  final pushAccepted = this.upstream.accepted.named(&#39;${name}_push_accepted&#39;);
-  final storageReset =
-      (localReset | localFlush).named(&#39;${name}_storage_reset&#39;);
+  final pushAccepted = this.upstream.accepted.named(&#39;push_accepted&#39;);
+  final storageReset = (localReset | localFlush).named(&#39;storage_reset&#39;);
   Sequential(localClk, reset: storageReset, resetValues: {
     for (final count in referenceCounts) count: 0,
   }, [
@@ -177,12 +175,12 @@
                             ),
                           ))
                       .zeroExtend(arithmeticWidth))
-              .named(&#39;${name}_id_${id}_pop_count_$lane&#39;);
+              .named(&#39;id_${id}_pop_count_$lane&#39;);
         }
         final nextCount = (referenceCounts[id].zeroExtend(arithmeticWidth) +
                 pushForId -
                 popForId)
-            .named(&#39;${name}_id_${id}_next_count&#39;);
+            .named(&#39;id_${id}_next_count&#39;);
         return referenceCounts[id] &lt;
             nextCount.slice(referenceCountWidth - 1, 0);
       }(),

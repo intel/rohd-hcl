@@ -54,15 +54,15 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">QueueBank&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;.fromBindings</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="fromBindings-param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="fromBindings-param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="fromBindings-param-enqueue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">enqueue</span>, </span></li>
-<li><span class="parameter" id="fromBindings-param-enqueueQueue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">enqueueQueue</span>, </span></li>
+      <span class="name ">QueueBank&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;.fromBindings</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="fromBindings-param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="fromBindings-param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="fromBindings-param-enqueue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">enqueue</span>, </span></li>
+<li><span class="parameter" id="fromBindings-param-enqueueQueue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">enqueueQueue</span>, </span></li>
 <li><span class="parameter" id="fromBindings-param-enqueueData"><span>required</span> <span class="type-annotation">LogicType</span> <span class="parameter-name">enqueueData</span>, </span></li>
-<li><span class="parameter" id="fromBindings-param-dequeue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeue</span>, </span></li>
+<li><span class="parameter" id="fromBindings-param-dequeue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeue</span>, </span></li>
 <li><span class="parameter" id="fromBindings-param-storageBindings"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidStorageQueueBinding-class.html">ReadyValidStorageQueueBinding</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">storageBindings</span>, </span></li>
 <li><span class="parameter" id="fromBindings-param-outputBufferDepth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">outputBufferDepth</span> = <span class="default-value">1</span>, </span></li>
-<li><span class="parameter" id="fromBindings-param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
+<li><span class="parameter" id="fromBindings-param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
 <li><span class="parameter" id="fromBindings-param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;queue_bank&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -150,13 +150,12 @@ parent has already resolved for the width of <code>enqueueData</code>.</p>
     for (var queue = 0; queue &lt; queueCount; queue++)
       localQueue
           .eq(Const(queue, width: queueIndexWidth))
-          .named(&#39;${name}_selected_queue_$queue&#39;),
+          .named(&#39;selected_queue_$queue&#39;),
   ];
-  final selectionValid =
-      selections.rconcat().or().named(&#39;${name}_selection_valid&#39;);
+  final selectionValid = selections.rconcat().or().named(&#39;selection_valid&#39;);
   final queueEnqueues = [
     for (var queue = 0; queue &lt; queueCount; queue++)
-      Logic(name: &#39;${name}_queue_${queue}_enqueue&#39;),
+      Logic(name: &#39;queue_${queue}_enqueue&#39;),
   ];
   final queues = [
     for (var queue = 0; queue &lt; queueCount; queue++)
@@ -169,7 +168,7 @@ parent has already resolved for the width of <code>enqueueData</code>.</p>
         dequeue: localDequeue[queue],
         storageBinding: this.storageBindings[queue],
         outputBufferDepth: outputBufferDepth,
-        name: &#39;${name}_queue_$queue&#39;,
+        name: &#39;queue_$queue&#39;,
       ),
   ];
   queueOccupancies = UnmodifiableListView([
@@ -203,7 +202,7 @@ parent has already resolved for the width of <code>enqueueData</code>.</p>
   for (final queue in queues) {
     aggregateOccupancy =
         (aggregateOccupancy + queue.occupancy.zeroExtend(countWidth))
-            .named(&#39;${name}_aggregate_occupancy&#39;);
+            .named(&#39;aggregate_occupancy&#39;);
   }
   occupancy &lt;= aggregateOccupancy;
 }</code></pre>

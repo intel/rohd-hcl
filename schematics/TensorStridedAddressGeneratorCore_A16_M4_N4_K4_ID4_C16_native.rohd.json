@@ -4359,9 +4359,9 @@
             "nTiles": "input",
             "kTiles": "input",
             "_busy_and_advance": "input",
-            "_kIndex_equals__tensor_strided_address_generator_core_iterator_retained_k_subtract_const_1": "input",
-            "_nIndex_equals__tensor_strided_address_generator_core_iterator_retained_n_subtract_const_1": "input",
-            "_mIndex_equals__tensor_strided_address_generator_core_iterator_retained_m_subtract_const_1": "input",
+            "_kIndex_equals__retained_k_subtract_const_1": "input",
+            "_nIndex_equals__retained_n_subtract_const_1": "input",
+            "_mIndex_equals__retained_m_subtract_const_1": "input",
             "_mIndex_add_const_1": "input",
             "_nIndex_add_const_1": "input",
             "_kIndex_add_const_1": "input",
@@ -4373,9 +4373,9 @@
             "done": "output",
             "invalidExtent": "output",
             "startRejected": "output",
-            "tensor_strided_address_generator_core_iterator_retained_m": "output",
-            "tensor_strided_address_generator_core_iterator_retained_n": "output",
-            "tensor_strided_address_generator_core_iterator_retained_k": "output"
+            "retained_m": "output",
+            "retained_n": "output",
+            "retained_k": "output"
           },
           "connections": {
             "reset": [
@@ -4411,13 +4411,13 @@
             "_busy_and_advance": [
               98
             ],
-            "_kIndex_equals__tensor_strided_address_generator_core_iterator_retained_k_subtract_const_1": [
+            "_kIndex_equals__retained_k_subtract_const_1": [
               99
             ],
-            "_nIndex_equals__tensor_strided_address_generator_core_iterator_retained_n_subtract_const_1": [
+            "_nIndex_equals__retained_n_subtract_const_1": [
               104
             ],
-            "_mIndex_equals__tensor_strided_address_generator_core_iterator_retained_m_subtract_const_1": [
+            "_mIndex_equals__retained_m_subtract_const_1": [
               109
             ],
             "_mIndex_add_const_1": [
@@ -4471,19 +4471,19 @@
             "startRejected": [
               33
             ],
-            "tensor_strided_address_generator_core_iterator_retained_m": [
+            "retained_m": [
               40,
               41,
               42,
               43
             ],
-            "tensor_strided_address_generator_core_iterator_retained_n": [
+            "retained_n": [
               44,
               45,
               46,
               47
             ],
-            "tensor_strided_address_generator_core_iterator_retained_k": [
+            "retained_k": [
               36,
               37,
               38,
@@ -5493,7 +5493,7 @@
           },
           "attributes": {}
         },
-        "tensor_strided_address_generator_core_iterator_retained_k": {
+        "retained_k": {
           "bits": [
             36,
             37,
@@ -5507,7 +5507,7 @@
             "preserved_name": 1
           }
         },
-        "tensor_strided_address_generator_core_iterator_retained_m": {
+        "retained_m": {
           "bits": [
             40,
             41,
@@ -5521,7 +5521,7 @@
             "preserved_name": 1
           }
         },
-        "tensor_strided_address_generator_core_iterator_retained_n": {
+        "retained_n": {
           "bits": [
             44,
             45,
@@ -5571,7 +5571,7 @@
           },
           "attributes": {}
         },
-        "_kIndex_equals__tensor_strided_address_generator_core_iterator_retained_k_subtract_const_1": {
+        "_kIndex_equals__retained_k_subtract_const_1": {
           "bits": [
             99
           ],
@@ -5580,7 +5580,7 @@
           },
           "attributes": {}
         },
-        "_nIndex_equals__tensor_strided_address_generator_core_iterator_retained_n_subtract_const_1": {
+        "_nIndex_equals__retained_n_subtract_const_1": {
           "bits": [
             104
           ],
@@ -5589,7 +5589,7 @@
           },
           "attributes": {}
         },
-        "_mIndex_equals__tensor_strided_address_generator_core_iterator_retained_m_subtract_const_1": {
+        "_mIndex_equals__retained_m_subtract_const_1": {
           "bits": [
             109
           ],
@@ -5706,7 +5706,7 @@
           },
           "attributes": {}
         },
-        "_tensor_strided_address_generator_core_iterator_retained_k_subtract_const_1": {
+        "_retained_k_subtract_const_1": {
           "bits": [
             139,
             140,
@@ -5718,7 +5718,7 @@
           },
           "attributes": {}
         },
-        "_busy_and__mIndex_equals__tensor_strided_address_generator_core_iterator_retained_m_subtract_const_1_and__nIndex_equals__tensor_strided_address_generator_core_iterator_retained_n_subtract_const_1": {
+        "_busy_and__mIndex_equals__retained_m_subtract_const_1_and__nIndex_equals__retained_n_subtract_const_1": {
           "bits": [
             147
           ],
@@ -5727,7 +5727,7 @@
           },
           "attributes": {}
         },
-        "_busy_and__mIndex_equals__tensor_strided_address_generator_core_iterator_retained_m_subtract_const_1": {
+        "_busy_and__mIndex_equals__retained_m_subtract_const_1": {
           "bits": [
             148
           ],
@@ -5736,7 +5736,7 @@
           },
           "attributes": {}
         },
-        "_tensor_strided_address_generator_core_iterator_retained_m_subtract_const_1": {
+        "_retained_m_subtract_const_1": {
           "bits": [
             149,
             150,
@@ -5748,7 +5748,7 @@
           },
           "attributes": {}
         },
-        "_tensor_strided_address_generator_core_iterator_retained_n_subtract_const_1": {
+        "_retained_n_subtract_const_1": {
           "bits": [
             157,
             158,
@@ -6219,7 +6219,7 @@
             ]
           }
         },
-        "tensor_strided_address_generator_core_address_offset": {
+        "offset": {
           "hide_name": 0,
           "type": "GeneralDotProduct_L3_A4_B16_R2_native_Addnative_UD_UM",
           "parameters": {},
@@ -7414,7 +7414,7 @@
         }
       },
       "cells": {
-        "tensor_strided_address_generator_core_address": {
+        "address": {
           "hide_name": 0,
           "type": "TensorStridedAddress_B16_A16_I4_4_4_S16_16_16_native",
           "parameters": {},
@@ -7584,11 +7584,11 @@
             "command_kStride": "input",
             "command_commandId": "input",
             "clk": "input",
-            "tensor_strided_address_generator_core_base": "output",
-            "tensor_strided_address_generator_core_m_stride": "output",
-            "tensor_strided_address_generator_core_n_stride": "output",
-            "tensor_strided_address_generator_core_k_stride": "output",
-            "tensor_strided_address_generator_core_command_id": "output"
+            "base": "output",
+            "m_stride": "output",
+            "n_stride": "output",
+            "k_stride": "output",
+            "command_id": "output"
           },
           "connections": {
             "reset": [
@@ -7678,7 +7678,7 @@
             "clk": [
               2
             ],
-            "tensor_strided_address_generator_core_base": [
+            "base": [
               187,
               188,
               189,
@@ -7696,7 +7696,7 @@
               201,
               202
             ],
-            "tensor_strided_address_generator_core_m_stride": [
+            "m_stride": [
               203,
               204,
               205,
@@ -7714,7 +7714,7 @@
               217,
               218
             ],
-            "tensor_strided_address_generator_core_n_stride": [
+            "n_stride": [
               219,
               220,
               221,
@@ -7732,7 +7732,7 @@
               233,
               234
             ],
-            "tensor_strided_address_generator_core_k_stride": [
+            "k_stride": [
               235,
               236,
               237,
@@ -7750,7 +7750,7 @@
               249,
               250
             ],
-            "tensor_strided_address_generator_core_command_id": [
+            "command_id": [
               251,
               252,
               253,
@@ -7758,7 +7758,7 @@
             ]
           }
         },
-        "tensor_strided_address_generator_core_iterator": {
+        "iterator": {
           "hide_name": 0,
           "type": "TensorTileIterator_M4_N4_K4",
           "parameters": {},
@@ -7878,7 +7878,7 @@
             ]
           }
         },
-        "tensor_strided_address_generator_core_addresses_accepted": {
+        "addresses_accepted": {
           "hide_name": 0,
           "type": "Accumulator_W16_A1_S1_R0_C1_E1_A0",
           "parameters": {},
@@ -7927,7 +7927,7 @@
             ]
           }
         },
-        "tensor_strided_address_generator_core_commands_accepted": {
+        "commands_accepted": {
           "hide_name": 0,
           "type": "Accumulator_W16_A1_S1_R0_C1_E1_A0",
           "parameters": {},
@@ -7976,7 +7976,7 @@
             ]
           }
         },
-        "tensor_strided_address_generator_core_overflowed_addresses": {
+        "overflowed_addresses": {
           "hide_name": 0,
           "type": "Accumulator_W16_A1_S1_R0_C1_E1_A0",
           "parameters": {},
@@ -8053,7 +8053,7 @@
             ]
           }
         },
-        "tensor_strided_address_generator_core_stall_cycles": {
+        "stall_cycles": {
           "hide_name": 0,
           "type": "Accumulator_W16_A1_S1_R0_C1_E1_A0",
           "parameters": {},
@@ -9075,7 +9075,7 @@
           },
           "attributes": {}
         },
-        "tensor_strided_address_generator_core_base": {
+        "base": {
           "bits": [
             187,
             188,
@@ -9101,7 +9101,7 @@
             "preserved_name": 1
           }
         },
-        "tensor_strided_address_generator_core_m_stride": {
+        "m_stride": {
           "bits": [
             203,
             204,
@@ -9127,7 +9127,7 @@
             "preserved_name": 1
           }
         },
-        "tensor_strided_address_generator_core_n_stride": {
+        "n_stride": {
           "bits": [
             219,
             220,
@@ -9153,7 +9153,7 @@
             "preserved_name": 1
           }
         },
-        "tensor_strided_address_generator_core_k_stride": {
+        "k_stride": {
           "bits": [
             235,
             236,
@@ -9179,7 +9179,7 @@
             "preserved_name": 1
           }
         },
-        "tensor_strided_address_generator_core_command_id": {
+        "command_id": {
           "bits": [
             251,
             252,
@@ -9533,7 +9533,7 @@
             "computed": 1
           }
         },
-        "tensor_strided_address_generator_core_address_fullAddress": {
+        "address_fullAddress": {
           "bits": [
             347,
             348,
@@ -9562,14 +9562,14 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "tensor_strided_address_generator_core_iterator_done": {
+        "iterator_done": {
           "bits": [
             456
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "tensor_strided_address_generator_core_iterator_startRejected": {
+        "iterator_startRejected": {
           "bits": [
             457
           ],

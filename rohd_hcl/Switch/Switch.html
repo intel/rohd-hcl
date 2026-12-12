@@ -54,12 +54,12 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">Switch&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">Switch&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-inputData"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">inputData</span>, </span></li>
-<li><span class="parameter" id="param-inputOffers"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">inputOffers</span>, </span></li>
-<li><span class="parameter" id="param-destinations"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">destinations</span>, </span></li>
-<li><span class="parameter" id="param-outputServices"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">outputServices</span>, </span></li>
+<li><span class="parameter" id="param-inputOffers"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">inputOffers</span>, </span></li>
+<li><span class="parameter" id="param-destinations"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">destinations</span>, </span></li>
+<li><span class="parameter" id="param-outputServices"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">outputServices</span>, </span></li>
 <li><span class="parameter" id="param-grantGenerator"><span class="type-annotation"><a href="../../rohd_hcl/SwitchGrantGenerator.html">SwitchGrantGenerator</a>?</span> <span class="parameter-name">grantGenerator</span>, </span></li>
 <li><span class="parameter" id="param-outputSchemas"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span>?</span> <span class="parameter-name">outputSchemas</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;routed_switch&#39;</span>, </span></li>
@@ -90,7 +90,7 @@ Use an extra encoding if a decoder needs to report an address miss.
 })  : inputCount = inputData.length,
       outputCount = outputServices.width,
       super(
-        definitionName: schemaQualifiedDefinitionName(
+        definitionName: widthQualifiedDefinitionName(
           &#39;Switch_N${inputData.length}x${outputServices.width}_&#39;
           &#39;D${destinations.map((route) =&gt; route.width).join(&#39;x&#39;)}_&#39;,
           [...inputData, ...?outputSchemas],
@@ -145,7 +145,7 @@ Use an extra encoding if a decoder needs to report an address miss.
       for (var input = 0; input &lt; inputCount; input++)
         offers[input] &amp; routes[input].eq(output),
     ];
-    final arbiterName = &#39;${name}_output_$output&#39;;
+    final arbiterName = &#39;output_$output&#39;;
     final selected = grantGenerator == null
         ? PolicyArbiter(
             requests,
@@ -181,7 +181,6 @@ Use an extra encoding if a decoder needs to report an address miss.
     outputServices: services,
     grant: matches,
     outputSchemas: outputSchemas,
-    name: &#39;${name}_crossbar&#39;,
   );
   addOutput(&#39;inputCanAccept&#39;, width: inputCount) &lt;= crossbar.inputCanAccept;
   addOutput(&#39;inputAccepted&#39;, width: inputCount) &lt;= crossbar.inputAccepted;

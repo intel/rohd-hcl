@@ -54,11 +54,11 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidToCreditSelectiveFork&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidToCreditSelectiveFork&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstreams"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CreditInterface-class.html">CreditInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstreams</span>, </span></li>
-<li><span class="parameter" id="param-selection"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">selection</span>, </span></li>
+<li><span class="parameter" id="param-selection"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">selection</span>, </span></li>
 <li><span class="parameter" id="param-initialDownstreamCredits"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span>?</span> <span class="parameter-name">initialDownstreamCredits</span>, </span></li>
 <li><span class="parameter" id="param-maximumDownstreamCredits"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span>?</span> <span class="parameter-name">maximumDownstreamCredits</span>, </span></li>
 <li><span class="parameter" id="param-sameCyclePolicies"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CreditSameCyclePolicy.html">CreditSameCyclePolicy</a></span>&gt;</span>?</span> <span class="parameter-name">sameCyclePolicies</span>, </span></li>
@@ -109,10 +109,7 @@
           policies: sameCyclePolicies,
           commonPolicy: sameCyclePolicy,
           name: name,
-        )}_W${upstream.data.width}_${payloadShapesIdentity([
-              upstream.data,
-              ...downstreams.map((port) =&gt; port.data)
-            ])}&#39;,
+        )}_W${upstream.data.width}&#39;,
         name: name,
       ) {
   final localClk = addInput(&#39;clk&#39;, clk);
@@ -145,8 +142,8 @@
         width: (downstreamContracts[index].maximumCredits + 1).log2Ceil,
       ),
   ];
-  final load = Logic(name: &#39;${name}_load&#39;);
-  final advance = Logic(name: &#39;${name}_advance&#39;, width: outputCount);
+  final load = Logic(name: &#39;load&#39;);
+  final advance = Logic(name: &#39;advance&#39;, width: outputCount);
   final payload = _upstream.data.cloneTyped();
   final core =
       SelectiveForkCoreFunctor&lt;LogicType&gt;(outputCount: outputCount).construct(
@@ -158,7 +155,7 @@
       load: load,
       advance: advance,
     ),
-    name: &#39;${name}_core&#39;,
+    name: &#39;core&#39;,
   );
   ReadyValidIngressAttachmentPolicy&lt;LogicType&gt;(
     supportsSameCycleReplacement: true,
@@ -170,7 +167,7 @@
   );
   final emitBits = List.generate(
     outputCount,
-    (index) =&gt; Logic(name: &#39;${name}_emit_$index&#39;),
+    (index) =&gt; Logic(name: &#39;emit_$index&#39;),
   );
   final counters = [
     for (var index = 0; index &lt; outputCount; index++)
@@ -183,7 +180,7 @@
         offerValid: core.outputValidMask[index],
         payload: core.retainedPayload,
         emit: emitBits[index],
-        name: &#39;${name}_egress_$index&#39;,
+        name: &#39;egress_$index&#39;,
       ),
   ];
   advance &lt;= emitBits.rconcat();

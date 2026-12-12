@@ -59,8 +59,8 @@
         <li>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use ReadyValidQueue with an explicit queue policy and storage.&#39;)</li>
     </ol>
   </div>
-      <span class="name deprecated">ReadyValidFifo&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name deprecated">ReadyValidFifo&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
 <li><span class="parameter" id="param-depth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">depth</span> = <span class="default-value">8</span>, </span></li>
@@ -89,15 +89,14 @@ ReadyValidFifo({
   required ReadyValidInterface&lt;LogicType&gt; downstream,
   this.depth = 8,
   this.allowSameCycleReplacement = false,
-  String name = &#39;ready_valid_fifo&#39;,
+  super.name = &#39;ready_valid_fifo&#39;,
 }) : super(
         definitionName: allowSameCycleReplacement
-            ? &#39;ReadyValidFifo_R1_${upstream.data.name}&#39;
-            : &#39;ReadyValidFifo_${upstream.data.name}&#39;,
-        name: name,
+            ? &#39;ReadyValidFifo_D${depth}_R1_W${upstream.data.width}&#39;
+            : &#39;ReadyValidFifo_D${depth}_W${upstream.data.width}&#39;,
       ) {
-  final writeEnable = Logic(name: &#39;${name}_write_en&#39;);
-  final readEnable = Logic(name: &#39;${name}_read_en&#39;);
+  final writeEnable = Logic(name: &#39;write_en&#39;);
+  final readEnable = Logic(name: &#39;read_en&#39;);
 
   &#47;&#47; Add clock&#47;reset ports and capture the module-local signals
   this.clk = addInput(&#39;clk&#39;, clk);
@@ -130,7 +129,7 @@ ReadyValidFifo({
         fullReplacement: allowSameCycleReplacement,
       ),
     ),
-    name: &#39;${name}_fifo&#39;,
+    name: &#39;fifo&#39;,
   );
   fifo = binding.module;
 

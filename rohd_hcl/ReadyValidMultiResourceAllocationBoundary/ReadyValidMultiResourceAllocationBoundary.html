@@ -54,12 +54,12 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidMultiResourceAllocationBoundary&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-quiesce"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">quiesce</span>, </span></li>
+      <span class="name ">ReadyValidMultiResourceAllocationBoundary&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-quiesce"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">quiesce</span>, </span></li>
 <li><span class="parameter" id="param-dispatch"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/IrrevocableReadyValidInterface-class.html">IrrevocableReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">dispatch</span>, </span></li>
-<li><span class="parameter" id="param-lanePools"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">lanePools</span>, </span></li>
-<li><span class="parameter" id="param-allocationOffers"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">allocationOffers</span>, </span></li>
+<li><span class="parameter" id="param-lanePools"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">lanePools</span>, </span></li>
+<li><span class="parameter" id="param-allocationOffers"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">allocationOffers</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/IrrevocableReadyValidInterface-class.html">IrrevocableReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/AllocatedLane-class.html">AllocatedLane</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
-<li><span class="parameter" id="param-laneDemandMask"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">laneDemandMask</span>, </span></li>
+<li><span class="parameter" id="param-laneDemandMask"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">laneDemandMask</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_multi_resource_allocation&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -86,8 +86,8 @@
       poolCount = allocationOffers.length,
       tagWidth = _maximumOfferTagWidth(allocationOffers),
       super(
-        definitionName: _multiResourceAllocationDefinitionName(dispatch,
-            lanePools, allocationOffers, downstream, laneDemandMask != null),
+        definitionName: _multiResourceAllocationDefinitionName(
+            dispatch, lanePools, allocationOffers, laneDemandMask != null),
       ) {
   if (laneCount &lt; 1 ||
       poolCount &lt; 1 ||
@@ -180,7 +180,7 @@
         [for (final offer in pool) offer.valid].rconcat(),
     ],
     laneDemandMask: localLaneDemandMask,
-    name: &#39;${name}_plan&#39;,
+    name: &#39;plan&#39;,
   );
 
   final validLanes = [
@@ -197,13 +197,13 @@
   addOutput(&#39;allocationAccepted&#39;) &lt;= this.downstream.accepted;
   addOutput(&#39;allocationRequired&#39;, width: laneCount) &lt;=
       (localLaneDemandMask &amp; validLanes.rconcat())
-          .named(&#39;${name}_allocation_required&#39;);
+          .named(&#39;allocation_required&#39;);
   addOutput(&#39;acceptedAllocationLanes&#39;, width: laneCount) &lt;=
       mux(
         this.downstream.accepted,
         localLaneDemandMask &amp; validLanes.rconcat(),
         Const(0, width: laneCount),
-      ).named(&#39;${name}_accepted_lanes&#39;);
+      ).named(&#39;accepted_lanes&#39;);
   addOutput(&#39;invalidDispatchCount&#39;) &lt;= invalidDispatchCount;
   addOutput(&#39;enoughOffers&#39;) &lt;= allocationPlan.enoughOffers;
   addOutput(&#39;invalidLanePools&#39;, width: laneCount) &lt;=

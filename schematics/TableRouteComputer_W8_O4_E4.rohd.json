@@ -1430,7 +1430,7 @@
           },
           "attributes": {}
         },
-        "table_route_computer_entry_0_match": {
+        "entry_0_match": {
           "bits": [
             18
           ],
@@ -1441,7 +1441,7 @@
             "preserved_name": 1
           }
         },
-        "table_route_computer_entry_1_match": {
+        "entry_1_match": {
           "bits": [
             19
           ],
@@ -1452,7 +1452,7 @@
             "preserved_name": 1
           }
         },
-        "table_route_computer_entry_2_match": {
+        "entry_2_match": {
           "bits": [
             20
           ],
@@ -1463,7 +1463,7 @@
             "preserved_name": 1
           }
         },
-        "table_route_computer_entry_3_match": {
+        "entry_3_match": {
           "bits": [
             21
           ],
@@ -1484,7 +1484,7 @@
           },
           "attributes": {}
         },
-        "_uor_table_route_computer_entry_0_match": {
+        "_uor_entry_0_match": {
           "bits": [
             26
           ],
@@ -1493,7 +1493,7 @@
           },
           "attributes": {}
         },
-        "_uor_table_route_computer_entry_1_match": {
+        "_uor_entry_1_match": {
           "bits": [
             27
           ],
@@ -1502,7 +1502,7 @@
           },
           "attributes": {}
         },
-        "_uor_table_route_computer_entry_2_match": {
+        "_uor_entry_2_match": {
           "bits": [
             28
           ],
@@ -1511,7 +1511,7 @@
           },
           "attributes": {}
         },
-        "_uor_table_route_computer_entry_3_match": {
+        "_uor_entry_3_match": {
           "bits": [
             29
           ],
@@ -1541,7 +1541,7 @@
           },
           "attributes": {}
         },
-        "_const_0_or_table_route_computer_entry_0_match_or_table_route_computer_entry_1_match": {
+        "_const_0_or_entry_0_match_or_entry_1_match": {
           "bits": [
             35
           ],
@@ -1550,7 +1550,7 @@
           },
           "attributes": {}
         },
-        "_const_0_or_table_route_computer_entry_0_match_or_table_route_computer_entry_1_match_and_table_route_computer_entry_2_match": {
+        "_const_0_or_entry_0_match_or_entry_1_match_and_entry_2_match": {
           "bits": [
             36
           ],
@@ -1559,7 +1559,7 @@
           },
           "attributes": {}
         },
-        "_const_0_or__const_0_or_table_route_computer_entry_0_match_and_table_route_computer_entry_1_match": {
+        "_const_0_or__const_0_or_entry_0_match_and_entry_1_match": {
           "bits": [
             37
           ],
@@ -1568,7 +1568,7 @@
           },
           "attributes": {}
         },
-        "_const_0_or__const_0_or_table_route_computer_entry_0_match_and_table_route_computer_entry_1_match_or__const_0_or_table_route_computer_entry_0_match_or_table_route_computer_entry_1_match_and_table_route_computer_entry_2_match": {
+        "_const_0_or__const_0_or_entry_0_match_and_entry_1_match_or__const_0_or_entry_0_match_or_entry_1_match_and_entry_2_match": {
           "bits": [
             38
           ],
@@ -1577,7 +1577,7 @@
           },
           "attributes": {}
         },
-        "_const_0_or_table_route_computer_entry_0_match_or_table_route_computer_entry_1_match_or_table_route_computer_entry_2_match_and_table_route_computer_entry_3_match": {
+        "_const_0_or_entry_0_match_or_entry_1_match_or_entry_2_match_and_entry_3_match": {
           "bits": [
             39
           ],
@@ -1586,7 +1586,7 @@
           },
           "attributes": {}
         },
-        "_const_0_or_table_route_computer_entry_0_match_or_table_route_computer_entry_1_match_or_table_route_computer_entry_2_match": {
+        "_const_0_or_entry_0_match_or_entry_1_match_or_entry_2_match": {
           "bits": [
             40
           ],
@@ -1595,7 +1595,7 @@
           },
           "attributes": {}
         },
-        "_const_0_or_table_route_computer_entry_0_match": {
+        "_const_0_or_entry_0_match": {
           "bits": [
             41
           ],
@@ -1604,7 +1604,7 @@
           },
           "attributes": {}
         },
-        "_const_0_or_table_route_computer_entry_0_match_and_table_route_computer_entry_1_match": {
+        "_const_0_or_entry_0_match_and_entry_1_match": {
           "bits": [
             43
           ],

@@ -3249,7 +3249,7 @@
         }
       }
     },
-    "SramScanAssociativeMemory_registers_D4_L1_lowestIndex_matchVectorAndSelectedIndex_L5": {
+    "SramScanAssociativeMemory_registers_D4_L1_lowestIndex_matchVectorAndSelectedIndex_W5": {
       "attributes": {
         "src": "generated"
       },
@@ -3474,53 +3474,53 @@
           "attributes": {},
           "port_directions": {
             "reset": "input",
-            "_ready_valid_kv_cache_block_table_core_associative_memory_response_valid_and_consumeResponse": "input",
-            "ready_valid_kv_cache_block_table_core_associative_memory_update": "input",
+            "_response_valid_and_consumeResponse": "input",
+            "update_0": "input",
             "_index_equals_const_0": "input",
             "updateRequest_entryValid": "input",
             "_index_equals_const_1": "input",
             "_index_equals_const_2": "input",
             "_index_equals_const_3": "input",
-            "ready_valid_kv_cache_block_table_core_associative_memory_lookup": "input",
+            "lookup_0": "input",
             "lookupRequest_key": "input",
             "rd_en_0": "input",
-            "_valid_and_ready_valid_kv_cache_block_table_core_associative_memory_scanning": "input",
-            "ready_valid_kv_cache_block_table_core_associative_memory_last_entry": "input",
-            "ready_valid_kv_cache_block_table_core_associative_memory_next_found": "input",
+            "_valid_and_scanning": "input",
+            "last_entry": "input",
+            "next_found": "input",
             "_out": "input",
-            "ready_valid_kv_cache_block_table_core_associative_memory_next_matches": "input",
-            "_ready_valid_kv_cache_block_table_core_associative_memory_scan_index_add_const_1": "input",
-            "ready_valid_kv_cache_block_table_core_associative_memory_next_index": "input",
+            "next_matches": "input",
+            "_scan_index_add_const_1": "input",
+            "next_index": "input",
             "updateRequest_entryValid__in21_entryValid_0": "input",
             "updateRequest_entryValid__in21_entryValid_1": "input",
             "updateRequest_entryValid__in21_entryValid_2": "input",
-            "ready_valid_kv_cache_block_table_core_associative_memory_next_found__in40_ready_valid_kv_cache_block_table_core_associative_memory_next_found_0": "input",
-            "ready_valid_kv_cache_block_table_core_associative_memory_next_matches__in42_ready_valid_kv_cache_block_table_core_associative_memory_next_matches_0": "input",
+            "next_found__in40_next_found_0": "input",
+            "next_matches__in42_next_matches_0": "input",
             "clk": "input",
-            "ready_valid_kv_cache_block_table_core_associative_memory_scanning": "output",
-            "ready_valid_kv_cache_block_table_core_associative_memory_read_pending": "output",
-            "ready_valid_kv_cache_block_table_core_associative_memory_scan_index": "output",
-            "ready_valid_kv_cache_block_table_core_associative_memory_lookup_key": "output",
-            "ready_valid_kv_cache_block_table_core_associative_memory_found": "output",
-            "ready_valid_kv_cache_block_table_core_associative_memory_selected_index": "output",
-            "ready_valid_kv_cache_block_table_core_associative_memory_accumulated_matches": "output",
-            "ready_valid_kv_cache_block_table_core_associative_memory_response_valid": "output",
-            "ready_valid_kv_cache_block_table_core_associative_memory_response_hit": "output",
-            "ready_valid_kv_cache_block_table_core_associative_memory_response_index": "output",
-            "ready_valid_kv_cache_block_table_core_associative_memory_response_matches": "output",
-            "ready_valid_kv_cache_block_table_core_associative_memory_entry_0_valid": "output",
-            "ready_valid_kv_cache_block_table_core_associative_memory_entry_1_valid": "output",
-            "ready_valid_kv_cache_block_table_core_associative_memory_entry_2_valid": "output",
-            "ready_valid_kv_cache_block_table_core_associative_memory_entry_3_valid": "output"
+            "scanning": "output",
+            "read_pending": "output",
+            "scan_index": "output",
+            "lookup_key": "output",
+            "found": "output",
+            "selected_index": "output",
+            "accumulated_matches": "output",
+            "response_valid": "output",
+            "response_hit": "output",
+            "response_index": "output",
+            "response_matches": "output",
+            "entry_0_valid": "output",
+            "entry_1_valid": "output",
+            "entry_2_valid": "output",
+            "entry_3_valid": "output"
           },
           "connections": {
             "reset": [
               3
             ],
-            "_ready_valid_kv_cache_block_table_core_associative_memory_response_valid_and_consumeResponse": [
+            "_response_valid_and_consumeResponse": [
               134
             ],
-            "ready_valid_kv_cache_block_table_core_associative_memory_update": [
+            "update_0": [
               36
             ],
             "_index_equals_const_0": [
@@ -3538,7 +3538,7 @@
             "_index_equals_const_3": [
               139
             ],
-            "ready_valid_kv_cache_block_table_core_associative_memory_lookup": [
+            "lookup_0": [
               87
             ],
             "lookupRequest_key": [
@@ -3551,30 +3551,30 @@
             "rd_en_0": [
               73
             ],
-            "_valid_and_ready_valid_kv_cache_block_table_core_associative_memory_scanning": [
+            "_valid_and_scanning": [
               152
             ],
-            "ready_valid_kv_cache_block_table_core_associative_memory_last_entry": [
+            "last_entry": [
               65
             ],
-            "ready_valid_kv_cache_block_table_core_associative_memory_next_found": [
+            "next_found": [
               61
             ],
             "_out": [
               156,
               157
             ],
-            "ready_valid_kv_cache_block_table_core_associative_memory_next_matches": [
+            "next_matches": [
               44,
               45,
               46,
               47
             ],
-            "_ready_valid_kv_cache_block_table_core_associative_memory_scan_index_add_const_1": [
+            "_scan_index_add_const_1": [
               159,
               160
             ],
-            "ready_valid_kv_cache_block_table_core_associative_memory_next_index": [
+            "next_index": [
               59,
               60
             ],
@@ -3587,10 +3587,10 @@
             "updateRequest_entryValid__in21_entryValid_2": [
               99
             ],
-            "ready_valid_kv_cache_block_table_core_associative_memory_next_found__in40_ready_valid_kv_cache_block_table_core_associative_memory_next_found_0": [
+            "next_found__in40_next_found_0": [
               61
             ],
-            "ready_valid_kv_cache_block_table_core_associative_memory_next_matches__in42_ready_valid_kv_cache_block_table_core_associative_memory_next_matches_0": [
+            "next_matches__in42_next_matches_0": [
               44,
               45,
               46,
@@ -3599,62 +3599,62 @@
             "clk": [
               2
             ],
-            "ready_valid_kv_cache_block_table_core_associative_memory_scanning": [
+            "scanning": [
               72
             ],
-            "ready_valid_kv_cache_block_table_core_associative_memory_read_pending": [
+            "read_pending": [
               74
             ],
-            "ready_valid_kv_cache_block_table_core_associative_memory_scan_index": [
+            "scan_index": [
               52,
               53
             ],
-            "ready_valid_kv_cache_block_table_core_associative_memory_lookup_key": [
+            "lookup_key": [
               66,
               67,
               68,
               69,
               70
             ],
-            "ready_valid_kv_cache_block_table_core_associative_memory_found": [
+            "found": [
               62
             ],
-            "ready_valid_kv_cache_block_table_core_associative_memory_selected_index": [
+            "selected_index": [
               63,
               64
             ],
-            "ready_valid_kv_cache_block_table_core_associative_memory_accumulated_matches": [
+            "accumulated_matches": [
               48,
               49,
               50,
               51
             ],
-            "ready_valid_kv_cache_block_table_core_associative_memory_response_valid": [
+            "response_valid": [
               34
             ],
-            "ready_valid_kv_cache_block_table_core_associative_memory_response_hit": [
+            "response_hit": [
               33
             ],
-            "ready_valid_kv_cache_block_table_core_associative_memory_response_index": [
+            "response_index": [
               88,
               89
             ],
-            "ready_valid_kv_cache_block_table_core_associative_memory_response_matches": [
+            "response_matches": [
               90,
               91,
               92,
               93
             ],
-            "ready_valid_kv_cache_block_table_core_associative_memory_entry_0_valid": [
+            "entry_0_valid": [
               55
             ],
-            "ready_valid_kv_cache_block_table_core_associative_memory_entry_1_valid": [
+            "entry_1_valid": [
               56
             ],
-            "ready_valid_kv_cache_block_table_core_associative_memory_entry_2_valid": [
+            "entry_2_valid": [
               57
             ],
-            "ready_valid_kv_cache_block_table_core_associative_memory_entry_3_valid": [
+            "entry_3_valid": [
               58
             ]
           }
@@ -3849,7 +3849,7 @@
             ]
           }
         },
-        "ready_valid_kv_cache_block_table_core_associative_memory_keys": {
+        "keys": {
           "hide_name": 0,
           "type": "SynchronousRegisterFile_WP1_RP1_D4_L1",
           "parameters": {},
@@ -4084,28 +4084,28 @@
           "parameters": {},
           "attributes": {},
           "port_directions": {
-            "ready_valid_kv_cache_block_table_core_associative_memory_scan_index": "input",
-            "ready_valid_kv_cache_block_table_core_associative_memory_entry_0_valid": "input",
-            "ready_valid_kv_cache_block_table_core_associative_memory_entry_1_valid": "input",
-            "ready_valid_kv_cache_block_table_core_associative_memory_entry_2_valid": "input",
-            "ready_valid_kv_cache_block_table_core_associative_memory_entry_3_valid": "input",
+            "scan_index": "input",
+            "entry_0_valid": "input",
+            "entry_1_valid": "input",
+            "entry_2_valid": "input",
+            "entry_3_valid": "input",
             "selectFrom": "output"
           },
           "connections": {
-            "ready_valid_kv_cache_block_table_core_associative_memory_scan_index": [
+            "scan_index": [
               52,
               53
             ],
-            "ready_valid_kv_cache_block_table_core_associative_memory_entry_0_valid": [
+            "entry_0_valid": [
               55
             ],
-            "ready_valid_kv_cache_block_table_core_associative_memory_entry_1_valid": [
+            "entry_1_valid": [
               56
             ],
-            "ready_valid_kv_cache_block_table_core_associative_memory_entry_2_valid": [
+            "entry_2_valid": [
               57
             ],
-            "ready_valid_kv_cache_block_table_core_associative_memory_entry_3_valid": [
+            "entry_3_valid": [
               58
             ],
             "selectFrom": [
@@ -5171,7 +5171,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_kv_cache_block_table_core_associative_memory_response_hit": {
+        "response_hit": {
           "bits": [
             33
           ],
@@ -5182,7 +5182,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_kv_cache_block_table_core_associative_memory_response_valid": {
+        "response_valid": {
           "bits": [
             34
           ],
@@ -5193,7 +5193,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_kv_cache_block_table_core_associative_memory_admission_available": {
+        "admission_available": {
           "bits": [
             35
           ],
@@ -5204,7 +5204,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_kv_cache_block_table_core_associative_memory_update": {
+        "update_0": {
           "bits": [
             36
           ],
@@ -5239,7 +5239,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_kv_cache_block_table_core_associative_memory_current_match": {
+        "current_match": {
           "bits": [
             43
           ],
@@ -5250,7 +5250,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_kv_cache_block_table_core_associative_memory_next_matches": {
+        "next_matches": {
           "bits": [
             44,
             45,
@@ -5264,7 +5264,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_kv_cache_block_table_core_associative_memory_accumulated_matches": {
+        "accumulated_matches": {
           "bits": [
             48,
             49,
@@ -5278,7 +5278,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_kv_cache_block_table_core_associative_memory_scan_index": {
+        "scan_index": {
           "bits": [
             52,
             53
@@ -5299,7 +5299,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_kv_cache_block_table_core_associative_memory_entry_0_valid": {
+        "entry_0_valid": {
           "bits": [
             55
           ],
@@ -5310,7 +5310,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_kv_cache_block_table_core_associative_memory_entry_1_valid": {
+        "entry_1_valid": {
           "bits": [
             56
           ],
@@ -5321,7 +5321,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_kv_cache_block_table_core_associative_memory_entry_2_valid": {
+        "entry_2_valid": {
           "bits": [
             57
           ],
@@ -5332,7 +5332,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_kv_cache_block_table_core_associative_memory_entry_3_valid": {
+        "entry_3_valid": {
           "bits": [
             58
           ],
@@ -5343,7 +5343,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_kv_cache_block_table_core_associative_memory_next_index": {
+        "next_index": {
           "bits": [
             59,
             60
@@ -5355,7 +5355,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_kv_cache_block_table_core_associative_memory_next_found": {
+        "next_found": {
           "bits": [
             61
           ],
@@ -5366,7 +5366,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_kv_cache_block_table_core_associative_memory_found": {
+        "found": {
           "bits": [
             62
           ],
@@ -5377,7 +5377,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_kv_cache_block_table_core_associative_memory_selected_index": {
+        "selected_index": {
           "bits": [
             63,
             64
@@ -5389,7 +5389,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_kv_cache_block_table_core_associative_memory_last_entry": {
+        "last_entry": {
           "bits": [
             65
           ],
@@ -5400,7 +5400,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_kv_cache_block_table_core_associative_memory_lookup_key": {
+        "lookup_key": {
           "bits": [
             66,
             67,
@@ -5424,7 +5424,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_kv_cache_block_table_core_associative_memory_scanning": {
+        "scanning": {
           "bits": [
             72
           ],
@@ -5444,7 +5444,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_kv_cache_block_table_core_associative_memory_read_pending": {
+        "read_pending": {
           "bits": [
             74
           ],
@@ -5495,7 +5495,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_kv_cache_block_table_core_associative_memory_lookup": {
+        "lookup_0": {
           "bits": [
             87
           ],
@@ -5506,7 +5506,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_kv_cache_block_table_core_associative_memory_response_index": {
+        "response_index": {
           "bits": [
             88,
             89
@@ -5518,7 +5518,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_kv_cache_block_table_core_associative_memory_response_matches": {
+        "response_matches": {
           "bits": [
             90,
             91,
@@ -5571,7 +5571,7 @@
             "preserved_name": 1
           }
         },
-        "_ready_valid_kv_cache_block_table_core_associative_memory_response_valid_and_consumeResponse": {
+        "_response_valid_and_consumeResponse": {
           "bits": [
             134
           ],
@@ -5616,7 +5616,7 @@
           },
           "attributes": {}
         },
-        "_valid_and_ready_valid_kv_cache_block_table_core_associative_memory_scanning": {
+        "_valid_and_scanning": {
           "bits": [
             152
           ],
@@ -5635,7 +5635,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_kv_cache_block_table_core_associative_memory_scan_index_add_const_1": {
+        "_scan_index_add_const_1": {
           "bits": [
             159,
             160
@@ -5645,7 +5645,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_kv_cache_block_table_core_associative_memory_response_valid_b": {
+        "_response_valid_b": {
           "bits": [
             161
           ],
@@ -5654,7 +5654,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_kv_cache_block_table_core_associative_memory_response_valid_b_or__ready_valid_kv_cache_block_table_core_associative_memory_response_valid_and_consumeResponse": {
+        "_response_valid_b_or__response_valid_and_consumeResponse": {
           "bits": [
             162
           ],
@@ -5663,7 +5663,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_kv_cache_block_table_core_associative_memory_scanning_b": {
+        "_scanning_b": {
           "bits": [
             163
           ],
@@ -5672,7 +5672,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_kv_cache_block_table_core_associative_memory_scanning_b_and__ready_valid_kv_cache_block_table_core_associative_memory_response_valid_b_or__ready_valid_kv_cache_block_table_core_associative_memory_response_valid_and_consumeResponse": {
+        "_scanning_b_and__response_valid_b_or__response_valid_and_consumeResponse": {
           "bits": [
             164
           ],
@@ -5690,7 +5690,7 @@
           },
           "attributes": {}
         },
-        "_data_equals_ready_valid_kv_cache_block_table_core_associative_memory_lookup_key": {
+        "_data_equals_lookup_key": {
           "bits": [
             166
           ],
@@ -5699,7 +5699,7 @@
           },
           "attributes": {}
         },
-        "_const_1_lshift_ready_valid_kv_cache_block_table_core_associative_memory_scan_index": {
+        "_const_1_lshift_scan_index": {
           "bits": [
             171,
             172,
@@ -5723,7 +5723,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_kv_cache_block_table_core_associative_memory_current_match_and__ready_valid_kv_cache_block_table_core_associative_memory_found_b": {
+        "_current_match_and__found_b": {
           "bits": [
             192
           ],
@@ -5732,7 +5732,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_kv_cache_block_table_core_associative_memory_found_b": {
+        "_found_b": {
           "bits": [
             195
           ],
@@ -5741,7 +5741,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_kv_cache_block_table_core_associative_memory_scan_index_add_const_1_carry": {
+        "_scan_index_add_const_1_carry": {
           "bits": [
             200
           ],
@@ -5750,7 +5750,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_kv_cache_block_table_core_associative_memory_read_pending_b": {
+        "_read_pending_b": {
           "bits": [
             201
           ],
@@ -5759,7 +5759,7 @@
           },
           "attributes": {}
         },
-        "_lookup_and_ready_valid_kv_cache_block_table_core_associative_memory_admission_available": {
+        "_lookup_and_admission_available": {
           "bits": [
             202
           ],
@@ -5785,29 +5785,6 @@
             "width": 1
           },
           "attributes": {}
-        },
-        "response_hit": {
-          "bits": [
-            33
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
-        },
-        "response_index": {
-          "bits": [
-            88,
-            89
-          ],
-          "logic_type": {
-            "width": 2
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
         },
         "response_matchVector": {
           "bits": [
@@ -6261,7 +6238,7 @@
       "cells": {
         "ready_valid_kv_cache_block_table_core_associative_memory": {
           "hide_name": 0,
-          "type": "SramScanAssociativeMemory_registers_D4_L1_lowestIndex_matchVectorAndSelectedIndex_L5",
+          "type": "SramScanAssociativeMemory_registers_D4_L1_lowestIndex_matchVectorAndSelectedIndex_W5",
           "parameters": {},
           "attributes": {},
           "port_directions": {
@@ -7641,57 +7618,7 @@
             ]
           }
         },
-        "struct_unpack_0_response": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "response",
-            "FIELD_COUNT": 3,
-            "FIELD_0_NAME": "hit",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 1,
-            "FIELD_1_NAME": "index",
-            "FIELD_1_OFFSET": 1,
-            "FIELD_1_WIDTH": 2,
-            "FIELD_2_NAME": "matchVector",
-            "FIELD_2_OFFSET": 3,
-            "FIELD_2_WIDTH": 4
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "hit": "output",
-            "index": "output",
-            "matchVector": "output"
-          },
-          "connections": {
-            "A": [
-              135,
-              136,
-              137,
-              138,
-              139,
-              140,
-              141
-            ],
-            "hit": [
-              145
-            ],
-            "index": [
-              146,
-              147
-            ],
-            "matchVector": [
-              148,
-              149,
-              150,
-              151
-            ]
-          }
-        },
-        "struct_unpack_1_invalidation": {
+        "struct_unpack_0_invalidation": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -7731,47 +7658,7 @@
             ]
           }
         },
-        "struct_unpack_2_lookupRequest": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "lookupRequest",
-            "FIELD_COUNT": 2,
-            "FIELD_0_NAME": "sequenceId",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 2,
-            "FIELD_1_NAME": "logicalBlock",
-            "FIELD_1_OFFSET": 2,
-            "FIELD_1_WIDTH": 3
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "sequenceId": "output",
-            "logicalBlock": "output"
-          },
-          "connections": {
-            "A": [
-              23,
-              24,
-              25,
-              26,
-              27
-            ],
-            "sequenceId": [
-              111,
-              112
-            ],
-            "logicalBlock": [
-              113,
-              114,
-              115
-            ]
-          }
-        },
-        "struct_unpack_3_binding": {
+        "struct_unpack_1_binding": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -7850,6 +7737,96 @@
             ],
             "entryValid": [
               110
+            ]
+          }
+        },
+        "struct_unpack_2_response": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "response",
+            "FIELD_COUNT": 3,
+            "FIELD_0_NAME": "hit",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 1,
+            "FIELD_1_NAME": "index",
+            "FIELD_1_OFFSET": 1,
+            "FIELD_1_WIDTH": 2,
+            "FIELD_2_NAME": "matchVector",
+            "FIELD_2_OFFSET": 3,
+            "FIELD_2_WIDTH": 4
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "hit": "output",
+            "index": "output",
+            "matchVector": "output"
+          },
+          "connections": {
+            "A": [
+              135,
+              136,
+              137,
+              138,
+              139,
+              140,
+              141
+            ],
+            "hit": [
+              145
+            ],
+            "index": [
+              146,
+              147
+            ],
+            "matchVector": [
+              148,
+              149,
+              150,
+              151
+            ]
+          }
+        },
+        "struct_unpack_3_lookupRequest": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "lookupRequest",
+            "FIELD_COUNT": 2,
+            "FIELD_0_NAME": "sequenceId",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 2,
+            "FIELD_1_NAME": "logicalBlock",
+            "FIELD_1_OFFSET": 2,
+            "FIELD_1_WIDTH": 3
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "sequenceId": "output",
+            "logicalBlock": "output"
+          },
+          "connections": {
+            "A": [
+              23,
+              24,
+              25,
+              26,
+              27
+            ],
+            "sequenceId": [
+              111,
+              112
+            ],
+            "logicalBlock": [
+              113,
+              114,
+              115
             ]
           }
         },
@@ -10031,87 +10008,7 @@
             ]
           }
         },
-        "struct_unpack_1_lookups_kvCacheBlockLookup": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "lookups_kvCacheBlockLookup",
-            "FIELD_COUNT": 2,
-            "FIELD_0_NAME": "sequenceId",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 2,
-            "FIELD_1_NAME": "logicalBlock",
-            "FIELD_1_OFFSET": 2,
-            "FIELD_1_WIDTH": 3
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "sequenceId": "output",
-            "logicalBlock": "output"
-          },
-          "connections": {
-            "A": [
-              19,
-              20,
-              21,
-              22,
-              23
-            ],
-            "sequenceId": [
-              122,
-              123
-            ],
-            "logicalBlock": [
-              124,
-              125,
-              126
-            ]
-          }
-        },
-        "struct_unpack_2_invalidations_associativeInvalidationRequest": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "invalidations_associativeInvalidationRequest",
-            "FIELD_COUNT": 2,
-            "FIELD_0_NAME": "entryMask",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 4,
-            "FIELD_1_NAME": "invalidateAll",
-            "FIELD_1_OFFSET": 4,
-            "FIELD_1_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "entryMask": "output",
-            "invalidateAll": "output"
-          },
-          "connections": {
-            "A": [
-              26,
-              27,
-              28,
-              29,
-              30
-            ],
-            "entryMask": [
-              93,
-              94,
-              95,
-              96
-            ],
-            "invalidateAll": [
-              97
-            ]
-          }
-        },
-        "struct_unpack_3_bindings_kvCacheBlockBinding": {
+        "struct_unpack_1_bindings_kvCacheBlockBinding": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -10190,6 +10087,86 @@
             ],
             "entryValid": [
               121
+            ]
+          }
+        },
+        "struct_unpack_2_lookups_kvCacheBlockLookup": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "lookups_kvCacheBlockLookup",
+            "FIELD_COUNT": 2,
+            "FIELD_0_NAME": "sequenceId",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 2,
+            "FIELD_1_NAME": "logicalBlock",
+            "FIELD_1_OFFSET": 2,
+            "FIELD_1_WIDTH": 3
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "sequenceId": "output",
+            "logicalBlock": "output"
+          },
+          "connections": {
+            "A": [
+              19,
+              20,
+              21,
+              22,
+              23
+            ],
+            "sequenceId": [
+              122,
+              123
+            ],
+            "logicalBlock": [
+              124,
+              125,
+              126
+            ]
+          }
+        },
+        "struct_unpack_3_invalidations_associativeInvalidationRequest": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "invalidations_associativeInvalidationRequest",
+            "FIELD_COUNT": 2,
+            "FIELD_0_NAME": "entryMask",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 4,
+            "FIELD_1_NAME": "invalidateAll",
+            "FIELD_1_OFFSET": 4,
+            "FIELD_1_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "entryMask": "output",
+            "invalidateAll": "output"
+          },
+          "connections": {
+            "A": [
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "entryMask": [
+              93,
+              94,
+              95,
+              96
+            ],
+            "invalidateAll": [
+              97
             ]
           }
         },

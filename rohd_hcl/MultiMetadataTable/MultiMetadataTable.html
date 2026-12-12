@@ -54,14 +54,14 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">MultiMetadataTable&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="param-writes"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">writes</span>, </span></li>
+      <span class="name ">MultiMetadataTable&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-writes"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">writes</span>, </span></li>
 <li><span class="parameter" id="param-writeData"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Tagged-class.html">Tagged</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">writeData</span>, </span></li>
-<li><span class="parameter" id="param-lookupTags"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">lookupTags</span>, </span></li>
+<li><span class="parameter" id="param-lookupTags"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">lookupTags</span>, </span></li>
 <li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
-<li><span class="parameter" id="param-writeMasks"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a></span>&gt;</span>?</span> <span class="parameter-name">writeMasks</span>, </span></li>
-<li><span class="parameter" id="param-resetValue"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicValue-class.html">LogicValue</a>?</span> <span class="parameter-name">resetValue</span>, </span></li>
+<li><span class="parameter" id="param-writeMasks"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/LogicValue-class.html">LogicValue</a></span>&gt;</span>?</span> <span class="parameter-name">writeMasks</span>, </span></li>
+<li><span class="parameter" id="param-resetValue"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/LogicValue-class.html">LogicValue</a>?</span> <span class="parameter-name">resetValue</span>, </span></li>
 <li><span class="parameter" id="param-storageImplementation"><span class="type-annotation"><a href="../../rohd_hcl/RegisterFileFunctor-class.html">RegisterFileFunctor</a>?</span> <span class="parameter-name">storageImplementation</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;multi_metadata_table&#39;</span>, </span></li>
 </ol>})
@@ -178,19 +178,19 @@ backing; the default is synthesizable flop state.</p>
 
   final stored = [
     for (var index = 0; index &lt; capacity; index++)
-      schema.cloneTyped(name: &#39;${name}_metadata_$index&#39;),
+      schema.cloneTyped(name: &#39;metadata_$index&#39;),
   ];
   final fillsTagSpace = capacity == (1 &lt;&lt; tagWidth);
   Logic inRange(Logic tag, String operation) =&gt; fillsTagSpace
       ? Const(1)
       : tag
           .lt(Const(capacity, width: tagWidth))
-          .named(&#39;${name}_${operation}_in_range&#39;);
+          .named(&#39;${operation}_in_range&#39;);
 
   final acceptedWrites = [
     for (var lane = 0; lane &lt; writeLaneCount; lane++)
       (localWrites[lane] &amp; inRange(localWriteData[lane].tag, &#39;write_$lane&#39;))
-          .named(&#39;${name}_write_${lane}_accepted&#39;),
+          .named(&#39;write_${lane}_accepted&#39;),
   ];
   var updatedStored = &lt;Logic&gt;[...stored];
   for (var lane = 0; lane &lt; writeLaneCount; lane++) {
@@ -201,7 +201,7 @@ backing; the default is synthesizable flop state.</p>
           acceptedWrites[lane] &amp; localWriteData[lane].tag.eq(index),
           (localWriteData[lane].data &amp; mask) | (updatedStored[index] &amp; ~mask),
           updatedStored[index],
-        ).named(&#39;${name}_metadata_${index}_after_write_$lane&#39;),
+        ).named(&#39;metadata_${index}_after_write_$lane&#39;),
     ];
   }
 
@@ -225,12 +225,12 @@ backing; the default is synthesizable flop state.</p>
         localLookupTags[port].eq(index),
         updatedStored[index],
         selected,
-      ).named(&#39;${name}_lookup_${port}_through_$index&#39;);
+      ).named(&#39;lookup_${port}_through_$index&#39;);
       registeredSelected = mux(
         localLookupTags[port].eq(index),
         stored[index],
         registeredSelected,
-      ).named(&#39;${name}_registered_lookup_${port}_through_$index&#39;);
+      ).named(&#39;registered_lookup_${port}_through_$index&#39;);
     }
     final range = inRange(localLookupTags[port], &#39;lookup_$port&#39;);
     lookupData[port] &lt;= selected;
@@ -254,7 +254,7 @@ backing; the default is synthesizable flop state.</p>
       next: updatedStored,
       resetValues: List.filled(capacity, this.resetValue),
       implementation: storageImplementation,
-      name: &#39;${name}_storage&#39;,
+      name: &#39;storage&#39;,
     );
   }
 }</code></pre>

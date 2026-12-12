@@ -54,13 +54,13 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">QcLdpcMemoryLayeredMinSumDecoderCore&lt;<wbr><span class="type-parameter">In extends Logic</span>, <span class="type-parameter">Out extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">QcLdpcMemoryLayeredMinSumDecoderCore&lt;<wbr><span class="type-parameter">In extends Logic</span>, <span class="type-parameter">Out extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-code"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/QcLdpcCode-class.html">QcLdpcCode</a></span> <span class="parameter-name">code</span>, </span></li>
 <li><span class="parameter" id="param-schedule"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/QcLdpcLayerSchedule-class.html">QcLdpcLayerSchedule</a></span> <span class="parameter-name">schedule</span>, </span></li>
 <li><span class="parameter" id="param-llrWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">llrWidth</span>, </span></li>
 <li><span class="parameter" id="param-maxIterations"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maxIterations</span>, </span></li>
-<li><span class="parameter" id="param-accept"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">accept</span>, </span></li>
+<li><span class="parameter" id="param-accept"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">accept</span>, </span></li>
 <li><span class="parameter" id="param-inputFrame"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CodecFrame-class.html">CodecFrame</a><span class="signature">&lt;<wbr><span class="type-parameter">In</span>&gt;</span></span> <span class="parameter-name">inputFrame</span>, </span></li>
 <li><span class="parameter" id="param-resultSchema"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CodecFrame-class.html">CodecFrame</a><span class="signature">&lt;<wbr><span class="type-parameter">Out</span>&gt;</span></span> <span class="parameter-name">resultSchema</span>, </span></li>
 <li><span class="parameter" id="param-consumeResult"><span class="type-annotation"><a href="../../rohd_hcl/StaticOrRuntimeParameter-class.html">StaticOrRuntimeParameter</a>?</span> <span class="parameter-name">consumeResult</span>, </span></li>
@@ -97,7 +97,7 @@
   this.stateFunctor = registerQcLdpcDecoderStateFunctor,
   super.name = &#39;qc_ldpc_memory_layered_min_sum_decoder&#39;,
 }) : super(
-        definitionName: schemaQualifiedDefinitionName(
+        definitionName: widthQualifiedDefinitionName(
           &#39;QcLdpcMemoryLayeredMinSumDecoderCore_&#39;
           &#39;N${code.length}_K${code.messageBits}_Z${code.liftingSize}_&#39;
           &#39;P${schedule.parallelism}_Q${llrWidth}_I${maxIterations}_&#39;
@@ -152,32 +152,30 @@
     CodecDecodeStatus(iterationWidth: iterationWidth).clone,
   );
 
-  final state = Logic(name: &#39;${name}_state&#39;, width: stateWidth);
-  final outputValid = Logic(name: &#39;${name}_output_valid&#39;);
-  final step = Logic(name: &#39;${name}_step&#39;, width: stepWidth);
-  final iteration = Logic(name: &#39;${name}_iteration&#39;, width: iterationWidth);
+  final state = Logic(name: &#39;state&#39;, width: stateWidth);
+  final outputValid = Logic(name: &#39;output_valid&#39;);
+  final step = Logic(name: &#39;step&#39;, width: stepWidth);
+  final iteration = Logic(name: &#39;iteration&#39;, width: iterationWidth);
   final initializationIndex = Logic(
-    name: &#39;${name}_initialization_index&#39;,
+    name: &#39;initialization_index&#39;,
     width: initializationWidth,
   );
   final retainedLlrs =
-      cloneTypedPayload(inputFrame.data, name: &#39;${name}_retained_llrs&#39;);
-  final hardCodeword =
-      Logic(name: &#39;${name}_hard_codeword&#39;, width: code.length);
-  final inputHadError = Logic(name: &#39;${name}_input_had_error&#39;);
+      cloneTypedPayload(inputFrame.data, name: &#39;retained_llrs&#39;);
+  final hardCodeword = Logic(name: &#39;hard_codeword&#39;, width: code.length);
+  final inputHadError = Logic(name: &#39;input_had_error&#39;);
   final outputMessage =
-      Logic(name: &#39;${name}_output_message&#39;, width: code.messageBits);
-  final outputCodeword =
-      Logic(name: &#39;${name}_output_codeword&#39;, width: code.length);
+      Logic(name: &#39;output_message&#39;, width: code.messageBits);
+  final outputCodeword = Logic(name: &#39;output_codeword&#39;, width: code.length);
   final outputSyndrome =
-      Logic(name: &#39;${name}_output_syndrome&#39;, width: code.parityBits);
-  final outputStart = Logic(name: &#39;${name}_output_start&#39;);
-  final outputLast = Logic(name: &#39;${name}_output_last&#39;);
-  final outputErrorDetected = Logic(name: &#39;${name}_output_error_detected&#39;);
-  final outputCorrected = Logic(name: &#39;${name}_output_corrected&#39;);
-  final outputUncorrectable = Logic(name: &#39;${name}_output_uncorrectable&#39;);
+      Logic(name: &#39;output_syndrome&#39;, width: code.parityBits);
+  final outputStart = Logic(name: &#39;output_start&#39;);
+  final outputLast = Logic(name: &#39;output_last&#39;);
+  final outputErrorDetected = Logic(name: &#39;output_error_detected&#39;);
+  final outputCorrected = Logic(name: &#39;output_corrected&#39;);
+  final outputUncorrectable = Logic(name: &#39;output_uncorrectable&#39;);
   final outputIterations =
-      Logic(name: &#39;${name}_output_iterations&#39;, width: iterationWidth);
+      Logic(name: &#39;output_iterations&#39;, width: iterationWidth);
 
   final packedInput = inputFrame.data.packed;
   final packedRetained = retainedLlrs.packed;
@@ -193,12 +191,12 @@
   final inputSyndrome = BinaryLinearTransform(
     inputHardCodeword,
     matrix: code.parityCheckMatrix,
-    name: &#39;${name}_input_syndrome&#39;,
+    name: &#39;input_syndrome&#39;,
   ).result;
   final inputClean = ~inputSyndrome.or();
 
   final readEnable = state.eq(issueReadState);
-  final updateEnable = Logic(name: &#39;${name}_update_enable&#39;);
+  final updateEnable = Logic(name: &#39;update_enable&#39;);
   final initializeEnable = state.eq(initializeState);
   final beliefInitializeEnable =
       initializeEnable &amp; initializationIndex.lt(code.length);
@@ -210,9 +208,9 @@
   final beliefInitializeData =
       retainedLlrValues.selectIndex(beliefInitializeVariable);
   final beliefUpdateInput =
-      Logic(name: &#39;${name}_belief_update&#39;, width: packedStateWidth);
+      Logic(name: &#39;belief_update&#39;, width: packedStateWidth);
   final messageUpdateInput =
-      Logic(name: &#39;${name}_message_update&#39;, width: packedStateWidth);
+      Logic(name: &#39;message_update&#39;, width: packedStateWidth);
   final stateStorage = stateFunctor(
     clk: localClk,
     reset: localReset,
@@ -230,7 +228,7 @@
     messageInitializeEnable: messageInitializeEnable,
     messageInitializeEdge: messageInitializeEdge,
     messageInitializeData: Const(0, width: llrWidth),
-    name: &#39;${name}_state_storage&#39;,
+    name: &#39;state_storage&#39;,
   );
   updateEnable &lt;= state.eq(awaitReadState) &amp; stateStorage.readValid;
 
@@ -248,7 +246,7 @@
           stateStorage.readBeliefs[laneStart + slot],
           stateStorage.readMessages[laneStart + slot],
           width: llrWidth,
-          name: &#39;${name}_lane_${lane}_slot_${slot}_extrinsic&#39;,
+          name: &#39;lane_${lane}_slot_${slot}_extrinsic&#39;,
         ),
     ];
     final node = LdpcMinSumCheckNode(
@@ -257,7 +255,7 @@
       normalizationNumerator: normalizationNumerator,
       normalizationShift: normalizationShift,
       offset: offset,
-      name: &#39;${name}_lane_${lane}_check&#39;,
+      name: &#39;lane_${lane}_check&#39;,
     );
     for (var slot = 0; slot &lt; maximumDegree; slot++) {
       updatedMessages.add(node.messages[slot]);
@@ -265,7 +263,7 @@
         saturatingLdpcSignedSum(
           [extrinsic[slot], node.messages[slot]],
           width: llrWidth,
-          name: &#39;${name}_lane_${lane}_slot_${slot}_belief&#39;,
+          name: &#39;lane_${lane}_slot_${slot}_belief&#39;,
         ),
       );
     }
@@ -289,7 +287,7 @@
   final nextSyndrome = BinaryLinearTransform(
     nextHardCodeword,
     matrix: code.parityCheckMatrix,
-    name: &#39;${name}_next_syndrome&#39;,
+    name: &#39;next_syndrome&#39;,
   ).result;
   final inputMessage = _extractMessage(inputHardCodeword, code);
   final nextMessage = _extractMessage(nextHardCodeword, code);

@@ -75,10 +75,7 @@
 })  : outputCount = downstreams.length,
       super(
         definitionName: &#39;ReadyValidBroadcastFork_N${downstreams.length}_&#39;
-            &#39;${_routingPayloadIdentity([
-              upstream.data,
-              for (final downstream in downstreams) downstream.data,
-            ])}&#39;,
+            &#39;W${upstream.data.width}&#39;,
         name: name,
       ) {
   if (downstreams.isEmpty) {
@@ -118,7 +115,7 @@
   Logic allReady = Const(1);
   for (var index = 0; index &lt; outputCount; index++) {
     allReady = (allReady &amp; this.downstreams[index].ready).named(
-      &#39;${name}_all_ready_through_$index&#39;,
+      &#39;all_ready_through_$index&#39;,
     );
   }
   this.upstream.ready &lt;= allReady;

@@ -54,7 +54,7 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidRetirementSelector&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-order"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">order</span>, </span></li>
+      <span class="name ">ReadyValidRetirementSelector&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-order"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">order</span>, </span></li>
 <li><span class="parameter" id="param-completion"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TaggedCompletion-class.html">TaggedCompletion</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">completion</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TaggedCompletion-class.html">TaggedCompletion</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_retirement_selector&#39;</span>, </span></li>
@@ -76,8 +76,7 @@
   super.name = &#39;ready_valid_retirement_selector&#39;,
 }) : super(
         definitionName: &#39;ReadyValidRetirementSelector_&#39;
-            &#39;W${completion.data.data.width}_TW${completion.data.tag.width}_&#39;
-            &#39;${payloadShapesIdentity([completion.data, downstream.data])}&#39;,
+            &#39;W${completion.data.data.width}_TW${completion.data.tag.width}&#39;,
       ) {
   if (order.data.width != completion.data.tag.width ||
       downstream.data.tag.width != completion.data.tag.width ||
@@ -104,18 +103,18 @@
     PairRole.provider,
     uniquify: (original) =&gt; &#39;downstream_$original&#39;,
   );
-  final orderValid = Logic(name: &#39;${name}_order_valid&#39;);
+  final orderValid = Logic(name: &#39;order_valid&#39;);
   final orderTag = cloneInterfacePayload(this.order.data);
-  final completionValid = Logic(name: &#39;${name}_completion_valid&#39;);
+  final completionValid = Logic(name: &#39;completion_valid&#39;);
   final completionData = cloneTypedPayload(this.completion.data);
-  final retire = Logic(name: &#39;${name}_retire&#39;);
+  final retire = Logic(name: &#39;retire&#39;);
   final core = RetirementSelector&lt;LogicType&gt;(
     orderValid: orderValid,
     orderTag: orderTag,
     completionValid: completionValid,
     completion: completionData,
     retire: retire,
-    name: &#39;${name}_core&#39;,
+    name: &#39;core&#39;,
   );
 
   &#47;&#47; Nothing is retained: each boundary&#39;s condition is the core&#39;s join of

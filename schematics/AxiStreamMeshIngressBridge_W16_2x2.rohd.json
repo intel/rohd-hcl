@@ -1325,7 +1325,7 @@
           },
           "attributes": {}
         },
-        "axi_stream_mesh_ingress_bridge_sam_entry_0_match": {
+        "entry_0_match": {
           "bits": [
             14
           ],
@@ -1336,7 +1336,7 @@
             "preserved_name": 1
           }
         },
-        "axi_stream_mesh_ingress_bridge_sam_entry_1_match": {
+        "entry_1_match": {
           "bits": [
             15
           ],
@@ -1347,7 +1347,7 @@
             "preserved_name": 1
           }
         },
-        "axi_stream_mesh_ingress_bridge_sam_entry_2_match": {
+        "entry_2_match": {
           "bits": [
             16
           ],
@@ -1358,7 +1358,7 @@
             "preserved_name": 1
           }
         },
-        "axi_stream_mesh_ingress_bridge_sam_entry_3_match": {
+        "entry_3_match": {
           "bits": [
             17
           ],
@@ -1379,7 +1379,7 @@
           },
           "attributes": {}
         },
-        "_uor_axi_stream_mesh_ingress_bridge_sam_entry_0_match": {
+        "_uor_entry_0_match": {
           "bits": [
             22
           ],
@@ -1388,7 +1388,7 @@
           },
           "attributes": {}
         },
-        "_uor_axi_stream_mesh_ingress_bridge_sam_entry_1_match": {
+        "_uor_entry_1_match": {
           "bits": [
             23
           ],
@@ -1397,7 +1397,7 @@
           },
           "attributes": {}
         },
-        "_uor_axi_stream_mesh_ingress_bridge_sam_entry_2_match": {
+        "_uor_entry_2_match": {
           "bits": [
             24
           ],
@@ -1406,7 +1406,7 @@
           },
           "attributes": {}
         },
-        "_uor_axi_stream_mesh_ingress_bridge_sam_entry_3_match": {
+        "_uor_entry_3_match": {
           "bits": [
             25
           ],
@@ -1436,7 +1436,7 @@
           },
           "attributes": {}
         },
-        "_const_0_or_axi_stream_mesh_ingress_bridge_sam_entry_0_match_or_axi_stream_mesh_ingress_bridge_sam_entry_1_match": {
+        "_const_0_or_entry_0_match_or_entry_1_match": {
           "bits": [
             31
           ],
@@ -1445,7 +1445,7 @@
           },
           "attributes": {}
         },
-        "_const_0_or_axi_stream_mesh_ingress_bridge_sam_entry_0_match_or_axi_stream_mesh_ingress_bridge_sam_entry_1_match_and_axi_stream_mesh_ingress_bridge_sam_entry_2_match": {
+        "_const_0_or_entry_0_match_or_entry_1_match_and_entry_2_match": {
           "bits": [
             32
           ],
@@ -1454,7 +1454,7 @@
           },
           "attributes": {}
         },
-        "_const_0_or__const_0_or_axi_stream_mesh_ingress_bridge_sam_entry_0_match_and_axi_stream_mesh_ingress_bridge_sam_entry_1_match": {
+        "_const_0_or__const_0_or_entry_0_match_and_entry_1_match": {
           "bits": [
             33
           ],
@@ -1463,7 +1463,7 @@
           },
           "attributes": {}
         },
-        "_const_0_or__const_0_or_axi_stream_mesh_ingress_bridge_sam_entry_0_match_and_axi_stream_mesh_ingress_bridge_sam_entry_1_match_or__const_0_or_axi_stream_mesh_ingress_bridge_sam_entry_0_match_or_axi_stream_mesh_ingress_bridge_sam_entry_1_match_and_axi_stream_mesh_ingress_bridge_sam_entry_2_match": {
+        "_const_0_or__const_0_or_entry_0_match_and_entry_1_match_or__const_0_or_entry_0_match_or_entry_1_match_and_entry_2_match": {
           "bits": [
             34
           ],
@@ -1472,7 +1472,7 @@
           },
           "attributes": {}
         },
-        "_const_0_or_axi_stream_mesh_ingress_bridge_sam_entry_0_match_or_axi_stream_mesh_ingress_bridge_sam_entry_1_match_or_axi_stream_mesh_ingress_bridge_sam_entry_2_match_and_axi_stream_mesh_ingress_bridge_sam_entry_3_match": {
+        "_const_0_or_entry_0_match_or_entry_1_match_or_entry_2_match_and_entry_3_match": {
           "bits": [
             35
           ],
@@ -1481,7 +1481,7 @@
           },
           "attributes": {}
         },
-        "_const_0_or_axi_stream_mesh_ingress_bridge_sam_entry_0_match_or_axi_stream_mesh_ingress_bridge_sam_entry_1_match_or_axi_stream_mesh_ingress_bridge_sam_entry_2_match": {
+        "_const_0_or_entry_0_match_or_entry_1_match_or_entry_2_match": {
           "bits": [
             36
           ],
@@ -1490,7 +1490,7 @@
           },
           "attributes": {}
         },
-        "_const_0_or_axi_stream_mesh_ingress_bridge_sam_entry_0_match": {
+        "_const_0_or_entry_0_match": {
           "bits": [
             37
           ],
@@ -1499,7 +1499,7 @@
           },
           "attributes": {}
         },
-        "_const_0_or_axi_stream_mesh_ingress_bridge_sam_entry_0_match_and_axi_stream_mesh_ingress_bridge_sam_entry_1_match": {
+        "_const_0_or_entry_0_match_and_entry_1_match": {
           "bits": [
             39
           ],
@@ -2084,7 +2084,7 @@
             ]
           }
         },
-        "axi_stream_mesh_ingress_bridge_sam": {
+        "sam": {
           "hide_name": 0,
           "type": "TableRouteComputer_W4_O4_E4",
           "parameters": {},
@@ -3364,7 +3364,7 @@
             "computed": 1
           }
         },
-        "axi_stream_mesh_ingress_bridge_sam_outputMask": {
+        "sam_outputMask": {
           "bits": [
             69,
             70,
@@ -3374,7 +3374,7 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "axi_stream_mesh_ingress_bridge_sam_multipleMatch": {
+        "sam_multipleMatch": {
           "bits": [
             73
           ],

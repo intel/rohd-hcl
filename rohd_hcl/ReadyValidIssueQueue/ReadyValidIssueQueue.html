@@ -54,13 +54,13 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidIssueQueue&lt;<wbr><span class="type-parameter">OperationType extends Logic</span>, <span class="type-parameter">OperandType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidIssueQueue&lt;<wbr><span class="type-parameter">OperationType extends Logic</span>, <span class="type-parameter">OperandType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-dispatch"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReservationStationEntry-class.html">ReservationStationEntry</a><span class="signature">&lt;<wbr><span class="type-parameter">OperationType</span>, <span class="type-parameter">OperandType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">dispatch</span>, </span></li>
 <li><span class="parameter" id="param-wakeups"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/WakeupEvent-class.html">WakeupEvent</a><span class="signature">&lt;<wbr><span class="type-parameter">OperandType</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">wakeups</span>, </span></li>
 <li><span class="parameter" id="param-invalidation"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/WakeupInvalidation-class.html">WakeupInvalidation</a></span>&gt;</span></span> <span class="parameter-name">invalidation</span>, </span></li>
 <li><span class="parameter" id="param-cancel"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TagCancel-class.html">TagCancel</a></span>&gt;</span></span> <span class="parameter-name">cancel</span>, </span></li>
-<li><span class="parameter" id="param-structuralReady"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">structuralReady</span>, </span></li>
+<li><span class="parameter" id="param-structuralReady"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">structuralReady</span>, </span></li>
 <li><span class="parameter" id="param-issue"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReservationStationEntry-class.html">ReservationStationEntry</a><span class="signature">&lt;<wbr><span class="type-parameter">OperationType</span>, <span class="type-parameter">OperandType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">issue</span>, </span></li>
 <li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
 <li><span class="parameter" id="param-selectionGenerator"><span class="type-annotation"><a href="../../rohd_hcl/IssueSelectionGenerator.html">IssueSelectionGenerator</a></span> <span class="parameter-name">selectionGenerator</span> = <span class="default-value">oldestMatrixIssueSelection</span>, </span></li>
@@ -107,12 +107,8 @@
           selectionGenerator,
           selectionName,
         )}_&#39;
-            &#39;${payloadShapesIdentity([
-              dispatch.data,
-              ...wakeups.map((port) =&gt; port.data),
-              issue.data,
-              cancel.data
-            ])}&#39;,
+            &#39;V${dispatch.data.operands.firstOrNull?.data.width ?? 0}_&#39;
+            &#39;R${cancel.data.reasonWidth}&#39;,
       ) {
   if (capacity &lt; 1) {
     throw ArgumentError.value(capacity, &#39;capacity&#39;, &#39;Must be positive.&#39;);
@@ -203,9 +199,9 @@
   final bundle = ReadyAndValidInterface(CompactedLanes(
     TypedLogicArray&lt;ReservationStationEntry&lt;OperationType, OperandType&gt;,
             LogicValue&gt;([1], this.dispatch.data.cloneTyped,
-        name: &#39;${name}_dispatch_entries&#39;),
+        name: &#39;dispatch_entries&#39;),
     countWidth: 1,
-    name: &#39;${name}_dispatch_bundle&#39;,
+    name: &#39;dispatch_bundle&#39;,
   ));
   bundle.valid &lt;= this.dispatch.valid;
   bundle.data.lanes.arrayElements.single &lt;= this.dispatch.data;
@@ -230,7 +226,7 @@
     scalarCompatibility: true,
     selectionGenerator: selectionGenerator,
     selectionName: selectionName,
-    name: &#39;${name}_queue&#39;,
+    name: &#39;queue&#39;,
   );
   for (var slot = 0; slot &lt; capacity; slot++) {
     entries[slot] &lt;= queue.entries[slot];

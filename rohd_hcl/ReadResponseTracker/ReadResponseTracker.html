@@ -54,11 +54,11 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadResponseTracker&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="param-requestIssued"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">requestIssued</span>, </span></li>
+      <span class="name ">ReadResponseTracker&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-requestIssued"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">requestIssued</span>, </span></li>
 <li><span class="parameter" id="param-requestMetadata"><span>required</span> <span class="type-annotation">T</span> <span class="parameter-name">requestMetadata</span>, </span></li>
-<li><span class="parameter" id="param-responseValid"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">responseValid</span>, </span></li>
+<li><span class="parameter" id="param-responseValid"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">responseValid</span>, </span></li>
 <li><span class="parameter" id="param-maximumOutstanding"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maximumOutstanding</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;read_response_tracker&#39;</span>, </span></li>
 </ol>})
@@ -81,7 +81,7 @@
   required this.maximumOutstanding,
   super.name = &#39;read_response_tracker&#39;,
 }) : super(
-        definitionName: schemaQualifiedDefinitionName(
+        definitionName: widthQualifiedDefinitionName(
             &#39;ReadResponseTracker_M${maximumOutstanding}_&#39;, [requestMetadata]),
       ) {
   if (maximumOutstanding &lt; 1) {
@@ -100,16 +100,12 @@
   final localResponseValid = addInput(&#39;responseValid&#39;, responseValid);
   final countWidth = max(1, (maximumOutstanding + 1).log2Ceil);
   final pointerWidth = max(1, maximumOutstanding.log2Ceil);
-  final outstandingRegister =
-      Logic(name: &#39;${name}_outstanding&#39;, width: countWidth);
-  final readPointer =
-      Logic(name: &#39;${name}_read_pointer&#39;, width: pointerWidth);
-  final writePointer =
-      Logic(name: &#39;${name}_write_pointer&#39;, width: pointerWidth);
+  final outstandingRegister = Logic(name: &#39;outstanding&#39;, width: countWidth);
+  final readPointer = Logic(name: &#39;read_pointer&#39;, width: pointerWidth);
+  final writePointer = Logic(name: &#39;write_pointer&#39;, width: pointerWidth);
   final metadata = List.generate(
     maximumOutstanding,
-    (index) =&gt;
-        localRequestMetadata.cloneTyped(name: &#39;${name}_metadata_$index&#39;),
+    (index) =&gt; localRequestMetadata.cloneTyped(name: &#39;metadata_$index&#39;),
     growable: false,
   );
   final hasOutstanding = outstandingRegister.neq(0);
@@ -119,7 +115,7 @@
       localRequestIssued &amp; (~full | responseRetiresRequest);
 
   var selectedMetadata = localRequestMetadata.cloneTyped(
-      name: &#39;${name}_metadata_default&#39;)
+      name: &#39;metadata_default&#39;)
     ..gets(Const(0, width: requestMetadata.width));
   for (var index = maximumOutstanding - 1; index &gt;= 0; index--) {
     selectedMetadata = mux&lt;T&gt;(

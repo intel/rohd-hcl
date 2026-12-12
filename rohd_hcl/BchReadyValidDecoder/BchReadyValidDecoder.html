@@ -75,7 +75,7 @@
   required ReadyValidCodecInterface&lt;Output&gt; downstream,
   super.name = &#39;bch_ready_valid_decoder&#39;,
 }) : super(
-        definitionName: schemaQualifiedDefinitionName(
+        definitionName: widthQualifiedDefinitionName(
           &#39;BchReadyValidDecoder_${code.configurationSignature}_&#39;,
           [upstream.data, downstream.data],
         ),

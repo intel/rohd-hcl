@@ -54,8 +54,8 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidReassembler&lt;<wbr><span class="type-parameter">FragmentLogicType extends Logic</span>, <span class="type-parameter">OutputLogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidReassembler&lt;<wbr><span class="type-parameter">FragmentLogicType extends Logic</span>, <span class="type-parameter">OutputLogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Frame-class.html">Frame</a><span class="signature">&lt;<wbr><span class="type-parameter">FragmentLogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">OutputLogicType</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
 <li><span class="parameter" id="param-maximumFragments"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maximumFragments</span>, </span></li>
@@ -89,7 +89,7 @@ generator's behavior and output schema.</p>
 }) : super(
         definitionName: &#39;ReadyValidReassembler_M${maximumFragments}_&#39;
             &#39;G${generatorName}_&#39;
-            &#39;${payloadShapesIdentity([upstream.data, downstream.data])}&#39;,
+            &#39;${payloadWidthsLabel([upstream.data, downstream.data])}&#39;,
         name: name,
       ) {
   if (maximumFragments &lt; 1) {
@@ -127,9 +127,9 @@ generator's behavior and output schema.</p>
     uniquify: (original) =&gt; &#39;downstream_$original&#39;,
   );
 
-  final inputAccepted = Logic(name: &#39;${name}_input_accepted&#39;);
-  final outputAccepted = Logic(name: &#39;${name}_output_accepted&#39;);
-  final input = cloneTypedPayload(_upstream.data, name: &#39;${name}_input&#39;);
+  final inputAccepted = Logic(name: &#39;input_accepted&#39;);
+  final outputAccepted = Logic(name: &#39;output_accepted&#39;);
+  final input = cloneTypedPayload(_upstream.data, name: &#39;input&#39;);
   final core = ScheduledReassemblerEngine&lt;FragmentLogicType, OutputLogicType&gt;(
     clk: localClk,
     reset: localReset,
@@ -141,7 +141,7 @@ generator's behavior and output schema.</p>
     maximumFragments: maximumFragments,
     reassemblyGenerator: reassemblyGenerator,
     generatorName: generatorName,
-    name: &#39;${name}_core&#39;,
+    name: &#39;core&#39;,
   );
   if (!rohdPayloadsCompatible([core.data, _downstream.data],
       ignoreConstantNames: true)) {
@@ -157,7 +157,7 @@ generator's behavior and output schema.</p>
     accept: inputAccepted,
     payload: input,
   );
-  final offer = cloneTypedPayload(_downstream.data, name: &#39;${name}_offer&#39;);
+  final offer = cloneTypedPayload(_downstream.data, name: &#39;offer&#39;);
   offer &lt;= core.data;
   ReadyValidEgressAttachmentPolicy&lt;OutputLogicType&gt;().attach(
     downstream: _downstream,

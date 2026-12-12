@@ -74,7 +74,7 @@
     super.name = &#39;ready_valid_to_valid_only_adapter&#39;})
     : super(
           definitionName: &#39;ReadyValidToValidOnlyAdapter_&#39;
-              &#39;${payloadShapesIdentity([upstream.data, downstream.data])}&#39;) {
+              &#39;W${upstream.data.width}&#39;) {
   _validatePayloads(upstream.data, downstream.data);
   this.upstream = addPairInterface(upstream, PairRole.consumer,
       uniquify: (original) =&gt; &#39;upstream_$original&#39;);

@@ -3052,7 +3052,7 @@
         }
       },
       "cells": {
-        "mixed_precision_dot_product_narrow": {
+        "narrow": {
           "hide_name": 0,
           "type": "NumericNarrowing_I17_O16_S0_R0_truncate_saturate",
           "parameters": {},
@@ -3244,7 +3244,7 @@
             ]
           }
         },
-        "mixed_precision_dot_product_dot_product": {
+        "dot_product": {
           "hide_name": 0,
           "type": "GeneralDotProduct_L2_A4_B8_R2_native_Addnative_UD_UM",
           "parameters": {},
@@ -3482,7 +3482,7 @@
             ]
           }
         },
-        "mixed_precision_dot_product_active_count": {
+        "active_count": {
           "hide_name": 0,
           "type": "Count_W2_One_R2",
           "parameters": {},
@@ -3891,7 +3891,7 @@
           },
           "attributes": {}
         },
-        "mixed_precision_dot_product_masked_left_0": {
+        "masked_left_0": {
           "bits": [
             49,
             50,
@@ -3905,7 +3905,7 @@
             "preserved_name": 1
           }
         },
-        "mixed_precision_dot_product_masked_left_1": {
+        "masked_left_1": {
           "bits": [
             53,
             54,
@@ -4178,7 +4178,7 @@
             "computed": 1
           }
         },
-        "mixed_precision_dot_product_narrow_inexact": {
+        "narrow_inexact": {
           "bits": [
             74
           ],

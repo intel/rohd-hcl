@@ -54,10 +54,10 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidAsyncFifo&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-writeClk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writeClk</span>, </span></li>
-<li><span class="parameter" id="param-readClk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">readClk</span>, </span></li>
-<li><span class="parameter" id="param-writeReset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writeReset</span>, </span></li>
-<li><span class="parameter" id="param-readReset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">readReset</span>, </span></li>
+      <span class="name ">ReadyValidAsyncFifo&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-writeClk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writeClk</span>, </span></li>
+<li><span class="parameter" id="param-readClk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">readClk</span>, </span></li>
+<li><span class="parameter" id="param-writeReset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writeReset</span>, </span></li>
+<li><span class="parameter" id="param-readReset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">readReset</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
 <li><span class="parameter" id="param-depth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">depth</span>, </span></li>
@@ -83,11 +83,10 @@
     required ReadyValidInterface&lt;LogicType&gt; downstream,
     required this.depth,
     this.syncStages = 2,
-    String name = &#39;ready_valid_async_fifo&#39;})
+    super.name = &#39;ready_valid_async_fifo&#39;})
     : super(
           definitionName: &#39;ReadyValidAsyncFifo_D${depth}_S${syncStages}_&#39;
-              &#39;${payloadShapesIdentity([upstream.data, downstream.data])}&#39;,
-          name: name) {
+              &#39;W${upstream.data.width}&#39;) {
   downstream.validatePayloadCompatibility(upstream.data);
   this.writeClk = addInput(&#39;writeClk&#39;, writeClk);
   this.readClk = addInput(&#39;readClk&#39;, readClk);
@@ -104,8 +103,8 @@
     uniquify: (original) =&gt; &#39;downstream_$original&#39;,
   );
 
-  final writeEnable = Logic(name: &#39;${name}_write_enable&#39;);
-  final readEnable = Logic(name: &#39;${name}_read_enable&#39;);
+  final writeEnable = Logic(name: &#39;write_enable&#39;);
+  final readEnable = Logic(name: &#39;read_enable&#39;);
   fifo = AsyncFifo&lt;LogicType&gt;(
       writeClk: this.writeClk,
       readClk: this.readClk,
@@ -116,7 +115,7 @@
       readEnable: readEnable,
       depth: depth,
       syncStages: syncStages,
-      name: &#39;${name}_fifo&#39;);
+      name: &#39;fifo&#39;);
 
   writeEnable &lt;= this.upstream.valid &amp; ~fifo.full;
   this.upstream.ready &lt;= ~fifo.full;

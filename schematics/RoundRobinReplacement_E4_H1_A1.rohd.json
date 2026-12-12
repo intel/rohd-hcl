@@ -1596,7 +1596,7 @@
           },
           "attributes": {}
         },
-        "associative_match_selector_found_3": {
+        "found_3": {
           "bits": [
             25
           ],
@@ -1607,7 +1607,7 @@
             "preserved_name": 1
           }
         },
-        "associative_match_selector_selected_one_hot_0": {
+        "selected_one_hot_0": {
           "bits": [
             26
           ],
@@ -1618,7 +1618,7 @@
             "preserved_name": 1
           }
         },
-        "associative_match_selector_selected_one_hot": {
+        "selected_one_hot": {
           "bits": [
             27,
             28,
@@ -1632,7 +1632,7 @@
             "preserved_name": 1
           }
         },
-        "associative_match_selector_selected_one_hot_1": {
+        "selected_one_hot_1": {
           "bits": [
             31
           ],
@@ -1643,7 +1643,7 @@
             "preserved_name": 1
           }
         },
-        "associative_match_selector_selected_index_3": {
+        "selected_index_3": {
           "bits": [
             32,
             33
@@ -1655,7 +1655,7 @@
             "preserved_name": 1
           }
         },
-        "associative_match_selector_selected_one_hot_2": {
+        "selected_one_hot_2": {
           "bits": [
             34
           ],
@@ -1666,7 +1666,7 @@
             "preserved_name": 1
           }
         },
-        "associative_match_selector_selected_one_hot_3": {
+        "selected_one_hot_3": {
           "bits": [
             35
           ],
@@ -1677,7 +1677,7 @@
             "preserved_name": 1
           }
         },
-        "associative_match_selector_choose_3": {
+        "choose_3": {
           "bits": [
             36
           ],
@@ -1688,7 +1688,7 @@
             "preserved_name": 1
           }
         },
-        "associative_match_selector_selected_value_3": {
+        "selected_value_3": {
           "bits": [
             37,
             38,
@@ -1701,7 +1701,7 @@
             "preserved_name": 1
           }
         },
-        "associative_match_selector_selected_value_2": {
+        "selected_value_2": {
           "bits": [
             40,
             41,
@@ -1714,7 +1714,7 @@
             "preserved_name": 1
           }
         },
-        "associative_match_selector_prefer_lower_3": {
+        "compare_prefer_lower_3": {
           "bits": [
             43
           ],
@@ -1725,7 +1725,7 @@
             "preserved_name": 1
           }
         },
-        "associative_match_selector_found_2": {
+        "found_2": {
           "bits": [
             44
           ],
@@ -1736,7 +1736,7 @@
             "preserved_name": 1
           }
         },
-        "associative_match_selector_found_1": {
+        "found_1": {
           "bits": [
             45
           ],
@@ -1747,7 +1747,7 @@
             "preserved_name": 1
           }
         },
-        "associative_match_selector_choose_2": {
+        "choose_2": {
           "bits": [
             46
           ],
@@ -1758,7 +1758,7 @@
             "preserved_name": 1
           }
         },
-        "associative_match_selector_selected_index_2": {
+        "selected_index_2": {
           "bits": [
             47,
             48
@@ -1770,7 +1770,7 @@
             "preserved_name": 1
           }
         },
-        "associative_match_selector_selected_index_1": {
+        "selected_index_1": {
           "bits": [
             49,
             50
@@ -1782,7 +1782,7 @@
             "preserved_name": 1
           }
         },
-        "associative_match_selector_choose_1": {
+        "choose_1": {
           "bits": [
             51
           ],
@@ -1793,7 +1793,7 @@
             "preserved_name": 1
           }
         },
-        "associative_match_selector_selected_value_1": {
+        "selected_value_1": {
           "bits": [
             52,
             53,
@@ -1806,7 +1806,7 @@
             "preserved_name": 1
           }
         },
-        "associative_match_selector_prefer_lower_2": {
+        "compare_prefer_lower_2": {
           "bits": [
             55
           ],
@@ -1817,7 +1817,7 @@
             "preserved_name": 1
           }
         },
-        "associative_match_selector_selected_value_0": {
+        "selected_value_0": {
           "bits": [
             56,
             57,
@@ -1830,7 +1830,7 @@
             "preserved_name": 1
           }
         },
-        "associative_match_selector_prefer_lower_1": {
+        "compare_prefer_lower_1": {
           "bits": [
             59
           ],
@@ -1841,7 +1841,7 @@
             "preserved_name": 1
           }
         },
-        "associative_match_selector_found_0": {
+        "found_0": {
           "bits": [
             60
           ],
@@ -1852,7 +1852,7 @@
             "preserved_name": 1
           }
         },
-        "associative_match_selector_choose_0": {
+        "choose_0": {
           "bits": [
             61
           ],
@@ -1863,7 +1863,7 @@
             "preserved_name": 1
           }
         },
-        "associative_match_selector_selected_index_0": {
+        "selected_index_0": {
           "bits": [
             62,
             63
@@ -1875,7 +1875,7 @@
             "preserved_name": 1
           }
         },
-        "associative_match_selector_prefer_lower_0": {
+        "compare_prefer_lower_0": {
           "bits": [
             64
           ],
@@ -1886,7 +1886,7 @@
             "preserved_name": 1
           }
         },
-        "_associative_match_selector_selected_index_3_equals_const_0": {
+        "_selected_index_3_equals_const_0": {
           "bits": [
             65
           ],
@@ -1895,7 +1895,7 @@
           },
           "attributes": {}
         },
-        "_associative_match_selector_selected_index_3_equals_const_1": {
+        "_selected_index_3_equals_const_1": {
           "bits": [
             66
           ],
@@ -1904,7 +1904,7 @@
           },
           "attributes": {}
         },
-        "_associative_match_selector_selected_index_3_equals_const_2": {
+        "_selected_index_3_equals_const_2": {
           "bits": [
             73
           ],
@@ -1913,7 +1913,7 @@
           },
           "attributes": {}
         },
-        "_associative_match_selector_selected_index_3_equals_const_3": {
+        "_selected_index_3_equals_const_3": {
           "bits": [
             76
           ],
@@ -1922,7 +1922,7 @@
           },
           "attributes": {}
         },
-        "_associative_match_selector_found_2_b": {
+        "_found_2_b": {
           "bits": [
             79
           ],
@@ -1931,7 +1931,7 @@
           },
           "attributes": {}
         },
-        "_associative_match_selector_found_2_b_or_associative_match_selector_prefer_lower_3": {
+        "_found_2_b_or_compare_prefer_lower_3": {
           "bits": [
             80
           ],
@@ -1967,7 +1967,7 @@
           },
           "attributes": {}
         },
-        "_associative_match_selector_found_1_b": {
+        "_found_1_b": {
           "bits": [
             84
           ],
@@ -1976,7 +1976,7 @@
           },
           "attributes": {}
         },
-        "_associative_match_selector_found_1_b_or_associative_match_selector_prefer_lower_2": {
+        "_found_1_b_or_compare_prefer_lower_2": {
           "bits": [
             85
           ],
@@ -1994,7 +1994,7 @@
           },
           "attributes": {}
         },
-        "_associative_match_selector_found_0_b": {
+        "_found_0_b": {
           "bits": [
             91
           ],
@@ -2003,7 +2003,7 @@
           },
           "attributes": {}
         },
-        "_associative_match_selector_found_0_b_or_associative_match_selector_prefer_lower_1": {
+        "_found_0_b_or_compare_prefer_lower_1": {
           "bits": [
             92
           ],

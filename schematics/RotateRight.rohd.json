@@ -2,7 +2,7 @@
   "creator": "NetlistSynthesizer (rohd)",
   "version": "0.1.0",
   "modules": {
-    "StaticPermutation_L16_E1_P5d8587dbd2282905_Applied": {
+    "StaticPermutation_L16_E1_Applied": {
       "attributes": {
         "src": "generated"
       },
@@ -955,7 +955,7 @@
         }
       }
     },
-    "StaticPermutation_L16_E1_P3189edcf91fcac85_Applied": {
+    "StaticPermutation_L16_E1_Applied_0": {
       "attributes": {
         "src": "generated"
       },
@@ -1908,7 +1908,7 @@
         }
       }
     },
-    "StaticPermutation_L16_E1_P97dd872fb213fb05_Applied": {
+    "StaticPermutation_L16_E1_Applied_1": {
       "attributes": {
         "src": "generated"
       },
@@ -2861,7 +2861,7 @@
         }
       }
     },
-    "StaticPermutation_L16_E1_P4dedf620c9890285_Applied": {
+    "StaticPermutation_L16_E1_Applied_2": {
       "attributes": {
         "src": "generated"
       },
@@ -3814,7 +3814,7 @@
         }
       }
     },
-    "StaticPermutation_L16_E1_Pd730df182c239b05_Applied": {
+    "StaticPermutation_L16_E1_Applied_3": {
       "attributes": {
         "src": "generated"
       },
@@ -4767,7 +4767,7 @@
         }
       }
     },
-    "StaticPermutation_L16_E1_Pe8abc913efc56c85_Applied": {
+    "StaticPermutation_L16_E1_Applied_4": {
       "attributes": {
         "src": "generated"
       },
@@ -5720,7 +5720,7 @@
         }
       }
     },
-    "StaticPermutation_L16_E1_P0885acaee7174105_Applied": {
+    "StaticPermutation_L16_E1_Applied_5": {
       "attributes": {
         "src": "generated"
       },
@@ -6673,7 +6673,7 @@
         }
       }
     },
-    "StaticPermutation_L16_E1_P56755e51bf69ac85_Applied": {
+    "StaticPermutation_L16_E1_Applied_6": {
       "attributes": {
         "src": "generated"
       },
@@ -7911,7 +7911,7 @@
         },
         "rotate_wiring": {
           "hide_name": 0,
-          "type": "StaticPermutation_L16_E1_P56755e51bf69ac85_Applied",
+          "type": "StaticPermutation_L16_E1_Applied_6",
           "parameters": {},
           "attributes": {},
           "port_directions": {
@@ -7959,7 +7959,7 @@
         },
         "rotate_wiring_0": {
           "hide_name": 0,
-          "type": "StaticPermutation_L16_E1_P0885acaee7174105_Applied",
+          "type": "StaticPermutation_L16_E1_Applied_5",
           "parameters": {},
           "attributes": {},
           "port_directions": {
@@ -8007,7 +8007,7 @@
         },
         "rotate_wiring_1": {
           "hide_name": 0,
-          "type": "StaticPermutation_L16_E1_Pe8abc913efc56c85_Applied",
+          "type": "StaticPermutation_L16_E1_Applied_4",
           "parameters": {},
           "attributes": {},
           "port_directions": {
@@ -8055,7 +8055,7 @@
         },
         "rotate_wiring_2": {
           "hide_name": 0,
-          "type": "StaticPermutation_L16_E1_Pd730df182c239b05_Applied",
+          "type": "StaticPermutation_L16_E1_Applied_3",
           "parameters": {},
           "attributes": {},
           "port_directions": {
@@ -8103,7 +8103,7 @@
         },
         "rotate_wiring_3": {
           "hide_name": 0,
-          "type": "StaticPermutation_L16_E1_P4dedf620c9890285_Applied",
+          "type": "StaticPermutation_L16_E1_Applied_2",
           "parameters": {},
           "attributes": {},
           "port_directions": {
@@ -8151,7 +8151,7 @@
         },
         "rotate_wiring_4": {
           "hide_name": 0,
-          "type": "StaticPermutation_L16_E1_P97dd872fb213fb05_Applied",
+          "type": "StaticPermutation_L16_E1_Applied_1",
           "parameters": {},
           "attributes": {},
           "port_directions": {
@@ -8199,7 +8199,7 @@
         },
         "rotate_wiring_5": {
           "hide_name": 0,
-          "type": "StaticPermutation_L16_E1_P3189edcf91fcac85_Applied",
+          "type": "StaticPermutation_L16_E1_Applied_0",
           "parameters": {},
           "attributes": {},
           "port_directions": {
@@ -8247,7 +8247,7 @@
         },
         "rotate_wiring_6": {
           "hide_name": 0,
-          "type": "StaticPermutation_L16_E1_P5d8587dbd2282905_Applied",
+          "type": "StaticPermutation_L16_E1_Applied",
           "parameters": {},
           "attributes": {},
           "port_directions": {

@@ -54,13 +54,13 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">FixedPointAttentionRowCore</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">FixedPointAttentionRowCore</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-command"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/FixedPointAttentionRowCommand-class.html">FixedPointAttentionRowCommand</a></span> <span class="parameter-name">command</span>, </span></li>
 <li><span class="parameter" id="param-rows"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/FixedPointAttentionRow-class.html">FixedPointAttentionRow</a></span> <span class="parameter-name">rows</span>, </span></li>
 <li><span class="parameter" id="param-resultSchema"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/FixedPointAttentionResult-class.html">FixedPointAttentionResult</a></span> <span class="parameter-name">resultSchema</span>, </span></li>
-<li><span class="parameter" id="param-load"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">load</span>, </span></li>
-<li><span class="parameter" id="param-writeRow"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writeRow</span>, </span></li>
+<li><span class="parameter" id="param-load"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">load</span>, </span></li>
+<li><span class="parameter" id="param-writeRow"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writeRow</span>, </span></li>
 <li><span class="parameter" id="param-elementFractionBits"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">elementFractionBits</span>, </span></li>
 <li><span class="parameter" id="param-valueFractionBits"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">valueFractionBits</span>, </span></li>
 <li><span class="parameter" id="param-scoreWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">scoreWidth</span>, </span></li>
@@ -72,8 +72,8 @@
 <li><span class="parameter" id="param-reciprocalWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">reciprocalWidth</span>, </span></li>
 <li><span class="parameter" id="param-reciprocalFractionBits"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">reciprocalFractionBits</span>, </span></li>
 <li><span class="parameter" id="param-outputWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">outputWidth</span>, </span></li>
-<li><span class="parameter" id="param-retire"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">retire</span>, </span></li>
-<li><span class="parameter" id="param-clearCounters"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">clearCounters</span>, </span></li>
+<li><span class="parameter" id="param-retire"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">retire</span>, </span></li>
+<li><span class="parameter" id="param-clearCounters"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">clearCounters</span>, </span></li>
 <li><span class="parameter" id="param-counterWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">counterWidth</span> = <span class="default-value">32</span>, </span></li>
 <li><span class="parameter" id="param-multiplierImplementation"><span class="type-annotation"><a href="../../rohd_hcl/InferenceMultiplierFunctor-class.html">InferenceMultiplierFunctor</a></span> <span class="parameter-name">multiplierImplementation</span> = <span class="default-value">nativeInferenceMultiplierFunctor</span>, </span></li>
 <li><span class="parameter" id="param-exp2Implementation"><span class="type-annotation"><a href="../../rohd_hcl/Exp2ApproximationFunctor-class.html">Exp2ApproximationFunctor</a></span> <span class="parameter-name">exp2Implementation</span> = <span class="default-value">lookupExp2ApproximationFunctor</span>, </span></li>
@@ -188,29 +188,27 @@
   final localWriteRow = addInput(&#39;writeRow&#39;, writeRow);
   final localRetire = addInput(&#39;retire&#39;, retire ?? Const(1));
 
-  final processingRows = Logic(name: &#39;${name}_processing&#39;);
-  final outputValid = Logic(name: &#39;${name}_output_valid&#39;);
+  final processingRows = Logic(name: &#39;processing&#39;);
+  final outputValid = Logic(name: &#39;output_valid&#39;);
   final storedQuery = LogicArray(
     [headDimension],
     elementWidth,
-    name: &#39;${name}_query&#39;,
+    name: &#39;query&#39;,
   );
-  final storedLaneMask =
-      Logic(name: &#39;${name}_lane_mask&#39;, width: headDimension);
+  final storedLaneMask = Logic(name: &#39;lane_mask&#39;, width: headDimension);
   final outputValues = LogicArray(
     [valueDimension],
     outputWidth,
-    name: &#39;${name}_output_values&#39;,
+    name: &#39;output_values&#39;,
   );
   final outputRequestId = Logic(
-    name: &#39;${name}_output_request_id&#39;,
+    name: &#39;output_request_id&#39;,
     width: command.requestIdWidth,
   );
-  final outputInvalid = Logic(name: &#39;${name}_output_invalid&#39;);
-  final outputOverflow = Logic(name: &#39;${name}_output_overflow&#39;);
-  final outputInexact = Logic(name: &#39;${name}_output_inexact&#39;);
-  final outputApproximationError =
-      Logic(name: &#39;${name}_output_approximation_error&#39;);
+  final outputInvalid = Logic(name: &#39;output_invalid&#39;);
+  final outputOverflow = Logic(name: &#39;output_overflow&#39;);
+  final outputInexact = Logic(name: &#39;output_inexact&#39;);
+  final outputApproximationError = Logic(name: &#39;output_approximation_error&#39;);
   final state = OnlineSoftmaxWeightedState(
     scoreWidth: scoreWidth,
     scoreFractionBits: scoreFractionBits,
@@ -219,7 +217,7 @@
     valueCount: valueDimension,
     valueWidth: valueWidth,
     valueFractionBits: valueFractionBits,
-    name: &#39;${name}_state&#39;,
+    name: &#39;state&#39;,
   );
   final rowAccepted = localWriteRow;
   final positionActive = _rows.active &amp; storedLaneMask.or();
@@ -233,7 +231,7 @@
     signedRight: true,
     signedResult: true,
     multiplierImplementation: multiplierImplementation,
-    name: &#39;${name}_score&#39;,
+    name: &#39;score&#39;,
   );
   final scoreNarrow = NumericNarrowing(
     scoreDotProduct.result,
@@ -242,7 +240,7 @@
     shiftRight: scoreShiftRight,
     roundingMode: roundingMode,
     overflowMode: overflowMode,
-    name: &#39;${name}_score_narrow&#39;,
+    name: &#39;score_narrow&#39;,
   );
   final update = OnlineSoftmaxWeightedUpdate(
     state,
@@ -255,7 +253,7 @@
     multiplierImplementation: multiplierImplementation,
     roundingMode: roundingMode,
     overflowMode: overflowMode,
-    name: &#39;${name}_softmax_update&#39;,
+    name: &#39;softmax_update&#39;,
   );
   final updatedState = OnlineSoftmaxWeightedState(
     scoreWidth: scoreWidth,
@@ -265,7 +263,7 @@
     valueCount: valueDimension,
     valueWidth: valueWidth,
     valueFractionBits: valueFractionBits,
-    name: &#39;${name}_updated_state&#39;,
+    name: &#39;updated_state&#39;,
   );
   updatedState.scalar.maximum &lt;= update.nextState.scalar.maximum;
   updatedState.scalar.normalizer &lt;= update.nextState.scalar.normalizer;
@@ -293,7 +291,7 @@
     multiplierImplementation: multiplierImplementation,
     roundingMode: roundingMode,
     overflowMode: overflowMode,
-    name: &#39;${name}_normalize&#39;,
+    name: &#39;normalize&#39;,
   );
 
   final commandAccepted = localLoad;
@@ -370,8 +368,7 @@
     ]),
   ]);
 
-  final activeLaneCount =
-      Count(storedLaneMask, name: &#39;${name}_active_lanes&#39;).count;
+  final activeLaneCount = Count(storedLaneMask, name: &#39;active_lanes&#39;).count;
   Logic counter(
     String counterName, {
     required Logic amount,
@@ -385,7 +382,7 @@
         enable: enable,
         width: counterWidth,
         saturates: true,
-        name: &#39;${name}_$counterName&#39;,
+        name: counterName,
       ).value;
 
   addOutput(&#39;rowsAccepted&#39;, width: counterWidth) &lt;=

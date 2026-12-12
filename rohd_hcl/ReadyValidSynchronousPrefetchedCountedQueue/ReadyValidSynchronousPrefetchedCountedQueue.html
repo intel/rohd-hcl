@@ -54,11 +54,11 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidSynchronousPrefetchedCountedQueue&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidSynchronousPrefetchedCountedQueue&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
-<li><span class="parameter" id="param-dequeueCount"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeueCount</span>, </span></li>
+<li><span class="parameter" id="param-dequeueCount"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeueCount</span>, </span></li>
 <li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
 <li><span class="parameter" id="param-bankingTopology"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CountedQueueBankingTopology-class.html">CountedQueueBankingTopology</a></span> <span class="parameter-name">bankingTopology</span>, </span></li>
 <li><span class="parameter" id="param-memoryFunctor"><span class="type-annotation"><a href="../../rohd_hcl/SynchronousMemoryFunctor-class.html">SynchronousMemoryFunctor</a>?</span> <span class="parameter-name">memoryFunctor</span>, </span></li>
@@ -68,7 +68,7 @@
 <li><span class="parameter" id="param-prefetchDepth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">prefetchDepth</span>, </span></li>
 <li><span class="parameter" id="param-almostFullThreshold"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">almostFullThreshold</span>, </span></li>
 <li><span class="parameter" id="param-almostEmptyThreshold"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">almostEmptyThreshold</span>, </span></li>
-<li><span class="parameter" id="param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
+<li><span class="parameter" id="param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_synchronous_prefetched_counted_queue&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -126,11 +126,11 @@
           readUnderWrite: readUnderWrite,
         )}_&#39;
             &#39;W${upstream.data.lanes.elementWidth}_&#39;
+            &#39;Count${upstream.data.countWidth}_&#39;
             &#39;D${dequeueCount.width}_&#39;
             &#39;AF${almostFullThreshold ?? capacity}_&#39;
             &#39;AE${almostEmptyThreshold ?? 0}_&#39;
-            &#39;${flush == null ? &#39;NoFlush&#39; : &#39;Flush&#39;}_&#39;
-            &#39;${payloadShapesIdentity([upstream.data, downstream.data])}&#39;,
+            &#39;${flush == null ? &#39;NoFlush&#39; : &#39;Flush&#39;}&#39;,
       ) {
   this.memoryFunctor = memoryFunctor ??
       _selectPrefetchedQueueMemoryFunctor(
@@ -202,8 +202,7 @@
   );
   final localDequeueCount =
       addInput(&#39;dequeueCount&#39;, dequeueCount, width: dequeueCount.width);
-  final storageReset =
-      (localReset | localFlush).named(&#39;${name}_storage_reset&#39;);
+  final storageReset = (localReset | localFlush).named(&#39;storage_reset&#39;);
 
   final occupancyWidth = max(1, (capacity + 1).log2Ceil);
   final cacheCountWidth = max(1, (this.prefetchDepth + 1).log2Ceil);
@@ -236,20 +235,18 @@
   addOutput(&#39;staleResponse&#39;);
   addOutput(&#39;responseOverflow&#39;);
 
-  final currentOccupancy =
-      Logic(name: &#39;${name}_occupancy&#39;, width: occupancyWidth);
-  final writePointer =
-      Logic(name: &#39;${name}_write_pointer&#39;, width: pointerWidth);
+  final currentOccupancy = Logic(name: &#39;occupancy&#39;, width: occupancyWidth);
+  final writePointer = Logic(name: &#39;write_pointer&#39;, width: pointerWidth);
   final prefetchPointer =
-      Logic(name: &#39;${name}_prefetch_pointer&#39;, width: pointerWidth);
+      Logic(name: &#39;prefetch_pointer&#39;, width: pointerWidth);
   final outstandingCount =
-      Logic(name: &#39;${name}_outstanding_count&#39;, width: cacheCountWidth);
+      Logic(name: &#39;outstanding_count&#39;, width: cacheCountWidth);
 
   final cacheInput = ReadyAndValidInterface(
-    this.upstream.data.cloneTyped(name: &#39;${name}_cache_input&#39;),
+    this.upstream.data.cloneTyped(name: &#39;cache_input&#39;),
   );
   final cacheOutput = ReadyAndValidInterface(
-    this.downstream.data.cloneTyped(name: &#39;${name}_cache_output&#39;),
+    this.downstream.data.cloneTyped(name: &#39;cache_output&#39;),
   );
   final cache = ReadyValidCountedQueue&lt;LogicType&gt;(
     clk: localClk,
@@ -258,7 +255,7 @@
     downstream: cacheOutput,
     dequeueCount: localDequeueCount,
     capacity: this.prefetchDepth,
-    name: &#39;${name}_head_cache&#39;,
+    name: &#39;head_cache&#39;,
   );
 
   this.downstream.valid &lt;= cacheOutput.valid;
@@ -286,8 +283,7 @@
             inputCount.lte(availableAfterDequeue),
             Const(1),
           );
-  final enqueueAccepted =
-      this.upstream.accepted.named(&#39;${name}_enqueue_accepted&#39;);
+  final enqueueAccepted = this.upstream.accepted.named(&#39;enqueue_accepted&#39;);
   final enqueuedCount = mux(
     enqueueAccepted &amp; inputCountValid,
     inputCount,
@@ -412,26 +408,26 @@
       entryCount: bankingTopology.layout.bankEntryCount(bank),
       readLatency: memoryReadLatency,
       readUnderWrite: readUnderWrite,
-      name: &#39;${name}_bank_$bank&#39;,
+      name: &#39;bank_$bank&#39;,
     ));
   }
   memoryBindings = List.unmodifiable(bindings);
 
   final responseTagValid = List.generate(
     memoryReadLatency,
-    (stage) =&gt; Logic(name: &#39;${name}_response_tag_valid_$stage&#39;),
+    (stage) =&gt; Logic(name: &#39;response_tag_valid_$stage&#39;),
   );
   final responseTagBase = List.generate(
     memoryReadLatency,
     (stage) =&gt; Logic(
-      name: &#39;${name}_response_tag_base_$stage&#39;,
+      name: &#39;response_tag_base_$stage&#39;,
       width: pointerWidth,
     ),
   );
   final responseTagCount = List.generate(
     memoryReadLatency,
     (stage) =&gt; Logic(
-      name: &#39;${name}_response_tag_count_$stage&#39;,
+      name: &#39;response_tag_count_$stage&#39;,
       width: this.upstream.data.validCount.width,
     ),
   );

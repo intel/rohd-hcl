@@ -54,14 +54,14 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">TaggedLifecycleTracker&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">TaggedLifecycleTracker&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-allocation"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Tagged-class.html">Tagged</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">allocation</span>, </span></li>
 <li><span class="parameter" id="param-cancel"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TagCancel-class.html">TagCancel</a></span>&gt;</span></span> <span class="parameter-name">cancel</span>, </span></li>
 <li><span class="parameter" id="param-release"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TagRelease-class.html">TagRelease</a></span>&gt;</span></span> <span class="parameter-name">release</span>, </span></li>
-<li><span class="parameter" id="param-lookupTag"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">lookupTag</span>, </span></li>
+<li><span class="parameter" id="param-lookupTag"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">lookupTag</span>, </span></li>
 <li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
-<li><span class="parameter" id="param-cancellationMask"><span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span>?</span> <span class="parameter-name">cancellationMask</span>, </span></li>
+<li><span class="parameter" id="param-cancellationMask"><span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span>?</span> <span class="parameter-name">cancellationMask</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;tagged_lifecycle_tracker&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -90,7 +90,7 @@
             &#39;C${capacity}_W${allocation.data.data.width}_&#39;
             &#39;RW${cancel.data.reasonWidth}_&#39;
             &#39;${cancellationMask == null ? &#39;NoMask&#39; : &#39;Mask&#39;}_&#39;
-            &#39;${payloadShapeIdentity(allocation.data)}&#39;,
+            &#39;T${allocation.data.tagWidth}&#39;,
       ) {
   if (capacity &lt; 1) {
     throw ArgumentError.value(capacity, &#39;capacity&#39;, &#39;Must be positive.&#39;);
@@ -164,37 +164,34 @@
   this.release.ready &lt;= Const(1);
 
   final allocationAccepted =
-      this.allocation.accepted.named(&#39;${name}_allocation_accepted&#39;);
-  final cancelAccepted =
-      this.cancel.accepted.named(&#39;${name}_cancel_accepted&#39;);
+      this.allocation.accepted.named(&#39;allocation_accepted&#39;);
+  final cancelAccepted = this.cancel.accepted.named(&#39;cancel_accepted&#39;);
   final cancellationMaskAccepted =
       (this.cancellationMask?.accepted ?? Const(0))
-          .named(&#39;${name}_cancellation_mask_accepted&#39;);
+          .named(&#39;cancellation_mask_accepted&#39;);
   final cancellationMaskValue =
       this.cancellationMask?.data ?? Const(0, width: capacity);
-  final releaseAccepted =
-      this.release.accepted.named(&#39;${name}_release_accepted&#39;);
+  final releaseAccepted = this.release.accepted.named(&#39;release_accepted&#39;);
   final capacityFillsTagSpace = capacity == (1 &lt;&lt; tagWidth);
   Logic inRange(Logic tag, String operation) =&gt; capacityFillsTagSpace
       ? Const(1)
       : tag
           .lt(Const(capacity, width: tagWidth))
-          .named(&#39;${name}_${operation}_in_range&#39;);
+          .named(&#39;${operation}_in_range&#39;);
   final allocationInRange = inRange(this.allocation.data.tag, &#39;allocation&#39;);
   final cancelInRange = inRange(this.cancel.data.tag, &#39;cancel&#39;);
   final releaseInRange = inRange(this.release.data.tag, &#39;release&#39;);
   final lookupInRange = inRange(localLookupTag, &#39;lookup&#39;);
-  final live =
-      List.generate(capacity, (index) =&gt; Logic(name: &#39;${name}_live_$index&#39;));
-  final canceled = List.generate(
-      capacity, (index) =&gt; Logic(name: &#39;${name}_canceled_$index&#39;));
+  final live = List.generate(capacity, (index) =&gt; Logic(name: &#39;live_$index&#39;));
+  final canceled =
+      List.generate(capacity, (index) =&gt; Logic(name: &#39;canceled_$index&#39;));
   final metadata = ReadyValidMultiMetadataTable(
     clk: localClk,
     reset: localReset,
     writes: [this.allocation],
     lookupTags: [localLookupTag],
     capacity: capacity,
-    name: &#39;${name}_metadata&#39;,
+    name: &#39;metadata&#39;,
   );
 
   Logic allocationWasLive = Const(0);
@@ -217,18 +214,17 @@
         mux(localLookupTag.eq(index), canceled[index], selectedCanceled);
   }
 
-  final validAllocation = (allocationAccepted &amp; allocationInRange)
-      .named(&#39;${name}_valid_allocation&#39;);
-  final validCancel =
-      (cancelAccepted &amp; cancelInRange).named(&#39;${name}_valid_cancel&#39;);
+  final validAllocation =
+      (allocationAccepted &amp; allocationInRange).named(&#39;valid_allocation&#39;);
+  final validCancel = (cancelAccepted &amp; cancelInRange).named(&#39;valid_cancel&#39;);
   final validRelease =
-      (releaseAccepted &amp; releaseInRange).named(&#39;${name}_valid_release&#39;);
+      (releaseAccepted &amp; releaseInRange).named(&#39;valid_release&#39;);
   final allocationReleasesSameTag =
       (validRelease &amp; this.release.data.tag.eq(this.allocation.data.tag))
-          .named(&#39;${name}_allocation_releases_same_tag&#39;);
+          .named(&#39;allocation_releases_same_tag&#39;);
   final cancelAllocatesSameTag =
       (validAllocation &amp; this.allocation.data.tag.eq(this.cancel.data.tag))
-          .named(&#39;${name}_cancel_allocates_same_tag&#39;);
+          .named(&#39;cancel_allocates_same_tag&#39;);
 
   invalidAllocation &lt;= allocationAccepted &amp; ~allocationInRange;
   duplicateAllocation &lt;=
@@ -236,10 +232,10 @@
   invalidCancel &lt;= cancelAccepted &amp; ~cancelInRange;
   final maskTargetsUnallocated = (cancellationMaskAccepted &amp;
           (cancellationMaskValue &amp; ~live.rconcat()).or())
-      .named(&#39;${name}_mask_targets_unallocated&#39;);
+      .named(&#39;mask_targets_unallocated&#39;);
   final maskTargetsCanceled = (cancellationMaskAccepted &amp;
           (cancellationMaskValue &amp; canceled.rconcat()).or())
-      .named(&#39;${name}_mask_targets_canceled&#39;);
+      .named(&#39;mask_targets_canceled&#39;);
   cancelUnallocated &lt;=
       (validCancel &amp; ~(cancelWasLive | cancelAllocatesSameTag)) |
           maskTargetsUnallocated;
@@ -261,7 +257,7 @@
   final allocationEntries = List.generate(
       capacity,
       (index) =&gt; (validAllocation &amp; this.allocation.data.tag.eq(index))
-          .named(&#39;${name}_allocate_$index&#39;));
+          .named(&#39;allocate_$index&#39;));
   final cancelEntries = List.generate(
       capacity,
       (index) =&gt; ((validCancel &amp;
@@ -270,17 +266,17 @@
               (cancellationMaskAccepted &amp;
                   cancellationMaskValue[index] &amp;
                   live[index]))
-          .named(&#39;${name}_cancel_$index&#39;));
+          .named(&#39;cancel_$index&#39;));
   final releaseEntries = List.generate(
       capacity,
       (index) =&gt;
           (validRelease &amp; this.release.data.tag.eq(index) &amp; live[index])
-              .named(&#39;${name}_release_$index&#39;));
+              .named(&#39;release_$index&#39;));
 
   final liveSum = live
       .map((entry) =&gt; entry.zeroExtend(countWidth))
       .reduce((left, right) =&gt; left + right)
-      .named(&#39;${name}_live_sum&#39;);
+      .named(&#39;live_sum&#39;);
   liveCount &lt;= liveSum;
   empty &lt;= liveSum.eq(0);
   full &lt;= liveSum.eq(capacity);
@@ -297,7 +293,7 @@
                       ~releaseEntries[index] &amp;
                       ~allocationEntries[index]) |
                   cancelEntries[index])
-              .named(&#39;${name}_next_canceled_$index&#39;),
+              .named(&#39;next_canceled_$index&#39;),
     ],
   ]);
 }</code></pre>

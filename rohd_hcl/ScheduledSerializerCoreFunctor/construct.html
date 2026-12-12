@@ -105,7 +105,7 @@ ScheduledSerializerCoreBinding&lt;LogicType&gt; construct(
     );
   }
   request.requirements._validate(capabilities);
-  final payloadIdentity = serializationPayloadShapeIdentity(request.loadData);
+  final payloadWidth = payloadWidthLabel(request.loadData);
   final core = ScheduledSerializerCore&lt;LogicType&gt;(
     clk: request.clk,
     reset: request.reset,
@@ -114,7 +114,8 @@ ScheduledSerializerCoreBinding&lt;LogicType&gt; construct(
     advance: request.advance,
     clear: request.clear,
     definitionName: &#39;ScheduledSerializerCore_${definitionIdentity}_&#39;
-        &#39;${capabilities.configurationIdentity}_P$payloadIdentity&#39;,
+        &#39;${capabilities.configurationIdentity}_&#39;
+        &#39;U${request.loadData.numUnpackedDimensions}_$payloadWidth&#39;,
     name: name,
   );
   return ScheduledSerializerCoreBinding&lt;LogicType&gt;(core, capabilities);

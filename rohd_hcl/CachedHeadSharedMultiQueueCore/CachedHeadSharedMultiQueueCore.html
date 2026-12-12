@@ -54,15 +54,15 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">CachedHeadSharedMultiQueueCore&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="param-enqueue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">enqueue</span>, </span></li>
+      <span class="name ">CachedHeadSharedMultiQueueCore&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-enqueue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">enqueue</span>, </span></li>
 <li><span class="parameter" id="param-enqueueData"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/PoolRequest-class.html">PoolRequest</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">enqueueData</span>, </span></li>
-<li><span class="parameter" id="param-dequeue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeue</span>, </span></li>
-<li><span class="parameter" id="param-dequeueQueue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeueQueue</span>, </span></li>
+<li><span class="parameter" id="param-dequeue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeue</span>, </span></li>
+<li><span class="parameter" id="param-dequeueQueue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeueQueue</span>, </span></li>
 <li><span class="parameter" id="param-queueCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">queueCount</span>, </span></li>
 <li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
-<li><span class="parameter" id="param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
+<li><span class="parameter" id="param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;cached_head_shared_multi_queue_core&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -90,7 +90,7 @@
         definitionName: &#39;CachedHeadSharedMultiQueueCore_&#39;
             &#39;Q${queueCount}_C${capacity}_&#39;
             &#39;${flush == null ? &#39;NoFlush&#39; : &#39;Flush&#39;}_&#39;
-            &#39;${payloadShapeIdentity(enqueueData)}&#39;,
+            &#39;W${enqueueData.data.width}&#39;,
       ) {
   if (queueCount &lt; 1 || capacity &lt; 1) {
     throw ArgumentError(&#39;queueCount and capacity must be positive.&#39;);
@@ -147,32 +147,31 @@
   final storageReset = localReset | localFlush;
   final heads = List.generate(
     queueCount,
-    (queue) =&gt; Logic(name: &#39;${name}_head_$queue&#39;, width: slotIndexWidth),
+    (queue) =&gt; Logic(name: &#39;head_$queue&#39;, width: slotIndexWidth),
   );
   final tails = List.generate(
     queueCount,
-    (queue) =&gt; Logic(name: &#39;${name}_tail_$queue&#39;, width: slotIndexWidth),
+    (queue) =&gt; Logic(name: &#39;tail_$queue&#39;, width: slotIndexWidth),
   );
   final counts = List.generate(
     queueCount,
-    (queue) =&gt; Logic(name: &#39;${name}_count_$queue&#39;, width: countWidth),
+    (queue) =&gt; Logic(name: &#39;count_$queue&#39;, width: countWidth),
   );
   final cachedHeads = List.generate(
     queueCount,
-    (queue) =&gt; localData.data.cloneTyped(name: &#39;${name}_cached_head_$queue&#39;),
+    (queue) =&gt; localData.data.cloneTyped(name: &#39;cached_head_$queue&#39;),
   );
   final cachedNext = List.generate(
     queueCount,
-    (queue) =&gt;
-        Logic(name: &#39;${name}_cached_next_$queue&#39;, width: slotIndexWidth),
+    (queue) =&gt; Logic(name: &#39;cached_next_$queue&#39;, width: slotIndexWidth),
   );
   final payloads = List.generate(
     capacity,
-    (slot) =&gt; localData.data.cloneTyped(name: &#39;${name}_payload_$slot&#39;),
+    (slot) =&gt; localData.data.cloneTyped(name: &#39;payload_$slot&#39;),
   );
   final nextSlots = List.generate(
     capacity,
-    (slot) =&gt; Logic(name: &#39;${name}_next_$slot&#39;, width: slotIndexWidth),
+    (slot) =&gt; Logic(name: &#39;next_$slot&#39;, width: slotIndexWidth),
   );
   final enqueueSelections = List.generate(
     queueCount,
@@ -217,7 +216,7 @@
   final selectedNonEmpty = selectedCount.neq(0);
   canDequeue &lt;= dequeueQueueValid &amp; selectedNonEmpty &amp; ~localFlush;
   final dequeueAccepted = localDequeue &amp; canDequeue;
-  final allocationAction = Logic(name: &#39;${name}_allocate&#39;);
+  final allocationAction = Logic(name: &#39;allocate&#39;);
   final allocator = MultiIndexPool(
     clk: localClk,
     reset: storageReset,
@@ -229,7 +228,7 @@
     restoreMask: Const(0, width: capacity),
     capacity: capacity,
     selectionMode: IndexAllocationSelectionMode.scalarCompatibility,
-    name: &#39;${name}_allocator&#39;,
+    name: &#39;allocator&#39;,
   );
   final allocationValid = allocator.allocationValid.single;
   final allocatedSlot = allocator.allocationIndices.single;

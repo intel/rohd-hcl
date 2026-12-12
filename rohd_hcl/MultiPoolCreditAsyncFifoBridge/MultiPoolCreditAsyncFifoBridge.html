@@ -54,10 +54,10 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">MultiPoolCreditAsyncFifoBridge&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-writeClk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writeClk</span>, </span></li>
-<li><span class="parameter" id="param-readClk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">readClk</span>, </span></li>
-<li><span class="parameter" id="param-writeReset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writeReset</span>, </span></li>
-<li><span class="parameter" id="param-readReset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">readReset</span>, </span></li>
+      <span class="name ">MultiPoolCreditAsyncFifoBridge&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-writeClk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writeClk</span>, </span></li>
+<li><span class="parameter" id="param-readClk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">readClk</span>, </span></li>
+<li><span class="parameter" id="param-writeReset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writeReset</span>, </span></li>
+<li><span class="parameter" id="param-readReset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">readReset</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/MultiPoolCreditInterface-class.html">MultiPoolCreditInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstreams"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstreams</span>, </span></li>
 <li><span class="parameter" id="param-depthPerPool"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">depthPerPool</span>, </span></li>
@@ -89,7 +89,7 @@
     int? returnDepth,
     List&lt;int&gt;? returnDepths,
     int syncStages = 2,
-    String name = &#39;multi_pool_credit_async_fifo_bridge&#39;})
+    super.name = &#39;multi_pool_credit_async_fifo_bridge&#39;})
     : poolCount = downstreams.length,
       poolDepths =
           poolDepths ?? List&lt;int&gt;.filled(downstreams.length, depthPerPool),
@@ -103,9 +103,7 @@
               depthPerPool,
               returnDepth,
               syncStages,
-              upstream.data,
-              downstreams.map((port) =&gt; port.data)),
-          name: name) {
+              upstream.data)) {
   if (poolCount &lt; 1) {
     throw ArgumentError.value(
         downstreams, &#39;downstreams&#39;, &#39;Must not be empty.&#39;);
@@ -159,15 +157,14 @@
           .upstream
           .pool
           .eq(Const(pool, width: this.upstream.pool.width))
-          .named(&#39;${name}_selected_pool_$pool&#39;));
-  final poolIsValid =
-      selectedPool.rconcat().or().named(&#39;${name}_pool_is_valid&#39;);
+          .named(&#39;selected_pool_$pool&#39;));
+  final poolIsValid = selectedPool.rconcat().or().named(&#39;pool_is_valid&#39;);
   final forwardFull = &lt;Logic&gt;[];
   final returnBits = List&lt;Logic&gt;.generate(poolCount, (_) =&gt; Const(0));
 
   for (var pool = 0; pool &lt; poolCount; pool++) {
-    final forwardWrite = Logic(name: &#39;${name}_forward_write_$pool&#39;);
-    final forwardRead = Logic(name: &#39;${name}_forward_read_$pool&#39;);
+    final forwardWrite = Logic(name: &#39;forward_write_$pool&#39;);
+    final forwardRead = Logic(name: &#39;forward_read_$pool&#39;);
     final forward = AsyncFifo(
         writeClk: localWriteClk,
         readClk: localReadClk,
@@ -178,9 +175,9 @@
         readEnable: forwardRead,
         depth: this.poolDepths[pool],
         syncStages: syncStages,
-        name: &#39;${name}_forward_$pool&#39;);
-    final returnWrite = Logic(name: &#39;${name}_return_write_$pool&#39;);
-    final returnRead = Logic(name: &#39;${name}_return_read_$pool&#39;);
+        name: &#39;forward_$pool&#39;);
+    final returnWrite = Logic(name: &#39;return_write_$pool&#39;);
+    final returnRead = Logic(name: &#39;return_read_$pool&#39;);
     final returns = AsyncFifo&lt;Logic&gt;(
         writeClk: localReadClk,
         readClk: localWriteClk,
@@ -191,10 +188,10 @@
         readEnable: returnRead,
         depth: this.returnDepths[pool],
         syncStages: syncStages,
-        name: &#39;${name}_returns_$pool&#39;);
+        name: &#39;returns_$pool&#39;);
     final downstreamAccepted =
         (this.downstreams[pool].ready &amp; ~forward.empty &amp; ~returns.full)
-            .named(&#39;${name}_downstream_accepted_$pool&#39;);
+            .named(&#39;downstream_accepted_$pool&#39;);
 
     forwardWrite &lt;= this.upstream.valid &amp; selectedPool[pool] &amp; ~forward.full;
     forwardRead &lt;= downstreamAccepted;
@@ -202,17 +199,17 @@
     this.downstreams[pool].valid &lt;= ~forward.empty &amp; ~returns.full;
     this.downstreams[pool].data &lt;= forward.readData;
     returnRead &lt;= ~returns.empty;
-    returnBits[pool] = (~returns.empty).named(&#39;${name}_credit_return_$pool&#39;);
+    returnBits[pool] = (~returns.empty).named(&#39;credit_return_$pool&#39;);
     forwardFull.add(forward.full);
   }
 
   final selectedForwardFull = List.generate(
           poolCount,
           (pool) =&gt; (selectedPool[pool] &amp; forwardFull[pool])
-              .named(&#39;${name}_selected_forward_full_$pool&#39;))
+              .named(&#39;selected_forward_full_$pool&#39;))
       .rconcat()
       .or()
-      .named(&#39;${name}_selected_forward_full&#39;);
+      .named(&#39;selected_forward_full&#39;);
   overflow &lt;= this.upstream.valid &amp; poolIsValid &amp; selectedForwardFull;
   invalidPool &lt;= this.upstream.valid &amp; ~poolIsValid;
   this.upstream.creditReturn &lt;= returnBits.rconcat();

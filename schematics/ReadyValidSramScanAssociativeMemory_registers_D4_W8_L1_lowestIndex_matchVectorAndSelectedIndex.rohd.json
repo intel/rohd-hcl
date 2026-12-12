@@ -1027,7 +1027,7 @@
         }
       }
     },
-    "SramScanAssociativeMemory_registers_D4_L1_lowestIndex_matchVectorAndSelectedIndex_L8": {
+    "SramScanAssociativeMemory_registers_D4_L1_lowestIndex_matchVectorAndSelectedIndex_W8": {
       "attributes": {
         "src": "generated"
       },
@@ -1264,53 +1264,53 @@
           "attributes": {},
           "port_directions": {
             "reset": "input",
-            "_ready_valid_sram_scan_associative_memory_core_response_valid_and_consumeResponse": "input",
-            "ready_valid_sram_scan_associative_memory_core_update": "input",
+            "_response_valid_and_consumeResponse": "input",
+            "update_0": "input",
             "_index_equals_const_0": "input",
             "updateRequest_entryValid": "input",
             "_index_equals_const_1": "input",
             "_index_equals_const_2": "input",
             "_index_equals_const_3": "input",
-            "ready_valid_sram_scan_associative_memory_core_lookup": "input",
+            "lookup_0": "input",
             "lookupRequest_key": "input",
             "rd_en_0": "input",
-            "_valid_and_ready_valid_sram_scan_associative_memory_core_scanning": "input",
-            "ready_valid_sram_scan_associative_memory_core_last_entry": "input",
-            "ready_valid_sram_scan_associative_memory_core_next_found": "input",
+            "_valid_and_scanning": "input",
+            "last_entry": "input",
+            "next_found": "input",
             "_out": "input",
-            "ready_valid_sram_scan_associative_memory_core_next_matches": "input",
-            "_ready_valid_sram_scan_associative_memory_core_scan_index_add_const_1": "input",
-            "ready_valid_sram_scan_associative_memory_core_next_index": "input",
+            "next_matches": "input",
+            "_scan_index_add_const_1": "input",
+            "next_index": "input",
             "updateRequest_entryValid__in21_entryValid_0": "input",
             "updateRequest_entryValid__in21_entryValid_1": "input",
             "updateRequest_entryValid__in21_entryValid_2": "input",
-            "ready_valid_sram_scan_associative_memory_core_next_found__in40_ready_valid_sram_scan_associative_memory_core_next_found_0": "input",
-            "ready_valid_sram_scan_associative_memory_core_next_matches__in42_ready_valid_sram_scan_associative_memory_core_next_matches_0": "input",
+            "next_found__in40_next_found_0": "input",
+            "next_matches__in42_next_matches_0": "input",
             "clk": "input",
-            "ready_valid_sram_scan_associative_memory_core_scanning": "output",
-            "ready_valid_sram_scan_associative_memory_core_read_pending": "output",
-            "ready_valid_sram_scan_associative_memory_core_scan_index": "output",
-            "ready_valid_sram_scan_associative_memory_core_lookup_key": "output",
-            "ready_valid_sram_scan_associative_memory_core_found": "output",
-            "ready_valid_sram_scan_associative_memory_core_selected_index": "output",
-            "ready_valid_sram_scan_associative_memory_core_accumulated_matches": "output",
-            "ready_valid_sram_scan_associative_memory_core_response_valid": "output",
-            "ready_valid_sram_scan_associative_memory_core_response_hit": "output",
-            "ready_valid_sram_scan_associative_memory_core_response_index": "output",
-            "ready_valid_sram_scan_associative_memory_core_response_matches": "output",
-            "ready_valid_sram_scan_associative_memory_core_entry_0_valid": "output",
-            "ready_valid_sram_scan_associative_memory_core_entry_1_valid": "output",
-            "ready_valid_sram_scan_associative_memory_core_entry_2_valid": "output",
-            "ready_valid_sram_scan_associative_memory_core_entry_3_valid": "output"
+            "scanning": "output",
+            "read_pending": "output",
+            "scan_index": "output",
+            "lookup_key": "output",
+            "found": "output",
+            "selected_index": "output",
+            "accumulated_matches": "output",
+            "response_valid": "output",
+            "response_hit": "output",
+            "response_index": "output",
+            "response_matches": "output",
+            "entry_0_valid": "output",
+            "entry_1_valid": "output",
+            "entry_2_valid": "output",
+            "entry_3_valid": "output"
           },
           "connections": {
             "reset": [
               3
             ],
-            "_ready_valid_sram_scan_associative_memory_core_response_valid_and_consumeResponse": [
+            "_response_valid_and_consumeResponse": [
               161
             ],
-            "ready_valid_sram_scan_associative_memory_core_update": [
+            "update_0": [
               42
             ],
             "_index_equals_const_0": [
@@ -1328,7 +1328,7 @@
             "_index_equals_const_3": [
               166
             ],
-            "ready_valid_sram_scan_associative_memory_core_lookup": [
+            "lookup_0": [
               105
             ],
             "lookupRequest_key": [
@@ -1344,30 +1344,30 @@
             "rd_en_0": [
               85
             ],
-            "_valid_and_ready_valid_sram_scan_associative_memory_core_scanning": [
+            "_valid_and_scanning": [
               179
             ],
-            "ready_valid_sram_scan_associative_memory_core_last_entry": [
+            "last_entry": [
               74
             ],
-            "ready_valid_sram_scan_associative_memory_core_next_found": [
+            "next_found": [
               70
             ],
             "_out": [
               183,
               184
             ],
-            "ready_valid_sram_scan_associative_memory_core_next_matches": [
+            "next_matches": [
               53,
               54,
               55,
               56
             ],
-            "_ready_valid_sram_scan_associative_memory_core_scan_index_add_const_1": [
+            "_scan_index_add_const_1": [
               186,
               187
             ],
-            "ready_valid_sram_scan_associative_memory_core_next_index": [
+            "next_index": [
               68,
               69
             ],
@@ -1380,10 +1380,10 @@
             "updateRequest_entryValid__in21_entryValid_2": [
               120
             ],
-            "ready_valid_sram_scan_associative_memory_core_next_found__in40_ready_valid_sram_scan_associative_memory_core_next_found_0": [
+            "next_found__in40_next_found_0": [
               70
             ],
-            "ready_valid_sram_scan_associative_memory_core_next_matches__in42_ready_valid_sram_scan_associative_memory_core_next_matches_0": [
+            "next_matches__in42_next_matches_0": [
               53,
               54,
               55,
@@ -1392,17 +1392,17 @@
             "clk": [
               2
             ],
-            "ready_valid_sram_scan_associative_memory_core_scanning": [
+            "scanning": [
               84
             ],
-            "ready_valid_sram_scan_associative_memory_core_read_pending": [
+            "read_pending": [
               86
             ],
-            "ready_valid_sram_scan_associative_memory_core_scan_index": [
+            "scan_index": [
               61,
               62
             ],
-            "ready_valid_sram_scan_associative_memory_core_lookup_key": [
+            "lookup_key": [
               75,
               76,
               77,
@@ -1412,45 +1412,45 @@
               81,
               82
             ],
-            "ready_valid_sram_scan_associative_memory_core_found": [
+            "found": [
               71
             ],
-            "ready_valid_sram_scan_associative_memory_core_selected_index": [
+            "selected_index": [
               72,
               73
             ],
-            "ready_valid_sram_scan_associative_memory_core_accumulated_matches": [
+            "accumulated_matches": [
               57,
               58,
               59,
               60
             ],
-            "ready_valid_sram_scan_associative_memory_core_response_valid": [
+            "response_valid": [
               40
             ],
-            "ready_valid_sram_scan_associative_memory_core_response_hit": [
+            "response_hit": [
               39
             ],
-            "ready_valid_sram_scan_associative_memory_core_response_index": [
+            "response_index": [
               106,
               107
             ],
-            "ready_valid_sram_scan_associative_memory_core_response_matches": [
+            "response_matches": [
               108,
               109,
               110,
               111
             ],
-            "ready_valid_sram_scan_associative_memory_core_entry_0_valid": [
+            "entry_0_valid": [
               64
             ],
-            "ready_valid_sram_scan_associative_memory_core_entry_1_valid": [
+            "entry_1_valid": [
               65
             ],
-            "ready_valid_sram_scan_associative_memory_core_entry_2_valid": [
+            "entry_2_valid": [
               66
             ],
-            "ready_valid_sram_scan_associative_memory_core_entry_3_valid": [
+            "entry_3_valid": [
               67
             ]
           }
@@ -1645,7 +1645,7 @@
             ]
           }
         },
-        "ready_valid_sram_scan_associative_memory_core_keys": {
+        "keys": {
           "hide_name": 0,
           "type": "SynchronousRegisterFile_WP1_RP1_D4_L1",
           "parameters": {},
@@ -1892,28 +1892,28 @@
           "parameters": {},
           "attributes": {},
           "port_directions": {
-            "ready_valid_sram_scan_associative_memory_core_scan_index": "input",
-            "ready_valid_sram_scan_associative_memory_core_entry_0_valid": "input",
-            "ready_valid_sram_scan_associative_memory_core_entry_1_valid": "input",
-            "ready_valid_sram_scan_associative_memory_core_entry_2_valid": "input",
-            "ready_valid_sram_scan_associative_memory_core_entry_3_valid": "input",
+            "scan_index": "input",
+            "entry_0_valid": "input",
+            "entry_1_valid": "input",
+            "entry_2_valid": "input",
+            "entry_3_valid": "input",
             "selectFrom": "output"
           },
           "connections": {
-            "ready_valid_sram_scan_associative_memory_core_scan_index": [
+            "scan_index": [
               61,
               62
             ],
-            "ready_valid_sram_scan_associative_memory_core_entry_0_valid": [
+            "entry_0_valid": [
               64
             ],
-            "ready_valid_sram_scan_associative_memory_core_entry_1_valid": [
+            "entry_1_valid": [
               65
             ],
-            "ready_valid_sram_scan_associative_memory_core_entry_2_valid": [
+            "entry_2_valid": [
               66
             ],
-            "ready_valid_sram_scan_associative_memory_core_entry_3_valid": [
+            "entry_3_valid": [
               67
             ],
             "selectFrom": [
@@ -3003,7 +3003,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_sram_scan_associative_memory_core_response_hit": {
+        "response_hit": {
           "bits": [
             39
           ],
@@ -3014,7 +3014,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_sram_scan_associative_memory_core_response_valid": {
+        "response_valid": {
           "bits": [
             40
           ],
@@ -3025,7 +3025,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_sram_scan_associative_memory_core_admission_available": {
+        "admission_available": {
           "bits": [
             41
           ],
@@ -3036,7 +3036,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_sram_scan_associative_memory_core_update": {
+        "update_0": {
           "bits": [
             42
           ],
@@ -3074,7 +3074,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_sram_scan_associative_memory_core_current_match": {
+        "current_match": {
           "bits": [
             52
           ],
@@ -3085,7 +3085,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_sram_scan_associative_memory_core_next_matches": {
+        "next_matches": {
           "bits": [
             53,
             54,
@@ -3099,7 +3099,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_sram_scan_associative_memory_core_accumulated_matches": {
+        "accumulated_matches": {
           "bits": [
             57,
             58,
@@ -3113,7 +3113,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_sram_scan_associative_memory_core_scan_index": {
+        "scan_index": {
           "bits": [
             61,
             62
@@ -3134,7 +3134,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_sram_scan_associative_memory_core_entry_0_valid": {
+        "entry_0_valid": {
           "bits": [
             64
           ],
@@ -3145,7 +3145,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_sram_scan_associative_memory_core_entry_1_valid": {
+        "entry_1_valid": {
           "bits": [
             65
           ],
@@ -3156,7 +3156,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_sram_scan_associative_memory_core_entry_2_valid": {
+        "entry_2_valid": {
           "bits": [
             66
           ],
@@ -3167,7 +3167,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_sram_scan_associative_memory_core_entry_3_valid": {
+        "entry_3_valid": {
           "bits": [
             67
           ],
@@ -3178,7 +3178,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_sram_scan_associative_memory_core_next_index": {
+        "next_index": {
           "bits": [
             68,
             69
@@ -3190,7 +3190,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_sram_scan_associative_memory_core_next_found": {
+        "next_found": {
           "bits": [
             70
           ],
@@ -3201,7 +3201,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_sram_scan_associative_memory_core_found": {
+        "found": {
           "bits": [
             71
           ],
@@ -3212,7 +3212,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_sram_scan_associative_memory_core_selected_index": {
+        "selected_index": {
           "bits": [
             72,
             73
@@ -3224,7 +3224,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_sram_scan_associative_memory_core_last_entry": {
+        "last_entry": {
           "bits": [
             74
           ],
@@ -3235,7 +3235,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_sram_scan_associative_memory_core_lookup_key": {
+        "lookup_key": {
           "bits": [
             75,
             76,
@@ -3262,7 +3262,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_sram_scan_associative_memory_core_scanning": {
+        "scanning": {
           "bits": [
             84
           ],
@@ -3282,7 +3282,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_sram_scan_associative_memory_core_read_pending": {
+        "read_pending": {
           "bits": [
             86
           ],
@@ -3339,7 +3339,7 @@
           },
           "attributes": {}
         },
-        "ready_valid_sram_scan_associative_memory_core_lookup": {
+        "lookup_0": {
           "bits": [
             105
           ],
@@ -3350,7 +3350,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_sram_scan_associative_memory_core_response_index": {
+        "response_index": {
           "bits": [
             106,
             107
@@ -3362,7 +3362,7 @@
             "preserved_name": 1
           }
         },
-        "ready_valid_sram_scan_associative_memory_core_response_matches": {
+        "response_matches": {
           "bits": [
             108,
             109,
@@ -3421,7 +3421,7 @@
             "preserved_name": 1
           }
         },
-        "_ready_valid_sram_scan_associative_memory_core_response_valid_and_consumeResponse": {
+        "_response_valid_and_consumeResponse": {
           "bits": [
             161
           ],
@@ -3466,7 +3466,7 @@
           },
           "attributes": {}
         },
-        "_valid_and_ready_valid_sram_scan_associative_memory_core_scanning": {
+        "_valid_and_scanning": {
           "bits": [
             179
           ],
@@ -3485,7 +3485,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_sram_scan_associative_memory_core_scan_index_add_const_1": {
+        "_scan_index_add_const_1": {
           "bits": [
             186,
             187
@@ -3495,7 +3495,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_sram_scan_associative_memory_core_response_valid_b": {
+        "_response_valid_b": {
           "bits": [
             188
           ],
@@ -3504,7 +3504,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_sram_scan_associative_memory_core_response_valid_b_or__ready_valid_sram_scan_associative_memory_core_response_valid_and_consumeResponse": {
+        "_response_valid_b_or__response_valid_and_consumeResponse": {
           "bits": [
             189
           ],
@@ -3513,7 +3513,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_sram_scan_associative_memory_core_scanning_b": {
+        "_scanning_b": {
           "bits": [
             190
           ],
@@ -3522,7 +3522,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_sram_scan_associative_memory_core_scanning_b_and__ready_valid_sram_scan_associative_memory_core_response_valid_b_or__ready_valid_sram_scan_associative_memory_core_response_valid_and_consumeResponse": {
+        "_scanning_b_and__response_valid_b_or__response_valid_and_consumeResponse": {
           "bits": [
             191
           ],
@@ -3540,7 +3540,7 @@
           },
           "attributes": {}
         },
-        "_data_equals_ready_valid_sram_scan_associative_memory_core_lookup_key": {
+        "_data_equals_lookup_key": {
           "bits": [
             193
           ],
@@ -3549,7 +3549,7 @@
           },
           "attributes": {}
         },
-        "_const_1_lshift_ready_valid_sram_scan_associative_memory_core_scan_index": {
+        "_const_1_lshift_scan_index": {
           "bits": [
             198,
             199,
@@ -3573,7 +3573,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_sram_scan_associative_memory_core_current_match_and__ready_valid_sram_scan_associative_memory_core_found_b": {
+        "_current_match_and__found_b": {
           "bits": [
             219
           ],
@@ -3582,7 +3582,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_sram_scan_associative_memory_core_found_b": {
+        "_found_b": {
           "bits": [
             222
           ],
@@ -3591,7 +3591,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_sram_scan_associative_memory_core_scan_index_add_const_1_carry": {
+        "_scan_index_add_const_1_carry": {
           "bits": [
             227
           ],
@@ -3600,7 +3600,7 @@
           },
           "attributes": {}
         },
-        "_ready_valid_sram_scan_associative_memory_core_read_pending_b": {
+        "_read_pending_b": {
           "bits": [
             228
           ],
@@ -3609,7 +3609,7 @@
           },
           "attributes": {}
         },
-        "_lookup_and_ready_valid_sram_scan_associative_memory_core_admission_available": {
+        "_lookup_and_admission_available": {
           "bits": [
             229
           ],
@@ -3635,29 +3635,6 @@
             "width": 1
           },
           "attributes": {}
-        },
-        "response_hit": {
-          "bits": [
-            39
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
-        },
-        "response_index": {
-          "bits": [
-            106,
-            107
-          ],
-          "logic_type": {
-            "width": 2
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
         },
         "response_matchVector": {
           "bits": [
@@ -3966,7 +3943,7 @@
       "cells": {
         "ready_valid_sram_scan_associative_memory_core": {
           "hide_name": 0,
-          "type": "SramScanAssociativeMemory_registers_D4_L1_lowestIndex_matchVectorAndSelectedIndex_L8",
+          "type": "SramScanAssociativeMemory_registers_D4_L1_lowestIndex_matchVectorAndSelectedIndex_W8",
           "parameters": {},
           "attributes": {},
           "port_directions": {
@@ -4053,57 +4030,7 @@
             ]
           }
         },
-        "struct_unpack_0_response": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "response",
-            "FIELD_COUNT": 3,
-            "FIELD_0_NAME": "hit",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 1,
-            "FIELD_1_NAME": "index",
-            "FIELD_1_OFFSET": 1,
-            "FIELD_1_WIDTH": 2,
-            "FIELD_2_NAME": "matchVector",
-            "FIELD_2_OFFSET": 3,
-            "FIELD_2_WIDTH": 4
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "hit": "output",
-            "index": "output",
-            "matchVector": "output"
-          },
-          "connections": {
-            "A": [
-              116,
-              117,
-              118,
-              119,
-              120,
-              121,
-              122
-            ],
-            "hit": [
-              74
-            ],
-            "index": [
-              75,
-              76
-            ],
-            "matchVector": [
-              77,
-              78,
-              79,
-              80
-            ]
-          }
-        },
-        "struct_unpack_1_lookupRequest_associativeLookupRequest": {
+        "struct_unpack_0_lookupRequest_associativeLookupRequest": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -4143,7 +4070,7 @@
             ]
           }
         },
-        "struct_unpack_2_updateRequest_associativeUpdateRequest": {
+        "struct_unpack_1_updateRequest_associativeUpdateRequest": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -4198,6 +4125,56 @@
             ],
             "entryValid": [
               57
+            ]
+          }
+        },
+        "struct_unpack_2_response": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "response",
+            "FIELD_COUNT": 3,
+            "FIELD_0_NAME": "hit",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 1,
+            "FIELD_1_NAME": "index",
+            "FIELD_1_OFFSET": 1,
+            "FIELD_1_WIDTH": 2,
+            "FIELD_2_NAME": "matchVector",
+            "FIELD_2_OFFSET": 3,
+            "FIELD_2_WIDTH": 4
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "hit": "output",
+            "index": "output",
+            "matchVector": "output"
+          },
+          "connections": {
+            "A": [
+              116,
+              117,
+              118,
+              119,
+              120,
+              121,
+              122
+            ],
+            "hit": [
+              74
+            ],
+            "index": [
+              75,
+              76
+            ],
+            "matchVector": [
+              77,
+              78,
+              79,
+              80
             ]
           }
         },
@@ -4883,7 +4860,7 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "struct_unpack_1_lookupRequest_associativeLookupRequest_key": {
+        "struct_unpack_0_lookupRequest_associativeLookupRequest_key": {
           "bits": [
             81,
             82,

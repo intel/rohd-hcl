@@ -3561,7 +3561,7 @@
             ]
           }
         },
-        "tensor_strided_address_offset": {
+        "offset": {
           "hide_name": 0,
           "type": "GeneralDotProduct_L3_A4_B16_R2_native_Addnative_UD_UM",
           "parameters": {},

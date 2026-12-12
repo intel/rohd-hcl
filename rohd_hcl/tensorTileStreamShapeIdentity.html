@@ -26,7 +26,7 @@
   <ol class="breadcrumbs gt-separated dark hidden-xs">
     <li><a href="../index.html">rohd_hcl</a></li>
     <li><a href="../rohd_hcl/">rohd_hcl.dart</a></li>
-    <li class="self-crumb">tensorTileStreamShapeIdentity&lt;<wbr><span class="type-parameter">TLogic extends Logic</span>, <span class="type-parameter">TValue</span>&gt; function</li>
+    <li class="self-crumb"><span class="deprecated">tensorTileStreamShapeIdentity&lt;<wbr><span class="type-parameter">TLogic extends Logic</span>, <span class="type-parameter">TValue</span>&gt;</span> function</li>
   </ol>
   <div class="self-name">tensorTileStreamShapeIdentity</div>
   <form class="search navbar-right" role="search">
@@ -54,8 +54,13 @@
 
     <section class="multi-line-signature">
         
+  <div>
+    <ol class="annotation-list">
+        <li>@<a href="https://api.flutter.dev/flutter/dart-core/Deprecated/Deprecated.html">Deprecated</a>(&#39;Use tile.definitionLayoutLabel for RTL names.&#39;)</li>
+    </ol>
+  </div>
 <span class="returntype"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
-<span class="name ">tensorTileStreamShapeIdentity</span>&lt;<wbr><span class="type-parameter">TLogic extends Logic</span>, <span class="type-parameter">TValue</span>&gt;(<wbr><ol class="parameter-list"> <li><span class="parameter" id="tensorTileStreamShapeIdentity-param-tile"><span class="type-annotation"><a href="../rohd_hcl/InferenceTensorTile-class.html">InferenceTensorTile</a><span class="signature">&lt;<wbr><span class="type-parameter">TLogic</span>, <span class="type-parameter">TValue</span>&gt;</span></span> <span class="parameter-name">tile</span>, </span></li>
+<span class="name deprecated">tensorTileStreamShapeIdentity</span>&lt;<wbr><span class="type-parameter">TLogic extends Logic</span>, <span class="type-parameter">TValue</span>&gt;(<wbr><ol class="parameter-list"> <li><span class="parameter" id="tensorTileStreamShapeIdentity-param-tile"><span class="type-annotation"><a href="../rohd_hcl/InferenceTensorTile-class.html">InferenceTensorTile</a><span class="signature">&lt;<wbr><span class="type-parameter">TLogic</span>, <span class="type-parameter">TValue</span>&gt;</span></span> <span class="parameter-name">tile</span>, </span></li>
 <li><span class="parameter" id="tensorTileStreamShapeIdentity-param-stream"><span class="type-annotation"><a href="../rohd_hcl/InferenceTensorStreamElement-class.html">InferenceTensorStreamElement</a><span class="signature">&lt;<wbr><span class="type-parameter">TLogic</span>&gt;</span></span> <span class="parameter-name">stream</span>, {</span></li>
 <li><span class="parameter" id="tensorTileStreamShapeIdentity-param-definitionPrefix"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">definitionPrefix</span>, </span></li>
 <li><span class="parameter" id="tensorTileStreamShapeIdentity-param-frame"><span class="type-annotation"><a href="../rohd_hcl/Frame-class.html">Frame</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/InferenceTensorStreamElement-class.html">InferenceTensorStreamElement</a><span class="signature">&lt;<wbr><span class="type-parameter">TLogic</span>&gt;</span></span>&gt;</span>?</span> <span class="parameter-name">frame</span>, </span></li>
@@ -66,16 +71,16 @@
     </section>
     
 <section class="desc markdown">
-  <p>Readable parameters for canonical scalar tensor streams and tiles.</p>
-<p>Custom fields and semantic lanes use the full schema representation instead
-of dropping distinctions from the name.</p>
+  <p>Released schema-qualified suffix, retained for compatibility only.
+Generated modules now use <a href="../rohd_hcl/InferenceTensorTile/definitionLayoutLabel.html">InferenceTensorTile.definitionLayoutLabel</a>.</p>
 </section>
 
 
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">String tensorTileStreamShapeIdentity&lt;TLogic extends Logic, TValue&gt;(
+  <pre class="language-dart"><code class="language-dart">@Deprecated(&#39;Use tile.definitionLayoutLabel for RTL names.&#39;)
+String tensorTileStreamShapeIdentity&lt;TLogic extends Logic, TValue&gt;(
   InferenceTensorTile&lt;TLogic, TValue&gt; tile,
   InferenceTensorStreamElement&lt;TLogic&gt; stream, {
   required String definitionPrefix,
@@ -156,16 +161,16 @@ of dropping distinctions from the name.</p>
       ].map((parameter) =&gt; &#39;_$parameter&#39;).join();
       final customName = stream.name == &#39;${stream.data.name}_tensor_element&#39;
           ? &#39;&#39;
-          : &#39;_Name${readableSchemaName(stream.name)}&#39;;
+          : &#39;_Name${legacyReadableSchemaName(stream.name)}&#39;;
       readable = &#39;R${tile.rowCount}_C${tile.columnCount}_$numeric$nondefaults&#39;
           &#39;_U${tile.data.numUnpackedDimensions}&#39;
           &#39;${tile.data is LogicArray ? &#39;&#39; : &#39;_Typed&#39;}&#39;
-          &#39;_N${readableSchemaName(stream.data.name)}&#39;
+          &#39;_N${legacyReadableSchemaName(stream.data.name)}&#39;
           &#39;$customName&#39;
           &#39;${frame != null ? &#39;_Frame&#39; : &#39;&#39;}&#39;;
     }
   }
-  return compactPayloadShapesIdentity(payloads,
+  return legacyCompactPayloadShapesIdentity(payloads,
       definitionPrefix: definitionPrefix, readableIdentity: readable);
 }</code></pre>
 </section>
@@ -182,7 +187,7 @@ of dropping distinctions from the name.</p>
 <ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
     <li><a href="../index.html">rohd_hcl</a></li>
     <li><a href="../rohd_hcl/">rohd_hcl</a></li>
-    <li class="self-crumb">tensorTileStreamShapeIdentity&lt;<wbr><span class="type-parameter">TLogic extends Logic</span>, <span class="type-parameter">TValue</span>&gt; function</li>
+    <li class="self-crumb"><span class="deprecated">tensorTileStreamShapeIdentity&lt;<wbr><span class="type-parameter">TLogic extends Logic</span>, <span class="type-parameter">TValue</span>&gt;</span> function</li>
 </ol>
 
     <h5>rohd_hcl library</h5>

@@ -116,7 +116,7 @@
     minimumInputRaw: minimumDifference,
     maximumInputRaw: 0,
     roundingMode: roundingMode,
-    name: &#39;${name}_left_exp&#39;,
+    name: &#39;left_exp&#39;,
   );
   final rightExp = exp2Implementation(
     rightDifference,
@@ -126,19 +126,19 @@
     minimumInputRaw: minimumDifference,
     maximumInputRaw: 0,
     roundingMode: roundingMode,
-    name: &#39;${name}_right_exp&#39;,
+    name: &#39;right_exp&#39;,
   );
   final sums = LogicArray(
     const [2],
     left.normalizerWidth,
-    name: &#39;${name}_sums&#39;,
+    name: &#39;sums&#39;,
   );
   sums.arrayElements[0] &lt;= left.normalizer;
   sums.arrayElements[1] &lt;= right.normalizer;
   final scales = LogicArray(
     const [2],
     expWidth,
-    name: &#39;${name}_scales&#39;,
+    name: &#39;scales&#39;,
   );
   scales.arrayElements[0] &lt;= leftExp.result;
   scales.arrayElements[1] &lt;= rightExp.result;
@@ -152,13 +152,13 @@
     signedScale: false,
     signedOutput: false,
     roundingMode: roundingMode,
-    name: &#39;${name}_rescale&#39;,
+    name: &#39;rescale&#39;,
   );
   final combined = VectorReduce(
     rescaled.scaledValues,
     operation: InferenceVectorReduction.sum,
     outputWidth: left.normalizerWidth,
-    name: &#39;${name}_normalizer_sum&#39;,
+    name: &#39;normalizer_sum&#39;,
   );
   final bothValid = left.valid &amp; right.valid;
   final anyValid = left.valid | right.valid;

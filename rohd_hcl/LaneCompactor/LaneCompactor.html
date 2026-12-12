@@ -71,13 +71,11 @@
   <pre class="language-dart"><code class="language-dart">LaneCompactor({
   required MaskedLanes&lt;LogicType&gt; maskedLanes,
   required this.countWidth,
-  String name = &#39;lane_compactor&#39;,
+  super.name = &#39;lane_compactor&#39;,
 })  : laneCount = maskedLanes.laneCount,
       super(
         definitionName: &#39;LaneCompactor_L${maskedLanes.laneCount}_&#39;
-            &#39;W${maskedLanes.lanes.elementWidth}_C${countWidth}_&#39;
-            &#39;${payloadShapeIdentity(maskedLanes.lanes)}&#39;,
-        name: name,
+            &#39;W${maskedLanes.lanes.elementWidth}_C$countWidth&#39;,
       ) {
   if (countWidth &lt; widthFor(laneCount + 1)) {
     throw ArgumentError.value(
@@ -96,9 +94,9 @@
     this,
     &#39;compactedLanes&#39;,
     CompactedLanes&lt;LogicType&gt;(
-      this.maskedLanes.lanes.cloneTyped(name: &#39;${name}_compacted_lanes&#39;),
+      this.maskedLanes.lanes.cloneTyped(name: &#39;compacted_lanes&#39;),
       countWidth: countWidth,
-      name: &#39;${name}_compacted&#39;,
+      name: &#39;compacted&#39;,
     ),
   );
 
@@ -108,7 +106,7 @@
     prefixCounts.add(runningCount);
     runningCount = (runningCount +
             this.maskedLanes.validMask[inputLane].zeroExtend(countWidth))
-        .named(&#39;${name}_prefix_count_$inputLane&#39;);
+        .named(&#39;prefix_count_$inputLane&#39;);
   }
 
   for (var outputLane = 0; outputLane &lt; laneCount; outputLane++) {
@@ -116,12 +114,12 @@
     for (var inputLane = laneCount - 1; inputLane &gt;= 0; inputLane--) {
       final selectedInput = (this.maskedLanes.validMask[inputLane] &amp;
               prefixCounts[inputLane].eq(outputLane))
-          .named(&#39;${name}_select_${inputLane}_for_$outputLane&#39;);
+          .named(&#39;select_${inputLane}_for_$outputLane&#39;);
       selected = mux(
         selectedInput,
         this.maskedLanes.lanes.arrayElements[inputLane],
         selected,
-      ).named(&#39;${name}_compacted_${outputLane}_from_$inputLane&#39;);
+      ).named(&#39;compacted_${outputLane}_from_$inputLane&#39;);
     }
     compactedLanes.lanes.arrayElements[outputLane] &lt;= selected;
   }

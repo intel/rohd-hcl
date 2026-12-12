@@ -1547,7 +1547,7 @@
           },
           "attributes": {}
         },
-        "parallel_associative_memory_selector_0_found_3": {
+        "found_3": {
           "bits": [
             13
           ],
@@ -1558,7 +1558,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_selector_0_selected_one_hot_0": {
+        "selected_one_hot_0": {
           "bits": [
             14
           ],
@@ -1569,7 +1569,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_selector_0_selected_one_hot": {
+        "selected_one_hot": {
           "bits": [
             15,
             16,
@@ -1583,7 +1583,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_selector_0_selected_one_hot_1": {
+        "selected_one_hot_1": {
           "bits": [
             19
           ],
@@ -1594,7 +1594,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_selector_0_selected_index_3": {
+        "selected_index_3": {
           "bits": [
             20,
             21
@@ -1606,7 +1606,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_selector_0_selected_one_hot_2": {
+        "selected_one_hot_2": {
           "bits": [
             22
           ],
@@ -1617,7 +1617,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_selector_0_selected_one_hot_3": {
+        "selected_one_hot_3": {
           "bits": [
             23
           ],
@@ -1628,7 +1628,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_selector_0_choose_3": {
+        "choose_3": {
           "bits": [
             24
           ],
@@ -1639,7 +1639,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_selector_0_selected_value_3": {
+        "selected_value_3": {
           "bits": [
             25,
             26
@@ -1651,7 +1651,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_selector_0_selected_value_2": {
+        "selected_value_2": {
           "bits": [
             27,
             28
@@ -1663,7 +1663,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_selector_0_prefer_lower_3": {
+        "compare_prefer_lower_3": {
           "bits": [
             29
           ],
@@ -1674,7 +1674,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_selector_0_found_2": {
+        "found_2": {
           "bits": [
             30
           ],
@@ -1685,7 +1685,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_selector_0_found_1": {
+        "found_1": {
           "bits": [
             31
           ],
@@ -1696,7 +1696,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_selector_0_choose_2": {
+        "choose_2": {
           "bits": [
             32
           ],
@@ -1707,7 +1707,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_selector_0_selected_index_2": {
+        "selected_index_2": {
           "bits": [
             33,
             34
@@ -1719,7 +1719,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_selector_0_selected_index_1": {
+        "selected_index_1": {
           "bits": [
             35,
             36
@@ -1731,7 +1731,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_selector_0_choose_1": {
+        "choose_1": {
           "bits": [
             37
           ],
@@ -1742,7 +1742,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_selector_0_selected_value_1": {
+        "selected_value_1": {
           "bits": [
             38,
             39
@@ -1754,7 +1754,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_selector_0_prefer_lower_2": {
+        "compare_prefer_lower_2": {
           "bits": [
             40
           ],
@@ -1765,7 +1765,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_selector_0_selected_value_0": {
+        "selected_value_0": {
           "bits": [
             41,
             42
@@ -1777,7 +1777,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_selector_0_prefer_lower_1": {
+        "compare_prefer_lower_1": {
           "bits": [
             43
           ],
@@ -1788,7 +1788,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_selector_0_found_0": {
+        "found_0": {
           "bits": [
             44
           ],
@@ -1799,7 +1799,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_selector_0_choose_0": {
+        "choose_0": {
           "bits": [
             45
           ],
@@ -1810,7 +1810,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_selector_0_selected_index_0": {
+        "selected_index_0": {
           "bits": [
             46,
             47
@@ -1822,7 +1822,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_selector_0_prefer_lower_0": {
+        "compare_prefer_lower_0": {
           "bits": [
             48
           ],
@@ -1833,7 +1833,7 @@
             "preserved_name": 1
           }
         },
-        "_parallel_associative_memory_selector_0_selected_index_3_equals_const_0": {
+        "_selected_index_3_equals_const_0": {
           "bits": [
             49
           ],
@@ -1842,7 +1842,7 @@
           },
           "attributes": {}
         },
-        "_parallel_associative_memory_selector_0_selected_index_3_equals_const_1": {
+        "_selected_index_3_equals_const_1": {
           "bits": [
             50
           ],
@@ -1851,7 +1851,7 @@
           },
           "attributes": {}
         },
-        "_parallel_associative_memory_selector_0_selected_index_3_equals_const_2": {
+        "_selected_index_3_equals_const_2": {
           "bits": [
             57
           ],
@@ -1860,7 +1860,7 @@
           },
           "attributes": {}
         },
-        "_parallel_associative_memory_selector_0_selected_index_3_equals_const_3": {
+        "_selected_index_3_equals_const_3": {
           "bits": [
             60
           ],
@@ -1869,7 +1869,7 @@
           },
           "attributes": {}
         },
-        "_parallel_associative_memory_selector_0_found_2_b": {
+        "_found_2_b": {
           "bits": [
             65
           ],
@@ -1878,7 +1878,7 @@
           },
           "attributes": {}
         },
-        "_parallel_associative_memory_selector_0_found_2_b_or_parallel_associative_memory_selector_0_prefer_lower_3": {
+        "_found_2_b_or_compare_prefer_lower_3": {
           "bits": [
             66
           ],
@@ -1914,7 +1914,7 @@
           },
           "attributes": {}
         },
-        "_parallel_associative_memory_selector_0_found_1_b": {
+        "_found_1_b": {
           "bits": [
             70
           ],
@@ -1923,7 +1923,7 @@
           },
           "attributes": {}
         },
-        "_parallel_associative_memory_selector_0_found_1_b_or_parallel_associative_memory_selector_0_prefer_lower_2": {
+        "_found_1_b_or_compare_prefer_lower_2": {
           "bits": [
             71
           ],
@@ -1941,7 +1941,7 @@
           },
           "attributes": {}
         },
-        "_parallel_associative_memory_selector_0_found_0_b": {
+        "_found_0_b": {
           "bits": [
             81
           ],
@@ -1950,7 +1950,7 @@
           },
           "attributes": {}
         },
-        "_parallel_associative_memory_selector_0_found_0_b_or_parallel_associative_memory_selector_0_prefer_lower_1": {
+        "_found_0_b_or_compare_prefer_lower_1": {
           "bits": [
             82
           ],
@@ -6319,7 +6319,7 @@
           },
           "attributes": {}
         },
-        "parallel_associative_memory_matcher_0_matches": {
+        "matches_": {
           "bits": [
             52,
             53,
@@ -6333,7 +6333,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_matcher_0_any_match": {
+        "any_match": {
           "bits": [
             56
           ],
@@ -6344,7 +6344,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_matcher_0_more_than_one_match": {
+        "more_than_one_match": {
           "bits": [
             57
           ],
@@ -6355,7 +6355,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_matcher_0_match_0": {
+        "match_0": {
           "bits": [
             58
           ],
@@ -6366,7 +6366,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_matcher_0_exact_match_0": {
+        "compare_exact_match_0": {
           "bits": [
             59
           ],
@@ -6377,7 +6377,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_matcher_0_match_1": {
+        "match_1": {
           "bits": [
             60
           ],
@@ -6388,7 +6388,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_matcher_0_exact_match_1": {
+        "compare_exact_match_1": {
           "bits": [
             61
           ],
@@ -6399,7 +6399,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_matcher_0_match_2": {
+        "match_2": {
           "bits": [
             62
           ],
@@ -6410,7 +6410,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_matcher_0_exact_match_2": {
+        "compare_exact_match_2": {
           "bits": [
             63
           ],
@@ -6421,7 +6421,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_matcher_0_match_3": {
+        "match_3": {
           "bits": [
             64
           ],
@@ -6432,7 +6432,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_matcher_0_exact_match_3": {
+        "compare_exact_match_3": {
           "bits": [
             65
           ],
@@ -6443,7 +6443,7 @@
             "preserved_name": 1
           }
         },
-        "_parallel_associative_memory_matcher_0_matches_subtract_const_1": {
+        "_matches__subtract_const_1": {
           "bits": [
             70,
             71,
@@ -6455,7 +6455,7 @@
           },
           "attributes": {}
         },
-        "_parallel_associative_memory_matcher_0_matches_and__parallel_associative_memory_matcher_0_matches_subtract_const_1": {
+        "_matches__and__matches__subtract_const_1": {
           "bits": [
             74,
             75,
@@ -7818,7 +7818,7 @@
             ]
           }
         },
-        "parallel_associative_memory_matcher_0": {
+        "matcher_0": {
           "hide_name": 0,
           "type": "AssociativeMatcher_E4_W8_exact",
           "parameters": {},
@@ -8001,14 +8001,14 @@
             "_en_and__subset_0_0_index_equals__subset_0_0_const_2_and__subset_1_1_index_equals__subset_1_1_const_2": "input",
             "_en_and__subset_0_0_index_equals_const_1_and__subset_1_1_index_equals_const_1": "input",
             "clk": "input",
-            "parallel_associative_memory_storedKey_0": "output",
-            "parallel_associative_memory_storedKey_1": "output",
-            "parallel_associative_memory_storedKey_2": "output",
-            "parallel_associative_memory_storedKey_3": "output",
-            "parallel_associative_memory_entryValid_0": "output",
-            "parallel_associative_memory_entryValid_1": "output",
-            "parallel_associative_memory_entryValid_2": "output",
-            "parallel_associative_memory_entryValid_3": "output"
+            "storedKey_0": "output",
+            "storedKey_1": "output",
+            "storedKey_2": "output",
+            "storedKey_3": "output",
+            "entryValid_0": "output",
+            "entryValid_1": "output",
+            "entryValid_2": "output",
+            "entryValid_3": "output"
           },
           "connections": {
             "_in21__key_xor_const_0": [
@@ -8081,7 +8081,7 @@
             "clk": [
               2
             ],
-            "parallel_associative_memory_storedKey_0": [
+            "storedKey_0": [
               59,
               60,
               61,
@@ -8091,7 +8091,7 @@
               65,
               66
             ],
-            "parallel_associative_memory_storedKey_1": [
+            "storedKey_1": [
               67,
               68,
               69,
@@ -8101,7 +8101,7 @@
               73,
               74
             ],
-            "parallel_associative_memory_storedKey_2": [
+            "storedKey_2": [
               75,
               76,
               77,
@@ -8111,7 +8111,7 @@
               81,
               82
             ],
-            "parallel_associative_memory_storedKey_3": [
+            "storedKey_3": [
               83,
               84,
               85,
@@ -8121,16 +8121,16 @@
               89,
               90
             ],
-            "parallel_associative_memory_entryValid_0": [
+            "entryValid_0": [
               44
             ],
-            "parallel_associative_memory_entryValid_1": [
+            "entryValid_1": [
               49
             ],
-            "parallel_associative_memory_entryValid_2": [
+            "entryValid_2": [
               91
             ],
-            "parallel_associative_memory_entryValid_3": [
+            "entryValid_3": [
               50
             ]
           }
@@ -9167,7 +9167,7 @@
             ]
           }
         },
-        "parallel_associative_memory_selector_0": {
+        "selector_0": {
           "hide_name": 0,
           "type": "AssociativeMatchSelector_E4_I_lowestIndex",
           "parameters": {},
@@ -9596,7 +9596,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_validMask": {
+        "validMask": {
           "bits": [
             40,
             41,
@@ -9610,7 +9610,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_entryValid_0": {
+        "entryValid_0": {
           "bits": [
             44
           ],
@@ -9621,7 +9621,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_storedValidMask": {
+        "storedValidMask": {
           "bits": [
             45,
             46,
@@ -9635,7 +9635,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_entryValid_1": {
+        "entryValid_1": {
           "bits": [
             49
           ],
@@ -9646,7 +9646,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_entryValid_3": {
+        "entryValid_3": {
           "bits": [
             50
           ],
@@ -9675,7 +9675,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_storedKey_0": {
+        "storedKey_0": {
           "bits": [
             59,
             60,
@@ -9693,7 +9693,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_storedKey_1": {
+        "storedKey_1": {
           "bits": [
             67,
             68,
@@ -9711,7 +9711,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_storedKey_2": {
+        "storedKey_2": {
           "bits": [
             75,
             76,
@@ -9729,7 +9729,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_storedKey_3": {
+        "storedKey_3": {
           "bits": [
             83,
             84,
@@ -9747,7 +9747,7 @@
             "preserved_name": 1
           }
         },
-        "parallel_associative_memory_entryValid_2": {
+        "entryValid_2": {
           "bits": [
             91
           ],
@@ -10303,21 +10303,21 @@
             "computed": 1
           }
         },
-        "parallel_associative_memory_matcher_0_multipleMatches": {
+        "matcher_0_multipleMatches": {
           "bits": [
             105
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "parallel_associative_memory_selector_0_valid": {
+        "selector_0_valid": {
           "bits": [
             367
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "parallel_associative_memory_selector_0_selectedOneHot": {
+        "selector_0_selectedOneHot": {
           "bits": [
             368,
             369,

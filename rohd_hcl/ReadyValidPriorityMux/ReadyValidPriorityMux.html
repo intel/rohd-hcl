@@ -75,7 +75,7 @@
 })  : inputCount = upstreams.length,
       super(
         definitionName: &#39;ReadyValidPriorityMux_N${upstreams.length}_&#39;
-            &#39;${upstreams.isEmpty ? &#39;empty&#39; : upstreams.first.data.name}&#39;,
+            &#39;W${upstreams.firstOrNull?.data.width ?? 0}&#39;,
         name: name,
       ) {
   if (upstreams.isEmpty) {
@@ -109,7 +109,7 @@
 
   final arbiter = PriorityArbiter(
     this.upstreams.map((upstream) =&gt; upstream.valid).toList(),
-    name: &#39;${name}_arbiter&#39;,
+    name: &#39;arbiter&#39;,
   );
   grant &lt;= arbiter.grants.rconcat();
   this.downstream.valid &lt;= grant.or();
@@ -120,7 +120,7 @@
       arbiter.grants[index],
       this.upstreams[index].data,
       selectedData,
-    ).named(&#39;${name}_selected_data_$index&#39;);
+    ).named(&#39;selected_data_$index&#39;);
   }
   this.downstream.data &lt;= selectedData;
 

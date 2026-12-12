@@ -58,7 +58,7 @@
 <li><span class="parameter" id="param-correctionCapacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">correctionCapacity</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
-<li><span class="parameter" id="param-errorMask"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">errorMask</span>, </span></li>
+<li><span class="parameter" id="param-errorMask"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">errorMask</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_reed_solomon_ecc_adapter&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -79,7 +79,7 @@
   required Logic errorMask,
   String name = &#39;ready_valid_reed_solomon_ecc_adapter&#39;,
 }) : super(
-        definitionName: schemaQualifiedDefinitionName(
+        definitionName: widthQualifiedDefinitionName(
           &#39;ReadyValidReedSolomonEccAdapter_${code.configurationSignature}_&#39;
           &#39;T${correctionCapacity}_&#39;,
           [upstream.data, downstream.data],
@@ -116,20 +116,20 @@
   final encoder = ReedSolomonEncoder(
     this.upstream.data.packed,
     code: code,
-    name: &#39;${name}_tx&#39;,
+    name: &#39;tx&#39;,
   );
   final localErrorMask =
       addInput(&#39;errorMask&#39;, errorMask, width: codewordWidth);
   final injector = XorErrorInjector(
     encoder.codeword,
     localErrorMask,
-    name: &#39;${name}_injector&#39;,
+    name: &#39;injector&#39;,
   );
   final decoder = ReedSolomonDecoder(
     injector.result,
     code: code,
     correctionCapacity: correctionCapacity,
-    name: &#39;${name}_rx&#39;,
+    name: &#39;rx&#39;,
   );
 
   this.upstream.ready &lt;= this.downstream.ready;

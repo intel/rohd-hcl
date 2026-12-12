@@ -54,8 +54,8 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidFramedLaneCompactor&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidFramedLaneCompactor&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Frame-class.html">Frame</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/MaskedLanes-class.html">MaskedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Frame-class.html">Frame</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_framed_lane_compactor&#39;</span>, </span></li>
@@ -82,7 +82,7 @@
             &#39;${upstream.data.data.laneCount}_&#39;
             &#39;${upstream.data.data.lanes.elementWidth}_&#39;
             &#39;C${downstream.data.data.countWidth}_&#39;
-            &#39;${payloadShapesIdentity([upstream.data, downstream.data])}&#39;,
+            &#39;${payloadWidthsLabel([upstream.data, downstream.data])}&#39;,
       ) {
   _validateLaneRouting(upstream.data.data, downstream.data.data);
   upstream.requireProviderComposableWith(
@@ -111,9 +111,9 @@
   );
   addOutput(&#39;occupied&#39;);
 
-  final capture = Logic(name: &#39;${name}_capture&#39;);
-  final release = Logic(name: &#39;${name}_release&#39;);
-  final input = cloneTypedPayload(_upstream.data, name: &#39;${name}_input&#39;);
+  final capture = Logic(name: &#39;capture&#39;);
+  final release = Logic(name: &#39;release&#39;);
+  final input = cloneTypedPayload(_upstream.data, name: &#39;input&#39;);
   final core = ScheduledLaneCompactor&lt;LogicType&gt;(
     clk: localClk,
     reset: localReset,
@@ -121,9 +121,9 @@
     capture: capture,
     release: release,
     countWidth: _downstream.data.data.countWidth,
-    name: &#39;${name}_core&#39;,
+    name: &#39;core&#39;,
   );
-  final storedLast = Logic(name: &#39;${name}_stored_last&#39;);
+  final storedLast = Logic(name: &#39;stored_last&#39;);
 
   ReadyValidIngressAttachmentPolicy&lt;Frame&lt;MaskedLanes&lt;LogicType&gt;&gt;&gt;(
     supportsSameCycleReplacement: true,
@@ -133,7 +133,7 @@
     accept: capture,
     payload: input,
   );
-  final offer = cloneTypedPayload(_downstream.data, name: &#39;${name}_offer&#39;);
+  final offer = cloneTypedPayload(_downstream.data, name: &#39;offer&#39;);
   _connectCompactedLanes(offer.data, core.compactedLanes);
   offer.last &lt;= storedLast;
   ReadyValidEgressAttachmentPolicy&lt;Frame&lt;CompactedLanes&lt;LogicType&gt;&gt;&gt;().attach(

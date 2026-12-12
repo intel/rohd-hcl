@@ -115,12 +115,12 @@
     minimumInputRaw: 1,
     maximumInputRaw: (1 &lt;&lt; state.scalar.normalizerWidth) - 1,
     roundingMode: roundingMode,
-    name: &#39;${name}_reciprocal&#39;,
+    name: &#39;reciprocal&#39;,
   );
   final scales = LogicArray(
     const [1],
     reciprocalWidth,
-    name: &#39;${name}_scale&#39;,
+    name: &#39;scale&#39;,
   );
   scales.arrayElements.single &lt;= reciprocal.result;
   final normalized = GroupScaleApply(
@@ -134,7 +134,7 @@
     multiplierImplementation: multiplierImplementation,
     roundingMode: roundingMode,
     overflowMode: overflowMode,
-    name: &#39;${name}_values&#39;,
+    name: &#39;values&#39;,
   );
   final outputValues = LogicArray(
     [state.valueCount],

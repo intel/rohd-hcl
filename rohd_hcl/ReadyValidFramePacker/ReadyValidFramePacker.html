@@ -54,10 +54,10 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidFramePacker</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Frame-class.html">Frame</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
-<li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CountedFrame-class.html">CountedFrame</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
+      <span class="name ">ReadyValidFramePacker</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Frame-class.html">Frame</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
+<li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CountedFrame-class.html">CountedFrame</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_frame_packer&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -75,7 +75,7 @@
   required Logic reset,
   required ReadyValidInterface&lt;Frame&lt;Logic&gt;&gt; upstream,
   required ReadyValidInterface&lt;CountedFrame&lt;Logic&gt;&gt; downstream,
-  String name = &#39;ready_valid_frame_packer&#39;,
+  super.name = &#39;ready_valid_frame_packer&#39;,
 })  : lanes = _laneCount(
         downstream.data.data.width,
         upstream.data.data.width,
@@ -84,8 +84,7 @@
       super(
         definitionName: &#39;ReadyValidFramePacker_W${upstream.data.data.width}&#39;
             &#39;_To_W${downstream.data.data.width}_&#39;
-            &#39;${payloadShapesIdentity([upstream.data, downstream.data])}&#39;,
-        name: name,
+            &#39;${payloadWidthsLabel([upstream.data, downstream.data])}&#39;,
       ) {
   if (downstream.data.countWidth &lt; widthFor(lanes + 1)) {
     throw ArgumentError.value(
@@ -112,9 +111,9 @@
     uniquify: (original) =&gt; &#39;downstream_$original&#39;,
   );
 
-  final inputAccepted = Logic(name: &#39;${name}_input_accepted&#39;);
-  final outputAccepted = Logic(name: &#39;${name}_output_accepted&#39;);
-  final input = cloneTypedPayload(_upstream.data, name: &#39;${name}_input&#39;);
+  final inputAccepted = Logic(name: &#39;input_accepted&#39;);
+  final outputAccepted = Logic(name: &#39;output_accepted&#39;);
+  final input = cloneTypedPayload(_upstream.data, name: &#39;input&#39;);
   final core = ScheduledTypedFramePacker&lt;Logic&gt;(
     clk: this.clk,
     reset: this.reset,
@@ -125,7 +124,7 @@
     clear: Const(0),
     lanes: lanes,
     countWidth: _downstream.data.countWidth,
-    name: &#39;${name}_core&#39;,
+    name: &#39;core&#39;,
   );
 
   ReadyValidIngressAttachmentPolicy&lt;Frame&lt;Logic&gt;&gt;(
@@ -136,7 +135,7 @@
     accept: inputAccepted,
     payload: input,
   );
-  final offer = cloneTypedPayload(_downstream.data, name: &#39;${name}_offer&#39;);
+  final offer = cloneTypedPayload(_downstream.data, name: &#39;offer&#39;);
   offer.data &lt;= core.packedFrame.data.packed;
   offer.last &lt;= core.packedFrame.last;
   offer.validElements &lt;= core.packedFrame.validElements;

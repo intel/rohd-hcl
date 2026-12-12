@@ -54,11 +54,11 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">CombinationalTaggedStateTable&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">CombinationalTaggedStateTable&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-write"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Tagged-class.html">Tagged</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">write</span>, </span></li>
 <li><span class="parameter" id="param-release"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TagRelease-class.html">TagRelease</a></span>&gt;</span></span> <span class="parameter-name">release</span>, </span></li>
-<li><span class="parameter" id="param-lookupTag"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">lookupTag</span>, </span></li>
+<li><span class="parameter" id="param-lookupTag"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">lookupTag</span>, </span></li>
 <li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
 <li><span class="parameter" id="param-collisionPolicy"><span class="type-annotation"><a href="../../rohd_hcl/TaggedStateCollisionPolicy.html">TaggedStateCollisionPolicy</a></span> <span class="parameter-name">collisionPolicy</span> = <span class="default-value">TaggedStateCollisionPolicy.writeWins</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;combinational_tagged_state_table&#39;</span>, </span></li>
@@ -84,8 +84,8 @@
   super.name = &#39;combinational_tagged_state_table&#39;,
 })  : tagWidth = max(1, capacity.log2Ceil),
       super(
-        definitionName: _taggedStateDefinitionName(capacity,
-            write.data.data.width, collisionPolicy, write.data.data),
+        definitionName: _taggedStateDefinitionName(
+            capacity, write.data.data.width, collisionPolicy),
       ) {
   if (capacity &lt; 1) {
     throw ArgumentError.value(capacity, &#39;capacity&#39;, &#39;Must be positive.&#39;);
@@ -125,9 +125,8 @@
 
   this.write.ready &lt;= Const(1);
   this.release.ready &lt;= Const(1);
-  final writeAccepted = this.write.accepted.named(&#39;${name}_write_accepted&#39;);
-  final releaseAccepted =
-      this.release.accepted.named(&#39;${name}_release_accepted&#39;);
+  final writeAccepted = this.write.accepted.named(&#39;write_accepted&#39;);
+  final releaseAccepted = this.release.accepted.named(&#39;release_accepted&#39;);
   final capacityFillsTagSpace = capacity == (1 &lt;&lt; tagWidth);
   final writeInRange = capacityFillsTagSpace
       ? Const(1)
@@ -136,7 +135,7 @@
           .data
           .tag
           .lt(Const(capacity, width: tagWidth))
-          .named(&#39;${name}_write_in_range&#39;);
+          .named(&#39;write_in_range&#39;);
   final releaseInRange = capacityFillsTagSpace
       ? Const(1)
       : this
@@ -144,18 +143,16 @@
           .data
           .tag
           .lt(Const(capacity, width: tagWidth))
-          .named(&#39;${name}_release_in_range&#39;);
+          .named(&#39;release_in_range&#39;);
   final lookupInRange = capacityFillsTagSpace
       ? Const(1)
       : localLookupTag
           .lt(Const(capacity, width: tagWidth))
-          .named(&#39;${name}_lookup_in_range&#39;);
-  final allocated = List.generate(
-      capacity, (index) =&gt; Logic(name: &#39;${name}_allocated_$index&#39;));
-  final stored = List.generate(
-      capacity,
-      (index) =&gt;
-          this.write.data.data.cloneTyped(name: &#39;${name}_state_$index&#39;));
+          .named(&#39;lookup_in_range&#39;);
+  final allocated =
+      List.generate(capacity, (index) =&gt; Logic(name: &#39;allocated_$index&#39;));
+  final stored = List.generate(capacity,
+      (index) =&gt; this.write.data.data.cloneTyped(name: &#39;state_$index&#39;));
 
   Logic writeWasAllocated = Const(0);
   Logic releaseWasAllocated = Const(0);
@@ -171,23 +168,22 @@
     selectedData = mux(localLookupTag.eq(index), stored[index], selectedData);
   }
 
-  final validWrite =
-      (writeAccepted &amp; writeInRange).named(&#39;${name}_valid_write&#39;);
+  final validWrite = (writeAccepted &amp; writeInRange).named(&#39;valid_write&#39;);
   final validRelease =
       (releaseAccepted &amp; releaseInRange &amp; releaseWasAllocated)
-          .named(&#39;${name}_valid_release&#39;);
+          .named(&#39;valid_release&#39;);
   final collides = (validWrite &amp;
           validRelease &amp;
           this.write.data.tag.eq(this.release.data.tag))
-      .named(&#39;${name}_write_release_collision&#39;);
+      .named(&#39;write_release_collision&#39;);
   final writeEntries = List.generate(
       capacity,
       (index) =&gt; (validWrite &amp; this.write.data.tag.eq(index))
-          .named(&#39;${name}_write_entry_$index&#39;));
+          .named(&#39;write_entry_$index&#39;));
   final releaseEntries = List.generate(
       capacity,
       (index) =&gt; (validRelease &amp; this.release.data.tag.eq(index))
-          .named(&#39;${name}_release_entry_$index&#39;));
+          .named(&#39;release_entry_$index&#39;));
   invalidWrite &lt;= writeAccepted &amp; ~writeInRange;
   invalidRelease &lt;= releaseAccepted &amp; ~releaseInRange;
   doubleRelease &lt;= releaseAccepted &amp; releaseInRange &amp; ~releaseWasAllocated;
@@ -200,7 +196,7 @@
   final allocatedSum = allocated
       .map((entry) =&gt; entry.zeroExtend(countWidth))
       .reduce((left, right) =&gt; left + right)
-      .named(&#39;${name}_allocated_sum&#39;);
+      .named(&#39;allocated_sum&#39;);
   allocatedCount &lt;= allocatedSum;
   empty &lt;= allocatedSum.eq(0);
   full &lt;= allocatedSum.eq(capacity);

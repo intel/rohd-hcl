@@ -54,14 +54,14 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidLaneTagAllocator&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidLaneTagAllocator&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
-<li><span class="parameter" id="param-allocationRequired"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">allocationRequired</span>, </span></li>
-<li><span class="parameter" id="param-allocations"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">allocations</span>, </span></li>
-<li><span class="parameter" id="param-allocationMasksAfterPrefixes"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">allocationMasksAfterPrefixes</span>, </span></li>
+<li><span class="parameter" id="param-allocationRequired"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">allocationRequired</span>, </span></li>
+<li><span class="parameter" id="param-allocations"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">allocations</span>, </span></li>
+<li><span class="parameter" id="param-allocationMasksAfterPrefixes"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">allocationMasksAfterPrefixes</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/AllocatedLane-class.html">AllocatedLane</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
-<li><span class="parameter" id="param-discardAllocations"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">discardAllocations</span>, </span></li>
+<li><span class="parameter" id="param-discardAllocations"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">discardAllocations</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_lane_tag_allocator&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -96,7 +96,6 @@
               upstream,
               allocations,
               allocationMasksAfterPrefixes,
-              downstream,
               discardAllocations != null)) {
   if (laneCount &lt; 1 || allocationLaneCount &lt; 1 || allocationCapacity &lt; 1) {
     throw ArgumentError(
@@ -178,12 +177,12 @@
           .data
           .validCount
           .gt(Const(lane, width: this.upstream.data.countWidth))
-          .named(&#39;${name}_lane_${lane}_valid&#39;)
+          .named(&#39;lane_${lane}_valid&#39;)
   ];
   final effectiveDemand = [
     for (var lane = 0; lane &lt; laneCount; lane++)
       (validLanes[lane] &amp; localAllocationRequired[lane])
-          .named(&#39;${name}_lane_${lane}_demands_allocation&#39;)
+          .named(&#39;lane_${lane}_demands_allocation&#39;)
   ];
   &#47;&#47; Excess counts historically demand all physical lanes and pass through
   &#47;&#47; unchanged. Clamp only the planner&#39;s view, not the transported count.
@@ -199,21 +198,19 @@
       [for (final allocation in this.allocations) allocation.valid].rconcat(),
     ],
     laneDemandMask: localAllocationRequired,
-    name: &#39;${name}_plan&#39;,
+    name: &#39;plan&#39;,
   );
   final demandCount = plan.poolDemandCounts.single.zeroExtend(countWidth);
   final offerCount = plan.poolOfferCounts.single.zeroExtend(countWidth);
 
   final proposedOutput =
-      this.downstream.data.cloneTyped(name: &#39;${name}_proposed_output&#39;);
+      this.downstream.data.cloneTyped(name: &#39;proposed_output&#39;);
   final proposedOutputLanes = proposedOutput.lanes.arrayElements;
   final proposedAllocationSelection = plan.selectedOfferMasks.single;
-  final locked = Logic(name: &#39;${name}_locked&#39;);
-  final lockedOutput =
-      this.downstream.data.cloneTyped(name: &#39;${name}_locked_output&#39;);
-  final lockedAllocationSelection = Logic(
-      name: &#39;${name}_locked_allocation_selection&#39;,
-      width: allocationLaneCount);
+  final locked = Logic(name: &#39;locked&#39;);
+  final lockedOutput = this.downstream.data.cloneTyped(name: &#39;locked_output&#39;);
+  final lockedAllocationSelection =
+      Logic(name: &#39;locked_allocation_selection&#39;, width: allocationLaneCount);
   final enoughAllocations = plan.enoughOffers;
   final proposedValid =
       this.upstream.valid &amp; enoughAllocations &amp; ~localDiscardAllocations;
@@ -250,8 +247,8 @@
             this.downstream.data.lanes.arrayElements[lane].allocated &amp;
             this.downstream.data.lanes.arrayElements[lane].tag.eq(index)
     ].concat();
-    ownership = (ownership | allocatedOneHot)
-        .named(&#39;${name}_ownership_after_lane_$lane&#39;);
+    ownership =
+        (ownership | allocatedOneHot).named(&#39;ownership_after_lane_$lane&#39;);
     allocatedMasksAfterLanePrefixes.add(addOutput(
         &#39;allocatedMaskAfterLanePrefix${lane + 1}&#39;,
         width: allocationCapacity)

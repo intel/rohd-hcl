@@ -186,9 +186,9 @@
             "nTiles": "input",
             "kTiles": "input",
             "_busy_and_advance": "input",
-            "_kIndex_equals__tensor_tile_iterator_retained_k_subtract_const_1": "input",
-            "_nIndex_equals__tensor_tile_iterator_retained_n_subtract_const_1": "input",
-            "_mIndex_equals__tensor_tile_iterator_retained_m_subtract_const_1": "input",
+            "_kIndex_equals__retained_k_subtract_const_1": "input",
+            "_nIndex_equals__retained_n_subtract_const_1": "input",
+            "_mIndex_equals__retained_m_subtract_const_1": "input",
             "_mIndex_add_const_1": "input",
             "_nIndex_add_const_1": "input",
             "_kIndex_add_const_1": "input",
@@ -200,9 +200,9 @@
             "done": "output",
             "invalidExtent": "output",
             "startRejected": "output",
-            "tensor_tile_iterator_retained_m": "output",
-            "tensor_tile_iterator_retained_n": "output",
-            "tensor_tile_iterator_retained_k": "output"
+            "retained_m": "output",
+            "retained_n": "output",
+            "retained_k": "output"
           },
           "connections": {
             "reset": [
@@ -238,13 +238,13 @@
             "_busy_and_advance": [
               98
             ],
-            "_kIndex_equals__tensor_tile_iterator_retained_k_subtract_const_1": [
+            "_kIndex_equals__retained_k_subtract_const_1": [
               99
             ],
-            "_nIndex_equals__tensor_tile_iterator_retained_n_subtract_const_1": [
+            "_nIndex_equals__retained_n_subtract_const_1": [
               104
             ],
-            "_mIndex_equals__tensor_tile_iterator_retained_m_subtract_const_1": [
+            "_mIndex_equals__retained_m_subtract_const_1": [
               109
             ],
             "_mIndex_add_const_1": [
@@ -298,19 +298,19 @@
             "startRejected": [
               33
             ],
-            "tensor_tile_iterator_retained_m": [
+            "retained_m": [
               40,
               41,
               42,
               43
             ],
-            "tensor_tile_iterator_retained_n": [
+            "retained_n": [
               44,
               45,
               46,
               47
             ],
-            "tensor_tile_iterator_retained_k": [
+            "retained_k": [
               36,
               37,
               38,
@@ -1320,7 +1320,7 @@
           },
           "attributes": {}
         },
-        "tensor_tile_iterator_retained_k": {
+        "retained_k": {
           "bits": [
             36,
             37,
@@ -1334,7 +1334,7 @@
             "preserved_name": 1
           }
         },
-        "tensor_tile_iterator_retained_m": {
+        "retained_m": {
           "bits": [
             40,
             41,
@@ -1348,7 +1348,7 @@
             "preserved_name": 1
           }
         },
-        "tensor_tile_iterator_retained_n": {
+        "retained_n": {
           "bits": [
             44,
             45,
@@ -1398,7 +1398,7 @@
           },
           "attributes": {}
         },
-        "_kIndex_equals__tensor_tile_iterator_retained_k_subtract_const_1": {
+        "_kIndex_equals__retained_k_subtract_const_1": {
           "bits": [
             99
           ],
@@ -1407,7 +1407,7 @@
           },
           "attributes": {}
         },
-        "_nIndex_equals__tensor_tile_iterator_retained_n_subtract_const_1": {
+        "_nIndex_equals__retained_n_subtract_const_1": {
           "bits": [
             104
           ],
@@ -1416,7 +1416,7 @@
           },
           "attributes": {}
         },
-        "_mIndex_equals__tensor_tile_iterator_retained_m_subtract_const_1": {
+        "_mIndex_equals__retained_m_subtract_const_1": {
           "bits": [
             109
           ],
@@ -1533,7 +1533,7 @@
           },
           "attributes": {}
         },
-        "_tensor_tile_iterator_retained_k_subtract_const_1": {
+        "_retained_k_subtract_const_1": {
           "bits": [
             139,
             140,
@@ -1545,7 +1545,7 @@
           },
           "attributes": {}
         },
-        "_busy_and__mIndex_equals__tensor_tile_iterator_retained_m_subtract_const_1_and__nIndex_equals__tensor_tile_iterator_retained_n_subtract_const_1": {
+        "_busy_and__mIndex_equals__retained_m_subtract_const_1_and__nIndex_equals__retained_n_subtract_const_1": {
           "bits": [
             147
           ],
@@ -1554,7 +1554,7 @@
           },
           "attributes": {}
         },
-        "_busy_and__mIndex_equals__tensor_tile_iterator_retained_m_subtract_const_1": {
+        "_busy_and__mIndex_equals__retained_m_subtract_const_1": {
           "bits": [
             148
           ],
@@ -1563,7 +1563,7 @@
           },
           "attributes": {}
         },
-        "_tensor_tile_iterator_retained_m_subtract_const_1": {
+        "_retained_m_subtract_const_1": {
           "bits": [
             149,
             150,
@@ -1575,7 +1575,7 @@
           },
           "attributes": {}
         },
-        "_tensor_tile_iterator_retained_n_subtract_const_1": {
+        "_retained_n_subtract_const_1": {
           "bits": [
             157,
             158,

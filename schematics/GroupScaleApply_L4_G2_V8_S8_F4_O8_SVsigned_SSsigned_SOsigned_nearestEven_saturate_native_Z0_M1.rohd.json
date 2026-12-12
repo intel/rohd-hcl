@@ -8482,7 +8482,7 @@
             ]
           }
         },
-        "group_scale_apply_lane_0_signed_narrow": {
+        "lane_0_signed_narrow": {
           "hide_name": 0,
           "type": "NumericNarrowing_I18_O8_S1_R0_truncate_saturate",
           "parameters": {},
@@ -8614,7 +8614,7 @@
             ]
           }
         },
-        "group_scale_apply_lane_0_signed_shift": {
+        "lane_0_signed_shift": {
           "hide_name": 0,
           "type": "NumericNarrowing_I16_O18_S1_R4_nearestEven_wrap",
           "parameters": {},
@@ -8731,7 +8731,7 @@
             ]
           }
         },
-        "group_scale_apply_lane_0_unsigned_shift": {
+        "lane_0_unsigned_shift": {
           "hide_name": 0,
           "type": "NumericNarrowing_I16_O18_S0_R4_nearestEven_wrap",
           "parameters": {},
@@ -8912,7 +8912,7 @@
             ]
           }
         },
-        "group_scale_apply_lane_1_signed_shift": {
+        "lane_1_signed_shift": {
           "hide_name": 0,
           "type": "NumericNarrowing_I16_O18_S1_R4_nearestEven_wrap",
           "parameters": {},
@@ -9029,7 +9029,7 @@
             ]
           }
         },
-        "group_scale_apply_lane_1_unsigned_shift": {
+        "lane_1_unsigned_shift": {
           "hide_name": 0,
           "type": "NumericNarrowing_I16_O18_S0_R4_nearestEven_wrap",
           "parameters": {},
@@ -9169,7 +9169,7 @@
             ]
           }
         },
-        "group_scale_apply_lane_1_signed_narrow": {
+        "lane_1_signed_narrow": {
           "hide_name": 0,
           "type": "NumericNarrowing_I18_O8_S1_R0_truncate_saturate",
           "parameters": {},
@@ -9469,7 +9469,7 @@
             ]
           }
         },
-        "group_scale_apply_lane_2_signed_narrow": {
+        "lane_2_signed_narrow": {
           "hide_name": 0,
           "type": "NumericNarrowing_I18_O8_S1_R0_truncate_saturate",
           "parameters": {},
@@ -9601,7 +9601,7 @@
             ]
           }
         },
-        "group_scale_apply_lane_2_signed_shift": {
+        "lane_2_signed_shift": {
           "hide_name": 0,
           "type": "NumericNarrowing_I16_O18_S1_R4_nearestEven_wrap",
           "parameters": {},
@@ -9718,7 +9718,7 @@
             ]
           }
         },
-        "group_scale_apply_lane_2_unsigned_shift": {
+        "lane_2_unsigned_shift": {
           "hide_name": 0,
           "type": "NumericNarrowing_I16_O18_S0_R4_nearestEven_wrap",
           "parameters": {},
@@ -9918,7 +9918,7 @@
             ]
           }
         },
-        "group_scale_apply_lane_2_unsigned_narrow": {
+        "lane_2_unsigned_narrow": {
           "hide_name": 0,
           "type": "NumericNarrowing_I18_O8_S0_R0_truncate_saturate",
           "parameters": {},
@@ -9972,7 +9972,7 @@
             ]
           }
         },
-        "group_scale_apply_lane_0_unsigned_narrow": {
+        "lane_0_unsigned_narrow": {
           "hide_name": 0,
           "type": "NumericNarrowing_I18_O8_S0_R0_truncate_saturate",
           "parameters": {},
@@ -10026,7 +10026,7 @@
             ]
           }
         },
-        "group_scale_apply_lane_1_unsigned_narrow": {
+        "lane_1_unsigned_narrow": {
           "hide_name": 0,
           "type": "NumericNarrowing_I18_O8_S0_R0_truncate_saturate",
           "parameters": {},
@@ -10080,7 +10080,7 @@
             ]
           }
         },
-        "group_scale_apply_lane_3_unsigned_narrow": {
+        "lane_3_unsigned_narrow": {
           "hide_name": 0,
           "type": "NumericNarrowing_I18_O8_S0_R0_truncate_saturate",
           "parameters": {},
@@ -10212,7 +10212,7 @@
             ]
           }
         },
-        "group_scale_apply_lane_3_signed_shift": {
+        "lane_3_signed_shift": {
           "hide_name": 0,
           "type": "NumericNarrowing_I16_O18_S1_R4_nearestEven_wrap",
           "parameters": {},
@@ -10329,7 +10329,7 @@
             ]
           }
         },
-        "group_scale_apply_lane_3_unsigned_shift": {
+        "lane_3_unsigned_shift": {
           "hide_name": 0,
           "type": "NumericNarrowing_I16_O18_S0_R4_nearestEven_wrap",
           "parameters": {},
@@ -10529,7 +10529,7 @@
             ]
           }
         },
-        "group_scale_apply_lane_3_signed_narrow": {
+        "lane_3_signed_narrow": {
           "hide_name": 0,
           "type": "NumericNarrowing_I18_O8_S1_R0_truncate_saturate",
           "parameters": {},
@@ -11254,7 +11254,7 @@
             ]
           }
         },
-        "group_scale_apply_active_count": {
+        "active_count": {
           "hide_name": 0,
           "type": "Count_W4_One_R2",
           "parameters": {},
@@ -13421,21 +13421,21 @@
             "computed": 1
           }
         },
-        "group_scale_apply_lane_0_signed_narrow_inexact": {
+        "lane_0_signed_narrow_inexact": {
           "bits": [
             203
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_0_signed_shift_overflowed": {
+        "lane_0_signed_shift_overflowed": {
           "bits": [
             257
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_0_signed_shift_underflowed": {
+        "lane_0_signed_shift_underflowed": {
           "bits": [
             258
           ],
@@ -13449,7 +13449,7 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_0_unsigned_shift_result": {
+        "lane_0_unsigned_shift_result": {
           "bits": [
             277,
             278,
@@ -13473,35 +13473,35 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_0_unsigned_shift_overflowed": {
+        "lane_0_unsigned_shift_overflowed": {
           "bits": [
             295
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_0_unsigned_shift_underflowed": {
+        "lane_0_unsigned_shift_underflowed": {
           "bits": [
             296
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_0_unsigned_shift_inexact": {
+        "lane_0_unsigned_shift_inexact": {
           "bits": [
             297
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_1_signed_shift_overflowed": {
+        "lane_1_signed_shift_overflowed": {
           "bits": [
             339
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_1_signed_shift_underflowed": {
+        "lane_1_signed_shift_underflowed": {
           "bits": [
             340
           ],
@@ -13515,7 +13515,7 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_1_unsigned_shift_result": {
+        "lane_1_unsigned_shift_result": {
           "bits": [
             350,
             351,
@@ -13539,49 +13539,49 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_1_unsigned_shift_overflowed": {
+        "lane_1_unsigned_shift_overflowed": {
           "bits": [
             368
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_1_unsigned_shift_underflowed": {
+        "lane_1_unsigned_shift_underflowed": {
           "bits": [
             369
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_1_unsigned_shift_inexact": {
+        "lane_1_unsigned_shift_inexact": {
           "bits": [
             370
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_1_signed_narrow_inexact": {
+        "lane_1_signed_narrow_inexact": {
           "bits": [
             418
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_2_signed_narrow_inexact": {
+        "lane_2_signed_narrow_inexact": {
           "bits": [
             463
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_2_signed_shift_overflowed": {
+        "lane_2_signed_shift_overflowed": {
           "bits": [
             517
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_2_signed_shift_underflowed": {
+        "lane_2_signed_shift_underflowed": {
           "bits": [
             518
           ],
@@ -13595,7 +13595,7 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_2_unsigned_shift_result": {
+        "lane_2_unsigned_shift_result": {
           "bits": [
             537,
             538,
@@ -13619,91 +13619,91 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_2_unsigned_shift_overflowed": {
+        "lane_2_unsigned_shift_overflowed": {
           "bits": [
             555
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_2_unsigned_shift_underflowed": {
+        "lane_2_unsigned_shift_underflowed": {
           "bits": [
             556
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_2_unsigned_shift_inexact": {
+        "lane_2_unsigned_shift_inexact": {
           "bits": [
             557
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_2_unsigned_narrow_underflowed": {
+        "lane_2_unsigned_narrow_underflowed": {
           "bits": [
             587
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_2_unsigned_narrow_inexact": {
+        "lane_2_unsigned_narrow_inexact": {
           "bits": [
             588
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_0_unsigned_narrow_underflowed": {
+        "lane_0_unsigned_narrow_underflowed": {
           "bits": [
             635
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_0_unsigned_narrow_inexact": {
+        "lane_0_unsigned_narrow_inexact": {
           "bits": [
             636
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_1_unsigned_narrow_underflowed": {
+        "lane_1_unsigned_narrow_underflowed": {
           "bits": [
             666
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_1_unsigned_narrow_inexact": {
+        "lane_1_unsigned_narrow_inexact": {
           "bits": [
             667
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_3_unsigned_narrow_underflowed": {
+        "lane_3_unsigned_narrow_underflowed": {
           "bits": [
             715
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_3_unsigned_narrow_inexact": {
+        "lane_3_unsigned_narrow_inexact": {
           "bits": [
             716
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_3_signed_shift_overflowed": {
+        "lane_3_signed_shift_overflowed": {
           "bits": [
             770
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_3_signed_shift_underflowed": {
+        "lane_3_signed_shift_underflowed": {
           "bits": [
             771
           ],
@@ -13717,7 +13717,7 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_3_unsigned_shift_result": {
+        "lane_3_unsigned_shift_result": {
           "bits": [
             782,
             783,
@@ -13741,28 +13741,28 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_3_unsigned_shift_overflowed": {
+        "lane_3_unsigned_shift_overflowed": {
           "bits": [
             800
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_3_unsigned_shift_underflowed": {
+        "lane_3_unsigned_shift_underflowed": {
           "bits": [
             801
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_3_unsigned_shift_inexact": {
+        "lane_3_unsigned_shift_inexact": {
           "bits": [
             802
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "group_scale_apply_lane_3_signed_narrow_inexact": {
+        "lane_3_signed_narrow_inexact": {
           "bits": [
             833
           ],

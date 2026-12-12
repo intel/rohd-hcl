@@ -54,11 +54,11 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidNocDepacketizer&lt;<wbr><span class="type-parameter">Header extends Logic</span>, <span class="type-parameter">Body extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidNocDepacketizer&lt;<wbr><span class="type-parameter">Header extends Logic</span>, <span class="type-parameter">Body extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/NocFlit-class.html">NocFlit</a><span class="signature">&lt;<wbr><span class="type-parameter">Header</span>, <span class="type-parameter">Body</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/NocPacket-class.html">NocPacket</a><span class="signature">&lt;<wbr><span class="type-parameter">Header</span>, <span class="type-parameter">Body</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
-<li><span class="parameter" id="param-clear"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">clear</span>, </span></li>
+<li><span class="parameter" id="param-clear"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">clear</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_noc_depacketizer&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -79,7 +79,7 @@
   Logic? clear,
   super.name = &#39;ready_valid_noc_depacketizer&#39;,
 }) : super(
-        definitionName: schemaQualifiedDefinitionName(
+        definitionName: widthQualifiedDefinitionName(
           &#39;ReadyValidNocDepacketizer_F${downstream.data.flitCount}_&#39;,
           [upstream.data, downstream.data],
         ),
@@ -100,9 +100,9 @@
     uniquify: (s) =&gt; &#39;out_$s&#39;,
   );
 
-  final write = Logic(name: &#39;${name}_write&#39;);
+  final write = Logic(name: &#39;write&#39;);
   final flitIn = this.upstream.data.cloneTyped();
-  final release = Logic(name: &#39;${name}_release&#39;);
+  final release = Logic(name: &#39;release&#39;);
 
   final core = NocDepacketizer&lt;Header, Body&gt;(
     clk: clock,
@@ -112,7 +112,7 @@
     write: write,
     release: release,
     clear: clearIn,
-    name: &#39;${name}_core&#39;,
+    name: &#39;core&#39;,
   );
 
   ReadyValidIngressAttachmentPolicy&lt;NocFlit&lt;Header, Body&gt;&gt;(
@@ -125,7 +125,7 @@
     accept: write,
     payload: flitIn,
   );
-  final adaptedOut = this.downstream.data.cloneTyped(name: &#39;${name}_out&#39;);
+  final adaptedOut = this.downstream.data.cloneTyped(name: &#39;out&#39;);
   adaptedOut.header &lt;= core.packet.header;
   for (var i = 0; i &lt; adaptedOut.flitCount; i++) {
     adaptedOut.payload.elements[i] &lt;= core.packet.payload.elements[i];

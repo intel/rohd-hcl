@@ -54,8 +54,8 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidFixedLatency&lt;<wbr><span class="type-parameter">Input extends Logic</span>, <span class="type-parameter">Output extends Logic</span>, <span class="type-parameter">Id extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidFixedLatency&lt;<wbr><span class="type-parameter">Input extends Logic</span>, <span class="type-parameter">Output extends Logic</span>, <span class="type-parameter">Id extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">Output</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
 <li><span class="parameter" id="param-coreGenerator"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/FixedLatencyCoreGenerator.html">FixedLatencyCoreGenerator</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>, <span class="type-parameter">Output</span>&gt;</span></span> <span class="parameter-name">coreGenerator</span>, </span></li>
@@ -72,8 +72,8 @@
   <p>Wraps a core constructed by <code>coreGenerator</code>.</p>
 <p><code>coreIdentity</code> must uniquely identify the generated core configuration
 and be a valid SystemVerilog identifier fragment. <code>requestId</code>, when
-supplied, retains its declared schema even when <code>Id</code> is <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a> and
-must remain stable alongside a stalled input payload. Use <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a> as
+supplied, retains its declared schema even when <code>Id</code> is <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a> and
+must remain stable alongside a stalled input payload. Use <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a> as
 <code>Id</code> when IDs are omitted.
 <code>capacity</code> defaults to <code>latency + 1</code> and may be reduced at the cost of
 throughput. Reset discards all outstanding requests and results.</p>
@@ -102,9 +102,7 @@ throughput. Reset discards all outstanding requests and results.</p>
         definitionName: &#39;ReadyValidFixedLatency_${coreIdentity}_&#39;
             &#39;L${latency}_I${initiationInterval}_C${capacity ?? latency + 1}_&#39;
             &#39;Id${requestId?.width ?? 0}_&#39;
-            &#39;${requestId == null ? &#39;none&#39; : payloadShapeIdentity(requestId)}_&#39;
-            &#39;${payloadShapeIdentity(upstream.data)}_&#39;
-            &#39;${payloadShapeIdentity(downstream.data)}&#39;,
+            &#39;W${upstream.data.width}x${downstream.data.width}&#39;,
       ) {
   if (latency &lt; 0 || initiationInterval &lt; 1 || this.capacity &lt; 1) {
     throw ArgumentError(
@@ -156,7 +154,7 @@ throughput. Reset discards all outstanding requests and results.</p>
     latency: latency,
     initiationInterval: initiationInterval,
     capacity: this.capacity,
-    name: &#39;${name}_tracker&#39;,
+    name: &#39;tracker&#39;,
   );
   input.ready &lt;= tracker.canAccept;
   final result = coreGenerator(
@@ -197,7 +195,7 @@ throughput. Reset discards all outstanding requests and results.</p>
     downstream: queueOutput,
     depth: this.capacity,
     storage: ReadyValidQueueStorage.ring,
-    name: &#39;${name}_results&#39;,
+    name: &#39;results&#39;,
   );
   queueOutput.ready &lt;= output.ready &amp; ~reset;
   output.valid &lt;= queueOutput.valid &amp; ~reset;

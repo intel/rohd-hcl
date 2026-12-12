@@ -54,13 +54,13 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidThermometerPopFifo&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidThermometerPopFifo&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
-<li><span class="parameter" id="param-popMask"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">popMask</span>, </span></li>
+<li><span class="parameter" id="param-popMask"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">popMask</span>, </span></li>
 <li><span class="parameter" id="param-laneCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">laneCount</span>, </span></li>
 <li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
-<li><span class="parameter" id="param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
+<li><span class="parameter" id="param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_thermometer_pop_fifo&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -87,7 +87,7 @@
         definitionName: &#39;ReadyValidThermometerPopFifo_&#39;
             &#39;L${laneCount}_C${capacity}_&#39;
             &#39;${flush == null ? &#39;NoFlush&#39; : &#39;Flush&#39;}_&#39;
-            &#39;${upstream.data.name}_${payloadShapeIdentity(upstream.data)}&#39;,
+            &#39;W${upstream.data.width}&#39;,
       ) {
   if (laneCount &lt; 1 || capacity &lt; laneCount) {
     throw ArgumentError(
@@ -122,13 +122,11 @@
         countWidth,
       ].reduce(max) +
       1;
-  final readPointer =
-      Logic(name: &#39;${name}_read_pointer&#39;, width: pointerWidth);
-  final writePointer =
-      Logic(name: &#39;${name}_write_pointer&#39;, width: pointerWidth);
+  final readPointer = Logic(name: &#39;read_pointer&#39;, width: pointerWidth);
+  final writePointer = Logic(name: &#39;write_pointer&#39;, width: pointerWidth);
   final stored = [
     for (var slot = 0; slot &lt; capacity; slot++)
-      this.upstream.data.cloneTyped(name: &#39;${name}_slot_$slot&#39;),
+      this.upstream.data.cloneTyped(name: &#39;slot_$slot&#39;),
   ];
 
   addOutput(&#39;occupancy&#39;, width: occupancyWidth);
@@ -145,7 +143,7 @@
       this.upstream.data,
       laneCount: laneCount,
       countWidth: countWidth,
-      name: &#39;${name}_head&#39;,
+      name: &#39;head&#39;,
     ),
   );
 
@@ -156,34 +154,34 @@
     Const(laneCount, width: arithmeticWidth),
   );
   final visibleCount =
-      visibleWide.slice(countWidth - 1, 0).named(&#39;${name}_visible_count&#39;);
+      visibleWide.slice(countWidth - 1, 0).named(&#39;visible_count&#39;);
   final rawPopCount = Count(localPopMask).count;
   final requestedPopCount =
-      rawPopCount.zeroExtend(arithmeticWidth).named(&#39;${name}_pop_count&#39;);
+      rawPopCount.zeroExtend(arithmeticWidth).named(&#39;pop_count&#39;);
   final incrementedMask =
       (localPopMask + Const(1, width: laneCount)).slice(laneCount - 1, 0);
   final isPrefixMask =
-      (localPopMask &amp; incrementedMask).eq(0).named(&#39;${name}_is_prefix_mask&#39;);
-  final hasPopRequest = localPopMask.or().named(&#39;${name}_has_pop_request&#39;);
+      (localPopMask &amp; incrementedMask).eq(0).named(&#39;is_prefix_mask&#39;);
+  final hasPopRequest = localPopMask.or().named(&#39;has_pop_request&#39;);
   final popAccepted = (hasPopRequest &amp;
           isPrefixMask &amp;
           requestedPopCount.lte(visibleWide) &amp;
           ~localReset &amp;
           ~localFlush)
-      .named(&#39;${name}_pop_accepted&#39;);
+      .named(&#39;pop_accepted&#39;);
   final acceptedCount = mux(
     popAccepted,
     requestedPopCount,
     Const(0, width: arithmeticWidth),
-  ).named(&#39;${name}_accepted_pop_count&#39;);
+  ).named(&#39;accepted_pop_count&#39;);
   final canPush =
       (current.lt(Const(capacity, width: arithmeticWidth)) | popAccepted)
-          .named(&#39;${name}_can_push&#39;);
+          .named(&#39;can_push&#39;);
   this.upstream.ready &lt;= canPush &amp; ~localReset &amp; ~localFlush;
-  final pushAccepted = this.upstream.accepted.named(&#39;${name}_push_accepted&#39;);
+  final pushAccepted = this.upstream.accepted.named(&#39;push_accepted&#39;);
   final nextOccupancy =
       (current - acceptedCount + pushAccepted.zeroExtend(arithmeticWidth))
-          .named(&#39;${name}_next_occupancy&#39;);
+          .named(&#39;next_occupancy&#39;);
 
   head.validCount &lt;= visibleCount;
   head.consumedMask &lt;=
@@ -220,8 +218,7 @@
   invalidPopMask &lt;=
       hasPopRequest &amp; (~isPrefixMask | requestedPopCount.gt(visibleWide));
 
-  final storageReset =
-      (localReset | localFlush).named(&#39;${name}_storage_reset&#39;);
+  final storageReset = (localReset | localFlush).named(&#39;storage_reset&#39;);
   Sequential(localClk, reset: storageReset, resetValues: {
     occupancy: 0,
     readPointer: 0,

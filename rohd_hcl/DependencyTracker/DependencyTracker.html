@@ -54,8 +54,8 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">DependencyTracker&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">DependencyTracker&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-load"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/DependencyOperand-class.html">DependencyOperand</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">load</span>, </span></li>
 <li><span class="parameter" id="param-wakeups"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/WakeupEvent-class.html">WakeupEvent</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">wakeups</span>, </span></li>
 <li><span class="parameter" id="param-invalidation"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/WakeupInvalidation-class.html">WakeupInvalidation</a></span>&gt;</span></span> <span class="parameter-name">invalidation</span>, </span></li>
@@ -82,11 +82,7 @@
       super(
         definitionName: &#39;DependencyTracker_&#39;
             &#39;N${wakeups.length}_W${load.data.data.width}_&#39;
-            &#39;T${load.data.tagWidth}_&#39;
-            &#39;${payloadShapesIdentity([
-              load.data.data,
-              ...wakeups.map((port) =&gt; port.data.data)
-            ])}&#39;,
+            &#39;T${load.data.tagWidth}&#39;,
       ) {
   if (wakeups.isEmpty) {
     throw ArgumentError.value(
@@ -143,7 +139,7 @@
       updateEnabled: Const(1),
       wakeups: this.wakeups,
       invalidation: this.invalidation,
-      name: name);
+      name: &#39;operand&#39;);
   multipleMatchingWakeups &lt;= transition.multipleMatchingWakeups;
   rebusied &lt;= transition.rebusied;
 

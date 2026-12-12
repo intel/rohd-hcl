@@ -54,14 +54,14 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">TaggedReplayBuffer&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="param-enqueue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">enqueue</span>, </span></li>
+      <span class="name ">TaggedReplayBuffer&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-enqueue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">enqueue</span>, </span></li>
 <li><span class="parameter" id="param-enqueueData"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/TaggedReplay-class.html">TaggedReplay</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">enqueueData</span>, </span></li>
-<li><span class="parameter" id="param-dequeue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeue</span>, </span></li>
-<li><span class="parameter" id="param-selectedTag"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">selectedTag</span>, </span></li>
-<li><span class="parameter" id="param-cancel"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">cancel</span>, </span></li>
-<li><span class="parameter" id="param-cancelTag"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">cancelTag</span>, </span></li>
+<li><span class="parameter" id="param-dequeue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeue</span>, </span></li>
+<li><span class="parameter" id="param-selectedTag"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">selectedTag</span>, </span></li>
+<li><span class="parameter" id="param-cancel"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">cancel</span>, </span></li>
+<li><span class="parameter" id="param-cancelTag"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">cancelTag</span>, </span></li>
 <li><span class="parameter" id="param-tagCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">tagCount</span>, </span></li>
 <li><span class="parameter" id="param-backoffCycles"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">backoffCycles</span> = <span class="default-value">0</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;tagged_replay_buffer&#39;</span>, </span></li>
@@ -90,7 +90,8 @@
   super.name = &#39;tagged_replay_buffer&#39;,
 }) : super(
         definitionName: &#39;TaggedReplayBuffer_T${tagCount}_B${backoffCycles}_&#39;
-            &#39;${payloadShapeIdentity(enqueueData)}&#39;,
+            &#39;W${enqueueData.data.width}_TW${enqueueData.tagWidth}_&#39;
+            &#39;R${enqueueData.reasonWidth}&#39;,
       ) {
   if (tagCount &lt; 1) {
     throw ArgumentError.value(tagCount, &#39;tagCount&#39;, &#39;Must be positive.&#39;);
@@ -124,43 +125,41 @@
       ? Const(1)
       : tag
           .lt(Const(tagCount, width: tagWidth))
-          .named(&#39;${name}_${operation}_in_range&#39;);
+          .named(&#39;${operation}_in_range&#39;);
   final replayInRange = inRange(localEnqueueData.tag, &#39;replay&#39;);
   final selectedInRange = inRange(localSelectedTag, &#39;selected&#39;);
   final cancelInRange = inRange(localCancelTag, &#39;cancel&#39;);
   final replayMatches = [
     for (var tag = 0; tag &lt; tagCount; tag++)
-      localEnqueueData.tag.eq(tag).named(&#39;${name}_replay_matches_$tag&#39;)
+      localEnqueueData.tag.eq(tag).named(&#39;replay_matches_$tag&#39;)
   ];
   final selectedMatches = [
     for (var tag = 0; tag &lt; tagCount; tag++)
-      localSelectedTag.eq(tag).named(&#39;${name}_selected_matches_$tag&#39;)
+      localSelectedTag.eq(tag).named(&#39;selected_matches_$tag&#39;)
   ];
   final cancelMatches = [
     for (var tag = 0; tag &lt; tagCount; tag++)
-      localCancelTag.eq(tag).named(&#39;${name}_cancel_matches_$tag&#39;)
+      localCancelTag.eq(tag).named(&#39;cancel_matches_$tag&#39;)
   ];
   final occupied = [
-    for (var tag = 0; tag &lt; tagCount; tag++)
-      Logic(name: &#39;${name}_occupied_$tag&#39;)
+    for (var tag = 0; tag &lt; tagCount; tag++) Logic(name: &#39;occupied_$tag&#39;)
   ];
   final entryData = [
     for (var tag = 0; tag &lt; tagCount; tag++)
-      localEnqueueData.data.cloneTyped(name: &#39;${name}_data_$tag&#39;)
+      localEnqueueData.data.cloneTyped(name: &#39;data_$tag&#39;)
   ];
   final entryReasons = [
     for (var tag = 0; tag &lt; tagCount; tag++)
-      Logic(name: &#39;${name}_reason_$tag&#39;, width: localEnqueueData.reasonWidth)
+      Logic(name: &#39;reason_$tag&#39;, width: localEnqueueData.reasonWidth)
   ];
   final backoffWidth = max(1, (backoffCycles + 1).log2Ceil);
   final remainingBackoff = [
     for (var tag = 0; tag &lt; tagCount; tag++)
-      Logic(name: &#39;${name}_backoff_$tag&#39;, width: backoffWidth)
+      Logic(name: &#39;backoff_$tag&#39;, width: backoffWidth)
   ];
   final eligible = [
     for (var tag = 0; tag &lt; tagCount; tag++)
-      (occupied[tag] &amp; remainingBackoff[tag].eq(0))
-          .named(&#39;${name}_eligible_$tag&#39;)
+      (occupied[tag] &amp; remainingBackoff[tag].eq(0)).named(&#39;eligible_$tag&#39;)
   ];
 
   var selectedEligible = eligible.last;
@@ -171,28 +170,28 @@
   for (var tag = tagCount - 2; tag &gt;= 0; tag--) {
     selectedEligible =
         mux(selectedMatches[tag], eligible[tag], selectedEligible)
-            .named(&#39;${name}_selected_eligible_$tag&#39;);
+            .named(&#39;selected_eligible_$tag&#39;);
     selectedData = mux(selectedMatches[tag], entryData[tag], selectedData)
-        .named(&#39;${name}_selected_data_$tag&#39;);
+        .named(&#39;selected_data_$tag&#39;);
     selectedReason =
         mux(selectedMatches[tag], entryReasons[tag], selectedReason)
-            .named(&#39;${name}_selected_reason_$tag&#39;);
+            .named(&#39;selected_reason_$tag&#39;);
     incomingOccupied =
         mux(replayMatches[tag], occupied[tag], incomingOccupied)
-            .named(&#39;${name}_incoming_occupied_$tag&#39;);
+            .named(&#39;incoming_occupied_$tag&#39;);
     canceledOccupied =
         mux(cancelMatches[tag], occupied[tag], canceledOccupied)
-            .named(&#39;${name}_canceled_occupied_$tag&#39;);
+            .named(&#39;canceled_occupied_$tag&#39;);
   }
   addOutput(&#39;outputValid&#39;) &lt;= selectedInRange &amp; selectedEligible;
   final selectedAccepted =
-      (localDequeue &amp; outputValid).named(&#39;${name}_selected_accepted&#39;);
+      (localDequeue &amp; outputValid).named(&#39;selected_accepted&#39;);
   final removesIncoming =
       ((selectedAccepted &amp; localSelectedTag.eq(localEnqueueData.tag)) |
               (localCancel &amp;
                   cancelInRange &amp;
                   localCancelTag.eq(localEnqueueData.tag)))
-          .named(&#39;${name}_removes_incoming&#39;);
+          .named(&#39;removes_incoming&#39;);
 
   addOutput(&#39;canEnqueue&#39;) &lt;=
       replayInRange &amp; (~incomingOccupied | removesIncoming);
@@ -206,15 +205,14 @@
       occupied
           .map((bit) =&gt; bit.zeroExtend(occupancyWidth))
           .reduce((left, right) =&gt; left + right)
-          .named(&#39;${name}_occupancy_sum&#39;);
+          .named(&#39;occupancy_sum&#39;);
   addOutput(&#39;empty&#39;) &lt;= ~occupied.rconcat().or();
   addOutput(&#39;invalidReplayTag&#39;) &lt;= localEnqueue &amp; ~replayInRange;
   addOutput(&#39;invalidSelectedTag&#39;) &lt;= ~selectedInRange;
   addOutput(&#39;invalidCancelTag&#39;) &lt;= localCancel &amp; ~cancelInRange;
   addOutput(&#39;cancelMiss&#39;) &lt;= localCancel &amp; cancelInRange &amp; ~canceledOccupied;
 
-  final acceptedReplay =
-      (localEnqueue &amp; canEnqueue).named(&#39;${name}_replay_accepted&#39;);
+  final acceptedReplay = (localEnqueue &amp; canEnqueue).named(&#39;replay_accepted&#39;);
   Sequential(localClk, reset: localReset, resetValues: {
     for (final bit in occupied) bit: 0,
     for (final data in entryData) data: 0,

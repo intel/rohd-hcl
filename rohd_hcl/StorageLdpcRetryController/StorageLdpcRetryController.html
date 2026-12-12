@@ -54,8 +54,8 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">StorageLdpcRetryController</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">StorageLdpcRetryController</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-code"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/LdpcCode-class.html">LdpcCode</a></span> <span class="parameter-name">code</span>, </span></li>
 <li><span class="parameter" id="param-llrWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">llrWidth</span>, </span></li>
 <li><span class="parameter" id="param-maxRetries"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maxRetries</span>, </span></li>
@@ -98,7 +98,7 @@
         (decoderFunctor.contract.maximumIterations + 1).log2Ceil,
       ),
       super(
-        definitionName: schemaQualifiedDefinitionName(
+        definitionName: widthQualifiedDefinitionName(
           &#39;StorageLdpcRetryController_&#39;
           &#39;N${code.length}_K${code.messageBits}_Q${llrWidth}_&#39;
           &#39;R${maxRetries}_ID${requestIdWidth}_A${blockAddressWidth}_&#39;
@@ -150,40 +150,37 @@
   const waitForDecode = 4;
   const retainResult = 5;
   const stateWidth = 3;
-  final state = Logic(name: &#39;${name}_state&#39;, width: stateWidth);
-  final requestId = Logic(name: &#39;${name}_request_id&#39;, width: requestIdWidth);
-  final blockAddress =
-      Logic(name: &#39;${name}_block_address&#39;, width: blockAddressWidth);
-  final retryLevel =
-      Logic(name: &#39;${name}_retry_level&#39;, width: retryLevelWidth);
+  final state = Logic(name: &#39;state&#39;, width: stateWidth);
+  final requestId = Logic(name: &#39;request_id&#39;, width: requestIdWidth);
+  final blockAddress = Logic(name: &#39;block_address&#39;, width: blockAddressWidth);
+  final retryLevel = Logic(name: &#39;retry_level&#39;, width: retryLevelWidth);
   final softLlrs = cloneTypedPayload(
     this.softResponses.data.logLikelihoodRatios,
-    name: &#39;${name}_soft_llrs&#39;,
+    name: &#39;soft_llrs&#39;,
   );
-  final retryPulse = Logic(name: &#39;${name}_retry_pulse&#39;);
-  final protocolErrorPulse = Logic(name: &#39;${name}_protocol_error_pulse&#39;);
+  final retryPulse = Logic(name: &#39;retry_pulse&#39;);
+  final protocolErrorPulse = Logic(name: &#39;protocol_error_pulse&#39;);
 
   final resultMessage =
-      Logic(name: &#39;${name}_result_message&#39;, width: code.messageBits);
-  final resultCodeword =
-      Logic(name: &#39;${name}_result_codeword&#39;, width: code.length);
+      Logic(name: &#39;result_message&#39;, width: code.messageBits);
+  final resultCodeword = Logic(name: &#39;result_codeword&#39;, width: code.length);
   final resultSyndrome =
-      Logic(name: &#39;${name}_result_syndrome&#39;, width: code.parityBits);
+      Logic(name: &#39;result_syndrome&#39;, width: code.parityBits);
   final resultIterations = Logic(
-    name: &#39;${name}_result_iterations&#39;,
+    name: &#39;result_iterations&#39;,
     width: iterationWidth,
   );
-  final resultCorrected = Logic(name: &#39;${name}_result_corrected&#39;);
-  final resultUncorrectable = Logic(name: &#39;${name}_result_uncorrectable&#39;);
-  final resultMediaFailure = Logic(name: &#39;${name}_result_media_failure&#39;);
+  final resultCorrected = Logic(name: &#39;result_corrected&#39;);
+  final resultUncorrectable = Logic(name: &#39;result_uncorrectable&#39;);
+  final resultMediaFailure = Logic(name: &#39;result_media_failure&#39;);
 
   final decoderInput = ReadyValidCodecInterface(
     decoderFunctor.supportsTypedPayloads
-        ? cloneTypedPayload(softLlrs, name: &#39;${name}_decoder_llrs&#39;)
-        : Logic(width: code.length * llrWidth, name: &#39;${name}_decoder_llrs&#39;),
+        ? cloneTypedPayload(softLlrs, name: &#39;decoder_llrs&#39;)
+        : Logic(width: code.length * llrWidth, name: &#39;decoder_llrs&#39;),
   );
   final decoderOutput = ReadyValidCodecInterface(
-    Logic(width: code.messageBits, name: &#39;${name}_decoder_message&#39;),
+    Logic(width: code.messageBits, name: &#39;decoder_message&#39;),
   );
   final decoder = decoderFunctor(
     clk: localClk,
@@ -192,7 +189,7 @@
     llrWidth: llrWidth,
     upstream: decoderInput,
     downstream: decoderOutput,
-    name: &#39;${name}_decoder&#39;,
+    name: &#39;decoder&#39;,
   );
   final idleState = state.eq(idle);
   final issueReadState = state.eq(issueRead);

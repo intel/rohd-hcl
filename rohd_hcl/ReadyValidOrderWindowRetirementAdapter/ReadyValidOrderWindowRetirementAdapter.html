@@ -54,12 +54,12 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidOrderWindowRetirementAdapter&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="param-quiesce"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">quiesce</span>, </span></li>
+      <span class="name ">ReadyValidOrderWindowRetirementAdapter&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-quiesce"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">quiesce</span>, </span></li>
 <li><span class="parameter" id="param-headWindow"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">headWindow</span>, </span></li>
 <li><span class="parameter" id="param-order"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">order</span>, </span></li>
-<li><span class="parameter" id="param-retire"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">retire</span>, </span></li>
+<li><span class="parameter" id="param-retire"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">retire</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_order_window_retirement_adapter&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -83,8 +83,7 @@
     : super(
           definitionName: &#39;ReadyValidOrderWindowRetirementAdapter_&#39;
               &#39;L${headWindow.laneCount}_W${headWindow.lanes.elementWidth}_&#39;
-              &#39;R${retire.data.width}_&#39;
-              &#39;${payloadShapesIdentity([headWindow, order.data])}&#39;) {
+              &#39;R${retire.data.width}&#39;) {
   if (headWindow.laneCount &lt; 1 ||
       retire.data.width &lt; headWindow.validCount.width) {
     throw ArgumentError(
@@ -120,10 +119,9 @@
   addOutput(&#39;busy&#39;);
   addOutput(&#39;quiesced&#39;);
 
-  final orderOccupied = Logic(name: &#39;${name}_order_occupied&#39;);
-  final retirePending = Logic(name: &#39;${name}_retire_pending&#39;);
-  final retainedOrder =
-      this.order.data.cloneTyped(name: &#39;${name}_retained_order&#39;);
+  final orderOccupied = Logic(name: &#39;order_occupied&#39;);
+  final retirePending = Logic(name: &#39;retire_pending&#39;);
+  final retainedOrder = this.order.data.cloneTyped(name: &#39;retained_order&#39;);
   final headAvailable = localHeadWindow.validCount.neq(0);
   final captureHead =
       ~localQuiesce &amp; ~orderOccupied &amp; ~retirePending &amp; headAvailable;

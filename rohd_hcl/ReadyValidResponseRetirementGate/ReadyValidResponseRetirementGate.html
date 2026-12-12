@@ -54,10 +54,10 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidResponseRetirementGate&lt;<wbr><span class="type-parameter">ResponseLogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="param-requestValid"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">requestValid</span>, </span></li>
-<li><span class="parameter" id="param-requestKey"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">requestKey</span>, </span></li>
+      <span class="name ">ReadyValidResponseRetirementGate&lt;<wbr><span class="type-parameter">ResponseLogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-requestValid"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">requestValid</span>, </span></li>
+<li><span class="parameter" id="param-requestKey"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">requestKey</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">ResponseLogicType</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">ResponseLogicType</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
 <li><span class="parameter" id="param-depth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">depth</span>, </span></li>
@@ -89,8 +89,8 @@
     String name = &#39;ready_valid_response_retirement_gate&#39;})
     : super(
           definitionName: &#39;ReadyValidResponseRetirementGate_D${depth}_&#39;
-              &#39;K${requestKey.width}_${upstream.data.name}_&#39;
-              &#39;${payloadShapesIdentity([upstream.data, downstream.data])}&#39;,
+              &#39;K${requestKey.width}_&#39;
+              &#39;W${upstream.data.width}&#39;,
           name: name) {
   if (depth &lt; 1) {
     throw ArgumentError.value(depth, &#39;depth&#39;, &#39;Must be positive.&#39;);
@@ -118,26 +118,26 @@
   addOutput(&#39;empty&#39;);
 
   final responseKeyValue =
-      responseKey(this.upstream.data).named(&#39;${name}_response_key&#39;);
-  final completes = responseCompletion(this.upstream.data)
-      .named(&#39;${name}_response_complete&#39;);
+      responseKey(this.upstream.data).named(&#39;response_key&#39;);
+  final completes =
+      responseCompletion(this.upstream.data).named(&#39;response_complete&#39;);
   if (responseKeyValue.width != requestKey.width || completes.width != 1) {
     throw ArgumentError(&#39;Response key must match requestKey width and &#39;
         &#39;completion must be one bit.&#39;);
   }
-  final responseAccepted = Logic(name: &#39;${name}_response_accepted&#39;);
-  final requestAccepted = Logic(name: &#39;${name}_request_accepted&#39;);
+  final responseAccepted = Logic(name: &#39;response_accepted&#39;);
+  final requestAccepted = Logic(name: &#39;request_accepted&#39;);
   final completesAccepted =
-      (responseAccepted &amp; completes).named(&#39;${name}_completes_accepted&#39;);
+      (responseAccepted &amp; completes).named(&#39;completes_accepted&#39;);
   final tokenFifo = Fifo(localClk, localReset,
       writeEnable: requestAccepted,
       writeData: localRequestKey,
       readEnable: completesAccepted,
       depth: depth,
-      name: &#39;${name}_keys&#39;);
+      name: &#39;keys&#39;);
   final keyMatches =
       (~tokenFifo.empty &amp; tokenFifo.readData.eq(responseKeyValue))
-          .named(&#39;${name}_key_matches&#39;);
+          .named(&#39;key_matches&#39;);
 
   requestReady &lt;= ~tokenFifo.full | completesAccepted;
   requestAccepted &lt;= localRequestValid &amp; requestReady;

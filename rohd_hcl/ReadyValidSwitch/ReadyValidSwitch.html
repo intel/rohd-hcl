@@ -54,8 +54,8 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidSwitch&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidSwitch&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstreams"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstreams</span>, </span></li>
 <li><span class="parameter" id="param-downstreams"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstreams</span>, </span></li>
 <li><span class="parameter" id="param-destinationGenerator"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidDestinationGenerator.html">ReadyValidDestinationGenerator</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">destinationGenerator</span>, </span></li>
@@ -86,7 +86,7 @@
       super(
           definitionName: &#39;ReadyValidSwitch_N${upstreams.length}&#39;
               &#39;x${downstreams.length}_&#39;
-              &#39;${upstreams.isEmpty ? &#39;empty&#39; : upstreams.first.data.name}&#39;) {
+              &#39;W${upstreams.firstOrNull?.data.width ?? 0}&#39;) {
   if (upstreams.isEmpty || downstreams.isEmpty) {
     throw ArgumentError(&#39;Upstream and downstream lists must not be empty.&#39;);
   }
@@ -111,7 +111,7 @@
       throw ArgumentError.value(destination, &#39;destinationGenerator&#39;,
           &#39;Must produce a $destinationWidth-bit destination.&#39;);
     }
-    destinations.add(destination.named(&#39;${name}_destination_$input&#39;));
+    destinations.add(destination.named(&#39;destination_$input&#39;));
   }
   final core = Switch&lt;LogicType&gt;(
     clk: localClk,
@@ -139,7 +139,7 @@
       reset: reset,
       name: name,
     ),
-    name: &#39;${name}_core&#39;,
+    name: &#39;core&#39;,
   );
   addOutput(&#39;grant&#39;, width: core.grant.width) &lt;= core.grant;
   addOutput(&#39;invalidRoute&#39;, width: inputCount) &lt;= core.invalidRoute;

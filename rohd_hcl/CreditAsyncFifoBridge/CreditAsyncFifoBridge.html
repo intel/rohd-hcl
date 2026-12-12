@@ -54,10 +54,10 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">CreditAsyncFifoBridge&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-writeClk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writeClk</span>, </span></li>
-<li><span class="parameter" id="param-readClk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">readClk</span>, </span></li>
-<li><span class="parameter" id="param-writeReset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writeReset</span>, </span></li>
-<li><span class="parameter" id="param-readReset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">readReset</span>, </span></li>
+      <span class="name ">CreditAsyncFifoBridge&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-writeClk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writeClk</span>, </span></li>
+<li><span class="parameter" id="param-readClk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">readClk</span>, </span></li>
+<li><span class="parameter" id="param-writeReset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">writeReset</span>, </span></li>
+<li><span class="parameter" id="param-readReset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">readReset</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CreditInterface-class.html">CreditInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
 <li><span class="parameter" id="param-depth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">depth</span>, </span></li>
@@ -85,14 +85,12 @@
     required this.depth,
     int? returnDepth,
     int syncStages = 2,
-    String name = &#39;credit_async_fifo_bridge&#39;})
+    super.name = &#39;credit_async_fifo_bridge&#39;})
     : returnDepth = returnDepth ?? depth,
       super(
           definitionName: &#39;CreditAsyncFifoBridge_D${depth}_R&#39;
               &#39;${returnDepth ?? depth}_&#39;
-              &#39;S${syncStages}_W${upstream.data.width}_&#39;
-              &#39;${payloadShapesIdentity([upstream.data, downstream.data])}&#39;,
-          name: name) {
+              &#39;S${syncStages}_W${upstream.data.width}&#39;) {
   if (!rohdPayloadsCompatible([upstream.data, downstream.data],
       ignoreConstantNames: true)) {
     throw ArgumentError(&#39;CDC bridge payload shapes must be compatible.&#39;);
@@ -132,7 +130,7 @@
     depthPerPool: depth,
     returnDepth: this.returnDepth,
     syncStages: syncStages,
-    name: &#39;${name}_independent_pool&#39;,
+    name: &#39;independent_pool&#39;,
   );
   this.upstream.creditReturn &lt;= multiPoolLink.creditReturn[0];
   overflow &lt;= implementation.overflow;

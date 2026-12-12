@@ -56,7 +56,7 @@
       
       <span class="name ">ReadyValidDemux&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstreams"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstreams</span>, </span></li>
-<li><span class="parameter" id="param-select"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">select</span>, </span></li>
+<li><span class="parameter" id="param-select"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">select</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_demux&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -78,10 +78,7 @@
       super(
         definitionName: &#39;ReadyValidDemux_N${downstreams.length}_&#39;
             &#39;S${select.width}_&#39;
-            &#39;${_routingPayloadIdentity([
-              upstream.data,
-              for (final downstream in downstreams) downstream.data,
-            ])}&#39;,
+            &#39;W${upstream.data.width}&#39;,
         name: name,
       ) {
   if (downstreams.isEmpty) {
@@ -121,12 +118,12 @@
 
   Logic selectedReady = Const(0);
   for (var index = 0; index &lt; outputCount; index++) {
-    final selected = this.select.eq(index).named(&#39;${name}_selected_$index&#39;);
+    final selected = this.select.eq(index).named(&#39;selected_$index&#39;);
     this.downstreams[index].valid &lt;= this.upstream.valid &amp; selected;
     this.downstreams[index].data &lt;= this.upstream.data;
     selectedReady =
         (selectedReady | (selected &amp; this.downstreams[index].ready)).named(
-      &#39;${name}_selected_ready_through_$index&#39;,
+      &#39;selected_ready_through_$index&#39;,
     );
   }
   this.upstream.ready &lt;= selectedReady;

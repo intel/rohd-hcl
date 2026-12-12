@@ -54,11 +54,11 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidRewindableOrderWindow&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="param-flush"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">flush</span>, </span></li>
+      <span class="name ">ReadyValidRewindableOrderWindow&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-flush"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">flush</span>, </span></li>
 <li><span class="parameter" id="param-enqueue"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">enqueue</span>, </span></li>
-<li><span class="parameter" id="param-retire"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">retire</span>, </span></li>
+<li><span class="parameter" id="param-retire"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">retire</span>, </span></li>
 <li><span class="parameter" id="param-rewind"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/OrderedTag-class.html">OrderedTag</a></span>&gt;</span></span> <span class="parameter-name">rewind</span>, </span></li>
 <li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
 <li><span class="parameter" id="param-sequenceWidth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">sequenceWidth</span>, </span></li>
@@ -97,8 +97,7 @@
               &#39;S${sequenceWidth ?? max(2, capacity.log2Ceil + 2)}_&#39;
               &#39;RWRT${allowRetireWithRewind ? 1 : 0}_&#39;
               &#39;W${enqueue.data.lanes.elementWidth}_&#39;
-              &#39;R${retire.data.width}_&#39;
-              &#39;${payloadShapeIdentity(enqueue.data)}&#39;
+              &#39;R${retire.data.width}&#39;
               &#39;${storageImplementation == null ? &#39;&#39; : &#39;_&#39;}&#39;
               &#39;${storageImplementation?.identity ?? &#39;&#39;}&#39;) {
   enqueue.requireProviderComposableWith(ReadyValidContract.irrevocable,
@@ -118,11 +117,11 @@
   this.rewind = addPairInterface(rewind, PairRole.consumer,
       uniquify: (original) =&gt; &#39;rewind_$original&#39;);
 
-  final enqueueAction = Logic(name: &#39;${name}_enqueue&#39;);
+  final enqueueAction = Logic(name: &#39;enqueue&#39;);
   final enqueueData = cloneTypedPayload(this.enqueue.data);
-  final retireAction = Logic(name: &#39;${name}_retire&#39;);
+  final retireAction = Logic(name: &#39;retire&#39;);
   final retireCount = cloneInterfacePayload(this.retire.data);
-  final rewindAction = Logic(name: &#39;${name}_rewind&#39;);
+  final rewindAction = Logic(name: &#39;rewind&#39;);
   final rewindCheckpoint = cloneTypedPayload(this.rewind.data);
   final core = RewindableOrderWindow(
     clk: localClk,
@@ -138,7 +137,7 @@
     sequenceWidth: this.sequenceWidth,
     allowRetireWithRewind: allowRetireWithRewind,
     storageImplementation: storageImplementation,
-    name: &#39;${name}_core&#39;,
+    name: &#39;core&#39;,
   );
   ReadyValidIngressAttachmentPolicy&lt;CompactedLanes&lt;LogicType&gt;&gt;(
     supportsSameCycleReplacement: true,

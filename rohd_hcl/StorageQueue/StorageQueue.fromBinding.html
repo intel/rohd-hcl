@@ -54,16 +54,16 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">StorageQueue&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;.fromBinding</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="fromBinding-param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="fromBinding-param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="fromBinding-param-enqueue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">enqueue</span>, </span></li>
+      <span class="name ">StorageQueue&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;.fromBinding</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="fromBinding-param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="fromBinding-param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="fromBinding-param-enqueue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">enqueue</span>, </span></li>
 <li><span class="parameter" id="fromBinding-param-enqueueData"><span>required</span> <span class="type-annotation">LogicType</span> <span class="parameter-name">enqueueData</span>, </span></li>
-<li><span class="parameter" id="fromBinding-param-dequeue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeue</span>, </span></li>
+<li><span class="parameter" id="fromBinding-param-dequeue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeue</span>, </span></li>
 <li><span class="parameter" id="fromBinding-param-storageBinding"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidStorageQueueBinding-class.html">ReadyValidStorageQueueBinding</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">storageBinding</span>, </span></li>
 <li><span class="parameter" id="fromBinding-param-outputBufferDepth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">outputBufferDepth</span> = <span class="default-value">1</span>, </span></li>
 <li><span class="parameter" id="fromBinding-param-almostFullThreshold"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">almostFullThreshold</span>, </span></li>
 <li><span class="parameter" id="fromBinding-param-almostEmptyThreshold"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">almostEmptyThreshold</span>, </span></li>
-<li><span class="parameter" id="fromBinding-param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
+<li><span class="parameter" id="fromBinding-param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
 <li><span class="parameter" id="fromBinding-param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;storage_queue&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -136,8 +136,7 @@ from which <code>storageBinding</code> was resolved.</p>
 
   &#47;&#47; The late-bound storage and the output stages are built on handshakes,
   &#47;&#47; so each action is presented to them as one side of an internal one.
-  final storageReset =
-      (localReset | localFlush).named(&#39;${name}_storage_reset&#39;);
+  final storageReset = (localReset | localFlush).named(&#39;storage_reset&#39;);
   final storageInput =
       ReadyAndValidInterface&lt;LogicType&gt;(localData.cloneTyped());
   final storageOutput =
@@ -148,7 +147,7 @@ from which <code>storageBinding</code> was resolved.</p>
       flush: localFlush,
       upstream: storageInput,
       downstream: storageOutput,
-      name: &#39;${name}_storage&#39;);
+      name: &#39;storage&#39;);
   storageInput.valid &lt;= localEnqueue &amp; ~localFlush;
   storageInput.data &lt;= localData;
   canEnqueue &lt;= storageInput.ready &amp; ~localFlush;
@@ -164,20 +163,18 @@ from which <code>storageBinding</code> was resolved.</p>
         upstream: storageOutput,
         downstream: offer,
         depth: outputBufferDepth,
-        name: &#39;${name}_front_buffer&#39;);
+        name: &#39;front_buffer&#39;);
   }
   headValid &lt;= offer.valid;
   head &lt;= offer.data;
   offer.ready &lt;= localDequeue;
 
-  final enqueueTaken =
-      (localEnqueue &amp; canEnqueue).named(&#39;${name}_enqueue_taken&#39;);
-  final dequeueTaken =
-      (localDequeue &amp; headValid).named(&#39;${name}_dequeue_taken&#39;);
+  final enqueueTaken = (localEnqueue &amp; canEnqueue).named(&#39;enqueue_taken&#39;);
+  final dequeueTaken = (localDequeue &amp; headValid).named(&#39;dequeue_taken&#39;);
   final enqueueOnlyTaken =
-      (enqueueTaken &amp; ~dequeueTaken).named(&#39;${name}_enqueue_only_taken&#39;);
+      (enqueueTaken &amp; ~dequeueTaken).named(&#39;enqueue_only_taken&#39;);
   final dequeueOnlyTaken =
-      (~enqueueTaken &amp; dequeueTaken).named(&#39;${name}_dequeue_only_taken&#39;);
+      (~enqueueTaken &amp; dequeueTaken).named(&#39;dequeue_only_taken&#39;);
   empty &lt;= occupancy.eq(0);
   full &lt;= occupancy.eq(capacity);
   almostFull &lt;=

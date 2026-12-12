@@ -54,8 +54,8 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">TensorScratchpad&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">TensorScratchpad&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-readRequests"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TensorScratchpadReadRequest-class.html">TensorScratchpadReadRequest</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">readRequests</span>, </span></li>
 <li><span class="parameter" id="param-readResponses"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TensorScratchpadReadResponse-class.html">TensorScratchpadReadResponse</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">readResponses</span>, </span></li>
 <li><span class="parameter" id="param-writeRequests"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TensorScratchpadWriteRequest-class.html">TensorScratchpadWriteRequest</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">writeRequests</span>, </span></li>
@@ -96,7 +96,7 @@
   MemoryArrayReadCollision? readUnderWrite,
   super.name = &#39;tensor_scratchpad&#39;,
 }) : super(
-        definitionName: schemaQualifiedDefinitionName(
+        definitionName: widthQualifiedDefinitionName(
             &#39;TensorScratchpad_D${depth}_&#39;
             &#39;W${_firstPort(writeRequests, &#39;writeRequests&#39;).data.dataWidth}_&#39;
             &#39;B${bankCount}_R${readRequests.length}_&#39;
@@ -140,7 +140,7 @@
   ];
   final consumes = [
     for (var port = 0; port &lt; outputs.length; port++)
-      Logic(name: &#39;${name}_consume_$port&#39;),
+      Logic(name: &#39;consume_$port&#39;),
   ];
   _core = TensorScratchpadCore&lt;T&gt;(
     clk: localClk,
@@ -157,7 +157,7 @@
     bankConflictPolicy: bankConflictPolicy,
     bankMapping: bankMapping,
     readUnderWrite: readUnderWrite,
-    name: &#39;${name}_core&#39;,
+    name: &#39;core&#39;,
   );
   for (var port = 0; port &lt; inputs.length; port++) {
     ReadyValidIngressAttachmentPolicy&lt;TensorScratchpadReadRequest&gt;(
@@ -165,7 +165,7 @@
     ).attach(
       upstream: inputs[port],
       canAccept: _core.canRead[port],
-      accept: Logic(name: &#39;${name}_read_${port}_accepted&#39;),
+      accept: Logic(name: &#39;read_${port}_accepted&#39;),
       payload: readPayloads[port],
     );
     ReadyValidEgressAttachmentPolicy&lt;TensorScratchpadReadResponse&lt;T&gt;&gt;()
@@ -182,7 +182,7 @@
     ).attach(
       upstream: writes[port],
       canAccept: _core.canWrite[port],
-      accept: Logic(name: &#39;${name}_write_${port}_accepted&#39;),
+      accept: Logic(name: &#39;write_${port}_accepted&#39;),
       payload: writePayloads[port],
     );
   }

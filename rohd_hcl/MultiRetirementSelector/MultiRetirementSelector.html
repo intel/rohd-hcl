@@ -54,15 +54,15 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">MultiRetirementSelector&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="param-quiesce"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">quiesce</span>, </span></li>
-<li><span class="parameter" id="param-headWindow"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">headWindow</span>, </span></li>
-<li><span class="parameter" id="param-completionValid"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">completionValid</span>, </span></li>
+      <span class="name ">MultiRetirementSelector&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-quiesce"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">quiesce</span>, </span></li>
+<li><span class="parameter" id="param-headWindow"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">headWindow</span>, </span></li>
+<li><span class="parameter" id="param-completionValid"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">completionValid</span>, </span></li>
 <li><span class="parameter" id="param-completionData"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">completionData</span>, </span></li>
-<li><span class="parameter" id="param-retirementAllowed"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">retirementAllowed</span>, </span></li>
+<li><span class="parameter" id="param-retirementAllowed"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">retirementAllowed</span>, </span></li>
 <li><span class="parameter" id="param-retirementSchema"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Tagged-class.html">Tagged</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">retirementSchema</span>, </span></li>
-<li><span class="parameter" id="param-retire"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">retire</span>, </span></li>
+<li><span class="parameter" id="param-retire"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">retire</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;multi_retirement_selector&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -94,12 +94,7 @@ bundle and <a href="../../rohd_hcl/MultiRetirementSelector/retirement.html">reti
       super(
         definitionName: &#39;MultiRetirementSelector_L${headWindow.laneCount}_&#39;
             &#39;T${headWindow.lanes.elementWidth}_&#39;
-            &#39;W${completionData.isEmpty ? 0 : completionData.first.width}_&#39;
-            &#39;${payloadShapesIdentity([
-              headWindow,
-              ...completionData,
-              retirementSchema
-            ])}&#39;,
+            &#39;W${completionData.isEmpty ? 0 : completionData.first.width}&#39;,
       ) {
   if (laneCount &lt; 1 ||
       completionValid.width != laneCount ||
@@ -154,10 +149,10 @@ bundle and <a href="../../rohd_hcl/MultiRetirementSelector/retirement.html">reti
             headValid &amp;
             localCompletionValid[lane] &amp;
             localRetirementAllowed[lane])
-        .named(&#39;${name}_prefix_lane_$lane&#39;);
+        .named(&#39;prefix_lane_$lane&#39;);
     prefixBits.add(selected);
     prefixCount = (prefixCount + selected.zeroExtend(prefixCount.width))
-        .named(&#39;${name}_prefix_count_through_$lane&#39;);
+        .named(&#39;prefix_count_through_$lane&#39;);
     prefixContinues = selected;
   }
   final prefixMask = prefixBits.rconcat();
@@ -165,7 +160,7 @@ bundle and <a href="../../rohd_hcl/MultiRetirementSelector/retirement.html">reti
   proposedMask &lt;= prefixMask;
 
   final proposedBundle =
-      cloneTypedPayload(retirementSchema, name: &#39;${name}_proposed_bundle&#39;);
+      cloneTypedPayload(retirementSchema, name: &#39;proposed_bundle&#39;);
   final proposedLanes = proposedBundle.lanes.arrayElements;
   for (var lane = 0; lane &lt; laneCount; lane++) {
     final completion = localCompletionData[lane];
@@ -181,10 +176,10 @@ bundle and <a href="../../rohd_hcl/MultiRetirementSelector/retirement.html">reti
   proposedBundle.consumedMask &lt;= prefixMask;
 
   final retainedBundle =
-      cloneTypedPayload(retirementSchema, name: &#39;${name}_retained_bundle&#39;);
+      cloneTypedPayload(retirementSchema, name: &#39;retained_bundle&#39;);
   final capture = (~retirementValid &amp; ~localQuiesce &amp; prefixCount.neq(0))
-      .named(&#39;${name}_capture&#39;);
-  final retired = (localRetire &amp; retirementValid).named(&#39;${name}_retired&#39;);
+      .named(&#39;capture&#39;);
+  final retired = (localRetire &amp; retirementValid).named(&#39;retired&#39;);
   retirement = addTypedPayloadOutput(this, &#39;retirement&#39;, retirementSchema)
     ..gets(retainedBundle);
   quiesced &lt;= localQuiesce &amp; ~retirementValid;

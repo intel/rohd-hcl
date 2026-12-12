@@ -54,12 +54,12 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">Lifo&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, {</span></li>
-<li><span class="parameter" id="param-pushEnable"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">pushEnable</span>, </span></li>
+      <span class="name ">Lifo&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, {</span></li>
+<li><span class="parameter" id="param-pushEnable"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">pushEnable</span>, </span></li>
 <li><span class="parameter" id="param-pushData"><span>required</span> <span class="type-annotation">LogicType</span> <span class="parameter-name">pushData</span>, </span></li>
-<li><span class="parameter" id="param-popEnable"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">popEnable</span>, </span></li>
-<li><span class="parameter" id="param-replaceTopEnable"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">replaceTopEnable</span>, </span></li>
+<li><span class="parameter" id="param-popEnable"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">popEnable</span>, </span></li>
+<li><span class="parameter" id="param-replaceTopEnable"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">replaceTopEnable</span>, </span></li>
 <li><span class="parameter" id="param-replaceTopData"><span>required</span> <span class="type-annotation">LogicType</span> <span class="parameter-name">replaceTopData</span>, </span></li>
 <li><span class="parameter" id="param-depth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">depth</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;lifo&#39;</span>, </span></li>
@@ -84,7 +84,7 @@
     super.name = &#39;lifo&#39;})
     : super(
           definitionName: &#39;Lifo_D${depth}_&#39;
-              &#39;${payloadShapesIdentity([pushData, replaceTopData])}&#39;) {
+              &#39;W${pushData.width}&#39;) {
   if (depth &lt; 1) {
     throw ArgumentError.value(depth, &#39;depth&#39;, &#39;Must be at least one.&#39;);
   }
@@ -112,10 +112,10 @@
   topData = addTypedPayloadOutput(this, &#39;topData&#39;, pushData);
 
   final entries = List&lt;LogicType&gt;.generate(
-      depth, (index) =&gt; pushData.cloneTyped(name: &#39;${name}_entry_$index&#39;));
+      depth, (index) =&gt; pushData.cloneTyped(name: &#39;entry_$index&#39;));
   final replaceConflict =
       (localReplaceTopEnable &amp; (localPushEnable | localPopEnable))
-          .named(&#39;${name}_replace_conflict&#39;);
+          .named(&#39;replace_conflict&#39;);
   pushAccepted &lt;=
       localPushEnable &amp; ~localReplaceTopEnable &amp; (~full | localPopEnable);
   popAccepted &lt;= localPopEnable &amp; ~localReplaceTopEnable &amp; ~empty;

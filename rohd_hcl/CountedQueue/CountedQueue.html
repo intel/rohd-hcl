@@ -54,17 +54,17 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">CountedQueue&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="param-enqueue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">enqueue</span>, </span></li>
+      <span class="name ">CountedQueue&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-enqueue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">enqueue</span>, </span></li>
 <li><span class="parameter" id="param-enqueueData"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">enqueueData</span>, </span></li>
-<li><span class="parameter" id="param-dequeue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeue</span>, </span></li>
-<li><span class="parameter" id="param-dequeueCount"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeueCount</span>, </span></li>
+<li><span class="parameter" id="param-dequeue"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeue</span>, </span></li>
+<li><span class="parameter" id="param-dequeueCount"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeueCount</span>, </span></li>
 <li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
 <li><span class="parameter" id="param-almostFullThreshold"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">almostFullThreshold</span>, </span></li>
 <li><span class="parameter" id="param-almostEmptyThreshold"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">almostEmptyThreshold</span>, </span></li>
 <li><span class="parameter" id="param-bankingTopology"><span class="type-annotation"><a href="../../rohd_hcl/CountedQueueBankingTopology-class.html">CountedQueueBankingTopology</a>?</span> <span class="parameter-name">bankingTopology</span>, </span></li>
-<li><span class="parameter" id="param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
+<li><span class="parameter" id="param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;counted_queue&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -100,8 +100,8 @@
             &#39;AE${almostEmptyThreshold ?? 0}_&#39;
             &#39;${bankingTopology?.identity ?? &#39;flat&#39;}_&#39;
             &#39;W${enqueueData.lanes.elementWidth}_&#39;
-            &#39;D${dequeueCount.width}_${flush == null ? &#39;NoFlush&#39; : &#39;Flush&#39;}_&#39;
-            &#39;${payloadShapesIdentity([enqueueData])}&#39;,
+            &#39;Count${enqueueData.countWidth}_&#39;
+            &#39;D${dequeueCount.width}_${flush == null ? &#39;NoFlush&#39; : &#39;Flush&#39;}&#39;,
       ) {
   if (capacity &lt; 1) {
     throw ArgumentError.value(capacity, &#39;capacity&#39;, &#39;Must be positive.&#39;);
@@ -162,13 +162,11 @@
   addOutput(&#39;invalidEnqueueCount&#39;);
   addOutput(&#39;invalidDequeueCount&#39;);
 
-  final readPointer =
-      Logic(name: &#39;${name}_read_pointer&#39;, width: pointerWidth);
-  final writePointer =
-      Logic(name: &#39;${name}_write_pointer&#39;, width: pointerWidth);
-  final offerLocked = Logic(name: &#39;${name}_offer_locked&#39;);
+  final readPointer = Logic(name: &#39;read_pointer&#39;, width: pointerWidth);
+  final writePointer = Logic(name: &#39;write_pointer&#39;, width: pointerWidth);
+  final offerLocked = Logic(name: &#39;offer_locked&#39;);
   final lockedOfferCount = Logic(
-    name: &#39;${name}_locked_offer_count&#39;,
+    name: &#39;locked_offer_count&#39;,
     width: head.validCount.width,
   );
   final slots = [
@@ -226,8 +224,7 @@
         );
   }
 
-  final outputAccepted =
-      (localDequeue &amp; headValid).named(&#39;${name}_dequeue_taken&#39;);
+  final outputAccepted = (localDequeue &amp; headValid).named(&#39;dequeue_taken&#39;);
   final dequeueCountValid =
       requestedDequeue.neq(0) &amp; requestedDequeue.lte(outputCountWide);
   final clampedDequeue = mux(
@@ -254,8 +251,7 @@
             inputCount.lte(availableAfterDequeue),
             Const(1),
           );
-  final inputAccepted =
-      (localEnqueue &amp; canEnqueue).named(&#39;${name}_enqueue_taken&#39;);
+  final inputAccepted = (localEnqueue &amp; canEnqueue).named(&#39;enqueue_taken&#39;);
   final enqueuedCount = mux(
     inputAccepted &amp; inputCountValid,
     inputCount,
@@ -283,8 +279,7 @@
   almostEmpty &lt;=
       occupancy.lte(Const(this.almostEmptyThreshold, width: occupancyWidth));
 
-  final storageReset =
-      (localReset | localFlush).named(&#39;${name}_storage_reset&#39;);
+  final storageReset = (localReset | localFlush).named(&#39;storage_reset&#39;);
   final bankWriteEnables = &lt;Logic&gt;[];
   final bankWriteRows = &lt;Logic&gt;[];
   final bankWriteData = &lt;Logic&gt;[];

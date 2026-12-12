@@ -54,12 +54,12 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">RequestResponseFabric&lt;<wbr><span class="type-parameter">RequestType extends Logic</span>, <span class="type-parameter">ResponseType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">RequestResponseFabric&lt;<wbr><span class="type-parameter">RequestType extends Logic</span>, <span class="type-parameter">ResponseType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-clientRequests"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/FabricOffer.html">FabricOffer</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Tagged-class.html">Tagged</a><span class="signature">&lt;<wbr><span class="type-parameter">RequestType</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">clientRequests</span>, </span></li>
-<li><span class="parameter" id="param-clientResponseServices"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clientResponseServices</span>, </span></li>
+<li><span class="parameter" id="param-clientResponseServices"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clientResponseServices</span>, </span></li>
 <li><span class="parameter" id="param-managerResponses"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/FabricOffer.html">FabricOffer</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ResourceTransaction-class.html">ResourceTransaction</a><span class="signature">&lt;<wbr><span class="type-parameter">ResponseType</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">managerResponses</span>, </span></li>
-<li><span class="parameter" id="param-managerRequestServices"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">managerRequestServices</span>, </span></li>
+<li><span class="parameter" id="param-managerRequestServices"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">managerRequestServices</span>, </span></li>
 <li><span class="parameter" id="param-addressOf"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/TransactionKeyGenerator.html">TransactionKeyGenerator</a><span class="signature">&lt;<wbr><span class="type-parameter">RequestType</span>&gt;</span></span> <span class="parameter-name">addressOf</span>, </span></li>
 <li><span class="parameter" id="param-addressOfName"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">addressOfName</span>, </span></li>
 <li><span class="parameter" id="param-addressMap"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/RouteTableEntry-class.html">RouteTableEntry</a></span>&gt;</span></span> <span class="parameter-name">addressMap</span>, </span></li>
@@ -93,7 +93,7 @@ Use a distinct SystemVerilog-safe <code>addressOfName</code> for each extractor.
 })  : clientCount = clientRequests.length,
       managerCount = managerResponses.length,
       super(
-        definitionName: schemaQualifiedDefinitionName(
+        definitionName: widthQualifiedDefinitionName(
           &#39;RequestResponseFabric_C${clientRequests.length}_&#39;
           &#39;M${managerResponses.length}_A${addressOfName}_&#39;,
           [
@@ -209,7 +209,7 @@ Use a distinct SystemVerilog-safe <code>addressOfName</code> for each extractor.
         address: address,
         outputCount: managerCount,
         entries: sortedRanges,
-        name: &#39;${name}_decode_$client&#39;,
+        name: &#39;decode_$client&#39;,
       ),
   ];
 
@@ -241,7 +241,7 @@ Use a distinct SystemVerilog-safe <code>addressOfName</code> for each extractor.
         ),
     ],
     outputServices: requestCapacity,
-    name: &#39;${name}_request_switch&#39;,
+    name: &#39;request_switch&#39;,
   );
   addOutput(&#39;clientRequestAccepted&#39;, width: clientCount) &lt;=
       requestSwitch.inputAccepted;
@@ -256,7 +256,7 @@ Use a distinct SystemVerilog-safe <code>addressOfName</code> for each extractor.
         dequeue: requestTakes[manager] &amp; running,
         storageDepth: 1,
         outputBufferDepth: 0,
-        name: &#39;${name}_manager_$manager&#39;,
+        name: &#39;manager_$manager&#39;,
       ),
   ];
   ResourceTransaction&lt;FabricResponse&lt;ResponseType&gt;&gt; result(
@@ -272,7 +272,7 @@ Use a distinct SystemVerilog-safe <code>addressOfName</code> for each extractor.
   }
 
   final unmapped = requestSwitch.outputData[managerCount];
-  final popError = Logic(name: &#39;${name}_take_error&#39;);
+  final popError = Logic(name: &#39;take_error&#39;);
   final decodeErrors = StorageQueue(
     clk: localClk,
     reset: localReset,
@@ -283,7 +283,7 @@ Use a distinct SystemVerilog-safe <code>addressOfName</code> for each extractor.
     dequeue: popError,
     storageDepth: 1,
     outputBufferDepth: 0,
-    name: &#39;${name}_decode_errors&#39;,
+    name: &#39;decode_errors&#39;,
   );
   requestCapacity &lt;=
       [
@@ -337,7 +337,7 @@ Use a distinct SystemVerilog-safe <code>addressOfName</code> for each extractor.
       decodeErrors.head.resource,
     ],
     outputServices: replyCapacity,
-    name: &#39;${name}_response_switch&#39;,
+    name: &#39;response_switch&#39;,
   );
   popError &lt;= responseSwitch.inputAccepted[managerCount];
   addOutput(&#39;managerResponseAccepted&#39;, width: managerCount) &lt;=
@@ -358,7 +358,7 @@ Use a distinct SystemVerilog-safe <code>addressOfName</code> for each extractor.
         dequeue: responseTakes[client] &amp; running,
         storageDepth: 1,
         outputBufferDepth: 0,
-        name: &#39;${name}_client_$client&#39;,
+        name: &#39;client_$client&#39;,
       ),
   ];
   replyCapacity &lt;=
@@ -386,7 +386,7 @@ Use a distinct SystemVerilog-safe <code>addressOfName</code> for each extractor.
     [...requestStates, ...replyStates],
     entryCount: slotCount.toInt(),
     resetValue: 0,
-    name: &#39;${name}_ownership&#39;,
+    name: &#39;ownership&#39;,
   );
 
   FabricOffer&lt;T&gt; expose&lt;T extends Logic&gt;(StorageQueue&lt;T&gt; queue, String port) {

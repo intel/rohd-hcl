@@ -54,11 +54,11 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">GroupedQueryAttentionTileDistributor&lt;<wbr><span class="type-parameter">TLogic extends Logic</span>, <span class="type-parameter">TValue</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">GroupedQueryAttentionTileDistributor&lt;<wbr><span class="type-parameter">TLogic extends Logic</span>, <span class="type-parameter">TValue</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/InferenceTensorTile-class.html">InferenceTensorTile</a><span class="signature">&lt;<wbr><span class="type-parameter">TLogic</span>, <span class="type-parameter">TValue</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstreams"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/InferenceTensorTile-class.html">InferenceTensorTile</a><span class="signature">&lt;<wbr><span class="type-parameter">TLogic</span>, <span class="type-parameter">TValue</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstreams</span>, </span></li>
-<li><span class="parameter" id="param-keyValueHead"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">keyValueHead</span>, </span></li>
+<li><span class="parameter" id="param-keyValueHead"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">keyValueHead</span>, </span></li>
 <li><span class="parameter" id="param-mapping"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/GroupedQueryHeadMapping-class.html">GroupedQueryHeadMapping</a></span> <span class="parameter-name">mapping</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;grouped_query_attention_tile_distributor&#39;</span>, </span></li>
 </ol>})
@@ -84,8 +84,7 @@
 }) : super(
         definitionName: &#39;GroupedQueryAttentionTileDistributor_&#39;
             &#39;Q${mapping.queryHeadCount}_K${mapping.keyValueHeadCount}_&#39;
-            &#39;R${upstream.data.rowCount}_C${upstream.data.columnCount}_&#39;
-            &#39;${upstream.data.format.configurationSignature}&#39;,
+            &#39;${upstream.data.definitionLayoutLabel}&#39;,
       ) {
   if (downstreams.length != mapping.queryHeadCount) {
     throw ArgumentError.value(
@@ -138,20 +137,20 @@
         width: mapping.queryHeadCount,
       ),
       mappedDestinations,
-    ).named(&#39;${name}_destinations_for_head_$head&#39;);
+    ).named(&#39;destinations_for_head_$head&#39;);
   }
   final destinationMask = mux(
     validHead,
     mappedDestinations,
     Const(0, width: mapping.queryHeadCount),
-  ).named(&#39;${name}_destination_mask&#39;);
+  ).named(&#39;destination_mask&#39;);
   final multicast = TensorTileMulticast&lt;TLogic, TValue&gt;(
     clk: localClk,
     reset: localReset,
     upstream: _upstream,
     downstreams: _downstreams,
     destinationMask: destinationMask,
-    name: &#39;${name}_multicast&#39;,
+    name: &#39;multicast&#39;,
   );
 
   addOutput(&#39;occupied&#39;) &lt;= multicast.occupied;

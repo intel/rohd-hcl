@@ -2,7 +2,7 @@
   "creator": "NetlistSynthesizer (rohd)",
   "version": "0.1.0",
   "modules": {
-    "AssociativeMatchSelector_E4_V4_L4_youngest_wrapping": {
+    "AssociativeMatchSelector_E4_V4_youngest_wrapping": {
       "attributes": {
         "src": "generated"
       },
@@ -2104,7 +2104,7 @@
           },
           "attributes": {}
         },
-        "store_forward_selector_youngest_store_found_3": {
+        "found_3": {
           "bits": [
             29
           ],
@@ -2115,7 +2115,7 @@
             "preserved_name": 1
           }
         },
-        "store_forward_selector_youngest_store_selected_one_hot_0": {
+        "selected_one_hot_0": {
           "bits": [
             30
           ],
@@ -2126,7 +2126,7 @@
             "preserved_name": 1
           }
         },
-        "store_forward_selector_youngest_store_selected_one_hot": {
+        "selected_one_hot": {
           "bits": [
             31,
             32,
@@ -2140,7 +2140,7 @@
             "preserved_name": 1
           }
         },
-        "store_forward_selector_youngest_store_selected_one_hot_1": {
+        "selected_one_hot_1": {
           "bits": [
             35
           ],
@@ -2151,7 +2151,7 @@
             "preserved_name": 1
           }
         },
-        "store_forward_selector_youngest_store_selected_index_3": {
+        "selected_index_3": {
           "bits": [
             36,
             37
@@ -2163,7 +2163,7 @@
             "preserved_name": 1
           }
         },
-        "store_forward_selector_youngest_store_selected_one_hot_2": {
+        "selected_one_hot_2": {
           "bits": [
             38
           ],
@@ -2174,7 +2174,7 @@
             "preserved_name": 1
           }
         },
-        "store_forward_selector_youngest_store_selected_one_hot_3": {
+        "selected_one_hot_3": {
           "bits": [
             39
           ],
@@ -2185,7 +2185,7 @@
             "preserved_name": 1
           }
         },
-        "store_forward_selector_youngest_store_choose_3": {
+        "choose_3": {
           "bits": [
             40
           ],
@@ -2196,7 +2196,7 @@
             "preserved_name": 1
           }
         },
-        "store_forward_selector_youngest_store_choose_2": {
+        "choose_2": {
           "bits": [
             41
           ],
@@ -2207,7 +2207,7 @@
             "preserved_name": 1
           }
         },
-        "store_forward_selector_youngest_store_selected_index_2": {
+        "selected_index_2": {
           "bits": [
             42,
             43
@@ -2219,7 +2219,7 @@
             "preserved_name": 1
           }
         },
-        "store_forward_selector_youngest_store_selected_index_1": {
+        "selected_index_1": {
           "bits": [
             44,
             45
@@ -2231,7 +2231,7 @@
             "preserved_name": 1
           }
         },
-        "store_forward_selector_youngest_store_choose_1": {
+        "choose_1": {
           "bits": [
             46
           ],
@@ -2242,7 +2242,7 @@
             "preserved_name": 1
           }
         },
-        "store_forward_selector_youngest_store_candidate_2_age_difference": {
+        "compare_candidate_2_age_difference": {
           "bits": [
             47,
             48,
@@ -2256,7 +2256,7 @@
             "preserved_name": 1
           }
         },
-        "store_forward_selector_youngest_store_candidate_2_candidate_is_older": {
+        "compare_candidate_2_candidate_is_older": {
           "bits": [
             51
           ],
@@ -2267,7 +2267,7 @@
             "preserved_name": 1
           }
         },
-        "store_forward_selector_youngest_store_found_1": {
+        "found_1": {
           "bits": [
             52
           ],
@@ -2278,7 +2278,7 @@
             "preserved_name": 1
           }
         },
-        "store_forward_selector_youngest_store_found_2": {
+        "found_2": {
           "bits": [
             53
           ],
@@ -2289,7 +2289,7 @@
             "preserved_name": 1
           }
         },
-        "store_forward_selector_youngest_store_candidate_3_candidate_is_older": {
+        "compare_candidate_3_candidate_is_older": {
           "bits": [
             54
           ],
@@ -2300,7 +2300,7 @@
             "preserved_name": 1
           }
         },
-        "store_forward_selector_youngest_store_candidate_3_age_difference": {
+        "compare_candidate_3_age_difference": {
           "bits": [
             55,
             56,
@@ -2314,7 +2314,7 @@
             "preserved_name": 1
           }
         },
-        "store_forward_selector_youngest_store_found_0": {
+        "found_0": {
           "bits": [
             59
           ],
@@ -2325,7 +2325,7 @@
             "preserved_name": 1
           }
         },
-        "store_forward_selector_youngest_store_candidate_1_candidate_is_older": {
+        "compare_candidate_1_candidate_is_older": {
           "bits": [
             60
           ],
@@ -2336,7 +2336,7 @@
             "preserved_name": 1
           }
         },
-        "store_forward_selector_youngest_store_candidate_1_age_difference": {
+        "compare_candidate_1_age_difference": {
           "bits": [
             61,
             62,
@@ -2350,7 +2350,7 @@
             "preserved_name": 1
           }
         },
-        "store_forward_selector_youngest_store_choose_0": {
+        "choose_0": {
           "bits": [
             65
           ],
@@ -2361,7 +2361,7 @@
             "preserved_name": 1
           }
         },
-        "store_forward_selector_youngest_store_selected_index_0": {
+        "selected_index_0": {
           "bits": [
             66,
             67
@@ -2387,7 +2387,7 @@
             "preserved_name": 1
           }
         },
-        "store_forward_selector_youngest_store_candidate_0_age_difference": {
+        "compare_candidate_0_age_difference": {
           "bits": [
             72,
             73,
@@ -2401,7 +2401,7 @@
             "preserved_name": 1
           }
         },
-        "store_forward_selector_youngest_store_candidate_0_candidate_is_older": {
+        "compare_candidate_0_candidate_is_older": {
           "bits": [
             76
           ],
@@ -2412,7 +2412,7 @@
             "preserved_name": 1
           }
         },
-        "_store_forward_selector_youngest_store_selected_index_3_equals_const_0": {
+        "_selected_index_3_equals_const_0": {
           "bits": [
             77
           ],
@@ -2421,7 +2421,7 @@
           },
           "attributes": {}
         },
-        "_store_forward_selector_youngest_store_selected_index_3_equals_const_1": {
+        "_selected_index_3_equals_const_1": {
           "bits": [
             78
           ],
@@ -2430,7 +2430,7 @@
           },
           "attributes": {}
         },
-        "_store_forward_selector_youngest_store_selected_index_3_equals_const_2": {
+        "_selected_index_3_equals_const_2": {
           "bits": [
             85
           ],
@@ -2439,7 +2439,7 @@
           },
           "attributes": {}
         },
-        "_store_forward_selector_youngest_store_selected_index_3_equals_const_3": {
+        "_selected_index_3_equals_const_3": {
           "bits": [
             88
           ],
@@ -2484,7 +2484,7 @@
           },
           "attributes": {}
         },
-        "_store_forward_selector_youngest_store_candidate_2_age_difference_notEquals_const_0": {
+        "_compare_candidate_2_age_difference_notEquals_const_0": {
           "bits": [
             115
           ],
@@ -2493,7 +2493,7 @@
           },
           "attributes": {}
         },
-        "_subset_3_3_store_forward_selector_youngest_store_candidate_2_age_difference_b": {
+        "_subset_3_3_compare_candidate_2_age_difference_b": {
           "bits": [
             116
           ],
@@ -2502,7 +2502,7 @@
           },
           "attributes": {}
         },
-        "_store_forward_selector_youngest_store_found_1_b": {
+        "_found_1_b": {
           "bits": [
             117
           ],
@@ -2511,7 +2511,7 @@
           },
           "attributes": {}
         },
-        "_store_forward_selector_youngest_store_found_1_b_or_store_forward_selector_youngest_store_candidate_2_candidate_is_older": {
+        "_found_1_b_or_compare_candidate_2_candidate_is_older": {
           "bits": [
             118
           ],
@@ -2538,7 +2538,7 @@
           },
           "attributes": {}
         },
-        "_store_forward_selector_youngest_store_found_2_b": {
+        "_found_2_b": {
           "bits": [
             121
           ],
@@ -2547,7 +2547,7 @@
           },
           "attributes": {}
         },
-        "_store_forward_selector_youngest_store_found_2_b_or_store_forward_selector_youngest_store_candidate_3_candidate_is_older": {
+        "_found_2_b_or_compare_candidate_3_candidate_is_older": {
           "bits": [
             122
           ],
@@ -2565,7 +2565,7 @@
           },
           "attributes": {}
         },
-        "_store_forward_selector_youngest_store_candidate_3_age_difference_notEquals_const_0": {
+        "_compare_candidate_3_age_difference_notEquals_const_0": {
           "bits": [
             124
           ],
@@ -2574,7 +2574,7 @@
           },
           "attributes": {}
         },
-        "_subset_3_3_store_forward_selector_youngest_store_candidate_3_age_difference_b": {
+        "_subset_3_3_compare_candidate_3_age_difference_b": {
           "bits": [
             125
           ],
@@ -2583,7 +2583,7 @@
           },
           "attributes": {}
         },
-        "_subset_3_3_store_forward_selector_youngest_store_candidate_3_age_difference": {
+        "_subset_3_3_compare_candidate_3_age_difference": {
           "bits": [
             130
           ],
@@ -2610,7 +2610,7 @@
           },
           "attributes": {}
         },
-        "_store_forward_selector_youngest_store_found_0_b": {
+        "_found_0_b": {
           "bits": [
             133
           ],
@@ -2619,7 +2619,7 @@
           },
           "attributes": {}
         },
-        "_store_forward_selector_youngest_store_found_0_b_or_store_forward_selector_youngest_store_candidate_1_candidate_is_older": {
+        "_found_0_b_or_compare_candidate_1_candidate_is_older": {
           "bits": [
             134
           ],
@@ -2637,7 +2637,7 @@
           },
           "attributes": {}
         },
-        "_store_forward_selector_youngest_store_candidate_1_age_difference_notEquals_const_0": {
+        "_compare_candidate_1_age_difference_notEquals_const_0": {
           "bits": [
             136
           ],
@@ -2646,7 +2646,7 @@
           },
           "attributes": {}
         },
-        "_subset_3_3_store_forward_selector_youngest_store_candidate_1_age_difference_b": {
+        "_subset_3_3_compare_candidate_1_age_difference_b": {
           "bits": [
             137
           ],
@@ -2655,7 +2655,7 @@
           },
           "attributes": {}
         },
-        "_subset_3_3_store_forward_selector_youngest_store_candidate_1_age_difference": {
+        "_subset_3_3_compare_candidate_1_age_difference": {
           "bits": [
             142
           ],
@@ -2673,7 +2673,7 @@
           },
           "attributes": {}
         },
-        "_store_forward_selector_youngest_store_candidate_0_age_difference_notEquals_const_0": {
+        "_compare_candidate_0_age_difference_notEquals_const_0": {
           "bits": [
             153
           ],
@@ -2682,7 +2682,7 @@
           },
           "attributes": {}
         },
-        "_subset_3_3_store_forward_selector_youngest_store_candidate_0_age_difference_b": {
+        "_subset_3_3_compare_candidate_0_age_difference_b": {
           "bits": [
             154
           ],
@@ -2691,7 +2691,7 @@
           },
           "attributes": {}
         },
-        "_subset_3_3_store_forward_selector_youngest_store_candidate_0_age_difference": {
+        "_subset_3_3_compare_candidate_0_age_difference": {
           "bits": [
             155
           ],
@@ -2709,7 +2709,7 @@
           },
           "attributes": {}
         },
-        "_subset_3_3_store_forward_selector_youngest_store_candidate_2_age_difference": {
+        "_subset_3_3_compare_candidate_2_age_difference": {
           "bits": [
             158
           ],
@@ -3055,7 +3055,7 @@
         },
         "store_forward_selector_youngest_store": {
           "hide_name": 0,
-          "type": "AssociativeMatchSelector_E4_V4_L4_youngest_wrapping",
+          "type": "AssociativeMatchSelector_E4_V4_youngest_wrapping",
           "parameters": {},
           "attributes": {},
           "port_directions": {

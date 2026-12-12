@@ -81,7 +81,7 @@ transform's behavior and output schema.</p>
     String name = &#39;ready_valid_metadata_adapter&#39;})
     : super(
           definitionName: &#39;ReadyValidMetadataAdapter_T${transformName}_&#39;
-              &#39;${payloadShapesIdentity([upstream.data, downstream.data])}&#39;,
+              &#39;W${upstream.data.width}x${downstream.data.width}&#39;,
           name: name) {
   _validateTransformName(transformName);
   upstream.requireProviderComposableWith(downstream.contract,

@@ -54,9 +54,9 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidCountedLaneWindow&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="param-advanceCount"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">advanceCount</span>, </span></li>
+      <span class="name ">ReadyValidCountedLaneWindow&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-advanceCount"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">advanceCount</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
 <li><span class="parameter" id="param-bufferBeats"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">bufferBeats</span> = <span class="default-value">2</span>, </span></li>
@@ -85,7 +85,7 @@
         definitionName: &#39;ReadyValidCountedLaneWindow_L&#39;
             &#39;${upstream.data.laneCount}_B$bufferBeats&#39;
             &#39;_W${upstream.data.lanes.elementWidth}_A${advanceCount.width}_&#39;
-            &#39;${payloadShapesIdentity([upstream.data, downstream.data])}&#39;,
+            &#39;${payloadWidthsLabel([upstream.data, downstream.data])}&#39;,
         name: name,
       ) {
   if (bufferBeats &lt; 2) {
@@ -145,9 +145,9 @@
   addOutput(&#39;invalidInputCount&#39;);
   addOutput(&#39;invalidAdvance&#39;);
 
-  final write = Logic(name: &#39;${name}_write&#39;);
-  final advance = Logic(name: &#39;${name}_advance&#39;);
-  final input = cloneTypedPayload(_upstream.data, name: &#39;${name}_input&#39;);
+  final write = Logic(name: &#39;write&#39;);
+  final advance = Logic(name: &#39;advance&#39;);
+  final input = cloneTypedPayload(_upstream.data, name: &#39;input&#39;);
   final core = ScheduledCountedLaneWindow&lt;LogicType&gt;(
     clk: localClk,
     reset: localReset,
@@ -158,10 +158,10 @@
     advanceCount: localAdvanceCount,
     clear: Const(0),
     bufferBeats: bufferBeats,
-    name: &#39;${name}_core&#39;,
+    name: &#39;core&#39;,
   );
   final appendPreservesPresentation = core.bufferedCount.gte(laneCount).named(
-        &#39;${name}_append_preserves_presentation&#39;,
+        &#39;append_preserves_presentation&#39;,
       );
 
   ReadyValidIngressAttachmentPolicy&lt;CompactedLanes&lt;LogicType&gt;&gt;(
@@ -176,7 +176,7 @@
     payload: input,
   );
 
-  final offer = cloneTypedPayload(_downstream.data, name: &#39;${name}_offer&#39;);
+  final offer = cloneTypedPayload(_downstream.data, name: &#39;offer&#39;);
   for (var lane = 0; lane &lt; laneCount; lane++) {
     offer.lanes.arrayElements[lane] &lt;= core.window.lanes.arrayElements[lane];
   }

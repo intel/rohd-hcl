@@ -54,8 +54,8 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidDepacketizer&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidDepacketizer&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Frame-class.html">Frame</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CollectedPacket-class.html">CollectedPacket</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_depacketizer&#39;</span>, </span></li>
@@ -75,14 +75,13 @@
     required Logic reset,
     required ReadyValidInterface&lt;Frame&lt;LogicType&gt;&gt; upstream,
     required ReadyValidInterface&lt;CollectedPacket&lt;LogicType&gt;&gt; downstream,
-    String name = &#39;ready_valid_depacketizer&#39;})
+    super.name = &#39;ready_valid_depacketizer&#39;})
     : capacity = downstream.data.data.dimensions.single,
       super(
           definitionName: &#39;ReadyValidDepacketizer_L&#39;
               &#39;${downstream.data.data.dimensions.single}&#39;
               &#39;_W${upstream.data.data.width}_&#39;
-              &#39;${payloadShapesIdentity([upstream.data, downstream.data])}&#39;,
-          name: name) {
+              &#39;${payloadWidthsLabel([upstream.data, downstream.data])}&#39;) {
   if (downstream.data.data.dimensions.length != 1 ||
       downstream.data.data.elementWidth != upstream.data.data.width) {
     throw ArgumentError(&#39;Packet data must be a one-dimensional array of &#39;
@@ -107,15 +106,15 @@
     uniquify: (original) =&gt; &#39;downstream_$original&#39;,
   );
 
-  final inputAccepted = Logic(name: &#39;${name}_input_accepted&#39;);
-  final outputAccepted = Logic(name: &#39;${name}_output_accepted&#39;);
-  final isFull = Logic(name: &#39;${name}_is_full&#39;);
-  final completesPacket = Logic(name: &#39;${name}_completes_packet&#39;);
+  final inputAccepted = Logic(name: &#39;input_accepted&#39;);
+  final outputAccepted = Logic(name: &#39;output_accepted&#39;);
+  final isFull = Logic(name: &#39;is_full&#39;);
+  final completesPacket = Logic(name: &#39;completes_packet&#39;);
   final validElements = Logic(
-    name: &#39;${name}_valid_elements&#39;,
+    name: &#39;valid_elements&#39;,
     width: _downstream.data.validElements.width,
   );
-  final framingError = Logic(name: &#39;${name}_framing_error&#39;);
+  final framingError = Logic(name: &#39;framing_error&#39;);
   final engine = ScheduledDeserializerEngine&lt;LogicType&gt;(
     clk: this.clk,
     reset: this.reset,
@@ -124,7 +123,7 @@
     last: _upstream.data.last,
     clear: Const(0),
     length: capacity,
-    name: &#39;${name}_engine&#39;,
+    name: &#39;engine&#39;,
   );
 
   _upstream.ready &lt;= ~outputOccupied | outputAccepted;

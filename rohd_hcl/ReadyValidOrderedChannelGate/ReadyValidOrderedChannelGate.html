@@ -54,10 +54,10 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidOrderedChannelGate&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="param-commandValid"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">commandValid</span>, </span></li>
-<li><span class="parameter" id="param-commandChannel"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">commandChannel</span>, </span></li>
+      <span class="name ">ReadyValidOrderedChannelGate&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-commandValid"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">commandValid</span>, </span></li>
+<li><span class="parameter" id="param-commandChannel"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">commandChannel</span>, </span></li>
 <li><span class="parameter" id="param-upstreams"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstreams</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
 <li><span class="parameter" id="param-tokenDepth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">tokenDepth</span>, </span></li>
@@ -89,7 +89,7 @@
       super(
           definitionName: &#39;ReadyValidOrderedChannelGate_N${upstreams.length}_&#39;
               &#39;D${tokenDepth}_&#39;
-              &#39;${upstreams.isEmpty ? &#39;empty&#39; : upstreams.first.data.name}&#39;,
+              &#39;W${upstreams.firstOrNull?.data.width ?? 0}&#39;,
           name: name) {
   if (channelCount &lt; 1) {
     throw ArgumentError.value(upstreams, &#39;upstreams&#39;, &#39;Must not be empty.&#39;);
@@ -133,32 +133,32 @@
       channelCount,
       (index) =&gt; localCommandChannel
           .eq(Const(index, width: localCommandChannel.width))
-          .named(&#39;${name}_command_matches_$index&#39;));
+          .named(&#39;command_matches_$index&#39;));
   final commandChannelValid =
-      commandMatches.rconcat().or().named(&#39;${name}_command_channel_valid&#39;);
-  final followOnAccepted = Logic(name: &#39;${name}_follow_on_accepted&#39;);
-  final followOnComplete = followOnCompletion(this.downstream.data)
-      .named(&#39;${name}_follow_on_complete&#39;);
+      commandMatches.rconcat().or().named(&#39;command_channel_valid&#39;);
+  final followOnAccepted = Logic(name: &#39;follow_on_accepted&#39;);
+  final followOnComplete =
+      followOnCompletion(this.downstream.data).named(&#39;follow_on_complete&#39;);
   if (followOnComplete.width != 1) {
     throw ArgumentError.value(followOnCompletion, &#39;followOnCompletion&#39;,
         &#39;Must produce a one-bit completion predicate.&#39;);
   }
-  final followOnCompleted = (followOnAccepted &amp; followOnComplete)
-      .named(&#39;${name}_follow_on_completed&#39;);
-  final localCommandReady = Logic(name: &#39;${name}_command_ready&#39;);
-  final localCommandAccepted = Logic(name: &#39;${name}_command_accepted&#39;);
+  final followOnCompleted =
+      (followOnAccepted &amp; followOnComplete).named(&#39;follow_on_completed&#39;);
+  final localCommandReady = Logic(name: &#39;command_ready&#39;);
+  final localCommandAccepted = Logic(name: &#39;command_accepted&#39;);
   final tokenFifo = Fifo(localClk, localReset,
       writeEnable: localCommandAccepted,
       writeData: localCommandChannel,
       readEnable: followOnCompleted,
       depth: tokenDepth,
-      name: &#39;${name}_token_fifo&#39;);
+      name: &#39;token_fifo&#39;);
   final headMatches = List.generate(
       channelCount,
       (index) =&gt; (~tokenFifo.empty &amp;
               tokenFifo.readData
                   .eq(Const(index, width: tokenFifo.readData.width)))
-          .named(&#39;${name}_head_matches_$index&#39;));
+          .named(&#39;head_matches_$index&#39;));
 
   localCommandReady &lt;=
       (~tokenFifo.full | followOnCompleted) &amp; commandChannelValid;
@@ -179,7 +179,7 @@
   for (var index = channelCount - 2; index &gt;= 0; index--) {
     selectedData =
         mux(headMatches[index], this.upstreams[index].data, selectedData)
-            .named(&#39;${name}_selected_data_$index&#39;);
+            .named(&#39;selected_data_$index&#39;);
   }
   this.downstream.data &lt;= selectedData;
   for (var index = 0; index &lt; channelCount; index++) {

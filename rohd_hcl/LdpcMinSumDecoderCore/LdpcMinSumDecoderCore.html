@@ -54,12 +54,12 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">LdpcMinSumDecoderCore&lt;<wbr><span class="type-parameter">Input extends Logic</span>, <span class="type-parameter">Output extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">LdpcMinSumDecoderCore&lt;<wbr><span class="type-parameter">Input extends Logic</span>, <span class="type-parameter">Output extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-code"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/LdpcCode-class.html">LdpcCode</a></span> <span class="parameter-name">code</span>, </span></li>
 <li><span class="parameter" id="param-llrWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">llrWidth</span>, </span></li>
 <li><span class="parameter" id="param-maxIterations"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maxIterations</span>, </span></li>
-<li><span class="parameter" id="param-accept"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">accept</span>, </span></li>
+<li><span class="parameter" id="param-accept"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">accept</span>, </span></li>
 <li><span class="parameter" id="param-inputFrame"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CodecFrame-class.html">CodecFrame</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>&gt;</span></span> <span class="parameter-name">inputFrame</span>, </span></li>
 <li><span class="parameter" id="param-resultSchema"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CodecFrame-class.html">CodecFrame</a><span class="signature">&lt;<wbr><span class="type-parameter">Output</span>&gt;</span></span> <span class="parameter-name">resultSchema</span>, </span></li>
 <li><span class="parameter" id="param-consumeResult"><span class="type-annotation"><a href="../../rohd_hcl/StaticOrRuntimeParameter-class.html">StaticOrRuntimeParameter</a>?</span> <span class="parameter-name">consumeResult</span>, </span></li>
@@ -93,7 +93,7 @@
   this.offset = 0,
   super.name = &#39;ldpc_min_sum_decoder&#39;,
 }) : super(
-        definitionName: schemaQualifiedDefinitionName(
+        definitionName: widthQualifiedDefinitionName(
           &#39;LdpcMinSumDecoderCore_N${code.length}_&#39;
           &#39;K${code.messageBits}_Q${llrWidth}_I${maxIterations}_&#39;
           &#39;A${normalizationNumerator}S${normalizationShift}_O${offset}_&#39;
@@ -122,31 +122,30 @@
     CodecDecodeStatus(iterationWidth: iterationWidth).clone,
   );
 
-  final processing = Logic(name: &#39;${name}_processing&#39;);
-  final outputValid = Logic(name: &#39;${name}_output_valid&#39;);
-  final iteration = Logic(name: &#39;${name}_iteration&#39;, width: iterationWidth);
-  final inputHadError = Logic(name: &#39;${name}_input_had_error&#39;);
+  final processing = Logic(name: &#39;processing&#39;);
+  final outputValid = Logic(name: &#39;output_valid&#39;);
+  final iteration = Logic(name: &#39;iteration&#39;, width: iterationWidth);
+  final inputHadError = Logic(name: &#39;input_had_error&#39;);
   final channelLlrs = [
     for (var variable = 0; variable &lt; code.length; variable++)
-      Logic(name: &#39;${name}_channel_$variable&#39;, width: llrWidth),
+      Logic(name: &#39;channel_$variable&#39;, width: llrWidth),
   ];
   final variableToCheck = [
     for (var edge = 0; edge &lt; code.edgeCount; edge++)
-      Logic(name: &#39;${name}_variable_to_check_$edge&#39;, width: llrWidth),
+      Logic(name: &#39;variable_to_check_$edge&#39;, width: llrWidth),
   ];
   final outputMessage =
-      Logic(name: &#39;${name}_output_message&#39;, width: code.messageBits);
-  final outputCodeword =
-      Logic(name: &#39;${name}_output_codeword&#39;, width: code.length);
+      Logic(name: &#39;output_message&#39;, width: code.messageBits);
+  final outputCodeword = Logic(name: &#39;output_codeword&#39;, width: code.length);
   final outputSyndrome =
-      Logic(name: &#39;${name}_output_syndrome&#39;, width: code.parityBits);
-  final outputStart = Logic(name: &#39;${name}_output_start&#39;);
-  final outputLast = Logic(name: &#39;${name}_output_last&#39;);
-  final outputErrorDetected = Logic(name: &#39;${name}_output_error_detected&#39;);
-  final outputCorrected = Logic(name: &#39;${name}_output_corrected&#39;);
-  final outputUncorrectable = Logic(name: &#39;${name}_output_uncorrectable&#39;);
+      Logic(name: &#39;output_syndrome&#39;, width: code.parityBits);
+  final outputStart = Logic(name: &#39;output_start&#39;);
+  final outputLast = Logic(name: &#39;output_last&#39;);
+  final outputErrorDetected = Logic(name: &#39;output_error_detected&#39;);
+  final outputCorrected = Logic(name: &#39;output_corrected&#39;);
+  final outputUncorrectable = Logic(name: &#39;output_uncorrectable&#39;);
   final outputIterations =
-      Logic(name: &#39;${name}_output_iterations&#39;, width: iterationWidth);
+      Logic(name: &#39;output_iterations&#39;, width: iterationWidth);
 
   final packedInput = inputFrame.data.packed;
   final inputLlrs = [
@@ -157,7 +156,7 @@
   final inputSyndrome = BinaryLinearTransform(
     inputHardCodeword,
     matrix: code.parityCheckMatrix,
-    name: &#39;${name}_input_syndrome&#39;,
+    name: &#39;input_syndrome&#39;,
   ).result;
 
   final checkToVariable = List&lt;Logic&gt;.filled(
@@ -173,7 +172,7 @@
       normalizationNumerator: normalizationNumerator,
       normalizationShift: normalizationShift,
       offset: offset,
-      name: &#39;${name}_check_$check&#39;,
+      name: &#39;check_$check&#39;,
     );
     for (var localEdge = 0; localEdge &lt; incident.length; localEdge++) {
       final edgeIndex = incident[localEdge];
@@ -191,7 +190,7 @@
             checkToVariable[edgeIndex],
         ],
         width: llrWidth,
-        name: &#39;${name}_posterior_$variable&#39;,
+        name: &#39;posterior_$variable&#39;,
       ),
     );
   }
@@ -206,7 +205,7 @@
             if (otherEdge != edgeIndex) checkToVariable[otherEdge],
         ],
         width: llrWidth,
-        name: &#39;${name}_next_variable_to_check_$edgeIndex&#39;,
+        name: &#39;next_variable_to_check_$edgeIndex&#39;,
       ),
     );
   }
@@ -214,7 +213,7 @@
   final nextSyndrome = BinaryLinearTransform(
     nextHardCodeword,
     matrix: code.parityCheckMatrix,
-    name: &#39;${name}_next_syndrome&#39;,
+    name: &#39;next_syndrome&#39;,
   ).result;
   final nextMessage = _extractMessage(nextHardCodeword, code);
   final inputMessage = _extractMessage(inputHardCodeword, code);

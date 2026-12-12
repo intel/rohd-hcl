@@ -54,17 +54,17 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">VirtualChannelRecoveryEndpointCore&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="param-inputValid"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">inputValid</span>, </span></li>
+      <span class="name ">VirtualChannelRecoveryEndpointCore&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-inputValid"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">inputValid</span>, </span></li>
 <li><span class="parameter" id="param-inputBeat"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/PoolRequest-class.html">PoolRequest</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/VirtualChannelLinkBeat-class.html">VirtualChannelLinkBeat</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">inputBeat</span>, </span></li>
-<li><span class="parameter" id="param-takeData"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">takeData</span>, </span></li>
-<li><span class="parameter" id="param-abortValid"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">abortValid</span>, </span></li>
+<li><span class="parameter" id="param-takeData"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">takeData</span>, </span></li>
+<li><span class="parameter" id="param-abortValid"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">abortValid</span>, </span></li>
 <li><span class="parameter" id="param-abortRequest"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/VirtualChannelAbortRequest-class.html">VirtualChannelAbortRequest</a></span> <span class="parameter-name">abortRequest</span>, </span></li>
-<li><span class="parameter" id="param-takeCompletion"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">takeCompletion</span>, </span></li>
+<li><span class="parameter" id="param-takeCompletion"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">takeCompletion</span>, </span></li>
 <li><span class="parameter" id="param-isFirst"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/TransactionStartPredicate.html">TransactionStartPredicate</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">isFirst</span>, </span></li>
 <li><span class="parameter" id="param-isFinal"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/TransactionCompletionPredicate.html">TransactionCompletionPredicate</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">isFinal</span>, </span></li>
-<li><span class="parameter" id="param-abortCleanupDone"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">abortCleanupDone</span>, </span></li>
+<li><span class="parameter" id="param-abortCleanupDone"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">abortCleanupDone</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;virtual_channel_recovery_endpoint_core&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -91,14 +91,13 @@ Otherwise the core has no consumer state to wait for after the fence.</p>
   required TransactionStartPredicate&lt;LogicType&gt; isFirst,
   required TransactionCompletionPredicate&lt;LogicType&gt; isFinal,
   Logic? abortCleanupDone,
-  String name = &#39;virtual_channel_recovery_endpoint_core&#39;,
+  super.name = &#39;virtual_channel_recovery_endpoint_core&#39;,
 })  : vcCount = inputBeat.poolCount,
       super(
-        name: name,
         definitionName: &#39;VirtualChannelRecoveryEndpointCore_&#39;
             &#39;V${inputBeat.poolCount}_&#39;
             &#39;${abortCleanupDone == null ? &#39;Immediate&#39; : &#39;Cleanup&#39;}_&#39;
-            &#39;${payloadShapesIdentity([inputBeat, abortRequest])}&#39;,
+            &#39;${payloadWidthsLabel([inputBeat, abortRequest])}&#39;,
       ) {
   final localClk = addInput(&#39;clk&#39;, clk);
   final localReset = addInput(&#39;reset&#39;, reset);
@@ -118,8 +117,8 @@ Otherwise the core has no consumer state to wait for after the fence.</p>
   addOutput(&#39;invalidInputVc&#39;);
   addOutput(&#39;invalidAbortVc&#39;);
   addOutput(&#39;invalidFraming&#39;);
-  final retireData = Logic(name: &#39;${name}_retire_data&#39;);
-  final finishReady = Logic(name: &#39;${name}_finish_ready&#39;, width: vcCount);
+  final retireData = Logic(name: &#39;retire_data&#39;);
+  final finishReady = Logic(name: &#39;finish_ready&#39;, width: vcCount);
   final allVcs = Const(LogicValue.filled(vcCount, LogicValue.one));
   final input = VirtualChannelRecoveryInput&lt;LogicType&gt;(
     clk: localClk,
@@ -134,7 +133,7 @@ Otherwise the core has no consumer state to wait for after the fence.</p>
     finishAborted: allVcs,
     isFirst: isFirst,
     isFinal: isFinal,
-    name: &#39;${name}_input&#39;,
+    name: &#39;input&#39;,
   );
   completion = addTypedPayloadOutput(this, &#39;completion&#39;, input.reply);
   completion &lt;= input.reply;
@@ -151,7 +150,7 @@ Otherwise the core has no consumer state to wait for after the fence.</p>
   } else {
     final cleanup =
         addInput(&#39;abortCleanupDone&#39;, abortCleanupDone, width: vcCount);
-    final cleaned = Logic(name: &#39;${name}_cleaned&#39;, width: vcCount);
+    final cleaned = Logic(name: &#39;cleaned&#39;, width: vcCount);
     cleanupPendingVcs &lt;= input.fenced &amp; ~cleaned;
     finishReady &lt;= ~input.aborting | cleaned;
     Sequential(localClk, reset: localReset, resetValues: {
@@ -162,7 +161,7 @@ Otherwise the core has no consumer state to wait for after the fence.</p>
     ]);
   }
 
-  final heldOffer = Logic(name: &#39;${name}_held_offer&#39;);
+  final heldOffer = Logic(name: &#39;held_offer&#39;);
   final inputMatches = [
     for (var vc = 0; vc &lt; vcCount; vc++) localBeat.pool.eq(vc),
   ];

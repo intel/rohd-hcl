@@ -54,8 +54,8 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidCountedSpeedupSwitch&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidCountedSpeedupSwitch&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstreams"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstreams</span>, </span></li>
 <li><span class="parameter" id="param-downstreams"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstreams</span>, </span></li>
 <li><span class="parameter" id="param-destinationGenerator"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidDestinationGenerator.html">ReadyValidDestinationGenerator</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">destinationGenerator</span>, </span></li>
@@ -64,8 +64,8 @@
 <li><span class="parameter" id="param-inputStorageImplementation"><span class="type-annotation"><a href="../../rohd_hcl/CountedWideQueueFunctor-class.html">CountedWideQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span>?</span> <span class="parameter-name">inputStorageImplementation</span>, </span></li>
 <li><span class="parameter" id="param-iterationCount"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">iterationCount</span>, </span></li>
 <li><span class="parameter" id="param-arbiterPolicy"><span class="type-annotation"><a href="../../rohd_hcl/IterativeBipartiteArbiterPolicy.html">IterativeBipartiteArbiterPolicy</a></span> <span class="parameter-name">arbiterPolicy</span> = <span class="default-value">IterativeBipartiteArbiterPolicy.iSlip</span>, </span></li>
-<li><span class="parameter" id="param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
-<li><span class="parameter" id="param-outputEnable"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">outputEnable</span>, </span></li>
+<li><span class="parameter" id="param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
+<li><span class="parameter" id="param-outputEnable"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">outputEnable</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_counted_speedup_switch&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -103,7 +103,7 @@
             &#39;N${iterationCount ?? min(upstreams.length, downstreams.length)}_&#39;
             &#39;${arbiterPolicy.name}_&#39;
             &#39;${inputStorageImplementation?.identity ?? &#39;registerRing&#39;}_&#39;
-            &#39;${payloadShapesIdentity([
+            &#39;${payloadWidthsLabel([
               ...upstreams.map((port) =&gt; port.data),
               ...downstreams.map((port) =&gt; port.data)
             ])}&#39;,
@@ -191,13 +191,10 @@
   final queues = &lt;CountedWideQueue&lt;LogicType&gt;&gt;[];
   for (var input = 0; input &lt; inputCount; input++) {
     final queueOutput = ReadyAndValidInterface(
-      this
-          .upstreams[input]
-          .data
-          .cloneTyped(name: &#39;${name}_input_${input}_head&#39;),
+      this.upstreams[input].data.cloneTyped(name: &#39;input_${input}_head&#39;),
     );
     final dequeueCount = Logic(
-      name: &#39;${name}_input_${input}_dequeue_count&#39;,
+      name: &#39;input_${input}_dequeue_count&#39;,
       width: this.upstreams[input].data.countWidth,
     );
     queueOutputs.add(queueOutput);
@@ -212,7 +209,7 @@
       capacity: inputCapacity,
       almostFullThreshold: inputCapacity,
       almostEmptyThreshold: 0,
-      name: &#39;${name}_input_${input}_queue&#39;,
+      name: &#39;input_${input}_queue&#39;,
     ));
   }
 
@@ -223,7 +220,7 @@
       this
           .downstreams[output]
           .data
-          .cloneTyped(name: &#39;${name}_output_${output}_switch&#39;),
+          .cloneTyped(name: &#39;output_${output}_switch&#39;),
     );
     switchOutputs.add(switchOutput);
     outputSlices.add(ReadyValidRegisterSlice(
@@ -232,7 +229,7 @@
       flush: localFlush,
       upstream: switchOutput,
       downstream: this.downstreams[output],
-      name: &#39;${name}_output_${output}_slice&#39;,
+      name: &#39;output_${output}_slice&#39;,
     ));
   }
 
@@ -245,7 +242,7 @@
     for (var lane = 0; lane &lt; speedup; lane++) {
       final destination = destinationGenerator(
         queueOutputs[input].data.lanes.arrayElements[lane],
-      ).named(&#39;${name}_input_${input}_lane_${lane}_destination&#39;);
+      ).named(&#39;input_${input}_lane_${lane}_destination&#39;);
       final valid = queueOutputs[input].valid &amp;
           Const(lane, width: queueOutputs[input].data.validCount.width)
               .lt(queueOutputs[input].data.validCount);
@@ -273,9 +270,9 @@
               ~localFlush &amp;
               ~localReset,
   ];
-  final requests = Logic(name: &#39;${name}_requests&#39;, width: tensorWidth)
+  final requests = Logic(name: &#39;requests&#39;, width: tensorWidth)
     ..gets(requestBits.reversed.toList(growable: false).concat());
-  final commits = Logic(name: &#39;${name}_commits&#39;, width: tensorWidth);
+  final commits = Logic(name: &#39;commits&#39;, width: tensorWidth);
   final matcher = OrderedBipartiteCapacityArbiter(
     clk: localClk,
     reset: localReset,
@@ -286,7 +283,7 @@
     capacity: speedup,
     iterationCount: this.iterationCount,
     policy: arbiterPolicy,
-    name: &#39;${name}_matcher&#39;,
+    name: &#39;matcher&#39;,
   );
   grant &lt;= matcher.grant;
   commits &lt;= matcher.grant;
@@ -323,7 +320,7 @@
     }
     for (var outputLane = 0; outputLane &lt; speedup; outputLane++) {
       var selected = queueOutputs.first.data.lanes.arrayElements.first
-          .cloneTyped(name: &#39;${name}_output_${output}_lane_$outputLane&#39;);
+          .cloneTyped(name: &#39;output_${output}_lane_$outputLane&#39;);
       selected &lt;= Const(0, width: selected.width);
       for (var lane = speedup - 1; lane &gt;= 0; lane--) {
         for (var input = inputCount - 1; input &gt;= 0; input--) {

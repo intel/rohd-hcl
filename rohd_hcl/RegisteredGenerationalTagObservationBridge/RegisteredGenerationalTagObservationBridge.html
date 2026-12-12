@@ -54,8 +54,8 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">RegisteredGenerationalTagObservationBridge</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">RegisteredGenerationalTagObservationBridge</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-identities"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/GenerationalTag-class.html">GenerationalTag</a></span>&gt;</span></span> <span class="parameter-name">identities</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;registered_generational_tag_observation_bridge&#39;</span>, </span></li>
 </ol>})
@@ -76,7 +76,9 @@
   super.name = &#39;registered_generational_tag_observation_bridge&#39;,
 }) : super(
         definitionName: &#39;RegisteredGenerationalTagObservationBridge_&#39;
-            &#39;N${identities.length}_${payloadShapesIdentity(identities)}&#39;,
+            &#39;N${identities.length}_&#39;
+            &#39;T${payloadWidthsLabel(identities.map((id) =&gt; id.tag))}_&#39;
+            &#39;G${payloadWidthsLabel(identities.map((id) =&gt; id.generation))}&#39;,
       ) {
   if (identities.isEmpty) {
     throw ArgumentError.value(identities, &#39;identities&#39;, &#39;Must not be empty.&#39;);

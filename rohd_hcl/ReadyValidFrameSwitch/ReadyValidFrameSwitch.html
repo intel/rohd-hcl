@@ -54,8 +54,8 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidFrameSwitch&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidFrameSwitch&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstreams"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Frame-class.html">Frame</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstreams</span>, </span></li>
 <li><span class="parameter" id="param-downstreams"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Frame-class.html">Frame</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstreams</span>, </span></li>
 <li><span class="parameter" id="param-destinationGenerator"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidDestinationGenerator.html">ReadyValidDestinationGenerator</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">destinationGenerator</span>, </span></li>
@@ -114,12 +114,12 @@
               ? Const(1)
               : destinations[input]
                   .lt(Const(outputCount, width: destinationWidth)))
-          .named(&#39;${name}_route_known_$input&#39;));
+          .named(&#39;route_known_$input&#39;));
 
   final lockedGrants = List.generate(
       outputCount,
-      (output) =&gt; List.generate(inputCount,
-          (input) =&gt; Logic(name: &#39;${name}_locked_${output}_$input&#39;),
+      (output) =&gt; List.generate(
+          inputCount, (input) =&gt; Logic(name: &#39;locked_${output}_$input&#39;),
           growable: false),
       growable: false);
   final arbiters = &lt;PolicyArbiter&gt;[];
@@ -129,7 +129,7 @@
       for (var otherOutput = 0; otherOutput &lt; outputCount; otherOutput++) {
         if (otherOutput != output) {
           locked = (locked | lockedGrants[otherOutput][input])
-              .named(&#39;${name}_input_${input}_locked_through_$otherOutput&#39;);
+              .named(&#39;input_${input}_locked_through_$otherOutput&#39;);
         }
       }
       return locked;
@@ -142,7 +142,7 @@
                         destinations[input]
                             .eq(Const(output, width: destinationWidth)) &amp;
                         ~lockedElsewhere[input])))
-            .named(&#39;${name}_request_${input}_to_$output&#39;));
+            .named(&#39;request_${input}_to_$output&#39;));
     final arbiter = PolicyArbiter(requests,
         clk: localClk,
         reset: localReset,
@@ -156,7 +156,7 @@
             ~this.downstreams[output].data.last,
         releaseOwner: this.downstreams[output].accepted &amp;
             this.downstreams[output].data.last,
-        name: &#39;${name}_output_$output&#39;);
+        name: &#39;output_$output&#39;);
     arbiters.add(arbiter);
     for (var input = 0; input &lt; inputCount; input++) {
       lockedGrants[output][input] &lt;=
@@ -168,7 +168,7 @@
     Logic locked = Const(0);
     for (var output = 0; output &lt; outputCount; output++) {
       locked = (locked | lockedGrants[output][input])
-          .named(&#39;${name}_input_${input}_locked_through_$output&#39;);
+          .named(&#39;input_${input}_locked_through_$output&#39;);
     }
     return locked;
   });
@@ -180,7 +180,7 @@
               ~routeKnown[input] &amp;
               ~lockedByAnyOutput[input]).rconcat();
   final grantMatrix =
-      Logic(name: &#39;${name}_grant_matrix&#39;, width: inputCount * outputCount);
+      Logic(name: &#39;grant_matrix&#39;, width: inputCount * outputCount);
   addOutput(&#39;grant&#39;, width: grantMatrix.width) &lt;= grantMatrix;
   grantMatrix &lt;=
       [
@@ -195,11 +195,11 @@
     for (var input = inputCount - 1; input &gt;= 0; input--) {
       final crosspoint = arbiters[output].grants[input];
       outputValid = (outputValid | (crosspoint &amp; this.upstreams[input].valid))
-          .named(&#39;${name}_output_${output}_valid_through_$input&#39;);
+          .named(&#39;output_${output}_valid_through_$input&#39;);
       if (input &lt; inputCount - 1) {
         selectedData =
             mux(crosspoint, this.upstreams[input].data, selectedData)
-                .named(&#39;${name}_output_${output}_data_through_$input&#39;);
+                .named(&#39;output_${output}_data_through_$input&#39;);
       }
     }
     this.downstreams[output].valid &lt;= outputValid;
@@ -211,7 +211,7 @@
       inputReady = (inputReady |
               (arbiters[output].grants[input] &amp;
                   this.downstreams[output].ready))
-          .named(&#39;${name}_input_${input}_ready_through_$output&#39;);
+          .named(&#39;input_${input}_ready_through_$output&#39;);
     }
     this.upstreams[input].ready &lt;= inputReady;
   }

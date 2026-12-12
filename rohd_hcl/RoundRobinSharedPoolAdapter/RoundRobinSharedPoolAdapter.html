@@ -54,8 +54,8 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">RoundRobinSharedPoolAdapter&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">RoundRobinSharedPoolAdapter&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-sources"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/PoolRequest-class.html">PoolRequest</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">sources</span>, </span></li>
 <li><span class="parameter" id="param-downstreams"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstreams</span>, </span></li>
 <li><span class="parameter" id="param-totalCapacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">totalCapacity</span>, </span></li>
@@ -84,18 +84,14 @@ SystemVerilog-safe <code>grantGeneratorName</code>.</p>
     SharedPoolGrantGenerator grantGenerator =
         roundRobinSharedPoolGrantGenerator,
     String grantGeneratorName = &#39;roundRobin&#39;,
-    String name = &#39;round_robin_shared_pool_adapter&#39;})
+    super.name = &#39;round_robin_shared_pool_adapter&#39;})
     : sourceCount = sources.length,
       poolCount = downstreams.length,
       super(
           definitionName: &#39;RoundRobinSharedPoolAdapter_S${sources.length}&#39;
               &#39;_P${downstreams.length}_C${totalCapacity}_&#39;
               &#39;G${grantGeneratorName}_&#39;
-              &#39;${payloadShapesIdentity([
-                for (final source in sources) source.data.data,
-                for (final downstream in downstreams) downstream.data,
-              ])}&#39;,
-          name: name) {
+              &#39;W${sources.firstOrNull?.data.data.width ?? 0}&#39;) {
   if (sourceCount &lt; 1 || poolCount &lt; 1 || totalCapacity &lt; 1) {
     throw ArgumentError(&#39;Sources, pools, and capacity must be positive.&#39;);
   }
@@ -148,14 +144,14 @@ SystemVerilog-safe <code>grantGeneratorName</code>.</p>
       accepted: ingressAccepted,
       clk: localClk,
       reset: localReset,
-      name: name);
+      name: &#39;grant_policy&#39;);
   if (grantedSources.length != sourceCount ||
       grantedSources.any((grant) =&gt; grant.width != 1)) {
     throw ArgumentError.value(grantedSources, &#39;grantGenerator&#39;,
         &#39;Must produce one grant bit for each source.&#39;);
   }
-  final selected = List&lt;Logic&gt;.generate(sourceCount,
-      (source) =&gt; grantedSources[source].named(&#39;${name}_grant_$source&#39;));
+  final selected = List&lt;Logic&gt;.generate(
+      sourceCount, (source) =&gt; grantedSources[source].named(&#39;grant_$source&#39;));
   final occupancies = &lt;Logic&gt;[];
   final returned = List&lt;Logic&gt;.generate(sourceCount, (_) =&gt; Const(0));
   final selectedPool =
@@ -163,16 +159,16 @@ SystemVerilog-safe <code>grantGeneratorName</code>.</p>
   final occupancySum = Logic(name: &#39;occupancy_sum&#39;, width: occupancyWidth);
   final capacityAvailable = occupancySum
       .lt(Const(totalCapacity, width: occupancyWidth))
-      .named(&#39;${name}_capacity_available&#39;);
+      .named(&#39;capacity_available&#39;);
   ingressAccepted &lt;= selected.rconcat().or() &amp; capacityAvailable;
   for (var pool = 0; pool &lt; poolCount; pool++) {
     Logic poolRequest = Const(0);
     for (var source = 0; source &lt; sourceCount; source++) {
       final sourceTargetsPool =
           (selected[source] &amp; this.sources[source].data.pool.eq(pool))
-              .named(&#39;${name}_source_${source}_targets_pool_$pool&#39;);
+              .named(&#39;source_${source}_targets_pool_$pool&#39;);
       poolRequest = (poolRequest | sourceTargetsPool)
-          .named(&#39;${name}_pool_request_${pool}_through_source_$source&#39;);
+          .named(&#39;pool_request_${pool}_through_source_$source&#39;);
     }
     selectedPool[pool] &lt;= poolRequest;
   }
@@ -192,20 +188,20 @@ SystemVerilog-safe <code>grantGeneratorName</code>.</p>
         writeData: item,
         depth: totalCapacity,
         generateOccupancy: true,
-        name: &#39;${name}_fifo_$pool&#39;);
+        name: &#39;fifo_$pool&#39;);
     Logic selectedData = this.sources.last.data.data;
     Logic selectedSource =
         Const(sourceCount - 1, width: max(1, sourceCount.log2Ceil));
     for (var source = sourceCount - 2; source &gt;= 0; source--) {
       selectedData =
           mux(selected[source], this.sources[source].data.data, selectedData)
-              .named(&#39;${name}_selected_data_${pool}_through_source_$source&#39;);
+              .named(&#39;selected_data_${pool}_through_source_$source&#39;);
       selectedSource = mux(selected[source],
               Const(source, width: selectedSource.width), selectedSource)
-          .named(&#39;${name}_selected_source_${pool}_through_source_$source&#39;);
+          .named(&#39;selected_source_${pool}_through_source_$source&#39;);
     }
-    item.data &lt;= selectedData.named(&#39;${name}_selected_data_$pool&#39;);
-    item.source &lt;= selectedSource.named(&#39;${name}_selected_source_$pool&#39;);
+    item.data &lt;= selectedData.named(&#39;selected_data_$pool&#39;);
+    item.source &lt;= selectedSource.named(&#39;selected_source_$pool&#39;);
     writeEnable &lt;= selectedPool[pool] &amp; capacityAvailable;
     readEnable &lt;= this.downstreams[pool].ready &amp; ~fifo.empty;
     this.downstreams[pool].valid &lt;= ~fifo.empty;

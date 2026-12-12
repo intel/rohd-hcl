@@ -54,14 +54,14 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">RecoveryBarrier&lt;<wbr><span class="type-parameter">ContextType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="param-request"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">request</span>, </span></li>
+      <span class="name ">RecoveryBarrier&lt;<wbr><span class="type-parameter">ContextType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-request"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">request</span>, </span></li>
 <li><span class="parameter" id="param-requestContext"><span>required</span> <span class="type-annotation">ContextType</span> <span class="parameter-name">requestContext</span>, </span></li>
-<li><span class="parameter" id="param-participantReady"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">participantReady</span>, </span></li>
-<li><span class="parameter" id="param-participantDone"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">participantDone</span>, </span></li>
-<li><span class="parameter" id="param-participantFailed"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">participantFailed</span>, </span></li>
-<li><span class="parameter" id="param-complete"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">complete</span>, </span></li>
+<li><span class="parameter" id="param-participantReady"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">participantReady</span>, </span></li>
+<li><span class="parameter" id="param-participantDone"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">participantDone</span>, </span></li>
+<li><span class="parameter" id="param-participantFailed"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">participantFailed</span>, </span></li>
+<li><span class="parameter" id="param-complete"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">complete</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;recovery_barrier&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -87,8 +87,7 @@
 })  : participantCount = participantReady.width,
       super(
         definitionName: &#39;RecoveryBarrier_&#39;
-            &#39;P${participantReady.width}_W${requestContext.width}_&#39;
-            &#39;${payloadShapesIdentity([requestContext])}&#39;,
+            &#39;P${participantReady.width}_W${requestContext.width}&#39;,
       ) {
   if (participantCount &lt; 1 ||
       participantDone.width != participantCount ||
@@ -124,11 +123,11 @@
   const quiescing = 1;
   const recovering = 2;
   const completing = 3;
-  final phase = Logic(name: &#39;${name}_phase&#39;, width: 2);
+  final phase = Logic(name: &#39;phase&#39;, width: 2);
   final retainedContext =
-      localRequestContext.cloneTyped(name: &#39;${name}_retained_context&#39;);
-  final failures = Logic(name: &#39;${name}_failures&#39;, width: participantCount);
-  final completed = Logic(name: &#39;${name}_completed&#39;, width: participantCount);
+      localRequestContext.cloneTyped(name: &#39;retained_context&#39;);
+  final failures = Logic(name: &#39;failures&#39;, width: participantCount);
+  final completed = Logic(name: &#39;completed&#39;, width: participantCount);
   final isIdle = phase.eq(idle);
   final isQuiescing = phase.eq(quiescing);
   final isRecovering = phase.eq(recovering);

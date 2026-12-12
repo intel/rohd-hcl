@@ -54,8 +54,8 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidCreditGate&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidCreditGate&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
 <li><span class="parameter" id="param-creditReturns"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CreditReturnEvent-class.html">CreditReturnEvent</a></span>&gt;</span></span> <span class="parameter-name">creditReturns</span>, </span></li>
@@ -63,9 +63,9 @@
 <li><span class="parameter" id="param-maximumCredits"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maximumCredits</span>, </span></li>
 <li><span class="parameter" id="param-initialCredits"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">initialCredits</span>, </span></li>
 <li><span class="parameter" id="param-criticalThreshold"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">criticalThreshold</span>, </span></li>
-<li><span class="parameter" id="param-clear"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">clear</span>, </span></li>
-<li><span class="parameter" id="param-load"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">load</span>, </span></li>
-<li><span class="parameter" id="param-loadValue"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">loadValue</span>, </span></li>
+<li><span class="parameter" id="param-clear"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">clear</span>, </span></li>
+<li><span class="parameter" id="param-load"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">load</span>, </span></li>
+<li><span class="parameter" id="param-loadValue"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">loadValue</span>, </span></li>
 <li><span class="parameter" id="param-violationPolicy"><span class="type-annotation"><a href="../../rohd_hcl/CountedCreditViolationPolicy.html">CountedCreditViolationPolicy</a></span> <span class="parameter-name">violationPolicy</span> = <span class="default-value">CountedCreditViolationPolicy.reject</span>, </span></li>
 <li><span class="parameter" id="param-sameCyclePolicy"><span class="type-annotation"><a href="../../rohd_hcl/CreditSameCyclePolicy.html">CreditSameCyclePolicy</a></span> <span class="parameter-name">sameCyclePolicy</span> = <span class="default-value">CreditSameCyclePolicy.debitThenReturn</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_credit_gate&#39;</span>, </span></li>
@@ -99,7 +99,7 @@
     String name = &#39;ready_valid_credit_gate&#39;})
     : super(
           definitionName: &#39;ReadyValidCreditGate_M$maximumCredits&#39;
-              &#39;_I${initialCredits}_${upstream.data.name}&#39;
+              &#39;_I${initialCredits}_W${upstream.data.width}&#39;
               &#39;_R${creditReturns.data.countWidth}&#39;,
           name: name) {
   if (creditReturns.data.poolCount != 1) {
@@ -126,12 +126,12 @@
   this.creditReturns = addPairInterface(creditReturns, PairRole.consumer,
       uniquify: (original) =&gt; &#39;creditReturns_$original&#39;);
 
-  final cost = costGenerator(this.upstream.data).named(&#39;${name}_cost&#39;);
+  final cost = costGenerator(this.upstream.data).named(&#39;cost&#39;);
   if (cost.width &lt; 1) {
     throw ArgumentError.value(
         cost.width, &#39;costGenerator&#39;, &#39;Must produce at least one bit.&#39;);
   }
-  final debitCount = Logic(name: &#39;${name}_debit_count&#39;, width: cost.width);
+  final debitCount = Logic(name: &#39;debit_count&#39;, width: cost.width);
   final counter = CountedCreditCounter(
       clk: localClk,
       reset: localReset,
@@ -145,22 +145,22 @@
       criticalThreshold: criticalThreshold,
       violationPolicy: violationPolicy,
       sameCyclePolicy: sameCyclePolicy,
-      name: &#39;${name}_counter&#39;);
+      name: &#39;counter&#39;);
   final returnedThisCycle = mux(
           this.creditReturns.accepted,
           this.creditReturns.data.count,
           Const(0, width: this.creditReturns.data.count.width))
-      .named(&#39;${name}_returned_this_cycle&#39;);
+      .named(&#39;returned_this_cycle&#39;);
   final hasCredits = creditRequirementIsMet(
     currentCredits: counter.count,
     requirement: cost,
     returnsThisCycle: returnedThisCycle,
     maximumCredits: maximumCredits,
     sameCyclePolicy: sameCyclePolicy,
-    name: &#39;${name}_has_credits&#39;,
+    name: &#39;has_credits&#39;,
   );
   final accepted = (this.upstream.valid &amp; this.downstream.ready &amp; hasCredits)
-      .named(&#39;${name}_accepted&#39;);
+      .named(&#39;accepted&#39;);
 
   debitCount &lt;= mux(accepted, cost, Const(0, width: cost.width));
   this.downstream.valid &lt;= this.upstream.valid &amp; hasCredits;

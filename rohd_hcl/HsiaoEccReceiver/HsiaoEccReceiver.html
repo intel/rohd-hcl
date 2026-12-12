@@ -54,7 +54,7 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">HsiaoEccReceiver&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="param-transmission"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">transmission</span>, {</span></li>
+      <span class="name ">HsiaoEccReceiver&lt;<wbr><span class="type-parameter">T extends Logic</span>&gt;</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="param-transmission"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">transmission</span>, {</span></li>
 <li><span class="parameter" id="param-dataSchema"><span class="type-annotation">T?</span> <span class="parameter-name">dataSchema</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;hsiao_ecc_rx&#39;</span>, </span></li>
 <li><span class="parameter" id="param-reserveName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">reserveName</span> = <span class="default-value">false</span>, </span></li>
@@ -83,13 +83,10 @@
         codeWidth: _parityWidth(_dataWidth(transmission.width)) + 1,
         supportsErrorCorrection: true,
         definitionName: definitionName ??
-            schemaQualifiedDefinitionName(
-              _hsiaoDefinitionName(
-                &#39;Receiver&#39;,
-                _dataWidth(transmission.width),
-                _parityWidth(_dataWidth(transmission.width)),
-              ),
-              [if (dataSchema != null) dataSchema],
+            _hsiaoDefinitionName(
+              &#39;Receiver&#39;,
+              _dataWidth(transmission.width),
+              _parityWidth(_dataWidth(transmission.width)),
             ),
       ) {
   final syndrome = addOutput(&#39;syndrome&#39;, width: parityWidth);

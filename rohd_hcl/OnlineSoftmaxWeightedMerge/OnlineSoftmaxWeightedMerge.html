@@ -108,12 +108,11 @@
     expFractionBits: expFractionBits,
     exp2Implementation: exp2Implementation,
     roundingMode: roundingMode,
-    name: &#39;${name}_scalar_merge&#39;,
+    name: &#39;scalar_merge&#39;,
   );
-  final leftScaleArray =
-      LogicArray(const [1], expWidth, name: &#39;${name}_left_scale&#39;);
+  final leftScaleArray = LogicArray(const [1], expWidth, name: &#39;left_scale&#39;);
   final rightScaleArray =
-      LogicArray(const [1], expWidth, name: &#39;${name}_right_scale&#39;);
+      LogicArray(const [1], expWidth, name: &#39;right_scale&#39;);
   leftScaleArray.arrayElements.single &lt;= scalarMerge.leftScale;
   rightScaleArray.arrayElements.single &lt;= scalarMerge.rightScale;
   final scaledLeft = GroupScaleApply(
@@ -126,7 +125,7 @@
     multiplierImplementation: multiplierImplementation,
     roundingMode: roundingMode,
     overflowMode: overflowMode,
-    name: &#39;${name}_left_values&#39;,
+    name: &#39;left_values&#39;,
   );
   final scaledRight = GroupScaleApply(
     right.weightedValues,
@@ -138,7 +137,7 @@
     multiplierImplementation: multiplierImplementation,
     roundingMode: roundingMode,
     overflowMode: overflowMode,
-    name: &#39;${name}_right_values&#39;,
+    name: &#39;right_values&#39;,
   );
 
   final outputState = OnlineSoftmaxWeightedState(
@@ -179,7 +178,7 @@
       outputWidth: left.valueWidth,
       signed: true,
       overflowMode: overflowMode,
-      name: &#39;${name}_value_${index}_sum&#39;,
+      name: &#39;value_${index}_sum&#39;,
     );
     mergedState.weightedValues.arrayElements[index] &lt;= narrowed.result;
     mergedOverflow =

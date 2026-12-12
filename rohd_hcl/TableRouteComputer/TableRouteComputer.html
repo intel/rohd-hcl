@@ -54,7 +54,7 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">TableRouteComputer</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-address"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">address</span>, </span></li>
+      <span class="name ">TableRouteComputer</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-address"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">address</span>, </span></li>
 <li><span class="parameter" id="param-outputCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">outputCount</span>, </span></li>
 <li><span class="parameter" id="param-entries"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/RouteTableEntry-class.html">RouteTableEntry</a></span>&gt;</span></span> <span class="parameter-name">entries</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;table_route_computer&#39;</span>, </span></li>
@@ -113,8 +113,8 @@
     final entry = entries[i];
     final startConst = Const(entry.start, width: addr.width);
     final endConst = Const(entry.end, width: addr.width);
-    final match = (addr.gte(startConst) &amp; addr.lte(endConst))
-        .named(&#39;${name}_entry_${i}_match&#39;);
+    final match =
+        (addr.gte(startConst) &amp; addr.lte(endConst)).named(&#39;entry_${i}_match&#39;);
     entryMatches.add(match);
   }
 

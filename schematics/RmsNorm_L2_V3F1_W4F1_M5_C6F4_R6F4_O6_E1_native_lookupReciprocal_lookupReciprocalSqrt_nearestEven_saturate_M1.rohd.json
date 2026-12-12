@@ -21567,7 +21567,7 @@
         }
       },
       "cells": {
-        "rms_norm_square_sum_narrow": {
+        "narrow": {
           "hide_name": 0,
           "type": "NumericNarrowing_I8_O7_S0_R0_truncate_saturate",
           "parameters": {},
@@ -21696,7 +21696,7 @@
             ]
           }
         },
-        "rms_norm_square_sum_dot_product": {
+        "dot_product": {
           "hide_name": 0,
           "type": "GeneralDotProduct_L2_A3_B3_R2_native_Addnative_SD_SM",
           "parameters": {},
@@ -21892,7 +21892,7 @@
             ]
           }
         },
-        "rms_norm_square_sum_active_count": {
+        "active_count": {
           "hide_name": 0,
           "type": "Count_W2_One_R2",
           "parameters": {},
@@ -22230,7 +22230,7 @@
           },
           "attributes": {}
         },
-        "rms_norm_square_sum_masked_left_0": {
+        "masked_left_0": {
           "bits": [
             28,
             29,
@@ -22243,7 +22243,7 @@
             "preserved_name": 1
           }
         },
-        "rms_norm_square_sum_masked_left_1": {
+        "masked_left_1": {
           "bits": [
             31,
             32,
@@ -22456,7 +22456,7 @@
             "computed": 1
           }
         },
-        "rms_norm_square_sum_narrow_inexact": {
+        "narrow_inexact": {
           "bits": [
             42
           ],
@@ -22701,7 +22701,7 @@
             ]
           }
         },
-        "rms_norm_normalize_lane_0_signed_narrow": {
+        "lane_0_signed_narrow": {
           "hide_name": 0,
           "type": "NumericNarrowing_I11_O6_S1_R0_truncate_saturate",
           "parameters": {},
@@ -22803,7 +22803,7 @@
             ]
           }
         },
-        "rms_norm_normalize_lane_0_signed_shift": {
+        "lane_0_signed_shift": {
           "hide_name": 0,
           "type": "NumericNarrowing_I9_O11_S1_R4_nearestEven_wrap",
           "parameters": {},
@@ -22892,7 +22892,7 @@
             ]
           }
         },
-        "rms_norm_normalize_lane_0_unsigned_shift": {
+        "lane_0_unsigned_shift": {
           "hide_name": 0,
           "type": "NumericNarrowing_I9_O11_S0_R4_nearestEven_wrap",
           "parameters": {},
@@ -23045,7 +23045,7 @@
             ]
           }
         },
-        "rms_norm_normalize_lane_1_signed_shift": {
+        "lane_1_signed_shift": {
           "hide_name": 0,
           "type": "NumericNarrowing_I9_O11_S1_R4_nearestEven_wrap",
           "parameters": {},
@@ -23134,7 +23134,7 @@
             ]
           }
         },
-        "rms_norm_normalize_lane_1_unsigned_shift": {
+        "lane_1_unsigned_shift": {
           "hide_name": 0,
           "type": "NumericNarrowing_I9_O11_S0_R4_nearestEven_wrap",
           "parameters": {},
@@ -23239,7 +23239,7 @@
             ]
           }
         },
-        "rms_norm_normalize_lane_1_signed_narrow": {
+        "lane_1_signed_narrow": {
           "hide_name": 0,
           "type": "NumericNarrowing_I11_O6_S1_R0_truncate_saturate",
           "parameters": {},
@@ -23606,7 +23606,7 @@
             ]
           }
         },
-        "rms_norm_normalize_lane_1_unsigned_narrow": {
+        "lane_1_unsigned_narrow": {
           "hide_name": 0,
           "type": "NumericNarrowing_I11_O6_S0_R0_truncate_saturate",
           "parameters": {},
@@ -23651,7 +23651,7 @@
             ]
           }
         },
-        "rms_norm_normalize_lane_0_unsigned_narrow": {
+        "lane_0_unsigned_narrow": {
           "hide_name": 0,
           "type": "NumericNarrowing_I11_O6_S0_R0_truncate_saturate",
           "parameters": {},
@@ -23851,7 +23851,7 @@
             ]
           }
         },
-        "rms_norm_normalize_active_count": {
+        "active_count": {
           "hide_name": 0,
           "type": "Count_W2_One_R2",
           "parameters": {},
@@ -24748,21 +24748,21 @@
             "computed": 1
           }
         },
-        "rms_norm_normalize_lane_0_signed_narrow_inexact": {
+        "lane_0_signed_narrow_inexact": {
           "bits": [
             87
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_normalize_lane_0_signed_shift_overflowed": {
+        "lane_0_signed_shift_overflowed": {
           "bits": [
             120
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_normalize_lane_0_signed_shift_underflowed": {
+        "lane_0_signed_shift_underflowed": {
           "bits": [
             121
           ],
@@ -24776,7 +24776,7 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_normalize_lane_0_unsigned_shift_result": {
+        "lane_0_unsigned_shift_result": {
           "bits": [
             127,
             128,
@@ -24793,35 +24793,35 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_normalize_lane_0_unsigned_shift_overflowed": {
+        "lane_0_unsigned_shift_overflowed": {
           "bits": [
             138
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_normalize_lane_0_unsigned_shift_underflowed": {
+        "lane_0_unsigned_shift_underflowed": {
           "bits": [
             139
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_normalize_lane_0_unsigned_shift_inexact": {
+        "lane_0_unsigned_shift_inexact": {
           "bits": [
             140
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_normalize_lane_1_signed_shift_overflowed": {
+        "lane_1_signed_shift_overflowed": {
           "bits": [
             166
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_normalize_lane_1_signed_shift_underflowed": {
+        "lane_1_signed_shift_underflowed": {
           "bits": [
             167
           ],
@@ -24835,7 +24835,7 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_normalize_lane_1_unsigned_shift_result": {
+        "lane_1_unsigned_shift_result": {
           "bits": [
             172,
             173,
@@ -24852,56 +24852,56 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_normalize_lane_1_unsigned_shift_overflowed": {
+        "lane_1_unsigned_shift_overflowed": {
           "bits": [
             183
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_normalize_lane_1_unsigned_shift_underflowed": {
+        "lane_1_unsigned_shift_underflowed": {
           "bits": [
             184
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_normalize_lane_1_unsigned_shift_inexact": {
+        "lane_1_unsigned_shift_inexact": {
           "bits": [
             185
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_normalize_lane_1_signed_narrow_inexact": {
+        "lane_1_signed_narrow_inexact": {
           "bits": [
             217
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_normalize_lane_1_unsigned_narrow_underflowed": {
+        "lane_1_unsigned_narrow_underflowed": {
           "bits": [
             240
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_normalize_lane_1_unsigned_narrow_inexact": {
+        "lane_1_unsigned_narrow_inexact": {
           "bits": [
             241
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_normalize_lane_0_unsigned_narrow_underflowed": {
+        "lane_0_unsigned_narrow_underflowed": {
           "bits": [
             278
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_normalize_lane_0_unsigned_narrow_inexact": {
+        "lane_0_unsigned_narrow_inexact": {
           "bits": [
             279
           ],
@@ -25158,7 +25158,7 @@
             ]
           }
         },
-        "rms_norm_weights_lane_0_signed_narrow": {
+        "lane_0_signed_narrow": {
           "hide_name": 0,
           "type": "NumericNarrowing_I12_O6_S1_R0_truncate_saturate",
           "parameters": {},
@@ -25264,7 +25264,7 @@
             ]
           }
         },
-        "rms_norm_weights_lane_0_signed_shift": {
+        "lane_0_signed_shift": {
           "hide_name": 0,
           "type": "NumericNarrowing_I10_O12_S1_R1_nearestEven_wrap",
           "parameters": {},
@@ -25357,7 +25357,7 @@
             ]
           }
         },
-        "rms_norm_weights_lane_0_unsigned_shift": {
+        "lane_0_unsigned_shift": {
           "hide_name": 0,
           "type": "NumericNarrowing_I10_O12_S0_R1_nearestEven_wrap",
           "parameters": {},
@@ -25512,7 +25512,7 @@
             ]
           }
         },
-        "rms_norm_weights_lane_1_signed_shift": {
+        "lane_1_signed_shift": {
           "hide_name": 0,
           "type": "NumericNarrowing_I10_O12_S1_R1_nearestEven_wrap",
           "parameters": {},
@@ -25605,7 +25605,7 @@
             ]
           }
         },
-        "rms_norm_weights_lane_1_unsigned_shift": {
+        "lane_1_unsigned_shift": {
           "hide_name": 0,
           "type": "NumericNarrowing_I10_O12_S0_R1_nearestEven_wrap",
           "parameters": {},
@@ -25715,7 +25715,7 @@
             ]
           }
         },
-        "rms_norm_weights_lane_1_signed_narrow": {
+        "lane_1_signed_narrow": {
           "hide_name": 0,
           "type": "NumericNarrowing_I12_O6_S1_R0_truncate_saturate",
           "parameters": {},
@@ -26083,7 +26083,7 @@
             ]
           }
         },
-        "rms_norm_weights_lane_1_unsigned_narrow": {
+        "lane_1_unsigned_narrow": {
           "hide_name": 0,
           "type": "NumericNarrowing_I12_O6_S0_R0_truncate_saturate",
           "parameters": {},
@@ -26129,7 +26129,7 @@
             ]
           }
         },
-        "rms_norm_weights_lane_0_unsigned_narrow": {
+        "lane_0_unsigned_narrow": {
           "hide_name": 0,
           "type": "NumericNarrowing_I12_O6_S0_R0_truncate_saturate",
           "parameters": {},
@@ -26336,7 +26336,7 @@
             ]
           }
         },
-        "rms_norm_weights_active_count": {
+        "active_count": {
           "hide_name": 0,
           "type": "Count_W2_One_R2",
           "parameters": {},
@@ -27375,21 +27375,21 @@
             "computed": 1
           }
         },
-        "rms_norm_weights_lane_0_signed_narrow_inexact": {
+        "lane_0_signed_narrow_inexact": {
           "bits": [
             96
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_weights_lane_0_signed_shift_overflowed": {
+        "lane_0_signed_shift_overflowed": {
           "bits": [
             132
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_weights_lane_0_signed_shift_underflowed": {
+        "lane_0_signed_shift_underflowed": {
           "bits": [
             133
           ],
@@ -27403,7 +27403,7 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_weights_lane_0_unsigned_shift_result": {
+        "lane_0_unsigned_shift_result": {
           "bits": [
             146,
             147,
@@ -27421,35 +27421,35 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_weights_lane_0_unsigned_shift_overflowed": {
+        "lane_0_unsigned_shift_overflowed": {
           "bits": [
             158
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_weights_lane_0_unsigned_shift_underflowed": {
+        "lane_0_unsigned_shift_underflowed": {
           "bits": [
             159
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_weights_lane_0_unsigned_shift_inexact": {
+        "lane_0_unsigned_shift_inexact": {
           "bits": [
             160
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_weights_lane_1_signed_shift_overflowed": {
+        "lane_1_signed_shift_overflowed": {
           "bits": [
             188
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_weights_lane_1_signed_shift_underflowed": {
+        "lane_1_signed_shift_underflowed": {
           "bits": [
             189
           ],
@@ -27463,7 +27463,7 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_weights_lane_1_unsigned_shift_result": {
+        "lane_1_unsigned_shift_result": {
           "bits": [
             201,
             202,
@@ -27481,56 +27481,56 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_weights_lane_1_unsigned_shift_overflowed": {
+        "lane_1_unsigned_shift_overflowed": {
           "bits": [
             213
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_weights_lane_1_unsigned_shift_underflowed": {
+        "lane_1_unsigned_shift_underflowed": {
           "bits": [
             214
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_weights_lane_1_unsigned_shift_inexact": {
+        "lane_1_unsigned_shift_inexact": {
           "bits": [
             215
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_weights_lane_1_signed_narrow_inexact": {
+        "lane_1_signed_narrow_inexact": {
           "bits": [
             249
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_weights_lane_1_unsigned_narrow_underflowed": {
+        "lane_1_unsigned_narrow_underflowed": {
           "bits": [
             272
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_weights_lane_1_unsigned_narrow_inexact": {
+        "lane_1_unsigned_narrow_inexact": {
           "bits": [
             273
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_weights_lane_0_unsigned_narrow_underflowed": {
+        "lane_0_unsigned_narrow_underflowed": {
           "bits": [
             310
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_weights_lane_0_unsigned_narrow_inexact": {
+        "lane_0_unsigned_narrow_inexact": {
           "bits": [
             311
           ],
@@ -27649,7 +27649,7 @@
           "attributes": {},
           "port_directions": {
             "inputData": "input",
-            "rms_norm_inverse_rms_internal_status_outOfRange": "output"
+            "internal_status_outOfRange": "output"
           },
           "connections": {
             "inputData": [
@@ -27659,7 +27659,7 @@
               5,
               6
             ],
-            "rms_norm_inverse_rms_internal_status_outOfRange": [
+            "internal_status_outOfRange": [
               18
             ]
           }
@@ -27671,7 +27671,7 @@
           "attributes": {},
           "port_directions": {
             "inputData": "input",
-            "rms_norm_inverse_rms_internal_status_overflow": "output"
+            "internal_status_overflow": "output"
           },
           "connections": {
             "inputData": [
@@ -27681,7 +27681,7 @@
               5,
               6
             ],
-            "rms_norm_inverse_rms_internal_status_overflow": [
+            "internal_status_overflow": [
               19
             ]
           }
@@ -27693,7 +27693,7 @@
           "attributes": {},
           "port_directions": {
             "inputData": "input",
-            "rms_norm_inverse_rms_internal_status_inexact": "output"
+            "internal_status_inexact": "output"
           },
           "connections": {
             "inputData": [
@@ -27703,7 +27703,7 @@
               5,
               6
             ],
-            "rms_norm_inverse_rms_internal_status_inexact": [
+            "internal_status_inexact": [
               20
             ]
           }
@@ -27715,7 +27715,7 @@
           "attributes": {},
           "port_directions": {
             "inputData": "input",
-            "rms_norm_inverse_rms_internal_status_invalidInput": "output"
+            "internal_status_invalidInput": "output"
           },
           "connections": {
             "inputData": [
@@ -27725,7 +27725,7 @@
               5,
               6
             ],
-            "rms_norm_inverse_rms_internal_status_invalidInput": [
+            "internal_status_invalidInput": [
               17
             ]
           }
@@ -27851,7 +27851,7 @@
           },
           "attributes": {}
         },
-        "rms_norm_inverse_rms_internal_status_invalidInput": {
+        "internal_status_invalidInput": {
           "bits": [
             17
           ],
@@ -27862,7 +27862,7 @@
             "preserved_name": 1
           }
         },
-        "rms_norm_inverse_rms_internal_status_outOfRange": {
+        "internal_status_outOfRange": {
           "bits": [
             18
           ],
@@ -27873,7 +27873,7 @@
             "preserved_name": 1
           }
         },
-        "rms_norm_inverse_rms_internal_status_overflow": {
+        "internal_status_overflow": {
           "bits": [
             19
           ],
@@ -27884,7 +27884,7 @@
             "preserved_name": 1
           }
         },
-        "rms_norm_inverse_rms_internal_status_inexact": {
+        "internal_status_inexact": {
           "bits": [
             20
           ],
@@ -28859,7 +28859,7 @@
             ]
           }
         },
-        "rms_norm_mean_lane_0_unsigned_narrow": {
+        "lane_0_unsigned_narrow": {
           "hide_name": 0,
           "type": "NumericNarrowing_I15_O5_S0_R0_truncate_saturate",
           "parameters": {},
@@ -28976,7 +28976,7 @@
             ]
           }
         },
-        "rms_norm_mean_lane_0_unsigned_shift": {
+        "lane_0_unsigned_shift": {
           "hide_name": 0,
           "type": "NumericNarrowing_I13_O15_S0_R4_nearestEven_wrap",
           "parameters": {},
@@ -29081,7 +29081,7 @@
             ]
           }
         },
-        "rms_norm_mean_lane_0_signed_shift": {
+        "lane_0_signed_shift": {
           "hide_name": 0,
           "type": "NumericNarrowing_I13_O15_S1_R4_nearestEven_wrap",
           "parameters": {},
@@ -29221,7 +29221,7 @@
             ]
           }
         },
-        "rms_norm_mean_active_count": {
+        "active_count": {
           "hide_name": 0,
           "type": "Count_W1_One_R2",
           "parameters": {},
@@ -29291,7 +29291,7 @@
             ]
           }
         },
-        "rms_norm_mean_lane_0_signed_narrow": {
+        "lane_0_signed_narrow": {
           "hide_name": 0,
           "type": "NumericNarrowing_I15_O5_S1_R0_truncate_saturate",
           "parameters": {},
@@ -29853,28 +29853,28 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_mean_lane_0_unsigned_narrow_underflowed": {
+        "lane_0_unsigned_narrow_underflowed": {
           "bits": [
             51
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_mean_lane_0_unsigned_narrow_inexact": {
+        "lane_0_unsigned_narrow_inexact": {
           "bits": [
             52
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_mean_lane_0_unsigned_shift_overflowed": {
+        "lane_0_unsigned_shift_overflowed": {
           "bits": [
             97
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_mean_lane_0_unsigned_shift_underflowed": {
+        "lane_0_unsigned_shift_underflowed": {
           "bits": [
             98
           ],
@@ -29888,7 +29888,7 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_mean_lane_0_signed_shift_result": {
+        "lane_0_signed_shift_result": {
           "bits": [
             114,
             115,
@@ -29909,28 +29909,28 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_mean_lane_0_signed_shift_overflowed": {
+        "lane_0_signed_shift_overflowed": {
           "bits": [
             129
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_mean_lane_0_signed_shift_underflowed": {
+        "lane_0_signed_shift_underflowed": {
           "bits": [
             130
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_mean_lane_0_signed_shift_inexact": {
+        "lane_0_signed_shift_inexact": {
           "bits": [
             131
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_mean_lane_0_signed_narrow_result": {
+        "lane_0_signed_narrow_result": {
           "bits": [
             150,
             151,
@@ -29941,21 +29941,21 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_mean_lane_0_signed_narrow_overflowed": {
+        "lane_0_signed_narrow_overflowed": {
           "bits": [
             155
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_mean_lane_0_signed_narrow_underflowed": {
+        "lane_0_signed_narrow_underflowed": {
           "bits": [
             156
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_mean_lane_0_signed_narrow_inexact": {
+        "lane_0_signed_narrow_inexact": {
           "bits": [
             157
           ],
@@ -30068,14 +30068,14 @@
           "attributes": {},
           "port_directions": {
             "inputData": "input",
-            "rms_norm_count_reciprocal_internal_status_outOfRange": "output"
+            "internal_status_outOfRange": "output"
           },
           "connections": {
             "inputData": [
               2,
               3
             ],
-            "rms_norm_count_reciprocal_internal_status_outOfRange": [
+            "internal_status_outOfRange": [
               15
             ]
           }
@@ -30087,14 +30087,14 @@
           "attributes": {},
           "port_directions": {
             "inputData": "input",
-            "rms_norm_count_reciprocal_internal_status_overflow": "output"
+            "internal_status_overflow": "output"
           },
           "connections": {
             "inputData": [
               2,
               3
             ],
-            "rms_norm_count_reciprocal_internal_status_overflow": [
+            "internal_status_overflow": [
               16
             ]
           }
@@ -30106,14 +30106,14 @@
           "attributes": {},
           "port_directions": {
             "inputData": "input",
-            "rms_norm_count_reciprocal_internal_status_inexact": "output"
+            "internal_status_inexact": "output"
           },
           "connections": {
             "inputData": [
               2,
               3
             ],
-            "rms_norm_count_reciprocal_internal_status_inexact": [
+            "internal_status_inexact": [
               17
             ]
           }
@@ -30125,14 +30125,14 @@
           "attributes": {},
           "port_directions": {
             "inputData": "input",
-            "rms_norm_count_reciprocal_internal_status_invalidInput": "output"
+            "internal_status_invalidInput": "output"
           },
           "connections": {
             "inputData": [
               2,
               3
             ],
-            "rms_norm_count_reciprocal_internal_status_invalidInput": [
+            "internal_status_invalidInput": [
               14
             ]
           }
@@ -30255,7 +30255,7 @@
           },
           "attributes": {}
         },
-        "rms_norm_count_reciprocal_internal_status_invalidInput": {
+        "internal_status_invalidInput": {
           "bits": [
             14
           ],
@@ -30266,7 +30266,7 @@
             "preserved_name": 1
           }
         },
-        "rms_norm_count_reciprocal_internal_status_outOfRange": {
+        "internal_status_outOfRange": {
           "bits": [
             15
           ],
@@ -30277,7 +30277,7 @@
             "preserved_name": 1
           }
         },
-        "rms_norm_count_reciprocal_internal_status_overflow": {
+        "internal_status_overflow": {
           "bits": [
             16
           ],
@@ -30288,7 +30288,7 @@
             "preserved_name": 1
           }
         },
-        "rms_norm_count_reciprocal_internal_status_inexact": {
+        "internal_status_inexact": {
           "bits": [
             17
           ],
@@ -30524,7 +30524,7 @@
         }
       },
       "cells": {
-        "rms_norm_active_count": {
+        "active_count": {
           "hide_name": 0,
           "type": "Count_W2_One_R2",
           "parameters": {},
@@ -30544,7 +30544,7 @@
             ]
           }
         },
-        "rms_norm_count_reciprocal": {
+        "count_reciprocal": {
           "hide_name": 0,
           "type": "ReciprocalApproximation_reciprocal_I2F0S0_O6F4_D1_2_nearestEven",
           "parameters": {},
@@ -30575,7 +30575,7 @@
             ]
           }
         },
-        "array_concat_rms_norm_mean_values": {
+        "array_concat_mean_values": {
           "hide_name": 0,
           "type": "$concat",
           "parameters": {
@@ -30609,7 +30609,7 @@
             ]
           }
         },
-        "array_concat_rms_norm_mean_scales": {
+        "array_concat_mean_scales": {
           "hide_name": 0,
           "type": "$concat",
           "parameters": {
@@ -30641,7 +30641,7 @@
             ]
           }
         },
-        "rms_norm_mean": {
+        "mean": {
           "hide_name": 0,
           "type": "GroupScaleApply_L1_G1_V7_S6_F4_O5_SVunsigned_SSunsigned_SOunsigned_nearestEven_saturate_native_Z0_M0",
           "parameters": {},
@@ -30774,7 +30774,7 @@
             ]
           }
         },
-        "rms_norm_epsilon": {
+        "epsilon": {
           "hide_name": 0,
           "type": "NumericNarrowing_I6_O5_S0_R0_truncate_saturate",
           "parameters": {},
@@ -31110,7 +31110,7 @@
             ]
           }
         },
-        "rms_norm_inverse_rms": {
+        "inverse_rms": {
           "hide_name": 0,
           "type": "ReciprocalSqrtApproximation_reciprocalSquareRoot_I5F2S0_O6F4_D1_31_nearestEven",
           "parameters": {},
@@ -31251,7 +31251,7 @@
             ]
           }
         },
-        "array_concat_rms_norm_weights_values": {
+        "array_concat_weights_0_values": {
           "hide_name": 0,
           "type": "$concat",
           "parameters": {
@@ -31299,7 +31299,7 @@
             ]
           }
         },
-        "array_concat_rms_norm_weights_scales": {
+        "array_concat_weights_0_scales": {
           "hide_name": 0,
           "type": "$concat",
           "parameters": {
@@ -31339,7 +31339,7 @@
             ]
           }
         },
-        "rms_norm_weights": {
+        "weights_0": {
           "hide_name": 0,
           "type": "GroupScaleApply_L2_G1_V6_S4_F1_O6_SVsigned_SSsigned_SOsigned_nearestEven_saturate_native_Z0_M1",
           "parameters": {},
@@ -31419,7 +31419,7 @@
             ]
           }
         },
-        "array_concat_rms_norm_normalize_values": {
+        "array_concat_normalize_values": {
           "hide_name": 0,
           "type": "$concat",
           "parameters": {
@@ -31455,7 +31455,7 @@
             ]
           }
         },
-        "rms_norm_normalize": {
+        "normalize": {
           "hide_name": 0,
           "type": "GroupScaleApply_L2_G2_V3_S6_F4_O6_SVsigned_SSunsigned_SOderived_nearestEven_saturate_native_Z0_M1_Shared",
           "parameters": {},
@@ -31804,7 +31804,7 @@
             ]
           }
         },
-        "array_concat_rms_norm_square_sum_left": {
+        "array_concat_square_sum_left": {
           "hide_name": 0,
           "type": "$concat",
           "parameters": {
@@ -31840,7 +31840,7 @@
             ]
           }
         },
-        "array_concat_rms_norm_square_sum_right": {
+        "array_concat_square_sum_right": {
           "hide_name": 0,
           "type": "$concat",
           "parameters": {
@@ -31876,7 +31876,7 @@
             ]
           }
         },
-        "rms_norm_square_sum": {
+        "square_sum": {
           "hide_name": 0,
           "type": "MixedPrecisionDotProduct_L2_A3_B3_O7_SAsigned_SBsigned_SRunsigned_saturate_native_M1_I0",
           "parameters": {},
@@ -32744,7 +32744,7 @@
           },
           "attributes": {}
         },
-        "rms_norm_count_scale[0]": {
+        "count_scale[0]": {
           "bits": [
             57,
             58,
@@ -32760,7 +32760,7 @@
             "preserved_name": 1
           }
         },
-        "rms_norm_count_scale": {
+        "count_scale": {
           "bits": [
             57,
             58,
@@ -32780,7 +32780,7 @@
             "preserved_name": 1
           }
         },
-        "rms_norm_internal_status_overflow": {
+        "internal_status_overflow": {
           "bits": [
             63
           ],
@@ -32791,7 +32791,7 @@
             "preserved_name": 1
           }
         },
-        "rms_norm_internal_status_invalidInput": {
+        "internal_status_invalidInput": {
           "bits": [
             64
           ],
@@ -32802,7 +32802,7 @@
             "preserved_name": 1
           }
         },
-        "rms_norm_internal_status_approximationError": {
+        "internal_status_approximationError": {
           "bits": [
             65
           ],
@@ -32813,7 +32813,7 @@
             "preserved_name": 1
           }
         },
-        "rms_norm_internal_status_inexact": {
+        "internal_status_inexact": {
           "bits": [
             66
           ],
@@ -32824,7 +32824,7 @@
             "preserved_name": 1
           }
         },
-        "rms_norm_internal_status_laneOverflowMask": {
+        "internal_status_laneOverflowMask": {
           "bits": [
             67,
             68
@@ -32836,7 +32836,7 @@
             "preserved_name": 1
           }
         },
-        "rms_norm_internal_status_laneUnderflowMask": {
+        "internal_status_laneUnderflowMask": {
           "bits": [
             69,
             70
@@ -32848,7 +32848,7 @@
             "preserved_name": 1
           }
         },
-        "rms_norm_square_sum_value[0]": {
+        "square_sum_value[0]": {
           "bits": [
             78,
             79,
@@ -32865,7 +32865,7 @@
             "preserved_name": 1
           }
         },
-        "rms_norm_square_sum_value": {
+        "square_sum_value": {
           "bits": [
             78,
             79,
@@ -33652,7 +33652,7 @@
             "computed": 1
           }
         },
-        "array_concat_rms_norm_mean_values__6_0_": {
+        "array_concat_mean_values__6_0_": {
           "bits": [
             391,
             392,
@@ -33665,7 +33665,7 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "array_concat_rms_norm_mean_values_Y": {
+        "array_concat_mean_values_Y": {
           "bits": [
             334,
             335,
@@ -33678,7 +33678,7 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "array_concat_rms_norm_mean_scales__5_0_": {
+        "array_concat_mean_scales__5_0_": {
           "bits": [
             385,
             386,
@@ -33690,7 +33690,7 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "array_concat_rms_norm_mean_scales_Y": {
+        "array_concat_mean_scales_Y": {
           "bits": [
             341,
             342,
@@ -33702,28 +33702,28 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_mean_activeCount": {
+        "mean_activeCount": {
           "bits": [
             100
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_mean_outputIsSigned": {
+        "mean_outputIsSigned": {
           "bits": [
             101
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_epsilon_underflowed": {
+        "epsilon_underflowed": {
           "bits": [
             141
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "array_concat_rms_norm_weights_values_Y": {
+        "array_concat_weights_0_values_Y": {
           "bits": [
             347,
             348,
@@ -33741,7 +33741,7 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "array_concat_rms_norm_weights_scales_Y": {
+        "array_concat_weights_0_scales_Y": {
           "bits": [
             359,
             360,
@@ -33755,7 +33755,7 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_weights_scaledValues": {
+        "weights_0_scaledValues": {
           "bits": [
             31,
             32,
@@ -33773,7 +33773,7 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_weights_activeCount": {
+        "weights_0_activeCount": {
           "bits": [
             183,
             184
@@ -33781,14 +33781,14 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_weights_outputIsSigned": {
+        "weights_0_outputIsSigned": {
           "bits": [
             185
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "array_concat_rms_norm_normalize_values_Y": {
+        "array_concat_normalize_values_Y": {
           "bits": [
             367,
             368,
@@ -33800,7 +33800,7 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_normalize_activeCount": {
+        "normalize_activeCount": {
           "bits": [
             212,
             213
@@ -33808,14 +33808,14 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_normalize_outputIsSigned": {
+        "normalize_outputIsSigned": {
           "bits": [
             214
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "array_concat_rms_norm_square_sum_left_Y": {
+        "array_concat_square_sum_left_Y": {
           "bits": [
             373,
             374,
@@ -33827,7 +33827,7 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "array_concat_rms_norm_square_sum_right_Y": {
+        "array_concat_square_sum_right_Y": {
           "bits": [
             379,
             380,
@@ -33839,14 +33839,14 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_square_sum_resultIsSigned": {
+        "square_sum_resultIsSigned": {
           "bits": [
             229
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "rms_norm_square_sum_activeProducts": {
+        "square_sum_activeProducts": {
           "bits": [
             230,
             231

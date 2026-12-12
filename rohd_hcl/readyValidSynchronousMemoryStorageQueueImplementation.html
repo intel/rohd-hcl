@@ -129,7 +129,7 @@ to one for conservative compatibility.</p>
           required depth,
           required requestedOutputLatency,
           required name}) {
-        final storageReset = (reset | flush).named(&#39;${name}_storage_reset&#39;);
+        final storageReset = (reset | flush).named(&#39;storage_reset&#39;);
         final addressWidth = max(1, depth.log2Ceil);
         final write = DataPortInterface(upstream.data.width, addressWidth);
         final read = SynchronousReadDataPortInterface(
@@ -145,23 +145,20 @@ to one for conservative compatibility.</p>
           responseData: responseData,
           downstream: downstream,
           depth: maximumOutstandingReads,
-          name: &#39;${name}_response_buffer&#39;,
+          name: &#39;response_buffer&#39;,
         );
         final countWidth = max(1, (depth + 1).log2Ceil);
-        final memoryCount =
-            Logic(name: &#39;${name}_memory_count&#39;, width: countWidth);
-        final readPointer =
-            Logic(name: &#39;${name}_read_pointer&#39;, width: addressWidth);
-        final writePointer =
-            Logic(name: &#39;${name}_write_pointer&#39;, width: addressWidth);
-        final readRequest = Logic(name: &#39;${name}_read_request&#39;);
+        final memoryCount = Logic(name: &#39;memory_count&#39;, width: countWidth);
+        final readPointer = Logic(name: &#39;read_pointer&#39;, width: addressWidth);
+        final writePointer = Logic(name: &#39;write_pointer&#39;, width: addressWidth);
+        final readRequest = Logic(name: &#39;read_request&#39;);
         final readLimiter = OutstandingRequestLimiter(
           clk: clk,
           reset: storageReset,
           requestRequested: readRequest,
           responseValid: read.valid,
           maximumOutstanding: maximumOutstandingReads,
-          name: &#39;${name}_read_limiter&#39;,
+          name: &#39;read_limiter&#39;,
         );
         final responseCountWidth = max(
           responseBuffer.occupancy.width,
@@ -170,11 +167,11 @@ to one for conservative compatibility.</p>
         final bufferedOrOutstanding =
             (responseBuffer.occupancy.zeroExtend(responseCountWidth + 1) +
                     readLimiter.outstanding.zeroExtend(responseCountWidth + 1))
-                .named(&#39;${name}_buffered_or_outstanding&#39;);
+                .named(&#39;buffered_or_outstanding&#39;);
         final canReserveResponse =
             (bufferedOrOutstanding.lt(maximumOutstandingReads) |
                     downstream.accepted)
-                .named(&#39;${name}_can_reserve_response&#39;);
+                .named(&#39;can_reserve_response&#39;);
         readRequest &lt;= memoryCount.neq(0) &amp; canReserveResponse;
         final readIssue = readLimiter.requestIssued;
         upstream.ready &lt;= memoryCount.lt(Const(depth, width: countWidth));
@@ -201,19 +198,19 @@ to one for conservative compatibility.</p>
             reset: storageReset,
             writePorts: [write],
             readPorts: [read],
-            name: &#39;${name}_memory&#39;);
+            name: &#39;memory&#39;);
 
         final lastAddress = Const(depth - 1, width: addressWidth);
         final nextReadPointer = mux(
           readPointer.eq(lastAddress),
           Const(0, width: addressWidth),
           readPointer + 1,
-        ).named(&#39;${name}_next_read_pointer&#39;);
+        ).named(&#39;next_read_pointer&#39;);
         final nextWritePointer = mux(
           writePointer.eq(lastAddress),
           Const(0, width: addressWidth),
           writePointer + 1,
-        ).named(&#39;${name}_next_write_pointer&#39;);
+        ).named(&#39;next_write_pointer&#39;);
         Sequential(clk, reset: storageReset, resetValues: {
           memoryCount: 0,
           readPointer: 0,

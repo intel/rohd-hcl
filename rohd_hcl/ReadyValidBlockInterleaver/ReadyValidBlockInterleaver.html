@@ -54,8 +54,8 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidBlockInterleaver&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidBlockInterleaver&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-rows"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">rows</span>, </span></li>
 <li><span class="parameter" id="param-columns"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">columns</span>, </span></li>
 <li><span class="parameter" id="param-elementWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">elementWidth</span>, </span></li>
@@ -84,7 +84,7 @@
   super.name = &#39;ready_valid_block_interleaver&#39;,
 }) : super(
         definitionName: &#39;ReadyValidBlockInterleaver_R${rows}_C${columns}_E&#39;
-            &#39;${elementWidth}_${payloadShapesIdentity([
+            &#39;${elementWidth}_${payloadWidthsLabel([
               upstream.data,
               downstream.data
             ])}&#39;,
@@ -110,9 +110,9 @@
   _downstream = addPairInterface(downstream, PairRole.provider,
       uniquify: (original) =&gt; &#39;downstream_$original&#39;);
 
-  final write = Logic(name: &#39;${name}_write&#39;);
-  final advance = Logic(name: &#39;${name}_advance&#39;);
-  final input = cloneTypedPayload(_upstream.data, name: &#39;${name}_input&#39;);
+  final write = Logic(name: &#39;write&#39;);
+  final advance = Logic(name: &#39;advance&#39;);
+  final input = cloneTypedPayload(_upstream.data, name: &#39;input&#39;);
   final engine = ScheduledPermutationEngine&lt;LogicType&gt;(
     clk: localClk,
     reset: localReset,
@@ -122,7 +122,7 @@
     clear: Const(0),
     descriptor: PermutationDescriptor.blockInterleave(rows, columns),
     elementWidth: elementWidth,
-    name: &#39;${name}_engine&#39;,
+    name: &#39;engine&#39;,
   );
 
   ReadyValidIngressAttachmentPolicy&lt;CodecFrame&lt;LogicType&gt;&gt;(
@@ -133,7 +133,7 @@
     accept: write,
     payload: input,
   );
-  final offer = cloneTypedPayload(_downstream.data, name: &#39;${name}_offer&#39;);
+  final offer = cloneTypedPayload(_downstream.data, name: &#39;offer&#39;);
   connectPackedPayload(offer.data, engine.data.packed);
   offer.start &lt;= engine.first;
   offer.last &lt;= engine.last;

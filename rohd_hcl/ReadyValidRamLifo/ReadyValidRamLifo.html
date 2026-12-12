@@ -54,8 +54,8 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidRamLifo&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidRamLifo&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
 <li><span class="parameter" id="param-depth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">depth</span>, </span></li>
@@ -98,11 +98,7 @@
                   memoryReadLatency: memoryReadLatency,
                   readUnderWrite: readUnderWrite,
                 )).identity}_&#39;
-            &#39;${payloadShapesIdentity([
-              upstream.data,
-              downstream.data,
-              if (replaceTop != null) replaceTop.data,
-            ])}_R${replaceTop == null ? 0 : 1}&#39;,
+            &#39;W${upstream.data.width}_R${replaceTop == null ? 0 : 1}&#39;,
         name: name,
       ) {
   if (!rohdPayloadsCompatible([
@@ -139,14 +135,14 @@
     this.replaceTop = null;
   }
 
-  final push = Logic(name: &#39;${name}_push&#39;);
-  final pop = Logic(name: &#39;${name}_pop&#39;);
-  final pushData = this.upstream.data.cloneTyped(name: &#39;${name}_push_data&#39;);
+  final push = Logic(name: &#39;push&#39;);
+  final pop = Logic(name: &#39;pop&#39;);
+  final pushData = this.upstream.data.cloneTyped(name: &#39;push_data&#39;);
   final replaceTopInterface = this.replaceTop;
   final replace =
-      replaceTopInterface == null ? null : Logic(name: &#39;${name}_replace_top&#39;);
+      replaceTopInterface == null ? null : Logic(name: &#39;replace_top&#39;);
   final replaceData =
-      replaceTopInterface?.data.cloneTyped(name: &#39;${name}_replace_top_data&#39;);
+      replaceTopInterface?.data.cloneTyped(name: &#39;replace_top_data&#39;);
   final core = RamLifo&lt;LogicType&gt;(
     clk: localClk,
     reset: localReset,
@@ -160,7 +156,7 @@
     memoryConfiguration: memoryConfiguration,
     readUnderWrite: readUnderWrite,
     memoryReadLatency: memoryReadLatency,
-    name: &#39;${name}_core&#39;,
+    name: &#39;core&#39;,
   );
   this.memoryFunctor = core.memoryFunctor;
   memoryBinding = core.memoryBinding;

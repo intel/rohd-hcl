@@ -56,8 +56,8 @@
       
       <span class="name ">ReadyValidCompletionIdentityValidator&lt;<wbr><span class="type-parameter">CompletionType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">CompletionType</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">CompletionType</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
-<li><span class="parameter" id="param-liveGenerations"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">liveGenerations</span>, </span></li>
-<li><span class="parameter" id="param-liveMask"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">liveMask</span>, </span></li>
+<li><span class="parameter" id="param-liveGenerations"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">liveGenerations</span>, </span></li>
+<li><span class="parameter" id="param-liveMask"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">liveMask</span>, </span></li>
 <li><span class="parameter" id="param-identityOf"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CompletionIdentityExtractor.html">CompletionIdentityExtractor</a><span class="signature">&lt;<wbr><span class="type-parameter">CompletionType</span>&gt;</span></span> <span class="parameter-name">identityOf</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_completion_identity_validator&#39;</span>, </span></li>
 </ol>})
@@ -79,11 +79,9 @@
   required CompletionIdentityExtractor&lt;CompletionType&gt; identityOf,
   super.name = &#39;ready_valid_completion_identity_validator&#39;,
 }) : super(
-        definitionName: schemaQualifiedDefinitionName(
-          &#39;ReadyValidCompletionIdentityValidator_C${liveGenerations.length}_&#39;
-          &#39;W${upstream.data.width}_&#39;,
-          [upstream.data, downstream.data],
-        ),
+        definitionName: &#39;ReadyValidCompletionIdentityValidator_&#39;
+            &#39;C${liveGenerations.length}_W${upstream.data.width}_&#39;
+            &#39;G${liveGenerations.firstOrNull?.width ?? 0}&#39;,
       ) {
   if (liveGenerations.isEmpty || liveMask.width != liveGenerations.length) {
     throw ArgumentError(

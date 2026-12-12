@@ -324,7 +324,7 @@
         }
       },
       "cells": {
-        "ldpc_encoder_generator": {
+        "generator": {
           "hide_name": 0,
           "type": "BinaryLinearTransform_I2_O4_R2_Me547d0653bd2aff1_A0",
           "parameters": {},

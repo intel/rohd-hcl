@@ -75,15 +75,14 @@
         columns: inputTile.columnCount,
       ),
       super(
-        definitionName: &#39;TensorTileTranspose_&#39;
-            &#39;R${inputTile.rowCount}_C${inputTile.columnCount}_&#39;
-            &#39;${inputTile.format.configurationSignature}&#39;,
+        definitionName:
+            &#39;TensorTileTranspose_${inputTile.definitionLayoutLabel}&#39;,
       ) {
   final outputPrototype = _tileLike(
     inputTile,
     rows: inputTile.columnCount,
     columns: inputTile.rowCount,
-    name: &#39;${name}_result_prototype&#39;,
+    name: &#39;result_prototype&#39;,
   );
   final localInput = addTypedInput&lt;InferenceTensorTile&lt;TLogic, TValue&gt;&gt;(
     &#39;inputTile&#39;,
@@ -95,7 +94,7 @@
     localInput.data,
     outputPrototype: outputPrototype.data,
     descriptor: descriptor.permutation,
-    name: &#39;${name}_permutation&#39;,
+    name: &#39;permutation&#39;,
   );
 
   for (var index = 0;

@@ -54,9 +54,9 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidMemoryPortArbiter&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="param-readRequests"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">readRequests</span>, </span></li>
+      <span class="name ">ReadyValidMemoryPortArbiter&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-readRequests"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">readRequests</span>, </span></li>
 <li><span class="parameter" id="param-readResponses"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">readResponses</span>, </span></li>
 <li><span class="parameter" id="param-writeRequests"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/MemoryWriteRequest-class.html">MemoryWriteRequest</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">writeRequests</span>, </span></li>
 <li><span class="parameter" id="param-depth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">depth</span>, </span></li>
@@ -98,7 +98,7 @@
 })  : dataWidth = readResponses.isEmpty ? 0 : readResponses.first.data.width,
       addrWidth = readRequests.isEmpty ? 0 : readRequests.first.data.width,
       super(
-        definitionName: schemaQualifiedDefinitionName(
+        definitionName: widthQualifiedDefinitionName(
           &#39;ReadyValidMemoryPortArbiter_R${readRequests.length}&#39;
           &#39;_W${writeRequests.length}_D$depth&#39;
           &#39;_A${readRequests.isEmpty ? 0 : readRequests.first.data.width}&#39;
@@ -163,29 +163,26 @@
 
   final readOffers = [
     for (var client = 0; client &lt; clientCount; client++)
-      Logic(name: &#39;${name}_read_offer_$client&#39;),
+      Logic(name: &#39;read_offer_$client&#39;),
   ];
   final readAddresses = [
     for (var client = 0; client &lt; clientCount; client++)
-      this
-          .readRequests[client]
-          .data
-          .cloneTyped(name: &#39;${name}_read_address_$client&#39;),
+      this.readRequests[client].data.cloneTyped(name: &#39;read_address_$client&#39;),
   ];
   final consumeResponses = [
     for (var client = 0; client &lt; clientCount; client++)
-      Logic(name: &#39;${name}_consume_response_$client&#39;),
+      Logic(name: &#39;consume_response_$client&#39;),
   ];
   final writeOffers = [
     for (var client = 0; client &lt; this.writeRequests.length; client++)
-      Logic(name: &#39;${name}_write_offer_$client&#39;),
+      Logic(name: &#39;write_offer_$client&#39;),
   ];
   final writePayloads = [
     for (var client = 0; client &lt; this.writeRequests.length; client++)
       this
           .writeRequests[client]
           .data
-          .cloneTyped(name: &#39;${name}_write_request_$client&#39;),
+          .cloneTyped(name: &#39;write_request_$client&#39;),
   ];
   final responseEgress =
       ReadyValidEgressAttachmentPolicy&lt;LogicType&gt;(coreGatesTransfer: true);
@@ -210,7 +207,7 @@
     responseBufferDepth: responseBufferDepth,
     policy: policy,
     readUnderWrite: readUnderWrite,
-    name: &#39;${name}_core&#39;,
+    name: &#39;core&#39;,
   );
   &#47;&#47; The core arbitrates the raw offers, so each grant depends on its offer
   &#47;&#47; and the core qualifies every action itself.
@@ -228,7 +225,7 @@
     final response = this
         .readResponses[client]
         .data
-        .cloneTyped(name: &#39;${name}_response_$client&#39;)
+        .cloneTyped(name: &#39;response_$client&#39;)
       ..gets(core.responseData[client]);
     responseEgress.attach(
       downstream: this.readResponses[client],

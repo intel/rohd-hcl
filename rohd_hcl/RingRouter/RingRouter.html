@@ -54,11 +54,11 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">RingRouter&lt;<wbr><span class="type-parameter">Payload extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">RingRouter&lt;<wbr><span class="type-parameter">Payload extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-position"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/RingPosition-class.html">RingPosition</a></span> <span class="parameter-name">position</span>, </span></li>
 <li><span class="parameter" id="param-ingress"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/RingPort.html">RingPort</a></span>, <span class="type-parameter"><a href="../../rohd_hcl/RingRouterIngress.html">RingRouterIngress</a><span class="signature">&lt;<wbr><span class="type-parameter">Payload</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">ingress</span>, </span></li>
-<li><span class="parameter" id="param-take"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/RingPort.html">RingPort</a></span>, <span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">take</span>, </span></li>
+<li><span class="parameter" id="param-take"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/RingPort.html">RingPort</a></span>, <span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">take</span>, </span></li>
 <li><span class="parameter" id="param-ingressDepth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">ingressDepth</span> = <span class="default-value">1</span>, </span></li>
 <li><span class="parameter" id="param-egressDepth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">egressDepth</span> = <span class="default-value">2</span>, </span></li>
 <li><span class="parameter" id="param-arbitrationPolicy"><span class="type-annotation"><a href="../../rohd_hcl/ArbitrationPolicy-class.html">ArbitrationPolicy</a></span> <span class="parameter-name">arbitrationPolicy</span> = <span class="default-value">roundRobinArbitrationPolicy</span>, </span></li>
@@ -87,7 +87,7 @@
   this.bubbleFlowControl = true,
   super.name = &#39;ring_router&#39;,
 }) : super(
-        definitionName: schemaQualifiedDefinitionName(
+        definitionName: widthQualifiedDefinitionName(
           &#39;RingRouter_N${position.nodeCount}_I${position.index}_&#39;
           &#39;${position.bidirectional ? &#39;bi&#39; : &#39;uni&#39;}_&#39;
           &#39;D${ingressDepth}_${egressDepth}_&#39;
@@ -115,8 +115,7 @@
   here.index &lt;= Const(position.index, width: here.index.width);
   final ports = position.ports;
   final dequeue = {
-    for (final port in ports)
-      port: Logic(name: &#39;${name}_${port.name}_dequeue&#39;),
+    for (final port in ports) port: Logic(name: &#39;${port.name}_dequeue&#39;),
   };
   final queues = &lt;RingPort, StorageQueue&lt;_RoutedRingFlit&lt;Payload&gt;&gt;&gt;{};
   final status = &lt;RingPort, RingRouterIngressStatus&gt;{};
@@ -129,9 +128,10 @@
       current: here,
       destination: flit.destination,
       bidirectional: position.bidirectional,
-      name: &#39;${name}_${port.name}_route&#39;,
+      name: &#39;${port.name}_route&#39;,
     );
-    final routed = _RoutedRingFlit(flit.cloneTyped(), route.port.clone());
+    final routed = _RoutedRingFlit(
+        flit.cloneTyped(name: &#39;flit&#39;), route.port.clone(name: &#39;port&#39;));
     routed.flit &lt;= flit;
     routed.port &lt;= route.port;
     final eligible = ~route.invalidCoordinate &amp; ~rst;
@@ -143,7 +143,7 @@
       dequeue: dequeue[port]!,
       storageDepth: ingressDepth,
       outputBufferDepth: 0,
-      name: &#39;${name}_${port.name}_input&#39;,
+      name: &#39;${port.name}_input&#39;,
     );
     queues[port] = queue;
     status[port] = (
@@ -162,8 +162,8 @@
   for (final outPort in ports) {
     final takeOutput = addInput(&#39;take_${outPort.name}&#39;, take[outPort]!);
     final isRingLink = outPort != RingPort.local;
-    final bubbleOk = Logic(name: &#39;${name}_${outPort.name}_bubble_ok&#39;);
-    final service = Logic(name: &#39;${name}_${outPort.name}_service&#39;);
+    final bubbleOk = Logic(name: &#39;${outPort.name}_bubble_ok&#39;);
+    final service = Logic(name: &#39;${outPort.name}_service&#39;);
     final arbiter = PolicyMuxCoreFunctor&lt;RingFlit&lt;Payload&gt;&gt;(
       inputCount: ports.length,
       policy: arbitrationPolicy,
@@ -183,7 +183,7 @@
         ],
         service: service,
       ),
-      name: &#39;${name}_${outPort.name}_select&#39;,
+      name: &#39;${outPort.name}_select&#39;,
     );
     final queue = StorageQueue&lt;RingFlit&lt;Payload&gt;&gt;(
       clk: clock,
@@ -195,7 +195,7 @@
       outputBufferDepth: 0,
       almostFullThreshold:
           (bubbleFlowControl &amp;&amp; isRingLink) ? egressDepth - 1 : null,
-      name: &#39;${name}_${outPort.name}_output&#39;,
+      name: &#39;${outPort.name}_output&#39;,
     );
     bubbleOk &lt;= ~queue.almostFull;
     service &lt;= queue.canEnqueue &amp; ~rst;

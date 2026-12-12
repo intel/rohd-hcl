@@ -75,7 +75,7 @@
   required ReadyValidCodecInterface&lt;Output&gt; downstream,
   super.name = &#39;reed_solomon_ready_valid_encoder&#39;,
 }) : super(
-        definitionName: schemaQualifiedDefinitionName(
+        definitionName: widthQualifiedDefinitionName(
           &#39;ReedSolomonReadyValidEncoder_${code.configurationSignature}_&#39;,
           [upstream.data, downstream.data],
         ),

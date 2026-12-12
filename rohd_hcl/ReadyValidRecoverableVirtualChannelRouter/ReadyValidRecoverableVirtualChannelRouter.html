@@ -54,11 +54,11 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidRecoverableVirtualChannelRouter&lt;<wbr><span class="type-parameter">Flit extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidRecoverableVirtualChannelRouter&lt;<wbr><span class="type-parameter">Flit extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstreams"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/VirtualChannelRecoveryLink.html">VirtualChannelRecoveryLink</a><span class="signature">&lt;<wbr><span class="type-parameter">Flit</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstreams</span>, </span></li>
 <li><span class="parameter" id="param-downstreams"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/VirtualChannelRecoveryLink.html">VirtualChannelRecoveryLink</a><span class="signature">&lt;<wbr><span class="type-parameter">Flit</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstreams</span>, </span></li>
-<li><span class="parameter" id="param-creditReturnCounts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/LogicArray-class.html">LogicArray</a></span>&gt;</span></span> <span class="parameter-name">creditReturnCounts</span>, </span></li>
+<li><span class="parameter" id="param-creditReturnCounts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/LogicArray-class.html">LogicArray</a></span>&gt;</span></span> <span class="parameter-name">creditReturnCounts</span>, </span></li>
 <li><span class="parameter" id="param-inputVcDepth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">inputVcDepth</span>, </span></li>
 <li><span class="parameter" id="param-maximumOutputVcCredits"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span> <span class="parameter-name">maximumOutputVcCredits</span>, </span></li>
 <li><span class="parameter" id="param-initialOutputVcCredits"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span> <span class="parameter-name">initialOutputVcCredits</span>, </span></li>
@@ -109,7 +109,7 @@ the counts returned to one physical output, indexed by its output VC.
             &#39;P${pipelineConfig.routeVcAllocation ? 1 : 0}&#39;
             &#39;${pipelineConfig.switchAllocation ? 1 : 0}&#39;
             &#39;${pipelineConfig.traversal ? 1 : 0}_&#39;
-            &#39;${payloadShapesIdentity([
+            &#39;${payloadWidthsLabel([
               for (final link in [...upstreams, ...downstreams]) ...[
                 link.forward.data,
                 link.abortRequests.data,
@@ -174,18 +174,18 @@ the counts returned to one physical output, indexed by its output VC.
   final dataInputs = [
     for (final link in this.upstreams)
       ReadyAndValidInterface(PoolRequest(
-          link.forward.data.data.data.cloneTyped(),
+          link.forward.data.data.data.cloneTyped(name: &#39;data&#39;),
           poolCount: inputVcCount)),
   ];
   final dataOutputs = [
     for (final link in this.downstreams)
       IrrevocableReadyValidInterface(PoolRequest(
-          link.forward.data.data.data.cloneTyped(),
+          link.forward.data.data.data.cloneTyped(name: &#39;data&#39;),
           poolCount: outputVcCount)),
   ];
-  final recovering = Logic(name: &#39;${name}_recovering&#39;, width: laneCount);
-  final retire = Logic(name: &#39;${name}_retire&#39;, width: laneCount);
-  final held = Logic(name: &#39;${name}_held_outputs&#39;, width: outputCount);
+  final recovering = Logic(name: &#39;recovering&#39;, width: laneCount);
+  final retire = Logic(name: &#39;retire&#39;, width: laneCount);
+  final held = Logic(name: &#39;held_outputs&#39;, width: outputCount);
   final shared = inputBufferOrganization ==
       VirtualChannelInputBufferOrganization.sharedCachedHeads;
   final datapath = ReadyValidVirtualChannelRouter&lt;Flit&gt;._(
@@ -214,7 +214,7 @@ the counts returned to one physical output, indexed by its output VC.
     switchPolicy: switchPolicy,
     pipelineConfig: pipelineConfig,
     recovery: _VirtualChannelRecoveryHooks(recovering, retire, held),
-    name: &#39;${name}_datapath&#39;,
+    name: &#39;datapath&#39;,
   );
   final owns = [
     for (var resource = 0; resource &lt; resourceCount; resource++)
@@ -224,7 +224,7 @@ the counts returned to one physical output, indexed by its output VC.
               datapath._resourceByLane.elements[lane].eq(resource),
       ].rconcat(),
   ];
-  final fenced = Logic(name: &#39;${name}_fenced&#39;, width: laneCount);
+  final fenced = Logic(name: &#39;fenced&#39;, width: laneCount);
   final transmitters = [
     for (var output = 0; output &lt; outputCount; output++)
       _VirtualChannelRecoveryOutput&lt;Flit&gt;(
@@ -246,7 +246,7 @@ the counts returned to one physical output, indexed by its output VC.
             (owns[output * outputVcCount + vc] &amp; retire).or(),
         ].rconcat(),
         isFinal: isFinal,
-        name: &#39;${name}_output_$output&#39;,
+        name: &#39;output_$output&#39;,
       ),
   ];
   held &lt;= transmitters.map((output) =&gt; output.dataHeld).toList().rconcat();
@@ -288,7 +288,7 @@ the counts returned to one physical output, indexed by its output VC.
       finishAborted: finishAborted.sublist(start, end).rconcat(),
       isFirst: isFirst,
       isFinal: isFinal,
-      name: &#39;${name}_input_$input&#39;,
+      name: &#39;input_$input&#39;,
     );
     link.forward.ready &lt;= receiver.inputReady;
     data.valid &lt;= receiver.dataValid;

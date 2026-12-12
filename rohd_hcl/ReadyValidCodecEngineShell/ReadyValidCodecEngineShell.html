@@ -54,8 +54,8 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidCodecEngineShell&lt;<wbr><span class="type-parameter">Input extends Logic</span>, <span class="type-parameter">Output extends Logic</span>, <span class="type-parameter">Engine extends CodecEngine&lt;<wbr><span class="type-parameter">Input</span>, <span class="type-parameter">Output</span>&gt;</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidCodecEngineShell&lt;<wbr><span class="type-parameter">Input extends Logic</span>, <span class="type-parameter">Output extends Logic</span>, <span class="type-parameter">Engine extends CodecEngine&lt;<wbr><span class="type-parameter">Input</span>, <span class="type-parameter">Output</span>&gt;</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidCodecInterface-class.html">ReadyValidCodecInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidCodecInterface-class.html">ReadyValidCodecInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">Output</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
 <li><span class="parameter" id="param-buildEngine"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CodecEngineBuilder.html">CodecEngineBuilder</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>, <span class="type-parameter">Output</span>, <span class="type-parameter">Engine</span>&gt;</span></span> <span class="parameter-name">buildEngine</span>, </span></li>
@@ -79,10 +79,10 @@
   required ReadyValidCodecInterface&lt;Input&gt; upstream,
   required ReadyValidCodecInterface&lt;Output&gt; downstream,
   required CodecEngineBuilder&lt;Input, Output, Engine&gt; buildEngine,
-  required String definitionName,
+  required String super.definitionName,
   bool supportsSameCycleReplacement = true,
-  String name = &#39;ready_valid_codec_engine&#39;,
-}) : super(name: name, definitionName: definitionName) {
+  super.name = &#39;ready_valid_codec_engine&#39;,
+}) {
   clk = addInput(&#39;clk&#39;, clk);
   reset = addInput(&#39;reset&#39;, reset);
   this.upstream = addPairInterfacePorts(upstream, PairRole.consumer,
@@ -101,7 +101,7 @@
     inputFrame: frame,
     resultSchema: this.downstream.data,
     consumeResult: egress.transferControl(consume, name: &#39;consumeResult&#39;),
-    name: &#39;${name}_engine&#39;,
+    name: &#39;engine&#39;,
   );
   ReadyValidIngressAttachmentPolicy&lt;CodecFrame&lt;Input&gt;&gt;(
     supportsSameCycleReplacement: supportsSameCycleReplacement,

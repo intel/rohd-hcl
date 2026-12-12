@@ -82,9 +82,8 @@ both generated definitions.</p>
   String name = &#39;ready_valid_resource_classifier&#39;,
 }) : super(
         definitionName: &#39;ReadyValidResourceClassifier_N${resourceCount}_&#39;
-            &#39;${upstream.data.data.name}_&#39;
-            &#39;${readableSchemaName(selectionName)}_&#39;
-            &#39;${payloadShapesIdentity([upstream.data, downstream.data])}&#39;,
+            &#39;W${upstream.data.data.width}_T${upstream.data.tagWidth}_&#39;
+            &#39;$selectionName&#39;,
         name: name,
       ) {
   if (resourceCount &lt; 1) {
@@ -127,7 +126,7 @@ both generated definitions.</p>
     resourceCount: resourceCount,
     selectionGenerator: selectionGenerator,
     selectionName: selectionName,
-    name: &#39;${name}_classifier&#39;,
+    name: &#39;classifier&#39;,
   );
 
   this.upstream.ready &lt;= this.downstream.ready;

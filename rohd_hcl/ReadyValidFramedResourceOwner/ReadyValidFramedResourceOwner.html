@@ -54,17 +54,17 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidFramedResourceOwner&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidFramedResourceOwner&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/IrrevocableReadyValidInterface-class.html">IrrevocableReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
-<li><span class="parameter" id="param-allocation"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/IrrevocableReadyValidInterface-class.html">IrrevocableReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">allocation</span>, </span></li>
+<li><span class="parameter" id="param-allocation"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/IrrevocableReadyValidInterface-class.html">IrrevocableReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">allocation</span>, </span></li>
 <li><span class="parameter" id="param-release"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/TagRelease-class.html">TagRelease</a></span>&gt;</span></span> <span class="parameter-name">release</span>, </span></li>
 <li><span class="parameter" id="param-resourceCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">resourceCount</span>, </span></li>
 <li><span class="parameter" id="param-isFirst"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/TransactionStartPredicate.html">TransactionStartPredicate</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">isFirst</span>, </span></li>
 <li><span class="parameter" id="param-isFinal"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/TransactionCompletionPredicate.html">TransactionCompletionPredicate</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">isFinal</span>, </span></li>
-<li><span class="parameter" id="param-cancel"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">cancel</span>, </span></li>
-<li><span class="parameter" id="param-completion"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">completion</span>, </span></li>
+<li><span class="parameter" id="param-cancel"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">cancel</span>, </span></li>
+<li><span class="parameter" id="param-completion"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">completion</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_framed_resource_owner&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -93,15 +93,9 @@
 })  : resourceWidth = max(1, resourceCount.log2Ceil),
       super(
         definitionName: &#39;ReadyValidFramedResourceOwner_R${resourceCount}_&#39;
-            &#39;${upstream.data.name}_&#39;
             &#39;${cancel == null ? &#39;NoCancel&#39; : &#39;Cancel&#39;}_&#39;
             &#39;${completion == null ? &#39;Immediate&#39; : &#39;Deferred&#39;}_&#39;
-            &#39;${payloadShapesIdentity([
-              upstream.data,
-              downstream.data,
-              allocation.data,
-              release.data
-            ])}&#39;,
+            &#39;W${upstream.data.width}&#39;,
       ) {
   if (allocation.data.width != resourceWidth ||
       release.data.tag.width != resourceWidth) {
@@ -147,13 +141,13 @@
     uniquify: (original) =&gt; &#39;release_$original&#39;,
   );
 
-  final beatValid = Logic(name: &#39;${name}_beat_valid&#39;);
-  final beat = this.upstream.data.cloneTyped(name: &#39;${name}_beat&#39;);
-  final allocate = Logic(name: &#39;${name}_allocate&#39;);
+  final beatValid = Logic(name: &#39;beat_valid&#39;);
+  final beat = this.upstream.data.cloneTyped(name: &#39;beat&#39;);
+  final allocate = Logic(name: &#39;allocate&#39;);
   final allocatedResource =
-      this.allocation.data.cloneTyped(name: &#39;${name}_allocated_resource&#39;);
-  final transfer = Logic(name: &#39;${name}_transfer&#39;);
-  final takeRelease = Logic(name: &#39;${name}_take_release&#39;);
+      this.allocation.data.cloneTyped(name: &#39;allocated_resource&#39;);
+  final transfer = Logic(name: &#39;transfer&#39;);
+  final takeRelease = Logic(name: &#39;take_release&#39;);
   final core = FramedResourceOwner&lt;LogicType&gt;(
     clk: this.clk,
     reset: this.reset,
@@ -168,7 +162,7 @@
     isFinal: isFinal,
     cancel: cancel == null ? null : this.cancel,
     completion: completion == null ? null : this.completion,
-    name: &#39;${name}_core&#39;,
+    name: &#39;core&#39;,
   );
 
   &#47;&#47; A beat moves from upstream to downstream in one cycle, so the upstream
@@ -195,7 +189,7 @@
   );
   &#47;&#47; The downstream payload may be a packed or renamed bridge of the
   &#47;&#47; upstream schema.
-  final forwarded = this.downstream.data.cloneTyped(name: &#39;${name}_forwarded&#39;)
+  final forwarded = this.downstream.data.cloneTyped(name: &#39;forwarded&#39;)
     ..gets(this.upstream.data);
   ReadyValidEgressAttachmentPolicy&lt;LogicType&gt;().attach(
     downstream: this.downstream,
@@ -203,7 +197,7 @@
     payload: forwarded,
     transfer: transfer,
   );
-  final released = this.release.data.cloneTyped(name: &#39;${name}_released&#39;);
+  final released = this.release.data.cloneTyped(name: &#39;released&#39;);
   released.tag &lt;= core.releaseResource;
   ReadyValidEgressAttachmentPolicy&lt;TagRelease&gt;().attach(
     downstream: this.release,

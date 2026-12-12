@@ -54,12 +54,12 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">LoadStoreQueuePolicy&lt;<wbr><span class="type-parameter">MetadataType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-occupiedLoads"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">occupiedLoads</span>, </span></li>
-<li><span class="parameter" id="param-occupiedStores"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">occupiedStores</span>, </span></li>
+      <span class="name ">LoadStoreQueuePolicy&lt;<wbr><span class="type-parameter">MetadataType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-occupiedLoads"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">occupiedLoads</span>, </span></li>
+<li><span class="parameter" id="param-occupiedStores"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">occupiedStores</span>, </span></li>
 <li><span class="parameter" id="param-loadEntries"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/LoadQueueEntry-class.html">LoadQueueEntry</a><span class="signature">&lt;<wbr><span class="type-parameter">MetadataType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">loadEntries</span>, </span></li>
 <li><span class="parameter" id="param-storeEntries"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/StoreQueueEntry-class.html">StoreQueueEntry</a><span class="signature">&lt;<wbr><span class="type-parameter">MetadataType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">storeEntries</span>, </span></li>
 <li><span class="parameter" id="param-maximumLiveEntries"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maximumLiveEntries</span>, </span></li>
-<li><span class="parameter" id="param-storeCandidateMasks"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span>?</span> <span class="parameter-name">storeCandidateMasks</span>, </span></li>
+<li><span class="parameter" id="param-storeCandidateMasks"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span>?</span> <span class="parameter-name">storeCandidateMasks</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;load_store_queue_policy&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -91,7 +91,8 @@ can therefore exclude reused slots without changing the selection policy.</p>
             &#39;L${loadEntries.length}_S${storeEntries.length}_&#39;
             &#39;M$maximumLiveEntries&#39;
             &#39;${storeCandidateMasks == null ? &#39;&#39; : &#39;_Masked&#39;}_&#39;
-            &#39;${payloadShapesIdentity([...loadEntries, ...storeEntries])}&#39;,
+            &#39;LW${loadEntries.firstOrNull?.width ?? 0}_&#39;
+            &#39;SW${storeEntries.firstOrNull?.width ?? 0}&#39;,
       ) {
   if (loadCount &lt; 1 ||
       storeCount &lt; 1 ||
@@ -159,9 +160,9 @@ can therefore exclude reused slots without changing the selection policy.</p>
   addOutput(&#39;selectedLoadValid&#39;);
   addOutput(&#39;selectedLoadTag&#39;, width: max(1, loadCount.log2Ceil));
   final selectedLoadPrototype = ConservativeLoadIssue&lt;MetadataType&gt;(
-    loadPrototype.cloneTyped(name: &#39;${name}_selected_load_entry&#39;),
+    loadPrototype.cloneTyped(name: &#39;selected_load_entry&#39;),
     dataWidth: storePrototype.data.width,
-    name: &#39;${name}_selected_load&#39;,
+    name: &#39;selected_load&#39;,
   );
   selectedLoad =
       addTypedPayloadOutput(this, &#39;selectedLoad&#39;, selectedLoadPrototype);
@@ -185,11 +186,10 @@ can therefore exclude reused slots without changing the selection policy.</p>
             isOlderWrappingAge(
               candidateAge: localStores[store].memorySequence,
               selectedAge: localLoads[load].memorySequence,
-              name: &#39;${name}_store_${store}_older_than_load_$load&#39;,
+              name: &#39;store_${store}_older_than_load_$load&#39;,
             ),
     ];
-    final older =
-        olderBits.rconcat().named(&#39;${name}_load_${load}_older_stores&#39;);
+    final older = olderBits.rconcat().named(&#39;load_${load}_older_stores&#39;);
     final resolvedOlder = [
       for (var store = storeCount - 1; store &gt;= 0; store--)
         localOccupiedStores[store] &amp; localStores[store].addressValid,
@@ -204,7 +204,7 @@ can therefore exclude reused slots without changing the selection policy.</p>
       candidateByteEnables: [
         for (final store in localStores) store.byteEnable,
       ],
-      name: &#39;${name}_load_${load}_address_matcher&#39;,
+      name: &#39;load_${load}_address_matcher&#39;,
     );
     final selector = StoreForwardSelector(
       olderStores: older,
@@ -215,7 +215,7 @@ can therefore exclude reused slots without changing the selection policy.</p>
         for (final store in localStores) store.memorySequence,
       ],
       maximumLiveEntries: maximumLiveEntries,
-      name: &#39;${name}_load_${load}_forward_selector&#39;,
+      name: &#39;load_${load}_forward_selector&#39;,
     );
     addressMatchers.add(matcher);
     forwardSelectors.add(selector);
@@ -258,7 +258,7 @@ can therefore exclude reused slots without changing the selection policy.</p>
     eligible: loadEligibleBits.rconcat(),
     ages: [for (final load in localLoads) load.memorySequence],
     maximumLiveEntries: maximumLiveEntries,
-    name: &#39;${name}_oldest_eligible_load&#39;,
+    name: &#39;oldest_eligible_load&#39;,
   );
   &#47;&#47; Select bits before reconstructing the output for packed metadata bridges.
   var selectedLoadEntry = localLoads.last.packed;
@@ -269,7 +269,7 @@ can therefore exclude reused slots without changing the selection policy.</p>
       loadSelection.selectedIndex.eq(load),
       localLoads[load].packed,
       selectedLoadEntry,
-      name: &#39;${name}_selected_load_entry_$load&#39;,
+      name: &#39;selected_load_entry_$load&#39;,
     );
     selectedForwardData = mux(
       loadSelection.selectedIndex.eq(load),
@@ -292,7 +292,7 @@ can therefore exclude reused slots without changing the selection policy.</p>
     eligible: localOccupiedStores,
     ages: [for (final store in localStores) store.memorySequence],
     maximumLiveEntries: maximumLiveEntries,
-    name: &#39;${name}_oldest_store&#39;,
+    name: &#39;oldest_store&#39;,
   );
   var selectedStoreEntry = localStores.last.packed;
   var selectedStoreReady = localStores.last.committed &amp;
@@ -303,7 +303,7 @@ can therefore exclude reused slots without changing the selection policy.</p>
       storeSelection.selectedIndex.eq(store),
       localStores[store].packed,
       selectedStoreEntry,
-      name: &#39;${name}_selected_store_entry_$store&#39;,
+      name: &#39;selected_store_entry_$store&#39;,
     );
     selectedStoreReady = mux(
       storeSelection.selectedIndex.eq(store),

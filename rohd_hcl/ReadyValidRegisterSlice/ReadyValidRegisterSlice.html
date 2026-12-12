@@ -54,11 +54,11 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidRegisterSlice&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidRegisterSlice&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
-<li><span class="parameter" id="param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
+<li><span class="parameter" id="param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_register_slice&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -80,8 +80,7 @@
   super.name = &#39;ready_valid_register_slice&#39;,
 }) : super(
         definitionName: &#39;ReadyValidRegisterSlice_F${flush == null ? 0 : 1}&#39;
-            &#39;_I${upstream.data.name}_O${downstream.data.name}_&#39;
-            &#39;${payloadShapesIdentity([upstream.data, downstream.data])}&#39;,
+            &#39;_W${upstream.data.width}&#39;,
       ) {
   downstream.validatePayloadCompatibility(upstream.data);
   this.clk = addInput(&#39;clk&#39;, clk);
@@ -104,15 +103,12 @@
   addOutput(&#39;outputOccupied&#39;);
   addOutput(&#39;skidOccupied&#39;);
 
-  final outputData =
-      this.upstream.data.cloneTyped(name: &#39;${name}_output_data&#39;);
-  final skidData = this.upstream.data.cloneTyped(name: &#39;${name}_skid_data&#39;);
-  final outputOccupiedReg = Logic(name: &#39;${name}_output_occupied&#39;);
-  final skidOccupiedReg = Logic(name: &#39;${name}_skid_occupied&#39;);
-  final inputAccepted =
-      this.upstream.accepted.named(&#39;${name}_input_accepted&#39;);
-  final outputAccepted =
-      this.downstream.accepted.named(&#39;${name}_output_accepted&#39;);
+  final outputData = this.upstream.data.cloneTyped(name: &#39;output_data&#39;);
+  final skidData = this.upstream.data.cloneTyped(name: &#39;skid_data&#39;);
+  final outputOccupiedReg = Logic(name: &#39;output_occupied&#39;);
+  final skidOccupiedReg = Logic(name: &#39;skid_occupied&#39;);
+  final inputAccepted = this.upstream.accepted.named(&#39;input_accepted&#39;);
+  final outputAccepted = this.downstream.accepted.named(&#39;output_accepted&#39;);
 
   this.upstream.ready &lt;= ~skidOccupiedReg &amp; ~this.flush;
   this.downstream.valid &lt;= outputOccupiedReg;
@@ -124,8 +120,7 @@
   empty &lt;= ~outputOccupiedReg;
   full &lt;= skidOccupiedReg;
 
-  final storageReset =
-      (this.reset | this.flush).named(&#39;${name}_storage_reset&#39;);
+  final storageReset = (this.reset | this.flush).named(&#39;storage_reset&#39;);
   Sequential(this.clk, reset: storageReset, resetValues: {
     outputOccupiedReg: 0,
     skidOccupiedReg: 0,

@@ -100,7 +100,7 @@
       "cells": {
         "inferred_sram": {
           "hide_name": 0,
-          "type": "InferredSram_E4_A2_D8_L8",
+          "type": "InferredSram_E4_A2_D8",
           "parameters": {},
           "attributes": {},
           "port_directions": {

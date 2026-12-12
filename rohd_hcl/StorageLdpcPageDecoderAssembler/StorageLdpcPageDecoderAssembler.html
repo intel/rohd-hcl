@@ -54,7 +54,7 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">StorageLdpcPageDecoderAssembler</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="param-decodedMessages"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">decodedMessages</span>, {</span></li>
+      <span class="name ">StorageLdpcPageDecoderAssembler</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="param-decodedMessages"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">decodedMessages</span>, {</span></li>
 <li><span class="parameter" id="param-layout"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/StorageLdpcPageLayout-class.html">StorageLdpcPageLayout</a></span> <span class="parameter-name">layout</span>, </span></li>
 <li><span class="parameter" id="param-outerCheckFunctor"><span class="type-annotation"><a href="../../rohd_hcl/StorageOuterCheckFunctor-class.html">StorageOuterCheckFunctor</a>?</span> <span class="parameter-name">outerCheckFunctor</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;storage_ldpc_page_decoder_assembler&#39;</span>, </span></li>
@@ -111,7 +111,7 @@
       final expected = outerCheckFunctor!(
         data,
         blockIndex: block,
-        name: &#39;${name}_outer_check_$block&#39;,
+        name: &#39;outer_check_$block&#39;,
       );
       failures.add(~received.eq(expected));
     } else {

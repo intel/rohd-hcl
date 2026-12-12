@@ -73,10 +73,9 @@
   required BchCode code,
   required ReadyValidCodecInterface&lt;Input&gt; upstream,
   required ReadyValidCodecInterface&lt;Output&gt; downstream,
-  String name = &#39;bch_encoder&#39;,
+  super.name = &#39;bch_encoder&#39;,
 }) : super(
-        name: name,
-        definitionName: schemaQualifiedDefinitionName(
+        definitionName: widthQualifiedDefinitionName(
           &#39;BchEncoder_${code.configurationSignature}_&#39;,
           [upstream.data, downstream.data],
         ),
@@ -103,7 +102,7 @@
     downstream: output,
     transform: (frame) =&gt; _encodeFrame(frame, code, output.data),
     transformName: &#39;bch_${code.configurationSignature}&#39;,
-    name: name,
+    name: &#39;frame_adapter&#39;,
   );
 }</code></pre>
 </section>

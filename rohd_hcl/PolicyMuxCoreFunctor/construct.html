@@ -151,8 +151,7 @@ PolicyMuxCoreBinding&lt;LogicType&gt; construct(
     capabilities: capabilities,
     definitionName: &#39;PolicyMuxCore_${definitionIdentity}_&#39;
         &#39;${capabilities.configurationIdentity}_&#39;
-        &#39;W${request.payloads.first.width}_&#39;
-        &#39;${payloadShapesIdentity(request.payloads)}&#39;,
+        &#39;W${request.payloads.first.width}&#39;,
     name: name,
   );
   return PolicyMuxCoreBinding&lt;LogicType&gt;(module, capabilities);

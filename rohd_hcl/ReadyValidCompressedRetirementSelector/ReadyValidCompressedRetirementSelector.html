@@ -54,10 +54,10 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidCompressedRetirementSelector&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>, <span class="type-parameter">EntryType extends CompressedOrderEntry&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
-<li><span class="parameter" id="param-quiesce"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">quiesce</span>, </span></li>
-<li><span class="parameter" id="param-headWindow"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">headWindow</span>, </span></li>
+      <span class="name ">ReadyValidCompressedRetirementSelector&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>, <span class="type-parameter">EntryType extends CompressedOrderEntry&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-quiesce"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">quiesce</span>, </span></li>
+<li><span class="parameter" id="param-headWindow"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">headWindow</span>, </span></li>
 <li><span class="parameter" id="param-entries"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">EntryType</span>&gt;</span></span> <span class="parameter-name">entries</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../rohd_hcl/Tagged-class.html">Tagged</a><span class="signature">&lt;<wbr><span class="type-parameter">EntryType</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_compressed_retirement_selector&#39;</span>, </span></li>
@@ -82,8 +82,8 @@
   super.name = &#39;ready_valid_compressed_retirement_selector&#39;,
 })  : laneCount = headWindow.laneCount,
       super(
-        definitionName: _compressedRetirementDefinitionName(
-            headWindow, entries, downstream.data),
+        definitionName:
+            _compressedRetirementDefinitionName(headWindow, entries),
       ) {
   if (entries.length != headWindow.laneCount || entries.isEmpty) {
     throw ArgumentError(&#39;Compressed entries must match head-window lanes.&#39;);
@@ -115,14 +115,14 @@
   final retirementAllowed = &lt;Logic&gt;[];
   for (var lane = 0; lane &lt; entries.length; lane++) {
     final entry = localEntries[lane];
-    final active = activeMask(
-        entry.uopCount, entry.maxUops, &#39;${name}_active_uops_$lane&#39;);
+    final active =
+        activeMask(entry.uopCount, entry.maxUops, &#39;active_uops_$lane&#39;);
     completionValid.add(
         (entry.uopCount.neq(0) &amp; (entry.completedMask &amp; active).eq(active))
-            .named(&#39;${name}_complete_$lane&#39;));
+            .named(&#39;complete_$lane&#39;));
     retirementAllowed.add(((entry.exceptionMask &amp; active).eq(0) &amp;
             (entry.flushMask &amp; active).eq(0))
-        .named(&#39;${name}_allowed_$lane&#39;));
+        .named(&#39;allowed_$lane&#39;));
   }
 
   selector = ReadyValidMultiRetirementSelector&lt;EntryType&gt;(

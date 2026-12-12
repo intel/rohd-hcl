@@ -54,11 +54,11 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">ReadyValidTokenBucket&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
-<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+      <span class="name ">ReadyValidTokenBucket&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
-<li><span class="parameter" id="param-cost"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">cost</span>, </span></li>
+<li><span class="parameter" id="param-cost"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">cost</span>, </span></li>
 <li><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span></li>
 <li><span class="parameter" id="param-refillAmount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">refillAmount</span>, </span></li>
 <li><span class="parameter" id="param-refillPeriod"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">refillPeriod</span>, </span></li>
@@ -91,7 +91,7 @@
     : initialTokens = initialTokens ?? capacity,
       super(
           definitionName: &#39;ReadyValidTokenBucket_C${capacity}_R&#39;
-              &#39;${refillAmount}_P${refillPeriod}_${upstream.data.name}&#39;,
+              &#39;${refillAmount}_P${refillPeriod}_W${upstream.data.width}&#39;,
           name: name) {
   if (!rohdPayloadsCompatible([upstream.data, downstream.data],
       ignoreConstantNames: true)) {
@@ -110,7 +110,7 @@
   this.downstream = addPairInterface(downstream, PairRole.provider,
       uniquify: (original) =&gt; &#39;downstream_$original&#39;);
 
-  final spend = Logic(name: &#39;${name}_spend&#39;);
+  final spend = Logic(name: &#39;spend&#39;);
   final core = TokenBucket(
       clk: localClk,
       reset: localReset,
@@ -121,13 +121,13 @@
       refillPeriod: refillPeriod,
       initialTokens: this.initialTokens,
       refillGenerator: refillGenerator,
-      name: &#39;${name}_core&#39;);
+      name: &#39;core&#39;);
 
   &#47;&#47; The payload is not retained: the bucket gates a direct path between the
   &#47;&#47; two boundaries. The consumer&#39;s readiness is that path&#39;s capacity, and
   &#47;&#47; one spend is both the upstream acceptance and the downstream transfer.
-  final consumerReady = Logic(name: &#39;${name}_consumer_ready&#39;);
-  final payload = this.upstream.data.cloneTyped(name: &#39;${name}_payload&#39;);
+  final consumerReady = Logic(name: &#39;consumer_ready&#39;);
+  final payload = this.upstream.data.cloneTyped(name: &#39;payload&#39;);
   ReadyValidEgressAttachmentPolicy&lt;LogicType&gt;(
     requiresRetention: false,
     coreGatesTransfer: true,
