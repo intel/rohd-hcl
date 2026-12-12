@@ -377,13 +377,13 @@ class QcLdpcBankedDecoderState extends Module implements QcLdpcDecoderState {
       readStep,
       schedule,
       stateContract.slotsPerLane,
-      '${name}_read',
+      'read',
     );
     final updateSelections = _selectScheduleSlots(
       updateStep,
       schedule,
       stateContract.slotsPerLane,
-      '${name}_update',
+      'update',
     );
     final variableBankWidth = max(1, schedule.variableBankCount.log2Ceil);
     final variableAddressWidth = max(1, schedule.variableBankDepth.log2Ceil);
@@ -410,25 +410,25 @@ class QcLdpcBankedDecoderState extends Module implements QcLdpcDecoderState {
       beliefInitializeVariable,
       variableBankByIndex,
       width: variableBankWidth,
-      name: '${name}_initialize_variable_bank',
+      name: 'initialize_variable_bank',
     );
     final initializeVariableAddress = _selectConstant(
       beliefInitializeVariable,
       variableAddressByIndex,
       width: variableAddressWidth,
-      name: '${name}_initialize_variable_address',
+      name: 'initialize_variable_address',
     );
     final initializeMessageBank = _selectConstant(
       messageInitializeEdge,
       messageBankByEdge,
       width: messageBankWidth,
-      name: '${name}_initialize_message_bank',
+      name: 'initialize_message_bank',
     );
     final initializeMessageAddress = _selectConstant(
       messageInitializeEdge,
       messageAddressByEdge,
       width: messageAddressWidth,
-      name: '${name}_initialize_message_address',
+      name: 'initialize_message_address',
     );
 
     final variableWrites = [
@@ -473,7 +473,7 @@ class QcLdpcBankedDecoderState extends Module implements QcLdpcDecoderState {
             readHits,
             [for (final selection in readSelections) selection.variableAddress],
             width: variableAddressWidth,
-            name: '${name}_variable_bank_${bank}_read_address',
+            name: 'variable_bank_${bank}_read_address',
           );
 
       final updateHits = [
@@ -495,7 +495,7 @@ class QcLdpcBankedDecoderState extends Module implements QcLdpcDecoderState {
                   selection.variableAddress,
               ],
               width: variableAddressWidth,
-              name: '${name}_variable_bank_${bank}_update_address',
+              name: 'variable_bank_${bank}_update_address',
             ),
           );
       variableWrites[bank].data <=
@@ -506,7 +506,7 @@ class QcLdpcBankedDecoderState extends Module implements QcLdpcDecoderState {
               updateHits,
               updateBeliefValues,
               width: llrWidth,
-              name: '${name}_variable_bank_${bank}_update_data',
+              name: 'variable_bank_${bank}_update_data',
             ),
           );
       memoryFunctor(
@@ -517,7 +517,7 @@ class QcLdpcBankedDecoderState extends Module implements QcLdpcDecoderState {
         entryCount: schedule.variableBankDepth,
         readLatency: 1,
         readUnderWrite: SynchronousRamReadUnderWrite.readFirst,
-        name: '${name}_variable_bank_$bank',
+        name: 'variable_bank_$bank',
       );
     }
 
@@ -532,7 +532,7 @@ class QcLdpcBankedDecoderState extends Module implements QcLdpcDecoderState {
             readHits,
             [for (final selection in readSelections) selection.messageAddress],
             width: messageAddressWidth,
-            name: '${name}_message_bank_${bank}_read_address',
+            name: 'message_bank_${bank}_read_address',
           );
 
       final updateHits = [
@@ -554,7 +554,7 @@ class QcLdpcBankedDecoderState extends Module implements QcLdpcDecoderState {
                   selection.messageAddress,
               ],
               width: messageAddressWidth,
-              name: '${name}_message_bank_${bank}_update_address',
+              name: 'message_bank_${bank}_update_address',
             ),
           );
       messageWrites[bank].data <=
@@ -565,7 +565,7 @@ class QcLdpcBankedDecoderState extends Module implements QcLdpcDecoderState {
               updateHits,
               updateMessageValues,
               width: llrWidth,
-              name: '${name}_message_bank_${bank}_update_data',
+              name: 'message_bank_${bank}_update_data',
             ),
           );
       memoryFunctor(
@@ -576,7 +576,7 @@ class QcLdpcBankedDecoderState extends Module implements QcLdpcDecoderState {
         entryCount: schedule.messageBankDepth,
         readLatency: 1,
         readUnderWrite: SynchronousRamReadUnderWrite.readFirst,
-        name: '${name}_message_bank_$bank',
+        name: 'message_bank_$bank',
       );
     }
 

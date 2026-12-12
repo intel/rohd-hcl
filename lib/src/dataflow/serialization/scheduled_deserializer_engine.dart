@@ -49,13 +49,12 @@ class ScheduledDeserializerEngine<LogicType extends Logic> extends Module {
     required Logic last,
     required Logic clear,
     required this.length,
-    String name = 'scheduled_deserializer_engine',
+    super.name = 'scheduled_deserializer_engine',
     String? definitionName,
   }) : super(
           definitionName: definitionName ??
-              'ScheduledDeserializerEngine_L${length}_W${element.width}_'
-                  '${payloadShapeIdentity(element)}',
-          name: name,
+              'ScheduledDeserializerEngine_L${length}_'
+                  '${payloadWidthLabel(element)}',
         ) {
     if (length < 1) {
       throw ArgumentError.value(length, 'length', 'Must be at least one.');
@@ -68,16 +67,16 @@ class ScheduledDeserializerEngine<LogicType extends Logic> extends Module {
     clear = addInput('clear', clear);
 
     final localIndex = Logic(
-      name: '${name}_index',
+      name: 'index',
       width: widthFor(length),
     );
-    final localComplete = Logic(name: '${name}_complete');
+    final localComplete = Logic(name: 'complete');
     LogicType elementClone({String? name}) => element.cloneTyped(name: name);
     TypedLogicArray<LogicType, LogicValue> dataClone({String? name}) =>
         TypedLogicArray<LogicType, LogicValue>(
           [length],
           elementClone,
-          name: name ?? '${this.name}_data',
+          name: name ?? 'data',
         );
     data = addTypedOutput<TypedLogicArray<LogicType, LogicValue>>(
       'data',

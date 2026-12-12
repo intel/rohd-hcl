@@ -66,7 +66,8 @@ class _TrackerHarness extends Module {
 void main() {
   tearDown(Simulator.reset);
 
-  test('typed metadata ports preserve schemas and distinguish definitions', () {
+  test('typed metadata ports preserve schemas independently of RTL labels',
+      () async {
     ReadResponseTracker<Logic> create(Logic metadata) =>
         ReadResponseTracker<Logic>(
           clk: Logic(),
@@ -75,15 +76,19 @@ void main() {
           requestMetadata: metadata,
           responseValid: Logic(),
           maximumOutstanding: 2,
+          name: 'caller_supplied_tracker',
         );
     final tracker = create(_Metadata(_Domain('a', name: 'value')));
     expect(tracker.input('requestMetadata'), isA<_Metadata>());
     expect(tracker.responseMetadata, isA<_Metadata>());
     expect(tracker.definitionName,
-        isNot(create(_Metadata(_Domain('b', name: 'value'))).definitionName));
+        create(_Metadata(_Domain('b', name: 'value'))).definitionName);
     expect(() => create(_Metadata(_BadDomain(name: 'value'))),
         throwsA(isA<Exception>()));
     expect(create(Const(0, width: 8)).responseMetadata.width, 8);
+    await tracker.build();
+    expect(tracker.dumpSystemVerilog(),
+        isNot(contains('caller_supplied_tracker_')));
   });
 
   test('tracker configurator builds typed scalar metadata', () async {

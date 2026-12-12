@@ -64,12 +64,11 @@ class ReadyValidFragmenter<InputLogicType extends Logic,
     required ReadyValidFragmentPayloadGenerator<InputLogicType, OutputLogicType>
         fragmentGenerator,
     required String generatorName,
-    String name = 'ready_valid_fragmenter',
+    super.name = 'ready_valid_fragmenter',
   }) : super(
           definitionName: 'ReadyValidFragmenter_M${maximumFragments}_'
               'C${fragmentCount.width}_G${generatorName}_'
-              '${payloadShapesIdentity([upstream.data, downstream.data])}',
-          name: name,
+              '${payloadWidthsLabel([upstream.data, downstream.data])}',
         ) {
     if (maximumFragments < 1) {
       throw ArgumentError.value(
@@ -114,9 +113,9 @@ class ReadyValidFragmenter<InputLogicType extends Logic,
       uniquify: (original) => 'downstream_$original',
     );
 
-    final inputAccepted = Logic(name: '${name}_input_accepted');
-    final outputAccepted = Logic(name: '${name}_output_accepted');
-    final input = cloneTypedPayload(_upstream.data, name: '${name}_input');
+    final inputAccepted = Logic(name: 'input_accepted');
+    final outputAccepted = Logic(name: 'output_accepted');
+    final input = cloneTypedPayload(_upstream.data, name: 'input');
     final core = ScheduledFragmenterEngine<InputLogicType, OutputLogicType>(
       clk: localClk,
       reset: localReset,
@@ -128,7 +127,7 @@ class ReadyValidFragmenter<InputLogicType extends Logic,
       maximumFragments: maximumFragments,
       fragmentGenerator: fragmentGenerator,
       generatorName: generatorName,
-      name: '${name}_core',
+      name: 'core',
     );
     if (!rohdPayloadsCompatible([core.data, _downstream.data.data],
         ignoreConstantNames: true)) {
@@ -143,7 +142,7 @@ class ReadyValidFragmenter<InputLogicType extends Logic,
       accept: inputAccepted,
       payload: input,
     );
-    final offer = cloneTypedPayload(_downstream.data, name: '${name}_offer');
+    final offer = cloneTypedPayload(_downstream.data, name: 'offer');
     offer.data <= core.data;
     offer.last <= core.last;
     ReadyValidEgressAttachmentPolicy<Frame<OutputLogicType>>().attach(

@@ -69,7 +69,7 @@ class _RoutedMeshFlit<Payload extends Logic> extends LogicStructure {
   LogicEnum<MeshPort> get port => elements[1] as LogicEnum<MeshPort>;
 
   _RoutedMeshFlit(MeshFlit<Payload> flit, LogicEnum<MeshPort> port)
-      : super([flit, port], name: '${flit.name}_routed');
+      : super([flit, port], name: 'routed_flit');
 
   _RoutedMeshFlit._clone(_RoutedMeshFlit<Payload> source, {String? name})
       : super(source.elements.map((element) => element.cloneTyped()).toList(),
@@ -163,7 +163,7 @@ class MeshRouter<Payload extends Logic> extends Module {
     this.pruneIllegalTurns = false,
     super.name = 'mesh_router',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             _meshRouterDefinitionPrefix(
               'MeshRouter',
               position,
@@ -201,8 +201,7 @@ class MeshRouter<Payload extends Logic> extends Module {
     here.y <= Const(position.y, width: here.y.width);
     final ports = position.ports;
     final dequeue = {
-      for (final port in ports)
-        port: Logic(name: '${name}_${port.name}_dequeue'),
+      for (final port in ports) port: Logic(name: '${port.name}_dequeue'),
     };
     final queues = <MeshPort, StorageQueue<_RoutedMeshFlit<Payload>>>{};
     final status = <MeshPort, MeshRouterIngressStatus>{};
@@ -214,9 +213,10 @@ class MeshRouter<Payload extends Logic> extends Module {
         current: here,
         destination: flit.destination,
         order: dimensionOrder,
-        name: '${name}_${port.name}_route',
+        name: '${port.name}_route',
       );
-      final routed = _RoutedMeshFlit(flit.cloneTyped(), route.port.clone());
+      final routed = _RoutedMeshFlit(
+          flit.cloneTyped(name: 'flit'), route.port.clone(name: 'port'));
       routed.flit <= flit;
       routed.port <= route.port;
       final eligible = ~route.invalidCoordinate & ~rst;
@@ -228,7 +228,7 @@ class MeshRouter<Payload extends Logic> extends Module {
         dequeue: dequeue[port]!,
         storageDepth: ingressDepth,
         outputBufferDepth: 0,
-        name: '${name}_${port.name}_input',
+        name: '${port.name}_input',
       );
       queues[port] = queue;
       status[port] = (
@@ -253,7 +253,7 @@ class MeshRouter<Payload extends Logic> extends Module {
                   order: dimensionOrder))
             inPort,
       ];
-      final service = Logic(name: '${name}_${outPort.name}_service');
+      final service = Logic(name: '${outPort.name}_service');
       final arbiter = PolicyMuxCoreFunctor<MeshFlit<Payload>>(
         inputCount: eligibleInputs.length,
         policy: arbitrationPolicy,
@@ -271,7 +271,7 @@ class MeshRouter<Payload extends Logic> extends Module {
           ],
           service: service,
         ),
-        name: '${name}_${outPort.name}_select',
+        name: '${outPort.name}_select',
       );
       final queue = StorageQueue<MeshFlit<Payload>>(
         clk: clock,
@@ -281,7 +281,7 @@ class MeshRouter<Payload extends Logic> extends Module {
         dequeue: takeOutput & ~rst,
         storageDepth: egressDepth,
         outputBufferDepth: 0,
-        name: '${name}_${outPort.name}_output',
+        name: '${outPort.name}_output',
       );
       service <= queue.canEnqueue & ~rst;
       for (final (idx, inPort) in eligibleInputs.indexed) {

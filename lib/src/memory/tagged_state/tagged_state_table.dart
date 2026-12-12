@@ -40,12 +40,10 @@ String _synchronousTaggedStateDefinitionName(
         int readLatency,
         TaggedStateCollisionPolicy collisionPolicy,
         SynchronousRamReadUnderWrite readUnderWrite,
-        SynchronousMemoryFunctor memoryFunctor,
-        Logic payload) =>
+        SynchronousMemoryFunctor memoryFunctor) =>
     'TaggedStateTable_C${capacity}_W${dataWidth}_L$readLatency'
     '_${collisionPolicy == TaggedStateCollisionPolicy.writeWins ? 'W' : 'R'}'
-    '_U${readUnderWrite.name}_S${memoryFunctor.identity}_'
-    '${payloadShapeIdentity(payload)}';
+    '_U${readUnderWrite.name}_S${memoryFunctor.identity}';
 
 /// Stores directly indexed tagged state in a replaceable synchronous memory.
 ///
@@ -162,7 +160,6 @@ class TaggedStateTable<LogicType extends Logic> extends Module {
                   readLatency: readLatency,
                   readUnderWrite: readUnderWrite,
                 ),
-            write.data.data,
           ),
         ) {
     this.memoryFunctor = memoryFunctor ??
@@ -214,9 +211,8 @@ class TaggedStateTable<LogicType extends Logic> extends Module {
 
     this.write.ready <= Const(1);
     this.release.ready <= Const(1);
-    final writeAccepted = this.write.accepted.named('${name}_write_accepted');
-    final releaseAccepted =
-        this.release.accepted.named('${name}_release_accepted');
+    final writeAccepted = this.write.accepted.named('write_accepted');
+    final releaseAccepted = this.release.accepted.named('release_accepted');
     final capacityFillsTagSpace = capacity == (1 << tagWidth);
     final writeInRange = capacityFillsTagSpace
         ? Const(1)
@@ -225,7 +221,7 @@ class TaggedStateTable<LogicType extends Logic> extends Module {
             .data
             .tag
             .lt(Const(capacity, width: tagWidth))
-            .named('${name}_write_in_range');
+            .named('write_in_range');
     final releaseInRange = capacityFillsTagSpace
         ? Const(1)
         : this
@@ -233,14 +229,14 @@ class TaggedStateTable<LogicType extends Logic> extends Module {
             .data
             .tag
             .lt(Const(capacity, width: tagWidth))
-            .named('${name}_release_in_range');
+            .named('release_in_range');
     final lookupInRange = capacityFillsTagSpace
         ? Const(1)
         : localLookupTag
             .lt(Const(capacity, width: tagWidth))
-            .named('${name}_lookup_in_range');
-    final allocated = List.generate(
-        capacity, (index) => Logic(name: '${name}_allocated_$index'));
+            .named('lookup_in_range');
+    final allocated =
+        List.generate(capacity, (index) => Logic(name: 'allocated_$index'));
 
     Logic writeWasAllocated = Const(0);
     Logic releaseWasAllocated = Const(0);
@@ -254,15 +250,14 @@ class TaggedStateTable<LogicType extends Logic> extends Module {
           mux(localLookupTag.eq(index), allocated[index], lookupWasAllocated);
     }
 
-    final validWrite =
-        (writeAccepted & writeInRange).named('${name}_valid_write');
+    final validWrite = (writeAccepted & writeInRange).named('valid_write');
     final validRelease =
         (releaseAccepted & releaseInRange & releaseWasAllocated)
-            .named('${name}_valid_release');
+            .named('valid_release');
     final collides = (validWrite &
             validRelease &
             this.write.data.tag.eq(this.release.data.tag))
-        .named('${name}_write_release_collision');
+        .named('write_release_collision');
     invalidWrite <= writeAccepted & ~writeInRange;
     invalidRelease <= releaseAccepted & ~releaseInRange;
     doubleRelease <= releaseAccepted & releaseInRange & ~releaseWasAllocated;
@@ -278,7 +273,7 @@ class TaggedStateTable<LogicType extends Logic> extends Module {
     final payloadRead =
         SynchronousReadDataPortInterface(this.write.data.data.width, tagWidth);
     final lookupAccepted =
-        (localLookupEnable & lookupInRange).named('${name}_lookup_accepted');
+        (localLookupEnable & lookupInRange).named('lookup_accepted');
     payloadRead.en <= lookupAccepted;
     payloadRead.addr <= localLookupTag;
     memoryBinding = this.memoryFunctor(
@@ -289,15 +284,15 @@ class TaggedStateTable<LogicType extends Logic> extends Module {
       entryCount: capacity,
       readLatency: readLatency,
       readUnderWrite: readUnderWrite,
-      name: '${name}_payload',
+      name: 'payload',
     );
     final lookupWriteCollision =
         (lookupAccepted & validWrite & localLookupTag.eq(this.write.data.tag))
-            .named('${name}_lookup_write_collision');
+            .named('lookup_write_collision');
     final lookupReleaseCollision = (lookupAccepted &
             validRelease &
             localLookupTag.eq(this.release.data.tag))
-        .named('${name}_lookup_release_collision');
+        .named('lookup_release_collision');
     final allocatedAfterCollision = collisionPolicy ==
             TaggedStateCollisionPolicy.writeWins
         ? (lookupWasAllocated & ~lookupReleaseCollision) | lookupWriteCollision
@@ -317,7 +312,7 @@ class TaggedStateTable<LogicType extends Logic> extends Module {
     final allocatedSum = allocated
         .map((entry) => entry.zeroExtend(countWidth))
         .reduce((left, right) => left + right)
-        .named('${name}_allocated_sum');
+        .named('allocated_sum');
     allocatedTags <= allocated.rconcat();
     allocatedCount <= allocatedSum;
     empty <= allocatedCount.eq(0);
@@ -326,11 +321,11 @@ class TaggedStateTable<LogicType extends Logic> extends Module {
     final writeEntries = List.generate(
         capacity,
         (index) => (validWrite & this.write.data.tag.eq(index))
-            .named('${name}_write_entry_$index'));
+            .named('write_entry_$index'));
     final releaseEntries = List.generate(
         capacity,
         (index) => (validRelease & this.release.data.tag.eq(index))
-            .named('${name}_release_entry_$index'));
+            .named('release_entry_$index'));
     Sequential(localClk, reset: localReset, resetValues: {
       for (final entry in allocated) entry: 0,
     }, [

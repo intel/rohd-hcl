@@ -111,7 +111,7 @@ class CacheMissRefillTable<T extends Logic, M extends Logic> extends Module {
     MemoryConfiguration? memoryConfiguration,
     super.name = 'cache_miss_refill_table',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
               'CacheMissRefillTable_C${capacity}_M${maximumMerges}_'
               '${resolveRegisterFileImplementation(
                     memoryConfiguration: memoryConfiguration,

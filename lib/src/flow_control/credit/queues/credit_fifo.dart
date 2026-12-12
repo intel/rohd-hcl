@@ -14,7 +14,6 @@ import 'package:rohd_hcl/src/flow_control/credit/accounting/credit_same_cycle_po
 import 'package:rohd_hcl/src/flow_control/credit/control/credit_admission_calculation.dart';
 import 'package:rohd_hcl/src/flow_control/credit/transport/credit_interface.dart';
 import 'package:rohd_hcl/src/interfaces/interface_port_helpers.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// A stored credit-channel FIFO with credited ingress and egress.
 ///
@@ -130,7 +129,7 @@ class CreditFifo<LogicType extends Logic> extends Module {
     required CreditInterface<LogicType> downstream,
     required this.depth,
     required ResolvedCreditContract downstreamContract,
-    required String name,
+    required super.name,
   })  : initialDownstreamCredits = downstreamContract.initialCredits,
         maximumDownstreamCredits = downstreamContract.maximumCredits,
         sameCyclePolicy = downstreamContract.sameCyclePolicy,
@@ -138,9 +137,7 @@ class CreditFifo<LogicType extends Logic> extends Module {
           definitionName: 'CreditFifo_fifo_core_D${depth}_'
               'R1_B0_S1_O1_E0_'
               '${downstreamContract.configurationIdentity}_'
-              'W${upstream.data.width}_${payloadShapeIdentity(upstream.data)}_'
-              '${payloadShapeIdentity(downstream.data)}',
-          name: name,
+              'W${upstream.data.width}',
         ) {
     final localClk = addInput('clk', clk);
     final localReset = addInput('reset', reset);
@@ -164,8 +161,8 @@ class CreditFifo<LogicType extends Logic> extends Module {
     );
     addOutput('downstreamCreditOverflow');
 
-    final enqueue = Logic(name: '${name}_enqueue');
-    final dequeue = Logic(name: '${name}_dequeue');
+    final enqueue = Logic(name: 'enqueue');
+    final dequeue = Logic(name: 'dequeue');
     final payload = _upstream.data.cloneTyped();
     final coreFunctor = FifoCoreFunctor<LogicType>(
       depth: depth,
@@ -180,7 +177,7 @@ class CreditFifo<LogicType extends Logic> extends Module {
         payload: payload,
         requirements: const FifoCoreRequirements(fullReplacement: true),
       ),
-      name: '${name}_core',
+      name: 'core',
     );
     final creditCounter = CreditCounter(
       clk: localClk,
@@ -190,7 +187,7 @@ class CreditFifo<LogicType extends Logic> extends Module {
       maximumCredits: maximumDownstreamCredits,
       initialCredits: initialDownstreamCredits,
       sameCyclePolicy: sameCyclePolicy,
-      name: '${name}_downstream_credit_counter',
+      name: 'downstream_credit_counter',
     );
     final emissionEligible = creditRequirementIsMet(
       currentCredits: creditCounter.count,
@@ -198,9 +195,9 @@ class CreditFifo<LogicType extends Logic> extends Module {
       returnsThisCycle: _downstream.creditReturn,
       maximumCredits: maximumDownstreamCredits,
       sameCyclePolicy: sameCyclePolicy,
-      name: '${name}_emission_eligible',
+      name: 'emission_eligible',
     );
-    final emit = (binding.outputValid & emissionEligible).named('${name}_emit');
+    final emit = (binding.outputValid & emissionEligible).named('emit');
 
     dequeue <= emit;
     enqueue <= _upstream.valid & binding.canEnqueue;

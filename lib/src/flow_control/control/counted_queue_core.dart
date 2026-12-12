@@ -123,8 +123,8 @@ class CountedQueue<LogicType extends Logic> extends Module {
               'AE${almostEmptyThreshold ?? 0}_'
               '${bankingTopology?.identity ?? 'flat'}_'
               'W${enqueueData.lanes.elementWidth}_'
-              'D${dequeueCount.width}_${flush == null ? 'NoFlush' : 'Flush'}_'
-              '${payloadShapesIdentity([enqueueData])}',
+              'Count${enqueueData.countWidth}_'
+              'D${dequeueCount.width}_${flush == null ? 'NoFlush' : 'Flush'}',
         ) {
     if (capacity < 1) {
       throw ArgumentError.value(capacity, 'capacity', 'Must be positive.');
@@ -185,13 +185,11 @@ class CountedQueue<LogicType extends Logic> extends Module {
     addOutput('invalidEnqueueCount');
     addOutput('invalidDequeueCount');
 
-    final readPointer =
-        Logic(name: '${name}_read_pointer', width: pointerWidth);
-    final writePointer =
-        Logic(name: '${name}_write_pointer', width: pointerWidth);
-    final offerLocked = Logic(name: '${name}_offer_locked');
+    final readPointer = Logic(name: 'read_pointer', width: pointerWidth);
+    final writePointer = Logic(name: 'write_pointer', width: pointerWidth);
+    final offerLocked = Logic(name: 'offer_locked');
     final lockedOfferCount = Logic(
-      name: '${name}_locked_offer_count',
+      name: 'locked_offer_count',
       width: head.validCount.width,
     );
     final slots = [
@@ -249,8 +247,7 @@ class CountedQueue<LogicType extends Logic> extends Module {
           );
     }
 
-    final outputAccepted =
-        (localDequeue & headValid).named('${name}_dequeue_taken');
+    final outputAccepted = (localDequeue & headValid).named('dequeue_taken');
     final dequeueCountValid =
         requestedDequeue.neq(0) & requestedDequeue.lte(outputCountWide);
     final clampedDequeue = mux(
@@ -277,8 +274,7 @@ class CountedQueue<LogicType extends Logic> extends Module {
               inputCount.lte(availableAfterDequeue),
               Const(1),
             );
-    final inputAccepted =
-        (localEnqueue & canEnqueue).named('${name}_enqueue_taken');
+    final inputAccepted = (localEnqueue & canEnqueue).named('enqueue_taken');
     final enqueuedCount = mux(
       inputAccepted & inputCountValid,
       inputCount,
@@ -306,8 +302,7 @@ class CountedQueue<LogicType extends Logic> extends Module {
     almostEmpty <=
         occupancy.lte(Const(this.almostEmptyThreshold, width: occupancyWidth));
 
-    final storageReset =
-        (localReset | localFlush).named('${name}_storage_reset');
+    final storageReset = (localReset | localFlush).named('storage_reset');
     final bankWriteEnables = <Logic>[];
     final bankWriteRows = <Logic>[];
     final bankWriteData = <Logic>[];

@@ -123,7 +123,7 @@ class VectorReduce extends Module {
         ? Const(-1, width: laneCount)
         : addInput('activeMask', activeMask, width: laneCount);
     final isEmpty = ~localMask.or();
-    final count = Count(localMask, name: '${name}_active_count').count;
+    final count = Count(localMask, name: 'active_count').count;
     final indexWidth = max(1, laneCount.log2Ceil);
 
     final Logic reducedResult;
@@ -154,7 +154,7 @@ class VectorReduce extends Module {
         outputWidth: this.outputWidth,
         signed: signed,
         overflowMode: overflowMode,
-        name: '${name}_narrow',
+        name: 'narrow',
       );
       reducedResult = narrowed.result;
       reducedIndex = Const(0, width: indexWidth);
@@ -178,7 +178,6 @@ class VectorReduce extends Module {
       final extrema = Extrema(
         keys,
         max: operation == InferenceVectorReduction.maximum,
-        name: '${name}_extrema',
       );
       final selected = lanes.arrayElements.selectIndex(extrema.index);
       reducedResult = mux(

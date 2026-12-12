@@ -76,10 +76,7 @@ class SpiMainImplementation<TIn extends Logic, TOut extends Logic>
             definitionName: definitionName ??
                 'SpiMain_W${busIn.width}_'
                     '${intf.dataLength}_'
-                    '${intf.sclk.width}'
-                    '${flatPorts ? '' : '_T${payloadShapeIdentity(busIn)}'}'
-                    '${flatPorts ? '' : '_R'}'
-                    '${flatPorts ? '' : payloadShapeIdentity(busOutSchema)}') {
+                    '${intf.sclk.width}') {
     if (!flatPorts &&
         (busIn.width != intf.dataLength ||
             busOutSchema.width != intf.dataLength)) {

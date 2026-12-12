@@ -174,12 +174,8 @@ class ReadyValidIssueQueue<OperationType extends Logic,
             selectionGenerator,
             selectionName,
           )}_'
-              '${payloadShapesIdentity([
-                dispatch.data,
-                ...wakeups.map((port) => port.data),
-                issue.data,
-                cancel.data
-              ])}',
+              'V${dispatch.data.operands.firstOrNull?.data.width ?? 0}_'
+              'R${cancel.data.reasonWidth}',
         ) {
     if (capacity < 1) {
       throw ArgumentError.value(capacity, 'capacity', 'Must be positive.');
@@ -270,9 +266,9 @@ class ReadyValidIssueQueue<OperationType extends Logic,
     final bundle = ReadyAndValidInterface(CompactedLanes(
       TypedLogicArray<ReservationStationEntry<OperationType, OperandType>,
               LogicValue>([1], this.dispatch.data.cloneTyped,
-          name: '${name}_dispatch_entries'),
+          name: 'dispatch_entries'),
       countWidth: 1,
-      name: '${name}_dispatch_bundle',
+      name: 'dispatch_bundle',
     ));
     bundle.valid <= this.dispatch.valid;
     bundle.data.lanes.arrayElements.single <= this.dispatch.data;
@@ -297,7 +293,7 @@ class ReadyValidIssueQueue<OperationType extends Logic,
       scalarCompatibility: true,
       selectionGenerator: selectionGenerator,
       selectionName: selectionName,
-      name: '${name}_queue',
+      name: 'queue',
     );
     for (var slot = 0; slot < capacity; slot++) {
       entries[slot] <= queue.entries[slot];

@@ -207,7 +207,7 @@ class OnlineSoftmaxMerge extends Module {
       minimumInputRaw: minimumDifference,
       maximumInputRaw: 0,
       roundingMode: roundingMode,
-      name: '${name}_left_exp',
+      name: 'left_exp',
     );
     final rightExp = exp2Implementation(
       rightDifference,
@@ -217,19 +217,19 @@ class OnlineSoftmaxMerge extends Module {
       minimumInputRaw: minimumDifference,
       maximumInputRaw: 0,
       roundingMode: roundingMode,
-      name: '${name}_right_exp',
+      name: 'right_exp',
     );
     final sums = LogicArray(
       const [2],
       left.normalizerWidth,
-      name: '${name}_sums',
+      name: 'sums',
     );
     sums.arrayElements[0] <= left.normalizer;
     sums.arrayElements[1] <= right.normalizer;
     final scales = LogicArray(
       const [2],
       expWidth,
-      name: '${name}_scales',
+      name: 'scales',
     );
     scales.arrayElements[0] <= leftExp.result;
     scales.arrayElements[1] <= rightExp.result;
@@ -243,13 +243,13 @@ class OnlineSoftmaxMerge extends Module {
       signedScale: false,
       signedOutput: false,
       roundingMode: roundingMode,
-      name: '${name}_rescale',
+      name: 'rescale',
     );
     final combined = VectorReduce(
       rescaled.scaledValues,
       operation: InferenceVectorReduction.sum,
       outputWidth: left.normalizerWidth,
-      name: '${name}_normalizer_sum',
+      name: 'normalizer_sum',
     );
     final bothValid = left.valid & right.valid;
     final anyValid = left.valid | right.valid;
@@ -386,7 +386,7 @@ class OnlineSoftmaxUpdate extends Module {
       scoreFractionBits: state.scoreFractionBits,
       normalizerWidth: state.normalizerWidth,
       normalizerFractionBits: state.normalizerFractionBits,
-      name: '${name}_singleton',
+      name: 'singleton',
     );
     singleton.maximum <= score;
     singleton.normalizer <= Const(one, width: state.normalizerWidth);
@@ -401,7 +401,7 @@ class OnlineSoftmaxUpdate extends Module {
       expFractionBits: expFractionBits,
       exp2Implementation: exp2Implementation,
       roundingMode: roundingMode,
-      name: '${name}_merge',
+      name: 'merge',
     );
     final outputState = OnlineSoftmaxState(
       scoreWidth: state.scoreWidth,

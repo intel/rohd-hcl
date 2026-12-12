@@ -60,10 +60,10 @@ class ReadyValidCodecEngineShell<Input extends Logic, Output extends Logic,
     required ReadyValidCodecInterface<Input> upstream,
     required ReadyValidCodecInterface<Output> downstream,
     required CodecEngineBuilder<Input, Output, Engine> buildEngine,
-    required String definitionName,
+    required String super.definitionName,
     bool supportsSameCycleReplacement = true,
-    String name = 'ready_valid_codec_engine',
-  }) : super(name: name, definitionName: definitionName) {
+    super.name = 'ready_valid_codec_engine',
+  }) {
     clk = addInput('clk', clk);
     reset = addInput('reset', reset);
     this.upstream = addPairInterfacePorts(upstream, PairRole.consumer,
@@ -82,7 +82,7 @@ class ReadyValidCodecEngineShell<Input extends Logic, Output extends Logic,
       inputFrame: frame,
       resultSchema: this.downstream.data,
       consumeResult: egress.transferControl(consume, name: 'consumeResult'),
-      name: '${name}_engine',
+      name: 'engine',
     );
     ReadyValidIngressAttachmentPolicy<CodecFrame<Input>>(
       supportsSameCycleReplacement: supportsSameCycleReplacement,

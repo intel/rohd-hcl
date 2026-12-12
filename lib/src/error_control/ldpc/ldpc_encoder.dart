@@ -86,7 +86,7 @@ class LdpcEncoder extends Module implements LdpcEncoderImplementation {
     final encoded = BinaryLinearTransform(
       localMessage,
       matrix: code.generatorMatrix,
-      name: '${name}_generator',
+      name: 'generator',
     );
     addOutput('codeword', width: code.length) <= encoded.result;
   }

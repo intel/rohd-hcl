@@ -26,7 +26,7 @@ class ProtectedMemoryWriteMerger<T extends Logic> extends Module {
     required int laneWidth,
     super.name = 'protected_memory_write_merger',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'ProtectedMemoryWriteMerger_W${oldData.width}_L${laneWidth}_',
             [oldData, newData],
           ),

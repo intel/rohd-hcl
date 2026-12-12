@@ -71,9 +71,7 @@ class ReadyValidRecoveryBarrier<ContextType extends Logic> extends Module {
       : participantCount = participantReady.width,
         super(
             definitionName: 'ReadyValidRecoveryBarrier_'
-                'P${participantReady.width}_W${request.data.width}_'
-                '${request.data.name}_'
-                '${payloadShapesIdentity([request.data, completion.data])}') {
+                'P${participantReady.width}_W${request.data.width}') {
     if (completion.data.width != request.data.width) {
       throw ArgumentError(
           'Participant vectors and request/completion contexts must match.');
@@ -114,10 +112,10 @@ class ReadyValidRecoveryBarrier<ContextType extends Logic> extends Module {
     addOutput('failedParticipants', width: participantCount);
     addOutput('completedParticipants', width: participantCount);
 
-    final requestTaken = Logic(name: '${name}_request');
-    final completionTaken = Logic(name: '${name}_complete');
+    final requestTaken = Logic(name: 'request');
+    final completionTaken = Logic(name: 'complete');
     final requestContext =
-        this.request.data.cloneTyped(name: '${name}_request_context');
+        this.request.data.cloneTyped(name: 'request_context');
     final core = RecoveryBarrier<ContextType>(
       clk: localClk,
       reset: localReset,
@@ -127,7 +125,7 @@ class ReadyValidRecoveryBarrier<ContextType extends Logic> extends Module {
       participantDone: localParticipantDone,
       participantFailed: localParticipantFailed,
       complete: completionTaken,
-      name: '${name}_core',
+      name: 'core',
     );
     ReadyValidIngressAttachmentPolicy<ContextType>(
       supportsSameCycleReplacement: false,
@@ -143,7 +141,7 @@ class ReadyValidRecoveryBarrier<ContextType extends Logic> extends Module {
     final completionContext = this
         .completion
         .data
-        .cloneTyped(name: '${name}_completion_context')
+        .cloneTyped(name: 'completion_context')
       ..gets(core.context);
     ReadyValidEgressAttachmentPolicy<ContextType>().attach(
       downstream: this.completion,

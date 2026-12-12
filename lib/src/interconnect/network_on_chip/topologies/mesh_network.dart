@@ -49,7 +49,7 @@ class MeshNetwork<Payload extends Logic> extends Module {
     bool pruneIllegalTurns = false,
     super.name = 'mesh_network',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'MeshNetwork_${columns}x${rows}_${dimensionOrder.name}_'
             'D${ingressDepth}_${egressDepth}_'
             '${pruneIllegalTurns ? 'pruned_' : ''}',
@@ -86,9 +86,9 @@ class MeshNetwork<Payload extends Logic> extends Module {
               )
             else
               port: (
-                admit: Logic(name: '${name}_n_${x}_${y}_${port.name}_admit'),
+                admit: Logic(name: 'n_${x}_${y}_${port.name}_admit'),
                 flit: templateFlit.cloneTyped(
-                    name: '${name}_n_${x}_${y}_${port.name}_flit'),
+                    name: 'n_${x}_${y}_${port.name}_flit'),
               ),
         };
       }),
@@ -102,7 +102,7 @@ class MeshNetwork<Payload extends Logic> extends Module {
             if (port == MeshPort.local)
               MeshPort.local: addInput('take_${x}_$y', take[y][x])
             else
-              port: Logic(name: '${name}_n_${x}_${y}_${port.name}_take'),
+              port: Logic(name: 'n_${x}_${y}_${port.name}_take'),
         };
       }),
     );
@@ -122,7 +122,7 @@ class MeshNetwork<Payload extends Logic> extends Module {
           egressDepth: egressDepth,
           arbitrationPolicy: arbitrationPolicy,
           pruneIllegalTurns: pruneIllegalTurns,
-          name: '${name}_r_${x}_$y',
+          name: 'r_${x}_$y',
         ),
       ),
     );
@@ -226,7 +226,7 @@ class ReadyValidMeshNetwork<Payload extends Logic> extends Module {
     bool pruneIllegalTurns = false,
     super.name = 'ready_valid_mesh_network',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'ReadyValidMeshNetwork_${columns}x${rows}_${dimensionOrder.name}_'
             'D${ingressDepth}_${egressDepth}_'
             '${pruneIllegalTurns ? 'pruned_' : ''}',
@@ -276,7 +276,7 @@ class ReadyValidMeshNetwork<Payload extends Logic> extends Module {
         [
           for (var x = 0; x < columns; x++)
             (
-              admit: Logic(name: '${name}_${x}_${y}_admit'),
+              admit: Logic(name: 'node_${x}_${y}_admit'),
               flit: this.upstreams[y][x].data.cloneTyped(),
             ),
         ],
@@ -284,8 +284,7 @@ class ReadyValidMeshNetwork<Payload extends Logic> extends Module {
     final take = [
       for (var y = 0; y < rows; y++)
         [
-          for (var x = 0; x < columns; x++)
-            Logic(name: '${name}_${x}_${y}_take'),
+          for (var x = 0; x < columns; x++) Logic(name: 'node_${x}_${y}_take'),
         ],
     ];
 
@@ -301,7 +300,7 @@ class ReadyValidMeshNetwork<Payload extends Logic> extends Module {
       egressDepth: egressDepth,
       arbitrationPolicy: arbitrationPolicy,
       pruneIllegalTurns: pruneIllegalTurns,
-      name: '${name}_core',
+      name: 'core',
     );
 
     final ingressPolicy = ReadyValidIngressAttachmentPolicy<MeshFlit<Payload>>(

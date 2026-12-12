@@ -142,7 +142,7 @@ class NocPacketizer<Header extends Logic, Body extends Logic> extends Module {
     super.name = 'noc_packetizer',
   })  : flitCount = packet.flitCount,
         super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'NocPacketizer_F${packet.flitCount}_',
             [packet],
           ),
@@ -161,10 +161,10 @@ class NocPacketizer<Header extends Logic, Body extends Logic> extends Module {
       load: loadIn,
       advance: advanceIn,
       clear: clearIn,
-      name: '${name}_serializer',
+      name: 'serializer',
     );
 
-    final latchedHeader = inPacket.header.cloneTyped(name: '${name}_header');
+    final latchedHeader = inPacket.header.cloneTyped(name: 'header');
     Sequential(clock, reset: rst, [
       If(clearIn, then: [
         latchedHeader < 0,
@@ -180,7 +180,7 @@ class NocPacketizer<Header extends Logic, Body extends Logic> extends Module {
     final flitOut = NocFlit<Header, Body>(
       header: inPacket.header.cloneTyped(),
       data: serializer.data.cloneTyped(),
-      name: '${name}_flit_wire',
+      name: 'flit_wire',
     );
     Logic encodeType(FlitType type) =>
         Const(type.index, width: flitOut.flitType.width);
@@ -225,7 +225,7 @@ class ReadyValidNocPacketizer<Header extends Logic, Body extends Logic>
     Logic? clear,
     super.name = 'ready_valid_noc_packetizer',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'ReadyValidNocPacketizer_F${upstream.data.flitCount}_',
             [upstream.data, downstream.data],
           ),
@@ -246,9 +246,9 @@ class ReadyValidNocPacketizer<Header extends Logic, Body extends Logic>
       uniquify: (s) => 'out_$s',
     );
 
-    final load = Logic(name: '${name}_load');
+    final load = Logic(name: 'load');
     final packetIn = this.upstream.data.cloneTyped();
-    final advance = Logic(name: '${name}_advance');
+    final advance = Logic(name: 'advance');
 
     final core = NocPacketizer<Header, Body>(
       clk: clock,
@@ -257,7 +257,7 @@ class ReadyValidNocPacketizer<Header extends Logic, Body extends Logic>
       load: load,
       advance: advance,
       clear: clearIn,
-      name: '${name}_core',
+      name: 'core',
     );
 
     ReadyValidIngressAttachmentPolicy<NocPacket<Header, Body>>(
@@ -270,7 +270,7 @@ class ReadyValidNocPacketizer<Header extends Logic, Body extends Logic>
       accept: load,
       payload: packetIn,
     );
-    final adaptedOut = this.downstream.data.cloneTyped(name: '${name}_out');
+    final adaptedOut = this.downstream.data.cloneTyped(name: 'out');
     adaptedOut.flitType <= core.offerFlit.flitType;
     adaptedOut.header <= core.offerFlit.header;
     adaptedOut.data <= core.offerFlit.data;
@@ -325,7 +325,7 @@ class NocDepacketizer<Header extends Logic, Body extends Logic> extends Module {
     super.name = 'noc_depacketizer',
   })  : flitCount = flitCount,
         super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'NocDepacketizer_F${flitCount}_',
             [flit],
           ),
@@ -349,14 +349,12 @@ class NocDepacketizer<Header extends Logic, Body extends Logic> extends Module {
       last: inFlit.isTail,
       clear: clearIn,
       release: releaseIn,
-      name: '${name}_deserializer',
+      name: 'deserializer',
     );
 
     final isFirstSlot = deserializer.index.eq(0);
-    final stagingHeader =
-        inFlit.header.cloneTyped(name: '${name}_staging_header');
-    final outputHeader =
-        inFlit.header.cloneTyped(name: '${name}_output_header');
+    final stagingHeader = inFlit.header.cloneTyped(name: 'staging_header');
+    final outputHeader = inFlit.header.cloneTyped(name: 'output_header');
     final completingNow = deserializer.writeAccepted &
         (inFlit.isTail | deserializer.index.eq(flitCount - 1));
     final headerForCompleted = mux(
@@ -382,7 +380,7 @@ class NocDepacketizer<Header extends Logic, Body extends Logic> extends Module {
     final outPacket = NocPacket<Header, Body>(
       header: inFlit.header.cloneTyped(),
       payload: deserializer.data.cloneTyped(),
-      name: '${name}_packet_wire',
+      name: 'packet_wire',
     );
     outPacket.header <= outputHeader;
     outPacket.payload <= deserializer.data;
@@ -420,7 +418,7 @@ class ReadyValidNocDepacketizer<Header extends Logic, Body extends Logic>
     Logic? clear,
     super.name = 'ready_valid_noc_depacketizer',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'ReadyValidNocDepacketizer_F${downstream.data.flitCount}_',
             [upstream.data, downstream.data],
           ),
@@ -441,9 +439,9 @@ class ReadyValidNocDepacketizer<Header extends Logic, Body extends Logic>
       uniquify: (s) => 'out_$s',
     );
 
-    final write = Logic(name: '${name}_write');
+    final write = Logic(name: 'write');
     final flitIn = this.upstream.data.cloneTyped();
-    final release = Logic(name: '${name}_release');
+    final release = Logic(name: 'release');
 
     final core = NocDepacketizer<Header, Body>(
       clk: clock,
@@ -453,7 +451,7 @@ class ReadyValidNocDepacketizer<Header extends Logic, Body extends Logic>
       write: write,
       release: release,
       clear: clearIn,
-      name: '${name}_core',
+      name: 'core',
     );
 
     ReadyValidIngressAttachmentPolicy<NocFlit<Header, Body>>(
@@ -466,7 +464,7 @@ class ReadyValidNocDepacketizer<Header extends Logic, Body extends Logic>
       accept: write,
       payload: flitIn,
     );
-    final adaptedOut = this.downstream.data.cloneTyped(name: '${name}_out');
+    final adaptedOut = this.downstream.data.cloneTyped(name: 'out');
     adaptedOut.header <= core.packet.header;
     for (var i = 0; i < adaptedOut.flitCount; i++) {
       adaptedOut.payload.elements[i] <= core.packet.payload.elements[i];

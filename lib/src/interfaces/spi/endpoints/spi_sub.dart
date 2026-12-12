@@ -75,12 +75,7 @@ class SpiSubImplementation<TIn extends Logic, TOut extends Logic>
             definitionName: definitionName ??
                 'SpiSub_W${busIn?.width ?? 0}_'
                     '${intf.dataLength}_'
-                    '${intf.sclk.width}'
-                    '${flatPorts || busIn == null ? '' : '_T'}'
-                    '${flatPorts || busIn == null ? '' : ''
-                        '${payloadShapeIdentity(busIn)}'}'
-                    '${flatPorts ? '' : '_R'}'
-                    '${flatPorts ? '' : payloadShapeIdentity(busOutSchema)}') {
+                    '${intf.sclk.width}') {
     if (!flatPorts &&
         (busOutSchema.width != intf.dataLength ||
             (busIn != null && busIn.width != intf.dataLength))) {

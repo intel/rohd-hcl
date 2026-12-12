@@ -146,7 +146,7 @@ class MixedPrecisionDotProduct extends Module {
           localMask[lane],
           left.arrayElements[lane],
           Const(0, width: leftWidth),
-        ).named('${name}_masked_left_$lane'),
+        ).named('masked_left_$lane'),
     ];
     final dotProduct = GeneralDotProduct(
       maskedLeft,
@@ -155,7 +155,7 @@ class MixedPrecisionDotProduct extends Module {
       signedMultiplier: this.signedRight.childConfiguration(this),
       multiplierGen: multiplierImplementation.call,
       multiplierIdentity: multiplierImplementation.identity,
-      name: '${name}_dot_product',
+      name: 'dot_product',
     );
     final calculationWidth = max(dotProduct.product.width, outputWidth) + 1;
     final dotProductValue = mux(
@@ -178,7 +178,7 @@ class MixedPrecisionDotProduct extends Module {
         outputWidth: outputWidth,
         signed: staticResultSigned,
         overflowMode: overflowMode,
-        name: '${name}_narrow',
+        name: 'narrow',
       );
       resultOutput <= narrowed.result;
       overflowOutput <= narrowed.overflowed;
@@ -189,13 +189,13 @@ class MixedPrecisionDotProduct extends Module {
         outputWidth: outputWidth,
         signed: true,
         overflowMode: overflowMode,
-        name: '${name}_signed_narrow',
+        name: 'signed_narrow',
       );
       final unsignedNarrow = NumericNarrowing(
         sum,
         outputWidth: outputWidth,
         overflowMode: overflowMode,
-        name: '${name}_unsigned_narrow',
+        name: 'unsigned_narrow',
       );
       resultOutput <=
           mux(resultSigned, signedNarrow.result, unsignedNarrow.result);
@@ -212,6 +212,6 @@ class MixedPrecisionDotProduct extends Module {
           'activeProducts',
           width: max(1, (laneCount + 1).log2Ceil),
         ) <=
-        Count(localMask, name: '${name}_active_count').count;
+        Count(localMask, name: 'active_count').count;
   }
 }

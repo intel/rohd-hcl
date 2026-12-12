@@ -11,7 +11,6 @@ import 'dart:math';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 int _defaultPrefetchDepth(int capacity, int laneCount, int readLatency) =>
     min(capacity, min(capacity, laneCount) * (readLatency + 1));
@@ -231,11 +230,11 @@ class ReadyValidSynchronousPrefetchedCountedQueue<LogicType extends Logic>
             readUnderWrite: readUnderWrite,
           )}_'
               'W${upstream.data.lanes.elementWidth}_'
+              'Count${upstream.data.countWidth}_'
               'D${dequeueCount.width}_'
               'AF${almostFullThreshold ?? capacity}_'
               'AE${almostEmptyThreshold ?? 0}_'
-              '${flush == null ? 'NoFlush' : 'Flush'}_'
-              '${payloadShapesIdentity([upstream.data, downstream.data])}',
+              '${flush == null ? 'NoFlush' : 'Flush'}',
         ) {
     this.memoryFunctor = memoryFunctor ??
         _selectPrefetchedQueueMemoryFunctor(
@@ -307,8 +306,7 @@ class ReadyValidSynchronousPrefetchedCountedQueue<LogicType extends Logic>
     );
     final localDequeueCount =
         addInput('dequeueCount', dequeueCount, width: dequeueCount.width);
-    final storageReset =
-        (localReset | localFlush).named('${name}_storage_reset');
+    final storageReset = (localReset | localFlush).named('storage_reset');
 
     final occupancyWidth = max(1, (capacity + 1).log2Ceil);
     final cacheCountWidth = max(1, (this.prefetchDepth + 1).log2Ceil);
@@ -341,20 +339,18 @@ class ReadyValidSynchronousPrefetchedCountedQueue<LogicType extends Logic>
     addOutput('staleResponse');
     addOutput('responseOverflow');
 
-    final currentOccupancy =
-        Logic(name: '${name}_occupancy', width: occupancyWidth);
-    final writePointer =
-        Logic(name: '${name}_write_pointer', width: pointerWidth);
+    final currentOccupancy = Logic(name: 'occupancy', width: occupancyWidth);
+    final writePointer = Logic(name: 'write_pointer', width: pointerWidth);
     final prefetchPointer =
-        Logic(name: '${name}_prefetch_pointer', width: pointerWidth);
+        Logic(name: 'prefetch_pointer', width: pointerWidth);
     final outstandingCount =
-        Logic(name: '${name}_outstanding_count', width: cacheCountWidth);
+        Logic(name: 'outstanding_count', width: cacheCountWidth);
 
     final cacheInput = ReadyAndValidInterface(
-      this.upstream.data.cloneTyped(name: '${name}_cache_input'),
+      this.upstream.data.cloneTyped(name: 'cache_input'),
     );
     final cacheOutput = ReadyAndValidInterface(
-      this.downstream.data.cloneTyped(name: '${name}_cache_output'),
+      this.downstream.data.cloneTyped(name: 'cache_output'),
     );
     final cache = ReadyValidCountedQueue<LogicType>(
       clk: localClk,
@@ -363,7 +359,7 @@ class ReadyValidSynchronousPrefetchedCountedQueue<LogicType extends Logic>
       downstream: cacheOutput,
       dequeueCount: localDequeueCount,
       capacity: this.prefetchDepth,
-      name: '${name}_head_cache',
+      name: 'head_cache',
     );
 
     this.downstream.valid <= cacheOutput.valid;
@@ -391,8 +387,7 @@ class ReadyValidSynchronousPrefetchedCountedQueue<LogicType extends Logic>
               inputCount.lte(availableAfterDequeue),
               Const(1),
             );
-    final enqueueAccepted =
-        this.upstream.accepted.named('${name}_enqueue_accepted');
+    final enqueueAccepted = this.upstream.accepted.named('enqueue_accepted');
     final enqueuedCount = mux(
       enqueueAccepted & inputCountValid,
       inputCount,
@@ -517,26 +512,26 @@ class ReadyValidSynchronousPrefetchedCountedQueue<LogicType extends Logic>
         entryCount: bankingTopology.layout.bankEntryCount(bank),
         readLatency: memoryReadLatency,
         readUnderWrite: readUnderWrite,
-        name: '${name}_bank_$bank',
+        name: 'bank_$bank',
       ));
     }
     memoryBindings = List.unmodifiable(bindings);
 
     final responseTagValid = List.generate(
       memoryReadLatency,
-      (stage) => Logic(name: '${name}_response_tag_valid_$stage'),
+      (stage) => Logic(name: 'response_tag_valid_$stage'),
     );
     final responseTagBase = List.generate(
       memoryReadLatency,
       (stage) => Logic(
-        name: '${name}_response_tag_base_$stage',
+        name: 'response_tag_base_$stage',
         width: pointerWidth,
       ),
     );
     final responseTagCount = List.generate(
       memoryReadLatency,
       (stage) => Logic(
-        name: '${name}_response_tag_count_$stage',
+        name: 'response_tag_count_$stage',
         width: this.upstream.data.validCount.width,
       ),
     );

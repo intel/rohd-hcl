@@ -403,7 +403,7 @@ void main() {
       expect(() => create(kind, domain('a'), packed()), returnsNormally);
       expect(() => create(kind, packed(), domain('a')), returnsNormally);
       expect(create(kind, domain('a'), packed()).definitionName,
-          isNot(create(kind, domain('b'), packed()).definitionName));
+          equals(create(kind, domain('b'), packed()).definitionName));
     }
     final first =
         BinaryExtensionField(modulus: BinaryPolynomial(BigInt.from(11)));
@@ -497,12 +497,12 @@ void main() {
     expect(
         create(_DomainLogic('a', name: 'data'), Logic(name: 'data', width: 3))
             .definitionName,
-        isNot(create(
+        equals(create(
                 _DomainLogic('b', name: 'data'), Logic(name: 'data', width: 3))
             .definitionName));
     final dut = _CdcPair();
     expect(dut.first.definitionName, isNot(dut.second.definitionName));
-    expect(dut.first.definitionName, isNot(dut.scalar.definitionName));
+    expect(dut.first.definitionName, equals(dut.scalar.definitionName));
     await dut.build();
     final rtl = SynthBuilder(dut, SystemVerilogSynthesizer())
         .getSynthFileContents()

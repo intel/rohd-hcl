@@ -42,7 +42,7 @@ class BchTwoErrorPipelinedDecoderCore<Input extends Logic, Output extends Logic>
     this.pipelineDepth = 3,
     super.name = 'bch_two_error_pipelined_decoder',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'BchTwoErrorPipelinedDecoderCore_${code.configurationSignature}_'
             'P${pipelineDepth}_',
             [inputFrame, resultSchema],
@@ -179,7 +179,7 @@ class BchTwoErrorPipelinedDecoder<Input extends Logic, Output extends Logic>
     this.pipelineDepth = 3,
     super.name = 'bch_two_error_pipelined_decoder',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'BchTwoErrorPipelinedDecoder_${code.configurationSignature}_'
             'P${pipelineDepth}_',
             [upstream.data, downstream.data],

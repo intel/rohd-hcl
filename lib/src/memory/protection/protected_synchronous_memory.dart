@@ -194,7 +194,7 @@ class ProtectedSynchronousMemory extends Module {
     required this.memoryFunctor,
     required super.name,
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'ProtectedSynchronousMemory_W${layout.logicalWidth}_'
             'P${layout.protectedWidth}_L${layout.laneCount}_'
             'E${backingRequest.entryCount}_A${backingRequest.addrWidth}_'
@@ -202,7 +202,7 @@ class ProtectedSynchronousMemory extends Module {
             '${backingRequest.readUnderWrite.name}_'
             '${backingRequest.requiredResetBehavior.name}_'
             'S${memoryFunctor.identity}_'
-            'C${readableSchemaName(layout.laneCodec.identity)}_'
+            'C${layout.laneCodec.identity}_'
             'M${backingRequest.maskedWritePorts.map((m) => m ? 1 : 0).join()}_'
             'U${rmwRequests.length}_'
             '${readPorts.map(_readStatusIdentity).join('_')}_',
@@ -297,7 +297,7 @@ class ProtectedSynchronousMemory extends Module {
         memoryWrite: memoryWrite,
         layout: layout,
         readLatency: backingRequest.readLatency,
-        name: '${name}_rmw_$index',
+        name: 'rmw_$index',
       );
       protectedReads.add(memoryRead);
       protectedWrites.add(memoryWrite);
@@ -313,7 +313,7 @@ class ProtectedSynchronousMemory extends Module {
       readUnderWrite: backingRequest.readUnderWrite,
       requiredResetBehavior: backingRequest.requiredResetBehavior,
       protectedPartialWritePolicy: backingRequest.protectedPartialWritePolicy,
-      name: '${name}_storage',
+      name: 'storage',
     );
   }
 

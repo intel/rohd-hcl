@@ -84,7 +84,7 @@ ParallelHeadSharedMultiQueue<Logic> _cached(Logic input,
 void main() {
   tearDown(Simulator.reset);
 
-  test('shared queue checks payloads and distinguishes endpoint schemas', () {
+  test('shared queue checks payloads and shares names across equal widths', () {
     Logic packed() => Logic(width: 8, name: 'payload');
     expect(() => _shared(_payload('a'), _payload('b')), throwsArgumentError);
     expect(() => _shared(_payload('a'), packed()), returnsNormally);
@@ -94,9 +94,9 @@ void main() {
     expect(() => _shared(packed(), _payload('a', badClone: true)),
         throwsA(isA<LogicConstructionException>()));
     expect(_shared(_payload('a'), packed()).definitionName,
-        isNot(_shared(_payload('b'), packed()).definitionName));
+        equals(_shared(_payload('b'), packed()).definitionName));
     expect(_shared(packed(), _payload('a')).definitionName,
-        isNot(_shared(packed(), _payload('b')).definitionName));
+        equals(_shared(packed(), _payload('b')).definitionName));
     expect(_shared(packed(), packed()).definitionName,
         isNot(_shared(packed(), packed(), flush: Logic()).definitionName));
   });
@@ -115,7 +115,7 @@ void main() {
           throwsA(isA<LogicConstructionException>()));
       expect(
           (queue as Module).definitionName,
-          isNot((_cached(_payload('b'), synchronous: synchronous) as Module)
+          equals((_cached(_payload('b'), synchronous: synchronous) as Module)
               .definitionName));
       expect(
           (queue as Module).definitionName,

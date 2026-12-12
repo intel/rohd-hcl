@@ -72,7 +72,7 @@ class MinimumAndSecondMinimum extends Module {
       localValues,
       max: false,
       radix: radix,
-      name: '${name}_first',
+      name: 'first',
     );
     final maximumValue = Const(-1, width: valueWidth);
     final secondCandidates = [
@@ -87,7 +87,7 @@ class MinimumAndSecondMinimum extends Module {
       secondCandidates,
       max: false,
       radix: radix,
-      name: '${name}_second',
+      name: 'second',
     );
 
     addOutput('minimum', width: valueWidth) <= first.val;

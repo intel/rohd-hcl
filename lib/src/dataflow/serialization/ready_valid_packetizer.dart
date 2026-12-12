@@ -59,14 +59,13 @@ class ReadyValidPacketizer<LogicType extends Logic> extends Module {
       required ReadyValidInterface<TypedLogicArray<LogicType, LogicValue>>
           upstream,
       required ReadyValidInterface<Frame<LogicType>> downstream,
-      String name = 'ready_valid_packetizer'})
+      super.name = 'ready_valid_packetizer'})
       : length = _packetLength(upstream.data),
         super(
             definitionName:
                 'ReadyValidPacketizer_L${_packetLength(upstream.data)}'
                 '_W${upstream.data.elementWidth}_'
-                '${payloadShapesIdentity([upstream.data, downstream.data])}',
-            name: name) {
+                '${payloadWidthsLabel([upstream.data, downstream.data])}') {
     final elements = upstream.data.arrayElements;
     if (!rohdPayloadsCompatible(elements, ignoreConstantNames: true) ||
         elements.any((element) => !rohdPayloadsCompatible(
@@ -88,8 +87,8 @@ class ReadyValidPacketizer<LogicType extends Logic> extends Module {
       uniquify: (original) => 'downstream_$original',
     );
 
-    final inputAccepted = Logic(name: '${name}_input_accepted');
-    final outputAccepted = Logic(name: '${name}_output_accepted');
+    final inputAccepted = Logic(name: 'input_accepted');
+    final outputAccepted = Logic(name: 'output_accepted');
     final engine = ScheduledSerializerEngine<LogicType>(
       clk: this.clk,
       reset: this.reset,
@@ -97,7 +96,7 @@ class ReadyValidPacketizer<LogicType extends Logic> extends Module {
       load: inputAccepted,
       advance: outputAccepted,
       clear: Const(0),
-      name: '${name}_engine',
+      name: 'engine',
     );
 
     _upstream.ready <= ~engine.active | (outputAccepted & engine.last);

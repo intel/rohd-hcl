@@ -31,7 +31,7 @@ class BchIterativeEncoderCore<Input extends Logic, Output extends Logic>
     super.consumeResult,
     super.name = 'bch_iterative_encoder',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'BchIterativeEncoderCore_${code.configurationSignature}_',
             [inputFrame, resultSchema],
           ),
@@ -119,7 +119,7 @@ class BchIterativeEncoder<Input extends Logic, Output extends Logic>
     super.name = 'bch_iterative_encoder',
   }) : super(
           supportsSameCycleReplacement: false,
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'BchIterativeEncoder_${code.configurationSignature}_',
             [upstream.data, downstream.data],
           ),

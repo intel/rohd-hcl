@@ -11,6 +11,7 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/dataflow/serialization/scheduled_deserializer_engine.dart';
 import 'package:rohd_hcl/src/dataflow/serialization/scheduled_serialization_core_support.dart';
 import 'package:rohd_hcl/src/flow_control/control/hardware_core_functor.dart';
+import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// Configured action semantics of a scheduled deserializer core.
 /// {@category Dataflow}
@@ -176,14 +177,13 @@ class ScheduledDeserializerCore<LogicType extends Logic> extends Module {
     required Logic release,
     required this.length,
     this.outputNumUnpackedDimensions = 0,
-    String name = 'scheduled_deserializer_core',
+    super.name = 'scheduled_deserializer_core',
     String? definitionName,
   }) : super(
           definitionName: definitionName ??
               'ScheduledDeserializerCore_L${length}_'
                   'U${outputNumUnpackedDimensions}_'
-                  'P${serializationPayloadShapeIdentity(element)}',
-          name: name,
+                  '${payloadWidthLabel(element)}',
         ) {
     if (length < 1) {
       throw ArgumentError.value(length, 'length', 'Must be at least one.');
@@ -202,10 +202,10 @@ class ScheduledDeserializerCore<LogicType extends Logic> extends Module {
     final localLast = addInput('last', last);
     final localClear = addInput('clear', clear);
     final localRelease = addInput('frameRelease', release);
-    final localOutputOccupied = Logic(name: '${name}_output_occupied');
-    final writeAccepted = Logic(name: '${name}_write_accepted');
-    final inputCompleted = Logic(name: '${name}_input_completed');
-    final frameReleased = Logic(name: '${name}_frame_released');
+    final localOutputOccupied = Logic(name: 'output_occupied');
+    final writeAccepted = Logic(name: 'write_accepted');
+    final inputCompleted = Logic(name: 'input_completed');
+    final frameReleased = Logic(name: 'frame_released');
 
     final engine = ScheduledDeserializerEngine<LogicType>(
       clk: localClk,
@@ -216,7 +216,7 @@ class ScheduledDeserializerCore<LogicType extends Logic> extends Module {
       clear: localClear,
       length: length,
       definitionName: '${this.definitionName}_engine',
-      name: '${name}_engine',
+      name: 'engine',
     );
 
     addOutput('canWrite') <=
@@ -231,7 +231,7 @@ class ScheduledDeserializerCore<LogicType extends Logic> extends Module {
         TypedLogicArray<LogicType, LogicValue>(
           [length],
           elementClone,
-          name: name ?? '${this.name}_data',
+          name: name ?? 'data',
           numUnpackedDimensions: outputNumUnpackedDimensions,
         );
     data = addTypedOutput<TypedLogicArray<LogicType, LogicValue>>(
@@ -241,7 +241,7 @@ class ScheduledDeserializerCore<LogicType extends Logic> extends Module {
     bridgeTypedFrameLayout(
       source: engine.data,
       destination: data,
-      name: '${name}_output_layout_bridge',
+      name: 'output_layout_bridge',
     );
     addOutput('index', width: engine.index.width) <= engine.index;
     addOutput('complete') <= engine.complete;
@@ -359,7 +359,7 @@ class ScheduledDeserializerCoreFunctor<LogicType extends Logic>
       }
     }
     request.requirements._validate(capabilities);
-    final payloadIdentity = serializationPayloadShapeIdentity(request.element);
+    final payloadWidth = payloadWidthLabel(request.element);
     final core = ScheduledDeserializerCore<LogicType>(
       clk: request.clk,
       reset: request.reset,
@@ -371,7 +371,7 @@ class ScheduledDeserializerCoreFunctor<LogicType extends Logic>
       length: capabilities.length,
       outputNumUnpackedDimensions: capabilities.outputNumUnpackedDimensions,
       definitionName: 'ScheduledDeserializerCore_${definitionIdentity}_'
-          '${capabilities.configurationIdentity}_P$payloadIdentity',
+          '${capabilities.configurationIdentity}_$payloadWidth',
       name: name,
     );
     return ScheduledDeserializerCoreBinding<LogicType>(core, capabilities);

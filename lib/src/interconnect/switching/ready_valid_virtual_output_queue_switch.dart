@@ -105,7 +105,7 @@ class ReadyValidVirtualOutputQueueSwitch<LogicType extends Logic>
         iterationCount =
             iterationCount ?? _defaultIterationCount(upstreams, downstreams),
         super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
               'ReadyValidVirtualOutputQueueSwitch_'
               'I${upstreams.length}_O${downstreams.length}_'
               'C${inputCapacity}_'
@@ -222,7 +222,7 @@ class ReadyValidVirtualOutputQueueSwitch<LogicType extends Logic>
               storageImplementation,
               [for (final upstream in this.upstreams) upstream.contract],
             ),
-      name: '${name}_core',
+      name: 'core',
     );
     for (var input = 0; input < inputCount; input++) {
       this.upstreams[input].ready <= core.canEnqueue[input];

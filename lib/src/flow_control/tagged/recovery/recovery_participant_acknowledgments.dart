@@ -9,7 +9,6 @@
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// One participant's acknowledgments for a phased recovery transaction.
 ///
@@ -103,7 +102,7 @@ class RecoveryParticipantAcknowledgmentBoundary extends Module {
   })  : participantCount = participants.length,
         super(
           definitionName: 'RecoveryParticipantAcknowledgments_'
-              'P${participants.length}_${payloadShapesIdentity(participants)}',
+              'P${participants.length}',
         ) {
     if (participants.isEmpty) {
       throw ArgumentError.value(

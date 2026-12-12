@@ -100,9 +100,7 @@ class ReadyValidFixedLatency<Input extends Logic, Output extends Logic,
           definitionName: 'ReadyValidFixedLatency_${coreIdentity}_'
               'L${latency}_I${initiationInterval}_C${capacity ?? latency + 1}_'
               'Id${requestId?.width ?? 0}_'
-              '${requestId == null ? 'none' : payloadShapeIdentity(requestId)}_'
-              '${payloadShapeIdentity(upstream.data)}_'
-              '${payloadShapeIdentity(downstream.data)}',
+              'W${upstream.data.width}x${downstream.data.width}',
         ) {
     if (latency < 0 || initiationInterval < 1 || this.capacity < 1) {
       throw ArgumentError(
@@ -154,7 +152,7 @@ class ReadyValidFixedLatency<Input extends Logic, Output extends Logic,
       latency: latency,
       initiationInterval: initiationInterval,
       capacity: this.capacity,
-      name: '${name}_tracker',
+      name: 'tracker',
     );
     input.ready <= tracker.canAccept;
     final result = coreGenerator(
@@ -195,7 +193,7 @@ class ReadyValidFixedLatency<Input extends Logic, Output extends Logic,
       downstream: queueOutput,
       depth: this.capacity,
       storage: ReadyValidQueueStorage.ring,
-      name: '${name}_results',
+      name: 'results',
     );
     queueOutput.ready <= output.ready & ~reset;
     output.valid <= queueOutput.valid & ~reset;

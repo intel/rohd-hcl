@@ -12,7 +12,6 @@ import 'dart:math';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// Converts independent credit pools into independently buffered channels.
 ///
@@ -61,7 +60,7 @@ class MultiPoolCreditToReadyValidAdapter<LogicType extends Logic>
       required List<ReadyValidInterface<LogicType>> downstreams,
       required this.depthPerPool,
       List<int>? poolDepths,
-      String name = 'multi_pool_credit_to_ready_valid_adapter'})
+      super.name = 'multi_pool_credit_to_ready_valid_adapter'})
       : poolCount = downstreams.length,
         poolDepths = List.unmodifiable(
             poolDepths ?? List.filled(downstreams.length, depthPerPool)),
@@ -69,12 +68,7 @@ class MultiPoolCreditToReadyValidAdapter<LogicType extends Logic>
             definitionName: 'MultiPoolCreditToReadyValidAdapter_N'
                 '${downstreams.length}_D'
                 '${poolDepths?.join('x') ?? depthPerPool}_'
-                '${upstream.data.name}_${payloadShapeIdentity(upstream.data)}_'
-                '${downstreams.map((port) {
-              final shape = payloadShapeIdentity(port.data);
-              return '${shape.length}_$shape';
-            }).join('_')}',
-            name: name) {
+                'W${upstream.data.width}') {
     if (poolCount < 1) {
       throw ArgumentError.value(
           downstreams, 'downstreams', 'Must not be empty.');
@@ -130,24 +124,23 @@ class MultiPoolCreditToReadyValidAdapter<LogicType extends Logic>
             .upstream
             .pool
             .eq(Const(pool, width: max(1, poolCount.log2Ceil)))
-            .named('${name}_selected_pool_$pool'));
-    final poolIsValid =
-        selectedPool.rconcat().or().named('${name}_pool_is_valid');
+            .named('selected_pool_$pool'));
+    final poolIsValid = selectedPool.rconcat().or().named('pool_is_valid');
     final creditReturnBits =
         List.generate(poolCount, (pool) => Logic(name: 'credit_return_$pool'));
 
     for (var pool = 0; pool < poolCount; pool++) {
       final writeData = this.upstream.data.cloneTyped();
-      final writeEnable = Logic(name: '${name}_write_enable_$pool');
-      final readEnable = Logic(name: '${name}_read_enable_$pool');
+      final writeEnable = Logic(name: 'write_enable_$pool');
+      final readEnable = Logic(name: 'read_enable_$pool');
       final fifo = Fifo<LogicType>(localClk, localReset,
           writeEnable: writeEnable,
           readEnable: readEnable,
           writeData: writeData,
           depth: this.poolDepths[pool],
-          name: '${name}_fifo_$pool');
+          name: 'fifo_$pool');
       final downstreamAccepted = (this.downstreams[pool].ready & ~fifo.empty)
-          .named('${name}_downstream_accepted_$pool');
+          .named('downstream_accepted_$pool');
       writeData <= this.upstream.data;
       writeEnable <= this.upstream.valid & selectedPool[pool] & ~fifo.full;
       readEnable <= downstreamAccepted;

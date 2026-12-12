@@ -12,7 +12,6 @@ import 'dart:math';
 import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// A pipeline of homogeneous registered or fall-through ready/valid stages.
 ///
@@ -66,13 +65,11 @@ class ReadyValidElasticPipeline<LogicType extends Logic> extends Module
       required ReadyValidInterface<LogicType> downstream,
       required this.depth,
       this.fallThrough = false,
-      String name = 'ready_valid_pipeline'})
+      super.name = 'ready_valid_pipeline'})
       : super(
             definitionName: 'ReadyValidElasticPipeline_D${depth}_'
                 '${fallThrough ? 'F' : 'R'}_'
-                'I${upstream.data.name}_O${downstream.data.name}_'
-                '${payloadShapesIdentity([upstream.data, downstream.data])}',
-            name: name) {
+                'W${upstream.data.width}') {
     if (depth < 1) {
       throw ArgumentError.value(depth, 'depth', 'Must be at least one.');
     }
@@ -105,14 +102,14 @@ class ReadyValidElasticPipeline<LogicType extends Logic> extends Module
             reset: this.reset,
             upstream: stageUpstream,
             downstream: stageDownstream,
-            name: '${name}_stage_$index');
+            name: 'stage_$index');
       } else {
         ReadyValidRegister<LogicType>(
             clk: this.clk,
             reset: this.reset,
             upstream: stageUpstream,
             downstream: stageDownstream,
-            name: '${name}_stage_$index');
+            name: 'stage_$index');
       }
       stageUpstream = stageDownstream;
     }
@@ -120,9 +117,9 @@ class ReadyValidElasticPipeline<LogicType extends Logic> extends Module
     final inputAccepted = this.upstream.accepted;
     final outputAccepted = this.downstream.accepted;
     final inputOnlyAccepted =
-        (inputAccepted & ~outputAccepted).named('${name}_input_only_accepted');
+        (inputAccepted & ~outputAccepted).named('input_only_accepted');
     final outputOnlyAccepted =
-        (~inputAccepted & outputAccepted).named('${name}_output_only_accepted');
+        (~inputAccepted & outputAccepted).named('output_only_accepted');
     empty <= occupancy.eq(0);
     full <= occupancy.eq(depth);
     Sequential(this.clk, reset: this.reset, resetValues: {

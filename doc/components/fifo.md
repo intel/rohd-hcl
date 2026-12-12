@@ -198,12 +198,9 @@ seam for protocol-neutral cores. `FifoCoreFunctor<T>` implements that seam over
 - `FifoCoreBinding<T>` returns the constructed FIFO and output-only status and
   payload views.
 
-The implementation identity is `fifo_core`, and its generated definition
-identity includes the configured capabilities, payload width, and a
-deterministic recursive payload-shape signature. The signature includes
-structure field names and widths or array dimensions, but not the payload
-instance name. Identical shapes therefore share a definition while distinct
-equal-width shapes do not collide.
+The implementation identity is `fifo_core`. Generated definitions are labeled
+by their FIFO capabilities and payload width rather than a recursive encoding
+of the payload. ROHD numbers distinct emitted implementations when necessary.
 
 ## Directional Protocol Attachments
 

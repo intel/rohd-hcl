@@ -9,7 +9,6 @@
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// Retains LSQ policy selections and atomically applies their state effects.
 ///
@@ -58,12 +57,7 @@ class ReadyValidLoadStoreIssueBoundary<MetadataType extends Logic>
   }) : super(
           definitionName: 'ReadyValidLoadStoreIssueBoundary_'
               'L${selectedLoadTag.width}_S${selectedStoreTag.width}_'
-              '${payloadShapesIdentity([
-                selectedLoad,
-                selectedStore,
-                loadIssue.data,
-                storeDrain.data
-              ])}',
+              'LW${selectedLoad.width}_SW${selectedStore.width}',
         ) {
     if (loadIssue.data.tagWidth != selectedLoadTag.width ||
         loadIssue.data.data.width != selectedLoad.width ||
@@ -132,9 +126,8 @@ class ReadyValidLoadStoreIssueBoundary<MetadataType extends Logic>
         uniquify: (original) => 'store_release_$original');
     addOutput('quiesced');
 
-    final retainedLoad =
-        loadIssue.data.cloneTyped(name: '${name}_retained_load');
-    final loadBusy = Logic(name: '${name}_load_busy');
+    final retainedLoad = loadIssue.data.cloneTyped(name: 'retained_load');
+    final loadBusy = Logic(name: 'load_busy');
     final captureLoad = ~loadBusy & ~localQuiesce & localLoadValid;
     final loadSource = ReadyAndValidInterface(retainedLoad.cloneTyped());
     loadSource.valid <= loadBusy;
@@ -145,7 +138,7 @@ class ReadyValidLoadStoreIssueBoundary<MetadataType extends Logic>
     ReadyValidBroadcastFork(
       upstream: loadSource,
       downstreams: [loadConsumer, loadUpdateConsumer],
-      name: '${name}_load_broadcast',
+      name: 'load_broadcast',
     );
     loadConsumer.ready <= this.loadIssue.ready;
     this.loadIssue.valid <= loadConsumer.valid;
@@ -156,9 +149,8 @@ class ReadyValidLoadStoreIssueBoundary<MetadataType extends Logic>
     this.loadExecutionUpdate.data.data <=
         [~loadUpdateConsumer.data.data.forwarded, Const(1)].concat();
 
-    final retainedStore =
-        storeDrain.data.cloneTyped(name: '${name}_retained_store');
-    final storeBusy = Logic(name: '${name}_store_busy');
+    final retainedStore = storeDrain.data.cloneTyped(name: 'retained_store');
+    final storeBusy = Logic(name: 'store_busy');
     final captureStore = ~storeBusy & ~localQuiesce & localStoreValid;
     final storeSource = ReadyAndValidInterface(retainedStore.cloneTyped());
     storeSource.valid <= storeBusy;
@@ -169,7 +161,7 @@ class ReadyValidLoadStoreIssueBoundary<MetadataType extends Logic>
     ReadyValidBroadcastFork(
       upstream: storeSource,
       downstreams: [storeConsumer, storeReleaseConsumer],
-      name: '${name}_store_broadcast',
+      name: 'store_broadcast',
     );
     storeConsumer.ready <= this.storeDrain.ready;
     this.storeDrain.valid <= storeConsumer.valid;

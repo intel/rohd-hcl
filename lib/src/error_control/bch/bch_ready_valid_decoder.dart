@@ -37,7 +37,7 @@ class BchReadyValidDecoder<Input extends Logic, Output extends Logic>
     required ReadyValidCodecInterface<Output> downstream,
     super.name = 'bch_ready_valid_decoder',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'BchReadyValidDecoder_${code.configurationSignature}_',
             [upstream.data, downstream.data],
           ),

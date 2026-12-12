@@ -39,7 +39,7 @@ class ReedSolomonErasureReadyValidDecoder<Input extends Logic,
     required Logic erasureMask,
     super.name = 'reed_solomon_erasure_ready_valid_decoder',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'ReedSolomonErasureReadyValidDecoder_'
             '${code.configurationSignature}_E${erasureCount}_'
             'T${unknownErrorCapacity}_',

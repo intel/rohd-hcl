@@ -112,7 +112,7 @@ class TaggedLifecycleTracker<LogicType extends Logic> extends Module {
               'C${capacity}_W${allocation.data.data.width}_'
               'RW${cancel.data.reasonWidth}_'
               '${cancellationMask == null ? 'NoMask' : 'Mask'}_'
-              '${payloadShapeIdentity(allocation.data)}',
+              'T${allocation.data.tagWidth}',
         ) {
     if (capacity < 1) {
       throw ArgumentError.value(capacity, 'capacity', 'Must be positive.');
@@ -186,37 +186,34 @@ class TaggedLifecycleTracker<LogicType extends Logic> extends Module {
     this.release.ready <= Const(1);
 
     final allocationAccepted =
-        this.allocation.accepted.named('${name}_allocation_accepted');
-    final cancelAccepted =
-        this.cancel.accepted.named('${name}_cancel_accepted');
+        this.allocation.accepted.named('allocation_accepted');
+    final cancelAccepted = this.cancel.accepted.named('cancel_accepted');
     final cancellationMaskAccepted =
         (this.cancellationMask?.accepted ?? Const(0))
-            .named('${name}_cancellation_mask_accepted');
+            .named('cancellation_mask_accepted');
     final cancellationMaskValue =
         this.cancellationMask?.data ?? Const(0, width: capacity);
-    final releaseAccepted =
-        this.release.accepted.named('${name}_release_accepted');
+    final releaseAccepted = this.release.accepted.named('release_accepted');
     final capacityFillsTagSpace = capacity == (1 << tagWidth);
     Logic inRange(Logic tag, String operation) => capacityFillsTagSpace
         ? Const(1)
         : tag
             .lt(Const(capacity, width: tagWidth))
-            .named('${name}_${operation}_in_range');
+            .named('${operation}_in_range');
     final allocationInRange = inRange(this.allocation.data.tag, 'allocation');
     final cancelInRange = inRange(this.cancel.data.tag, 'cancel');
     final releaseInRange = inRange(this.release.data.tag, 'release');
     final lookupInRange = inRange(localLookupTag, 'lookup');
-    final live =
-        List.generate(capacity, (index) => Logic(name: '${name}_live_$index'));
-    final canceled = List.generate(
-        capacity, (index) => Logic(name: '${name}_canceled_$index'));
+    final live = List.generate(capacity, (index) => Logic(name: 'live_$index'));
+    final canceled =
+        List.generate(capacity, (index) => Logic(name: 'canceled_$index'));
     final metadata = ReadyValidMultiMetadataTable(
       clk: localClk,
       reset: localReset,
       writes: [this.allocation],
       lookupTags: [localLookupTag],
       capacity: capacity,
-      name: '${name}_metadata',
+      name: 'metadata',
     );
 
     Logic allocationWasLive = Const(0);
@@ -239,18 +236,17 @@ class TaggedLifecycleTracker<LogicType extends Logic> extends Module {
           mux(localLookupTag.eq(index), canceled[index], selectedCanceled);
     }
 
-    final validAllocation = (allocationAccepted & allocationInRange)
-        .named('${name}_valid_allocation');
-    final validCancel =
-        (cancelAccepted & cancelInRange).named('${name}_valid_cancel');
+    final validAllocation =
+        (allocationAccepted & allocationInRange).named('valid_allocation');
+    final validCancel = (cancelAccepted & cancelInRange).named('valid_cancel');
     final validRelease =
-        (releaseAccepted & releaseInRange).named('${name}_valid_release');
+        (releaseAccepted & releaseInRange).named('valid_release');
     final allocationReleasesSameTag =
         (validRelease & this.release.data.tag.eq(this.allocation.data.tag))
-            .named('${name}_allocation_releases_same_tag');
+            .named('allocation_releases_same_tag');
     final cancelAllocatesSameTag =
         (validAllocation & this.allocation.data.tag.eq(this.cancel.data.tag))
-            .named('${name}_cancel_allocates_same_tag');
+            .named('cancel_allocates_same_tag');
 
     invalidAllocation <= allocationAccepted & ~allocationInRange;
     duplicateAllocation <=
@@ -258,10 +254,10 @@ class TaggedLifecycleTracker<LogicType extends Logic> extends Module {
     invalidCancel <= cancelAccepted & ~cancelInRange;
     final maskTargetsUnallocated = (cancellationMaskAccepted &
             (cancellationMaskValue & ~live.rconcat()).or())
-        .named('${name}_mask_targets_unallocated');
+        .named('mask_targets_unallocated');
     final maskTargetsCanceled = (cancellationMaskAccepted &
             (cancellationMaskValue & canceled.rconcat()).or())
-        .named('${name}_mask_targets_canceled');
+        .named('mask_targets_canceled');
     cancelUnallocated <=
         (validCancel & ~(cancelWasLive | cancelAllocatesSameTag)) |
             maskTargetsUnallocated;
@@ -283,7 +279,7 @@ class TaggedLifecycleTracker<LogicType extends Logic> extends Module {
     final allocationEntries = List.generate(
         capacity,
         (index) => (validAllocation & this.allocation.data.tag.eq(index))
-            .named('${name}_allocate_$index'));
+            .named('allocate_$index'));
     final cancelEntries = List.generate(
         capacity,
         (index) => ((validCancel &
@@ -292,17 +288,17 @@ class TaggedLifecycleTracker<LogicType extends Logic> extends Module {
                 (cancellationMaskAccepted &
                     cancellationMaskValue[index] &
                     live[index]))
-            .named('${name}_cancel_$index'));
+            .named('cancel_$index'));
     final releaseEntries = List.generate(
         capacity,
         (index) =>
             (validRelease & this.release.data.tag.eq(index) & live[index])
-                .named('${name}_release_$index'));
+                .named('release_$index'));
 
     final liveSum = live
         .map((entry) => entry.zeroExtend(countWidth))
         .reduce((left, right) => left + right)
-        .named('${name}_live_sum');
+        .named('live_sum');
     liveCount <= liveSum;
     empty <= liveSum.eq(0);
     full <= liveSum.eq(capacity);
@@ -319,7 +315,7 @@ class TaggedLifecycleTracker<LogicType extends Logic> extends Module {
                         ~releaseEntries[index] &
                         ~allocationEntries[index]) |
                     cancelEntries[index])
-                .named('${name}_next_canceled_$index'),
+                .named('next_canceled_$index'),
       ],
     ]);
   }

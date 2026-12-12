@@ -163,7 +163,7 @@ void main() {
               .definitionName));
       expect(
           create(Logic(width: 8), buffered: buffered).definitionName,
-          isNot(create(_Domain('a', name: 'data'), buffered: buffered)
+          equals(create(_Domain('a', name: 'data'), buffered: buffered)
               .definitionName));
       expect(() => create(_BadClone('a', name: 'data'), buffered: buffered),
           throwsA(isA<Exception>()));

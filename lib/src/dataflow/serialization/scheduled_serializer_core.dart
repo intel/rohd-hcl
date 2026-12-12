@@ -8,9 +8,9 @@
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd_hcl/src/dataflow/serialization/scheduled_serialization_core_support.dart';
 import 'package:rohd_hcl/src/dataflow/serialization/scheduled_serializer_engine.dart';
 import 'package:rohd_hcl/src/flow_control/control/hardware_core_functor.dart';
+import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// Configured action semantics of a scheduled serializer core.
 /// {@category Dataflow}
@@ -141,14 +141,14 @@ class ScheduledSerializerCore<LogicType extends Logic> extends Module {
     required Logic load,
     required Logic advance,
     required Logic clear,
-    String name = 'scheduled_serializer_core',
+    super.name = 'scheduled_serializer_core',
     String? definitionName,
   })  : length = _serializerCoreLength(loadData),
         super(
           definitionName: definitionName ??
               'ScheduledSerializerCore_L${_serializerCoreLength(loadData)}_'
-                  'P${serializationPayloadShapeIdentity(loadData)}',
-          name: name,
+                  'U${loadData.numUnpackedDimensions}_'
+                  '${payloadWidthLabel(loadData)}',
         ) {
     final localClk = addInput('clk', clk);
     final localReset = addInput('reset', reset);
@@ -160,8 +160,8 @@ class ScheduledSerializerCore<LogicType extends Logic> extends Module {
     final localAdvance = addInput('advance', advance);
     final localClear = addInput('clear', clear);
 
-    final loadAccepted = Logic(name: '${name}_load_accepted');
-    final advanceAccepted = Logic(name: '${name}_advance_accepted');
+    final loadAccepted = Logic(name: 'load_accepted');
+    final advanceAccepted = Logic(name: 'advance_accepted');
     final engine = ScheduledSerializerEngine<LogicType>(
       clk: localClk,
       reset: localReset,
@@ -170,7 +170,7 @@ class ScheduledSerializerCore<LogicType extends Logic> extends Module {
       advance: advanceAccepted,
       clear: localClear,
       definitionName: '${this.definitionName}_engine',
-      name: '${name}_engine',
+      name: 'engine',
     );
 
     advanceAccepted <= localAdvance & engine.active & ~localClear;
@@ -271,7 +271,7 @@ class ScheduledSerializerCoreFunctor<LogicType extends Logic>
       );
     }
     request.requirements._validate(capabilities);
-    final payloadIdentity = serializationPayloadShapeIdentity(request.loadData);
+    final payloadWidth = payloadWidthLabel(request.loadData);
     final core = ScheduledSerializerCore<LogicType>(
       clk: request.clk,
       reset: request.reset,
@@ -280,7 +280,8 @@ class ScheduledSerializerCoreFunctor<LogicType extends Logic>
       advance: request.advance,
       clear: request.clear,
       definitionName: 'ScheduledSerializerCore_${definitionIdentity}_'
-          '${capabilities.configurationIdentity}_P$payloadIdentity',
+          '${capabilities.configurationIdentity}_'
+          'U${request.loadData.numUnpackedDimensions}_$payloadWidth',
       name: name,
     );
     return ScheduledSerializerCoreBinding<LogicType>(core, capabilities);

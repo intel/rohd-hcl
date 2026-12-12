@@ -46,8 +46,7 @@ class ReadyValidRetirementSelector<LogicType extends Logic> extends Module {
     super.name = 'ready_valid_retirement_selector',
   }) : super(
           definitionName: 'ReadyValidRetirementSelector_'
-              'W${completion.data.data.width}_TW${completion.data.tag.width}_'
-              '${payloadShapesIdentity([completion.data, downstream.data])}',
+              'W${completion.data.data.width}_TW${completion.data.tag.width}',
         ) {
     if (order.data.width != completion.data.tag.width ||
         downstream.data.tag.width != completion.data.tag.width ||
@@ -74,18 +73,18 @@ class ReadyValidRetirementSelector<LogicType extends Logic> extends Module {
       PairRole.provider,
       uniquify: (original) => 'downstream_$original',
     );
-    final orderValid = Logic(name: '${name}_order_valid');
+    final orderValid = Logic(name: 'order_valid');
     final orderTag = cloneInterfacePayload(this.order.data);
-    final completionValid = Logic(name: '${name}_completion_valid');
+    final completionValid = Logic(name: 'completion_valid');
     final completionData = cloneTypedPayload(this.completion.data);
-    final retire = Logic(name: '${name}_retire');
+    final retire = Logic(name: 'retire');
     final core = RetirementSelector<LogicType>(
       orderValid: orderValid,
       orderTag: orderTag,
       completionValid: completionValid,
       completion: completionData,
       retire: retire,
-      name: '${name}_core',
+      name: 'core',
     );
 
     // Nothing is retained: each boundary's condition is the core's join of

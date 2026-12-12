@@ -17,16 +17,9 @@ String _readyValidDeserializerDefinitionName<LogicType extends Logic>(
   ReadyValidInterface<TypedLogicArray<LogicType, LogicValue>> downstream,
   int length,
 ) {
-  final includeFrame = downstream.data.numUnpackedDimensions != 0 ||
-      downstream.data.arrayElements.any(hasDeclaredPayloadShape);
-  final layoutSuffix = includeFrame
-      ? '_F${serializationPayloadShapeIdentity(downstream.data)}'
-      : '';
-  final inputSuffix = hasDeclaredPayloadShape(upstream.data)
-      ? '_E${serializationPayloadShapeIdentity(upstream.data)}'
-      : '';
+  final unpacked = downstream.data.numUnpackedDimensions;
   return 'ReadyValidDeserializer_L${length}_W${upstream.data.width}'
-      '$layoutSuffix$inputSuffix';
+      '${unpacked == 0 ? '' : '_U$unpacked'}';
 }
 
 /// Aggregates ready/valid elements into a one-dimensional array payload.
@@ -110,10 +103,10 @@ class ReadyValidDeserializer<LogicType extends Logic> extends Module {
       uniquify: (original) => 'downstream_$original',
     );
 
-    final inputAccepted = Logic(name: '${name}_input_accepted');
-    final outputAccepted = Logic(name: '${name}_output_accepted');
+    final inputAccepted = Logic(name: 'input_accepted');
+    final outputAccepted = Logic(name: 'output_accepted');
     final inputElement =
-        _upstream.data.cloneInterfacePort(name: '${name}_input_element');
+        _upstream.data.cloneInterfacePort(name: 'input_element');
     final core =
         ScheduledDeserializerCoreFunctor<LogicType>(length: length).construct(
       ScheduledDeserializerCoreRequest<LogicType>(
@@ -128,7 +121,7 @@ class ReadyValidDeserializer<LogicType extends Logic> extends Module {
           frameReplacement: true,
         ),
       ),
-      name: '${name}_core',
+      name: 'core',
     );
 
     ReadyValidIngressAttachmentPolicy<LogicType>(
@@ -141,13 +134,13 @@ class ReadyValidDeserializer<LogicType extends Logic> extends Module {
     );
     final packedEgress =
         IrrevocableReadyValidInterface<TypedLogicArray<LogicType, LogicValue>>(
-      core.data.cloneTyped(name: '${name}_packed_output_frame'),
+      core.data.cloneTyped(name: 'packed_output_frame'),
     );
     packedEgress.ready <= _downstream.ready;
     bridgeTypedFrameLayout(
       source: packedEgress.data,
       destination: _downstream.data,
-      name: '${name}_output_layout_bridge',
+      name: 'output_layout_bridge',
     );
     _downstream.valid <= packedEgress.valid;
     ReadyValidEgressAttachmentPolicy<TypedLogicArray<LogicType, LogicValue>>()

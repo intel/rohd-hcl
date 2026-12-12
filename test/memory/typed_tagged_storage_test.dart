@@ -199,7 +199,7 @@ void main() {
             throwsA(isA<Exception>()));
         final first = create(_Domain('a', name: 'data'));
         final second = create(_Domain('b', name: 'data'));
-        expect(first.definitionName, isNot(second.definitionName));
+        expect(first.definitionName, second.definitionName);
         final structured = create(_Payload());
         if (structured is TaggedStateTable<Logic>) {
           expect(structured.lookupData, isA<_Payload>());
@@ -255,9 +255,9 @@ void main() {
     SimCompare.checkIverilogVector(dut, vectors);
   });
 
-  test('memory arbiter identifies widths and response schemas', () async {
+  test('memory arbiter labels widths and validates response schemas', () async {
     expect(_arbiter(_Domain('a', name: 'data')).definitionName,
-        isNot(_arbiter(_Domain('b', name: 'data')).definitionName));
+        _arbiter(_Domain('b', name: 'data')).definitionName);
     expect(_arbiter(Logic(width: 8)).definitionName,
         isNot(_arbiter(Logic(width: 8), addressWidth: 3).definitionName));
     expect(_arbiter(Logic(width: 8)).definitionName,

@@ -105,9 +105,9 @@ class SelectiveForkCore<LogicType extends Logic> extends Module {
   SelectiveForkCore._({
     required SelectiveForkCoreRequest<LogicType> request,
     required this.capabilities,
-    required String definitionName,
-    required String name,
-  }) : super(definitionName: definitionName, name: name) {
+    required String super.definitionName,
+    required super.name,
+  }) {
     final localClk = addInput('clk', request.clk);
     final localReset = addInput('reset', request.reset);
     final localPayload = addTypedInput('payload', request.payload);
@@ -132,10 +132,10 @@ class SelectiveForkCore<LogicType extends Logic> extends Module {
     addOutput('outputValidMask', width: capabilities.outputCount);
 
     final remainingAfterAdvance =
-        (remaining & ~localAdvance).named('${name}_remaining_after_advance');
+        (remaining & ~localAdvance).named('remaining_after_advance');
     final finalAdvance =
         (occupied & remaining.or() & ~remainingAfterAdvance.or())
-            .named('${name}_final_advance');
+            .named('final_advance');
     canLoad <= ~occupied | finalAdvance;
     loadAccepted <= localLoad & canLoad;
     outputValidMask <= remaining & occupied.replicate(capabilities.outputCount);
@@ -143,7 +143,7 @@ class SelectiveForkCore<LogicType extends Logic> extends Module {
       loadAccepted,
       localSelection.or(),
       occupied & remainingAfterAdvance.or(),
-    ).named('${name}_next_occupied');
+    ).named('next_occupied');
 
     Sequential(
       localClk,
@@ -266,7 +266,7 @@ class SelectiveForkCoreFunctor<LogicType extends Logic>
       capabilities: capabilities,
       definitionName: 'SelectiveForkCore_${definitionIdentity}_'
           '${capabilities.configurationIdentity}_'
-          '${payloadShapeIdentity(request.payload)}',
+          'W${request.payload.width}',
       name: name,
     );
     return SelectiveForkCoreBinding<LogicType>(module, capabilities);

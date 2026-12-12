@@ -81,7 +81,7 @@ class RequestResponseRouter<RequestType extends Logic,
     super.name = 'request_response_router',
   })  : requesterCount = requestOffers.length,
         super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'RequestResponseRouter_N${requestOffers.length}_'
             'D${maximumOutstanding}_',
             [...requestPayloads, responsePayload],
@@ -152,7 +152,7 @@ class RequestResponseRouter<RequestType extends Logic,
     addOutput('outstanding', width: max(1, (maximumOutstanding + 1).log2Ceil));
     addOutput('invalidResponse');
 
-    final slotAvailable = Logic(name: '${name}_slot_available');
+    final slotAvailable = Logic(name: 'slot_available');
     final muxCore = PolicyMuxCoreFunctor<RequestType>(
       inputCount: requesterCount,
       policy: roundRobinArbitrationPolicy,
@@ -164,9 +164,9 @@ class RequestResponseRouter<RequestType extends Logic,
         payloads: localPayloads,
         service: localRequestService & slotAvailable,
       ),
-      name: '${name}_request_mux',
+      name: 'request_mux',
     );
-    final retireOwner = Logic(name: '${name}_retire_owner');
+    final retireOwner = Logic(name: 'retire_owner');
     final ownerFifo = Fifo<Logic>(
       localClk,
       localReset,
@@ -175,7 +175,7 @@ class RequestResponseRouter<RequestType extends Logic,
       readEnable: retireOwner,
       depth: maximumOutstanding,
       generateOccupancy: true,
-      name: '${name}_owners',
+      name: 'owners',
     );
     slotAvailable <= ownerFifo.canEnqueue & ~localReset;
     requestGrant <= muxCore.grant;

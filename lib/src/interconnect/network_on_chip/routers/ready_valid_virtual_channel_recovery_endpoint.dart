@@ -88,7 +88,7 @@ class ReadyValidVirtualChannelRecoveryEndpoint<LogicType extends Logic>
           definitionName: 'ReadyValidVirtualChannelRecoveryEndpoint_'
               'V${upstream.data.poolCount}_'
               '${abortCleanupDone == null ? 'Immediate' : 'Cleanup'}_'
-              '${payloadShapesIdentity([
+              '${payloadWidthsLabel([
                 upstream.data,
                 downstream.data,
                 abortRequests.data,
@@ -151,7 +151,7 @@ class ReadyValidVirtualChannelRecoveryEndpoint<LogicType extends Logic>
       isFirst: isFirst,
       isFinal: isFinal,
       abortCleanupDone: cleanup,
-      name: '${name}_core',
+      name: 'core',
     );
     this.upstream.ready <= core.inputReady;
     this.downstream.valid <= core.dataValid;

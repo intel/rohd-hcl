@@ -10,6 +10,7 @@
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_hcl/src/dataflow/serialization/scheduled_serialization_core_support.dart';
+import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 void _validateDeserializerFrame<LogicType extends Logic>(
   TypedLogicArray<LogicType, LogicValue> frame,
@@ -46,8 +47,8 @@ String _creditDeserializerDefinitionName(
   final outputIdentity = outputContract?.configurationIdentity ??
       _readyValidDefinitionIdentity(outputReadyValidContract);
   return '${direction}_scheduled_deserializer_core_L$length'
-      '_R1_X1_E1_E${serializationPayloadShapeIdentity(element)}'
-      '_F${serializationPayloadShapeIdentity(frame)}'
+      '_R1_X1_E1_E${payloadWidthLabel(element)}'
+      '_F${payloadWidthLabel(frame)}'
       '_IN${inputIdentity}_OUT${outputIdentity}_B$inputBufferDepth';
 }
 
@@ -210,11 +211,11 @@ class CreditDeserializer<LogicType extends Logic> extends Module {
       uniquify: (original) => 'downstream_$original',
     );
 
-    final enqueue = Logic(name: '${name}_enqueue');
-    final dequeue = Logic(name: '${name}_dequeue');
+    final enqueue = Logic(name: 'enqueue');
+    final dequeue = Logic(name: 'dequeue');
     final queuedElement =
-        _upstream.data.cloneInterfacePort(name: '${name}_queued_element');
-    final queuedLast = Logic(name: '${name}_queued_last');
+        _upstream.data.cloneInterfacePort(name: 'queued_element');
+    final queuedLast = Logic(name: 'queued_last');
     final dataFifo = FifoCoreFunctor<LogicType>(
       depth: inputBufferDepth,
       generateOccupancy: true,
@@ -227,7 +228,7 @@ class CreditDeserializer<LogicType extends Logic> extends Module {
         dequeue: dequeue,
         requirements: const FifoCoreRequirements(fullReplacement: true),
       ),
-      name: '${name}_input_fifo',
+      name: 'input_fifo',
     );
     final lastFifo = FifoCoreFunctor<Logic>(depth: inputBufferDepth).construct(
       FifoCoreRequest<Logic>(
@@ -238,9 +239,9 @@ class CreditDeserializer<LogicType extends Logic> extends Module {
         dequeue: dequeue,
         requirements: const FifoCoreRequirements(fullReplacement: true),
       ),
-      name: '${name}_last_fifo',
+      name: 'last_fifo',
     );
-    final release = Logic(name: '${name}_release');
+    final release = Logic(name: 'release');
     final core =
         ScheduledDeserializerCoreFunctor<LogicType>(length: length).construct(
       ScheduledDeserializerCoreRequest<LogicType>(
@@ -256,7 +257,7 @@ class CreditDeserializer<LogicType extends Logic> extends Module {
           earlyLast: true,
         ),
       ),
-      name: '${name}_core',
+      name: 'core',
     );
     queuedLast <= localLast;
     dequeue <= dataFifo.outputValid & core.canWrite;
@@ -273,14 +274,14 @@ class CreditDeserializer<LogicType extends Logic> extends Module {
     );
     final packedEgress =
         CreditInterface<TypedLogicArray<LogicType, LogicValue>>(
-      core.data.cloneTyped(name: '${name}_packed_output_frame'),
+      core.data.cloneTyped(name: 'packed_output_frame'),
       contract: _downstream.contract,
     );
     packedEgress.creditReturn <= _downstream.creditReturn;
     bridgeTypedFrameLayout(
       source: packedEgress.data,
       destination: _downstream.data,
-      name: '${name}_output_layout_bridge',
+      name: 'output_layout_bridge',
     );
     _downstream.valid <= packedEgress.valid;
     final egress =
@@ -293,7 +294,7 @@ class CreditDeserializer<LogicType extends Logic> extends Module {
       offerValid: core.outputOccupied,
       payload: core.data,
       emit: release,
-      name: '${name}_egress',
+      name: 'egress',
     );
 
     index <= core.index;
@@ -403,11 +404,11 @@ class CreditToReadyValidDeserializer<LogicType extends Logic> extends Module {
       uniquify: (original) => 'downstream_$original',
     );
 
-    final enqueue = Logic(name: '${name}_enqueue');
-    final dequeue = Logic(name: '${name}_dequeue');
+    final enqueue = Logic(name: 'enqueue');
+    final dequeue = Logic(name: 'dequeue');
     final queuedElement =
-        _upstream.data.cloneInterfacePort(name: '${name}_queued_element');
-    final queuedLast = Logic(name: '${name}_queued_last');
+        _upstream.data.cloneInterfacePort(name: 'queued_element');
+    final queuedLast = Logic(name: 'queued_last');
     final dataFifo = FifoCoreFunctor<LogicType>(
       depth: inputBufferDepth,
       generateOccupancy: true,
@@ -420,7 +421,7 @@ class CreditToReadyValidDeserializer<LogicType extends Logic> extends Module {
         dequeue: dequeue,
         requirements: const FifoCoreRequirements(fullReplacement: true),
       ),
-      name: '${name}_input_fifo',
+      name: 'input_fifo',
     );
     final lastFifo = FifoCoreFunctor<Logic>(depth: inputBufferDepth).construct(
       FifoCoreRequest<Logic>(
@@ -431,9 +432,9 @@ class CreditToReadyValidDeserializer<LogicType extends Logic> extends Module {
         dequeue: dequeue,
         requirements: const FifoCoreRequirements(fullReplacement: true),
       ),
-      name: '${name}_last_fifo',
+      name: 'last_fifo',
     );
-    final release = Logic(name: '${name}_release');
+    final release = Logic(name: 'release');
     final core =
         ScheduledDeserializerCoreFunctor<LogicType>(length: length).construct(
       ScheduledDeserializerCoreRequest<LogicType>(
@@ -449,7 +450,7 @@ class CreditToReadyValidDeserializer<LogicType extends Logic> extends Module {
           earlyLast: true,
         ),
       ),
-      name: '${name}_core',
+      name: 'core',
     );
     queuedLast <= localLast;
     dequeue <= dataFifo.outputValid & core.canWrite;
@@ -466,13 +467,13 @@ class CreditToReadyValidDeserializer<LogicType extends Logic> extends Module {
     );
     final packedEgress =
         IrrevocableReadyValidInterface<TypedLogicArray<LogicType, LogicValue>>(
-      core.data.cloneTyped(name: '${name}_packed_output_frame'),
+      core.data.cloneTyped(name: 'packed_output_frame'),
     );
     packedEgress.ready <= _downstream.ready;
     bridgeTypedFrameLayout(
       source: packedEgress.data,
       destination: _downstream.data,
-      name: '${name}_output_layout_bridge',
+      name: 'output_layout_bridge',
     );
     _downstream.valid <= packedEgress.valid;
     ReadyValidEgressAttachmentPolicy<TypedLogicArray<LogicType, LogicValue>>()
@@ -611,10 +612,10 @@ class ReadyValidToCreditDeserializer<LogicType extends Logic> extends Module {
       uniquify: (original) => 'downstream_$original',
     );
 
-    final write = Logic(name: '${name}_write');
-    final release = Logic(name: '${name}_release');
+    final write = Logic(name: 'write');
+    final release = Logic(name: 'release');
     final inputElement =
-        _upstream.data.cloneInterfacePort(name: '${name}_input_element');
+        _upstream.data.cloneInterfacePort(name: 'input_element');
     final core =
         ScheduledDeserializerCoreFunctor<LogicType>(length: length).construct(
       ScheduledDeserializerCoreRequest<LogicType>(
@@ -630,7 +631,7 @@ class ReadyValidToCreditDeserializer<LogicType extends Logic> extends Module {
           earlyLast: true,
         ),
       ),
-      name: '${name}_core',
+      name: 'core',
     );
     ReadyValidIngressAttachmentPolicy<LogicType>(
       supportsSameCycleReplacement: true,
@@ -642,14 +643,14 @@ class ReadyValidToCreditDeserializer<LogicType extends Logic> extends Module {
     );
     final packedEgress =
         CreditInterface<TypedLogicArray<LogicType, LogicValue>>(
-      core.data.cloneTyped(name: '${name}_packed_output_frame'),
+      core.data.cloneTyped(name: 'packed_output_frame'),
       contract: _downstream.contract,
     );
     packedEgress.creditReturn <= _downstream.creditReturn;
     bridgeTypedFrameLayout(
       source: packedEgress.data,
       destination: _downstream.data,
-      name: '${name}_output_layout_bridge',
+      name: 'output_layout_bridge',
     );
     _downstream.valid <= packedEgress.valid;
     final egress =
@@ -662,7 +663,7 @@ class ReadyValidToCreditDeserializer<LogicType extends Logic> extends Module {
       offerValid: core.outputOccupied,
       payload: core.data,
       emit: release,
-      name: '${name}_egress',
+      name: 'egress',
     );
 
     index <= core.index;

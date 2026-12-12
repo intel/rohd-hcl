@@ -12,7 +12,6 @@ import 'dart:math';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// Elaborates a one-hot source grant for a shared-pool ingress.
 ///
@@ -63,7 +62,7 @@ class _SharedPoolItem<LogicType extends Logic> extends LogicStructure {
       : super([
           data,
           Logic(name: 'source', width: max(1, sourceCount.log2Ceil)),
-        ], name: '${data.name}_shared_pool_item');
+        ], name: 'shared_pool_item');
 
   _SharedPoolItem._clone(LogicStructure original, {String? name})
       : super(original.elements.map((element) => element.cloneTyped()).toList(),
@@ -126,18 +125,14 @@ class RoundRobinSharedPoolAdapter<LogicType extends Logic> extends Module {
       SharedPoolGrantGenerator grantGenerator =
           roundRobinSharedPoolGrantGenerator,
       String grantGeneratorName = 'roundRobin',
-      String name = 'round_robin_shared_pool_adapter'})
+      super.name = 'round_robin_shared_pool_adapter'})
       : sourceCount = sources.length,
         poolCount = downstreams.length,
         super(
             definitionName: 'RoundRobinSharedPoolAdapter_S${sources.length}'
                 '_P${downstreams.length}_C${totalCapacity}_'
                 'G${grantGeneratorName}_'
-                '${payloadShapesIdentity([
-                  for (final source in sources) source.data.data,
-                  for (final downstream in downstreams) downstream.data,
-                ])}',
-            name: name) {
+                'W${sources.firstOrNull?.data.data.width ?? 0}') {
     if (sourceCount < 1 || poolCount < 1 || totalCapacity < 1) {
       throw ArgumentError('Sources, pools, and capacity must be positive.');
     }
@@ -190,14 +185,14 @@ class RoundRobinSharedPoolAdapter<LogicType extends Logic> extends Module {
         accepted: ingressAccepted,
         clk: localClk,
         reset: localReset,
-        name: name);
+        name: 'grant_policy');
     if (grantedSources.length != sourceCount ||
         grantedSources.any((grant) => grant.width != 1)) {
       throw ArgumentError.value(grantedSources, 'grantGenerator',
           'Must produce one grant bit for each source.');
     }
-    final selected = List<Logic>.generate(sourceCount,
-        (source) => grantedSources[source].named('${name}_grant_$source'));
+    final selected = List<Logic>.generate(
+        sourceCount, (source) => grantedSources[source].named('grant_$source'));
     final occupancies = <Logic>[];
     final returned = List<Logic>.generate(sourceCount, (_) => Const(0));
     final selectedPool =
@@ -205,16 +200,16 @@ class RoundRobinSharedPoolAdapter<LogicType extends Logic> extends Module {
     final occupancySum = Logic(name: 'occupancy_sum', width: occupancyWidth);
     final capacityAvailable = occupancySum
         .lt(Const(totalCapacity, width: occupancyWidth))
-        .named('${name}_capacity_available');
+        .named('capacity_available');
     ingressAccepted <= selected.rconcat().or() & capacityAvailable;
     for (var pool = 0; pool < poolCount; pool++) {
       Logic poolRequest = Const(0);
       for (var source = 0; source < sourceCount; source++) {
         final sourceTargetsPool =
             (selected[source] & this.sources[source].data.pool.eq(pool))
-                .named('${name}_source_${source}_targets_pool_$pool');
+                .named('source_${source}_targets_pool_$pool');
         poolRequest = (poolRequest | sourceTargetsPool)
-            .named('${name}_pool_request_${pool}_through_source_$source');
+            .named('pool_request_${pool}_through_source_$source');
       }
       selectedPool[pool] <= poolRequest;
     }
@@ -234,20 +229,20 @@ class RoundRobinSharedPoolAdapter<LogicType extends Logic> extends Module {
           writeData: item,
           depth: totalCapacity,
           generateOccupancy: true,
-          name: '${name}_fifo_$pool');
+          name: 'fifo_$pool');
       Logic selectedData = this.sources.last.data.data;
       Logic selectedSource =
           Const(sourceCount - 1, width: max(1, sourceCount.log2Ceil));
       for (var source = sourceCount - 2; source >= 0; source--) {
         selectedData =
             mux(selected[source], this.sources[source].data.data, selectedData)
-                .named('${name}_selected_data_${pool}_through_source_$source');
+                .named('selected_data_${pool}_through_source_$source');
         selectedSource = mux(selected[source],
                 Const(source, width: selectedSource.width), selectedSource)
-            .named('${name}_selected_source_${pool}_through_source_$source');
+            .named('selected_source_${pool}_through_source_$source');
       }
-      item.data <= selectedData.named('${name}_selected_data_$pool');
-      item.source <= selectedSource.named('${name}_selected_source_$pool');
+      item.data <= selectedData.named('selected_data_$pool');
+      item.source <= selectedSource.named('selected_source_$pool');
       writeEnable <= selectedPool[pool] & capacityAvailable;
       readEnable <= this.downstreams[pool].ready & ~fifo.empty;
       this.downstreams[pool].valid <= ~fifo.empty;

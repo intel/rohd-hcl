@@ -36,8 +36,7 @@ String _multiMetadataDefinitionName<LogicType extends Logic>(
   return 'ReadyValidMultiMetadataTable_'
       'C${capacity}_W${writes.length}_Q${lookupCount}_'
       'T${writes.isEmpty ? 0 : writes.first.data.tag.width}_D${dataWidth}_'
-      'M${masks.map(bits).join()}_R${bits(reset)}_'
-      '${payloadShapesIdentity(writes.map((write) => write.data))}'
+      'M${masks.map(bits).join()}_R${bits(reset)}'
       '${storageImplementation == null ? '' : '_'}'
       '${storageImplementation?.identity ?? ''}';
 }
@@ -156,7 +155,7 @@ class ReadyValidMultiMetadataTable<LogicType extends Logic> extends Module {
 
     final writeActions = [
       for (var lane = 0; lane < writeLaneCount; lane++)
-        Logic(name: '${name}_write_$lane'),
+        Logic(name: 'write_$lane'),
     ];
     final writeData = [
       for (final write in this.writes) cloneTypedPayload(write.data),
@@ -171,7 +170,7 @@ class ReadyValidMultiMetadataTable<LogicType extends Logic> extends Module {
       writeMasks: this.writeMasks,
       resetValue: this.resetValue,
       storageImplementation: storageImplementation,
-      name: '${name}_core',
+      name: 'core',
     );
     // The core takes every write, so each lane is always ready.
     for (var lane = 0; lane < writeLaneCount; lane++) {

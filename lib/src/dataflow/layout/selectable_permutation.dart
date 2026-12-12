@@ -112,9 +112,8 @@ class SelectablePermutation extends Module {
     required this.variants,
     required this.selection,
     required this.sharesInput,
-    required String name,
+    required super.name,
   }) : super(
-          name: name,
           definitionName: 'SelectablePermutation_'
               'N${variants.length}_W${_packedWidth(variants)}_'
               '${sharesInput ? 'Shared' : 'Distinct'}_'
@@ -137,7 +136,7 @@ class SelectablePermutation extends Module {
         localInput,
         descriptor: variants[selected].descriptor,
         elementWidth: variants[selected].elementWidth,
-        name: '${name}_selected',
+        name: 'selected',
       );
       localResult <= permutation.result;
       localValid <= Const(1);
@@ -167,7 +166,7 @@ class SelectablePermutation extends Module {
           sharesInput ? localInputs.first : localInputs[index],
           descriptor: variants[index].descriptor,
           elementWidth: variants[index].elementWidth,
-          name: '${name}_candidate_$index',
+          name: 'candidate_$index',
         ).result,
     ];
     final valid = _selectorInRange(selector, variants.length);
@@ -271,5 +270,7 @@ String _selectionIdentity(StaticOrRuntimeControl<int> selection) =>
         ? 'RuntimeW${selection.runtimeConfig!.width}'
         : 'Static${selection.staticConfig}';
 
-String _variantIdentity(List<LayoutPermutationVariant> variants) =>
-    variants.map((variant) => variant.configurationSignature).join('_');
+String _variantIdentity(List<LayoutPermutationVariant> variants) => variants
+    .map((variant) => '${variant.identity}_'
+        'L${variant.descriptor.length}_E${variant.elementWidth}')
+    .join('_');

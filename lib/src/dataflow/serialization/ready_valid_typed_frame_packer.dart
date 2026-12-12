@@ -50,13 +50,12 @@ class ReadyValidTypedFramePacker<LogicType extends Logic> extends Module {
     required ReadyValidInterface<
             CountedFrame<TypedLogicArray<LogicType, LogicValue>>>
         downstream,
-    String name = 'ready_valid_typed_frame_packer',
+    super.name = 'ready_valid_typed_frame_packer',
   })  : lanes = downstream.data.data.arrayElements.length,
         super(
           definitionName: 'ReadyValidTypedFramePacker_N'
               '${downstream.data.data.arrayElements.length}_'
-              '${payloadShapesIdentity([upstream.data, downstream.data])}',
-          name: name,
+              '${payloadWidthsLabel([upstream.data, downstream.data])}',
         ) {
     if (lanes < 1) {
       throw ArgumentError.value(lanes, 'lanes', 'Must be positive.');
@@ -93,9 +92,9 @@ class ReadyValidTypedFramePacker<LogicType extends Logic> extends Module {
       uniquify: (original) => 'downstream_$original',
     );
 
-    final inputAccepted = Logic(name: '${name}_input_accepted');
-    final outputAccepted = Logic(name: '${name}_output_accepted');
-    final input = cloneTypedPayload(_upstream.data, name: '${name}_input');
+    final inputAccepted = Logic(name: 'input_accepted');
+    final outputAccepted = Logic(name: 'output_accepted');
+    final input = cloneTypedPayload(_upstream.data, name: 'input');
     final core = ScheduledTypedFramePacker<LogicType>(
       clk: localClk,
       reset: localReset,
@@ -106,7 +105,7 @@ class ReadyValidTypedFramePacker<LogicType extends Logic> extends Module {
       clear: Const(0),
       lanes: lanes,
       countWidth: _downstream.data.countWidth,
-      name: '${name}_core',
+      name: 'core',
     );
 
     ReadyValidIngressAttachmentPolicy<Frame<LogicType>>(
@@ -117,7 +116,7 @@ class ReadyValidTypedFramePacker<LogicType extends Logic> extends Module {
       accept: inputAccepted,
       payload: input,
     );
-    final offer = cloneTypedPayload(_downstream.data, name: '${name}_offer');
+    final offer = cloneTypedPayload(_downstream.data, name: 'offer');
     for (var lane = 0; lane < lanes; lane++) {
       offer.data.arrayElements[lane] <=
           core.packedFrame.data.arrayElements[lane];

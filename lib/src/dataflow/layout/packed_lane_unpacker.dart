@@ -38,8 +38,7 @@ class PackedLaneUnpacker<T extends Logic, V> extends Module {
         laneWidth = lanes.elementWidth,
         super(
           definitionName: 'PackedLaneUnpacker_L${lanes.arrayElements.length}_'
-              'W${lanes.elementWidth}_${laneOrder.name}_'
-              '${payloadShapeIdentity(lanes)}',
+              'W${lanes.elementWidth}_${laneOrder.name}',
         ) {
     if (lanes.dimensions.length != 1 || laneCount < 1 || laneWidth < 1) {
       throw ArgumentError('Output lanes must be a non-empty 1-D typed array.');
@@ -55,7 +54,7 @@ class PackedLaneUnpacker<T extends Logic, V> extends Module {
           ? PermutationDescriptor.identity(laneCount)
           : PermutationDescriptor.reverse(laneCount),
       elementWidth: laneWidth,
-      name: '${name}_permutation',
+      name: 'permutation',
     );
     for (var lane = 0; lane < laneCount; lane++) {
       this.lanes.arrayElements[lane] <=

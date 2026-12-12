@@ -10,7 +10,6 @@
 import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// Adds one parity bit for each consecutive group of data bits.
 ///
@@ -39,11 +38,8 @@ class GroupedParityTransmitter<T extends Logic>
   }) : super(
           codeWidth: _codeWidth(data.width, groupSize),
           definitionName: definitionName ??
-              schemaQualifiedDefinitionName(
-                'GroupedParityTransmitter_W${data.width}_G${groupSize}_'
-                '${oddParity ? 'Odd_' : ''}',
-                [data],
-              ),
+              'GroupedParityTransmitter_W${data.width}_G$groupSize'
+                  '${oddParity ? '_Odd' : ''}',
         );
 
   static int _codeWidth(int dataWidth, int groupSize) {
@@ -90,11 +86,8 @@ class GroupedParityReceiver<T extends Logic> extends ErrorCheckingReceiver<T> {
           codeWidth: _codeWidth(transmission.width, groupSize),
           supportsErrorCorrection: false,
           definitionName: definitionName ??
-              schemaQualifiedDefinitionName(
-                'GroupedParityReceiver_W${transmission.width}_G${groupSize}_'
-                '${oddParity ? 'Odd_' : ''}',
-                [if (dataSchema != null) dataSchema],
-              ),
+              'GroupedParityReceiver_W${transmission.width}_G$groupSize'
+                  '${oddParity ? '_Odd' : ''}',
         );
 
   static int _codeWidth(int transmissionWidth, int groupSize) {

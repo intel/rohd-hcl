@@ -34,6 +34,13 @@ removals that ship in the [changelog](CHANGELOG.md).
   code. Any removal would need a separate migration plan for callers of the
   inference configurators that use the alias.
 
+## Tensor RTL naming
+
+`tensorTileStreamShapeIdentity` retains its released output for callers that
+need to recognize old names. Use `InferenceTensorTile.definitionLayoutLabel`
+for new RTL labels and ROHD's payload compatibility checks for validation.
+No component calls the legacy naming helper when generating RTL.
+
 ## Model naming
 
 Behavioral implementations use `<Component>Model` for ROHD/Dart,

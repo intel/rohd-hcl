@@ -224,6 +224,6 @@ void main() {
     expect(() => create([packed()], writeMasks: [LogicValue.ofInt(1, 4)]),
         throwsArgumentError);
     expect(create([packed(), _DomainLogic('a')]).definitionName,
-        isNot(create([packed(), _DomainLogic('b')]).definitionName));
+        create([packed(), _DomainLogic('b')]).definitionName);
   });
 }

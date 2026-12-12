@@ -450,46 +450,43 @@ class FixedPointAttentionCore extends Module {
     final localRetire = addInput('retire', retire ?? Const(1));
 
     final indexWidth = max(1, sequenceLength.log2Ceil);
-    final processing = Logic(name: '${name}_processing');
-    final index = Logic(name: '${name}_index', width: indexWidth);
-    final outputValid = Logic(name: '${name}_output_valid');
+    final processing = Logic(name: 'processing');
+    final index = Logic(name: 'index', width: indexWidth);
+    final outputValid = Logic(name: 'output_valid');
     final storedQuery = LogicArray(
       [headDimension],
       elementWidth,
-      name: '${name}_query',
+      name: 'query',
     );
     final storedKeys = LogicArray(
       [sequenceLength, headDimension],
       elementWidth,
-      name: '${name}_keys',
+      name: 'keys',
     );
     final storedValues = LogicArray(
       [sequenceLength, valueDimension],
       valueWidth,
-      name: '${name}_values',
+      name: 'values',
     );
-    final storedKeyMask =
-        Logic(name: '${name}_key_mask', width: sequenceLength);
-    final storedLaneMask =
-        Logic(name: '${name}_lane_mask', width: headDimension);
+    final storedKeyMask = Logic(name: 'key_mask', width: sequenceLength);
+    final storedLaneMask = Logic(name: 'lane_mask', width: headDimension);
     final storedCausalCount = Logic(
-      name: '${name}_causal_count',
+      name: 'causal_count',
       width: this.request.causalCountWidth,
     );
     final outputValues = LogicArray(
       [valueDimension],
       outputWidth,
-      name: '${name}_output_values',
+      name: 'output_values',
     );
     final outputRequestId = Logic(
-      name: '${name}_output_request_id',
+      name: 'output_request_id',
       width: this.request.requestIdWidth,
     );
-    final outputInvalid = Logic(name: '${name}_output_invalid');
-    final outputOverflow = Logic(name: '${name}_output_overflow');
-    final outputInexact = Logic(name: '${name}_output_inexact');
-    final outputApproximationError =
-        Logic(name: '${name}_output_approximation_error');
+    final outputInvalid = Logic(name: 'output_invalid');
+    final outputOverflow = Logic(name: 'output_overflow');
+    final outputInexact = Logic(name: 'output_inexact');
+    final outputApproximationError = Logic(name: 'output_approximation_error');
     final state = OnlineSoftmaxWeightedState(
       scoreWidth: scoreWidth,
       scoreFractionBits: scoreFractionBits,
@@ -498,13 +495,13 @@ class FixedPointAttentionCore extends Module {
       valueCount: valueDimension,
       valueWidth: valueWidth,
       valueFractionBits: valueFractionBits,
-      name: '${name}_state',
+      name: 'state',
     );
 
     final selectedKey = LogicArray(
       [headDimension],
       elementWidth,
-      name: '${name}_selected_key',
+      name: 'selected_key',
     );
     for (var lane = 0; lane < headDimension; lane++) {
       selectedKey.arrayElements[lane] <=
@@ -516,7 +513,7 @@ class FixedPointAttentionCore extends Module {
     final selectedValue = LogicArray(
       [valueDimension],
       valueWidth,
-      name: '${name}_selected_value',
+      name: 'selected_value',
     );
     for (var lane = 0; lane < valueDimension; lane++) {
       selectedValue.arrayElements[lane] <=
@@ -540,7 +537,7 @@ class FixedPointAttentionCore extends Module {
       signedRight: true,
       signedResult: true,
       multiplierImplementation: multiplierImplementation,
-      name: '${name}_score',
+      name: 'score',
     );
     final scoreNarrow = NumericNarrowing(
       scoreDotProduct.result,
@@ -549,7 +546,7 @@ class FixedPointAttentionCore extends Module {
       shiftRight: scoreShiftRight,
       roundingMode: roundingMode,
       overflowMode: overflowMode,
-      name: '${name}_score_narrow',
+      name: 'score_narrow',
     );
     final update = OnlineSoftmaxWeightedUpdate(
       state,
@@ -562,7 +559,7 @@ class FixedPointAttentionCore extends Module {
       multiplierImplementation: multiplierImplementation,
       roundingMode: roundingMode,
       overflowMode: overflowMode,
-      name: '${name}_softmax_update',
+      name: 'softmax_update',
     );
     final updatedState = OnlineSoftmaxWeightedState(
       scoreWidth: scoreWidth,
@@ -572,7 +569,7 @@ class FixedPointAttentionCore extends Module {
       valueCount: valueDimension,
       valueWidth: valueWidth,
       valueFractionBits: valueFractionBits,
-      name: '${name}_updated_state',
+      name: 'updated_state',
     );
     updatedState.scalar.maximum <= update.nextState.scalar.maximum;
     updatedState.scalar.normalizer <= update.nextState.scalar.normalizer;
@@ -600,7 +597,7 @@ class FixedPointAttentionCore extends Module {
       multiplierImplementation: multiplierImplementation,
       roundingMode: roundingMode,
       overflowMode: overflowMode,
-      name: '${name}_normalize',
+      name: 'normalize',
     );
 
     final inputAccepted = localLoad;
@@ -696,8 +693,7 @@ class FixedPointAttentionCore extends Module {
       ]),
     ]);
 
-    final activeLaneCount =
-        Count(storedLaneMask, name: '${name}_active_lanes').count;
+    final activeLaneCount = Count(storedLaneMask, name: 'active_lanes').count;
     final inputTensorBits = headDimension * elementWidth +
         sequenceLength * headDimension * elementWidth +
         sequenceLength * valueDimension * valueWidth;
@@ -717,7 +713,7 @@ class FixedPointAttentionCore extends Module {
           enable: enable,
           width: counterWidth,
           saturates: true,
-          name: '${name}_$counterName',
+          name: counterName,
         ).value;
 
     addOutput('scoreProducts', width: counterWidth) <=
@@ -952,8 +948,8 @@ class FixedPointAttention extends Module {
       PairRole.provider,
       uniquify: (original) => 'downstream_$original',
     );
-    final load = Logic(name: '${name}_load');
-    final retire = Logic(name: '${name}_retire');
+    final load = Logic(name: 'load');
+    final retire = Logic(name: 'retire');
     final payload = cloneTypedPayload(this.upstream.data);
     _core = FixedPointAttentionCore(
       clk: localClk,
@@ -980,7 +976,7 @@ class FixedPointAttention extends Module {
       reciprocalImplementation: reciprocalImplementation,
       roundingMode: roundingMode,
       overflowMode: overflowMode,
-      name: '${name}_core',
+      name: 'core',
     );
     ReadyValidIngressAttachmentPolicy<FixedPointAttentionRequest>(
       supportsSameCycleReplacement: true,

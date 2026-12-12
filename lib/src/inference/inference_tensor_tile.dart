@@ -29,6 +29,13 @@ class InferenceTensorTile<TLogic extends Logic, TValue> extends LogicStructure
   /// Numeric interpretation of every tensor element.
   final InferenceNumericFormat format;
 
+  /// Stored layout for module names; arithmetic policies do not affect wiring.
+  String get definitionLayoutLabel {
+    final unpacked = data.numUnpackedDimensions;
+    return 'R${rowCount}_C${columnCount}_${format.elementFormatLabel}'
+        '${unpacked == 0 ? '' : '_U$unpacked'}';
+  }
+
   @override
   String get payloadShapeMetadata => format.configurationSignature;
 

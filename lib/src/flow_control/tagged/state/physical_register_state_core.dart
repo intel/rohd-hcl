@@ -172,7 +172,7 @@ class PhysicalRegisterState<LogicType extends Logic> extends Module {
               )}_'
                   '${restore == null ? '' : 'Restore_'}'
                   '${registerFileFunctor.identity}_${policyIdentity}_'
-                  '${payloadShapesIdentity(writebackData)}',
+                  '${payloadWidthsLabel(writebackData)}',
         ) {
     if (definitionNameOverride == null &&
         (policyIdentity.trim().isEmpty ||
@@ -316,7 +316,7 @@ class PhysicalRegisterState<LogicType extends Logic> extends Module {
       }
 
       final accepted = (canWriteback[lane] & localWritebacks[lane])
-          .named('${name}_writeback_${lane}_accepted');
+          .named('writeback_${lane}_accepted');
       final acceptedSideEffect = accepted & hasSideEffect;
       final readyUpdate = ReadyThenValidInterface(
         TagRelease(tagWidth: tagWidth, name: 'readyUpdate$lane'),
@@ -330,7 +330,7 @@ class PhysicalRegisterState<LogicType extends Logic> extends Module {
           : writePortFactory(
               valueWidth: valueWidth,
               tagWidth: tagWidth,
-              name: '${name}_write_$lane',
+              name: 'write_$lane',
             );
       if (writePort.dataWidth != valueWidth ||
           writePort.addrWidth != tagWidth) {
@@ -379,7 +379,7 @@ class PhysicalRegisterState<LogicType extends Logic> extends Module {
       queryTags: localReadTags,
       capacity: capacity,
       restore: restoreUpdate,
-      name: '${name}_scoreboard',
+      name: 'scoreboard',
     );
     for (var port = 0; port < queryBusy.length; port++) {
       queryBusy[port] <= scoreboard.queryBusy[port];
@@ -403,7 +403,7 @@ class PhysicalRegisterState<LogicType extends Logic> extends Module {
       entryCount: capacity,
       readUnderWrite: RegisterFileReadUnderWrite.writeFirst,
       resetValue: 0,
-      name: '${name}_register_file',
+      name: 'register_file',
     );
   }
 }

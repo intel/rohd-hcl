@@ -65,12 +65,10 @@ class ScheduledPermutationEngine<LogicType extends Logic> extends Module {
     required Logic clear,
     required this.descriptor,
     required this.elementWidth,
-    String name = 'scheduled_permutation_engine',
+    super.name = 'scheduled_permutation_engine',
   }) : super(
           definitionName: 'ScheduledPermutationEngine_N${descriptor.length}_'
-              'E${elementWidth}_P${descriptor.configurationSignature}_'
-              '${payloadShapeIdentity(element)}',
-          name: name,
+              'E$elementWidth',
         ) {
     if (elementWidth < 1 || element.width != elementWidth) {
       throw ArgumentError.value(
@@ -84,14 +82,14 @@ class ScheduledPermutationEngine<LogicType extends Logic> extends Module {
     clear = addInput('clear', clear);
 
     final indexWidth = widthFor(descriptor.length);
-    final localCollecting = Logic(name: '${name}_collecting');
-    final localEmitting = Logic(name: '${name}_emitting');
-    final writeIndex = Logic(name: '${name}_write_index', width: indexWidth);
-    final readIndex = Logic(name: '${name}_read_index', width: indexWidth);
+    final localCollecting = Logic(name: 'collecting');
+    final localEmitting = Logic(name: 'emitting');
+    final writeIndex = Logic(name: 'write_index', width: indexWidth);
+    final readIndex = Logic(name: 'read_index', width: indexWidth);
     // Replay selects packed slots; typed ports preserve the element schema.
     final storage = List<Logic>.generate(
       descriptor.length,
-      (index) => Logic(name: '${name}_storage_$index', width: elementWidth),
+      (index) => Logic(name: 'storage_$index', width: elementWidth),
     );
     data = addTypedPayloadOutput(this, 'data', this.element);
     final localLast = readIndex.eq(descriptor.length - 1);

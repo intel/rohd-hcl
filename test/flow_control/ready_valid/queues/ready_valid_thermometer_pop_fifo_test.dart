@@ -23,7 +23,7 @@ class _Domain extends Logic implements PayloadShapeMetadata {
 
   @override
   _Domain clone({String? name}) => _Domain(
-        changeInSlot && (name?.contains('_slot_') ?? false)
+        changeInSlot && (name?.startsWith('slot_') ?? false)
             ? 'changed'
             : payloadShapeMetadata,
         changeInSlot: changeInSlot,
@@ -102,7 +102,8 @@ void main() {
       expect(lane,
           isA<_Domain>().having((d) => d.payloadShapeMetadata, 'format', 'a'));
     }
-    expect(fifo.definitionName, isNot(_typedFifo(payload('b')).definitionName));
+    expect(
+        fifo.definitionName, equals(_typedFifo(payload('b')).definitionName));
     expect(fifo.definitionName,
         isNot(_typedFifo(payload('a'), flush: Logic()).definitionName));
   });

@@ -121,13 +121,10 @@ class ExternallyAllocatedLoadStoreState<MetadataType extends Logic>
           definitionName: 'ExternallyAllocatedLoadStoreState_'
               'L${loadCount}_S${storeCount}_'
               'Q${allocation.sequenceWidth}_'
-              '${payloadShapesIdentity([
-                allocation,
-                loadAddressUpdate,
-                storeAddressUpdate,
-                storeDataUpdate,
-                loadExecutionUpdate
-              ])}',
+              'A${allocation.request.access.address.width}_'
+              'D${allocation.request.data.width}_'
+              'M${allocation.request.metadata.width}_'
+              'T${allocation.request.destinationTagWidth}',
         ) {
     if (loadCount < 1 || storeCount < 1) {
       throw ArgumentError('Load and store counts must be positive.');
@@ -211,11 +208,11 @@ class ExternallyAllocatedLoadStoreState<MetadataType extends Logic>
     );
     final storedLoads = [
       for (var slot = 0; slot < loadCount; slot++)
-        loadPrototype.cloneTyped(name: '${name}_load_$slot'),
+        loadPrototype.cloneTyped(name: 'load_$slot'),
     ];
     final storedStores = [
       for (var slot = 0; slot < storeCount; slot++)
-        storePrototype.cloneTyped(name: '${name}_store_$slot'),
+        storePrototype.cloneTyped(name: 'store_$slot'),
     ];
     loadEntries = [
       for (var slot = 0; slot < loadCount; slot++)
@@ -234,14 +231,14 @@ class ExternallyAllocatedLoadStoreState<MetadataType extends Logic>
 
     final loadLiveBits = [
       for (var slot = 0; slot < loadCount; slot++)
-        Logic(name: '${name}_load_${slot}_live'),
+        Logic(name: 'load_${slot}_live'),
     ];
     final storeLiveBits = [
       for (var slot = 0; slot < storeCount; slot++)
-        Logic(name: '${name}_store_${slot}_live'),
+        Logic(name: 'store_${slot}_live'),
     ];
-    final liveLoads = loadLiveBits.rconcat().named('${name}_live_loads');
-    final liveStores = storeLiveBits.rconcat().named('${name}_live_stores');
+    final liveLoads = loadLiveBits.rconcat().named('live_loads');
+    final liveStores = storeLiveBits.rconcat().named('live_stores');
     addOutput('occupiedLoads', width: loadCount) <= liveLoads;
     addOutput('occupiedStores', width: storeCount) <= liveStores;
     addOutput('invalidAllocation');
@@ -253,11 +250,11 @@ class ExternallyAllocatedLoadStoreState<MetadataType extends Logic>
     addOutput('quiesced') <= localQuiesce;
 
     final allocationAccepted =
-        (localAllocate & canAllocate).named('${name}_allocation_accepted');
-    final loadCancellationAccepted = (localCancelLoads & canCancel)
-        .named('${name}_load_cancellation_accepted');
-    final storeCancellationAccepted = (localCancelStores & canCancel)
-        .named('${name}_store_cancellation_accepted');
+        (localAllocate & canAllocate).named('allocation_accepted');
+    final loadCancellationAccepted =
+        (localCancelLoads & canCancel).named('load_cancellation_accepted');
+    final storeCancellationAccepted =
+        (localCancelStores & canCancel).named('store_cancellation_accepted');
 
     Logic inRange(Logic tag, int count) => count.bitLength > tag.width
         ? Const(1)
@@ -337,8 +334,7 @@ class ExternallyAllocatedLoadStoreState<MetadataType extends Logic>
         mux(storeCancellationAccepted, localStoreCancellationMask & ~liveStores,
             Const(0, width: storeCount));
 
-    final proposedLoad =
-        loadPrototype.cloneTyped(name: '${name}_proposed_load');
+    final proposedLoad = loadPrototype.cloneTyped(name: 'proposed_load');
     proposedLoad.metadata <= localRequest.metadata;
     proposedLoad.address <= localRequest.access.address;
     proposedLoad.byteEnable <= localRequest.access.byteEnable;
@@ -348,8 +344,7 @@ class ExternallyAllocatedLoadStoreState<MetadataType extends Logic>
     proposedLoad.addressValid <= localRequest.addressValid;
     proposedLoad.executed <= Const(0);
     proposedLoad.waitingForMiss <= Const(0);
-    final proposedStore =
-        storePrototype.cloneTyped(name: '${name}_proposed_store');
+    final proposedStore = storePrototype.cloneTyped(name: 'proposed_store');
     proposedStore.metadata <= localRequest.metadata;
     proposedStore.data <= localRequest.data;
     proposedStore.address <= localRequest.access.address;

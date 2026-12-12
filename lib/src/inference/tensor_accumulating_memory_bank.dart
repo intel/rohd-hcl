@@ -137,7 +137,7 @@ class TensorAccumulatingMemoryBank extends Module {
       final start = lane * laneWidth;
       final previous = memoryRead.data.getRange(start, start + laneWidth);
       final incoming = savedData.getRange(start, start + laneWidth);
-      final sum = NativeAdder(previous, incoming, name: '${name}_add_$lane')
+      final sum = NativeAdder(previous, incoming, name: 'add_$lane')
           .sum
           .getRange(0, laneWidth);
       newLanes.add(mux(savedAccumulate, sum, incoming));
@@ -162,7 +162,7 @@ class TensorAccumulatingMemoryBank extends Module {
       maxConcurrentReads: 1,
       maxConcurrentWrites: 1,
       maxConcurrentAccesses: 1,
-      name: '${name}_storage',
+      name: 'storage',
     );
 
     addOutput('canWrite') <= canWrite;
@@ -237,7 +237,7 @@ class ReadyValidTensorAccumulatingMemoryBank extends Module {
     MemoryArrayFunctor<Logic>? memoryArray,
     super.name = 'ready_valid_tensor_accumulating_memory_bank',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
               'ReadyValidTensorAccumulatingMemoryBank_D${depth}_L${laneWidth}_',
               [
                 writes.data,
@@ -262,9 +262,9 @@ class ReadyValidTensorAccumulatingMemoryBank extends Module {
       PairRole.provider,
       uniquify: (original) => 'response_$original',
     );
-    final write = Logic(name: '${name}_write');
-    final read = Logic(name: '${name}_read');
-    final consume = Logic(name: '${name}_consume');
+    final write = Logic(name: 'write');
+    final read = Logic(name: 'read');
+    final consume = Logic(name: 'consume');
     final writePayload = cloneTypedPayload(localWrites.data);
     final readPayload = cloneTypedPayload(localReads.data);
     final responsePayload = cloneTypedPayload(localResponses.data);
@@ -283,7 +283,7 @@ class ReadyValidTensorAccumulatingMemoryBank extends Module {
       depth: depth,
       laneWidth: laneWidth,
       memoryArray: memoryArray,
-      name: '${name}_core',
+      name: 'core',
     );
     ReadyValidIngressAttachmentPolicy<TensorAccumulatingWriteRequest>(
       supportsSameCycleReplacement: false,

@@ -12,7 +12,6 @@ import 'dart:math';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// Crosses pool-tagged traffic through independent egress FIFO paths.
 ///
@@ -64,18 +63,13 @@ class SharedPoolCreditAsyncFifoBridge<LogicType extends Logic> extends Module {
       required this.depth,
       int? returnDepth,
       int syncStages = 2,
-      String name = 'shared_pool_credit_async_fifo_bridge'})
+      super.name = 'shared_pool_credit_async_fifo_bridge'})
       : poolCount = downstreams.length,
         returnDepth = returnDepth ?? depth,
         super(
             definitionName: 'SharedPoolCreditAsyncFifoBridge_P'
                 '${downstreams.length}_D${depth}_R${returnDepth ?? depth}_'
-                'S${syncStages}_W${upstream.data.width}_'
-                '${payloadShapesIdentity([
-                  upstream.data,
-                  ...downstreams.map((port) => port.data)
-                ])}',
-            name: name) {
+                'S${syncStages}_W${upstream.data.width}') {
     if (poolCount < 1) {
       throw ArgumentError.value(
           downstreams, 'downstreams', 'Must not be empty.');
@@ -124,13 +118,11 @@ class SharedPoolCreditAsyncFifoBridge<LogicType extends Logic> extends Module {
             .upstream
             .pool
             .eq(Const(pool, width: this.upstream.pool.width))
-            .named('${name}_selected_pool_$pool'));
-    final poolIsValid =
-        selectedPool.rconcat().or().named('${name}_pool_is_valid');
-    final returnWrite = Logic(name: '${name}_return_write');
-    final returnRead = Logic(name: '${name}_return_read');
-    final returnWriteData =
-        Logic(name: '${name}_return_pools', width: poolCount);
+            .named('selected_pool_$pool'));
+    final poolIsValid = selectedPool.rconcat().or().named('pool_is_valid');
+    final returnWrite = Logic(name: 'return_write');
+    final returnRead = Logic(name: 'return_read');
+    final returnWriteData = Logic(name: 'return_pools', width: poolCount);
     final returns = AsyncFifo(
         writeClk: localReadClk,
         readClk: localWriteClk,
@@ -141,20 +133,20 @@ class SharedPoolCreditAsyncFifoBridge<LogicType extends Logic> extends Module {
         readEnable: returnRead,
         depth: this.returnDepth,
         syncStages: syncStages,
-        name: '${name}_returns');
+        name: 'returns');
     final occupancyWidth = max(1, (depth + 1).log2Ceil);
-    final occupancy = Logic(name: '${name}_occupancy', width: occupancyWidth);
+    final occupancy = Logic(name: 'occupancy', width: occupancyWidth);
     final capacityAvailable = occupancy
         .lt(Const(depth, width: occupancyWidth))
-        .named('${name}_capacity_available');
-    final accepted = Logic(name: '${name}_accepted');
-    final returnAvailable = (~returns.empty).named('${name}_return_available');
+        .named('capacity_available');
+    final accepted = Logic(name: 'accepted');
+    final returnAvailable = (~returns.empty).named('return_available');
     Logic selectedForwardFull = Const(0);
     final downstreamAccepted = <Logic>[];
 
     for (var pool = 0; pool < poolCount; pool++) {
-      final poolWrite = Logic(name: '${name}_forward_write_$pool');
-      final poolRead = Logic(name: '${name}_forward_read_$pool');
+      final poolWrite = Logic(name: 'forward_write_$pool');
+      final poolRead = Logic(name: 'forward_read_$pool');
       final forward = AsyncFifo(
           writeClk: localWriteClk,
           readClk: localReadClk,
@@ -165,42 +157,40 @@ class SharedPoolCreditAsyncFifoBridge<LogicType extends Logic> extends Module {
           readEnable: poolRead,
           depth: depth,
           syncStages: syncStages,
-          name: '${name}_forward_$pool');
+          name: 'forward_$pool');
       final acceptedForPool =
           (this.downstreams[pool].ready & ~forward.empty & ~returns.full)
-              .named('${name}_downstream_accepted_$pool');
+              .named('downstream_accepted_$pool');
       final selectedFull = (selectedPool[pool] & forward.full)
-          .named('${name}_selected_forward_full_$pool');
+          .named('selected_forward_full_$pool');
       poolWrite <= accepted & selectedPool[pool];
       poolRead <= acceptedForPool;
       this.downstreams[pool].valid <= ~forward.empty & ~returns.full;
       this.downstreams[pool].data <= forward.readData;
       selectedForwardFull = (selectedForwardFull | selectedFull)
-          .named('${name}_selected_forward_full_through_pool_$pool');
+          .named('selected_forward_full_through_pool_$pool');
       downstreamAccepted.add(acceptedForPool);
     }
 
-    selectedForwardFull =
-        selectedForwardFull.named('${name}_selected_forward_full');
+    selectedForwardFull = selectedForwardFull.named('selected_forward_full');
     final acceptedVector =
-        downstreamAccepted.rconcat().named('${name}_downstream_accepts');
+        downstreamAccepted.rconcat().named('downstream_accepts');
     final returnedVector = mux(
       returnAvailable,
       returns.readData,
       Const(0, width: poolCount),
-    ).named('${name}_returned_pools');
-    final returnedCount =
-        Count(returnedVector).count.named('${name}_returned_count');
+    ).named('returned_pools');
+    final returnedCount = Count(returnedVector).count.named('returned_count');
     final occupancyUpdateWidth = max(occupancyWidth, returnedCount.width) + 1;
     final occupancyAfterAccept = (occupancy.zeroExtend(occupancyUpdateWidth) +
             accepted.zeroExtend(occupancyUpdateWidth))
-        .named('${name}_occupancy_after_accept');
+        .named('occupancy_after_accept');
     final nextOccupancy =
         (occupancyAfterAccept - returnedCount.zeroExtend(occupancyUpdateWidth))
-            .named('${name}_next_occupancy');
+            .named('next_occupancy');
     final blockedByCapacityOrSelection =
         (~capacityAvailable | selectedForwardFull)
-            .named('${name}_blocked_by_capacity_or_selection');
+            .named('blocked_by_capacity_or_selection');
     returnWriteData <= acceptedVector;
     accepted <=
         this.upstream.valid &

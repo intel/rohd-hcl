@@ -19,7 +19,6 @@ import 'package:rohd_hcl/src/flow_control/credit/accounting/credit_same_cycle_po
 import 'package:rohd_hcl/src/flow_control/credit/transport/credit_interface.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/transport/ready_valid_interface.dart';
 import 'package:rohd_hcl/src/interfaces/interface_port_helpers.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 List<int> _resolveInputDepths<LogicType extends Logic>({
   required List<CreditInterface<LogicType>> upstreams,
@@ -198,11 +197,7 @@ class CreditToReadyValidPolicyMux<LogicType extends Logic> extends Module {
                   'P${policy.identity}_A${advanceMode.name}_'
                   'R${_retentionId(downstream, retentionPolicy)}_'
                   'I${_policyInputId(policyInputs)}_'
-                  'W${upstreams.first.data.width}_'
-                  '${payloadShapesIdentity([
-                    ...upstreams.map((port) => port.data),
-                    downstream.data
-                  ])}',
+                  'W${upstreams.first.data.width}',
           name: name,
         ) {
     if (advanceMode == ArbitrationAdvanceMode.onGrant) {
@@ -259,11 +254,11 @@ class CreditToReadyValidPolicyMux<LogicType extends Logic> extends Module {
 
     final enqueue = List.generate(
       inputCount,
-      (index) => Logic(name: '${name}_enqueue_$index'),
+      (index) => Logic(name: 'enqueue_$index'),
     );
     final dequeue = List.generate(
       inputCount,
-      (index) => Logic(name: '${name}_dequeue_$index'),
+      (index) => Logic(name: 'dequeue_$index'),
     );
     final fifoPayloads = [
       for (final upstream in _upstreams) upstream.data.cloneTyped(),
@@ -282,12 +277,12 @@ class CreditToReadyValidPolicyMux<LogicType extends Logic> extends Module {
             payload: fifoPayloads[index],
             requirements: const FifoCoreRequirements(fullReplacement: true),
           ),
-          name: '${name}_fifo_$index',
+          name: 'fifo_$index',
         ),
     ];
     final overflowBits = List.generate(
       inputCount,
-      (index) => Logic(name: '${name}_overflow_$index'),
+      (index) => Logic(name: 'overflow_$index'),
     );
     for (var index = 0; index < inputCount; index++) {
       CreditIngressAttachmentPolicy<LogicType>(
@@ -304,12 +299,12 @@ class CreditToReadyValidPolicyMux<LogicType extends Logic> extends Module {
       _occupancies[index] <= fifos[index].occupancy!;
     }
 
-    final service = Logic(name: '${name}_service');
+    final service = Logic(name: 'service');
     final headPayloads = [
       for (final upstream in _upstreams) upstream.data.cloneTyped(),
     ];
     final completionAction =
-        localComplete == null ? null : Logic(name: '${name}_complete_action');
+        localComplete == null ? null : Logic(name: 'complete_action');
     final core = PolicyMuxCoreFunctor<LogicType>(
       inputCount: inputCount,
       policy: policy,
@@ -328,9 +323,9 @@ class CreditToReadyValidPolicyMux<LogicType extends Logic> extends Module {
         captureOwner: localCapture,
         releaseOwner: localRelease,
       ),
-      name: '${name}_core',
+      name: 'core',
     );
-    final transfer = Logic(name: '${name}_transfer');
+    final transfer = Logic(name: 'transfer');
     ReadyValidEgressAttachmentPolicy<LogicType>().attach(
       downstream: _downstream,
       offerValid: core.valid,
@@ -453,11 +448,7 @@ class ReadyValidToCreditPolicyMux<LogicType extends Logic> extends Module {
                 name: name,
               ).configurationIdentity}_'
                   'I${_policyInputId(policyInputs)}_'
-                  'W${upstreams.first.data.width}_'
-                  '${payloadShapesIdentity([
-                    ...upstreams.map((port) => port.data),
-                    downstream.data
-                  ])}',
+                  'W${upstreams.first.data.width}',
           name: name,
         ) {
     if (advanceMode == ArbitrationAdvanceMode.onGrant) {
@@ -514,7 +505,7 @@ class ReadyValidToCreditPolicyMux<LogicType extends Logic> extends Module {
         captureOwner == null ? null : addInput('captureOwner', captureOwner);
     final localRelease =
         releaseOwner == null ? null : addInput('releaseOwner', releaseOwner);
-    final service = Logic(name: '${name}_service');
+    final service = Logic(name: 'service');
     final payloads = [
       for (final upstream in _upstreams) upstream.data.cloneTyped(),
     ];
@@ -536,12 +527,12 @@ class ReadyValidToCreditPolicyMux<LogicType extends Logic> extends Module {
         captureOwner: localCapture,
         releaseOwner: localRelease,
       ),
-      name: '${name}_core',
+      name: 'core',
     );
     for (var index = 0; index < inputCount; index++) {
       payloads[index] <= _upstreams[index].data;
     }
-    final emit = Logic(name: '${name}_emit');
+    final emit = Logic(name: 'emit');
     final egress =
         CreditEgressAttachmentPolicy<LogicType>(contract: downstreamContract)
             .attach(
@@ -551,7 +542,7 @@ class ReadyValidToCreditPolicyMux<LogicType extends Logic> extends Module {
       offerValid: core.valid,
       payload: core.selectedData,
       emit: emit,
-      name: '${name}_egress',
+      name: 'egress',
     );
     service <= emit;
     for (var index = 0; index < inputCount; index++) {

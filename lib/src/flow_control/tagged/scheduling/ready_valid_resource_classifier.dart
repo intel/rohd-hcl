@@ -9,7 +9,6 @@
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 export 'resource_classifier.dart' show ResourceSelectionGenerator;
 
@@ -53,9 +52,8 @@ class ReadyValidResourceClassifier<LogicType extends Logic> extends Module {
     String name = 'ready_valid_resource_classifier',
   }) : super(
           definitionName: 'ReadyValidResourceClassifier_N${resourceCount}_'
-              '${upstream.data.data.name}_'
-              '${readableSchemaName(selectionName)}_'
-              '${payloadShapesIdentity([upstream.data, downstream.data])}',
+              'W${upstream.data.data.width}_T${upstream.data.tagWidth}_'
+              '$selectionName',
           name: name,
         ) {
     if (resourceCount < 1) {
@@ -98,7 +96,7 @@ class ReadyValidResourceClassifier<LogicType extends Logic> extends Module {
       resourceCount: resourceCount,
       selectionGenerator: selectionGenerator,
       selectionName: selectionName,
-      name: '${name}_classifier',
+      name: 'classifier',
     );
 
     this.upstream.ready <= this.downstream.ready;

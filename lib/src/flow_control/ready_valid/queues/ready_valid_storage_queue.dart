@@ -217,7 +217,7 @@ ReadyValidStorageQueueFunctor<LogicType>
           required depth,
           required requestedOutputLatency,
           required name}) {
-        final storageReset = (reset | flush).named('${name}_storage_reset');
+        final storageReset = (reset | flush).named('storage_reset');
         final addressWidth = max(1, depth.log2Ceil);
         final write = DataPortInterface(upstream.data.width, addressWidth);
         final read = SynchronousReadDataPortInterface(
@@ -233,23 +233,20 @@ ReadyValidStorageQueueFunctor<LogicType>
           responseData: responseData,
           downstream: downstream,
           depth: maximumOutstandingReads,
-          name: '${name}_response_buffer',
+          name: 'response_buffer',
         );
         final countWidth = max(1, (depth + 1).log2Ceil);
-        final memoryCount =
-            Logic(name: '${name}_memory_count', width: countWidth);
-        final readPointer =
-            Logic(name: '${name}_read_pointer', width: addressWidth);
-        final writePointer =
-            Logic(name: '${name}_write_pointer', width: addressWidth);
-        final readRequest = Logic(name: '${name}_read_request');
+        final memoryCount = Logic(name: 'memory_count', width: countWidth);
+        final readPointer = Logic(name: 'read_pointer', width: addressWidth);
+        final writePointer = Logic(name: 'write_pointer', width: addressWidth);
+        final readRequest = Logic(name: 'read_request');
         final readLimiter = OutstandingRequestLimiter(
           clk: clk,
           reset: storageReset,
           requestRequested: readRequest,
           responseValid: read.valid,
           maximumOutstanding: maximumOutstandingReads,
-          name: '${name}_read_limiter',
+          name: 'read_limiter',
         );
         final responseCountWidth = max(
           responseBuffer.occupancy.width,
@@ -258,11 +255,11 @@ ReadyValidStorageQueueFunctor<LogicType>
         final bufferedOrOutstanding =
             (responseBuffer.occupancy.zeroExtend(responseCountWidth + 1) +
                     readLimiter.outstanding.zeroExtend(responseCountWidth + 1))
-                .named('${name}_buffered_or_outstanding');
+                .named('buffered_or_outstanding');
         final canReserveResponse =
             (bufferedOrOutstanding.lt(maximumOutstandingReads) |
                     downstream.accepted)
-                .named('${name}_can_reserve_response');
+                .named('can_reserve_response');
         readRequest <= memoryCount.neq(0) & canReserveResponse;
         final readIssue = readLimiter.requestIssued;
         upstream.ready <= memoryCount.lt(Const(depth, width: countWidth));
@@ -289,19 +286,19 @@ ReadyValidStorageQueueFunctor<LogicType>
             reset: storageReset,
             writePorts: [write],
             readPorts: [read],
-            name: '${name}_memory');
+            name: 'memory');
 
         final lastAddress = Const(depth - 1, width: addressWidth);
         final nextReadPointer = mux(
           readPointer.eq(lastAddress),
           Const(0, width: addressWidth),
           readPointer + 1,
-        ).named('${name}_next_read_pointer');
+        ).named('next_read_pointer');
         final nextWritePointer = mux(
           writePointer.eq(lastAddress),
           Const(0, width: addressWidth),
           writePointer + 1,
-        ).named('${name}_next_write_pointer');
+        ).named('next_write_pointer');
         Sequential(clk, reset: storageReset, resetValues: {
           memoryCount: 0,
           readPointer: 0,
@@ -344,7 +341,7 @@ void _readyValidPortableStorageQueueBuilder<LogicType extends Logic>({
       upstream: upstream,
       downstream: queueOutput,
       depth: depth,
-      name: '${name}_queue');
+      name: 'queue');
   if (requestedOutputLatency == 1) {
     downstream.valid <= queueOutput.valid;
     downstream.data <= queueOutput.data;
@@ -356,7 +353,7 @@ void _readyValidPortableStorageQueueBuilder<LogicType extends Logic>({
         upstream: queueOutput,
         downstream: downstream,
         depth: requestedOutputLatency - 1,
-        name: '${name}_read_latency');
+        name: 'read_latency');
   }
 }
 
@@ -493,8 +490,8 @@ class ReadyValidStorageQueue<LogicType extends Logic> extends Module
             'S${selectedStorage.identity}_'
             'AF${resolvedFullThreshold}_'
             'AE${almostEmptyThreshold ?? 0}_'
-            '${flush == null ? 'NoFlush' : 'Flush'}_${upstream.data.name}_'
-            '${payloadShapesIdentity([upstream.data, downstream.data])}');
+            '${flush == null ? 'NoFlush' : 'Flush'}_'
+            'W${upstream.data.width}');
   }
 
   ReadyValidStorageQueue._(
@@ -541,9 +538,9 @@ class ReadyValidStorageQueue<LogicType extends Logic> extends Module
       uniquify: (original) => 'downstream_$original',
     );
 
-    final enqueue = Logic(name: '${name}_enqueue');
-    final dequeue = Logic(name: '${name}_dequeue');
-    final payload = this.upstream.data.cloneTyped(name: '${name}_enqueue_data');
+    final enqueue = Logic(name: 'enqueue');
+    final dequeue = Logic(name: 'dequeue');
+    final payload = this.upstream.data.cloneTyped(name: 'enqueue_data');
     final core = StorageQueue<LogicType>.fromBinding(
       clk: localClk,
       reset: localReset,
@@ -555,7 +552,7 @@ class ReadyValidStorageQueue<LogicType extends Logic> extends Module
       almostFullThreshold: this.almostFullThreshold,
       almostEmptyThreshold: this.almostEmptyThreshold,
       flush: localFlush,
-      name: '${name}_core',
+      name: 'core',
     );
     // Whether a dequeue admits a replacement depends on the bound storage.
     ReadyValidIngressAttachmentPolicy<LogicType>(

@@ -16,7 +16,6 @@ import 'package:rohd_hcl/src/flow_control/credit/accounting/credit_same_cycle_po
 import 'package:rohd_hcl/src/flow_control/credit/control/credit_admission_calculation.dart';
 import 'package:rohd_hcl/src/flow_control/credit/transport/credit_interface.dart';
 import 'package:rohd_hcl/src/interfaces/interface_port_helpers.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 class _CreditSelectiveForkConfiguration {
   final List<ResolvedCreditContract> downstreamContracts;
@@ -117,7 +116,7 @@ class CreditSelectiveFork<LogicType extends Logic> extends Module {
     required List<CreditInterface<LogicType>> downstreams,
     required Logic selection,
     required _CreditSelectiveForkConfiguration configuration,
-    required String name,
+    required super.name,
   })  : outputCount = downstreams.length,
         initialDownstreamCredits = List<int>.unmodifiable(
           configuration.downstreamContracts.map(
@@ -138,11 +137,7 @@ class CreditSelectiveFork<LogicType extends Logic> extends Module {
           definitionName: 'CreditSelectiveFork_selective_fork_core_'
               'N${downstreams.length}_'
               'C${_contractIdentity(configuration.downstreamContracts)}_'
-              'W${upstream.data.width}_${payloadShapesIdentity([
-                upstream.data,
-                ...downstreams.map((port) => port.data)
-              ])}',
-          name: name,
+              'W${upstream.data.width}',
         ) {
     final localClk = addInput('clk', clk);
     final localReset = addInput('reset', reset);
@@ -174,15 +169,15 @@ class CreditSelectiveFork<LogicType extends Logic> extends Module {
         ),
     ];
 
-    final load = Logic(name: '${name}_load');
-    final advance = Logic(name: '${name}_advance', width: outputCount);
+    final load = Logic(name: 'load');
+    final advance = Logic(name: 'advance', width: outputCount);
     final emittedBits = [
       for (var index = 0; index < outputCount; index++)
-        Logic(name: '${name}_emitted_$index'),
+        Logic(name: 'emitted_$index'),
     ];
     final creditOverflowBits = [
       for (var index = 0; index < outputCount; index++)
-        Logic(name: '${name}_credit_overflow_$index'),
+        Logic(name: 'credit_overflow_$index'),
     ];
     final payload = _clonePayload(_upstream.data);
     final coreFunctor = SelectiveForkCoreFunctor<LogicType>(
@@ -197,7 +192,7 @@ class CreditSelectiveFork<LogicType extends Logic> extends Module {
         load: load,
         advance: advance,
       ),
-      name: '${name}_core',
+      name: 'core',
     );
 
     final counters = [
@@ -210,7 +205,7 @@ class CreditSelectiveFork<LogicType extends Logic> extends Module {
           maximumCredits: maximumDownstreamCredits[index],
           initialCredits: initialDownstreamCredits[index],
           sameCyclePolicy: downstreamSameCyclePolicies[index],
-          name: '${name}_credit_counter_$index',
+          name: 'credit_counter_$index',
         ),
     ];
     final emissionEligible = [
@@ -221,7 +216,7 @@ class CreditSelectiveFork<LogicType extends Logic> extends Module {
           returnsThisCycle: _downstreams[index].creditReturn,
           maximumCredits: maximumDownstreamCredits[index],
           sameCyclePolicy: downstreamSameCyclePolicies[index],
-          name: '${name}_emission_eligible_$index',
+          name: 'emission_eligible_$index',
         ),
     ];
 
@@ -237,23 +232,23 @@ class CreditSelectiveFork<LogicType extends Logic> extends Module {
     }
     advance <= emittedBits.rconcat();
     final remainingAfterEmissions = (binding.remaining & ~advance).named(
-      '${name}_remaining_after_emissions',
+      'remaining_after_emissions',
     );
     final finalRelease = (binding.occupied &
             binding.remaining.or() &
             ~remainingAfterEmissions.or())
-        .named('${name}_final_release');
+        .named('final_release');
     final emptySelectionRelease = (binding.loadAccepted & ~localSelection.or())
-        .named('${name}_empty_selection_release');
+        .named('empty_selection_release');
     final pendingUpstreamReturn = Logic(
-      name: '${name}_pending_upstream_return',
+      name: 'pending_upstream_return',
     );
     final upstreamReturn = (pendingUpstreamReturn | finalRelease).named(
-      '${name}_upstream_return',
+      'upstream_return',
     );
     final nextPendingUpstreamReturn =
         (emptySelectionRelease | (pendingUpstreamReturn & finalRelease))
-            .named('${name}_next_pending_upstream_return');
+            .named('next_pending_upstream_return');
     _upstream.creditReturn <= upstreamReturn;
     Sequential(
       localClk,

@@ -35,8 +35,7 @@ class ReadyValidTagAllocator<LogicType extends Logic> extends Module {
     super.name = 'ready_valid_tag_allocator',
   }) : super(
           definitionName: 'ReadyValidTagAllocator_'
-              'W${upstream.data.width}_TW${allocation.data.width}_'
-              '${payloadShapesIdentity([upstream.data, downstream.data])}',
+              'W${upstream.data.width}_TW${allocation.data.width}',
         ) {
     if (downstream.data.tag.width != allocation.data.width ||
         !rohdPayloadsCompatible([upstream.data, downstream.data.data],
@@ -68,8 +67,8 @@ class ReadyValidTagAllocator<LogicType extends Logic> extends Module {
       uniquify: (original) => 'downstream_$original',
     );
 
-    final joinedValid = (this.upstream.valid & this.allocation.valid)
-        .named('${name}_joined_valid');
+    final joinedValid =
+        (this.upstream.valid & this.allocation.valid).named('joined_valid');
     final transferReady = this.downstream.ready;
 
     this.downstream.valid <= joinedValid;

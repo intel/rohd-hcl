@@ -64,7 +64,7 @@ void main() {
     await Simulator.endSimulation();
   });
 
-  test('stores a caller-defined entry schema with a distinct definition',
+  test('stores a caller-defined entry schema with a width-based definition',
       () async {
     HeadMetadataCache<T> cache<T extends Logic>(T entry) => HeadMetadataCache(
           clk: Logic(),
@@ -78,7 +78,7 @@ void main() {
     final structured =
         cache(HeadMetadataEntry(indexWidth: 2, responseLengthWidth: 4));
     final packed = cache(Logic(width: 8));
-    expect(structured.definitionName, isNot(packed.definitionName));
+    expect(structured.definitionName, packed.definitionName);
     await structured.build();
     expect(structured.lookupEntry, isA<HeadMetadataEntry>());
     expect(

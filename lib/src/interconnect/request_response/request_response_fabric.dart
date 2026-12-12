@@ -94,7 +94,7 @@ class RequestResponseFabric<RequestType extends Logic,
   })  : clientCount = clientRequests.length,
         managerCount = managerResponses.length,
         super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'RequestResponseFabric_C${clientRequests.length}_'
             'M${managerResponses.length}_A${addressOfName}_',
             [
@@ -210,7 +210,7 @@ class RequestResponseFabric<RequestType extends Logic,
           address: address,
           outputCount: managerCount,
           entries: sortedRanges,
-          name: '${name}_decode_$client',
+          name: 'decode_$client',
         ),
     ];
 
@@ -242,7 +242,7 @@ class RequestResponseFabric<RequestType extends Logic,
           ),
       ],
       outputServices: requestCapacity,
-      name: '${name}_request_switch',
+      name: 'request_switch',
     );
     addOutput('clientRequestAccepted', width: clientCount) <=
         requestSwitch.inputAccepted;
@@ -257,7 +257,7 @@ class RequestResponseFabric<RequestType extends Logic,
           dequeue: requestTakes[manager] & running,
           storageDepth: 1,
           outputBufferDepth: 0,
-          name: '${name}_manager_$manager',
+          name: 'manager_$manager',
         ),
     ];
     ResourceTransaction<FabricResponse<ResponseType>> result(
@@ -273,7 +273,7 @@ class RequestResponseFabric<RequestType extends Logic,
     }
 
     final unmapped = requestSwitch.outputData[managerCount];
-    final popError = Logic(name: '${name}_take_error');
+    final popError = Logic(name: 'take_error');
     final decodeErrors = StorageQueue(
       clk: localClk,
       reset: localReset,
@@ -284,7 +284,7 @@ class RequestResponseFabric<RequestType extends Logic,
       dequeue: popError,
       storageDepth: 1,
       outputBufferDepth: 0,
-      name: '${name}_decode_errors',
+      name: 'decode_errors',
     );
     requestCapacity <=
         [
@@ -338,7 +338,7 @@ class RequestResponseFabric<RequestType extends Logic,
         decodeErrors.head.resource,
       ],
       outputServices: replyCapacity,
-      name: '${name}_response_switch',
+      name: 'response_switch',
     );
     popError <= responseSwitch.inputAccepted[managerCount];
     addOutput('managerResponseAccepted', width: managerCount) <=
@@ -359,7 +359,7 @@ class RequestResponseFabric<RequestType extends Logic,
           dequeue: responseTakes[client] & running,
           storageDepth: 1,
           outputBufferDepth: 0,
-          name: '${name}_client_$client',
+          name: 'client_$client',
         ),
     ];
     replyCapacity <=
@@ -387,7 +387,7 @@ class RequestResponseFabric<RequestType extends Logic,
       [...requestStates, ...replyStates],
       entryCount: slotCount.toInt(),
       resetValue: 0,
-      name: '${name}_ownership',
+      name: 'ownership',
     );
 
     FabricOffer<T> expose<T extends Logic>(StorageQueue<T> queue, String port) {

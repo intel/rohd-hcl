@@ -105,7 +105,7 @@ class QcLdpcTriangularEncoder extends Module
         checkContribution,
         diagonalShift,
         code.liftingSize,
-      ).named('${name}_parity_block_$row');
+      ).named('parity_block_$row');
     }
 
     addOutput('codeword', width: code.length) <=

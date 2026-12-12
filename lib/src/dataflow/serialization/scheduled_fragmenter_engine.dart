@@ -80,12 +80,11 @@ class ScheduledFragmenterEngine<InputLogicType extends Logic,
     required FragmentPayloadGenerator<InputLogicType, OutputLogicType>
         fragmentGenerator,
     required String generatorName,
-    String name = 'scheduled_fragmenter_engine',
+    super.name = 'scheduled_fragmenter_engine',
   }) : super(
           definitionName: 'ScheduledFragmenterEngine_M$maximumFragments'
               '_C${fragmentCount.width}_G${generatorName}_'
-              '${payloadShapeIdentity(transaction)}',
-          name: name,
+              '${payloadWidthLabel(transaction)}',
         ) {
     if (maximumFragments < 1) {
       throw ArgumentError.value(
@@ -126,16 +125,15 @@ class ScheduledFragmenterEngine<InputLogicType extends Logic,
     addOutput('last');
     addOutput('invalidFragmentCount');
 
-    final storedInput =
-        this.transaction.cloneTyped(name: '${name}_stored_input');
+    final storedInput = this.transaction.cloneTyped(name: 'stored_input');
     final storedCount = Logic(
-      name: '${name}_stored_count',
+      name: 'stored_count',
       width: requiredCountWidth,
     );
     final countIsValid =
         this.fragmentCount.neq(0) & this.fragmentCount.lte(maximumFragments);
     final validLoad =
-        (this.load & countIsValid & ~this.clear).named('${name}_valid_load');
+        (this.load & countIsValid & ~this.clear).named('valid_load');
     final localLast = active &
         fragmentIndex.eq(
           (storedCount - Const(1, width: storedCount.width))

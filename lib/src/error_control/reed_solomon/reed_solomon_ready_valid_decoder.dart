@@ -38,7 +38,7 @@ class ReedSolomonReadyValidDecoder<Input extends Logic, Output extends Logic>
     required ReadyValidCodecInterface<Output> downstream,
     super.name = 'reed_solomon_ready_valid_decoder',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'ReedSolomonReadyValidDecoder_${code.configurationSignature}_'
             'T${correctionCapacity}_',
             [upstream.data, downstream.data],

@@ -64,7 +64,7 @@ class _RoutedRingFlit<Payload extends Logic> extends LogicStructure {
   LogicEnum<RingPort> get port => elements[1] as LogicEnum<RingPort>;
 
   _RoutedRingFlit(RingFlit<Payload> flit, LogicEnum<RingPort> port)
-      : super([flit, port], name: '${flit.name}_routed');
+      : super([flit, port], name: 'routed_flit');
 
   _RoutedRingFlit._clone(_RoutedRingFlit<Payload> source, {String? name})
       : super(source.elements.map((element) => element.cloneTyped()).toList(),
@@ -108,7 +108,7 @@ class RingRouter<Payload extends Logic> extends Module {
     this.bubbleFlowControl = true,
     super.name = 'ring_router',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'RingRouter_N${position.nodeCount}_I${position.index}_'
             '${position.bidirectional ? 'bi' : 'uni'}_'
             'D${ingressDepth}_${egressDepth}_'
@@ -136,8 +136,7 @@ class RingRouter<Payload extends Logic> extends Module {
     here.index <= Const(position.index, width: here.index.width);
     final ports = position.ports;
     final dequeue = {
-      for (final port in ports)
-        port: Logic(name: '${name}_${port.name}_dequeue'),
+      for (final port in ports) port: Logic(name: '${port.name}_dequeue'),
     };
     final queues = <RingPort, StorageQueue<_RoutedRingFlit<Payload>>>{};
     final status = <RingPort, RingRouterIngressStatus>{};
@@ -150,9 +149,10 @@ class RingRouter<Payload extends Logic> extends Module {
         current: here,
         destination: flit.destination,
         bidirectional: position.bidirectional,
-        name: '${name}_${port.name}_route',
+        name: '${port.name}_route',
       );
-      final routed = _RoutedRingFlit(flit.cloneTyped(), route.port.clone());
+      final routed = _RoutedRingFlit(
+          flit.cloneTyped(name: 'flit'), route.port.clone(name: 'port'));
       routed.flit <= flit;
       routed.port <= route.port;
       final eligible = ~route.invalidCoordinate & ~rst;
@@ -164,7 +164,7 @@ class RingRouter<Payload extends Logic> extends Module {
         dequeue: dequeue[port]!,
         storageDepth: ingressDepth,
         outputBufferDepth: 0,
-        name: '${name}_${port.name}_input',
+        name: '${port.name}_input',
       );
       queues[port] = queue;
       status[port] = (
@@ -183,8 +183,8 @@ class RingRouter<Payload extends Logic> extends Module {
     for (final outPort in ports) {
       final takeOutput = addInput('take_${outPort.name}', take[outPort]!);
       final isRingLink = outPort != RingPort.local;
-      final bubbleOk = Logic(name: '${name}_${outPort.name}_bubble_ok');
-      final service = Logic(name: '${name}_${outPort.name}_service');
+      final bubbleOk = Logic(name: '${outPort.name}_bubble_ok');
+      final service = Logic(name: '${outPort.name}_service');
       final arbiter = PolicyMuxCoreFunctor<RingFlit<Payload>>(
         inputCount: ports.length,
         policy: arbitrationPolicy,
@@ -204,7 +204,7 @@ class RingRouter<Payload extends Logic> extends Module {
           ],
           service: service,
         ),
-        name: '${name}_${outPort.name}_select',
+        name: '${outPort.name}_select',
       );
       final queue = StorageQueue<RingFlit<Payload>>(
         clk: clock,
@@ -216,7 +216,7 @@ class RingRouter<Payload extends Logic> extends Module {
         outputBufferDepth: 0,
         almostFullThreshold:
             (bubbleFlowControl && isRingLink) ? egressDepth - 1 : null,
-        name: '${name}_${outPort.name}_output',
+        name: '${outPort.name}_output',
       );
       bubbleOk <= ~queue.almostFull;
       service <= queue.canEnqueue & ~rst;
@@ -267,7 +267,7 @@ class RingNetwork<Payload extends Logic> extends Module {
     bool bubbleFlowControl = true,
     super.name = 'ring_network',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'RingNetwork_N${nodeCount}_${bidirectional ? 'bi' : 'uni'}_'
             'D${ingressDepth}_${egressDepth}_'
             '${bubbleFlowControl ? 'bubble_' : ''}',
@@ -299,9 +299,8 @@ class RingNetwork<Payload extends Logic> extends Module {
             )
           else
             port: (
-              admit: Logic(name: '${name}_n_${i}_${port.name}_admit'),
-              flit: templateFlit.cloneTyped(
-                  name: '${name}_n_${i}_${port.name}_flit'),
+              admit: Logic(name: 'n_${i}_${port.name}_admit'),
+              flit: templateFlit.cloneTyped(name: 'n_${i}_${port.name}_flit'),
             ),
       };
     });
@@ -316,7 +315,7 @@ class RingNetwork<Payload extends Logic> extends Module {
           if (port == RingPort.local)
             RingPort.local: addInput('take_$i', take[i])
           else
-            port: Logic(name: '${name}_n_${i}_${port.name}_take'),
+            port: Logic(name: 'n_${i}_${port.name}_take'),
       };
     });
 
@@ -336,7 +335,7 @@ class RingNetwork<Payload extends Logic> extends Module {
         egressDepth: egressDepth,
         arbitrationPolicy: arbitrationPolicy,
         bubbleFlowControl: bubbleFlowControl,
-        name: '${name}_r_$i',
+        name: 'r_$i',
       ),
     );
 
@@ -418,7 +417,7 @@ class ReadyValidRingNetwork<Payload extends Logic> extends Module {
     bool bubbleFlowControl = true,
     super.name = 'ready_valid_ring_network',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'ReadyValidRingNetwork_N$nodeCount'
             '_${bidirectional ? 'bi' : 'uni'}_'
             'D${ingressDepth}_${egressDepth}_'
@@ -454,12 +453,12 @@ class ReadyValidRingNetwork<Payload extends Logic> extends Module {
     final ingress = [
       for (var i = 0; i < nodeCount; i++)
         (
-          admit: Logic(name: '${name}_${i}_admit'),
+          admit: Logic(name: '${i}_admit'),
           flit: this.upstreams[i].data.cloneTyped(),
         ),
     ];
     final take = [
-      for (var i = 0; i < nodeCount; i++) Logic(name: '${name}_${i}_take'),
+      for (var i = 0; i < nodeCount; i++) Logic(name: '${i}_take'),
     ];
 
     final core = RingNetwork<Payload>(
@@ -473,7 +472,7 @@ class ReadyValidRingNetwork<Payload extends Logic> extends Module {
       egressDepth: egressDepth,
       arbitrationPolicy: arbitrationPolicy,
       bubbleFlowControl: bubbleFlowControl,
-      name: '${name}_core',
+      name: 'core',
     );
 
     final ingressPolicy = ReadyValidIngressAttachmentPolicy<RingFlit<Payload>>(

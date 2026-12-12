@@ -65,7 +65,7 @@ class ReadyValidRecoverySequencer<LogicType extends Logic> extends Module {
         super(
           definitionName: 'ReadyValidRecoverySequencer_'
               'E${sourceEntries.length}_'
-              '${payloadShapesIdentity([...sourceEntries, events.data.data])}',
+              'W${events.data.data.width}',
         ) {
     if (sourceEntries.isEmpty) {
       throw ArgumentError.value(
@@ -118,13 +118,13 @@ class ReadyValidRecoverySequencer<LogicType extends Logic> extends Module {
     final sourceArray = TypedLogicArray<LogicType, LogicValue>(
       [entryCount],
       ({name}) => sourceEntries.first.cloneTyped(name: name),
-      name: '${name}_source_entries',
+      name: 'source_entries',
     );
     for (var index = 0; index < entryCount; index++) {
       sourceArray.arrayElements[index] <= localSources[index];
     }
-    final inputAccepted = Logic(name: '${name}_input_accepted');
-    final outputAccepted = Logic(name: '${name}_output_accepted');
+    final inputAccepted = Logic(name: 'input_accepted');
+    final outputAccepted = Logic(name: 'output_accepted');
     final engine = ScheduledSerializerEngine<LogicType>(
       clk: localClk,
       reset: localReset,
@@ -132,13 +132,13 @@ class ReadyValidRecoverySequencer<LogicType extends Logic> extends Module {
       load: inputAccepted,
       advance: outputAccepted,
       clear: Const(0),
-      name: '${name}_engine',
+      name: 'engine',
     );
     final decorator = IndexedRecoveryEventDecorator<LogicType>(
       data: engine.data,
       index: engine.index,
       entryCount: entryCount,
-      name: '${name}_event_decorator',
+      name: 'event_decorator',
     );
 
     // The engine takes a load unconditionally, and done needs the accepted

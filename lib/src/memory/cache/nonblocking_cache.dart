@@ -84,7 +84,7 @@ class NonblockingCache<T extends Logic, M extends Logic, C extends Logic,
           reportsInvalidations: true,
         ),
         super(
-            definitionName: schemaQualifiedDefinitionName(
+            definitionName: widthQualifiedDefinitionName(
                 'NonblockingCache_S${setCount}_W${waysPerSet}_'
                 'N${missCapacity}_M${maximumMerges}_'
                 '${_arraySuffix(dataMemory)}'

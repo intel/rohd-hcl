@@ -49,7 +49,7 @@ String _missStatusDefinitionName({
     'MissStatusTable_C${capacity}_M${maximumMerges}_'
     'A${addressWidth}_T${transactionTagWidth}_D${metadataWidth}_L$readLatency'
     '_U${readUnderWrite.name}_S${memoryFunctor.identity}_'
-    '${payloadShapeIdentity(payload)}';
+    '${payloadWidthLabel(payload)}';
 
 /// Stores miss payload metadata in a replaceable synchronous memory.
 ///
@@ -266,8 +266,8 @@ class MissStatusTable<MetadataType extends Logic> extends Module {
       lookupLineAddress: localLookupLineAddress,
       capacity: capacity,
       maximumMerges: maximumMerges,
-      lineTableName: '${name}_line_table',
-      name: '${name}_controller',
+      lineTableName: 'line_table',
+      name: 'controller',
     );
     this.acquire.ready <= controller.acquireReady;
     this.release.ready <= controller.releaseReady;
@@ -288,7 +288,7 @@ class MissStatusTable<MetadataType extends Logic> extends Module {
       var result = signal;
       for (var stage = 0; stage < readLatency; stage++) {
         result = flop(localClk, result, reset: localReset)
-            .named('${name}_${signalName}_stage_$stage');
+            .named('${signalName}_stage_$stage');
       }
       return result;
     }
@@ -351,7 +351,7 @@ class MissStatusTable<MetadataType extends Logic> extends Module {
       entryCount: capacity,
       readLatency: readLatency,
       readUnderWrite: readUnderWrite,
-      name: '${name}_metadata',
+      name: 'metadata',
     );
   }
 }

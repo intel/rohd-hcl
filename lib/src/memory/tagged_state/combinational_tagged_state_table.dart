@@ -14,10 +14,9 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 String _taggedStateDefinitionName(int capacity, int dataWidth,
-        TaggedStateCollisionPolicy collisionPolicy, Logic payload) =>
+        TaggedStateCollisionPolicy collisionPolicy) =>
     'TaggedStateTable_C${capacity}_W${dataWidth}_'
-    '${collisionPolicy == TaggedStateCollisionPolicy.writeWins ? 'W' : 'R'}_'
-    '${payloadShapeIdentity(payload)}';
+    '${collisionPolicy == TaggedStateCollisionPolicy.writeWins ? 'W' : 'R'}';
 
 /// Resolves a same-tag write and release accepted in the same cycle.
 enum TaggedStateCollisionPolicy {
@@ -97,8 +96,8 @@ class CombinationalTaggedStateTable<LogicType extends Logic> extends Module {
     super.name = 'combinational_tagged_state_table',
   })  : tagWidth = max(1, capacity.log2Ceil),
         super(
-          definitionName: _taggedStateDefinitionName(capacity,
-              write.data.data.width, collisionPolicy, write.data.data),
+          definitionName: _taggedStateDefinitionName(
+              capacity, write.data.data.width, collisionPolicy),
         ) {
     if (capacity < 1) {
       throw ArgumentError.value(capacity, 'capacity', 'Must be positive.');
@@ -138,9 +137,8 @@ class CombinationalTaggedStateTable<LogicType extends Logic> extends Module {
 
     this.write.ready <= Const(1);
     this.release.ready <= Const(1);
-    final writeAccepted = this.write.accepted.named('${name}_write_accepted');
-    final releaseAccepted =
-        this.release.accepted.named('${name}_release_accepted');
+    final writeAccepted = this.write.accepted.named('write_accepted');
+    final releaseAccepted = this.release.accepted.named('release_accepted');
     final capacityFillsTagSpace = capacity == (1 << tagWidth);
     final writeInRange = capacityFillsTagSpace
         ? Const(1)
@@ -149,7 +147,7 @@ class CombinationalTaggedStateTable<LogicType extends Logic> extends Module {
             .data
             .tag
             .lt(Const(capacity, width: tagWidth))
-            .named('${name}_write_in_range');
+            .named('write_in_range');
     final releaseInRange = capacityFillsTagSpace
         ? Const(1)
         : this
@@ -157,18 +155,16 @@ class CombinationalTaggedStateTable<LogicType extends Logic> extends Module {
             .data
             .tag
             .lt(Const(capacity, width: tagWidth))
-            .named('${name}_release_in_range');
+            .named('release_in_range');
     final lookupInRange = capacityFillsTagSpace
         ? Const(1)
         : localLookupTag
             .lt(Const(capacity, width: tagWidth))
-            .named('${name}_lookup_in_range');
-    final allocated = List.generate(
-        capacity, (index) => Logic(name: '${name}_allocated_$index'));
-    final stored = List.generate(
-        capacity,
-        (index) =>
-            this.write.data.data.cloneTyped(name: '${name}_state_$index'));
+            .named('lookup_in_range');
+    final allocated =
+        List.generate(capacity, (index) => Logic(name: 'allocated_$index'));
+    final stored = List.generate(capacity,
+        (index) => this.write.data.data.cloneTyped(name: 'state_$index'));
 
     Logic writeWasAllocated = Const(0);
     Logic releaseWasAllocated = Const(0);
@@ -184,23 +180,22 @@ class CombinationalTaggedStateTable<LogicType extends Logic> extends Module {
       selectedData = mux(localLookupTag.eq(index), stored[index], selectedData);
     }
 
-    final validWrite =
-        (writeAccepted & writeInRange).named('${name}_valid_write');
+    final validWrite = (writeAccepted & writeInRange).named('valid_write');
     final validRelease =
         (releaseAccepted & releaseInRange & releaseWasAllocated)
-            .named('${name}_valid_release');
+            .named('valid_release');
     final collides = (validWrite &
             validRelease &
             this.write.data.tag.eq(this.release.data.tag))
-        .named('${name}_write_release_collision');
+        .named('write_release_collision');
     final writeEntries = List.generate(
         capacity,
         (index) => (validWrite & this.write.data.tag.eq(index))
-            .named('${name}_write_entry_$index'));
+            .named('write_entry_$index'));
     final releaseEntries = List.generate(
         capacity,
         (index) => (validRelease & this.release.data.tag.eq(index))
-            .named('${name}_release_entry_$index'));
+            .named('release_entry_$index'));
     invalidWrite <= writeAccepted & ~writeInRange;
     invalidRelease <= releaseAccepted & ~releaseInRange;
     doubleRelease <= releaseAccepted & releaseInRange & ~releaseWasAllocated;
@@ -213,7 +208,7 @@ class CombinationalTaggedStateTable<LogicType extends Logic> extends Module {
     final allocatedSum = allocated
         .map((entry) => entry.zeroExtend(countWidth))
         .reduce((left, right) => left + right)
-        .named('${name}_allocated_sum');
+        .named('allocated_sum');
     allocatedCount <= allocatedSum;
     empty <= allocatedSum.eq(0);
     full <= allocatedSum.eq(capacity);

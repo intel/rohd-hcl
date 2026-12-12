@@ -350,7 +350,7 @@ class TensorDmaEngine<T extends Logic> extends Module {
     this.multiplierImplementation = nativeInferenceMultiplierFunctor,
     super.name = 'tensor_dma_engine',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
               'TensorDmaEngine_'
               'SA${command.data.sourceAddressWidth}_'
               'DA${command.data.destinationAddressWidth}_'
@@ -431,38 +431,37 @@ class TensorDmaEngine<T extends Logic> extends Module {
       uniquify: (original) => 'completion_$original',
     );
 
-    final active = Logic(name: '${name}_active');
-    final readOutstanding = Logic(name: '${name}_read_outstanding');
-    final writePending = Logic(name: '${name}_write_pending');
-    final completionPending = Logic(name: '${name}_completion_pending');
+    final active = Logic(name: 'active');
+    final readOutstanding = Logic(name: 'read_outstanding');
+    final writePending = Logic(name: 'write_pending');
+    final completionPending = Logic(name: 'completion_pending');
     final pendingDestination = Logic(
-      name: '${name}_pending_destination',
+      name: 'pending_destination',
       width: command.data.destinationAddressWidth,
     );
-    final pendingLast = Logic(name: '${name}_pending_last');
+    final pendingLast = Logic(name: 'pending_last');
     final pendingReadTag = Logic(
-      name: '${name}_pending_read_tag',
+      name: 'pending_read_tag',
       width: sourceReadRequest.data.tagWidth,
     );
     final nextReadTag = Logic(
-      name: '${name}_next_read_tag',
+      name: 'next_read_tag',
       width: sourceReadRequest.data.tagWidth,
     );
     final bufferedWriteData = cloneTypedPayload<T>(
         _sourceReadResponse.data.data,
-        name: '${name}_buffered_write_data');
+        name: 'buffered_write_data');
     final transferredCount =
-        Logic(name: '${name}_transferred_count', width: countWidth);
-    final completionCount =
-        Logic(name: '${name}_completion_count', width: countWidth);
+        Logic(name: 'transferred_count', width: countWidth);
+    final completionCount = Logic(name: 'completion_count', width: countWidth);
     final completionCommandId = Logic(
-      name: '${name}_completion_command_id',
+      name: 'completion_command_id',
       width: command.data.commandIdWidth,
     );
-    final invalidCommandSeen = Logic(name: '${name}_invalid_command_seen');
-    final sourceErrorSeen = Logic(name: '${name}_source_error_seen');
-    final addressErrorSeen = Logic(name: '${name}_address_error_seen');
-    final protocolErrorSeen = Logic(name: '${name}_protocol_error_seen');
+    final invalidCommandSeen = Logic(name: 'invalid_command_seen');
+    final sourceErrorSeen = Logic(name: 'source_error_seen');
+    final addressErrorSeen = Logic(name: 'address_error_seen');
+    final protocolErrorSeen = Logic(name: 'protocol_error_seen');
 
     final sourceAddressCommand = TensorAddressCommand(
       addressWidth: command.data.sourceAddressWidth,
@@ -470,7 +469,7 @@ class TensorDmaEngine<T extends Logic> extends Module {
       nWidth: command.data.nWidth,
       kWidth: command.data.kWidth,
       commandIdWidth: command.data.commandIdWidth,
-      name: '${name}_source_address_command',
+      name: 'source_address_command',
     );
     final destinationAddressCommand = TensorAddressCommand(
       addressWidth: command.data.destinationAddressWidth,
@@ -478,7 +477,7 @@ class TensorDmaEngine<T extends Logic> extends Module {
       nWidth: command.data.nWidth,
       kWidth: command.data.kWidth,
       commandIdWidth: command.data.commandIdWidth,
-      name: '${name}_destination_address_command',
+      name: 'destination_address_command',
     );
     final sourceAddressSchema = TensorAddressBeat(
       addressWidth: command.data.sourceAddressWidth,
@@ -486,7 +485,7 @@ class TensorDmaEngine<T extends Logic> extends Module {
       nWidth: command.data.nWidth,
       kWidth: command.data.kWidth,
       commandIdWidth: command.data.commandIdWidth,
-      name: '${name}_source_address',
+      name: 'source_address',
     );
     final destinationAddressSchema = TensorAddressBeat(
       addressWidth: command.data.destinationAddressWidth,
@@ -494,10 +493,10 @@ class TensorDmaEngine<T extends Logic> extends Module {
       nWidth: command.data.nWidth,
       kWidth: command.data.kWidth,
       commandIdWidth: command.data.commandIdWidth,
-      name: '${name}_destination_address',
+      name: 'destination_address',
     );
-    final loadAddresses = Logic(name: '${name}_load_addresses');
-    final advanceAddresses = Logic(name: '${name}_advance_addresses');
+    final loadAddresses = Logic(name: 'load_addresses');
+    final advanceAddresses = Logic(name: 'advance_addresses');
     _driveAddressCommand(
       sourceAddressCommand,
       _command.data,
@@ -518,7 +517,7 @@ class TensorDmaEngine<T extends Logic> extends Module {
       clearCounters: localClear,
       counterWidth: counterWidth,
       multiplierImplementation: multiplierImplementation,
-      name: '${name}_source_addresses',
+      name: 'source_addresses',
     );
     final destinationAddresses = TensorStridedAddressGeneratorCore(
       clk: localClk,
@@ -530,7 +529,7 @@ class TensorDmaEngine<T extends Logic> extends Module {
       clearCounters: localClear,
       counterWidth: counterWidth,
       multiplierImplementation: multiplierImplementation,
-      name: '${name}_destination_addresses',
+      name: 'destination_addresses',
     );
 
     final sourceAddressBeat = sourceAddresses.result;
@@ -679,7 +678,7 @@ class TensorDmaEngine<T extends Logic> extends Module {
           enable: enable,
           width: counterWidth,
           saturates: true,
-          name: '${name}_$counterName',
+          name: counterName,
         ).value;
 
     addOutput('commandsAccepted', width: counterWidth) <=

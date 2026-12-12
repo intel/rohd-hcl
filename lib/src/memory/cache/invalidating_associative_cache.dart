@@ -94,7 +94,7 @@ class InvalidatingAssociativeCache<T extends Logic> extends Module {
   })  : replacement = _resolveReplacement(replacement, memoryConfiguration),
         super(
             definitionName: 'InvalidatingAssociativeCache_W${ways}_'
-                'K${lookupKey.width}_${payloadShapeIdentity(fillData)}_'
+                'K${lookupKey.width}_${payloadWidthLabel(fillData)}_'
                 '${_replacementIdentity(replacement, memoryConfiguration)}'
                 '${lookupInvalidate == null ? '' : '_LI'}_'
                 '${_backingIdentity(memoryConfiguration)}') {

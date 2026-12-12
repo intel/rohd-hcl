@@ -103,7 +103,7 @@ class ReadyValidCountedSpeedupSwitch<LogicType extends Logic> extends Module {
               'N${iterationCount ?? min(upstreams.length, downstreams.length)}_'
               '${arbiterPolicy.name}_'
               '${inputStorageImplementation?.identity ?? 'registerRing'}_'
-              '${payloadShapesIdentity([
+              '${payloadWidthsLabel([
                 ...upstreams.map((port) => port.data),
                 ...downstreams.map((port) => port.data)
               ])}',
@@ -191,13 +191,10 @@ class ReadyValidCountedSpeedupSwitch<LogicType extends Logic> extends Module {
     final queues = <CountedWideQueue<LogicType>>[];
     for (var input = 0; input < inputCount; input++) {
       final queueOutput = ReadyAndValidInterface(
-        this
-            .upstreams[input]
-            .data
-            .cloneTyped(name: '${name}_input_${input}_head'),
+        this.upstreams[input].data.cloneTyped(name: 'input_${input}_head'),
       );
       final dequeueCount = Logic(
-        name: '${name}_input_${input}_dequeue_count',
+        name: 'input_${input}_dequeue_count',
         width: this.upstreams[input].data.countWidth,
       );
       queueOutputs.add(queueOutput);
@@ -212,7 +209,7 @@ class ReadyValidCountedSpeedupSwitch<LogicType extends Logic> extends Module {
         capacity: inputCapacity,
         almostFullThreshold: inputCapacity,
         almostEmptyThreshold: 0,
-        name: '${name}_input_${input}_queue',
+        name: 'input_${input}_queue',
       ));
     }
 
@@ -223,7 +220,7 @@ class ReadyValidCountedSpeedupSwitch<LogicType extends Logic> extends Module {
         this
             .downstreams[output]
             .data
-            .cloneTyped(name: '${name}_output_${output}_switch'),
+            .cloneTyped(name: 'output_${output}_switch'),
       );
       switchOutputs.add(switchOutput);
       outputSlices.add(ReadyValidRegisterSlice(
@@ -232,7 +229,7 @@ class ReadyValidCountedSpeedupSwitch<LogicType extends Logic> extends Module {
         flush: localFlush,
         upstream: switchOutput,
         downstream: this.downstreams[output],
-        name: '${name}_output_${output}_slice',
+        name: 'output_${output}_slice',
       ));
     }
 
@@ -245,7 +242,7 @@ class ReadyValidCountedSpeedupSwitch<LogicType extends Logic> extends Module {
       for (var lane = 0; lane < speedup; lane++) {
         final destination = destinationGenerator(
           queueOutputs[input].data.lanes.arrayElements[lane],
-        ).named('${name}_input_${input}_lane_${lane}_destination');
+        ).named('input_${input}_lane_${lane}_destination');
         final valid = queueOutputs[input].valid &
             Const(lane, width: queueOutputs[input].data.validCount.width)
                 .lt(queueOutputs[input].data.validCount);
@@ -273,9 +270,9 @@ class ReadyValidCountedSpeedupSwitch<LogicType extends Logic> extends Module {
                 ~localFlush &
                 ~localReset,
     ];
-    final requests = Logic(name: '${name}_requests', width: tensorWidth)
+    final requests = Logic(name: 'requests', width: tensorWidth)
       ..gets(requestBits.reversed.toList(growable: false).concat());
-    final commits = Logic(name: '${name}_commits', width: tensorWidth);
+    final commits = Logic(name: 'commits', width: tensorWidth);
     final matcher = OrderedBipartiteCapacityArbiter(
       clk: localClk,
       reset: localReset,
@@ -286,7 +283,7 @@ class ReadyValidCountedSpeedupSwitch<LogicType extends Logic> extends Module {
       capacity: speedup,
       iterationCount: this.iterationCount,
       policy: arbiterPolicy,
-      name: '${name}_matcher',
+      name: 'matcher',
     );
     grant <= matcher.grant;
     commits <= matcher.grant;
@@ -323,7 +320,7 @@ class ReadyValidCountedSpeedupSwitch<LogicType extends Logic> extends Module {
       }
       for (var outputLane = 0; outputLane < speedup; outputLane++) {
         var selected = queueOutputs.first.data.lanes.arrayElements.first
-            .cloneTyped(name: '${name}_output_${output}_lane_$outputLane');
+            .cloneTyped(name: 'output_${output}_lane_$outputLane');
         selected <= Const(0, width: selected.width);
         for (var lane = speedup - 1; lane >= 0; lane--) {
           for (var input = inputCount - 1; input >= 0; input--) {

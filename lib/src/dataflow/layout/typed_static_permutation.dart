@@ -42,8 +42,7 @@ class TypedStaticPermutation<TLogic extends Logic, TValue> extends Module {
         outputShape = LayoutShape(outputPrototype.dimensions),
         super(
           definitionName: 'TypedStaticPermutation_'
-              '${payloadShapesIdentity([dataIn, outputPrototype])}_'
-              'P${descriptor.configurationSignature}',
+              'L${descriptor.length}_W${dataIn.elementWidth}',
         ) {
     if (inputShape.elementCount != outputShape.elementCount ||
         descriptor.length != inputShape.elementCount) {

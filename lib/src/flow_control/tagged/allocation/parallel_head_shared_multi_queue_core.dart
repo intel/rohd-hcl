@@ -185,7 +185,7 @@ class CachedHeadSharedMultiQueueCore<T extends Logic> extends Module
           definitionName: 'CachedHeadSharedMultiQueueCore_'
               'Q${queueCount}_C${capacity}_'
               '${flush == null ? 'NoFlush' : 'Flush'}_'
-              '${payloadShapeIdentity(enqueueData)}',
+              'W${enqueueData.data.width}',
         ) {
     if (queueCount < 1 || capacity < 1) {
       throw ArgumentError('queueCount and capacity must be positive.');
@@ -242,32 +242,31 @@ class CachedHeadSharedMultiQueueCore<T extends Logic> extends Module
     final storageReset = localReset | localFlush;
     final heads = List.generate(
       queueCount,
-      (queue) => Logic(name: '${name}_head_$queue', width: slotIndexWidth),
+      (queue) => Logic(name: 'head_$queue', width: slotIndexWidth),
     );
     final tails = List.generate(
       queueCount,
-      (queue) => Logic(name: '${name}_tail_$queue', width: slotIndexWidth),
+      (queue) => Logic(name: 'tail_$queue', width: slotIndexWidth),
     );
     final counts = List.generate(
       queueCount,
-      (queue) => Logic(name: '${name}_count_$queue', width: countWidth),
+      (queue) => Logic(name: 'count_$queue', width: countWidth),
     );
     final cachedHeads = List.generate(
       queueCount,
-      (queue) => localData.data.cloneTyped(name: '${name}_cached_head_$queue'),
+      (queue) => localData.data.cloneTyped(name: 'cached_head_$queue'),
     );
     final cachedNext = List.generate(
       queueCount,
-      (queue) =>
-          Logic(name: '${name}_cached_next_$queue', width: slotIndexWidth),
+      (queue) => Logic(name: 'cached_next_$queue', width: slotIndexWidth),
     );
     final payloads = List.generate(
       capacity,
-      (slot) => localData.data.cloneTyped(name: '${name}_payload_$slot'),
+      (slot) => localData.data.cloneTyped(name: 'payload_$slot'),
     );
     final nextSlots = List.generate(
       capacity,
-      (slot) => Logic(name: '${name}_next_$slot', width: slotIndexWidth),
+      (slot) => Logic(name: 'next_$slot', width: slotIndexWidth),
     );
     final enqueueSelections = List.generate(
       queueCount,
@@ -312,7 +311,7 @@ class CachedHeadSharedMultiQueueCore<T extends Logic> extends Module
     final selectedNonEmpty = selectedCount.neq(0);
     canDequeue <= dequeueQueueValid & selectedNonEmpty & ~localFlush;
     final dequeueAccepted = localDequeue & canDequeue;
-    final allocationAction = Logic(name: '${name}_allocate');
+    final allocationAction = Logic(name: 'allocate');
     final allocator = MultiIndexPool(
       clk: localClk,
       reset: storageReset,
@@ -324,7 +323,7 @@ class CachedHeadSharedMultiQueueCore<T extends Logic> extends Module
       restoreMask: Const(0, width: capacity),
       capacity: capacity,
       selectionMode: IndexAllocationSelectionMode.scalarCompatibility,
-      name: '${name}_allocator',
+      name: 'allocator',
     );
     final allocationValid = allocator.allocationValid.single;
     final allocatedSlot = allocator.allocationIndices.single;

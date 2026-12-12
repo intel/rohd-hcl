@@ -68,7 +68,7 @@ class ReadyValidCountedLaneWindow<LogicType extends Logic> extends Module {
           definitionName: 'ReadyValidCountedLaneWindow_L'
               '${upstream.data.laneCount}_B$bufferBeats'
               '_W${upstream.data.lanes.elementWidth}_A${advanceCount.width}_'
-              '${payloadShapesIdentity([upstream.data, downstream.data])}',
+              '${payloadWidthsLabel([upstream.data, downstream.data])}',
           name: name,
         ) {
     if (bufferBeats < 2) {
@@ -128,9 +128,9 @@ class ReadyValidCountedLaneWindow<LogicType extends Logic> extends Module {
     addOutput('invalidInputCount');
     addOutput('invalidAdvance');
 
-    final write = Logic(name: '${name}_write');
-    final advance = Logic(name: '${name}_advance');
-    final input = cloneTypedPayload(_upstream.data, name: '${name}_input');
+    final write = Logic(name: 'write');
+    final advance = Logic(name: 'advance');
+    final input = cloneTypedPayload(_upstream.data, name: 'input');
     final core = ScheduledCountedLaneWindow<LogicType>(
       clk: localClk,
       reset: localReset,
@@ -141,10 +141,10 @@ class ReadyValidCountedLaneWindow<LogicType extends Logic> extends Module {
       advanceCount: localAdvanceCount,
       clear: Const(0),
       bufferBeats: bufferBeats,
-      name: '${name}_core',
+      name: 'core',
     );
     final appendPreservesPresentation = core.bufferedCount.gte(laneCount).named(
-          '${name}_append_preserves_presentation',
+          'append_preserves_presentation',
         );
 
     ReadyValidIngressAttachmentPolicy<CompactedLanes<LogicType>>(
@@ -159,7 +159,7 @@ class ReadyValidCountedLaneWindow<LogicType extends Logic> extends Module {
       payload: input,
     );
 
-    final offer = cloneTypedPayload(_downstream.data, name: '${name}_offer');
+    final offer = cloneTypedPayload(_downstream.data, name: 'offer');
     for (var lane = 0; lane < laneCount; lane++) {
       offer.lanes.arrayElements[lane] <= core.window.lanes.arrayElements[lane];
     }

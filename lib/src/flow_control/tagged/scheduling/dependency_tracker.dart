@@ -58,11 +58,7 @@ class DependencyTracker<LogicType extends Logic> extends Module {
         super(
           definitionName: 'DependencyTracker_'
               'N${wakeups.length}_W${load.data.data.width}_'
-              'T${load.data.tagWidth}_'
-              '${payloadShapesIdentity([
-                load.data.data,
-                ...wakeups.map((port) => port.data.data)
-              ])}',
+              'T${load.data.tagWidth}',
         ) {
     if (wakeups.isEmpty) {
       throw ArgumentError.value(
@@ -119,7 +115,7 @@ class DependencyTracker<LogicType extends Logic> extends Module {
         updateEnabled: Const(1),
         wakeups: this.wakeups,
         invalidation: this.invalidation,
-        name: name);
+        name: 'operand');
     multipleMatchingWakeups <= transition.multipleMatchingWakeups;
     rebusied <= transition.rebusied;
 

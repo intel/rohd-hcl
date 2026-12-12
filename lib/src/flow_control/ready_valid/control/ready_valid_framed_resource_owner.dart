@@ -114,15 +114,9 @@ class ReadyValidFramedResourceOwner<LogicType extends Logic> extends Module {
   })  : resourceWidth = max(1, resourceCount.log2Ceil),
         super(
           definitionName: 'ReadyValidFramedResourceOwner_R${resourceCount}_'
-              '${upstream.data.name}_'
               '${cancel == null ? 'NoCancel' : 'Cancel'}_'
               '${completion == null ? 'Immediate' : 'Deferred'}_'
-              '${payloadShapesIdentity([
-                upstream.data,
-                downstream.data,
-                allocation.data,
-                release.data
-              ])}',
+              'W${upstream.data.width}',
         ) {
     if (allocation.data.width != resourceWidth ||
         release.data.tag.width != resourceWidth) {
@@ -168,13 +162,13 @@ class ReadyValidFramedResourceOwner<LogicType extends Logic> extends Module {
       uniquify: (original) => 'release_$original',
     );
 
-    final beatValid = Logic(name: '${name}_beat_valid');
-    final beat = this.upstream.data.cloneTyped(name: '${name}_beat');
-    final allocate = Logic(name: '${name}_allocate');
+    final beatValid = Logic(name: 'beat_valid');
+    final beat = this.upstream.data.cloneTyped(name: 'beat');
+    final allocate = Logic(name: 'allocate');
     final allocatedResource =
-        this.allocation.data.cloneTyped(name: '${name}_allocated_resource');
-    final transfer = Logic(name: '${name}_transfer');
-    final takeRelease = Logic(name: '${name}_take_release');
+        this.allocation.data.cloneTyped(name: 'allocated_resource');
+    final transfer = Logic(name: 'transfer');
+    final takeRelease = Logic(name: 'take_release');
     final core = FramedResourceOwner<LogicType>(
       clk: this.clk,
       reset: this.reset,
@@ -189,7 +183,7 @@ class ReadyValidFramedResourceOwner<LogicType extends Logic> extends Module {
       isFinal: isFinal,
       cancel: cancel == null ? null : this.cancel,
       completion: completion == null ? null : this.completion,
-      name: '${name}_core',
+      name: 'core',
     );
 
     // A beat moves from upstream to downstream in one cycle, so the upstream
@@ -216,7 +210,7 @@ class ReadyValidFramedResourceOwner<LogicType extends Logic> extends Module {
     );
     // The downstream payload may be a packed or renamed bridge of the
     // upstream schema.
-    final forwarded = this.downstream.data.cloneTyped(name: '${name}_forwarded')
+    final forwarded = this.downstream.data.cloneTyped(name: 'forwarded')
       ..gets(this.upstream.data);
     ReadyValidEgressAttachmentPolicy<LogicType>().attach(
       downstream: this.downstream,
@@ -224,7 +218,7 @@ class ReadyValidFramedResourceOwner<LogicType extends Logic> extends Module {
       payload: forwarded,
       transfer: transfer,
     );
-    final released = this.release.data.cloneTyped(name: '${name}_released');
+    final released = this.release.data.cloneTyped(name: 'released');
     released.tag <= core.releaseResource;
     ReadyValidEgressAttachmentPolicy<TagRelease>().attach(
       downstream: this.release,

@@ -352,7 +352,7 @@ class ReadyThenValidInterface<LogicType extends Logic>
       writeEnable: valid,
       writeData: data,
       readEnable: readEnable,
-      name: 'ready_then_valid_to_ready_and_valid_fifo_${data.name}',
+      name: 'ready_then_valid_to_ready_and_valid_fifo',
     );
 
     readEnable <= downstream.ready & downstream.valid;

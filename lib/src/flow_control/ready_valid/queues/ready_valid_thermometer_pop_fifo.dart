@@ -23,7 +23,7 @@ CompactedLanes<LogicType> _thermometerPopLanes<LogicType extends Logic>(
       TypedLogicArray<LogicType, LogicValue>(
         [laneCount],
         ({name}) => prototype.cloneTyped(name: name),
-        name: '${name}_lanes',
+        name: 'lanes',
       ),
       countWidth: countWidth,
       name: name,
@@ -113,7 +113,7 @@ class ReadyValidThermometerPopFifo<LogicType extends Logic> extends Module
           definitionName: 'ReadyValidThermometerPopFifo_'
               'L${laneCount}_C${capacity}_'
               '${flush == null ? 'NoFlush' : 'Flush'}_'
-              '${upstream.data.name}_${payloadShapeIdentity(upstream.data)}',
+              'W${upstream.data.width}',
         ) {
     if (laneCount < 1 || capacity < laneCount) {
       throw ArgumentError(
@@ -148,13 +148,11 @@ class ReadyValidThermometerPopFifo<LogicType extends Logic> extends Module
           countWidth,
         ].reduce(max) +
         1;
-    final readPointer =
-        Logic(name: '${name}_read_pointer', width: pointerWidth);
-    final writePointer =
-        Logic(name: '${name}_write_pointer', width: pointerWidth);
+    final readPointer = Logic(name: 'read_pointer', width: pointerWidth);
+    final writePointer = Logic(name: 'write_pointer', width: pointerWidth);
     final stored = [
       for (var slot = 0; slot < capacity; slot++)
-        this.upstream.data.cloneTyped(name: '${name}_slot_$slot'),
+        this.upstream.data.cloneTyped(name: 'slot_$slot'),
     ];
 
     addOutput('occupancy', width: occupancyWidth);
@@ -171,7 +169,7 @@ class ReadyValidThermometerPopFifo<LogicType extends Logic> extends Module
         this.upstream.data,
         laneCount: laneCount,
         countWidth: countWidth,
-        name: '${name}_head',
+        name: 'head',
       ),
     );
 
@@ -182,34 +180,34 @@ class ReadyValidThermometerPopFifo<LogicType extends Logic> extends Module
       Const(laneCount, width: arithmeticWidth),
     );
     final visibleCount =
-        visibleWide.slice(countWidth - 1, 0).named('${name}_visible_count');
+        visibleWide.slice(countWidth - 1, 0).named('visible_count');
     final rawPopCount = Count(localPopMask).count;
     final requestedPopCount =
-        rawPopCount.zeroExtend(arithmeticWidth).named('${name}_pop_count');
+        rawPopCount.zeroExtend(arithmeticWidth).named('pop_count');
     final incrementedMask =
         (localPopMask + Const(1, width: laneCount)).slice(laneCount - 1, 0);
     final isPrefixMask =
-        (localPopMask & incrementedMask).eq(0).named('${name}_is_prefix_mask');
-    final hasPopRequest = localPopMask.or().named('${name}_has_pop_request');
+        (localPopMask & incrementedMask).eq(0).named('is_prefix_mask');
+    final hasPopRequest = localPopMask.or().named('has_pop_request');
     final popAccepted = (hasPopRequest &
             isPrefixMask &
             requestedPopCount.lte(visibleWide) &
             ~localReset &
             ~localFlush)
-        .named('${name}_pop_accepted');
+        .named('pop_accepted');
     final acceptedCount = mux(
       popAccepted,
       requestedPopCount,
       Const(0, width: arithmeticWidth),
-    ).named('${name}_accepted_pop_count');
+    ).named('accepted_pop_count');
     final canPush =
         (current.lt(Const(capacity, width: arithmeticWidth)) | popAccepted)
-            .named('${name}_can_push');
+            .named('can_push');
     this.upstream.ready <= canPush & ~localReset & ~localFlush;
-    final pushAccepted = this.upstream.accepted.named('${name}_push_accepted');
+    final pushAccepted = this.upstream.accepted.named('push_accepted');
     final nextOccupancy =
         (current - acceptedCount + pushAccepted.zeroExtend(arithmeticWidth))
-            .named('${name}_next_occupancy');
+            .named('next_occupancy');
 
     head.validCount <= visibleCount;
     head.consumedMask <=
@@ -246,8 +244,7 @@ class ReadyValidThermometerPopFifo<LogicType extends Logic> extends Module
     invalidPopMask <=
         hasPopRequest & (~isPrefixMask | requestedPopCount.gt(visibleWide));
 
-    final storageReset =
-        (localReset | localFlush).named('${name}_storage_reset');
+    final storageReset = (localReset | localFlush).named('storage_reset');
     Sequential(localClk, reset: storageReset, resetValues: {
       occupancy: 0,
       readPointer: 0,

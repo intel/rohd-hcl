@@ -65,11 +65,10 @@ class ReadyValidAsyncFifo<LogicType extends Logic> extends Module {
       required ReadyValidInterface<LogicType> downstream,
       required this.depth,
       this.syncStages = 2,
-      String name = 'ready_valid_async_fifo'})
+      super.name = 'ready_valid_async_fifo'})
       : super(
             definitionName: 'ReadyValidAsyncFifo_D${depth}_S${syncStages}_'
-                '${payloadShapesIdentity([upstream.data, downstream.data])}',
-            name: name) {
+                'W${upstream.data.width}') {
     downstream.validatePayloadCompatibility(upstream.data);
     this.writeClk = addInput('writeClk', writeClk);
     this.readClk = addInput('readClk', readClk);
@@ -86,8 +85,8 @@ class ReadyValidAsyncFifo<LogicType extends Logic> extends Module {
       uniquify: (original) => 'downstream_$original',
     );
 
-    final writeEnable = Logic(name: '${name}_write_enable');
-    final readEnable = Logic(name: '${name}_read_enable');
+    final writeEnable = Logic(name: 'write_enable');
+    final readEnable = Logic(name: 'read_enable');
     fifo = AsyncFifo<LogicType>(
         writeClk: this.writeClk,
         readClk: this.readClk,
@@ -98,7 +97,7 @@ class ReadyValidAsyncFifo<LogicType extends Logic> extends Module {
         readEnable: readEnable,
         depth: depth,
         syncStages: syncStages,
-        name: '${name}_fifo');
+        name: 'fifo');
 
     writeEnable <= this.upstream.valid & ~fifo.full;
     this.upstream.ready <= ~fifo.full;

@@ -107,7 +107,7 @@ class ReadyValidQueue<LogicType extends Logic> extends Module
       int? almostEmptyThreshold,
       Logic? flush,
       bool blockIngressOnFlush = false,
-      String name = 'ready_valid_queue'})
+      super.name = 'ready_valid_queue'})
       : almostFullThreshold = almostFullThreshold ?? depth,
         almostEmptyThreshold = almostEmptyThreshold ?? 0,
         super(
@@ -117,8 +117,7 @@ class ReadyValidQueue<LogicType extends Logic> extends Module
                 'AF${almostFullThreshold ?? depth}_'
                 'AE${almostEmptyThreshold ?? 0}_'
                 '${blockIngressOnFlush && flush != null ? 'BlockIngress_' : ''}'
-                '${upstream.data.name}',
-            name: name) {
+                'W${upstream.data.width}') {
     if (depth < 1) {
       throw ArgumentError.value(depth, 'depth', 'Must be at least one.');
     }
@@ -149,8 +148,7 @@ class ReadyValidQueue<LogicType extends Logic> extends Module
     addOutput('almostFull');
     addOutput('almostEmpty');
 
-    final storageReset =
-        (this.reset | this.flush).named('${name}_storage_reset');
+    final storageReset = (this.reset | this.flush).named('storage_reset');
     final blockIngress = blockIngressOnFlush && flush != null;
     final storageInput = blockIngress
         ? ReadyValidInterface(this.upstream.data,
@@ -170,7 +168,7 @@ class ReadyValidQueue<LogicType extends Logic> extends Module
           downstream: this.downstream,
           depth: depth,
           fallThrough: policy == ReadyValidQueuePolicy.fallThrough,
-          name: '${name}_storage');
+          name: 'storage');
     } else {
       final fifo = Fifo<LogicType>(
         this.clk,
@@ -180,7 +178,7 @@ class ReadyValidQueue<LogicType extends Logic> extends Module
         writeData: storageInput.data,
         depth: depth,
         generateBypass: policy == ReadyValidQueuePolicy.fallThrough,
-        name: '${name}_storage',
+        name: 'storage',
       );
       this.downstream.valid <=
           ~fifo.empty |
@@ -194,9 +192,9 @@ class ReadyValidQueue<LogicType extends Logic> extends Module
     final inputAccepted = this.upstream.accepted;
     final outputAccepted = this.downstream.accepted;
     final inputOnlyAccepted =
-        (inputAccepted & ~outputAccepted).named('${name}_input_only_accepted');
+        (inputAccepted & ~outputAccepted).named('input_only_accepted');
     final outputOnlyAccepted =
-        (~inputAccepted & outputAccepted).named('${name}_output_only_accepted');
+        (~inputAccepted & outputAccepted).named('output_only_accepted');
     empty <= occupancy.eq(0);
     full <= occupancy.eq(depth);
     almostFull <=

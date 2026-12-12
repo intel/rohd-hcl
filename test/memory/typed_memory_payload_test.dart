@@ -35,7 +35,7 @@ class _OtherWord extends LogicStructure {
   _OtherWord clone({String? name}) => _OtherWord(name: name ?? this.name);
 }
 
-/// A schema whose readable identity exceeds the definition-name budget.
+/// Long field names do not affect a delay line's width label.
 class _LongWord extends LogicStructure {
   _LongWord({String name = 'long_word'})
       : super([
@@ -299,10 +299,8 @@ void main() {
 
     final longTaps = TappedDelayLine<_LongWord>(_LongWord(),
         clk: Logic(), tapDelays: const [0, 2]);
-    expect(taps.definitionName.length, lessThanOrEqualTo(80));
-    expect(taps.definitionName, isNot(contains('_H')));
-    expect(longTaps.definitionName,
-        matches(r'^TappedDelayLine_H[0-9a-f]{64}_T0_2$'));
+    expect(taps.definitionName, 'TappedDelayLine_W8_T0_2');
+    expect(longTaps.definitionName, 'TappedDelayLine_W12_T0_2');
 
     final packedArbiter = ReadyValidMemoryPortArbiter(
       clk: Logic(),
@@ -321,8 +319,7 @@ void main() {
       depth: 4,
       maximumOutstandingReads: 2,
     );
-    expect(packedArbiter.definitionName, isNot(arbiter.definitionName));
-    expect(
-        packedArbiter.core.definitionName, isNot(arbiter.core.definitionName));
+    expect(packedArbiter.definitionName, arbiter.definitionName);
+    expect(packedArbiter.core.definitionName, arbiter.core.definitionName);
   });
 }

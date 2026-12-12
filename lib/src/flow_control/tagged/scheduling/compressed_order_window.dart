@@ -11,7 +11,6 @@ import 'dart:math';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// Ordered metadata for one compressed instruction group.
 ///
@@ -83,14 +82,12 @@ class CompressedOrderEntry<LogicType extends Logic> extends LogicStructure {
 
 String _compressedRetirementDefinitionName<LogicType extends Logic,
         EntryType extends CompressedOrderEntry<LogicType>>(
-    CompactedLanes<Logic> headWindow,
-    List<EntryType> entries,
-    CompactedLanes<Tagged<EntryType>> downstream) {
+    CompactedLanes<Logic> headWindow, List<EntryType> entries) {
   final entry = entries.firstOrNull;
   return 'ReadyValidCompressedRetirementSelector_'
       'L${headWindow.laneCount}_U${entry?.maxUops ?? 0}_'
       'M${entry?.metadata.width ?? 0}_'
-      '${payloadShapesIdentity([headWindow, ...entries, downstream])}';
+      'T${headWindow.lanes.elementWidth}_D${entry?.realDestCountWidth ?? 0}';
 }
 
 /// Selects the oldest complete prefix of compressed instruction groups.
@@ -119,8 +116,8 @@ class ReadyValidCompressedRetirementSelector<LogicType extends Logic,
     super.name = 'ready_valid_compressed_retirement_selector',
   })  : laneCount = headWindow.laneCount,
         super(
-          definitionName: _compressedRetirementDefinitionName(
-              headWindow, entries, downstream.data),
+          definitionName:
+              _compressedRetirementDefinitionName(headWindow, entries),
         ) {
     if (entries.length != headWindow.laneCount || entries.isEmpty) {
       throw ArgumentError('Compressed entries must match head-window lanes.');
@@ -152,14 +149,14 @@ class ReadyValidCompressedRetirementSelector<LogicType extends Logic,
     final retirementAllowed = <Logic>[];
     for (var lane = 0; lane < entries.length; lane++) {
       final entry = localEntries[lane];
-      final active = activeMask(
-          entry.uopCount, entry.maxUops, '${name}_active_uops_$lane');
+      final active =
+          activeMask(entry.uopCount, entry.maxUops, 'active_uops_$lane');
       completionValid.add(
           (entry.uopCount.neq(0) & (entry.completedMask & active).eq(active))
-              .named('${name}_complete_$lane'));
+              .named('complete_$lane'));
       retirementAllowed.add(((entry.exceptionMask & active).eq(0) &
               (entry.flushMask & active).eq(0))
-          .named('${name}_allowed_$lane'));
+          .named('allowed_$lane'));
     }
 
     selector = ReadyValidMultiRetirementSelector<EntryType>(
