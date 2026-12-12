@@ -31,24 +31,15 @@ String _multiIssueDefinitionName<OperationType extends Logic,
     IssueAgeTrackingPolicy ageTrackingPolicy,
     bool scalarCompatibility,
     RegisterFileFunctor? storageImplementation,
-    List<ReadyValidInterface<WakeupEvent<OperandType>>> wakeups,
-    ReadyValidInterface<TagCancel> cancel,
-    List<
-            ReadyValidInterface<
-                ReservationStationEntry<OperationType, OperandType>>>
-        issues) {
+    ReadyValidInterface<TagCancel> cancel) {
   final entry = dispatch.data.lanes.arrayElements.first;
   return 'ReadyValidMultiIssueQueue_'
       'C${capacity}_D${dispatch.data.laneCount}_I${issueLaneCount}_'
       'O${entry.operandCount}_N${wakeupLaneCount}_W${entry.operation.width}_'
       'T${entry.tagWidth}_A${entry.ageWidth}_P${ageTrackingPolicy.name}_'
       '${selectionName}_'
-      '${payloadShapesIdentity([
-        dispatch.data,
-        ...wakeups.map((port) => port.data.data),
-        ...issues.map((port) => port.data),
-        cancel.data
-      ])}'
+      'V${entry.operands.firstOrNull?.data.width ?? 0}_'
+      'R${cancel.data.reasonWidth}'
       '${scalarCompatibility ? '_Scalar' : ''}'
       '${storageImplementation == null ? '' : '_'}'
       '${storageImplementation?.identity ?? ''}';
@@ -230,9 +221,7 @@ class ReadyValidMultiIssueQueue<OperationType extends Logic,
                 ageTrackingPolicy,
                 scalarCompatibility,
                 storageImplementation,
-                wakeups,
-                cancel,
-                issues)) {
+                cancel)) {
     if (scalarCompatibility &&
         (dispatchLaneCount != 1 || issueLaneCount != 1)) {
       throw ArgumentError(
@@ -331,11 +320,11 @@ class ReadyValidMultiIssueQueue<OperationType extends Logic,
       wakeup.ready <= Const(1);
     }
 
-    final dispatchAction = Logic(name: '${name}_dispatch');
+    final dispatchAction = Logic(name: 'dispatch');
     final dispatchData = cloneTypedPayload(this.dispatch.data);
     final issueActions = [
       for (var lane = 0; lane < issueLaneCount; lane++)
-        Logic(name: '${name}_issue_$lane')
+        Logic(name: 'issue_$lane')
     ];
     final core = MultiIssueQueue<OperationType, OperandType>(
       clk: localClk,
@@ -347,10 +336,9 @@ class ReadyValidMultiIssueQueue<OperationType extends Logic,
       wakeupData: [for (final wakeup in this.wakeups) wakeup.data],
       invalidate: this.invalidation.accepted,
       invalidationTag: this.invalidation.data.tag,
-      cancel: this.cancel.accepted.named('${name}_cancel'),
+      cancel: this.cancel.accepted.named('cancel'),
       cancelTag: this.cancel.data.tag,
-      cancelSlots:
-          this.cancellationMask.accepted.named('${name}_cancellation_mask'),
+      cancelSlots: this.cancellationMask.accepted.named('cancellation_mask'),
       cancellationMask: this.cancellationMask.data,
       structuralReady: localStructuralReady,
       issues: issueActions,
@@ -360,7 +348,7 @@ class ReadyValidMultiIssueQueue<OperationType extends Logic,
       selectionGenerator: selectionGenerator,
       selectionName: selectionName,
       storageImplementation: storageImplementation,
-      name: '${name}_core',
+      name: 'core',
     );
     ReadyValidIngressAttachmentPolicy<
         CompactedLanes<ReservationStationEntry<OperationType, OperandType>>>(

@@ -87,7 +87,7 @@ class StorageLdpcReliabilityMonitor extends Module {
               'ID${upstream.data.requestIdWidth}_'
               'D${upstream.data.messageWidth}_'
               '${clear == null ? 'NoClear' : 'Clear'}_'
-              '${payloadShapesIdentity([upstream.data, downstream.data])}',
+              '${payloadWidthsLabel([upstream.data, downstream.data])}',
         ) {
     if (counterWidth < 1 ||
         refreshRetryThreshold < 0 ||
@@ -140,7 +140,7 @@ class StorageLdpcReliabilityMonitor extends Module {
           enable: enable,
           width: counterWidth,
           saturates: true,
-          name: '${name}_$counterName',
+          name: counterName,
         ).value;
 
     final completed = counter(

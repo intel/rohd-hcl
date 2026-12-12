@@ -34,11 +34,8 @@ class HsiaoEccTransmitter<T extends Logic> extends ErrorCheckingTransmitter<T> {
         super(
           codeWidth: _parityWidth(data.width) + 1,
           definitionName: definitionName ??
-              schemaQualifiedDefinitionName(
-                _hsiaoDefinitionName(
-                    'Transmitter', data.width, _parityWidth(data.width)),
-                [data],
-              ),
+              _hsiaoDefinitionName(
+                  'Transmitter', data.width, _parityWidth(data.width)),
         );
 
   @override
@@ -80,13 +77,10 @@ class HsiaoEccReceiver<T extends Logic> extends ErrorCheckingReceiver<T> {
           codeWidth: _parityWidth(_dataWidth(transmission.width)) + 1,
           supportsErrorCorrection: true,
           definitionName: definitionName ??
-              schemaQualifiedDefinitionName(
-                _hsiaoDefinitionName(
-                  'Receiver',
-                  _dataWidth(transmission.width),
-                  _parityWidth(_dataWidth(transmission.width)),
-                ),
-                [if (dataSchema != null) dataSchema],
+              _hsiaoDefinitionName(
+                'Receiver',
+                _dataWidth(transmission.width),
+                _parityWidth(_dataWidth(transmission.width)),
               ),
         ) {
     final syndrome = addOutput('syndrome', width: parityWidth);

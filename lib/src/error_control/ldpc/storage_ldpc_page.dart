@@ -74,7 +74,7 @@ StorageOuterCheckFunctor storageCrcOuterCheckFunctor({
       final inputContribution = BinaryLinearTransform(
         data,
         matrix: descriptor.recurrence.inputMatrix!,
-        name: '${name}_input',
+        name: 'input',
       ).result;
       final initialContribution =
           descriptor.recurrence.stateMatrix.multiplyVector(
@@ -389,13 +389,13 @@ class StorageLdpcPageEncoder extends Module {
           : outerCheckFunctor!(
               data,
               blockIndex: block,
-              name: '${name}_outer_check_$block',
+              name: 'outer_check_$block',
             );
       final message = check == null ? data : [data, check].rconcat();
       final encoder = this.encoderImplementation(
         message: message,
         code: layout.code,
-        name: '${name}_block_$block',
+        name: 'block_$block',
       );
       codewords.add(encoder.codeword);
     }
@@ -403,7 +403,7 @@ class StorageLdpcPageEncoder extends Module {
     final interleaved = StaticPermutation(
       logical,
       descriptor: layout.encodedBitPermutation,
-      name: '${name}_interleaver',
+      name: 'interleaver',
     ).result;
     addOutput('logicalCodewords', width: layout.encodedPageBits) <= logical;
     addOutput('encodedPage', width: layout.encodedPageBits) <= interleaved;
@@ -471,7 +471,7 @@ class StorageLdpcPageDecoderAssembler extends Module {
         final expected = outerCheckFunctor!(
           data,
           blockIndex: block,
-          name: '${name}_outer_check_$block',
+          name: 'outer_check_$block',
         );
         failures.add(~received.eq(expected));
       } else {

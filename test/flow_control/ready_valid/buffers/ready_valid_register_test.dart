@@ -18,6 +18,26 @@ void main() {
     await Simulator.reset();
   });
 
+  for (final outputName in ['data', 'result']) {
+    test('register definition reuse in a pipeline with $outputName output',
+        () async {
+      final pipeline = ReadyValidElasticPipeline<Logic>(
+        clk: Logic(),
+        reset: Logic(),
+        upstream: ReadyValidInterface(Logic(width: 32, name: 'data')),
+        downstream: ReadyValidInterface(Logic(width: 32, name: outputName)),
+        depth: 8,
+      );
+      await pipeline.build();
+      final definitions = SystemVerilogService(pipeline, register: false)
+          .fileContents
+          .map((file) => file.name)
+          .where((name) => name.startsWith('ReadyValidRegister_'));
+      expect(definitions, contains('ReadyValidRegister_W32'));
+      expect(definitions, hasLength(outputName == 'data' ? 1 : 2));
+    });
+  }
+
   test('registered stage holds backpressured data and accepts a replacement',
       () async {
     final clk = SimpleClockGenerator(10).clk;

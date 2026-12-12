@@ -122,8 +122,8 @@ class TableRouteComputer extends Module {
       final entry = entries[i];
       final startConst = Const(entry.start, width: addr.width);
       final endConst = Const(entry.end, width: addr.width);
-      final match = (addr.gte(startConst) & addr.lte(endConst))
-          .named('${name}_entry_${i}_match');
+      final match =
+          (addr.gte(startConst) & addr.lte(endConst)).named('entry_${i}_match');
       entryMatches.add(match);
     }
 

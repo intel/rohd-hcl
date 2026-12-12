@@ -175,7 +175,7 @@ void main() {
     expect(() => _owner(packed(), payload('b')), returnsNormally);
     expect(() => _owner(bad, packed()), throwsA(isA<Exception>()));
     expect(_owner(payload('a'), packed()).definitionName,
-        isNot(_owner(payload('b'), packed()).definitionName));
+        equals(_owner(payload('b'), packed()).definitionName));
     expect(_owner(packed(), packed()).definitionName,
         isNot(_owner(packed(), packed(), deferred: true).definitionName));
     expect(_owner(packed(), packed()).definitionName,
@@ -190,7 +190,7 @@ void main() {
       expect(
           _retirement(payload('a'), packed(), buffered: buffered)
               .definitionName,
-          isNot(_retirement(payload('b'), packed(), buffered: buffered)
+          equals(_retirement(payload('b'), packed(), buffered: buffered)
               .definitionName));
       expect(
           _retirement(packed(), packed(), buffered: buffered).definitionName,

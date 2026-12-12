@@ -72,7 +72,7 @@ class ReadyValidFramedOffsetCountedLaneAligner<LogicType extends Logic>
               '_W${upstream.data.data.lanes.elementWidth}_'
               'I${inputOffset.width}_O${outputOffset.width}_'
               'A${advanceCount.width}_'
-              '${payloadShapesIdentity([upstream.data, downstream.data])}',
+              '${payloadWidthsLabel([upstream.data, downstream.data])}',
           name: name,
         ) {
     if (bufferBeats < 2) {
@@ -141,9 +141,9 @@ class ReadyValidFramedOffsetCountedLaneAligner<LogicType extends Logic>
     );
     addOutput('invalidInputCount');
 
-    final write = Logic(name: '${name}_write');
-    final advance = Logic(name: '${name}_advance');
-    final input = cloneTypedPayload(_upstream.data, name: '${name}_input');
+    final write = Logic(name: 'write');
+    final advance = Logic(name: 'advance');
+    final input = cloneTypedPayload(_upstream.data, name: 'input');
     final core = ScheduledFramedLaneAligner<LogicType>(
       clk: localClk,
       reset: localReset,
@@ -155,7 +155,7 @@ class ReadyValidFramedOffsetCountedLaneAligner<LogicType extends Logic>
       outputOffset: localOutputOffset,
       advanceCount: localAdvanceCount,
       bufferBeats: bufferBeats,
-      name: '${name}_core',
+      name: 'core',
     );
 
     ReadyValidIngressAttachmentPolicy<Frame<CompactedLanes<LogicType>>>(
@@ -166,7 +166,7 @@ class ReadyValidFramedOffsetCountedLaneAligner<LogicType extends Logic>
       accept: write,
       payload: input,
     );
-    final offer = cloneTypedPayload(_downstream.data, name: '${name}_offer');
+    final offer = cloneTypedPayload(_downstream.data, name: 'offer');
     for (var lane = 0; lane < laneCount; lane++) {
       offer.data.lanes.arrayElements[lane] <=
           core.alignedFrame.data.lanes.arrayElements[lane];

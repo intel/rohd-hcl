@@ -79,7 +79,7 @@ class TensorStridedAddress extends Module {
       localStrides,
       multiplierGen: multiplierImplementation.call,
       multiplierIdentity: multiplierImplementation.identity,
-      name: '${name}_offset',
+      name: 'offset',
     ).product;
     final calculationWidth = max(offset.width, baseAddress.width) + 1;
     final fullWidth = max(calculationWidth, addressWidth);

@@ -18,13 +18,11 @@ import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 String _multiRetirementDefinitionName<LogicType extends Logic>(
         CompactedLanes<Logic> headWindow,
         List<LogicType> completionData,
-        CompactedLanes<Tagged<LogicType>> downstream,
         bool connectDownstream) =>
     'ReadyValidMultiRetirementSelector_L${headWindow.laneCount}_'
     'T${headWindow.lanes.elementWidth}_'
     'W${completionData.isEmpty ? 0 : completionData.first.width}_'
-    '${connectDownstream ? 'Connected' : 'Internal'}_'
-    '${payloadShapesIdentity([headWindow, ...completionData, downstream])}';
+    '${connectDownstream ? 'Connected' : 'Internal'}';
 
 /// Ready/valid shell for [MultiRetirementSelector].
 ///
@@ -86,8 +84,8 @@ class ReadyValidMultiRetirementSelector<LogicType extends Logic>
       : laneCount = headWindow.laneCount,
         tagWidth = headWindow.lanes.elementWidth,
         super(
-            definitionName: _multiRetirementDefinitionName(headWindow,
-                completionData, downstream.data, connectDownstream)) {
+            definitionName: _multiRetirementDefinitionName(
+                headWindow, completionData, connectDownstream)) {
     final localClk = addInput('clk', clk);
     final localReset = addInput('reset', reset);
     final localQuiesce = addInput('quiesce', quiesce);
@@ -121,7 +119,7 @@ class ReadyValidMultiRetirementSelector<LogicType extends Logic>
           uniquify: (original) => 'downstream_$original');
       offer.ready <= this.downstream.ready;
     }
-    final retire = Logic(name: '${name}_retire');
+    final retire = Logic(name: 'retire');
     final core = MultiRetirementSelector<LogicType>(
       clk: localClk,
       reset: localReset,
@@ -132,7 +130,7 @@ class ReadyValidMultiRetirementSelector<LogicType extends Logic>
       retirementAllowed: localRetirementAllowed,
       retirementSchema: offer.data,
       retire: retire,
-      name: '${name}_core',
+      name: 'core',
     );
     ReadyValidEgressAttachmentPolicy<CompactedLanes<Tagged<LogicType>>>(
       coreGatesTransfer: true,

@@ -236,7 +236,7 @@ class RmsNorm extends Module {
     final localMask = activeMask == null
         ? Const(-1, width: laneCount)
         : addInput('activeMask', activeMask, width: laneCount);
-    final count = Count(localMask, name: '${name}_active_count').count;
+    final count = Count(localMask, name: 'active_count').count;
     addOutput('activeCount', width: count.width) <= count;
 
     final squareSumWidth = values.elementWidth * 2 + laneCount.log2Ceil;
@@ -249,7 +249,7 @@ class RmsNorm extends Module {
       signedRight: true,
       signedResult: false,
       multiplierImplementation: multiplierImplementation,
-      name: '${name}_square_sum',
+      name: 'square_sum',
     );
     final countReciprocal = reciprocalImplementation(
       count,
@@ -259,18 +259,18 @@ class RmsNorm extends Module {
       minimumInputRaw: 1,
       maximumInputRaw: laneCount,
       roundingMode: roundingMode,
-      name: '${name}_count_reciprocal',
+      name: 'count_reciprocal',
     );
     final squareSumArray = LogicArray(
       const [1],
       squareSumWidth,
-      name: '${name}_square_sum_value',
+      name: 'square_sum_value',
     );
     squareSumArray.arrayElements.single <= squareSum.result;
     final countScaleArray = LogicArray(
       const [1],
       countReciprocalWidth,
-      name: '${name}_count_scale',
+      name: 'count_scale',
     );
     countScaleArray.arrayElements.single <= countReciprocal.result;
     final meanScale = GroupScaleApply(
@@ -285,7 +285,7 @@ class RmsNorm extends Module {
       multiplierImplementation: multiplierImplementation,
       roundingMode: roundingMode,
       overflowMode: overflowMode,
-      name: '${name}_mean',
+      name: 'mean',
     );
     final meanWithEpsilon = (meanScale.scaledValues.arrayElements.single
                 .zeroExtend(meanSquareWidth + 1) +
@@ -295,7 +295,7 @@ class RmsNorm extends Module {
       meanWithEpsilon,
       outputWidth: meanSquareWidth,
       overflowMode: overflowMode,
-      name: '${name}_epsilon',
+      name: 'epsilon',
     );
     addOutput('meanSquare', width: meanSquareWidth) <= epsilonNarrow.result;
 
@@ -307,7 +307,7 @@ class RmsNorm extends Module {
       minimumInputRaw: 1,
       maximumInputRaw: (1 << meanSquareWidth) - 1,
       roundingMode: roundingMode,
-      name: '${name}_inverse_rms',
+      name: 'inverse_rms',
     );
     addOutput('inverseRms', width: inverseRmsWidth) <= inverse.result;
     final normalizedIntermediateWidth = max(
@@ -325,7 +325,7 @@ class RmsNorm extends Module {
       multiplierImplementation: multiplierImplementation,
       roundingMode: roundingMode,
       overflowMode: overflowMode,
-      name: '${name}_normalize',
+      name: 'normalize',
     );
     final weighted = GroupScaleApply(
       normalized.scaledValues,
@@ -339,7 +339,7 @@ class RmsNorm extends Module {
       multiplierImplementation: multiplierImplementation,
       roundingMode: roundingMode,
       overflowMode: overflowMode,
-      name: '${name}_weights',
+      name: 'weights',
     );
     final outputValues = LogicArray(
       [laneCount],
@@ -354,7 +354,7 @@ class RmsNorm extends Module {
 
     final internalStatus = RmsNormStatus(
       laneCount: laneCount,
-      name: '${name}_internal_status',
+      name: 'internal_status',
     );
     internalStatus.invalidInput <= ~count.or();
     internalStatus.approximationError <=

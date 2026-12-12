@@ -8,7 +8,6 @@
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 import 'package:rohd_hcl/src/memory/state/stored_value.dart';
 
 /// Compares an associative query with one stored key.
@@ -82,9 +81,7 @@ class AssociativeMatcherImplementation<T extends Logic> extends Module {
         keyWidth = query.width,
         super(
           definitionName: 'AssociativeMatcher_E${storedKeys.length}_'
-              'W${query.width}_'
-              '${flatPorts ? '' : '${payloadShapeIdentity(query)}_'}'
-              '$comparisonName',
+              'W${query.width}_$comparisonName',
         ) {
     if (storedKeys.isEmpty) {
       throw ArgumentError.value(storedKeys, 'storedKeys', 'Must not be empty.');
@@ -122,18 +119,18 @@ class AssociativeMatcherImplementation<T extends Logic> extends Module {
                     query: localQuery,
                     stored: localStoredKeys[index],
                     index: index,
-                    name: name))
-            .named('${name}_match_$index'));
+                    name: 'compare'))
+            .named('match_$index'));
     if (matches.any((match) => match.width != 1)) {
       throw ArgumentError.value(comparator, 'comparator',
           'Must return a one-bit result for every entry.');
     }
-    final matchesLogic = matches.rconcat().named('${name}_matches');
-    final anyMatch = matchesLogic.or().named('${name}_any_match');
+    final matchesLogic = matches.rconcat().named('matches');
+    final anyMatch = matchesLogic.or().named('any_match');
     final moreThanOne =
         (matchesLogic & (matchesLogic - Const(1, width: entryCount)))
             .or()
-            .named('${name}_more_than_one_match');
+            .named('more_than_one_match');
 
     addOutput('matchVector', width: entryCount) <= matchesLogic;
     addOutput('hit') <= anyMatch;

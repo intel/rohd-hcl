@@ -219,14 +219,14 @@ class GroupScaleApply extends Module {
         signed: true,
         shiftRight: fractionalBits,
         roundingMode: roundingMode,
-        name: '${name}_lane_${lane}_signed_shift',
+        name: 'lane_${lane}_signed_shift',
       );
       final unsignedShift = NumericNarrowing(
         multiplier.product,
         outputWidth: calculationWidth,
         shiftRight: fractionalBits,
         roundingMode: roundingMode,
-        name: '${name}_lane_${lane}_unsigned_shift',
+        name: 'lane_${lane}_unsigned_shift',
       );
       final shifted = mux(
         productIsSigned,
@@ -249,13 +249,13 @@ class GroupScaleApply extends Module {
         outputWidth: outputWidth,
         signed: true,
         overflowMode: overflowMode,
-        name: '${name}_lane_${lane}_signed_narrow',
+        name: 'lane_${lane}_signed_narrow',
       );
       final unsignedNarrow = NumericNarrowing(
         sum,
         outputWidth: outputWidth,
         overflowMode: overflowMode,
-        name: '${name}_lane_${lane}_unsigned_narrow',
+        name: 'lane_${lane}_unsigned_narrow',
       );
       final negativeUnsigned = productIsSigned & sum[-1];
       final unsignedResult = overflowMode == NumericOverflowMode.saturate
@@ -298,7 +298,7 @@ class GroupScaleApply extends Module {
           'activeCount',
           width: max(1, (laneCount + 1).log2Ceil),
         ) <=
-        Count(localMask, name: '${name}_active_count').count;
+        Count(localMask, name: 'active_count').count;
     addOutput('outputIsSigned') <= outputSigned;
   }
 }

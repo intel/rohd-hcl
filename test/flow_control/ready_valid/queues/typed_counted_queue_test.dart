@@ -40,10 +40,13 @@ Module _queue(TypedLogicArray<Logic, LogicValue> inputs,
     TypedLogicArray<Logic, LogicValue> outputs,
     {required bool prefetched,
     int dequeueWidth = 2,
+    int countWidth = 2,
     Logic? flush,
     int? almostFullThreshold}) {
-  final upstream = ReadyAndValidInterface(_counted(inputs));
-  final downstream = ReadyAndValidInterface(_counted(outputs));
+  final upstream =
+      ReadyAndValidInterface(CompactedLanes(inputs, countWidth: countWidth));
+  final downstream =
+      ReadyAndValidInterface(CompactedLanes(outputs, countWidth: countWidth));
   if (prefetched) {
     return ReadyValidSynchronousPrefetchedCountedQueue<Logic>(
       clk: Logic(),
@@ -102,18 +105,25 @@ void main() {
           _queue(lanes('a', 'a'), lanes(null, null), prefetched: prefetched);
       expect(
           base.definitionName,
-          isNot(
+          equals(
               _queue(lanes('b', 'b'), lanes(null, null), prefetched: prefetched)
                   .definitionName));
       expect(
           base.definitionName,
-          isNot(_queue(lanes('a', 'a', unpacked: 1), lanes(null, null),
+          equals(_queue(lanes('a', 'a', unpacked: 1), lanes(null, null),
                   prefetched: prefetched)
               .definitionName));
       expect(
           base.definitionName,
           isNot(_queue(lanes('a', 'a'), lanes(null, null),
                   prefetched: prefetched, dequeueWidth: 3)
+              .definitionName));
+      expect(
+          _queue(lanes('a', 'a'), lanes(null, null),
+                  prefetched: prefetched, dequeueWidth: 3)
+              .definitionName,
+          isNot(_queue(lanes('a', 'a'), lanes(null, null),
+                  prefetched: prefetched, dequeueWidth: 3, countWidth: 3)
               .definitionName));
       expect(
           base.definitionName,

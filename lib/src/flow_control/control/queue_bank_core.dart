@@ -229,13 +229,12 @@ class QueueBank<LogicType extends Logic> extends Module {
       for (var queue = 0; queue < queueCount; queue++)
         localQueue
             .eq(Const(queue, width: queueIndexWidth))
-            .named('${name}_selected_queue_$queue'),
+            .named('selected_queue_$queue'),
     ];
-    final selectionValid =
-        selections.rconcat().or().named('${name}_selection_valid');
+    final selectionValid = selections.rconcat().or().named('selection_valid');
     final queueEnqueues = [
       for (var queue = 0; queue < queueCount; queue++)
-        Logic(name: '${name}_queue_${queue}_enqueue'),
+        Logic(name: 'queue_${queue}_enqueue'),
     ];
     final queues = [
       for (var queue = 0; queue < queueCount; queue++)
@@ -248,7 +247,7 @@ class QueueBank<LogicType extends Logic> extends Module {
           dequeue: localDequeue[queue],
           storageBinding: this.storageBindings[queue],
           outputBufferDepth: outputBufferDepth,
-          name: '${name}_queue_$queue',
+          name: 'queue_$queue',
         ),
     ];
     queueOccupancies = UnmodifiableListView([
@@ -282,7 +281,7 @@ class QueueBank<LogicType extends Logic> extends Module {
     for (final queue in queues) {
       aggregateOccupancy =
           (aggregateOccupancy + queue.occupancy.zeroExtend(countWidth))
-              .named('${name}_aggregate_occupancy');
+              .named('aggregate_occupancy');
     }
     occupancy <= aggregateOccupancy;
   }
@@ -304,6 +303,6 @@ class QueueBank<LogicType extends Logic> extends Module {
         'L${perQueue(latencies, 'x')}_B${outputBufferDepth}_'
         'S${perQueue(identities, '_')}_'
         '${hasFlush ? 'Flush' : 'NoFlush'}_'
-        '${payloadShapesIdentity([payload])}';
+        'W${payload.width}';
   }
 }

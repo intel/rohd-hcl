@@ -65,7 +65,7 @@ class ReadyValidReassembler<FragmentLogicType extends Logic,
   }) : super(
           definitionName: 'ReadyValidReassembler_M${maximumFragments}_'
               'G${generatorName}_'
-              '${payloadShapesIdentity([upstream.data, downstream.data])}',
+              '${payloadWidthsLabel([upstream.data, downstream.data])}',
           name: name,
         ) {
     if (maximumFragments < 1) {
@@ -103,9 +103,9 @@ class ReadyValidReassembler<FragmentLogicType extends Logic,
       uniquify: (original) => 'downstream_$original',
     );
 
-    final inputAccepted = Logic(name: '${name}_input_accepted');
-    final outputAccepted = Logic(name: '${name}_output_accepted');
-    final input = cloneTypedPayload(_upstream.data, name: '${name}_input');
+    final inputAccepted = Logic(name: 'input_accepted');
+    final outputAccepted = Logic(name: 'output_accepted');
+    final input = cloneTypedPayload(_upstream.data, name: 'input');
     final core = ScheduledReassemblerEngine<FragmentLogicType, OutputLogicType>(
       clk: localClk,
       reset: localReset,
@@ -117,7 +117,7 @@ class ReadyValidReassembler<FragmentLogicType extends Logic,
       maximumFragments: maximumFragments,
       reassemblyGenerator: reassemblyGenerator,
       generatorName: generatorName,
-      name: '${name}_core',
+      name: 'core',
     );
     if (!rohdPayloadsCompatible([core.data, _downstream.data],
         ignoreConstantNames: true)) {
@@ -133,7 +133,7 @@ class ReadyValidReassembler<FragmentLogicType extends Logic,
       accept: inputAccepted,
       payload: input,
     );
-    final offer = cloneTypedPayload(_downstream.data, name: '${name}_offer');
+    final offer = cloneTypedPayload(_downstream.data, name: 'offer');
     offer <= core.data;
     ReadyValidEgressAttachmentPolicy<OutputLogicType>().attach(
       downstream: _downstream,

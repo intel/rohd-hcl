@@ -18,7 +18,7 @@ String _missStatusDefinitionName(int capacity, int maximumMerges,
         int addressWidth, int tagWidth, int metadataWidth, Logic payload) =>
     'MissStatusTable_C${capacity}_M${maximumMerges}_'
     'A${addressWidth}_T${tagWidth}_D${metadataWidth}_'
-    '${payloadShapeIdentity(payload)}';
+    '${payloadWidthLabel(payload)}';
 
 /// Associates cache-line misses with transaction tags and merge state.
 ///
@@ -199,8 +199,8 @@ class CombinationalMissStatusTable<MetadataType extends Logic> extends Module {
         lookupLineAddress: localLookupLineAddress,
         capacity: capacity,
         maximumMerges: maximumMerges,
-        lineTableName: '${name}_line_table',
-        name: '${name}_controller');
+        lineTableName: 'line_table',
+        name: 'controller');
     this.acquire.ready <= controller.acquireReady;
     this.release.ready <= controller.releaseReady;
     this.issue.ready <= Const(1);
@@ -208,7 +208,7 @@ class CombinationalMissStatusTable<MetadataType extends Logic> extends Module {
 
     final metadata = [
       for (var index = 0; index < capacity; index++)
-        this.acquire.data.metadata.cloneTyped(name: '${name}_metadata_$index')
+        this.acquire.data.metadata.cloneTyped(name: 'metadata_$index')
     ];
     Logic selectedMetadata = metadata.last;
     for (var index = capacity - 2; index >= 0; index--) {

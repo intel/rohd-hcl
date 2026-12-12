@@ -79,7 +79,7 @@ class VirtualOutputQueueSwitch<T extends Logic> extends Module {
   })  : inputCount = enqueue.length,
         outputCount = outputServices.length,
         super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'VirtualOutputQueueSwitch_I${enqueue.length}_'
             'O${outputServices.length}_C${inputCapacity}_'
             'N${iterationCount ?? _defaultIterations(
@@ -165,12 +165,12 @@ class VirtualOutputQueueSwitch<T extends Logic> extends Module {
         storageImplementation ?? cachedHeadSharedMultiQueueCoreFunctor<T>();
     final dequeueActions = [
       for (var input = 0; input < inputCount; input++)
-        Logic(name: '${name}_dequeue_$input'),
+        Logic(name: 'dequeue_$input'),
     ];
     final dequeueQueues = [
       for (var input = 0; input < inputCount; input++)
         Logic(
-          name: '${name}_selected_output_$input',
+          name: 'selected_output_$input',
           width: outputCount <= 1 ? 1 : (outputCount - 1).bitLength,
         ),
     ];
@@ -186,7 +186,7 @@ class VirtualOutputQueueSwitch<T extends Logic> extends Module {
           dequeueQueue: dequeueQueues[input],
           queueCount: outputCount,
           capacity: inputCapacity,
-          name: '${name}_input_${input}_voqs',
+          name: 'input_${input}_voqs',
         ),
     ];
     for (var input = 0; input < inputCount; input++) {
@@ -203,7 +203,7 @@ class VirtualOutputQueueSwitch<T extends Logic> extends Module {
     ];
     final requests = requestBits.reversed.toList(growable: false).concat();
     final committedMatrix = Logic(
-      name: '${name}_committed',
+      name: 'committed',
       width: matrixWidth,
     );
     final arbiter = IterativeBipartiteArbiter(
@@ -215,7 +215,7 @@ class VirtualOutputQueueSwitch<T extends Logic> extends Module {
       outputCount: outputCount,
       iterationCount: iterations,
       policy: arbiterPolicy,
-      name: '${name}_arbiter',
+      name: 'arbiter',
     );
     grant <= arbiter.grant;
     committed <= committedMatrix;

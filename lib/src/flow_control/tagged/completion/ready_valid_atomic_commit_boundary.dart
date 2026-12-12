@@ -9,7 +9,6 @@
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// Selects whether an atomic commit effect is required for a candidate.
 typedef AtomicCommitEffectEnable<CommitType extends Logic> = Logic Function(
@@ -133,7 +132,6 @@ class ReadyValidAtomicCommitEffect<CommitType extends Logic,
 
 String _atomicCommitDefinitionName<CommitType extends Logic>(
     ReadyValidInterface<CommitType> candidate,
-    ReadyValidInterface<CommitType> commitOutput,
     List<AtomicCommitEffect<CommitType>> effects,
     bool hasReplayKey,
     String policyIdentity) {
@@ -143,8 +141,7 @@ String _atomicCommitDefinitionName<CommitType extends Logic>(
       'W${candidate.data.width}_E${effects.length}_'
       '${hasReplayKey ? 'Replay' : 'NoReplay'}_'
       '${effectGeometry.isEmpty ? 'NoEffects' : effectGeometry}_'
-      '${policyIdentity}_'
-      '${payloadShapesIdentity([candidate.data, commitOutput.data])}';
+      '$policyIdentity';
 }
 
 /// Registers a candidate and commits all required side effects atomically.
@@ -197,7 +194,6 @@ class ReadyValidAtomicCommitBoundary<CommitType extends Logic> extends Module {
         super(
           definitionName: _atomicCommitDefinitionName(
             candidate,
-            commitOutput,
             effects,
             replayKey != null,
             policyIdentity,
@@ -230,14 +226,14 @@ class ReadyValidAtomicCommitBoundary<CommitType extends Logic> extends Module {
     this.commitOutput = addPairInterface(commitOutput, PairRole.provider,
         uniquify: (original) => 'commitOutput_$original');
 
-    final pending = Logic(name: '${name}_pending');
+    final pending = Logic(name: 'pending');
     final pendingCandidate =
-        this.candidate.data.cloneTyped(name: '${name}_pendingCandidate');
-    final replayGuard = Logic(name: '${name}_replayGuard');
+        this.candidate.data.cloneTyped(name: 'pendingCandidate');
+    final replayGuard = Logic(name: 'replayGuard');
     final offeredReplayKey = replayKey?.call(this.candidate.data);
     final pendingReplayKey = replayKey?.call(pendingCandidate);
     final replayKeyRegister = Logic(
-      name: '${name}_replayKey',
+      name: 'replayKey',
       width: offeredReplayKey?.width ?? 1,
     );
 

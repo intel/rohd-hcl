@@ -48,10 +48,8 @@ class TensorTileMulticastCore<TLogic extends Logic, TValue> extends Module {
     required Logic advance,
     super.name = 'tensor_tile_multicast_core',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
-              'TensorTileMulticastCore_'
-              '${selection.width}_${tile.format.configurationSignature}_',
-              [tile]),
+          definitionName: 'TensorTileMulticastCore_'
+              'N${selection.width}_${tile.definitionLayoutLabel}',
         ) {
     if (advance.width != selection.width) {
       throw ArgumentError('Advance and selection masks must match in width.');
@@ -69,7 +67,7 @@ class TensorTileMulticastCore<TLogic extends Logic, TValue> extends Module {
         load: addInput('load', load),
         advance: addInput('advance', advance, width: selection.width),
       ),
-      name: '${name}_fork',
+      name: 'fork',
     );
     retainedTile = addTypedPayloadOutput(this, 'retainedTile', localTile);
     retainedTile <= binding.retainedPayload;
@@ -115,9 +113,7 @@ class TensorTileMulticast<TLogic extends Logic, TValue> extends Module {
   })  : destinationCount = downstreams.length,
         super(
           definitionName: 'TensorTileMulticast_'
-              'N${downstreams.length}_R${upstream.data.rowCount}_'
-              'C${upstream.data.columnCount}_'
-              '${upstream.data.format.configurationSignature}_'
+              'N${downstreams.length}_${upstream.data.definitionLayoutLabel}_'
               'M${destinationMask == null ? 'A' : 'R'}',
         ) {
     if (downstreams.isEmpty) {
@@ -181,7 +177,7 @@ class TensorTileMulticast<TLogic extends Logic, TValue> extends Module {
       selection: localDestinationMask,
       load: _upstream.valid,
       advance: advance,
-      name: '${name}_core',
+      name: 'core',
     );
     advance <=
         core.outputValidMask &

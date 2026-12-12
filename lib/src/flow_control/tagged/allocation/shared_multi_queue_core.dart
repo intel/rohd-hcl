@@ -134,7 +134,7 @@ class SharedMultiQueueCore<LogicType extends Logic> extends Module {
         super(
           definitionName: 'SharedMultiQueueCore_Q${queueCount}_C${capacity}_'
               '${flush == null ? 'NoFlush' : 'Flush'}_'
-              '${payloadShapeIdentity(enqueueData)}'
+              'W${enqueueData.data.width}'
               '${scheduledTransferSuffix(consumeResponse, 'Scheduled')}',
         ) {
     if (queueCount < 1 || capacity < 1) {
@@ -179,35 +179,32 @@ class SharedMultiQueueCore<LogicType extends Logic> extends Module {
         addOutput('queueOccupancy$queue', width: countWidth),
     ]);
 
-    final storageReset =
-        (localReset | localFlush).named('${name}_storage_reset');
+    final storageReset = (localReset | localFlush).named('storage_reset');
     final heads = List.generate(queueCount,
-        (queue) => Logic(name: '${name}_head_$queue', width: slotIndexWidth));
+        (queue) => Logic(name: 'head_$queue', width: slotIndexWidth));
     final tails = List.generate(queueCount,
-        (queue) => Logic(name: '${name}_tail_$queue', width: slotIndexWidth));
-    final counts = List.generate(queueCount,
-        (queue) => Logic(name: '${name}_count_$queue', width: countWidth));
-    final payloads = List.generate(
-        capacity,
-        (slot) =>
-            localEnqueueData.data.cloneTyped(name: '${name}_payload_$slot'));
-    final nextSlots = List.generate(capacity,
-        (slot) => Logic(name: '${name}_next_$slot', width: slotIndexWidth));
+        (queue) => Logic(name: 'tail_$queue', width: slotIndexWidth));
+    final counts = List.generate(
+        queueCount, (queue) => Logic(name: 'count_$queue', width: countWidth));
+    final payloads = List.generate(capacity,
+        (slot) => localEnqueueData.data.cloneTyped(name: 'payload_$slot'));
+    final nextSlots = List.generate(
+        capacity, (slot) => Logic(name: 'next_$slot', width: slotIndexWidth));
 
     final enqueueSelections = List.generate(
         queueCount,
         (queue) => localEnqueueData.pool
             .eq(Const(queue, width: queueIndexWidth))
-            .named('${name}_enqueue_queue_$queue'));
+            .named('enqueue_queue_$queue'));
     final dequeueSelections = List.generate(
         queueCount,
         (queue) => localDequeueQueue
             .eq(Const(queue, width: queueIndexWidth))
-            .named('${name}_dequeue_queue_$queue'));
+            .named('dequeue_queue_$queue'));
     final enqueueQueueValid =
-        enqueueSelections.rconcat().or().named('${name}_enqueue_queue_valid');
+        enqueueSelections.rconcat().or().named('enqueue_queue_valid');
     final dequeueQueueValid =
-        dequeueSelections.rconcat().or().named('${name}_dequeue_queue_valid');
+        dequeueSelections.rconcat().or().named('dequeue_queue_valid');
 
     Logic selectedHead = Const(0, width: slotIndexWidth);
     Logic selectedCount = Const(0, width: countWidth);
@@ -225,19 +222,18 @@ class SharedMultiQueueCore<LogicType extends Logic> extends Module {
     }
 
     final selectedQueueNonEmpty =
-        selectedCount.neq(0).named('${name}_selected_queue_non_empty');
+        selectedCount.neq(0).named('selected_queue_non_empty');
     final dequeueEligible =
         dequeueQueueValid & selectedQueueNonEmpty & ~localFlush;
-    final selectedResponse =
-        localEnqueueData.cloneTyped(name: '${name}_response');
+    final selectedResponse = localEnqueueData.cloneTyped(name: 'response');
     selectedResponse.data <= selectedPayload;
     selectedResponse.pool <= localDequeueQueue;
     final dequeueAccepted =
-        (canDequeue & localDequeue).named('${name}_dequeue_accepted');
+        (canDequeue & localDequeue).named('dequeue_accepted');
     if (localConsumeResponse == null) {
       canDequeue <= dequeueEligible;
       final presentedResponse =
-          localEnqueueData.cloneTyped(name: '${name}_presented_response');
+          localEnqueueData.cloneTyped(name: 'presented_response');
       Sequential(localClk, reset: storageReset, resetValues: {
         responseValid: 0
       }, [
@@ -252,13 +248,13 @@ class SharedMultiQueueCore<LogicType extends Logic> extends Module {
           ReadyAndValidInterface<PoolRequest<LogicType>>(selectedResponse);
       final stageOutput =
           IrrevocableReadyValidInterface<PoolRequest<LogicType>>(
-              localEnqueueData.cloneTyped(name: '${name}_retained_response'));
+              localEnqueueData.cloneTyped(name: 'retained_response'));
       ReadyValidRegister<PoolRequest<LogicType>>(
         clk: localClk,
         reset: storageReset,
         upstream: stageInput,
         downstream: stageOutput,
-        name: '${name}_response_register',
+        name: 'response_register',
       );
       stageInput.valid <= localDequeue & dequeueEligible;
       canDequeue <= dequeueEligible & stageInput.ready;
@@ -270,16 +266,16 @@ class SharedMultiQueueCore<LogicType extends Logic> extends Module {
     // The slot pool is built on handshakes as well: a taken dequeue is its
     // release, and an in-range enqueue is the consumer of its allocation.
     final slotAllocation = IrrevocableReadyValidInterface<Logic>(
-        Logic(name: '${name}_allocated_slot', width: slotIndexWidth));
+        Logic(name: 'allocated_slot', width: slotIndexWidth));
     final slotRelease = ReadyAndValidInterface<TagRelease>(
-        TagRelease(tagWidth: slotIndexWidth, name: '${name}_slot_release'));
+        TagRelease(tagWidth: slotIndexWidth, name: 'slot_release'));
     final allocator = ReadyValidIndexPool(
       clk: localClk,
       reset: storageReset,
       allocation: slotAllocation,
       release: slotRelease,
       capacity: capacity,
-      name: '${name}_slot_allocator',
+      name: 'slot_allocator',
     );
     slotRelease.valid <= dequeueAccepted;
     slotRelease.data.tag <= selectedHead;
@@ -287,7 +283,7 @@ class SharedMultiQueueCore<LogicType extends Logic> extends Module {
     slotAllocation.ready <= localEnqueue & enqueueEligible;
     canEnqueue <= enqueueEligible & slotAllocation.valid;
     final enqueueAccepted =
-        (canEnqueue & localEnqueue).named('${name}_enqueue_accepted');
+        (canEnqueue & localEnqueue).named('enqueue_accepted');
 
     occupancy <= allocator.allocatedCount;
     availableCount <= allocator.availableCount;
@@ -307,17 +303,17 @@ class SharedMultiQueueCore<LogicType extends Logic> extends Module {
     final enqueueToQueue = List.generate(
         queueCount,
         (queue) => (enqueueAccepted & enqueueSelections[queue])
-            .named('${name}_enqueue_to_$queue'));
+            .named('enqueue_to_$queue'));
     final dequeueFromQueue = List.generate(
         queueCount,
         (queue) => (dequeueAccepted & dequeueSelections[queue])
-            .named('${name}_dequeue_from_$queue'));
+            .named('dequeue_from_$queue'));
     final appendToQueue = List.generate(
         queueCount,
         (queue) => (enqueueToQueue[queue] &
                 counts[queue].neq(0) &
                 ~(dequeueFromQueue[queue] & counts[queue].eq(1)))
-            .named('${name}_append_to_$queue'));
+            .named('append_to_$queue'));
 
     Sequential(localClk, reset: storageReset, resetValues: {
       for (final head in heads) head: 0,

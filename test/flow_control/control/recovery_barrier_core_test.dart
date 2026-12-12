@@ -220,8 +220,8 @@ void main() {
       containsAll(['request', 'requestContext', 'complete']),
     );
     expect(core.context, isA<_Context>());
-    expect(
-        harness.dumpSystemVerilog(), contains('module RecoveryBarrier_P2_W8_'));
+    expect(harness.dumpSystemVerilog(),
+        contains('module RecoveryBarrier_P2_W8 ('));
   });
 
   test('rejects participant vectors of different widths', () {

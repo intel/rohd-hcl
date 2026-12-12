@@ -9,7 +9,6 @@
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// Projects a completion payload onto its reusable storage identity.
 ///
@@ -76,11 +75,9 @@ class ReadyValidCompletionIdentityValidator<CompletionType extends Logic>
     required CompletionIdentityExtractor<CompletionType> identityOf,
     super.name = 'ready_valid_completion_identity_validator',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
-            'ReadyValidCompletionIdentityValidator_C${liveGenerations.length}_'
-            'W${upstream.data.width}_',
-            [upstream.data, downstream.data],
-          ),
+          definitionName: 'ReadyValidCompletionIdentityValidator_'
+              'C${liveGenerations.length}_W${upstream.data.width}_'
+              'G${liveGenerations.firstOrNull?.width ?? 0}',
         ) {
     if (liveGenerations.isEmpty || liveMask.width != liveGenerations.length) {
       throw ArgumentError(

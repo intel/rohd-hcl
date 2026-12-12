@@ -59,10 +59,9 @@ class CacheTransactionAdapter<T extends Logic, M extends Logic, C extends Logic,
     required this.maxOutstanding,
     super.name = 'cache_transaction_adapter',
   }) : super(
-          definitionName: 'CacheTransactionAdapter_N${maxOutstanding}_'
-              '${payloadShapeIdentity(requests.data)}_'
-              '${payloadShapeIdentity(responses.data)}_'
-              '${payloadShapeIdentity(evictions.data)}',
+          definitionName: widthQualifiedDefinitionName(
+              'CacheTransactionAdapter_N${maxOutstanding}_',
+              [requests.data, responses.data, evictions.data]),
         ) {
     if (clk.width != 1 || reset.width != 1 || maxOutstanding < 1) {
       throw ArgumentError('Invalid adapter clock, reset, or capacity.');

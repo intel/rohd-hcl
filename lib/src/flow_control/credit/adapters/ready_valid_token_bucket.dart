@@ -61,7 +61,7 @@ class ReadyValidTokenBucket<LogicType extends Logic> extends Module {
       : initialTokens = initialTokens ?? capacity,
         super(
             definitionName: 'ReadyValidTokenBucket_C${capacity}_R'
-                '${refillAmount}_P${refillPeriod}_${upstream.data.name}',
+                '${refillAmount}_P${refillPeriod}_W${upstream.data.width}',
             name: name) {
     if (!rohdPayloadsCompatible([upstream.data, downstream.data],
         ignoreConstantNames: true)) {
@@ -80,7 +80,7 @@ class ReadyValidTokenBucket<LogicType extends Logic> extends Module {
     this.downstream = addPairInterface(downstream, PairRole.provider,
         uniquify: (original) => 'downstream_$original');
 
-    final spend = Logic(name: '${name}_spend');
+    final spend = Logic(name: 'spend');
     final core = TokenBucket(
         clk: localClk,
         reset: localReset,
@@ -91,13 +91,13 @@ class ReadyValidTokenBucket<LogicType extends Logic> extends Module {
         refillPeriod: refillPeriod,
         initialTokens: this.initialTokens,
         refillGenerator: refillGenerator,
-        name: '${name}_core');
+        name: 'core');
 
     // The payload is not retained: the bucket gates a direct path between the
     // two boundaries. The consumer's readiness is that path's capacity, and
     // one spend is both the upstream acceptance and the downstream transfer.
-    final consumerReady = Logic(name: '${name}_consumer_ready');
-    final payload = this.upstream.data.cloneTyped(name: '${name}_payload');
+    final consumerReady = Logic(name: 'consumer_ready');
+    final payload = this.upstream.data.cloneTyped(name: 'payload');
     ReadyValidEgressAttachmentPolicy<LogicType>(
       requiresRetention: false,
       coreGatesTransfer: true,

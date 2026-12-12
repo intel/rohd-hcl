@@ -41,8 +41,7 @@ class ReadyValidRecoveryContextLatch<ContextType extends Logic> extends Module {
     super.name = 'ready_valid_recovery_context_latch',
   }) : super(
           definitionName: 'ReadyValidRecoveryContextLatch_'
-              'W${start.data.width}_${start.data.name}_'
-              '${payloadShapeIdentity(start.data)}',
+              'W${start.data.width}',
         ) {
     start.requireProviderComposableWith(ReadyValidContract.readyAndValid,
         consumerName: name);

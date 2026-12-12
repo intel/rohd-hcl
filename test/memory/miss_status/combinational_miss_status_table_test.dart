@@ -41,7 +41,10 @@ void main() {
         maximumMerges: 3);
     await dut.build();
     final systemVerilog = dut.dumpSystemVerilog();
-    expect(systemVerilog, contains('miss_status_table_line_table'));
+    expect(
+        systemVerilog,
+        contains(RegExp(
+            r'\bReferenceCountedAssociativeTable_\w+\s+line_table\s*\(')));
     unawaited(Simulator.run());
 
     reset.inject(1);

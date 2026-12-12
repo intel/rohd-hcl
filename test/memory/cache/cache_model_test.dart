@@ -107,6 +107,39 @@ class _Harness extends Module {
   }
 }
 
+class _LayoutPair extends Module {
+  final caches = <CacheModel<Logic, Logic, Logic, Logic>>[];
+
+  _LayoutPair() {
+    final clk = addInput('clk', Logic());
+    final reset = addInput('reset', Logic());
+    for (final dataWidth in [6, 8]) {
+      final metadataWidth = 10 - dataWidth;
+      final port = CacheTransactionPort<Logic, Logic, Logic, Logic>(
+          addressWidth: 8,
+          tokenWidth: 2,
+          operationWidth: 3,
+          dataSchema: Logic(width: dataWidth),
+          writeMaskWidth: 2,
+          lineMetadataSchema: Logic(width: metadataWidth),
+          contextSchema: Logic(width: 2),
+          resultSchema: Logic(width: 2));
+      caches.add(CacheModel(
+          clk: clk,
+          reset: reset,
+          ports: [port],
+          setCount: 2,
+          waysPerSet: 1,
+          maxOutstanding: 2,
+          backingStore: CacheModelBackingStore(
+              addressWidth: 8,
+              dataWidth: dataWidth,
+              metadataWidth: metadataWidth)));
+      addOutput('ready$dataWidth') <= port.requests.ready;
+    }
+  }
+}
+
 class _LastWayReplacement implements CacheModelReplacement {
   final allocations = <int>[];
   final accesses = <int>[];
@@ -1144,6 +1177,23 @@ void main() {
     await action(() => dut.input('clk').put(1));
     expect(
         () => dut.cache.restorePortableExecutionImage(image), throwsStateError);
+  });
+
+  test('cache display names do not identify images or behavioral definitions',
+      () async {
+    final pair = _LayoutPair();
+    await pair.build();
+    pair.input('clk').put(0);
+    final first = pair.caches.first;
+    final second = pair.caches.last;
+    expect(first.definitionName, second.definitionName);
+    final definitions =
+        RegExp('^module ${first.definitionName}\\w*\\s*\\(', multiLine: true)
+            .allMatches(pair.dumpSystemVerilog());
+    expect(definitions, hasLength(2));
+    final image = first.portableExecutionImage();
+    expect(() => second.restorePortableExecutionImage(image),
+        throwsFormatException);
   });
 
   test('portable cache image rejects incompatible configurations', () async {

@@ -57,7 +57,7 @@ class Crossbar<LogicType extends Logic> extends Module {
   })  : inputCount = inputData.length,
         outputCount = outputServices.width,
         super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'Crossbar_N${inputData.length}x${outputServices.width}_',
             [...inputData, ...?outputSchemas],
           ),

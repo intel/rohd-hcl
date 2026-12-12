@@ -10,7 +10,6 @@
 import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// A one-entry ready/valid register with no fall-through path.
 ///
@@ -59,9 +58,7 @@ class ReadyValidRegister<LogicType extends Logic> extends Module
       required ReadyValidInterface<LogicType> downstream,
       String name = 'ready_valid_register'})
       : super(
-            definitionName: 'ReadyValidRegister_'
-                'I${upstream.data.name}_O${downstream.data.name}_'
-                '${payloadShapesIdentity([upstream.data, downstream.data])}',
+            definitionName: 'ReadyValidRegister_W${upstream.data.width}',
             name: name) {
     downstream.validatePayloadCompatibility(upstream.data);
     this.clk = addInput('clk', clk);

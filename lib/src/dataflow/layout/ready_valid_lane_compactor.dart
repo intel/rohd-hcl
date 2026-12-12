@@ -25,7 +25,7 @@ String _laneCompactorDefinitionName<LogicType extends Logic>(
 ) =>
     'ReadyValidLaneCompactor_L${upstream.data.laneCount}_'
     '${upstream.data.lanes.elementWidth}_C${downstream.data.countWidth}_'
-    '${payloadShapesIdentity([upstream.data, downstream.data])}';
+    '${payloadWidthsLabel([upstream.data, downstream.data])}';
 
 void _validateLaneRouting<LogicType extends Logic>(
   MaskedLanes<LogicType> input,
@@ -111,9 +111,9 @@ class ReadyValidLaneCompactor<LogicType extends Logic> extends Module {
     );
     addOutput('occupied');
 
-    final capture = Logic(name: '${name}_capture');
-    final release = Logic(name: '${name}_release');
-    final input = cloneTypedPayload(_upstream.data, name: '${name}_input');
+    final capture = Logic(name: 'capture');
+    final release = Logic(name: 'release');
+    final input = cloneTypedPayload(_upstream.data, name: 'input');
     final core = ScheduledLaneCompactor<LogicType>(
       clk: localClk,
       reset: localReset,
@@ -121,7 +121,7 @@ class ReadyValidLaneCompactor<LogicType extends Logic> extends Module {
       capture: capture,
       release: release,
       countWidth: _downstream.data.countWidth,
-      name: '${name}_core',
+      name: 'core',
     );
 
     ReadyValidIngressAttachmentPolicy<MaskedLanes<LogicType>>(
@@ -132,7 +132,7 @@ class ReadyValidLaneCompactor<LogicType extends Logic> extends Module {
       accept: capture,
       payload: input,
     );
-    final offer = cloneTypedPayload(_downstream.data, name: '${name}_offer');
+    final offer = cloneTypedPayload(_downstream.data, name: 'offer');
     _connectCompactedLanes(offer, core.compactedLanes);
     ReadyValidEgressAttachmentPolicy<CompactedLanes<LogicType>>().attach(
       downstream: _downstream,
@@ -177,7 +177,7 @@ class ReadyValidFramedLaneCompactor<LogicType extends Logic> extends Module {
               '${upstream.data.data.laneCount}_'
               '${upstream.data.data.lanes.elementWidth}_'
               'C${downstream.data.data.countWidth}_'
-              '${payloadShapesIdentity([upstream.data, downstream.data])}',
+              '${payloadWidthsLabel([upstream.data, downstream.data])}',
         ) {
     _validateLaneRouting(upstream.data.data, downstream.data.data);
     upstream.requireProviderComposableWith(
@@ -206,9 +206,9 @@ class ReadyValidFramedLaneCompactor<LogicType extends Logic> extends Module {
     );
     addOutput('occupied');
 
-    final capture = Logic(name: '${name}_capture');
-    final release = Logic(name: '${name}_release');
-    final input = cloneTypedPayload(_upstream.data, name: '${name}_input');
+    final capture = Logic(name: 'capture');
+    final release = Logic(name: 'release');
+    final input = cloneTypedPayload(_upstream.data, name: 'input');
     final core = ScheduledLaneCompactor<LogicType>(
       clk: localClk,
       reset: localReset,
@@ -216,9 +216,9 @@ class ReadyValidFramedLaneCompactor<LogicType extends Logic> extends Module {
       capture: capture,
       release: release,
       countWidth: _downstream.data.data.countWidth,
-      name: '${name}_core',
+      name: 'core',
     );
-    final storedLast = Logic(name: '${name}_stored_last');
+    final storedLast = Logic(name: 'stored_last');
 
     ReadyValidIngressAttachmentPolicy<Frame<MaskedLanes<LogicType>>>(
       supportsSameCycleReplacement: true,
@@ -228,7 +228,7 @@ class ReadyValidFramedLaneCompactor<LogicType extends Logic> extends Module {
       accept: capture,
       payload: input,
     );
-    final offer = cloneTypedPayload(_downstream.data, name: '${name}_offer');
+    final offer = cloneTypedPayload(_downstream.data, name: 'offer');
     _connectCompactedLanes(offer.data, core.compactedLanes);
     offer.last <= storedLast;
     ReadyValidEgressAttachmentPolicy<Frame<CompactedLanes<LogicType>>>().attach(

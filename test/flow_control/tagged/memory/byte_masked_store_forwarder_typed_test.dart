@@ -47,7 +47,7 @@ class _ForwarderHarness extends Module {
 void main() {
   tearDown(Simulator.reset);
 
-  test('candidate array layouts have distinct definitions', () {
+  test('candidate array layouts share a geometry-based definition label', () {
     ByteMaskedStoreForwarder<ByteMaskedStore> create(
             {required bool unpacked}) =>
         ByteMaskedStoreForwarder(
@@ -56,8 +56,10 @@ void main() {
           baseData: Logic(width: 16),
           candidates: _candidates(unpacked: unpacked),
         );
-    expect(create(unpacked: false).definitionName,
-        isNot(create(unpacked: true).definitionName));
+    for (final unpacked in [false, true]) {
+      expect(create(unpacked: unpacked).definitionName,
+          'ByteMaskedStoreForwarder_E2_A8_D16');
+    }
   });
 
   List<Vector> vectors() => [

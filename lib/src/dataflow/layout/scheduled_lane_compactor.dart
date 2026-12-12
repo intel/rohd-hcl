@@ -49,13 +49,12 @@ class ScheduledLaneCompactor<LogicType extends Logic> extends Module {
     required Logic capture,
     required Logic release,
     required this.countWidth,
-    String name = 'scheduled_lane_compactor',
+    super.name = 'scheduled_lane_compactor',
   })  : laneCount = maskedLanes.laneCount,
         super(
           definitionName: 'ScheduledLaneCompactor_L'
               '${maskedLanes.laneCount}_W${maskedLanes.lanes.elementWidth}_'
-              'C${countWidth}_${payloadShapeIdentity(maskedLanes.lanes)}',
-          name: name,
+              'C$countWidth',
         ) {
     clk = addInput('clk', clk);
     reset = addInput('reset', reset);
@@ -66,9 +65,9 @@ class ScheduledLaneCompactor<LogicType extends Logic> extends Module {
       this,
       'compactedLanes',
       CompactedLanes<LogicType>(
-        this.maskedLanes.lanes.cloneTyped(name: '${name}_retained_lanes'),
+        this.maskedLanes.lanes.cloneTyped(name: 'retained_lanes'),
         countWidth: countWidth,
-        name: '${name}_retained',
+        name: 'retained',
       ),
     );
     addOutput('occupied');
@@ -76,10 +75,10 @@ class ScheduledLaneCompactor<LogicType extends Logic> extends Module {
     final compactor = LaneCompactor<LogicType>(
       maskedLanes: this.maskedLanes,
       countWidth: countWidth,
-      name: '${name}_datapath',
+      name: 'datapath',
     );
-    final nextOccupied = ((occupied & ~this.release) | this.capture)
-        .named('${name}_next_occupied');
+    final nextOccupied =
+        ((occupied & ~this.release) | this.capture).named('next_occupied');
 
     Sequential(clk, reset: reset, resetValues: {
       occupied: 0,

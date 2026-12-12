@@ -90,9 +90,9 @@ void main() {
             _Context(_Domain('a', name: 'data', badClone: true)), packed()),
         throwsA(isA<Exception>()));
     expect(_barrier(schema('a'), packed()).definitionName,
-        isNot(_barrier(schema('b'), packed()).definitionName));
+        equals(_barrier(schema('b'), packed()).definitionName));
     expect(_barrier(packed(), schema('a')).definitionName,
-        isNot(_barrier(packed(), schema('b')).definitionName));
+        equals(_barrier(packed(), schema('b')).definitionName));
     expect(_barrier(Const(0, width: 8), packed()).context.width, 8);
   });
 

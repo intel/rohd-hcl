@@ -94,7 +94,7 @@ class CreditCarrySaveMultiplier extends Module {
     required this.operandDepth,
     super.name = 'credit_carry_save_multiplier',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'CreditCarrySaveMultiplier_D${operandDepth}_'
             '${product.contract.configurationIdentity}_',
             [operands.data, product.data],
@@ -148,7 +148,7 @@ class CreditCarrySaveMultiplier extends Module {
       upstream: admission,
       downstream: buffered,
       depth: operandDepth,
-      name: '${name}_operand_queue',
+      name: 'operand_queue',
     );
     addOutput('operandOccupancy', width: input.occupancy.width) <=
         input.occupancy;
@@ -174,9 +174,9 @@ class CreditCarrySaveMultiplier extends Module {
       multiplicand: multiplicand,
       multiplier: multiplier,
       product: result,
-      name: '${name}_multiply',
+      name: 'multiply',
     );
-    final emit = Logic(name: '${name}_emit');
+    final emit = Logic(name: 'emit');
     final egress =
         CreditEgressAttachmentPolicy<Logic>(contract: productContract).attach(
       clk: localClk,
@@ -185,7 +185,7 @@ class CreditCarrySaveMultiplier extends Module {
       offerValid: result.valid & ~localReset,
       payload: result.data,
       emit: emit,
-      name: '${name}_product',
+      name: 'product',
     );
     result.ready <= emit;
     final counter = egress.counter;

@@ -37,13 +37,11 @@ class LaneCompactor<LogicType extends Logic> extends Module {
   LaneCompactor({
     required MaskedLanes<LogicType> maskedLanes,
     required this.countWidth,
-    String name = 'lane_compactor',
+    super.name = 'lane_compactor',
   })  : laneCount = maskedLanes.laneCount,
         super(
           definitionName: 'LaneCompactor_L${maskedLanes.laneCount}_'
-              'W${maskedLanes.lanes.elementWidth}_C${countWidth}_'
-              '${payloadShapeIdentity(maskedLanes.lanes)}',
-          name: name,
+              'W${maskedLanes.lanes.elementWidth}_C$countWidth',
         ) {
     if (countWidth < widthFor(laneCount + 1)) {
       throw ArgumentError.value(
@@ -62,9 +60,9 @@ class LaneCompactor<LogicType extends Logic> extends Module {
       this,
       'compactedLanes',
       CompactedLanes<LogicType>(
-        this.maskedLanes.lanes.cloneTyped(name: '${name}_compacted_lanes'),
+        this.maskedLanes.lanes.cloneTyped(name: 'compacted_lanes'),
         countWidth: countWidth,
-        name: '${name}_compacted',
+        name: 'compacted',
       ),
     );
 
@@ -74,7 +72,7 @@ class LaneCompactor<LogicType extends Logic> extends Module {
       prefixCounts.add(runningCount);
       runningCount = (runningCount +
               this.maskedLanes.validMask[inputLane].zeroExtend(countWidth))
-          .named('${name}_prefix_count_$inputLane');
+          .named('prefix_count_$inputLane');
     }
 
     for (var outputLane = 0; outputLane < laneCount; outputLane++) {
@@ -82,12 +80,12 @@ class LaneCompactor<LogicType extends Logic> extends Module {
       for (var inputLane = laneCount - 1; inputLane >= 0; inputLane--) {
         final selectedInput = (this.maskedLanes.validMask[inputLane] &
                 prefixCounts[inputLane].eq(outputLane))
-            .named('${name}_select_${inputLane}_for_$outputLane');
+            .named('select_${inputLane}_for_$outputLane');
         selected = mux(
           selectedInput,
           this.maskedLanes.lanes.arrayElements[inputLane],
           selected,
-        ).named('${name}_compacted_${outputLane}_from_$inputLane');
+        ).named('compacted_${outputLane}_from_$inputLane');
       }
       compactedLanes.lanes.arrayElements[outputLane] <= selected;
     }

@@ -36,6 +36,13 @@ void main() {
       code: code,
     );
     await encoder.build();
+    final packed = BchEncoderCore(
+      message: Logic(width: code.messageBits),
+      codewordSchema: Logic(width: code.length),
+      code: code,
+    );
+    expect(encoder.definitionName, packed.definitionName);
+    expect(encoder.definitionName, contains(code.configurationSignature));
     message.elements[0].inject(3);
     message.elements[1].inject(10);
     await Simulator.tick();

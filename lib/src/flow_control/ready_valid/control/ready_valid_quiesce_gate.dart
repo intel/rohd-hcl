@@ -51,7 +51,7 @@ class ReadyValidQuiesceGate<LogicType extends Logic> extends Module {
       super.name = 'ready_valid_quiesce_gate'})
       : super(
             definitionName: 'ReadyValidQuiesceGate_M$maximumInFlight'
-                '_C${completionCount.width}_${upstream.data.name}') {
+                '_C${completionCount.width}_W${upstream.data.width}') {
     if (maximumInFlight < 1) {
       throw ArgumentError.value(
           maximumInFlight, 'maximumInFlight', 'Must be positive.');
@@ -70,14 +70,14 @@ class ReadyValidQuiesceGate<LogicType extends Logic> extends Module {
         uniquify: (original) => 'upstream_$original');
     this.downstream = addPairInterface(downstream, PairRole.provider,
         uniquify: (original) => 'downstream_$original');
-    final issue = Logic(name: '${name}_issue');
+    final issue = Logic(name: 'issue');
     final window = InFlightWindowCore(
       clk: localClk,
       reset: localReset,
       issue: issue,
       retireCount: localCompletionCount,
       maximumInFlight: maximumInFlight,
-      name: '${name}_window',
+      name: 'window',
     );
     addOutput('inFlight', width: window.occupancy.width) <= window.occupancy;
     addOutput('full') <= window.full;
@@ -85,7 +85,7 @@ class ReadyValidQuiesceGate<LogicType extends Logic> extends Module {
     addOutput('invalidCompletion') <= window.invalidRetire;
 
     final admissionEnabled =
-        (~localQuiesce & window.canAccept).named('${name}_admission_enabled');
+        (~localQuiesce & window.canAccept).named('admission_enabled');
     this.downstream.valid <= this.upstream.valid & admissionEnabled;
     this.downstream.data <= this.upstream.data;
     this.upstream.ready <= this.downstream.ready & admissionEnabled;

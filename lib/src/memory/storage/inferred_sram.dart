@@ -28,8 +28,7 @@ String _sramDefinition<T extends Logic>(
     throw ArgumentError('An inferred SRAM requires exactly one write port.');
   }
   final port = writes.single;
-  return 'InferredSram_E${entryCount}_A${port.addrWidth}_D${port.dataWidth}_'
-      '${payloadShapeIdentity(port.data)}';
+  return 'InferredSram_E${entryCount}_A${port.addrWidth}_D${port.dataWidth}';
 }
 
 bool _hasUnpackedPayload(Logic signal) {

@@ -11,7 +11,6 @@ import 'dart:collection';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// Crosses independently credited pools through independent async FIFO paths.
 ///
@@ -38,17 +37,13 @@ class MultiPoolCreditAsyncFifoBridge<LogicType extends Logic> extends Module {
       int depthPerPool,
       int? returnDepth,
       int syncStages,
-      Logic upstream,
-      Iterable<Logic> downstreams) {
+      Logic upstream) {
     final forwardDepths = _depthName(poolDepths, poolCount, depthPerPool);
     final reverseDepths =
         _depthName(returnDepths, poolCount, returnDepth ?? depthPerPool);
     return 'MultiPoolCreditAsyncFifoBridge_P$poolCount'
         '_D${forwardDepths}_R${reverseDepths}_S${syncStages}_'
-        'W${upstream.width}_${payloadShapesIdentity([
-          upstream,
-          ...downstreams
-        ])}';
+        'W${upstream.width}';
   }
 
   /// Number of independent credit pools.
@@ -85,7 +80,7 @@ class MultiPoolCreditAsyncFifoBridge<LogicType extends Logic> extends Module {
       int? returnDepth,
       List<int>? returnDepths,
       int syncStages = 2,
-      String name = 'multi_pool_credit_async_fifo_bridge'})
+      super.name = 'multi_pool_credit_async_fifo_bridge'})
       : poolCount = downstreams.length,
         poolDepths =
             poolDepths ?? List<int>.filled(downstreams.length, depthPerPool),
@@ -99,9 +94,7 @@ class MultiPoolCreditAsyncFifoBridge<LogicType extends Logic> extends Module {
                 depthPerPool,
                 returnDepth,
                 syncStages,
-                upstream.data,
-                downstreams.map((port) => port.data)),
-            name: name) {
+                upstream.data)) {
     if (poolCount < 1) {
       throw ArgumentError.value(
           downstreams, 'downstreams', 'Must not be empty.');
@@ -155,15 +148,14 @@ class MultiPoolCreditAsyncFifoBridge<LogicType extends Logic> extends Module {
             .upstream
             .pool
             .eq(Const(pool, width: this.upstream.pool.width))
-            .named('${name}_selected_pool_$pool'));
-    final poolIsValid =
-        selectedPool.rconcat().or().named('${name}_pool_is_valid');
+            .named('selected_pool_$pool'));
+    final poolIsValid = selectedPool.rconcat().or().named('pool_is_valid');
     final forwardFull = <Logic>[];
     final returnBits = List<Logic>.generate(poolCount, (_) => Const(0));
 
     for (var pool = 0; pool < poolCount; pool++) {
-      final forwardWrite = Logic(name: '${name}_forward_write_$pool');
-      final forwardRead = Logic(name: '${name}_forward_read_$pool');
+      final forwardWrite = Logic(name: 'forward_write_$pool');
+      final forwardRead = Logic(name: 'forward_read_$pool');
       final forward = AsyncFifo(
           writeClk: localWriteClk,
           readClk: localReadClk,
@@ -174,9 +166,9 @@ class MultiPoolCreditAsyncFifoBridge<LogicType extends Logic> extends Module {
           readEnable: forwardRead,
           depth: this.poolDepths[pool],
           syncStages: syncStages,
-          name: '${name}_forward_$pool');
-      final returnWrite = Logic(name: '${name}_return_write_$pool');
-      final returnRead = Logic(name: '${name}_return_read_$pool');
+          name: 'forward_$pool');
+      final returnWrite = Logic(name: 'return_write_$pool');
+      final returnRead = Logic(name: 'return_read_$pool');
       final returns = AsyncFifo<Logic>(
           writeClk: localReadClk,
           readClk: localWriteClk,
@@ -187,10 +179,10 @@ class MultiPoolCreditAsyncFifoBridge<LogicType extends Logic> extends Module {
           readEnable: returnRead,
           depth: this.returnDepths[pool],
           syncStages: syncStages,
-          name: '${name}_returns_$pool');
+          name: 'returns_$pool');
       final downstreamAccepted =
           (this.downstreams[pool].ready & ~forward.empty & ~returns.full)
-              .named('${name}_downstream_accepted_$pool');
+              .named('downstream_accepted_$pool');
 
       forwardWrite <= this.upstream.valid & selectedPool[pool] & ~forward.full;
       forwardRead <= downstreamAccepted;
@@ -198,17 +190,17 @@ class MultiPoolCreditAsyncFifoBridge<LogicType extends Logic> extends Module {
       this.downstreams[pool].valid <= ~forward.empty & ~returns.full;
       this.downstreams[pool].data <= forward.readData;
       returnRead <= ~returns.empty;
-      returnBits[pool] = (~returns.empty).named('${name}_credit_return_$pool');
+      returnBits[pool] = (~returns.empty).named('credit_return_$pool');
       forwardFull.add(forward.full);
     }
 
     final selectedForwardFull = List.generate(
             poolCount,
             (pool) => (selectedPool[pool] & forwardFull[pool])
-                .named('${name}_selected_forward_full_$pool'))
+                .named('selected_forward_full_$pool'))
         .rconcat()
         .or()
-        .named('${name}_selected_forward_full');
+        .named('selected_forward_full');
     overflow <= this.upstream.valid & poolIsValid & selectedForwardFull;
     invalidPool <= this.upstream.valid & ~poolIsValid;
     this.upstream.creditReturn <= returnBits.rconcat();

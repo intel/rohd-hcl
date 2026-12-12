@@ -232,6 +232,18 @@ void main() {
     );
     await core.build();
 
+    final registerDefinitions =
+        RegExp(r'^module ReadyValidRegister_W(\d+)', multiLine: true)
+            .allMatches(core.dumpSystemVerilog())
+            .map((match) => int.parse(match[1]!));
+    final flitWidth = ingress.values.first.flit.width;
+    expect(
+        registerDefinitions,
+        unorderedEquals(
+            [flitWidth, flitWidth + LogicEnum(MeshPort.values).width]),
+        reason: 'All directions share one register for flits and one for '
+            'flits carrying their selected route.');
+
     const local = MeshPort.local;
     const east = MeshPort.east;
     const south = MeshPort.south;

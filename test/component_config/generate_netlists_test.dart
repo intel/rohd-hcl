@@ -54,8 +54,7 @@ void main() {
         throwsStateError);
   });
 
-  test('long cache names generate distinct netlists with original module names',
-      () async {
+  test('cache netlists use their distinct hardware definition names', () async {
     final output = await Directory.systemTemp.createTemp('hcl-netlists-');
     addTearDown(() => output.delete(recursive: true));
     final configurators = <Configurator>[
@@ -68,10 +67,8 @@ void main() {
     expect(files, hasLength(configurators.length));
     for (final config in configurators) {
       final definitionName = config.createModule().definitionName;
-      final name = generator.netlistFileName(
-          definitionName, config.runtimeType.toString());
+      final name = '$definitionName.rohd.json';
       expect(utf8.encode(name).length, lessThanOrEqualTo(255));
-      expect(name, '${config.runtimeType}.rohd.json');
       final json = jsonDecode(await File('${output.path}/$name').readAsString())
           as Map<String, dynamic>;
       expect(json['modules'] as Map<String, dynamic>, contains(definitionName));

@@ -146,10 +146,7 @@ class RamLifo<LogicType extends Logic> extends Module {
                     memoryReadLatency: memoryReadLatency,
                     readUnderWrite: readUnderWrite,
                   )).identity}_'
-              '${payloadShapesIdentity([
-                pushData,
-                if (replaceTopData != null) replaceTopData,
-              ])}_R${replaceTop == null ? 0 : 1}',
+              'W${pushData.width}_R${replaceTop == null ? 0 : 1}',
         ) {
     if (depth < 1 || memoryReadLatency < 1) {
       throw ArgumentError('depth and memoryReadLatency must be positive.');
@@ -174,8 +171,8 @@ class RamLifo<LogicType extends Logic> extends Module {
 
     final addressWidth = max(1, depth.log2Ceil);
     final countWidth = max(1, (depth + 1).log2Ceil);
-    final cachedTop = localPushData.cloneTyped(name: '${name}_top_data');
-    final cachedTopValid = Logic(name: '${name}_top_valid');
+    final cachedTop = localPushData.cloneTyped(name: 'top_data');
+    final cachedTopValid = Logic(name: 'top_valid');
     final localReplaceTopData = replaceTopData == null
         ? cachedTop
         : addTypedInput('replaceTopData', replaceTopData);
@@ -195,7 +192,7 @@ class RamLifo<LogicType extends Logic> extends Module {
       addressWidth,
     );
     final refill = ReadyAndValidInterface<Logic>(
-      Logic(width: localPushData.width, name: '${name}_refill'),
+      Logic(width: localPushData.width, name: 'refill'),
     );
     ReadResponseBuffer<Logic>(
       clk: localClk,
@@ -203,29 +200,28 @@ class RamLifo<LogicType extends Logic> extends Module {
       responseValid: read.valid,
       responseData: read.data,
       downstream: refill,
-      name: '${name}_refill_buffer',
+      name: 'refill_buffer',
     );
-    final refillData = localPushData.cloneTyped(name: '${name}_refill_data')
+    final refillData = localPushData.cloneTyped(name: 'refill_data')
       ..gets(refill.data);
     refill.ready <= ~cachedTopValid;
 
-    final pushTaken = (localPush & canPush).named('${name}_push_taken');
-    final popTaken = (localPop & cachedTopValid).named('${name}_pop_taken');
-    final moreThanOneEntry = occupancy
-        .gt(Const(1, width: countWidth))
-        .named('${name}_more_than_one_entry');
-    final needsRefill = (popTaken & ~pushTaken & moreThanOneEntry)
-        .named('${name}_needs_refill');
+    final pushTaken = (localPush & canPush).named('push_taken');
+    final popTaken = (localPop & cachedTopValid).named('pop_taken');
+    final moreThanOneEntry =
+        occupancy.gt(Const(1, width: countWidth)).named('more_than_one_entry');
+    final needsRefill =
+        (popTaken & ~pushTaken & moreThanOneEntry).named('needs_refill');
     final readLimiter = OutstandingRequestLimiter(
       clk: localClk,
       reset: localReset,
       requestRequested: needsRefill,
       responseValid: read.valid,
       maximumOutstanding: 1,
-      name: '${name}_read_limiter',
+      name: 'read_limiter',
     );
     // Entries remain but none is cached: the next top is still on its way.
-    final refilling = (~cachedTopValid & ~empty).named('${name}_refilling');
+    final refilling = (~cachedTopValid & ~empty).named('refilling');
     canPush <=
         readLimiter.requestReady &
             ~refilling &
@@ -235,8 +231,7 @@ class RamLifo<LogicType extends Logic> extends Module {
       final canReplace = addOutput('canReplaceTop')
         ..gets(
             cachedTopValid & readLimiter.requestReady & ~pushTaken & ~popTaken);
-      replaceTaken =
-          (localReplaceTop & canReplace).named('${name}_replace_top_taken');
+      replaceTaken = (localReplaceTop & canReplace).named('replace_top_taken');
     }
 
     // A push over a retained top spills that top to the slot beneath it.
@@ -255,7 +250,7 @@ class RamLifo<LogicType extends Logic> extends Module {
       entryCount: depth,
       readLatency: memoryReadLatency,
       readUnderWrite: readUnderWrite,
-      name: '${name}_memory',
+      name: 'memory',
     );
 
     Sequential(localClk, reset: localReset, resetValues: {

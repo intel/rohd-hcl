@@ -102,6 +102,7 @@ void main() {
       ),
     );
     final dut = ReadyValidResourceClassifier<Logic>(
+      name: 'external_classifier_instance',
       upstream: upstream,
       downstream: downstream,
       resourceCount: 4,
@@ -149,6 +150,9 @@ void main() {
     expect(dut.multipleMatch.value, LogicValue.zero);
 
     final systemVerilog = dut.dumpSystemVerilog();
+    expect(
+        dut.definitionName, 'ReadyValidResourceClassifier_N4_W8_T3_lowNibble');
+    expect(systemVerilog, isNot(contains('external_classifier_instance_')));
     expect(systemVerilog, contains('module ResourceClassifier_N4_W8'));
     expect(systemVerilog, contains('module ResourceSelectionEncoder_N4'));
     _expectIcarusCompile(systemVerilog, 'resource_classifier');

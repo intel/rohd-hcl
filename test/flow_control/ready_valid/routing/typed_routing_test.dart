@@ -162,7 +162,7 @@ void main() {
   Logic packed({String name = 'data'}) => Logic(name: name, width: 8);
 
   for (final kind in _Fanout.values) {
-    test('$kind checks every output and distinguishes endpoint schemas', () {
+    test('$kind checks every output and shares names across equal widths', () {
       Module create(Logic input, List<Logic> outputs) => _fanout(
           kind, _channel(input), outputs.map(_channel).toList(),
           clk: Logic(),
@@ -175,13 +175,13 @@ void main() {
           throwsA(isA<Exception>()));
       final mixed = create(packed(), [domain('a'), domain('b')]);
       expect(mixed.definitionName,
-          isNot(create(packed(), [domain('a'), domain('c')]).definitionName));
+          equals(create(packed(), [domain('a'), domain('c')]).definitionName));
       expect(
           mixed.definitionName,
-          isNot(create(packed(), [domain('a'), domain('b', name: 'other')])
+          equals(create(packed(), [domain('a'), domain('b', name: 'other')])
               .definitionName));
       expect(create(domain('a'), [packed()]).definitionName,
-          isNot(create(domain('b'), [packed()]).definitionName));
+          equals(create(domain('b'), [packed()]).definitionName));
     });
 
     test('$kind routes independent packed bridges in simulation and RTL',
@@ -247,7 +247,7 @@ void main() {
         );
     expect(() => create(_BadClone(name: 'data')), throwsA(isA<Exception>()));
     expect(create(domain('a')).module.definitionName,
-        isNot(create(domain('b')).module.definitionName));
+        equals(create(domain('b')).module.definitionName));
   });
 
   test('different selective fork schemas coexist in generated RTL', () async {
@@ -303,8 +303,10 @@ void main() {
     expect(() => create(packed(), packed(), _BadClone(name: 'data'), packed()),
         throwsA(isA<Exception>()));
     final base = create(packed(), domain('a'), _Word(), packed());
-    expect(base.definitionName,
-        isNot(create(packed(), domain('b'), _Word(), packed()).definitionName));
+    expect(
+        base.definitionName,
+        equals(
+            create(packed(), domain('b'), _Word(), packed()).definitionName));
     expect(
         base.definitionName,
         isNot(create(packed(), domain('a'), _Word(), packed(),

@@ -68,7 +68,7 @@ class ReadyValidMeshRouter<Payload extends Logic> extends Module {
     bool pruneIllegalTurns = false,
     super.name = 'ready_valid_mesh_router',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             _rvMeshDefPrefix(
               position,
               dimensionOrder,
@@ -122,12 +122,12 @@ class ReadyValidMeshRouter<Payload extends Logic> extends Module {
     final ingress = {
       for (final port in ports)
         port: (
-          admit: Logic(name: '${name}_${port.name}_admit'),
+          admit: Logic(name: '${port.name}_admit'),
           flit: this.upstreams[port]!.data.cloneTyped(),
         ),
     };
     final take = {
-      for (final port in ports) port: Logic(name: '${name}_${port.name}_take'),
+      for (final port in ports) port: Logic(name: '${port.name}_take'),
     };
     final core = MeshRouter<Payload>(
       clk: clock,
@@ -140,7 +140,7 @@ class ReadyValidMeshRouter<Payload extends Logic> extends Module {
       egressDepth: egressDepth,
       arbitrationPolicy: arbitrationPolicy,
       pruneIllegalTurns: pruneIllegalTurns,
-      name: '${name}_core',
+      name: 'core',
     );
     final status = <MeshPort, MeshRouterIngressStatus>{};
     final ingressPolicy = ReadyValidIngressAttachmentPolicy<MeshFlit<Payload>>(

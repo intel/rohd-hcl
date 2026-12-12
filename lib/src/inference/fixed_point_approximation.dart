@@ -309,7 +309,7 @@ abstract class FixedPointApproximation extends Module {
     addOutput('result', width: contract.outputWidth) <=
         results.selectIndex(input);
     final internalStatus = FixedPointApproximationStatus(
-      name: '${name}_internal_status',
+      name: 'internal_status',
     );
     internalStatus.invalidInput <= invalidBits.selectIndex(input);
     internalStatus.outOfRange <= rangeBits.selectIndex(input);

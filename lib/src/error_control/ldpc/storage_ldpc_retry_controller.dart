@@ -392,7 +392,7 @@ class StorageLdpcRetryController extends Module {
           (decoderFunctor.contract.maximumIterations + 1).log2Ceil,
         ),
         super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'StorageLdpcRetryController_'
             'N${code.length}_K${code.messageBits}_Q${llrWidth}_'
             'R${maxRetries}_ID${requestIdWidth}_A${blockAddressWidth}_'
@@ -444,40 +444,37 @@ class StorageLdpcRetryController extends Module {
     const waitForDecode = 4;
     const retainResult = 5;
     const stateWidth = 3;
-    final state = Logic(name: '${name}_state', width: stateWidth);
-    final requestId = Logic(name: '${name}_request_id', width: requestIdWidth);
-    final blockAddress =
-        Logic(name: '${name}_block_address', width: blockAddressWidth);
-    final retryLevel =
-        Logic(name: '${name}_retry_level', width: retryLevelWidth);
+    final state = Logic(name: 'state', width: stateWidth);
+    final requestId = Logic(name: 'request_id', width: requestIdWidth);
+    final blockAddress = Logic(name: 'block_address', width: blockAddressWidth);
+    final retryLevel = Logic(name: 'retry_level', width: retryLevelWidth);
     final softLlrs = cloneTypedPayload(
       this.softResponses.data.logLikelihoodRatios,
-      name: '${name}_soft_llrs',
+      name: 'soft_llrs',
     );
-    final retryPulse = Logic(name: '${name}_retry_pulse');
-    final protocolErrorPulse = Logic(name: '${name}_protocol_error_pulse');
+    final retryPulse = Logic(name: 'retry_pulse');
+    final protocolErrorPulse = Logic(name: 'protocol_error_pulse');
 
     final resultMessage =
-        Logic(name: '${name}_result_message', width: code.messageBits);
-    final resultCodeword =
-        Logic(name: '${name}_result_codeword', width: code.length);
+        Logic(name: 'result_message', width: code.messageBits);
+    final resultCodeword = Logic(name: 'result_codeword', width: code.length);
     final resultSyndrome =
-        Logic(name: '${name}_result_syndrome', width: code.parityBits);
+        Logic(name: 'result_syndrome', width: code.parityBits);
     final resultIterations = Logic(
-      name: '${name}_result_iterations',
+      name: 'result_iterations',
       width: iterationWidth,
     );
-    final resultCorrected = Logic(name: '${name}_result_corrected');
-    final resultUncorrectable = Logic(name: '${name}_result_uncorrectable');
-    final resultMediaFailure = Logic(name: '${name}_result_media_failure');
+    final resultCorrected = Logic(name: 'result_corrected');
+    final resultUncorrectable = Logic(name: 'result_uncorrectable');
+    final resultMediaFailure = Logic(name: 'result_media_failure');
 
     final decoderInput = ReadyValidCodecInterface(
       decoderFunctor.supportsTypedPayloads
-          ? cloneTypedPayload(softLlrs, name: '${name}_decoder_llrs')
-          : Logic(width: code.length * llrWidth, name: '${name}_decoder_llrs'),
+          ? cloneTypedPayload(softLlrs, name: 'decoder_llrs')
+          : Logic(width: code.length * llrWidth, name: 'decoder_llrs'),
     );
     final decoderOutput = ReadyValidCodecInterface(
-      Logic(width: code.messageBits, name: '${name}_decoder_message'),
+      Logic(width: code.messageBits, name: 'decoder_message'),
     );
     final decoder = decoderFunctor(
       clk: localClk,
@@ -486,7 +483,7 @@ class StorageLdpcRetryController extends Module {
       llrWidth: llrWidth,
       upstream: decoderInput,
       downstream: decoderOutput,
-      name: '${name}_decoder',
+      name: 'decoder',
     );
     final idleState = state.eq(idle);
     final issueReadState = state.eq(issueRead);

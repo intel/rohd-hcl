@@ -10,7 +10,6 @@
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/flow_control/control/hardware_core_functor.dart';
 import 'package:rohd_hcl/src/flow_control/storage/fifo.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 import 'package:rohd_hcl/src/memory/contracts/memory_backing.dart';
 import 'package:rohd_hcl/src/memory/storage/register_file.dart';
 
@@ -227,7 +226,6 @@ class FifoCoreFunctor<LogicType extends Logic> extends HardwareCoreFunctor<
       }
     }
     request.requirements._validate(capabilities);
-    final payloadIdentity = payloadShapeIdentity(request.payload);
     final fifo = Fifo<LogicType>(
       request.clk,
       request.reset,
@@ -241,7 +239,7 @@ class FifoCoreFunctor<LogicType extends Logic> extends HardwareCoreFunctor<
       storageImplementation: storageImplementation,
       definitionName: 'FifoCore_${definitionIdentity}_'
           '${capabilities.configurationIdentity}_'
-          'P${payloadIdentity}_W${request.payload.width}',
+          'W${request.payload.width}',
       name: name,
     );
     return FifoCoreBinding<LogicType>(fifo, capabilities);

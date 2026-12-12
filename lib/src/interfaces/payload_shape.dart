@@ -85,13 +85,39 @@ T _reportingWidthChange<T extends Logic>(
   }
 }
 
+/// Display label for a payload carried as opaque bits, not a schema identity.
+String payloadWidthLabel(Logic payload) => 'W${payload.width}';
+
+/// Summarizes port widths without letting replicated lanes dominate the name.
+String payloadWidthsLabel(Iterable<Logic> payloads) {
+  final widths = payloads.map((payload) => payload.width).toList();
+  if (widths.isEmpty) {
+    return 'NoPayload';
+  }
+  final distinct = widths.toSet();
+  if (distinct.length == 1) {
+    return 'W${widths.first}';
+  }
+  if (widths.length <= 4) {
+    return widths.map((width) => 'W$width').join('_');
+  }
+  final sorted = distinct.toList()..sort();
+  return 'N${widths.length}_W${sorted.first}to${sorted.last}';
+}
+
+/// Names a definition by its explicit configuration and payload widths.
+/// ROHD disambiguates different emitted implementations with the same label.
+String widthQualifiedDefinitionName(String prefix, Iterable<Logic> payloads,
+        {String suffix = ''}) =>
+    '$prefix${payloadWidthsLabel(payloads)}$suffix';
+
 /// Unambiguous ordered identity for a collection of payload shapes.
-String payloadShapesIdentity(Iterable<Logic> payloads) => payloads.map((value) {
+String _legacyShapesIdentity(Iterable<Logic> payloads) => payloads.map((value) {
       final shape = payloadShapeIdentity(value);
       return '${shape.length}_$shape';
     }).join('_');
 
-/// Readable shape parameters, with a digest fallback for long complex schemas.
+/// Retains the released tensor naming helper's output, not used to name RTL.
 ///
 /// [readableIdentity] may summarize a known canonical schema without omitting
 /// distinctions; callers must verify that schema before supplying a summary.
@@ -99,7 +125,7 @@ String payloadShapesIdentity(Iterable<Logic> payloads) => payloads.map((value) {
 /// Only names exceeding 80 characters including [definitionPrefix] require
 /// a SHA-256 fallback, and only when it shortens the schema. Explicit module
 /// parameters are never hashed.
-String compactPayloadShapesIdentity(
+String legacyCompactPayloadShapesIdentity(
   Iterable<Logic> payloads, {
   String definitionPrefix = '',
   String? readableIdentity,
@@ -114,23 +140,12 @@ String compactPayloadShapesIdentity(
       readable.length <= 65) {
     return readable;
   }
-  return 'H${sha256.convert(utf8.encode(payloadShapesIdentity(values)))}';
+  return 'H${sha256.convert(utf8.encode(_legacyShapesIdentity(values)))}';
 }
-
-/// Appends a readable schema or a long-schema digest to module parameters.
-String schemaQualifiedDefinitionName(
-  String prefix,
-  Iterable<Logic> payloads, {
-  String suffix = '',
-}) =>
-    '$prefix${compactPayloadShapesIdentity(
-      payloads,
-      definitionPrefix: '$prefix$suffix',
-    )}$suffix';
 
 String _readablePayloadShapeIdentity(Logic logic) {
   final domain = logic is PayloadShapeMetadata
-      ? 'D${readableSchemaName(
+      ? 'D${legacyReadableSchemaName(
           (logic as PayloadShapeMetadata).payloadShapeMetadata,
         )}_'
       : '';
@@ -138,7 +153,7 @@ String _readablePayloadShapeIdentity(Logic logic) {
 }
 
 /// Losslessly escapes a schema name into a length-delimited RTL identifier.
-String readableSchemaName(String name) {
+String legacyReadableSchemaName(String name) {
   final escaped = name.codeUnits.map((unit) {
     if ((unit >= 65 && unit <= 90) ||
         (unit >= 97 && unit <= 122) ||
@@ -244,7 +259,8 @@ void connectPackedPayload(Logic destination, Logic packed) {
   }
 }
 
-/// A deterministic recursive hardware-layout identity for generated modules.
+/// A deterministic recursive layout identity for diagnostics and model keys.
+/// Not a generated module name or a replacement for compatibility checks.
 String payloadShapeIdentity(Logic logic) {
   final domain = logic is PayloadShapeMetadata
       ? 'D${_encodeName((logic as PayloadShapeMetadata).payloadShapeMetadata)}_'
@@ -255,7 +271,7 @@ String payloadShapeIdentity(Logic logic) {
 String _payloadLayoutIdentity(Logic logic, {bool readable = false}) {
   final identity =
       readable ? _readablePayloadShapeIdentity : payloadShapeIdentity;
-  final encodeName = readable ? readableSchemaName : _encodeName;
+  final encodeName = readable ? legacyReadableSchemaName : _encodeName;
   if (logic is TypedLogicArray) {
     final shape = 'A${logic.dimensions.join('x')}_'
         'E${logic.elementWidth}_U${logic.numUnpackedDimensions}';

@@ -17,7 +17,6 @@ String _multiResourceAllocationDefinitionName<LogicType extends Logic>(
     ReadyValidInterface<CompactedLanes<LogicType>> dispatch,
     List<Logic> lanePools,
     List<List<ReadyValidInterface<Logic>>> allocationOffers,
-    ReadyValidInterface<CompactedLanes<AllocatedLane<LogicType>>> downstream,
     bool hasDemandMask) {
   final tagWidths = allocationOffers
       .expand((pool) => pool)
@@ -28,8 +27,7 @@ String _multiResourceAllocationDefinitionName<LogicType extends Logic>(
       'T${tagWidths}_W${dispatch.data.lanes.elementWidth}_'
       '${hasDemandMask ? 'Mask' : 'NoMask'}_'
       '${lanePools.map((pool) => pool.width).join('x')}_'
-      '${allocationOffers.map((pool) => pool.length).join('x')}_'
-      '${payloadShapesIdentity([dispatch.data, downstream.data])}';
+      '${allocationOffers.map((pool) => pool.length).join('x')}';
 }
 
 /// Binds dense payload lanes to independent resource-pool offers atomically.
@@ -108,8 +106,8 @@ class ReadyValidMultiResourceAllocationBoundary<LogicType extends Logic>
         poolCount = allocationOffers.length,
         tagWidth = _maximumOfferTagWidth(allocationOffers),
         super(
-          definitionName: _multiResourceAllocationDefinitionName(dispatch,
-              lanePools, allocationOffers, downstream, laneDemandMask != null),
+          definitionName: _multiResourceAllocationDefinitionName(
+              dispatch, lanePools, allocationOffers, laneDemandMask != null),
         ) {
     if (laneCount < 1 ||
         poolCount < 1 ||
@@ -202,7 +200,7 @@ class ReadyValidMultiResourceAllocationBoundary<LogicType extends Logic>
           [for (final offer in pool) offer.valid].rconcat(),
       ],
       laneDemandMask: localLaneDemandMask,
-      name: '${name}_plan',
+      name: 'plan',
     );
 
     final validLanes = [
@@ -219,13 +217,13 @@ class ReadyValidMultiResourceAllocationBoundary<LogicType extends Logic>
     addOutput('allocationAccepted') <= this.downstream.accepted;
     addOutput('allocationRequired', width: laneCount) <=
         (localLaneDemandMask & validLanes.rconcat())
-            .named('${name}_allocation_required');
+            .named('allocation_required');
     addOutput('acceptedAllocationLanes', width: laneCount) <=
         mux(
           this.downstream.accepted,
           localLaneDemandMask & validLanes.rconcat(),
           Const(0, width: laneCount),
-        ).named('${name}_accepted_lanes');
+        ).named('accepted_lanes');
     addOutput('invalidDispatchCount') <= invalidDispatchCount;
     addOutput('enoughOffers') <= allocationPlan.enoughOffers;
     addOutput('invalidLanePools', width: laneCount) <=

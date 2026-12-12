@@ -230,7 +230,7 @@ class MemoryPortArbiter<LogicType extends Logic> extends Module {
   })  : dataWidth = responseSchema.width,
         addrWidth = readAddresses.isEmpty ? 0 : readAddresses.first.width,
         super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'MemoryPortArbiter_R${readOffers.length}'
             '_W${writeOffers.length}_D$depth'
             '_A${readAddresses.isEmpty ? 0 : readAddresses.first.width}'
@@ -332,15 +332,15 @@ class MemoryPortArbiter<LogicType extends Logic> extends Module {
         responseSchema, addrWidth);
     final memoryWrite =
         DataPortInterface<LogicType>.typed(responseSchema, addrWidth);
-    final readRequested = Logic(name: '${name}_read_requested');
-    final requestOwner = Logic(name: '${name}_read_owner', width: ownerWidth);
+    final readRequested = Logic(name: 'read_requested');
+    final requestOwner = Logic(name: 'read_owner', width: ownerWidth);
     final readLimiter = OutstandingRequestLimiter(
       clk: localClk,
       reset: localReset,
       requestRequested: readRequested,
       responseValid: memoryRead.valid,
       maximumOutstanding: maximumOutstandingReads,
-      name: '${name}_read_limiter',
+      name: 'read_limiter',
     );
     final responseTracker = ReadResponseTracker<Logic>(
       clk: localClk,
@@ -349,7 +349,7 @@ class MemoryPortArbiter<LogicType extends Logic> extends Module {
       requestMetadata: requestOwner,
       responseValid: memoryRead.valid,
       maximumOutstanding: maximumOutstandingReads,
-      name: '${name}_response_tracker',
+      name: 'response_tracker',
     );
 
     final responseBuffers = <MemoryFrontBuffer<LogicType>>[];
@@ -365,7 +365,7 @@ class MemoryPortArbiter<LogicType extends Logic> extends Module {
                 responseTracker.trackedResponseValid &
                 responseTracker.responseMetadata
                     .eq(Const(client, width: ownerWidth)))
-            .named('${name}_response_for_$client');
+            .named('response_for_$client');
         responseAvailable.add(
             addOutput('responseAvailable_$client')..gets(responseForClient));
         responseData.add(
@@ -375,7 +375,7 @@ class MemoryPortArbiter<LogicType extends Logic> extends Module {
         continue;
       }
       final held = IrrevocableReadyValidInterface<LogicType>(
-          responseSchema.cloneTyped(name: '${name}_held_$client'));
+          responseSchema.cloneTyped(name: 'held_$client'));
       held.ready <= consume;
       final retainedForClient = memoryRead.valid &
           responseTracker.trackedResponseValid &
@@ -387,7 +387,7 @@ class MemoryPortArbiter<LogicType extends Logic> extends Module {
         responseData: memoryRead.data,
         downstream: held,
         depth: responseBufferDepth,
-        name: '${name}_response_$client',
+        name: 'response_$client',
       );
       responseBuffers.add(buffer);
       responseAvailable
@@ -396,8 +396,8 @@ class MemoryPortArbiter<LogicType extends Logic> extends Module {
           addTypedPayloadOutput(this, 'responseData_$client', responseSchema)
             ..gets(held.data));
       final countWidth = max(1, (responseBufferDepth + 1).log2Ceil);
-      final outstanding = Logic(
-          name: '${name}_client_${client}_outstanding', width: countWidth);
+      final outstanding =
+          Logic(name: 'client_${client}_outstanding', width: countWidth);
       final reserved = buffer.occupancy.zeroExtend(countWidth + 1) +
           outstanding.zeroExtend(countWidth + 1);
       clientCanReserve.add(reserved.lt(responseBufferDepth));
@@ -419,7 +419,7 @@ class MemoryPortArbiter<LogicType extends Logic> extends Module {
     }
 
     final readSelect = List.generate(
-        clientCount, (client) => Logic(name: '${name}_read_select_$client'));
+        clientCount, (client) => Logic(name: 'read_select_$client'));
     switch (policy) {
       case MemoryArbitrationPolicy.fixedPriority:
         Combinational([
@@ -450,7 +450,7 @@ class MemoryPortArbiter<LogicType extends Logic> extends Module {
     requestOwner <= selectedOwner;
 
     final writeSelect = List.generate(
-        writes.length, (client) => Logic(name: '${name}_write_select_$client'));
+        writes.length, (client) => Logic(name: 'write_select_$client'));
     Combinational([
       for (var client = 0; client < writes.length; client++)
         writeSelect[client] <
@@ -500,7 +500,7 @@ class MemoryPortArbiter<LogicType extends Logic> extends Module {
       entryCount: depth,
       readLatency: readLatency,
       readUnderWrite: readUnderWrite,
-      name: '${name}_memory',
+      name: 'memory',
     );
   }
 }
@@ -597,7 +597,7 @@ class ReadyValidMemoryPortArbiter<LogicType extends Logic> extends Module {
   })  : dataWidth = readResponses.isEmpty ? 0 : readResponses.first.data.width,
         addrWidth = readRequests.isEmpty ? 0 : readRequests.first.data.width,
         super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'ReadyValidMemoryPortArbiter_R${readRequests.length}'
             '_W${writeRequests.length}_D$depth'
             '_A${readRequests.isEmpty ? 0 : readRequests.first.data.width}'
@@ -662,29 +662,26 @@ class ReadyValidMemoryPortArbiter<LogicType extends Logic> extends Module {
 
     final readOffers = [
       for (var client = 0; client < clientCount; client++)
-        Logic(name: '${name}_read_offer_$client'),
+        Logic(name: 'read_offer_$client'),
     ];
     final readAddresses = [
       for (var client = 0; client < clientCount; client++)
-        this
-            .readRequests[client]
-            .data
-            .cloneTyped(name: '${name}_read_address_$client'),
+        this.readRequests[client].data.cloneTyped(name: 'read_address_$client'),
     ];
     final consumeResponses = [
       for (var client = 0; client < clientCount; client++)
-        Logic(name: '${name}_consume_response_$client'),
+        Logic(name: 'consume_response_$client'),
     ];
     final writeOffers = [
       for (var client = 0; client < this.writeRequests.length; client++)
-        Logic(name: '${name}_write_offer_$client'),
+        Logic(name: 'write_offer_$client'),
     ];
     final writePayloads = [
       for (var client = 0; client < this.writeRequests.length; client++)
         this
             .writeRequests[client]
             .data
-            .cloneTyped(name: '${name}_write_request_$client'),
+            .cloneTyped(name: 'write_request_$client'),
     ];
     final responseEgress =
         ReadyValidEgressAttachmentPolicy<LogicType>(coreGatesTransfer: true);
@@ -709,7 +706,7 @@ class ReadyValidMemoryPortArbiter<LogicType extends Logic> extends Module {
       responseBufferDepth: responseBufferDepth,
       policy: policy,
       readUnderWrite: readUnderWrite,
-      name: '${name}_core',
+      name: 'core',
     );
     // The core arbitrates the raw offers, so each grant depends on its offer
     // and the core qualifies every action itself.
@@ -727,7 +724,7 @@ class ReadyValidMemoryPortArbiter<LogicType extends Logic> extends Module {
       final response = this
           .readResponses[client]
           .data
-          .cloneTyped(name: '${name}_response_$client')
+          .cloneTyped(name: 'response_$client')
         ..gets(core.responseData[client]);
       responseEgress.attach(
         downstream: this.readResponses[client],

@@ -47,7 +47,7 @@ class FlitWidthDownsizer<Narrow extends Logic> extends Module {
     super.name = 'flit_width_downsizer',
   })  : ratio = wideBeat.data.dimensions.single,
         super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'FlitWidthDownsizer_R${wideBeat.data.dimensions.single}_',
             [wideBeat],
           ),
@@ -66,10 +66,10 @@ class FlitWidthDownsizer<Narrow extends Logic> extends Module {
       load: loadIn,
       advance: advanceIn,
       clear: clearIn,
-      name: '${name}_serializer',
+      name: 'serializer',
     );
 
-    final wideLast = Logic(name: '${name}_wide_last');
+    final wideLast = Logic(name: 'wide_last');
     Sequential(clock, reset: rst, resetValues: {
       wideLast: 0
     }, [
@@ -84,7 +84,7 @@ class FlitWidthDownsizer<Narrow extends Logic> extends Module {
 
     final outFrame = Frame<Narrow>(
       serializer.data.cloneTyped(),
-      name: '${name}_narrow_wire',
+      name: 'narrow_wire',
     );
     outFrame.data <= serializer.data;
     outFrame.last <= wideLast & serializer.last;
@@ -117,7 +117,7 @@ class ReadyValidFlitWidthDownsizer<Narrow extends Logic> extends Module {
     Logic? clear,
     super.name = 'ready_valid_flit_width_downsizer',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'ReadyValidFlitWidthDownsizer_'
             'R${upstream.data.data.dimensions.single}_',
             [upstream.data, downstream.data],
@@ -139,9 +139,9 @@ class ReadyValidFlitWidthDownsizer<Narrow extends Logic> extends Module {
       uniquify: (s) => 'out_$s',
     );
 
-    final load = Logic(name: '${name}_load');
+    final load = Logic(name: 'load');
     final wideIn = this.upstream.data.cloneTyped();
-    final advance = Logic(name: '${name}_advance');
+    final advance = Logic(name: 'advance');
 
     final core = FlitWidthDownsizer<Narrow>(
       clk: clock,
@@ -150,7 +150,7 @@ class ReadyValidFlitWidthDownsizer<Narrow extends Logic> extends Module {
       load: load,
       advance: advance,
       clear: clearIn,
-      name: '${name}_core',
+      name: 'core',
     );
 
     ReadyValidIngressAttachmentPolicy<
@@ -164,7 +164,7 @@ class ReadyValidFlitWidthDownsizer<Narrow extends Logic> extends Module {
       accept: load,
       payload: wideIn,
     );
-    final adaptedOut = this.downstream.data.cloneTyped(name: '${name}_out');
+    final adaptedOut = this.downstream.data.cloneTyped(name: 'out');
     adaptedOut.data <= core.offerBeat.data;
     adaptedOut.last <= core.offerBeat.last;
     ReadyValidEgressAttachmentPolicy<Frame<Narrow>>(
@@ -209,7 +209,7 @@ class FlitWidthUpsizer<Narrow extends Logic> extends Module {
     Logic? clear,
     super.name = 'flit_width_upsizer',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'FlitWidthUpsizer_R${ratio}_',
             [narrowBeat],
           ),
@@ -233,10 +233,10 @@ class FlitWidthUpsizer<Narrow extends Logic> extends Module {
       last: inNarrow.last,
       clear: clearIn,
       release: releaseIn,
-      name: '${name}_deserializer',
+      name: 'deserializer',
     );
 
-    final outputLast = Logic(name: '${name}_output_last');
+    final outputLast = Logic(name: 'output_last');
     final completingNow = deserializer.writeAccepted &
         (inNarrow.last | deserializer.index.eq(ratio - 1));
     Sequential(clock, reset: rst, resetValues: {
@@ -253,7 +253,7 @@ class FlitWidthUpsizer<Narrow extends Logic> extends Module {
 
     final outWide = Frame<TypedLogicArray<Narrow, LogicValue>>(
       deserializer.data.cloneTyped(),
-      name: '${name}_wide_wire',
+      name: 'wide_wire',
     );
     outWide.data <= deserializer.data;
     outWide.last <= outputLast;
@@ -284,7 +284,7 @@ class ReadyValidFlitWidthUpsizer<Narrow extends Logic> extends Module {
     Logic? clear,
     super.name = 'ready_valid_flit_width_upsizer',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'ReadyValidFlitWidthUpsizer_'
             'R${downstream.data.data.dimensions.single}_',
             [upstream.data, downstream.data],
@@ -306,9 +306,9 @@ class ReadyValidFlitWidthUpsizer<Narrow extends Logic> extends Module {
       uniquify: (s) => 'out_$s',
     );
 
-    final write = Logic(name: '${name}_write');
+    final write = Logic(name: 'write');
     final narrowIn = this.upstream.data.cloneTyped();
-    final release = Logic(name: '${name}_release');
+    final release = Logic(name: 'release');
 
     final core = FlitWidthUpsizer<Narrow>(
       clk: clock,
@@ -318,7 +318,7 @@ class ReadyValidFlitWidthUpsizer<Narrow extends Logic> extends Module {
       write: write,
       release: release,
       clear: clearIn,
-      name: '${name}_core',
+      name: 'core',
     );
 
     ReadyValidIngressAttachmentPolicy<Frame<Narrow>>(
@@ -331,7 +331,7 @@ class ReadyValidFlitWidthUpsizer<Narrow extends Logic> extends Module {
       accept: write,
       payload: narrowIn,
     );
-    final adaptedOut = this.downstream.data.cloneTyped(name: '${name}_out');
+    final adaptedOut = this.downstream.data.cloneTyped(name: 'out');
     for (var i = 0; i < adaptedOut.data.elements.length; i++) {
       adaptedOut.data.elements[i] <= core.wideBeat.data.elements[i];
     }

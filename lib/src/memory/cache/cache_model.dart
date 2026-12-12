@@ -545,15 +545,15 @@ class CacheModelImage {
         _cycle = cycle;
 }
 
-String _portShape<T extends Logic, M extends Logic, C extends Logic,
-    R extends Logic>(List<CacheTransactionPort<T, M, C, R>> ports) {
-  if (ports.isEmpty) {
-    return 'NoPorts';
-  }
-  return '${payloadShapeIdentity(ports.first.requests.data)}_'
-      '${payloadShapeIdentity(ports.first.responses.data)}_'
-      '${payloadShapeIdentity(ports.first.evictions.data)}';
-}
+List<Logic> _portPayloads<T extends Logic, M extends Logic, C extends Logic,
+        R extends Logic>(List<CacheTransactionPort<T, M, C, R>> ports) =>
+    [
+      if (ports.isNotEmpty) ...[
+        ports.first.requests.data,
+        ports.first.responses.data,
+        ports.first.evictions.data,
+      ]
+    ];
 
 /// Simulation-only transactional cache.
 ///
@@ -790,7 +790,7 @@ class CacheModel<T extends Logic, M extends Logic, C extends Logic,
                 'P${ports.length}_N${maxOutstanding}_'
                 'I${operationsPerCycle}_L${operationLatency}_'
                 '${_timingSuffix(timing, dataReadLatency, backingReadLatency)}'
-                '${_portShape(ports)}') {
+                '${payloadWidthsLabel(_portPayloads(ports))}') {
     if (ports.isEmpty ||
         clk.width != 1 ||
         reset.width != 1 ||
@@ -824,7 +824,7 @@ class CacheModel<T extends Logic, M extends Logic, C extends Logic,
     _configuration = '$setCount:$waysPerSet:$maxOutstanding:'
         '$operationsPerCycle:$operationLatency:${ports.length}:'
         '${_timingSuffix(timing, dataReadLatency, backingReadLatency)}'
-        '${_portShape(ports)}';
+        '${_portPayloads(ports).map(payloadShapeIdentity).join('_')}';
 
     final localClk = addInput('clk', clk);
     final localReset = addInput('reset', reset);

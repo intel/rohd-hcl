@@ -101,7 +101,7 @@ class QcLdpcLayeredMinSumDecoderCore<Input extends Logic, Output extends Logic>
     this.offset = 0,
     super.name = 'qc_ldpc_layered_min_sum_decoder',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'QcLdpcLayeredMinSumDecoderCore_'
             'N${code.length}_K${code.messageBits}_Z${code.liftingSize}_'
             'P${schedule.parallelism}_Q${llrWidth}_I${maxIterations}_'
@@ -139,32 +139,31 @@ class QcLdpcLayeredMinSumDecoderCore<Input extends Logic, Output extends Logic>
       CodecDecodeStatus(iterationWidth: iterationWidth).clone,
     );
 
-    final processing = Logic(name: '${name}_processing');
-    final outputValid = Logic(name: '${name}_output_valid');
-    final step = Logic(name: '${name}_step', width: stepWidth);
-    final iteration = Logic(name: '${name}_iteration', width: iterationWidth);
-    final inputHadError = Logic(name: '${name}_input_had_error');
+    final processing = Logic(name: 'processing');
+    final outputValid = Logic(name: 'output_valid');
+    final step = Logic(name: 'step', width: stepWidth);
+    final iteration = Logic(name: 'iteration', width: iterationWidth);
+    final inputHadError = Logic(name: 'input_had_error');
     final beliefs = [
       for (var variable = 0; variable < code.length; variable++)
-        Logic(name: '${name}_belief_$variable', width: llrWidth),
+        Logic(name: 'belief_$variable', width: llrWidth),
     ];
     final checkMessages = [
       for (var edge = 0; edge < code.edgeCount; edge++)
-        Logic(name: '${name}_check_message_$edge', width: llrWidth),
+        Logic(name: 'check_message_$edge', width: llrWidth),
     ];
     final outputMessage =
-        Logic(name: '${name}_output_message', width: code.messageBits);
-    final outputCodeword =
-        Logic(name: '${name}_output_codeword', width: code.length);
+        Logic(name: 'output_message', width: code.messageBits);
+    final outputCodeword = Logic(name: 'output_codeword', width: code.length);
     final outputSyndrome =
-        Logic(name: '${name}_output_syndrome', width: code.parityBits);
-    final outputStart = Logic(name: '${name}_output_start');
-    final outputLast = Logic(name: '${name}_output_last');
-    final outputErrorDetected = Logic(name: '${name}_output_error_detected');
-    final outputCorrected = Logic(name: '${name}_output_corrected');
-    final outputUncorrectable = Logic(name: '${name}_output_uncorrectable');
+        Logic(name: 'output_syndrome', width: code.parityBits);
+    final outputStart = Logic(name: 'output_start');
+    final outputLast = Logic(name: 'output_last');
+    final outputErrorDetected = Logic(name: 'output_error_detected');
+    final outputCorrected = Logic(name: 'output_corrected');
+    final outputUncorrectable = Logic(name: 'output_uncorrectable');
     final outputIterations =
-        Logic(name: '${name}_output_iterations', width: iterationWidth);
+        Logic(name: 'output_iterations', width: iterationWidth);
 
     final packedInput = inputFrame.data.packed;
     final inputLlrs = [
@@ -175,7 +174,7 @@ class QcLdpcLayeredMinSumDecoderCore<Input extends Logic, Output extends Logic>
     final inputSyndrome = BinaryLinearTransform(
       inputHardCodeword,
       matrix: code.parityCheckMatrix,
-      name: '${name}_input_syndrome',
+      name: 'input_syndrome',
     ).result;
 
     final maximumDegree = code.checkDegrees.reduce(max);
@@ -207,19 +206,19 @@ class QcLdpcLayeredMinSumDecoderCore<Input extends Logic, Output extends Logic>
           step,
           validByStep,
           width: 1,
-          name: '${name}_lane_${lane}_slot_${slot}_valid',
+          name: 'lane_${lane}_slot_${slot}_valid',
         );
         final selectedEdge = _selectStepConstant(
           step,
           edgeByStep,
           width: edgeWidth,
-          name: '${name}_lane_${lane}_slot_${slot}_edge',
+          name: 'lane_${lane}_slot_${slot}_edge',
         );
         final selectedVariable = _selectStepConstant(
           step,
           variableByStep,
           width: variableWidth,
-          name: '${name}_lane_${lane}_slot_${slot}_variable',
+          name: 'lane_${lane}_slot_${slot}_variable',
         );
         laneValids.add(selectedValid);
         laneEdges.add(selectedEdge);
@@ -229,7 +228,7 @@ class QcLdpcLayeredMinSumDecoderCore<Input extends Logic, Output extends Logic>
             beliefs.selectIndex(selectedVariable),
             checkMessages.selectIndex(selectedEdge),
             width: llrWidth,
-            name: '${name}_lane_${lane}_slot_${slot}_extrinsic',
+            name: 'lane_${lane}_slot_${slot}_extrinsic',
           ),
         );
       }
@@ -239,7 +238,7 @@ class QcLdpcLayeredMinSumDecoderCore<Input extends Logic, Output extends Logic>
         normalizationNumerator: normalizationNumerator,
         normalizationShift: normalizationShift,
         offset: offset,
-        name: '${name}_lane_${lane}_check',
+        name: 'lane_${lane}_check',
       );
       selectedEdges.add(laneEdges);
       selectedVariables.add(laneVariables);
@@ -250,7 +249,7 @@ class QcLdpcLayeredMinSumDecoderCore<Input extends Logic, Output extends Logic>
           saturatingLdpcSignedSum(
             [extrinsic[slot], node.messages[slot]],
             width: llrWidth,
-            name: '${name}_lane_${lane}_slot_${slot}_belief',
+            name: 'lane_${lane}_slot_${slot}_belief',
           ),
       ]);
     }
@@ -265,7 +264,7 @@ class QcLdpcLayeredMinSumDecoderCore<Input extends Logic, Output extends Logic>
           selected = mux(matches, updatedBeliefs[lane][slot], selected);
         }
       }
-      nextBeliefs.add(selected.named('${name}_next_belief_$variable'));
+      nextBeliefs.add(selected.named('next_belief_$variable'));
     }
     final nextCheckMessages = <Logic>[];
     for (var edge = 0; edge < code.edgeCount; edge++) {
@@ -278,7 +277,7 @@ class QcLdpcLayeredMinSumDecoderCore<Input extends Logic, Output extends Logic>
         }
       }
       nextCheckMessages.add(
-        selected.named('${name}_next_check_message_$edge'),
+        selected.named('next_check_message_$edge'),
       );
     }
 
@@ -286,7 +285,7 @@ class QcLdpcLayeredMinSumDecoderCore<Input extends Logic, Output extends Logic>
     final nextSyndrome = BinaryLinearTransform(
       nextHardCodeword,
       matrix: code.parityCheckMatrix,
-      name: '${name}_next_syndrome',
+      name: 'next_syndrome',
     ).result;
     final inputMessage = _extractMessage(inputHardCodeword, code);
     final nextMessage = _extractMessage(nextHardCodeword, code);
@@ -463,7 +462,7 @@ class QcLdpcLayeredMinSumDecoder<Input extends Logic, Output extends Logic>
     this.offset = 0,
     super.name = 'qc_ldpc_layered_min_sum_decoder',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'QcLdpcLayeredMinSumDecoder_'
             'N${code.length}_K${code.messageBits}_Z${code.liftingSize}_'
             'P${schedule.parallelism}_Q${llrWidth}_I${maxIterations}_'

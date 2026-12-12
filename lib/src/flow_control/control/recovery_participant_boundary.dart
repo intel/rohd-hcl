@@ -81,7 +81,7 @@ class RecoveryParticipantBoundary extends Module {
   })  : participantCount = participants.length,
         super(
           definitionName: 'RecoveryParticipantBoundary_'
-              'P${participants.length}_${payloadShapesIdentity(participants)}',
+              'P${participants.length}_${payloadWidthsLabel(participants)}',
         ) {
     if (participants.isEmpty) {
       throw ArgumentError.value(

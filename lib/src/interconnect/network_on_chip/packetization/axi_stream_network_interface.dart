@@ -126,7 +126,7 @@ class AxiStreamMeshIngressBridge extends Module {
       address: this.upstream.dest!,
       outputCount: cols * rows,
       entries: destinationTable,
-      name: '${name}_sam',
+      name: 'sam',
     );
 
     final validDest = ~table.noMatch;

@@ -41,7 +41,7 @@ class SlidingWindow<T extends Logic> extends TappedDelayLine<T> {
   }) : super(
           tapDelays: _windowDelays(windowLength),
           name: name ?? '${dataName}_sliding_window',
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
               'SlidingWindow_', [dataIn],
               suffix: '_L$windowLength'),
         );

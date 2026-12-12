@@ -39,8 +39,7 @@ class IndexedRecoveryEventDecorator<LogicType extends Logic> extends Module {
     super.name = 'indexed_recovery_event_decorator',
   }) : super(
           definitionName:
-              'IndexedRecoveryEventDecorator_E${entryCount}_W${data.width}_'
-              '${payloadShapeIdentity(data)}',
+              'IndexedRecoveryEventDecorator_E${entryCount}_W${data.width}',
         ) {
     if (entryCount < 1 || index.width != widthFor(entryCount)) {
       throw ArgumentError(

@@ -179,7 +179,7 @@ class SetAssociativeCacheSidecars<DataType extends Logic> extends Module {
     super.name = 'set_associative_cache_sidecars',
   })  : dataWidth = updateRequest.data.width,
         super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
               'SetAssociativeCacheSidecars'
               '_S${layout.setCount}_W${layout.wayCount}'
               '_T${layout.tagWidth}'
@@ -258,7 +258,7 @@ class SetAssociativeCacheSidecars<DataType extends Logic> extends Module {
           readPorts: [read],
           entryCount: layout.setCount,
           readUnderWrite: RegisterFileReadUnderWrite.readFirst,
-          name: '${name}_way_$way',
+          name: 'way_$way',
         );
         wayReads.add(read.data);
       }

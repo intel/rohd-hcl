@@ -247,7 +247,7 @@ class ReadyValidCachedHeadSharedMultiQueue<LogicType extends Logic>
           definitionName: 'ReadyValidCachedHeadSharedMultiQueue_'
               'Q${queueCount}_C${capacity}_'
               '${flush == null ? 'NoFlush' : 'Flush'}_'
-              '${enqueue.data.data.name}_${payloadShapeIdentity(enqueue.data)}',
+              'W${enqueue.data.data.width}',
         ) {
     if (queueCount < 1 || capacity < 1) {
       throw ArgumentError('queueCount and capacity must be positive.');
@@ -311,7 +311,7 @@ class ReadyValidCachedHeadSharedMultiQueue<LogicType extends Logic>
       dequeueQueue: this.dequeueRequest.data,
       queueCount: queueCount,
       capacity: capacity,
-      name: '${name}_core',
+      name: 'core',
     );
     this.enqueue.ready <= core.canEnqueue;
     this.dequeueRequest.ready <= core.canDequeue;

@@ -57,7 +57,7 @@ class ReadyValidRequestResponseFabric<RequestType extends Logic,
     required List<RouteTableEntry> addressMap,
     super.name = 'ready_valid_request_response_fabric',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'ReadyValidRequestResponseFabric_C${clientRequests.length}_'
             'M${managerRequests.length}_A${addressOfName}_',
             [
@@ -166,7 +166,7 @@ class ReadyValidRequestResponseFabric<RequestType extends Logic,
       addressOf: addressOf,
       addressOfName: addressOfName,
       addressMap: addressMap,
-      name: '${name}_core',
+      name: 'core',
     );
     addOutput('invalidResponse', width: managerCount) <= core.invalidResponse;
 

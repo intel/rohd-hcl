@@ -59,7 +59,7 @@ class Lifo<LogicType extends Logic> extends Module {
       super.name = 'lifo'})
       : super(
             definitionName: 'Lifo_D${depth}_'
-                '${payloadShapesIdentity([pushData, replaceTopData])}') {
+                'W${pushData.width}') {
     if (depth < 1) {
       throw ArgumentError.value(depth, 'depth', 'Must be at least one.');
     }
@@ -87,10 +87,10 @@ class Lifo<LogicType extends Logic> extends Module {
     topData = addTypedPayloadOutput(this, 'topData', pushData);
 
     final entries = List<LogicType>.generate(
-        depth, (index) => pushData.cloneTyped(name: '${name}_entry_$index'));
+        depth, (index) => pushData.cloneTyped(name: 'entry_$index'));
     final replaceConflict =
         (localReplaceTopEnable & (localPushEnable | localPopEnable))
-            .named('${name}_replace_conflict');
+            .named('replace_conflict');
     pushAccepted <=
         localPushEnable & ~localReplaceTopEnable & (~full | localPopEnable);
     popAccepted <= localPopEnable & ~localReplaceTopEnable & ~empty;

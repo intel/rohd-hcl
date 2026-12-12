@@ -42,6 +42,7 @@ void main() {
       final pktOut = ReadyAndValidInterface(makePacket('pkt_out'));
 
       final pack = ReadyValidNocPacketizer(
+        name: 'external_packetizer_instance',
         clk: clk,
         reset: reset,
         upstream: pktIn,
@@ -55,6 +56,12 @@ void main() {
       );
       await pack.build();
       await depack.build();
+      expect(
+          pack.definitionName,
+          'ReadyValidNocPacketizer_F3_W${pktIn.data.width}'
+          '_W${flitMid.data.width}');
+      expect(pack.dumpSystemVerilog(),
+          isNot(contains('external_packetizer_instance')));
 
       pktIn.valid.put(0);
       pktIn.data.header.x.put(0);

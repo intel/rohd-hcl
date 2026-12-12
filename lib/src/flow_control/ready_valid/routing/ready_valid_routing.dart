@@ -12,13 +12,6 @@ import 'dart:collection';
 import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
-
-String _routingPayloadIdentity(Iterable<Logic> payloads) =>
-    payloads.map((data) {
-      final shape = payloadShapeIdentity(data);
-      return 'N${data.name.length}_${data.name}_S${shape.length}_$shape';
-    }).join('_');
 
 void _validateFanoutPayloads(Logic input, Iterable<Logic> outputs) {
   if (outputs.any((output) =>
@@ -90,7 +83,7 @@ class ReadyValidPolicyMux<LogicType extends Logic> extends Module {
         super(
           definitionName: definitionName ??
               'ReadyValidPolicyMux_policy_mux_core_N${upstreams.length}_'
-                  '${upstreams.isEmpty ? 'empty' : upstreams.first.data.name}_'
+                  'W${upstreams.firstOrNull?.data.width ?? 0}_'
                   'P${policy.identity}_A${advanceMode.name}_'
                   'R${retentionPolicy.name}_'
                   'I${policyInputs.map((input) => input.width).join('_')}',
@@ -165,14 +158,14 @@ class ReadyValidPolicyMux<LogicType extends Logic> extends Module {
     final localRelease =
         releaseOwner == null ? null : addInput('releaseOwner', releaseOwner);
 
-    final service = Logic(name: '${name}_service');
+    final service = Logic(name: 'service');
     final payloads = [
       for (var index = 0; index < inputCount; index++)
         _upstreams[index].data.clone() as LogicType,
     ];
     final requests = [
       for (var index = 0; index < inputCount; index++)
-        Logic(name: '${name}_request_$index'),
+        Logic(name: 'request_$index'),
     ];
     for (var index = 0; index < inputCount; index++) {
       payloads[index] <= _upstreams[index].data;
@@ -197,7 +190,7 @@ class ReadyValidPolicyMux<LogicType extends Logic> extends Module {
         captureOwner: localCapture,
         releaseOwner: localRelease,
       ),
-      name: '${name}_core',
+      name: 'core',
     );
     service <= _downstream.ready;
     addOutput('candidate', width: inputCount) <= binding.candidate;
@@ -246,7 +239,7 @@ class ReadyValidPriorityMux<LogicType extends Logic> extends Module {
   })  : inputCount = upstreams.length,
         super(
           definitionName: 'ReadyValidPriorityMux_N${upstreams.length}_'
-              '${upstreams.isEmpty ? 'empty' : upstreams.first.data.name}',
+              'W${upstreams.firstOrNull?.data.width ?? 0}',
           name: name,
         ) {
     if (upstreams.isEmpty) {
@@ -280,7 +273,7 @@ class ReadyValidPriorityMux<LogicType extends Logic> extends Module {
 
     final arbiter = PriorityArbiter(
       this.upstreams.map((upstream) => upstream.valid).toList(),
-      name: '${name}_arbiter',
+      name: 'arbiter',
     );
     grant <= arbiter.grants.rconcat();
     this.downstream.valid <= grant.or();
@@ -291,7 +284,7 @@ class ReadyValidPriorityMux<LogicType extends Logic> extends Module {
         arbiter.grants[index],
         this.upstreams[index].data,
         selectedData,
-      ).named('${name}_selected_data_$index');
+      ).named('selected_data_$index');
     }
     this.downstream.data <= selectedData;
 
@@ -325,7 +318,7 @@ class ReadyValidRoundRobinMux<LogicType extends Logic>
           policy: roundRobinArbitrationPolicy,
           definitionName: 'ReadyValidRoundRobinMux_policy_mux_core_'
               'N${upstreams.length}_'
-              '${upstreams.isEmpty ? 'empty' : upstreams.first.data.name}',
+              'W${upstreams.firstOrNull?.data.width ?? 0}',
         );
 }
 
@@ -339,18 +332,11 @@ class ReadyValidRoundRobinMux<LogicType extends Logic>
 /// {@category Flow Control}
 class ReadyValidFrameLockingRoundRobinMux<LogicType extends Logic>
     extends Module {
-  static String _firstDataName(Iterable<Logic> data) =>
-      data.isEmpty ? 'empty' : data.first.name;
-
   static String _definitionName<LogicType extends Logic>(
     List<ReadyValidInterface<Frame<LogicType>>> upstreams,
-  ) {
-    final dataName = _firstDataName(
-      upstreams.map((upstream) => upstream.data.data),
-    );
-    return 'ReadyValidFrameLockingRoundRobinMux_N${upstreams.length}_'
-        '$dataName';
-  }
+  ) =>
+      'ReadyValidFrameLockingRoundRobinMux_N${upstreams.length}_'
+      'W${upstreams.firstOrNull?.data.data.width ?? 0}';
 
   /// Number of upstream interfaces.
   final int inputCount;
@@ -423,7 +409,7 @@ class ReadyValidFrameLockingRoundRobinMux<LogicType extends Logic>
       complete: _downstream.accepted & _downstream.data.last,
       captureOwner: _downstream.accepted & ~_downstream.data.last,
       releaseOwner: _downstream.accepted & _downstream.data.last,
-      name: '${name}_policy_mux',
+      name: 'policy_mux',
     );
     selection <= policyMux.selection;
     grant <= policyMux.grant;
@@ -463,10 +449,7 @@ class ReadyValidDemux<LogicType extends Logic> extends Module {
         super(
           definitionName: 'ReadyValidDemux_N${downstreams.length}_'
               'S${select.width}_'
-              '${_routingPayloadIdentity([
-                upstream.data,
-                for (final downstream in downstreams) downstream.data,
-              ])}',
+              'W${upstream.data.width}',
           name: name,
         ) {
     if (downstreams.isEmpty) {
@@ -506,12 +489,12 @@ class ReadyValidDemux<LogicType extends Logic> extends Module {
 
     Logic selectedReady = Const(0);
     for (var index = 0; index < outputCount; index++) {
-      final selected = this.select.eq(index).named('${name}_selected_$index');
+      final selected = this.select.eq(index).named('selected_$index');
       this.downstreams[index].valid <= this.upstream.valid & selected;
       this.downstreams[index].data <= this.upstream.data;
       selectedReady =
           (selectedReady | (selected & this.downstreams[index].ready)).named(
-        '${name}_selected_ready_through_$index',
+        'selected_ready_through_$index',
       );
     }
     this.upstream.ready <= selectedReady;
@@ -544,10 +527,7 @@ class ReadyValidBroadcastFork<LogicType extends Logic> extends Module {
   })  : outputCount = downstreams.length,
         super(
           definitionName: 'ReadyValidBroadcastFork_N${downstreams.length}_'
-              '${_routingPayloadIdentity([
-                upstream.data,
-                for (final downstream in downstreams) downstream.data,
-              ])}',
+              'W${upstream.data.width}',
           name: name,
         ) {
     if (downstreams.isEmpty) {
@@ -587,7 +567,7 @@ class ReadyValidBroadcastFork<LogicType extends Logic> extends Module {
     Logic allReady = Const(1);
     for (var index = 0; index < outputCount; index++) {
       allReady = (allReady & this.downstreams[index].ready).named(
-        '${name}_all_ready_through_$index',
+        'all_ready_through_$index',
       );
     }
     this.upstream.ready <= allReady;
@@ -637,10 +617,7 @@ class ReadyValidSelectiveFork<LogicType extends Logic> extends Module {
         super(
           definitionName: 'ReadyValidSelectiveFork_selective_fork_core_'
               'N${downstreams.length}_'
-              '${_routingPayloadIdentity([
-                upstream.data,
-                for (final downstream in downstreams) downstream.data,
-              ])}',
+              'W${upstream.data.width}',
           name: name,
         ) {
     if (downstreams.isEmpty) {
@@ -691,8 +668,8 @@ class ReadyValidSelectiveFork<LogicType extends Logic> extends Module {
     ]);
     addOutput('occupied');
 
-    final load = Logic(name: '${name}_load');
-    final advance = Logic(name: '${name}_advance', width: outputCount);
+    final load = Logic(name: 'load');
+    final advance = Logic(name: 'advance', width: outputCount);
     final payload = this.upstream.data.cloneTyped();
     final coreFunctor = SelectiveForkCoreFunctor<LogicType>(
       outputCount: outputCount,
@@ -706,7 +683,7 @@ class ReadyValidSelectiveFork<LogicType extends Logic> extends Module {
         load: load,
         advance: advance,
       ),
-      name: '${name}_core',
+      name: 'core',
     );
 
     payload <= this.upstream.data;
@@ -802,11 +779,7 @@ class ReadyValidJoin<FirstLogicType extends Logic,
           definitionName: 'ReadyValidJoin_'
               'A${firstAdmission == null ? 0 : 1}'
               '${secondAdmission == null ? 0 : 1}_'
-              '${_routingPayloadIdentity([
-                first.data,
-                second.data,
-                downstream.data,
-              ])}',
+              'W${first.data.width}x${second.data.width}',
           name: name,
         ) {
     if (!rohdPayloadsCompatible([first.data, downstream.data.first],
@@ -865,11 +838,11 @@ class ReadyValidJoin<FirstLogicType extends Logic,
     final outputAccepted = this.downstream.accepted;
     final nextFirstOccupied =
         ((firstOccupied & ~outputAccepted) | firstAccepted).named(
-      '${name}_next_first_occupied',
+      'next_first_occupied',
     );
     final nextSecondOccupied =
         ((secondOccupied & ~outputAccepted) | secondAccepted).named(
-      '${name}_next_second_occupied',
+      'next_second_occupied',
     );
 
     this.first.ready <= ~firstOccupied & localFirstAdmission;
@@ -934,7 +907,7 @@ class ReadyValidCrossbar<LogicType extends Logic> extends Module {
         super(
           definitionName: 'ReadyValidCrossbar_N${upstreams.length}'
               'x${downstreams.length}_'
-              '${upstreams.isEmpty ? 'empty' : upstreams.first.data.name}',
+              'W${upstreams.firstOrNull?.data.width ?? 0}',
           name: name,
         ) {
     if (upstreams.isEmpty || downstreams.isEmpty) {
@@ -993,7 +966,7 @@ class ReadyValidCrossbar<LogicType extends Logic> extends Module {
       outputSchemas: [
         for (final downstream in this.downstreams) downstream.data,
       ],
-      name: '${name}_core',
+      name: 'core',
     );
     for (var output = 0; output < outputCount; output++) {
       this.downstreams[output].valid <= core.outputOffered[output];

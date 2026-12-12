@@ -77,14 +77,13 @@ class VirtualChannelRecoveryEndpointCore<LogicType extends Logic>
     required TransactionStartPredicate<LogicType> isFirst,
     required TransactionCompletionPredicate<LogicType> isFinal,
     Logic? abortCleanupDone,
-    String name = 'virtual_channel_recovery_endpoint_core',
+    super.name = 'virtual_channel_recovery_endpoint_core',
   })  : vcCount = inputBeat.poolCount,
         super(
-          name: name,
           definitionName: 'VirtualChannelRecoveryEndpointCore_'
               'V${inputBeat.poolCount}_'
               '${abortCleanupDone == null ? 'Immediate' : 'Cleanup'}_'
-              '${payloadShapesIdentity([inputBeat, abortRequest])}',
+              '${payloadWidthsLabel([inputBeat, abortRequest])}',
         ) {
     final localClk = addInput('clk', clk);
     final localReset = addInput('reset', reset);
@@ -104,8 +103,8 @@ class VirtualChannelRecoveryEndpointCore<LogicType extends Logic>
     addOutput('invalidInputVc');
     addOutput('invalidAbortVc');
     addOutput('invalidFraming');
-    final retireData = Logic(name: '${name}_retire_data');
-    final finishReady = Logic(name: '${name}_finish_ready', width: vcCount);
+    final retireData = Logic(name: 'retire_data');
+    final finishReady = Logic(name: 'finish_ready', width: vcCount);
     final allVcs = Const(LogicValue.filled(vcCount, LogicValue.one));
     final input = VirtualChannelRecoveryInput<LogicType>(
       clk: localClk,
@@ -120,7 +119,7 @@ class VirtualChannelRecoveryEndpointCore<LogicType extends Logic>
       finishAborted: allVcs,
       isFirst: isFirst,
       isFinal: isFinal,
-      name: '${name}_input',
+      name: 'input',
     );
     completion = addTypedPayloadOutput(this, 'completion', input.reply);
     completion <= input.reply;
@@ -137,7 +136,7 @@ class VirtualChannelRecoveryEndpointCore<LogicType extends Logic>
     } else {
       final cleanup =
           addInput('abortCleanupDone', abortCleanupDone, width: vcCount);
-      final cleaned = Logic(name: '${name}_cleaned', width: vcCount);
+      final cleaned = Logic(name: 'cleaned', width: vcCount);
       cleanupPendingVcs <= input.fenced & ~cleaned;
       finishReady <= ~input.aborting | cleaned;
       Sequential(localClk, reset: localReset, resetValues: {
@@ -148,7 +147,7 @@ class VirtualChannelRecoveryEndpointCore<LogicType extends Logic>
       ]);
     }
 
-    final heldOffer = Logic(name: '${name}_held_offer');
+    final heldOffer = Logic(name: 'held_offer');
     final inputMatches = [
       for (var vc = 0; vc < vcCount; vc++) localBeat.pool.eq(vc),
     ];

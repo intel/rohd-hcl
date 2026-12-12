@@ -437,7 +437,7 @@ void main() {
     expect(() => unpack(_lanes((i) => domain(i == 0 ? 'a' : 'b'))),
         throwsArgumentError);
     expect(unpack(_lanes((_) => domain('a'))).definitionName,
-        isNot(unpack(_lanes((_) => domain('b'))).definitionName));
+        equals(unpack(_lanes((_) => domain('b'))).definitionName));
 
     for (final create in [_window, _aligner]) {
       expect(
@@ -455,7 +455,7 @@ void main() {
       expect(
           create(_lanes((_) => packed()), _lanes((_) => domain('a')))
               .definitionName,
-          isNot(create(_lanes((_) => packed()), _lanes((_) => domain('b')))
+          equals(create(_lanes((_) => packed()), _lanes((_) => domain('b')))
               .definitionName));
     }
     expect(
@@ -629,7 +629,7 @@ void main() {
           isNot(
               create(Logic(width: 8), generatorName: 'other').definitionName));
       expect(create(_Domain('a', name: 'data')).definitionName,
-          isNot(create(Logic(width: 8)).definitionName));
+          equals(create(Logic(width: 8)).definitionName));
     }
 
     expect(
@@ -736,7 +736,7 @@ void main() {
     SimCompare.checkIverilogVector(dut, vectors);
   });
 
-  test('scalar frame width identities include count and payload schemas', () {
+  test('scalar frame names include count, not payload metadata', () {
     ReadyValidFramePacker packer(Logic input, int countWidth) =>
         ReadyValidFramePacker(
           clk: Logic(),
@@ -757,7 +757,7 @@ void main() {
       expect(create(Logic(width: 8), 2).definitionName,
           isNot(create(Logic(width: 8), 3).definitionName));
       expect(create(_Domain('a', name: 'data'), 2).definitionName,
-          isNot(create(_Domain('b', name: 'data'), 2).definitionName));
+          equals(create(_Domain('b', name: 'data'), 2).definitionName));
     }
   });
 
@@ -777,7 +777,7 @@ void main() {
         returnsNormally);
     expect(
         _packetizer(_lanes((_) => domain('a')), packed()).definitionName,
-        isNot(
+        equals(
             _packetizer(_lanes((_) => domain('b')), packed()).definitionName));
   });
 
@@ -794,7 +794,7 @@ void main() {
               packed(), _lanes((index) => domain(index == 0 ? 'a' : 'b'))),
           returnsNormally);
       expect(create(packed(), _lanes((_) => domain('a'))).definitionName,
-          isNot(create(packed(), _lanes((_) => domain('b'))).definitionName));
+          equals(create(packed(), _lanes((_) => domain('b'))).definitionName));
       expect(
           () => create(_BadClone('a', name: 'data'), _lanes((_) => packed())),
           throwsA(isA<Exception>()));
@@ -810,7 +810,7 @@ void main() {
     }
   });
 
-  test('scheduled serialization identities include semantic payloads', () {
+  test('scheduled serialization validates schemas independently of names', () {
     ScheduledDeserializerCore<Logic> deserializer(String domain) =>
         ScheduledDeserializerCore<Logic>(
           clk: Logic(),
@@ -823,7 +823,7 @@ void main() {
           length: 2,
         );
     expect(deserializer('a').definitionName,
-        isNot(deserializer('b').definitionName));
+        equals(deserializer('b').definitionName));
     ScheduledSerializerEngine<Logic> engine(
             TypedLogicArray<Logic, LogicValue> lanes) =>
         ScheduledSerializerEngine<Logic>(

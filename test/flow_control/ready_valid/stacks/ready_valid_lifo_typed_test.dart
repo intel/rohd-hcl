@@ -124,7 +124,7 @@ void main() {
         depth: 2,
       );
 
-  test('LIFO validates schemas and distinguishes endpoint shapes', () {
+  test('LIFO validates schemas and shares names across equal widths', () {
     expect(() => core(domain('a'), domain('b')), throwsArgumentError);
     expect(() => stack(domain('a'), domain('b')), throwsA(isA<Exception>()));
     expect(() => ramStack(domain('a'), packed(), replacement: domain('b')),
@@ -138,11 +138,11 @@ void main() {
     expect(() => ramStack(_BadClone(name: 'data'), packed()),
         throwsA(isA<Exception>()));
     expect(core(domain('a'), packed()).definitionName,
-        isNot(core(domain('b'), packed()).definitionName));
+        equals(core(domain('b'), packed()).definitionName));
     expect(stack(packed(), domain('a')).definitionName,
-        isNot(stack(packed(), domain('b')).definitionName));
+        equals(stack(packed(), domain('b')).definitionName));
     expect(ramStack(packed(), domain('a')).definitionName,
-        isNot(ramStack(packed(), domain('b')).definitionName));
+        equals(ramStack(packed(), domain('b')).definitionName));
     expect(
         ramStack(packed(), packed()).definitionName,
         isNot(ramStack(packed(), packed(), replacement: packed())

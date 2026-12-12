@@ -170,7 +170,7 @@ void main() {
       ReadyValidInterface<Logic>(payload);
 
   for (final kind in _Kind.values) {
-    test('$kind validates schemas and identifies both ports', () {
+    test('$kind validates schemas and names definitions', () {
       Module create(Logic input, Logic output, {Logic? control}) =>
           _buffer(kind, Logic(), Logic(), channel(input), channel(output),
               control: control);
@@ -178,11 +178,11 @@ void main() {
       expect(() => create(_BadClone(name: 'data'), packed()),
           throwsA(isA<Exception>()));
       expect(create(domain('a'), packed()).definitionName,
-          isNot(create(domain('b'), packed()).definitionName));
+          create(domain('b'), packed()).definitionName);
       expect(create(packed(), domain('a')).definitionName,
-          isNot(create(packed(), domain('b')).definitionName));
+          create(packed(), domain('b')).definitionName);
       expect(create(packed(), Logic(name: 'other', width: 8)).definitionName,
-          isNot(create(packed(), packed()).definitionName));
+          create(packed(), packed()).definitionName);
       if (kind == _Kind.skid || kind == _Kind.slice) {
         expect(create(packed(), packed()).definitionName,
             isNot(create(packed(), packed(), control: Logic()).definitionName));
@@ -287,7 +287,7 @@ void main() {
     SimCompare.checkIverilogVector(dut, vectors);
   });
 
-  test('valid-only delay checks schemas and identifies endpoints', () {
+  test('valid-only delay checks schemas and names payload width', () {
     ValidOnlyDelay<Logic> create(Logic input, Logic output) =>
         ValidOnlyDelay<Logic>(
           clk: Logic(),
@@ -300,11 +300,11 @@ void main() {
     expect(() => create(_BadClone(name: 'data'), packed()),
         throwsA(isA<Exception>()));
     expect(create(domain('a'), packed()).definitionName,
-        isNot(create(domain('b'), packed()).definitionName));
+        equals(create(domain('b'), packed()).definitionName));
     expect(create(packed(), domain('a')).definitionName,
-        isNot(create(packed(), domain('b')).definitionName));
+        equals(create(packed(), domain('b')).definitionName));
     expect(create(packed(), Logic(name: 'other', width: 8)).definitionName,
-        isNot(create(packed(), packed()).definitionName));
+        equals(create(packed(), packed()).definitionName));
   });
 
   for (final unpacked in [false, true]) {

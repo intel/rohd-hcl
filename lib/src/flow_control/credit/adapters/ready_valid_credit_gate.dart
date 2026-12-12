@@ -86,7 +86,7 @@ class ReadyValidCreditGate<LogicType extends Logic> extends Module {
       String name = 'ready_valid_credit_gate'})
       : super(
             definitionName: 'ReadyValidCreditGate_M$maximumCredits'
-                '_I${initialCredits}_${upstream.data.name}'
+                '_I${initialCredits}_W${upstream.data.width}'
                 '_R${creditReturns.data.countWidth}',
             name: name) {
     if (creditReturns.data.poolCount != 1) {
@@ -113,12 +113,12 @@ class ReadyValidCreditGate<LogicType extends Logic> extends Module {
     this.creditReturns = addPairInterface(creditReturns, PairRole.consumer,
         uniquify: (original) => 'creditReturns_$original');
 
-    final cost = costGenerator(this.upstream.data).named('${name}_cost');
+    final cost = costGenerator(this.upstream.data).named('cost');
     if (cost.width < 1) {
       throw ArgumentError.value(
           cost.width, 'costGenerator', 'Must produce at least one bit.');
     }
-    final debitCount = Logic(name: '${name}_debit_count', width: cost.width);
+    final debitCount = Logic(name: 'debit_count', width: cost.width);
     final counter = CountedCreditCounter(
         clk: localClk,
         reset: localReset,
@@ -132,22 +132,22 @@ class ReadyValidCreditGate<LogicType extends Logic> extends Module {
         criticalThreshold: criticalThreshold,
         violationPolicy: violationPolicy,
         sameCyclePolicy: sameCyclePolicy,
-        name: '${name}_counter');
+        name: 'counter');
     final returnedThisCycle = mux(
             this.creditReturns.accepted,
             this.creditReturns.data.count,
             Const(0, width: this.creditReturns.data.count.width))
-        .named('${name}_returned_this_cycle');
+        .named('returned_this_cycle');
     final hasCredits = creditRequirementIsMet(
       currentCredits: counter.count,
       requirement: cost,
       returnsThisCycle: returnedThisCycle,
       maximumCredits: maximumCredits,
       sameCyclePolicy: sameCyclePolicy,
-      name: '${name}_has_credits',
+      name: 'has_credits',
     );
     final accepted = (this.upstream.valid & this.downstream.ready & hasCredits)
-        .named('${name}_accepted');
+        .named('accepted');
 
     debitCount <= mux(accepted, cost, Const(0, width: cost.width));
     this.downstream.valid <= this.upstream.valid & hasCredits;

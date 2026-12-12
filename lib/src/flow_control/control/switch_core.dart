@@ -82,7 +82,7 @@ class Switch<LogicType extends Logic> extends Module {
   })  : inputCount = inputData.length,
         outputCount = outputServices.width,
         super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'Switch_N${inputData.length}x${outputServices.width}_'
             'D${destinations.map((route) => route.width).join('x')}_',
             [...inputData, ...?outputSchemas],
@@ -137,7 +137,7 @@ class Switch<LogicType extends Logic> extends Module {
         for (var input = 0; input < inputCount; input++)
           offers[input] & routes[input].eq(output),
       ];
-      final arbiterName = '${name}_output_$output';
+      final arbiterName = 'output_$output';
       final selected = grantGenerator == null
           ? PolicyArbiter(
               requests,
@@ -173,7 +173,6 @@ class Switch<LogicType extends Logic> extends Module {
       outputServices: services,
       grant: matches,
       outputSchemas: outputSchemas,
-      name: '${name}_crossbar',
     );
     addOutput('inputCanAccept', width: inputCount) <= crossbar.inputCanAccept;
     addOutput('inputAccepted', width: inputCount) <= crossbar.inputAccepted;

@@ -83,7 +83,7 @@ class TensorMaskedSramBank extends Module {
       downstream: egress,
       depth: 1,
       policy: ReadyValidQueuePolicy.fallThrough,
-      name: '${name}_responses',
+      name: 'responses',
     );
     egress.ready <= this.responses.ready;
     this.responses.valid <= egress.valid & ~reset;
@@ -118,7 +118,7 @@ class TensorMaskedSramBank extends Module {
         maxConcurrentReads: 1,
         maxConcurrentWrites: 1,
         maxConcurrentAccesses: 1,
-        name: '${name}_byte_$byte',
+        name: 'byte_$byte',
       );
       bytes.add(read.data);
     }

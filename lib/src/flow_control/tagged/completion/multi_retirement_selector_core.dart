@@ -91,12 +91,7 @@ class MultiRetirementSelector<LogicType extends Logic> extends Module {
         super(
           definitionName: 'MultiRetirementSelector_L${headWindow.laneCount}_'
               'T${headWindow.lanes.elementWidth}_'
-              'W${completionData.isEmpty ? 0 : completionData.first.width}_'
-              '${payloadShapesIdentity([
-                headWindow,
-                ...completionData,
-                retirementSchema
-              ])}',
+              'W${completionData.isEmpty ? 0 : completionData.first.width}',
         ) {
     if (laneCount < 1 ||
         completionValid.width != laneCount ||
@@ -151,10 +146,10 @@ class MultiRetirementSelector<LogicType extends Logic> extends Module {
               headValid &
               localCompletionValid[lane] &
               localRetirementAllowed[lane])
-          .named('${name}_prefix_lane_$lane');
+          .named('prefix_lane_$lane');
       prefixBits.add(selected);
       prefixCount = (prefixCount + selected.zeroExtend(prefixCount.width))
-          .named('${name}_prefix_count_through_$lane');
+          .named('prefix_count_through_$lane');
       prefixContinues = selected;
     }
     final prefixMask = prefixBits.rconcat();
@@ -162,7 +157,7 @@ class MultiRetirementSelector<LogicType extends Logic> extends Module {
     proposedMask <= prefixMask;
 
     final proposedBundle =
-        cloneTypedPayload(retirementSchema, name: '${name}_proposed_bundle');
+        cloneTypedPayload(retirementSchema, name: 'proposed_bundle');
     final proposedLanes = proposedBundle.lanes.arrayElements;
     for (var lane = 0; lane < laneCount; lane++) {
       final completion = localCompletionData[lane];
@@ -178,10 +173,10 @@ class MultiRetirementSelector<LogicType extends Logic> extends Module {
     proposedBundle.consumedMask <= prefixMask;
 
     final retainedBundle =
-        cloneTypedPayload(retirementSchema, name: '${name}_retained_bundle');
+        cloneTypedPayload(retirementSchema, name: 'retained_bundle');
     final capture = (~retirementValid & ~localQuiesce & prefixCount.neq(0))
-        .named('${name}_capture');
-    final retired = (localRetire & retirementValid).named('${name}_retired');
+        .named('capture');
+    final retired = (localRetire & retirementValid).named('retired');
     retirement = addTypedPayloadOutput(this, 'retirement', retirementSchema)
       ..gets(retainedBundle);
     quiesced <= localQuiesce & ~retirementValid;

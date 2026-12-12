@@ -47,11 +47,10 @@ class ReadyOnlyToReadyValidAdapter<LogicType extends Logic> extends Module {
       required Logic reset,
       required ReadyOnlyInterface<LogicType> upstream,
       required ReadyValidInterface<LogicType> downstream,
-      String name = 'ready_only_to_ready_valid_adapter'})
+      super.name = 'ready_only_to_ready_valid_adapter'})
       : super(
             definitionName: 'ReadyOnlyToReadyValidAdapter_'
-                '${payloadShapesIdentity([upstream.data, downstream.data])}',
-            name: name) {
+                'W${upstream.data.width}') {
     _validatePayloads(upstream.data, downstream.data);
     this.clk = addInput('clk', clk);
     this.reset = addInput('reset', reset);
@@ -70,9 +69,9 @@ class ReadyOnlyToReadyValidAdapter<LogicType extends Logic> extends Module {
       uniquify: (original) => 'downstream_$original',
     );
 
-    final occupied = Logic(name: '${name}_occupied');
+    final occupied = Logic(name: 'occupied');
     final storedData = Logic(width: this.upstream.data.width);
-    final readAccepted = Logic(name: '${name}_read_accepted');
+    final readAccepted = Logic(name: 'read_accepted');
 
     readAccepted <= occupied & this.downstream.ready;
     this.upstream.ready <= ~occupied | readAccepted;
@@ -80,9 +79,9 @@ class ReadyOnlyToReadyValidAdapter<LogicType extends Logic> extends Module {
     connectPackedPayload(this.downstream.data,
         mux(occupied, storedData, this.upstream.data.packed));
     final capture = (this.upstream.ready & (occupied | ~this.downstream.ready))
-        .named('${name}_capture');
+        .named('capture');
     final nextOccupied =
-        ((occupied & ~readAccepted) | capture).named('${name}_next_occupied');
+        ((occupied & ~readAccepted) | capture).named('next_occupied');
 
     Sequential(this.clk, reset: this.reset, resetValues: {
       occupied: 0
@@ -123,11 +122,10 @@ class ValidOnlyToReadyValidDropAdapter<LogicType extends Logic> extends Module {
       required Logic reset,
       required ValidOnlyInterface<LogicType> upstream,
       required ReadyValidInterface<LogicType> downstream,
-      String name = 'valid_only_to_ready_valid_drop_adapter'})
+      super.name = 'valid_only_to_ready_valid_drop_adapter'})
       : super(
             definitionName: 'ValidOnlyToReadyValidDropAdapter_'
-                '${payloadShapesIdentity([upstream.data, downstream.data])}',
-            name: name) {
+                'W${upstream.data.width}') {
     _validatePayloads(upstream.data, downstream.data);
     this.clk = addInput('clk', clk);
     this.reset = addInput('reset', reset);
@@ -147,11 +145,11 @@ class ValidOnlyToReadyValidDropAdapter<LogicType extends Logic> extends Module {
       uniquify: (original) => 'downstream_$original',
     );
 
-    final occupied = Logic(name: '${name}_occupied');
+    final occupied = Logic(name: 'occupied');
     final storedData = Logic(width: this.upstream.data.width);
-    final readAccepted = Logic(name: '${name}_read_accepted');
-    final inputAccepted = Logic(name: '${name}_input_accepted');
-    final canStore = Logic(name: '${name}_can_store');
+    final readAccepted = Logic(name: 'read_accepted');
+    final inputAccepted = Logic(name: 'input_accepted');
+    final canStore = Logic(name: 'can_store');
 
     readAccepted <= occupied & this.downstream.ready;
     canStore <= ~occupied | readAccepted;
@@ -159,8 +157,8 @@ class ValidOnlyToReadyValidDropAdapter<LogicType extends Logic> extends Module {
     dropped <= this.upstream.valid & ~canStore;
     this.downstream.valid <= occupied;
     connectPackedPayload(this.downstream.data, storedData);
-    final nextOccupied = (inputAccepted | (occupied & ~readAccepted))
-        .named('${name}_next_occupied');
+    final nextOccupied =
+        (inputAccepted | (occupied & ~readAccepted)).named('next_occupied');
 
     Sequential(this.clk, reset: this.reset, resetValues: {
       occupied: 0
@@ -190,7 +188,7 @@ class ReadyValidToValidOnlyAdapter<LogicType extends Logic> extends Module {
       super.name = 'ready_valid_to_valid_only_adapter'})
       : super(
             definitionName: 'ReadyValidToValidOnlyAdapter_'
-                '${payloadShapesIdentity([upstream.data, downstream.data])}') {
+                'W${upstream.data.width}') {
     _validatePayloads(upstream.data, downstream.data);
     this.upstream = addPairInterface(upstream, PairRole.consumer,
         uniquify: (original) => 'upstream_$original');

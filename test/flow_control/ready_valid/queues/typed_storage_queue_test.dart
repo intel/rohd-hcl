@@ -81,7 +81,7 @@ void main() {
     expect(() => _queue(packed(), _payload('a', badClone: true)),
         throwsA(isA<LogicConstructionException>()));
     expect(_queue(_payload('a'), packed()).definitionName,
-        isNot(_queue(_payload('b'), packed()).definitionName));
+        equals(_queue(_payload('b'), packed()).definitionName));
     expect(_queue(packed(), packed()).definitionName,
         isNot(_queue(packed(), packed(), flush: Logic()).definitionName));
     expect(
@@ -117,7 +117,7 @@ void main() {
     expect(() => _bank(packed(), [_payload('a', badClone: true), packed()]),
         throwsA(isA<LogicConstructionException>()));
     expect(_bank(packed(), [_payload('a'), packed()]).definitionName,
-        isNot(_bank(packed(), [_payload('b'), packed()]).definitionName));
+        equals(_bank(packed(), [_payload('b'), packed()]).definitionName));
     expect(_bank(packed(), [packed()]).definitionName,
         isNot(_bank(packed(), [packed()], flush: Logic()).definitionName));
   });

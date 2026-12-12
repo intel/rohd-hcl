@@ -82,7 +82,7 @@ class InOrderWriteCoalescingBuffer extends Module {
     Logic? flush,
     super.name = 'in_order_write_coalescing_buffer',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'InOrderWriteCoalescingBuffer_C${capacity}_'
             'A${enqueueData.addrWidth}_D${enqueueData.dataWidth}_'
             '${flush == null ? 'NoFlush' : 'Flush'}_',

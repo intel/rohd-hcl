@@ -27,7 +27,8 @@ class GenerationalTagObservationBridge extends Module {
   }) : super(
           definitionName:
               'GenerationalTagObservationBridge_N${identities.length}_'
-              '${payloadShapesIdentity(identities)}',
+              'T${payloadWidthsLabel(identities.map((id) => id.tag))}_'
+              'G${payloadWidthsLabel(identities.map((id) => id.generation))}',
         ) {
     if (identities.isEmpty) {
       throw ArgumentError.value(identities, 'identities', 'Must not be empty.');

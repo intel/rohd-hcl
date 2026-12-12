@@ -44,9 +44,9 @@ class LdpcSyndromeCalculator extends Module {
     final checked = BinaryLinearTransform(
       localCodeword,
       matrix: code.parityCheckMatrix,
-      name: '${name}_checks',
+      name: 'checks',
     );
-    final count = Count(checked.result, name: '${name}_unsatisfied_count');
+    final count = Count(checked.result, name: 'unsatisfied_count');
     addOutput('syndrome', width: code.parityBits) <= checked.result;
     addOutput('validCodeword') <= ~checked.result.or();
     addOutput('unsatisfiedCheckCount', width: count.count.width) <= count.count;

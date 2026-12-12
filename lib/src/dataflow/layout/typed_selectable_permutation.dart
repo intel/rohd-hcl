@@ -61,14 +61,12 @@ class TypedSelectablePermutation<TLogic extends Logic, TValue> extends Module {
     required TypedLogicArray<TLogic, TValue> outputPrototype,
     required this.descriptors,
     required this.selection,
-    required String name,
+    required super.name,
   }) : super(
-          name: name,
           definitionName: 'TypedSelectablePermutation_'
               'N${descriptors.length}_'
-              '${payloadShapesIdentity([dataIn, outputPrototype])}_'
-              '${_typedSelectionIdentity(selection)}_'
-              '${_typedDescriptorIdentity(descriptors)}',
+              'L${dataIn.arrayElements.length}_W${dataIn.elementWidth}_'
+              '${_typedSelectionIdentity(selection)}',
         ) {
     _validateTypedDescriptors(
       dataIn,
@@ -103,7 +101,7 @@ class TypedSelectablePermutation<TLogic extends Logic, TValue> extends Module {
         localData,
         outputPrototype: outputPrototype,
         descriptor: descriptors[selection.staticConfig],
-        name: '${name}_selected',
+        name: 'selected',
       );
       _connectTypedArray(localResult, permutation.result);
       localValid <= Const(1);
@@ -117,7 +115,7 @@ class TypedSelectablePermutation<TLogic extends Logic, TValue> extends Module {
           localData,
           outputPrototype: outputPrototype,
           descriptor: descriptors[index],
-          name: '${name}_candidate_$index',
+          name: 'candidate_$index',
         ).result,
     ];
     final valid = _typedSelectorInRange(selector, descriptors.length);
@@ -234,8 +232,3 @@ String _typedSelectionIdentity(StaticOrRuntimeControl<int> selection) =>
     selection.isRuntime
         ? 'RuntimeW${selection.runtimeConfig!.width}'
         : 'Static${selection.staticConfig}';
-
-String _typedDescriptorIdentity(List<PermutationDescriptor> descriptors) =>
-    descriptors
-        .map((descriptor) => descriptor.configurationSignature)
-        .join('_');

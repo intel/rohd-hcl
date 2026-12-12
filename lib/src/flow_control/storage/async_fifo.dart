@@ -23,7 +23,7 @@ String _asyncFifoDefinitionName(int depth, int syncStages, Logic payload,
   final suffix = storageImplementation == null
       ? ''
       : '_S${storageImplementation.identity}';
-  return schemaQualifiedDefinitionName(
+  return widthQualifiedDefinitionName(
       'AsyncFifo_D${depth}_S${syncStages}_', [payload],
       suffix: suffix);
 }

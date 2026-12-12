@@ -11,7 +11,6 @@ import 'dart:math';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/flow_control/control/transaction_predicates.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// A protocol-neutral owner of one externally allocated resource for the
 /// length of a framed transaction.
@@ -125,7 +124,7 @@ class FramedResourceOwner<LogicType extends Logic> extends Module {
           definitionName: 'FramedResourceOwner_R${resourceCount}_'
               '${cancel == null ? 'NoCancel' : 'Cancel'}_'
               '${completion == null ? 'Immediate' : 'Deferred'}_'
-              '${payloadShapesIdentity([beat])}',
+              'W${beat.width}',
         ) {
     if (resourceCount < 1) {
       throw ArgumentError.value(
@@ -164,25 +163,24 @@ class FramedResourceOwner<LogicType extends Logic> extends Module {
     addOutput('nestedFirst');
 
     // State encoding: 0 idle, 1 forwarding, 2 draining, 3 releasing.
-    final state = Logic(name: '${name}_state', width: 2);
+    final state = Logic(name: 'state', width: 2);
     final retainedResource =
-        Logic(name: '${name}_retained_resource', width: resourceWidth);
-    final idle = state.eq(0).named('${name}_idle');
-    final forwarding = state.eq(1).named('${name}_forwarding');
-    final draining = state.eq(2).named('${name}_draining');
-    final releasing = state.eq(3).named('${name}_releasing');
-    final first = isFirst(localBeat).named('${name}_first');
-    final finalBeat = isFinal(localBeat).named('${name}_final');
+        Logic(name: 'retained_resource', width: resourceWidth);
+    final idle = state.eq(0).named('idle');
+    final forwarding = state.eq(1).named('forwarding');
+    final draining = state.eq(2).named('draining');
+    final releasing = state.eq(3).named('releasing');
+    final first = isFirst(localBeat).named('first');
+    final finalBeat = isFinal(localBeat).named('final');
     if (first.width != 1 || finalBeat.width != 1) {
       throw ArgumentError('Framing predicates must return one-bit logic.');
     }
 
     final idleMayForward =
-        (idle & first & localAllocate).named('${name}_idle_may_forward');
-    final ownedMayForward =
-        (forwarding & ~first).named('${name}_owned_may_forward');
+        (idle & first & localAllocate).named('idle_may_forward');
+    final ownedMayForward = (forwarding & ~first).named('owned_may_forward');
     final mayForward = ((idleMayForward | ownedMayForward) & ~localCancel)
-        .named('${name}_may_forward');
+        .named('may_forward');
     canTransfer <= mayForward;
     transferValid <= localBeatValid & mayForward;
     canAllocate <= idle & first & localBeatValid & ~localCancel;
@@ -190,9 +188,9 @@ class FramedResourceOwner<LogicType extends Logic> extends Module {
     releaseResource <= retainedResource;
 
     final transferTaken =
-        (localTransfer & transferValid).named('${name}_transfer_taken');
+        (localTransfer & transferValid).named('transfer_taken');
     final releaseTaken =
-        (localTakeRelease & releaseValid).named('${name}_release_taken');
+        (localTakeRelease & releaseValid).named('release_taken');
     acquireAccepted <= localAllocate & canAllocate & transferTaken;
     finalAccepted <= transferTaken & finalBeat;
     releaseAccepted <= releaseTaken;

@@ -27,14 +27,11 @@ String _conservativeLoadStoreQueueDefinitionName<MetadataType extends Logic>(
         int storeCount,
         int sequenceWidth,
         MemoryQueueRequest<MetadataType> request,
-        AllocatedMemoryOperation<MetadataType> allocation,
-        Tagged<ConservativeLoadIssue<MetadataType>> loadIssue,
-        Tagged<StoreQueueEntry<MetadataType>> storeDrain,
         RegisterFileFunctor? storageImplementation) =>
     'ReadyValidConservativeLoadStoreQueue_L${loadCount}_S${storeCount}_'
     'Q${sequenceWidth}_A${request.access.address.width}_'
     'D${request.data.width}_B${request.access.byteEnable.width}_'
-    '${payloadShapesIdentity([request, allocation, loadIssue, storeDrain])}'
+    'M${request.metadata.width}_T${request.destinationTagWidth}'
     '${storageImplementation == null ? '' : '_'}'
     '${storageImplementation?.identity ?? ''}';
 
@@ -213,9 +210,6 @@ class ReadyValidConservativeLoadStoreQueue<MetadataType extends Logic>
                 storeCount,
                 sequenceWidth,
                 request.data,
-                allocation.data,
-                loadIssue.data,
-                storeDrain.data,
                 storageImplementation)) {
     final queueTagWidth = max(loadTagWidth, storeTagWidth);
     final addressWidth = request.data.access.address.width;
@@ -345,29 +339,29 @@ class ReadyValidConservativeLoadStoreQueue<MetadataType extends Logic>
         addTypedPayloadOutput(this, 'storeEntry$slot', storeEntryPrototype)
     ];
 
-    final allocate = Logic(name: '${name}_allocate');
+    final allocate = Logic(name: 'allocate');
     final requestData = cloneTypedPayload(this.request.data);
-    final takeAllocation = Logic(name: '${name}_take_allocation');
-    final updateLoadAddress = Logic(name: '${name}_update_load_address');
+    final takeAllocation = Logic(name: 'take_allocation');
+    final updateLoadAddress = Logic(name: 'update_load_address');
     final loadAddressUpdateData =
         cloneTypedPayload(this.loadAddressUpdate.data);
-    final updateStoreAddress = Logic(name: '${name}_update_store_address');
+    final updateStoreAddress = Logic(name: 'update_store_address');
     final storeAddressUpdateData =
         cloneTypedPayload(this.storeAddressUpdate.data);
-    final updateStoreData = Logic(name: '${name}_update_store_data');
+    final updateStoreData = Logic(name: 'update_store_data');
     final storeDataUpdateData = cloneTypedPayload(this.storeDataUpdate.data);
-    final releaseLoad = Logic(name: '${name}_release_load');
+    final releaseLoad = Logic(name: 'release_load');
     final loadReleaseData = cloneTypedPayload(this.loadRelease.data);
-    final commitStore = Logic(name: '${name}_commit_store');
+    final commitStore = Logic(name: 'commit_store');
     final storeCommitData = cloneTypedPayload(this.storeCommit.data);
-    final cancelLoads = Logic(name: '${name}_cancel_loads');
+    final cancelLoads = Logic(name: 'cancel_loads');
     final loadCancellationMaskData =
         cloneInterfacePayload(this.loadCancellationMask.data);
-    final cancelStores = Logic(name: '${name}_cancel_stores');
+    final cancelStores = Logic(name: 'cancel_stores');
     final storeCancellationMaskData =
         cloneInterfacePayload(this.storeCancellationMask.data);
-    final takeLoadIssue = Logic(name: '${name}_take_load_issue');
-    final takeStoreDrain = Logic(name: '${name}_take_store_drain');
+    final takeLoadIssue = Logic(name: 'take_load_issue');
+    final takeStoreDrain = Logic(name: 'take_store_drain');
     final core = ConservativeLoadStoreQueue<MetadataType>(
       clk: localClk,
       reset: localReset,
@@ -395,7 +389,7 @@ class ReadyValidConservativeLoadStoreQueue<MetadataType extends Logic>
       storeCount: storeCount,
       sequenceWidth: sequenceWidth,
       storageImplementation: storageImplementation,
-      name: '${name}_core',
+      name: 'core',
     );
     olderStoreTracker = core.olderStoreTracker;
     addressMatchers = core.addressMatchers;

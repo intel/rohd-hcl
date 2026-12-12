@@ -85,7 +85,8 @@ class TaggedReplayBuffer<LogicType extends Logic> extends Module {
     super.name = 'tagged_replay_buffer',
   }) : super(
           definitionName: 'TaggedReplayBuffer_T${tagCount}_B${backoffCycles}_'
-              '${payloadShapeIdentity(enqueueData)}',
+              'W${enqueueData.data.width}_TW${enqueueData.tagWidth}_'
+              'R${enqueueData.reasonWidth}',
         ) {
     if (tagCount < 1) {
       throw ArgumentError.value(tagCount, 'tagCount', 'Must be positive.');
@@ -119,43 +120,41 @@ class TaggedReplayBuffer<LogicType extends Logic> extends Module {
         ? Const(1)
         : tag
             .lt(Const(tagCount, width: tagWidth))
-            .named('${name}_${operation}_in_range');
+            .named('${operation}_in_range');
     final replayInRange = inRange(localEnqueueData.tag, 'replay');
     final selectedInRange = inRange(localSelectedTag, 'selected');
     final cancelInRange = inRange(localCancelTag, 'cancel');
     final replayMatches = [
       for (var tag = 0; tag < tagCount; tag++)
-        localEnqueueData.tag.eq(tag).named('${name}_replay_matches_$tag')
+        localEnqueueData.tag.eq(tag).named('replay_matches_$tag')
     ];
     final selectedMatches = [
       for (var tag = 0; tag < tagCount; tag++)
-        localSelectedTag.eq(tag).named('${name}_selected_matches_$tag')
+        localSelectedTag.eq(tag).named('selected_matches_$tag')
     ];
     final cancelMatches = [
       for (var tag = 0; tag < tagCount; tag++)
-        localCancelTag.eq(tag).named('${name}_cancel_matches_$tag')
+        localCancelTag.eq(tag).named('cancel_matches_$tag')
     ];
     final occupied = [
-      for (var tag = 0; tag < tagCount; tag++)
-        Logic(name: '${name}_occupied_$tag')
+      for (var tag = 0; tag < tagCount; tag++) Logic(name: 'occupied_$tag')
     ];
     final entryData = [
       for (var tag = 0; tag < tagCount; tag++)
-        localEnqueueData.data.cloneTyped(name: '${name}_data_$tag')
+        localEnqueueData.data.cloneTyped(name: 'data_$tag')
     ];
     final entryReasons = [
       for (var tag = 0; tag < tagCount; tag++)
-        Logic(name: '${name}_reason_$tag', width: localEnqueueData.reasonWidth)
+        Logic(name: 'reason_$tag', width: localEnqueueData.reasonWidth)
     ];
     final backoffWidth = max(1, (backoffCycles + 1).log2Ceil);
     final remainingBackoff = [
       for (var tag = 0; tag < tagCount; tag++)
-        Logic(name: '${name}_backoff_$tag', width: backoffWidth)
+        Logic(name: 'backoff_$tag', width: backoffWidth)
     ];
     final eligible = [
       for (var tag = 0; tag < tagCount; tag++)
-        (occupied[tag] & remainingBackoff[tag].eq(0))
-            .named('${name}_eligible_$tag')
+        (occupied[tag] & remainingBackoff[tag].eq(0)).named('eligible_$tag')
     ];
 
     var selectedEligible = eligible.last;
@@ -166,28 +165,28 @@ class TaggedReplayBuffer<LogicType extends Logic> extends Module {
     for (var tag = tagCount - 2; tag >= 0; tag--) {
       selectedEligible =
           mux(selectedMatches[tag], eligible[tag], selectedEligible)
-              .named('${name}_selected_eligible_$tag');
+              .named('selected_eligible_$tag');
       selectedData = mux(selectedMatches[tag], entryData[tag], selectedData)
-          .named('${name}_selected_data_$tag');
+          .named('selected_data_$tag');
       selectedReason =
           mux(selectedMatches[tag], entryReasons[tag], selectedReason)
-              .named('${name}_selected_reason_$tag');
+              .named('selected_reason_$tag');
       incomingOccupied =
           mux(replayMatches[tag], occupied[tag], incomingOccupied)
-              .named('${name}_incoming_occupied_$tag');
+              .named('incoming_occupied_$tag');
       canceledOccupied =
           mux(cancelMatches[tag], occupied[tag], canceledOccupied)
-              .named('${name}_canceled_occupied_$tag');
+              .named('canceled_occupied_$tag');
     }
     addOutput('outputValid') <= selectedInRange & selectedEligible;
     final selectedAccepted =
-        (localDequeue & outputValid).named('${name}_selected_accepted');
+        (localDequeue & outputValid).named('selected_accepted');
     final removesIncoming =
         ((selectedAccepted & localSelectedTag.eq(localEnqueueData.tag)) |
                 (localCancel &
                     cancelInRange &
                     localCancelTag.eq(localEnqueueData.tag)))
-            .named('${name}_removes_incoming');
+            .named('removes_incoming');
 
     addOutput('canEnqueue') <=
         replayInRange & (~incomingOccupied | removesIncoming);
@@ -201,15 +200,14 @@ class TaggedReplayBuffer<LogicType extends Logic> extends Module {
         occupied
             .map((bit) => bit.zeroExtend(occupancyWidth))
             .reduce((left, right) => left + right)
-            .named('${name}_occupancy_sum');
+            .named('occupancy_sum');
     addOutput('empty') <= ~occupied.rconcat().or();
     addOutput('invalidReplayTag') <= localEnqueue & ~replayInRange;
     addOutput('invalidSelectedTag') <= ~selectedInRange;
     addOutput('invalidCancelTag') <= localCancel & ~cancelInRange;
     addOutput('cancelMiss') <= localCancel & cancelInRange & ~canceledOccupied;
 
-    final acceptedReplay =
-        (localEnqueue & canEnqueue).named('${name}_replay_accepted');
+    final acceptedReplay = (localEnqueue & canEnqueue).named('replay_accepted');
     Sequential(localClk, reset: localReset, resetValues: {
       for (final bit in occupied) bit: 0,
       for (final data in entryData) data: 0,

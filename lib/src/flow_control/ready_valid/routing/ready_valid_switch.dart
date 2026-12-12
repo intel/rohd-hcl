@@ -162,7 +162,7 @@ class ReadyValidSwitch<LogicType extends Logic> extends Module {
         super(
             definitionName: 'ReadyValidSwitch_N${upstreams.length}'
                 'x${downstreams.length}_'
-                '${upstreams.isEmpty ? 'empty' : upstreams.first.data.name}') {
+                'W${upstreams.firstOrNull?.data.width ?? 0}') {
     if (upstreams.isEmpty || downstreams.isEmpty) {
       throw ArgumentError('Upstream and downstream lists must not be empty.');
     }
@@ -187,7 +187,7 @@ class ReadyValidSwitch<LogicType extends Logic> extends Module {
         throw ArgumentError.value(destination, 'destinationGenerator',
             'Must produce a $destinationWidth-bit destination.');
       }
-      destinations.add(destination.named('${name}_destination_$input'));
+      destinations.add(destination.named('destination_$input'));
     }
     final core = Switch<LogicType>(
       clk: localClk,
@@ -215,7 +215,7 @@ class ReadyValidSwitch<LogicType extends Logic> extends Module {
         reset: reset,
         name: name,
       ),
-      name: '${name}_core',
+      name: 'core',
     );
     addOutput('grant', width: core.grant.width) <= core.grant;
     addOutput('invalidRoute', width: inputCount) <= core.invalidRoute;
@@ -240,13 +240,10 @@ class ReadyValidSwitch<LogicType extends Logic> extends Module {
 /// {@category Flow Control}
 class ReadyValidFrameSwitch<LogicType extends Logic> extends Module {
   static String _definitionName<LogicType extends Logic>(
-      List<ReadyValidInterface<Frame<LogicType>>> upstreams,
-      List<ReadyValidInterface<Frame<LogicType>>> downstreams) {
-    final payloadName =
-        upstreams.isEmpty ? 'empty' : upstreams.first.data.data.name;
-    return 'ReadyValidFrameSwitch_N${upstreams.length}'
-        'x${downstreams.length}_$payloadName';
-  }
+          List<ReadyValidInterface<Frame<LogicType>>> upstreams,
+          List<ReadyValidInterface<Frame<LogicType>>> downstreams) =>
+      'ReadyValidFrameSwitch_N${upstreams.length}x${downstreams.length}_'
+      'W${upstreams.firstOrNull?.data.data.width ?? 0}';
 
   /// Number of switch inputs.
   final int inputCount;
@@ -310,12 +307,12 @@ class ReadyValidFrameSwitch<LogicType extends Logic> extends Module {
                 ? Const(1)
                 : destinations[input]
                     .lt(Const(outputCount, width: destinationWidth)))
-            .named('${name}_route_known_$input'));
+            .named('route_known_$input'));
 
     final lockedGrants = List.generate(
         outputCount,
-        (output) => List.generate(inputCount,
-            (input) => Logic(name: '${name}_locked_${output}_$input'),
+        (output) => List.generate(
+            inputCount, (input) => Logic(name: 'locked_${output}_$input'),
             growable: false),
         growable: false);
     final arbiters = <PolicyArbiter>[];
@@ -325,7 +322,7 @@ class ReadyValidFrameSwitch<LogicType extends Logic> extends Module {
         for (var otherOutput = 0; otherOutput < outputCount; otherOutput++) {
           if (otherOutput != output) {
             locked = (locked | lockedGrants[otherOutput][input])
-                .named('${name}_input_${input}_locked_through_$otherOutput');
+                .named('input_${input}_locked_through_$otherOutput');
           }
         }
         return locked;
@@ -338,7 +335,7 @@ class ReadyValidFrameSwitch<LogicType extends Logic> extends Module {
                           destinations[input]
                               .eq(Const(output, width: destinationWidth)) &
                           ~lockedElsewhere[input])))
-              .named('${name}_request_${input}_to_$output'));
+              .named('request_${input}_to_$output'));
       final arbiter = PolicyArbiter(requests,
           clk: localClk,
           reset: localReset,
@@ -352,7 +349,7 @@ class ReadyValidFrameSwitch<LogicType extends Logic> extends Module {
               ~this.downstreams[output].data.last,
           releaseOwner: this.downstreams[output].accepted &
               this.downstreams[output].data.last,
-          name: '${name}_output_$output');
+          name: 'output_$output');
       arbiters.add(arbiter);
       for (var input = 0; input < inputCount; input++) {
         lockedGrants[output][input] <=
@@ -364,7 +361,7 @@ class ReadyValidFrameSwitch<LogicType extends Logic> extends Module {
       Logic locked = Const(0);
       for (var output = 0; output < outputCount; output++) {
         locked = (locked | lockedGrants[output][input])
-            .named('${name}_input_${input}_locked_through_$output');
+            .named('input_${input}_locked_through_$output');
       }
       return locked;
     });
@@ -376,7 +373,7 @@ class ReadyValidFrameSwitch<LogicType extends Logic> extends Module {
                 ~routeKnown[input] &
                 ~lockedByAnyOutput[input]).rconcat();
     final grantMatrix =
-        Logic(name: '${name}_grant_matrix', width: inputCount * outputCount);
+        Logic(name: 'grant_matrix', width: inputCount * outputCount);
     addOutput('grant', width: grantMatrix.width) <= grantMatrix;
     grantMatrix <=
         [
@@ -391,11 +388,11 @@ class ReadyValidFrameSwitch<LogicType extends Logic> extends Module {
       for (var input = inputCount - 1; input >= 0; input--) {
         final crosspoint = arbiters[output].grants[input];
         outputValid = (outputValid | (crosspoint & this.upstreams[input].valid))
-            .named('${name}_output_${output}_valid_through_$input');
+            .named('output_${output}_valid_through_$input');
         if (input < inputCount - 1) {
           selectedData =
               mux(crosspoint, this.upstreams[input].data, selectedData)
-                  .named('${name}_output_${output}_data_through_$input');
+                  .named('output_${output}_data_through_$input');
         }
       }
       this.downstreams[output].valid <= outputValid;
@@ -407,7 +404,7 @@ class ReadyValidFrameSwitch<LogicType extends Logic> extends Module {
         inputReady = (inputReady |
                 (arbiters[output].grants[input] &
                     this.downstreams[output].ready))
-            .named('${name}_input_${input}_ready_through_$output');
+            .named('input_${input}_ready_through_$output');
       }
       this.upstreams[input].ready <= inputReady;
     }

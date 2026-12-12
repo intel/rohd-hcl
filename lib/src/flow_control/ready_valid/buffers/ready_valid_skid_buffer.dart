@@ -10,7 +10,6 @@
 import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// A one-entry ready/valid skid buffer with no ready combinational path.
 ///
@@ -69,8 +68,7 @@ class ReadyValidSkidBuffer<LogicType extends Logic> extends Module
       String name = 'ready_valid_skid_buffer'})
       : super(
             definitionName: 'ReadyValidSkidBuffer_A${admission == null ? 0 : 1}'
-                '_I${upstream.data.name}_O${downstream.data.name}_'
-                '${payloadShapesIdentity([upstream.data, downstream.data])}',
+                '_W${upstream.data.width}',
             name: name) {
     downstream.validatePayloadCompatibility(upstream.data);
     this.clk = addInput('clk', clk);

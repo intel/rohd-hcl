@@ -54,15 +54,14 @@ class ScheduledSerializerEngine<LogicType extends Logic> extends Module {
     required Logic load,
     required Logic advance,
     required Logic clear,
-    String name = 'scheduled_serializer_engine',
+    super.name = 'scheduled_serializer_engine',
     String? definitionName,
   })  : length = _scheduledSerializerLength(loadData),
         super(
           definitionName: definitionName ??
               'ScheduledSerializerEngine_L'
                   '${_scheduledSerializerLength(loadData)}_W'
-                  '${loadData.elementWidth}_${payloadShapeIdentity(loadData)}',
-          name: name,
+                  '${loadData.elementWidth}',
         ) {
     if (!rohdPayloadsCompatible(loadData.arrayElements,
         ignoreConstantNames: true)) {
@@ -78,13 +77,13 @@ class ScheduledSerializerEngine<LogicType extends Logic> extends Module {
       loadData,
     );
 
-    final storedData = loadData.cloneTyped(name: '${name}_stored_data');
+    final storedData = loadData.cloneTyped(name: 'stored_data');
     final localIndex = Logic(
-      name: '${name}_index',
+      name: 'index',
       width: widthFor(length),
     );
-    final localActive = Logic(name: '${name}_active');
-    final localLast = Logic(name: '${name}_last');
+    final localActive = Logic(name: 'active');
+    final localLast = Logic(name: 'last');
     data = addTypedPayloadOutput(this, 'data', loadData.arrayElements.first);
 
     addOutput('index', width: localIndex.width) <= localIndex;

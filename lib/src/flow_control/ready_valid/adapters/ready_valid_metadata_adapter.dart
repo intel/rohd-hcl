@@ -56,7 +56,7 @@ class ReadyValidMetadataAdapter<InputLogicType extends Logic,
       String name = 'ready_valid_metadata_adapter'})
       : super(
             definitionName: 'ReadyValidMetadataAdapter_T${transformName}_'
-                '${payloadShapesIdentity([upstream.data, downstream.data])}',
+                'W${upstream.data.width}x${downstream.data.width}',
             name: name) {
     _validateTransformName(transformName);
     upstream.requireProviderComposableWith(downstream.contract,
@@ -101,12 +101,11 @@ class ReadyValidBufferedMetadataAdapter<InputLogicType extends Logic,
       required ReadyValidPayloadTransform<InputLogicType, OutputLogicType>
           transform,
       required String transformName,
-      String name = 'ready_valid_buffered_metadata_adapter'})
+      super.name = 'ready_valid_buffered_metadata_adapter'})
       : super(
             definitionName: 'ReadyValidBufferedMetadataAdapter_T'
                 '${transformName}_'
-                '${payloadShapesIdentity([upstream.data, downstream.data])}',
-            name: name) {
+                'W${upstream.data.width}x${downstream.data.width}') {
     _validateTransformName(transformName);
     final localClk = addInput('clk', clk);
     final localReset = addInput('reset', reset);
@@ -122,18 +121,18 @@ class ReadyValidBufferedMetadataAdapter<InputLogicType extends Logic,
     );
 
     final storedData =
-        Logic(name: '${name}_stored_data', width: _downstream.data.width);
+        Logic(name: 'stored_data', width: _downstream.data.width);
     final transformedData = transform(_upstream.data);
     _validateTransformedPayload(transformedData, _downstream.data);
-    final inputAccepted = Logic(name: '${name}_input_accepted');
-    final outputAccepted = Logic(name: '${name}_output_accepted');
+    final inputAccepted = Logic(name: 'input_accepted');
+    final outputAccepted = Logic(name: 'output_accepted');
     _upstream.ready <= ~occupied | _downstream.ready;
     inputAccepted <= _upstream.valid & _upstream.ready;
     outputAccepted <= occupied & _downstream.ready;
     _downstream.valid <= occupied;
     connectPackedPayload(_downstream.data, storedData);
-    final nextOccupied = (inputAccepted | (occupied & ~outputAccepted))
-        .named('${name}_next_occupied');
+    final nextOccupied =
+        (inputAccepted | (occupied & ~outputAccepted)).named('next_occupied');
 
     Sequential(localClk, reset: localReset, resetValues: {
       occupied: 0

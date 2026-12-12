@@ -84,14 +84,13 @@ class ReadyValidDepacketizer<LogicType extends Logic> extends Module {
       required Logic reset,
       required ReadyValidInterface<Frame<LogicType>> upstream,
       required ReadyValidInterface<CollectedPacket<LogicType>> downstream,
-      String name = 'ready_valid_depacketizer'})
+      super.name = 'ready_valid_depacketizer'})
       : capacity = downstream.data.data.dimensions.single,
         super(
             definitionName: 'ReadyValidDepacketizer_L'
                 '${downstream.data.data.dimensions.single}'
                 '_W${upstream.data.data.width}_'
-                '${payloadShapesIdentity([upstream.data, downstream.data])}',
-            name: name) {
+                '${payloadWidthsLabel([upstream.data, downstream.data])}') {
     if (downstream.data.data.dimensions.length != 1 ||
         downstream.data.data.elementWidth != upstream.data.data.width) {
       throw ArgumentError('Packet data must be a one-dimensional array of '
@@ -116,15 +115,15 @@ class ReadyValidDepacketizer<LogicType extends Logic> extends Module {
       uniquify: (original) => 'downstream_$original',
     );
 
-    final inputAccepted = Logic(name: '${name}_input_accepted');
-    final outputAccepted = Logic(name: '${name}_output_accepted');
-    final isFull = Logic(name: '${name}_is_full');
-    final completesPacket = Logic(name: '${name}_completes_packet');
+    final inputAccepted = Logic(name: 'input_accepted');
+    final outputAccepted = Logic(name: 'output_accepted');
+    final isFull = Logic(name: 'is_full');
+    final completesPacket = Logic(name: 'completes_packet');
     final validElements = Logic(
-      name: '${name}_valid_elements',
+      name: 'valid_elements',
       width: _downstream.data.validElements.width,
     );
-    final framingError = Logic(name: '${name}_framing_error');
+    final framingError = Logic(name: 'framing_error');
     final engine = ScheduledDeserializerEngine<LogicType>(
       clk: this.clk,
       reset: this.reset,
@@ -133,7 +132,7 @@ class ReadyValidDepacketizer<LogicType extends Logic> extends Module {
       last: _upstream.data.last,
       clear: Const(0),
       length: capacity,
-      name: '${name}_engine',
+      name: 'engine',
     );
 
     _upstream.ready <= ~outputOccupied | outputAccepted;

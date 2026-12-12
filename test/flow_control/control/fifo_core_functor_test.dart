@@ -245,9 +245,8 @@ void main() {
         final definitionName = harness.binding.module.definitionName;
         expect(
           definitionName,
-          startsWith('FifoCore_fifo_core_D${depth}_R1_B0_S1_O1_E0_P'),
+          'FifoCore_fifo_core_D${depth}_R1_B0_S1_O1_E0_W10',
         );
-        expect(definitionName, endsWith('_W10'));
         expect(systemVerilog, contains('module $definitionName'));
         expect(
             harness.binding.module.outputs.keys,
@@ -329,7 +328,7 @@ void main() {
     );
   }
 
-  test('payload shape identity merges equal shapes and separates equal widths',
+  test('width-based FIFO names reuse identical RTL but not different layouts',
       () async {
     final harness = _ShapeIdentityHarness();
 
@@ -338,21 +337,14 @@ void main() {
     final repeatedDefinition = harness.repeated.module.definitionName;
     final distinctDefinition = harness.distinct.module.definitionName;
     expect(firstDefinition, repeatedDefinition);
-    expect(firstDefinition, isNot(distinctDefinition));
-    expect(firstDefinition, matches(RegExp(r'^[A-Za-z][A-Za-z0-9_]*$')));
-    expect(distinctDefinition, matches(RegExp(r'^[A-Za-z][A-Za-z0-9_]*$')));
+    expect(firstDefinition, distinctDefinition);
 
     final systemVerilog = harness.dumpSystemVerilog();
-    expect(
-      RegExp('module ${RegExp.escape(firstDefinition)}\\b')
-          .allMatches(systemVerilog),
-      hasLength(1),
-    );
-    expect(
-      RegExp('module ${RegExp.escape(distinctDefinition)}\\b')
-          .allMatches(systemVerilog),
-      hasLength(1),
-    );
+    String emittedType(String instance) =>
+        RegExp('(${RegExp.escape(firstDefinition)}\\w*)\\s+$instance\\(')
+            .firstMatch(systemVerilog)![1]!;
+    expect(emittedType('first_fifo'), emittedType('repeated_fifo'));
+    expect(emittedType('first_fifo'), isNot(emittedType('distinct_fifo')));
   });
 
   for (final depth in [1, 3]) {

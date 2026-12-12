@@ -26,15 +26,14 @@ import 'package:rohd_hcl/src/memory/storage/memory_array_factories.dart';
 
 enum _CacheState { idle, probe, waitData, evict, fetch, write, respond }
 
-String _portShape<T extends Logic, M extends Logic, C extends Logic,
+String _portWidths<T extends Logic, M extends Logic, C extends Logic,
     R extends Logic>(List<CacheTransactionPort<T, M, C, R>> ports) {
   if (ports.isEmpty) {
     return 'empty';
   }
-  final request = payloadShapeIdentity(ports.first.requests.data);
-  final response = payloadShapeIdentity(ports.first.responses.data);
-  final eviction = payloadShapeIdentity(ports.first.evictions.data);
-  return '${request}_${response}_$eviction';
+  final port = ports.first;
+  return payloadWidthsLabel(
+      [port.requests.data, port.responses.data, port.evictions.data]);
 }
 
 /// A serialized transactional cache using a fixed-latency data array.
@@ -105,7 +104,7 @@ class SerializedCache<T extends Logic, M extends Logic, C extends Logic,
           definitionName: 'SerializedCache_S${setCount}_W${waysPerSet}_'
               'P${ports.length}_${dataMemory.identity}_${replacement.identity}_'
               '${tagMemory.identity}_L${dataMemory.capabilities.readLatency}_'
-              '${_portShape(ports)}'
+              '${_portWidths(ports)}'
               '${_metadataSuffix(metadataMemory, memoryConfiguration)}'
               '${backing == null ? '' : '_B${backing.readLatency}'}',
         ) {

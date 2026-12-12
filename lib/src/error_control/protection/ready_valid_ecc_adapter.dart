@@ -31,7 +31,7 @@ class XorErrorInjector<T extends Logic> extends Module {
     String? definitionName,
   }) : super(
           definitionName: definitionName ??
-              schemaQualifiedDefinitionName('XorErrorInjector_', [data]),
+              widthQualifiedDefinitionName('XorErrorInjector_', [data]),
         ) {
     if (data.width != errorMask.width) {
       throw PortWidthMismatchException(errorMask, data.width);
@@ -74,7 +74,7 @@ class ReadyValidHammingEccAdapter<LogicType extends Logic> extends Module {
     HammingType hammingType = HammingType.secded,
     String name = 'ready_valid_hamming_ecc_adapter',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'ReadyValidHammingEccAdapter_W${upstream.data.width}_'
             '${hammingType.name}_',
             [upstream.data, downstream.data],
@@ -104,20 +104,20 @@ class ReadyValidHammingEccAdapter<LogicType extends Logic> extends Module {
     final transmitter = HammingEccTransmitter(
       this.upstream.data.packed,
       hammingType: hammingType,
-      name: '${name}_tx',
+      name: 'tx',
     );
     final localErrorMask =
         addInput('errorMask', errorMask, width: transmitter.transmission.width);
     final injector = XorErrorInjector(
       transmitter.transmission,
       localErrorMask,
-      name: '${name}_injector',
+      name: 'injector',
     );
     final receiver = HammingEccReceiver(
       injector.result,
       dataSchema: this.downstream.data,
       hammingType: hammingType,
-      name: '${name}_rx',
+      name: 'rx',
     );
     decodeStatus =
         addTypedPayloadOutput(this, 'decodeStatus', receiver.decodeStatus);
@@ -169,7 +169,7 @@ class ReadyValidPackedLaneHammingAdapter<Payload extends Logic> extends Module {
     required Logic errorMask,
     String name = 'ready_valid_packed_lane_hamming_adapter',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'ReadyValidPackedLaneHammingAdapter_L${laneCount}_W'
             '${laneWidth}_${hammingType.name}_',
             [upstream.data, downstream.data],
@@ -211,7 +211,7 @@ class ReadyValidPackedLaneHammingAdapter<Payload extends Logic> extends Module {
         HammingEccTransmitter(
           packedLanes.getRange(lane * laneWidth, (lane + 1) * laneWidth),
           hammingType: hammingType,
-          name: '${name}_tx_$lane',
+          name: 'tx_$lane',
         ),
     ];
     final transmissionWidth = transmitters.first.transmission.width;
@@ -225,7 +225,7 @@ class ReadyValidPackedLaneHammingAdapter<Payload extends Logic> extends Module {
               (lane + 1) * transmissionWidth,
             ),
         hammingType: hammingType,
-        name: '${name}_rx_$lane',
+        name: 'rx_$lane',
       );
       correctedLanes.add(receiver.correctedData!);
       detected.add(receiver.decodeStatus.errorDetected);
@@ -245,7 +245,7 @@ class ReadyValidPackedLaneHammingAdapter<Payload extends Logic> extends Module {
       errorDetectedMask: detected.rconcat(),
       correctedMask: corrected.rconcat(),
       uncorrectableMask: uncorrectable.rconcat(),
-      name: '${name}_summary',
+      name: 'summary',
     );
     addOutput('anyError');
     anyError = output('anyError');

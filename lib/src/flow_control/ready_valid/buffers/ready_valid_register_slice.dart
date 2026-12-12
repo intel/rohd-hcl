@@ -10,7 +10,6 @@
 import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// A two-entry ready/valid register slice that cuts both timing directions.
 ///
@@ -72,8 +71,7 @@ class ReadyValidRegisterSlice<LogicType extends Logic> extends Module
     super.name = 'ready_valid_register_slice',
   }) : super(
           definitionName: 'ReadyValidRegisterSlice_F${flush == null ? 0 : 1}'
-              '_I${upstream.data.name}_O${downstream.data.name}_'
-              '${payloadShapesIdentity([upstream.data, downstream.data])}',
+              '_W${upstream.data.width}',
         ) {
     downstream.validatePayloadCompatibility(upstream.data);
     this.clk = addInput('clk', clk);
@@ -96,15 +94,12 @@ class ReadyValidRegisterSlice<LogicType extends Logic> extends Module
     addOutput('outputOccupied');
     addOutput('skidOccupied');
 
-    final outputData =
-        this.upstream.data.cloneTyped(name: '${name}_output_data');
-    final skidData = this.upstream.data.cloneTyped(name: '${name}_skid_data');
-    final outputOccupiedReg = Logic(name: '${name}_output_occupied');
-    final skidOccupiedReg = Logic(name: '${name}_skid_occupied');
-    final inputAccepted =
-        this.upstream.accepted.named('${name}_input_accepted');
-    final outputAccepted =
-        this.downstream.accepted.named('${name}_output_accepted');
+    final outputData = this.upstream.data.cloneTyped(name: 'output_data');
+    final skidData = this.upstream.data.cloneTyped(name: 'skid_data');
+    final outputOccupiedReg = Logic(name: 'output_occupied');
+    final skidOccupiedReg = Logic(name: 'skid_occupied');
+    final inputAccepted = this.upstream.accepted.named('input_accepted');
+    final outputAccepted = this.downstream.accepted.named('output_accepted');
 
     this.upstream.ready <= ~skidOccupiedReg & ~this.flush;
     this.downstream.valid <= outputOccupiedReg;
@@ -116,8 +111,7 @@ class ReadyValidRegisterSlice<LogicType extends Logic> extends Module
     empty <= ~outputOccupiedReg;
     full <= skidOccupiedReg;
 
-    final storageReset =
-        (this.reset | this.flush).named('${name}_storage_reset');
+    final storageReset = (this.reset | this.flush).named('storage_reset');
     Sequential(this.clk, reset: storageReset, resetValues: {
       outputOccupiedReg: 0,
       skidOccupiedReg: 0,

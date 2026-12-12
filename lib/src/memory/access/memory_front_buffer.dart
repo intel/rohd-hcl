@@ -46,7 +46,7 @@ class MemoryFrontBuffer<LogicType extends Logic> extends Module {
     required this.depth,
     super.name = 'memory_front_buffer',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
               'MemoryFrontBuffer_D${depth}_', [responseData, downstream.data]),
         ) {
     if (depth < 1) {
@@ -62,15 +62,13 @@ class MemoryFrontBuffer<LogicType extends Logic> extends Module {
     final localResponseData = addTypedInput('responseData', responseData);
     final countWidth = max(1, (depth + 1).log2Ceil);
     final pointerWidth = max(1, depth.log2Ceil);
-    final count = Logic(name: '${name}_count', width: countWidth);
+    final count = Logic(name: 'count', width: countWidth);
     addOutput('occupancy', width: countWidth) <= count;
-    final readPointer =
-        Logic(name: '${name}_read_pointer', width: pointerWidth);
-    final writePointer =
-        Logic(name: '${name}_write_pointer', width: pointerWidth);
+    final readPointer = Logic(name: 'read_pointer', width: pointerWidth);
+    final writePointer = Logic(name: 'write_pointer', width: pointerWidth);
     final entries = List.generate(
       depth,
-      (index) => localResponseData.cloneTyped(name: '${name}_entry_$index'),
+      (index) => localResponseData.cloneTyped(name: 'entry_$index'),
       growable: false,
     );
     _downstream = addPairInterfaceFrom(
@@ -82,7 +80,7 @@ class MemoryFrontBuffer<LogicType extends Logic> extends Module {
       uniquify: (original) => 'downstream_$original',
     );
 
-    var headData = localResponseData.cloneTyped(name: '${name}_head');
+    var headData = localResponseData.cloneTyped(name: 'head');
     for (var index = depth - 1; index >= 0; index--) {
       headData = mux<LogicType>(readPointer.eq(index), entries[index], headData,
           outputGenerator: localResponseData.cloneTyped);

@@ -421,9 +421,9 @@ void main() {
     expect(() => create([_MisclonedDomain('a', name: 'data')], [packed()]),
         throwsA(isA<Exception>()));
     expect(create([domain('a')], [packed()]).definitionName,
-        isNot(create([domain('b')], [packed()]).definitionName));
+        equals(create([domain('b')], [packed()]).definitionName));
     expect(create([packed()], [domain('a')]).definitionName,
-        isNot(create([packed()], [domain('b')]).definitionName));
+        equals(create([packed()], [domain('b')]).definitionName));
     expect(() => create([packed()], [packed()], grantGenerator: customGrant),
         throwsArgumentError);
     expect(
@@ -494,8 +494,7 @@ void main() {
     });
   }
 
-  test('shared-pool definitions distinguish payload and grant policies',
-      () async {
+  test('shared-pool definitions preserve distinct grant policies', () async {
     final dut = _SharedPoolPoliciesHarness();
     await dut.build();
     final vectors = [
@@ -532,7 +531,7 @@ void main() {
     expect(() => create(_MisclonedDomain('a', name: 'data'), packed()),
         throwsA(isA<Exception>()));
     expect(create(domain('a'), packed()).definitionName,
-        isNot(create(domain('b'), packed()).definitionName));
+        equals(create(domain('b'), packed()).definitionName));
   });
 
   test('memory front buffer retains typed four-state data while stalled',
@@ -583,7 +582,7 @@ void main() {
     expect(() => create([_MisclonedDomain('a', name: 'data')]),
         throwsA(isA<Exception>()));
     expect(create([packed(), domain('a')]).definitionName,
-        isNot(create([packed(), domain('b')]).definitionName));
+        equals(create([packed(), domain('b')]).definitionName));
   });
 
   test('lifecycle and completion writes reject incompatible schemas', () {
@@ -900,7 +899,7 @@ void main() {
       expect(() => create(first(), second()), throwsArgumentError);
       expect(() => create(first(), packed()), returnsNormally);
       expect(create(packed(), first()).definitionName,
-          isNot(create(packed(), second()).definitionName));
+          equals(create(packed(), second()).definitionName));
     }
   });
 
@@ -962,7 +961,7 @@ void main() {
     });
   }
 
-  test('credit CDC bridges validate schemas and identify endpoint shapes', () {
+  test('credit CDC bridges validate schemas and use width-based names', () {
     Logic domain(String value) => _DomainLogic(value, name: 'data');
     Logic packed() => Logic(name: 'data', width: 8);
     final constructors = <Module Function(Logic, Logic)>[
@@ -998,7 +997,7 @@ void main() {
       expect(() => create(domain('a'), domain('b')), throwsArgumentError);
       expect(() => create(domain('a'), packed()), returnsNormally);
       expect(create(packed(), domain('a')).definitionName,
-          isNot(create(packed(), domain('b')).definitionName));
+          equals(create(packed(), domain('b')).definitionName));
     }
   });
 
@@ -1079,7 +1078,7 @@ void main() {
         () => create(domain('a'), domain('b'), packed()), throwsArgumentError);
     expect(() => create(domain('a'), packed(), domain('a')), returnsNormally);
     expect(create(domain('a'), packed(), packed()).definitionName,
-        isNot(create(domain('b'), packed(), packed()).definitionName));
+        equals(create(domain('b'), packed(), packed()).definitionName));
   });
 
   test('typed policy mux preserves four-state packed bridge in RTL', () async {
@@ -1145,7 +1144,7 @@ void main() {
       expect(() => create(domain('a'), domain('b')), throwsArgumentError);
       expect(() => create(domain('a'), packed()), returnsNormally);
       expect(create(packed(), domain('a')).definitionName,
-          isNot(create(packed(), domain('b')).definitionName));
+          equals(create(packed(), domain('b')).definitionName));
     }
   });
 
@@ -1176,7 +1175,7 @@ void main() {
     expect(
         () => create(domain('a'), packed(), domain('result')), returnsNormally);
     expect(create(domain('a'), packed(), domain('result')).definitionName,
-        isNot(create(domain('b'), packed(), domain('result')).definitionName));
+        equals(create(domain('b'), packed(), domain('result')).definitionName));
   });
 
   test('virtual channel router checks payload schemas across ports', () async {
@@ -1205,7 +1204,7 @@ void main() {
     expect(() => create(domain('a'), domain('b')), throwsArgumentError);
     expect(() => create(domain('a'), packed()), returnsNormally);
     expect(create(packed(), domain('a')).definitionName,
-        isNot(create(packed(), domain('b')).definitionName));
+        equals(create(packed(), domain('b')).definitionName));
     final dut = create(_Payload(), Logic(name: 'data', width: 8));
     await dut.build();
     SimCompare.checkIverilogVector(dut, [], buildOnly: true);
@@ -1257,7 +1256,7 @@ void main() {
         throwsArgumentError);
     expect(() => create([domain('a'), packed()], domain('a')), returnsNormally);
     expect(create([domain('a'), packed()], packed()).definitionName,
-        isNot(create([domain('b'), packed()], packed()).definitionName));
+        equals(create([domain('b'), packed()], packed()).definitionName));
   });
 
   test('dependency tracker checks all wakeup schemas and names definitions',
@@ -1280,7 +1279,7 @@ void main() {
         throwsArgumentError);
     expect(() => create(domain('a'), [packed()]), returnsNormally);
     expect(create(domain('a'), [packed()]).definitionName,
-        isNot(create(domain('b'), [packed()]).definitionName));
+        equals(create(domain('b'), [packed()]).definitionName));
   });
 
   test('structured dependency captures packed wakeups in simulation and RTL',
@@ -1374,7 +1373,7 @@ void main() {
     await fanout.build();
     SimCompare.checkIverilogVector(fanout, [], buildOnly: true);
     expect(create(domain('a'), packed(), [packed()]).definitionName,
-        isNot(create(domain('b'), packed(), [packed()]).definitionName));
+        equals(create(domain('b'), packed(), [packed()]).definitionName));
     expect(
         create(packed(), packed(), [packed()]).definitionName,
         isNot(create(packed(), packed(), [packed()], cancelReasonWidth: 2)
@@ -1436,7 +1435,7 @@ void main() {
       await fanout.build();
       SimCompare.checkIverilogVector(fanout, [], buildOnly: true);
       expect(create([domain('a')]).definitionName,
-          isNot(create([domain('b')]).definitionName));
+          equals(create([domain('b')]).definitionName));
     }
   });
 
@@ -1452,7 +1451,7 @@ void main() {
         );
     expect(() => create(domain('a'), domain('b')), throwsArgumentError);
     expect(create(domain('a'), packed()).definitionName,
-        isNot(create(domain('b'), packed()).definitionName));
+        equals(create(domain('b'), packed()).definitionName));
     final dut = create(_Payload(), packed());
     await dut.build();
     SimCompare.checkIverilogVector(dut, [], buildOnly: true);
@@ -1477,10 +1476,10 @@ void main() {
         );
     expect(() => create(domain('a'), domain('b')), throwsArgumentError);
     expect(create(domain('a'), packed()).definitionName,
-        isNot(create(domain('b'), packed()).definitionName));
+        equals(create(domain('b'), packed()).definitionName));
   });
 
-  test('replay buffer validates payloads and distinguishes endpoint shapes',
+  test('replay buffer validates payloads and shares names across equal widths',
       () {
     Logic domain(String value) => _DomainLogic(value, name: 'data');
     Logic packed() => Logic(name: 'data', width: 8);
@@ -1500,7 +1499,7 @@ void main() {
     expect(() => create(_MisclonedDomain('a', name: 'data'), packed()),
         throwsA(isA<Exception>()));
     expect(create(domain('a'), packed()).definitionName,
-        isNot(create(domain('b'), packed()).definitionName));
+        equals(create(domain('b'), packed()).definitionName));
     expect(() => create(_Payload(), packed()), returnsNormally);
   });
 
@@ -1529,7 +1528,7 @@ void main() {
     SimCompare.checkIverilogVector(dut, vectors);
   });
 
-  test('rewindable windows retain typed payloads and identify their schemas',
+  test('rewindable windows retain typed payloads and use width-based names',
       () async {
     ReadyValidRewindableOrderWindow<Logic> create(Logic payload) =>
         ReadyValidRewindableOrderWindow<Logic>(
@@ -1550,7 +1549,7 @@ void main() {
     await structured.build();
     SimCompare.checkIverilogVector(structured, [], buildOnly: true);
     expect(create(_DomainLogic('a', name: 'data')).definitionName,
-        isNot(create(_DomainLogic('b', name: 'data')).definitionName));
+        equals(create(_DomainLogic('b', name: 'data')).definitionName));
     expect(() => create(_MisclonedDomain('a', name: 'data')),
         throwsA(isA<Exception>()));
     final heterogeneous = TypedLogicArray<Logic, LogicValue>([2],
@@ -1604,7 +1603,7 @@ void main() {
     expect(() => create([load(packed()), load(packed(), addressWidth: 9)]),
         throwsArgumentError);
     expect(create([load(domain('a'))]).definitionName,
-        isNot(create([load(domain('b'))]).definitionName));
+        equals(create([load(domain('b'))]).definitionName));
     expect(() => create([load(_Payload()), load(packed())]), returnsNormally);
   });
 
@@ -1686,7 +1685,7 @@ void main() {
         throwsArgumentError);
     expect(() => create(_Payload(), packed()), returnsNormally);
     expect(create(domain('a'), packed()).definitionName,
-        isNot(create(domain('b'), packed()).definitionName));
+        equals(create(domain('b'), packed()).definitionName));
     expect(() => create(_MisclonedDomain('a', name: 'data'), packed()),
         throwsA(isA<Exception>()));
   });
@@ -1721,7 +1720,7 @@ void main() {
     expect(() => create(packed(), [domain('a'), domain('b')]),
         throwsArgumentError);
     expect(create(domain('a'), [packed()]).definitionName,
-        isNot(create(domain('b'), [packed()]).definitionName));
+        equals(create(domain('b'), [packed()]).definitionName));
     expect(
         create(packed(), [packed()]).definitionName,
         isNot(
@@ -1797,7 +1796,7 @@ void main() {
         throwsArgumentError);
     final first = create(domain('a'), packed(), packed(), packed());
     final second = create(domain('b'), packed(), packed(), packed());
-    expect(first.definitionName, isNot(second.definitionName));
+    expect(first.definitionName, equals(second.definitionName));
     final fanout = create(packed(), domain('a'), domain('b'), domain('c'));
     await fanout.build();
     SimCompare.checkIverilogVector(fanout, [], buildOnly: true);
@@ -1841,7 +1840,7 @@ void main() {
     expect(() => create(domain('a'), 9, 8), throwsArgumentError);
     expect(() => create(domain('a'), 8, 9), throwsArgumentError);
     expect(create(domain('a'), 8, 8).definitionName,
-        isNot(create(domain('b'), 8, 8).definitionName));
+        equals(create(domain('b'), 8, 8).definitionName));
     expect(() => create(_MisclonedDomain('a', name: 'data'), 8, 8),
         throwsA(isA<Exception>()));
   });

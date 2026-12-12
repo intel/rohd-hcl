@@ -1043,7 +1043,7 @@ void main() {
     final structured = create(_Key());
     final other = create(_OtherKey());
     expect(structured.keySchema, isA<_Key>());
-    expect(structured.definitionName, isNot(other.definitionName));
+    expect(structured.definitionName, other.definitionName);
     await structured.build();
     expect(structured.output('side_read_key'), isA<_Key>());
     expect(

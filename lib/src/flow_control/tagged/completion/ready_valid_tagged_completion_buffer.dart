@@ -84,11 +84,7 @@ class ReadyValidTaggedCompletionBuffer<LogicType extends Logic> extends Module {
   }) : super(
           definitionName: 'ReadyValidTaggedCompletionBuffer_'
               'T${tagCount}_D${depthPerTag}_W${upstream.data.data.width}_'
-              '${payloadShapesIdentity([
-                upstream.data,
-                downstream.data,
-                cancel.data
-              ])}',
+              'TW${upstream.data.tagWidth}_R${cancel.data.reasonWidth}',
         ) {
     if (downstream.data.tagWidth != upstream.data.tagWidth ||
         !rohdPayloadsCompatible([upstream.data.data, downstream.data.data],
@@ -117,11 +113,11 @@ class ReadyValidTaggedCompletionBuffer<LogicType extends Logic> extends Module {
       PairRole.provider,
       uniquify: (original) => 'downstream_$original',
     );
-    final enqueue = Logic(name: '${name}_enqueue');
+    final enqueue = Logic(name: 'enqueue');
     final enqueueData = cloneTypedPayload(this.upstream.data);
-    final cancelAction = Logic(name: '${name}_cancel');
+    final cancelAction = Logic(name: 'cancel');
     final cancelData = cloneTypedPayload(this.cancel.data);
-    final dequeue = Logic(name: '${name}_dequeue');
+    final dequeue = Logic(name: 'dequeue');
     final egress =
         ReadyValidEgressAttachmentPolicy<TaggedCompletion<LogicType>>(
       coreGatesTransfer: true,
@@ -137,7 +133,7 @@ class ReadyValidTaggedCompletionBuffer<LogicType extends Logic> extends Module {
       tagCount: tagCount,
       depthPerTag: depthPerTag,
       dequeue: egress.transferControl(dequeue, name: 'dequeue'),
-      name: '${name}_core',
+      name: 'core',
     );
 
     ReadyValidIngressAttachmentPolicy<TaggedCompletion<LogicType>>(

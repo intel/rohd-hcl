@@ -96,8 +96,7 @@ class GroupedQueryAttentionTileDistributor<TLogic extends Logic, TValue>
   }) : super(
           definitionName: 'GroupedQueryAttentionTileDistributor_'
               'Q${mapping.queryHeadCount}_K${mapping.keyValueHeadCount}_'
-              'R${upstream.data.rowCount}_C${upstream.data.columnCount}_'
-              '${upstream.data.format.configurationSignature}',
+              '${upstream.data.definitionLayoutLabel}',
         ) {
     if (downstreams.length != mapping.queryHeadCount) {
       throw ArgumentError.value(
@@ -150,20 +149,20 @@ class GroupedQueryAttentionTileDistributor<TLogic extends Logic, TValue>
           width: mapping.queryHeadCount,
         ),
         mappedDestinations,
-      ).named('${name}_destinations_for_head_$head');
+      ).named('destinations_for_head_$head');
     }
     final destinationMask = mux(
       validHead,
       mappedDestinations,
       Const(0, width: mapping.queryHeadCount),
-    ).named('${name}_destination_mask');
+    ).named('destination_mask');
     final multicast = TensorTileMulticast<TLogic, TValue>(
       clk: localClk,
       reset: localReset,
       upstream: _upstream,
       downstreams: _downstreams,
       destinationMask: destinationMask,
-      name: '${name}_multicast',
+      name: 'multicast',
     );
 
     addOutput('occupied') <= multicast.occupied;

@@ -68,7 +68,7 @@ class ReadyValidOrderedChannelGate<LogicType extends Logic> extends Module {
         super(
             definitionName: 'ReadyValidOrderedChannelGate_N${upstreams.length}_'
                 'D${tokenDepth}_'
-                '${upstreams.isEmpty ? 'empty' : upstreams.first.data.name}',
+                'W${upstreams.firstOrNull?.data.width ?? 0}',
             name: name) {
     if (channelCount < 1) {
       throw ArgumentError.value(upstreams, 'upstreams', 'Must not be empty.');
@@ -112,32 +112,32 @@ class ReadyValidOrderedChannelGate<LogicType extends Logic> extends Module {
         channelCount,
         (index) => localCommandChannel
             .eq(Const(index, width: localCommandChannel.width))
-            .named('${name}_command_matches_$index'));
+            .named('command_matches_$index'));
     final commandChannelValid =
-        commandMatches.rconcat().or().named('${name}_command_channel_valid');
-    final followOnAccepted = Logic(name: '${name}_follow_on_accepted');
-    final followOnComplete = followOnCompletion(this.downstream.data)
-        .named('${name}_follow_on_complete');
+        commandMatches.rconcat().or().named('command_channel_valid');
+    final followOnAccepted = Logic(name: 'follow_on_accepted');
+    final followOnComplete =
+        followOnCompletion(this.downstream.data).named('follow_on_complete');
     if (followOnComplete.width != 1) {
       throw ArgumentError.value(followOnCompletion, 'followOnCompletion',
           'Must produce a one-bit completion predicate.');
     }
-    final followOnCompleted = (followOnAccepted & followOnComplete)
-        .named('${name}_follow_on_completed');
-    final localCommandReady = Logic(name: '${name}_command_ready');
-    final localCommandAccepted = Logic(name: '${name}_command_accepted');
+    final followOnCompleted =
+        (followOnAccepted & followOnComplete).named('follow_on_completed');
+    final localCommandReady = Logic(name: 'command_ready');
+    final localCommandAccepted = Logic(name: 'command_accepted');
     final tokenFifo = Fifo(localClk, localReset,
         writeEnable: localCommandAccepted,
         writeData: localCommandChannel,
         readEnable: followOnCompleted,
         depth: tokenDepth,
-        name: '${name}_token_fifo');
+        name: 'token_fifo');
     final headMatches = List.generate(
         channelCount,
         (index) => (~tokenFifo.empty &
                 tokenFifo.readData
                     .eq(Const(index, width: tokenFifo.readData.width)))
-            .named('${name}_head_matches_$index'));
+            .named('head_matches_$index'));
 
     localCommandReady <=
         (~tokenFifo.full | followOnCompleted) & commandChannelValid;
@@ -158,7 +158,7 @@ class ReadyValidOrderedChannelGate<LogicType extends Logic> extends Module {
     for (var index = channelCount - 2; index >= 0; index--) {
       selectedData =
           mux(headMatches[index], this.upstreams[index].data, selectedData)
-              .named('${name}_selected_data_$index');
+              .named('selected_data_$index');
     }
     this.downstream.data <= selectedData;
     for (var index = 0; index < channelCount; index++) {

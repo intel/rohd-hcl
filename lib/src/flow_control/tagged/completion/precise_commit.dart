@@ -170,8 +170,7 @@ class PreciseCommitEffectGate<MetadataType extends Logic> extends Module {
               'L${candidate.logicalDestinationWidth}_'
               'P${candidate.physicalDestinationWidth}_'
               'S${candidate.storeTagWidth}_D${candidate.statusDomainCount}_'
-              'C${candidate.causeWidth}_A${candidate.addressWidth}_'
-              '${payloadShapeIdentity(candidate)}',
+              'C${candidate.causeWidth}_A${candidate.addressWidth}',
         ) {
     final localCandidate = addTypedInput('candidate', candidate);
     normalized = addTypedPayloadOutput(this, 'normalized', localCandidate);
@@ -233,8 +232,7 @@ class PreciseStoreCommitBoundary<MetadataType extends Logic> extends Module {
   }) : super(
           definitionName: 'PreciseStoreCommitBoundary_'
               'M${commit.data.metadata.width}_S${commit.data.storeTagWidth}_'
-              '${readableSchemaName(storePredicateName)}_'
-              '${payloadShapesIdentity([commit.data, storeCommit.data])}',
+              '$storePredicateName',
         ) {
     if (storePredicateName.trim().isEmpty) {
       throw ArgumentError.value(storePredicateName, 'storePredicateName',

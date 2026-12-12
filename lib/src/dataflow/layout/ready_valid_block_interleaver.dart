@@ -46,7 +46,7 @@ class ReadyValidBlockInterleaver<LogicType extends Logic> extends Module {
     super.name = 'ready_valid_block_interleaver',
   }) : super(
           definitionName: 'ReadyValidBlockInterleaver_R${rows}_C${columns}_E'
-              '${elementWidth}_${payloadShapesIdentity([
+              '${elementWidth}_${payloadWidthsLabel([
                 upstream.data,
                 downstream.data
               ])}',
@@ -72,9 +72,9 @@ class ReadyValidBlockInterleaver<LogicType extends Logic> extends Module {
     _downstream = addPairInterface(downstream, PairRole.provider,
         uniquify: (original) => 'downstream_$original');
 
-    final write = Logic(name: '${name}_write');
-    final advance = Logic(name: '${name}_advance');
-    final input = cloneTypedPayload(_upstream.data, name: '${name}_input');
+    final write = Logic(name: 'write');
+    final advance = Logic(name: 'advance');
+    final input = cloneTypedPayload(_upstream.data, name: 'input');
     final engine = ScheduledPermutationEngine<LogicType>(
       clk: localClk,
       reset: localReset,
@@ -84,7 +84,7 @@ class ReadyValidBlockInterleaver<LogicType extends Logic> extends Module {
       clear: Const(0),
       descriptor: PermutationDescriptor.blockInterleave(rows, columns),
       elementWidth: elementWidth,
-      name: '${name}_engine',
+      name: 'engine',
     );
 
     ReadyValidIngressAttachmentPolicy<CodecFrame<LogicType>>(
@@ -95,7 +95,7 @@ class ReadyValidBlockInterleaver<LogicType extends Logic> extends Module {
       accept: write,
       payload: input,
     );
-    final offer = cloneTypedPayload(_downstream.data, name: '${name}_offer');
+    final offer = cloneTypedPayload(_downstream.data, name: 'offer');
     connectPackedPayload(offer.data, engine.data.packed);
     offer.start <= engine.first;
     offer.last <= engine.last;

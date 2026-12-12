@@ -34,8 +34,7 @@ class ReadyValidTensorTileTranspose<TLogic extends Logic, TValue>
     super.name = 'ready_valid_tensor_tile_transpose',
   }) : super(
           definitionName: 'ReadyValidTensorTileTranspose_'
-              'R${upstream.data.rowCount}_C${upstream.data.columnCount}_'
-              '${upstream.data.format.configurationSignature}',
+              '${upstream.data.definitionLayoutLabel}',
         ) {
     clk = addInput('clk', clk);
     reset = addInput('reset', reset);
@@ -63,7 +62,7 @@ class ReadyValidTensorTileTranspose<TLogic extends Logic, TValue>
       upstream: transformed,
       downstream: output,
       flush: localFlush,
-      name: '${name}_storage',
+      name: 'storage',
     );
   }
 }
@@ -91,12 +90,7 @@ class ReadyValidTensorTileUntiler<TLogic extends Logic, TValue> extends Module {
     super.name = 'ready_valid_tensor_tile_untiler',
   }) : super(
           definitionName: 'ReadyValidTensorTileUntiler_'
-              '${tensorTileStreamShapeIdentity(
-            upstream.data,
-            downstream.data.data,
-            definitionPrefix: 'ReadyValidTensorTileUntiler_',
-            frame: downstream.data,
-          )}',
+              '${upstream.data.definitionLayoutLabel}',
         ) {
     final localClk = addInput('clk', clk);
     final localReset = addInput('reset', reset);
@@ -108,9 +102,9 @@ class ReadyValidTensorTileUntiler<TLogic extends Logic, TValue> extends Module {
       PairRole.provider,
       uniquify: (original) => 'downstream_$original',
     );
-    final load = Logic(name: '${name}_load');
-    final advance = Logic(name: '${name}_advance');
-    final payload = cloneTypedPayload(input.data, name: '${name}_payload');
+    final load = Logic(name: 'load');
+    final advance = Logic(name: 'advance');
+    final payload = cloneTypedPayload(input.data, name: 'payload');
     final core = TensorTileUntiler<TLogic, TValue>(
       clk: localClk,
       reset: localReset,
@@ -118,7 +112,7 @@ class ReadyValidTensorTileUntiler<TLogic extends Logic, TValue> extends Module {
       elementSchema: output.data.data,
       load: load,
       advance: advance,
-      name: '${name}_core',
+      name: 'core',
     );
     ReadyValidIngressAttachmentPolicy<InferenceTensorTile<TLogic, TValue>>(
       supportsSameCycleReplacement: true,
@@ -169,12 +163,7 @@ class ReadyValidTensorTileTiler<TLogic extends Logic, TValue> extends Module {
     super.name = 'ready_valid_tensor_tile_tiler',
   }) : super(
           definitionName: 'ReadyValidTensorTileTiler_'
-              '${tensorTileStreamShapeIdentity(
-            downstream.data,
-            upstream.data.data,
-            definitionPrefix: 'ReadyValidTensorTileTiler_',
-            frame: upstream.data,
-          )}',
+              '${downstream.data.definitionLayoutLabel}',
         ) {
     final localClk = addInput('clk', clk);
     final localReset = addInput('reset', reset);
@@ -186,18 +175,18 @@ class ReadyValidTensorTileTiler<TLogic extends Logic, TValue> extends Module {
       PairRole.provider,
       uniquify: (original) => 'downstream_$original',
     );
-    final write = Logic(name: '${name}_write');
-    final consume = Logic(name: '${name}_consume');
-    final retained = Logic(name: '${name}_retained');
-    final occupied = Logic(name: '${name}_occupied');
-    final payload = cloneTypedPayload(input.data, name: '${name}_payload');
+    final write = Logic(name: 'write');
+    final consume = Logic(name: 'consume');
+    final retained = Logic(name: 'retained');
+    final occupied = Logic(name: 'occupied');
+    final payload = cloneTypedPayload(input.data, name: 'payload');
     final core = TensorTileTiler<TLogic, TValue>(
       clk: localClk,
       reset: localReset,
       element: payload,
       write: write,
       tileSchema: output.data,
-      name: '${name}_core',
+      name: 'core',
     );
     occupied <= retained | core.complete;
     Sequential(localClk, reset: localReset, resetValues: {

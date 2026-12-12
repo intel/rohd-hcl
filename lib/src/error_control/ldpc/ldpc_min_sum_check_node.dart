@@ -95,7 +95,7 @@ class LdpcMinSumCheckNode extends Module {
         : addInput('activeMask', activeMask, width: inputCount);
     final activeCount = Count(
       localActive,
-      name: '${name}_active_count',
+      name: 'active_count',
     ).count;
     addOutput('invalidActiveCount') <= activeCount.lt(2);
 
@@ -110,14 +110,14 @@ class LdpcMinSumCheckNode extends Module {
           localActive[index],
           ldpcAbsoluteMagnitude(
             localMessages[index],
-            '${name}_magnitude_$index',
+            'magnitude_$index',
           ),
           maximumMagnitude,
         ),
     ];
     final minima = MinimumAndSecondMinimum(
       magnitudes,
-      name: '${name}_minima',
+      name: 'minima',
     );
     messages = [
       for (var index = 0; index < inputCount; index++)
@@ -136,7 +136,7 @@ class LdpcMinSumCheckNode extends Module {
         normalizationNumerator: normalizationNumerator,
         normalizationShift: normalizationShift,
         offset: offset,
-        name: '${name}_adjusted_$index',
+        name: 'adjusted_$index',
       );
       messages[index] <=
           mux(
@@ -144,7 +144,7 @@ class LdpcMinSumCheckNode extends Module {
             applyLdpcMessageSign(
               adjusted,
               totalSign ^ localMessages[index][-1],
-              '${name}_signed_$index',
+              'signed_$index',
             ),
             Const(0, width: llrWidth),
           );

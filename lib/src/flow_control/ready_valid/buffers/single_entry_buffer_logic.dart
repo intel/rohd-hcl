@@ -44,9 +44,9 @@ void configureSingleEntryBuffer<LogicType extends Logic>({
   }
   final admissionEnabled = admission ?? Const(1);
   final readAccepted =
-      (downstream.ready & downstream.valid).named('${name}_read_accepted');
+      (downstream.ready & downstream.valid).named('read_accepted');
   final writeAccepted =
-      (upstream.ready & upstream.valid).named('${name}_write_accepted');
+      (upstream.ready & upstream.valid).named('write_accepted');
 
   if (mode == SingleEntryBufferMode.registered ||
       mode == SingleEntryBufferMode.fallThrough) {
@@ -78,7 +78,7 @@ void configureSingleEntryBuffer<LogicType extends Logic>({
   downstream.data <= mux(occupied, storedData, upstream.data);
   final capture =
       (~occupied & admissionEnabled & upstream.valid & ~downstream.ready)
-          .named('${name}_capture');
+          .named('capture');
   Sequential(clk, reset: reset, resetValues: {
     occupied: 0
   }, [

@@ -11,7 +11,6 @@ import 'dart:math';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// Translates caller tags to a bounded compact tag space and restores them.
 ///
@@ -49,11 +48,11 @@ class ReadyValidTagTranslator<RequestType extends Logic,
   /// policy-defined reason.
   late final ReadyValidInterface<TagCancel>? cancellation;
 
-  static String _cancellationIdentity(
+  static String _cancellationLabel(
           ReadyValidInterface<TagCancel>? cancellation) =>
       cancellation == null
           ? 'NoCancel'
-          : payloadShapeIdentity(cancellation.data);
+          : 'CancelR${cancellation.data.reasonWidth}';
 
   /// High when an accepted downstream response has no outstanding mapping.
   Logic get invalidResponse => output('invalidResponse');
@@ -116,13 +115,9 @@ class ReadyValidTagTranslator<RequestType extends Logic,
                 'P${allocationPolicyName}_C${responseCompletionName}_'
                 'Timeout${timeoutCycles ?? 0}_'
                 'Domains${compactTagDomains?.join('x') ?? 'none'}_'
-                '${_cancellationIdentity(cancellation)}_'
-                '${payloadShapesIdentity([
-                  upstreamRequests.data,
-                  downstreamRequests.data,
-                  downstreamResponses.data,
-                  upstreamResponses.data
-                ])}',
+                '${_cancellationLabel(cancellation)}_'
+                'Req${upstreamRequests.data.data.width}_'
+                'Rsp${downstreamResponses.data.data.width}',
             name: name) {
     if (maxInFlight < 1) {
       throw ArgumentError.value(
@@ -254,18 +249,18 @@ class ReadyValidTagTranslator<RequestType extends Logic,
         release: lifecycleRelease,
         lookupTag: this.downstreamResponses.data.tag,
         capacity: maxInFlight,
-        name: '${name}_lifecycle');
+        name: 'lifecycle');
     lifecycleCancel.valid <= Const(0);
     lifecycleCancel.data.tag <= Const(0, width: compactTagWidth);
     lifecycleCancel.data.reason <= Const(0);
-    final requestAccepted = Logic(name: '${name}_request_accepted');
+    final requestAccepted = Logic(name: 'request_accepted');
     final domainMatches = List.generate(
         maxInFlight,
         (index) => (compactTagDomains == null
                 ? Const(1)
                 : localRequestDomain
                     .eq(Const(compactTagDomains[index], width: domainWidth)))
-            .named('${name}_domain_matches_$index'));
+            .named('domain_matches_$index'));
     final responseMatches = List.generate(
         maxInFlight, (index) => Logic(name: 'response_match_$index'));
     Combinational([
@@ -280,7 +275,7 @@ class ReadyValidTagTranslator<RequestType extends Logic,
     ]);
     final responseComplete =
         responseCompletion(this.downstreamResponses.data.data)
-            .named('${name}_response_complete');
+            .named('response_complete');
     if (responseComplete.width != 1) {
       throw ArgumentError.value(responseCompletion, 'responseCompletion',
           'Must produce a one-bit completion predicate.');
@@ -289,7 +284,7 @@ class ReadyValidTagTranslator<RequestType extends Logic,
             responseMatches.rconcat().or() &
             this.downstreamResponses.ready &
             responseComplete)
-        .named('${name}_response_completed');
+        .named('response_completed');
     final allocateGrant = allocationGenerator(
         available: List.generate(
             maxInFlight,
@@ -300,7 +295,7 @@ class ReadyValidTagTranslator<RequestType extends Logic,
         accepted: requestAccepted,
         clk: localClk,
         reset: localReset,
-        name: '${name}_allocation');
+        name: 'allocation');
     if (allocateGrant.length != maxInFlight) {
       throw ArgumentError.value(allocationGenerator, 'allocationGenerator',
           'Must produce one grant bit for each compact tag.');
@@ -317,7 +312,7 @@ class ReadyValidTagTranslator<RequestType extends Logic,
     ]);
 
     final allocationAvailable =
-        allocateGrant.rconcat().or().named('${name}_allocation_available');
+        allocateGrant.rconcat().or().named('allocation_available');
     this.downstreamRequests.valid <=
         this.upstreamRequests.valid & allocationAvailable;
     this.upstreamRequests.ready <=
@@ -327,35 +322,31 @@ class ReadyValidTagTranslator<RequestType extends Logic,
     for (var index = maxInFlight - 1; index >= 0; index--) {
       compactTag = mux(allocateGrant[index],
               Const(index, width: compactTagWidth), compactTag)
-          .named('${name}_compact_tag_$index');
+          .named('compact_tag_$index');
     }
     this.downstreamRequests.data.tag <= compactTag;
     final domainAvailable =
-        domainMatches.rconcat().or().named('${name}_domain_available');
+        domainMatches.rconcat().or().named('domain_available');
     invalidRequestDomain <= this.upstreamRequests.valid & ~domainAvailable;
 
     final activeResponseMatches = List.generate(
         maxInFlight,
         (index) => (responseMatches[index] & ~lifecycle.canceledTags[index])
-            .named('${name}_active_response_matches_$index'));
+            .named('active_response_matches_$index'));
     final canceledResponseMatches = List.generate(
         maxInFlight,
         (index) => (responseMatches[index] & lifecycle.canceledTags[index])
-            .named('${name}_canceled_response_matches_$index'));
+            .named('canceled_response_matches_$index'));
     final timedOutResponseMatches = List.generate(
         maxInFlight,
         (index) => (canceledResponseMatches[index] & timedOutState[index])
-            .named('${name}_timed_out_response_matches_$index'));
+            .named('timed_out_response_matches_$index'));
     final responseMapped =
-        activeResponseMatches.rconcat().or().named('${name}_response_mapped');
-    final responseCanceled = canceledResponseMatches
-        .rconcat()
-        .or()
-        .named('${name}_response_canceled');
-    final responseTimedOut = timedOutResponseMatches
-        .rconcat()
-        .or()
-        .named('${name}_response_timed_out');
+        activeResponseMatches.rconcat().or().named('response_mapped');
+    final responseCanceled =
+        canceledResponseMatches.rconcat().or().named('response_canceled');
+    final responseTimedOut =
+        timedOutResponseMatches.rconcat().or().named('response_timed_out');
     this.upstreamResponses.valid <=
         this.downstreamResponses.valid & responseMapped;
     this.downstreamResponses.ready <=
@@ -365,7 +356,7 @@ class ReadyValidTagTranslator<RequestType extends Logic,
     for (var index = maxInFlight - 2; index >= 0; index--) {
       restoredTag = mux(activeResponseMatches[index],
               lifecycle.entryData[index], restoredTag)
-          .named('${name}_restored_tag_$index');
+          .named('restored_tag_$index');
     }
     this.upstreamResponses.data.tag <= restoredTag;
     invalidResponse <=
@@ -378,21 +369,19 @@ class ReadyValidTagTranslator<RequestType extends Logic,
     final responseAccepted = (this.downstreamResponses.valid &
             (responseMapped | responseCanceled) &
             this.downstreamResponses.ready)
-        .named('${name}_response_accepted');
+        .named('response_accepted');
     final cancellationMapped =
-        cancelMatches.rconcat().or().named('${name}_cancellation_mapped');
+        cancelMatches.rconcat().or().named('cancellation_mapped');
     // A completing response wins a same-edge cancellation race for that tag.
     final cancellationAccepted =
         (localCancelValid & cancellationMapped & ~responseAccepted)
-            .named('${name}_cancellation_accepted');
+            .named('cancellation_accepted');
     final timeoutWidth =
         timeoutCycles == null ? 1 : max(1, timeoutCycles.log2Ceil);
     final timeoutCounters = timeoutCycles == null
         ? <Logic>[]
-        : List.generate(
-            maxInFlight,
-            (index) =>
-                Logic(name: '${name}_timeout_$index', width: timeoutWidth));
+        : List.generate(maxInFlight,
+            (index) => Logic(name: 'timeout_$index', width: timeoutWidth));
     final timedOutEntries = timeoutCycles == null
         ? List<Logic>.filled(maxInFlight, Const(0))
         : List.generate(
@@ -401,15 +390,15 @@ class ReadyValidTagTranslator<RequestType extends Logic,
                     ~lifecycle.canceledTags[index] &
                     timeoutCounters[index].eq(timeoutCycles - 1) &
                     ~(responseCompleted & responseMatches[index]))
-                .named('${name}_timed_out_entry_$index'));
+                .named('timed_out_entry_$index'));
     final timeoutOccurred =
-        timedOutEntries.rconcat().or().named('${name}_timeout_occurred');
+        timedOutEntries.rconcat().or().named('timeout_occurred');
     Logic timeoutCallerTag =
         Const(0, width: this.upstreamRequests.data.tag.width);
     for (var index = maxInFlight - 1; index >= 0; index--) {
       timeoutCallerTag = mux(timedOutEntries[index], lifecycle.entryData[index],
               timeoutCallerTag)
-          .named('${name}_timeout_caller_tag_$index');
+          .named('timeout_caller_tag_$index');
     }
     cancelAccepted <= cancellationAccepted;
     cancelMiss <= localCancelValid & ~cancellationMapped;

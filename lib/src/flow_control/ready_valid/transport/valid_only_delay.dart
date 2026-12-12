@@ -10,7 +10,6 @@
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/transport/valid_only_interface.dart';
 import 'package:rohd_hcl/src/interfaces/interface_port_helpers.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 import 'package:rohd_hcl/src/pipeline_timing_contract.dart';
 
 /// Delays a valid-only payload and its validity by a fixed number of clocks.
@@ -40,7 +39,7 @@ class ValidOnlyDelay<LogicType extends Logic> extends Module {
     required this.latency,
     Logic? advance,
     Logic? flush,
-    String name = 'valid_only_delay',
+    super.name = 'valid_only_delay',
   })  : timing = PipelineTimingContract(
           latency: latency,
           initiationInterval: 1,
@@ -51,10 +50,7 @@ class ValidOnlyDelay<LogicType extends Logic> extends Module {
         ),
         super(
           definitionName: 'ValidOnlyDelay_L${latency}_W${upstream.data.width}'
-              '_A${advance == null ? 0 : 1}_F${flush == null ? 0 : 1}_'
-              'I${upstream.data.name}_O${downstream.data.name}_'
-              '${payloadShapesIdentity([upstream.data, downstream.data])}',
-          name: name,
+              '_A${advance == null ? 0 : 1}_F${flush == null ? 0 : 1}',
         ) {
     if (latency < 1 ||
         !rohdPayloadsCompatible([upstream.data, downstream.data],
@@ -72,10 +68,10 @@ class ValidOnlyDelay<LogicType extends Logic> extends Module {
 
     final dataStages = List<LogicType>.generate(
       latency,
-      (index) => _upstream.data.cloneTyped(name: '${name}_data_$index'),
+      (index) => _upstream.data.cloneTyped(name: 'data_$index'),
     );
-    final validStages = List<Logic>.generate(
-        latency, (index) => Logic(name: '${name}_valid_$index'));
+    final validStages =
+        List<Logic>.generate(latency, (index) => Logic(name: 'valid_$index'));
     _downstream.data <= dataStages.last;
     _downstream.valid <= validStages.last;
 

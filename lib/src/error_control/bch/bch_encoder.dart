@@ -25,10 +25,9 @@ class BchEncoder<Input extends Logic, Output extends Logic> extends Module {
     required BchCode code,
     required ReadyValidCodecInterface<Input> upstream,
     required ReadyValidCodecInterface<Output> downstream,
-    String name = 'bch_encoder',
+    super.name = 'bch_encoder',
   }) : super(
-          name: name,
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'BchEncoder_${code.configurationSignature}_',
             [upstream.data, downstream.data],
           ),
@@ -55,7 +54,7 @@ class BchEncoder<Input extends Logic, Output extends Logic> extends Module {
       downstream: output,
       transform: (frame) => _encodeFrame(frame, code, output.data),
       transformName: 'bch_${code.configurationSignature}',
-      name: name,
+      name: 'frame_adapter',
     );
   }
 
@@ -91,7 +90,7 @@ class BchEncoderCore<Input extends Logic, Output extends Logic> extends Module {
     required BchCode code,
     super.name = 'bch_encoder_core',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'BchEncoderCore_${code.configurationSignature}_',
             [message, codewordSchema],
           ),

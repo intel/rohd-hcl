@@ -59,14 +59,12 @@ class ScheduledFrameUnpacker<LogicType extends Logic> extends Module {
     required Logic load,
     required Logic advance,
     required Logic clear,
-    String name = 'scheduled_frame_unpacker',
+    super.name = 'scheduled_frame_unpacker',
   })  : lanes = _frameLaneCount(loadFrame),
         super(
           definitionName: 'ScheduledFrameUnpacker_N'
               '${_frameLaneCount(loadFrame)}_W'
-              '${loadFrame.data.elementWidth}_'
-              '${payloadShapeIdentity(loadFrame)}',
-          name: name,
+              '${loadFrame.data.elementWidth}_C${loadFrame.countWidth}',
         ) {
     if (loadFrame.countWidth < widthFor(lanes + 1)) {
       throw ArgumentError.value(
@@ -90,23 +88,22 @@ class ScheduledFrameUnpacker<LogicType extends Logic> extends Module {
         this,
         'frame',
         Frame<LogicType>(this.loadFrame.data.arrayElements.first.cloneTyped(),
-            name: '${name}_frame'));
+            name: 'frame'));
     addOutput('index', width: widthFor(lanes));
     addOutput('active');
     addOutput('finalElement');
     addOutput('invalidCount');
 
-    final storedData =
-        this.loadFrame.data.cloneTyped(name: '${name}_stored_data');
-    final storedLast = Logic(name: '${name}_stored_last');
+    final storedData = this.loadFrame.data.cloneTyped(name: 'stored_data');
+    final storedLast = Logic(name: 'stored_last');
     final storedCount = Logic(
-      name: '${name}_stored_count',
+      name: 'stored_count',
       width: this.loadFrame.countWidth,
     );
     final countIsValid = this.loadFrame.validElements.neq(0) &
         this.loadFrame.validElements.lte(lanes);
     final validLoad =
-        (this.load & countIsValid & ~this.clear).named('${name}_valid_load');
+        (this.load & countIsValid & ~this.clear).named('valid_load');
     final localFinalElement = active &
         index.eq(
           (storedCount - Const(1, width: storedCount.width))

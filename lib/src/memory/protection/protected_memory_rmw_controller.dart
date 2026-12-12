@@ -29,14 +29,13 @@ class ProtectedMemoryRmwController extends Module {
     required DataPortInterface memoryWrite,
     required ProtectedMemoryLayout layout,
     required int readLatency,
-    String name = 'protected_memory_rmw_controller',
+    super.name = 'protected_memory_rmw_controller',
   }) : super(
-          name: name,
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'ProtectedMemoryRmwController_'
             'W${layout.logicalWidth}_P${layout.protectedWidth}_'
             'L${layout.laneCount}_R${readLatency}_'
-            'C${readableSchemaName(layout.laneCodec.identity)}_',
+            'C${layout.laneCodec.identity}_',
             [request.data, memoryRead.data, memoryWrite.data],
           ),
         ) {
@@ -86,7 +85,7 @@ class ProtectedMemoryRmwController extends Module {
       newData: saved.data.packed,
       laneMask: saved.laneMask,
       laneWidth: layout.laneCodec.logicalWidth,
-      name: '${name}_merge',
+      name: 'merge',
     );
 
     this.request.ready <= state.eq(idle) & ~localReset;

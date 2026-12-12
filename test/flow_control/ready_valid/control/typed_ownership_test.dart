@@ -96,7 +96,7 @@ void main() {
     expect(() => _owner(packed(), payload('b')), returnsNormally);
     expect(() => _owner(bad, packed()), throwsA(isA<Exception>()));
     expect(_owner(payload('a'), packed()).definitionName,
-        isNot(_owner(payload('b'), packed()).definitionName));
+        equals(_owner(payload('b'), packed()).definitionName));
     expect(_owner(packed(), packed()).definitionName,
         isNot(_owner(packed(), packed(), deferred: true).definitionName));
     expect(_owner(packed(), packed()).definitionName,

@@ -118,7 +118,7 @@ class VirtualChannelRouter<LogicType extends Logic> extends Module {
               'IV${inputVcCount}_OV${outputVcCount}_D${inputVcDepth}_'
               'S${inputBufferOrganization.name}_'
               'A${switchPolicy.name}_M${switchAllocator.name}_'
-              '${payloadShapesIdentity([
+              '${payloadWidthsLabel([
                 for (final port in ingress) port.request.data,
               ])}',
         ) {
@@ -145,7 +145,7 @@ class VirtualChannelRouter<LogicType extends Logic> extends Module {
       final req = addTypedInput('ingress_$i', ingress[i].request);
       admits.add(admit);
       final rv = ReadyAndValidInterface<PoolRequest<LogicType>>(
-        req.cloneTyped(name: '${name}_up_$i'),
+        req.cloneTyped(name: 'up_$i'),
       );
       rv.valid <= admit;
       rv.data <= req;
@@ -160,9 +160,9 @@ class VirtualChannelRouter<LogicType extends Logic> extends Module {
       takes.add(takeOut);
       final rv = ReadyAndValidInterface<PoolRequest<LogicType>>(
         PoolRequest<LogicType>(
-          templateData.cloneTyped(name: '${name}_down_${o}_data'),
+          templateData.cloneTyped(name: 'data'),
           poolCount: outputVcCount,
-          name: '${name}_down_$o',
+          name: 'down_$o',
         ),
       );
       rv.ready <= takeOut;
@@ -192,7 +192,7 @@ class VirtualChannelRouter<LogicType extends Logic> extends Module {
             pipelineConfig: pipelineConfig,
             flush: localFlush,
             cancelInputVcs: localCancel,
-            name: '${name}_datapath',
+            name: 'datapath',
           )
         : ReadyValidVirtualChannelRouter<LogicType>(
             clk: clock,
@@ -215,7 +215,7 @@ class VirtualChannelRouter<LogicType extends Logic> extends Module {
             pipelineConfig: pipelineConfig,
             flush: localFlush,
             cancelInputVcs: localCancel,
-            name: '${name}_datapath',
+            name: 'datapath',
           );
 
     ingressStatus = UnmodifiableListView([

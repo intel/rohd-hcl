@@ -37,8 +37,7 @@ String _multiMetadataCoreDefinitionName<LogicType extends Logic>(
   return 'MultiMetadataTable_'
       'C${capacity}_W${writeData.length}_Q${lookupCount}_'
       'T${writeData.isEmpty ? 0 : writeData.first.tag.width}_D${dataWidth}_'
-      'M${masks.map(_bits).join()}_R${_bits(reset)}_'
-      '${payloadShapesIdentity(writeData)}'
+      'M${masks.map(_bits).join()}_R${_bits(reset)}'
       '${storageImplementation == null ? '' : '_'}'
       '${storageImplementation?.identity ?? ''}';
 }
@@ -208,19 +207,19 @@ class MultiMetadataTable<LogicType extends Logic> extends Module {
 
     final stored = [
       for (var index = 0; index < capacity; index++)
-        schema.cloneTyped(name: '${name}_metadata_$index'),
+        schema.cloneTyped(name: 'metadata_$index'),
     ];
     final fillsTagSpace = capacity == (1 << tagWidth);
     Logic inRange(Logic tag, String operation) => fillsTagSpace
         ? Const(1)
         : tag
             .lt(Const(capacity, width: tagWidth))
-            .named('${name}_${operation}_in_range');
+            .named('${operation}_in_range');
 
     final acceptedWrites = [
       for (var lane = 0; lane < writeLaneCount; lane++)
         (localWrites[lane] & inRange(localWriteData[lane].tag, 'write_$lane'))
-            .named('${name}_write_${lane}_accepted'),
+            .named('write_${lane}_accepted'),
     ];
     var updatedStored = <Logic>[...stored];
     for (var lane = 0; lane < writeLaneCount; lane++) {
@@ -231,7 +230,7 @@ class MultiMetadataTable<LogicType extends Logic> extends Module {
             acceptedWrites[lane] & localWriteData[lane].tag.eq(index),
             (localWriteData[lane].data & mask) | (updatedStored[index] & ~mask),
             updatedStored[index],
-          ).named('${name}_metadata_${index}_after_write_$lane'),
+          ).named('metadata_${index}_after_write_$lane'),
       ];
     }
 
@@ -255,12 +254,12 @@ class MultiMetadataTable<LogicType extends Logic> extends Module {
           localLookupTags[port].eq(index),
           updatedStored[index],
           selected,
-        ).named('${name}_lookup_${port}_through_$index');
+        ).named('lookup_${port}_through_$index');
         registeredSelected = mux(
           localLookupTags[port].eq(index),
           stored[index],
           registeredSelected,
-        ).named('${name}_registered_lookup_${port}_through_$index');
+        ).named('registered_lookup_${port}_through_$index');
       }
       final range = inRange(localLookupTags[port], 'lookup_$port');
       lookupData[port] <= selected;
@@ -284,7 +283,7 @@ class MultiMetadataTable<LogicType extends Logic> extends Module {
         next: updatedStored,
         resetValues: List.filled(capacity, this.resetValue),
         implementation: storageImplementation,
-        name: '${name}_storage',
+        name: 'storage',
       );
     }
   }

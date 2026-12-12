@@ -194,7 +194,7 @@ class ReadyValidSynchronousCachedHeadSharedMultiQueue<LogicType extends Logic>
                     readLatency: memoryReadLatency,
                   )).identity}_'
               '${flush == null ? 'NoFlush' : 'Flush'}_'
-              '${enqueue.data.data.name}_${payloadShapeIdentity(enqueue.data)}',
+              'W${enqueue.data.data.width}',
         ) {
     this.payloadMemoryFunctor = payloadMemoryFunctor ??
         _selectSharedQueueMemoryFunctor(
@@ -268,42 +268,38 @@ class ReadyValidSynchronousCachedHeadSharedMultiQueue<LogicType extends Logic>
     addOutput('staleResponse');
     addOutput('corruptRefillResponse');
 
-    final storageReset =
-        (this.reset | this.flush).named('${name}_storage_reset');
+    final storageReset = (this.reset | this.flush).named('storage_reset');
     final heads = List.generate(
       queueCount,
-      (queue) => Logic(name: '${name}_head_$queue', width: slotIndexWidth),
+      (queue) => Logic(name: 'head_$queue', width: slotIndexWidth),
     );
     final tails = List.generate(
       queueCount,
-      (queue) => Logic(name: '${name}_tail_$queue', width: slotIndexWidth),
+      (queue) => Logic(name: 'tail_$queue', width: slotIndexWidth),
     );
     final counts = List.generate(
       queueCount,
-      (queue) => Logic(name: '${name}_count_$queue', width: countWidth),
+      (queue) => Logic(name: 'count_$queue', width: countWidth),
     );
     final cachedHeads = List.generate(
       queueCount,
-      (queue) =>
-          this.enqueue.data.data.cloneTyped(name: '${name}_cached_head_$queue'),
+      (queue) => this.enqueue.data.data.cloneTyped(name: 'cached_head_$queue'),
     );
     final cachedNextSlots = List.generate(
       queueCount,
-      (queue) =>
-          Logic(name: '${name}_cached_next_$queue', width: slotIndexWidth),
+      (queue) => Logic(name: 'cached_next_$queue', width: slotIndexWidth),
     );
     final refillPending = List.generate(
       queueCount,
-      (queue) => Logic(name: '${name}_refill_pending_$queue'),
+      (queue) => Logic(name: 'refill_pending_$queue'),
     );
     final pendingNextOverrideValid = List.generate(
       queueCount,
-      (queue) => Logic(name: '${name}_next_override_valid_$queue'),
+      (queue) => Logic(name: 'next_override_valid_$queue'),
     );
     final pendingNextOverride = List.generate(
       queueCount,
-      (queue) =>
-          Logic(name: '${name}_next_override_$queue', width: slotIndexWidth),
+      (queue) => Logic(name: 'next_override_$queue', width: slotIndexWidth),
     );
 
     final enqueueSelections = List.generate(
@@ -313,7 +309,7 @@ class ReadyValidSynchronousCachedHeadSharedMultiQueue<LogicType extends Logic>
           .data
           .pool
           .eq(Const(queue, width: queueIndexWidth))
-          .named('${name}_enqueue_queue_$queue'),
+          .named('enqueue_queue_$queue'),
     );
     final dequeueSelections = List.generate(
       queueCount,
@@ -321,16 +317,16 @@ class ReadyValidSynchronousCachedHeadSharedMultiQueue<LogicType extends Logic>
           .dequeueRequest
           .data
           .eq(Const(queue, width: queueIndexWidth))
-          .named('${name}_dequeue_queue_$queue'),
+          .named('dequeue_queue_$queue'),
     );
     final enqueueQueueValid =
-        enqueueSelections.rconcat().or().named('${name}_enqueue_queue_valid');
+        enqueueSelections.rconcat().or().named('enqueue_queue_valid');
     final dequeueQueueValid =
-        dequeueSelections.rconcat().or().named('${name}_dequeue_queue_valid');
+        dequeueSelections.rconcat().or().named('dequeue_queue_valid');
     final headAvailable = [
       for (var queue = 0; queue < queueCount; queue++)
         (counts[queue].neq(0) & ~refillPending[queue])
-            .named('${name}_head_available_$queue'),
+            .named('head_available_$queue'),
     ];
 
     Logic selectedHead = Const(0, width: slotIndexWidth);
@@ -359,13 +355,13 @@ class ReadyValidSynchronousCachedHeadSharedMultiQueue<LogicType extends Logic>
     this.dequeueRequest.ready <=
         dequeueQueueValid & selectedHeadAvailable & ~this.flush;
     final dequeueAccepted =
-        this.dequeueRequest.accepted.named('${name}_dequeue_accepted');
+        this.dequeueRequest.accepted.named('dequeue_accepted');
 
     final slotAllocation = IrrevocableReadyValidInterface<Logic>(
-      Logic(name: '${name}_allocated_slot', width: slotIndexWidth),
+      Logic(name: 'allocated_slot', width: slotIndexWidth),
     );
     final slotRelease = ReadyAndValidInterface<TagRelease>(
-      TagRelease(tagWidth: slotIndexWidth, name: '${name}_slot_release'),
+      TagRelease(tagWidth: slotIndexWidth, name: 'slot_release'),
     );
     final allocator = ReadyValidIndexPool(
       clk: this.clk,
@@ -373,25 +369,24 @@ class ReadyValidSynchronousCachedHeadSharedMultiQueue<LogicType extends Logic>
       allocation: slotAllocation,
       release: slotRelease,
       capacity: capacity,
-      name: '${name}_slot_allocator',
+      name: 'slot_allocator',
     );
     slotRelease.valid <= dequeueAccepted;
     slotRelease.data.tag <= selectedHead;
     final enqueueEligible = enqueueQueueValid & ~this.flush;
     slotAllocation.ready <= this.enqueue.valid & enqueueEligible;
     this.enqueue.ready <= enqueueEligible & slotAllocation.valid;
-    final enqueueAccepted =
-        this.enqueue.accepted.named('${name}_enqueue_accepted');
+    final enqueueAccepted = this.enqueue.accepted.named('enqueue_accepted');
 
     final enqueueToQueue = List.generate(
       queueCount,
       (queue) => (enqueueAccepted & enqueueSelections[queue])
-          .named('${name}_enqueue_to_$queue'),
+          .named('enqueue_to_$queue'),
     );
     final dequeueFromQueue = List.generate(
       queueCount,
       (queue) => (dequeueAccepted & dequeueSelections[queue])
-          .named('${name}_dequeue_from_$queue'),
+          .named('dequeue_from_$queue'),
     );
     final sameQueueTransfer = [
       for (var queue = 0; queue < queueCount; queue++)
@@ -400,9 +395,9 @@ class ReadyValidSynchronousCachedHeadSharedMultiQueue<LogicType extends Logic>
     final append = (enqueueAccepted &
             selectedEnqueueCount.neq(0) &
             ~(sameQueueTransfer & selectedEnqueueCount.eq(1)))
-        .named('${name}_append');
+        .named('append');
     final refillIssue =
-        (dequeueAccepted & selectedCount.gt(1)).named('${name}_refill_issue');
+        (dequeueAccepted & selectedCount.gt(1)).named('refill_issue');
 
     final payloadWrite =
         DataPortInterface(this.enqueue.data.data.width, slotIndexWidth);
@@ -432,7 +427,7 @@ class ReadyValidSynchronousCachedHeadSharedMultiQueue<LogicType extends Logic>
       entryCount: capacity,
       readLatency: memoryReadLatency,
       readUnderWrite: SynchronousRamReadUnderWrite.readFirst,
-      name: '${name}_payload_memory',
+      name: 'payload_memory',
     );
     linkMemoryBinding = this.linkMemoryFunctor(
       clk: this.clk,
@@ -442,24 +437,24 @@ class ReadyValidSynchronousCachedHeadSharedMultiQueue<LogicType extends Logic>
       entryCount: capacity,
       readLatency: memoryReadLatency,
       readUnderWrite: SynchronousRamReadUnderWrite.readFirst,
-      name: '${name}_link_memory',
+      name: 'link_memory',
     );
 
     final refillTagValid = List.generate(
       memoryReadLatency,
-      (stage) => Logic(name: '${name}_refill_tag_valid_$stage'),
+      (stage) => Logic(name: 'refill_tag_valid_$stage'),
     );
     final refillTagQueue = List.generate(
       memoryReadLatency,
       (stage) => Logic(
-        name: '${name}_refill_tag_queue_$stage',
+        name: 'refill_tag_queue_$stage',
         width: queueIndexWidth,
       ),
     );
     final refillTagSlot = List.generate(
       memoryReadLatency,
       (stage) => Logic(
-        name: '${name}_refill_tag_slot_$stage',
+        name: 'refill_tag_slot_$stage',
         width: slotIndexWidth,
       ),
     );
@@ -496,7 +491,7 @@ class ReadyValidSynchronousCachedHeadSharedMultiQueue<LogicType extends Logic>
     final responseOwned =
         responseTagValid & responseQueuePending & responseHeadMatches;
     final validRefillResponse =
-        (responsesMatch & responseOwned).named('${name}_valid_refill_response');
+        (responsesMatch & responseOwned).named('valid_refill_response');
     final anyMemoryResponse = payloadRead.valid | linkRead.valid;
     mismatchedMemoryResponse <= payloadRead.valid ^ linkRead.valid;
     staleResponse <=

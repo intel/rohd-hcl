@@ -42,7 +42,6 @@ class StaticPermutation extends Module {
   }) : super(
           definitionName: definitionName ??
               'StaticPermutation_L${descriptor.length}_E${elementWidth}_'
-                  'P${descriptor.configurationSignature}_'
                   '${_configurationName(applyPermutation)}',
         ) {
     if (elementWidth <= 0) {

@@ -50,7 +50,7 @@ class ReadResponseTracker<T extends Logic> extends Module {
     required this.maximumOutstanding,
     super.name = 'read_response_tracker',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
               'ReadResponseTracker_M${maximumOutstanding}_', [requestMetadata]),
         ) {
     if (maximumOutstanding < 1) {
@@ -69,16 +69,12 @@ class ReadResponseTracker<T extends Logic> extends Module {
     final localResponseValid = addInput('responseValid', responseValid);
     final countWidth = max(1, (maximumOutstanding + 1).log2Ceil);
     final pointerWidth = max(1, maximumOutstanding.log2Ceil);
-    final outstandingRegister =
-        Logic(name: '${name}_outstanding', width: countWidth);
-    final readPointer =
-        Logic(name: '${name}_read_pointer', width: pointerWidth);
-    final writePointer =
-        Logic(name: '${name}_write_pointer', width: pointerWidth);
+    final outstandingRegister = Logic(name: 'outstanding', width: countWidth);
+    final readPointer = Logic(name: 'read_pointer', width: pointerWidth);
+    final writePointer = Logic(name: 'write_pointer', width: pointerWidth);
     final metadata = List.generate(
       maximumOutstanding,
-      (index) =>
-          localRequestMetadata.cloneTyped(name: '${name}_metadata_$index'),
+      (index) => localRequestMetadata.cloneTyped(name: 'metadata_$index'),
       growable: false,
     );
     final hasOutstanding = outstandingRegister.neq(0);
@@ -88,7 +84,7 @@ class ReadResponseTracker<T extends Logic> extends Module {
         localRequestIssued & (~full | responseRetiresRequest);
 
     var selectedMetadata = localRequestMetadata.cloneTyped(
-        name: '${name}_metadata_default')
+        name: 'metadata_default')
       ..gets(Const(0, width: requestMetadata.width));
     for (var index = maximumOutstanding - 1; index >= 0; index--) {
       selectedMetadata = mux<T>(

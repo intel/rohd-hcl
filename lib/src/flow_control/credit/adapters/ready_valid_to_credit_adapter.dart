@@ -14,7 +14,6 @@ import 'package:rohd_hcl/src/flow_control/credit/accounting/credit_same_cycle_po
 import 'package:rohd_hcl/src/flow_control/credit/transport/credit_interface.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/transport/ready_valid_interface.dart';
 import 'package:rohd_hcl/src/interfaces/interface_port_helpers.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// Buffers ReadyValid ingress and emits only with legal downstream credit.
 ///
@@ -96,9 +95,7 @@ class ReadyValidToCreditAdapter<LogicType extends Logic> extends Module {
         sameCyclePolicy = contract.sameCyclePolicy,
         super(
           definitionName: 'ReadyValidToCreditAdapter_fifo_core_D${depth}_'
-              '${contract.configurationIdentity}_W${upstream.data.width}_'
-              '${payloadShapeIdentity(upstream.data)}_'
-              '${payloadShapeIdentity(downstream.data)}',
+              '${contract.configurationIdentity}_W${upstream.data.width}',
           name: name,
         ) {
     final localClk = addInput('clk', clk);
@@ -124,8 +121,8 @@ class ReadyValidToCreditAdapter<LogicType extends Logic> extends Module {
     );
     addOutput('downstreamCreditOverflow');
 
-    final enqueue = Logic(name: '${name}_enqueue');
-    final dequeue = Logic(name: '${name}_dequeue');
+    final enqueue = Logic(name: 'enqueue');
+    final dequeue = Logic(name: 'dequeue');
     final payload = _upstream.data.cloneTyped();
     final fifo = FifoCoreFunctor<LogicType>(
       depth: depth,
@@ -139,7 +136,7 @@ class ReadyValidToCreditAdapter<LogicType extends Logic> extends Module {
         payload: payload,
         requirements: const FifoCoreRequirements(fullReplacement: true),
       ),
-      name: '${name}_fifo',
+      name: 'fifo',
     );
     ReadyValidIngressAttachmentPolicy<LogicType>(
       supportsSameCycleReplacement: true,
@@ -158,7 +155,7 @@ class ReadyValidToCreditAdapter<LogicType extends Logic> extends Module {
       offerValid: fifo.outputValid,
       payload: fifo.output,
       emit: dequeue,
-      name: '${name}_egress',
+      name: 'egress',
     );
     occupancy <= fifo.occupancy!;
     downstreamCredits <= egress.counter.count;

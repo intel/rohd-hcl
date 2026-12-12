@@ -75,7 +75,7 @@ class ReadyValidInOrderWriteCoalescingBuffer extends Module
     Logic? flush,
     super.name = 'ready_valid_in_order_write_coalescing_buffer',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
+          definitionName: widthQualifiedDefinitionName(
             'ReadyValidInOrderWriteCoalescingBuffer_'
             'C${capacity}_A${upstream.data.addrWidth}_'
             'D${upstream.data.dataWidth}_'

@@ -92,9 +92,8 @@ releases a retained entry; an empty bypass does not release a stored slot.
 `generateBypass` enables an empty enqueue/dequeue bypass. Full replacement means
 a dequeue can make room for an enqueue on the same edge even when the FIFO is
 already full. Whether a *shell* offers that opportunity is a separate policy
-decision. FIFO definition identities include the configured capabilities and
-recursive payload shape, so different typed layouts do not share a definition
-merely because their packed widths match.
+decision. FIFO definition names describe the configured capabilities and data
+width. Sharing a name does not relax the typed payload contract.
 
 ## Directional Attachments
 
