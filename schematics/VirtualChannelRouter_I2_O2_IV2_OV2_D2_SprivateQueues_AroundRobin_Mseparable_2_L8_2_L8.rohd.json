@@ -84196,63 +84196,7 @@
             ]
           }
         },
-        "struct_unpack_0_release_2_virtual_channel_router_datapath_release_2": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "release_2_virtual_channel_router_datapath_release_2",
-            "FIELD_COUNT": 1,
-            "FIELD_0_NAME": "tag",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 2
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "tag": "output"
-          },
-          "connections": {
-            "A": [
-              39,
-              40
-            ],
-            "tag": [
-              127,
-              128
-            ]
-          }
-        },
-        "struct_unpack_1_release_0_virtual_channel_router_datapath_release_0": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "release_0_virtual_channel_router_datapath_release_0",
-            "FIELD_COUNT": 1,
-            "FIELD_0_NAME": "tag",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 2
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "tag": "output"
-          },
-          "connections": {
-            "A": [
-              33,
-              34
-            ],
-            "tag": [
-              123,
-              124
-            ]
-          }
-        },
-        "struct_unpack_2_release_1_virtual_channel_router_datapath_release_1": {
+        "struct_unpack_0_release_1_virtual_channel_router_datapath_release_1": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -84280,7 +84224,7 @@
             ]
           }
         },
-        "struct_unpack_3_release_3_virtual_channel_router_datapath_release_3": {
+        "struct_unpack_1_release_3_virtual_channel_router_datapath_release_3": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -84305,6 +84249,62 @@
             "tag": [
               129,
               130
+            ]
+          }
+        },
+        "struct_unpack_2_release_2_virtual_channel_router_datapath_release_2": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "release_2_virtual_channel_router_datapath_release_2",
+            "FIELD_COUNT": 1,
+            "FIELD_0_NAME": "tag",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 2
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "tag": "output"
+          },
+          "connections": {
+            "A": [
+              39,
+              40
+            ],
+            "tag": [
+              127,
+              128
+            ]
+          }
+        },
+        "struct_unpack_3_release_0_virtual_channel_router_datapath_release_0": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "release_0_virtual_channel_router_datapath_release_0",
+            "FIELD_COUNT": 1,
+            "FIELD_0_NAME": "tag",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 2
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "tag": "output"
+          },
+          "connections": {
+            "A": [
+              33,
+              34
+            ],
+            "tag": [
+              123,
+              124
             ]
           }
         },
@@ -115836,7 +115836,119 @@
             ]
           }
         },
-        "struct_unpack_0_upstream_1_virtual_channel_router_up_1": {
+        "struct_unpack_0_release_virtual_channel_router_datapath_release_0": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "release_virtual_channel_router_datapath_release_0",
+            "FIELD_COUNT": 1,
+            "FIELD_0_NAME": "tag",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 2
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "tag": "output"
+          },
+          "connections": {
+            "A": [
+              670,
+              671
+            ],
+            "tag": [
+              453,
+              454
+            ]
+          }
+        },
+        "struct_unpack_1_release_virtual_channel_router_datapath_release_2": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "release_virtual_channel_router_datapath_release_2",
+            "FIELD_COUNT": 1,
+            "FIELD_0_NAME": "tag",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 2
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "tag": "output"
+          },
+          "connections": {
+            "A": [
+              563,
+              564
+            ],
+            "tag": [
+              459,
+              460
+            ]
+          }
+        },
+        "struct_unpack_2_release_virtual_channel_router_datapath_release_1": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "release_virtual_channel_router_datapath_release_1",
+            "FIELD_COUNT": 1,
+            "FIELD_0_NAME": "tag",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 2
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "tag": "output"
+          },
+          "connections": {
+            "A": [
+              692,
+              693
+            ],
+            "tag": [
+              456,
+              457
+            ]
+          }
+        },
+        "struct_unpack_3_release_virtual_channel_router_datapath_release_3": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "release_virtual_channel_router_datapath_release_3",
+            "FIELD_COUNT": 1,
+            "FIELD_0_NAME": "tag",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 2
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "tag": "output"
+          },
+          "connections": {
+            "A": [
+              981,
+              982
+            ],
+            "tag": [
+              425,
+              426
+            ]
+          }
+        },
+        "struct_unpack_4_upstream_1_virtual_channel_router_up_1": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -115884,7 +115996,7 @@
             ]
           }
         },
-        "struct_unpack_1_downstream_virtual_channel_router_datapath_credit_1_token": {
+        "struct_unpack_5_downstream_virtual_channel_router_datapath_credit_1_token": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -115962,91 +116074,7 @@
             ]
           }
         },
-        "struct_unpack_2_release_virtual_channel_router_datapath_release_3": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "release_virtual_channel_router_datapath_release_3",
-            "FIELD_COUNT": 1,
-            "FIELD_0_NAME": "tag",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 2
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "tag": "output"
-          },
-          "connections": {
-            "A": [
-              981,
-              982
-            ],
-            "tag": [
-              425,
-              426
-            ]
-          }
-        },
-        "struct_unpack_3_release_virtual_channel_router_datapath_release_0": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "release_virtual_channel_router_datapath_release_0",
-            "FIELD_COUNT": 1,
-            "FIELD_0_NAME": "tag",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 2
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "tag": "output"
-          },
-          "connections": {
-            "A": [
-              670,
-              671
-            ],
-            "tag": [
-              453,
-              454
-            ]
-          }
-        },
-        "struct_unpack_4_release_virtual_channel_router_datapath_release_2": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "release_virtual_channel_router_datapath_release_2",
-            "FIELD_COUNT": 1,
-            "FIELD_0_NAME": "tag",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 2
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "tag": "output"
-          },
-          "connections": {
-            "A": [
-              563,
-              564
-            ],
-            "tag": [
-              459,
-              460
-            ]
-          }
-        },
-        "struct_unpack_5_upstream_0_virtual_channel_router_up_0": {
+        "struct_unpack_6_upstream_0_virtual_channel_router_up_0": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -116094,7 +116122,7 @@
             ]
           }
         },
-        "struct_unpack_6_downstream_virtual_channel_router_datapath_credit_0_token": {
+        "struct_unpack_7_downstream_virtual_channel_router_datapath_credit_0_token": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -116169,34 +116197,6 @@
             "epoch": [
               255,
               256
-            ]
-          }
-        },
-        "struct_unpack_7_release_virtual_channel_router_datapath_release_1": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "release_virtual_channel_router_datapath_release_1",
-            "FIELD_COUNT": 1,
-            "FIELD_0_NAME": "tag",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 2
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "tag": "output"
-          },
-          "connections": {
-            "A": [
-              692,
-              693
-            ],
-            "tag": [
-              456,
-              457
             ]
           }
         },
@@ -129141,23 +129141,7 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "struct_unpack_1_downstream_virtual_channel_router_datapath_credit_1_token_epoch": {
-          "bits": [
-            462,
-            463
-          ],
-          "hide_name": 1,
-          "attributes": {}
-        },
-        "struct_unpack_2_release_virtual_channel_router_datapath_release_3_tag": {
-          "bits": [
-            425,
-            426
-          ],
-          "hide_name": 1,
-          "attributes": {}
-        },
-        "struct_unpack_3_release_virtual_channel_router_datapath_release_0_tag": {
+        "struct_unpack_0_release_virtual_channel_router_datapath_release_0_tag": {
           "bits": [
             453,
             454
@@ -129165,7 +129149,7 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "struct_unpack_4_release_virtual_channel_router_datapath_release_2_tag": {
+        "struct_unpack_1_release_virtual_channel_router_datapath_release_2_tag": {
           "bits": [
             459,
             460
@@ -129173,18 +129157,34 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "struct_unpack_6_downstream_virtual_channel_router_datapath_credit_0_token_epoch": {
+        "struct_unpack_2_release_virtual_channel_router_datapath_release_1_tag": {
           "bits": [
-            255,
-            256
+            456,
+            457
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "struct_unpack_7_release_virtual_channel_router_datapath_release_1_tag": {
+        "struct_unpack_3_release_virtual_channel_router_datapath_release_3_tag": {
           "bits": [
-            456,
-            457
+            425,
+            426
+          ],
+          "hide_name": 1,
+          "attributes": {}
+        },
+        "struct_unpack_5_downstream_virtual_channel_router_datapath_credit_1_token_epoch": {
+          "bits": [
+            462,
+            463
+          ],
+          "hide_name": 1,
+          "attributes": {}
+        },
+        "struct_unpack_7_downstream_virtual_channel_router_datapath_credit_0_token_epoch": {
+          "bits": [
+            255,
+            256
           ],
           "hide_name": 1,
           "attributes": {}
@@ -129818,103 +129818,7 @@
             ]
           }
         },
-        "struct_unpack_0_ingress_0": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "ingress_0",
-            "FIELD_COUNT": 2,
-            "FIELD_0_NAME": "data",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "pool",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "data": "output",
-            "pool": "output"
-          },
-          "connections": {
-            "A": [
-              13,
-              14,
-              15,
-              16,
-              17,
-              18,
-              19,
-              20,
-              21
-            ],
-            "data": [
-              84,
-              85,
-              86,
-              87,
-              88,
-              89,
-              90,
-              91
-            ],
-            "pool": [
-              92
-            ]
-          }
-        },
-        "struct_unpack_1_downstream_1_virtual_channel_router_down_1": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "downstream_1_virtual_channel_router_down_1",
-            "FIELD_COUNT": 2,
-            "FIELD_0_NAME": "virtual_channel_router_down_1_data",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "pool",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "virtual_channel_router_down_1_data": "output",
-            "pool": "output"
-          },
-          "connections": {
-            "A": [
-              147,
-              148,
-              149,
-              150,
-              151,
-              152,
-              153,
-              154,
-              155
-            ],
-            "virtual_channel_router_down_1_data": [
-              111,
-              112,
-              113,
-              114,
-              115,
-              116,
-              117,
-              118
-            ],
-            "pool": [
-              119
-            ]
-          }
-        },
-        "struct_unpack_2_downstream_0_virtual_channel_router_down_0": {
+        "struct_unpack_0_downstream_0_virtual_channel_router_down_0": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -129962,7 +129866,7 @@
             ]
           }
         },
-        "struct_unpack_3_ingress_1": {
+        "struct_unpack_1_ingress_1": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -130007,6 +129911,102 @@
             ],
             "pool": [
               101
+            ]
+          }
+        },
+        "struct_unpack_2_downstream_1_virtual_channel_router_down_1": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "downstream_1_virtual_channel_router_down_1",
+            "FIELD_COUNT": 2,
+            "FIELD_0_NAME": "virtual_channel_router_down_1_data",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "pool",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "virtual_channel_router_down_1_data": "output",
+            "pool": "output"
+          },
+          "connections": {
+            "A": [
+              147,
+              148,
+              149,
+              150,
+              151,
+              152,
+              153,
+              154,
+              155
+            ],
+            "virtual_channel_router_down_1_data": [
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              117,
+              118
+            ],
+            "pool": [
+              119
+            ]
+          }
+        },
+        "struct_unpack_3_ingress_0": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "ingress_0",
+            "FIELD_COUNT": 2,
+            "FIELD_0_NAME": "data",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "pool",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "data": "output",
+            "pool": "output"
+          },
+          "connections": {
+            "A": [
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "data": [
+              84,
+              85,
+              86,
+              87,
+              88,
+              89,
+              90,
+              91
+            ],
+            "pool": [
+              92
             ]
           }
         },

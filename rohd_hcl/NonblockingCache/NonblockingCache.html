@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the NonblockingCache.new constructor from Class NonblockingCache from the rohd_hcl library, for the Dart programming language.">
+  <title>NonblockingCache.new constructor - NonblockingCache - rohd_hcl library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl.dart</a></li>
+    <li><a href="../../rohd_hcl/NonblockingCache-class.html">NonblockingCache<span class="signature">&lt;<wbr><span class="type-parameter">T extends Logic</span>, <span class="type-parameter">M extends Logic</span>, <span class="type-parameter">C extends Logic</span>, <span class="type-parameter">R extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">NonblockingCache.new constructor</li>
+  </ol>
+  <div class="self-name">NonblockingCache.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="rohd_hcl&#47;NonblockingCache-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">NonblockingCache&lt;<wbr><span class="type-parameter">T extends Logic</span>, <span class="type-parameter">M extends Logic</span>, <span class="type-parameter">C extends Logic</span>, <span class="type-parameter">R extends Logic</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">NonblockingCache&lt;<wbr><span class="type-parameter">T extends Logic</span>, <span class="type-parameter">M extends Logic</span>, <span class="type-parameter">C extends Logic</span>, <span class="type-parameter">R extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span></li>
+<li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
+<li><span class="parameter" id="param-port"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CacheTransactionPort-class.html">CacheTransactionPort</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>, <span class="type-parameter">M</span>, <span class="type-parameter">C</span>, <span class="type-parameter">R</span>&gt;</span></span> <span class="parameter-name">port</span>, </span></li>
+<li><span class="parameter" id="param-backing"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CacheRefillPorts-class.html">CacheRefillPorts</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>, <span class="type-parameter">M</span>&gt;</span></span> <span class="parameter-name">backing</span>, </span></li>
+<li><span class="parameter" id="param-setCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">setCount</span>, </span></li>
+<li><span class="parameter" id="param-waysPerSet"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">waysPerSet</span>, </span></li>
+<li><span class="parameter" id="param-missCapacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">missCapacity</span>, </span></li>
+<li><span class="parameter" id="param-maximumMerges"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maximumMerges</span>, </span></li>
+<li><span class="parameter" id="param-acceptRefill"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">acceptRefill</span>, </span></li>
+<li><span class="parameter" id="param-dataMemory"><span class="type-annotation"><a href="../../rohd_hcl/MemoryArrayFunctor-class.html">MemoryArrayFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span>?</span> <span class="parameter-name">dataMemory</span>, </span></li>
+<li><span class="parameter" id="param-memoryConfiguration"><span class="type-annotation"><a href="../../rohd_hcl/MemoryConfiguration-class.html">MemoryConfiguration</a>?</span> <span class="parameter-name">memoryConfiguration</span>, </span></li>
+<li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;nonblocking_cache&#39;</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a round-robin cache with fixed-latency resident data reads.</p>
+<p><code>missCapacity</code> bounds distinct outstanding block reads; <code>maximumMerges</code>
+includes the first waiter. <code>acceptRefill</code> defaults to always accepting
+expected returns. A model configuration replaces the resident engine and
+payload storage without changing the externally visible schedule.
+<code>dataMemory</code> defaults to one-cycle inferred SRAM. It must support one
+read and one write port, at most one enabled access per set on an edge.
+It does not change the combinational tag or metadata lookup contract.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">NonblockingCache({
+  required Logic clk,
+  required Logic reset,
+  required CacheTransactionPort&lt;T, M, C, R&gt; port,
+  required CacheRefillPorts&lt;T, M&gt; backing,
+  required int setCount,
+  required int waysPerSet,
+  required int missCapacity,
+  required int maximumMerges,
+  Logic? acceptRefill,
+  MemoryArrayFunctor&lt;Logic&gt;? dataMemory,
+  MemoryConfiguration? memoryConfiguration,
+  super.name = &#39;nonblocking_cache&#39;,
+})  : dataMemory = dataMemory ?? inferredSramArray&lt;Logic&gt;(),
+      ports = List.unmodifiable([port]),
+      capabilities = CacheTransactionCapabilities(
+        operations: CacheTransactionOperation.values.toSet(),
+        extensionOperations: {
+          for (final op in CacheBackingOperation.values) op.code
+        },
+        maxOutstanding: missCapacity * maximumMerges + 1,
+        responseOrdering: CacheTransactionOrdering.outOfOrder,
+        sameBlockOrdering: CacheSameBlockOrdering.acceptanceOrder,
+        sameCycleOrdering: CacheSameCycleOrdering.lowerPortFirst,
+        supportsMaskedUpdates: true,
+        reportsInvalidations: true,
+      ),
+      super(
+          definitionName: schemaQualifiedDefinitionName(
+              &#39;NonblockingCache_S${setCount}_W${waysPerSet}_&#39;
+              &#39;N${missCapacity}_M${maximumMerges}_&#39;
+              &#39;${_arraySuffix(dataMemory)}&#39;
+              &#39;${resolveMemoryConfiguration(
+                memoryConfiguration,
+              ).backing.name}_&#39;
+              &#39;${acceptRefill == null ? &#39;always&#39; : &#39;gated&#39;}_&#39;,
+              [
+            port.requests.data,
+            port.responses.data,
+            port.evictions.data
+          ])) {
+  capabilities.validatePort(port);
+  this.dataMemory.validateAccess(
+      readPortCount: 1,
+      writePortCount: 1,
+      readLatency: dataReadLatency,
+      maxConcurrentReads: 1,
+      maxConcurrentWrites: 1,
+      maxConcurrentAccesses: 1);
+  final schema = port.requests.data;
+  final line = backing.responses.data.data;
+  if (missCapacity &lt; 1 ||
+      maximumMerges &lt; 1 ||
+      setCount &lt; 1 ||
+      (setCount &amp; (setCount - 1)) != 0 ||
+      waysPerSet &lt; 1 ||
+      schema.address.width &lt; (setCount - 1).bitLength ||
+      schema.address.width != backing.requests.data.data.width ||
+      !sameRohdPayloadShape(schema.data, line.data) ||
+      !sameRohdPayloadShape(schema.lineMetadata, line.lineMetadata)) {
+    throw ArgumentError(&#39;Invalid cache geometry or backing line schema.&#39;);
+  }
+  clk = addInput(&#39;clk&#39;, clk);
+  reset = addInput(&#39;reset&#39;, reset);
+  final local = addInterfacePorts(port,
+      inputTags: [PairDirection.fromProvider],
+      outputTags: [PairDirection.fromConsumer]);
+  final reads = addInterfacePorts(backing,
+      inputTags: [PairDirection.fromConsumer],
+      outputTags: [PairDirection.fromProvider],
+      uniquify: (s) =&gt; &#39;backing_$s&#39;);
+  final staged = port.clone();
+  final adapter = CacheTransactionAdapter(
+      clk: clk,
+      reset: reset,
+      requests: local.requests,
+      responses: local.responses,
+      evictions: local.evictions,
+      cache: staged,
+      maxOutstanding: capabilities.maxOutstanding);
+  local.tokenConflict &lt;= adapter.duplicateRequest;
+  staged.tokenConflict &lt;= Const(0);
+
+  final tagWidth = max(1, (missCapacity - 1).bitLength);
+  final selected = Logic(name: &#39;replayTag&#39;, width: tagWidth);
+  final acquire = Logic();
+  final release = Logic();
+  final incoming = staged.requests.data;
+  final busy = Logic(name: &#39;residentBusy&#39;);
+  final draining = Logic(name: &#39;drainingReplay&#39;);
+  final deferred = Logic(name: &#39;deferredMiss&#39;);
+  final current = incoming.cloneTyped(name: &#39;residentClient&#39;);
+  final waiter = mux(deferred | (busy &amp; ~draining), current, incoming);
+  final misses = CacheMissRefillTable(
+      clk: clk,
+      reset: reset,
+      backing: reads,
+      blockAddress: waiter.address,
+      acquire: acquire,
+      selectedTag: selected,
+      release: release,
+      capacity: missCapacity,
+      maximumMerges: maximumMerges,
+      acceptRefill: acceptRefill == null
+          ? Const(1)
+          : addInput(&#39;acceptRefill&#39;, acceptRefill),
+      memoryConfiguration: memoryConfiguration);
+  addOutput(&#39;unexpectedRefill&#39;) &lt;= misses.unexpectedRefill;
+
+  final waiting = [
+    for (var i = 0; i &lt; missCapacity; i++)
+      Fifo&lt;Logic&gt;(clk, reset,
+          writeEnable: misses.acquired &amp; misses.acquiredTag.eq(i),
+          writeData: waiter.packed,
+          depth: maximumMerges,
+          readEnable: misses.released &amp; selected.eq(i),
+          memoryConfiguration: memoryConfiguration,
+          name: &#39;waiters_$i&#39;),
+  ];
+  &#47;&#47; Both resident implementations operate on bits. Keep the public schemas
+  &#47;&#47; at the transaction boundary; the behavioral native backends require
+  &#47;&#47; plain packed fields even when a client declares a structured block.
+  final resident = CacheTransactionPort(
+      addrWidth: schema.address.width,
+      tokenWidth: schema.token.width,
+      operationWidth: schema.operation.width,
+      dataSchema: Logic(width: schema.data.width),
+      writeMaskWidth: schema.writeMask.width,
+      lineMetadataSchema: Logic(width: schema.lineMetadata.width),
+      contextSchema: Logic(width: schema.context.width),
+      resultSchema: Logic(width: port.responses.data.result.width),
+      evictionCauseWidth: port.evictions.data.cause.width);
+  if (resolveMemoryConfiguration(memoryConfiguration).backing ==
+      MemoryBacking.model) {
+    &#47;&#47; Only built-in resident operations reach this engine. Its private
+    &#47;&#47; backing store is never the source of a refill.
+    CacheModel&lt;Logic, Logic, Logic, Logic&gt;.serialized(
+        clk: clk,
+        reset: reset,
+        ports: [resident],
+        setCount: setCount,
+        waysPerSet: waysPerSet,
+        dataReadLatency: dataReadLatency,
+        backingStore: CacheModelBackingStore(
+            addrWidth: schema.address.width,
+            dataWidth: schema.data.width,
+            metadataWidth: schema.lineMetadata.width));
+  } else {
+    SerializedCache(
+        clk: clk,
+        reset: reset,
+        ports: [resident],
+        setCount: setCount,
+        waysPerSet: waysPerSet,
+        dataMemory: this.dataMemory,
+        memoryConfiguration: memoryConfiguration);
+  }
+
+  final heldTag = Logic(name: &#39;drainingTag&#39;, width: tagWidth);
+  final first = Logic(name: &#39;installingFirst&#39;);
+  final haveRefill = misses.completedTags.or();
+  Logic priorityTag = Const(0, width: tagWidth);
+  for (var i = missCapacity - 1; i &gt;= 0; i--) {
+    priorityTag =
+        mux(misses.completedTags[i], Const(i, width: tagWidth), priorityTag);
+  }
+  selected &lt;= mux(draining, heldTag, priorityTag);
+  var packedHead = waiting.last.readData;
+  for (var i = missCapacity - 2; i &gt;= 0; i--) {
+    packedHead = mux(selected.eq(i), waiting[i].readData, packedHead);
+  }
+  &#47;&#47; The native FIFO models store packed words. Recover the exact request
+  &#47;&#47; schema before inspecting fields or connecting the resident port.
+  final head = incoming.cloneTyped(name: &#39;replayHead&#39;)..gets(packedHead);
+  final replay = haveRefill &amp; ~busy;
+  final install = replay &amp; ~draining;
+  final work = mux(replay, head, incoming);
+  final readThrough = CacheBackingOperation.readThrough.code;
+  final writeAllocate = CacheBackingOperation.writeAllocate.code;
+  final extension = incoming.operation.eq(readThrough) |
+      incoming.operation.eq(writeAllocate);
+  final idleIngress = ~busy &amp; ~haveRefill &amp; ~deferred &amp; staged.requests.valid;
+  final merge = idleIngress &amp; misses.pendingBlock &amp; extension;
+  final issue = resident.requests;
+  issue.valid &lt;= ~reset &amp; (replay | (idleIngress &amp; ~misses.pendingBlock));
+  final width = work.operation.width;
+  Logic operation(CacheTransactionOperation op) =&gt;
+      Const(op.code, width: width);
+  final writing = work.operation.eq(writeAllocate);
+  issue.data.operation &lt;=
+      mux(
+          install,
+          operation(CacheTransactionOperation.fill),
+          mux(
+              writing,
+              operation(CacheTransactionOperation.update),
+              mux(
+                  work.operation.eq(readThrough),
+                  operation(CacheTransactionOperation.lookup),
+                  work.operation)));
+  issue.data.address &lt;= work.address;
+  issue.data.token &lt;= work.token;
+  issue.data.context &lt;= work.context.packed;
+  issue.data.writeMask &lt;= work.writeMask;
+  final fetched = misses.selectedLine;
+  issue.data.data &lt;=
+      mux(
+          install,
+          mux(writing, work.mergeWriteData(fetched.data),
+              fetched.data.packed),
+          work.data.packed);
+  issue.data.lineMetadata &lt;=
+      mux(install &amp; ~writing, fetched.lineMetadata.packed,
+          work.lineMetadata.packed);
+
+  final result = resident.responses;
+  final probeMiss = busy &amp;
+      ~draining &amp;
+      (current.operation.eq(readThrough) |
+          current.operation.eq(writeAllocate)) &amp;
+      result.data.status.eq(CacheTransactionStatus.miss.code);
+  final missed = result.valid &amp; probeMiss;
+  acquire &lt;= merge | missed | deferred;
+  &#47;&#47; Retain a miss that could not allocate, but release the resident engine
+  &#47;&#47; so completed groups can drain and make room for it.
+  deferred &lt;= flop(clk, (missed | deferred) &amp; ~misses.acquired, reset: reset);
+  result.ready &lt;= probeMiss | staged.responses.ready;
+  final dispatchClient = issue.accepted &amp; ~replay;
+  staged.requests.ready &lt;= (merge &amp; misses.acquired) | dispatchClient;
+  current &lt;= flop(clk, incoming, en: dispatchClient, reset: reset);
+  staged.responses.valid &lt;= result.valid &amp; ~probeMiss;
+  final response = staged.responses.data;
+  response.token &lt;= result.data.token;
+  response.context &lt;= result.data.context;
+  response.result &lt;= result.data.result;
+  response.status &lt;=
+      mux(
+          first,
+          Const(CacheTransactionStatus.miss.code,
+              width: response.status.width),
+          result.data.status);
+  response.data &lt;= mux(first, fetched.data.packed, result.data.data);
+  response.lineMetadata &lt;=
+      mux(first, fetched.lineMetadata.packed, result.data.lineMetadata);
+  staged.evictions.valid &lt;= resident.evictions.valid;
+  staged.evictions.data &lt;= resident.evictions.data.packed;
+  resident.evictions.ready &lt;= staged.evictions.ready;
+
+  release &lt;= draining &amp; result.accepted;
+  busy &lt;= flop(clk, issue.accepted | (busy &amp; ~result.accepted), reset: reset);
+  final startGroup = issue.accepted &amp; install;
+  heldTag &lt;= flop(clk, selected, en: startGroup, reset: reset);
+  draining &lt;=
+      flop(clk, startGroup | (draining &amp; ~misses.reclaimed), reset: reset);
+  first &lt;= flop(clk, startGroup | (first &amp; ~result.accepted), reset: reset);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/">rohd_hcl</a></li>
+    <li><a href="../../rohd_hcl/NonblockingCache-class.html">NonblockingCache<span class="signature">&lt;<wbr><span class="type-parameter">T extends Logic</span>, <span class="type-parameter">M extends Logic</span>, <span class="type-parameter">C extends Logic</span>, <span class="type-parameter">R extends Logic</span>&gt;</span></a></li>
+    <li class="self-crumb">NonblockingCache.new constructor</li>
+</ol>
+
+    <h5>NonblockingCache class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    rohd_hcl
+      0.3.5
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

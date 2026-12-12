@@ -412,6 +412,14 @@ or reset when <code>replace</code> is requested.
   One caller-owned cache lookup interface.
 </dd>
 
+          <dt id="CacheMissRefillTable">
+  <span class="name "><a href="../rohd_hcl/CacheMissRefillTable-class.html">CacheMissRefillTable</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">M extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Acquires miss references by block address and retains a refill per tag.
+</dd>
+
           <dt id="CacheModel">
   <span class="name "><a href="../rohd_hcl/CacheModel-class.html">CacheModel</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">M extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">C extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">R extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
@@ -466,6 +474,16 @@ or reset when <code>replace</code> is requested.
 </dt>
 <dd>
   Boundary implemented by an adapter for an external request/response protocol.
+</dd>
+
+          <dt id="CacheRefillPorts">
+  <span class="name "><a href="../rohd_hcl/CacheRefillPorts-class.html">CacheRefillPorts</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">M extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Block-addressed reads from a cache and single-beat refills from its backing
+store. The store echoes the miss tag, not the client transaction token.
+Both channels hold an offer until accepted; returns may overtake.
 </dd>
 
           <dt id="CacheReplacement">
@@ -1212,6 +1230,14 @@ ports.
 </dt>
 <dd>
   Capability-aware generalized multi-port memory implementation.
+</dd>
+
+          <dt id="NonblockingCache">
+  <span class="name "><a href="../rohd_hcl/NonblockingCache-class.html">NonblockingCache</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">M extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">C extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">R extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A single-client set-associative cache with hit-under-miss service.
 </dd>
 
           <dt id="OutstandingRequestLimiter">
@@ -3205,6 +3231,19 @@ software model, with SystemC and Verilog exports.
 </dt>
 <dd>
   Builds a <a href="../rohd_hcl/SynchronousParallelAssociativeMemory-class.html">SynchronousParallelAssociativeMemory</a> for a resolved contract.
+  
+
+</dd>
+
+          <dt id="synchronousRegisterFileArray" class="callable">
+  <span class="name"><a href="../rohd_hcl/synchronousRegisterFileArray.html">synchronousRegisterFileArray</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span><span class="signature">(<wbr>{<span class="parameter" id="synchronousRegisterFileArray-param-readLatency"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">readLatency</span> = <span class="default-value">1</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/MemoryArrayFunctor-class.html">MemoryArrayFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  A read-first, flop-backed array with a fixed positive read latency.
   
 
 </dd>

@@ -102,28 +102,22 @@ limit enforced by the caller; all enabled reads and writes count.
   MemoryArrayReadCollision? requiredReadCollision,
   MemoryArrayWriteCollision? requiredWriteCollision,
 }) {
-  capabilities._validate();
-  if (!RegExp(r&#39;^[A-Za-z][A-Za-z0-9_]*$&#39;).hasMatch(identity)) {
-    throw ArgumentError.value(identity, &#39;identity&#39;,
-        &#39;Must be a valid SystemVerilog identifier fragment.&#39;);
-  }
   if (clk.width != 1 ||
       reset.width != 1 ||
       entryCount &lt; 1 ||
       (readPorts.isEmpty &amp;&amp; writePorts.isEmpty)) {
     throw ArgumentError(&#39;Invalid memory-array clock, reset, or geometry.&#39;);
   }
-  final combined =
-      maxConcurrentAccesses ?? maxConcurrentReads + maxConcurrentWrites;
-  if (maxConcurrentReads &lt; 0 ||
-      maxConcurrentReads &gt; readPorts.length ||
-      maxConcurrentWrites &lt; 0 ||
-      maxConcurrentWrites &gt; writePorts.length ||
-      combined &lt; maxConcurrentReads ||
-      combined &lt; maxConcurrentWrites ||
-      combined &gt; maxConcurrentReads + maxConcurrentWrites) {
-    throw ArgumentError(&#39;Invalid memory-array concurrency requirement.&#39;);
-  }
+  validateAccess(
+      readPortCount: readPorts.length,
+      writePortCount: writePorts.length,
+      readLatency: readLatency,
+      maxConcurrentReads: maxConcurrentReads,
+      maxConcurrentWrites: maxConcurrentWrites,
+      maxConcurrentAccesses: maxConcurrentAccesses,
+      maskedWrites: writePorts.any((p) =&gt; p is MaskedDataPortInterface&lt;T&gt;),
+      requiredReadCollision: requiredReadCollision,
+      requiredWriteCollision: requiredWriteCollision);
   final ports = [...writePorts, ...readPorts];
   final first = ports.first;
   if (BigInt.from(entryCount) &gt; (BigInt.one &lt;&lt; first.addrWidth) ||
@@ -139,27 +133,6 @@ limit enforced by the caller; all enabled reads and writes count.
   }
   if (readPorts.any((port) =&gt; port is MaskedDataPortInterface&lt;T&gt;)) {
     throw ArgumentError(&#39;Masked read ports are not supported.&#39;);
-  }
-  if ((!capabilities.supportsMaskedWrites &amp;&amp;
-          writePorts.any((port) =&gt; port is MaskedDataPortInterface&lt;T&gt;)) ||
-      (capabilities.maxReadPorts != null &amp;&amp;
-          readPorts.length &gt; capabilities.maxReadPorts!) ||
-      (capabilities.maxWritePorts != null &amp;&amp;
-          writePorts.length &gt; capabilities.maxWritePorts!) ||
-      (capabilities.maxConcurrentReads != null &amp;&amp;
-          maxConcurrentReads &gt; capabilities.maxConcurrentReads!) ||
-      (capabilities.maxConcurrentWrites != null &amp;&amp;
-          maxConcurrentWrites &gt; capabilities.maxConcurrentWrites!) ||
-      (capabilities.maxConcurrentAccesses != null &amp;&amp;
-          combined &gt; capabilities.maxConcurrentAccesses!) ||
-      (requiredReadCollision != null &amp;&amp;
-          requiredReadCollision != capabilities.readCollision) ||
-      (requiredWriteCollision != null &amp;&amp;
-          requiredWriteCollision != capabilities.writeCollision) ||
-      readLatency != capabilities.readLatency) {
-    throw ArgumentError(&#39;Memory-array implementation $identity does not &#39;
-        &#39;satisfy the requested ports, concurrency, collision, masking, &#39;
-        &#39;or latency.&#39;);
   }
   final memory = _build(
     clk: clk,

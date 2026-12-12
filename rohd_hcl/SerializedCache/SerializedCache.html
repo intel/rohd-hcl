@@ -117,7 +117,6 @@
       setCount &lt; 1 ||
       (setCount &amp; (setCount - 1)) != 0 ||
       waysPerSet &lt; 1 ||
-      dataMemory.capabilities.readLatency &lt; 1 ||
       (metadataMemory != null &amp;&amp;
           metadataMemory.capabilities.readLatency != 0) ||
       replacement.buildWithCommits == null) {
@@ -268,17 +267,7 @@
   final victimAddresses = &lt;Logic&gt;[];
   final readData = &lt;Logic&gt;[];
   final readMetadata = &lt;Logic&gt;[];
-  final writeUnitWidth =
-      requestSchema.data.width ~&#47; requestSchema.writeMask.width;
-  final updatedData = [
-    for (var unit = 0; unit &lt; requestSchema.writeMask.width; unit++)
-      mux(
-        savedRequest.writeMask[unit],
-        savedRequest.data
-            .getRange(unit * writeUnitWidth, (unit + 1) * writeUnitWidth),
-        oldData.getRange(unit * writeUnitWidth, (unit + 1) * writeUnitWidth),
-      )
-  ].rconcat();
+  final updatedData = savedRequest.mergeWriteData(oldData);
   final writeData = normalizeStoredLogic(mux(
       merges, updatedData, mux(isReadThrough, oldData, savedRequest.data)));
 
@@ -452,18 +441,26 @@
           reset: localReset);
 
   final latency = dataMemory.capabilities.readLatency;
-  final countWidth = max(1, (latency - 1).bitLength);
-  final count = Logic(name: &#39;read_count&#39;, width: countWidth);
-  final readComplete = waitData &amp; count.eq(0);
-  count &lt;=
-      flop(
-          localClk,
-          mux(
-              probe &amp; needsRead,
-              Const(latency - 1, width: countWidth),
-              mux(waitData &amp; ~count.eq(0),
-                  count - Const(1, width: countWidth), count)),
-          reset: localReset);
+  final Logic readComplete;
+  if (latency == 0) {
+    readComplete = probe &amp; needsRead;
+  } else {
+    final countWidth = max(1, (latency - 1).bitLength);
+    final count = Logic(name: &#39;read_count&#39;, width: countWidth);
+    readComplete = waitData &amp; count.eq(0);
+    count &lt;=
+        flop(
+            localClk,
+            mux(
+                probe &amp; needsRead,
+                Const(latency - 1, width: countWidth),
+                mux(waitData &amp; ~count.eq(0),
+                    count - Const(1, width: countWidth), count)),
+            reset: localReset);
+  }
+  &#47;&#47; At probe completion the registered miss flag still belongs to the
+  &#47;&#47; preceding operation.
+  final readMiss = latency == 0 ? allocates &amp; ~hit : fillMiss;
   oldData &lt;=
       flop(
           localClk,
@@ -489,7 +486,7 @@
                 mux(
                     isFill,
                     statusValue(CacheTransactionStatus.completed),
-                    mux(fillMiss, statusValue(CacheTransactionStatus.miss),
+                    mux(readMiss, statusValue(CacheTransactionStatus.miss),
                         statusValue(CacheTransactionStatus.hit))),
                 status),
           ),
@@ -540,8 +537,10 @@
   }
   var nextState = state;
   nextState = mux(accept, stateValue(_CacheState.probe), nextState);
-  nextState =
-      mux(probe &amp; needsRead, stateValue(_CacheState.waitData), nextState);
+  if (latency &gt; 0) {
+    nextState =
+        mux(probe &amp; needsRead, stateValue(_CacheState.waitData), nextState);
+  }
   nextState = mux(
       probe &amp; ~needsRead,
       mux(
@@ -554,9 +553,9 @@
   nextState = mux(
       readComplete,
       mux(
-          readsHit &amp; ~fillMiss,
+          readsHit &amp; ~readMiss,
           stateValue(_CacheState.respond),
-          mux(merges &amp; ~fillMiss, stateValue(_CacheState.write),
+          mux(merges &amp; ~readMiss, stateValue(_CacheState.write),
               stateValue(_CacheState.evict))),
       nextState);
   nextState = mux(

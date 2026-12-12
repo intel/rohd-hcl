@@ -761,6 +761,14 @@ as defined in ROHD-HCL.
   Static capabilities advertised by an associative-memory implementation.
 </dd>
 
+          <dt id="AssociativeMemoryConfigurator">
+  <span class="name "><a href="../rohd_hcl/AssociativeMemoryConfigurator-class.html">AssociativeMemoryConfigurator</a></span> 
+
+</dt>
+<dd>
+  Configures associative lookup and indexed updates across architectures.
+</dd>
+
           <dt id="AssociativeMemoryContract">
   <span class="name "><a href="../rohd_hcl/AssociativeMemoryContract-class.html">AssociativeMemoryContract</a></span> 
 
@@ -3035,6 +3043,14 @@ specified order based on <a href="../rohd_hcl/Sort/isAscending.html">isAscending
   One caller-owned cache lookup interface.
 </dd>
 
+          <dt id="CacheMissRefillTable">
+  <span class="name "><a href="../rohd_hcl/CacheMissRefillTable-class.html">CacheMissRefillTable</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">M extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Acquires miss references by block address and retains a refill per tag.
+</dd>
+
           <dt id="CacheModel">
   <span class="name "><a href="../rohd_hcl/CacheModel-class.html">CacheModel</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">M extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">C extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">R extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
@@ -3089,6 +3105,16 @@ specified order based on <a href="../rohd_hcl/Sort/isAscending.html">isAscending
 </dt>
 <dd>
   Boundary implemented by an adapter for an external request/response protocol.
+</dd>
+
+          <dt id="CacheRefillPorts">
+  <span class="name "><a href="../rohd_hcl/CacheRefillPorts-class.html">CacheRefillPorts</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">M extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Block-addressed reads from a cache and single-beat refills from its backing
+store. The store echoes the miss tag, not the client transaction token.
+Both channels hold an offer until accepted; returns may overtake.
 </dd>
 
           <dt id="CacheReplacement">
@@ -3225,6 +3251,14 @@ specified order based on <a href="../rohd_hcl/Sort/isAscending.html">isAscending
 </dt>
 <dd>
   A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for <a href="../rohd_hcl/CarrySaveMultiplier-class.html">CarrySaveMultiplier</a>.
+</dd>
+
+          <dt id="CarrySaveOperandPair">
+  <span class="name "><a href="../rohd_hcl/CarrySaveOperandPair-class.html">CarrySaveOperandPair</a></span> 
+
+</dt>
+<dd>
+  Two equally wide unsigned operands carried as one transaction.
 </dd>
 
           <dt id="CarrySelectCompoundAdder">
@@ -3836,6 +3870,14 @@ configuration for widths, saturation behavior, and restarting.
 </dt>
 <dd>
   Crosses a credit-controlled channel between independent clock domains.
+</dd>
+
+          <dt id="CreditCarrySaveMultiplier">
+  <span class="name "><a href="../rohd_hcl/CreditCarrySaveMultiplier-class.html">CreditCarrySaveMultiplier</a></span> 
+
+</dt>
+<dd>
+  An unsigned carry-save multiplier with two independent credit boundaries.
 </dd>
 
           <dt id="CreditContract">
@@ -5618,6 +5660,14 @@ and possibly correction.
   Constructs a hardware core from a typed <code>Request</code> and returns its <code>Binding</code>.
 </dd>
 
+          <dt id="HashTableCamModel">
+  <span class="name "><a href="../rohd_hcl/HashTableCamModel-class.html">HashTableCamModel</a></span> 
+
+</dt>
+<dd>
+  Software reference for key-addressed insertion and bounded CAM lookup.
+</dd>
+
           <dt id="HeadMetadataCache">
   <span class="name "><a href="../rohd_hcl/HeadMetadataCache-class.html">HeadMetadataCache</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
@@ -6175,6 +6225,14 @@ before an addition or subtraction.
 </dt>
 <dd>
   A register-backed last-in, first-out storage stack.
+</dd>
+
+          <dt id="LifoConfigurator">
+  <span class="name "><a href="../rohd_hcl/LifoConfigurator-class.html">LifoConfigurator</a></span> 
+
+</dt>
+<dd>
+  A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for <a href="../rohd_hcl/Lifo-class.html">Lifo</a> and <a href="../rohd_hcl/ReadyValidLifo-class.html">ReadyValidLifo</a>.
 </dd>
 
           <dt id="ListOfKnobsKnob">
@@ -7419,6 +7477,14 @@ flit payloads.
 <a href="../rohd_hcl/NocDepacketizer-class.html">NocDepacketizer</a>, and <a href="../rohd_hcl/ReadyValidNocDepacketizer-class.html">ReadyValidNocDepacketizer</a>.
 </dd>
 
+          <dt id="NonblockingCache">
+  <span class="name "><a href="../rohd_hcl/NonblockingCache-class.html">NonblockingCache</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">M extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">C extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">R extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A single-client set-associative cache with hit-under-miss service.
+</dd>
+
           <dt id="NoneSignExtension">
   <span class="name "><a href="../rohd_hcl/NoneSignExtension-class.html">NoneSignExtension</a></span> 
 
@@ -8547,6 +8613,14 @@ computed.
   A ready/valid clock-domain crossing bridge backed by an <a href="../rohd_hcl/AsyncFifo-class.html">AsyncFifo</a>.
 </dd>
 
+          <dt id="ReadyValidAsyncFifoConfigurator">
+  <span class="name "><a href="../rohd_hcl/ReadyValidAsyncFifoConfigurator-class.html">ReadyValidAsyncFifoConfigurator</a></span> 
+
+</dt>
+<dd>
+  A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for <a href="../rohd_hcl/ReadyValidAsyncFifo-class.html">ReadyValidAsyncFifo</a>.
+</dd>
+
           <dt id="ReadyValidAtomicCommitBoundary">
   <span class="name "><a href="../rohd_hcl/ReadyValidAtomicCommitBoundary-class.html">ReadyValidAtomicCommitBoundary</a><span class="signature">&lt;<wbr><span class="type-parameter">CommitType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
@@ -8586,6 +8660,14 @@ index-allocation banks into one global identity pool.
 </dt>
 <dd>
   A combinational all-or-nothing broadcast ready/valid fork.
+</dd>
+
+          <dt id="ReadyValidBroadcastForkConfigurator">
+  <span class="name "><a href="../rohd_hcl/ReadyValidBroadcastForkConfigurator-class.html">ReadyValidBroadcastForkConfigurator</a></span> 
+
+</dt>
+<dd>
+  A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for <a href="../rohd_hcl/ReadyValidBroadcastFork-class.html">ReadyValidBroadcastFork</a>.
 </dd>
 
           <dt id="ReadyValidBufferedMetadataAdapter">
@@ -8710,12 +8792,28 @@ channel.
   A combinational ready/valid crossbar with externally supplied grants.
 </dd>
 
+          <dt id="ReadyValidCrossbarConfigurator">
+  <span class="name "><a href="../rohd_hcl/ReadyValidCrossbarConfigurator-class.html">ReadyValidCrossbarConfigurator</a></span> 
+
+</dt>
+<dd>
+  A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for <a href="../rohd_hcl/ReadyValidCrossbar-class.html">ReadyValidCrossbar</a>.
+</dd>
+
           <dt id="ReadyValidDemux">
   <span class="name "><a href="../rohd_hcl/ReadyValidDemux-class.html">ReadyValidDemux</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
 </dt>
 <dd>
   A combinational ready/valid demux controlled by <code>select</code>.
+</dd>
+
+          <dt id="ReadyValidDemuxConfigurator">
+  <span class="name "><a href="../rohd_hcl/ReadyValidDemuxConfigurator-class.html">ReadyValidDemuxConfigurator</a></span> 
+
+</dt>
+<dd>
+  A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for <a href="../rohd_hcl/ReadyValidDemux-class.html">ReadyValidDemux</a>.
 </dd>
 
           <dt id="ReadyValidDepacketizer">
@@ -8758,6 +8856,14 @@ channel.
   A pipeline of homogeneous registered or fall-through ready/valid stages.
 </dd>
 
+          <dt id="ReadyValidElasticPipelineConfigurator">
+  <span class="name "><a href="../rohd_hcl/ReadyValidElasticPipelineConfigurator-class.html">ReadyValidElasticPipelineConfigurator</a></span> 
+
+</dt>
+<dd>
+  A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for <a href="../rohd_hcl/ReadyValidElasticPipeline-class.html">ReadyValidElasticPipeline</a>.
+</dd>
+
           <dt id="ReadyValidExternallyAllocatedLoadStoreState">
   <span class="name "><a href="../rohd_hcl/ReadyValidExternallyAllocatedLoadStoreState-class.html">ReadyValidExternallyAllocatedLoadStoreState</a><span class="signature">&lt;<wbr><span class="type-parameter">MetadataType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
@@ -8772,6 +8878,14 @@ channel.
 </dt>
 <dd>
   A one-entry ready/valid buffer with a combinational empty-stage bypass.
+</dd>
+
+          <dt id="ReadyValidFallThroughBufferConfigurator">
+  <span class="name "><a href="../rohd_hcl/ReadyValidFallThroughBufferConfigurator-class.html">ReadyValidFallThroughBufferConfigurator</a></span> 
+
+</dt>
+<dd>
+  A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for <a href="../rohd_hcl/ReadyValidFallThroughBuffer-class.html">ReadyValidFallThroughBuffer</a>.
 </dd>
 
           <dt id="ReadyValidFifo">
@@ -8895,6 +9009,14 @@ channel.
 <dd>
   A destination-routed switch that retains input-to-output ownership per
 frame.
+</dd>
+
+          <dt id="ReadyValidFrameSwitchConfigurator">
+  <span class="name "><a href="../rohd_hcl/ReadyValidFrameSwitchConfigurator-class.html">ReadyValidFrameSwitchConfigurator</a></span> 
+
+</dt>
+<dd>
+  A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for <a href="../rohd_hcl/ReadyValidFrameSwitch-class.html">ReadyValidFrameSwitch</a>.
 </dd>
 
           <dt id="ReadyValidFrameUnpacker">
@@ -9023,6 +9145,14 @@ frame.
 </dt>
 <dd>
   A buffered two-input ready/valid rendezvous.
+</dd>
+
+          <dt id="ReadyValidJoinConfigurator">
+  <span class="name "><a href="../rohd_hcl/ReadyValidJoinConfigurator-class.html">ReadyValidJoinConfigurator</a></span> 
+
+</dt>
+<dd>
+  A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for <a href="../rohd_hcl/ReadyValidJoin-class.html">ReadyValidJoin</a>.
 </dd>
 
           <dt id="ReadyValidKvCacheBlockTable">
@@ -9154,6 +9284,14 @@ frame.
   Atomically reserves credits from multiple pools for one ready/valid item.
 </dd>
 
+          <dt id="ReadyValidMultiPoolCreditGateConfigurator">
+  <span class="name "><a href="../rohd_hcl/ReadyValidMultiPoolCreditGateConfigurator-class.html">ReadyValidMultiPoolCreditGateConfigurator</a></span> 
+
+</dt>
+<dd>
+  A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for <a href="../rohd_hcl/ReadyValidMultiPoolCreditGate-class.html">ReadyValidMultiPoolCreditGate</a>.
+</dd>
+
           <dt id="ReadyValidMultiResourceAllocationBoundary">
   <span class="name "><a href="../rohd_hcl/ReadyValidMultiResourceAllocationBoundary-class.html">ReadyValidMultiResourceAllocationBoundary</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
@@ -9184,6 +9322,14 @@ frame.
 </dt>
 <dd>
   Stores one single-beat completion per bounded tag with multiple ports.
+</dd>
+
+          <dt id="ReadyValidMuxConfigurator">
+  <span class="name "><a href="../rohd_hcl/ReadyValidMuxConfigurator-class.html">ReadyValidMuxConfigurator</a></span> 
+
+</dt>
+<dd>
+  A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for priority and round-robin ready/valid muxes.
 </dd>
 
           <dt id="ReadyValidNocDepacketizer">
@@ -9395,6 +9541,14 @@ memory.
   A one-entry ready/valid register with no fall-through path.
 </dd>
 
+          <dt id="ReadyValidRegisterConfigurator">
+  <span class="name "><a href="../rohd_hcl/ReadyValidRegisterConfigurator-class.html">ReadyValidRegisterConfigurator</a></span> 
+
+</dt>
+<dd>
+  A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for <a href="../rohd_hcl/ReadyValidRegister-class.html">ReadyValidRegister</a>.
+</dd>
+
           <dt id="ReadyValidRegisterSlice">
   <span class="name "><a href="../rohd_hcl/ReadyValidRegisterSlice-class.html">ReadyValidRegisterSlice</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
@@ -9523,6 +9677,14 @@ memory.
   A buffered ready/valid fork that delivers an item to selected outputs.
 </dd>
 
+          <dt id="ReadyValidSelectiveForkConfigurator">
+  <span class="name "><a href="../rohd_hcl/ReadyValidSelectiveForkConfigurator-class.html">ReadyValidSelectiveForkConfigurator</a></span> 
+
+</dt>
+<dd>
+  A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for <a href="../rohd_hcl/ReadyValidSelectiveFork-class.html">ReadyValidSelectiveFork</a>.
+</dd>
+
           <dt id="ReadyValidSerializer">
   <span class="name "><a href="../rohd_hcl/ReadyValidSerializer-class.html">ReadyValidSerializer</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
@@ -9545,6 +9707,14 @@ memory.
 </dt>
 <dd>
   A one-entry ready/valid skid buffer with no ready combinational path.
+</dd>
+
+          <dt id="ReadyValidSkidBufferConfigurator">
+  <span class="name "><a href="../rohd_hcl/ReadyValidSkidBufferConfigurator-class.html">ReadyValidSkidBufferConfigurator</a></span> 
+
+</dt>
+<dd>
+  A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for <a href="../rohd_hcl/ReadyValidSkidBuffer-class.html">ReadyValidSkidBuffer</a>.
 </dd>
 
           <dt id="ReadyValidSramScanAssociativeMemory">
@@ -9609,6 +9779,14 @@ memory.
 </dt>
 <dd>
   A destination-routed ready/valid switch with per-output arbitration.
+</dd>
+
+          <dt id="ReadyValidSwitchConfigurator">
+  <span class="name "><a href="../rohd_hcl/ReadyValidSwitchConfigurator-class.html">ReadyValidSwitchConfigurator</a></span> 
+
+</dt>
+<dd>
+  A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for <a href="../rohd_hcl/ReadyValidSwitch-class.html">ReadyValidSwitch</a>.
 </dd>
 
           <dt id="ReadyValidSynchronousCachedHeadSharedMultiQueue">
@@ -10133,6 +10311,14 @@ inline so that the <a href="../rohd_hcl/ReductionTreeGenerator/operation.html">o
   A single-issue reference-counted associative table.
 </dd>
 
+          <dt id="ReferenceCountedAssociativeTableConfigurator">
+  <span class="name "><a href="../rohd_hcl/ReferenceCountedAssociativeTableConfigurator-class.html">ReferenceCountedAssociativeTableConfigurator</a></span> 
+
+</dt>
+<dd>
+  A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for <a href="../rohd_hcl/ReferenceCountedAssociativeTable-class.html">ReferenceCountedAssociativeTable</a>.
+</dd>
+
           <dt id="ReferenceCountedAssociativeTableImage">
   <span class="name "><a href="../rohd_hcl/ReferenceCountedAssociativeTableImage-class.html">ReferenceCountedAssociativeTableImage</a><span class="signature">&lt;<wbr><span class="type-parameter">KeyType extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span> 
 
@@ -10622,7 +10808,7 @@ adder sequentially adds corresponding bits of two binary numbers.
 
 </dt>
 <dd>
-  A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for <a href="../rohd_hcl/PriorityArbiter-class.html">PriorityArbiter</a>.
+  A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for round-robin arbitration composition.
 </dd>
 
           <dt id="RoundRobinReplacement">
@@ -13183,6 +13369,14 @@ and egress <code>take</code> actions.
   Selection policy when several valid entries match one lookup.
 </dd>
 
+          <dt id="AssociativeMemoryArchitecture">
+  <span class="name "><a href="../rohd_hcl/AssociativeMemoryArchitecture.html">AssociativeMemoryArchitecture</a></span> 
+
+</dt>
+<dd>
+  Selectable architecture for <a href="../rohd_hcl/AssociativeMemoryConfigurator-class.html">AssociativeMemoryConfigurator</a>.
+</dd>
+
           <dt id="AssociativeMemoryImplementationKind">
   <span class="name "><a href="../rohd_hcl/AssociativeMemoryImplementationKind.html">AssociativeMemoryImplementationKind</a></span> 
 
@@ -13665,6 +13859,14 @@ integer format.
 <dd>
   Type of Hamming code, with different characteristics for error correction,
 error detection, and number of check bits required.
+</dd>
+
+          <dt id="HashTableCamInsertStatus">
+  <span class="name "><a href="../rohd_hcl/HashTableCamInsertStatus.html">HashTableCamInsertStatus</a></span> 
+
+</dt>
+<dd>
+  Outcome of an insertion into a <a href="../rohd_hcl/HashTableCamModel-class.html">HashTableCamModel</a>.
 </dd>
 
           <dt id="IndexAllocationSelectionMode">
@@ -16414,6 +16616,19 @@ dimension-ordered routing.
 
 </dd>
 
+          <dt id="synchronousRegisterFileArray" class="callable">
+  <span class="name"><a href="../rohd_hcl/synchronousRegisterFileArray.html">synchronousRegisterFileArray</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span><span class="signature">(<wbr>{<span class="parameter" id="synchronousRegisterFileArray-param-readLatency"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">readLatency</span> = <span class="default-value">1</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/MemoryArrayFunctor-class.html">MemoryArrayFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  A read-first, flop-backed array with a fixed positive read latency.
+  
+
+</dd>
+
           <dt id="synchronousRegisterFileBuilder" class="callable">
   <span class="name"><a href="../rohd_hcl/synchronousRegisterFileBuilder.html">synchronousRegisterFileBuilder</a></span><span class="signature">(<wbr>{<span class="parameter" id="synchronousRegisterFileBuilder-param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="synchronousRegisterFileBuilder-param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="synchronousRegisterFileBuilder-param-writePorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/DataPortInterface-class.html">DataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">writePorts</span>, </span><span class="parameter" id="synchronousRegisterFileBuilder-param-readPorts"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/SynchronousReadDataPortInterface-class.html">SynchronousReadDataPortInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">readPorts</span>, </span><span class="parameter" id="synchronousRegisterFileBuilder-param-entryCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">entryCount</span>, </span><span class="parameter" id="synchronousRegisterFileBuilder-param-readLatency"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">readLatency</span>, </span><span class="parameter" id="synchronousRegisterFileBuilder-param-writeLatency"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">writeLatency</span>, </span><span class="parameter" id="synchronousRegisterFileBuilder-param-readUnderWrite"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/SynchronousRamReadUnderWrite.html">SynchronousRamReadUnderWrite</a></span> <span class="parameter-name">readUnderWrite</span>, </span><span class="parameter" id="synchronousRegisterFileBuilder-param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span></span>})
     <span class="returntype parameter">&#8594; void</span>
@@ -17428,6 +17643,21 @@ hardware).
   </dd>
 
           
+  <dt id="HashTableCamInsertResult" class="">
+  <span class="name"><a href="../rohd_hcl/HashTableCamInsertResult.html">HashTableCamInsertResult</a></span>
+    = (<span class="field">{<span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="field-name">index</span>, </span><span class="field"><span class="type-annotation"><a href="../rohd_hcl/HashTableCamInsertStatus.html">HashTableCamInsertStatus</a></span> <span class="field-name">status</span>}</span>)
+  </span>
+  
+
+</dt>
+<dd>
+  An insertion outcome and its slot index, if the key is present.
+  
+
+</dd>
+
+
+          
   <dt id="IndexAllocationGenerator" class="callable">
     <span class="name"><a href="../rohd_hcl/IndexAllocationGenerator.html">IndexAllocationGenerator</a></span><span class="signature">
       <span class="returntype parameter">= <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span> Function<span class="signature">({<span class="parameter" id="param-accepted"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">accepted</span>, </span><span class="parameter" id="param-available"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">available</span>, </span><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span></span>})</span></span>
@@ -17978,6 +18208,21 @@ payload arriving on <code>(inputPort, inputVc)</code>.
     
 
   </dd>
+
+          
+  <dt id="ReadyValidTensorTileMulticast" class="">
+  <span class="name"><a href="../rohd_hcl/ReadyValidTensorTileMulticast.html">ReadyValidTensorTileMulticast</a></span>&lt;<wbr><span class="type-parameter">TLogic extends <a href="https://pub.dev/documentation/rohd/0.7.6/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">TValue</span>&gt;
+    = <a href="../rohd_hcl/TensorTileMulticast-class.html">TensorTileMulticast</a><span class="signature">&lt;<wbr><span class="type-parameter">TLogic</span>, <span class="type-parameter">TValue</span>&gt;</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Protocol-prefixed name for the existing <a href="../rohd_hcl/TensorTileMulticast-class.html">TensorTileMulticast</a> shell.
+  
+
+</dd>
+
 
           
   <dt id="ReassemblyPayloadGenerator" class="callable">

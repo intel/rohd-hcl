@@ -1120,6 +1120,14 @@ and can be leveraged for wrapping bursts.
   Passively checks an AXI-Stream link at rising clock edges.
 </dd>
 
+          <dt id="HashTableCamModel">
+  <span class="name "><a href="../rohd_hcl/HashTableCamModel-class.html">HashTableCamModel</a></span> 
+
+</dt>
+<dd>
+  Software reference for key-addressed insertion and bounded CAM lookup.
+</dd>
+
           <dt id="IndexAllocatorModel">
   <span class="name "><a href="../rohd_hcl/IndexAllocatorModel-class.html">IndexAllocatorModel</a></span> 
 
@@ -1743,6 +1751,14 @@ store data.
     <section class="summary offset-anchor" id="enums">
       <h2>Enums</h2>
       <dl>
+          <dt id="HashTableCamInsertStatus">
+  <span class="name "><a href="../rohd_hcl/HashTableCamInsertStatus.html">HashTableCamInsertStatus</a></span> 
+
+</dt>
+<dd>
+  Outcome of an insertion into a <a href="../rohd_hcl/HashTableCamModel-class.html">HashTableCamModel</a>.
+</dd>
+
           <dt id="MemoryModelResetPolicy">
   <span class="name "><a href="../rohd_hcl/MemoryModelResetPolicy.html">MemoryModelResetPolicy</a></span> 
 
@@ -1859,6 +1875,21 @@ store data.
 </dt>
 <dd>
   Four-state transmitter pin values for one accepted AXI5 beat.
+  
+
+</dd>
+
+
+          
+  <dt id="HashTableCamInsertResult" class="">
+  <span class="name"><a href="../rohd_hcl/HashTableCamInsertResult.html">HashTableCamInsertResult</a></span>
+    = (<span class="field">{<span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="field-name">index</span>, </span><span class="field"><span class="type-annotation"><a href="../rohd_hcl/HashTableCamInsertStatus.html">HashTableCamInsertStatus</a></span> <span class="field-name">status</span>}</span>)
+  </span>
+  
+
+</dt>
+<dd>
+  An insertion outcome and its slot index, if the key is present.
   
 
 </dd>

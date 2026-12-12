@@ -7641,7 +7641,57 @@
             ]
           }
         },
-        "struct_unpack_0_invalidation": {
+        "struct_unpack_0_response": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "response",
+            "FIELD_COUNT": 3,
+            "FIELD_0_NAME": "hit",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 1,
+            "FIELD_1_NAME": "index",
+            "FIELD_1_OFFSET": 1,
+            "FIELD_1_WIDTH": 2,
+            "FIELD_2_NAME": "matchVector",
+            "FIELD_2_OFFSET": 3,
+            "FIELD_2_WIDTH": 4
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "hit": "output",
+            "index": "output",
+            "matchVector": "output"
+          },
+          "connections": {
+            "A": [
+              135,
+              136,
+              137,
+              138,
+              139,
+              140,
+              141
+            ],
+            "hit": [
+              145
+            ],
+            "index": [
+              146,
+              147
+            ],
+            "matchVector": [
+              148,
+              149,
+              150,
+              151
+            ]
+          }
+        },
+        "struct_unpack_1_invalidation": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -7681,7 +7731,47 @@
             ]
           }
         },
-        "struct_unpack_1_binding": {
+        "struct_unpack_2_lookupRequest": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "lookupRequest",
+            "FIELD_COUNT": 2,
+            "FIELD_0_NAME": "sequenceId",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 2,
+            "FIELD_1_NAME": "logicalBlock",
+            "FIELD_1_OFFSET": 2,
+            "FIELD_1_WIDTH": 3
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "sequenceId": "output",
+            "logicalBlock": "output"
+          },
+          "connections": {
+            "A": [
+              23,
+              24,
+              25,
+              26,
+              27
+            ],
+            "sequenceId": [
+              111,
+              112
+            ],
+            "logicalBlock": [
+              113,
+              114,
+              115
+            ]
+          }
+        },
+        "struct_unpack_3_binding": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -7760,96 +7850,6 @@
             ],
             "entryValid": [
               110
-            ]
-          }
-        },
-        "struct_unpack_2_lookupRequest": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "lookupRequest",
-            "FIELD_COUNT": 2,
-            "FIELD_0_NAME": "sequenceId",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 2,
-            "FIELD_1_NAME": "logicalBlock",
-            "FIELD_1_OFFSET": 2,
-            "FIELD_1_WIDTH": 3
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "sequenceId": "output",
-            "logicalBlock": "output"
-          },
-          "connections": {
-            "A": [
-              23,
-              24,
-              25,
-              26,
-              27
-            ],
-            "sequenceId": [
-              111,
-              112
-            ],
-            "logicalBlock": [
-              113,
-              114,
-              115
-            ]
-          }
-        },
-        "struct_unpack_3_response": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "response",
-            "FIELD_COUNT": 3,
-            "FIELD_0_NAME": "hit",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 1,
-            "FIELD_1_NAME": "index",
-            "FIELD_1_OFFSET": 1,
-            "FIELD_1_WIDTH": 2,
-            "FIELD_2_NAME": "matchVector",
-            "FIELD_2_OFFSET": 3,
-            "FIELD_2_WIDTH": 4
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "hit": "output",
-            "index": "output",
-            "matchVector": "output"
-          },
-          "connections": {
-            "A": [
-              135,
-              136,
-              137,
-              138,
-              139,
-              140,
-              141
-            ],
-            "hit": [
-              145
-            ],
-            "index": [
-              146,
-              147
-            ],
-            "matchVector": [
-              148,
-              149,
-              150,
-              151
             ]
           }
         },
@@ -9963,7 +9963,155 @@
             ]
           }
         },
-        "struct_unpack_0_bindings_kvCacheBlockBinding": {
+        "struct_unpack_0_result": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "result",
+            "FIELD_COUNT": 5,
+            "FIELD_0_NAME": "hit",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 1,
+            "FIELD_1_NAME": "entryIndex",
+            "FIELD_1_OFFSET": 1,
+            "FIELD_1_WIDTH": 2,
+            "FIELD_2_NAME": "physicalBlock",
+            "FIELD_2_OFFSET": 3,
+            "FIELD_2_WIDTH": 4,
+            "FIELD_3_NAME": "referenceCount",
+            "FIELD_3_OFFSET": 7,
+            "FIELD_3_WIDTH": 2,
+            "FIELD_4_NAME": "duplicateMatch",
+            "FIELD_4_OFFSET": 9,
+            "FIELD_4_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "hit": "output",
+            "entryIndex": "output",
+            "physicalBlock": "output",
+            "referenceCount": "output",
+            "duplicateMatch": "output"
+          },
+          "connections": {
+            "A": [
+              151,
+              152,
+              153,
+              154,
+              155,
+              156,
+              157,
+              158,
+              159,
+              160
+            ],
+            "hit": [
+              98
+            ],
+            "entryIndex": [
+              99,
+              100
+            ],
+            "physicalBlock": [
+              101,
+              102,
+              103,
+              104
+            ],
+            "referenceCount": [
+              105,
+              106
+            ],
+            "duplicateMatch": [
+              107
+            ]
+          }
+        },
+        "struct_unpack_1_lookups_kvCacheBlockLookup": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "lookups_kvCacheBlockLookup",
+            "FIELD_COUNT": 2,
+            "FIELD_0_NAME": "sequenceId",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 2,
+            "FIELD_1_NAME": "logicalBlock",
+            "FIELD_1_OFFSET": 2,
+            "FIELD_1_WIDTH": 3
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "sequenceId": "output",
+            "logicalBlock": "output"
+          },
+          "connections": {
+            "A": [
+              19,
+              20,
+              21,
+              22,
+              23
+            ],
+            "sequenceId": [
+              122,
+              123
+            ],
+            "logicalBlock": [
+              124,
+              125,
+              126
+            ]
+          }
+        },
+        "struct_unpack_2_invalidations_associativeInvalidationRequest": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "invalidations_associativeInvalidationRequest",
+            "FIELD_COUNT": 2,
+            "FIELD_0_NAME": "entryMask",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 4,
+            "FIELD_1_NAME": "invalidateAll",
+            "FIELD_1_OFFSET": 4,
+            "FIELD_1_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "entryMask": "output",
+            "invalidateAll": "output"
+          },
+          "connections": {
+            "A": [
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "entryMask": [
+              93,
+              94,
+              95,
+              96
+            ],
+            "invalidateAll": [
+              97
+            ]
+          }
+        },
+        "struct_unpack_3_bindings_kvCacheBlockBinding": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -10042,154 +10190,6 @@
             ],
             "entryValid": [
               121
-            ]
-          }
-        },
-        "struct_unpack_1_invalidations_associativeInvalidationRequest": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "invalidations_associativeInvalidationRequest",
-            "FIELD_COUNT": 2,
-            "FIELD_0_NAME": "entryMask",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 4,
-            "FIELD_1_NAME": "invalidateAll",
-            "FIELD_1_OFFSET": 4,
-            "FIELD_1_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "entryMask": "output",
-            "invalidateAll": "output"
-          },
-          "connections": {
-            "A": [
-              26,
-              27,
-              28,
-              29,
-              30
-            ],
-            "entryMask": [
-              93,
-              94,
-              95,
-              96
-            ],
-            "invalidateAll": [
-              97
-            ]
-          }
-        },
-        "struct_unpack_2_lookups_kvCacheBlockLookup": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "lookups_kvCacheBlockLookup",
-            "FIELD_COUNT": 2,
-            "FIELD_0_NAME": "sequenceId",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 2,
-            "FIELD_1_NAME": "logicalBlock",
-            "FIELD_1_OFFSET": 2,
-            "FIELD_1_WIDTH": 3
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "sequenceId": "output",
-            "logicalBlock": "output"
-          },
-          "connections": {
-            "A": [
-              19,
-              20,
-              21,
-              22,
-              23
-            ],
-            "sequenceId": [
-              122,
-              123
-            ],
-            "logicalBlock": [
-              124,
-              125,
-              126
-            ]
-          }
-        },
-        "struct_unpack_3_result": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "result",
-            "FIELD_COUNT": 5,
-            "FIELD_0_NAME": "hit",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 1,
-            "FIELD_1_NAME": "entryIndex",
-            "FIELD_1_OFFSET": 1,
-            "FIELD_1_WIDTH": 2,
-            "FIELD_2_NAME": "physicalBlock",
-            "FIELD_2_OFFSET": 3,
-            "FIELD_2_WIDTH": 4,
-            "FIELD_3_NAME": "referenceCount",
-            "FIELD_3_OFFSET": 7,
-            "FIELD_3_WIDTH": 2,
-            "FIELD_4_NAME": "duplicateMatch",
-            "FIELD_4_OFFSET": 9,
-            "FIELD_4_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "hit": "output",
-            "entryIndex": "output",
-            "physicalBlock": "output",
-            "referenceCount": "output",
-            "duplicateMatch": "output"
-          },
-          "connections": {
-            "A": [
-              151,
-              152,
-              153,
-              154,
-              155,
-              156,
-              157,
-              158,
-              159,
-              160
-            ],
-            "hit": [
-              98
-            ],
-            "entryIndex": [
-              99,
-              100
-            ],
-            "physicalBlock": [
-              101,
-              102,
-              103,
-              104
-            ],
-            "referenceCount": [
-              105,
-              106
-            ],
-            "duplicateMatch": [
-              107
             ]
           }
         },

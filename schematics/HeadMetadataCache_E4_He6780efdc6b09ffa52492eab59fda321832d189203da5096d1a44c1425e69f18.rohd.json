@@ -4344,7 +4344,7 @@
             ]
           }
         },
-        "struct_unpack_2_wr_data_0": {
+        "struct_unpack_3_wr_data_0": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -7009,73 +7009,7 @@
             ]
           }
         },
-        "struct_unpack_0_writeEntry": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "writeEntry",
-            "FIELD_COUNT": 4,
-            "FIELD_0_NAME": "valid",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 1,
-            "FIELD_1_NAME": "nextIndex",
-            "FIELD_1_OFFSET": 1,
-            "FIELD_1_WIDTH": 2,
-            "FIELD_2_NAME": "statusReady",
-            "FIELD_2_OFFSET": 3,
-            "FIELD_2_WIDTH": 1,
-            "FIELD_3_NAME": "responseLength",
-            "FIELD_3_OFFSET": 4,
-            "FIELD_3_WIDTH": 8
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "valid": "output",
-            "nextIndex": "output",
-            "statusReady": "output",
-            "responseLength": "output"
-          },
-          "connections": {
-            "A": [
-              9,
-              10,
-              11,
-              12,
-              13,
-              14,
-              15,
-              16,
-              17,
-              18,
-              19,
-              20
-            ],
-            "valid": [
-              69
-            ],
-            "nextIndex": [
-              70,
-              71
-            ],
-            "statusReady": [
-              72
-            ],
-            "responseLength": [
-              73,
-              74,
-              75,
-              76,
-              77,
-              78,
-              79,
-              80
-            ]
-          }
-        },
-        "struct_unpack_1_rd_data_0": {
+        "struct_unpack_0_rd_data_0": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -7138,6 +7072,72 @@
               66,
               67,
               68
+            ]
+          }
+        },
+        "struct_unpack_1_writeEntry": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "writeEntry",
+            "FIELD_COUNT": 4,
+            "FIELD_0_NAME": "valid",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 1,
+            "FIELD_1_NAME": "nextIndex",
+            "FIELD_1_OFFSET": 1,
+            "FIELD_1_WIDTH": 2,
+            "FIELD_2_NAME": "statusReady",
+            "FIELD_2_OFFSET": 3,
+            "FIELD_2_WIDTH": 1,
+            "FIELD_3_NAME": "responseLength",
+            "FIELD_3_OFFSET": 4,
+            "FIELD_3_WIDTH": 8
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "valid": "output",
+            "nextIndex": "output",
+            "statusReady": "output",
+            "responseLength": "output"
+          },
+          "connections": {
+            "A": [
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20
+            ],
+            "valid": [
+              69
+            ],
+            "nextIndex": [
+              70,
+              71
+            ],
+            "statusReady": [
+              72
+            ],
+            "responseLength": [
+              73,
+              74,
+              75,
+              76,
+              77,
+              78,
+              79,
+              80
             ]
           }
         },

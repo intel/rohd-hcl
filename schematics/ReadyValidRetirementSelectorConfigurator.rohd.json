@@ -1236,69 +1236,7 @@
             ]
           }
         },
-        "struct_unpack_0_completion_completion_data_completion": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "completion_completion_data_completion",
-            "FIELD_COUNT": 3,
-            "FIELD_0_NAME": "completion_data",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "tag",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 4,
-            "FIELD_2_NAME": "finalBeat",
-            "FIELD_2_OFFSET": 12,
-            "FIELD_2_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "completion_data": "output",
-            "tag": "output",
-            "finalBeat": "output"
-          },
-          "connections": {
-            "A": [
-              7,
-              8,
-              9,
-              10,
-              11,
-              12,
-              13,
-              14,
-              15,
-              16,
-              17,
-              18,
-              19
-            ],
-            "completion_data": [
-              42,
-              43,
-              44,
-              45,
-              46,
-              47,
-              48,
-              49
-            ],
-            "tag": [
-              50,
-              51,
-              52,
-              53
-            ],
-            "finalBeat": [
-              54
-            ]
-          }
-        },
-        "struct_unpack_1_retirement": {
+        "struct_unpack_0_retirement": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -1357,6 +1295,68 @@
             ],
             "finalBeat": [
               68
+            ]
+          }
+        },
+        "struct_unpack_1_completion_completion_data_completion": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "completion_completion_data_completion",
+            "FIELD_COUNT": 3,
+            "FIELD_0_NAME": "completion_data",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "tag",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 4,
+            "FIELD_2_NAME": "finalBeat",
+            "FIELD_2_OFFSET": 12,
+            "FIELD_2_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "completion_data": "output",
+            "tag": "output",
+            "finalBeat": "output"
+          },
+          "connections": {
+            "A": [
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19
+            ],
+            "completion_data": [
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49
+            ],
+            "tag": [
+              50,
+              51,
+              52,
+              53
+            ],
+            "finalBeat": [
+              54
             ]
           }
         },

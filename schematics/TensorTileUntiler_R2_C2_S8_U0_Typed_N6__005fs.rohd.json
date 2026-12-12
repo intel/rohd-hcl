@@ -913,119 +913,7 @@
             ]
           }
         },
-        "struct_unpack_2_d0_0": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "d0_0",
-            "FIELD_COUNT": 3,
-            "FIELD_0_NAME": "anonymous_0",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "rowActive",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 1,
-            "FIELD_2_NAME": "columnActive",
-            "FIELD_2_OFFSET": 9,
-            "FIELD_2_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "anonymous_0": "output",
-            "rowActive": "output",
-            "columnActive": "output"
-          },
-          "connections": {
-            "A": [
-              360,
-              361,
-              362,
-              363,
-              364,
-              365,
-              366,
-              367,
-              368,
-              369
-            ],
-            "anonymous_0": [
-              264,
-              265,
-              266,
-              267,
-              268,
-              269,
-              270,
-              271
-            ],
-            "rowActive": [
-              272
-            ],
-            "columnActive": [
-              273
-            ]
-          }
-        },
-        "struct_unpack_3_d0_1": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "d0_1",
-            "FIELD_COUNT": 3,
-            "FIELD_0_NAME": "anonymous_0",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "rowActive",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 1,
-            "FIELD_2_NAME": "columnActive",
-            "FIELD_2_OFFSET": 9,
-            "FIELD_2_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "anonymous_0": "output",
-            "rowActive": "output",
-            "columnActive": "output"
-          },
-          "connections": {
-            "A": [
-              370,
-              371,
-              372,
-              373,
-              374,
-              375,
-              376,
-              377,
-              378,
-              379
-            ],
-            "anonymous_0": [
-              274,
-              275,
-              276,
-              277,
-              278,
-              279,
-              280,
-              281
-            ],
-            "rowActive": [
-              282
-            ],
-            "columnActive": [
-              283
-            ]
-          }
-        },
-        "struct_unpack_6_d0_3": {
+        "struct_unpack_0_d0_3": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -1081,7 +969,7 @@
             ]
           }
         },
-        "struct_unpack_7_d0_2": {
+        "struct_unpack_1_d0_2": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -1134,6 +1022,118 @@
             ],
             "columnActive": [
               293
+            ]
+          }
+        },
+        "struct_unpack_4_d0_0": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "d0_0",
+            "FIELD_COUNT": 3,
+            "FIELD_0_NAME": "anonymous_0",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "rowActive",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 1,
+            "FIELD_2_NAME": "columnActive",
+            "FIELD_2_OFFSET": 9,
+            "FIELD_2_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "anonymous_0": "output",
+            "rowActive": "output",
+            "columnActive": "output"
+          },
+          "connections": {
+            "A": [
+              360,
+              361,
+              362,
+              363,
+              364,
+              365,
+              366,
+              367,
+              368,
+              369
+            ],
+            "anonymous_0": [
+              264,
+              265,
+              266,
+              267,
+              268,
+              269,
+              270,
+              271
+            ],
+            "rowActive": [
+              272
+            ],
+            "columnActive": [
+              273
+            ]
+          }
+        },
+        "struct_unpack_5_d0_1": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "d0_1",
+            "FIELD_COUNT": 3,
+            "FIELD_0_NAME": "anonymous_0",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "rowActive",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 1,
+            "FIELD_2_NAME": "columnActive",
+            "FIELD_2_OFFSET": 9,
+            "FIELD_2_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "anonymous_0": "output",
+            "rowActive": "output",
+            "columnActive": "output"
+          },
+          "connections": {
+            "A": [
+              370,
+              371,
+              372,
+              373,
+              374,
+              375,
+              376,
+              377,
+              378,
+              379
+            ],
+            "anonymous_0": [
+              274,
+              275,
+              276,
+              277,
+              278,
+              279,
+              280,
+              281
+            ],
+            "rowActive": [
+              282
+            ],
+            "columnActive": [
+              283
             ]
           }
         },
@@ -2371,14 +2371,14 @@
               41
             ],
             "Y": [
-              364,
-              365,
-              366,
-              367,
-              368,
-              369,
-              370,
-              371
+              354,
+              355,
+              356,
+              357,
+              358,
+              359,
+              360,
+              361
             ]
           }
         },
@@ -2437,14 +2437,14 @@
               41
             ],
             "Y": [
-              372,
-              373,
-              374,
-              375,
-              376,
-              377,
-              378,
-              379
+              362,
+              363,
+              364,
+              365,
+              366,
+              367,
+              368,
+              369
             ]
           }
         },
@@ -2503,14 +2503,14 @@
               41
             ],
             "Y": [
-              380,
-              381,
-              382,
-              383,
-              384,
-              385,
-              386,
-              387
+              370,
+              371,
+              372,
+              373,
+              374,
+              375,
+              376,
+              377
             ]
           }
         },
@@ -2569,14 +2569,14 @@
               41
             ],
             "Y": [
-              388,
-              389,
-              390,
-              391,
-              392,
-              393,
-              394,
-              395
+              378,
+              379,
+              380,
+              381,
+              382,
+              383,
+              384,
+              385
             ]
           }
         },
@@ -2863,7 +2863,7 @@
             ]
           }
         },
-        "struct_unpack_2_inputTile": {
+        "struct_unpack_0_inputTile": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -2928,6 +2928,16 @@
               41
             ],
             "data": [
+              354,
+              355,
+              356,
+              357,
+              358,
+              359,
+              360,
+              361,
+              362,
+              363,
               364,
               365,
               366,
@@ -2949,17 +2959,7 @@
               382,
               383,
               384,
-              385,
-              386,
-              387,
-              388,
-              389,
-              390,
-              391,
-              392,
-              393,
-              394,
-              395
+              385
             ],
             "rowMask": [
               208,
@@ -2971,7 +2971,7 @@
             ]
           }
         },
-        "struct_unpack_5_data": {
+        "struct_unpack_4_data": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -3355,14 +3355,14 @@
         },
         "tensor_tile_untiler_flattened[0][7:0]": {
           "bits": [
-            364,
-            365,
-            366,
-            367,
-            368,
-            369,
-            370,
-            371
+            354,
+            355,
+            356,
+            357,
+            358,
+            359,
+            360,
+            361
           ],
           "logic_type": {
             "width": 8
@@ -3371,14 +3371,14 @@
         },
         "tensor_tile_untiler_flattened[1][7:0]": {
           "bits": [
-            372,
-            373,
-            374,
-            375,
-            376,
-            377,
-            378,
-            379
+            362,
+            363,
+            364,
+            365,
+            366,
+            367,
+            368,
+            369
           ],
           "logic_type": {
             "width": 8
@@ -3409,14 +3409,14 @@
         },
         "tensor_tile_untiler_flattened[2][7:0]": {
           "bits": [
-            380,
-            381,
-            382,
-            383,
-            384,
-            385,
-            386,
-            387
+            370,
+            371,
+            372,
+            373,
+            374,
+            375,
+            376,
+            377
           ],
           "logic_type": {
             "width": 8
@@ -3447,14 +3447,14 @@
         },
         "tensor_tile_untiler_flattened[3][7:0]": {
           "bits": [
-            388,
-            389,
-            390,
-            391,
-            392,
-            393,
-            394,
-            395
+            378,
+            379,
+            380,
+            381,
+            382,
+            383,
+            384,
+            385
           ],
           "logic_type": {
             "width": 8
@@ -3507,14 +3507,14 @@
         },
         "inputTile_data[0][0]": {
           "bits": [
-            364,
-            365,
-            366,
-            367,
-            368,
-            369,
-            370,
-            371
+            354,
+            355,
+            356,
+            357,
+            358,
+            359,
+            360,
+            361
           ],
           "logic_type": {
             "width": 8
@@ -3525,14 +3525,14 @@
         },
         "inputTile_data[0][1]": {
           "bits": [
-            372,
-            373,
-            374,
-            375,
-            376,
-            377,
-            378,
-            379
+            362,
+            363,
+            364,
+            365,
+            366,
+            367,
+            368,
+            369
           ],
           "logic_type": {
             "width": 8
@@ -3543,14 +3543,14 @@
         },
         "inputTile_data[1][0]": {
           "bits": [
-            380,
-            381,
-            382,
-            383,
-            384,
-            385,
-            386,
-            387
+            370,
+            371,
+            372,
+            373,
+            374,
+            375,
+            376,
+            377
           ],
           "logic_type": {
             "width": 8
@@ -3561,14 +3561,14 @@
         },
         "inputTile_data[1][1]": {
           "bits": [
-            388,
-            389,
-            390,
-            391,
-            392,
-            393,
-            394,
-            395
+            378,
+            379,
+            380,
+            381,
+            382,
+            383,
+            384,
+            385
           ],
           "logic_type": {
             "width": 8
@@ -3698,14 +3698,14 @@
         },
         "loadData[0][7:0]": {
           "bits": [
-            364,
-            365,
-            366,
-            367,
-            368,
-            369,
-            370,
-            371
+            354,
+            355,
+            356,
+            357,
+            358,
+            359,
+            360,
+            361
           ],
           "logic_type": {
             "width": 8
@@ -3736,14 +3736,14 @@
         },
         "loadData[1][7:0]": {
           "bits": [
-            372,
-            373,
-            374,
-            375,
-            376,
-            377,
-            378,
-            379
+            362,
+            363,
+            364,
+            365,
+            366,
+            367,
+            368,
+            369
           ],
           "logic_type": {
             "width": 8
@@ -3774,14 +3774,14 @@
         },
         "loadData[2][7:0]": {
           "bits": [
-            380,
-            381,
-            382,
-            383,
-            384,
-            385,
-            386,
-            387
+            370,
+            371,
+            372,
+            373,
+            374,
+            375,
+            376,
+            377
           ],
           "logic_type": {
             "width": 8
@@ -3812,14 +3812,14 @@
         },
         "loadData[3][7:0]": {
           "bits": [
-            388,
-            389,
-            390,
-            391,
-            392,
-            393,
-            394,
-            395
+            378,
+            379,
+            380,
+            381,
+            382,
+            383,
+            384,
+            385
           ],
           "logic_type": {
             "width": 8
@@ -3850,6 +3850,16 @@
         },
         "inputTile_data": {
           "bits": [
+            354,
+            355,
+            356,
+            357,
+            358,
+            359,
+            360,
+            361,
+            362,
+            363,
             364,
             365,
             366,
@@ -3871,17 +3881,7 @@
             382,
             383,
             384,
-            385,
-            386,
-            387,
-            388,
-            389,
-            390,
-            391,
-            392,
-            393,
-            394,
-            395
+            385
           ],
           "logic_type": {
             "width": 32,
@@ -3902,24 +3902,24 @@
             "preserved_name": 1
           }
         },
-        "inputTile_data[1]": {
+        "inputTile_data[0]": {
           "bits": [
-            380,
-            381,
-            382,
-            383,
-            384,
-            385,
-            386,
-            387,
-            388,
-            389,
-            390,
-            391,
-            392,
-            393,
-            394,
-            395
+            354,
+            355,
+            356,
+            357,
+            358,
+            359,
+            360,
+            361,
+            362,
+            363,
+            364,
+            365,
+            366,
+            367,
+            368,
+            369
           ],
           "logic_type": {
             "width": 16,
@@ -3932,14 +3932,8 @@
             "preserved_name": 1
           }
         },
-        "inputTile_data[0]": {
+        "inputTile_data[1]": {
           "bits": [
-            364,
-            365,
-            366,
-            367,
-            368,
-            369,
             370,
             371,
             372,
@@ -3949,7 +3943,13 @@
             376,
             377,
             378,
-            379
+            379,
+            380,
+            381,
+            382,
+            383,
+            384,
+            385
           ],
           "logic_type": {
             "width": 16,

@@ -54,7 +54,7 @@
 
     
 <section class="desc markdown">
-  <p>A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for <a href="../rohd_hcl/PriorityArbiter-class.html">PriorityArbiter</a>.</p>
+  <p>A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for round-robin arbitration composition.</p>
 </section>
 
 
@@ -99,6 +99,18 @@
       id="instance-properties">
     <h2>Properties</h2>
     <dl class="properties">
+        <dt id="advancementKnob" class="property">
+  <span class="name"><a href="../rohd_hcl/RoundRobinArbiterConfigurator/advancementKnob.html">advancementKnob</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/ChoiceConfigKnob-class.html">ChoiceConfigKnob</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/ArbitrationAdvanceMode.html">ArbitrationAdvanceMode</a></span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  A knob selecting which event advances the arbitration policy.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
         <dt id="category" class="property">
   <span class="name"><a href="../rohd_hcl/RoundRobinArbiterConfigurator/category.html">category</a></span>
   <span class="signature">&#8594; <a href="../rohd_hcl/ComponentCategory.html">ComponentCategory</a></span>
@@ -168,6 +180,18 @@ to configure this component.
 </dt>
 <dd>
   A knob controlling the number of requests and grants.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="retentionKnob" class="property">
+  <span class="name"><a href="../rohd_hcl/RoundRobinArbiterConfigurator/retentionKnob.html">retentionKnob</a></span>
+  <span class="signature">&#8594; <a href="../rohd_hcl/ChoiceConfigKnob-class.html">ChoiceConfigKnob</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/ArbitrationRetentionPolicy.html">ArbitrationRetentionPolicy</a></span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  A knob selecting how the granted owner is retained.
   <div class="features"><span class="feature">final</span></div>
 
 </dd>

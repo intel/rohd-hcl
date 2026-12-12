@@ -78,19 +78,43 @@
 Module createModule() {
   final reqs = List.generate(numRequestKnob.value, (i) =&gt; Logic());
 
-  if (implementationKnob.value == MaskRoundRobinArbiter) {
+  if (advancementKnob.value == ArbitrationAdvanceMode.onGrant &amp;&amp;
+      retentionKnob.value == ArbitrationRetentionPolicy.none &amp;&amp;
+      implementationKnob.value == MaskRoundRobinArbiter) {
     return MaskRoundRobinArbiter(reqs,
         clk: Logic(),
         reset: Logic(),
         definitionName: &#39;MaskRoundRobinArbiter&#39;);
-  } else if (implementationKnob.value == RotateRoundRobinArbiter) {
+  } else if (advancementKnob.value == ArbitrationAdvanceMode.onGrant &amp;&amp;
+      retentionKnob.value == ArbitrationRetentionPolicy.none &amp;&amp;
+      implementationKnob.value == RotateRoundRobinArbiter) {
     return RotateRoundRobinArbiter(reqs,
         clk: Logic(),
         reset: Logic(),
         definitionName: &#39;RotateRoundRobinArbiter&#39;);
   }
 
-  throw RohdHclException(&#39;Unknown round robin type.&#39;);
+  final policy = _policyByImplementation[implementationKnob.value] ??
+      (throw RohdHclException(&#39;Unknown round robin type.&#39;));
+  final usesAcceptance =
+      advancementKnob.value == ArbitrationAdvanceMode.onAccepted ||
+          retentionKnob.value == ArbitrationRetentionPolicy.holdUntilAccepted;
+  final usesCompletion =
+      advancementKnob.value == ArbitrationAdvanceMode.onCompletion;
+  final usesExplicitRelease =
+      retentionKnob.value == ArbitrationRetentionPolicy.lockUntilRelease;
+  return PolicyArbiter(
+    reqs,
+    clk: Logic(name: &#39;clk&#39;),
+    reset: Logic(name: &#39;reset&#39;),
+    policy: policy,
+    advanceMode: advancementKnob.value,
+    retentionPolicy: retentionKnob.value,
+    accepted: usesAcceptance ? Logic(name: &#39;accepted&#39;) : null,
+    complete: usesCompletion ? Logic(name: &#39;complete&#39;) : null,
+    captureOwner: usesExplicitRelease ? Logic(name: &#39;captureOwner&#39;) : null,
+    releaseOwner: usesExplicitRelease ? Logic(name: &#39;releaseOwner&#39;) : null,
+  );
 }</code></pre>
 </section>
 

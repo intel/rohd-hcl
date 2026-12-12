@@ -5735,39 +5735,61 @@
             ]
           }
         },
-        "struct_unpack_0_cancel_tag_cancel": {
+        "struct_unpack_0_selectedReplay": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
-            "STRUCT_NAME": "cancel_tag_cancel",
-            "FIELD_COUNT": 2,
-            "FIELD_0_NAME": "tag",
+            "STRUCT_NAME": "selectedReplay",
+            "FIELD_COUNT": 3,
+            "FIELD_0_NAME": "upstream_data",
             "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 2,
-            "FIELD_1_NAME": "reason",
-            "FIELD_1_OFFSET": 2,
-            "FIELD_1_WIDTH": 1
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "tag",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 2,
+            "FIELD_2_NAME": "reason",
+            "FIELD_2_OFFSET": 10,
+            "FIELD_2_WIDTH": 1
           },
           "attributes": {},
           "is_synthetic": true,
           "synthetic_origin": "structureUnpack",
           "port_directions": {
             "A": "input",
+            "upstream_data": "output",
             "tag": "output",
             "reason": "output"
           },
           "connections": {
             "A": [
-              18,
-              19,
-              20
+              92,
+              93,
+              94,
+              95,
+              96,
+              97,
+              98,
+              99,
+              100,
+              101,
+              102
+            ],
+            "upstream_data": [
+              70,
+              71,
+              72,
+              73,
+              74,
+              75,
+              76,
+              77
             ],
             "tag": [
-              67,
-              68
+              78,
+              79
             ],
             "reason": [
-              69
+              80
             ]
           }
         },
@@ -5829,61 +5851,39 @@
             ]
           }
         },
-        "struct_unpack_2_selectedReplay": {
+        "struct_unpack_2_cancel_tag_cancel": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
-            "STRUCT_NAME": "selectedReplay",
-            "FIELD_COUNT": 3,
-            "FIELD_0_NAME": "upstream_data",
+            "STRUCT_NAME": "cancel_tag_cancel",
+            "FIELD_COUNT": 2,
+            "FIELD_0_NAME": "tag",
             "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "tag",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 2,
-            "FIELD_2_NAME": "reason",
-            "FIELD_2_OFFSET": 10,
-            "FIELD_2_WIDTH": 1
+            "FIELD_0_WIDTH": 2,
+            "FIELD_1_NAME": "reason",
+            "FIELD_1_OFFSET": 2,
+            "FIELD_1_WIDTH": 1
           },
           "attributes": {},
           "is_synthetic": true,
           "synthetic_origin": "structureUnpack",
           "port_directions": {
             "A": "input",
-            "upstream_data": "output",
             "tag": "output",
             "reason": "output"
           },
           "connections": {
             "A": [
-              92,
-              93,
-              94,
-              95,
-              96,
-              97,
-              98,
-              99,
-              100,
-              101,
-              102
-            ],
-            "upstream_data": [
-              70,
-              71,
-              72,
-              73,
-              74,
-              75,
-              76,
-              77
+              18,
+              19,
+              20
             ],
             "tag": [
-              78,
-              79
+              67,
+              68
             ],
             "reason": [
-              80
+              69
             ]
           }
         },
