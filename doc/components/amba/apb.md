@@ -141,6 +141,7 @@ The BFM agents do not model wake-up, protection decisions, or user-field
 traffic. The checker can still check stability of protection, RME, and
 request user pins driven by other logic. The testbench decides whether to
 retry a request after an error.
+
 ## Sharing a requester
 
 `ApbAddressDecoder(upstream, [(base: ..., size: ..., bus: ...), ...])`
