@@ -235,7 +235,7 @@ class KvCacheBlockLookupResult extends LogicStructure {
 ///
 /// Bindings are installed at caller-selected entry indices. A lookup scans the
 /// associative logical key, a concatenation of the sequence identifier and
-/// logical block, with [SramScanAssociativeMemory], and returns the
+/// logical block, with [SynchronousScanAssociativeMemory], and returns the
 /// selected physical block and reference count. Bulk invalidation is
 /// sequenced by [AssociativeInvalidator]; its entry updates have priority over
 /// binding updates.
@@ -251,7 +251,7 @@ class KvCacheBlockLookupResult extends LogicStructure {
 /// With the control omitted or fixed true, its consumer is scheduled: the
 /// result or completion is presented for exactly one cycle, and the core has
 /// no input and no retention for it. The choice passes to the
-/// [SramScanAssociativeMemory] and [AssociativeInvalidator] inside.
+/// [SynchronousScanAssociativeMemory] and [AssociativeInvalidator] inside.
 ///
 /// Callers should avoid installing duplicate logical keys. If duplicates
 /// exist, the lowest physical table entry is returned and
@@ -414,7 +414,7 @@ class KvCacheBlockTable extends Module {
     associativeLookup.key <=
         [localLookup.sequenceId, localLookup.logicalBlock].concat();
 
-    final memory = SramScanAssociativeMemory(
+    final memory = SynchronousScanAssociativeMemory(
       clk: clk,
       reset: reset,
       update: invalidating | install,

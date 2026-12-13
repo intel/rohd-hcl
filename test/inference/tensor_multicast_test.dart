@@ -27,7 +27,7 @@ void main() {
       final advance = Logic(width: 2)..put(0);
       final selection = Logic(width: 2)..put(0);
       final tile = _tile('coreInput')..put(0);
-      final dut = TensorTileMulticastCore(
+      final dut = TensorTileMulticast(
         clk: clk,
         reset: reset,
         tile: tile,
@@ -74,7 +74,7 @@ void main() {
         ReadyValidInterface(_tile('downstreamTile$index')),
     ];
     final destinationMask = Logic(width: 3);
-    final dut = TensorTileMulticast<Logic, LogicValue>(
+    final dut = ReadyValidTensorTileMulticast<Logic, LogicValue>(
       clk: clk,
       reset: reset,
       upstream: upstream,
@@ -139,7 +139,7 @@ void main() {
       ReadyValidInterface(_tile('broadcastOutput0')),
       ReadyValidInterface(_tile('broadcastOutput1')),
     ];
-    final dut = TensorTileMulticast<Logic, LogicValue>(
+    final dut = ReadyValidTensorTileMulticast<Logic, LogicValue>(
       clk: clk,
       reset: reset,
       upstream: upstream,
@@ -167,7 +167,7 @@ void main() {
 
   test('rejects a mismatched destination tile', () {
     expect(
-      () => TensorTileMulticast<Logic, LogicValue>(
+      () => ReadyValidTensorTileMulticast<Logic, LogicValue>(
         clk: Logic(),
         reset: Logic(),
         upstream: ReadyValidInterface(_tile('shapeInput')),
@@ -183,6 +183,55 @@ void main() {
         ],
       ),
       throwsArgumentError,
+    );
+  });
+
+  test('deprecated multicast core name preserves type and RTL', () async {
+    TensorTileMulticast<Logic, LogicValue> createMulticast({
+      required bool legacy,
+    }) {
+      final clk = Logic();
+      final reset = Logic();
+      final tile = _tile('input');
+      final selection = Logic(width: 2);
+      final load = Logic();
+      final advance = Logic(width: 2);
+      if (legacy) {
+        // Verify that the released constructor still works.
+        // ignore: deprecated_member_use_from_same_package
+        return TensorTileMulticastCore<Logic, LogicValue>(
+          clk: clk,
+          reset: reset,
+          tile: tile,
+          selection: selection,
+          load: load,
+          advance: advance,
+        );
+      }
+      return TensorTileMulticast<Logic, LogicValue>(
+        clk: clk,
+        reset: reset,
+        tile: tile,
+        selection: selection,
+        load: load,
+        advance: advance,
+      );
+    }
+
+    final legacy = createMulticast(legacy: true);
+    final canonical = createMulticast(legacy: false);
+    await legacy.build();
+    await canonical.build();
+
+    expect(legacy.runtimeType, canonical.runtimeType);
+    expect(
+        legacy.runtimeType.toString(), startsWith('TensorTileMulticastCore<'));
+    expect(legacy.definitionName, canonical.definitionName);
+    String withoutGenerationTime(String rtl) =>
+        rtl.replaceFirst(RegExp(r' \* Generation time:.*\n'), '');
+    expect(
+      withoutGenerationTime(legacy.dumpSystemVerilog()),
+      withoutGenerationTime(canonical.dumpSystemVerilog()),
     );
   });
 }

@@ -32,7 +32,7 @@ void main() {
       final accept = Logic()..put(0);
       final consume = Logic()..put(0);
       final frame = CodecFrame(Logic(width: code.messageBits));
-      final encoder = BchIterativeEncoderCore(
+      final encoder = BchIterativeEncoder(
         clk: clk,
         reset: reset,
         code: code,
@@ -107,7 +107,7 @@ void main() {
     );
     final upstream = ReadyValidCodecInterface(Logic(width: code.messageBits));
     final downstream = ReadyValidCodecInterface(Logic(width: code.length));
-    final encoder = BchIterativeEncoder(
+    final encoder = ReadyValidBchIterativeEncoder(
       clk: SimpleClockGenerator(10).clk,
       reset: Logic(),
       code: code,

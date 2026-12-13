@@ -247,6 +247,67 @@ class ApbCsrCompleterHwTest extends Test {
 }
 
 void main() {
+  test('address decoder routes waits, errors and misses without aliasing',
+      () async {
+    final src = ApbInterface.apb4(addrWidth: 8, includeSlvErr: true);
+    final a = src.clone();
+    final b = src.clone();
+    final decoder = ApbAddressDecoder(src, [
+      (base: 4, size: 12, bus: a),
+      (base: 248, size: 8, bus: b),
+    ]);
+    await decoder.build();
+    a.ready.put(0);
+    a.rData.put(0x55);
+    a.slvErr!.put(1);
+    b.ready.put(1);
+    b.rData.put(0xaa);
+    b.slvErr!.put(0);
+    src.sel.single.put(1);
+    src.addr.put(15);
+    src.enable.put(0);
+    src.wData.put(0x3141);
+    src.strb.put(3);
+    await Simulator.tick();
+    expect(a.sel.single.value, LogicValue.one);
+    expect(b.sel.single.value, LogicValue.zero);
+    expect(a.wData.value.toInt(), 0x3141);
+    expect(a.strb.value.toInt(), 3);
+    src.enable.put(1);
+    await Simulator.tick();
+    expect(src.ready.value, LogicValue.zero);
+    expect(src.slvErr!.value, LogicValue.zero);
+    a.ready.put(1);
+    await Simulator.tick();
+    expect(src.ready.value, LogicValue.one);
+    expect(src.rData.value.toInt(), 0x55);
+    expect(src.slvErr!.value, LogicValue.one);
+    for (final (addr, hit) in [(16, false), (255, true)]) {
+      src.enable.put(0);
+      src.addr.put(addr);
+      await Simulator.tick();
+      expect(src.slvErr!.value, LogicValue.zero);
+      src.enable.put(1);
+      await Simulator.tick();
+      expect(a.sel.single.value, LogicValue.zero);
+      expect(b.sel.single.value.toBool(), hit);
+      expect(src.ready.value, LogicValue.one);
+      expect(src.rData.value.toInt(), hit ? 0xaa : 0);
+      expect(src.slvErr!.value.toBool(), !hit);
+    }
+  });
+
+  test('address decoder rejects overlapping and out-of-range windows', () {
+    for (final base in [11, 253]) {
+      final src = ApbInterface.apb4(addrWidth: 8, includeSlvErr: true);
+      expect(
+          () => ApbAddressDecoder(src, [
+                (base: 4, size: 8, bus: src.clone()),
+                (base: base, size: 4, bus: src.clone()),
+              ]),
+          throwsArgumentError);
+    }
+  });
   const mandatoryPins = [
     'PCLK',
     'PRESETn',

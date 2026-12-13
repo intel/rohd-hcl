@@ -352,7 +352,7 @@ class MemoryPortArbiter<LogicType extends Logic> extends Module {
       name: 'response_tracker',
     );
 
-    final responseBuffers = <MemoryFrontBuffer<LogicType>>[];
+    final responseBuffers = <MemoryReadResponseBuffer<LogicType>>[];
     // Null for a scheduled client, which reserves nothing.
     final clientCanReserve = <Logic?>[];
     responseAvailable = [];
@@ -380,7 +380,7 @@ class MemoryPortArbiter<LogicType extends Logic> extends Module {
       final retainedForClient = memoryRead.valid &
           responseTracker.trackedResponseValid &
           responseTracker.responseMetadata.eq(Const(client, width: ownerWidth));
-      final buffer = MemoryFrontBuffer<LogicType>(
+      final buffer = MemoryReadResponseBuffer<LogicType>(
         clk: localClk,
         reset: localReset,
         responseValid: retainedForClient,

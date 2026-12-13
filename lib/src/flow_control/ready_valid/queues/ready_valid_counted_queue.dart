@@ -27,7 +27,7 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 /// one through the number of currently offered lanes, matching
 /// `ReadyValidCountedLaneWindow`.
 /// {@category Memory}
-abstract interface class CountedWideQueue<LogicType extends Logic>
+abstract interface class ReadyValidCountedWideQueue<LogicType extends Logic>
     implements ReadyValidStorageStatus {
   /// Maximum number of lanes accepted or exposed per transaction.
   int get laneCount;
@@ -58,8 +58,8 @@ abstract interface class CountedWideQueue<LogicType extends Logic>
 }
 
 /// Builds one counted wide-queue implementation.
-typedef CountedWideQueueBuilder<LogicType extends Logic>
-    = CountedWideQueue<LogicType> Function({
+typedef ReadyValidCountedWideQueueBuilder<LogicType extends Logic>
+    = ReadyValidCountedWideQueue<LogicType> Function({
   required Logic clk,
   required Logic reset,
   required Logic flush,
@@ -73,19 +73,19 @@ typedef CountedWideQueueBuilder<LogicType extends Logic>
 });
 
 /// Late-bound implementation of a counted wide queue.
-class CountedWideQueueFunctor<LogicType extends Logic> {
+class ReadyValidCountedWideQueueFunctor<LogicType extends Logic> {
   // The public call boundary retains the payload type and its runtime check.
   // ignore: unsafe_variance
-  final CountedWideQueueBuilder<LogicType> _build;
+  final ReadyValidCountedWideQueueBuilder<LogicType> _build;
 
   /// Stable SystemVerilog-safe implementation identity.
   final String identity;
 
   /// Creates a named counted wide-queue implementation functor.
-  const CountedWideQueueFunctor(this.identity, this._build);
+  const ReadyValidCountedWideQueueFunctor(this.identity, this._build);
 
   /// Instantiates the selected counted wide-queue implementation.
-  CountedWideQueue<LogicType> call({
+  ReadyValidCountedWideQueue<LogicType> call({
     required Logic clk,
     required Logic reset,
     required Logic flush,
@@ -133,10 +133,11 @@ class CountedWideQueueFunctor<LogicType extends Logic> {
 /// This implementation makes every lane port explicit. Large or high-speed
 /// instances can supply [bankingTopology] to partition slots into explicit
 /// conflict-free 1R1W register banks. A future macro-backed implementation can
-/// bind through [CountedWideQueueFunctor] without changing queue semantics.
+/// bind through [ReadyValidCountedWideQueueFunctor] without changing queue
+/// semantics.
 /// {@category Memory}
 class ReadyValidCountedQueue<LogicType extends Logic> extends Module
-    implements CountedWideQueue<LogicType> {
+    implements ReadyValidCountedWideQueue<LogicType> {
   @override
   final int laneCount;
 
@@ -314,9 +315,9 @@ class ReadyValidCountedQueue<LogicType extends Logic> extends Module
 }
 
 /// Creates the portable register-backed counted wide-queue functor.
-CountedWideQueueFunctor<LogicType>
+ReadyValidCountedWideQueueFunctor<LogicType>
     readyValidCountedQueueFunctor<LogicType extends Logic>() =>
-        CountedWideQueueFunctor(
+        ReadyValidCountedWideQueueFunctor(
           'registerRing',
           ({
             required clk,
@@ -349,10 +350,10 @@ CountedWideQueueFunctor<LogicType>
 ///
 /// The topology must match each requested queue's capacity and lane count.
 /// Incompatible circular windows are rejected rather than serialized.
-CountedWideQueueFunctor<LogicType>
+ReadyValidCountedWideQueueFunctor<LogicType>
     readyValidBankedCountedQueueFunctor<LogicType extends Logic>(
             CountedQueueBankingTopology topology) =>
-        CountedWideQueueFunctor(
+        ReadyValidCountedWideQueueFunctor(
           'registerBanks_${topology.identity}',
           ({
             required clk,

@@ -22,21 +22,20 @@ callers.
 
 | Engine | Ready/valid shell |
 | --- | --- |
-| Combinational `BchEncoderCore` | `BchEncoder` |
-| `BchIterativeEncoderCore` | `BchIterativeEncoder` |
-| `BchPipelinedDecoderCore` | `BchPipelinedDecoder` |
-| `BchTwoErrorPipelinedDecoderCore` | `BchTwoErrorPipelinedDecoder` |
-| `BchGeneralPipelinedDecoderCore` | `BchGeneralPipelinedDecoder` |
-| `LdpcMinSumDecoderCore` | `LdpcMinSumDecoder` |
-| `QcLdpcLayeredMinSumDecoderCore` | `QcLdpcLayeredMinSumDecoder` |
-| `QcLdpcMemoryLayeredMinSumDecoderCore` | `QcLdpcMemoryLayeredMinSumDecoder` |
-| Combinational Reed-Solomon encoders/decoders | Existing `ReedSolomonReadyValid*` wrappers |
+| Combinational `BchEncoder` | `ReadyValidBchEncoder` |
+| `BchIterativeEncoder` | `ReadyValidBchIterativeEncoder` |
+| `BchSingleErrorPipelinedDecoder` | `ReadyValidBchSingleErrorPipelinedDecoder` |
+| `BchTwoErrorPipelinedDecoder` | `ReadyValidBchTwoErrorPipelinedDecoder` |
+| `BchGeneralPipelinedDecoder` | `ReadyValidBchGeneralPipelinedDecoder` |
+| `LdpcMinSumDecoder` | `ReadyValidLdpcMinSumDecoder` |
+| `QcLdpcLayeredMinSumDecoder` | `ReadyValidQcLdpcLayeredMinSumDecoder` |
+| `QcLdpcMemoryLayeredMinSumDecoder` | `ReadyValidQcLdpcMemoryLayeredMinSumDecoder` |
+| Combinational Reed-Solomon encoders/decoders | `ReadyValidReedSolomonEncoder`, `ReadyValidReedSolomonDecoder`, `ReadyValidReedSolomonErasureDecoder` |
 
 CRC, parity, Hamming/Hsiao, combinational BCH decoders, and LDPC encoders
-already operate independently of transport. The new `Core` suffixes preserve
-the established BCH/LDPC ready/valid constructor names, defaults, and ports.
-Their shells attach the engine with the shared directional attachment policies;
-they do not implement another encoding/decoding algorithm.
+operate independently of transport. Clocked BCH/LDPC engines use plain names;
+their ready/valid shells attach them with shared directional attachment
+policies rather than implementing another encoding/decoding algorithm.
 
 ### Scheduled or retained results
 
@@ -61,7 +60,7 @@ For example, a caller-scheduled iterative encoder needs no protocol interface:
 
 ```dart
 final input = CodecFrame(message);
-final engine = BchIterativeEncoderCore(
+final engine = BchIterativeEncoder(
   clk: clk,
   reset: reset,
   code: code,
@@ -160,7 +159,7 @@ valid input. Use a register or queue when the source cannot hold an offer.
 `BchCode` and `ReedSolomonCode` describe the finite field, code geometry, and
 shortening. Their software `encode` methods provide reference codewords.
 Use combinational decoders for a scheduled datapath, pipelined BCH cores
-for elastic registered stages, or `BchIterativeEncoderCore` when the
+for elastic registered stages, or `BchIterativeEncoder` when the
 next message can wait for the current result.
 
 Framed shells use `ReadyValidCodecInterface<T>`; an accepted beat carries a
@@ -183,7 +182,7 @@ CRC detects corruption and does not provide corrected data.
 
 ## LDPC soft reads
 
-`LdpcMinSumDecoderCore` is a flooding reference implementation. The QC layered
+`LdpcMinSumDecoder` is a flooding reference implementation. The QC layered
 decoders use the code's structured schedule; the memory-backed version keeps
 beliefs and messages in configurable synchronous storage. A decoder consumes
 one signed, two's-complement log-likelihood ratio (LLR) per code variable.
@@ -191,15 +190,15 @@ Use a one-dimensional `TypedLogicArray` with variable zero at index zero, or
 pack variable zero into the least-significant bits of a plain `Logic` input.
 An array with the right total width but the wrong dimensions is rejected.
 
-Use `floodingMinSumLdpcDecoderCoreFunctor`,
-`layeredMinSumLdpcDecoderCoreFunctor`, or
-`memoryLayeredMinSumLdpcDecoderCoreFunctor` to select a neutral implementation.
+Use `floodingMinSumLdpcDecoderFunctor`,
+`layeredMinSumLdpcDecoderFunctor`, or
+`memoryLayeredMinSumLdpcDecoderFunctor` to select a neutral implementation.
 Their `buildTyped` accepts `accept`, `inputFrame`, `resultSchema`, and optional
 `consumeResult`, in addition to the clock, reset, code, LLR width, and name.
 Both sample arrays and message schemas retain their declared types:
 
 ```dart
-final recipe = floodingMinSumLdpcDecoderCoreFunctor(maxIterations: 8);
+final recipe = floodingMinSumLdpcDecoderFunctor(maxIterations: 8);
 final decoder = recipe.buildTyped(
   clk: clk,
   reset: reset,
@@ -217,7 +216,7 @@ For a ready/valid composition, use the existing decoder functor's `buildTyped` w
 `ReadyValidCodecInterface(messageSchema)` on the output. The result preserves
 both types, and the message, frame markers, and status stay stable until an
 offered result is accepted. Calling the functor directly still supports
-packed ports; custom builders can use `LdpcDecoderFunctor.typed` to opt in
+packed ports; custom builders can use `ReadyValidLdpcDecoderFunctor.typed` to opt in
 to the typed API.
 
 `StorageLdpcSoftReadResponse.typed` carries a one-dimensional

@@ -124,7 +124,7 @@ class ReedSolomonConfigurator extends Configurator {
       case ReedSolomonArchitecture.encoder:
         return ReedSolomonEncoder(Logic(width: messageWidth), code: code);
       case ReedSolomonArchitecture.readyValidEncoder:
-        return ReedSolomonReadyValidEncoder(
+        return ReadyValidReedSolomonEncoder(
           code: code,
           upstream: upstream,
           downstream: downstream,
@@ -136,7 +136,7 @@ class ReedSolomonConfigurator extends Configurator {
           correctionCapacity: correctionCapacityKnob.value,
         );
       case ReedSolomonArchitecture.readyValidDecoder:
-        return ReedSolomonReadyValidDecoder(
+        return ReadyValidReedSolomonDecoder(
           code: code,
           correctionCapacity: correctionCapacityKnob.value,
           upstream: upstream,
@@ -151,7 +151,7 @@ class ReedSolomonConfigurator extends Configurator {
           unknownErrorCapacity: correctionCapacityKnob.value,
         );
       case ReedSolomonArchitecture.erasureReadyValidDecoder:
-        return ReedSolomonErasureReadyValidDecoder(
+        return ReadyValidReedSolomonErasureDecoder(
           code: code,
           erasureCount: erasureCountKnob.value,
           unknownErrorCapacity: correctionCapacityKnob.value,

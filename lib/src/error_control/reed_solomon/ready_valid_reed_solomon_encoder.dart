@@ -1,10 +1,11 @@
 // Copyright (C) 2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
-// reed_solomon_ready_valid_encoder.dart
+// ready_valid_reed_solomon_encoder.dart
 // Implementation of Reed Solomon Ready Valid Encoder.
 //
 // 2026 September 5
+// Updated: 2026 December 13
 // Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
@@ -15,7 +16,7 @@ import 'package:rohd_hcl/src/interfaces/interface_port_helpers.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// A combinational systematic RS encoder on a framed ready/valid channel.
-class ReedSolomonReadyValidEncoder<Input extends Logic, Output extends Logic>
+class ReadyValidReedSolomonEncoder<Input extends Logic, Output extends Logic>
     extends Module {
   /// Input message channel.
   late final ReadyValidCodecInterface<Input> upstream;
@@ -24,14 +25,14 @@ class ReedSolomonReadyValidEncoder<Input extends Logic, Output extends Logic>
   late final ReadyValidCodecInterface<Output> downstream;
 
   /// Creates a framed ready/valid RS encoder.
-  ReedSolomonReadyValidEncoder({
+  ReadyValidReedSolomonEncoder({
     required ReedSolomonCode code,
     required ReadyValidCodecInterface<Input> upstream,
     required ReadyValidCodecInterface<Output> downstream,
-    super.name = 'reed_solomon_ready_valid_encoder',
+    super.name = 'ready_valid_reed_solomon_encoder',
   }) : super(
           definitionName: widthQualifiedDefinitionName(
-            'ReedSolomonReadyValidEncoder_${code.configurationSignature}_',
+            'ReadyValidReedSolomonEncoder_${code.configurationSignature}_',
             [upstream.data, downstream.data],
           ),
         ) {

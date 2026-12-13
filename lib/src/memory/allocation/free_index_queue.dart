@@ -184,7 +184,7 @@ class FreeIndexQueue extends Module implements IndexAllocator {
     final held = IrrevocableReadyValidInterface<Logic>(
         Logic(name: '${name}_held_index', width: indexWidth));
     held.ready <= localAllocate;
-    final responseBuffer = MemoryFrontBuffer<Logic>(
+    final responseBuffer = MemoryReadResponseBuffer<Logic>(
       clk: localClk,
       reset: localReset,
       responseValid: read.valid,

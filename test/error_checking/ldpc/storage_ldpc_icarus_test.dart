@@ -40,7 +40,7 @@ void main() {
 
   test('memory-backed layered decoder compiles in Icarus', () async {
     final code = _smallQcCode();
-    final decoder = QcLdpcMemoryLayeredMinSumDecoder(
+    final decoder = ReadyValidQcLdpcMemoryLayeredMinSumDecoder(
       clk: Logic(),
       reset: Logic(),
       code: code,

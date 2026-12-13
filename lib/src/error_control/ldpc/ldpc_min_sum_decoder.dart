@@ -10,8 +10,8 @@
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/binary_math/algebra/binary_linear_transform.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/ldpc_code.dart';
-import 'package:rohd_hcl/src/error_control/ldpc/ldpc_decoder.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/ldpc_min_sum_check_node.dart';
+import 'package:rohd_hcl/src/error_control/ldpc/ready_valid_ldpc_decoder.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/adapters/ready_valid_codec.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
@@ -33,8 +33,8 @@ import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 /// Convergence proves only that a codeword was found; LDPC decoding does not
 /// provide a bounded-distance correction guarantee.
 /// {@category Error Control}
-class LdpcMinSumDecoderCore<Input extends Logic, Output extends Logic>
-    extends LdpcDecoderCore<Input, Output> {
+class LdpcMinSumDecoder<Input extends Logic, Output extends Logic>
+    extends LdpcDecoder<Input, Output> {
   /// Code descriptor used by this decoder.
   @override
   final LdpcCode code;
@@ -80,7 +80,7 @@ class LdpcMinSumDecoderCore<Input extends Logic, Output extends Logic>
   Logic get busy => output('busy');
 
   /// Creates an iterative soft-decision min-sum decoder.
-  LdpcMinSumDecoderCore({
+  LdpcMinSumDecoder({
     required Logic clk,
     required Logic reset,
     required this.code,
@@ -96,7 +96,7 @@ class LdpcMinSumDecoderCore<Input extends Logic, Output extends Logic>
     super.name = 'ldpc_min_sum_decoder',
   }) : super(
           definitionName: widthQualifiedDefinitionName(
-            'LdpcMinSumDecoderCore_N${code.length}_'
+            'LdpcMinSumDecoder_N${code.length}_'
             'K${code.messageBits}_Q${llrWidth}_I${maxIterations}_'
             'A${normalizationNumerator}S${normalizationShift}_O${offset}_'
             '${code.configurationSignature}_',
@@ -309,11 +309,11 @@ class LdpcMinSumDecoderCore<Input extends Logic, Output extends Logic>
 
 int _maximum(int left, int right) => left > right ? left : right;
 
-/// Compatible ready/valid shell over [LdpcMinSumDecoderCore].
-class LdpcMinSumDecoder<Input extends Logic, Output extends Logic>
+/// A ready/valid shell over [LdpcMinSumDecoder].
+class ReadyValidLdpcMinSumDecoder<Input extends Logic, Output extends Logic>
     extends ReadyValidCodecEngineShell<Input, Output,
-        LdpcMinSumDecoderCore<Input, Output>>
-    implements LdpcDecoder<Input, Output> {
+        LdpcMinSumDecoder<Input, Output>>
+    implements ReadyValidLdpcDecoder<Input, Output> {
   @override
   final LdpcCode code;
   @override
@@ -341,8 +341,8 @@ class LdpcMinSumDecoder<Input extends Logic, Output extends Logic>
   @override
   Logic get busy => output('busy');
 
-  /// Attaches ready/valid transport without changing the established API.
-  LdpcMinSumDecoder({
+  /// Attaches ready/valid transport to a flooding min-sum decoder.
+  ReadyValidLdpcMinSumDecoder({
     required super.clk,
     required super.reset,
     required this.code,
@@ -353,10 +353,10 @@ class LdpcMinSumDecoder<Input extends Logic, Output extends Logic>
     this.normalizationNumerator = 1,
     this.normalizationShift = 0,
     this.offset = 0,
-    super.name = 'ldpc_min_sum_decoder',
+    super.name = 'ready_valid_ldpc_min_sum_decoder',
   }) : super(
           definitionName: widthQualifiedDefinitionName(
-            'LdpcMinSumDecoder_N${code.length}_'
+            'ReadyValidLdpcMinSumDecoder_N${code.length}_'
             'K${code.messageBits}_Q${llrWidth}_I${maxIterations}_'
             'A${normalizationNumerator}S${normalizationShift}_O${offset}_'
             '${code.configurationSignature}_',
@@ -371,7 +371,7 @@ class LdpcMinSumDecoder<Input extends Logic, Output extends Logic>
             required consumeResult,
             required name,
           }) =>
-              LdpcMinSumDecoderCore<Input, Output>(
+              LdpcMinSumDecoder<Input, Output>(
             clk: clk,
             reset: reset,
             code: code,
@@ -395,13 +395,13 @@ class LdpcMinSumDecoder<Input extends Logic, Output extends Logic>
 }
 
 /// Creates a replaceable flooding min-sum decoder implementation.
-LdpcDecoderCoreFunctor floodingMinSumLdpcDecoderCoreFunctor({
+LdpcDecoderFunctor floodingMinSumLdpcDecoderFunctor({
   required int maxIterations,
   int normalizationNumerator = 1,
   int normalizationShift = 0,
   int offset = 0,
 }) =>
-    LdpcDecoderCoreFunctor(
+    LdpcDecoderFunctor(
       identity: 'floodingMinSum_I${maxIterations}_'
           'A${normalizationNumerator}S${normalizationShift}_O$offset',
       contract: LdpcDecoderContract.minSum(
@@ -421,7 +421,7 @@ LdpcDecoderCoreFunctor floodingMinSumLdpcDecoderCoreFunctor({
         required consumeResult,
         required name,
       }) =>
-          LdpcMinSumDecoderCore<Input, Output>(
+          LdpcMinSumDecoder<Input, Output>(
         clk: clk,
         reset: reset,
         code: code,
@@ -439,13 +439,13 @@ LdpcDecoderCoreFunctor floodingMinSumLdpcDecoderCoreFunctor({
     );
 
 /// Creates the ready/valid shell recipe for the flooding min-sum engine.
-LdpcDecoderFunctor floodingMinSumLdpcDecoderFunctor({
+ReadyValidLdpcDecoderFunctor readyValidFloodingMinSumLdpcDecoderFunctor({
   required int maxIterations,
   int normalizationNumerator = 1,
   int normalizationShift = 0,
   int offset = 0,
 }) =>
-    LdpcDecoderFunctor.typed(
+    ReadyValidLdpcDecoderFunctor.typed(
       identity: 'floodingMinSum_I${maxIterations}_'
           'A${normalizationNumerator}S${normalizationShift}_O$offset',
       contract: LdpcDecoderContract.minSum(
@@ -463,7 +463,7 @@ LdpcDecoderFunctor floodingMinSumLdpcDecoderFunctor({
         required downstream,
         required name,
       }) =>
-          LdpcMinSumDecoder<Input, Output>(
+          ReadyValidLdpcMinSumDecoder<Input, Output>(
         clk: clk,
         reset: reset,
         code: code,

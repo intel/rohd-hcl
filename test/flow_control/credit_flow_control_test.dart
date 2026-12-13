@@ -131,7 +131,7 @@ class _TypedMemoryFrontHarness extends Module {
       ..gets(addInput('dataIn', Logic(width: 8), width: 8));
     final downstream = ReadyAndValidInterface<Logic>(_Payload());
     downstream.ready <= addInput('readyOut', Logic());
-    final buffer = MemoryFrontBuffer<Logic>(
+    final buffer = MemoryReadResponseBuffer<Logic>(
       clk: addInput('clk', Logic()),
       reset: addInput('reset', Logic()),
       responseValid: addInput('validIn', Logic()),
@@ -516,8 +516,8 @@ void main() {
   });
 
   test('memory front buffer validates typed response schemas', () {
-    MemoryFrontBuffer<Logic> create(Logic response, Logic downstream) =>
-        MemoryFrontBuffer<Logic>(
+    MemoryReadResponseBuffer<Logic> create(Logic response, Logic downstream) =>
+        MemoryReadResponseBuffer<Logic>(
           clk: Logic(),
           reset: Logic(),
           responseValid: Logic(),

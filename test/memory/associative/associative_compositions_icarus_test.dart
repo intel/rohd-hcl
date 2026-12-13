@@ -61,7 +61,7 @@ void main() {
   });
 
   test('SRAM scan associative core compiles in Icarus', () async {
-    final dut = SramScanAssociativeMemory(
+    final dut = SynchronousScanAssociativeMemory(
       clk: Logic(),
       reset: Logic(),
       update: Logic(),

@@ -194,7 +194,7 @@ class RamLifo<LogicType extends Logic> extends Module {
     final refill = ReadyAndValidInterface<Logic>(
       Logic(width: localPushData.width, name: 'refill'),
     );
-    ReadResponseBuffer<Logic>(
+    SingleEntryMemoryReadResponseBuffer<Logic>(
       clk: localClk,
       reset: localReset,
       responseValid: read.valid,

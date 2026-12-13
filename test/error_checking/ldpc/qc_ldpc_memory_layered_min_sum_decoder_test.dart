@@ -11,8 +11,8 @@ import 'dart:async';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/ldpc_code.dart';
-import 'package:rohd_hcl/src/error_control/ldpc/ldpc_decoder.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/qc_ldpc_memory_layered_min_sum_decoder.dart';
+import 'package:rohd_hcl/src/error_control/ldpc/ready_valid_ldpc_decoder.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/adapters/ready_valid_codec.dart';
 // Required when the supported ROHD release lacks module convenience APIs.
 // ignore: unused_import
@@ -86,7 +86,7 @@ void main() {
     final downstream = ReadyValidCodecInterface(
       Logic(width: fixture.code.messageBits),
     );
-    final functor = memoryLayeredMinSumLdpcDecoderFunctor(
+    final functor = readyValidMemoryLayeredMinSumLdpcDecoderFunctor(
       parallelism: fixture.schedule.parallelism,
       maxIterations: fixture.maxIterations,
     );
@@ -117,7 +117,7 @@ void main() {
     final systemVerilog = fixture.decoder.dumpSystemVerilog();
     expect(
       systemVerilog,
-      contains('module QcLdpcMemoryLayeredMinSumDecoder_'),
+      contains('module ReadyValidQcLdpcMemoryLayeredMinSumDecoder_'),
     );
     expect(systemVerilog, contains('module QcLdpcBankedDecoderState_'));
     expect(systemVerilog, contains('module LdpcMinSumCheckNode_N3_Q5'));
@@ -133,7 +133,7 @@ class _MemoryDecoderFixture {
   late final QcLdpcLayerSchedule schedule;
   late final ReadyValidCodecInterface<Logic> upstream;
   late final ReadyValidCodecInterface<Logic> downstream;
-  late final QcLdpcMemoryLayeredMinSumDecoder decoder;
+  late final ReadyValidQcLdpcMemoryLayeredMinSumDecoder decoder;
 
   _MemoryDecoderFixture() {
     code = QcLdpcCode(
@@ -151,7 +151,7 @@ class _MemoryDecoderFixture {
     downstream = ReadyValidCodecInterface(
       Logic(width: code.messageBits, name: 'decodedMessage'),
     );
-    decoder = QcLdpcMemoryLayeredMinSumDecoder(
+    decoder = ReadyValidQcLdpcMemoryLayeredMinSumDecoder(
       clk: clk,
       reset: reset,
       code: code,

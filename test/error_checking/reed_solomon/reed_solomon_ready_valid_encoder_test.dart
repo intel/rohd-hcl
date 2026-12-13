@@ -32,7 +32,7 @@ void main() {
     final downstream = ReadyValidCodecInterface(
       Logic(width: code.length * code.field.degree),
     );
-    final encoder = ReedSolomonReadyValidEncoder(
+    final encoder = ReadyValidReedSolomonEncoder(
       code: code,
       upstream: upstream,
       downstream: downstream,

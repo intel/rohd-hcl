@@ -20,7 +20,7 @@ import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 ///
 /// The first three stages register syndrome generation, locator construction,
 /// and correction. Additional stages are registered pass-through stages.
-class BchGeneralPipelinedDecoderCore<Input extends Logic, Output extends Logic>
+class BchGeneralPipelinedDecoder<Input extends Logic, Output extends Logic>
     extends CodecEngine<Input, Output> {
   /// Decode status associated with the output beat.
   late final CodecDecodeStatus status;
@@ -29,7 +29,7 @@ class BchGeneralPipelinedDecoderCore<Input extends Logic, Output extends Logic>
   final int pipelineDepth;
 
   /// Creates a capacity-parameterized pipelined decoder.
-  BchGeneralPipelinedDecoderCore({
+  BchGeneralPipelinedDecoder({
     required Logic clk,
     required Logic reset,
     required BchCode code,
@@ -42,7 +42,7 @@ class BchGeneralPipelinedDecoderCore<Input extends Logic, Output extends Logic>
     super.name = 'bch_general_pipelined_decoder',
   }) : super(
           definitionName: widthQualifiedDefinitionName(
-            'BchGeneralPipelinedDecoderCore_${code.configurationSignature}_'
+            'BchGeneralPipelinedDecoder_${code.configurationSignature}_'
             'T${correctionCapacity}_P${pipelineDepth}_',
             [inputFrame, resultSchema],
           ),
@@ -170,18 +170,19 @@ class BchGeneralPipelinedDecoderCore<Input extends Logic, Output extends Logic>
   }
 }
 
-/// Compatible ready/valid shell over [BchGeneralPipelinedDecoderCore].
-class BchGeneralPipelinedDecoder<Input extends Logic, Output extends Logic>
+/// A ready/valid shell over [BchGeneralPipelinedDecoder].
+class ReadyValidBchGeneralPipelinedDecoder<Input extends Logic,
+        Output extends Logic>
     extends ReadyValidCodecEngineShell<Input, Output,
-        BchGeneralPipelinedDecoderCore<Input, Output>> {
+        BchGeneralPipelinedDecoder<Input, Output>> {
   /// Number of registered pipeline stages.
   final int pipelineDepth;
 
   /// Decode status associated with the output frame.
   late final CodecDecodeStatus status;
 
-  /// Creates the established capacity-parameterized BCH decoder boundary.
-  BchGeneralPipelinedDecoder({
+  /// Creates a ready/valid capacity-parameterized BCH decoder.
+  ReadyValidBchGeneralPipelinedDecoder({
     required super.clk,
     required super.reset,
     required BchCode code,
@@ -189,10 +190,11 @@ class BchGeneralPipelinedDecoder<Input extends Logic, Output extends Logic>
     required super.upstream,
     required super.downstream,
     this.pipelineDepth = 3,
-    super.name = 'bch_general_pipelined_decoder',
+    super.name = 'ready_valid_bch_general_pipelined_decoder',
   }) : super(
           definitionName: widthQualifiedDefinitionName(
-            'BchGeneralPipelinedDecoder_${code.configurationSignature}_'
+            'ReadyValidBchGeneralPipelinedDecoder_'
+            '${code.configurationSignature}_'
             'T${correctionCapacity}_P${pipelineDepth}_',
             [upstream.data, downstream.data],
           ),
@@ -205,7 +207,7 @@ class BchGeneralPipelinedDecoder<Input extends Logic, Output extends Logic>
             required consumeResult,
             required name,
           }) =>
-              BchGeneralPipelinedDecoderCore<Input, Output>(
+              BchGeneralPipelinedDecoder<Input, Output>(
             clk: clk,
             reset: reset,
             code: code,

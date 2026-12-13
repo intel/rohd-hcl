@@ -11,7 +11,7 @@ import 'dart:math';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/ldpc_code.dart';
-import 'package:rohd_hcl/src/error_control/ldpc/ldpc_decoder.dart';
+import 'package:rohd_hcl/src/error_control/ldpc/ready_valid_ldpc_decoder.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/adapters/ready_valid_codec.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/transport/ready_valid_interface.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
@@ -348,7 +348,7 @@ class StorageLdpcRetryController extends Module {
   final int iterationWidth;
 
   /// Decoder implementation used for each complete soft-read vector.
-  final LdpcDecoderFunctor decoderFunctor;
+  final ReadyValidLdpcDecoderFunctor decoderFunctor;
 
   /// Incoming block-decode requests.
   late final ReadyValidInterface<StorageLdpcDecodeRequest> requests;

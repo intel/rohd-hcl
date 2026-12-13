@@ -83,7 +83,7 @@ String _prefetchedQueueMemoryIdentity(
 /// cover [memoryReadLatency] full-width operations.
 /// {@category Memory}
 class ReadyValidSynchronousPrefetchedCountedQueue<LogicType extends Logic>
-    extends Module implements CountedWideQueue<LogicType> {
+    extends Module implements ReadyValidCountedWideQueue<LogicType> {
   @override
   final int laneCount;
 
@@ -670,7 +670,7 @@ class ReadyValidSynchronousPrefetchedCountedQueue<LogicType extends Logic>
 }
 
 /// Creates a banked synchronous-memory counted queue implementation.
-CountedWideQueueFunctor<LogicType>
+ReadyValidCountedWideQueueFunctor<LogicType>
     readyValidSynchronousPrefetchedCountedQueueFunctor<
             LogicType extends Logic>({
   required CountedQueueBankingTopology bankingTopology,
@@ -680,7 +680,7 @@ CountedWideQueueFunctor<LogicType>
   SynchronousRamReadUnderWrite readUnderWrite =
       SynchronousRamReadUnderWrite.readFirst,
 }) =>
-        CountedWideQueueFunctor(
+        ReadyValidCountedWideQueueFunctor(
           'synchronousPrefetched_${memoryFunctor.identity}_'
           '${bankingTopology.identity}_L${memoryReadLatency}_'
           'U${readUnderWrite.name}_'

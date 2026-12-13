@@ -15,7 +15,7 @@ datapaths, addressing and local storage, not a complete accelerator.
 | Walk or copy tensor storage | `TensorStridedAddress` for one coordinate, `TensorTileIterator` for coordinates, `TensorStridedAddressGenerator` for an address stream, and `TensorDmaEngine` for a strided copy |
 | Store tiles or tensor words | `TensorScratchpad` for banked access, `TensorMaskedSramBank` for byte-enabled writes, or `TensorAccumulatingMemoryBank` for masked read-modify-write with lane-wise wrapping |
 | Reshape a tile or stream | `TensorTileTranspose` for static wiring, `SystolicMatrixTranspose` for stepped square-matrix streaming, or the [tiler and untiler](#choose-scheduled-or-protocol-wrapped-tile-conversion) for framed row-major conversion |
-| Route or buffer a tile | `TensorTileMulticastCore` for selected destinations, `GroupedQueryAttentionTileDistributor` to share a KV head across query heads, or `tensorPingPongBuffer` for a two-tile ready/valid queue |
+| Route or buffer a tile | `TensorTileMulticast` for selected destinations, `GroupedQueryAttentionTileDistributor` to share a KV head across query heads, or `tensorPingPongBuffer` for a two-tile ready/valid queue |
 | Walk pooling windows | `PoolingWindowSequencer` generates coordinates and padding predicates. The parent supplies samples and performs the reduction. |
 
 ### Numeric formats
@@ -160,12 +160,13 @@ Storage selection and port mapping are separate from the tensor's Dart type.
 
 ## Distribute tiles and traverse pooling windows
 
-`TensorTileMulticastCore` retains a tile until all selected outputs advance.
+`TensorTileMulticast` retains a tile until all selected outputs advance.
 Drive each advance bit from acceptance of its current copy. The final advance
 can coincide with a new load; a zero selection retains nothing.
-Use `ReadyValidTensorTileMulticast` for ready/valid inputs and outputs. It is
-a compatible name for `TensorTileMulticast`, with the same ports, generated
-RTL, and independent delivery to each selected destination.
+Use `ReadyValidTensorTileMulticast` for ready/valid inputs and outputs and
+independent delivery to each selected destination. The released core name
+`TensorTileMulticastCore` is deprecated in favor of `TensorTileMulticast`; see the
+[deprecation plan](../../DEPRECATION_PLAN.md#tensor-tile-multicast-naming).
 `GroupedQueryAttentionTileDistributor` wraps this pattern with a ready/valid
 mapping from KV heads to their query heads.
 

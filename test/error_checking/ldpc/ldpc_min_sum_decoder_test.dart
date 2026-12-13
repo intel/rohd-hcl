@@ -10,13 +10,7 @@
 import 'dart:async';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd_hcl/src/error_control/ldpc/ldpc_code.dart';
-import 'package:rohd_hcl/src/error_control/ldpc/ldpc_decoder.dart';
-import 'package:rohd_hcl/src/error_control/ldpc/ldpc_min_sum_decoder.dart';
-import 'package:rohd_hcl/src/error_control/ldpc/qc_ldpc_layered_min_sum_decoder.dart';
-import 'package:rohd_hcl/src/error_control/ldpc/qc_ldpc_memory_layered_min_sum_decoder.dart';
-import 'package:rohd_hcl/src/flow_control/ready_valid/adapters/ready_valid_codec.dart';
-import 'package:rohd_hcl/src/static_or_runtime_control.dart';
+import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -172,7 +166,8 @@ void main() {
     await fixture.decoder.build();
 
     final systemVerilog = fixture.decoder.dumpSystemVerilog();
-    expect(systemVerilog, contains('module LdpcMinSumDecoder_N12_K6_Q5_I8'));
+    expect(systemVerilog,
+        contains('module ReadyValidLdpcMinSumDecoder_N12_K6_Q5_I8'));
     expect(systemVerilog, contains('module BinaryLinearTransform_'));
   });
 
@@ -184,7 +179,7 @@ void main() {
     final downstream = ReadyValidCodecInterface(
       Logic(width: fixture.code.messageBits, name: 'functorMessage'),
     );
-    final functor = floodingMinSumLdpcDecoderFunctor(
+    final functor = readyValidFloodingMinSumLdpcDecoderFunctor(
       maxIterations: fixture.maxIterations,
       normalizationNumerator: 3,
       normalizationShift: 2,
@@ -219,14 +214,16 @@ void main() {
   });
 
   for (final (label, functor) in [
-    ('flooding', floodingMinSumLdpcDecoderFunctor(maxIterations: 8)),
+    ('flooding', readyValidFloodingMinSumLdpcDecoderFunctor(maxIterations: 8)),
     (
       'layered',
-      layeredMinSumLdpcDecoderFunctor(parallelism: 3, maxIterations: 8),
+      readyValidLayeredMinSumLdpcDecoderFunctor(
+          parallelism: 3, maxIterations: 8),
     ),
     (
       'memory-backed layered',
-      memoryLayeredMinSumLdpcDecoderFunctor(parallelism: 3, maxIterations: 8),
+      readyValidMemoryLayeredMinSumLdpcDecoderFunctor(
+          parallelism: 3, maxIterations: 8),
     ),
   ]) {
     test('$label functor preserves typed samples and holds a typed result',
@@ -298,15 +295,14 @@ void main() {
   }
 
   for (final (label, functor) in [
-    ('flooding', floodingMinSumLdpcDecoderCoreFunctor(maxIterations: 8)),
+    ('flooding', floodingMinSumLdpcDecoderFunctor(maxIterations: 8)),
     (
       'layered',
-      layeredMinSumLdpcDecoderCoreFunctor(parallelism: 3, maxIterations: 8),
+      layeredMinSumLdpcDecoderFunctor(parallelism: 3, maxIterations: 8),
     ),
     (
       'memory-backed layered',
-      memoryLayeredMinSumLdpcDecoderCoreFunctor(
-          parallelism: 3, maxIterations: 8),
+      memoryLayeredMinSumLdpcDecoderFunctor(parallelism: 3, maxIterations: 8),
     ),
   ]) {
     for (final retained in [false, true]) {
@@ -402,7 +398,7 @@ void main() {
 
   test('core validates sample geometry and action controls', () {
     final code = _createCode();
-    final functor = floodingMinSumLdpcDecoderCoreFunctor(maxIterations: 1);
+    final functor = floodingMinSumLdpcDecoderFunctor(maxIterations: 1);
     for (final invalid in ['geometry', 'accept', 'consume']) {
       expect(
         () => functor.buildTyped(
@@ -429,7 +425,8 @@ void main() {
   test('typed decoder rejects an equal-width array with the wrong geometry',
       () {
     final code = _createCode();
-    final functor = floodingMinSumLdpcDecoderFunctor(maxIterations: 1);
+    final functor =
+        readyValidFloodingMinSumLdpcDecoderFunctor(maxIterations: 1);
     expect(
       () => functor.buildTyped(
         clk: Logic(),
@@ -483,7 +480,7 @@ class _LdpcDecoderFixture {
   late final QcLdpcCode code;
   late final ReadyValidCodecInterface<Logic> upstream;
   late final ReadyValidCodecInterface<Logic> downstream;
-  late final LdpcMinSumDecoder decoder;
+  late final ReadyValidLdpcMinSumDecoder decoder;
 
   _LdpcDecoderFixture({
     this.maxIterations = 8,
@@ -498,7 +495,7 @@ class _LdpcDecoderFixture {
     downstream = ReadyValidCodecInterface(
       Logic(width: code.messageBits, name: 'decodedMessage'),
     );
-    decoder = LdpcMinSumDecoder(
+    decoder = ReadyValidLdpcMinSumDecoder(
       clk: clk,
       reset: reset,
       code: code,

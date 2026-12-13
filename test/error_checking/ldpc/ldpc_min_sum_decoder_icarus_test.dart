@@ -113,7 +113,7 @@ void main() {
       liftingSize: 3,
       parityBlockColumns: const [2, 3],
     );
-    final functor = floodingMinSumLdpcDecoderFunctor(
+    final functor = readyValidFloodingMinSumLdpcDecoderFunctor(
       maxIterations: 8,
       normalizationNumerator: 3,
       normalizationShift: 2,
@@ -204,7 +204,7 @@ class _CodecCoreHarness extends Module {
     final control = retained
         ? StaticOrRuntimeParameter.runtime(consume, name: 'consumeResult')
         : null;
-    final bch = BchIterativeEncoderCore(
+    final bch = BchIterativeEncoder(
       clk: clk,
       reset: reset,
       code: bchCode,
@@ -213,8 +213,7 @@ class _CodecCoreHarness extends Module {
       resultSchema: CodecFrame(Logic(width: bchCode.length)),
       consumeResult: control,
     );
-    final ldpc =
-        floodingMinSumLdpcDecoderCoreFunctor(maxIterations: 8).buildTyped(
+    final ldpc = floodingMinSumLdpcDecoderFunctor(maxIterations: 8).buildTyped(
       clk: clk,
       reset: reset,
       code: ldpcCode,

@@ -11,4 +11,5 @@ export 'cache_transaction_contract.dart';
 export 'fixed_priority_cache_scheduler.dart';
 export 'invalidating_associative_cache.dart';
 export 'nonblocking_cache.dart';
+export 'read_through_cache.dart';
 export 'serialized_cache.dart';

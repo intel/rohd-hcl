@@ -19,16 +19,17 @@ import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 /// Each accepted input beat is treated as one complete BCH message block.
 /// Frame markers are preserved, and the output codeword is held stable whenever
 /// the downstream contract stalls it.
-class BchEncoder<Input extends Logic, Output extends Logic> extends Module {
+class ReadyValidBchEncoder<Input extends Logic, Output extends Logic>
+    extends Module {
   /// Creates a BCH encoder from [code].
-  BchEncoder({
+  ReadyValidBchEncoder({
     required BchCode code,
     required ReadyValidCodecInterface<Input> upstream,
     required ReadyValidCodecInterface<Output> downstream,
-    super.name = 'bch_encoder',
+    super.name = 'ready_valid_bch_encoder',
   }) : super(
           definitionName: widthQualifiedDefinitionName(
-            'BchEncoder_${code.configurationSignature}_',
+            'ReadyValidBchEncoder_${code.configurationSignature}_',
             [upstream.data, downstream.data],
           ),
         ) {
@@ -60,7 +61,7 @@ class BchEncoder<Input extends Logic, Output extends Logic> extends Module {
 
   static CodecFrame<T> _encodeFrame<T extends Logic>(
       CodecFrame<Logic> frame, BchCode code, CodecFrame<T> prototype) {
-    final encoder = BchEncoderCore(
+    final encoder = BchEncoder(
       message: frame.data,
       codewordSchema: prototype.data,
       code: code,
@@ -76,7 +77,7 @@ class BchEncoder<Input extends Logic, Output extends Logic> extends Module {
 /// A protocol-neutral combinational BCH encoder.
 ///
 /// The message and encoded codeword retain their independently declared types.
-class BchEncoderCore<Input extends Logic, Output extends Logic> extends Module {
+class BchEncoder<Input extends Logic, Output extends Logic> extends Module {
   /// Registered message payload.
   late final Input message;
 
@@ -84,14 +85,14 @@ class BchEncoderCore<Input extends Logic, Output extends Logic> extends Module {
   late final Output codeword;
 
   /// Creates a BCH encoder without transport or frame-handshake ports.
-  BchEncoderCore({
+  BchEncoder({
     required Input message,
     required Output codewordSchema,
     required BchCode code,
-    super.name = 'bch_encoder_core',
+    super.name = 'bch_encoder',
   }) : super(
           definitionName: widthQualifiedDefinitionName(
-            'BchEncoderCore_${code.configurationSignature}_',
+            'BchEncoder_${code.configurationSignature}_',
             [message, codewordSchema],
           ),
         ) {

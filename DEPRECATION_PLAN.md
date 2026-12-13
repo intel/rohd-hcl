@@ -41,6 +41,23 @@ need to recognize old names. Use `InferenceTensorTile.definitionLayoutLabel`
 for new RTL labels and ROHD's payload compatibility checks for validation.
 No component calls the legacy naming helper when generating RTL.
 
+## Tensor-tile multicast naming
+
+`TensorTileMulticastCore` is deprecated in favor of `TensorTileMulticast`.
+Both names currently construct the same protocol-neutral core, with identical
+runtime type, ports, generated RTL and behavior. Replace the old name in
+constructors and type annotations; no port or configuration changes are
+required.
+
+The ready/valid shell is `ReadyValidTensorTileMulticast`. In 0.3.4, a shell
+named `TensorTileMulticast` existed only in an internal source library and
+was not exported by the public barrel.
+
+At the next breaking release, remove `TensorTileMulticastCore` and make
+`TensorTileMulticast` the implementation class. Document the resulting
+runtime-type name change for callers that inspect it or use it for source
+lookup.
+
 ## Model naming
 
 Behavioral implementations use `<Component>Model` for ROHD/Dart,

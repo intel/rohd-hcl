@@ -1,10 +1,11 @@
 // Copyright (C) 2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
-// bch_pipelined_decoder.dart
+// bch_single_error_pipelined_decoder.dart
 // Implementation of Bch Pipelined Decoder.
 //
 // 2026 September 5
+// Updated: 2026 December 13
 // Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
@@ -21,7 +22,7 @@ import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 /// uses ROHD's [ReadyValidPipeline] so bubbles, stalls, and frame metadata are
 /// handled by the reusable pipeline protocol rather than decoder-specific
 /// registers. Additional stages are registered pass-through stages.
-class BchPipelinedDecoderCore<Input extends Logic, Output extends Logic>
+class BchSingleErrorPipelinedDecoder<Input extends Logic, Output extends Logic>
     extends CodecEngine<Input, Output> {
   /// Decode status associated with the output beat.
   late final CodecDecodeStatus status;
@@ -30,7 +31,7 @@ class BchPipelinedDecoderCore<Input extends Logic, Output extends Logic>
   final int pipelineDepth;
 
   /// Creates a pipelined decoder.
-  BchPipelinedDecoderCore({
+  BchSingleErrorPipelinedDecoder({
     required Logic clk,
     required Logic reset,
     required BchCode code,
@@ -39,10 +40,10 @@ class BchPipelinedDecoderCore<Input extends Logic, Output extends Logic>
     required super.resultSchema,
     super.consumeResult,
     this.pipelineDepth = 2,
-    super.name = 'bch_pipelined_decoder',
+    super.name = 'bch_single_error_pipelined_decoder',
   }) : super(
           definitionName: widthQualifiedDefinitionName(
-            'BchPipelinedDecoderCore_${code.configurationSignature}_'
+            'BchSingleErrorPipelinedDecoder_${code.configurationSignature}_'
             'P${pipelineDepth}_',
             [inputFrame, resultSchema],
           ),
@@ -161,28 +162,30 @@ class BchPipelinedDecoderCore<Input extends Logic, Output extends Logic>
   }
 }
 
-/// Compatible ready/valid shell over [BchPipelinedDecoderCore].
-class BchPipelinedDecoder<Input extends Logic, Output extends Logic>
+/// A ready/valid shell over [BchSingleErrorPipelinedDecoder].
+class ReadyValidBchSingleErrorPipelinedDecoder<Input extends Logic,
+        Output extends Logic>
     extends ReadyValidCodecEngineShell<Input, Output,
-        BchPipelinedDecoderCore<Input, Output>> {
+        BchSingleErrorPipelinedDecoder<Input, Output>> {
   /// Number of registered pipeline stages.
   final int pipelineDepth;
 
   /// Decode status associated with the output frame.
   late final CodecDecodeStatus status;
 
-  /// Creates the established pipelined BCH decoder boundary.
-  BchPipelinedDecoder({
+  /// Creates a ready/valid pipelined single-error BCH decoder.
+  ReadyValidBchSingleErrorPipelinedDecoder({
     required super.clk,
     required super.reset,
     required BchCode code,
     required super.upstream,
     required super.downstream,
     this.pipelineDepth = 2,
-    super.name = 'bch_pipelined_decoder',
+    super.name = 'ready_valid_bch_single_error_pipelined_decoder',
   }) : super(
           definitionName: widthQualifiedDefinitionName(
-            'BchPipelinedDecoder_${code.configurationSignature}_'
+            'ReadyValidBchSingleErrorPipelinedDecoder_'
+            '${code.configurationSignature}_'
             'P${pipelineDepth}_',
             [upstream.data, downstream.data],
           ),
@@ -195,7 +198,7 @@ class BchPipelinedDecoder<Input extends Logic, Output extends Logic>
             required consumeResult,
             required name,
           }) =>
-              BchPipelinedDecoderCore<Input, Output>(
+              BchSingleErrorPipelinedDecoder<Input, Output>(
             clk: clk,
             reset: reset,
             code: code,

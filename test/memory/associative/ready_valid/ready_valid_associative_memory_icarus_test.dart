@@ -24,7 +24,7 @@ void main() {
         AssociativeUpdateRequest(keyWidth: 8, indexWidth: 2));
     final lookupResponse = IrrevocableReadyValidInterface(
         AssociativeLookupResponse(indexWidth: 2, entryCount: 4));
-    final memory = ReadyValidSramScanAssociativeMemory(
+    final memory = ReadyValidSynchronousScanAssociativeMemory(
       clk: Logic(),
       reset: Logic(),
       lookupRequest: lookupRequest,

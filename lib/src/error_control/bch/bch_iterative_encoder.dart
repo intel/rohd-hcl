@@ -18,10 +18,10 @@ import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 /// One accepted message is divided by the generator polynomial over
 /// `code.fullLength - code.parityBits` clock cycles. A runtime consumption
 /// control holds the completed codeword; omission schedules consumption.
-class BchIterativeEncoderCore<Input extends Logic, Output extends Logic>
+class BchIterativeEncoder<Input extends Logic, Output extends Logic>
     extends CodecEngine<Input, Output> {
   /// Creates a registered BCH encoder.
-  BchIterativeEncoderCore({
+  BchIterativeEncoder({
     required Logic clk,
     required Logic reset,
     required BchCode code,
@@ -32,7 +32,7 @@ class BchIterativeEncoderCore<Input extends Logic, Output extends Logic>
     super.name = 'bch_iterative_encoder',
   }) : super(
           definitionName: widthQualifiedDefinitionName(
-            'BchIterativeEncoderCore_${code.configurationSignature}_',
+            'BchIterativeEncoder_${code.configurationSignature}_',
             [inputFrame, resultSchema],
           ),
         ) {
@@ -105,22 +105,22 @@ class BchIterativeEncoderCore<Input extends Logic, Output extends Logic>
   }
 }
 
-/// Compatible ready/valid shell over [BchIterativeEncoderCore].
-class BchIterativeEncoder<Input extends Logic, Output extends Logic>
+/// A ready/valid shell over [BchIterativeEncoder].
+class ReadyValidBchIterativeEncoder<Input extends Logic, Output extends Logic>
     extends ReadyValidCodecEngineShell<Input, Output,
-        BchIterativeEncoderCore<Input, Output>> {
-  /// Creates the established registered BCH encoder boundary.
-  BchIterativeEncoder({
+        BchIterativeEncoder<Input, Output>> {
+  /// Creates a ready/valid registered BCH encoder.
+  ReadyValidBchIterativeEncoder({
     required super.clk,
     required super.reset,
     required BchCode code,
     required super.upstream,
     required super.downstream,
-    super.name = 'bch_iterative_encoder',
+    super.name = 'ready_valid_bch_iterative_encoder',
   }) : super(
           supportsSameCycleReplacement: false,
           definitionName: widthQualifiedDefinitionName(
-            'BchIterativeEncoder_${code.configurationSignature}_',
+            'ReadyValidBchIterativeEncoder_${code.configurationSignature}_',
             [upstream.data, downstream.data],
           ),
           buildEngine: ({
@@ -132,7 +132,7 @@ class BchIterativeEncoder<Input extends Logic, Output extends Logic>
             required consumeResult,
             required name,
           }) =>
-              BchIterativeEncoderCore<Input, Output>(
+              BchIterativeEncoder<Input, Output>(
             clk: clk,
             reset: reset,
             code: code,

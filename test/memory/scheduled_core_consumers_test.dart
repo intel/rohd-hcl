@@ -169,9 +169,9 @@ void main() {
               final updateRequest =
                   AssociativeUpdateRequest(keyWidth: 3, indexWidth: indexWidth);
               final lookupRequest = AssociativeLookupRequest(keyWidth: 3);
-              SramScanAssociativeMemory build(
+              SynchronousScanAssociativeMemory build(
                       StaticOrRuntimeParameter? consumeResponse) =>
-                  SramScanAssociativeMemory(
+                  SynchronousScanAssociativeMemory(
                     clk: clk,
                     reset: reset,
                     update: update,
@@ -220,9 +220,9 @@ void main() {
     }
 
     test('scheduled form generates no response register', () async {
-      SramScanAssociativeMemory build(
+      SynchronousScanAssociativeMemory build(
               StaticOrRuntimeParameter? consumeResponse) =>
-          SramScanAssociativeMemory(
+          SynchronousScanAssociativeMemory(
             clk: Logic(),
             reset: Logic(),
             update: Logic(),
@@ -384,7 +384,7 @@ void main() {
         isEmpty);
     expect(
         scheduled.subModules
-            .whereType<SramScanAssociativeMemory>()
+            .whereType<SynchronousScanAssociativeMemory>()
             .single
             .retainsResponse,
         isFalse);
@@ -430,7 +430,7 @@ void main() {
         expect(dut.responseOverflow, isNull);
         expect(dut.inputs.keys.where((name) => name.startsWith('consume')),
             isEmpty);
-        expect(dut.subModules.whereType<MemoryFrontBuffer>(), isEmpty);
+        expect(dut.subModules.whereType<MemoryReadResponseBuffer>(), isEmpty);
         unawaited(Simulator.run());
 
         final vectors = <Vector>[];
@@ -537,7 +537,8 @@ void main() {
       expect(dut.responseOverflow, isNotNull);
       expect(dut.tryInput('consumeResponse_0'), isNull);
       expect(dut.tryInput('consumeResponse_1'), isNotNull);
-      expect(dut.subModules.whereType<MemoryFrontBuffer>(), hasLength(1));
+      expect(
+          dut.subModules.whereType<MemoryReadResponseBuffer>(), hasLength(1));
       unawaited(Simulator.run());
 
       reset.inject(1);

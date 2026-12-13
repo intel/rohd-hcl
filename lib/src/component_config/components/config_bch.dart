@@ -133,10 +133,10 @@ class BchConfigurator extends Configurator {
     final reset = Logic(name: 'reset');
     switch (architectureKnob.value) {
       case BchArchitecture.encoder:
-        return BchEncoder(
+        return ReadyValidBchEncoder(
             code: code, upstream: upstream, downstream: downstream);
       case BchArchitecture.iterativeEncoder:
-        return BchIterativeEncoder(
+        return ReadyValidBchIterativeEncoder(
           clk: clk,
           reset: reset,
           code: code,
@@ -154,13 +154,13 @@ class BchConfigurator extends Configurator {
           correctionCapacity: correctionCapacityKnob.value,
         );
       case BchArchitecture.readyValidDecoder:
-        return BchReadyValidDecoder(
+        return ReadyValidBchSingleErrorDecoder(
           code: code,
           upstream: upstream,
           downstream: downstream,
         );
       case BchArchitecture.pipelinedDecoder:
-        return BchPipelinedDecoder(
+        return ReadyValidBchSingleErrorPipelinedDecoder(
           clk: clk,
           reset: reset,
           code: code,
@@ -169,7 +169,7 @@ class BchConfigurator extends Configurator {
           pipelineDepth: pipelineDepthKnob.value,
         );
       case BchArchitecture.twoErrorPipelinedDecoder:
-        return BchTwoErrorPipelinedDecoder(
+        return ReadyValidBchTwoErrorPipelinedDecoder(
           clk: clk,
           reset: reset,
           code: code,
@@ -178,7 +178,7 @@ class BchConfigurator extends Configurator {
           pipelineDepth: pipelineDepthKnob.value,
         );
       case BchArchitecture.generalPipelinedDecoder:
-        return BchGeneralPipelinedDecoder(
+        return ReadyValidBchGeneralPipelinedDecoder(
           clk: clk,
           reset: reset,
           code: code,

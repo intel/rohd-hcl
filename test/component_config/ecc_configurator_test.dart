@@ -99,15 +99,18 @@ void main() {
   }
 
   const bchModules = {
-    BchArchitecture.encoder: 'BchEncoder',
-    BchArchitecture.iterativeEncoder: 'BchIterativeEncoder',
+    BchArchitecture.encoder: 'ReadyValidBchEncoder',
+    BchArchitecture.iterativeEncoder: 'ReadyValidBchIterativeEncoder',
     BchArchitecture.singleErrorDecoder: 'BchSingleErrorDecoder',
     BchArchitecture.twoErrorDecoder: 'BchTwoErrorDecoder',
     BchArchitecture.generalDecoder: 'BchGeneralDecoder',
-    BchArchitecture.readyValidDecoder: 'BchReadyValidDecoder',
-    BchArchitecture.pipelinedDecoder: 'BchPipelinedDecoder',
-    BchArchitecture.twoErrorPipelinedDecoder: 'BchTwoErrorPipelinedDecoder',
-    BchArchitecture.generalPipelinedDecoder: 'BchGeneralPipelinedDecoder',
+    BchArchitecture.readyValidDecoder: 'ReadyValidBchSingleErrorDecoder',
+    BchArchitecture.pipelinedDecoder:
+        'ReadyValidBchSingleErrorPipelinedDecoder',
+    BchArchitecture.twoErrorPipelinedDecoder:
+        'ReadyValidBchTwoErrorPipelinedDecoder',
+    BchArchitecture.generalPipelinedDecoder:
+        'ReadyValidBchGeneralPipelinedDecoder',
   };
   for (final architecture in BchArchitecture.values) {
     test('BCH ${architecture.name} generates and persists', () async {
@@ -129,12 +132,12 @@ void main() {
 
   const rsModules = {
     ReedSolomonArchitecture.encoder: 'ReedSolomonEncoder',
-    ReedSolomonArchitecture.readyValidEncoder: 'ReedSolomonReadyValidEncoder',
+    ReedSolomonArchitecture.readyValidEncoder: 'ReadyValidReedSolomonEncoder',
     ReedSolomonArchitecture.decoder: 'ReedSolomonDecoder',
-    ReedSolomonArchitecture.readyValidDecoder: 'ReedSolomonReadyValidDecoder',
+    ReedSolomonArchitecture.readyValidDecoder: 'ReadyValidReedSolomonDecoder',
     ReedSolomonArchitecture.erasureDecoder: 'ReedSolomonErasureDecoder',
     ReedSolomonArchitecture.erasureReadyValidDecoder:
-        'ReedSolomonErasureReadyValidDecoder',
+        'ReadyValidReedSolomonErasureDecoder',
   };
   for (final architecture in ReedSolomonArchitecture.values) {
     test('Reed-Solomon ${architecture.name} generates and persists', () async {
@@ -157,11 +160,12 @@ void main() {
 
   const ldpcModules = {
     LdpcArchitecture.encoder: 'LdpcEncoder',
-    LdpcArchitecture.readyValidEncoder: 'LdpcReadyValidEncoder',
-    LdpcArchitecture.minSumDecoder: 'LdpcMinSumDecoder',
+    LdpcArchitecture.readyValidEncoder: 'ReadyValidLdpcEncoder',
+    LdpcArchitecture.minSumDecoder: 'ReadyValidLdpcMinSumDecoder',
     LdpcArchitecture.qcEncoder: 'QcLdpcTriangularEncoder',
-    LdpcArchitecture.qcLayeredDecoder: 'QcLdpcLayeredMinSumDecoder',
-    LdpcArchitecture.qcMemoryLayeredDecoder: 'QcLdpcMemoryLayeredMinSumDecoder',
+    LdpcArchitecture.qcLayeredDecoder: 'ReadyValidQcLdpcLayeredMinSumDecoder',
+    LdpcArchitecture.qcMemoryLayeredDecoder:
+        'ReadyValidQcLdpcMemoryLayeredMinSumDecoder',
   };
   for (final architecture in LdpcArchitecture.values) {
     test('LDPC ${architecture.name} generates and persists', () async {
@@ -228,7 +232,7 @@ void main() {
     await _roundTripAndGenerate(
       config,
       BchConfigurator(),
-      'BchGeneralPipelinedDecoder',
+      'ReadyValidBchGeneralPipelinedDecoder',
     );
   });
 
@@ -254,7 +258,7 @@ void main() {
           ..lengthKnob.value = 7
           ..parityRowsKnob.value = '0x55, 0x66, 0x78'
           ..llrWidthKnob.value = 6)
-        .createModule() as LdpcMinSumDecoder;
+        .createModule() as ReadyValidLdpcMinSumDecoder;
     expect(ldpc.upstream.data.data.width, 42);
     expect(ldpc.downstream.data.data.width, 4);
 
@@ -265,7 +269,7 @@ void main() {
           ..liftingSizeKnob.value = 2
           ..parallelismKnob.value = 2
           ..llrWidthKnob.value = 4)
-        .createModule() as QcLdpcMemoryLayeredMinSumDecoder;
+        .createModule() as ReadyValidQcLdpcMemoryLayeredMinSumDecoder;
     expect(qc.upstream.data.data.width, 32);
     expect(qc.downstream.data.data.width, 4);
     expect(qc.schedule.parallelism, 2);

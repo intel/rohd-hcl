@@ -1,10 +1,11 @@
 // Copyright (C) 2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
-// ldpc_ready_valid_encoder.dart
+// ready_valid_ldpc_encoder.dart
 // Framed ready/valid wrapper for systematic LDPC encoding.
 //
 // 2026 September 19
+// Updated: 2026 December 13
 // Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
@@ -21,7 +22,7 @@ String _encoderIdentity(LdpcEncoderFunctor? implementation) =>
 /// Each accepted input beat is one complete message block. Frame markers are
 /// preserved and the input contract supplies stalled-offer stability.
 /// {@category Error Control}
-class LdpcReadyValidEncoder<Input extends Logic, Output extends Logic>
+class ReadyValidLdpcEncoder<Input extends Logic, Output extends Logic>
     extends Module {
   /// Input message channel.
   late final ReadyValidCodecInterface<Input> upstream;
@@ -30,15 +31,15 @@ class LdpcReadyValidEncoder<Input extends Logic, Output extends Logic>
   late final ReadyValidCodecInterface<Output> downstream;
 
   /// Creates a framed LDPC encoder.
-  LdpcReadyValidEncoder({
+  ReadyValidLdpcEncoder({
     required LdpcCode code,
     required ReadyValidCodecInterface<Input> upstream,
     required ReadyValidCodecInterface<Output> downstream,
     LdpcEncoderFunctor? encoderImplementation,
-    super.name = 'ldpc_ready_valid_encoder',
+    super.name = 'ready_valid_ldpc_encoder',
   }) : super(
           definitionName: widthQualifiedDefinitionName(
-            'LdpcReadyValidEncoder_N${code.length}_K${code.messageBits}_'
+            'ReadyValidLdpcEncoder_N${code.length}_K${code.messageBits}_'
             '${_encoderIdentity(encoderImplementation)}_'
             '${code.configurationSignature}_',
             [upstream.data, downstream.data],

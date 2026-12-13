@@ -326,9 +326,9 @@ class MemoryPortArbiterConfigurator extends Configurator {
   }
 }
 
-/// A [Configurator] for [SramScanAssociativeMemory].
+/// A [Configurator] for [SynchronousScanAssociativeMemory].
 /// {@category Component Config}
-class SramScanAssociativeMemoryConfigurator extends Configurator {
+class SynchronousScanAssociativeMemoryConfigurator extends Configurator {
   /// Selects the action core or its ready/valid shell.
   final boundaryKnob = ChoiceConfigKnob(ConfiguratorBoundary.values,
       value: ConfiguratorBoundary.readyValid);
@@ -375,7 +375,7 @@ class SramScanAssociativeMemoryConfigurator extends Configurator {
     final keyWidth = max(1, keyWidthKnob.value);
     final indexWidth = scheduledAssociativeIndexWidth(entryCount);
     if (boundaryKnob.value == ConfiguratorBoundary.readyValid) {
-      return ReadyValidSramScanAssociativeMemory(
+      return ReadyValidSynchronousScanAssociativeMemory(
         clk: Logic(name: 'clk'),
         reset: Logic(name: 'reset'),
         lookupRequest:
@@ -391,7 +391,7 @@ class SramScanAssociativeMemoryConfigurator extends Configurator {
         memoryFunctor: synchronousRegisterFileFunctor,
       );
     }
-    return SramScanAssociativeMemory(
+    return SynchronousScanAssociativeMemory(
       clk: Logic(name: 'clk'),
       reset: Logic(name: 'reset'),
       update: Logic(name: 'update'),

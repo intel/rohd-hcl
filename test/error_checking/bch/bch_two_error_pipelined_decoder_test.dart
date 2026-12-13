@@ -29,7 +29,7 @@ void main() {
     final reset = Logic();
     final upstream = ReadyValidCodecInterface(Logic(width: code.length));
     final downstream = ReadyValidCodecInterface(Logic(width: code.messageBits));
-    final decoder = BchTwoErrorPipelinedDecoder(
+    final decoder = ReadyValidBchTwoErrorPipelinedDecoder(
       clk: clk,
       reset: reset,
       code: code,

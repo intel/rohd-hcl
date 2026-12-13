@@ -1,10 +1,11 @@
 // Copyright (C) 2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
-// reed_solomon_erasure_ready_valid_decoder.dart
+// ready_valid_reed_solomon_erasure_decoder.dart
 // Implementation of Reed Solomon Erasure Ready Valid Decoder.
 //
 // 2026 September 5
+// Updated: 2026 December 13
 // Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
@@ -18,7 +19,7 @@ import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 ///
 /// The erasure mask is metadata for the current input beat and must remain
 /// stable whenever the upstream valid beat is stalled.
-class ReedSolomonErasureReadyValidDecoder<Input extends Logic,
+class ReadyValidReedSolomonErasureDecoder<Input extends Logic,
     Output extends Logic> extends Module {
   /// Input codeword channel.
   late final ReadyValidCodecInterface<Input> upstream;
@@ -30,17 +31,17 @@ class ReedSolomonErasureReadyValidDecoder<Input extends Logic,
   late final CodecDecodeStatus status;
 
   /// Creates a framed ready/valid erasure-aware RS decoder.
-  ReedSolomonErasureReadyValidDecoder({
+  ReadyValidReedSolomonErasureDecoder({
     required ReedSolomonCode code,
     required int erasureCount,
     required int unknownErrorCapacity,
     required ReadyValidCodecInterface<Input> upstream,
     required ReadyValidCodecInterface<Output> downstream,
     required Logic erasureMask,
-    super.name = 'reed_solomon_erasure_ready_valid_decoder',
+    super.name = 'ready_valid_reed_solomon_erasure_decoder',
   }) : super(
           definitionName: widthQualifiedDefinitionName(
-            'ReedSolomonErasureReadyValidDecoder_'
+            'ReadyValidReedSolomonErasureDecoder_'
             '${code.configurationSignature}_E${erasureCount}_'
             'T${unknownErrorCapacity}_',
             [upstream.data, downstream.data],

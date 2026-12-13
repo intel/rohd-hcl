@@ -131,7 +131,7 @@ class TensorTileMulticastConfigurator extends TensorTileTransposeConfigurator {
   Map<String, ConfigKnob<dynamic>> get knobs =>
       {...super.knobs, 'Destinations': destinationsKnob};
   @override
-  Module createModule() => TensorTileMulticastCore(
+  Module createModule() => TensorTileMulticast(
         clk: Logic(),
         reset: Logic(),
         tile: tensorKnob.tile(),

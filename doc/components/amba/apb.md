@@ -141,3 +141,13 @@ The BFM agents do not model wake-up, protection decisions, or user-field
 traffic. The checker can still check stability of protection, RME, and
 request user pins driven by other logic. The testbench decides whether to
 retry a request after an error.
+## Sharing a requester
+
+`ApbAddressDecoder(upstream, [(base: ..., size: ..., bus: ...), ...])`
+routes one APB4 requester to non-overlapping byte-address windows. Use a fresh
+clone of the upstream interface for each target, with `PREADY` and `PSLVERR`
+present. The decoder drives target clocks, resets, and request pins; only the
+addressed target sees `PSEL`. Addresses are not rebased. APB's stable address
+through setup and access keeps the response selection stable across wait
+states, without a queue or extra cycle. An unmapped access completes with zero
+read data and `PSLVERR` without selecting a target.
