@@ -5,7 +5,7 @@
 // Configurable ready/valid queue policies built on elastic storage.
 //
 // 2026 September 22
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';
@@ -33,8 +33,10 @@ enum ReadyValidQueueStorage {
 ///
 /// [policy] selects whether empty storage may bypass data. [storage] selects
 /// either elastic registers or a pointer-based ring buffer. [flush]
-/// synchronously discards all retained entries at its active clock edge. The
-/// downstream offer is irrevocable once any item is retained.
+/// synchronously discards retained entries. By default, transfers may still
+/// occur on the flush edge. Set `blockIngressOnFlush` to block new inputs,
+/// including empty-queue bypass, while allowing an already buffered output
+/// to transfer.
 /// {@category Memory}
 class ReadyValidQueue<LogicType extends Logic> extends Module
     implements ReadyValidStorageStatus {
@@ -104,7 +106,8 @@ class ReadyValidQueue<LogicType extends Logic> extends Module
       int? almostFullThreshold,
       int? almostEmptyThreshold,
       Logic? flush,
-      String name = 'ready_valid_queue'})
+      bool blockIngressOnFlush = false,
+      super.name = 'ready_valid_queue'})
       : almostFullThreshold = almostFullThreshold ?? depth,
         almostEmptyThreshold = almostEmptyThreshold ?? 0,
         super(
@@ -113,8 +116,8 @@ class ReadyValidQueue<LogicType extends Logic> extends Module
                 '${storage == ReadyValidQueueStorage.ring ? 'Ring' : 'Regs'}_'
                 'AF${almostFullThreshold ?? depth}_'
                 'AE${almostEmptyThreshold ?? 0}_'
-                '${upstream.data.name}',
-            name: name) {
+                '${blockIngressOnFlush && flush != null ? 'BlockIngress_' : ''}'
+                'W${upstream.data.width}') {
     if (depth < 1) {
       throw ArgumentError.value(depth, 'depth', 'Must be at least one.');
     }
@@ -145,43 +148,53 @@ class ReadyValidQueue<LogicType extends Logic> extends Module
     addOutput('almostFull');
     addOutput('almostEmpty');
 
-    final storageReset =
-        (this.reset | this.flush).named('${name}_storage_reset');
+    final storageReset = (this.reset | this.flush).named('storage_reset');
+    final blockIngress = blockIngressOnFlush && flush != null;
+    final storageInput = blockIngress
+        ? ReadyValidInterface(this.upstream.data,
+            contract: this.upstream.contract)
+        : this.upstream;
+    if (blockIngress) {
+      // Suppress fresh bypass offers as well as storage writes.
+      storageInput.valid <= this.upstream.valid & ~this.flush;
+      this.upstream.ready <= storageInput.ready & ~this.flush;
+    }
+
     if (storage == ReadyValidQueueStorage.registers) {
       ReadyValidElasticPipeline<LogicType>(
           clk: this.clk,
           reset: storageReset,
-          upstream: this.upstream,
+          upstream: storageInput,
           downstream: this.downstream,
           depth: depth,
           fallThrough: policy == ReadyValidQueuePolicy.fallThrough,
-          name: '${name}_storage');
+          name: 'storage');
     } else {
       final fifo = Fifo<LogicType>(
         this.clk,
         storageReset,
-        writeEnable: this.upstream.accepted,
+        writeEnable: storageInput.accepted,
         readEnable: this.downstream.accepted,
-        writeData: this.upstream.data,
+        writeData: storageInput.data,
         depth: depth,
         generateBypass: policy == ReadyValidQueuePolicy.fallThrough,
-        name: '${name}_storage',
+        name: 'storage',
       );
       this.downstream.valid <=
           ~fifo.empty |
               (policy == ReadyValidQueuePolicy.fallThrough
-                  ? this.upstream.valid
+                  ? storageInput.valid
                   : Const(0));
       this.downstream.data <= fifo.readData;
-      this.upstream.ready <= ~full | this.downstream.accepted;
+      storageInput.ready <= ~full | this.downstream.accepted;
     }
 
     final inputAccepted = this.upstream.accepted;
     final outputAccepted = this.downstream.accepted;
     final inputOnlyAccepted =
-        (inputAccepted & ~outputAccepted).named('${name}_input_only_accepted');
+        (inputAccepted & ~outputAccepted).named('input_only_accepted');
     final outputOnlyAccepted =
-        (~inputAccepted & outputAccepted).named('${name}_output_only_accepted');
+        (~inputAccepted & outputAccepted).named('output_only_accepted');
     empty <= occupancy.eq(0);
     full <= occupancy.eq(depth);
     almostFull <=

@@ -185,7 +185,7 @@ class DataPortInterface<LogicType extends Logic>
     final isInOut = inOuts?.contains(DataPortGroup.data) ?? false;
     if (isInput || isOutput || isInOut) {
       final source = srcInterface.port('data');
-      if (!compatiblePayloadConnection(data, source)) {
+      if (!rohdPayloadsCompatible([data, source])) {
         throw PortTypeException.forIntendedName(
             'data',
             'Memory payload layout does not match '
@@ -211,6 +211,46 @@ class DataPortInterface<LogicType extends Logic>
       _suppressData = false;
     }
   }
+}
+
+/// A read port whose data is accompanied by an explicit response-valid bit.
+///
+/// A request is presented through [en] and [addr]. The implementation asserts
+/// [valid] when [data] is a response to an enabled request. The request-to-
+/// response latency is defined by the memory implementation rather than this
+/// interface, allowing the same client to target registers, a behavioral SRAM
+/// model, or a technology macro. Use [SynchronousReadDataPortInterface.typed]
+/// to carry a structured or otherwise specialized payload.
+/// {@category Memory}
+class SynchronousReadDataPortInterface<LogicType extends Logic>
+    extends DataPortInterface<LogicType> {
+  /// Indicates that [data] is a valid read response.
+  Logic get valid => port('valid');
+
+  /// Constructs a synchronous read request/response port.
+  SynchronousReadDataPortInterface(super.dataWidth, super.addrWidth) {
+    _addValid();
+  }
+
+  /// Constructs a synchronous read port preserving the payload schema of
+  /// [data].
+  SynchronousReadDataPortInterface.typed(super.data, super.addrWidth)
+      : super.typed() {
+    _addValid();
+  }
+
+  void _addValid() {
+    setPorts([
+      Logic.port('valid'),
+    ], [
+      DataPortGroup.data
+    ]);
+  }
+
+  /// Makes a copy of this interface with matching configuration.
+  @override
+  SynchronousReadDataPortInterface<LogicType> clone() =>
+      SynchronousReadDataPortInterface<LogicType>.typed(data, addrWidth);
 }
 
 /// A generic memory with variable numbers of read and write ports.
@@ -302,7 +342,7 @@ abstract class Memory<LogicType extends Logic> extends Module {
         throw RohdHclException('All ports must have the same data width.');
       }
     }
-    if (!compatiblePayloadSet(
+    if (!rohdPayloadsCompatible(
         [...writePorts, ...readPorts].map((port) => port.data))) {
       throw RohdHclException('All memory ports must have matching payload '
           'layouts and value codecs.');

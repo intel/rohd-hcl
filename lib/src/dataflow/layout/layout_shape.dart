@@ -5,7 +5,7 @@
 // Immutable row-major layout geometry.
 //
 // 2026 September 4
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:meta/meta.dart';
 import 'package:rohd_hcl/src/exceptions.dart';

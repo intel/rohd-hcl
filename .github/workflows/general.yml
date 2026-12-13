@@ -12,10 +12,10 @@ on:
 permissions: {}
 
 jobs:
-  run-checks:
-    name: Run Checks
+  run-host-checks:
+    name: Run Host Checks
     permissions: {}
-    timeout-minutes: 60
+    timeout-minutes: 90
     runs-on: ${{ github.repository_owner == 'intel' && 'intel-ubuntu-latest' || 'ubuntu-latest' }}
     steps:
       - name: Checkout
@@ -35,22 +35,8 @@ jobs:
       - name: Setup Dart
         uses: dart-lang/setup-dart@v1
 
-      - name: Setup Flutter SDK
-        uses: flutter-actions/setup-flutter@v2
-        with:
-          channel: stable
-          version: 3.47.2
-
-      - name: Prefer Flutter SDK for workspace tooling
-        shell: bash
+      - name: Report Dart SDK
         run: |
-          flutter_root="$(cd "$(dirname "$(command -v flutter)")/.." && pwd)"
-          echo "FLUTTER_ROOT=$flutter_root" >> "$GITHUB_ENV"
-          echo "$flutter_root/bin" >> "$GITHUB_PATH"
-
-      - name: Report workspace SDKs
-        run: |
-          flutter --version
           command -v dart
           dart --version
 
@@ -77,7 +63,7 @@ jobs:
         run: tool/gh_actions/generate_documentation.sh
 
       - name: Install native test dependencies
-        run: sudo apt-get update && sudo apt-get install -y iverilog verilator g++ libsystemc-dev
+        run: sudo apt-get update && sudo apt-get install -y iverilog verilator g++ libsystemc-dev ccache
 
       - name: Run root package tests
         run: tool/gh_actions/run_tests.sh
@@ -88,12 +74,38 @@ jobs:
       - name: Check temporary test files
         run: tool/gh_actions/check_tmp_test.sh
 
+  run-devcontainer-tests:
+    name: Run Devcontainer Tests
+    permissions: {}
+    timeout-minutes: 90
+    runs-on: ${{ github.repository_owner == 'intel' && 'intel-ubuntu-latest' || 'ubuntu-latest' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
       # https://github.com/devcontainers/ci/blob/main/docs/github-action.md
       - name: Build dev container and run root tests in it
         uses: devcontainers/ci@v0.3
         with:
           push: never
           runCmd: tool/gh_actions/run_tests.sh
+
+  run-checks:
+    name: Run Checks
+    needs: [run-host-checks, run-devcontainer-tests]
+    if: ${{ always() }}
+    permissions: {}
+    timeout-minutes: 5
+    runs-on: ${{ github.repository_owner == 'intel' && 'intel-ubuntu-latest' || 'ubuntu-latest' }}
+    steps:
+      - name: Require both environments to pass
+        env:
+          HOST_RESULT: ${{ needs.run-host-checks.result }}
+          DEVCONTAINER_RESULT: ${{ needs.run-devcontainer-tests.result }}
+        run: |
+          echo "Run Host Checks: $HOST_RESULT"
+          echo "Run Devcontainer Tests: $DEVCONTAINER_RESULT"
+          [[ "$HOST_RESULT" == success && "$DEVCONTAINER_RESULT" == success ]]
 
   run-flutter-checks:
     name: Run Flutter Checks
@@ -111,7 +123,7 @@ jobs:
           version: 3.47.2
 
       - name: Install project dependencies
-        run: tool/gh_actions/install_dependencies.sh
+        run: tool/gh_actions/install_dependencies_generator_site.sh
 
       - name: Analyze flutter source
         run: tool/gh_actions/analyze_flutter_source.sh

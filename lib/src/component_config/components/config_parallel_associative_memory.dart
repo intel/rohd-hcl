@@ -10,6 +10,8 @@
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
+import 'package:rohd_hcl/memory/associative/parallel_associative_memory.dart'
+    as general;
 import 'package:rohd_hcl/rohd_hcl.dart';
 
 /// Configures a parallel associative memory with scalar keys.
@@ -47,15 +49,15 @@ class ParallelAssociativeMemoryConfigurator extends Configurator {
   @override
   Module createModule() {
     final indexWidth = max(1, entryCountKnob.value.log2Ceil);
-    return ParallelAssociativeMemory(
+    return general.ParallelAssociativeMemory<Logic>(
       clk: Logic(name: 'clk'),
       reset: Logic(name: 'reset'),
-      updates: [
+      updatePorts: [
         for (var i = 0; i < updateCountKnob.value; i++)
           TypedAssociativeUpdatePortInterface(Logic(width: keyWidthKnob.value),
               indexWidth: indexWidth),
       ],
-      lookups: [
+      lookupPorts: [
         for (var i = 0; i < lookupCountKnob.value; i++)
           TypedAssociativeLookupPortInterface(Logic(width: keyWidthKnob.value),
               indexWidth: indexWidth),

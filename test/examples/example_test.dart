@@ -11,6 +11,8 @@ import 'package:test/test.dart';
 
 import '../../example/clock_gating_example.dart' as clock_gating_example;
 import '../../example/example.dart' as example;
+import '../../example/tagged_client_ordering_example.dart' as tagged_ordering;
+import '../../example/tagged_feedback_saturation_example.dart' as saturation;
 
 void main() {
   test('examples run', () async {
@@ -18,4 +20,10 @@ void main() {
       await exMain(noPrint: true);
     }
   });
+
+  test('client ordering allows independent reply progress',
+      () => tagged_ordering.main(noPrint: true));
+
+  test('one feedback slot restores progress under tag saturation',
+      () => saturation.main(noPrint: true));
 }

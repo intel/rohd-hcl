@@ -42,7 +42,7 @@ class _Harness<T extends Logic> extends Module {
 
   _Harness(T schema, {bool variableData = false}) {
     final cache = CacheTransactionPort<T, Logic, Logic, Logic>(
-      addressWidth: 8,
+      addrWidth: 8,
       tokenWidth: 2,
       dataSchema: schema,
       writeMaskWidth: 1,

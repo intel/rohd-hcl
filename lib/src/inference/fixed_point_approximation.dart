@@ -5,7 +5,7 @@
 // Fixed-point special-function approximation contracts and lookup hardware.
 //
 // 2026 September 22
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'dart:math';
 
@@ -309,7 +309,7 @@ abstract class FixedPointApproximation extends Module {
     addOutput('result', width: contract.outputWidth) <=
         results.selectIndex(input);
     final internalStatus = FixedPointApproximationStatus(
-      name: '${name}_internal_status',
+      name: 'internal_status',
     );
     internalStatus.invalidInput <= invalidBits.selectIndex(input);
     internalStatus.outOfRange <= rangeBits.selectIndex(input);

@@ -148,6 +148,11 @@ class FloatingPointValue implements Comparable<FloatingPointValue> {
     }
   }
 
+  /// Package-internal hook for [FloatingPointValuePopulator] to finalize
+  /// validation after populating fields.
+  @internal
+  void validatePopulated() => validate();
+
   /// Returns a tuple of [LogicValue]s for the [sign], [exponent], and
   /// [mantissa] components of a special constant, or `null` if the constant
   /// does not have special components.This is useful for constants like NaN,

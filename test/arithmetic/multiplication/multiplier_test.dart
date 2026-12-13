@@ -5,7 +5,7 @@
 // Test Multiplier and MultiplerAccumulate:  CompressionTree implementations
 //
 // 2024 August 7
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 // These white-box tests drive protected multiplier signals and inspect state.
 // ignore_for_file: invalid_use_of_protected_member

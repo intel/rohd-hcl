@@ -5,7 +5,7 @@
 // Tests for Tensor Multicast Icarus.
 //
 // 2026 September 22
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 @TestOn('vm')
 library;
@@ -14,7 +14,6 @@ import 'dart:io';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/inference/tensor_multicast.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -120,7 +119,7 @@ class _TensorMulticastHarness extends Module {
     downstreams[0].ready <= ready0;
     downstreams[1].ready <= ready1;
 
-    final multicast = TensorTileMulticast<Logic, LogicValue>(
+    final multicast = ReadyValidTensorTileMulticast<Logic, LogicValue>(
       clk: clk,
       reset: reset,
       upstream: upstream,

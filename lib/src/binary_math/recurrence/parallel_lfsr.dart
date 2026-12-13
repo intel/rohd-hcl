@@ -5,7 +5,7 @@
 // Parallel right-shifting Fibonacci LFSR hardware.
 //
 // 2026 September 4
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/binary_math/algebra/binary_linear_transform.dart';

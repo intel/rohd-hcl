@@ -21,6 +21,8 @@ import 'package:test/test.dart';
 import '../../systemc_test_utils.dart';
 
 class _Harness extends Module {
+  FixedPriorityCacheSchedulerModel? scheduler;
+
   _Harness({bool behavioral = false}) {
     final ports = CacheSchedulerPorts(requestCount: 3, capacities: [2, 3]);
     for (var resource = 0; resource < 2; resource++) {
@@ -38,7 +40,7 @@ class _Harness extends Module {
     final clk = addInput('clk', Logic());
     final reset = addInput('reset', Logic());
     if (behavioral) {
-      BehavioralFixedPriorityCacheScheduler(
+      scheduler = FixedPriorityCacheSchedulerModel(
           clk: clk, reset: reset, ports: ports);
     } else {
       FixedPriorityCacheScheduler(clk: clk, reset: reset, ports: ports);
@@ -63,21 +65,138 @@ String _bit(LogicValue bit) {
   return 'X';
 }
 
+Future<void> _checkBehavioralVerilog(
+    FixedPriorityCacheSchedulerModel model, List<Vector> vectors) async {
+  final dir = await Directory.systemTemp.createTemp('scheduler_verilog_');
+  try {
+    final source = generateModelSystemVerilog(model, 'Scheduler');
+    expect(source, isNotNull);
+    await File('${dir.path}/model.sv').writeAsString(source!);
+    final bench = StringBuffer('''
+module test;
+  reg clk, reset;
+  reg [1:0] a[0:1], d[0:2][0:1];
+  reg [2:0] c[0:2];
+  reg v[0:2];
+  wire invalid;
+  wire [2:0] g;
+  Scheduler dut(.clk(clk), .reset(reset), .invalidInputs(invalid),
+      .available_0(a[0]), .available_1(a[1]),
+''');
+    final bindings = <String>[];
+    for (var i = 0; i < 3; i++) {
+      bindings.addAll([
+        '.request_${i}_valid(v[$i])',
+        '.request_${i}_conflicts(c[$i])',
+        '.request_${i}_grant(g[$i])',
+        for (var r = 0; r < 2; r++) '.request_${i}_demand_$r(d[$i][$r])'
+      ]);
+    }
+    bench.writeln('      ${bindings.join(', ')});\n  initial begin');
+    String literal(LogicValue value) => "${value.width}'b"
+        '${[
+          for (var bit = value.width - 1; bit >= 0; bit--) _bit(value[bit])
+        ].join()}';
+    for (final (index, vector) in vectors.indexed) {
+      final values = vector.inputValues;
+      bench
+        ..writeln('    clk=${literal(values['clk'] as LogicValue)};')
+        ..writeln('    reset=${literal(values['reset'] as LogicValue)};');
+      for (var r = 0; r < 2; r++) {
+        bench.writeln('    a[$r]=${literal(values['a$r'] as LogicValue)};');
+      }
+      for (var i = 0; i < 3; i++) {
+        bench
+          ..writeln('    v[$i]=${literal(values['v$i'] as LogicValue)};')
+          ..writeln('    c[$i]=${literal(values['c$i'] as LogicValue)};');
+        for (var r = 0; r < 2; r++) {
+          bench.writeln(
+              '    d[$i][$r]=${literal(values['d${i}_$r'] as LogicValue)};');
+        }
+      }
+      bench.writeln('    #1; \$display("M $index %b%b%b%b", '
+          'invalid,g[0],g[1],g[2]);');
+    }
+    bench.writeln('    \$finish;\n  end\nendmodule');
+    await File('${dir.path}/test.sv').writeAsString(bench.toString());
+    final compile = await Process.run(
+        'iverilog', ['-g2012', '-o', 'test', 'model.sv', 'test.sv'],
+        workingDirectory: dir.path);
+    expect(compile.exitCode, 0, reason: '${compile.stdout}\n${compile.stderr}');
+    final run = await Process.run('vvp', ['test'], workingDirectory: dir.path);
+    expect(run.exitCode, 0, reason: '${run.stdout}\n${run.stderr}');
+    final actual = (run.stdout as String)
+        .split('\n')
+        .where((line) => line.startsWith('M '))
+        .map((line) => line.toUpperCase())
+        .toList();
+    expect(actual, [
+      for (final (index, vector) in vectors.indexed)
+        'M $index ${[
+          vector.expectedOutputValues['invalid'] as LogicValue,
+          for (var i = 0; i < 3; i++)
+            vector.expectedOutputValues['g$i'] as LogicValue
+        ].map(_bit).join()}'
+    ]);
+  } finally {
+    await dir.delete(recursive: true);
+  }
+}
+
 Future<void> _checkBehavioralSystemC(
     List<Vector> vectors, SystemCModelPortType portType) async {
   final twoState = portType == SystemCModelPortType.twoState;
   final dir = await Directory.systemTemp.createTemp('scheduler_miter_');
   try {
-    final model = CacheSchedulerDescription(requestCount: 3, capacities: [2, 3])
-        .generateSystemC(
-            className: 'Scheduler',
-            options: SystemCModelOptions(portType: portType));
+    final model =
+        CacheSchedulerModelDescription(requestCount: 3, capacities: [2, 3])
+            .generateSystemC(
+                className: 'Scheduler',
+                options: SystemCModelOptions(portType: portType));
     await File('${dir.path}/model.h').writeAsString(model);
+    // The signals driven for each vector, with the name of the input that
+    // drives each and its width.
+    final fields = <(String signal, String input, int width)>[
+      ('clk', 'clk', 1),
+      ('reset', 'reset', 1),
+      for (var r = 0; r < 2; r++) ('a[$r]', 'a$r', 2),
+      for (var i = 0; i < 3; i++) ...[
+        ('v[$i]', 'v$i', 1),
+        ('c[$i]', 'c$i', 3),
+        for (var r = 0; r < 2; r++) ('d[$i][$r]', 'd${i}_$r', 2),
+      ],
+    ];
+
+    // The vectors are a table that one loop applies. Written out as a
+    // statement for every bit of every vector, they took the compiler far
+    // longer than the model does.
+    String cell(LogicValue value) => twoState
+        ? '${value.toInt()}'
+        : '"${[
+            for (var bit = value.width - 1; bit >= 0; bit--) _bit(value[bit])
+          ].join()}"';
     final cpp = StringBuffer('''
 #include "model.h"
 #include <iostream>
 using namespace sc_core;
 using namespace sc_dt;
+// The bits of a table entry, most significant first. A string that begins
+// "0X" would be read as hexadecimal if given to sc_lv itself.
+template <int W> static sc_lv<W> bits(const char* text) {
+  sc_lv<W> value;
+  for (int bit = 0; bit < W; bit++) value[bit] = sc_logic(text[W - 1 - bit]);
+  return value;
+}
+static const ${twoState ? 'unsigned' : 'char* const'} vectors[][${fields.length}] = {
+''');
+    for (final vector in vectors) {
+      cpp.writeln('  {${[
+        for (final (_, input, _) in fields)
+          cell(vector.inputValues[input] as LogicValue)
+      ].join(',')}},');
+    }
+    cpp.write('''
+};
 int sc_main(int, char**) {
   sc_signal<${twoState ? 'bool' : 'sc_logic'}> clk, reset, invalid, v[3], g[3];
   sc_signal<${twoState ? 'sc_uint<2>' : 'sc_lv<2>'}> a[2], d[3][2];
@@ -93,48 +212,33 @@ int sc_main(int, char**) {
         cpp.writeln('  dut.request_${i}_demand_$r(d[$i][$r]);');
       }
     }
-    void assign(String target, LogicValue value) {
-      if (twoState) {
-        cpp.writeln('  $target=${value.toInt()};');
-      } else if (value.width == 1) {
-        cpp.writeln('  $target=SC_LOGIC_${_bit(value)};');
-      } else {
-        cpp.writeln('  { sc_lv<${value.width}> value;');
-        for (var bit = 0; bit < value.width; bit++) {
-          cpp.writeln('    value[$bit]=SC_LOGIC_${_bit(value[bit])};');
-        }
-        cpp.writeln('    $target=value; }');
-      }
+    cpp.writeln('  for (unsigned index = 0; '
+        'index < sizeof(vectors) / sizeof(vectors[0]); index++) {');
+    for (final (column, (signal, _, width)) in fields.indexed) {
+      final value = 'vectors[index][$column]';
+      final driven = twoState
+          ? value
+          : width == 1
+              ? 'sc_logic($value[0])'
+              : 'bits<$width>($value)';
+      cpp.writeln('    $signal = $driven;');
     }
-
-    for (final (index, vector) in vectors.indexed) {
-      final values = vector.inputValues;
-      assign('clk', values['clk'] as LogicValue);
-      assign('reset', values['reset'] as LogicValue);
-      for (var r = 0; r < 2; r++) {
-        assign('a[$r]', values['a$r'] as LogicValue);
-      }
-      for (var i = 0; i < 3; i++) {
-        assign('v[$i]', values['v$i'] as LogicValue);
-        assign('c[$i]', values['c$i'] as LogicValue);
-        for (var r = 0; r < 2; r++) {
-          assign('d[$i][$r]', values['d${i}_$r'] as LogicValue);
-        }
-      }
-      cpp.writeln('  sc_start(1,SC_NS);');
-      final actual = twoState
-          ? 'invalid.read() << g[0].read() << g[1].read() << g[2].read()'
-          : 'invalid.read().to_char() << g[0].read().to_char()'
-              ' << g[1].read().to_char() << g[2].read().to_char()';
-      cpp.writeln('  std::cout << "M $index " << $actual << "\\n";');
-    }
-    cpp.writeln('  return 0;\n}');
+    final outputs = twoState
+        ? 'invalid.read() << g[0].read() << g[1].read() << g[2].read()'
+        : 'invalid.read().to_char() << g[0].read().to_char()'
+            ' << g[1].read().to_char() << g[2].read().to_char()';
+    cpp
+      ..writeln('    sc_start(1,SC_NS);')
+      ..writeln('    std::cout << "M " << index << " " << $outputs << "\\n";')
+      ..writeln('  }')
+      ..writeln('  return 0;\n}');
     await File('${dir.path}/test.cpp').writeAsString(cpp.toString());
     if (!canRunSystemC()) {
       return;
     }
     final compile = await Process.run('g++', [
       '-std=c++17',
+      ...systemCHeaderArguments,
       '${dir.path}/test.cpp',
       '-lsystemc',
       '-o',
@@ -308,17 +412,18 @@ void main() {
     await Simulator.run();
     expect(vectors.length, 600);
     SimCompare.checkIverilogVector(rtl, vectors);
+    await _checkBehavioralVerilog(behavioral.scheduler!, vectors);
     await _checkBehavioralSystemC(vectors, SystemCModelPortType.fourState);
     await _checkBehavioralSystemC(
         vectors.take(200).toList(), SystemCModelPortType.twoState);
   });
 
-  test('SystemC scheduler supports scalar and wide conflict ports',
+  test('behavioral schedulers support scalar and wide conflict ports',
       timeout: const Timeout(Duration(minutes: 3)), () async {
     final dir = await Directory.systemTemp.createTemp('scheduler_geometry_');
     try {
       for (final requestCount in [1, 65]) {
-        final description = CacheSchedulerDescription(
+        final description = CacheSchedulerModelDescription(
             requestCount: requestCount, capacities: [1]);
         for (final portType in SystemCModelPortType.values) {
           final twoState = portType == SystemCModelPortType.twoState;
@@ -326,6 +431,8 @@ void main() {
               className: 'Scheduler',
               options: SystemCModelOptions(portType: portType));
           await File('${dir.path}/model.h').writeAsString(header);
+          final one = twoState ? 'true' : 'SC_LOGIC_1';
+          final zero = twoState ? 'false' : 'SC_LOGIC_0';
           String type(int width) => twoState
               ? width == 1
                   ? 'bool'
@@ -351,15 +458,28 @@ int sc_main(int, char**) {
               ..writeln('  dut.${port.key}(s_${port.key});');
           }
           for (final port in description.inputPorts.entries) {
-            final zero = !twoState && port.value == 1 ? 'SC_LOGIC_0' : '0';
-            cpp.writeln('  s_${port.key}=$zero;');
+            final initial = port.value == 1 ? zero : '0';
+            cpp.writeln('  s_${port.key}=$initial;');
           }
           cpp
-            ..writeln(
-                '  s_request_0_valid=${twoState ? 'true' : 'SC_LOGIC_1'};')
+            ..writeln('  s_request_0_valid=$one;')
             ..writeln('  sc_start(1,SC_NS);')
-            ..writeln('  return s_request_0_grant.read()=='
-                '${twoState ? 'true' : 'SC_LOGIC_1'} ? 0 : 1;')
+            ..writeln('  if (s_request_0_grant.read()!=$one) return 1;');
+          if (requestCount > 1) {
+            final last = requestCount - 1;
+            cpp
+              ..writeln('  s_request_${last}_valid=$one;')
+              ..writeln('  sc_start(1,SC_NS);')
+              ..writeln('  if (s_request_${last}_grant.read()!=$one) return 2;')
+              ..writeln('  auto conflicts=s_request_0_conflicts.read();')
+              ..writeln('  conflicts[$last]=$one;')
+              ..writeln('  s_request_0_conflicts=conflicts;')
+              ..writeln('  sc_start(1,SC_NS);')
+              ..writeln('  if (s_request_0_grant.read()!=$one || '
+                  's_request_${last}_grant.read()!=$zero) return 3;');
+          }
+          cpp
+            ..writeln('  return 0;')
             ..writeln('}');
           await File('${dir.path}/test.cpp').writeAsString(cpp.toString());
           if (!canRunSystemC()) {
@@ -367,6 +487,7 @@ int sc_main(int, char**) {
           }
           final compile = await Process.run('g++', [
             '-std=c++17',
+            ...systemCHeaderArguments,
             '${dir.path}/test.cpp',
             '-lsystemc',
             '-o',
@@ -376,8 +497,43 @@ int sc_main(int, char**) {
               reason: '$requestCount $portType:\n${compile.stderr}');
           final run = await Process.run('${dir.path}/test', []);
           expect(run.exitCode, 0,
-              reason: '$requestCount $portType:\n${run.stdout}\n${run.stderr}');
+              reason: '$requestCount $portType (check ${run.exitCode}):'
+                  '\n${run.stdout}\n${run.stderr}');
         }
+        await File('${dir.path}/model.sv').writeAsString(
+            description.generateModelSystemVerilog(moduleName: 'Scheduler'));
+        final sv = StringBuffer('module test;\n');
+        for (final port in description.inputPorts.entries) {
+          sv.writeln('reg [${port.value - 1}:0] ${port.key};');
+        }
+        for (final port in description.outputPorts.entries) {
+          sv.writeln('wire [${port.value - 1}:0] ${port.key};');
+        }
+        sv
+          ..writeln('Scheduler dut(')
+          ..writeln([
+            ...description.inputPorts.keys,
+            ...description.outputPorts.keys
+          ].map((name) => '.$name($name)').join(','))
+          ..writeln('); initial begin');
+        for (final name in description.inputPorts.keys) {
+          sv.writeln("$name='0;");
+        }
+        sv.writeln(r'''
+          request_0_valid=1; #1;
+          if(request_0_grant !== 1'b1) $fatal(1,"Invalid grant");
+          $finish;
+        end endmodule
+''');
+        await File('${dir.path}/test.sv').writeAsString(sv.toString());
+        final compile = await Process.run(
+            'iverilog', ['-g2012', '-o', 'verilog', 'model.sv', 'test.sv'],
+            workingDirectory: dir.path);
+        expect(compile.exitCode, 0, reason: '$requestCount: ${compile.stderr}');
+        final run =
+            await Process.run('vvp', ['verilog'], workingDirectory: dir.path);
+        expect(run.exitCode, 0,
+            reason: '$requestCount: ${run.stdout}\n${run.stderr}');
       }
     } finally {
       await dir.delete(recursive: true);

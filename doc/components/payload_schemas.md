@@ -5,6 +5,10 @@ structure fields, enum mappings, array dimensions and packed/unpacked layout,
 array value codecs, and semantic format metadata. Components that retain or
 route typed payloads preserve this information across their ports and storage.
 
+Use the same typed payload at each stage of a stream, queue, or memory path.
+If you intend to change the layout or numeric format, put the conversion at
+that boundary rather than relying on equal widths.
+
 ## Compatibility
 
 For an unchanged payload connection, equal widths are required. If both
@@ -29,24 +33,42 @@ constant when a component must create a driveable scalar port.
 
 ## Component implementation
 
-HCL component implementations share helpers from
-[`payload_shape.dart`](../../lib/src/interfaces/payload_shape.dart). This is
+HCL component implementations compare payloads with ROHD's
+`sameRohdPayloadShape` and `rohdPayloadsCompatible`, and share the remaining
+helpers in
+[`payload_shape.dart`](../../lib/src/interfaces/payload_shape.dart). That is
 an internal implementation library, not a public application import. The
 checks run during construction and add no checking hardware. Reject
 incompatible declared shapes rather than silently reinterpreting them.
 
+### Naming generated modules
+
+The requested RTL definition name is a label, not a schema identity. Include
+the hardware choices a reader needs: for example, case count and data width
+for a mux, depth and width for a FIFO, or exponent and mantissa widths for
+arithmetic that interprets those fields. For opaque payloads, use the packed
+width rather than field names, enum mappings, format metadata, or a hash.
+Keep exact schema checks independent of this label.
+
+Name internal signals and child instances by their role **within** the
+module (`read_accepted`, `stage_0`), without the enclosing instance name.
+Keep public port names and explicit caller overrides intact. When emitted
+ports, parameters, and logic match, ROHD can reuse the same definition;
+when they differ, ROHD can number unreserved names. Do not rely on the
+particular numeric suffix in scripts or testbenches.
+
 ### Choosing a compatibility check
 
-| Requirement | HCL helper |
+| Requirement | Check |
 | --- | --- |
-| Connect two payloads, allowing an equal-width packed bridge | `compatiblePayloadConnection` |
-| Check all payloads sharing storage or selection | `compatiblePayloadSet` |
-| Compare declared shapes without allowing a packed bridge | `samePayloadShape` |
-| Compare an operation result with a valid parent-renamed typed clone | `samePayloadShapeAllowingRenamedClone` |
-| Allow either a packed bridge or a valid parent-renamed typed clone | `compatiblePayloadConnectionAllowingRenamedClone` |
-| Compare corresponding lists of declared schemas | `samePayloadSchemas` |
+| Connect two payloads, allowing an equal-width packed bridge | `rohdPayloadsCompatible([target, source])` |
+| Check all payloads sharing storage or selection | `rohdPayloadsCompatible(payloads)` |
+| Compare declared shapes without allowing a packed bridge | `sameRohdPayloadShape(first, second)` |
+| Compare an operation result with a valid parent-renamed typed clone | `sameRohdPayloadShape(first, second, allowRenamedClones: true)` |
+| Allow either a packed bridge or a valid parent-renamed typed clone | `rohdPayloadsCompatible([target, source], allowRenamedClones: true)` |
+| Compare corresponding lists of declared schemas | `samePayloadSchemas` (HCL) |
 
-`compatiblePayloadSet` checks every pair, including pairs of declared
+`rohdPayloadsCompatible` checks every pair, including pairs of declared
 schemas separated by a packed bridge. Set `allowRenamedClones: true` only
 when the component permits parent-renamed typed clones; this mode also ignores
 generated constant names. The strict comparison can independently ignore
@@ -69,7 +91,11 @@ This is the pattern used by [`Fifo`](../../lib/src/flow_control/storage/fifo.dar
 the registered output's width and declared clone shape against the supplied
 schema. By default it clones that schema. If a custom `generator` is needed
 to produce a driveable representation, its registered output must still
-match the schema. A malformed clone or generator fails during construction.
+match the schema. A malformed clone or generator fails during construction,
+with a `RohdHclException` when the width or shape changed. ROHD's
+`addTypedOutput(..., schema:)` makes the same check and reports a
+`PortTypeException`; HCL keeps its helper so that its components report the
+exception they always have.
 
 Use ROHD's `addTypedOutput` with an appropriate generator when an output has
 an independently defined schema rather than a requirement to match another
@@ -82,8 +108,11 @@ source schema.
 Use `cloneTypedPayload` with the registered local payload for retained state
 or detached schema copies; it checks clone width, type and declared shape.
 `cloneInterfacePayload` additionally converts a scalar `Const` widened to
-`Logic` into a driveable scalar port. A typed output or clone of a
-constant-containing structure still needs a suitable driveable representation.
+`Logic` into a driveable scalar port. These are ROHD's `cloneTyped` and
+`cloneInterfacePort`, kept as helpers for the same reason: a clone that
+changes width is reported as a `RohdHclException`. A typed output or clone of
+a constant-containing structure still needs a suitable driveable
+representation.
 
 For custom interface registration, `connectTypedPayloadPorts` shares typed
 port registration and connection after the caller has checked compatibility
@@ -95,47 +124,20 @@ as malformed clones or custom output generators. Where applicable, cover
 pairwise selection, nested schemas and array codecs, constants, parent-renamed
 clones, and module hierarchy or generated RTL.
 
-HCL requires ROHD 0.7.5 or later in the 0.7.x series. The
-`samePayloadShape` helper still uses the compatibility alias for
-`sameDeclaredPayloadShape`; it can migrate to the public `sameRohdPayloadShape`.
-The helpers remain in HCL until an
-appropriate additive ROHD API is released and a later HCL release can migrate
-and deprecate the redundant helpers. The proposed ROHD pairwise compatibility
-and schema-aware interface registration APIs cover part of this work, but the
-HCL helpers also handle parent-renamed clones and explicit clone-width checks.
-Do not remove those checks until equivalent upstream behavior is available.
-The [deprecation plan](../../DEPRECATION_PLAN.md) tracks the conditions for
-each migration.
-Existing ROHD typed operators do not
-uniformly check semantic metadata, so components must validate their own
-declared payloads before invoking those operators.
+Typed operators do not uniformly check semantic metadata. Validate payloads
+before invoking an operator that can select or combine them.
 For example, `condFlop` compares declared data, reset, and output formats
 directly even when one of them is a packed bridge. Single-entry buffer
 configuration likewise checks its input, output, and retained payload together.
 
 The generic `PriorityMux`, `AssociativeMatcher`, `AssociativeMatchSelector`,
-`SpiMain`, and `SpiSub` have separate public entry points while the main barrel
-retains their deprecated flat-port predecessors. Hide each legacy name from the
-barrel and import its corresponding entry point, for example:
+`ParallelAssociativeMemory`, `SpiMain`, and `SpiSub` have dedicated public
+imports. If importing the main barrel as well, hide the conflicting name:
 
 ```dart
 import 'package:rohd_hcl/rohd_hcl.dart' hide PriorityMux;
 import 'package:rohd_hcl/bit_operations/selection/priority_mux.dart';
 ```
 
-In a future breaking release, the generic versions can replace the legacy
-barrel exports.
 The generic `SynchronousAssociativeLookupPortInterface` uses the same import
 pattern; see [Associative Memory](associative_memory.md#choosing-an-implementation).
-
-ROHD 0.7.4 can reject a valid parent-renamed clone if the original parent name
-occurs more than once in a field name (for example, `b` and `b_bits`). Avoid
-such names until the upstream clone comparison is fixed.
-Its `TypedLogicArray` also requires exact field names across elements, so
-structures whose fields are named from their individual parent names cannot be
-used as array elements. Use consistent field names for those elements.
-
-For generated module names, `payloadShapeIdentity` encodes layout and declared
-semantic metadata; also include relevant widths, optional ports, and
-configuration. These layout identities do not encode array value codecs and
-are not a substitute for compatibility checks.

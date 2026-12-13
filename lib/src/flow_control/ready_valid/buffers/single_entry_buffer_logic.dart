@@ -9,7 +9,6 @@
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/transport/ready_valid_interface.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// Selects the one-entry buffer's ready and capture timing.
 enum SingleEntryBufferMode {
@@ -38,16 +37,16 @@ void configureSingleEntryBuffer<LogicType extends Logic>({
   required String name,
   Logic? admission,
 }) {
-  if (!compatiblePayloadSet([upstream.data, downstream.data, storedData],
+  if (!rohdPayloadsCompatible([upstream.data, downstream.data, storedData],
       allowRenamedClones: true)) {
     throw PortTypeException.forIntendedName(
         name, 'Single-entry buffer payload layouts must match.');
   }
   final admissionEnabled = admission ?? Const(1);
   final readAccepted =
-      (downstream.ready & downstream.valid).named('${name}_read_accepted');
+      (downstream.ready & downstream.valid).named('read_accepted');
   final writeAccepted =
-      (upstream.ready & upstream.valid).named('${name}_write_accepted');
+      (upstream.ready & upstream.valid).named('write_accepted');
 
   if (mode == SingleEntryBufferMode.registered ||
       mode == SingleEntryBufferMode.fallThrough) {
@@ -79,11 +78,11 @@ void configureSingleEntryBuffer<LogicType extends Logic>({
   downstream.data <= mux(occupied, storedData, upstream.data);
   final capture =
       (~occupied & admissionEnabled & upstream.valid & ~downstream.ready)
-          .named('${name}_capture');
+          .named('capture');
   Sequential(clk, reset: reset, resetValues: {
     occupied: 0
   }, [
     If(capture, then: [storedData < upstream.data]),
-    occupied < capture,
+    occupied < (capture | (occupied & ~readAccepted)),
   ]);
 }

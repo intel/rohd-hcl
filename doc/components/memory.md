@@ -1,14 +1,21 @@
 # Memory
 
-ROHD-HCL provides a generic `abstract`
-[`Memory`](https://intel.github.io/rohd-hcl/rohd_hcl/Memory-class.html) class
-which accepts a dynamic number of `writePorts` and `readPorts`, where each port
-is of type
-[`DataPortInterface`](https://intel.github.io/rohd-hcl/rohd_hcl/DataPortInterface-class.html).
-A `DataPortInterface` is a simple interface with `en` and `addr` as `control`
-signals and `data` signal(s).  In a write interface, all signals are in the same
-direction.  In a read interface, the `control` signals are in the opposite
-direction of the `data` signal(s).
+## Choose a memory
+
+| Need | Start with |
+| --- | --- |
+| Several ports and combinational reads | [`RegisterFile`](#register-files) |
+| Fixed read latency with an explicit response-valid signal | [`SynchronousRegisterFile` or an external memory binding](#synchronous-memories) |
+| Concurrent ports with collisions or bank conflicts | [`TrueDualPortSynchronousMemory`](#synchronous-memories) or [`BankedSynchronousMemory`](#banked-memories) |
+| An inferred single-port SRAM or a replaceable word array | [Array factories and `InferredSram`](#shared-array-factories-and-sram) |
+| Share a raw memory port or buffer responses for a stalled sink | [Memory access composition](#memory-access-composition) |
+| Look up a key rather than read by address | [Associative memory](associative_memory.md#choose-an-associative-component) |
+| Substitute software storage for simulation | [Memory models](#memory-models) |
+
+[`Memory<T>`](https://intel.github.io/rohd-hcl/rohd_hcl/Memory-class.html)
+uses [`DataPortInterface<T>`](https://intel.github.io/rohd-hcl/rohd_hcl/DataPortInterface-class.html)
+for each read or write port. Both ports receive `en` and `addr`. Write data
+travels into the memory; read data travels out.
 
 ## Typed Payloads
 
@@ -23,7 +30,7 @@ final schema = TypedLogicArray<Logic, LogicValue>(
 );
 final write = DataPortInterface.typed(schema, 4);
 final read = DataPortInterface.typed(schema, 4);
-final rf = RegisterFile(clk, reset, [write], [read], numEntries: 16);
+final rf = RegisterFile(clk, reset, [write], [read], entryCount: 16);
 write.data.at([1, 2]) <= sourceByte;
 final resultByte = rf.rdData(0).at([1, 2]);
 ```
@@ -56,14 +63,12 @@ with byte-granular total widths.
 
 ## Register Files
 
-A subclass of `Memory` is the
-[`RegisterFile`](https://intel.github.io/rohd-hcl/rohd_hcl/RegisterFile-class.html),
-which inherits the same flexible interface from `Memory`.  It has a configurable
-number of entries via `numEntries`.
-
-The `RegisterFile` accepts masks on writes, but not on reads.
-
-Currently, `RegisterFile` only generates flop-based memory (no latches).
+[`RegisterFile`](https://intel.github.io/rohd-hcl/rohd_hcl/RegisterFile-class.html)
+is flop-based storage with combinational reads and optional masks on writes.
+Set the number of entries with `entryCount`.
+For a read and write to the same address, `readFirst` (the default) returns the
+stored value until the write edge. `writeFirst` forwards the value the winning
+write port will store.
 
 `RegisterFile<T>` stores entries in a `TypedLogicArray<T, LogicValue>` bank. For
 scalar entries, the generated SystemVerilog uses one indexed packed array for
@@ -78,23 +83,19 @@ are checked for width, not payload format, even when they have a declared
 schema. For enum payloads (including enum fields), choose reset encodings
 present in their mappings; an unmapped encoding is not a valid enum value.
 
-Packed and mixed packed/unpacked payloads are checked with Icarus, with
-additional Verilator coverage for unpacked payloads. SystemC checks cover both
-plain and unpacked typed register files and FIFOs, including depth-three wrap,
-full replacement, and empty bypass. Explicit clock vectors are honored by the
-SystemC comparison harness rather than replaced by an automatic clock.
+With the default `RegisterFileFourStatePolicy.pessimistic`, writes, reset
+values, and `setData` normalize stored Z to X. An
+unknown read enable or an enabled read with an unknown address yields all X,
+and an unknown mask bit poisons its byte. Disabled reads still return zero.
 
-The read path is combinational, so data is provided immediately according to the
-control signals.
+Set `fourStatePolicy: RegisterFileFourStatePolicy.bitwise` to preserve stored
+X/Z and keep bits on which ambiguous read or mask choices agree. A partially
+unknown read address considers only compatible entries. In either mode,
+masked-off bytes retain their state, and an unknown write enable or address
+affects only compatible entries and bytes not masked off.
 
 The `RegisterFile` can be initialized with data on reset using `resetValue`
 following the conventions of `ResettableEntries`.
-
-Values entering register-file state, including reset and testbench writes, have
-Z bits converted to X. Unknown write enables and address bits make only
-potentially selected entries unknown; an unknown byte mask affects only its
-byte. A disabled mask byte remains unchanged. Reads with an unknown enable or an
-enabled read with an unknown address return X. Disabled reads return zero.
 
 For testbench initialization without driving a clocked write port, use
 `RegisterFile.setData(LogicValue address, LogicValue value)`. This helper
@@ -111,9 +112,11 @@ requirements, and the maximum simultaneous accesses promised by the caller. The
 same factory can be used by any compatible memory consumer; it does not itself
 arbitrate requests.
 
-The supplied factories are `registerFileArray<T>()`,
-`behavioralRegisterFileArray<T>()`, and `inferredSramArray<T>()`. The first two
-have matching register-file semantics and combinational reads. The SRAM factory
+`registerFileArray<T>()` and `registerFileModelArray<T>()` have matching
+register-file semantics and combinational reads.
+`synchronousRegisterFileArray<T>(readLatency: n)` provides a synthesizable
+flop array with a positive fixed latency, read-first collisions and synchronous
+clear. `inferredSramArray<T>()`, by contrast,
 emits a synthesizable Verilog array intended for single-port SRAM inference; the
 synthesis flow determines whether it maps to a particular physical macro. Its
 single shared port permits at most one read or write per edge, has one-cycle
@@ -138,13 +141,26 @@ final sram = InferredSram<Logic>(
 For a write of `0x1234` to address 2, assert the write enable and address/data
 before an edge. On a later edge, deassert write enable and assert the read
 enable with address 2; the registered read output then holds `0x1234` until
-another enabled read or reset. `DataPortInterface` names the address signal
-`addr`. In the configurator, this SRAM is shown as a cell in a small structural
-wrapper: its hand-written Verilog array is not expanded into ROHD logic in the
-ROHD schematic. The generated SystemVerilog contains the SRAM definition; actual
-macro inference depends on the synthesis flow. Typed payloads with unpacked
-dimensions retain their external shape and use a packed bridge to the inferred
-array cell.
+another enabled read or reset. Unpacked payloads retain their external shape
+and use a packed bridge at the inferred array cell.
+
+For generalized synchronous memories,
+`multiPortSynchronousMemoryModelFunctor` selects simulation-only sparse word
+storage while retaining the portable multi-port module's arbitration, masks,
+read latency, and supported collision policies. Similarly,
+`trueDualPortMemoryModelFunctor` selects sparse backing for the portable true
+dual-port interface. Both retain their structural control and read pipelines;
+they are not synthesizable replacements. The default implementations continue
+to use flops; `memoryConfiguration` or a model-backed scope selects the model
+storage too. `SynchronousReadOnlyMemory` takes the same `memoryConfiguration`;
+`MemoryBacking.model` selects its software backing. It keeps the synthesizable ROM's
+read pipeline and holds the words in a register-file `MemoryModel` with the
+same initial and reset contents, so reset never changes them. Unspecified words
+read as zero. The model is simulation-only.
+
+Model-backed storage can supply behavioral Verilog or SystemC in a larger
+simulation. See [behavioral hierarchy export](behavioral_models.md#the-behavioral-model-capability)
+for model selection and port compatibility.
 
 `InferredSram` provides `peek`, `poke`, `snapshot`, `restore`, and
 `stateTransactions` for simulation. Its execution image includes the stored
@@ -158,23 +174,353 @@ substitute the SRAM in an otherwise structural, two-state SystemC hierarchy. A
 serialized cache with inferred SRAM data and flop-based tags is tested across
 Dart, Verilog, and this SystemC hierarchy.
 
+### Portable inferred SRAM execution state
+
+`InferredSram.portableSnapshot()` returns a versioned text image; pass that
+text to `restorePortableSnapshot()` to restore it. A four-state generated
+SystemC model, or a two-state model using the `error` unknown-output policy,
+exposes `portable_snapshot()` and
+`restore_portable_snapshot(text)`. A standalone simulation-only SystemVerilog
+model is available through `generateModelSystemVerilog(sram, 'Sram')`;
+its testbench can call `dut.save_state(path)` and `dut.load_state(path)`.
+The Verilog tasks use files; Dart and SystemC callers choose their own file IO.
+Choosing this export does not change the normal synthesizable SRAM behavior.
+
+The `RHCL_SRAM_V1` format is whitespace-separated: a header containing address
+width, data width, depth, and explicit-entry count, then the registered output
+bits, then one binary address and data word per explicit entry. Values preserve
+X; output bits may also contain Z. Unwritten addresses remain distinct from
+explicitly stored X words. Stored words cannot contain Z because the SRAM
+normalizes writes. Images are validated before restoration and include the
+registered read output, but not external signals or simulator events. Call the
+operations between clock edges after pending updates and delta cycles settle;
+restore external inputs separately before resuming.
+
+This format is specific to the inferred SRAM protocol, not a general image
+format for other memories. Its legacy methods do not include reset-policy
+history and are not exposed by two-state SystemC with `zeroUntilReset`.
+With the `error` policy, reset history does not affect output handling;
+unknown outputs are still reported as errors.
+
+For reset-policy replay, Dart `portableExecutionImage()` and
+`restorePortableExecutionImage(text)`, SystemC `portable_execution_image()`
+and `restore_portable_execution_image(text)`, and behavioral Verilog
+`save_execution(path)` and `load_execution(path)` exchange an execution image
+across all port policies. It consists of `RHCL_SRAM_EXEC_V1`, the known clock
+phase and sampled-reset flag, followed by the complete `RHCL_SRAM_V1` image.
+The receiving clock must match; invalid images are rejected before restoration.
+Native Dart snapshots also preserve sampled-reset history. Legacy image restore
+retains the receiver's reset history instead of inventing it.
+
+Execution image operations require a settled boundary, between Dart ticks or
+while SystemC is paused. External inputs, clock drivers and scheduled events
+are not captured; callers must coordinate them and avoid concurrent signal or
+clock updates. Restoring signals is not atomic to external observers.
+Cross-backend timing equivalence assumes settled inputs and ordinary known clock
+edges; same-timestamp races and invalid-clock scheduling are not portable.
+
+## Synchronous Memories
+
+`SynchronousMemory` extends `Memory` with a positive, fixed `readLatency` and a
+`valid` bit on every read response, carried by
+`SynchronousReadDataPortInterface`. Clients can therefore bind the same port
+contract to flops, a behavioral model, or an SRAM macro without knowing which.
+`SynchronousRamReadUnderWrite` states the same-address read/write behavior an
+implementation provides; a binding that cannot satisfy a requested policy is
+rejected rather than silently substituted.
+
+Select an implementation with a `SynchronousMemoryFunctor`:
+
+| Functor | Implementation |
+| --- | --- |
+| `synchronousRegisterFileFunctor` | Synthesizable flop storage, read-first. Suitable for small memories and portable simulation. |
+| `synchronousMemoryModelFunctor` | Simulation-only sparse backing; see [synchronous memory software backing](#synchronous-memory-software-backing). |
+| `externalSynchronousRamFunctor(...)` | Instantiates a named 1R1W RAM that the target flow supplies, with declared entry count, latency and collision limits. |
+
+`MemoryConfiguration` and `resolveMemoryConfiguration` let a component choose a
+functor from a requested geometry and an explicit or scoped
+`MemoryConfigurationScope` policy. The
+[scoped defaults](behavioral_models.md#explicit-selection-versus-scoped-defaults)
+table lists how every memory component resolves its backing.
+
+### Typed words
+
+Synchronous memories store a declared word schema. Create ports with
+`DataPortInterface.typed`, `MaskedDataPortInterface.typed`,
+`SynchronousReadDataPortInterface.typed`, or `TrueDualPortMemoryPort.typed`;
+storage and read data then keep that `LogicStructure` or array type. Word and
+address widths come from the ports rather than separate width arguments. Every
+port payload sharing one storage must have the same declared schema, checked
+when the memory is constructed: two same-width structures with different
+fields are rejected, while a plain `Logic` port is an intentional packed bridge
+to the declared word.
+
+```dart
+final write = DataPortInterface<Pixel>.typed(Pixel(), addrWidth);
+final read = SynchronousReadDataPortInterface<Pixel>.typed(Pixel(), addrWidth);
+SynchronousRegisterFile<Pixel>(clk, reset, [write], [read], entryCount: 16);
+// read.data is a Pixel.
+```
+
+The same rule applies to `MemoryWriteRequest.typed`,
+`IndexedMemoryWriteBypass`, `ReadyValidMemoryPortArbiter`, `SetAssociativeCacheSidecars`,
+`HeadMetadataCache`, `SynchronousParallelAssociativeMemory` keys,
+`TappedDelayLine`, and the scan core's `AssociativeLookupRequest.typed` and
+`AssociativeUpdateRequest.typed` keys.
+
+`MultiPortSynchronousMemory` and `TrueDualPortSynchronousMemory` default to
+register backing. When both ports of a true dual-port memory write the same
+address, `writeConflictPolicy` denies both by default or grants the configured
+winner. A caller that needs the denied writes to complete must retry them
+based on `writeGrants`. `SynchronousReadOnlyMemory` embeds its
+initial words in RTL by default, keeps them in a simulation model with
+`MemoryBacking.model`, or delegates them to an external wrapper named by
+`externalDefinitionName`. `ExternalRegisterFile` and the
+`external*Functor` factories declare an implementation boundary: generated RTL
+instantiates the named module but does not define it.
+
+### Protected synchronous memory
+
+`ProtectedSynchronousMemory` encodes logical words with a
+`ProtectedMemoryLayout` before writing to its backing and decodes responses
+after a read. Select the codec separately from the memory implementation.
+For example, `hammingProtectionCodec` with `HammingType.secded` protects
+each lane independently. The [ECC guide](ecc.md) describes the available
+codes.
+
+Use `DataPortInterface.typed` for logical writes and
+`ProtectedSynchronousReadDataPortInterface.typed` for reads with correction
+status. Data and status correspond to the same `valid` response. The
+syndrome port must fit one lane's syndrome, and the count port must fit the
+sum over all lanes. A word with any uncorrectable lane reports
+`uncorrectable` instead of `corrected`, with a zero correction count. Its data
+is not guaranteed correct. A codec without a status decoder drives status
+fields low. Ordinary `SynchronousReadDataPortInterface` omits status.
+
+For masked updates, choose the policy when building the layout:
+
+| Policy | Write boundary |
+| --- | --- |
+| `none` | Replace a complete logical word through a normal write port. |
+| `independentLanes` | For byte-masked write ports, each logical lane is eight bits and the encoded lane occupies a whole number of bytes. |
+| `readModifyWrite` | Give each writer a ready/valid `ProtectedMemoryWriteRequest.typed` with one enable per logical lane. The controller accepts one request, issues one backing read, and commits one full encoded write before reopening `ready`. It requires one-cycle backing reads. |
+
+The width-based ports and request constructor remain available as packed
+bridges. Declared word schemas must agree across all ports, even if another
+port is a packed bridge. Set `entryCount` to the number of logical words.
+Reset prevents acceptance and cancels in-flight updates. The backing's
+reset contract determines the stored contents after reset. The caller must
+avoid concurrent read-modify-write updates to the same address across ports.
+
+### Banked memories
+
+`BankedSynchronousMemory` composes a flat memory from independently addressed
+banks that share read latency and read-under-write behavior.
+`MemoryBankAdmission` grants at most one request per bank each cycle under a
+`SynchronousMemoryBankConflictPolicy`: `disallow` grants only conflict-free
+requests, `lowestPortWins` grants the lowest-numbered port per bank, and
+`stall` grants nothing while any conflict exists. The memory exposes these as
+`admissionGrants`; a caller retains a denied request and retries it later.
+
+`BankAddressMapper` provides the address split used by both: the bank is the
+address modulo the bank count and the row is the quotient. Power-of-two counts
+use low address bits and a shift; other counts use constant modulo and
+division. Its optional `entryCount` produces an `inRange` flag. The coordinates match
+`SynchronousMemoryBankTopology` for either `SynchronousMemoryBankMapping`, so a
+software model and the hardware agree. Use the mapper directly when a design
+needs the same banking outside these components.
+
+```dart
+final mapper = BankAddressMapper(address, bankCount: 3, entryCount: 9);
+// mapper.bank, mapper.row, and mapper.inRange
+```
+
+## Memory Access Composition
+
+A raw synchronous-memory read response has `valid` and `data` but no `ready`,
+so a client must not issue a read whose response it cannot hold. These
+components make that contract explicit and composable:
+
+- `OutstandingRequestLimiter` admits a request only while fewer than
+  `maximumOutstanding` responses are pending. A returning response frees
+  capacity for a same-cycle replacement. It is built on the protocol-neutral
+  `InFlightWindowCore`, which counts explicit issue and retirement actions.
+- `MemoryFrontBuffer` and `ReadResponseBuffer` turn raw responses into an
+  irrevocable ready/valid stream. Issue a read only while their `responseReady`
+  is high; the buffer then retains each response until it is accepted.
+- `ReadResponseTracker<T>` keeps typed request metadata in issue order and
+  pairs it with each response. Size `maximumOutstanding` to the request
+  limiter's bound. Reset clears retained metadata, not the memory's response
+  path. A response with no pending metadata raises `unexpectedResponse`
+  outside reset. Reset the memory as well, or drain old responses before
+  issuing new reads; the tracker cannot distinguish old and new replies.
+- `MemoryPortArbiter` shares one 1R1W port among clients. Each client reserves
+  a slot in its own response buffer before its read is issued, so one stalled
+  client cannot overflow the shared response path. Writes arbitrate
+  independently and can proceed while reads are outstanding. Clients offer
+  reads and writes with explicit `readOffers` and `writeOffers`, observe
+  `readAccepted` and `writeAccepted`, and retire each held response with
+  `consumeResponses`. `ReadyValidMemoryPortArbiter` is its ready/valid shell.
+  A client whose `consumeResponses` entry is fixed true, or every client when
+  the list is omitted, is scheduled: it takes each response in the cycle the
+  memory returns it, and the arbiter generates no response buffer or
+  reservation for it. See
+  [scheduled and retained results](./protocol_composition.md#scheduled-and-retained-results).
+- `IndexedMemoryWriteBypass` forwards a pending write that matches a read
+  address, choosing among several matches by `matchSelection` (highest index
+  by default), and otherwise passes the backing response through.
+
+## Index Allocation
+
+`IndexAllocator` is the action contract of a free-index allocator core. A
+client offers `allocate` to take `allocatedIndex` while `canAllocate` is high,
+and offers `release` with a `releaseIndex`; the core reports
+`allocateAccepted`, `canRelease`, and `releaseAccepted`, with an
+`availableCount` and an `exhausted` flag. Allocation order, initialization
+latency, and same-cycle release-to-reuse are properties of each
+implementation. Use a core directly when allocation is driven by a scheduler,
+or attach it to another protocol.
+
+`MemoryIndexAllocator` keeps a linked free list in synchronous memory with its
+head and tail in flops; it prefetches the next head after each allocation and
+initializes one entry per reset cycle. `FreeIndexQueue` reuses indices in FIFO
+order from a memory ring. Its `prefetchDepth` pipelines reads, so a depth
+greater than the memory read latency sustains one allocation per cycle; its
+backing must be read-first. Both select their backing through
+`MemoryConfiguration`.
+
+`ReadyValidMemoryIndexAllocator` and `ReadyValidFreeIndexQueue` are their
+ready/valid shells. They implement `ReadyValidIndexAllocator`: an irrevocable
+`allocation` stream of free indices and a `release` stream of `TagRelease`
+events.
+
+`IndexAllocatorModel` is a transaction-level reference for both: it queues free
+indices in FIFO order, applies an accepted allocation before a same-edge
+release, and reports invalid and double releases, which the RTL does not
+check. It omits initialization and prefetch latency. The
+[allocator miter tests](../../test/memory/allocation/index_allocator_model_miter_test.dart)
+check every accepted allocation, `availableCount`, and `exhausted` against it.
+
+## Sequential Windows
+
+`TappedDelayLine` exposes selected delays of a shift register: delay zero is the
+current input and delay `n` is the value from `n` enabled edges earlier.
+`SlidingWindow` exposes every delay from newest to oldest. Delay zero is live
+even while enable is low, so sample all taps on enabled cycles when they must
+share one cadence. `CircularWindowPayloadMemory` maps wrapping ring indices onto
+a banked payload store and leaves head, tail, retirement and recovery policy to
+the caller. Its ring index width is the ports' address width.
+
+## Cache Metadata Sidecars
+
+`HeadMetadataCache<T>` holds compact per-entry metadata for single-cycle
+arbitration while the payload lives in synchronous memory. The entry schema
+comes from `writeEntry`; `HeadMetadataEntry` provides the usual validity, next
+index, readiness, and response length, and `lookupEntry` returns the same type.
+Storage is a one-write, one-read register file, so a lookup reads the value
+stored before a same-cycle write. It is a flop `RegisterFile` by default;
+`memoryConfiguration` or a flop or model `MemoryConfigurationScope` selects
+another register-file implementation, such as a software model.
+
+```dart
+final entry = HeadMetadataEntry(indexWidth: 3, responseLengthWidth: 6);
+final heads = HeadMetadataCache(
+  clk: clk, reset: reset, lookupIndex: head, writeEnable: write,
+  writeIndex: slot, writeEntry: entry, entryCount: 8);
+// heads.lookupEntry.nextIndex, heads.lookupEntry.statusReady, ...
+```
+
+`SetAssociativeCacheSidecars<T>` owns set-associative tag, data and valid
+sidecar state and its lookup and update timing; replacement selection and
+refill policy stay with the caller. Each action is an offer (`update`,
+`lookup`, `invalidate`, `invalidateAll`) with a request structure sized by the
+`SetAssociativeCacheLayout`: `SetAssociativeCacheUpdate<T>`,
+`SetAssociativeCacheLookup`, and `SetAssociativeCacheSlot`. The typed
+`lookupResult` reports the hit, way, and payload; a request that does not match
+the layout is rejected. Validity is always held in flops, so reset and
+`invalidateAll` take effect on one edge. Tags and payloads use flops by
+default; `memoryConfiguration` or a flop or model `MemoryConfigurationScope`
+instead keeps them in one combinational-read register file per way, indexed by
+set.
+
+`SetAssociativeCacheSidecarModel<T>` is a transaction-level reference with the
+same `lookup` result (the lowest matching valid way, or way zero with no payload
+on a miss). Apply a clock edge's update before its invalidations, which win the
+slot's validity. The
+[sidecar miter tests](../../test/memory/cache/set_associative_cache_sidecar_model_miter_test.dart)
+compare it with the RTL under random updates, lookups and invalidations.
+
+## Paged KV-Cache Block Table
+
+`KvCacheBlockTable` maps a `(sequenceId, logicalBlock)` key to a physical
+cache block and reference count. Bindings are installed at caller-chosen entry
+indices; a lookup returns the lowest matching entry and flags
+`duplicateMatch` if more than one entry matched. Bulk invalidation by entry mask
+or `invalidateAll` is sequenced by an `AssociativeInvalidator` and takes priority
+over installs.
+
+It is a protocol-neutral core built on `SramScanAssociativeMemory`. Each
+action is an offer accepted when the matching `can` output is high: `install`
+with `canInstall`, `lookup` with `canLookup`, and `invalidate` with
+`canInvalidate`. The lookup `result` and invalidation completion are held until
+`consumeResult` and `consumeInvalidationCompletion`. Omit either control for a
+[scheduled consumer](./protocol_composition.md#scheduled-and-retained-results),
+which receives a one-cycle result and needs no retention.
+`ReadyValidKvCacheBlockTable` is its ready/valid shell. `memoryConfiguration`, or the active
+`MemoryConfigurationScope`, selects the scan core's synchronous key store.
+
 ## First-In First-Out (FIFO) Buffers
 
 Please see [`Fifo`](./fifo.md)
 
+## In-order Write Coalescing
+
+`InOrderWriteCoalescingBuffer` retains `ByteMaskedWriteRequest` entries in
+first-allocation order. Addresses are normalized write-word addresses, not
+byte addresses. An accepted write merges into the oldest matching entry
+that is not already offered to the consumer. Its byte enables are unioned
+with the retained enables; newly enabled bytes replace the old bytes.
+An unmatched write allocates a tail entry.
+
+Use the core when the parent schedules transfers:
+
+```dart
+final buffer = InOrderWriteCoalescingBuffer(
+  clk: clk,
+  reset: reset,
+  enqueue: writeAction,
+  enqueueData: writeRequest,
+  drainEnable: drainEnable,
+  capacity: 4,
+);
+// The parent samples buffer.head on each rising edge with buffer.headValid.
+```
+
+An enqueue transfers only when `canEnqueue` is high. A full buffer can
+still accept a merge or reuse the slot released by a same-cycle drain.
+There is no empty-buffer bypass. `addressMatchMask` describes physical slots,
+not age order; `coalesceBlockedByHead` indicates an offer matched the
+protected head, even if a later entry can be merged instead.
+
+By default, the parent consumes every valid head on its offer edge. Supply
+a runtime `consumeHead` to let the parent stall. A sampled stalled head
+cannot be withdrawn or modified, even if `drainEnable` goes low. Disabling
+draining stops only the next offer. Reset or optional destructive `flush`
+blocks transfers and discards all pending writes, including a stalled head.
+
+`ReadyValidInOrderWriteCoalescingBuffer` attaches the same core to typed
+ready/valid ingress and irrevocable egress. It supplies `consumeHead` from
+the egress policy and adds no buffering or cycles. Address matching and
+same-cycle slot reuse are combinational in the admission path. Use a tagged
+load/store component if the address and data must be updated on separate
+cycles.
+
 ## Memory Models
 
-There are two different things called a "memory model" in ROHD-HCL:
-
-- **Synthesizable RTL memories** (`Memory`, `RegisterFile`, `Cam`, `Fifo`)
-  produce hardware. Their behavior is what the generated SystemVerilog does.
-- **Simulation models** are non-synthesizable software that stands in for a
-  memory or register block during simulation or verification.
-
-`MemoryModel` is the second kind. It has the same port interface as a `Memory`,
-but is backed by a software `SparseMemoryStorage` instead of generated flops.
-This is useful for testing systems that have large memories, because only
-populated addresses use storage.
+`MemoryModel` is simulation-only. It uses the same addressed port types as RTL
+memories, but defaults to sparse software storage that allocates words as they
+are written. Use the [register-file model](#register-file-model) when a test
+needs the RTL register file's reset, collision, and disabled-read behavior.
 
 `MemoryModel<T>` preserves the same typed payload interfaces as `Memory<T>`:
 
@@ -194,17 +540,60 @@ when writing state; the generic value codec can still preserve Z on signals and
 in serialized values. Normal signal constraints still apply; for example, enum
 wires normalize invalid encodings to X.
 
-Read latencies, synchronous/asynchronous reset options, disabled reads, byte
-masks, and simultaneous-write priority remain configurable as before. Disabled
-`MemoryModel` reads return X, unlike disabled register-file reads. An unknown
-read enable or an enabled read with an unknown address returns X. This remains a
-simulation-only model, not a new synthesizable memory backend.
+The general sparse model returns X for disabled reads, unknown read enables,
+and enabled reads at an unknown address. A register-file model instead
+returns zero for disabled reads.
+
+Reset clears stored words and applies register-file reset values by default.
+Set `resetPolicy: MemoryModelResetPolicy.retain` to preserve the stored words
+without changing the model's existing reset timing or read/control behavior.
+This is useful for ROM contents or memories whose storage is not reset with the
+surrounding logic.
+
+By default, an uncertain-address write to `SparseMemoryStorage` marks
+potentially affected bits unknown, while calling `invalidWrite()` directly
+clears storage. An explicit `MemoryStorageInvalidWritePolicy` applies to both
+paths: `setAffectedBitsToX` marks only potentially affected bits unknown,
+`clearAll` clears stored contents, and `ignore` reports the invalid write
+without changing storage. A default `MemoryModel` accepts
+`invalidWritePolicy`; if custom storage is supplied, configure the same policy
+on that storage.
+
+### Synchronous memory software backing
+
+`synchronousMemoryModelFunctor` selects a finite sparse software backing for
+the synchronous-memory port contract. It provides read-first and write-first
+policies, byte masks, and independent data and valid pipelines. Reset clears
+stored words and all pipeline stages on the sampling edge. Disabled or
+out-of-range reads return zero; invalid controls propagate X. Unknown write
+addresses affect all words, matching ROHD's equality behavior. Before reset,
+unwritten words are Z. Images include the default word and in-flight pipelines.
+In an enclosing design, `dumpSystemVerilog` emits this model's behavioral
+Verilog as the leaf definition; `generateModelSystemVerilog(model,
+moduleName)` produces the same simulation-only four-state implementation
+standalone. It uses a behavioral word array rather than constructing flop RTL.
+
+The finite model also exports four-state or two-state SystemC. Apply inputs and
+settle delta cycles before a clock edge: native scheduling does not reproduce
+all ROHD same-timestamp input/clock races. ROHD's current derived-clock
+sequential scheduling can expose same-edge writes and propagate through
+multiple pipeline stages in one tick; the Dart model follows that ROHD
+behavior, while Verilog and SystemC implement the ordinary edge-based contract.
+
+### Memory backend benchmarks
+
+The [memory backend benchmark report](../benchmarks/memory_backends.md)
+compares RTL and model-backed implementations in Dart, Verilog, and
+SystemC. It includes reproduction commands, measured process time and
+memory, and the workloads used.
+
+### Register-file model
 
 To model a specific `RegisterFile`, use its matching configuration:
 
 ```dart
 final model = MemoryModel<Logic>.registerFile(
-  clk, reset, [write], [read], numEntries: 16,
+  clk, reset, [write], [read], entryCount: 16,
   resetValues: List.filled(16, LogicValue.ofInt(0, 32)),
 );
 ```
@@ -212,9 +601,14 @@ final model = MemoryModel<Logic>.registerFile(
 This mode uses synchronous reset, combinational reads, zero for disabled or
 out-of-range reads, and the RTL's same-word write priority. Each masked write
 uses the pre-edge word for its unmasked bytes, so the last enabled port wins the
-entire word. Reset values default to zero and may be supplied as a static
-per-entry list; runtime `Logic` reset-value inputs are not supported. This mode
-uses the built-in sparse storage and rejects custom storage and masked reads.
+entire word. Reset values default to zero; `resetValueSignals` can override
+individual static entries with runtime `Logic` inputs. Optional
+`initialValues` give power-on contents before the first reset, in Dart and in
+both native exports; without them, unwritten words read as X in the default
+mode or Z in bitwise mode. The
+`registerFileModelFunctor` also accepts dynamic scalar, list, and map reset
+values. Dynamic reset inputs are supported by both native exports. This mode uses
+the built-in sparse storage and rejects custom storage and masked reads.
 
 The default `MemoryModel` remains a general sparse memory, not a claim of
 equivalence to `RegisterFile`: in particular, its reset clears stored entries,
@@ -223,6 +617,19 @@ register-file configuration is checked against generated `RegisterFile`
 SystemVerilog and its SystemC export with the same two-state inputs, including
 reset, disabled and out-of-range reads, simultaneous writes, and masks.
 Four-state transactions are additionally compared with ROHD's RTL simulation.
+Use the same `fourStatePolicy` on the model and the flop implementation.
+Behavioral Verilog and SystemC follow that policy, too. Snapshots can only be
+restored to a model using the same policy.
+For the default invalid-write policy, known write enables and addresses use
+direct indexed updates; uncertain write selection uses the per-entry
+four-state path. Disabled writes do not require a valid address.
+
+`generateModelSystemVerilog(model, moduleName)` supports the finite
+register-file configuration, including ordered masked writes, static or
+dynamic reset values, and read-first/write-first behavior. It uses
+constructor-provided `initialValues`, not the live instance's contents.
+Inputs must settle before clock edges. The general unbounded `MemoryModel`
+does not advertise behavioral Verilog.
 
 For generic sparse models, an unknown write enable at a known address makes the
 selected bits X. An uncertain address affects only compatible words and enabled
@@ -236,13 +643,49 @@ default and may throw if the testbench considers the event an error.
 Alternatively, an ROHD-VF test can configure its warning failure level. A
 throwing callback does not guarantee storage rollback.
 
-`MemoryModel.generateSystemC` exports a standalone four-state behavioral model
-for plain `Logic` payloads using the built-in sparse storage. It supports
-multiple ports, masks, uncertain writes, reset, read latency, and execution
-snapshots. Typed payloads, caller-supplied storage, and two-state SystemC
-boundaries are not supported by this exporter and are rejected explicitly.
-SystemC snapshots omit external signals and scheduled delta-cycle events; take
-and restore them after delta cycles settle and coordinate external peers.
+The warning means that the write address or a write control (enable or byte
+mask) contains X/Z bits, so the model cannot determine the write precisely.
+It is not a Dart exception, but may indicate a testbench initialization problem.
+Assert reset before the first clock edge when write controls are driven by
+uninitialized flops; consecutive, back-to-back writes are legal and do not by
+themselves cause this warning. In tests that deliberately exercise uncertainty,
+capture the default warning with `expect(action, prints(...))`, or supply an
+`onInvalidWrite` callback and assert its invocation count and the resulting
+storage contents. Normal-access tests should assert that the callback is never
+invoked, rather than silently discarding warnings.
+
+`MemoryModel.generateSystemC` exports a behavioral model with four-state or
+two-state ports using compatible sparse storage. It supports multiple ports,
+masks, uncertain writes, dynamic reset values, latency-aligned synchronous
+read-valid outputs, and execution snapshots. Structures and arrays, including
+unpacked arrays, are exported as packed bits. Enum leaves retain their legal
+encoding and X/Z behavior. Custom signal semantics and undriven read-valid
+outputs are rejected explicitly.
+
+An explicitly supplied default `SparseMemoryStorage` is portable.
+`PortableSparseMemoryStorage` also provides a portable constant missing-read
+value, for example:
+
+```dart
+final storage = PortableSparseMemoryStorage(
+  addrWidth: 8,
+  dataWidth: 32,
+  missingReadValue: LogicValue.ofInt(0, 32),
+);
+final model = MemoryModel<Logic>(clk, reset, writes, reads, storage: storage);
+```
+
+Arbitrary callbacks, address mappings, and other custom storage implementations
+cannot be translated automatically. Export uses the declared initial state,
+not the live storage contents; transfer live state explicitly. Two-state
+boundaries report unknown outputs; `zeroUntilReset`
+permits zero only before reset. In particular, general
+sparse-memory disabled and unpopulated reads can produce unknown outputs even
+after reset with default storage. The behavioral hierarchy exporter can
+substitute compatible memory-model leaves. SystemC snapshots omit external
+signals and scheduled
+delta-cycle events; take and restore them after delta cycles settle and
+coordinate external peers.
 
 `MemoryStorageState` exposes the contents of a `MemoryStorage` through word
 addresses, so tests can `peek`, `poke`, `snapshot`, and `load` state without
@@ -281,129 +724,27 @@ Models](./behavioral_models.md).
 
 ## Parallel Associative Memory
 
-`ParallelAssociativeMemory` provides indexed updates and combinational lookups
-with typed-key support. See the [associative memory
-guide](associative_memory.md) for ports, supported contracts, implementation
-selection, matcher/selector building blocks, and important differences from the
-deprecated `Cam`.
+Use [parallel associative memory](associative_memory.md#parallel-memory-example)
+for indexed updates and enabled, combinational lookups by key.
 
 ## Legacy Cam
 
-A content-addressable memory or `Cam` is provided which allows for associative
-lookup using a `tag` that produces an index to help with building specialized
-forms of caches where the actual data is stored in a separate register file. The
-index is to be separately used as a linear address in another component (like a
-`RegisterFile`) to find the associated data.  In this case the `tag` is matched
-during a read and the position in memory is returned, which is the index. For
-the fill ports, the user can simply write a new tag at a given index location.
-This means the `Cam` is a fine-grained component for use in building associative
-look of positions of objects in another memory.
-
-Both write and lookup ports use the `TagInterface`, which provides a consistent
-interface for CAM operations:
-
-- For **writes**: `en` enables the write, `idx` specifies the destination
-  address, `tag` is the data to write, and `hit` sets/clears the valid bit for
-  the entry (hit=1 marks entry valid, hit=0 marks entry invalid).
-- For **lookups**: `tag` is the query, `idx` returns the matching index, and
-  `hit` indicates whether a valid match was found. Only entries with their valid
-  bit set will match.
-
-Each CAM entry has a valid bit that must be set for the entry to participate in
-lookups. This allows distinguishing between "entry contains tag 0x00" and "entry
-is empty/invalid".
+`Cam` and `TagInterface` are deprecated. See the
+[migration example](associative_memory.md#migrating-deprecated-hcl-cam) for
+`CaseAssociativeMemory`, which preserves legacy matching and precedence with
+separate lookup and update ports.
 
 ### Typed Tags
 
-`TagInterface<T>` and `Cam<T>` preserve the tag's type through interface clones,
-module ports, and typed-array storage. The width-based `TagInterface(idWidth,
-tagWidth)` constructor remains available for ordinary `Logic` tags. Supply a
-schema to the typed constructor:
-
-```dart
-final writePort = TagInterface<CacheTag>.typed(idWidth, CacheTag());
-final lookupPort = TagInterface<CacheTag>.typed(idWidth, CacheTag());
-final cam = Cam<CacheTag>(clk, reset, [writePort], [lookupPort],
-    numEntries: 8, enableValidTracking: true);
-writePort.tag.key <= requestedKey;
-lookupPort.tag.context <= requestedContext;
-```
-
-The schema is cloned, not connected to the interface; drive the returned
-interface's tag fields. Structures, enums, floating/fixed-point signals, and
-typed arrays retain their layouts, mappings, dimensions, and value codecs. All
-CAM ports must declare matching recursive tag layouts, and each index port must
-be wide enough to address every entry.
-
-Matching remains **bit identity**, not numeric equality. Floating-point signed
-zeros are distinct tags; a NaN matches its own encoding without quieting or
-canonicalizing its payload. Packing is restricted to the existing case-match
-boundary, including the valid bit; tag transport and storage remain typed.
-Existing case-statement four-state behavior is unchanged.
-
-Lookups remain combinational and are not gated by the lookup interface's `en`.
-The lowest-index valid duplicate wins; on simultaneous writes to one entry, the
-last enabled write port wins for both tag and validity. Reset clears all tags
-and valid bits. Optional occupancy tracking and the read-with-invalidate pattern
-below are unchanged.
+Existing `TagInterface<T>.typed(idWidth, schema)` call sites drive the port's
+cloned `tag`, not the supplied schema. Matching uses bit identity, not
+numeric equality: floating-point signed zeros are different keys.
 
 ### Read-with-Invalidate Pattern
 
-A read-with-invalidate operation can be implemented by using a dedicated write
-port wired to the lookup port's outputs:
-
-- Wire `invalidatePort.idx <= lookupPort.idx` to target the found entry
-- Wire `invalidatePort.tag <= lookupPort.tag` to match the lookup
-- Set `invalidatePort.hit = 0` (always invalidate, never validate)
-- Set `invalidatePort.en = lookupPort.hit` (only invalidate if found)
-
-This pattern allows atomic "find and remove" operations where the lookup returns
-the matching index while simultaneously invalidating that entry.
-
-An example use is:
-
-```dart
-      const tagWidth = 8;
-      const numEntries = 4;
-      const idWidth = 2;
-
-      final clk = SimpleClockGenerator(10).clk;
-      final reset = Logic();
-
-      final writePort = TagInterface(idWidth, tagWidth);
-      final invalidatePort = TagInterface(idWidth, tagWidth);
-      final lookupPort = TagInterface(idWidth, tagWidth);
-
-      final cam = Cam(
-        clk,
-        reset,
-        [writePort, invalidatePort],
-        [lookupPort],
-        numEntries: numEntries,
-      );
-
-      // Wire invalidatePort to use lookupPort's combinational output
-      invalidatePort.idx <= lookupPort.idx;
-      invalidatePort.tag <= lookupPort.tag;
-      invalidatePort.hit.inject(0);  // Always clear valid bit
-
-      // Write tag 0x99 to index position 1 (hit=1 marks it valid)
-      writePort.en.inject(1);
-      writePort.hit.inject(1);
-      writePort.idx.inject(1);
-      writePort.tag.inject(0x99);
-      await clk.nextPosedge;
-
-      // Lookup tag 0x99 without invalidate
-      lookupPort.tag.inject(0x99);
-      invalidatePort.en.inject(0);
-      await clk.nextPosedge;
-      // We found our matching tag at index 1 where we stored it!
-      expect(lookupPort.idx.value.toInt(), equals(1),
-          reason: 'Should return index 1');
-
-      // Lookup and invalidate: enable invalidatePort when hit
-      invalidatePort.en.inject(1);  // Invalidate on hit
-      await clk.nextPosedge;
-      // Entry is now invalidated - subsequent lookup will miss
-```
+To remove just the matching index, drive a dedicated legacy write port's
+`idx` and `tag` from the lookup, hold its `hit` low, and enable it only when
+removal is requested and the lookup hits. For `CaseAssociativeMemory`, the
+same pattern uses `index`, `key`, and `entryValid`. The lookup sees the entry
+before the write edge; the edge clears its validity. Put the invalidation
+port last if it must win against another write to that index.

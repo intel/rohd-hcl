@@ -10,11 +10,6 @@ signals, not arbitrary multi-bit data transfers. The ready/valid FIFO exposes
 its same-cycle replacement option. Circular pointer increments must be less than
 the configured slot count.
 
-The CSR Example selects either a `CsrTop` or its `CsrBlock`. Both use the same
-minimal block containing two read/write registers at addresses 0 and 1, with
-reset values 0 and 1. Register width and synchronous versus asynchronous reset
-are configurable; the register definitions themselves are fixed examples.
-
 The **Memory** catalog also includes parallel associative memory, replacement
 policies, inferred SRAM, and RTL cache controllers, a transaction adapter and a
 resource scheduler. Cache entries are labeled **Experimental** because their
@@ -27,6 +22,63 @@ schematic does not expand its hand-written SystemVerilog array.
 
 For workspace setup, dependency sources, running the app, and browser
 validation, see [DEVELOPER.md](DEVELOPER.md).
+
+## Edit and share a configuration
+
+Select a component, then toggle **YAML Configuration**, the last output icon
+before the theme and toolbar controls. The **YAML** tab shows the component
+name and its current `knobs` settings. **Apply & Generate** validates your
+edits, fills the configuration knobs, and replaces the generated outputs,
+including any enabled schematics. There is no need to click **Generate**
+again. Omitted knobs keep their current values.
+
+**Open YAML** applies a compatible `.yaml` or `.yml` file to the selected
+component. If a file or edit is invalid, the editor shows the error and keeps
+the current settings and generated outputs. **Save YAML** validates and saves
+the editor text without applying it. The web app downloads the file; a
+desktop build opens a save dialog.
+
+The Markdown filename next to the configuration knobs links to the selected
+component's guide or its family guide. The ROHD and generated-code editors use
+the available output-pane width; drag the divider to give code more room. Only
+lines longer than the viewport need horizontal scrolling.
+
+## Preview inference hardware
+
+Expand **Inference** to visualize selected attention, compute, layout,
+movement, and storage components. Where **Boundary** is offered, `actions`
+(the default) shows the direct control ports and `readyValid` shows the
+handshaking wrapper. The [inference guide](../doc/components/inference.md#choose-action-cores-or-protocol-adapters)
+explains when to use each in a design.
+
+In the attention previews, use **Numeric Formats** to define a named width
+and fractional precision; use **Arithmetic Roles** to assign those formats.
+Several roles may share a format. Reassign them before removing a referenced
+format. Defaults are small for interactive generation, not recommendations
+for a trained model.
+
+## Preview CSR hardware
+
+The **CSR Example** shows a `CsrTop` or its `CsrBlock`. Both start with
+read/write registers at addresses 0 and 1 with reset values 0 and 1. Edit
+the list to set each register's address, access, reset, and frontdoor or
+backdoor permissions. Clear a per-register **Width** to inherit **Register
+Width**; explicit widths must be positive and no larger than the shared
+width. The example uses one full-width field per register. For an application
+with named fields, see [CSR definitions](../doc/components/csr.md#choose-a-register-boundary).
+
+## Other preview controls
+
+- The ready/valid fixed-latency preview wraps a delay line. To wrap a
+  different compute core in a design, use
+  [`ReadyValidFixedLatency`](../doc/components/ready_valid.md#fixed-latency-compute).
+- In binary-math controls, matrix rows are comma-separated binary strings
+  with output or state bit zero first. Polynomials, field constants,
+  offsets, and seeds are hexadecimal; tap indices are zero-based decimals.
+- For compression-tree multiplier, MAC, or dot-product delay tables,
+  enter comma-separated nonnegative delays in input order. Use `x` for
+  disconnected 4:2 `cout` paths. Leave custom tables off to use the
+  built-in heuristics.
 
 ## Adding a component to Confapp
 
@@ -46,6 +98,9 @@ Add a `Configurator` implementation under
 
 Follow an existing configurator for the relevant component family. Keep the
 configurator's default settings buildable and useful for schematic generation.
+For a dedicated Markdown guide, implement `ConfiguratorDocumentation` and
+return its path relative to `doc/`, optionally with a section fragment.
+Otherwise Confapp chooses a link from the component's category and family.
 
 Integer parameters use an editable numeric stepper with inline validation. Most
 counts, widths, and depths use `PositiveIntConfigKnob` (starting at 1). Use
@@ -91,29 +146,32 @@ Component names are alphabetical within each group. Subcategory IDs such as
 names used in saved configurations are unchanged. Collapsing a group does not
 change the selection or discard its configuration.
 
-### 3. Add ROHD source mapping
+### 3. Regenerate ROHD source mapping
 
-Map every concrete module runtime type that the configurator can create in
-[`moduleSourceAssets`](lib/hcl/module_source_assets.dart). This enables the ROHD
-Source view. Confapp activates ROHD source tracing before constructing a module
-and generates FLC data separately from the schematic netlist. It supplies an
-explicit logical package root and package map, avoiding filesystem discovery on
-web. FLC retains `lib/src/` paths, which Confapp maps to bundled `rohd_src/`
-assets. The same SystemVerilog service supplies the displayed text and its
-cross-probe line positions. Point to the source path beneath `lib/src/`, using
-the `rohd_src/` asset prefix.
+[`module_source_assets.dart`](lib/hcl/module_source_assets.dart) is
+automatically generated by
+[`tool/generate_module_source_assets.dart`](../tool/generate_module_source_assets.dart)
+(invoked by `bash tool/generate_confapp_assets.sh`) by scanning all exported
+concrete `Module` classes under `lib/`. You do not need to edit it by hand.
+Confapp activates ROHD source tracing before constructing a module and generates
+FLC data separately from the schematic netlist. It supplies an explicit logical
+package root and package map, avoiding filesystem discovery on web. FLC retains
+`lib/src/` paths, which Confapp maps to bundled `rohd_src/` assets. The same
+SystemVerilog service supplies the displayed text and its cross-probe line
+positions.
 
-Resolve the workspace, then run the source asset generator from the repository
+Resolve dependencies, then run the source asset generator from the repository
 root after source changes:
 
 ```bash
-flutter pub get
+dart pub get
+(cd confapp && flutter pub get)
 bash tool/generate_confapp_assets.sh
 ```
 
 It creates an ignored Confapp build project under `build/confapp`, with its own
 generated source mirror and asset-directory list. It does not modify the
-workspace manifest.
+checked-in manifests.
 
 Source cross-probing uses Dart locations directly in debug builds. For
 optimized JavaScript and experimental Wasm builds, Confapp loads the compiler's

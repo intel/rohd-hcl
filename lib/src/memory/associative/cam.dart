@@ -5,7 +5,7 @@
 // CAM (Contents-Addressable Memory) modules.
 //
 // 2025 September 18
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 // Deprecated compatibility APIs remain available for this release.
 
@@ -115,7 +115,7 @@ class TagInterface<T extends Logic> extends Interface<DataPortGroup> {
     final isInOut = inOuts?.contains(DataPortGroup.control) ?? false;
     if (isInput || isOutput || isInOut) {
       final source = srcInterface.port('tag');
-      if (!compatiblePayloadConnection(tag, source)) {
+      if (!rohdPayloadsCompatible([tag, source])) {
         throw PortTypeException.forIntendedName('tag',
             'CAM tag layout does not match ${payloadShapeIdentity(tag)}.');
       }
@@ -145,8 +145,8 @@ class TagInterface<T extends Logic> extends Interface<DataPortGroup> {
 ///
 /// Lookup compares exact tag bit patterns, not domain-specific numeric
 /// equality. Packing is confined to the existing case-comparison boundary.
-@Deprecated(
-    'Use ParallelAssociativeMemory or parallelAssociativeMemoryFunctor.')
+@Deprecated('Use CaseAssociativeMemory for exact CAM behavior, or '
+    'ParallelAssociativeMemory for conventional associative semantics.')
 class Cam<T extends Logic> extends Module {
   /// The number of entries in the Cam.
   final int numEntries;
@@ -211,8 +211,8 @@ class Cam<T extends Logic> extends Module {
   /// );
   /// // Use cam.full, cam.empty, and cam.validCount signals
   /// ```
-  @Deprecated(
-      'Use ParallelAssociativeMemory or parallelAssociativeMemoryFunctor.')
+  @Deprecated('Use CaseAssociativeMemory for exact CAM behavior, or '
+      'ParallelAssociativeMemory for conventional associative semantics.')
   Cam(Logic clk, Logic reset, List<TagInterface<T>> writePorts,
       List<TagInterface<T>> lookupPorts,
       {this.numEntries = 8,
@@ -238,7 +238,7 @@ class Cam<T extends Logic> extends Module {
     }
     final schema = lookupPorts.first.tag;
     for (final port in [...writePorts, ...lookupPorts]) {
-      if (!samePayloadShape(schema, port.tag)) {
+      if (!sameRohdPayloadShape(schema, port.tag)) {
         throw RohdHclException('CAM ports must have matching tag layouts.');
       }
       if (port.idWidth < widthFor(numEntries)) {

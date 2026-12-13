@@ -5,7 +5,7 @@
 // One-entry registered ready/valid buffer.
 //
 // 2026 September 22
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';
@@ -58,7 +58,7 @@ class ReadyValidRegister<LogicType extends Logic> extends Module
       required ReadyValidInterface<LogicType> downstream,
       String name = 'ready_valid_register'})
       : super(
-            definitionName: 'ReadyValidRegister_${upstream.data.name}',
+            definitionName: 'ReadyValidRegister_W${upstream.data.width}',
             name: name) {
     downstream.validatePayloadCompatibility(upstream.data);
     this.clk = addInput('clk', clk);

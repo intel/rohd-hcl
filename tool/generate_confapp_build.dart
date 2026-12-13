@@ -88,7 +88,8 @@ void main(List<String> args) {
   dependencies['rohd_hcl'] = {'path': root.path};
 
   final overrides = overridesFor(root);
-  for (final entry in overridesFor(app).entries) {
+  final appOverrides = overridesFor(app)..remove('rohd_hcl');
+  for (final entry in appOverrides.entries) {
     if (overrides.containsKey(entry.key)) {
       throw StateError('Dependency ${entry.key} is overridden twice.');
     }

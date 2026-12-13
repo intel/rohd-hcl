@@ -19,6 +19,35 @@ import 'package:rohd_hcl/src/component_config/components/component_registry.dart
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('all ECC architectures have loadable implementation source assets',
+      () async {
+    final configurations = <Configurator>[
+      for (final direction in EccDirection.values) ...[
+        HammingEccConfigurator()..directionKnob.value = direction,
+        HsiaoEccConfigurator()..directionKnob.value = direction,
+      ],
+      for (final architecture in BchArchitecture.values)
+        BchConfigurator()..architectureKnob.value = architecture,
+      for (final architecture in ReedSolomonArchitecture.values)
+        ReedSolomonConfigurator()..architectureKnob.value = architecture,
+      for (final architecture in LdpcArchitecture.values)
+        LdpcConfigurator()..architectureKnob.value = architecture,
+      for (final family in EccCodeFamily.values)
+        EccConfigurator()..familyKnob.value = family,
+    ];
+    for (final config in configurations) {
+      final module = config.createModule();
+      final source = moduleSourceAsset(module);
+      expect(source, isNotNull,
+          reason: '${config.name}: ${module.runtimeType}');
+      final contents = await rootBundle.loadString(
+        bundledSourceAssetPath(source!),
+      );
+      final className = module.runtimeType.toString().split('<').first;
+      expect(contents, matches('class $className(?:<|\\s)'));
+    }
+  });
+
   test('every configured component has an indexed source asset', () {
     for (final configurator in componentRegistry) {
       final module = configurator.createModule();
@@ -202,7 +231,9 @@ void main() {
     final module = ParallelAssociativeMemoryConfigurator().createModule();
     final asset = moduleSourceAsset(module);
     expect(
-        asset, 'rohd_src/memory/associative/parallel_associative_memory.dart');
+      asset,
+      'rohd_src/memory/associative/typed_parallel_associative_memory.dart',
+    );
     final source = await rootBundle.loadString('assets/$asset');
     expect(source, contains('class ParallelAssociativeMemory'));
   });
@@ -292,11 +323,49 @@ void main() {
             'rohd_src/flow_control/arbitration/rotate_round_robin_arbiter.dart',
       ),
       (
+        name: 'transfer-gated round-robin policy',
+        module: (RoundRobinArbiterConfigurator()
+              ..advancementKnob.value = ArbitrationAdvanceMode.onAccepted)
+            .createModule(),
+        asset: 'rohd_src/flow_control/arbitration/policy_arbiter.dart',
+      ),
+      (
+        name: 'round-robin ready/valid mux',
+        module: (ReadyValidMuxConfigurator()
+              ..policyKnob.value = ReadyValidRoundRobinMux)
+            .createModule(),
+        asset:
+            'rohd_src/flow_control/ready_valid/routing/ready_valid_routing.dart',
+      ),
+      (
+        name: 'ready/valid LIFO',
+        module:
+            (LifoConfigurator()..readyValidKnob.value = true).createModule(),
+        asset: 'rohd_src/flow_control/ready_valid/stacks/ready_valid_lifo.dart',
+      ),
+      (
+        name: 'synchronous associative memory',
+        module: (AssociativeMemoryConfigurator()
+              ..architectureKnob.value =
+                  AssociativeMemoryArchitecture.synchronousParallel)
+            .createModule(),
+        asset:
+            'rohd_src/memory/associative/synchronous_parallel_associative_memory.dart',
+      ),
+      (
+        name: 'SRAM scan associative memory',
+        module: (AssociativeMemoryConfigurator()
+              ..architectureKnob.value = AssociativeMemoryArchitecture.sramScan)
+            .createModule(),
+        asset:
+            'rohd_src/memory/associative/ready_valid_associative_memory.dart',
+      ),
+      (
         name: 'deserialize direction',
         module: (SerializationConfigurator()
               ..directionKnob.value = Deserializer)
             .createModule(),
-        asset: 'rohd_src/dataflow/serialization/serialization.dart',
+        asset: 'rohd_src/dataflow/serialization/deserializer.dart',
       ),
       (
         name: 'left rotation',
@@ -325,7 +394,7 @@ void main() {
             MuxImplementation.oneHot =>
               'rohd_src/bit_operations/selection/one_hot_mux.dart',
             MuxImplementation.priority =>
-              'rohd_src/bit_operations/selection/priority_mux.dart',
+              'rohd_src/bit_operations/selection/typed_priority_mux.dart',
           },
         ),
       (
@@ -422,7 +491,7 @@ void main() {
         name: 'SPI sub gasket',
         module:
             (SpiConfigurator()..roleKnob.value = SpiRole.sub).createModule(),
-        asset: 'rohd_src/interfaces/spi/endpoints/spi_sub.dart',
+        asset: 'rohd_src/interfaces/spi/endpoints/typed_spi_sub.dart',
       ),
     ];
 
@@ -432,6 +501,28 @@ void main() {
         variant.asset,
         reason: '${variant.name} creates ${variant.module.runtimeType}',
       );
+    }
+  });
+
+  test('dataflow layout and tagged component sources are bundled', () async {
+    final configurations = [
+      ...componentRegistry.where((config) =>
+          (config.category == ComponentCategory.dataflow &&
+              config.subcategory == 'layout') ||
+          config.subcategory.startsWith('tagged-') ||
+          config.subcategory == 'miss-status'),
+      AssociativeMatcherConfigurator(),
+      AssociativeMatchSelectorConfigurator(),
+    ];
+    expect(configurations, hasLength(32));
+    for (final config in configurations) {
+      final module = config.createModule();
+      final asset = moduleSourceAsset(module);
+      expect(asset, isNotNull, reason: config.name);
+      final source =
+          await rootBundle.loadString(bundledSourceAssetPath(asset!));
+      final className = module.runtimeType.toString().split('<').first;
+      expect(source, matches('class $className(?:<|\\s)'), reason: config.name);
     }
   });
 }

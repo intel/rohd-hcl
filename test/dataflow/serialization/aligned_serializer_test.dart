@@ -5,7 +5,7 @@
 // Tests for aligned serializer timing.
 //
 // 2026 November 14
-// Author: Desmond Kirkpatrick <desmond.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd/src/utilities/simcompare.dart';

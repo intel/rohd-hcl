@@ -5,7 +5,7 @@
 // Tests for Tensor Scratchpad Nested Icarus.
 //
 // 2026 September 22
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 @TestOn('vm')
 library;
@@ -73,6 +73,12 @@ void main() {
           'readResponseData': 0xa5,
           'readResponseTag': 2,
           'readResponseError': 0,
+          'blockedRequests': 0,
+          'bankConflicts': 0,
+          'invalidReadAddress': 0,
+          'invalidWriteAddress': 0,
+          'responseOverflow': 0,
+          'unexpectedResponse': 0,
         }),
         Vector({'clk': 1}, {'readResponseData': 0xa5}),
         Vector({'clk': 0, 'readResponseReady': 1},
@@ -85,7 +91,7 @@ void main() {
       if (useSram && canRunSystemC()) {
         await _checkBehavioralSystemC(vectors);
       }
-      SimCompare.checkVerilatorVector(harness, vectors);
+      checkVerilatorVector(harness, vectors);
       expectNoVerilatorWarnings(harness, ['LATCH', 'UNOPTFLAT']);
     }, timeout: const Timeout(Duration(minutes: 5)));
   }
@@ -224,7 +230,7 @@ void main() {
 Future<void> _checkBehavioralSystemC(List<Vector> vectors) async {
   final harness = _PackedSystemCScratchpadHarness();
   await harness.build();
-  final hierarchy = generateBehavioralSystemCHierarchy(
+  final hierarchy = generateModelSystemCHierarchy(
     harness,
     select: (module) => module is InferredSram,
     unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset,
@@ -261,6 +267,7 @@ int sc_main(int, char**) {
     await source.writeAsString(cpp.toString());
     final compile = await Process.run('g++', [
       '-std=c++17',
+      ...systemCHeaderArguments,
       source.path,
       '-lsystemc',
       '-o',

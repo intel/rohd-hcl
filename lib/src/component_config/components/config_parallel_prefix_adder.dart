@@ -5,7 +5,7 @@
 // Configurator for a Parallel Prefix Adder.
 //
 // 2024 February 5
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'dart:collection';
 

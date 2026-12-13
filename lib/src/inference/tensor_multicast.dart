@@ -5,7 +5,7 @@
 // Typed tensor-tile distribution over the generic selective fork.
 //
 // 2026 September 22
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'dart:collection';
 
@@ -48,10 +48,8 @@ class TensorTileMulticastCore<TLogic extends Logic, TValue> extends Module {
     required Logic advance,
     super.name = 'tensor_tile_multicast_core',
   }) : super(
-          definitionName: schemaQualifiedDefinitionName(
-              'TensorTileMulticastCore_'
-              '${selection.width}_${tile.format.configurationSignature}_',
-              [tile]),
+          definitionName: 'TensorTileMulticastCore_'
+              'N${selection.width}_${tile.definitionLayoutLabel}',
         ) {
     if (advance.width != selection.width) {
       throw ArgumentError('Advance and selection masks must match in width.');
@@ -69,7 +67,7 @@ class TensorTileMulticastCore<TLogic extends Logic, TValue> extends Module {
         load: addInput('load', load),
         advance: addInput('advance', advance, width: selection.width),
       ),
-      name: '${name}_fork',
+      name: 'fork',
     );
     retainedTile = addTypedPayloadOutput(this, 'retainedTile', localTile);
     retainedTile <= binding.retainedPayload;
@@ -89,7 +87,7 @@ class TensorTileMulticastCore<TLogic extends Logic, TValue> extends Module {
 /// to every consumer.
 ///
 /// Storage and per-destination completion tracking are delegated to
-/// [TensorTileMulticastCore]. This adapter is internal to inference.
+/// [TensorTileMulticastCore]. The shell also has a protocol-prefixed alias.
 /// {@category Inference}
 class TensorTileMulticast<TLogic extends Logic, TValue> extends Module {
   /// Number of independently completed destinations.
@@ -115,9 +113,7 @@ class TensorTileMulticast<TLogic extends Logic, TValue> extends Module {
   })  : destinationCount = downstreams.length,
         super(
           definitionName: 'TensorTileMulticast_'
-              'N${downstreams.length}_R${upstream.data.rowCount}_'
-              'C${upstream.data.columnCount}_'
-              '${upstream.data.format.configurationSignature}_'
+              'N${downstreams.length}_${upstream.data.definitionLayoutLabel}_'
               'M${destinationMask == null ? 'A' : 'R'}',
         ) {
     if (downstreams.isEmpty) {
@@ -138,7 +134,8 @@ class TensorTileMulticast<TLogic extends Logic, TValue> extends Module {
     for (var index = 0; index < downstreams.length; index++) {
       final destination = downstreams[index].data;
       if (destination.format != upstream.data.format ||
-          !samePayloadShapeAllowingRenamedClone(upstream.data, destination)) {
+          !sameRohdPayloadShape(upstream.data, destination,
+              allowRenamedClones: true)) {
         throw ArgumentError(
           'Destination $index tile shape and format must match upstream.',
         );
@@ -180,7 +177,7 @@ class TensorTileMulticast<TLogic extends Logic, TValue> extends Module {
       selection: localDestinationMask,
       load: _upstream.valid,
       advance: advance,
-      name: '${name}_core',
+      name: 'core',
     );
     advance <=
         core.outputValidMask &
@@ -196,3 +193,10 @@ class TensorTileMulticast<TLogic extends Logic, TValue> extends Module {
     addOutput('occupied') <= core.occupied;
   }
 }
+
+/// Protocol-prefixed name for the existing [TensorTileMulticast] shell.
+///
+/// Both names construct the same component, with identical ports and RTL.
+/// Use [TensorTileMulticastCore] for scheduled actions or other transports.
+typedef ReadyValidTensorTileMulticast<TLogic extends Logic, TValue>
+    = TensorTileMulticast<TLogic, TValue>;

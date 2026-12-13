@@ -5,11 +5,12 @@
 // Requests, capabilities, contracts, and bindings for associative memories.
 //
 // 2026 September 22
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_memory.dart';
+import 'package:rohd_hcl/src/memory/contracts/memory_backing.dart';
 import 'package:rohd_hcl/src/memory/state/state_transactions.dart';
 
 /// Whether an associative memory permits more than one entry per key.
@@ -921,6 +922,11 @@ class AssociativeMemoryFunctor {
   /// Static implementation capabilities.
   final AssociativeMemoryCapabilities capabilities;
 
+  /// Behavioral implementation selected in place of this one while the
+  /// active [MemoryConfigurationScope] requests [MemoryBacking.model] and the
+  /// request is within its capabilities.
+  final AssociativeMemoryFunctor? modelImplementation;
+
   /// Creates an associative-memory implementation functor.
   ///
   /// [buildMultipleSideReads] is required when binding indexed side-read
@@ -932,12 +938,19 @@ class AssociativeMemoryFunctor {
     required AssociativeMemoryBuilder build,
     AssociativeMultiSideReadBuilder? buildMultipleSideReads,
     AssociativeMemoryContractResolver? resolve,
+    this.modelImplementation,
   })  : _build = build,
         _buildMultiple = buildMultipleSideReads,
         _resolve = resolve;
 
   /// Resolves [request] without instantiating hardware.
   AssociativeMemoryBinding resolve(AssociativeMemoryRequest request) {
+    final model = modelImplementation;
+    if (model != null &&
+        MemoryConfigurationScope.current.backing == MemoryBacking.model &&
+        model.capabilities.incompatibilityReason(request) == null) {
+      return model.resolve(request);
+    }
     if (!RegExp(r'^[A-Za-z][A-Za-z0-9_]*$').hasMatch(identity)) {
       throw ArgumentError.value(identity, 'identity',
           'Must be a valid SystemVerilog identifier fragment.');

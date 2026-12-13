@@ -11,16 +11,20 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 
 /// Selects a module whose portable implementation should replace its RTL.
-typedef BehavioralSystemCSelector = bool Function(Module module);
+typedef ModelSystemCSelector = bool Function(Module module);
+
+/// Former name of [ModelSystemCSelector].
+@Deprecated('Use ModelSystemCSelector instead.')
+typedef BehavioralSystemCSelector = ModelSystemCSelector;
 
 /// Generates a two-state SystemC hierarchy with explicit behavioral leaves.
 ///
 /// Every selected module must expose a portable model with exactly matching
 /// input and output names and widths. Unselected modules use ROHD's normal
 /// SystemC synthesizer and its normal unsupported-module checks.
-BehavioralSystemCHierarchy generateBehavioralSystemCHierarchy(
+ModelSystemCHierarchy generateModelSystemCHierarchy(
   Module top, {
-  required BehavioralSystemCSelector select,
+  required ModelSystemCSelector select,
   SystemCUnknownOutputPolicy unknownOutputs = SystemCUnknownOutputPolicy.error,
 }) {
   final synthesizer = _BehavioralSystemCSynthesizer(select, unknownOutputs);
@@ -30,42 +34,52 @@ BehavioralSystemCHierarchy generateBehavioralSystemCHierarchy(
     throw UnsupportedError('Top module ${top.uniqueInstanceName} does not '
         'produce a SystemC definition.');
   }
-  return BehavioralSystemCHierarchy._(
+  return ModelSystemCHierarchy._(
     topClassName,
     '#include <systemc.h>\n'
     '${builder.getSynthFileContents().map((file) => file.contents).join('\n')}',
   );
 }
 
+/// Former name of [generateModelSystemCHierarchy].
+@Deprecated('Use generateModelSystemCHierarchy instead.')
+ModelSystemCHierarchy generateBehavioralSystemCHierarchy(
+  Module top, {
+  required ModelSystemCSelector select,
+  SystemCUnknownOutputPolicy unknownOutputs = SystemCUnknownOutputPolicy.error,
+}) =>
+    generateModelSystemCHierarchy(top,
+        select: select, unknownOutputs: unknownOutputs);
+
 /// Generated SystemC source and the actual class name of its top module.
-final class BehavioralSystemCHierarchy {
+final class ModelSystemCHierarchy {
   /// Uniquified top-level SystemC class name.
   final String topClassName;
 
   /// Definitions in dependency order, suitable for inclusion in a testbench.
   final String source;
 
-  const BehavioralSystemCHierarchy._(this.topClassName, this.source);
+  const ModelSystemCHierarchy._(this.topClassName, this.source);
 }
 
+/// Former name of [ModelSystemCHierarchy].
+@Deprecated('Use ModelSystemCHierarchy instead.')
+typedef BehavioralSystemCHierarchy = ModelSystemCHierarchy;
+
 class _BehavioralSystemCSynthesizer extends SystemCSynthesizer {
-  final BehavioralSystemCSelector select;
+  final ModelSystemCSelector select;
   final SystemCUnknownOutputPolicy unknownOutputs;
   final Map<Module, bool> _selections = {};
-  final Map<Module, BehavioralModel> _selected = {};
+  final Map<Module, ComponentModel> _selected = {};
 
   _BehavioralSystemCSynthesizer(this.select, this.unknownOutputs);
 
-  BehavioralModel? _model(Module module) {
+  ComponentModel? _model(Module module) {
     if (!_selections.putIfAbsent(module, () => select(module))) {
       return null;
     }
     return _selected.putIfAbsent(module, () {
-      if (module is! BehavioralModelProvider) {
-        throw UnsupportedError('Selected module ${module.uniqueInstanceName} '
-            'does not provide a behavioral SystemC model.');
-      }
-      final model = (module as BehavioralModelProvider).behavioralModel;
+      final model = componentModelOf(module);
       if (model == null) {
         throw UnsupportedError('Selected module ${module.uniqueInstanceName} '
             'does not provide a behavioral SystemC model.');
@@ -113,10 +127,10 @@ class _BehavioralSystemCSynthesizer extends SystemCSynthesizer {
 }
 
 class _BehavioralSystemCResult extends SynthesisResult {
-  final BehavioralModel model;
+  final ComponentModel model;
   final SystemCModelOptions options;
   late final String _identity =
-      model.generateSystemC(className: 'BehavioralModel', options: options);
+      model.generateSystemC(className: 'ComponentModel', options: options);
 
   _BehavioralSystemCResult(
       super.module, super.getInstanceTypeOfModule, this.model, this.options);

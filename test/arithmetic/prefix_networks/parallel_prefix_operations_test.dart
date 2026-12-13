@@ -5,7 +5,7 @@
 // Implementation of operations using various parallel-prefix trees.
 //
 // 2023 Sep 29
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/arithmetic/prefix_networks/parallel_prefix_operations.dart';

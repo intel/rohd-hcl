@@ -39,9 +39,7 @@ class PriorityMuxImplementation<T extends Logic> extends Module {
       String? definitionName})
       : super(
             definitionName: definitionName ??
-                'PriorityMux_N${cases.length}_W${defaultValue.width}'
-                    '${flatPorts ? '' : '_'}'
-                    '${flatPorts ? '' : payloadShapeIdentity(defaultValue)}') {
+                'PriorityMux_N${cases.length}_W${defaultValue.width}') {
     if (cases.isEmpty) {
       throw Exception('At least one case is required.');
     }
@@ -50,8 +48,8 @@ class PriorityMuxImplementation<T extends Logic> extends Module {
       throw Exception('All cases must have the same width as the default.');
     }
     if (!flatPorts &&
-        cases.any(
-            (c) => !samePayloadShapeAllowingRenamedClone(defaultValue, c))) {
+        cases.any((c) =>
+            !sameRohdPayloadShape(defaultValue, c, allowRenamedClones: true))) {
       throw ArgumentError('Cases must match the default payload shape.');
     }
     if (selector.width != cases.length) {

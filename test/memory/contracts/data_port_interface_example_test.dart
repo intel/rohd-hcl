@@ -26,7 +26,7 @@ void main() {
     final write = DataPortInterface<Logic>(32, 5);
     final read = DataPortInterface<Logic>(32, 5);
     final memory =
-        RegisterFile<Logic>(clk, reset, [write], [read], numEntries: 20);
+        RegisterFile<Logic>(clk, reset, [write], [read], entryCount: 20);
     write.en <= writeEnable;
     write.addr <= writeAddress;
     write.data <= writeData;
@@ -52,7 +52,7 @@ void main() {
     final write = DataPortInterface<Logic>(32, 5);
     final read = DataPortInterface<Logic>(32, 5);
     final memory =
-        RegisterFile<Logic>(clk, reset, [write], [read], numEntries: 20);
+        RegisterFile<Logic>(clk, reset, [write], [read], entryCount: 20);
     await memory.build();
 
     write.en.put(1);

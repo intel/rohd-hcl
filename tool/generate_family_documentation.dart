@@ -23,6 +23,7 @@ const _families = <String, (String, String)>{
   'encodings': ('encodings/encodings.dart', ''),
   'error_control': ('error_control/error_control.dart', ''),
   'flow_control': ('flow_control/flow_control.dart', ''),
+  'interconnect': ('interconnect/interconnect.dart', ''),
   'interfaces': (
     'interfaces/interfaces.dart',
     'SpiMainImplementation, SpiSubImplementation',

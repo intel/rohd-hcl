@@ -5,7 +5,7 @@
 // Fall-through buffering for ready/valid traffic.
 //
 // 2026 September 22
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';
@@ -58,7 +58,8 @@ class ReadyValidFallThroughBuffer<LogicType extends Logic> extends Module
       required ReadyValidInterface<LogicType> downstream,
       String name = 'ready_valid_fall_through_buffer'})
       : super(
-            definitionName: 'ReadyValidFallThroughBuffer_${upstream.data.name}',
+            definitionName: 'ReadyValidFallThroughBuffer_'
+                'W${upstream.data.width}',
             name: name) {
     downstream.validatePayloadCompatibility(upstream.data);
     this.clk = addInput('clk', clk);

@@ -5,7 +5,7 @@
 // Converts a typed fixed array into a delimited ready/valid frame stream.
 //
 // 2026 August 29
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';
@@ -59,18 +59,17 @@ class ReadyValidPacketizer<LogicType extends Logic> extends Module {
       required ReadyValidInterface<TypedLogicArray<LogicType, LogicValue>>
           upstream,
       required ReadyValidInterface<Frame<LogicType>> downstream,
-      String name = 'ready_valid_packetizer'})
+      super.name = 'ready_valid_packetizer'})
       : length = _packetLength(upstream.data),
         super(
             definitionName:
                 'ReadyValidPacketizer_L${_packetLength(upstream.data)}'
                 '_W${upstream.data.elementWidth}_'
-                '${payloadShapesIdentity([upstream.data, downstream.data])}',
-            name: name) {
+                '${payloadWidthsLabel([upstream.data, downstream.data])}') {
     final elements = upstream.data.arrayElements;
-    if (!compatiblePayloadSet(elements, ignoreConstantNames: true) ||
-        elements.any((element) => !compatiblePayloadConnection(
-            element, downstream.data.data,
+    if (!rohdPayloadsCompatible(elements, ignoreConstantNames: true) ||
+        elements.any((element) => !rohdPayloadsCompatible(
+            [element, downstream.data.data],
             ignoreConstantNames: true))) {
       throw ArgumentError('Packet elements and output payload must match.');
     }
@@ -88,8 +87,8 @@ class ReadyValidPacketizer<LogicType extends Logic> extends Module {
       uniquify: (original) => 'downstream_$original',
     );
 
-    final inputAccepted = Logic(name: '${name}_input_accepted');
-    final outputAccepted = Logic(name: '${name}_output_accepted');
+    final inputAccepted = Logic(name: 'input_accepted');
+    final outputAccepted = Logic(name: 'output_accepted');
     final engine = ScheduledSerializerEngine<LogicType>(
       clk: this.clk,
       reset: this.reset,
@@ -97,7 +96,7 @@ class ReadyValidPacketizer<LogicType extends Logic> extends Module {
       load: inputAccepted,
       advance: outputAccepted,
       clear: Const(0),
-      name: '${name}_engine',
+      name: 'engine',
     );
 
     _upstream.ready <= ~engine.active | (outputAccepted & engine.last);

@@ -5,7 +5,7 @@
 // Serial and parallel pseudorandom binary sequence generation.
 //
 // 2026 September 4
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd_hcl/src/binary_math/prbs/prbs_configuration.dart';
 import 'package:rohd_hcl/src/binary_math/recurrence/parallel_lfsr.dart';

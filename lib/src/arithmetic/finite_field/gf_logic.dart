@@ -5,7 +5,7 @@
 // Typed hardware signals for binary extension fields.
 //
 // 2026 September 4
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/arithmetic/finite_field/binary_extension_field.dart';

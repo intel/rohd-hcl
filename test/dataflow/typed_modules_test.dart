@@ -5,12 +5,14 @@
 // Tests for typed dataflow modules.
 //
 // 2026 October 23
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
+
+import '../verilator_test_utils.dart';
 
 class _Record extends LogicStructure {
   Logic get key => elements[0];
@@ -254,7 +256,7 @@ Future<void> _compare(Module dut, List<Vector> vectors,
   await SimCompare.checkFunctionalVector(dut, vectors);
   SimCompare.checkIverilogVector(dut, vectors);
   if (verilator) {
-    SimCompare.checkVerilatorVector(dut, vectors);
+    checkVerilatorVector(dut, vectors);
   }
   if (systemC) {
     SimCompare.checkSystemCVector(dut, vectors);

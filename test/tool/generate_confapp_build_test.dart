@@ -39,7 +39,6 @@ dependency_overrides:
 ''');
     await File('${fixture.path}/confapp/pubspec.yaml').writeAsString('''
 name: confapp
-resolution: workspace
 dependencies:
   rohd_hcl: ^0.3.0
   local_dependency:
@@ -49,11 +48,15 @@ dev_dependencies:
 flutter:
   assets:
     - assets/icon.png
+dependency_overrides:
+  rohd_hcl:
+    path: ..
 ''');
     await File('${fixture.path}/confapp/pubspec_overrides.yaml')
         .writeAsString('''
-resolution: workspace
 dependency_overrides:
+  rohd_hcl:
+    path: ..
   viewer:
     path: ../../local-viewer
   local_git:

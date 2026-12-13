@@ -55,6 +55,23 @@ void main() {
     }
   });
 
+  test('FP: dual-path adder rejects exponents narrower than three bits', () {
+    for (final (exponentWidth, mantissaWidth) in [(2, 3), (2, 2), (1, 4)]) {
+      FloatingPoint operand() => FloatingPoint(
+          exponentWidth: exponentWidth, mantissaWidth: mantissaWidth);
+      expect(() => FloatingPointAdderDualPath(operand(), operand()),
+          throwsArgumentError,
+          reason: 'E${exponentWidth}M$mantissaWidth');
+    }
+    // A narrow sum is rejected as well as narrow operands.
+    expect(
+        () => FloatingPointAdderDualPath(
+            FloatingPoint(exponentWidth: 3, mantissaWidth: 2),
+            FloatingPoint(exponentWidth: 3, mantissaWidth: 2),
+            outSum: FloatingPoint(exponentWidth: 2, mantissaWidth: 2)),
+        throwsArgumentError);
+  });
+
   test('FP: dual-path directed rounding sees subtraction tail', () {
     final a = FloatingPoint(exponentWidth: 5, mantissaWidth: 6);
     final b = FloatingPoint(exponentWidth: 5, mantissaWidth: 6);
@@ -177,24 +194,32 @@ void main() {
             largeExponent++) {
           for (final largeSign in [false, true]) {
             final large = populator().ofInts(largeExponent, 0, sign: largeSign);
-            for (var smallExponent = 0;
-                smallExponent < min(2, largeExponent);
-                smallExponent++) {
-              for (var smallMantissa = 0;
-                  smallMantissa < 1 << mantissaWidth;
-                  smallMantissa++) {
-                if (smallExponent == 0 && smallMantissa == 0) {
-                  continue;
-                }
-                final small = populator()
-                    .ofInts(smallExponent, smallMantissa, sign: !largeSign);
-                for (final (x, y) in [(large, small), (small, large)]) {
-                  a.put(x);
-                  b.put(y);
-                  final expected = populator().add(x, y, roundingMode: mode);
-                  expect(adder.sum.floatingPointValue, equals(expected),
-                      reason: 'E$exponentWidth M$mantissaWidth mode=$mode '
-                          '$x + $y');
+            // Both operand orders have the same finite reference result.
+            final cases = [
+              for (var exponent = 0;
+                  exponent < min(2, largeExponent);
+                  exponent++)
+                for (var mantissa = 0;
+                    mantissa < 1 << mantissaWidth;
+                    mantissa++)
+                  if (exponent != 0 || mantissa != 0)
+                    populator().ofInts(exponent, mantissa, sign: !largeSign)
+            ]
+                .map((small) =>
+                    (small, populator().add(large, small, roundingMode: mode)))
+                .toList(growable: false);
+            // Hold the larger operand fixed while sweeping the smaller one,
+            // then repeat with the ports swapped.
+            for (final largeOnA in [true, false]) {
+              final (largeInput, smallInput) = largeOnA ? (a, b) : (b, a);
+              largeInput.put(large);
+              for (final (small, expected) in cases) {
+                smallInput.put(small);
+                final actual = adder.sum.floatingPointValue;
+                if (actual != expected) {
+                  final (x, y) = largeOnA ? (large, small) : (small, large);
+                  fail('E$exponentWidth M$mantissaWidth mode=$mode $x + $y: '
+                      'expected $expected, got $actual');
                 }
               }
             }
@@ -225,8 +250,14 @@ void main() {
     const mantissaWidth = 3;
     FloatingPoint fpConstructor() => FloatingPoint(
         exponentWidth: exponentWidth, mantissaWidth: mantissaWidth);
-    final fp1 = fpConstructor();
-    final fp2 = fpConstructor();
+    // Fresh operands for each test, so that driving them does not also
+    // simulate the adders that earlier tests built on them.
+    late FloatingPoint fp1;
+    late FloatingPoint fp2;
+    setUp(() {
+      fp1 = fpConstructor();
+      fp2 = fpConstructor();
+    });
 
     FloatingPointValuePopulator fpvPopulator() => fp1.valuePopulator();
     test('FP: dual-path adder N path singleton', () {
@@ -290,8 +321,14 @@ void main() {
 
     FloatingPoint fpConstructor() => FloatingPoint(
         exponentWidth: exponentWidth, mantissaWidth: mantissaWidth);
-    final fp1 = fpConstructor();
-    final fp2 = fpConstructor();
+    // Fresh operands for each test, so that driving them does not also
+    // simulate the adders that earlier tests built on them.
+    late FloatingPoint fp1;
+    late FloatingPoint fp2;
+    setUp(() {
+      fp1 = fpConstructor();
+      fp2 = fpConstructor();
+    });
 
     FloatingPointValuePopulator fpvPopulator() => fp1.valuePopulator();
     test('FP: dual-path adder singleton R path', () async {
@@ -403,8 +440,14 @@ void main() {
 
     FloatingPoint fpConstructor() => FloatingPoint(
         exponentWidth: exponentWidth, mantissaWidth: mantissaWidth);
-    final fp1 = fpConstructor();
-    final fp2 = fpConstructor();
+    // Fresh operands for each test, so that driving them does not also
+    // simulate the adders that earlier tests built on them.
+    late FloatingPoint fp1;
+    late FloatingPoint fp2;
+    setUp(() {
+      fp1 = fpConstructor();
+      fp2 = fpConstructor();
+    });
 
     FloatingPointValuePopulator fpvPopulator() => fp1.valuePopulator();
 

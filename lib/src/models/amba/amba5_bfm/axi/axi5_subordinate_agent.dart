@@ -1,4 +1,4 @@
-// Copyright (C) 2024-2025 Intel Corporation
+// Copyright (C) 2024-2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
 // axi5_subordinate_agent.dart
@@ -24,7 +24,8 @@ class Axi5SubordinateArChannelAgent extends Agent {
   /// Driver for ready-valid.
   late final Axi5ReadyDriver? readyDriver;
 
-  // TODO(kimmeljo): credit intf driver??
+  /// Driver for credited transport, when enabled by the interface.
+  late final Axi5CreditDriver? creditDriver;
 
   /// Monitor.
   late final Axi5ArChannelMonitor monitor;
@@ -38,13 +39,18 @@ class Axi5SubordinateArChannelAgent extends Agent {
     required this.ar,
     required Component parent,
     String name = 'axi5SubordinateArChannelAgent',
-    this.useCredit = false,
+    bool? useCredit,
     this.readyFrequency = 1.0,
   }) : super(name, parent) {
+    this.useCredit = ar.resolveCreditMode(requested: useCredit);
     monitor = Axi5ArChannelMonitor(sys: sys, ar: ar, parent: parent);
 
-    if (useCredit) {
+    if (this.useCredit) {
+      readyDriver = null;
+      creditDriver = Axi5CreditDriver(
+          parent: this, sys: sys, trans: ar, returnFrequency: readyFrequency);
     } else {
+      creditDriver = null;
       readyDriver = Axi5ReadyDriver(
           parent: parent, sys: sys, trans: ar, readyFrequency: readyFrequency);
     }
@@ -109,7 +115,8 @@ class Axi5SubordinateAwChannelAgent extends Agent {
   /// Driver for ready-valid.
   late final Axi5ReadyDriver? readyDriver;
 
-  // TODO(kimmeljo): credit intf driver??
+  /// Driver for credited transport, when enabled by the interface.
+  late final Axi5CreditDriver? creditDriver;
 
   /// Monitor.
   late final Axi5AwChannelMonitor monitor;
@@ -123,13 +130,18 @@ class Axi5SubordinateAwChannelAgent extends Agent {
     required this.aw,
     required Component parent,
     String name = 'axi5SubordinateAwChannelAgent',
-    this.useCredit = false,
+    bool? useCredit,
     this.readyFrequency = 1.0,
   }) : super(name, parent) {
+    this.useCredit = aw.resolveCreditMode(requested: useCredit);
     monitor = Axi5AwChannelMonitor(sys: sys, aw: aw, parent: parent);
 
-    if (useCredit) {
+    if (this.useCredit) {
+      readyDriver = null;
+      creditDriver = Axi5CreditDriver(
+          parent: this, sys: sys, trans: aw, returnFrequency: readyFrequency);
     } else {
+      creditDriver = null;
       readyDriver = Axi5ReadyDriver(
           parent: parent, sys: sys, trans: aw, readyFrequency: readyFrequency);
     }
@@ -150,7 +162,8 @@ class Axi5SubordinateWChannelAgent extends Agent {
   /// Driver for ready-valid.
   late final Axi5ReadyDriver? readyDriver;
 
-  // TODO(kimmeljo): credit intf driver??
+  /// Driver for credited transport, when enabled by the interface.
+  late final Axi5CreditDriver? creditDriver;
 
   /// Monitor.
   late final Axi5WChannelMonitor monitor;
@@ -164,13 +177,18 @@ class Axi5SubordinateWChannelAgent extends Agent {
     required this.w,
     required Component parent,
     String name = 'axi5SubordinateWChannelAgent',
-    this.useCredit = false,
+    bool? useCredit,
     this.readyFrequency = 1.0,
   }) : super(name, parent) {
+    this.useCredit = w.resolveCreditMode(requested: useCredit);
     monitor = Axi5WChannelMonitor(sys: sys, w: w, parent: parent);
 
-    if (useCredit) {
+    if (this.useCredit) {
+      readyDriver = null;
+      creditDriver = Axi5CreditDriver(
+          parent: this, sys: sys, trans: w, returnFrequency: readyFrequency);
     } else {
+      creditDriver = null;
       readyDriver = Axi5ReadyDriver(
           parent: parent, sys: sys, trans: w, readyFrequency: readyFrequency);
     }
@@ -279,8 +297,6 @@ class Axi5SubordinateCrChannelAgent extends Agent {
   /// Driver for ready-valid.
   late final Axi5ReadyDriver? readyDriver;
 
-  // TODO(kimmeljo): credit intf driver??
-
   /// Monitor.
   late final Axi5CrChannelMonitor monitor;
 
@@ -293,16 +309,14 @@ class Axi5SubordinateCrChannelAgent extends Agent {
     required this.cr,
     required Component parent,
     String name = 'axi5SubordinateCrChannelAgent',
-    this.useCredit = false,
+    bool? useCredit,
     this.readyFrequency = 1.0,
   }) : super(name, parent) {
+    this.useCredit = cr.resolveCreditMode(requested: useCredit);
     monitor = Axi5CrChannelMonitor(sys: sys, cr: cr, parent: parent);
 
-    if (useCredit) {
-    } else {
-      readyDriver = Axi5ReadyDriver(
-          parent: parent, sys: sys, trans: cr, readyFrequency: readyFrequency);
-    }
+    readyDriver = Axi5ReadyDriver(
+        parent: parent, sys: sys, trans: cr, readyFrequency: readyFrequency);
   }
 }
 
@@ -345,9 +359,10 @@ class Axi5SubordinateReadClusterAgent extends Agent {
     String name = 'axi5SubordinateReadClusterAgent',
     this.timeoutCycles,
     this.dropDelayCycles,
-    this.useCredit = false,
+    bool? useCredit,
     this.readyFrequency = 1.0,
   }) : super(name, parent) {
+    this.useCredit = ar.resolveCreditMode(requested: useCredit);
     reqAgent = Axi5SubordinateArChannelAgent(
         sys: sys,
         ar: ar,
@@ -410,8 +425,9 @@ class Axi5SubordinateWriteClusterAgent extends Agent {
     this.timeoutCycles,
     this.dropDelayCycles,
     this.readyFrequency = 1.0,
-    this.useCredit = false,
+    bool? useCredit,
   }) : super(name, parent) {
+    this.useCredit = aw.resolveCreditMode(requested: useCredit);
     reqAgent = Axi5SubordinateAwChannelAgent(
         sys: sys,
         aw: aw,
@@ -473,8 +489,9 @@ class Axi5SubordinateSnoopClusterAgent extends Agent {
     this.timeoutCycles,
     this.dropDelayCycles,
     this.readyFrequency = 1.0,
-    this.useCredit = false,
+    bool? useCredit,
   }) : super(name, parent) {
+    this.useCredit = cr.resolveCreditMode(requested: useCredit);
     reqAgent = Axi5SubordinateAcChannelAgent(
       sys: sys,
       ac: ac,
@@ -554,9 +571,10 @@ class Axi5SubordinateClusterAgent extends Agent {
     this.timeoutCycles,
     this.dropDelayCycles,
     this.readyFrequency = 1.0,
-    this.useCredit = false,
+    bool? useCredit,
     bool useSnoop = false,
   }) : super(name, parent) {
+    this.useCredit = ar.resolveCreditMode(requested: useCredit);
     read = Axi5SubordinateReadClusterAgent(
         sys: sys,
         ar: ar,
@@ -587,7 +605,7 @@ class Axi5SubordinateClusterAgent extends Agent {
           timeoutCycles: timeoutCycles,
           dropDelayCycles: dropDelayCycles,
           readyFrequency: readyFrequency,
-          useCredit: useCredit);
+          useCredit: false);
     }
   }
 }

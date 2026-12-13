@@ -5,7 +5,7 @@
 // Blocking cache composition.
 //
 // 2026 November 7
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'dart:math';
 
@@ -15,15 +15,16 @@ import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_memory.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_memory_contract.dart';
 import 'package:rohd_hcl/src/memory/associative/parallel_associative_memory.dart';
+import 'package:rohd_hcl/src/memory/contracts/legacy_names.dart';
 import 'package:rohd_hcl/src/memory/contracts/memory.dart';
 import 'package:rohd_hcl/src/memory/contracts/memory_array.dart';
-import 'package:rohd_hcl/src/memory/replacement/behavioral_replacement.dart';
+import 'package:rohd_hcl/src/memory/contracts/memory_backing.dart';
 import 'package:rohd_hcl/src/memory/replacement/replacement_policy.dart';
+import 'package:rohd_hcl/src/memory/replacement/replacement_policy_model.dart';
 import 'package:rohd_hcl/src/memory/replacement/replacement_reservations.dart';
 import 'package:rohd_hcl/src/memory/replacement/round_robin_replacement.dart';
 import 'package:rohd_hcl/src/memory/replacement/tree_pseudo_lru_replacement.dart';
 import 'package:rohd_hcl/src/memory/state/stored_value.dart';
-import 'package:rohd_hcl/src/memory/storage/memory_array_factories.dart';
 import 'package:rohd_hcl/src/memory/storage/register_file.dart';
 import 'package:rohd_hcl/src/models/memory/memory_model.dart';
 
@@ -86,7 +87,11 @@ class CacheReplacement {
       buildWithCommits: TreePseudoLruReplacement.new);
 
   /// Simulation-only policy using the standard replacement port protocol.
-  factory CacheReplacement.behavioral(BehavioralReplacementKind kind) {
+  factory CacheReplacement.model(ReplacementPolicyModelKind kind) =>
+      CacheReplacement._model(kind, 'model_${kind.name}');
+
+  factory CacheReplacement._model(
+      ReplacementPolicyModelKind kind, String identity) {
     ReplacementPolicy build({
       required Logic clk,
       required Logic reset,
@@ -98,7 +103,7 @@ class CacheReplacement {
       required String name,
       List<ReplacementCommitInterface> commits = const [],
     }) =>
-        BehavioralReplacementPolicy(
+        ReplacementPolicyModel(
           clk: clk,
           reset: reset,
           validMask: validMask,
@@ -111,11 +116,16 @@ class CacheReplacement {
           name: name,
         );
     return CacheReplacement(
-      identity: 'behavioral_${kind.name}',
+      identity: identity,
       build: build,
       buildWithCommits: build,
     );
   }
+
+  /// Former name of [CacheReplacement.model].
+  @Deprecated('Use CacheReplacement.model instead.')
+  factory CacheReplacement.behavioral(ReplacementPolicyModelKind kind) =>
+      CacheReplacement._model(kind, 'behavioral_${kind.name}');
 }
 
 /// Data storage used by a cache set.
@@ -124,16 +134,35 @@ enum CacheDataStorage {
   /// Synthesizable flop-based data storage.
   registerFile,
 
-  /// Simulation-only sparse behavioral data storage.
-  behavioral,
+  /// Simulation-only sparse model data storage.
+  @Deprecated('Use model instead.')
+  behavioral;
+
+  /// Preferred name for the model. The persisted name remains `behavioral`.
+  // ignore: deprecated_member_use_from_same_package
+  static const model = behavioral;
 }
 
+/// An unspecified data storage follows a model-backed
+/// [MemoryConfigurationScope]; otherwise it uses registers.
+CacheDataStorage _resolveDataStorage(CacheDataStorage? storage) =>
+    storage ??
+    (MemoryConfigurationScope.current.backing == MemoryBacking.model
+        ? CacheDataStorage.model
+        : CacheDataStorage.registerFile);
+
+String _dataIdentity(
+        MemoryArrayFunctor<Logic>? dataMemory, CacheDataStorage? storage) =>
+    dataMemory?.identity ?? _resolveDataStorage(storage).name;
+
 MemoryArrayFunctor<T> _cacheDataMemory<T extends Logic>(
-        CacheDataStorage storage) =>
-    switch (storage) {
-      CacheDataStorage.registerFile => registerFileArray<T>(),
-      CacheDataStorage.behavioral => behavioralRegisterFileArray<T>(),
-    };
+        CacheDataStorage? storage) =>
+    MemoryConfiguration(
+      backing: switch (_resolveDataStorage(storage)) {
+        CacheDataStorage.registerFile => MemoryBacking.flop,
+        CacheDataStorage.model => MemoryBacking.model,
+      },
+    ).selectRegisterFileArray<T>();
 
 /// Lookup behavior when a fill for the same block is accepted.
 @experimental
@@ -206,7 +235,7 @@ mixin _TypedCachePayloadPorts<T extends Logic> on PairInterface {
         continue;
       }
       final source = srcInterface.port(payload.name);
-      if (!compatiblePayloadConnection(payload, source)) {
+      if (!rohdPayloadsCompatible([payload, source])) {
         throw PortTypeException.forIntendedName(
             payload.name, 'Cache payload shape does not match.');
       }
@@ -255,11 +284,16 @@ class CacheLookupPort<T extends Logic> extends PairInterface
   Iterable<T> get _payloads => [data];
 
   /// Creates a lookup port with a typed data schema.
-  CacheLookupPort({required int addressWidth, required T dataSchema})
-      : super(
+  ///
+  /// `addressWidth` is the deprecated former name of `addrWidth`.
+  CacheLookupPort({
+    required T dataSchema,
+    int? addrWidth,
+    @Deprecated('Use addrWidth instead.') int? addressWidth,
+  }) : super(
           portsFromProvider: [
             Logic.port('valid'),
-            Logic.port('address', addressWidth),
+            Logic.port('address', resolveAddrWidth(addrWidth, addressWidth)),
           ],
           portsFromConsumer: [
             Logic.port('ready'),
@@ -270,7 +304,7 @@ class CacheLookupPort<T extends Logic> extends PairInterface
 
   @override
   CacheLookupPort<T> clone() =>
-      CacheLookupPort<T>(addressWidth: address.width, dataSchema: data);
+      CacheLookupPort<T>(addrWidth: address.width, dataSchema: data);
 }
 
 /// One caller-owned fill port and its associated eviction response.
@@ -305,25 +339,31 @@ class CacheFillPort<T extends Logic> extends PairInterface
   Iterable<T> get _payloads => [data, evictionData];
 
   /// Creates a fill port with a typed data schema.
-  CacheFillPort({required int addressWidth, required T dataSchema})
-      : super(
+  ///
+  /// `addressWidth` is the deprecated former name of `addrWidth`.
+  CacheFillPort({
+    required T dataSchema,
+    int? addrWidth,
+    @Deprecated('Use addrWidth instead.') int? addressWidth,
+  }) : super(
           portsFromProvider: [
             Logic.port('valid'),
-            Logic.port('address', addressWidth),
+            Logic.port('address', resolveAddrWidth(addrWidth, addressWidth)),
             cloneTypedPayload(dataSchema, name: 'data'),
             Logic.port('evictionReady'),
           ],
           portsFromConsumer: [
             Logic.port('ready'),
             Logic.port('evictionValid'),
-            Logic.port('evictionAddress', addressWidth),
+            Logic.port(
+                'evictionAddress', resolveAddrWidth(addrWidth, addressWidth)),
             cloneTypedPayload(dataSchema, name: 'evictionData'),
           ],
         );
 
   @override
   CacheFillPort<T> clone() =>
-      CacheFillPort<T>(addressWidth: address.width, dataSchema: data);
+      CacheFillPort<T>(addrWidth: address.width, dataSchema: data);
 }
 
 String _cacheFillSignalName(String signal, {String index = ''}) =>
@@ -366,7 +406,10 @@ class Cache<T extends Logic> extends Module {
 
   /// Data implementation used independently in each set.
   ///
-  /// This selects the default when no `dataMemory` factory is supplied.
+  /// This selects the default when no `dataMemory` factory is supplied. When
+  /// it is not specified, a model-backed [MemoryConfigurationScope] selects
+  /// [CacheDataStorage.model]; otherwise it is
+  /// [CacheDataStorage.registerFile].
   final CacheDataStorage dataStorage;
 
   /// Lookup behavior for simultaneous fills of the same block.
@@ -381,16 +424,17 @@ class Cache<T extends Logic> extends Module {
     required this.setCount,
     required this.waysPerSet,
     this.replacement = CacheReplacement.roundRobin,
-    this.dataStorage = CacheDataStorage.registerFile,
+    CacheDataStorage? dataStorage,
     MemoryArrayFunctor<T>? dataMemory,
     this.readDuringFill = CacheReadDuringFill.oldData,
     AssociativeMemoryFunctor tagMemory = parallelAssociativeMemoryFunctor,
     super.name = 'cache',
-  }) : super(
+  })  : dataStorage = _resolveDataStorage(dataStorage),
+        super(
           definitionName: 'Cache_S${setCount}_W${waysPerSet}_'
-              'A${fill.address.width}_${payloadShapeIdentity(fill.data)}_'
+              'A${fill.address.width}_${payloadWidthLabel(fill.data)}_'
               '${replacement.identity}_'
-              '${dataMemory?.identity ?? dataStorage.name}_'
+              '${_dataIdentity(dataMemory, dataStorage)}_'
               '${readDuringFill.name}_'
               '${tagMemory.identity}',
         ) {
@@ -410,7 +454,7 @@ class Cache<T extends Logic> extends Module {
     if (clk.width != 1 || reset.width != 1) {
       throw ArgumentError('Clock and reset must be bits.');
     }
-    if (!samePayloadShape(fill.data, lookup.data)) {
+    if (!sameRohdPayloadShape(fill.data, lookup.data)) {
       throw ArgumentError('Cache port payload shapes must match.');
     }
 
@@ -526,7 +570,7 @@ class Cache<T extends Logic> extends Module {
 
       dataWrite.en <= update.en;
       dataWrite.addr <= selectedWay;
-      dataWrite.data <= localFillData;
+      dataWrite.data <= normalizeStoredLogic(localFillData);
       dataLookup.en <= lookup.hit;
       dataLookup.addr <= lookup.index;
       dataEviction.en <= allocation.evict;
@@ -584,7 +628,7 @@ class Cache<T extends Logic> extends Module {
     required CacheLookupPort<T> lookup,
     required CacheFillPort<T> fill,
     required int entryCount,
-    CacheDataStorage dataStorage = CacheDataStorage.registerFile,
+    CacheDataStorage? dataStorage,
     MemoryArrayFunctor<T>? dataMemory,
     CacheReadDuringFill readDuringFill = CacheReadDuringFill.oldData,
     AssociativeMemoryFunctor tagMemory = parallelAssociativeMemoryFunctor,
@@ -612,7 +656,7 @@ class Cache<T extends Logic> extends Module {
     required int setCount,
     required int waysPerSet,
     CacheReplacement replacement = CacheReplacement.roundRobin,
-    CacheDataStorage dataStorage = CacheDataStorage.registerFile,
+    CacheDataStorage? dataStorage,
     MemoryArrayFunctor<T>? dataMemory,
     CacheReadDuringFill readDuringFill = CacheReadDuringFill.oldData,
     AssociativeMemoryFunctor tagMemory = parallelAssociativeMemoryFunctor,
@@ -640,7 +684,7 @@ class Cache<T extends Logic> extends Module {
     required CacheFillPort<T> fill,
     required int entryCount,
     CacheReplacement replacement = CacheReplacement.roundRobin,
-    CacheDataStorage dataStorage = CacheDataStorage.registerFile,
+    CacheDataStorage? dataStorage,
     MemoryArrayFunctor<T>? dataMemory,
     CacheReadDuringFill readDuringFill = CacheReadDuringFill.oldData,
     AssociativeMemoryFunctor tagMemory = parallelAssociativeMemoryFunctor,
@@ -690,30 +734,68 @@ class MultiPortCache<T extends Logic> extends Module {
   final int maxFillsPerSet;
 
   /// Creates a cache with multiple lookup and fill ports.
+  ///
+  /// [lookupPorts] and [fillPorts] are required; `lookups` and `fills` are
+  /// their deprecated former names.
   MultiPortCache({
+    required Logic clk,
+    required Logic reset,
+    required int setCount,
+    required int waysPerSet,
+    List<CacheLookupPort<T>>? lookupPorts,
+    List<CacheFillPort<T>>? fillPorts,
+    int maxFillsPerSet = 1,
+    CacheReplacement replacement = CacheReplacement.roundRobin,
+    CacheDataStorage? dataStorage,
+    MemoryArrayFunctor<T>? dataMemory,
+    CacheReadDuringFill readDuringFill = CacheReadDuringFill.oldData,
+    CacheEvictionConcurrency evictionConcurrency =
+        CacheEvictionConcurrency.parallel,
+    AssociativeMemoryFunctor tagMemory = parallelAssociativeMemoryFunctor,
+    String name = 'multi_port_cache',
+    @Deprecated('Use lookupPorts instead.') List<CacheLookupPort<T>>? lookups,
+    @Deprecated('Use fillPorts instead.') List<CacheFillPort<T>>? fills,
+  }) : this._(
+          clk: clk,
+          reset: reset,
+          lookups:
+              resolveAssociativePortList(lookupPorts, lookups, 'lookupPorts'),
+          fills: resolveAssociativePortList(fillPorts, fills, 'fillPorts'),
+          setCount: setCount,
+          waysPerSet: waysPerSet,
+          maxFillsPerSet: maxFillsPerSet,
+          replacement: replacement,
+          dataStorage: dataStorage,
+          dataMemory: dataMemory,
+          readDuringFill: readDuringFill,
+          evictionConcurrency: evictionConcurrency,
+          tagMemory: tagMemory,
+          name: name,
+        );
+
+  MultiPortCache._({
     required Logic clk,
     required Logic reset,
     required List<CacheLookupPort<T>> lookups,
     required List<CacheFillPort<T>> fills,
     required this.setCount,
     required this.waysPerSet,
-    this.maxFillsPerSet = 1,
-    CacheReplacement replacement = CacheReplacement.roundRobin,
-    CacheDataStorage dataStorage = CacheDataStorage.registerFile,
-    MemoryArrayFunctor<T>? dataMemory,
-    CacheReadDuringFill readDuringFill = CacheReadDuringFill.oldData,
-    CacheEvictionConcurrency evictionConcurrency =
-        CacheEvictionConcurrency.parallel,
-    AssociativeMemoryFunctor tagMemory = parallelAssociativeMemoryFunctor,
-    super.name = 'multi_port_cache',
+    required this.maxFillsPerSet,
+    required CacheReplacement replacement,
+    required CacheDataStorage? dataStorage,
+    required MemoryArrayFunctor<T>? dataMemory,
+    required CacheReadDuringFill readDuringFill,
+    required CacheEvictionConcurrency evictionConcurrency,
+    required AssociativeMemoryFunctor tagMemory,
+    required super.name,
   }) : super(
           definitionName: 'MultiPortCache_S${setCount}_W${waysPerSet}_'
               'R${lookups.length}_F${fills.length}_'
               'A${fills.isEmpty ? 0 : fills.first.address.width}_'
-              '${fills.isEmpty ? 'D0' : payloadShapeIdentity(fills.first.data)}'
+              '${fills.isEmpty ? 'D0' : payloadWidthLabel(fills.first.data)}'
               '_'
               '${replacement.identity}_'
-              '${dataMemory?.identity ?? dataStorage.name}_'
+              '${_dataIdentity(dataMemory, dataStorage)}_'
               '${readDuringFill.name}_${evictionConcurrency.name}_'
               '${tagMemory.identity}'
               '${maxFillsPerSet == 1 ? '' : '_P$maxFillsPerSet'}',
@@ -742,10 +824,10 @@ class MultiPortCache<T extends Logic> extends Module {
         reset.width != 1 ||
         lookups.any((port) =>
             port.address.width != addressWidth ||
-            !samePayloadShape(fills.first.data, port.data)) ||
+            !sameRohdPayloadShape(fills.first.data, port.data)) ||
         fills.any((port) =>
             port.address.width != addressWidth ||
-            !samePayloadShape(fills.first.data, port.data))) {
+            !sameRohdPayloadShape(fills.first.data, port.data))) {
       throw ArgumentError('Cache port widths, payload shapes, or control '
           'signals do not match.');
     }
@@ -1012,7 +1094,9 @@ class MultiPortCache<T extends Logic> extends Module {
           updates[i].entryValid <= Const(1);
           writes[i].en <= updates[i].en;
           writes[i].addr <= updates[i].index;
-          writes[i].data <= mux<T>(completed, pendingData[i], fillData[i]);
+          writes[i].data <=
+              normalizeStoredLogic(
+                  mux<T>(completed, pendingData[i], fillData[i]));
           victims[i].en <= allocations[i].evict;
           victims[i].addr <= allocations[i].index;
           readyParts[i].add(accepted);
@@ -1154,7 +1238,9 @@ class MultiPortCache<T extends Logic> extends Module {
       final victim = DataPortInterface<T>.typed(fillData.first, wayWidth);
       write.en <= update.en;
       write.addr <= update.index;
-      write.data <= mux(pendingWrite, pendingWriteData, selectedData);
+      write.data <=
+          normalizeStoredLogic(
+              mux(pendingWrite, pendingWriteData, selectedData));
       for (var i = 0; i < lookups.length; i++) {
         reads[i].en <= probes[i].hit;
         reads[i].addr <= probes[i].index;

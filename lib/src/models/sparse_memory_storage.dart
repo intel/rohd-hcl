@@ -31,6 +31,18 @@ class UncertainMemoryWrite {
       {required this.address, required this.affectedBits});
 }
 
+/// How storage handles a write with an unknown address or control.
+enum MemoryStorageInvalidWritePolicy {
+  /// Make potentially affected data bits unknown.
+  setAffectedBitsToX,
+
+  /// Clear all stored data.
+  clearAll,
+
+  /// Report the invalid write without changing stored data.
+  ignore,
+}
+
 /// Storage capable of preserving uncertain-address writes in state images.
 abstract interface class SymbolicMemoryStorage {
   /// Stable identity of the address mapping used by symbolic writes.
@@ -56,12 +68,18 @@ abstract class MemoryStorage {
   /// A function called when a write has uncertain control or address bits.
   ///
   /// By default, this logs a warning to the active ROHD-VF test, or prints a
-  /// warning when no test is active.
+  /// warning when no test is active. Unknown (X/Z) address, enable, or mask bits
+  /// can make the write destination or affected bits uncertain. Storage follows
+  /// its invalid-write policy; reporting does not stop simulation.
   final void Function() onInvalidWrite;
 
   /// Default behavior for [onInvalidWrite].
   static void _defaultOnInvalidWrite() {
-    const message = 'Memory received an uncertain write!';
+    const message =
+        'Memory write has unknown (X/Z) address or control bits (enable/mask). '
+        'Storage follows its invalid-write policy. '
+        'Check reset and write-control initialization before the first clock '
+        'edge if this is unintended.';
     if (vf.Test.instance case final test?) {
       test.logger.warning(message);
     } else {
@@ -106,13 +124,25 @@ abstract class MemoryStorage {
   /// Whether address alignment was supplied by the caller.
   final bool hasCustomAddressAlignment;
 
+  /// Configured invalid-write policy.
+  final MemoryStorageInvalidWritePolicy invalidWritePolicy;
+
   /// Default behavior for [alignAddress].
   static LogicValue _defaultAlignAddress(LogicValue addr) => addr;
+
+  /// Whether callbacks and address mapping have their built-in behavior.
+  bool get hasDefaultPortableBehavior =>
+      onInvalidWrite == _defaultOnInvalidWrite &&
+      onInvalidRead == _defaultOnInvalidRead &&
+      !hasCustomAddressAlignment &&
+      unknownAddressMatcher == null &&
+      unknownAddressMappingId == null;
 
   /// Constrcuts a [MemoryStorage] with specified [addrWidth] and [dataWidth].
   MemoryStorage({
     required this.addrWidth,
     required this.dataWidth,
+    this.invalidWritePolicy = MemoryStorageInvalidWritePolicy.clearAll,
     void Function()? onInvalidWrite = _defaultOnInvalidWrite,
     LogicValue Function(LogicValue addr, int dataWidth)? onInvalidRead,
     LogicValue Function(LogicValue addr)? alignAddress,
@@ -311,10 +341,19 @@ abstract class MemoryStorage {
   void reset();
 
   /// Triggers behavior associated with an invalid write, including calling
-  /// [onInvalidWrite] and [reset]ting all of memory.
+  /// [onInvalidWrite]. Its effect is controlled by [invalidWritePolicy].
   void invalidWrite() {
-    onInvalidWrite();
-    reset();
+    switch (invalidWritePolicy) {
+      case MemoryStorageInvalidWritePolicy.setAffectedBitsToX:
+        writeUncertainAddress(
+          LogicValue.filled(addrWidth, LogicValue.x),
+          LogicValue.filled(dataWidth, LogicValue.one),
+        );
+      case MemoryStorageInvalidWritePolicy.clearAll:
+        _clearAfterInvalidWrite(this);
+      case MemoryStorageInvalidWritePolicy.ignore:
+        onInvalidWrite();
+    }
   }
 
   /// Performs some validation on a write, aligns the address with
@@ -357,11 +396,21 @@ abstract class MemoryStorage {
   List<LogicValue> get addresses;
 }
 
+void _clearAfterInvalidWrite(MemoryStorage storage) {
+  storage.onInvalidWrite();
+  storage.reset();
+}
+
 /// A sparse storage for memory models.
 class SparseMemoryStorage extends MemoryStorage
     implements SymbolicMemoryStorage {
   final Map<LogicValue, LogicValue> _memory = {};
   final List<UncertainMemoryWrite> _uncertainWrites = [];
+  final bool _legacyDirectInvalidWrite;
+
+  /// Whether raw [setData] and symbolic state loads preserve high-impedance.
+  /// The inherited timed [writeData] API still normalizes high-impedance bits.
+  final bool preserveHighImpedance;
 
   /// Symbolic writes affecting words not explicitly represented in storage.
   @override
@@ -370,15 +419,24 @@ class SparseMemoryStorage extends MemoryStorage
 
   /// Constructs a new sparse memory storage with specified [addrWidth] for all
   /// addresses.
+  ///
+  /// When `invalidWritePolicy` is omitted, uncertain-address writes propagate
+  /// X to affected bits, but direct calls to [invalidWrite] clear all storage.
+  /// An explicit policy applies to both.
   SparseMemoryStorage({
     required super.addrWidth,
     required super.dataWidth,
+    MemoryStorageInvalidWritePolicy? invalidWritePolicy,
     super.alignAddress,
     super.onInvalidRead,
     super.onInvalidWrite,
     super.unknownAddressMatcher,
     super.unknownAddressMappingId,
-  });
+    this.preserveHighImpedance = false,
+  })  : _legacyDirectInvalidWrite = invalidWritePolicy == null,
+        super(
+            invalidWritePolicy: invalidWritePolicy ??
+                MemoryStorageInvalidWritePolicy.setAffectedBitsToX);
 
   @override
   String get symbolicAddressMappingId {
@@ -459,7 +517,9 @@ class SparseMemoryStorage extends MemoryStorage
       nextWrites.add(write);
     }
     for (final entry in entries.entries) {
-      nextMemory[entry.key] = normalizeStoredValue(entry.value);
+      nextMemory[entry.key] = preserveHighImpedance
+          ? entry.value
+          : normalizeStoredValue(entry.value);
     }
     _memory
       ..clear()
@@ -470,11 +530,27 @@ class SparseMemoryStorage extends MemoryStorage
   }
 
   @override
+  void invalidWrite() {
+    if (_legacyDirectInvalidWrite) {
+      _clearAfterInvalidWrite(this);
+    } else {
+      super.invalidWrite();
+    }
+  }
+
+  @override
   void writeUncertainAddress(LogicValue address, LogicValue affectedBits) {
-    final write =
-        UncertainMemoryWrite(address: address, affectedBits: affectedBits);
-    loadSymbolicState({}, [write]);
-    onInvalidWrite();
+    switch (invalidWritePolicy) {
+      case MemoryStorageInvalidWritePolicy.setAffectedBitsToX:
+        final write =
+            UncertainMemoryWrite(address: address, affectedBits: affectedBits);
+        loadSymbolicState({}, [write]);
+        onInvalidWrite();
+      case MemoryStorageInvalidWritePolicy.clearAll:
+        _clearAfterInvalidWrite(this);
+      case MemoryStorageInvalidWritePolicy.ignore:
+        onInvalidWrite();
+    }
   }
 
   @override
@@ -507,7 +583,7 @@ class SparseMemoryStorage extends MemoryStorage
       throw RohdHclException('Data width must be $dataWidth.');
     }
 
-    _memory[addr] = normalizeStoredValue(data);
+    _memory[addr] = preserveHighImpedance ? data : normalizeStoredValue(data);
   }
 
   @override
@@ -530,4 +606,26 @@ class SparseMemoryStorage extends MemoryStorage
 
   @override
   List<LogicValue> get addresses => _memory.keys.toList();
+}
+
+/// Sparse storage with a portable, constant value for unpopulated reads.
+///
+/// Unlike an arbitrary [MemoryStorage.onInvalidRead] callback, this behavior
+/// can be reproduced by the behavioral SystemC exporter.
+final class PortableSparseMemoryStorage extends SparseMemoryStorage {
+  /// The value returned when an address is not populated.
+  final LogicValue missingReadValue;
+
+  /// Creates identity-addressed sparse storage with a fixed missing-read value.
+  PortableSparseMemoryStorage({
+    required super.addrWidth,
+    required int dataWidth,
+    required this.missingReadValue,
+  }) : super(
+            dataWidth: dataWidth,
+            onInvalidRead: (_, width) => missingReadValue) {
+    if (missingReadValue.width != dataWidth) {
+      throw ArgumentError('Missing-read value width must match storage data.');
+    }
+  }
 }

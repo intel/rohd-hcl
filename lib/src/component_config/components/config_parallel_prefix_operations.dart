@@ -5,7 +5,7 @@
 // Configurator for documented unary parallel-prefix operations.
 //
 // 2026 October 11
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'dart:collection';
 

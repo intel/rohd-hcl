@@ -5,7 +5,7 @@
 // Runtime M/N/K nested tile iterator.
 //
 // 2026 September 22
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
 
@@ -86,9 +86,9 @@ class TensorTileIterator extends Module {
     final done = addOutput('done');
     final invalidExtent = addOutput('invalidExtent');
     final startRejected = addOutput('startRejected');
-    final retainedM = Logic(name: '${name}_retained_m', width: mWidth);
-    final retainedN = Logic(name: '${name}_retained_n', width: nWidth);
-    final retainedK = Logic(name: '${name}_retained_k', width: kWidth);
+    final retainedM = Logic(name: 'retained_m', width: mWidth);
+    final retainedN = Logic(name: 'retained_n', width: nWidth);
+    final retainedK = Logic(name: 'retained_k', width: kWidth);
     final ready = ~busy;
     final acceptedStart = start & ready;
     final invalidStart =

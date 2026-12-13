@@ -5,7 +5,7 @@
 // Example of selecting, inspecting, and exporting behavioral models.
 //
 // 2026 October 20
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 // This executable example prints results for interactive inspection.
 // ignore_for_file: avoid_print
@@ -38,11 +38,11 @@ Future<void> csrSoftwareModelExample() async {
     reset: Logic(name: 'reset'),
     frontRead: DataPortInterface(16, 8),
     frontWrite: DataPortInterface(16, 8),
-    implementationConfiguration: CsrImplementationConfiguration.software,
+    implementationConfiguration: CsrImplementationConfiguration.model,
   );
   await top.build();
 
-  final state = top.softwareModel!;
+  final state = top.model!;
   final command = state.addressOf('control', 'command');
 
   // Raw access does not allocate signals or apply write side effects.

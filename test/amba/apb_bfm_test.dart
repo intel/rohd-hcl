@@ -21,6 +21,8 @@ import 'apb_test.dart';
 class ApbBfmTest extends Test {
   late final ApbInterface intf;
   late final ApbRequesterAgent requester;
+  final _transferTimes = <int>[];
+  final _completionTimes = <int>[];
 
   final storage = SparseMemoryStorage(
     addrWidth: 32,
@@ -39,19 +41,32 @@ class ApbBfmTest extends Test {
 
   final bool withErrors;
 
+  late final ApbComplianceChecker checker;
+
   String get outFolder => 'tmp_test/apbbfm/$name/';
 
   ApbBfmTest(
     super.name, {
+    ApbInterface? interface,
     this.numTransfers = 10,
     this.withStrobes = false,
     this.interTxnDelay = 0,
     this.withRandomRspDelays = false,
     this.withErrors = false,
   }) : super(randomSeed: 123) {
-    intf = ApbInterface(includeSlvErr: true);
+    intf = interface ?? ApbInterface(includeSlvErr: true);
 
     intf.clk <= SimpleClockGenerator(10).clk;
+
+    final ready = intf.readyPort;
+    intf.clk.posedge.listen((_) {
+      if (intf.resetN.previousValue == LogicValue.one &&
+          intf.sel.first.previousValue == LogicValue.one &&
+          intf.enable.previousValue == LogicValue.one &&
+          (ready == null || ready.previousValue == LogicValue.one)) {
+        _transferTimes.add(Simulator.time);
+      }
+    });
 
     requester = ApbRequesterAgent(intf: intf, parent: this);
 
@@ -62,6 +77,7 @@ class ApbBfmTest extends Test {
       responseDelay:
           withRandomRspDelays ? (request) => Test.random!.nextInt(5) : null,
       respondWithError: withErrors ? (request) => true : null,
+      invalidReadDataOnError: !intf.includeParity,
     );
 
     final monitor = ApbMonitor(intf: intf, parent: this);
@@ -74,7 +90,7 @@ class ApbBfmTest extends Test {
       outputFolder: outFolder,
     );
 
-    ApbComplianceChecker(intf, parent: this);
+    checker = ApbComplianceChecker(intf, parent: this);
 
     Simulator.registerEndOfSimulationAction(() async {
       await tracker.terminate();
@@ -101,6 +117,17 @@ class ApbBfmTest extends Test {
 
     await _resetFlow();
 
+    if (intf.strbPort == null) {
+      final sparseWrite = ApbWritePacket(
+        addr: LogicValue.ofInt(0, 32),
+        data: LogicValue.ofInt(0x1234, 32),
+        strobe: LogicValue.ofInt(1, 4),
+      );
+      final failed = expectLater(sparseWrite.completed, throwsArgumentError);
+      requester.sequencer.add(sparseWrite);
+      await failed;
+    }
+
     final randomStrobes = List.generate(
         numTransfers, (index) => LogicValue.ofInt(Test.random!.nextInt(16), 4));
 
@@ -118,40 +145,53 @@ class ApbBfmTest extends Test {
     // normal writes
     for (var i = 0; i < numTransfers; i++) {
       final wrPkt = ApbWritePacket(
-          addr: LogicValue.ofInt(i, 32),
-          data: randomData[i],
-          strobe: withStrobes ? randomStrobes[i] : null);
+        addr: LogicValue.ofInt(i * 4, 32),
+        data: randomData[i],
+        strobe: withStrobes ? randomStrobes[i] : null,
+      );
 
       requester.sequencer.add(wrPkt);
 
-      unawaited(wrPkt.completed.then((value) {
-        expect(wrPkt.returnedSlvErr!.toBool(), withErrors);
-
-        numTransfersCompleted++;
-      }));
+      unawaited(
+        wrPkt.completed.then((value) {
+          expect(
+            wrPkt.returnedSlvErr?.toBool(),
+            intf.includeSlvErr ? withErrors : null,
+          );
+          _completionTimes.add(Simulator.time);
+          numTransfersCompleted++;
+        }),
+      );
 
       await intf.clk.waitCycles(interTxnDelay);
     }
 
     // normal reads that check data
     for (var i = 0; i < numTransfers; i++) {
-      final rdPkt = ApbReadPacket(addr: LogicValue.ofInt(i, 32));
+      final rdPkt = ApbReadPacket(addr: LogicValue.ofInt(i * 4, 32));
       requester.sequencer.add(rdPkt);
 
-      unawaited(rdPkt.completed.then((value) {
-        expect(
-          rdPkt.returnedData,
-          withErrors
-              ? LogicValue.filled(32, LogicValue.x)
-              : withStrobes
-                  ? strobedData(randomData[i], randomStrobes[i])
-                  : randomData[i],
-        );
+      unawaited(
+        rdPkt.completed.then((value) {
+          final expected = withStrobes
+              ? strobedData(randomData[i], randomStrobes[i])
+              : randomData[i];
+          expect(
+            rdPkt.returnedData,
+            withErrors
+                ? LogicValue.filled(
+                    32, intf.includeParity ? LogicValue.zero : LogicValue.x)
+                : expected,
+          );
 
-        expect(rdPkt.returnedSlvErr!.toBool(), withErrors);
-
-        numTransfersCompleted++;
-      }));
+          expect(
+            rdPkt.returnedSlvErr?.toBool(),
+            intf.includeSlvErr ? withErrors : null,
+          );
+          _completionTimes.add(Simulator.time);
+          numTransfersCompleted++;
+        }),
+      );
 
       await intf.clk.waitCycles(interTxnDelay);
     }
@@ -169,6 +209,8 @@ class ApbBfmTest extends Test {
   @override
   void check() {
     expect(numTransfersCompleted, numTransfers * 2);
+    expect(_completionTimes, _transferTimes);
+    expect(checker.violations, isEmpty);
 
     if (withErrors) {
       expect(storage.isEmpty, true);
@@ -237,5 +279,81 @@ void main() {
 
   test('with errors', () async {
     await runTest(ApbBfmTest('werr', withErrors: true));
+  });
+
+  test(
+    'APB2 completes fixed-length transfers without ready or strobes',
+    () async {
+      await runTest(ApbBfmTest('apb2', interface: ApbInterface.apb2()));
+    },
+  );
+
+  test('APB3 waits for ready and supports errors without strobes', () async {
+    await runTest(
+      ApbBfmTest(
+        'apb3',
+        interface: ApbInterface.apb3(includeSlvErr: true),
+        withRandomRspDelays: true,
+        withErrors: true,
+      ),
+    );
+  });
+
+  test('APB4 accepts sparse writes without the protection pin', () async {
+    await runTest(
+      ApbBfmTest(
+        'apb4',
+        interface: ApbInterface.apb4(includeProt: false),
+        withStrobes: true,
+      ),
+    );
+  });
+
+  test('APB5 supports an always-ready link with sparse writes', () async {
+    await runTest(
+      ApbBfmTest(
+        'apb5',
+        interface: ApbInterface.apb5(includeReady: false),
+        withStrobes: true,
+      ),
+    );
+  });
+
+  test('APB5 parity covers sparse writes, waits, and optional sidebands',
+      () async {
+    await runTest(ApbBfmTest(
+      'apb5-parity',
+      interface: ApbInterface.apb5(
+        includeParity: true,
+        includeWakeup: true,
+        rmeSupport: true,
+        userReqWidth: 9,
+        userDataWidth: 10,
+        userRespWidth: 17,
+      ),
+      withStrobes: true,
+      withRandomRspDelays: true,
+    ));
+  });
+
+  test('APB5 parity works without ready, strobes, or protection', () async {
+    await runTest(ApbBfmTest(
+      'apb5-minimal-parity',
+      interface: ApbInterface.apb5(
+        includeParity: true,
+        includeReady: false,
+        includeStrb: false,
+        includeProt: false,
+      ),
+    ));
+  });
+
+  test('APB5 error responses can retain valid read-data parity', () async {
+    await runTest(ApbBfmTest(
+      'apb5-error-parity',
+      interface: ApbInterface.apb5(includeParity: true, includeSlvErr: true),
+      withErrors: true,
+      withRandomRspDelays: true,
+    ));
   });
 }

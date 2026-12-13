@@ -1,13 +1,15 @@
 # Behavioral Models
 
-A component in ROHD-HCL can exist in several forms. Each form answers a
-different question, so it is worth separating them before using any of them.
+Choose RTL for synthesis, a port-compatible model to simulate an assembled
+design without its full storage logic, or a software reference to predict
+transactions independently of the RTL.
 
 | Form | What it is | Synthesizable | Typical use |
 | --- | --- | --- | --- |
 | **ROHD RTL** | A `Module` built from `Logic`, flops, and operations | Yes (SystemVerilog via `dumpSystemVerilog`) | The hardware that ships |
 | **ROHD behavioral module** | A simulation-only `Module` implementing a supported component's ports in Dart | No | Substitute a behavioral implementation inside a ROHD hierarchy |
 | **Software reference** | A plain Dart object holding state, with no hardware ports | No | Testbench reference and state inspection |
+| **SystemVerilog behavioral model** | A generated simulation-only Verilog implementation of a supported boundary | No | Run a supported model in a Verilog simulator |
 | **SystemC behavioral model** | A generated C++ implementation of a supported behavioral boundary | No | Substitute a selected leaf in a generated SystemC hierarchy, or bind it in a testbench |
 
 RTL and port-compatible behavioral modules are alternative implementations of
@@ -15,6 +17,113 @@ the same component boundary where the relevant model is available. The
 behavioral implementation runs in place in simulation; a software reference can
 also be used independently to predict and inspect behavior. Models do not
 replace RTL verification; they are checked against it.
+
+## Model naming
+
+Behavioral implementations use `<Component>Model` for the ROHD/Dart model,
+`<Component>ModelVerilog` for a Verilog adapter, and
+`<Component>ModelSystemC` for a SystemC model. For example, use `CacheModel`,
+`FifoModelVerilog`, or `AsyncFifoModelSystemC`. Use the model flavor for the
+simulator you are targeting. For compatibility names, see the
+[deprecation plan](../../DEPRECATION_PLAN.md#model-naming).
+
+## Using memory models
+
+Choose a model at construction time when a simulation needs the component's
+memory behavior without elaborating all of its storage as flops. Keep the
+normal RTL configuration for synthesis. A software model replaces that
+instance's storage or implementation; it is not automatically a reference
+model synchronized with a separately constructed RTL instance.
+
+### Select the right construction interface
+
+| Need | Selection | Usage and restrictions |
+| --- | --- | --- |
+| A general sparse, port-connected memory | `MemoryModel` | [Memory-model usage](memory.md#memory-models); this mode is not automatically equivalent to a finite register file |
+| Register-file timing and collision semantics | `MemoryModel.registerFile` or `registerFileModelFunctor` | [Register-file model](memory.md#register-file-model), including masks, reset values, disabled reads, and native exports |
+| Fixed-latency synchronous memory | `MemoryConfiguration(backing: MemoryBacking.model)` or `synchronousMemoryModelFunctor` through the consumer's supported selection interface | [Synchronous memory software backing](memory.md#synchronous-memory-software-backing); capabilities must satisfy the requested geometry, latency and collision policy |
+| Generalized multi-port or true-dual-port storage | `memoryConfiguration`, `multiPortSynchronousMemoryModelFunctor`, or `trueDualPortMemoryModelFunctor` | [Substitution boundaries](#current-substitution-boundaries); grant and pipeline logic remain part of the component |
+| FIFO payload storage | `memoryConfiguration` or `storageImplementation: registerFileModelFunctor` | [Synchronous FIFO](fifo.md#software-backed-storage) and [asynchronous FIFO](async_fifo.md#software-backed-storage); do not specify both overrides. A synchronous FIFO also models its control unless `behavioralControl: false` |
+| Multi-channel shared-storage queue control and storage | `memoryConfiguration` with `MemoryBacking.model`, or a model-backed `MemoryConfigurationScope` | [Shared-storage queue model](shared_storage_queue.md#behavioral-model); simulation-only, same ports and cycle timing |
+| Fully associative cache with invalidation | `memoryConfiguration`, which also selects software tree pseudo-LRU unless `replacement` is given | [Invalidating associative cache](associative_memory.md#fully-associative-with-invalidation-no-eviction-handshake); valid-bit and allocation control remain RTL |
+| Read-only memory, head metadata cache, cache sidecars, KV-cache block table, allocators | `memoryConfiguration` | [Memory guide](memory.md); control logic remains RTL |
+| CSR block or top | `CsrBlockBinding` or `CsrTop` with `CsrImplementationConfiguration.model` | [CSR block example](csr.md#using-a-csr-block-in-simulation) and [top-level example](csr.md#using-a-csr-top-in-simulation); preserve any backdoors required by surrounding hardware |
+| Parallel associative memory | `parallelAssociativeMemoryModelFunctor` | [Port-compatible associative model](associative_memory.md#port-compatible-associative-behavioral-model); this is not a drop-in model of the legacy CAM interface |
+| A concurrent transactional cache model | `CacheModel` | [Cache model usage](associative_memory.md#concurrent-behavioral-cache); this does not use serialized-controller timing |
+| Reproduce the timing of a supported serialized cache | `CacheModel.serialized` | [Serialized timing](associative_memory.md#serialized-timing), including backing-store read latency and response backpressure |
+| State inside an existing tagged component | Its optional `storageImplementation` argument | [Model-backed control state](#model-backed-control-state); lifecycle, retained offers, and selection logic remain with the component |
+
+### Explicit selection versus scoped defaults
+
+`MemoryConfigurationScope.run(configuration, body)` sets a Dart-zone default
+while constructing a hierarchy. Every HCL memory, cache, allocator and CSR
+binding resolves its backing the same way: an explicit component argument
+wins, otherwise the scope applies.
+
+| Storage | Components | Model-backed scope selects |
+| --- | --- | --- |
+| Synchronous (read latency of at least one) | `BankedSynchronousMemory`, `CircularWindowPayloadMemory`, `ReadyValidMemoryPortArbiter`, `ReadyValidMemoryIndexAllocator`, `ReadyValidFreeIndexQueue`, `SramScanAssociativeMemory`, `KvCacheBlockTable` | `synchronousMemoryModelFunctor` |
+| Combinational-read register file | `Fifo`, `AsyncFifo`, `FifoCoreFunctor`, `MultiPortSynchronousMemory`, `TrueDualPortSynchronousMemory`, `HeadMetadataCache`, `SetAssociativeCacheSidecars` tags and payloads, `SerializedCache` metadata | `registerFileModelFunctor` |
+| Cache data | `Cache` and its presets, `MultiPortCache`, when `dataStorage` and `dataMemory` are omitted | `CacheDataStorage.model` |
+| Read-only words | `SynchronousReadOnlyMemory` | A register-file `MemoryModel` |
+| Associative | `parallelAssociativeMemoryFunctor`, `synchronousParallelAssociativeMemoryFunctor` | Their behavioral memories, when the request is within the behavioral capabilities |
+| Exact-case and invalidate-by-key associative | `CaseAssociativeMemory`, `AssociativeInvalidateMemory` | Their built-in Dart models; an SRAM scope is rejected |
+| Shared-storage queue | `SharedStorageQueue` | `SharedStorageQueueModel`, or model register files under structural control with `behavioralControl: false` |
+| CSR | `CsrTop`, `CsrBlockBinding` | Software with every hardware register connected, unless a `CsrImplementationScope` is active |
+
+Combinational-read storage keeps each component's built-in flops under the
+default automatic scope and under an SRAM scope, because a synchronous SRAM
+cannot provide combinational reads; a flop scope selects
+`flopRegisterFileFunctor`. A read-only memory uses an external wrapper only
+when given `externalDefinitionName`. Direct `CsrBlock` construction remains RTL.
+Unsupported timing or conflicting configuration/functor choices are rejected,
+not silently converted into a different memory contract.
+
+### Run, inspect, and export
+
+1. Construct and build the selected component with the same ports and timing
+   requirements as the hardware it models.
+2. Initialize and reset it according to its own contract, then drive normal
+   transactions. Sparse allocation alone does not define what an unwritten
+   location returns.
+3. Use the component's raw-state or snapshot API for inspection and replay.
+   Observe its settling and quiescence requirements; memory contents alone do
+   not capture surrounding control, clocks, or pending simulator events.
+4. For native simulation, select an advertised behavioral Verilog/SystemC
+   export or a supported SystemC hierarchy substitution. A model with
+   behavioral Verilog emits it as its module definition, so generated
+   SystemVerilog of an enclosing design simulates the model; that output is
+   simulation-only, not synthesizable.
+
+To check a replacement in your design, drive the same transactions through the
+RTL and model and compare responses on their specified cycles. The
+[replaceability tests](../../test/memory/model_replaceability_miter_test.dart)
+show how to reuse vectors across Dart, Icarus, and a two-state SystemC
+hierarchy; compare unknown values separately on four-state boundaries.
+
+The [executable behavioral-model example](../../example/behavioral_model_example.dart)
+demonstrates CSR construction/export and sparse-memory state access. The
+[FIFO model tests](../../test/flow_control/storage/fifo_model_backing_test.dart)
+and [synchronous-memory comparison tests](../../test/memory/storage/synchronous_memory_model_miter_test.dart)
+show clocked transactions and replay against the supported contracts.
+For performance comparisons, use the
+[benchmark instructions and recorded measurements](../benchmarks/memory_backends.md);
+sparse payload storage does not eliminate the surrounding hardware logic.
+
+## Model-Backed Control State
+
+Where their constructors expose `storageImplementation`, existing tagged
+components can select `registerFileModelFunctor` for index ownership,
+completion/metadata/lifecycle/scoreboard tables, rename and checkpoint banks,
+order windows, and scheduling state. Omit the override to retain their normal
+construction.
+
+Only the selected storage changes: control logic, retained allocator offers,
+occupancy, ordering, and selection remain part of the component. For parallel
+next-state banks, the built-in model retains raw X/Z values like the direct
+flops it replaces. This is not a whole-component behavioral SystemC/Verilog
+export. See the substitution boundaries below and each constructor's storage
+contract before selecting a model.
 
 ## API Maturity
 
@@ -37,11 +146,23 @@ parallel contract and cache mode boundaries.
 | Component | ROHD implementation choice | SystemC hierarchy | Scope |
 | --- | --- | --- | --- |
 | `CsrTop` | RTL or software configuration | Select software `CsrTop` instances as behavioral leaves | Frontdoor and selected hardware backdoors; preserve the required backdoors when configuring software |
-| `ParallelAssociativeMemory` | RTL or `behavioralParallelAssociativeMemoryFunctor` | Select `BehavioralParallelAssociativeMemory` instances as behavioral leaves | Exact-match parallel memory with the supported timing, reset and priority contract |
-| Legacy `Cam` | RTL | No port-compatible behavioral replacement for the legacy interface | Deprecated; see [migration differences](associative_memory.md#migrating-from-legacy-cam) |
+| `CsrBlockBinding` | Constructs an RTL `CsrBlock` or software `CsrBlockModel` | The software block exposes a behavioral model; selected ports are validated by the hierarchy exporter | Block-relative frontdoor and selected hardware backdoors; separately constructed instances have independent state |
+| `ParallelAssociativeMemory` | RTL or `parallelAssociativeMemoryModelFunctor` | Select `ParallelAssociativeMemoryModel` instances as behavioral leaves | Exact-match parallel memory with the supported timing, reset and priority contract |
+| Synchronous parallel associative memory | RTL or `synchronousAssociativeMemoryModelFunctor` | Select `SynchronousAssociativeMemoryModel` instances as behavioral leaves | Generic `AssociativeModel` with fixed positive lookup latency; also exports behavioral Verilog |
+| Basic synchronous memory | RTL or `synchronousMemoryModelFunctor` | Sparse `MemoryModel` supports SystemC export | Finite sparse words, synchronous data/valid pipelines, reset and read-first or write-first collisions; see the clock-scheduling caveat in the [memory guide](memory.md#synchronous-memory-software-backing) |
+| Generalized multi-port synchronous memory | RTL or `multiPortSynchronousMemoryModelFunctor` | Select its `MemoryModel` storage leaf | Sparse word storage with the portable arbitration and read pipeline |
+| True dual-port synchronous memory | RTL or `trueDualPortMemoryModelFunctor` | Select its `MemoryModel` storage leaf | Sparse word storage with the portable grant and read pipeline |
+| Read-only memory, head metadata cache, cache sidecars, KV-cache block table, allocators | RTL or `memoryConfiguration` | Select their `MemoryModel` storage leaves | Control logic remains structural RTL |
+| Restorable index allocators | RTL or `readyValidMultiIndexPoolModelFunctor` / `readyValidBankedIndexPoolModelFunctor` | Not a whole-module behavioral export | Software-backed ownership; irrevocable offer state and allocation logic remain flops and combinational RTL |
+| Synchronous `Fifo` | RTL, model-backed payload, or behavioral control and storage | Select the payload leaf for structural control, or select the `Fifo` itself for a supported whole-FIFO model | [FIFO storage and export](fifo.md#software-backed-storage) |
+| `AsyncFifo` | RTL or model-backed payload, with structural pointers and synchronizers | Standalone FIFO model uses four-state ports | [Async FIFO model and replay](async_fifo.md#software-backed-storage) |
+| `CaseAssociativeMemory`, `AssociativeInvalidateMemory` | RTL or `memoryConfiguration` with `MemoryBacking.model` | Select model-backed instances as behavioral leaves | Their models also export behavioral Verilog |
+| `SharedStorageQueue` | RTL, or `behavioralControl` (the default under a model backing) | Select a behavioral-control queue as a leaf, or its `MemoryModel` storage leaves with `behavioralControl: false` | Base queue only; the model also exports behavioral Verilog |
+| Replacement policies | `RoundRobinReplacement`, `TreePseudoLruReplacement`, or `CacheReplacement.model` | Select `ReplacementPolicyModel` instances as behavioral leaves | The model also exports behavioral Verilog |
 | Cache controllers | RTL controllers, with selected behavioral components | Supported behavioral leaves can be substituted in a generated structural hierarchy | A complete behavioral replacement is not available for every controller |
+| `CacheModel` | Concurrent timing, or `CacheModel.serialized` with the cycle timing of `SerializedCache` | Standalone four-state SystemC, or a two-state hierarchy leaf through `generateTwoStateSystemCAdapter` | Built-in round-robin policy/backing store and plain `Logic` payloads; also exports behavioral Verilog and whole-cache execution streams |
 
-Hierarchy substitution currently uses two-state SystemC ports. Four-state
+Hierarchy substitution uses two-state SystemC ports. Four-state
 behavior and known limitations, including invalid clock and asynchronous CSR
 reset transitions, are described in the
 [CSR](csr.md#whole-top-software-implementation) and
@@ -52,22 +173,35 @@ different interface and is not a replacement for the parallel module.
 ## The Behavioral Model Capability
 
 A component that can produce a model implements the opt-in
-`BehavioralModelProvider` interface. Its `behavioralModel` getter returns either
-a `BehavioralModel` or `null`:
+`ComponentModelProvider` interface. Its `componentModel` getter returns either
+a `ComponentModel` or `null`:
 
 - A software instance returns the portable model for its architecture.
 - An RTL instance normally returns `null`, unless it also supplies a matching
   portable behavioral implementation, as `InferredSram` does.
 
-Export code should use `generateBehavioralSystemC(candidate, className, options:
+Export code should use `generateModelSystemC(candidate, className, options:
 ...)` rather than checking concrete types. The function returns `null` for
 unrelated objects and RTL instances without a provider. A supported model that
 fails to export throws, rather than producing silently incomplete output.
 
-Existing components do not need to implement this capability to keep their
-current behavior.
+Behavioral Verilog is a separate capability: use
+`generateModelSystemVerilog(candidate, moduleName)`. It returns `null`
+when no Verilog model is advertised; SystemC support alone does not imply
+Verilog support. A model may advertise Verilog independently through
+`ComponentModelVerilogProvider`. CSR models, finite register-file/synchronous
+`MemoryModel` configurations, `ParallelAssociativeMemoryModel`, the synchronous
+associative model, `CacheModel`, `ReplacementPolicyModel`, the cache scheduler
+model, model-backed `CaseAssociativeMemory`, `AssociativeInvalidateMemory`
+and `SharedStorageQueue`, and behavioral-control FIFOs support standalone
+behavioral Verilog. Each also emits that Verilog as its module definition
+inside a generated design, so the design simulates in a Verilog simulator.
+General unbounded `MemoryModel` configurations do not advertise
+Verilog. See the [memory guide](memory.md#synchronous-memory-software-backing)
+for native clock-scheduling limits and the [FIFO guide](fifo.md#software-backed-storage)
+for the synchronous FIFO adapter and its image and control limitations.
 
-For a structural hierarchy, `generateBehavioralSystemCHierarchy` explicitly
+For a structural hierarchy, `generateModelSystemCHierarchy` explicitly
 selects modules to replace with their portable implementations. It validates
 their input and output names and widths and uses ROHD's normal SystemC
 generation for the rest. The result contains `source` and the uniquified
@@ -77,7 +211,7 @@ evaluated at most once per visited module. Descendants of selected modules are
 not generated or selected separately.
 
 ```dart
-final hierarchy = generateBehavioralSystemCHierarchy(
+final hierarchy = generateModelSystemCHierarchy(
   top,
   select: (module) => module is InferredSram,
   unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset,
@@ -109,13 +243,17 @@ other models. The generated RAM, CSR, and associative SystemC models also share
 a sparse four-state storage implementation, with family-specific logic for
 timing and access.
 
-`BehavioralCache`, the concurrent transactional cache model, does not currently
-provide a whole-cache SystemC behavioral implementation. This does not preclude
-generating a SystemC cache hierarchy: supported leaves, such as behavioral
-associative tags and replacement policies, can be substituted while the cache
-controller and other supported logic are generated by ROHD. See [Associative
-Memory](associative_memory.md#rtl-and-behavioral-implementations) for the
-selection and integration process and its current limitations.
+`CacheModel`, the concurrent transactional cache model, exports standalone
+behavioral Verilog and four-state SystemC for its built-in round-robin/backing
+configuration with plain `Logic` payloads. Its V2 whole-cache execution streams
+support Dart/Verilog/SystemC replay with in-flight requests and backpressure.
+The default Dart image API retains its V1 JSON format; explicitly select
+`CacheExecutionImageFormat.stream` for cross-backend exchange. See
+[Concurrent behavioral cache](associative_memory.md#concurrent-behavioral-cache)
+for image APIs, boundary requirements and restrictions. This is separate from
+generating a structural cache hierarchy: supported behavioral leaves may still
+be substituted while the cache controller and other supported logic are
+generated by ROHD.
 
 `InferredSram` is an inferable RTL memory with a port-compatible SystemC
 behavioral implementation. Its ROHD simulation uses `SparseMemoryStorage`; its
@@ -124,7 +262,7 @@ one-cycle registered read and synchronous reset of the read output; reset does
 not clear stored words. The SystemC hierarchy exporter can select it as a
 behavioral leaf independently of the cache controller.
 
-Each model exposes a `BehavioralModelDescription` with its `kind`, `inputPorts`,
+Each model exposes a `ComponentModelDescription` with its `kind`, `inputPorts`,
 and `outputPorts`. Port widths are validated through `MemoryPortGeometry`, which
 requires positive widths.
 
@@ -141,20 +279,25 @@ final top = CsrTop(
   reset: Logic(name: 'reset'),
   frontRead: DataPortInterface(16, 8),
   frontWrite: DataPortInterface(16, 8),
-  implementationConfiguration: CsrImplementationConfiguration.software,
+  implementationConfiguration: CsrImplementationConfiguration.model,
 );
 await top.build();
 
-final state = top.softwareModel!;
+final state = top.model!;
 final command = state.addressOf('control', 'command');
 
 state.pokeBigInt(command, LogicValue.ofInt(0xbeef, 16));
 print(state.peekBigInt(command));  // 16'hbeef
 ```
 
-A software top does not construct RTL blocks, so it cannot be turned into
-SystemVerilog. `dumpSystemVerilog` on a software top throws `UnsupportedError`.
-Use the default RTL configuration for synthesizable output.
+A software top does not construct RTL blocks: `dumpSystemVerilog` throws
+`UnsupportedError`. Its standalone behavioral Verilog export is explicitly
+simulation-only. Use the default RTL configuration for synthesizable output.
+
+CSR software models also exchange portable raw-storage and execution images
+between Dart, behavioral SystemC, and behavioral Verilog. The images and their
+settled-boundary requirements are described in
+[CSR portable software state](csr.md#portable-software-state).
 
 Run the full example with:
 
@@ -179,8 +322,9 @@ model's state directly, outside the architectural interface:
   reset: CSR registers return to their reset values, and omitted sparse entries
   are cleared.
 
-CSR implements this with `Map<BigInt, LogicValue>` images keyed by absolute
-register address. `MemoryStorageState` adapts existing `MemoryStorage` (used by
+CSR implements this with `Map<BigInt, LogicValue>` images keyed by logical
+register address (absolute for tops, relative for block bindings).
+`MemoryStorageState` adapts existing `MemoryStorage` (used by
 `MemoryModel`), keyed by word address. Its `MemoryStorageImage` uses `BigInt`
 entry keys and contains explicit entries and symbolic uncertain-address writes;
 restoring only the entries would lose information. Its raw access bypasses
@@ -192,7 +336,7 @@ SystemC RAM provides its own `snapshot()` and `restore()` images including
 storage, sampled inputs, outputs, and pending reads. Coordinate external signals
 and simulator events when restoring; those events, including the model's
 delta-cycle notifications, are not part of the image. Take and restore images
-after the relevant delta cycles have settled. `AssociativeSoftwareModel`
+after the relevant delta cycles have settled. `AssociativeModel`
 provides raw entry images and separate execution snapshots with pending lookups
 and updates. Its currently supported SystemC configuration and clock-stepped
 boundary are described in [Associative
@@ -201,7 +345,7 @@ state, `snapshotExecution`, `restoreExecution`, and `stateTransactions`
 additionally capture sampled inputs and pending simulator-edge bookkeeping. They
 must be called between simulator ticks; images can only be restored to the
 originating model. External signals and scheduled events are not included and
-must be coordinated by the caller. `BehavioralCacheBackingStore` also implements
+must be coordinated by the caller. `CacheModelBackingStore` also implements
 this contract with an image containing data and opaque metadata. The cache
 itself exposes a separate full-state image and `stateTransactions`, including
 in-flight transactions and replacement state; see [Concurrent behavioral
@@ -212,11 +356,21 @@ similarly offers raw `peek`/`poke` and a complete execution image through
 These APIs do not imply that every model is interchangeable with every RTL
 configuration. The parallel associative RTL has a matching port-level behavioral
 model; the separate clock-stepped associative software model does not expose
-that four-state port protocol. The concurrent behavioral cache is not
-cycle-equivalent to `SerializedCache`, and neither currently provides a complete
-standalone SystemC equivalent for all cache configurations. Register-file
-runtime reset values and some typed/custom-storage SystemC exports also remain
-unsupported.
+that four-state port protocol. `CacheModel.serialized` matches
+`SerializedCache` cycle for cycle in Dart, Verilog and SystemC. The concurrent
+behavioral cache is not cycle-equivalent to it, but with round-robin
+replacement the
+[cache miter tests](../../test/memory/cache/cache_model_miter_test.dart)
+check that both produce the same per-port ordered responses and evictions under
+random workloads and backpressure. This covers the four built-in operations
+and, with a preloaded `SerializedCache` backing store, read-through,
+write-allocate and eviction writeback; a final read-through of every touched
+block compares the backing contents. Its standalone backends cover only the
+documented concurrent-cache configuration, not arbitrary RTL controllers.
+Memory-model
+SystemC export supports runtime register-file reset inputs, enum and unpacked
+payloads, and explicitly portable sparse storage. Custom signal semantics and
+arbitrary storage callbacks or address mappings remain unsupported.
 
 ## Serializing Values
 
@@ -248,19 +402,6 @@ final header = top.generateModelSystemC(
 );
 ```
 
-## CSR as the First Case
-
-CSR is the first family to use this capability, and its design is documented in
-[Control/Status Registers](./csr.md), especially [Portable memory-model
-foundation](./csr.md#portable-memory-model-foundation).
-
-Other memory families use the same capability interface, raw-state contract,
-value codec, and SystemC options with their own descriptions and conformance
-tests. CSR register semantics and field write side effects do not apply to them
-automatically. `MemoryModel` and `InferredSram` provide portable behavioral
-implementations; see [Memory](./memory.md) for their supported ports, storage,
-and SystemC boundaries.
-
 ## Verification Matrix
 
 The CSR matrix test covers every form of one register map, in both synchronous
@@ -270,6 +411,7 @@ and asynchronous reset modes:
 | --- | --- |
 | Dart software model | ROHD RTL golden trace |
 | SystemVerilog RTL (Icarus Verilog) | ROHD RTL golden trace |
+| Behavioral SystemVerilog (Icarus Verilog) | ROHD RTL golden trace |
 | SystemC RTL | ROHD RTL golden trace, two-state prefix |
 | SystemC software, four-state | ROHD RTL golden trace |
 | SystemC software, two-state | ROHD RTL golden trace, prefix |

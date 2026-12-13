@@ -65,10 +65,10 @@ Feel free to join the call!
 
 ### Requirements
 
-You must have [Flutter](https://docs.flutter.dev/get-started/install) installed
-to develop ROHD-HCL. Flutter provides the Dart SDK and is required because the
-pub workspace contains both the Dart `rohd_hcl` package and the Flutter
-`confapp` package.
+You must have [Dart](https://dart.dev/get-dart) installed to develop and test
+the root `rohd_hcl` package. [Flutter](https://docs.flutter.dev/get-started/install)
+is only required when developing, analyzing, or testing the `confapp`
+configuration app or `doc/schematic_viewer`.
 
 The root test suite uses Icarus Verilog. Verilator and SystemC checks are
 optional locally and skip when their toolchains are unavailable. On Ubuntu,
@@ -76,7 +76,7 @@ install the native dependencies for full coverage with:
 
 ```shell
 sudo apt-get update
-sudo apt-get install -y iverilog verilator g++ libsystemc-dev
+sudo apt-get install -y iverilog verilator g++ libsystemc-dev ccache
 ```
 
 CI and the development-container setup install these dependencies. Set
@@ -84,20 +84,59 @@ CI and the development-container setup install these dependencies. Set
 backends, as CI does. A failure compiling or running a generated design with
 an available tool is still a test failure.
 
+Compiling for the native backends is most of what their tests cost, so use
+the helpers that share that work rather than calling the tools directly.
+`checkVerilatorVector` in `test/verilator_test_utils.dart` builds the model
+without C++ optimization and, when `ccache` is installed, reuses compiled
+objects: Verilator's runtime is the same for every design and is most of
+building a small one. A test that compiles its own SystemC harness passes
+`systemCHeaderArguments` from `test/systemc_test_utils.dart` to the compiler,
+before the source file, to use a `<systemc>` header precompiled once under
+`tmp_test/systemc_pch`. The [two- and four-state native miter helpers](test/memory/backend_miter_utils.dart)
+replay vectors from a table instead of generating C++ statements for every
+vector. For large packed Icarus traces, [use table-driven replay](test/icarus_test_utils.dart)
+with exact X/Z comparisons and independently optional drives and checks.
+Run a tool's `main` in the test rather than starting `dart run`,
+which compiles the tool again each time.
+
+A component stays connected to the signals it was built on. When a loop, or
+the tests of a group, build one component after another on the same input
+signals, driving those signals simulates every component built so far. Give
+each component its own inputs: create them inside the loop, or in `setUp`.
+
+When only the operands change, build the test circuit once per configuration.
+Reuse reference calculations across cases where the reference is unchanged,
+and construct detailed diagnostics only on failure. When combinational variants
+need identical vectors, a test wrapper can check each variant's outputs in one
+native invocation per input shape.
+
 Cache behavioral-SystemC hierarchy checks use a three-minute per-test
 compilation budget, matching the existing CSR checks, rather than the default
 30 seconds. Native compiler contention can exceed the default even when
 simulation is fast. These checks report native generation, compilation, and
 execution phases on failure; this does not change the global test timeout.
 
+The **General** workflow runs the full root suite in both **Run Host Checks**
+and **Run Devcontainer Tests**. The jobs can run in parallel on separate
+runners. The **Run Checks** gate succeeds only after both pass and still
+gates deployment.
+
 The **Native Backends** workflow reports separate **SystemC Checks** and
 **Verilator Checks** on pull requests, pushes to `main`, and manual runs.
-It selects test files using the SystemC availability guards or the Verilator
-warning-check helper and runs them with two concurrent suites to limit native
+It selects test files using the SystemC availability guards, an import of the
+shared backend comparison helpers (`test/memory/backend_miter_utils.dart`), or
+the Verilator warning-check helper, and runs them with two concurrent suites to limit native
 compiler contention. These checks supplement, rather than replace, the full
 root suite in the General workflow and the main-branch coverage workflow.
 `tool/gh_actions/run_tests.sh` accepts test-runner arguments for focused CI runs;
 without arguments it still runs the full root suite and requires both backends.
+
+When investigating a slow test, use CI log timestamps to find candidate files.
+The expanded reporter can display the oldest active test as other tests
+finish; time between progress lines is not an individual test's duration.
+Re-run selected files with `--name`, `--concurrency=1`, and `--reporter=json`
+to compare their `testStart` and `testDone` timestamps without running the
+full suite.
 
 Local native SystemC skips use a concise availability message rather than
 printing the compiler probe output. `ROHD_REQUIRE_SYSTEMC=1` turns an
@@ -156,7 +195,8 @@ To run the component Configurator, especially useful for visualizing the RTL
 output of your component using different parameters:
 
 ```shell
-flutter pub get
+dart pub get
+(cd confapp && flutter pub get)
 bash tool/generate_confapp_assets.sh
 cd build/confapp
 flutter run --no-pub --profile -d web-server --web-hostname=0.0.0.0 --web-port=3000
@@ -169,7 +209,7 @@ Once requirements are installed, you can clone and run the test suite:
 ```shell
 git clone https://github.com/intel/rohd-hcl.git
 cd rohd-hcl
-flutter pub get
+dart pub get
 dart test
 ```
 
@@ -182,28 +222,30 @@ when ROHD support is present, an explicitly configured but invalid `ROHD_YOSYS`
 fails. These are two-state combinational checks, and their techmaps are
 specific to the tested configurations, not general models for every design.
 
-The checked-in root `pubspec_overrides.yaml` defines the local Pub workspace
-containing `confapp`, so dependency resolution is shared and should be run from
-the repository root. Pub excludes this override and Confapp from the published
-`rohd_hcl` package.
+The root `rohd_hcl` package resolves independently with `dart pub get` and does
+not require Flutter. `confapp/pubspec.yaml` declares a local `dependency_overrides`
+entry pointing `rohd_hcl` to `..`, so Confapp resolves against the local
+checkout with `(cd confapp && flutter pub get)`. Pub excludes Confapp and any
+local `pubspec_overrides.yaml` from the published `rohd_hcl` package.
 Confapp's source assets are generated only for app builds and tests. The
-generator creates an ignored project in `build/confapp`, leaving the workspace
+generator creates an ignored project in `build/confapp`, leaving the root
 manifest and ordinary root tests independent of the generated assets.
 
 The app includes the root `analysis_options.yaml`, keeping both packages on the same
 analyzer policy while retaining app-specific generated-file exclusions. Open
-`rohd-hcl-multipackage.code-workspace` in VS Code to load both workspace
-packages as top-level folders.
+`rohd-hcl-multipackage.code-workspace` in VS Code to load both packages as
+top-level folders.
 
 See [confapp/DEVELOPER.md](confapp/DEVELOPER.md) for the local checkout
 assumptions, dependency-source selection, and generated override workflow.
 
-To validate both workspace packages:
+To validate both packages:
 
 ```shell
+dart pub get
 dart analyze --fatal-infos
 dart test
-(cd confapp && flutter analyze --fatal-infos)
+(cd confapp && flutter pub get && flutter analyze --fatal-infos)
 bash tool/generate_confapp_assets.sh
 (cd build/confapp && flutter test --no-pub --platform chrome)
 ```
@@ -312,6 +354,17 @@ existing component when it already supplies the needed behavior.
 * ROHD owns fundamental signal/value operations, simulation, and backend
   generation. HCL owns configurable components and their behavioral models;
   ROHD-VF owns reusable verification infrastructure.
+* Name memory configuration consistently: `entryCount` for addressable
+  entries (`depth` only for FIFOs, shift registers and other queues),
+  `addrWidth` and `dataWidth` for widths, `...Ports` for port lists such as
+  `writePorts`, `readPorts`, `updatePorts` and `lookupPorts`, and
+  `memoryConfiguration` for flop, model or SRAM selection through
+  `MemoryConfigurationScope`; see the
+  [deprecation plan](DEPRECATION_PLAN.md#memory-configuration-names).
+* A memory model that replaces RTL needs a four-way miter: use
+  `checkBackendMiter` in `test/memory/backend_miter_utils.dart` to compare it
+  with the RTL in Dart, Icarus and a two-state SystemC hierarchy, as in
+  `test/memory/model_replaceability_miter_test.dart`.
 * Preserve existing arithmetic and interface behavior when adopting upstream
   primitives. Define width, signedness, X/Z, reset, and compatibility semantics
   and test relevant reference and generated-RTL behavior. Moving an HCL
@@ -378,9 +431,10 @@ components as examples.
    introducing a new category.
 1. Add user-visible changes and compatibility notes to the Unreleased section
    of [CHANGELOG.md](CHANGELOG.md).
-1. Track planned typed-payload and compatibility removals in
-   [DEPRECATION_PLAN.md](DEPRECATION_PLAN.md); deprecate APIs only when their
-   replacement and migration guidance are available.
+1. Track planned deprecations and removals, including their replacements
+   and migration prerequisites, in [DEPRECATION_PLAN.md](DEPRECATION_PLAN.md).
+   Deprecate APIs only when their replacement and migration guidance are
+   available.
 
 After registering a `Configurator`, run `dart run gen/generate.dart` to generate
 native ROHD netlists for the registered components in `build/*.rohd.json`.

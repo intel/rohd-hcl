@@ -11,7 +11,8 @@ import 'dart:math';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd/src/utilities/simcompare.dart';
-import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/memory/associative/parallel_associative_memory.dart';
+import 'package:rohd_hcl/rohd_hcl.dart' hide ParallelAssociativeMemory;
 import 'package:test/test.dart';
 
 class _Harness extends Module {
@@ -37,7 +38,7 @@ class _Harness extends Module {
     final eligible = addInput('eligible', Logic(width: count), width: count);
     final ReplacementPolicy policy;
     if (behavioral) {
-      policy = BehavioralReplacementPolicy(
+      policy = ReplacementPolicyModel(
           clk: clk,
           reset: reset,
           validMask: valid,
@@ -46,8 +47,8 @@ class _Harness extends Module {
           allocations: allocations,
           entryCount: count,
           kind: tree
-              ? BehavioralReplacementKind.treePseudoLru
-              : BehavioralReplacementKind.roundRobin);
+              ? ReplacementPolicyModelKind.treePseudoLru
+              : ReplacementPolicyModelKind.roundRobin);
     } else if (tree) {
       policy = TreePseudoLruReplacement(
           clk: clk,
@@ -207,8 +208,8 @@ class _AssociativeHarness extends Module {
     final memory = ParallelAssociativeMemory(
       clk: clk,
       reset: reset,
-      updates: [update],
-      lookups: [lookup],
+      updatePorts: [update],
+      lookupPorts: [lookup],
       entryCount: 3,
       enableValidTracking: true,
       contract: const AssociativeMemoryContract(
@@ -273,9 +274,9 @@ class _DeferredMiterHarness extends Module {
     final valid = addInput('valid', Logic(width: count), width: count);
     final eligible = addInput('eligible', Logic(width: count), width: count);
     final factory = behavioral
-        ? CacheReplacement.behavioral(tree
-            ? BehavioralReplacementKind.treePseudoLru
-            : BehavioralReplacementKind.roundRobin)
+        ? CacheReplacement.model(tree
+            ? ReplacementPolicyModelKind.treePseudoLru
+            : ReplacementPolicyModelKind.roundRobin)
         : tree
             ? CacheReplacement.treePseudoLru
             : CacheReplacement.roundRobin;

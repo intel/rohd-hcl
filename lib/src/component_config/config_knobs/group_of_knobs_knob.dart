@@ -29,8 +29,12 @@ class GroupOfKnobs extends ConfigKnob<String> {
   @override
   void loadJson(Map<String, dynamic> decodedJson) {
     for (final subKnobJsonMap in decodedJson.entries) {
-      subKnobs[subKnobJsonMap.key]!
-          .loadJson(subKnobJsonMap.value as Map<String, dynamic>);
+      final knob = subKnobs[subKnobJsonMap.key];
+      if (knob == null) {
+        throw RohdHclException(
+            'Unknown knob "${subKnobJsonMap.key}" in $name.');
+      }
+      knob.loadJson(subKnobJsonMap.value as Map<String, dynamic>);
     }
   }
 }

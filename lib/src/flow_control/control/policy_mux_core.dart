@@ -5,7 +5,7 @@
 // Protocol-neutral action-driven arbitration mux.
 //
 // 2026 October 10
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/flow_control/arbitration/arbitration_policy.dart';
@@ -138,9 +138,9 @@ class PolicyMuxCore<LogicType extends Logic> extends Module {
     required PolicyMuxCoreRequest<LogicType> request,
     required ArbitrationPolicy policy,
     required this.capabilities,
-    required String definitionName,
-    required String name,
-  }) : super(definitionName: definitionName, name: name) {
+    required String super.definitionName,
+    required super.name,
+  }) {
     final localClk = addInput('clk', request.clk);
     final localReset = addInput('reset', request.reset);
     final localPayloads = [
@@ -197,7 +197,7 @@ class PolicyMuxCore<LogicType extends Logic> extends Module {
       captureOwner: localCapture,
       releaseOwner: localRelease,
       policyInputs: localPolicyInputs,
-      name: '${name}_arbiter',
+      name: 'arbiter',
     );
     candidate <= arbiter.candidate;
     selection <= arbiter.selection;
@@ -327,7 +327,7 @@ class PolicyMuxCoreFunctor<LogicType extends Logic> extends HardwareCoreFunctor<
         'payloads and request bits.',
       );
     }
-    if (!compatiblePayloadSet(request.payloads, ignoreConstantNames: true)) {
+    if (!rohdPayloadsCompatible(request.payloads, ignoreConstantNames: true)) {
       throw ArgumentError.value(
         request.payloads,
         'payloads',
@@ -390,8 +390,7 @@ class PolicyMuxCoreFunctor<LogicType extends Logic> extends HardwareCoreFunctor<
       capabilities: capabilities,
       definitionName: 'PolicyMuxCore_${definitionIdentity}_'
           '${capabilities.configurationIdentity}_'
-          'W${request.payloads.first.width}_'
-          '${payloadShapesIdentity(request.payloads)}',
+          'W${request.payloads.first.width}',
       name: name,
     );
     return PolicyMuxCoreBinding<LogicType>(module, capabilities);

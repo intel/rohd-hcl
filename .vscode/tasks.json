@@ -4,7 +4,7 @@
         {
             "label": "Configure ROHD Dependency",
             "type": "shell",
-            "command": "bash tool/confapp_dev_mode.sh configure-group rohd ${input:rohdSource} && flutter pub get",
+            "command": "bash tool/confapp_dev_mode.sh configure-group rohd ${input:rohdSource} && (cd confapp && flutter pub get)",
             "options": {
                 "cwd": "${workspaceFolder}",
                 "env": {
@@ -23,7 +23,7 @@
         {
             "label": "Configure Package Dependencies",
             "type": "shell",
-            "command": "bash tool/confapp_dev_mode.sh configure-group package ${input:packageSource} && flutter pub get",
+            "command": "bash tool/confapp_dev_mode.sh configure-group package ${input:packageSource} && (cd confapp && flutter pub get)",
             "options": {
                 "cwd": "${workspaceFolder}",
                 "env": {
@@ -42,7 +42,7 @@
         {
             "label": "Configure Widget Dependencies",
             "type": "shell",
-            "command": "bash tool/confapp_dev_mode.sh configure-group widget ${input:widgetSource} && flutter pub get",
+            "command": "bash tool/confapp_dev_mode.sh configure-group widget ${input:widgetSource} && (cd confapp && flutter pub get)",
             "options": {
                 "cwd": "${workspaceFolder}",
                 "env": {
@@ -61,7 +61,7 @@
         {
             "label": "Configure Schematic Dependency",
             "type": "shell",
-            "command": "bash tool/confapp_dev_mode.sh configure-group schematic ${input:schematicSource} && flutter pub get",
+            "command": "bash tool/confapp_dev_mode.sh configure-group schematic ${input:schematicSource} && (cd confapp && flutter pub get)",
             "options": {
                 "cwd": "${workspaceFolder}",
                 "env": {
@@ -80,7 +80,7 @@
         {
             "label": "Configure All ROHD Dependency Sources",
             "type": "shell",
-            "command": "bash tool/confapp_dev_mode.sh configure-group all ${input:allDependencySource} && flutter pub get",
+            "command": "bash tool/confapp_dev_mode.sh configure-group all ${input:allDependencySource} && (cd confapp && flutter pub get)",
             "options": {
                 "cwd": "${workspaceFolder}",
                 "env": {

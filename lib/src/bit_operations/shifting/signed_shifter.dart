@@ -5,7 +5,7 @@
 // Implementation of bidirectional shifter.
 //
 // 2025 January 8
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
 

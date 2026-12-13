@@ -5,7 +5,7 @@
 // Numeric and packing policy descriptors for inference hardware.
 //
 // 2026 September 22
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:meta/meta.dart';
 import 'package:rohd_hcl/src/arithmetic/conversion/numeric_narrowing.dart';
@@ -300,7 +300,19 @@ class InferenceNumericFormat {
     );
   }
 
-  /// Stable identity suitable for generated definition names.
+  /// Short description of the stored element, without arithmetic policies.
+  String get elementFormatLabel => switch (elementKind) {
+        InferenceElementKind.unsignedInteger => 'U$elementWidth',
+        InferenceElementKind.signedInteger => 'S$elementWidth',
+        InferenceElementKind.fixedPoint =>
+          'Q${signed ? 'S' : 'U'}_I${integerWidth}_F$fractionWidth',
+        InferenceElementKind.floatingPoint =>
+          'E${exponentWidth}_M$mantissaWidth',
+        InferenceElementKind.blockScaled => 'Block${signed ? 'S' : 'U'}'
+            '${elementWidth}_${scaleKind.name}_SW${scaleWidth}_G$groupSize',
+      };
+
+  /// Stable identity including arithmetic policies.
   String get configurationSignature => '${elementKind.name}_E$elementWidth'
       '_P${productWidth}_A${accumulatorWidth}_S${signed ? 1 : 0}'
       '_${scaleKind.name}_SW${scaleWidth}_G$groupSize'

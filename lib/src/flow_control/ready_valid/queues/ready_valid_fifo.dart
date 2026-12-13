@@ -6,7 +6,7 @@
 // [Logic]-derived type through an internal [Fifo] instance.
 //
 // 2025 October 21
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 // Deprecated compatibility APIs remain available for this release.
 
@@ -74,16 +74,14 @@ class ReadyValidFifo<LogicType extends Logic> extends Module {
     required ReadyValidInterface<LogicType> downstream,
     this.depth = 8,
     this.allowSameCycleReplacement = false,
-    String name = 'ready_valid_fifo',
+    super.name = 'ready_valid_fifo',
   }) : super(
           definitionName: allowSameCycleReplacement
-              ? 'ReadyValidFifo_R1_${upstream.data.name}'
-              : 'ReadyValidFifo_${upstream.data.name}',
-          name: name,
+              ? 'ReadyValidFifo_D${depth}_R1_W${upstream.data.width}'
+              : 'ReadyValidFifo_D${depth}_W${upstream.data.width}',
         ) {
-    // Build the internal logic
-    final writeEnable = Logic(name: '${name}_write_en');
-    final readEnable = Logic(name: '${name}_read_en');
+    final writeEnable = Logic(name: 'write_en');
+    final readEnable = Logic(name: 'read_en');
 
     // Add clock/reset ports and capture the module-local signals
     this.clk = addInput('clk', clk);
@@ -116,7 +114,7 @@ class ReadyValidFifo<LogicType extends Logic> extends Module {
           fullReplacement: allowSameCycleReplacement,
         ),
       ),
-      name: '${name}_fifo',
+      name: 'fifo',
     );
     fifo = binding.module;
 

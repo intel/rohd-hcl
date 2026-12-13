@@ -6,7 +6,7 @@
 //
 // 2023 June 1
 // Author: Yao Jing Quek <yao.jing.quek@intel.com>,
-// Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';

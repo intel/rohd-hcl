@@ -61,8 +61,14 @@ class MemoryStorageState implements MemoryStateAccess<MemoryStorageImage> {
   /// Existing storage whose state is accessed.
   final MemoryStorage storage;
 
+  /// Whether raw state writes pass high-impedance bits through to [storage].
+  final bool preserveHighImpedance;
+
   /// Wraps [storage] without constructing or modifying hardware.
-  MemoryStorageState(this.storage);
+  MemoryStorageState(this.storage, {this.preserveHighImpedance = false});
+
+  LogicValue _storedValue(LogicValue value) =>
+      preserveHighImpedance ? value : normalizeStoredValue(value);
 
   LogicValue _address(BigInt address) {
     if (address.isNegative || address >= BigInt.one << storage.addrWidth) {
@@ -91,7 +97,7 @@ class MemoryStorageState implements MemoryStateAccess<MemoryStorageImage> {
   @override
   void pokeBigInt(BigInt address, LogicValue value) {
     _validate(address, value);
-    storage.setData(_address(address), normalizeStoredValue(value));
+    storage.setData(_address(address), _storedValue(value));
   }
 
   @override
@@ -142,7 +148,7 @@ class MemoryStorageState implements MemoryStateAccess<MemoryStorageImage> {
       storage.reset();
     }
     for (final entry in image.entries.entries) {
-      storage.setData(_address(entry.key), normalizeStoredValue(entry.value));
+      storage.setData(_address(entry.key), _storedValue(entry.value));
     }
   }
 }

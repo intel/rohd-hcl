@@ -1,79 +1,67 @@
 # LTI
 
-ROHD-HCL contains a bunch of collateral for LTI. The collateral includes
-interface definitions, monitors, drivers, trackers, compliance checkers, BFMs,
-and HW implementations.
+Part of the [AMBA bus family guide](./README.md).
 
-For cross-referencing against the official LTI specification:
-
-- Any LTI collateral should be aligned with [LTI specification
-  `D`](https://developer.arm.com/documentation/ihi0089/latest).
+Use `LtiCluster` to connect an LTI port, and LTI agents to exercise it in
+simulation. Refer to the public [Arm IHI 0089E](https://developer.arm.com/documentation/ihi0089/e)
+for transaction rules.
 
 ## Interfaces
 
-All interface definitions can be found in `lib/src/interfaces/amba/amba5`. Each
-channel (as defined in the LTI spec) is implemented as a `PairInterface` and is
-constructed with a configuration object that is meant to encapsulate the many
-parameters that are associated with LTI signals. As a convenience, there are
-"super" interfaces in which individual channels are grouped together. These
-"super" interfaces are called `Cluster`s. For example, an `LtiCluster` consists
-of the `LA`, `LR`, `LC`, `LT`, and `Management` channels.
+`LtiCluster` groups the `LA` request, `LR` response, `LC` completion,
+optional `LT` tag, and `LM` management interfaces. Use an individual
+channel `PairInterface` when a module handles only that channel.
+`credit` carries one return bit per virtual channel and `creditFlow`
+adapts the pins to the existing credit accounting interface. `vc` is
+present when there is more than one virtual channel. The read response
+also exposes a derived `respEnum` for decoding known encodings.
+See the [interface examples](../../../test/amba/amba5/lti_test.dart).
 
-The LTI interface definition is mostly independent but does share some base
-definitions for link layer signals like ready/valid with AXI.
+## Hardware boundary
 
-For code examples of how to work with both individual channel interfaces and
-clusters, see `test/amba/amba5/lti_test.dart`.
-
-## HW
-
-There are no current HW implementations for LTI controllers. This will be done
-in future work.
-
-Note that part of the difficulty is in defining what the "other side" of the
-controller's interface looks like.
+These are port definitions, not an LTI controller. The endpoint must
+implement transaction ordering, link management, and credit accounting.
+See [credit-controlled transport](../credit.md) for generic capacity blocks.
 
 ## Validation
 
-LTI validation collateral consists of packets, monitors, drivers, trackers,
-compliance checkers and agents. This collateral can be found in
-`lib/src/models/amba/amba<x>_bfm/lti/*.dart`.
+Choose `LtiMainClusterAgent` or `LtiSubordinateClusterAgent` for the
+testbench side of a DUT connection. Drivers accept packets and expose
+credit hooks; monitors provide packets for scoreboards or trackers. Use
+`LtiCreditDriver` to provision and return credits in the testbench.
+The [LTI BFM example](../../../test/amba/amba5/lti_bfm_test.dart) puts
+initiator and responder logic around the agents. The management drivers
+hold the reset-release sample low; the testbench still controls opening,
+closing, and credit provisioning.
 
-Packets (`_packet.dart`) are SW structures that are generally aligned with the
-data going out on the interfaces as part of a single transaction. Note that a
-single transaction might occur over multiple beats (cycles). These are passed as
-input to drivers and returned as output of monitors. They are also the
-structures that are used in trackers for printing transaction data to log files.
+### Checking an LTI link
 
-Drivers (`_driver.dart`) facilitate driving signals on the interface with
-particular values over time. The values to drive are defined by the packets
-provided as inputs over time to the driver. Drivers also facilitate link layer
-flow control. For example, holding a transaction until the receiver is "ready"
-or until the sender has credits. Lastly, the driver has some data collection for
-link acceptance rate.
+Attach `LtiComplianceChecker` to the observed `LtiCluster`. Use the same
+1–8 VCs and the same ID width on LA and LR. Configure equal 1–16-bit
+completion tags on LR, LC, and any LT channel. The checker is opt-in and
+does not alter the defaults or drive pins.
 
-Monitors (`_monitor.dart`) listen on interfaces and translate signals into
-packets. This might mean listening across multiple beats/cycles and aggregating
-signal data into a single logical transaction. Monitors have a stream of packets
-that can be listened to (i.e., for callbacks in higher level logic).
+```dart
+final checker = LtiComplianceChecker(sys: sys, link: link, parent: parent);
+```
 
-Trackers (`_tracker.dart`) listen to monitor streams and write the associated
-packet (transaction) data to log files. They are often useful for debugging.
+- **Link state (§B8–§B9):** Checks reset release, the ordered closed,
+  opening, open, and closing phases, and which signals can send or grant
+  credits in each state. Outstanding requests and completions must drain
+  before the manager closes.
+- **Flow control (§B2.2–§B2.3):** Reuses ROHD-VF to check up to 15 credits
+  per VC. A credit must be available before a send; a send from a full
+  pool cannot make room for a return on the same edge. Reset and link
+  close discard old credits.
+- **Transactions (§B2.1, §B4–§B6):** Matches LR to LA by VC and ID.
+  When IDs are present, checks their reuse against the order group.
+  Completions consume previously issued LR responses by tag, in any
+  order. LA and its LR may transfer on the same edge; LR and its LC
+  may not. Reserved LR response codes are reported.
 
-Compliance checkers (`_checker.dart`) listen to monitor streams and ensure that
-the traffic (sequence of transactions) is compliant with the LTI specification.
-For example, if an `LA` with `LAOGV=1` does indeed get responded to in the
-proper order. Checkers issue warnings/errors as they detect compliance failures.
-
-Agents (`_agent.dart`) are higher level collections of drivers and monitors into
-coherent "profiles". For example, the `Main` agent would be driving channels
-such as `LA`, `LC` and monitor channels such as `LR`, `LT` (vice versa for the
-`Subordinate` agent).
-
-Note that this validation collateral is meant to be used as a building block for
-higher level bus functional models (BFMs). For example, one can model an
-LTI-compliant PCIe Root Port by using a `MainAgent` along with some logic for
-traffic generation.
-
-For code examples of how to apply validation collateral, including in basic
-higher level BFMs, see `test/amba/amba5/lti_bfm_test.dart`.
+Use `reportViolations: false` to inspect `violations` without logging
+errors. The [LTI pin traces](../../../test/amba/amba5/lti_compliance_test.dart)
+include legal overlap, early completion, and reopening without credits.
+The checker does not verify translation results, LT invalidation,
+end-to-end ordering, or forward progress across VCs; use a scoreboard
+and targeted scenarios for those rules.

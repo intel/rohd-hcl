@@ -13,6 +13,7 @@ import 'dart:io';
 import 'package:logging/logging.dart';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/src/models/amba/axi_burst_geometry.dart';
 import 'package:rohd_vf/rohd_vf.dart';
 import 'package:test/test.dart';
 
@@ -60,6 +61,16 @@ class Axi4BfmTest extends Test {
 
   String get outFolder => 'tmp_test/axi4bfm/$name/';
 
+  /// Picks a byte address with room for this burst in its 4 KiB page.
+  int randomBurstAddress(int bytes) {
+    final address = Test.random!.nextInt(1 << addrWidth);
+    final limit = 4096 - bytes;
+    if (limit < 0) {
+      throw ArgumentError.value(bytes, 'bytes', 'Burst must fit in one page.');
+    }
+    return (address & ~0xfff) | ((address & 0xfff) % (limit + 1));
+  }
+
   /// Mechanism to generate a write request in the test.
   (Axi4RequestPacket, Axi4DataPacket) genWrPacket(
     int laneId, {
@@ -74,10 +85,20 @@ class Axi4BfmTest extends Test {
   }) {
     final awIntfC = lanes[laneId].write.awIntf;
     final wIntfC = lanes[laneId].write.wIntf;
-    final pAddr = addr ?? Test.random!.nextInt(1 << addrWidth);
     final transLen = len ?? Test.random!.nextInt(1 << awIntfC.lenWidth);
     final maxSize = Axi4SizeField.fromSize(wIntfC.dataWidth).value;
     final transSize = size ?? Test.random!.nextInt(maxSize + 1);
+    final busBytes = wIntfC.strbWidth;
+    final bytes = awIntfC.size == null ? busBytes : 1 << transSize;
+    final span = (transLen + 1) * bytes;
+    final pAddr = addr ?? randomBurstAddress(span);
+    final pBurst = burst ?? Axi4BurstField.incr;
+    final geometry = AxiBurstGeometry(
+      BigInt.from(pAddr),
+      bytes,
+      span,
+      AxiBurstType.decode(pBurst.value)!,
+    );
     final pData = data.isNotEmpty
         ? data.map((e) => LogicValue.ofInt(e, wIntfC.dataWidth)).toList()
         : List.generate(
@@ -86,13 +107,13 @@ class Axi4BfmTest extends Test {
                 Test.random!.nextInt(1 << wIntfC.dataWidth), wIntfC.dataWidth));
     final pStrobes = strb.isNotEmpty
         ? strb.map((e) => LogicValue.ofInt(e, wIntfC.strbWidth)).toList()
-        : List.generate(
-            transLen + 1,
-            (index) => withStrobes
-                ? LogicValue.ofInt(Test.random!.nextInt(1 << wIntfC.strbWidth),
-                    wIntfC.strbWidth)
-                : LogicValue.filled(wIntfC.strbWidth, LogicValue.one));
-    final pBurst = burst ?? Axi4BurstField.incr;
+        : List.generate(transLen + 1, (index) {
+            final lanes = geometry.laneMask(index, busBytes);
+            final strobes = withStrobes
+                ? lanes & BigInt.from(Test.random!.nextInt(1 << busBytes))
+                : lanes;
+            return LogicValue.ofBigInt(strobes, busBytes);
+          });
     final pLock = supportLocking
         ? (lock != null && lock ? LogicValue.one : LogicValue.zero)
         : LogicValue.zero;
@@ -133,10 +154,11 @@ class Axi4BfmTest extends Test {
   }) {
     final arIntfC = lanes[laneId].read.arIntf;
     final rIntfC = lanes[laneId].read.rIntf;
-    final pAddr = addr ?? Test.random!.nextInt(1 << addrWidth);
     final transLen = len ?? Test.random!.nextInt(1 << arIntfC.lenWidth);
     final maxSize = Axi4SizeField.fromSize(rIntfC.dataWidth).value;
     final transSize = size ?? Test.random!.nextInt(maxSize + 1);
+    final bytes = arIntfC.size == null ? rIntfC.dataWidth ~/ 8 : 1 << transSize;
+    final pAddr = addr ?? randomBurstAddress((transLen + 1) * bytes);
     final pBurst = burst ?? Axi4BurstField.incr;
     final pLock = supportLocking
         ? (lock != null && lock ? LogicValue.one : LogicValue.zero)
@@ -178,10 +200,15 @@ class Axi4BfmTest extends Test {
         super(randomSeed: 123) {
     // using default parameter values for all interfaces
     sIntf = Axi4SystemInterface();
+    sIntf.resetN.put(0);
     for (var i = 0; i < numLanes; i++) {
       if (axiType == Axi4Cluster) {
         lanes.add(Axi4Cluster(
-            addrWidth: addrWidth, lenWidth: lenWidth, dataWidth: dataWidth));
+          addrWidth: addrWidth,
+          lenWidth: lenWidth,
+          dataWidth: dataWidth,
+          useLock: supportLocking,
+        ));
       } else if (axiType == Axi4LiteCluster) {
         lanes.add(Axi4LiteCluster(addrWidth: addrWidth, dataWidth: dataWidth));
       } else if (axiType == Ace4LiteCluster) {
@@ -342,30 +369,22 @@ class Axi4BfmSimpleWriteReadTest extends Axi4BfmTest {
     final wIntfC = lanes[laneId].write.wIntf;
     final arIntfC = lanes[laneId].read.arIntf;
 
-    final pAddr = addr ?? Test.random!.nextInt(1 << addrWidth);
     final transLen = len ?? Test.random!.nextInt(1 << arIntfC.lenWidth);
     final maxSize = Axi4SizeField.fromSize(wIntfC.dataWidth).value;
     final transSize = size ?? Test.random!.nextInt(maxSize + 1);
+    final pAddr = addr ?? randomBurstAddress((transLen + 1) << transSize);
     final pBurst = burst ?? Axi4BurstField.incr;
     final pData = data.isNotEmpty
         ? data
         : List.generate(transLen + 1,
             (index) => Test.random!.nextInt(1 << wIntfC.dataWidth));
-    final pStrobes = strb.isNotEmpty
-        ? strb
-        : List.generate(
-            transLen + 1,
-            (index) => withStrobes
-                ? Test.random!.nextInt(1 << wIntfC.strbWidth)
-                : LogicValue.filled(wIntfC.strbWidth, LogicValue.one).toInt());
-
     final wrPkts = genWrPacket(
       laneId,
       addr: pAddr,
       data: pData,
       len: transLen,
       size: transSize,
-      strb: pStrobes,
+      strb: strb,
       burst: pBurst,
       lock: false,
     );
@@ -491,32 +510,23 @@ class Axi4BfmWrapWriteReadTest extends Axi4BfmTest {
     final wIntfC = lanes[laneId].write.wIntf;
     final arIntfC = lanes[laneId].read.arIntf;
 
-    final pAddr =
-        ranges[Test.random!.nextInt(ranges.length)].end - 1; // back of range
-    final transLen = (len ?? Test.random!.nextInt(1 << arIntfC.lenWidth)) |
-        0x2; // guarantee a wrap
+    final end = ranges[Test.random!.nextInt(ranges.length)].end.toInt();
+    final transLen = len ?? (arIntfC.lenWidth >= 2 ? 3 : 1);
     final maxSize = Axi4SizeField.fromSize(wIntfC.dataWidth).value;
     final transSize = size ?? Test.random!.nextInt(maxSize + 1);
+    final pAddr = ((end - 1) >> transSize) << transSize;
     const pBurst = Axi4BurstField.wrap;
     final pData = data.isNotEmpty
         ? data
         : List.generate(transLen + 1,
             (index) => Test.random!.nextInt(1 << wIntfC.dataWidth));
-    final pStrobes = strb.isNotEmpty
-        ? strb
-        : List.generate(
-            transLen + 1,
-            (index) => withStrobes
-                ? Test.random!.nextInt(1 << wIntfC.strbWidth)
-                : LogicValue.filled(wIntfC.strbWidth, LogicValue.one).toInt());
-
     final wrPkts = genWrPacket(
       laneId,
-      addr: pAddr.toInt(),
+      addr: pAddr,
       data: pData,
       len: transLen,
       size: transSize,
-      strb: pStrobes,
+      strb: strb,
       burst: pBurst,
       lock: false,
     );
@@ -528,7 +538,7 @@ class Axi4BfmWrapWriteReadTest extends Axi4BfmTest {
 
     final rdPkt = genRdPacket(
       laneId,
-      addr: pAddr.toInt(),
+      addr: pAddr,
       len: transLen,
       size: transSize,
       burst: pBurst,
@@ -592,8 +602,7 @@ class Axi4BfmProtWriteReadTest extends Axi4BfmTest {
     final arIntfC = lanes[laneId].read.arIntf;
 
     final pAddr = ranges[Test.random!.nextInt(ranges.length)].start; // in range
-    final transLen = (len ?? Test.random!.nextInt(1 << arIntfC.lenWidth)) |
-        0x2; // guarantee a wrap
+    final transLen = len ?? Test.random!.nextInt(1 << arIntfC.lenWidth);
     final maxSize = Axi4SizeField.fromSize(wIntfC.dataWidth).value;
     final transSize = size ?? Test.random!.nextInt(maxSize + 1);
     const pBurst = Axi4BurstField.incr;
@@ -601,14 +610,6 @@ class Axi4BfmProtWriteReadTest extends Axi4BfmTest {
         ? data
         : List.generate(transLen + 1,
             (index) => Test.random!.nextInt(1 << wIntfC.dataWidth));
-    final pStrobes = strb.isNotEmpty
-        ? strb
-        : List.generate(
-            transLen + 1,
-            (index) => withStrobes
-                ? Test.random!.nextInt(1 << wIntfC.strbWidth)
-                : LogicValue.filled(wIntfC.strbWidth, LogicValue.one).toInt());
-
     const protN = 0;
     const protS = Axi4ProtField.secure;
     const protP = Axi4ProtField.privileged;
@@ -620,7 +621,7 @@ class Axi4BfmProtWriteReadTest extends Axi4BfmTest {
       data: pData,
       len: transLen,
       size: transSize,
-      strb: pStrobes,
+      strb: strb,
       burst: pBurst,
       lock: false,
       prot: protS.value,
@@ -663,7 +664,7 @@ class Axi4BfmProtWriteReadTest extends Axi4BfmTest {
       data: pData,
       len: transLen,
       size: transSize,
-      strb: pStrobes,
+      strb: strb,
       burst: pBurst,
       lock: false,
       prot: protB,
@@ -739,14 +740,13 @@ class Axi4BfmReadModifyWriteTest extends Axi4BfmTest {
     int Function(int)? dataModifier,
   }) async {
     final wIntfC = lanes[laneId].write.wIntf;
-    final arIntfC = lanes[laneId].read.arIntf;
-
     dataModifier ??= (data) => data;
 
-    final pAddr = addr ?? Test.random!.nextInt(1 << addrWidth);
-    final transLen = len ?? Test.random!.nextInt(1 << arIntfC.lenWidth);
-    final maxSize = Axi4SizeField.fromSize(wIntfC.dataWidth).value;
-    final transSize = size ?? Test.random!.nextInt(maxSize + 1);
+    final transLen = len ?? 0;
+    final transSize = size ?? Axi4SizeField.fromSize(wIntfC.dataWidth).value;
+    final span = (transLen + 1) << transSize;
+    final start = addr ?? randomBurstAddress(span);
+    final pAddr = addr ?? start - start % span;
     final pBurst = burst ?? Axi4BurstField.incr;
 
     final rdPkt = genRdPacket(
@@ -769,11 +769,6 @@ class Axi4BfmReadModifyWriteTest extends Axi4BfmTest {
           (i) => dataModifier!(d.data
               .getRange(i * wIntfC.dataWidth, (i + 1) * wIntfC.dataWidth)
               .toInt()));
-      final pStrobes = List.generate(
-          transLen + 1,
-          (index) =>
-              LogicValue.filled(wIntfC.strbWidth, LogicValue.one).toInt());
-
       // now send the write
       final wrPkts = genWrPacket(
         laneId,
@@ -781,7 +776,6 @@ class Axi4BfmReadModifyWriteTest extends Axi4BfmTest {
         data: pData,
         len: transLen,
         size: transSize,
-        strb: pStrobes,
         burst: pBurst,
         lock: true,
       );
@@ -846,15 +840,15 @@ class Axi4BfmReadModifyWriteAbortTest extends Axi4BfmTest {
     int Function(int)? dataModifier,
   }) async {
     final wIntf1 = lanes[laneId1].write.wIntf;
-    final arIntf1 = lanes[laneId1].read.arIntf;
     final rIntf1 = lanes[laneId1].read.rIntf;
 
     dataModifier ??= (data) => data;
 
-    final pAddr = addr ?? Test.random!.nextInt(1 << addrWidth);
-    final transLen = len ?? Test.random!.nextInt(1 << arIntf1.lenWidth);
-    final maxSize = Axi4SizeField.fromSize(rIntf1.dataWidth).value;
-    final transSize = size ?? Test.random!.nextInt(maxSize + 1);
+    final transLen = len ?? 0;
+    final transSize = size ?? Axi4SizeField.fromSize(rIntf1.dataWidth).value;
+    final span = (transLen + 1) << transSize;
+    final start = addr ?? randomBurstAddress(span);
+    final pAddr = addr ?? start - start % span;
     final pBurst = burst ?? Axi4BurstField.incr;
 
     // first send the locked read
@@ -893,11 +887,6 @@ class Axi4BfmReadModifyWriteAbortTest extends Axi4BfmTest {
           (i) => dataModifier!(d.data
               .getRange(i * wIntf1.dataWidth, (i + 1) * wIntf1.dataWidth)
               .toInt()));
-      final pStrobes = List.generate(
-          transLen + 1,
-          (index) =>
-              LogicValue.filled(wIntf1.strbWidth, LogicValue.one).toInt());
-
       // lastly send the write
       // this should trigger an error
       final wrPkts = genWrPacket(
@@ -906,7 +895,6 @@ class Axi4BfmReadModifyWriteAbortTest extends Axi4BfmTest {
         data: pData,
         len: transLen,
         size: transSize,
-        strb: pStrobes,
         burst: pBurst,
         lock: true,
       );
@@ -1070,6 +1058,8 @@ class Axi4WriteComplianceEvilTest extends Test {
     sequencerD = Sequencer<Axi4DataPacket>('${name}_sequencerD', this);
     driverD = Axi4DataChannelDriver(
         sIntf: sIntf, rIntf: wIntf.wIntf, sequencer: sequencerD, parent: this);
+    sIntf.resetN.put(0);
+    wIntf.bIntf.valid.put(0);
     Axi4WriteComplianceChecker(sIntf, wIntf.awIntf, wIntf.wIntf, wIntf.bIntf,
         parent: this);
 
@@ -1215,6 +1205,8 @@ class Axi4ReadComplianceEvilTest extends Test {
     sequencer = Sequencer<Axi4RequestPacket>('${name}_sequencer', this);
     driver = Axi4RequestChannelDriver(
         sIntf: sIntf, rIntf: rIntf.arIntf, sequencer: sequencer, parent: this);
+    sIntf.resetN.put(0);
+    rIntf.rIntf.valid.put(0);
     Axi4ReadComplianceChecker(sIntf, rIntf.arIntf, rIntf.rIntf, parent: this);
 
     sIntf.clk <= SimpleClockGenerator(10).clk;

@@ -140,6 +140,70 @@ void main() {
     );
   });
 
+  test('egress passes ready ungated to a core that gates its own transfer', () {
+    for (final coreGatesTransfer in [false, true]) {
+      final downstream = ReadyValidInterface<Logic>(Logic(width: 8));
+      final offerValid = Logic();
+      final transfer = Logic();
+      ReadyValidEgressAttachmentPolicy<Logic>(
+        coreGatesTransfer: coreGatesTransfer,
+      ).attach(
+        downstream: downstream,
+        offerValid: offerValid,
+        payload: Logic(width: 8),
+        transfer: transfer,
+      );
+      downstream.ready.put(1);
+
+      // An unknown offer leaves a known ready known only when ungated.
+      offerValid.put(LogicValue.x);
+      expect(downstream.valid.value, LogicValue.x);
+      expect(transfer.value, coreGatesTransfer ? LogicValue.one : LogicValue.x);
+
+      offerValid.put(0);
+      expect(downstream.valid.value, LogicValue.zero);
+      expect(
+          transfer.value, coreGatesTransfer ? LogicValue.one : LogicValue.zero);
+
+      offerValid.put(1);
+      expect(transfer.value, LogicValue.one);
+      downstream.ready.put(0);
+      expect(transfer.value, LogicValue.zero);
+    }
+  });
+
+  test('ingress passes valid ungated to a core that gates its own accept', () {
+    for (final coreGatesAccept in [false, true]) {
+      final upstream = ReadyValidInterface<Logic>(Logic(width: 8));
+      final canAccept = Logic();
+      final accept = Logic();
+      ReadyValidIngressAttachmentPolicy<Logic>(
+        supportsSameCycleReplacement: false,
+        coreGatesAccept: coreGatesAccept,
+      ).attach(
+        upstream: upstream,
+        canAccept: canAccept,
+        accept: accept,
+        payload: Logic(width: 8),
+      );
+      upstream.valid.put(1);
+
+      // An unknown condition leaves a known valid known only when ungated.
+      canAccept.put(LogicValue.x);
+      expect(upstream.ready.value, LogicValue.x);
+      expect(accept.value, coreGatesAccept ? LogicValue.one : LogicValue.x);
+
+      canAccept.put(0);
+      expect(upstream.ready.value, LogicValue.zero);
+      expect(accept.value, coreGatesAccept ? LogicValue.one : LogicValue.zero);
+
+      canAccept.put(1);
+      expect(accept.value, LogicValue.one);
+      upstream.valid.put(0);
+      expect(accept.value, LogicValue.zero);
+    }
+  });
+
   test('ready-valid attachment capabilities distinguish both directions', () {
     final ingress = ReadyValidIngressAttachmentPolicy<Logic>(
       supportsSameCycleReplacement: false,

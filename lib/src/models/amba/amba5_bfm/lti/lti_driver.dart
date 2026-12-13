@@ -139,7 +139,7 @@ class LtiLaChannelDriver extends PendingClockedDriver<LtiLaChannelPacket> {
       la.trans.put(packet.trans);
       la.attr.put(packet.attr);
       la.ogv.put(packet.ogV);
-      la.user?.put(packet.user?.user ?? 0);
+      la.user?.put(packet.user?.userValue ?? BigInt.zero);
       la.id?.put(packet.id?.id ?? 0);
       la.nse?.put(packet.prot?.nse ?? 0);
       la.priv?.put(packet.prot?.priv ?? 0);
@@ -289,7 +289,7 @@ class LtiLrChannelDriver extends PendingClockedDriver<LtiLrChannelPacket> {
       lr.addr.put(packet.addr);
       lr.hwAttr.put(packet.hwattr);
       lr.attr.put(packet.attr);
-      lr.user?.put(packet.user?.user ?? 0);
+      lr.user?.put(packet.user?.userValue ?? BigInt.zero);
       lr.id?.put(packet.id?.id ?? 0);
       lr.nse?.put(packet.prot?.nse ?? 0);
       lr.priv?.put(packet.prot?.priv ?? 0);
@@ -413,7 +413,7 @@ class LtiLcChannelDriver extends PendingClockedDriver<LtiLcChannelPacket> {
     }
     Simulator.injectAction(() {
       lc.valid.put(1);
-      lc.user?.put(packet.user?.user ?? 0);
+      lc.user?.put(packet.user?.userValue ?? BigInt.zero);
       lc.ctag.put(packet.tag);
     });
     updateCredits();
@@ -524,7 +524,7 @@ class LtiLtChannelDriver extends PendingClockedDriver<LtiLtChannelPacket> {
     }
     Simulator.injectAction(() {
       lt.valid.put(1);
-      lt.user?.put(packet.user?.user ?? 0);
+      lt.user?.put(packet.user?.userValue ?? BigInt.zero);
       lt.ctag.put(packet.tag);
     });
     updateCredits();
@@ -627,23 +627,17 @@ class LtiManagementMainDriver extends Component {
       lm.active.put(0);
     });
 
-    // wait for reset to complete before driving anything
-    await sys.resetN.nextPosedge;
-
     while (!Simulator.simulationHasEnded) {
-      if (_openReq) {
-        lm.openReq.put(1);
-      } else {
-        lm.openReq.put(0);
-      }
-
-      if (_active) {
-        lm.active.put(1);
-      } else {
-        lm.active.put(0);
-      }
-
       await sys.clk.nextPosedge;
+      if (Simulator.simulationHasEnded) {
+        return;
+      }
+      final released = sys.resetN.previousValue == LogicValue.one;
+      Simulator.injectAction(() {
+        final enabled = released && sys.resetN.value == LogicValue.one;
+        lm.openReq.put(enabled && _openReq);
+        lm.active.put(enabled && _active);
+      });
     }
   }
 }
@@ -685,23 +679,17 @@ class LtiManagementSubDriver extends Component {
       lm.askClose.put(0);
     });
 
-    // wait for reset to complete before driving anything
-    await sys.resetN.nextPosedge;
-
     while (!Simulator.simulationHasEnded) {
-      if (_openAck) {
-        lm.openAck.put(1);
-      } else {
-        lm.openAck.put(0);
-      }
-
-      if (_askClose) {
-        lm.askClose.put(1);
-      } else {
-        lm.askClose.put(0);
-      }
-
       await sys.clk.nextPosedge;
+      if (Simulator.simulationHasEnded) {
+        return;
+      }
+      final released = sys.resetN.previousValue == LogicValue.one;
+      Simulator.injectAction(() {
+        final enabled = released && sys.resetN.value == LogicValue.one;
+        lm.openAck.put(enabled && _openAck);
+        lm.askClose.put(enabled && _askClose);
+      });
     }
   }
 }

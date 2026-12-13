@@ -9,6 +9,8 @@
 
 import 'package:rohd/rohd.dart';
 
+export 'endpoints/spi_endpoints.dart';
+
 /// A standard Serial Peripheral Interface.
 class SpiInterface extends PairInterface {
   /// The data length for serial transmissions on this interface.

@@ -5,7 +5,7 @@
 // Clone-safe typed tensor tile payloads.
 //
 // 2026 September 22
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/inference/inference_numeric_format.dart';
@@ -28,6 +28,13 @@ class InferenceTensorTile<TLogic extends Logic, TValue> extends LogicStructure
 
   /// Numeric interpretation of every tensor element.
   final InferenceNumericFormat format;
+
+  /// Stored layout for module names; arithmetic policies do not affect wiring.
+  String get definitionLayoutLabel {
+    final unpacked = data.numUnpackedDimensions;
+    return 'R${rowCount}_C${columnCount}_${format.elementFormatLabel}'
+        '${unpacked == 0 ? '' : '_U$unpacked'}';
+  }
 
   @override
   String get payloadShapeMetadata => format.configurationSignature;

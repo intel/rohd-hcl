@@ -62,18 +62,27 @@ class _NamedBufferHarness extends Module {
 }
 
 class _QueueHarness extends Module {
-  _QueueHarness(ReadyValidQueueStorage storage, ReadyValidQueuePolicy policy) {
-    final upstream = ReadyValidInterface(Logic(name: 'input', width: 8));
-    final downstream = ReadyValidInterface(Logic(name: 'output', width: 8));
+  _QueueHarness(ReadyValidQueueStorage storage, ReadyValidQueuePolicy policy,
+      {int depth = 1,
+      bool withFlush = false,
+      bool blockIngressOnFlush = false}) {
+    final payload =
+        LogicStructure([Logic(name: 'payload', width: 8)], name: 'incoming');
+    final upstream = ReadyValidInterface(payload);
+    final downstream = ReadyValidInterface(
+      payload.cloneTyped(name: 'outgoing'),
+    );
     upstream.data <= addInput('data', Logic(width: 8), width: 8);
     upstream.valid <= addInput('valid', Logic());
     downstream.ready <= addInput('ready', Logic());
-    final queue = ReadyValidQueue<Logic>(
+    final queue = ReadyValidQueue<LogicStructure>(
       clk: addInput('clk', Logic()),
       reset: addInput('reset', Logic()),
+      flush: withFlush ? addInput('flush', Logic()) : null,
+      blockIngressOnFlush: blockIngressOnFlush,
       upstream: upstream,
       downstream: downstream,
-      depth: 1,
+      depth: depth,
       policy: policy,
       storage: storage,
     );
@@ -81,6 +90,7 @@ class _QueueHarness extends Module {
     addOutput('outValid') <= downstream.valid;
     addOutput('inReady') <= upstream.ready;
     addOutput('full') <= queue.full;
+    addOutput('occupancy', width: queue.occupancy.width) <= queue.occupancy;
   }
 }
 
@@ -162,6 +172,29 @@ void main() {
   });
 
   for (final storage in ReadyValidQueueStorage.values) {
+    test('$storage default flush allows a fall-through transfer', () async {
+      final dut = _QueueHarness(storage, ReadyValidQueuePolicy.fallThrough,
+          withFlush: true);
+      final vectors = [
+        Vector({
+          'clk': 0,
+          'reset': 1,
+          'flush': 0,
+          'data': 17,
+          'valid': 0,
+          'ready': 1,
+        }, {}),
+        Vector({'clk': 1}, {'occupancy': 0}),
+        Vector({'clk': 0, 'reset': 0, 'flush': 1, 'valid': 1},
+            {'inReady': 1, 'outValid': 1, 'out': 17}),
+        Vector({'clk': 1}, {'occupancy': 0}),
+        Vector({'clk': 0, 'flush': 0, 'valid': 0}, {'outValid': 0}),
+      ];
+      await dut.build();
+      await SimCompare.checkFunctionalVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
+    });
+
     for (final policy in ReadyValidQueuePolicy.values) {
       test('$storage $policy matches Icarus on full replacement', () async {
         final dut = _QueueHarness(storage, policy);
@@ -175,6 +208,51 @@ void main() {
           Vector({'clk': 1}, {'full': 1, 'out': 34}),
           Vector({'clk': 0, 'valid': 0}, {}),
           Vector({'clk': 1}, {'full': 0, 'outValid': 0}),
+        ];
+        await dut.build();
+        await SimCompare.checkFunctionalVector(dut, vectors);
+        SimCompare.checkIverilogVector(dut, vectors);
+      });
+
+      test('$storage $policy blocks new offers on the flush edge', () async {
+        final dut = _QueueHarness(storage, policy,
+            depth: 2, withFlush: true, blockIngressOnFlush: true);
+        final vectors = [
+          Vector({
+            'clk': 0,
+            'reset': 1,
+            'flush': 0,
+            'data': 17,
+            'valid': 0,
+            'ready': 0,
+          }, {}),
+          Vector({'clk': 1}, {'occupancy': 0}),
+          // An empty fall-through queue must not bypass an unaccepted offer.
+          Vector({
+            'clk': 0,
+            'reset': 0,
+            'flush': 1,
+            'valid': 1,
+            'ready': 1,
+          }, {
+            'inReady': 0,
+            'outValid': 0
+          }),
+          Vector({'clk': 1}, {'occupancy': 0, 'outValid': 0}),
+          Vector({'clk': 0, 'flush': 0, 'ready': 0}, {'inReady': 1}),
+          Vector({'clk': 1}, {'occupancy': 1}),
+          Vector({'clk': 0, 'data': 34}, {'inReady': 1}),
+          Vector({'clk': 1}, {'occupancy': 2, 'outValid': 1, 'out': 17}),
+          // A retained head can transfer on the flush edge without admitting
+          // a replacement. The other retained item is discarded.
+          Vector({'clk': 0, 'flush': 1, 'data': 51},
+              {'inReady': 0, 'outValid': 1, 'out': 17}),
+          Vector({'ready': 1}, {'inReady': 0, 'outValid': 1, 'out': 17}),
+          Vector({'clk': 1}, {'occupancy': 0, 'inReady': 0, 'outValid': 0}),
+          Vector({'clk': 0, 'flush': 0, 'ready': 0}, {'inReady': 1}),
+          Vector({'clk': 1}, {'occupancy': 1}),
+          Vector({'clk': 0, 'valid': 0}, {}),
+          Vector({'clk': 1}, {'occupancy': 1, 'outValid': 1, 'out': 51}),
         ];
         await dut.build();
         await SimCompare.checkFunctionalVector(dut, vectors);

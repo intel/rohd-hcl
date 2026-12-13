@@ -5,7 +5,7 @@
 // Implementation of sign-magnitude representation adders.
 //
 // 2024 August 8
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';
@@ -138,7 +138,7 @@ class SignMagnitudeDualAdder extends SignMagnitudeAdderBase {
       String? definitionName})
       : super(
             definitionName:
-                definitionName ?? 'SignMagnitudeAdder_W${a.width}') {
+                definitionName ?? 'SignMagnitudeDualAdder_W${a.width}') {
     final adderForward = SignMagnitudeAdder(Const(0), a, aSign ^ bSign, b,
         generateEndAroundCarry: true,
         largestMagnitudeFirst: true,

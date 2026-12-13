@@ -7,103 +7,76 @@
 // 2025 January
 // Author: Josh Kimmel <joshua1.kimmel@intel.com>
 
-import 'dart:async';
+import 'dart:collection';
 
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/src/models/amba/amba4_bfm/axi4_compliance.dart';
 import 'package:rohd_vf/rohd_vf.dart';
 
-/// A checker for some of the rules defined in the AXI4 interface specification.
+/// Checks sampled AXI4 and AXI4-Lite AR/R timing and burst rules.
 ///
-/// This does not necessarily cover all rules defined in the spec.
-class Axi4ReadComplianceChecker extends Component {
-  /// AXI4 System Interface.
-  final Axi4SystemInterface sIntf;
-
+/// Responses must follow an accepted address even when R is stalled. Beats
+/// are counted only on transfer and matched in request order within each ID.
+/// Based on public Arm IHI 0022H.c, sections A3 and B1. This does not check
+/// data correctness or ACE coherency.
+class Axi4ReadComplianceChecker extends Axi4ComplianceChecker {
   /// AXI4 Read Request Interface.
   final Axi4BaseArChannelInterface reqIntf;
 
   /// AXI4 Read Response Interface.
   final Axi4BaseRChannelInterface respIntf;
 
+  final _readsById = <BigInt, Queue<Axi4BurstState>>{};
+
   /// Creates a new compliance checker for AXI4.
   Axi4ReadComplianceChecker(
-    this.sIntf,
+    Axi4SystemInterface sIntf,
     this.reqIntf,
     this.respIntf, {
     required Component parent,
+    super.reportViolations,
     String name = 'axi4ReadComplianceChecker',
-  }) : super(name, parent);
+  }) : super(name, parent, sIntf, [reqIntf, respIntf]);
 
   @override
-  Future<void> run(Phase phase) async {
-    unawaited(super.run(phase));
+  void resetTransactions() => _readsById.clear();
 
-    // wait for reset to complete
-    await sIntf.resetN.nextPosedge;
+  @override
+  void sampleTransactions() {
+    _sampleResponse();
+    final burst = acceptedRequest(reqIntf, respIntf.dataWidth ~/ 8);
+    if (burst != null) {
+      _readsById
+          .putIfAbsent(burst.id, Queue<Axi4BurstState>.new)
+          .addLast(burst);
+    }
+  }
 
-    // checks to run
-    // READ REQUESTS
-    //   number of flits returned matches ARLEN if no error
-    //   if RLAST is present, asserted on the final flit only
-    //   if RID is present, every read response should match
-    //   a pending request ARID
-
-    final rLastPresent = respIntf.last != null;
-    final readReqMap = <int, List<List<int>>>{};
-
-    sIntf.clk.posedge.listen((event) {
-      // capture read requests for counting
-      if (reqIntf.valid.previousValue!.isValid &&
-          reqIntf.valid.previousValue!.toBool()) {
-        final id = reqIntf.id?.previousValue!.toInt() ?? 0;
-        final len = (reqIntf.len?.previousValue!.toInt() ?? 0) + 1;
-        if (!readReqMap.containsKey(id)) {
-          readReqMap[id] = [];
-        }
-        readReqMap[id]!.add([len, 0]);
-        if (Axi4SizeField.getImpliedSize(
-                Axi4SizeField.fromValue(reqIntf.size!.value.toInt())) >
-            respIntf.dataWidth) {
-          logger.severe('The ARSIZE value of ${reqIntf.size!.value.toInt()} '
-              'must be less than or equal to '
-              '${Axi4SizeField.fromSize(respIntf.dataWidth).value} '
-              'corresponding to the interface '
-              'data width of ${respIntf.dataWidth}.');
-        }
+  void _sampleResponse() {
+    final accepted = acceptedIfOffered(respIntf);
+    if (accepted == null) {
+      return;
+    }
+    final id = sample(respIntf.id)?.toBigInt();
+    if (id == null) {
+      return;
+    }
+    final requests = _readsById[id];
+    if (requests == null) {
+      report('R ID $id has no outstanding AR.');
+      return;
+    }
+    final burst = requests.first;
+    final last = respIntf.last;
+    checkLast('R', burst, last == null ? null : sample(last));
+    if (reqIntf is! Ace4RequestChannel) {
+      checkResponse('R', burst, respIntf.resp);
+    }
+    if (accepted && ++burst.beats == burst.length) {
+      requests.removeFirst();
+      if (requests.isEmpty) {
+        _readsById.remove(id);
       }
-
-      // track read response flits
-      if (respIntf.valid.previousValue!.isValid &&
-          respIntf.valid.previousValue!.toBool()) {
-        final id = respIntf.id?.previousValue!.toInt() ?? 0;
-        if (!readReqMap.containsKey(id) || readReqMap[id]!.isEmpty) {
-          logger.severe(
-              'Cannot match a read response to any pending read request. '
-              'ID captured by the response was $id.');
-        } else {
-          // always pull from the top
-          // NOTE: error responses should still work b/c in quantity they
-          // should still match the request
-          readReqMap[id]![0][1] = readReqMap[id]![0][1] + 1;
-          final len = readReqMap[id]![0][0];
-          final currCount = readReqMap[id]![0][1];
-          if (currCount > len) {
-            logger.severe(
-                'Received more read response data flits than indicated by the '
-                'request with ID $id ARLEN. Expected $len but got $currCount');
-          } else if (currCount == len &&
-              rLastPresent &&
-              !respIntf.last!.previousValue!.toBool()) {
-            logger
-                .severe('Received the final flit in the read response data per '
-                    'the request with ID $id ARLEN but RLAST is not asserted.');
-          } else if (currCount == len &&
-              rLastPresent &&
-              respIntf.last!.previousValue!.toBool()) {
-            readReqMap[id]!.removeAt(0);
-          }
-        }
-      }
-    });
+    }
   }
 }

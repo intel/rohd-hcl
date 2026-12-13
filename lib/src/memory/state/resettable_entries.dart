@@ -30,19 +30,33 @@ mixin ResettableEntries on Module {
   ///
   /// For types that include a [Logic], proper [input] ports are created.
   @protected
+
+  ///
+  /// `numEntries` is the deprecated former name of [entryCount].
   List<Logic> makeResetValues(dynamic resetValue,
-      {required int numEntries, required int entryWidth}) {
+      {required int entryWidth,
+      int? entryCount,
+      @Deprecated('Use entryCount instead.') int? numEntries}) {
+    if ((entryCount == null) == (numEntries == null)) {
+      throw ArgumentError('Specify exactly one of entryCount and numEntries.');
+    }
+    return _makeResetValues(resetValue,
+        entryCount: entryCount ?? numEntries!, entryWidth: entryWidth);
+  }
+
+  List<Logic> _makeResetValues(dynamic resetValue,
+      {required int entryCount, required int entryWidth}) {
     if (resetValue == null) {
-      return List.generate(numEntries, (_) => Const(0, width: entryWidth));
+      return List.generate(entryCount, (_) => Const(0, width: entryWidth));
     } else if (resetValue is Logic) {
       _validateResetValue(resetValue, entryWidth: entryWidth);
       final resetValueInput = _makeResetValue(resetValue,
           name: 'resetValue', entryWidth: entryWidth);
-      return List.generate(numEntries, (_) => resetValueInput);
+      return List.generate(entryCount, (_) => resetValueInput);
     } else if (resetValue is List) {
-      if (resetValue.length != numEntries) {
+      if (resetValue.length != entryCount) {
         throw RohdHclException('resetValue list length (${resetValue.length})'
-            ' does not match numEntries ($numEntries)');
+            ' does not match entryCount ($entryCount)');
       }
 
       for (final resetVal in resetValue) {
@@ -55,9 +69,9 @@ mixin ResettableEntries on Module {
               name: 'resetValue_$i', entryWidth: entryWidth)
       ];
     } else if (resetValue is Map<int, dynamic>) {
-      if (resetValue.keys.any((key) => key < 0 || key >= numEntries)) {
+      if (resetValue.keys.any((key) => key < 0 || key >= entryCount)) {
         throw RohdHclException('resetValue map has keys outside of valid'
-            ' range (0 to ${numEntries - 1})');
+            ' range (0 to ${entryCount - 1})');
       }
 
       for (final resetVal in resetValue.values) {
@@ -65,13 +79,13 @@ mixin ResettableEntries on Module {
       }
 
       return [
-        for (var i = 0; i < numEntries; i++)
+        for (var i = 0; i < entryCount; i++)
           _makeResetValue(resetValue[i],
               name: 'resetValue_$i', entryWidth: entryWidth)
       ];
     } else {
       return List.generate(
-          numEntries, (_) => Const(resetValue, width: entryWidth));
+          entryCount, (_) => Const(resetValue, width: entryWidth));
     }
   }
 

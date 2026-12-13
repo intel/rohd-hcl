@@ -25,17 +25,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Setup Flutter SDK
-        uses: flutter-actions/setup-flutter@v2
-        with:
-          channel: stable
-          version: 3.47.2
+      - name: Setup Dart
+        uses: dart-lang/setup-dart@v1
 
       - name: Install project dependencies
         run: tool/gh_actions/install_dependencies.sh
 
       - name: Install native test dependencies
-        run: sudo apt-get update && sudo apt-get install -y iverilog verilator g++ libsystemc-dev lcov
+        run: sudo apt-get update && sudo apt-get install -y iverilog verilator g++ libsystemc-dev ccache lcov
 
       - name: Prepare SystemC precompiled header
         run: dart run test:test tool/gh_actions/prepare_systemc_test.dart --concurrency=1

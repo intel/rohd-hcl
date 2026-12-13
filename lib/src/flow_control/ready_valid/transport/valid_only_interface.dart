@@ -5,7 +5,7 @@
 // Valid-only flow-control interface.
 //
 // 2026 July 31
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
@@ -58,8 +58,7 @@ class ValidOnlyInterface<LogicType extends Logic> extends PairInterface {
     }
     if (input || output) {
       final source = srcInterface.port(data.name);
-      if (!compatiblePayloadConnection(data, source,
-          ignoreConstantNames: true)) {
+      if (!rohdPayloadsCompatible([data, source], ignoreConstantNames: true)) {
         throw PortTypeException.forIntendedName(
             data.name, 'Valid-only payload shape does not match.');
       }

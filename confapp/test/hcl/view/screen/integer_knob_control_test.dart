@@ -5,7 +5,7 @@
 // Tests for the integer knob stepper control.
 //
 // 2026 October 23
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:confapp/hcl/view/screen/integer_knob_control.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -133,6 +133,44 @@ void main() {
     await tester.pump();
     expect(knob.value, 1);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('CSR width shows its inherited default and rejects zero',
+      (tester) async {
+    final config = CsrExampleConfigurator();
+    final register = config.registersKnob.knobs.first as CsrExampleRegisterKnob;
+    final knob = register.widthKnob;
+    final formKey = GlobalKey<FormState>();
+    await _pump(tester, knob, formKey: formKey);
+    expect(find.text('8 (inherited)'), findsOneWidget);
+    expect(knob.value, isNull);
+
+    config.widthKnob.value = 12;
+    await _pump(tester, knob, formKey: formKey);
+    expect(find.text('12 (inherited)'), findsOneWidget);
+
+    final field = find.byType(TextFormField);
+    for (final invalid in ['0', '-1']) {
+      await tester.enterText(field, invalid);
+      await tester.pump();
+      expect(find.text('Must be at least 1'), findsOneWidget);
+      expect(formKey.currentState!.validate(), isFalse);
+      expect(knob.value, isNull);
+    }
+
+    await tester.enterText(field, '4');
+    await tester.pump();
+    expect(formKey.currentState!.validate(), isTrue);
+    expect(knob.value, 4);
+    await tester.enterText(field, '');
+    await tester.pump();
+    expect(knob.value, isNull);
+    expect(find.text('12 (inherited)'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Decrease Width'));
+    await tester.pump();
+    expect(knob.value, 11);
+    expect(find.text('11'), findsOneWidget);
   });
 
   testWidgets('replaced knobs and external value changes refresh the text',

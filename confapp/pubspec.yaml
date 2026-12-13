@@ -4,8 +4,6 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
 version: 0.1.0
 
-resolution: workspace
-
 environment:
   sdk: '>=3.6.0 <4.0.0'
   flutter: '>=3.47.0'
@@ -13,12 +11,13 @@ environment:
 dependencies:
   bloc: ^9.0.0
   cupertino_icons: ^1.0.8
+  file_selector: ^1.1.0
   flutter:
     sdk: flutter
   flutter_bloc: ^9.0.0
   highlight: ^0.7.0
   material_ui: ^1.1.1
-  rohd: ^0.7.5
+  rohd: ^0.7.6
   rohd_devtools_widgets: ^0.1.1
   rohd_hcl: ^0.3.0
   rohd_hierarchy: ^0.1.2
@@ -27,9 +26,13 @@ dependencies:
   source_maps: ^0.10.14
   # 0.5.0 also pulls in its CodeEditor clipboard stack; only highlighting is used.
   syntax_highlight: ^0.4.0
+  url_launcher: ^6.3.2
   web: ^1.0.0
+  yaml: ^3.1.3
+  yaml_edit: ^2.2.0
 
 dev_dependencies:
+  file_selector_platform_interface: ^2.7.0
   flutter_test:
     sdk: flutter
   test: ^1.20.0
@@ -50,3 +53,7 @@ flutter:
       fonts:
         - asset: assets/fonts/RobotoMono-Regular.ttf
           weight: 400
+
+dependency_overrides:
+  rohd_hcl:
+    path: ..

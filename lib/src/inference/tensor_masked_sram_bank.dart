@@ -52,7 +52,7 @@ class TensorMaskedSramBank extends Module {
     if (depth < 2 ||
         (depth & (depth - 1)) != 0 ||
         reads.data.addressWidth != depth.log2Ceil ||
-        writes.data.addressWidth != depth.log2Ceil ||
+        writes.data.addrWidth != depth.log2Ceil ||
         writes.data.dataWidth != responses.data.dataWidth ||
         reads.data.tagWidth != responses.data.tagWidth) {
       throw ArgumentError('Invalid SRAM bank geometry or payload widths.');
@@ -83,7 +83,7 @@ class TensorMaskedSramBank extends Module {
       downstream: egress,
       depth: 1,
       policy: ReadyValidQueuePolicy.fallThrough,
-      name: '${name}_responses',
+      name: 'responses',
     );
     egress.ready <= this.responses.ready;
     this.responses.valid <= egress.valid & ~reset;
@@ -118,7 +118,7 @@ class TensorMaskedSramBank extends Module {
         maxConcurrentReads: 1,
         maxConcurrentWrites: 1,
         maxConcurrentAccesses: 1,
-        name: '${name}_byte_$byte',
+        name: 'byte_$byte',
       );
       bytes.add(read.data);
     }

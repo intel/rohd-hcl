@@ -6,6 +6,7 @@ export 'attention_format_knob.dart';
 export 'choice_config_knob.dart';
 export 'compression_delay_knob.dart';
 export 'config_knob.dart';
+export 'configurator_boundary.dart';
 export 'floating_point_rounding_mode_knob.dart';
 export 'group_of_knobs_knob.dart';
 export 'inference_knobs.dart';

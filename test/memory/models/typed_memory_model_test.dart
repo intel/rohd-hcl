@@ -5,11 +5,10 @@
 // Tests for the typed memory model.
 //
 // 2026 October 23
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
-import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 import 'package:test/test.dart';
 
 class _Word extends LogicStructure {
@@ -95,9 +94,9 @@ void _check<T extends Logic>(String label, T schema) {
         // ignore: omit_local_variable_types, verifies static payload type
         final T payload = model.reads.single.data;
         expect(payload.runtimeType, schema.runtimeType);
-        expect(samePayloadShape(payload, schema), isTrue);
-        expect(samePayloadShape(model.input('wr_data_0'), schema), isTrue);
-        expect(samePayloadShape(model.output('rd_data_0'), schema), isTrue);
+        expect(sameRohdPayloadShape(payload, schema), isTrue);
+        expect(sameRohdPayloadShape(model.input('wr_data_0'), schema), isTrue);
+        expect(sameRohdPayloadShape(model.output('rd_data_0'), schema), isTrue);
         await model.build();
         final known = LogicValue.ofBigInt(
             (BigInt.one << (schema.width - 1)) | BigInt.from(0x96a5),
@@ -169,7 +168,6 @@ void _check<T extends Logic>(String label, T schema) {
 
 void main() {
   tearDown(Simulator.reset);
-
   test('memory snapshots reject schema clones that change width', () {
     final fixture = _Fixture<Logic>(_BadSnapshotClone(), 0, asyncReset: false);
     expect(fixture.model.snapshot, throwsA(isA<RohdHclException>()));
@@ -191,6 +189,50 @@ void main() {
     expect(target.model.storage.readData(address).toInt(), 0x33);
     source.model.restore(image);
     expect(source.model.storage.readData(address).toInt(), 0xa5);
+  });
+
+  test('register-file model functor forwards structured write data', () async {
+    final clk = Logic()..put(0);
+    final reset = Logic()..put(1);
+    final data = Logic(width: 16)..put(0);
+    final write = MaskedDataPortInterface<_Word>.typed(_Word(), 2)
+      ..en.put(0)
+      ..addr.put(0)
+      ..mask.put(3);
+    write.data <= data;
+    final read = DataPortInterface<_Word>.typed(_Word(), 2)
+      ..en.put(1)
+      ..addr.put(0);
+    final binding = registerFileModelFunctor(
+      clk: clk,
+      reset: reset,
+      writePorts: [write],
+      readPorts: [read],
+      entryCount: 2,
+      readUnderWrite: RegisterFileReadUnderWrite.writeFirst,
+      name: 'typed_model',
+    );
+    expect(binding.memory.reads.single.data, isA<_Word>());
+    await binding.memory.build();
+    Simulator.registerAction(2, () => clk.put(1));
+    Simulator.registerAction(3, () {
+      clk.put(0);
+      reset.put(0);
+      write.en.put(1);
+      data.put(0xabcd);
+    });
+    Simulator.registerAction(4, () {
+      expect(read.data.value, LogicValue.ofInt(0xabcd, 16));
+      data.put(0x1234);
+    });
+    Simulator.registerAction(5, () {
+      expect(read.data.value, LogicValue.ofInt(0x1234, 16));
+      write.mask.put(1);
+    });
+    Simulator.registerAction(6, () {
+      expect(read.data.value, LogicValue.ofInt(0x0034, 16));
+    });
+    await Simulator.run();
   });
 
   _check('scalar', Logic(width: 16));

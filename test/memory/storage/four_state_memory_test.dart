@@ -9,7 +9,8 @@
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd/src/utilities/simcompare.dart';
-import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/memory/associative/parallel_associative_memory.dart';
+import 'package:rohd_hcl/rohd_hcl.dart' hide ParallelAssociativeMemory;
 import 'package:test/test.dart';
 
 class _RegisterFileFixture {
@@ -22,8 +23,12 @@ class _RegisterFileFixture {
     ..mask.put(3);
   late final RegisterFile<Logic> memory;
 
-  _RegisterFileFixture() {
-    memory = RegisterFile<Logic>(clk, reset, [write], [], numEntries: 4);
+  _RegisterFileFixture({
+    RegisterFileFourStatePolicy fourStatePolicy =
+        RegisterFileFourStatePolicy.pessimistic,
+  }) {
+    memory = RegisterFile<Logic>(clk, reset, [write], [],
+        entryCount: 4, fourStatePolicy: fourStatePolicy);
   }
 
   Future<void> cycle() async {
@@ -38,7 +43,11 @@ class _RegisterFileFixture {
 }
 
 class _RegisterFileHarness extends Module {
-  _RegisterFileHarness({bool masked = true}) {
+  _RegisterFileHarness({
+    bool masked = true,
+    RegisterFileFourStatePolicy fourStatePolicy =
+        RegisterFileFourStatePolicy.pessimistic,
+  }) {
     final write = masked
         ? MaskedDataPortInterface<Logic>(16, 2)
         : DataPortInterface<Logic>(16, 2);
@@ -62,7 +71,8 @@ class _RegisterFileHarness extends Module {
       addInput('reset', Logic()),
       [write],
       [...reads, dynamicRead],
-      numEntries: 4,
+      entryCount: 4,
+      fourStatePolicy: fourStatePolicy,
     );
     for (var index = 0; index < reads.length; index++) {
       addOutput('word$index', width: 16) <= reads[index].data;
@@ -120,8 +130,8 @@ class _AssociativeFixture extends Module {
     final memory = ParallelAssociativeMemory(
       clk: addInput('clk', Logic()),
       reset: addInput('reset', Logic()),
-      updates: [update],
-      lookups: [lookup],
+      updatePorts: [update],
+      lookupPorts: [lookup],
       entryCount: 4,
       enableValidTracking: true,
       contract: const AssociativeMemoryContract(
@@ -169,9 +179,9 @@ void main() {
       });
       final model = MemoryModel<Logic>.registerFile(
           clk, reset, [write], modelReads,
-          numEntries: 4);
+          entryCount: 4);
       final rtl =
-          RegisterFile<Logic>(clk, reset, [write], rtlReads, numEntries: 4);
+          RegisterFile<Logic>(clk, reset, [write], rtlReads, entryCount: 4);
       await model.build();
       await rtl.build();
 
@@ -366,9 +376,10 @@ void main() {
     expect(fixture.word(1), LogicValue.ofString('11111111xxxxxxxx'));
   });
 
-  test('register file normalizes high impedance on writes and state access',
+  test('register file preserves high impedance on writes and state access',
       () async {
-    final fixture = _RegisterFileFixture();
+    final fixture = _RegisterFileFixture(
+        fourStatePolicy: RegisterFileFourStatePolicy.bitwise);
     await fixture.memory.build();
     fixture.reset.inject(1);
     await fixture.cycle();
@@ -377,7 +388,7 @@ void main() {
     fixture.write.addr.inject(1);
     fixture.write.data.inject(LogicValue.ofString('10xz10xz10xz10xz'));
     await fixture.cycle();
-    final expected = LogicValue.ofString('10xx10xx10xx10xx');
+    final expected = LogicValue.ofString('10xz10xz10xz10xz');
     expect(fixture.word(1), expected);
 
     fixture.memory.setData(
@@ -385,12 +396,15 @@ void main() {
     expect(fixture.word(2), expected);
   });
 
-  test('register-file and shift-register reset values normalize Z', () async {
+  test('register-file preserves Z resets while shift-register normalizes them',
+      () async {
     final clk = Logic()..put(0);
     final reset = Logic()..put(0);
     final write = DataPortInterface(4, 1)..en.put(0);
     final registerFile = RegisterFile<Logic>(clk, reset, [write], [],
-        numEntries: 1, resetValue: LogicValue.ofString('10xz'));
+        entryCount: 1,
+        resetValue: LogicValue.ofString('10xz'),
+        fourStatePolicy: RegisterFileFourStatePolicy.bitwise);
     final shift = ShiftRegister<Logic>(Logic(width: 4),
         clk: clk,
         depth: 1,
@@ -403,7 +417,7 @@ void main() {
     clk.inject(1);
     await Simulator.tick();
     expect(registerFile.getData(LogicValue.ofInt(0, 1)),
-        LogicValue.ofString('10xx'));
+        LogicValue.ofString('10xz'));
     expect(shift.dataOut.value, LogicValue.ofString('10xx'));
   });
 
@@ -647,93 +661,110 @@ void main() {
         before.uncertainWrites);
   });
 
-  test('unknown write address has the same affected words in Icarus', () async {
-    final memory = _RegisterFileHarness();
-    await memory.build();
-    final vectors = [
-      Vector({
-        'clk': 0,
-        'reset': 1,
-        'writeEnable': 0,
-        'writeAddress': 0,
-        'writeData': 0xffff,
-        'writeMask': 3,
-        'readEnable': 0,
-        'readAddress': 0,
-      }, {}),
-      Vector({'clk': 1}, {}),
-      Vector({
-        'clk': 0,
-        'reset': 0,
-        'writeEnable': 1,
-        'writeAddress': LogicValue.ofString('0x'),
-      }, {}),
-      Vector({
-        'clk': 1
-      }, {
-        'word0': LogicValue.filled(16, LogicValue.x),
-        'word1': LogicValue.filled(16, LogicValue.x),
-        'word2': 0,
-        'word3': 0,
-      }),
-      Vector({'clk': 0, 'reset': 1, 'writeEnable': 0}, {}),
-      Vector({'clk': 1}, {}),
-      Vector({
-        'clk': 0,
-        'reset': 0,
-        'writeEnable': LogicValue.x,
-        'writeAddress': 2,
-        'writeMask': 1,
-      }, {}),
-      Vector({
-        'clk': 1
-      }, {
-        'word0': 0,
-        'word1': 0,
-        'word2': LogicValue.ofString('00000000xxxxxxxx'),
-        'word3': 0,
-      }),
-      Vector({'clk': 0, 'reset': 1, 'writeEnable': 0}, {}),
-      Vector({'clk': 1}, {}),
-      Vector({
-        'clk': 0,
-        'reset': 0,
-        'writeEnable': 1,
-        'writeAddress': 3,
-        'writeMask': LogicValue.ofString('1x'),
-        'writeData': LogicValue.ofString('11111111zzzzzzzz'),
-      }, {}),
-      Vector({
-        'clk': 1
-      }, {
-        'word0': 0,
-        'word1': 0,
-        'word2': 0,
-        'word3': LogicValue.ofString('11111111xxxxxxxx'),
-      }),
-      Vector({
-        'clk': 0,
-        'writeEnable': 0,
-        'readEnable': LogicValue.x,
-        'readAddress': 0,
-      }, {
-        'readData': LogicValue.filled(16, LogicValue.x),
-      }),
-      Vector({
-        'readEnable': 1,
-        'readAddress': LogicValue.ofString('0x'),
-      }, {
-        'readData': LogicValue.filled(16, LogicValue.x),
-      }),
-      Vector({
-        'readEnable': 0,
-      }, {
-        'readData': 0,
-      }),
-    ];
-    await SimCompare.checkFunctionalVector(memory, vectors);
-    SimCompare.checkIverilogVector(memory, vectors);
-  });
+  for (final fourStatePolicy in RegisterFileFourStatePolicy.values) {
+    test('unknown memory controls match Icarus with ${fourStatePolicy.name}',
+        () async {
+      final memory = _RegisterFileHarness(fourStatePolicy: fourStatePolicy);
+      final ambiguousRead =
+          fourStatePolicy == RegisterFileFourStatePolicy.bitwise
+              ? LogicValue.ofInt(0, 16)
+              : LogicValue.filled(16, LogicValue.x);
+      await memory.build();
+      final vectors = [
+        Vector({
+          'clk': 0,
+          'reset': 1,
+          'writeEnable': 0,
+          'writeAddress': 0,
+          'writeData': 0xffff,
+          'writeMask': 3,
+          'readEnable': 0,
+          'readAddress': 0,
+        }, {}),
+        Vector({'clk': 1}, {}),
+        Vector({
+          'clk': 0,
+          'reset': 0,
+          'writeEnable': 1,
+          'writeAddress': LogicValue.ofString('0x'),
+        }, {}),
+        Vector({
+          'clk': 1
+        }, {
+          'word0': LogicValue.filled(16, LogicValue.x),
+          'word1': LogicValue.filled(16, LogicValue.x),
+          'word2': 0,
+          'word3': 0,
+        }),
+        Vector({'clk': 0, 'reset': 1, 'writeEnable': 0}, {}),
+        Vector({'clk': 1}, {}),
+        Vector({
+          'clk': 0,
+          'reset': 0,
+          'writeEnable': LogicValue.x,
+          'writeAddress': 2,
+          'writeMask': 1,
+        }, {}),
+        Vector({
+          'clk': 1
+        }, {
+          'word0': 0,
+          'word1': 0,
+          'word2': LogicValue.ofString('00000000xxxxxxxx'),
+          'word3': 0,
+        }),
+        Vector({'clk': 0, 'reset': 1, 'writeEnable': 0}, {}),
+        Vector({'clk': 1}, {}),
+        Vector({
+          'clk': 0,
+          'reset': 0,
+          'writeEnable': 1,
+          'writeAddress': 3,
+          'writeMask': LogicValue.ofString('1x'),
+          'writeData': LogicValue.ofString('11111111zzzzzzzz'),
+        }, {}),
+        Vector({
+          'clk': 1
+        }, {
+          'word0': 0,
+          'word1': 0,
+          'word2': 0,
+          'word3': LogicValue.ofString('11111111xxxxxxxx'),
+        }),
+        Vector({
+          'clk': 0,
+          'writeEnable': 0,
+          'readEnable': LogicValue.x,
+          'readAddress': 0,
+        }, {
+          'readData': ambiguousRead,
+        }),
+        Vector({
+          'readEnable': 1,
+          'readAddress': LogicValue.ofString('0x'),
+        }, {
+          'readData': ambiguousRead,
+        }),
+        Vector({
+          'readEnable': 0,
+        }, {
+          'readData': 0,
+        }),
+        Vector({
+          'clk': 0,
+          'reset': LogicValue.x,
+        }, {}),
+        Vector({
+          'clk': 1,
+        }, {
+          for (var index = 0; index < 4; index++)
+            'word$index': LogicValue.filled(16, LogicValue.x),
+        }),
+      ];
+      await SimCompare.checkFunctionalVector(memory, vectors);
+      SimCompare.checkIverilogVector(memory, vectors);
+    });
+  }
 
   test('associative updates limit uncertainty to matching indices', () async {
     final memory = _AssociativeFixture();

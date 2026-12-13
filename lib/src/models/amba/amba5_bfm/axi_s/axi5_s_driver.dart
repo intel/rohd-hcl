@@ -10,24 +10,20 @@
 // Driver methods schedule protocol actions rather than assign plain properties.
 // ignore_for_file: use_setters_to_change_properties
 
-import 'dart:async';
-
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/src/models/amba/axi_stream_packet_driver.dart';
 import 'package:rohd_vf/rohd_vf.dart';
 
 /// A driver for the [Axi5StreamInterface] interface.
-class Axi5StreamDriver extends PendingClockedDriver<Axi5StreamPacket> {
+class Axi5StreamDriver extends AxiStreamPacketDriver<Axi5StreamPacket> {
   /// AXI5 System Interface.
   final Axi5SystemInterface sys;
 
   /// AXI5 Stream Interface.
   final Axi5StreamInterface stream;
 
-  /// Capture link utilization/bandwidth over time
-  ///
-  /// Based on the % of cycles in which we want to send a transaction
-  /// and actually can (i.e., credits available).
+  /// Fraction of offered cycles that transferred a beat.
   num get linkUtilization => _linkValidAndReadyCount / _linkValidCount;
   int _linkValidCount = 0;
   int _linkValidAndReadyCount = 0;
@@ -52,77 +48,55 @@ class Axi5StreamDriver extends PendingClockedDriver<Axi5StreamPacket> {
           name,
           parent,
           clk: sys.clk,
+          resetN: sys.resetN,
+          valid: stream.valid,
+          ready: stream.ready!,
+          wakeup: stream.wakeup,
         );
 
   @override
-  Future<void> run(Phase phase) async {
-    unawaited(super.run(phase));
-
-    Simulator.injectAction(() {
-      stream.valid.put(0);
-      stream.id?.put(0);
-      stream.data?.put(0);
-      stream.user?.put(0);
-      stream.strb?.put(0);
-      stream.keep?.put(0);
-      stream.dest?.put(0);
-      stream.last?.put(0);
-      stream.wakeup?.put(0);
-    });
-
-    // wait for reset to complete before driving anything
-    await sys.resetN.nextPosedge;
-
-    while (!Simulator.simulationHasEnded) {
-      if (pendingSeqItems.isNotEmpty) {
-        await _drivePacket(pendingSeqItems.removeFirst());
-      } else {
-        await sys.clk.nextPosedge;
-      }
-    }
+  void initializePayload() {
+    stream.id?.put(0);
+    stream.data?.put(0);
+    stream.user?.put(0);
+    stream.strb?.put(0);
+    stream.keep?.put(0);
+    stream.dest?.put(0);
+    stream.last?.put(0);
   }
 
-  /// Drives a packet onto the interface.
-  Future<void> _drivePacket(Axi5StreamPacket packet) async {
-    logger.info('Driving stream packet.');
-    await _driveStreamPacket(packet);
-  }
-
-  Future<void> _driveStreamPacket(Axi5StreamPacket packet) async {
+  @override
+  void sampledOffer({required bool accepted}) {
     if (_linkUtilizationEnabled) {
       _linkValidCount++;
-    }
-    Simulator.injectAction(() {
-      stream.valid.put(1);
-      stream.id?.put(packet.id ?? 0);
-      stream.user?.put(packet.user ?? 0);
-      stream.data?.put(packet.data);
-      stream.strb?.put(
-          packet.strb ?? LogicValue.filled(stream.strbWidth, LogicValue.one));
-      stream.keep?.put(
-          packet.keep ?? LogicValue.filled(stream.strbWidth, LogicValue.one));
-      stream.dest?.put(packet.dest ?? 0);
-      stream.last?.put(packet.last ?? 1);
-      stream.wakeup?.put(packet.wakeup ?? 0);
-    });
-
-    // need to hold the request until receiver is ready
-    await sys.clk.nextPosedge;
-    while (!stream.ready!.previousValue!.toBool()) {
-      if (_linkUtilizationEnabled) {
-        _linkValidCount++;
+      if (accepted) {
+        _linkValidAndReadyCount++;
       }
-      await sys.clk.nextPosedge;
     }
-    if (_linkUtilizationEnabled) {
-      _linkValidAndReadyCount++;
-    }
+  }
 
-    // now we can release the request
-    // in the future, we may want to wait for the response to complete
-    Simulator.injectAction(() {
-      stream.valid.put(0);
-      packet.complete();
-    });
+  @override
+  AxiStreamOffer prepareOffer(Axi5StreamPacket packet) {
+    final laneCount = stream.keep?.width ?? stream.strbWidth;
+    final keep = stream.keep != null && packet.keep != null
+        ? LogicValue.ofInt(packet.keep!, laneCount)
+        : LogicValue.filled(laneCount, LogicValue.one);
+    final strb = stream.strb != null && packet.strb != null
+        ? LogicValue.ofInt(packet.strb!, laneCount)
+        : keep;
+    validateAxiStreamQualifiers(keep, strb);
+    return (
+      length: 1,
+      drive: (_) {
+        stream.id?.put(packet.id ?? 0);
+        stream.user?.put(packet.user ?? 0);
+        stream.data?.put(packet.data);
+        stream.strb?.put(strb);
+        stream.keep?.put(keep);
+        stream.dest?.put(packet.dest ?? 0);
+        stream.last?.put(packet.last ?? true);
+        stream.wakeup?.put(packet.wakeup ?? false);
+      },
+    );
   }
 }

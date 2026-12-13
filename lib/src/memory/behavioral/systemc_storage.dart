@@ -10,7 +10,8 @@
 /// C++ storage shared by generated behavioral models in one translation unit.
 ///
 /// Families own address interpretation, missing-word values, and timing. The
-/// storage normalizes Z to X on writes and copies its state for snapshots.
+/// storage normally normalizes Z to X on writes and copies state for snapshots.
+/// Register-file models opt out to match direct-flop simulation.
 const systemCSparseStorageDefinition = '''
 #ifndef ROHD_HCL_SYSTEMC_SPARSE_STORAGE_DEFINED
 #define ROHD_HCL_SYSTEMC_SPARSE_STORAGE_DEFINED
@@ -20,7 +21,7 @@ const systemCSparseStorageDefinition = '''
 #include <string>
 #include <utility>
 #include <vector>
-template<int Width>
+template<int Width, bool PreserveHighImpedance=false>
 class RohdHclSystemCSparseStorage {
 public:
   using word = sc_dt::sc_lv<Width>;
@@ -65,6 +66,7 @@ public:
 private:
   image state_;
   static void normalize(word& value) {
+    if(PreserveHighImpedance) return;
     for(int bit=0;bit<Width;++bit)
       if(value[bit]==sc_dt::SC_LOGIC_Z) value[bit]=sc_dt::SC_LOGIC_X;
   }

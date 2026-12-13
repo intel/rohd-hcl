@@ -263,8 +263,8 @@ class LtiBfmTest extends Test {
         config: LtiLrChannelConfig(addrWidth: 8, idWidth: 2),
         vcCount: 8,
         idMixInEnable: true);
-    final lc = LtiLcChannelInterface(config: LtiLcChannelConfig());
-    final lt = LtiLtChannelInterface(config: LtiLtChannelConfig());
+    final lc = LtiLcChannelInterface(config: LtiLcChannelConfig(tagWidth: 1));
+    final lt = LtiLtChannelInterface(config: LtiLtChannelConfig(tagWidth: 1));
     final lm = LtiManagementInterface();
 
     cluster = LtiCluster(
@@ -274,6 +274,7 @@ class LtiBfmTest extends Test {
       lm: lm,
       lt: useTag ? lt : null,
     );
+    LtiComplianceChecker(sys: sIntf, link: cluster, parent: this);
 
     main = SimpleLtiMainBfm(
         sys: sIntf,

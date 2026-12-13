@@ -5,7 +5,7 @@
 // Tests for the collapsible component taxonomy sidebar.
 //
 // 2026 October 23
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:confapp/hcl/cubit/component_cubit.dart';
 import 'package:confapp/hcl/view/screen/sidebar_widget.dart';
@@ -97,6 +97,8 @@ void main() {
     expect(find.text('Ready/Valid Queue'), findsOneWidget);
     expect(find.text('Ready/Valid FIFO'), findsNothing);
 
+    await tester.tap(find.text('Flow Control'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Memory'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Associative'));

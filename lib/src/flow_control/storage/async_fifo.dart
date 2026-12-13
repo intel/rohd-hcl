@@ -9,7 +9,24 @@
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/src/flow_control/storage/async_fifo_model_systemc.dart';
+import 'package:rohd_hcl/src/flow_control/storage/async_fifo_model_verilog.dart';
+import 'package:rohd_hcl/src/flow_control/storage/fifo_execution_state.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
+import 'package:rohd_hcl/src/models/memory/memory_model.dart'
+    show registerFileBitwiseModelFunctor;
+
+export 'fifo_execution_state.dart' show FifoExecutionImage;
+
+String _asyncFifoDefinitionName(int depth, int syncStages, Logic payload,
+    RegisterFileFunctor? storageImplementation) {
+  final suffix = storageImplementation == null
+      ? ''
+      : '_S${storageImplementation.identity}';
+  return widthQualifiedDefinitionName(
+      'AsyncFifo_D${depth}_S${syncStages}_', [payload],
+      suffix: suffix);
+}
 
 /// An asynchronous FIFO for safely passing data between two clock domains.
 ///
@@ -21,7 +38,7 @@ import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 /// **Key Features:**
 /// - Independent write and read clock domains
 /// - Gray-coded pointers for safe clock domain crossing
-/// - Proper synchronization to prevent metastability
+/// - Multi-stage synchronization to reduce metastability risk
 /// - Full/empty flag generation
 /// - Data integrity across clock domains
 ///
@@ -32,9 +49,10 @@ import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 /// - Read pointers synchronized to write domain for full detection
 ///
 /// **Important Notes:**
-/// - The `depth` must be a power of 2 for proper Gray code wrapping
-/// - Full/empty flags have synchronization latency (typically 2 cycles)
-/// - FIFO appears empty for a few cycles after reset due to sync latency
+/// - Use a power-of-two `depth` of at least two for Gray code wrapping.
+/// - Remote pointer changes become visible after synchronization in the
+///   receiving domain.
+/// - Reset both domains on their own clocks before resuming transfers.
 ///
 /// Example:
 /// ```dart
@@ -49,7 +67,71 @@ import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 ///   depth: 16,
 /// );
 /// ```
-class AsyncFifo<T extends Logic> extends Module {
+class AsyncFifo<T extends Logic> extends Module
+    implements
+        StateTransactionProvider<FifoExecutionImage>,
+        ComponentModelVerilogProvider,
+        ComponentModelProvider {
+  late final FifoExecutionState _executionState;
+
+  @override
+  ComponentModel? get componentModel {
+    if (!_executionState.capabilities.supportsSnapshot ||
+        _writeData.runtimeType != Logic ||
+        depth < 2) {
+      return null;
+    }
+    return AsyncFifoModelSystemC(
+      identity: _executionState.portableIdentity,
+      depth: depth,
+      dataWidth: dataWidth,
+      syncStages: syncStages,
+    );
+  }
+
+  @override
+  ComponentModelVerilog? get componentModelVerilog {
+    if (!_executionState.capabilities.supportsSnapshot ||
+        _writeData.runtimeType != Logic ||
+        depth < 2) {
+      return null;
+    }
+    return AsyncFifoModelVerilog(
+      identity: _executionState.portableIdentity,
+      depth: depth,
+      dataWidth: dataWidth,
+      syncStages: syncStages,
+    );
+  }
+
+  /// Execution-state transactions require the built-in model backing.
+  @override
+  StateTransactionEndpoint<FifoExecutionImage> get stateTransactions =>
+      _executionState.transactions;
+
+  /// Captures payload, pointers, and synchronizer stages between settled ticks.
+  ///
+  /// Both clock domains must be stopped and drained; external inputs and
+  /// scheduled simulator events are not included.
+  FifoExecutionImage snapshotExecution() => _executionState.snapshot();
+
+  /// Restores a compatible image between settled ticks.
+  ///
+  /// Both domains must be quiescent. Restore is not atomic to signal listeners,
+  /// and external signals and scheduled events must be coordinated by the
+  /// caller.
+  void restoreExecution(FifoExecutionImage image) =>
+      _executionState.restore(image);
+
+  /// Encodes the complete model-backed FIFO state as a versioned text image.
+  ///
+  /// A plain [Logic] payload and settled, known clocks are required.
+  String portableExecutionImage() => _executionState.portableExecutionImage();
+
+  /// Restores a compatible text image with matching external clock phases.
+  void restorePortableExecutionImage(String text) =>
+      _executionState.restorePortableExecutionImage(text);
+
   /// High if the FIFO is full and cannot accept new writes.
   ///
   /// This signal is in the write clock domain.
@@ -78,6 +160,9 @@ class AsyncFifo<T extends Logic> extends Module {
   ///
   /// Default is 2, which is suitable for most applications.
   final int syncStages;
+
+  /// Optional write-clocked, combinational-read payload backing.
+  final RegisterFileFunctor? storageImplementation;
 
   /// Write clock signal.
   Logic get _writeClk => input('writeClk');
@@ -112,11 +197,14 @@ class AsyncFifo<T extends Logic> extends Module {
   /// - [writeEnable]: Write enable signal (active high).
   /// - [writeData]: Data to write into the FIFO.
   /// - [readEnable]: Read enable signal (active high).
-  /// - [depth]: Number of entries in the FIFO (must be power of 2).
+  /// - [depth]: Number of entries (a power of two of at least two).
   /// - [syncStages]: Number of synchronizer stages (default: 2).
   ///
   /// Payload ports and memory preserve [T]; CDC pointers remain bit vectors.
   /// Use `AsyncFifo<Logic>` for scalar constant payloads.
+  /// [storageImplementation] can select simulation-only software storage;
+  /// pointer synchronizers and their clock domains remain unchanged.
+  /// [memoryConfiguration] is an alternative shared backing policy.
   AsyncFifo({
     required Logic writeClk,
     required Logic readClk,
@@ -127,10 +215,22 @@ class AsyncFifo<T extends Logic> extends Module {
     required Logic readEnable,
     required this.depth,
     this.syncStages = 2,
+    RegisterFileFunctor? storageImplementation,
+    MemoryConfiguration? memoryConfiguration,
     super.name = 'async_fifo',
-  })  : dataWidth = writeData.width,
+  })  : storageImplementation = resolveRegisterFileImplementation(
+            memoryConfiguration: memoryConfiguration,
+            implementation: storageImplementation),
+        dataWidth = writeData.width,
         _addrWidth = depth.log2Ceil,
-        super(definitionName: 'AsyncFifo_D${depth}_W${writeData.width}') {
+        super(
+            definitionName: _asyncFifoDefinitionName(
+                depth,
+                syncStages,
+                writeData,
+                resolveRegisterFileImplementation(
+                    memoryConfiguration: memoryConfiguration,
+                    implementation: storageImplementation))) {
     if (depth <= 0) {
       throw RohdHclException('Depth must be at least 1.');
     }
@@ -248,11 +348,11 @@ class AsyncFifo<T extends Logic> extends Module {
     // For Gray code: check if top 2 bits are inverted and remaining bits match
     final fullCondition = Logic(name: 'fullCondition');
 
-    if (_addrWidth == 0) {
-      // Special case for depth=2 (single address bit)
+    if (_addrWidth == 1) {
+      // Depth two has no lower Gray-code bits to compare.
       fullCondition <=
           wrAddrGray[1].eq(~rdAddrGraySync[1]) &
-              wrAddrGray[0].eq(rdAddrGraySync[0]);
+              wrAddrGray[0].eq(~rdAddrGraySync[0]);
     } else {
       fullCondition <=
           wrAddrGray[_addrWidth].eq(~rdAddrGraySync[_addrWidth]) &
@@ -268,14 +368,34 @@ class AsyncFifo<T extends Logic> extends Module {
     final wrPort = DataPortInterface<T>.typed(_writeData, _addrWidth);
     final rdPort = DataPortInterface<T>.typed(_writeData, _addrWidth);
 
-    RegisterFile<T>(
-      _writeClk,
-      _writeReset,
-      [wrPort],
-      [rdPort],
-      numEntries: depth,
-      name: 'asyncFifoMem',
-    );
+    MemoryModel? payloadModel;
+    final implementation = storageImplementation;
+    if (implementation == null) {
+      RegisterFile<T>(
+        _writeClk,
+        _writeReset,
+        [wrPort],
+        [rdPort],
+        entryCount: depth,
+        name: 'asyncFifoMem',
+      );
+    } else {
+      final builtInModel = identical(implementation, registerFileModelFunctor);
+      final backing =
+          builtInModel ? registerFileBitwiseModelFunctor : implementation;
+      final memory = backing(
+        clk: _writeClk,
+        reset: _writeReset,
+        writePorts: [wrPort],
+        readPorts: [rdPort],
+        entryCount: depth,
+        readUnderWrite: RegisterFileReadUnderWrite.readFirst,
+        name: 'asyncFifoMem',
+      ).memory;
+      if (builtInModel && memory is MemoryModel) {
+        payloadModel = memory;
+      }
+    }
 
     // Write port connections (write domain)
     wrPort.en <= writeTransfer;
@@ -286,5 +406,27 @@ class AsyncFifo<T extends Logic> extends Module {
     rdPort.en <= Const(1); // Always enable for async read
     rdPort.addr <= rdAddr;
     readData <= rdPort.data;
+
+    _executionState = FifoExecutionState(
+      configuration: [
+        'asynchronous',
+        depth,
+        syncStages,
+        payloadShapeIdentity(_writeData),
+      ],
+      payloadShape: _writeData.cloneTyped(),
+      payload: payloadModel,
+      registers: [
+        wrAddrGray.srcConnection!,
+        wrPtrBinary.srcConnection!,
+        rdAddrGray.srcConnection!,
+        rdPtrBinary.srcConnection!,
+        for (var i = 0; i < syncStages; i++)
+          wrGraySync.output('wrGraySync_stage_$i').srcConnection!,
+        for (var i = 0; i < syncStages; i++)
+          rdGraySync.output('rdGraySync_stage_$i').srcConnection!,
+      ],
+      clocks: [_writeClk, _readClk],
+    );
   }
 }

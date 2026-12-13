@@ -29,16 +29,21 @@ class ApbCompleterAgent extends Agent {
 
   /// A function which delays the response for the given `request`.
   ///
-  /// If none is provided, then the delay will always be `0`.
+  /// If none is provided, then the delay will always be `0`. A delay callback
+  /// requires a PREADY pin.
   final int Function(ApbPacket request)? responseDelay;
 
   /// A function that determines whether a response for a request should contain
   /// an error (`slvErr`).
   ///
-  /// If none is provided, it will always respond with no error.
+  /// If none is provided, it will always respond with no error. On a
+  /// versioned interface, an error callback requires a PSLVERR pin.
   final bool Function(ApbPacket request)? respondWithError;
 
   /// If `true`, then returned data on an error will be `x`.
+  ///
+  /// On parity-enabled links this intentionally makes read-data check bits
+  /// unknown too. Set false to produce parity-valid error responses.
   final bool invalidReadDataOnError;
 
   /// If `true`, then writes that respond with an error will not store into the
@@ -63,7 +68,19 @@ class ApbCompleterAgent extends Agent {
               addrWidth: intf.addrWidth,
               dataWidth: intf.dataWidth,
             ),
-        super(name, parent);
+        super(name, parent) {
+    if (responseDelay != null && intf.readyPort == null) {
+      throw ArgumentError('APB response delays require a PREADY pin.');
+    }
+    if (respondWithError != null &&
+        intf.version != null &&
+        intf.slvErr == null) {
+      throw ArgumentError('APB error responses require a PSLVERR pin.');
+    }
+    if (intf.includeParity) {
+      ApbParityGenerator(intf, direction: ApbDirection.fromCompleter);
+    }
+  }
 
   @override
   Future<void> run(Phase phase) async {
@@ -106,7 +123,7 @@ class ApbCompleterAgent extends Agent {
       packet = ApbWritePacket(
         addr: intf.addr.value,
         data: intf.wData.value,
-        strobe: intf.strb.value,
+        strobe: intf.strbPort?.value,
       );
     } else {
       packet = ApbReadPacket(addr: intf.addr.value);
@@ -157,7 +174,11 @@ class ApbCompleterAgent extends Agent {
   /// Sets up response signals for the completer (including using inject).
   void _respond({required bool ready, bool? error, LogicValue? data}) {
     Simulator.injectAction(() {
-      intf.ready.put(ready);
+      intf.readyPort?.put(ready);
+      if (intf.includeParity) {
+        intf.rUser?.put(0);
+        intf.bUser?.put(0);
+      }
 
       if (error == null) {
         intf.slvErr?.put(LogicValue.x);

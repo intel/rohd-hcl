@@ -57,13 +57,14 @@ void main() {
 
   test('tree radix does not affect the computed count', () {
     for (var width = 1; width <= 9; width++) {
-      for (var val = 0; val < (1 << width); val++) {
-        final expectedOnes =
-            val.toRadixString(2).split('').where((c) => c == '1').length;
-        for (final radix in [2, 3, 4]) {
-          final bus = Const(val, width: width);
-          final onesCount = Count(bus, radix: radix);
-          final zerosCount = Count(bus, countOne: false, radix: radix);
+      for (final radix in [2, 3, 4]) {
+        final bus = Logic(width: width);
+        final onesCount = Count(bus, radix: radix);
+        final zerosCount = Count(bus, countOne: false, radix: radix);
+        for (var val = 0; val < (1 << width); val++) {
+          final expectedOnes =
+              val.toRadixString(2).split('').where((c) => c == '1').length;
+          bus.put(val);
           expect(onesCount.count.value.toInt(), expectedOnes,
               reason: 'width=$width val=$val radix=$radix');
           expect(zerosCount.count.value.toInt(), width - expectedOnes,

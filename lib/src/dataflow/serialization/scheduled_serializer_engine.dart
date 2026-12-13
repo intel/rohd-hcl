@@ -5,7 +5,7 @@
 // Protocol-neutral scheduled engine for one-dimensional typed arrays.
 //
 // 2026 September 22
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';
@@ -54,17 +54,16 @@ class ScheduledSerializerEngine<LogicType extends Logic> extends Module {
     required Logic load,
     required Logic advance,
     required Logic clear,
-    String name = 'scheduled_serializer_engine',
+    super.name = 'scheduled_serializer_engine',
     String? definitionName,
   })  : length = _scheduledSerializerLength(loadData),
         super(
           definitionName: definitionName ??
               'ScheduledSerializerEngine_L'
                   '${_scheduledSerializerLength(loadData)}_W'
-                  '${loadData.elementWidth}_${payloadShapeIdentity(loadData)}',
-          name: name,
+                  '${loadData.elementWidth}',
         ) {
-    if (!compatiblePayloadSet(loadData.arrayElements,
+    if (!rohdPayloadsCompatible(loadData.arrayElements,
         ignoreConstantNames: true)) {
       throw ArgumentError('Serialized elements must have compatible payloads.');
     }
@@ -78,13 +77,13 @@ class ScheduledSerializerEngine<LogicType extends Logic> extends Module {
       loadData,
     );
 
-    final storedData = loadData.cloneTyped(name: '${name}_stored_data');
+    final storedData = loadData.cloneTyped(name: 'stored_data');
     final localIndex = Logic(
-      name: '${name}_index',
+      name: 'index',
       width: widthFor(length),
     );
-    final localActive = Logic(name: '${name}_active');
-    final localLast = Logic(name: '${name}_last');
+    final localActive = Logic(name: 'active');
+    final localLast = Logic(name: 'last');
     data = addTypedPayloadOutput(this, 'data', loadData.arrayElements.first);
 
     addOutput('index', width: localIndex.width) <= localIndex;

@@ -5,7 +5,7 @@
 // Compile-time typed-array permutation hardware.
 //
 // 2026 September 22
-// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/dataflow/layout/layout_shape.dart';
@@ -42,8 +42,7 @@ class TypedStaticPermutation<TLogic extends Logic, TValue> extends Module {
         outputShape = LayoutShape(outputPrototype.dimensions),
         super(
           definitionName: 'TypedStaticPermutation_'
-              '${payloadShapesIdentity([dataIn, outputPrototype])}_'
-              'P${descriptor.configurationSignature}',
+              'L${descriptor.length}_W${dataIn.elementWidth}',
         ) {
     if (inputShape.elementCount != outputShape.elementCount ||
         descriptor.length != inputShape.elementCount) {
@@ -59,10 +58,10 @@ class TypedStaticPermutation<TLogic extends Logic, TValue> extends Module {
       throw RohdHclException('Typed permutation value codecs must match.');
     }
     for (var index = 0; index < descriptor.length; index++) {
-      if (!compatiblePayloadConnection(
-          dataIn.arrayElements[descriptor.sourceIndex(index)],
-          outputPrototype.arrayElements[index],
-          ignoreConstantNames: true)) {
+      if (!rohdPayloadsCompatible([
+        dataIn.arrayElements[descriptor.sourceIndex(index)],
+        outputPrototype.arrayElements[index]
+      ], ignoreConstantNames: true)) {
         throw RohdHclException(
             'Typed permutation source and destination payloads must match.');
       }

@@ -4,7 +4,7 @@
 // fifo_test.dart
 // Tests for FIFO
 //
-// 2023 March 13
+// 2023 March 16
 // Author: Max Korbel <max.korbel@intel.com>
 
 import 'dart:async';
@@ -45,10 +45,11 @@ void main() {
 
     await fifo.build();
 
-    Future<void> checkThat(
-        {required bool empty,
-        required bool full,
-        required int occupancy}) async {
+    Future<void> checkThat({
+      required bool empty,
+      required bool full,
+      required int occupancy,
+    }) async {
       await clk.nextPosedge;
       expect(fifo.empty.value.toBool(), empty);
       expect(fifo.full.value.toBool(), full);
@@ -70,7 +71,9 @@ void main() {
     clk.negedge.listen((event) {
       // do it 1 timestamp after since this TB drives after edges
       Simulator.registerAction(
-          Simulator.time + 1, () => expect(fifo.error!.value.toBool(), false));
+        Simulator.time + 1,
+        () => expect(fifo.error!.value.toBool(), false),
+      );
     });
 
     await checkThat(empty: true, full: false, occupancy: 0);
@@ -428,12 +431,15 @@ void main() {
       final rdEn = Logic()..put(0);
       final wrData = Logic(width: 32);
 
-      final fifo = Fifo(clk, reset,
-          writeEnable: wrEn,
-          readEnable: rdEn,
-          writeData: wrData,
-          depth: 3,
-          generateBypass: generateBypass);
+      final fifo = Fifo(
+        clk,
+        reset,
+        writeEnable: wrEn,
+        readEnable: rdEn,
+        writeData: wrData,
+        depth: 3,
+        generateBypass: generateBypass,
+      );
 
       final rdData = fifo.readData;
 
@@ -482,8 +488,14 @@ void main() {
   group('fifo checker', () {
     group('underflow', () {
       Future<void> underflowTest({required bool generateBypass}) async {
-        final fifoTest = FifoTest(generateBypass: generateBypass,
-            (clk, reset, wrEn, wrData, rdEn, rdData) async {
+        final fifoTest = FifoTest(generateBypass: generateBypass, (
+          clk,
+          reset,
+          wrEn,
+          wrData,
+          rdEn,
+          rdData,
+        ) async {
           wrEn.put(1);
           wrData.put(0x111);
 
@@ -589,8 +601,14 @@ void main() {
     });
 
     test('checker fails on error signal assertion', () async {
-      final fifoTest = FifoTest(generateError: true,
-          (clk, reset, wrEn, wrData, rdEn, rdData) async {
+      final fifoTest = FifoTest(generateError: true, (
+        clk,
+        reset,
+        wrEn,
+        wrData,
+        rdEn,
+        rdData,
+      ) async {
         // Cause underflow error: read when empty
         rdEn.put(1);
         await clk.waitCycles(3);
@@ -674,18 +692,22 @@ void main() {
 
     Directory('tmp_test').createSync();
 
-    final tracker =
-        FifoTracker(fifoTest.fifo, outputFolder: 'tmp_test', dumpTable: false);
+    final tracker = FifoTracker(
+      fifoTest.fifo,
+      outputFolder: 'tmp_test',
+      dumpTable: false,
+    );
 
     Simulator.registerEndOfSimulationAction(tracker.terminate);
 
     await fifoTest.start();
 
-    final trackerResults =
-        json.decode(File(tracker.jsonFileName).readAsStringSync())
-            as Map<String, dynamic>;
-    final records =
-        List<Map<String, dynamic>>.from(trackerResults['records'] as List);
+    final trackerResults = json.decode(
+      File(tracker.jsonFileName).readAsStringSync(),
+    ) as Map<String, dynamic>;
+    final records = List<Map<String, dynamic>>.from(
+      trackerResults['records'] as List,
+    );
 
     expect(records[0]['Time'], '55');
     expect(records[1]['Occupancy'], '2');
@@ -696,8 +718,10 @@ void main() {
   });
 
   group('fifo initial values', () {
-    Future<List<LogicValue>> setupAndDumpFifo(List<dynamic> initialValues,
-        {bool dumpWaves = false}) async {
+    Future<List<LogicValue>> setupAndDumpFifo(
+      List<dynamic> initialValues, {
+      bool dumpWaves = false,
+    }) async {
       final fifoTest = InitValFifoTest(initialValues);
 
       await fifoTest.fifo.build();
@@ -711,18 +735,21 @@ void main() {
       return fifoTest.readValues;
     }
 
-    test('full initial values is full, not empty, correct vals, correct occ',
-        () async {
-      final vals = await setupAndDumpFifo([1, 2, 3, 4]);
-      expect(vals.map((e) => e.toInt()).toList(), [1, 2, 3, 4]);
-    });
+    test(
+      'full initial values is full, not empty, correct vals, correct occ',
+      () async {
+        final vals = await setupAndDumpFifo([1, 2, 3, 4]);
+        expect(vals.map((e) => e.toInt()).toList(), [1, 2, 3, 4]);
+      },
+    );
 
     test(
-        'partial initial values not full, not empty, correct vals, correct occ',
-        () async {
-      final vals = await setupAndDumpFifo([1, 3]);
-      expect(vals.map((e) => e.toInt()).toList(), [1, 3]);
-    });
+      'partial initial values not full, not empty, correct vals, correct occ',
+      () async {
+        final vals = await setupAndDumpFifo([1, 3]);
+        expect(vals.map((e) => e.toInt()).toList(), [1, 3]);
+      },
+    );
 
     test('too many initial values throws', () async {
       try {
@@ -758,7 +785,7 @@ class ExampleStruct extends LogicStructure {
       : super([
           Logic(name: 'a', width: 8),
           Logic(name: 'b', width: 16),
-          Logic(name: 'c', width: 32)
+          Logic(name: 'c', width: 32),
         ]);
 
   @override
@@ -793,8 +820,14 @@ class FifoTest extends Test {
     );
   }
 
-  final Future<void> Function(Logic clk, Logic reset, Logic wrEn, Logic wrData,
-      Logic rdEn, Logic rdData) content;
+  final Future<void> Function(
+    Logic clk,
+    Logic reset,
+    Logic wrEn,
+    Logic wrData,
+    Logic rdEn,
+    Logic rdData,
+  ) content;
 
   @override
   Future<void> run(Phase phase) async {
@@ -879,8 +912,10 @@ class InitValFifoTest extends Test {
       final expectedOccupancy = initialValues.length - i;
       final actualOccupancy = fifo.occupancy!.previousValue!.toInt();
       if (actualOccupancy != expectedOccupancy) {
-        logger.severe('FIFO occupancy was $actualOccupancy'
-            ' but expected $expectedOccupancy');
+        logger.severe(
+          'FIFO occupancy was $actualOccupancy'
+          ' but expected $expectedOccupancy',
+        );
       }
 
       readValues.add(fifo.readData.previousValue!);
