@@ -37,12 +37,32 @@ component documentation are authoritative.
 | Send over a pipelined link using receiver capacity | Use [credit transport](../../../doc/components/credit.md) only if each credit guarantees admission for a defined unit and returns on release. For ready/valid endpoints, pair `ReadyValidToCreditAdapter` with `CreditToReadyValidAdapter`. |
 | Cross clock domains | Use `ReadyValidAsyncFifo` or a dedicated credit CDC bridge, not an ordinary or delayed handshake. |
 | Route, copy, arbitrate, or join streams | `ReadyValidDemux` selects one destination; `ReadyValidSelectiveFork` delivers copies; `ReadyValidRoundRobinMux` arbitrates sources. `ReadyValidJoin` pairs by position; [`ReadyValidTaggedJoin`](../../../doc/components/tagged_flow.md#joining-independently-reordered-branches) pairs by a reserved tag. |
+| Connect clients, managers, or network nodes | Choose [interconnect](../../../doc/components/interconnect.md) by contract: `Switch` routes offers, `RequestResponseFabric` routes tagged replies, and `MeshRouter` routes independently addressed mesh beats. Use their ready/valid shells when needed. |
+| Route one APB requester to address windows | `ApbAddressDecoder` routes APB4 requests to disjoint windows; it does not rebase addresses. Check the [APB contract](../../../doc/components/amba/apb.md#sharing-a-requester) for required pins and unmapped accesses. |
+| Store words or share a memory port | Start with the [memory guide](../../../doc/components/memory.md#choose-a-memory). Use `MemoryPortArbiter` or its ready/valid shell when raw read responses need per-client reservation and buffering. |
+| Select bytes in a wider memory beat | `SubwordAccess` handles naturally aligned little-endian lanes and masks; it does not issue requests, handle traps, or retain metadata for delayed reads. See [memory access composition](../../../doc/components/memory.md#memory-access-composition). |
+| Search keys or construct a cache | Choose an [associative component](../../../doc/components/associative_memory.md#choose-an-associative-component) by lookup timing, update behavior, result shape, and backing. For one untagged delayed miss at a time, consider experimental [`ReadThroughCache`](../../../doc/components/associative_memory.md#blocking-read-through-cache); it has no response backpressure. |
+| Detect or correct data errors | Choose an [error-control engine](../../../doc/components/ecc.md#engines-and-transport) and its transport separately. Use `ProtectedSynchronousMemory` for a supported protected storage contract. |
+| Build an inference datapath | Start with [inference building blocks](../../../doc/components/inference.md#choose-building-blocks): attention, tensor storage and movement, numeric operations, and tile layout are separate choices. |
 | Reshape payloads | Pick from [layout and framing](../../../doc/components/layout.md) or [serialization](../../../doc/components/serialization.md) before writing bit slices or lane counters. Select the transform separately from its transport. |
 | Track requests whose replies can overtake | Keep a FIFO if position suffices. Otherwise use [tagged flow](../../../doc/components/tagged_flow.md); add `ReadyValidBufferedResponseRetirement` when later replies must be accepted but the caller requires request order. Use [separate order groups](../../../doc/components/tagged_flow.md#example-order-replies-within-each-client) when clients or IDs can advance independently. Release a tag at its lifecycle boundary, not just when a transport slot returns. |
 
 - Keep protocol-neutral functionality separate from ready/valid or credit
   transport, buffering, and accounting when the core is independently useful.
   Follow [protocol composition](../../../doc/components/protocol_composition.md).
+- Names are search clues, not a substitute for checking ports and contracts.
+  Many neutral cores have a plain name and their shells use `ReadyValid`,
+  but established inference APIs have exceptions: `FixedPointAttention` is a
+  ready/valid shell and `FixedPointAttentionCore` exposes actions.
+  `TensorTileMulticast` is an action core; `ReadyValidTensorTileMulticast`
+  is its ready/valid shell. `TensorTileMulticastCore` is deprecated.
+  `SynchronousScanAssociativeMemory` scans a synchronous key store that may
+  use different backings.
+- `MemoryReadResponseBuffer` holds a configurable number of raw read responses;
+  `SingleEntryMemoryReadResponseBuffer` is its one-entry form. Their
+  `responseReady` indicates space for a response now, not a reservation for
+  a future response. Account for buffered and outstanding reads before issuing; see
+  [memory access composition](../../../doc/components/memory.md#memory-access-composition).
 - ROHD owns fundamental signals, simulation, and backend generation; HCL owns
   reusable hardware and component-specific models; ROHD-VF owns verification
   infrastructure. Do not introduce an upstream dependency on HCL or VF.
@@ -52,10 +72,9 @@ component documentation are authoritative.
 - Use `LogicStructure` for a semantic payload and `TypedLogicArray` for
   repeated structured lanes, entries, or slots. Avoid parallel lists of
   correlated fields when one typed payload expresses the contract.
-- If available in the checkout, consider `MaskedLanes`, `CompactedLanes`,
-  `Frame`, and `CountedFrame` payloads and matching lane components when
-  their semantics fit. Keep payload semantics separate from transport
-  interfaces.
+- Consider `MaskedLanes`, `CompactedLanes`, `Frame`, and `CountedFrame`
+  payloads and matching lane components when their semantics fit. Keep
+  payload semantics separate from transport interfaces.
 - Preserve declared payload shape and semantic metadata through ports and
   storage. Equal width alone is insufficient for two declared schemas; a packed
   `Logic` bridge is intentional and does not convert formats. When multiple
@@ -83,6 +102,10 @@ component documentation are authoritative.
 - Document interfaces, supported configurations, timing, ordering, reset,
   backpressure and collision behavior as applicable. Include widths,
   signedness, overflow and X/Z behavior where relevant.
+- For new public names, describe the operation and important boundary or
+  lifecycle distinction; use consistent names for related cores, shells,
+  payloads, and models. Check established names and compatibility before
+  renaming or introducing aliases.
 - Distinguish an index ranging through `N - 1` from a count that must represent
   `N`; extend an index before adding one to form a full-capacity count. Test
   capacity boundaries including one and powers of two.

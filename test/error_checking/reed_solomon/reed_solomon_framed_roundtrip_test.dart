@@ -35,12 +35,12 @@ void main() {
     final source = ReadyValidCodecInterface(symbols(code.messageSymbols));
     final codeword = ReadyValidCodecInterface(symbols(code.length));
     final sink = ReadyValidCodecInterface(symbols(code.messageSymbols));
-    final encoder = ReedSolomonReadyValidEncoder(
+    final encoder = ReadyValidReedSolomonEncoder(
       code: code,
       upstream: source,
       downstream: codeword,
     );
-    final decoder = ReedSolomonReadyValidDecoder(
+    final decoder = ReadyValidReedSolomonDecoder(
       code: code,
       correctionCapacity: 2,
       upstream: codeword,

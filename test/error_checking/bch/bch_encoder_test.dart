@@ -26,7 +26,7 @@ void main() {
       Logic(name: 'low', width: 3),
       Logic(name: 'high', width: code.messageBits - 3),
     ]);
-    final encoder = BchEncoderCore(
+    final encoder = BchEncoder(
       message: message,
       codewordSchema: TypedLogicArray(
         [code.length],
@@ -36,7 +36,7 @@ void main() {
       code: code,
     );
     await encoder.build();
-    final packed = BchEncoderCore(
+    final packed = BchEncoder(
       message: Logic(width: code.messageBits),
       codewordSchema: Logic(width: code.length),
       code: code,
@@ -61,7 +61,7 @@ void main() {
     final upstream = ReadyValidCodecInterface(Logic(width: code.messageBits));
     final downstream = ReadyValidCodecInterface(Logic(width: code.length));
 
-    BchEncoder(
+    ReadyValidBchEncoder(
       code: code,
       upstream: upstream,
       downstream: downstream,
@@ -80,7 +80,7 @@ void main() {
     );
     final upstream = ReadyValidCodecInterface(Logic(width: code.messageBits));
     final downstream = ReadyValidCodecInterface(Logic(width: code.length));
-    final encoder = BchEncoder(
+    final encoder = ReadyValidBchEncoder(
       code: code,
       upstream: upstream,
       downstream: downstream,

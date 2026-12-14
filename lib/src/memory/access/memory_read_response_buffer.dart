@@ -1,10 +1,11 @@
 // Copyright (C) 2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
-// memory_front_buffer.dart
+// memory_read_response_buffer.dart
 // Elastic response buffering for raw synchronous-memory ports.
 //
 // 2026 September 22
+// Updated: 2026 December 13
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'dart:math';
@@ -16,18 +17,19 @@ import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 /// Converts raw memory responses into an irrevocable elastic output stream.
 ///
 /// Raw synchronous-memory ports provide `{valid, data}` without response
-/// `ready`. A controller must only issue reads while [responseReady] is high;
-/// this buffer then retains each response until its consumer
-/// accepts it. [depth] selects the number of retained response stages.
+/// `ready`. [responseReady] indicates capacity for a response in the current
+/// cycle; it does not reserve space for responses to outstanding reads. The
+/// controller must reserve capacity for each issued read until its response
+/// is consumed. [depth] selects the number of retained response stages.
 /// {@category Memory}
-class MemoryFrontBuffer<LogicType extends Logic> extends Module {
+class MemoryReadResponseBuffer<LogicType extends Logic> extends Module {
   /// Number of raw responses that can be retained.
   final int depth;
 
   /// Number of responses currently retained.
   Logic get occupancy => output('occupancy');
 
-  /// High when a future raw response can be retained.
+  /// High when a raw response can be retained in the current cycle.
   Logic get responseReady => output('responseReady');
 
   /// High when a raw response arrives while no slot is available.
@@ -37,17 +39,18 @@ class MemoryFrontBuffer<LogicType extends Logic> extends Module {
   late final IrrevocableReadyValidInterface<LogicType> _downstream;
 
   /// Creates a raw-memory response front buffer.
-  MemoryFrontBuffer({
+  MemoryReadResponseBuffer({
     required Logic clk,
     required Logic reset,
     required Logic responseValid,
     required LogicType responseData,
     required ReadyValidInterface<LogicType> downstream,
     required this.depth,
-    super.name = 'memory_front_buffer',
+    super.name = 'memory_read_response_buffer',
   }) : super(
           definitionName: widthQualifiedDefinitionName(
-              'MemoryFrontBuffer_D${depth}_', [responseData, downstream.data]),
+              'MemoryReadResponseBuffer_D${depth}_',
+              [responseData, downstream.data]),
         ) {
     if (depth < 1) {
       throw ArgumentError.value(depth, 'depth', 'Must be positive.');

@@ -238,7 +238,7 @@ void main() {
 
     test('scan associative memory keys', () {
       expect(
-          () => SramScanAssociativeMemory<Logic>(
+          () => SynchronousScanAssociativeMemory<Logic>(
                 clk: Logic(),
                 reset: Logic(),
                 update: Logic(),

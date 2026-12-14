@@ -337,6 +337,18 @@ final mapper = BankAddressMapper(address, bankCount: 3, entryCount: 9);
 
 ## Memory Access Composition
 
+`SubwordAccess` steers packed little-endian data between a naturally aligned
+subword and a power-of-two memory beat. Supply the low byte address bits,
+`sizeLog2` (0 for a byte, 1 for two bytes, etc.), and `signedLoad`.
+`byteEnable` and `writeData` connect to the mask and data of a
+`MaskedDataPortInterface`; `loadData` extracts and extends the selected bytes
+of `word`. The lowest-addressed byte occupies bits 7:0. For a known misaligned
+offset or unsupported size, `aligned` is low and `byteEnable` is zero.
+Other outputs are only meaningful for valid accesses. There is no clock,
+storage, address-range check, trap handling, or split transaction. A caller
+with delayed reads must provide the responding request's offset and size
+alongside the returned word.
+
 A raw synchronous-memory read response has `valid` and `data` but no `ready`,
 so a client must not issue a read whose response it cannot hold. These
 components make that contract explicit and composable:
@@ -345,9 +357,16 @@ components make that contract explicit and composable:
   `maximumOutstanding` responses are pending. A returning response frees
   capacity for a same-cycle replacement. It is built on the protocol-neutral
   `InFlightWindowCore`, which counts explicit issue and retirement actions.
-- `MemoryFrontBuffer` and `ReadResponseBuffer` turn raw responses into an
-  irrevocable ready/valid stream. Issue a read only while their `responseReady`
-  is high; the buffer then retains each response until it is accepted.
+- `MemoryReadResponseBuffer` and `SingleEntryMemoryReadResponseBuffer` turn raw responses into an
+  irrevocable ready/valid stream. `SingleEntryMemoryReadResponseBuffer` has one entry;
+  `MemoryReadResponseBuffer` has a configurable `depth`. Their `responseReady` reports
+  whether a response can be accepted in the **current** cycle, not whether
+  space has been reserved for a future response. Before issuing a read, the
+  controller must account for both buffered responses and reads still in
+  flight, reserving a slot until the response is consumed. For example, with
+  depth one, two reads issued while the buffer is initially empty can return
+  on successive cycles and overflow if the consumer stalls. `MemoryPortArbiter`
+  implements per-client response reservation.
 - `ReadResponseTracker<T>` keeps typed request metadata in issue order and
   pairs it with each response. Size `maximumOutstanding` to the request
   limiter's bound. Reset clears retained metadata, not the memory's response
@@ -459,7 +478,7 @@ indices; a lookup returns the lowest matching entry and flags
 or `invalidateAll` is sequenced by an `AssociativeInvalidator` and takes priority
 over installs.
 
-It is a protocol-neutral core built on `SramScanAssociativeMemory`. Each
+It is a protocol-neutral core built on `SynchronousScanAssociativeMemory`. Each
 action is an offer accepted when the matching `can` output is high: `install`
 with `canInstall`, `lookup` with `canLookup`, and `invalidate` with
 `canInvalidate`. The lookup `result` and invalidation completion are held until

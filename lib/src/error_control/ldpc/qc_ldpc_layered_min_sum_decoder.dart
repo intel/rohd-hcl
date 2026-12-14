@@ -12,8 +12,8 @@ import 'dart:math';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/binary_math/algebra/binary_linear_transform.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/ldpc_code.dart';
-import 'package:rohd_hcl/src/error_control/ldpc/ldpc_decoder.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/ldpc_min_sum_check_node.dart';
+import 'package:rohd_hcl/src/error_control/ldpc/ready_valid_ldpc_decoder.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/adapters/ready_valid_codec.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
@@ -29,8 +29,8 @@ import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 /// registers while exposing the same conflict-free schedule intended for a
 /// later synchronous-memory-backed implementation.
 /// {@category Error Control}
-class QcLdpcLayeredMinSumDecoderCore<Input extends Logic, Output extends Logic>
-    extends LdpcDecoderCore<Input, Output> {
+class QcLdpcLayeredMinSumDecoder<Input extends Logic, Output extends Logic>
+    extends LdpcDecoder<Input, Output> {
   /// Quasi-cyclic code descriptor.
   @override
   final QcLdpcCode code;
@@ -85,7 +85,7 @@ class QcLdpcLayeredMinSumDecoderCore<Input extends Logic, Output extends Logic>
   Logic get currentIteration => output('currentIteration');
 
   /// Creates a partially parallel layered decoder.
-  QcLdpcLayeredMinSumDecoderCore({
+  QcLdpcLayeredMinSumDecoder({
     required Logic clk,
     required Logic reset,
     required this.code,
@@ -102,7 +102,7 @@ class QcLdpcLayeredMinSumDecoderCore<Input extends Logic, Output extends Logic>
     super.name = 'qc_ldpc_layered_min_sum_decoder',
   }) : super(
           definitionName: widthQualifiedDefinitionName(
-            'QcLdpcLayeredMinSumDecoderCore_'
+            'QcLdpcLayeredMinSumDecoder_'
             'N${code.length}_K${code.messageBits}_Z${code.liftingSize}_'
             'P${schedule.parallelism}_Q${llrWidth}_I${maxIterations}_'
             'A${normalizationNumerator}S${normalizationShift}_O${offset}_'
@@ -406,11 +406,12 @@ class QcLdpcLayeredMinSumDecoderCore<Input extends Logic, Output extends Logic>
       [for (final column in code.messageColumns) codeword[column]].rconcat();
 }
 
-/// Compatible ready/valid shell over [QcLdpcLayeredMinSumDecoderCore].
-class QcLdpcLayeredMinSumDecoder<Input extends Logic, Output extends Logic>
+/// A ready/valid shell over [QcLdpcLayeredMinSumDecoder].
+class ReadyValidQcLdpcLayeredMinSumDecoder<Input extends Logic,
+        Output extends Logic>
     extends ReadyValidCodecEngineShell<Input, Output,
-        QcLdpcLayeredMinSumDecoderCore<Input, Output>>
-    implements LdpcDecoder<Input, Output> {
+        QcLdpcLayeredMinSumDecoder<Input, Output>>
+    implements ReadyValidLdpcDecoder<Input, Output> {
   @override
   final QcLdpcCode code;
   @override
@@ -447,8 +448,8 @@ class QcLdpcLayeredMinSumDecoder<Input extends Logic, Output extends Logic>
   /// Number of complete iterations preceding the current step.
   Logic get currentIteration => output('currentIteration');
 
-  /// Attaches ready/valid transport without changing the established API.
-  QcLdpcLayeredMinSumDecoder({
+  /// Attaches ready/valid transport to a layered min-sum decoder.
+  ReadyValidQcLdpcLayeredMinSumDecoder({
     required super.clk,
     required super.reset,
     required this.code,
@@ -460,10 +461,10 @@ class QcLdpcLayeredMinSumDecoder<Input extends Logic, Output extends Logic>
     this.normalizationNumerator = 1,
     this.normalizationShift = 0,
     this.offset = 0,
-    super.name = 'qc_ldpc_layered_min_sum_decoder',
+    super.name = 'ready_valid_qc_ldpc_layered_min_sum_decoder',
   }) : super(
           definitionName: widthQualifiedDefinitionName(
-            'QcLdpcLayeredMinSumDecoder_'
+            'ReadyValidQcLdpcLayeredMinSumDecoder_'
             'N${code.length}_K${code.messageBits}_Z${code.liftingSize}_'
             'P${schedule.parallelism}_Q${llrWidth}_I${maxIterations}_'
             'A${normalizationNumerator}S${normalizationShift}_O${offset}_'
@@ -479,7 +480,7 @@ class QcLdpcLayeredMinSumDecoder<Input extends Logic, Output extends Logic>
             required consumeResult,
             required name,
           }) =>
-              QcLdpcLayeredMinSumDecoderCore<Input, Output>(
+              QcLdpcLayeredMinSumDecoder<Input, Output>(
             clk: clk,
             reset: reset,
             code: code,
@@ -508,14 +509,14 @@ class QcLdpcLayeredMinSumDecoder<Input extends Logic, Output extends Logic>
 }
 
 /// Creates a replaceable register-backed layered QC-LDPC decoder.
-LdpcDecoderCoreFunctor layeredMinSumLdpcDecoderCoreFunctor({
+LdpcDecoderFunctor layeredMinSumLdpcDecoderFunctor({
   required int parallelism,
   required int maxIterations,
   int normalizationNumerator = 1,
   int normalizationShift = 0,
   int offset = 0,
 }) =>
-    LdpcDecoderCoreFunctor(
+    LdpcDecoderFunctor(
       identity: 'layeredMinSum_P${parallelism}_I${maxIterations}_'
           'A${normalizationNumerator}S${normalizationShift}_O$offset',
       contract: LdpcDecoderContract.minSum(
@@ -542,7 +543,7 @@ LdpcDecoderCoreFunctor layeredMinSumLdpcDecoderCoreFunctor({
             'The layered decoder requires QcLdpcCode.',
           );
         }
-        return QcLdpcLayeredMinSumDecoderCore<Input, Output>(
+        return QcLdpcLayeredMinSumDecoder<Input, Output>(
           clk: clk,
           reset: reset,
           code: code,
@@ -562,14 +563,14 @@ LdpcDecoderCoreFunctor layeredMinSumLdpcDecoderCoreFunctor({
     );
 
 /// Creates the ready/valid shell recipe for the layered min-sum engine.
-LdpcDecoderFunctor layeredMinSumLdpcDecoderFunctor({
+ReadyValidLdpcDecoderFunctor readyValidLayeredMinSumLdpcDecoderFunctor({
   required int parallelism,
   required int maxIterations,
   int normalizationNumerator = 1,
   int normalizationShift = 0,
   int offset = 0,
 }) =>
-    LdpcDecoderFunctor.typed(
+    ReadyValidLdpcDecoderFunctor.typed(
       identity: 'layeredMinSum_P${parallelism}_I${maxIterations}_'
           'A${normalizationNumerator}S${normalizationShift}_O$offset',
       contract: LdpcDecoderContract.minSum(
@@ -594,7 +595,7 @@ LdpcDecoderFunctor layeredMinSumLdpcDecoderFunctor({
             'The layered decoder requires QcLdpcCode.',
           );
         }
-        return QcLdpcLayeredMinSumDecoder<Input, Output>(
+        return ReadyValidQcLdpcLayeredMinSumDecoder<Input, Output>(
           clk: clk,
           reset: reset,
           code: code,

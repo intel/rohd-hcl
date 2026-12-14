@@ -44,7 +44,7 @@ class _Record extends LogicStructure {
 }
 
 class _TransformHarness extends Module {
-  _TransformHarness({required bool buffered}) {
+  _TransformHarness({required bool buffered, bool filter = false}) {
     final inputData = _Record()
       ..gets(addInput('dataIn', Logic(width: 8), width: 8));
     final input = ReadyAndValidInterface(inputData);
@@ -66,6 +66,8 @@ class _TransformHarness extends Module {
         downstream: output,
         transform: (value) => value,
         transformName: 'identity',
+        predicate: filter ? (value) => value.elements.first[0] : null,
+        predicateName: filter ? 'odd' : null,
       );
     }
     addOutput('readyIn') <= input.ready;
@@ -181,6 +183,46 @@ void main() {
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
     SimCompare.checkIverilogVector(dut, vectors);
+  });
+
+  test('predicate drops nonmatches and backpressures matches', () async {
+    final dut = _TransformHarness(buffered: false, filter: true);
+    await dut.build();
+    final vectors = [
+      Vector({'validIn': 1, 'readyOut': 0, 'dataIn': 0x20},
+          {'validOut': 0, 'readyIn': 1}),
+      Vector({'dataIn': 0x21}, {'validOut': 1, 'readyIn': 0, 'dataOut': 0x21}),
+      Vector({'readyOut': 1}, {'validOut': 1, 'readyIn': 1, 'dataOut': 0x21}),
+      Vector({'dataIn': 0x22}, {'validOut': 0, 'readyIn': 1}),
+      Vector({'dataIn': 0x23, 'validIn': 0}, {'validOut': 0}),
+    ];
+    await SimCompare.checkFunctionalVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
+  });
+
+  test('predicate requires a one-bit result and a stable identity', () {
+    Module create({Logic Function(Logic)? predicate, String? predicateName}) =>
+        ReadyValidMetadataAdapter<Logic, Logic>(
+          upstream: ReadyAndValidInterface(Logic(width: 8)),
+          downstream: ReadyAndValidInterface(Logic(width: 8)),
+          transform: (value) => value,
+          transformName: 'identity',
+          predicate: predicate,
+          predicateName: predicateName,
+        );
+    Logic odd(Logic data) => data[0];
+    expect(() => create(predicate: odd), throwsArgumentError);
+    expect(() => create(predicateName: 'odd'), throwsArgumentError);
+    expect(() => create(predicate: odd, predicateName: 'bad-name'),
+        throwsArgumentError);
+    expect(() => create(predicate: (value) => value, predicateName: 'wide'),
+        throwsArgumentError);
+    expect({
+      create().definitionName,
+      create(predicate: odd, predicateName: 'odd').definitionName,
+      create(predicate: (value) => ~odd(value), predicateName: 'even')
+          .definitionName,
+    }, hasLength(3));
   });
 
   test('buffered transform holds and replaces typed four-state values',

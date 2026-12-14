@@ -30,7 +30,7 @@ void main() {
     final reset = Logic();
     final upstream = ReadyValidCodecInterface(Logic(width: code.length));
     final downstream = ReadyValidCodecInterface(Logic(width: code.messageBits));
-    final decoder = BchPipelinedDecoder(
+    final decoder = ReadyValidBchSingleErrorPipelinedDecoder(
       clk: clk,
       reset: reset,
       code: code,
@@ -94,7 +94,7 @@ void main() {
         final CodecDecodeStatus status;
         switch (kind) {
           case 'single':
-            final core = BchPipelinedDecoderCore(
+            final core = BchSingleErrorPipelinedDecoder(
               clk: clk,
               reset: reset,
               code: code,
@@ -107,7 +107,7 @@ void main() {
             decoder = core;
             status = core.status;
           case 'two':
-            final core = BchTwoErrorPipelinedDecoderCore(
+            final core = BchTwoErrorPipelinedDecoder(
               clk: clk,
               reset: reset,
               code: code,
@@ -119,7 +119,7 @@ void main() {
             decoder = core;
             status = core.status;
           case 'general':
-            final core = BchGeneralPipelinedDecoderCore(
+            final core = BchGeneralPipelinedDecoder(
               clk: clk,
               reset: reset,
               code: code,
@@ -199,7 +199,7 @@ void main() {
     final input = ReadyValidCodecInterface(Logic(width: code.length))
       ..valid.put(0);
     final output = ReadyValidCodecInterface(_Message())..ready.put(0);
-    final decoder = BchPipelinedDecoder(
+    final decoder = ReadyValidBchSingleErrorPipelinedDecoder(
       clk: clk,
       reset: reset,
       code: code,

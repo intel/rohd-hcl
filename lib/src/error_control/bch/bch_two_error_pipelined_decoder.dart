@@ -22,7 +22,7 @@ import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 /// and correction respectively. Additional stages are registered pass-through
 /// stages, allowing timing-oriented retiming without changing the algorithmic
 /// partition.
-class BchTwoErrorPipelinedDecoderCore<Input extends Logic, Output extends Logic>
+class BchTwoErrorPipelinedDecoder<Input extends Logic, Output extends Logic>
     extends CodecEngine<Input, Output> {
   /// Decode status associated with the output beat.
   late final CodecDecodeStatus status;
@@ -31,7 +31,7 @@ class BchTwoErrorPipelinedDecoderCore<Input extends Logic, Output extends Logic>
   final int pipelineDepth;
 
   /// Creates a pipelined bounded two-error decoder.
-  BchTwoErrorPipelinedDecoderCore({
+  BchTwoErrorPipelinedDecoder({
     required Logic clk,
     required Logic reset,
     required BchCode code,
@@ -43,7 +43,7 @@ class BchTwoErrorPipelinedDecoderCore<Input extends Logic, Output extends Logic>
     super.name = 'bch_two_error_pipelined_decoder',
   }) : super(
           definitionName: widthQualifiedDefinitionName(
-            'BchTwoErrorPipelinedDecoderCore_${code.configurationSignature}_'
+            'BchTwoErrorPipelinedDecoder_${code.configurationSignature}_'
             'P${pipelineDepth}_',
             [inputFrame, resultSchema],
           ),
@@ -159,28 +159,30 @@ class BchTwoErrorPipelinedDecoderCore<Input extends Logic, Output extends Logic>
   }
 }
 
-/// Compatible ready/valid shell over [BchTwoErrorPipelinedDecoderCore].
-class BchTwoErrorPipelinedDecoder<Input extends Logic, Output extends Logic>
+/// A ready/valid shell over [BchTwoErrorPipelinedDecoder].
+class ReadyValidBchTwoErrorPipelinedDecoder<Input extends Logic,
+        Output extends Logic>
     extends ReadyValidCodecEngineShell<Input, Output,
-        BchTwoErrorPipelinedDecoderCore<Input, Output>> {
+        BchTwoErrorPipelinedDecoder<Input, Output>> {
   /// Number of registered pipeline stages.
   final int pipelineDepth;
 
   /// Decode status associated with the output frame.
   late final CodecDecodeStatus status;
 
-  /// Creates the established bounded two-error BCH decoder boundary.
-  BchTwoErrorPipelinedDecoder({
+  /// Creates a ready/valid bounded two-error BCH decoder.
+  ReadyValidBchTwoErrorPipelinedDecoder({
     required super.clk,
     required super.reset,
     required BchCode code,
     required super.upstream,
     required super.downstream,
     this.pipelineDepth = 3,
-    super.name = 'bch_two_error_pipelined_decoder',
+    super.name = 'ready_valid_bch_two_error_pipelined_decoder',
   }) : super(
           definitionName: widthQualifiedDefinitionName(
-            'BchTwoErrorPipelinedDecoder_${code.configurationSignature}_'
+            'ReadyValidBchTwoErrorPipelinedDecoder_'
+            '${code.configurationSignature}_'
             'P${pipelineDepth}_',
             [upstream.data, downstream.data],
           ),
@@ -193,7 +195,7 @@ class BchTwoErrorPipelinedDecoder<Input extends Logic, Output extends Logic>
             required consumeResult,
             required name,
           }) =>
-              BchTwoErrorPipelinedDecoderCore<Input, Output>(
+              BchTwoErrorPipelinedDecoder<Input, Output>(
             clk: clk,
             reset: reset,
             code: code,

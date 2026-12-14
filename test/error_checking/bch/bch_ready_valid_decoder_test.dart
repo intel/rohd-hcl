@@ -27,7 +27,7 @@ void main() {
     );
     final upstream = ReadyValidCodecInterface(Logic(width: code.length));
     final downstream = ReadyValidCodecInterface(Logic(width: code.messageBits));
-    final decoder = BchReadyValidDecoder(
+    final decoder = ReadyValidBchSingleErrorDecoder(
       code: code,
       upstream: upstream,
       downstream: downstream,

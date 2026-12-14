@@ -10,12 +10,45 @@ matching/selection building blocks. Import the APIs from
 | Need | Start with |
 | --- | --- |
 | Combinational key lookup and indexed updates | [Parallel memory example](#parallel-memory-example) with the [typed import](#choosing-an-implementation) |
-| Fixed-latency lookup, an external macro, or a sequential SRAM scan | [Other associative implementations](#other-associative-implementations) |
+| Fixed-latency lookup, an external macro, or a sequential synchronous scan | [Other associative implementations](#other-associative-implementations) |
 | Search keys you already store elsewhere | [Matcher and selector](#matching-and-selection-without-storage) |
 | Preserve legacy CAM semantics | [`CaseAssociativeMemory`](#migrating-deprecated-hcl-cam); use [`AssociativeInvalidateMemory`](#atcb-invalidate-by-key-cam) for ATCB all-match invalidation |
 | Store payloads in a cache as well as tags | [Cache presets](#cache-organization-examples) or [transactional cache contracts](#transactional-cache-composition-contracts) |
+| Cache an immutable table or instruction stream over an ordered backing read port | [Blocking read-through cache](#blocking-read-through-cache) |
 | Choose a victim without storing keys or payloads | [Replacement policies](#replacement-policies) |
 | Substitute a simulation model | [Port-compatible model](#port-compatible-associative-behavioral-model) or [clock-stepped reference](#clock-stepped-software-reference), depending on the interface |
+
+## Blocking read-through cache
+
+`ReadThroughCache<T>` composes `Cache<T>` with one tracked miss. Use it when
+one line fits in one response and the backing store accepts a read enable
+without a handshake but returns data with a later `valid` pulse. It adds no
+ports or timing changes to the existing lookup/fill or transactional caches.
+
+```dart
+final reader = SynchronousReadDataPortInterface<Logic>(12, 8);
+final table = reader.clone();
+final cache = ReadThroughCache(clk: clk, reset: reset, client: reader,
+    backing: table, setCount: 4);
+// Drive reader.addr with a coefficient index and reader.en to request it.
+// Connect table to the backing store. Sample reader.data on reader.valid.
+```
+
+| Event | Edge/response contract |
+| --- | --- |
+| Client request | Accepted on `client.en && requestReady`. Both ports use line indices, not byte addresses. Widths and payload schemas must match. |
+| Hit | Respond one cycle after acceptance; consecutive hits can transfer on consecutive edges. No backing read. |
+| Miss | Issue exactly one backing read on the acceptance edge. Block all new requests through the refill edge. The backing store must return one response at least one cycle later. |
+| Refill | Install under the saved miss address and present the line to the client in the backing-valid cycle. Evictions are clean and discarded. |
+| Response | No response-ready signal. The client must be able to consume each accepted request's eventual response. An unsolicited return or rejected fill signals `protocolError` and is not forwarded as a refill. |
+| Reset | Synchronous reset invalidates all sets and forgets the miss. Reset the backing peer as well, or drain old responses before reuse. |
+| Optional `invalidate` | Blocks new admission and clears all resident lines at the edge without resetting the backing peer. Earlier requests still return exactly once. An outstanding miss returning on or after invalidation is forwarded but not installed, so a client discarding earlier work must still drain the response. |
+
+`setCount` is a power of two; `waysPerSet` defaults to one. A word-addressed
+instruction port and a coefficient-table reader use the same contract. The
+caller owns byte alignment, redirects, and any cancellation of its own work.
+Do not use this interface for mutable or coherent data, multi-beat fills,
+hit-under-miss, or a backing interface that can refuse a request.
 
 ## RTL and Behavioral Implementations
 
@@ -1090,7 +1123,7 @@ build a scheduled associative memory from a synchronous key store:
 | `synchronousParallelAssociativeMemoryFunctor` | Parallel flop storage with a fixed positive lookup latency through `SynchronousAssociativeLookupPortInterface`. Lookup-after-update registers the request so that updates on that edge are visible; each lookup port still accepts one request per cycle. |
 | `externalAssociativeMemoryFunctor`, `parallelSramAssociativeMemoryFunctor`, `hashedProbedAssociativeMemoryFunctor` | `ExternalAssociativeMemory` instantiates a macro supplied by the target flow, with explicit timing and a declared parallel or bounded hashed/probed search contract. |
 | `synchronousAssociativeMemoryModelFunctor` | `SynchronousAssociativeMemoryModel`, a simulation-only module with the `SynchronousAssociativeLookupPortInterface` ports of the synchronous parallel memory, backed by the generic `AssociativeModel`. It exports SystemC and behavioral Verilog under its own port names, can be selected as a SystemC hierarchy leaf, and is compared with the RTL, Icarus Verilog and SystemC in the [associative miter tests](../../test/memory/associative/synchronous_associative_memory_model_miter_test.dart). |
-| `SramScanAssociativeMemory` | A deterministic full scan of a synchronous 1R1W key store; see below. |
+| `SynchronousScanAssociativeMemory` | A deterministic full scan of a synchronous 1R1W key store; see below. |
 
 ### Bounded hash-table CAM reference
 
@@ -1111,7 +1144,7 @@ cycle-accurate or port-compatible substitute for an external CAM macro.
 
 ### Scheduled scan and invalidation cores
 
-`SramScanAssociativeMemory` stores keys in a `SynchronousMemoryFunctor`
+`SynchronousScanAssociativeMemory` stores keys in a `SynchronousMemoryFunctor`
 backing selected explicitly or through `MemoryConfiguration`, and keeps entry
 validity in flops so reset invalidates every entry without clearing the array.
 A lookup scans entries in ascending order and returns a held
@@ -1136,7 +1169,7 @@ presented for one cycle, and the core generates neither the input nor the
 retention, so the scan memory has no separate response register. See
 [scheduled and retained results](./protocol_composition.md#scheduled-and-retained-results).
 
-`ReadyValidSramScanAssociativeMemory` and `ReadyValidAssociativeInvalidator`
+`ReadyValidSynchronousScanAssociativeMemory` and `ReadyValidAssociativeInvalidator`
 are their ready/valid shells. The invalidator's update stream feeds an
 associative memory's update port; see
 [memory cores and their shells](protocol_composition.md#memory-cores-and-their-shells).

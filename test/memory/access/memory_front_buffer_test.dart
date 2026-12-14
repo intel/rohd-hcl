@@ -22,7 +22,7 @@ void main() {
     final responseValid = Logic();
     final responseData = Logic(width: 8);
     final downstream = ReadyAndValidInterface<Logic>(Logic(width: 8));
-    final buffer = MemoryFrontBuffer<Logic>(
+    final buffer = MemoryReadResponseBuffer<Logic>(
       clk: clk,
       reset: reset,
       responseValid: responseValid,

@@ -1,25 +1,26 @@
 // Copyright (C) 2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
-// bch_ready_valid_decoder.dart
-// Implementation of Bch Ready Valid Decoder.
+// ready_valid_reed_solomon_decoder.dart
+// Implementation of Reed Solomon Ready Valid Decoder.
 //
 // 2026 September 5
+// Updated: 2026 December 13
 // Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd_hcl/src/error_control/bch/bch_code.dart';
-import 'package:rohd_hcl/src/error_control/bch/bch_single_error_decoder.dart';
+import 'package:rohd_hcl/src/error_control/reed_solomon/reed_solomon_code.dart';
+import 'package:rohd_hcl/src/error_control/reed_solomon/reed_solomon_decoder.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/adapters/ready_valid_codec.dart';
 import 'package:rohd_hcl/src/interfaces/interface_port_helpers.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
-/// A combinational single-error BCH decoder on a framed ready/valid channel.
+/// A combinational Reed--Solomon decoder on a framed ready/valid channel.
 ///
-/// Each accepted input beat is treated as one complete BCH codeword block.
-/// The decoded message and [status] sideband retain the input frame markers,
-/// and all output fields remain stable when the downstream channel stalls.
-class BchReadyValidDecoder<Input extends Logic, Output extends Logic>
+/// Each accepted input beat is one complete codeword block. The output
+/// payload and typed status remain combinationally derived from the input and
+/// therefore remain stable while an irrevocable input beat is stalled.
+class ReadyValidReedSolomonDecoder<Input extends Logic, Output extends Logic>
     extends Module {
   /// Input codeword channel.
   late final ReadyValidCodecInterface<Input> upstream;
@@ -27,28 +28,34 @@ class BchReadyValidDecoder<Input extends Logic, Output extends Logic>
   /// Output message channel.
   late final ReadyValidCodecInterface<Output> downstream;
 
-  /// Decode status associated with the output beat.
+  /// Decoder status associated with the output beat.
   late final CodecDecodeStatus status;
 
-  /// Creates a framed ready/valid BCH single-error decoder.
-  BchReadyValidDecoder({
-    required BchCode code,
+  /// Creates a framed ready/valid no-erasure RS decoder.
+  ReadyValidReedSolomonDecoder({
+    required ReedSolomonCode code,
+    required int correctionCapacity,
     required ReadyValidCodecInterface<Input> upstream,
     required ReadyValidCodecInterface<Output> downstream,
-    super.name = 'bch_ready_valid_decoder',
+    super.name = 'ready_valid_reed_solomon_decoder',
   }) : super(
           definitionName: widthQualifiedDefinitionName(
-            'BchReadyValidDecoder_${code.configurationSignature}_',
+            'ReadyValidReedSolomonDecoder_${code.configurationSignature}_'
+            'T${correctionCapacity}_',
             [upstream.data, downstream.data],
           ),
         ) {
-    if (upstream.data.data.width != code.length) {
-      throw PortWidthMismatchException(upstream.data.data, code.length);
+    final width = code.field.degree;
+    if (upstream.data.data.width != code.length * width) {
+      throw PortWidthMismatchException(
+        upstream.data.data,
+        code.length * width,
+      );
     }
-    if (downstream.data.data.width != code.messageBits) {
+    if (downstream.data.data.width != code.messageSymbols * width) {
       throw PortWidthMismatchException(
         downstream.data.data,
-        code.messageBits,
+        code.messageSymbols * width,
       );
     }
 
@@ -59,13 +66,14 @@ class BchReadyValidDecoder<Input extends Logic, Output extends Logic>
     this.downstream = addPairInterface(downstream, PairRole.provider,
         uniquify: (original) => 'downstream_$original');
 
-    final decoder =
-        BchSingleErrorDecoder(this.upstream.data.data.packed, code: code);
-    final decodedMessage = decoder.message;
-
+    final decoder = ReedSolomonDecoder(
+      this.upstream.data.data.packed,
+      code: code,
+      correctionCapacity: correctionCapacity,
+    );
     this.upstream.ready <= this.downstream.ready;
     this.downstream.valid <= this.upstream.valid;
-    connectPackedPayload(this.downstream.data.data, decodedMessage);
+    connectPackedPayload(this.downstream.data.data, decoder.message);
     this.downstream.data.start <= this.upstream.data.start;
     this.downstream.data.last <= this.upstream.data.last;
 
@@ -74,7 +82,7 @@ class BchReadyValidDecoder<Input extends Logic, Output extends Logic>
       CodecDecodeStatus(iterationWidth: code.length.bitLength).clone,
     );
     status.errorDetected <= decoder.errorDetected;
-    status.corrected <= decoder.corrected;
+    status.corrected <= decoder.errorDetected & decoder.correctedValid;
     status.uncorrectable <= decoder.uncorrectable;
     status.frameDone <= this.downstream.data.last;
     status.iterationCount <= Const(0, width: status.iterationCount.width);

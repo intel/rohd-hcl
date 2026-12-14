@@ -16,10 +16,10 @@ typedef ReadyValidPayloadTransform<InputLogicType extends Logic,
         OutputLogicType extends Logic>
     = OutputLogicType Function(InputLogicType input);
 
-void _validateTransformName(String name) {
+void _validatePolicyName(String name, String parameter) {
   if (!RegExp(r'^[A-Za-z][A-Za-z0-9_]*$').hasMatch(name)) {
-    throw ArgumentError.value(name, 'transformName',
-        'Must be a valid SystemVerilog identifier fragment.');
+    throw ArgumentError.value(
+        name, parameter, 'Must be a valid SystemVerilog identifier fragment.');
   }
 }
 
@@ -32,10 +32,10 @@ void _validateTransformedPayload(Logic transformed, Logic destination) {
 
 /// Applies a protocol-neutral typed payload or metadata transformation.
 ///
-/// Valid is forwarded and ready is propagated backward combinationally. The
-/// `transform` builds the hardware for the output payload; it may
-/// preserve fields, rename them through a new [LogicStructure], or compute new
-/// sideband fields. The adapter has no storage, so its constructor rejects an
+/// By default, valid is forwarded and ready is propagated backward
+/// combinationally. The `transform` builds hardware for the output payload:
+/// it may preserve fields, rename them through a new [LogicStructure], or
+/// compute sideband fields. The adapter has no storage, so it rejects an
 /// unsafe ready/valid dependency composition.
 /// {@category Flow Control}
 class ReadyValidMetadataAdapter<InputLogicType extends Logic,
@@ -47,18 +47,35 @@ class ReadyValidMetadataAdapter<InputLogicType extends Logic,
   ///
   /// [transformName] must be a stable SystemVerilog identifier unique to the
   /// transform's behavior and output schema.
+  ///
+  /// If supplied, [predicate] builds a one-bit pass signal from the input
+  /// payload. A false result consumes the input without a downstream offer,
+  /// even when the downstream is stalled. A true result forwards the offer
+  /// with normal backpressure. The predicate must not depend on upstream
+  /// ready. Supply [predicateName] exactly when supplying [predicate]; it
+  /// must be a stable SystemVerilog identifier identifying the predicate.
   ReadyValidMetadataAdapter(
       {required ReadyValidInterface<InputLogicType> upstream,
       required ReadyValidInterface<OutputLogicType> downstream,
       required ReadyValidPayloadTransform<InputLogicType, OutputLogicType>
           transform,
       required String transformName,
+      Logic Function(InputLogicType input)? predicate,
+      String? predicateName,
       String name = 'ready_valid_metadata_adapter'})
       : super(
-            definitionName: 'ReadyValidMetadataAdapter_T${transformName}_'
+            definitionName: 'ReadyValidMetadataAdapter_'
+                '${_predicatePrefix(predicateName)}'
+                'T${transformName}_'
                 'W${upstream.data.width}x${downstream.data.width}',
             name: name) {
-    _validateTransformName(transformName);
+    _validatePolicyName(transformName, 'transformName');
+    if ((predicate == null) != (predicateName == null)) {
+      throw ArgumentError('Supply predicate and predicateName together.');
+    }
+    if (predicateName != null) {
+      _validatePolicyName(predicateName, 'predicateName');
+    }
     upstream.requireProviderComposableWith(downstream.contract,
         consumerName: name);
     _upstream = addPairInterface(upstream, PairRole.consumer,
@@ -68,10 +85,23 @@ class ReadyValidMetadataAdapter<InputLogicType extends Logic,
 
     final transformedData = transform(_upstream.data);
     _validateTransformedPayload(transformedData, _downstream.data);
-    _upstream.ready <= _downstream.ready;
-    _downstream.valid <= _upstream.valid;
+    if (predicate == null) {
+      _upstream.ready <= _downstream.ready;
+      _downstream.valid <= _upstream.valid;
+    } else {
+      final pass = predicate(_upstream.data);
+      if (pass.width != 1) {
+        throw ArgumentError.value(
+            pass.width, 'predicate', 'Must return one bit.');
+      }
+      _upstream.ready <= _downstream.ready | ~pass;
+      _downstream.valid <= _upstream.valid & pass;
+    }
     connectPackedPayload(_downstream.data, transformedData.packed);
   }
+
+  static String _predicatePrefix(String? name) =>
+      name == null ? '' : 'P${name.length}_${name}_';
 }
 
 /// Applies a typed payload transformation and retains the transformed offer.
@@ -106,7 +136,7 @@ class ReadyValidBufferedMetadataAdapter<InputLogicType extends Logic,
             definitionName: 'ReadyValidBufferedMetadataAdapter_T'
                 '${transformName}_'
                 'W${upstream.data.width}x${downstream.data.width}') {
-    _validateTransformName(transformName);
+    _validatePolicyName(transformName, 'transformName');
     final localClk = addInput('clk', clk);
     final localReset = addInput('reset', reset);
     addOutput('occupied');

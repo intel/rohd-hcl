@@ -77,19 +77,20 @@ abstract class ReadyValidAssociativeMemory extends Module {
   }
 }
 
-/// A ready/valid shell around [SramScanAssociativeMemory].
+/// A ready/valid shell around [SynchronousScanAssociativeMemory].
 ///
 /// At most one lookup is outstanding. The core scans entries in ascending
 /// physical-index order and uses [contract]'s selection policy to choose among
 /// duplicate matches. Updates are admitted only while no scan or stalled
 /// response is active, and have priority over simultaneous lookups.
 /// {@category Memory}
-class ReadyValidSramScanAssociativeMemory extends ReadyValidAssociativeMemory {
+class ReadyValidSynchronousScanAssociativeMemory
+    extends ReadyValidAssociativeMemory {
   /// Backing-memory binding selected for this instance.
   late final SynchronousMemoryBinding memoryBinding;
 
   /// Creates a deterministic SRAM-style associative-memory scan controller.
-  ReadyValidSramScanAssociativeMemory({
+  ReadyValidSynchronousScanAssociativeMemory({
     required Logic clk,
     required Logic reset,
     required ReadyValidInterface<AssociativeLookupRequest> lookupRequest,
@@ -107,7 +108,7 @@ class ReadyValidSramScanAssociativeMemory extends ReadyValidAssociativeMemory {
     MemoryConfiguration? memoryConfiguration,
     AssociativeMemoryResetTiming resetTiming =
         AssociativeMemoryResetTiming.synchronous,
-    String name = 'ready_valid_sram_scan_associative_memory',
+    String name = 'ready_valid_synchronous_scan_associative_memory',
   }) : this._resolved(
           clk: clk,
           reset: reset,
@@ -132,7 +133,7 @@ class ReadyValidSramScanAssociativeMemory extends ReadyValidAssociativeMemory {
 
   // The explicit super call also constructs the resolved contract.
   // ignore: use_super_parameters
-  ReadyValidSramScanAssociativeMemory._resolved({
+  ReadyValidSynchronousScanAssociativeMemory._resolved({
     required Logic clk,
     required Logic reset,
     required ReadyValidInterface<AssociativeLookupRequest> lookupRequest,
@@ -153,7 +154,7 @@ class ReadyValidSramScanAssociativeMemory extends ReadyValidAssociativeMemory {
           lookupRequest: lookupRequest,
           updateRequest: updateRequest,
           lookupResponse: lookupResponse,
-          contract: sramScanAssociativeMemoryContract(
+          contract: synchronousScanAssociativeMemoryContract(
             keyWidth: lookupRequest.data.key.width,
             entryCount: entryCount,
             readLatency: readLatency,
@@ -163,7 +164,7 @@ class ReadyValidSramScanAssociativeMemory extends ReadyValidAssociativeMemory {
             resultShape: resultShape,
             resetTiming: resetTiming,
           ),
-          definitionName: 'ReadyValidSramScanAssociativeMemory'
+          definitionName: 'ReadyValidSynchronousScanAssociativeMemory'
               '_${memoryFunctor.identity}'
               '_D$entryCount'
               '_W${lookupRequest.data.key.width}'
@@ -183,7 +184,7 @@ class ReadyValidSramScanAssociativeMemory extends ReadyValidAssociativeMemory {
         ReadyValidEgressAttachmentPolicy<AssociativeLookupResponse>(
       coreGatesTransfer: true,
     );
-    final core = SramScanAssociativeMemory(
+    final core = SynchronousScanAssociativeMemory(
       clk: this.clk,
       reset: this.reset,
       update: update,

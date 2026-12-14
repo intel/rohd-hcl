@@ -191,13 +191,13 @@ class LdpcConfigurator extends Configurator {
       case LdpcArchitecture.encoder:
         return LdpcEncoder(Logic(width: code.messageBits), code: code);
       case LdpcArchitecture.readyValidEncoder:
-        return LdpcReadyValidEncoder(
+        return ReadyValidLdpcEncoder(
           code: code,
           upstream: upstream,
           downstream: downstream,
         );
       case LdpcArchitecture.minSumDecoder:
-        return LdpcMinSumDecoder(
+        return ReadyValidLdpcMinSumDecoder(
           clk: clk,
           reset: reset,
           code: code,
@@ -226,7 +226,7 @@ class LdpcConfigurator extends Configurator {
           parallelism: parallelismKnob.value,
         );
         if (architectureKnob.value == LdpcArchitecture.qcLayeredDecoder) {
-          return QcLdpcLayeredMinSumDecoder(
+          return ReadyValidQcLdpcLayeredMinSumDecoder(
             clk: clk,
             reset: reset,
             code: qcCode,
@@ -240,7 +240,7 @@ class LdpcConfigurator extends Configurator {
             downstream: downstream,
           );
         }
-        return QcLdpcMemoryLayeredMinSumDecoder(
+        return ReadyValidQcLdpcMemoryLayeredMinSumDecoder(
           clk: clk,
           reset: reset,
           code: qcCode,

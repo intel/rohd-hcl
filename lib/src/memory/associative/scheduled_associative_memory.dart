@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 //
 // scheduled_associative_memory.dart
-// Scheduled associative-memory payloads, contract, and SRAM scan core.
+// Scheduled associative-memory payloads, contract, and synchronous scan core.
 //
 // 2026 November 29
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
@@ -21,7 +21,7 @@ int scheduledAssociativeIndexWidth(int entryCount) {
   return max(1, entryCount.log2Ceil);
 }
 
-/// Selects the key-store functor for an SRAM scan of [entryCount] keys.
+/// Selects the key-store functor for a synchronous scan of [entryCount] keys.
 SynchronousMemoryFunctor selectAssociativeScanFunctor(
   MemoryConfiguration? memoryConfiguration, {
   required int keyWidth,
@@ -294,7 +294,7 @@ class ScheduledAssociativeMemoryContract {
 ///   response register. It behaves as the retained form does when every
 ///   response is consumed in its first cycle.
 /// {@category Memory}
-class SramScanAssociativeMemory<KeyType extends Logic> extends Module {
+class SynchronousScanAssociativeMemory<KeyType extends Logic> extends Module {
   /// Effective behavior and timing.
   final ScheduledAssociativeMemoryContract contract;
 
@@ -327,7 +327,7 @@ class SramScanAssociativeMemory<KeyType extends Logic> extends Module {
 
   /// Creates a scan core, selecting the key store from [memoryFunctor] or,
   /// if omitted, from [memoryConfiguration].
-  SramScanAssociativeMemory({
+  SynchronousScanAssociativeMemory({
     required Logic clk,
     required Logic reset,
     required Logic update,
@@ -346,7 +346,7 @@ class SramScanAssociativeMemory<KeyType extends Logic> extends Module {
     MemoryConfiguration? memoryConfiguration,
     AssociativeMemoryResetTiming resetTiming =
         AssociativeMemoryResetTiming.synchronous,
-    String name = 'sram_scan_associative_memory',
+    String name = 'synchronous_scan_associative_memory',
   }) : this._resolved(
           clk: clk,
           reset: reset,
@@ -371,7 +371,7 @@ class SramScanAssociativeMemory<KeyType extends Logic> extends Module {
           name: name,
         );
 
-  SramScanAssociativeMemory._resolved({
+  SynchronousScanAssociativeMemory._resolved({
     required Logic clk,
     required Logic reset,
     required Logic update,
@@ -387,7 +387,7 @@ class SramScanAssociativeMemory<KeyType extends Logic> extends Module {
     required AssociativeMemoryResetTiming resetTiming,
     required SynchronousMemoryFunctor memoryFunctor,
     required super.name,
-  })  : contract = sramScanAssociativeMemoryContract(
+  })  : contract = synchronousScanAssociativeMemoryContract(
           keyWidth: lookupRequest.key.width,
           entryCount: entryCount,
           readLatency: readLatency,
@@ -400,7 +400,7 @@ class SramScanAssociativeMemory<KeyType extends Logic> extends Module {
         retainsResponse = transferIsRetained(consumeResponse),
         super(
           definitionName: widthQualifiedDefinitionName(
-              'SramScanAssociativeMemory'
+              'SynchronousScanAssociativeMemory'
               '_${memoryFunctor.identity}'
               '_D$entryCount'
               '_L$readLatency'
@@ -414,7 +414,7 @@ class SramScanAssociativeMemory<KeyType extends Logic> extends Module {
           readLatency, 'readLatency', 'Must be positive.');
     }
     if (matchMode != AssociativeMatchMode.exact) {
-      throw UnsupportedError('SramScanAssociativeMemory currently '
+      throw UnsupportedError('SynchronousScanAssociativeMemory currently '
           'supports exact matching only.');
     }
     final indexWidth = contract.indexWidth;
@@ -604,8 +604,9 @@ class SramScanAssociativeMemory<KeyType extends Logic> extends Module {
   }
 }
 
-/// The contract of an SRAM scan over [entryCount] keys of [keyWidth] bits.
-ScheduledAssociativeMemoryContract sramScanAssociativeMemoryContract({
+/// The contract of a synchronous scan over [entryCount] keys, each
+/// [keyWidth] bits wide.
+ScheduledAssociativeMemoryContract synchronousScanAssociativeMemoryContract({
   required int keyWidth,
   required int entryCount,
   required int readLatency,

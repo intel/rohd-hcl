@@ -226,7 +226,7 @@ ReadyValidStorageQueueFunctor<LogicType>
         );
         final responseData = cloneInterfacePayload(upstream.data);
         responseData <= read.data;
-        final responseBuffer = MemoryFrontBuffer<LogicType>(
+        final responseBuffer = MemoryReadResponseBuffer<LogicType>(
           clk: clk,
           reset: storageReset,
           responseValid: read.valid,

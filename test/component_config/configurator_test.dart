@@ -322,6 +322,18 @@ void main() {
     }
   }, timeout: const Timeout(Duration(minutes: 3)));
 
+  test('synchronous scan architecture round-trips through configuration', () {
+    final config = AssociativeMemoryConfigurator()
+      ..architectureKnob.value = AssociativeMemoryArchitecture.synchronousScan;
+    final restored = AssociativeMemoryConfigurator()..loadJson(config.toJson());
+    expect(restored.architectureKnob.value,
+        AssociativeMemoryArchitecture.synchronousScan);
+    expect(restored.architectureKnob.labelFor(restored.architectureKnob.value),
+        'synchronousScan');
+    expect(restored.createModule(),
+        isA<ReadyValidSynchronousScanAssociativeMemory>());
+  });
+
   test('memory catalog generates bounded hardware and restores configuration',
       () async {
     final memory = <Configurator>[
@@ -330,13 +342,13 @@ void main() {
       SynchronousReadOnlyMemoryConfigurator(),
       BankAddressMapperConfigurator(),
       MemoryPortArbiterConfigurator(),
-      MemoryFrontBufferConfigurator(),
+      MemoryReadResponseBufferConfigurator(),
       OutstandingRequestLimiterConfigurator(),
       ReadResponseTrackerConfigurator(),
       HeadMetadataCacheConfigurator(),
       MemoryIndexAllocatorConfigurator(),
       FreeIndexQueueConfigurator(),
-      SramScanAssociativeMemoryConfigurator(),
+      SynchronousScanAssociativeMemoryConfigurator(),
       AssociativeInvalidatorConfigurator(),
       KvCacheBlockTableConfigurator(),
       TappedDelayLineConfigurator(),

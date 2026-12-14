@@ -12,8 +12,8 @@ import 'dart:math';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/ldpc_code.dart';
-import 'package:rohd_hcl/src/error_control/ldpc/ldpc_decoder.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/ldpc_min_sum_decoder.dart';
+import 'package:rohd_hcl/src/error_control/ldpc/ready_valid_ldpc_decoder.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/storage_ldpc_retry_controller.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/transport/ready_valid_interface.dart';
 // Required when the supported ROHD release lacks module convenience APIs.
@@ -33,8 +33,9 @@ void main() {
   test('decodes a typed level-zero soft read and retains the result', () async {
     final fixture = _RetryFixture(typedSamples: true);
     await fixture.buildAndReset();
-    final decoder =
-        fixture.controller.subModules.whereType<LdpcMinSumDecoder>().single;
+    final decoder = fixture.controller.subModules
+        .whereType<ReadyValidLdpcMinSumDecoder>()
+        .single;
     expect(
         decoder.upstream.data.data, isA<TypedLogicArray<Logic, LogicValue>>());
     final message = BigInt.from(0x15);
@@ -97,8 +98,9 @@ void main() {
   test('bridges typed media samples to a packed-only custom decoder', () async {
     final fixture = _RetryFixture(typedSamples: true, packedDecoder: true);
     await fixture.controller.build();
-    final decoder =
-        fixture.controller.subModules.whereType<LdpcMinSumDecoder>().single;
+    final decoder = fixture.controller.subModules
+        .whereType<ReadyValidLdpcMinSumDecoder>()
+        .single;
     expect(decoder.upstream.data.data,
         isNot(isA<TypedLogicArray<Logic, LogicValue>>()));
   });
@@ -201,7 +203,7 @@ void main() {
 
     final systemVerilog = fixture.controller.dumpSystemVerilog();
     expect(systemVerilog, contains('module StorageLdpcRetryController_'));
-    expect(systemVerilog, contains('module LdpcMinSumDecoder_'));
+    expect(systemVerilog, contains('module ReadyValidLdpcMinSumDecoder_'));
   });
 }
 
@@ -280,7 +282,7 @@ class _RetryFixture {
         iterationWidth: iterationWidth,
       ),
     );
-    final builtIn = floodingMinSumLdpcDecoderFunctor(
+    final builtIn = readyValidFloodingMinSumLdpcDecoderFunctor(
       maxIterations: maxIterations,
     );
     controller = StorageLdpcRetryController(
@@ -292,7 +294,7 @@ class _RetryFixture {
       requestIdWidth: requestIdWidth,
       blockAddressWidth: blockAddressWidth,
       decoderFunctor: packedDecoder
-          ? LdpcDecoderFunctor(
+          ? ReadyValidLdpcDecoderFunctor(
               identity: builtIn.identity,
               contract: builtIn.contract,
               build: builtIn.call,

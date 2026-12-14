@@ -64,8 +64,8 @@ class GroupedQueryHeadMapping {
 ///
 /// [mapping] selects MHA, GQA, or MQA behavior. The runtime `keyValueHead`
 /// input is converted to a query-head destination mask and delivered through
-/// [TensorTileMulticast]. An out-of-range head is consumed without delivery
-/// and pulses [invalidKeyValueHead].
+/// [ReadyValidTensorTileMulticast]. An out-of-range head is consumed without
+/// delivery and pulses [invalidKeyValueHead].
 /// {@category Inference}
 class GroupedQueryAttentionTileDistributor<TLogic extends Logic, TValue>
     extends Module {
@@ -156,7 +156,7 @@ class GroupedQueryAttentionTileDistributor<TLogic extends Logic, TValue>
       mappedDestinations,
       Const(0, width: mapping.queryHeadCount),
     ).named('destination_mask');
-    final multicast = TensorTileMulticast<TLogic, TValue>(
+    final multicast = ReadyValidTensorTileMulticast<TLogic, TValue>(
       clk: localClk,
       reset: localReset,
       upstream: _upstream,

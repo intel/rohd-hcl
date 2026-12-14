@@ -2,21 +2,114 @@
 // SPDX-License-Identifier: BSD-3-Clause
 //
 // ldpc_decoder.dart
-// Compatible ready/valid LDPC decoder contracts and builders.
+// Protocol-neutral LDPC decoder contracts and typed engine construction.
 //
-// 2026 December 4
-// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+// 2026 September 19
+// Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/ldpc_code.dart';
-import 'package:rohd_hcl/src/error_control/ldpc/ldpc_decoder_core.dart';
-import 'package:rohd_hcl/src/flow_control/ready_valid/adapters/ready_valid_codec.dart';
+import 'package:rohd_hcl/src/error_control/protection/codec_engine.dart';
+import 'package:rohd_hcl/src/error_control/protection/codec_payloads.dart';
+import 'package:rohd_hcl/src/static_or_runtime_control.dart';
 
-export 'ldpc_decoder_core.dart';
+/// Kind of channel evidence accepted by an LDPC decoder.
+enum LdpcDecoderInputKind {
+  /// One hard bit per codeword variable.
+  hardDecision,
 
-/// Existing ready/valid transaction and status surface for LDPC shells.
-abstract interface class LdpcDecoder<Input extends Logic,
-    Output extends Logic> {
+  /// One quantized signed LLR per codeword variable.
+  softDecision,
+}
+
+/// Message-passing schedule used by an LDPC decoder.
+enum LdpcDecoderScheduleKind {
+  /// All check messages are updated before all variable messages.
+  flooding,
+
+  /// Each check layer immediately updates its connected variable beliefs.
+  layered,
+}
+
+/// Primary storage organization used for decoder state.
+enum LdpcDecoderStateStorageKind {
+  /// State is retained directly in registers.
+  registers,
+
+  /// State is retained behind synchronous-memory bindings.
+  synchronousMemory,
+}
+
+/// Static capability description for an LDPC decoder implementation.
+class LdpcDecoderContract {
+  /// Kind of input evidence consumed by the decoder.
+  final LdpcDecoderInputKind inputKind;
+
+  /// Message-passing schedule.
+  final LdpcDecoderScheduleKind schedule;
+
+  /// Primary state-storage organization.
+  final LdpcDecoderStateStorageKind stateStorage;
+
+  /// Maximum number of decode iterations.
+  final int maximumIterations;
+
+  /// Number of check rows processed concurrently.
+  ///
+  /// Zero means the complete parity-check graph is elaborated in parallel.
+  final int checkParallelism;
+
+  /// Whether decoding can terminate before [maximumIterations].
+  final bool supportsEarlyTermination;
+
+  /// Whether check magnitudes support normalization.
+  final bool supportsNormalization;
+
+  /// Whether check magnitudes support an offset.
+  final bool supportsOffset;
+
+  /// Whether a busy decoder can absorb refined channel evidence.
+  final bool supportsInPlaceRefinement;
+
+  /// Creates an immutable decoder capability contract.
+  const LdpcDecoderContract({
+    required this.inputKind,
+    required this.schedule,
+    required this.stateStorage,
+    required this.maximumIterations,
+    required this.checkParallelism,
+    required this.supportsEarlyTermination,
+    required this.supportsNormalization,
+    required this.supportsOffset,
+    required this.supportsInPlaceRefinement,
+  });
+
+  /// Capabilities shared by the soft-decision min-sum implementations.
+  const LdpcDecoderContract.minSum({
+    required this.schedule,
+    required this.stateStorage,
+    required this.maximumIterations,
+    required this.checkParallelism,
+  })  : inputKind = LdpcDecoderInputKind.softDecision,
+        supportsEarlyTermination = true,
+        supportsNormalization = true,
+        supportsOffset = true,
+        supportsInPlaceRefinement = false;
+}
+
+/// Common protocol-neutral action and status surface for LDPC engines.
+abstract class LdpcDecoder<Input extends Logic, Output extends Logic>
+    extends CodecEngine<Input, Output> {
+  /// Registers the typed action boundary of an LDPC decoder.
+  LdpcDecoder({
+    required super.accept,
+    required super.inputFrame,
+    required super.resultSchema,
+    required super.definitionName,
+    super.consumeResult,
+    super.name,
+  });
+
   /// Code descriptor accepted by the implementation.
   LdpcCode get code;
 
@@ -26,54 +119,36 @@ abstract interface class LdpcDecoder<Input extends Logic,
   /// Static implementation capabilities.
   LdpcDecoderContract get decoderContract;
 
-  /// Framed encoded-block input.
-  ReadyValidCodecInterface<Input> get upstream;
-
-  /// Framed decoded-message output.
-  ReadyValidCodecInterface<Output> get downstream;
-
-  /// Status associated with downstream.
+  /// Status associated with [result].
   CodecDecodeStatus get status;
 
-  /// Best hard-decision codeword associated with downstream.
+  /// Best hard-decision codeword associated with [result].
   Logic get decodedCodeword;
 
-  /// Final syndrome associated with downstream.
+  /// Final syndrome associated with [result].
   Logic get syndrome;
 
   /// High while the implementation owns an input block.
   Logic get busy;
 }
 
-/// Builds one LDPC shell through the packed-compatible API.
-typedef LdpcDecoderBuilder = LdpcDecoder<Logic, Logic> Function({
-  required Logic clk,
-  required Logic reset,
-  required LdpcCode code,
-  required int llrWidth,
-  required ReadyValidCodecInterface<Logic> upstream,
-  required ReadyValidCodecInterface<Logic> downstream,
-  required String name,
-});
-
-/// Builds an LDPC shell preserving the types of its framed ports.
+/// Builds an LDPC engine without requiring a transport interface.
 typedef TypedLdpcDecoderBuilder = LdpcDecoder<Input, Output>
     Function<Input extends Logic, Output extends Logic>({
   required Logic clk,
   required Logic reset,
   required LdpcCode code,
   required int llrWidth,
-  required ReadyValidCodecInterface<Input> upstream,
-  required ReadyValidCodecInterface<Output> downstream,
+  required Logic accept,
+  required CodecFrame<Input> inputFrame,
+  required CodecFrame<Output> resultSchema,
+  required StaticOrRuntimeParameter? consumeResult,
   required String name,
 });
 
-/// A compatible recipe for ready/valid LDPC decoder shells.
-///
-/// Use [LdpcDecoderCoreFunctor] for a protocol-neutral action boundary.
+/// A named, replaceable protocol-neutral LDPC engine implementation.
 class LdpcDecoderFunctor {
-  final LdpcDecoderBuilder? _build;
-  final TypedLdpcDecoderBuilder? _buildTyped;
+  final TypedLdpcDecoderBuilder _build;
 
   /// Stable implementation identity.
   final String identity;
@@ -81,68 +156,62 @@ class LdpcDecoderFunctor {
   /// Static capabilities of decoders built by this functor.
   final LdpcDecoderContract contract;
 
-  /// Whether this functor can build with declared payload types.
-  bool get supportsTypedPayloads => _buildTyped != null;
-
-  /// Creates a decoder recipe with a packed-compatible builder.
+  /// Creates an engine recipe that preserves declared payload types.
   const LdpcDecoderFunctor({
     required this.identity,
     required this.contract,
-    required LdpcDecoderBuilder build,
-  })  : _build = build,
-        _buildTyped = null;
-
-  /// Creates a decoder recipe preserving declared payload types.
-  const LdpcDecoderFunctor.typed({
-    required this.identity,
-    required this.contract,
     required TypedLdpcDecoderBuilder build,
-  })  : _build = null,
-        _buildTyped = build;
-
-  /// Instantiates a decoder through the packed-compatible API.
-  LdpcDecoder<Logic, Logic> call({
-    required Logic clk,
-    required Logic reset,
-    required LdpcCode code,
-    required int llrWidth,
-    required ReadyValidCodecInterface<Logic> upstream,
-    required ReadyValidCodecInterface<Logic> downstream,
-    required String name,
-  }) =>
-      (_build ?? _buildTyped!<Logic, Logic>)(
-        clk: clk,
-        reset: reset,
-        code: code,
-        llrWidth: llrWidth,
-        upstream: upstream,
-        downstream: downstream,
-        name: name,
-      );
+  }) : _build = build;
 
   /// Instantiates a decoder with the declared types of both payloads.
+  ///
+  /// Omit [consumeResult] for a scheduled consumer, or supply a runtime action
+  /// to retain each result. Packed Logic remains a supported payload schema.
   LdpcDecoder<Input, Output>
       buildTyped<Input extends Logic, Output extends Logic>({
     required Logic clk,
     required Logic reset,
     required LdpcCode code,
     required int llrWidth,
-    required ReadyValidCodecInterface<Input> upstream,
-    required ReadyValidCodecInterface<Output> downstream,
+    required Logic accept,
+    required CodecFrame<Input> inputFrame,
+    required CodecFrame<Output> resultSchema,
     required String name,
-  }) {
-    final builder = _buildTyped;
-    if (builder == null) {
-      throw StateError('LDPC decoder $identity does not have a typed builder.');
-    }
-    return builder<Input, Output>(
-      clk: clk,
-      reset: reset,
-      code: code,
-      llrWidth: llrWidth,
-      upstream: upstream,
-      downstream: downstream,
-      name: name,
+    StaticOrRuntimeParameter? consumeResult,
+  }) =>
+          _build<Input, Output>(
+            clk: clk,
+            reset: reset,
+            code: code,
+            llrWidth: llrWidth,
+            accept: accept,
+            inputFrame: inputFrame,
+            resultSchema: resultSchema,
+            consumeResult: consumeResult,
+            name: name,
+          );
+}
+
+/// Checks the declared array geometry and the packed widths of decoder ports.
+void validateLdpcDecoderPayloads(
+  Logic samples,
+  Logic message, {
+  required LdpcCode code,
+  required int llrWidth,
+}) {
+  final inputWidth = code.length * llrWidth;
+  if (samples.width != inputWidth) {
+    throw PortWidthMismatchException(samples, inputWidth);
+  }
+  if (samples is TypedLogicArray<Logic, Object?> &&
+      (samples.dimensions.length != 1 ||
+          samples.dimensions.single != code.length ||
+          samples.elementWidth != llrWidth)) {
+    throw ArgumentError(
+      'Expected ${code.length} soft samples of $llrWidth bits each.',
     );
+  }
+  if (message.width != code.messageBits) {
+    throw PortWidthMismatchException(message, code.messageBits);
   }
 }

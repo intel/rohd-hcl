@@ -65,10 +65,10 @@ Omitting `consumeResult` selects a scheduled consumer; a runtime
 `ReadyValidCodecEngineShell` registers caller-owned interfaces and connects
 an engine through the shared ingress and egress attachment policies, with
 `coreGatesAccept` and `coreGatesTransfer` enabled. The iterative BCH shell
-also disables same-cycle replacement. Concrete shells preserve their existing
-constructors and expose decoder status through actual parent output ports.
-The `Core`-suffixed BCH/LDPC engines avoid renaming established protocol APIs;
-see the [engine inventory and timing contracts](ecc.md#engines-and-transport).
+also disables same-cycle replacement. Concrete shells expose decoder status
+through actual parent output ports. BCH/LDPC engines have plain names and
+their shells use the `ReadyValid` prefix; see the
+[engine inventory and timing contracts](ecc.md#engines-and-transport).
 
 Use the engine directly for parent-owned scheduling, or use a shell where the
 composition genuinely needs ready/valid. For example,
@@ -190,7 +190,7 @@ directional attachment policy.
 | `MemoryIndexAllocator`, `FreeIndexQueue` | `allocate`, `release` with `releaseIndex` | `canAllocate` with `allocatedIndex`, `canRelease` | `ReadyValidMemoryIndexAllocator`, `ReadyValidFreeIndexQueue` |
 | `MemoryPortArbiter` | `readOffers` with addresses, `writeOffers` with requests, `consumeResponses` | `readAccepted`, `writeAccepted`, `responseAvailable` with `responseData` | `ReadyValidMemoryPortArbiter` |
 | [`InOrderWriteCoalescingBuffer`](memory.md#in-order-write-coalescing) | `enqueue` with `enqueueData`, `drainEnable`, `consumeHead` | `canEnqueue`, `headValid` with `head` | `ReadyValidInOrderWriteCoalescingBuffer` |
-| `SramScanAssociativeMemory` | `update`, `lookup`, `consumeResponse` | `canUpdate`, `canLookup`, `responseValid` with `response` | `ReadyValidSramScanAssociativeMemory` |
+| `SynchronousScanAssociativeMemory` | `update`, `lookup`, `consumeResponse` | `canUpdate`, `canLookup`, `responseValid` with `response` | `ReadyValidSynchronousScanAssociativeMemory` |
 | `AssociativeInvalidator` | `load`, `advance`, `consumeCompletion` | `canLoad`, `updateValid` with `updateIndex`, `completionValid` | `ReadyValidAssociativeInvalidator` |
 | `KvCacheBlockTable` | `install`, `lookup`, `invalidate`, `consumeResult`, `consumeInvalidationCompletion` | `canInstall`, `canLookup`, `canInvalidate`, `resultValid` with `result`, `invalidationCompletionValid` | `ReadyValidKvCacheBlockTable` |
 
@@ -232,7 +232,7 @@ to the core it builds:
 final consume = Logic(name: 'consume_response');
 final egress = ReadyValidEgressAttachmentPolicy<AssociativeLookupResponse>(
     coreGatesTransfer: true);
-final core = SramScanAssociativeMemory(
+final core = SynchronousScanAssociativeMemory(
   // ...
   consumeResponse: egress.transferControl(consume, name: 'consumeResponse'),
 );
@@ -251,7 +251,7 @@ control.
 | --- | --- | --- |
 | `MemoryPortArbiter` | Each client's entry in `consumeResponses` | That client's response buffer, its reservation counter and its reservation term in read arbitration |
 | `InOrderWriteCoalescingBuffer` | `consumeHead` | The state that locks a stalled head in the existing buffer; no extra word storage |
-| `SramScanAssociativeMemory` | `consumeResponse` | The response register and the admission term that waits for it |
+| `SynchronousScanAssociativeMemory` | `consumeResponse` | The response register and the admission term that waits for it |
 | `AssociativeInvalidator` | `advance`, `consumeCompletion` | The input that paces the updates or holds the completion |
 | `KvCacheBlockTable` | `consumeResult`, `consumeInvalidationCompletion` | Whatever its scan memory and invalidator generate; the choice passes to them |
 

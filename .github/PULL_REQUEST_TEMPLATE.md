@@ -1,4 +1,5 @@
 <!-- Please make sure you check out the contribution guidelines before submitting a pull request! -->
+<!-- Keep each paragraph and list item on one line; do not hard-wrap Markdown. -->
 
 ## Description & Motivation
 

@@ -24,7 +24,7 @@ enum AssociativeMemoryArchitecture {
   synchronousParallel,
 
   /// Ready/valid full scan over synchronous storage.
-  sramScan,
+  synchronousScan,
 }
 
 /// Configures associative lookup and indexed updates across architectures.
@@ -73,13 +73,14 @@ class AssociativeMemoryConfigurator extends Configurator {
         ? AssociativeResultShape.matchVectorAndSelectedIndex
         : AssociativeResultShape.selectedIndex;
 
-    if (architectureKnob.value == AssociativeMemoryArchitecture.sramScan) {
+    if (architectureKnob.value ==
+        AssociativeMemoryArchitecture.synchronousScan) {
       final request = AssociativeLookupRequest(keyWidth: keyWidth);
       final response = AssociativeLookupResponse(
         indexWidth: indexWidth,
         entryCount: entryCount,
       );
-      return ReadyValidSramScanAssociativeMemory(
+      return ReadyValidSynchronousScanAssociativeMemory(
         clk: clk,
         reset: reset,
         lookupRequest: ReadyAndValidInterface(request),
@@ -152,9 +153,9 @@ class AssociativeMemoryConfigurator extends Configurator {
   String get name => 'Associative Memory';
 }
 
-/// A [Configurator] for [MemoryFrontBuffer].
+/// A [Configurator] for [MemoryReadResponseBuffer].
 /// {@category Component Config}
-class MemoryFrontBufferConfigurator extends Configurator {
+class MemoryReadResponseBufferConfigurator extends Configurator {
   /// Controls the response payload width.
   final IntConfigKnob dataWidthKnob = IntConfigKnob(value: 8);
 
@@ -171,7 +172,7 @@ class MemoryFrontBufferConfigurator extends Configurator {
   Module createModule() {
     final data =
         Logic(name: 'responseData', width: max(1, dataWidthKnob.value));
-    return MemoryFrontBuffer<Logic>(
+    return MemoryReadResponseBuffer<Logic>(
       clk: Logic(name: 'clk'),
       reset: Logic(name: 'reset'),
       responseValid: Logic(name: 'responseValid'),

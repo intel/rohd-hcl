@@ -27,7 +27,7 @@ class _ScanFixture {
   final lookupResponse = IrrevocableReadyValidInterface(
       AssociativeLookupResponse(
           indexWidth: indexWidth, entryCount: entryCount));
-  late final ReadyValidSramScanAssociativeMemory dut;
+  late final ReadyValidSynchronousScanAssociativeMemory dut;
 
   _ScanFixture({
     AssociativeMatchSelection matchSelection =
@@ -38,7 +38,7 @@ class _ScanFixture {
     AssociativeMemoryResetTiming resetTiming =
         AssociativeMemoryResetTiming.synchronous,
   }) {
-    dut = ReadyValidSramScanAssociativeMemory(
+    dut = ReadyValidSynchronousScanAssociativeMemory(
       clk: clk,
       reset: reset,
       lookupRequest: lookupRequest,
@@ -152,7 +152,7 @@ void main() {
         AssociativeUpdateRequest(keyWidth: 8, indexWidth: 2));
     final lookupResponse = IrrevocableReadyValidInterface(
         AssociativeLookupResponse(indexWidth: 2, entryCount: 4));
-    final dut = ReadyValidSramScanAssociativeMemory(
+    final dut = ReadyValidSynchronousScanAssociativeMemory(
       clk: Logic(),
       reset: Logic(),
       lookupRequest: lookupRequest,

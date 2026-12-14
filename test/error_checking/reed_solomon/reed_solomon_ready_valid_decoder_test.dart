@@ -33,7 +33,7 @@ void main() {
     final downstream = ReadyValidCodecInterface(
       Logic(width: code.messageSymbols * code.field.degree),
     );
-    final decoder = ReedSolomonReadyValidDecoder(
+    final decoder = ReadyValidReedSolomonDecoder(
       code: code,
       correctionCapacity: 2,
       upstream: upstream,

@@ -12,14 +12,14 @@ import 'dart:math';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/binary_math/algebra/binary_linear_transform.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/ldpc_code.dart';
-import 'package:rohd_hcl/src/error_control/ldpc/ldpc_decoder.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/ldpc_min_sum_check_node.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/qc_ldpc_decoder_state.dart';
+import 'package:rohd_hcl/src/error_control/ldpc/ready_valid_ldpc_decoder.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/adapters/ready_valid_codec.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// Builds a synchronous-memory-backed layered QC-LDPC decoder functor.
-LdpcDecoderCoreFunctor memoryLayeredMinSumLdpcDecoderCoreFunctor({
+LdpcDecoderFunctor memoryLayeredMinSumLdpcDecoderFunctor({
   required int parallelism,
   required int maxIterations,
   int normalizationNumerator = 1,
@@ -27,7 +27,7 @@ LdpcDecoderCoreFunctor memoryLayeredMinSumLdpcDecoderCoreFunctor({
   int offset = 0,
   QcLdpcDecoderStateFunctor stateFunctor = registerQcLdpcDecoderStateFunctor,
 }) =>
-    LdpcDecoderCoreFunctor(
+    LdpcDecoderFunctor(
       identity: 'memoryLayeredMinSumP${parallelism}I${maxIterations}_'
           'A${normalizationNumerator}S${normalizationShift}O${offset}_'
           '${stateFunctor.identity}',
@@ -55,7 +55,7 @@ LdpcDecoderCoreFunctor memoryLayeredMinSumLdpcDecoderCoreFunctor({
             'The memory-backed layered implementation requires QcLdpcCode.',
           );
         }
-        return QcLdpcMemoryLayeredMinSumDecoderCore<Input, Output>(
+        return QcLdpcMemoryLayeredMinSumDecoder<Input, Output>(
           clk: clk,
           reset: reset,
           code: code,
@@ -76,7 +76,7 @@ LdpcDecoderCoreFunctor memoryLayeredMinSumLdpcDecoderCoreFunctor({
     );
 
 /// Builds the ready/valid shell recipe for the memory-backed layered engine.
-LdpcDecoderFunctor memoryLayeredMinSumLdpcDecoderFunctor({
+ReadyValidLdpcDecoderFunctor readyValidMemoryLayeredMinSumLdpcDecoderFunctor({
   required int parallelism,
   required int maxIterations,
   int normalizationNumerator = 1,
@@ -84,7 +84,7 @@ LdpcDecoderFunctor memoryLayeredMinSumLdpcDecoderFunctor({
   int offset = 0,
   QcLdpcDecoderStateFunctor stateFunctor = registerQcLdpcDecoderStateFunctor,
 }) =>
-    LdpcDecoderFunctor.typed(
+    ReadyValidLdpcDecoderFunctor.typed(
       identity: 'memoryLayeredMinSumP${parallelism}I${maxIterations}_'
           'A${normalizationNumerator}S${normalizationShift}O${offset}_'
           '${stateFunctor.identity}',
@@ -110,7 +110,7 @@ LdpcDecoderFunctor memoryLayeredMinSumLdpcDecoderFunctor({
             'The memory-backed layered implementation requires QcLdpcCode.',
           );
         }
-        return QcLdpcMemoryLayeredMinSumDecoder<Input, Output>(
+        return ReadyValidQcLdpcMemoryLayeredMinSumDecoder<Input, Output>(
           clk: clk,
           reset: reset,
           code: code,
@@ -139,8 +139,8 @@ LdpcDecoderFunctor memoryLayeredMinSumLdpcDecoderFunctor({
 /// and writeback. The hard-decision shadow register permits a syndrome test
 /// after every complete layer sweep without adding state-memory read ports.
 /// {@category Error Control}
-class QcLdpcMemoryLayeredMinSumDecoderCore<In extends Logic, Out extends Logic>
-    extends LdpcDecoderCore<In, Out> {
+class QcLdpcMemoryLayeredMinSumDecoder<In extends Logic, Out extends Logic>
+    extends LdpcDecoder<In, Out> {
   /// Quasi-cyclic code descriptor.
   @override
   final QcLdpcCode code;
@@ -201,7 +201,7 @@ class QcLdpcMemoryLayeredMinSumDecoderCore<In extends Logic, Out extends Logic>
   Logic get stateWriteConflict => output('stateWriteConflict');
 
   /// Creates a memory-backed partially parallel layered decoder.
-  QcLdpcMemoryLayeredMinSumDecoderCore({
+  QcLdpcMemoryLayeredMinSumDecoder({
     required Logic clk,
     required Logic reset,
     required this.code,
@@ -219,7 +219,7 @@ class QcLdpcMemoryLayeredMinSumDecoderCore<In extends Logic, Out extends Logic>
     super.name = 'qc_ldpc_memory_layered_min_sum_decoder',
   }) : super(
           definitionName: widthQualifiedDefinitionName(
-            'QcLdpcMemoryLayeredMinSumDecoderCore_'
+            'QcLdpcMemoryLayeredMinSumDecoder_'
             'N${code.length}_K${code.messageBits}_Z${code.liftingSize}_'
             'P${schedule.parallelism}_Q${llrWidth}_I${maxIterations}_'
             'A${normalizationNumerator}S${normalizationShift}_O${offset}_'
@@ -525,11 +525,12 @@ class QcLdpcMemoryLayeredMinSumDecoderCore<In extends Logic, Out extends Logic>
       ].rconcat();
 }
 
-/// Compatible ready/valid shell over [QcLdpcMemoryLayeredMinSumDecoderCore].
-class QcLdpcMemoryLayeredMinSumDecoder<In extends Logic, Out extends Logic>
+/// A ready/valid shell over [QcLdpcMemoryLayeredMinSumDecoder].
+class ReadyValidQcLdpcMemoryLayeredMinSumDecoder<In extends Logic,
+        Out extends Logic>
     extends ReadyValidCodecEngineShell<In, Out,
-        QcLdpcMemoryLayeredMinSumDecoderCore<In, Out>>
-    implements LdpcDecoder<In, Out> {
+        QcLdpcMemoryLayeredMinSumDecoder<In, Out>>
+    implements ReadyValidLdpcDecoder<In, Out> {
   @override
   final QcLdpcCode code;
   @override
@@ -572,8 +573,8 @@ class QcLdpcMemoryLayeredMinSumDecoder<In extends Logic, Out extends Logic>
   /// Illegal simultaneous initialization and update collision.
   Logic get stateWriteConflict => output('stateWriteConflict');
 
-  /// Attaches ready/valid transport without changing the established API.
-  QcLdpcMemoryLayeredMinSumDecoder({
+  /// Attaches ready/valid transport to a memory-layered min-sum decoder.
+  ReadyValidQcLdpcMemoryLayeredMinSumDecoder({
     required super.clk,
     required super.reset,
     required this.code,
@@ -586,10 +587,10 @@ class QcLdpcMemoryLayeredMinSumDecoder<In extends Logic, Out extends Logic>
     this.normalizationShift = 0,
     this.offset = 0,
     this.stateFunctor = registerQcLdpcDecoderStateFunctor,
-    super.name = 'qc_ldpc_memory_layered_min_sum_decoder',
+    super.name = 'ready_valid_qc_ldpc_memory_layered_min_sum_decoder',
   }) : super(
           definitionName: widthQualifiedDefinitionName(
-            'QcLdpcMemoryLayeredMinSumDecoder_'
+            'ReadyValidQcLdpcMemoryLayeredMinSumDecoder_'
             'N${code.length}_K${code.messageBits}_Z${code.liftingSize}_'
             'P${schedule.parallelism}_Q${llrWidth}_I${maxIterations}_'
             'A${normalizationNumerator}S${normalizationShift}_O${offset}_'
@@ -605,7 +606,7 @@ class QcLdpcMemoryLayeredMinSumDecoder<In extends Logic, Out extends Logic>
             required consumeResult,
             required name,
           }) =>
-              QcLdpcMemoryLayeredMinSumDecoderCore<In, Out>(
+              QcLdpcMemoryLayeredMinSumDecoder<In, Out>(
             clk: clk,
             reset: reset,
             code: code,

@@ -9,6 +9,7 @@ ROHD-HCL provides typed ready/valid interfaces and queues that buffer any
 | --- | --- |
 | Hold one item or bypass empty storage | [`ReadyValidRegister` or `ReadyValidFallThroughBuffer`](#elastic-buffers) |
 | Break a timing path or absorb a burst | [`ReadyValidSkidBuffer`, `ReadyValidRegisterSlice`, or `ReadyValidQueue`](#elastic-buffers) |
+| Transform or filter a typed payload | [`ReadyValidMetadataAdapter`](#transforming-and-filtering) |
 | Route, broadcast, arbitrate, or join streams | [Routing and joining](#routing-and-joining) |
 | Buffer results from a compute pipeline that cannot stall | [`ReadyValidFixedLatency`](#fixed-latency-compute) |
 | Isolate queue capacity by destination or share it | [`ReadyValidQueueBank` or a shared multi-queue](tagged_flow.md#queueing-by-stream) |
@@ -68,6 +69,16 @@ Use `ValidOnlyToReadyValidDropAdapter` only if loss is acceptable: it reports
 dropped inputs when its holding slot cannot accept another item. To preserve
 results from a pipeline you control, reserve capacity before starting work
 with [`ReadyValidFixedLatency`](#fixed-latency-compute).
+
+## Transforming and filtering
+
+`ReadyValidMetadataAdapter` applies a typed combinational payload transform
+without storage. Give `transformName` a stable SystemVerilog identifier that
+distinguishes its behavior and output schema. Optionally supply both a
+one-bit `predicate` and its stable `predicateName`: matching inputs use normal
+downstream backpressure, while nonmatching inputs are consumed without an
+output offer, even when the downstream is stalled. The predicate must not
+depend on upstream `ready`. Omit both to forward every input.
 
 ## Elastic Buffers
 

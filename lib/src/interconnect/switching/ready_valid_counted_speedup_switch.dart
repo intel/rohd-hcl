@@ -16,8 +16,8 @@ import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 
 /// An end-to-end counted input-queued switch with explicit speedup.
 ///
-/// Every physical input is a [CountedWideQueue]. Its visible ordered head lanes
-/// request outputs through the configured destination generator.
+/// Every physical input is a [ReadyValidCountedWideQueue]. Its visible ordered
+/// head lanes request outputs through the configured destination generator.
 /// [OrderedBipartiteCapacityArbiter] performs one ordinary iterative match per
 /// lane round, so each input and output can transfer up to [speedup] items
 /// while every input's selected lanes remain a dequeueable prefix.
@@ -86,7 +86,7 @@ class ReadyValidCountedSpeedupSwitch<LogicType extends Logic> extends Module {
     required ReadyValidDestinationGenerator<LogicType> destinationGenerator,
     required this.inputCapacity,
     required this.speedup,
-    CountedWideQueueFunctor<LogicType>? inputStorageImplementation,
+    ReadyValidCountedWideQueueFunctor<LogicType>? inputStorageImplementation,
     int? iterationCount,
     this.arbiterPolicy = IterativeBipartiteArbiterPolicy.iSlip,
     Logic? flush,
@@ -188,7 +188,7 @@ class ReadyValidCountedSpeedupSwitch<LogicType extends Logic> extends Module {
         readyValidCountedQueueFunctor<LogicType>();
     final queueOutputs = <ReadyValidInterface<CompactedLanes<LogicType>>>[];
     final queueDequeueCounts = <Logic>[];
-    final queues = <CountedWideQueue<LogicType>>[];
+    final queues = <ReadyValidCountedWideQueue<LogicType>>[];
     for (var input = 0; input < inputCount; input++) {
       final queueOutput = ReadyAndValidInterface(
         this.upstreams[input].data.cloneTyped(name: 'input_${input}_head'),

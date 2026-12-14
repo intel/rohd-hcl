@@ -58,31 +58,20 @@ const moduleSourceAssets = <String, String>{
   'BchChienSearch': 'rohd_src/error_control/bch/bch_chien_search.dart',
   'BchCorrectionStage': 'rohd_src/error_control/bch/bch_correction_stage.dart',
   'BchEncoder': 'rohd_src/error_control/bch/bch_encoder.dart',
-  'BchEncoderCore': 'rohd_src/error_control/bch/bch_encoder.dart',
   'BchGeneralDecoder': 'rohd_src/error_control/bch/bch_general_decoder.dart',
   'BchGeneralPipelinedDecoder':
       'rohd_src/error_control/bch/bch_general_pipelined_decoder.dart',
-  'BchGeneralPipelinedDecoderCore':
-      'rohd_src/error_control/bch/bch_general_pipelined_decoder.dart',
   'BchIterativeEncoder':
       'rohd_src/error_control/bch/bch_iterative_encoder.dart',
-  'BchIterativeEncoderCore':
-      'rohd_src/error_control/bch/bch_iterative_encoder.dart',
-  'BchPipelinedDecoder':
-      'rohd_src/error_control/bch/bch_pipelined_decoder.dart',
-  'BchPipelinedDecoderCore':
-      'rohd_src/error_control/bch/bch_pipelined_decoder.dart',
-  'BchReadyValidDecoder':
-      'rohd_src/error_control/bch/bch_ready_valid_decoder.dart',
   'BchSingleErrorDecoder':
       'rohd_src/error_control/bch/bch_single_error_decoder.dart',
+  'BchSingleErrorPipelinedDecoder':
+      'rohd_src/error_control/bch/bch_single_error_pipelined_decoder.dart',
   'BchSyndromeCalculator':
       'rohd_src/error_control/bch/bch_syndrome_calculator.dart',
   'BchTwoErrorDecoder': 'rohd_src/error_control/bch/bch_two_error_decoder.dart',
   'BchTwoErrorLocator': 'rohd_src/error_control/bch/bch_two_error_locator.dart',
   'BchTwoErrorPipelinedDecoder':
-      'rohd_src/error_control/bch/bch_two_error_pipelined_decoder.dart',
-  'BchTwoErrorPipelinedDecoderCore':
       'rohd_src/error_control/bch/bch_two_error_pipelined_decoder.dart',
   'BinaryLinearRecurrence':
       'rohd_src/binary_math/recurrence/binary_linear_recurrence.dart',
@@ -314,10 +303,6 @@ const moduleSourceAssets = <String, String>{
   'LdpcMinSumCheckNode':
       'rohd_src/error_control/ldpc/ldpc_min_sum_check_node.dart',
   'LdpcMinSumDecoder': 'rohd_src/error_control/ldpc/ldpc_min_sum_decoder.dart',
-  'LdpcMinSumDecoderCore':
-      'rohd_src/error_control/ldpc/ldpc_min_sum_decoder.dart',
-  'LdpcReadyValidEncoder':
-      'rohd_src/error_control/ldpc/ldpc_ready_valid_encoder.dart',
   'LdpcSyndromeCalculator':
       'rohd_src/error_control/ldpc/ldpc_syndrome_calculator.dart',
   'LeadingDigitAnticipate':
@@ -339,11 +324,12 @@ const moduleSourceAssets = <String, String>{
   'MemoryAddressMatcher':
       'rohd_src/flow_control/tagged/memory/memory_address_matcher.dart',
   'MemoryBankAdmission': 'rohd_src/memory/access/memory_bank_admission.dart',
-  'MemoryFrontBuffer': 'rohd_src/memory/access/memory_front_buffer.dart',
   'MemoryIndexAllocator':
       'rohd_src/memory/allocation/memory_index_allocator.dart',
   'MemoryModel': 'rohd_src/models/memory/memory_model.dart',
   'MemoryPortArbiter': 'rohd_src/memory/access/memory_port_arbiter.dart',
+  'MemoryReadResponseBuffer':
+      'rohd_src/memory/access/memory_read_response_buffer.dart',
   'MemoryViolationDetector':
       'rohd_src/flow_control/tagged/memory/memory_violation_detector.dart',
   'MeshNetwork':
@@ -476,18 +462,14 @@ const moduleSourceAssets = <String, String>{
       'rohd_src/error_control/ldpc/qc_ldpc_decoder_state.dart',
   'QcLdpcLayeredMinSumDecoder':
       'rohd_src/error_control/ldpc/qc_ldpc_layered_min_sum_decoder.dart',
-  'QcLdpcLayeredMinSumDecoderCore':
-      'rohd_src/error_control/ldpc/qc_ldpc_layered_min_sum_decoder.dart',
   'QcLdpcMemoryLayeredMinSumDecoder':
-      'rohd_src/error_control/ldpc/qc_ldpc_memory_layered_min_sum_decoder.dart',
-  'QcLdpcMemoryLayeredMinSumDecoderCore':
       'rohd_src/error_control/ldpc/qc_ldpc_memory_layered_min_sum_decoder.dart',
   'QcLdpcTriangularEncoder':
       'rohd_src/error_control/ldpc/qc_ldpc_triangular_encoder.dart',
   'QueueBank': 'rohd_src/flow_control/control/queue_bank_core.dart',
   'RamLifo': 'rohd_src/flow_control/control/ram_lifo_core.dart',
-  'ReadResponseBuffer': 'rohd_src/memory/access/read_response_buffer.dart',
   'ReadResponseTracker': 'rohd_src/memory/access/read_response_tracker.dart',
+  'ReadThroughCache': 'rohd_src/memory/cache/read_through_cache.dart',
   'ReadyOnlyToReadyValidAdapter':
       'rohd_src/flow_control/ready_valid/adapters/valid_only_adapters.dart',
   'ReadyValidAssociativeInvalidator':
@@ -498,6 +480,17 @@ const moduleSourceAssets = <String, String>{
       'rohd_src/flow_control/tagged/completion/ready_valid_atomic_commit_boundary.dart',
   'ReadyValidBankedIndexPool':
       'rohd_src/flow_control/tagged/allocation/ready_valid_banked_index_pool.dart',
+  'ReadyValidBchEncoder': 'rohd_src/error_control/bch/bch_encoder.dart',
+  'ReadyValidBchGeneralPipelinedDecoder':
+      'rohd_src/error_control/bch/bch_general_pipelined_decoder.dart',
+  'ReadyValidBchIterativeEncoder':
+      'rohd_src/error_control/bch/bch_iterative_encoder.dart',
+  'ReadyValidBchSingleErrorDecoder':
+      'rohd_src/error_control/bch/ready_valid_bch_single_error_decoder.dart',
+  'ReadyValidBchSingleErrorPipelinedDecoder':
+      'rohd_src/error_control/bch/bch_single_error_pipelined_decoder.dart',
+  'ReadyValidBchTwoErrorPipelinedDecoder':
+      'rohd_src/error_control/bch/bch_two_error_pipelined_decoder.dart',
   'ReadyValidBlockInterleaver':
       'rohd_src/dataflow/layout/ready_valid_block_interleaver.dart',
   'ReadyValidBroadcastFork':
@@ -588,6 +581,10 @@ const moduleSourceAssets = <String, String>{
       'rohd_src/dataflow/layout/ready_valid_lane_compactor.dart',
   'ReadyValidLaneTagAllocator':
       'rohd_src/flow_control/tagged/allocation/ready_valid_lane_tag_allocator.dart',
+  'ReadyValidLdpcEncoder':
+      'rohd_src/error_control/ldpc/ready_valid_ldpc_encoder.dart',
+  'ReadyValidLdpcMinSumDecoder':
+      'rohd_src/error_control/ldpc/ldpc_min_sum_decoder.dart',
   'ReadyValidLifo':
       'rohd_src/flow_control/ready_valid/stacks/ready_valid_lifo.dart',
   'ReadyValidLoadStoreIssueBoundary':
@@ -642,6 +639,10 @@ const moduleSourceAssets = <String, String>{
       'rohd_src/flow_control/tagged/allocation/ready_valid_prefetched_index_pool.dart',
   'ReadyValidPriorityMux':
       'rohd_src/flow_control/ready_valid/routing/ready_valid_routing.dart',
+  'ReadyValidQcLdpcLayeredMinSumDecoder':
+      'rohd_src/error_control/ldpc/qc_ldpc_layered_min_sum_decoder.dart',
+  'ReadyValidQcLdpcMemoryLayeredMinSumDecoder':
+      'rohd_src/error_control/ldpc/qc_ldpc_memory_layered_min_sum_decoder.dart',
   'ReadyValidQueue':
       'rohd_src/flow_control/ready_valid/queues/ready_valid_queue.dart',
   'ReadyValidQueueBank':
@@ -660,8 +661,14 @@ const moduleSourceAssets = <String, String>{
       'rohd_src/flow_control/tagged/recovery/ready_valid_recovery_context_latch.dart',
   'ReadyValidRecoverySequencer':
       'rohd_src/flow_control/tagged/recovery/ready_valid_recovery_sequencer.dart',
+  'ReadyValidReedSolomonDecoder':
+      'rohd_src/error_control/reed_solomon/ready_valid_reed_solomon_decoder.dart',
   'ReadyValidReedSolomonEccAdapter':
       'rohd_src/error_control/reed_solomon/ready_valid_reed_solomon_ecc_adapter.dart',
+  'ReadyValidReedSolomonEncoder':
+      'rohd_src/error_control/reed_solomon/ready_valid_reed_solomon_encoder.dart',
+  'ReadyValidReedSolomonErasureDecoder':
+      'rohd_src/error_control/reed_solomon/ready_valid_reed_solomon_erasure_decoder.dart',
   'ReadyValidRegister':
       'rohd_src/flow_control/ready_valid/buffers/ready_valid_register.dart',
   'ReadyValidRegisterSlice':
@@ -694,8 +701,6 @@ const moduleSourceAssets = <String, String>{
       'rohd_src/flow_control/ready_valid/queues/ready_valid_shared_multi_queue.dart',
   'ReadyValidSkidBuffer':
       'rohd_src/flow_control/ready_valid/buffers/ready_valid_skid_buffer.dart',
-  'ReadyValidSramScanAssociativeMemory':
-      'rohd_src/memory/associative/ready_valid_associative_memory.dart',
   'ReadyValidStorageQueue':
       'rohd_src/flow_control/ready_valid/queues/ready_valid_storage_queue.dart',
   'ReadyValidSwitch':
@@ -704,6 +709,8 @@ const moduleSourceAssets = <String, String>{
       'rohd_src/flow_control/ready_valid/queues/ready_valid_synchronous_cached_head_shared_multi_queue.dart',
   'ReadyValidSynchronousPrefetchedCountedQueue':
       'rohd_src/flow_control/ready_valid/queues/ready_valid_synchronous_prefetched_counted_queue.dart',
+  'ReadyValidSynchronousScanAssociativeMemory':
+      'rohd_src/memory/associative/ready_valid_associative_memory.dart',
   'ReadyValidTagAllocator':
       'rohd_src/flow_control/tagged/allocation/ready_valid_tag_allocator.dart',
   'ReadyValidTagTranslator':
@@ -716,6 +723,7 @@ const moduleSourceAssets = <String, String>{
       'rohd_src/flow_control/tagged/memory/ready_valid_tagged_replay_buffer.dart',
   'ReadyValidTensorAccumulatingMemoryBank':
       'rohd_src/inference/tensor_accumulating_memory_bank.dart',
+  'ReadyValidTensorTileMulticast': 'rohd_src/inference/tensor_multicast.dart',
   'ReadyValidTensorTileTiler':
       'rohd_src/inference/tensor_layout_ready_valid.dart',
   'ReadyValidTensorTileTranspose':
@@ -780,16 +788,10 @@ const moduleSourceAssets = <String, String>{
       'rohd_src/error_control/reed_solomon/reed_solomon_erasure_decoder.dart',
   'ReedSolomonErasureLocator':
       'rohd_src/error_control/reed_solomon/reed_solomon_erasure_locator.dart',
-  'ReedSolomonErasureReadyValidDecoder':
-      'rohd_src/error_control/reed_solomon/reed_solomon_erasure_ready_valid_decoder.dart',
   'ReedSolomonForneyMagnitude':
       'rohd_src/error_control/reed_solomon/reed_solomon_forney_magnitude.dart',
   'ReedSolomonModifiedSyndrome':
       'rohd_src/error_control/reed_solomon/reed_solomon_modified_syndrome.dart',
-  'ReedSolomonReadyValidDecoder':
-      'rohd_src/error_control/reed_solomon/reed_solomon_ready_valid_decoder.dart',
-  'ReedSolomonReadyValidEncoder':
-      'rohd_src/error_control/reed_solomon/reed_solomon_ready_valid_encoder.dart',
   'ReedSolomonSyndromeCalculator':
       'rohd_src/error_control/reed_solomon/reed_solomon_syndrome_calculator.dart',
   'ReferenceCountedAssociativeTable':
@@ -891,6 +893,8 @@ const moduleSourceAssets = <String, String>{
   'SignatureAnalyzer':
       'rohd_src/binary_math/recurrence/signature_analyzer.dart',
   'SignedShifter': 'rohd_src/bit_operations/shifting/signed_shifter.dart',
+  'SingleEntryMemoryReadResponseBuffer':
+      'rohd_src/memory/access/single_entry_memory_read_response_buffer.dart',
   'Sklansky':
       'rohd_src/arithmetic/prefix_networks/parallel_prefix_operations.dart',
   'SlidingWindow': 'rohd_src/memory/sequential/sliding_window.dart',
@@ -899,8 +903,6 @@ const moduleSourceAssets = <String, String>{
       'rohd_src/flow_control/tagged/recovery/speculation_tag_manager.dart',
   'SpiMain': 'rohd_src/interfaces/spi/endpoints/typed_spi_main.dart',
   'SpiSub': 'rohd_src/interfaces/spi/endpoints/typed_spi_sub.dart',
-  'SramScanAssociativeMemory':
-      'rohd_src/memory/associative/scheduled_associative_memory.dart',
   'StaticPermutation': 'rohd_src/dataflow/layout/static_permutation.dart',
   'StorageLdpcPageDecoderAssembler':
       'rohd_src/error_control/ldpc/storage_ldpc_page.dart',
@@ -915,6 +917,7 @@ const moduleSourceAssets = <String, String>{
       'rohd_src/flow_control/tagged/memory/store_forward_selector.dart',
   'StoreSetPredictor':
       'rohd_src/flow_control/tagged/memory/store_set_predictor.dart',
+  'SubwordAccess': 'rohd_src/memory/access/subword_access.dart',
   'Sum': 'rohd_src/arithmetic/accumulation/sum.dart',
   'Switch': 'rohd_src/flow_control/control/switch_core.dart',
   'Synchronizer': 'rohd_src/clocking/cdc/synchronizer.dart',
@@ -926,6 +929,8 @@ const moduleSourceAssets = <String, String>{
       'rohd_src/memory/storage/synchronous_read_only_memory.dart',
   'SynchronousRegisterFile':
       'rohd_src/memory/contracts/synchronous_memory.dart',
+  'SynchronousScanAssociativeMemory':
+      'rohd_src/memory/associative/scheduled_associative_memory.dart',
   'SystolicMatrixTranspose':
       'rohd_src/dataflow/layout/systolic_matrix_transpose.dart',
   'TableRouteComputer':
@@ -952,7 +957,6 @@ const moduleSourceAssets = <String, String>{
   'TensorStridedAddressGeneratorCore':
       'rohd_src/inference/tensor_strided_address_generator.dart',
   'TensorTileIterator': 'rohd_src/inference/tensor_tile_iterator.dart',
-  'TensorTileMulticast': 'rohd_src/inference/tensor_multicast.dart',
   'TensorTileMulticastCore': 'rohd_src/inference/tensor_multicast.dart',
   'TensorTileTiler': 'rohd_src/inference/tensor_layout_transform.dart',
   'TensorTileTranspose': 'rohd_src/inference/tensor_layout_transform.dart',
@@ -1018,7 +1022,7 @@ String? moduleSourceAsset(Module module) => switch (module) {
       CarrySelectOnesComplementCompoundAdder() =>
         moduleSourceAssets['CarrySelectOnesComplementCompoundAdder'],
       GatedCounter() => moduleSourceAssets['GatedCounter'],
-      LdpcMinSumDecoderCore() => moduleSourceAssets['LdpcMinSumDecoderCore'],
+      LdpcMinSumDecoder() => moduleSourceAssets['LdpcMinSumDecoder'],
       Lfsr() => moduleSourceAssets['Lfsr'],
       MaskRoundRobinArbiter() => moduleSourceAssets['MaskRoundRobinArbiter'],
       ParallelAssociativeMemory() =>
@@ -1026,10 +1030,10 @@ String? moduleSourceAsset(Module module) => switch (module) {
       PolicyArbiter() => moduleSourceAssets['PolicyArbiter'],
       PrbsChecker() => moduleSourceAssets['PrbsChecker'],
       PrbsGenerator() => moduleSourceAssets['PrbsGenerator'],
-      QcLdpcLayeredMinSumDecoderCore() =>
-        moduleSourceAssets['QcLdpcLayeredMinSumDecoderCore'],
-      QcLdpcMemoryLayeredMinSumDecoderCore() =>
-        moduleSourceAssets['QcLdpcMemoryLayeredMinSumDecoderCore'],
+      QcLdpcLayeredMinSumDecoder() =>
+        moduleSourceAssets['QcLdpcLayeredMinSumDecoder'],
+      QcLdpcMemoryLayeredMinSumDecoder() =>
+        moduleSourceAssets['QcLdpcMemoryLayeredMinSumDecoder'],
       RotateRoundRobinArbiter() =>
         moduleSourceAssets['RotateRoundRobinArbiter'],
       SignMagnitudeAdder() => moduleSourceAssets['SignMagnitudeAdder'],
@@ -1048,18 +1052,11 @@ String? moduleSourceAsset(Module module) => switch (module) {
       AssociativeMatcher() => moduleSourceAssets['AssociativeMatcher'],
       BchGeneralPipelinedDecoder() =>
         moduleSourceAssets['BchGeneralPipelinedDecoder'],
-      BchGeneralPipelinedDecoderCore() =>
-        moduleSourceAssets['BchGeneralPipelinedDecoderCore'],
       BchIterativeEncoder() => moduleSourceAssets['BchIterativeEncoder'],
-      BchIterativeEncoderCore() =>
-        moduleSourceAssets['BchIterativeEncoderCore'],
-      BchPipelinedDecoder() => moduleSourceAssets['BchPipelinedDecoder'],
-      BchPipelinedDecoderCore() =>
-        moduleSourceAssets['BchPipelinedDecoderCore'],
+      BchSingleErrorPipelinedDecoder() =>
+        moduleSourceAssets['BchSingleErrorPipelinedDecoder'],
       BchTwoErrorPipelinedDecoder() =>
         moduleSourceAssets['BchTwoErrorPipelinedDecoder'],
-      BchTwoErrorPipelinedDecoderCore() =>
-        moduleSourceAssets['BchTwoErrorPipelinedDecoderCore'],
       BitonicSort() => moduleSourceAssets['BitonicSort'],
       BrentKung() => moduleSourceAssets['BrentKung'],
       CarrySaveMultiplier() => moduleSourceAssets['CarrySaveMultiplier'],
@@ -1110,7 +1107,6 @@ String? moduleSourceAsset(Module module) => switch (module) {
       HsiaoEccTransmitter() => moduleSourceAssets['HsiaoEccTransmitter'],
       InferredSram() => moduleSourceAssets['InferredSram'],
       KoggeStone() => moduleSourceAssets['KoggeStone'],
-      LdpcMinSumDecoder() => moduleSourceAssets['LdpcMinSumDecoder'],
       LeadingZeroAnticipate() => moduleSourceAssets['LeadingZeroAnticipate'],
       LeadingZeroAnticipateCarry() =>
         moduleSourceAssets['LeadingZeroAnticipateCarry'],
@@ -1129,19 +1125,28 @@ String? moduleSourceAsset(Module module) => switch (module) {
       PartialProduct() => moduleSourceAssets['PartialProduct'],
       PriorityArbiter() => moduleSourceAssets['PriorityArbiter'],
       PriorityMux() => moduleSourceAssets['PriorityMux'],
-      QcLdpcLayeredMinSumDecoder() =>
-        moduleSourceAssets['QcLdpcLayeredMinSumDecoder'],
-      QcLdpcMemoryLayeredMinSumDecoder() =>
-        moduleSourceAssets['QcLdpcMemoryLayeredMinSumDecoder'],
-      ReadResponseBuffer() => moduleSourceAssets['ReadResponseBuffer'],
+      ReadyValidBchGeneralPipelinedDecoder() =>
+        moduleSourceAssets['ReadyValidBchGeneralPipelinedDecoder'],
+      ReadyValidBchIterativeEncoder() =>
+        moduleSourceAssets['ReadyValidBchIterativeEncoder'],
+      ReadyValidBchSingleErrorPipelinedDecoder() =>
+        moduleSourceAssets['ReadyValidBchSingleErrorPipelinedDecoder'],
+      ReadyValidBchTwoErrorPipelinedDecoder() =>
+        moduleSourceAssets['ReadyValidBchTwoErrorPipelinedDecoder'],
+      ReadyValidLdpcMinSumDecoder() =>
+        moduleSourceAssets['ReadyValidLdpcMinSumDecoder'],
       ReadyValidMultiLifecycleTracker() =>
         moduleSourceAssets['ReadyValidMultiLifecycleTracker'],
       ReadyValidMultiTaggedCompletionTable() =>
         moduleSourceAssets['ReadyValidMultiTaggedCompletionTable'],
+      ReadyValidQcLdpcLayeredMinSumDecoder() =>
+        moduleSourceAssets['ReadyValidQcLdpcLayeredMinSumDecoder'],
+      ReadyValidQcLdpcMemoryLayeredMinSumDecoder() =>
+        moduleSourceAssets['ReadyValidQcLdpcMemoryLayeredMinSumDecoder'],
       ReadyValidRoundRobinMux() =>
         moduleSourceAssets['ReadyValidRoundRobinMux'],
-      ReadyValidSramScanAssociativeMemory() =>
-        moduleSourceAssets['ReadyValidSramScanAssociativeMemory'],
+      ReadyValidSynchronousScanAssociativeMemory() =>
+        moduleSourceAssets['ReadyValidSynchronousScanAssociativeMemory'],
       ReadyValidToCreditRoundRobinMux() =>
         moduleSourceAssets['ReadyValidToCreditRoundRobinMux'],
       ReciprocalApproximation() =>
@@ -1163,6 +1168,8 @@ String? moduleSourceAsset(Module module) => switch (module) {
       RoundRobinReplacement() => moduleSourceAssets['RoundRobinReplacement'],
       SerialCrc() => moduleSourceAssets['SerialCrc'],
       SerialLfsr() => moduleSourceAssets['SerialLfsr'],
+      SingleEntryMemoryReadResponseBuffer() =>
+        moduleSourceAssets['SingleEntryMemoryReadResponseBuffer'],
       Sklansky() => moduleSourceAssets['Sklansky'],
       SpiMain() => moduleSourceAssets['SpiMain'],
       SpiSub() => moduleSourceAssets['SpiSub'],
@@ -1196,9 +1203,7 @@ String? moduleSourceAsset(Module module) => switch (module) {
       BchChienSearch() => moduleSourceAssets['BchChienSearch'],
       BchCorrectionStage() => moduleSourceAssets['BchCorrectionStage'],
       BchEncoder() => moduleSourceAssets['BchEncoder'],
-      BchEncoderCore() => moduleSourceAssets['BchEncoderCore'],
       BchGeneralDecoder() => moduleSourceAssets['BchGeneralDecoder'],
-      BchReadyValidDecoder() => moduleSourceAssets['BchReadyValidDecoder'],
       BchSingleErrorDecoder() => moduleSourceAssets['BchSingleErrorDecoder'],
       BchSyndromeCalculator() => moduleSourceAssets['BchSyndromeCalculator'],
       BchTwoErrorDecoder() => moduleSourceAssets['BchTwoErrorDecoder'],
@@ -1340,7 +1345,6 @@ String? moduleSourceAsset(Module module) => switch (module) {
       LaneReliabilitySummary() => moduleSourceAssets['LaneReliabilitySummary'],
       LdpcEncoder() => moduleSourceAssets['LdpcEncoder'],
       LdpcMinSumCheckNode() => moduleSourceAssets['LdpcMinSumCheckNode'],
-      LdpcReadyValidEncoder() => moduleSourceAssets['LdpcReadyValidEncoder'],
       LdpcSyndromeCalculator() => moduleSourceAssets['LdpcSyndromeCalculator'],
       LeadingDigitAnticipate() => moduleSourceAssets['LeadingDigitAnticipate'],
       Lifo() => moduleSourceAssets['Lifo'],
@@ -1350,9 +1354,10 @@ String? moduleSourceAsset(Module module) => switch (module) {
       Majority() => moduleSourceAssets['Majority'],
       MemoryAddressMatcher() => moduleSourceAssets['MemoryAddressMatcher'],
       MemoryBankAdmission() => moduleSourceAssets['MemoryBankAdmission'],
-      MemoryFrontBuffer() => moduleSourceAssets['MemoryFrontBuffer'],
       MemoryIndexAllocator() => moduleSourceAssets['MemoryIndexAllocator'],
       MemoryPortArbiter() => moduleSourceAssets['MemoryPortArbiter'],
+      MemoryReadResponseBuffer() =>
+        moduleSourceAssets['MemoryReadResponseBuffer'],
       MemoryViolationDetector() =>
         moduleSourceAssets['MemoryViolationDetector'],
       MeshNetwork() => moduleSourceAssets['MeshNetwork'],
@@ -1447,6 +1452,7 @@ String? moduleSourceAsset(Module module) => switch (module) {
       QueueBank() => moduleSourceAssets['QueueBank'],
       RamLifo() => moduleSourceAssets['RamLifo'],
       ReadResponseTracker() => moduleSourceAssets['ReadResponseTracker'],
+      ReadThroughCache() => moduleSourceAssets['ReadThroughCache'],
       ReadyOnlyToReadyValidAdapter() =>
         moduleSourceAssets['ReadyOnlyToReadyValidAdapter'],
       ReadyValidAssociativeInvalidator() =>
@@ -1456,6 +1462,9 @@ String? moduleSourceAsset(Module module) => switch (module) {
         moduleSourceAssets['ReadyValidAtomicCommitBoundary'],
       ReadyValidBankedIndexPool() =>
         moduleSourceAssets['ReadyValidBankedIndexPool'],
+      ReadyValidBchEncoder() => moduleSourceAssets['ReadyValidBchEncoder'],
+      ReadyValidBchSingleErrorDecoder() =>
+        moduleSourceAssets['ReadyValidBchSingleErrorDecoder'],
       ReadyValidBlockInterleaver() =>
         moduleSourceAssets['ReadyValidBlockInterleaver'],
       ReadyValidBroadcastFork() =>
@@ -1532,6 +1541,7 @@ String? moduleSourceAsset(Module module) => switch (module) {
         moduleSourceAssets['ReadyValidLaneCompactor'],
       ReadyValidLaneTagAllocator() =>
         moduleSourceAssets['ReadyValidLaneTagAllocator'],
+      ReadyValidLdpcEncoder() => moduleSourceAssets['ReadyValidLdpcEncoder'],
       ReadyValidLifo() => moduleSourceAssets['ReadyValidLifo'],
       ReadyValidLoadStoreIssueBoundary() =>
         moduleSourceAssets['ReadyValidLoadStoreIssueBoundary'],
@@ -1589,8 +1599,14 @@ String? moduleSourceAsset(Module module) => switch (module) {
         moduleSourceAssets['ReadyValidRecoveryContextLatch'],
       ReadyValidRecoverySequencer() =>
         moduleSourceAssets['ReadyValidRecoverySequencer'],
+      ReadyValidReedSolomonDecoder() =>
+        moduleSourceAssets['ReadyValidReedSolomonDecoder'],
       ReadyValidReedSolomonEccAdapter() =>
         moduleSourceAssets['ReadyValidReedSolomonEccAdapter'],
+      ReadyValidReedSolomonEncoder() =>
+        moduleSourceAssets['ReadyValidReedSolomonEncoder'],
+      ReadyValidReedSolomonErasureDecoder() =>
+        moduleSourceAssets['ReadyValidReedSolomonErasureDecoder'],
       ReadyValidRegister() => moduleSourceAssets['ReadyValidRegister'],
       ReadyValidRegisterSlice() =>
         moduleSourceAssets['ReadyValidRegisterSlice'],
@@ -1633,6 +1649,8 @@ String? moduleSourceAsset(Module module) => switch (module) {
         moduleSourceAssets['ReadyValidTaggedReplayBuffer'],
       ReadyValidTensorAccumulatingMemoryBank() =>
         moduleSourceAssets['ReadyValidTensorAccumulatingMemoryBank'],
+      ReadyValidTensorTileMulticast() =>
+        moduleSourceAssets['ReadyValidTensorTileMulticast'],
       ReadyValidTensorTileTiler() =>
         moduleSourceAssets['ReadyValidTensorTileTiler'],
       ReadyValidTensorTileTranspose() =>
@@ -1682,16 +1700,10 @@ String? moduleSourceAsset(Module module) => switch (module) {
         moduleSourceAssets['ReedSolomonErasureDecoder'],
       ReedSolomonErasureLocator() =>
         moduleSourceAssets['ReedSolomonErasureLocator'],
-      ReedSolomonErasureReadyValidDecoder() =>
-        moduleSourceAssets['ReedSolomonErasureReadyValidDecoder'],
       ReedSolomonForneyMagnitude() =>
         moduleSourceAssets['ReedSolomonForneyMagnitude'],
       ReedSolomonModifiedSyndrome() =>
         moduleSourceAssets['ReedSolomonModifiedSyndrome'],
-      ReedSolomonReadyValidDecoder() =>
-        moduleSourceAssets['ReedSolomonReadyValidDecoder'],
-      ReedSolomonReadyValidEncoder() =>
-        moduleSourceAssets['ReedSolomonReadyValidEncoder'],
       ReedSolomonSyndromeCalculator() =>
         moduleSourceAssets['ReedSolomonSyndromeCalculator'],
       ReferenceCountedAssociativeTable() =>
@@ -1760,8 +1772,6 @@ String? moduleSourceAsset(Module module) => switch (module) {
       SignedShifter() => moduleSourceAssets['SignedShifter'],
       SparseToDense() => moduleSourceAssets['SparseToDense'],
       SpeculationTagManager() => moduleSourceAssets['SpeculationTagManager'],
-      SramScanAssociativeMemory() =>
-        moduleSourceAssets['SramScanAssociativeMemory'],
       StaticPermutation() => moduleSourceAssets['StaticPermutation'],
       StorageLdpcPageDecoderAssembler() =>
         moduleSourceAssets['StorageLdpcPageDecoderAssembler'],
@@ -1773,9 +1783,12 @@ String? moduleSourceAsset(Module module) => switch (module) {
       StorageQueue() => moduleSourceAssets['StorageQueue'],
       StoreForwardSelector() => moduleSourceAssets['StoreForwardSelector'],
       StoreSetPredictor() => moduleSourceAssets['StoreSetPredictor'],
+      SubwordAccess() => moduleSourceAssets['SubwordAccess'],
       Switch() => moduleSourceAssets['Switch'],
       SynchronousReadOnlyMemory() =>
         moduleSourceAssets['SynchronousReadOnlyMemory'],
+      SynchronousScanAssociativeMemory() =>
+        moduleSourceAssets['SynchronousScanAssociativeMemory'],
       SystolicMatrixTranspose() =>
         moduleSourceAssets['SystolicMatrixTranspose'],
       TableRouteComputer() => moduleSourceAssets['TableRouteComputer'],
@@ -1796,7 +1809,6 @@ String? moduleSourceAsset(Module module) => switch (module) {
       TensorStridedAddressGeneratorCore() =>
         moduleSourceAssets['TensorStridedAddressGeneratorCore'],
       TensorTileIterator() => moduleSourceAssets['TensorTileIterator'],
-      TensorTileMulticast() => moduleSourceAssets['TensorTileMulticast'],
       TensorTileMulticastCore() =>
         moduleSourceAssets['TensorTileMulticastCore'],
       TensorTileTiler() => moduleSourceAssets['TensorTileTiler'],

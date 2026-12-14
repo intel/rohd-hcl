@@ -13,9 +13,9 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/binary_math/algebra/binary_matrix.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/ldpc_code.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/ldpc_encoder.dart';
-import 'package:rohd_hcl/src/error_control/ldpc/ldpc_ready_valid_encoder.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/ldpc_syndrome_calculator.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/qc_ldpc_triangular_encoder.dart';
+import 'package:rohd_hcl/src/error_control/ldpc/ready_valid_ldpc_encoder.dart';
 import 'package:rohd_hcl/src/exceptions.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/adapters/ready_valid_codec.dart';
 // Required when the supported ROHD release lacks module convenience APIs.
@@ -171,7 +171,7 @@ void main() {
     final downstream = ReadyValidCodecInterface(
       Logic(width: code.length, name: 'qcCodeword'),
     );
-    final encoder = LdpcReadyValidEncoder(
+    final encoder = ReadyValidLdpcEncoder(
       code: code,
       upstream: upstream,
       downstream: downstream,
@@ -220,7 +220,7 @@ void main() {
     final downstream = ReadyValidCodecInterface(
       Logic(width: code.length, name: 'codeword'),
     );
-    final encoder = LdpcReadyValidEncoder(
+    final encoder = ReadyValidLdpcEncoder(
       code: code,
       upstream: upstream,
       downstream: downstream,

@@ -22,6 +22,7 @@ import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 /// `load`. A new tile may be loaded on the final completion cycle. A zero
 /// selection is consumed without retaining a tile.
 /// {@category Inference}
+@Deprecated('Use TensorTileMulticast instead.')
 class TensorTileMulticastCore<TLogic extends Logic, TValue> extends Module {
   /// Whether a new tile can be loaded on this cycle.
   Logic get canLoad => output('canLoad');
@@ -39,6 +40,8 @@ class TensorTileMulticastCore<TLogic extends Logic, TValue> extends Module {
   late final InferenceTensorTile<TLogic, TValue> retainedTile;
 
   /// Creates a tile core with explicit load and per-destination advance.
+  // The canonical typedef must be able to call this without a warning.
+  // ignore: deprecated_consistency
   TensorTileMulticastCore({
     required Logic clk,
     required Logic reset,
@@ -79,6 +82,14 @@ class TensorTileMulticastCore<TLogic extends Logic, TValue> extends Module {
   }
 }
 
+/// Protocol-neutral tensor-tile multicast with explicit load and advance.
+///
+/// The deprecated `TensorTileMulticastCore` name constructs the same core.
+typedef TensorTileMulticast<TLogic extends Logic, TValue>
+    // The released implementation keeps its runtime type until removal.
+    // ignore: deprecated_member_use_from_same_package
+    = TensorTileMulticastCore<TLogic, TValue>;
+
 /// Distributes each accepted tensor tile to selected ready/valid consumers.
 ///
 /// The destination mask is captured atomically with the tile. Each selected
@@ -87,9 +98,10 @@ class TensorTileMulticastCore<TLogic extends Logic, TValue> extends Module {
 /// to every consumer.
 ///
 /// Storage and per-destination completion tracking are delegated to
-/// [TensorTileMulticastCore]. The shell also has a protocol-prefixed alias.
+/// [TensorTileMulticast].
 /// {@category Inference}
-class TensorTileMulticast<TLogic extends Logic, TValue> extends Module {
+class ReadyValidTensorTileMulticast<TLogic extends Logic, TValue>
+    extends Module {
   /// Number of independently completed destinations.
   final int destinationCount;
 
@@ -102,7 +114,7 @@ class TensorTileMulticast<TLogic extends Logic, TValue> extends Module {
       _downstreams;
 
   /// Creates a lossless tensor-tile multicast.
-  TensorTileMulticast({
+  ReadyValidTensorTileMulticast({
     required Logic clk,
     required Logic reset,
     required ReadyValidInterface<InferenceTensorTile<TLogic, TValue>> upstream,
@@ -170,7 +182,7 @@ class TensorTileMulticast<TLogic extends Logic, TValue> extends Module {
     ]);
 
     final advance = Logic(width: destinationCount);
-    final core = TensorTileMulticastCore<TLogic, TValue>(
+    final core = TensorTileMulticast<TLogic, TValue>(
       clk: localClk,
       reset: localReset,
       tile: _upstream.data,
@@ -193,10 +205,3 @@ class TensorTileMulticast<TLogic extends Logic, TValue> extends Module {
     addOutput('occupied') <= core.occupied;
   }
 }
-
-/// Protocol-prefixed name for the existing [TensorTileMulticast] shell.
-///
-/// Both names construct the same component, with identical ports and RTL.
-/// Use [TensorTileMulticastCore] for scheduled actions or other transports.
-typedef ReadyValidTensorTileMulticast<TLogic extends Logic, TValue>
-    = TensorTileMulticast<TLogic, TValue>;

@@ -11,7 +11,7 @@ import 'dart:math';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/transport/ready_valid_interface.dart';
-import 'package:rohd_hcl/src/memory/access/memory_front_buffer.dart';
+import 'package:rohd_hcl/src/memory/access/memory_read_response_buffer.dart';
 import 'package:rohd_hcl/src/memory/access/outstanding_request_limiter.dart';
 import 'package:rohd_hcl/src/memory/contracts/memory.dart';
 import 'package:rohd_hcl/src/memory/contracts/memory_backing.dart';
@@ -272,7 +272,7 @@ class PrefetchedIndexPool extends Module {
         (localRestore & restoreCondition).named('${name}_restore_accepted');
     storageReset <= localReset | acceptedRestore;
     final safeResponseValid = Logic(name: '${name}_safe_response_valid');
-    final responseBuffer = MemoryFrontBuffer<Logic>(
+    final responseBuffer = MemoryReadResponseBuffer<Logic>(
         clk: localClk,
         reset: storageReset,
         responseValid: safeResponseValid,

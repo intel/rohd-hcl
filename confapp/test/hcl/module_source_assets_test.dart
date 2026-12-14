@@ -134,6 +134,34 @@ void main() {
     expect(moduleSourceAsset(mux), moduleSourceAssets['PriorityMux']);
   });
 
+  test('tensor multicast core and shell use their source asset', () {
+    final tile = inferenceLogicTensorTile(
+      rowCount: 1,
+      columnCount: 1,
+      format: InferenceNumericFormat.signedInteger(8),
+    );
+    final core = TensorTileMulticast<Logic, LogicValue>(
+      clk: Logic(),
+      reset: Logic(),
+      tile: tile,
+      selection: Logic(),
+      load: Logic(),
+      advance: Logic(),
+    );
+    final shell = ReadyValidTensorTileMulticast<Logic, LogicValue>(
+      clk: Logic(),
+      reset: Logic(),
+      upstream: ReadyValidInterface(tile.clone()),
+      downstreams: [ReadyValidInterface(tile.clone())],
+    );
+    for (final module in [core, shell]) {
+      expect(
+        moduleSourceAsset(module),
+        'rohd_src/inference/tensor_multicast.dart',
+      );
+    }
+  });
+
   test('typed and legacy SPI endpoints use their source assets', () {
     final main = SpiConfigurator().createModule();
     final sub =
@@ -355,7 +383,8 @@ void main() {
       (
         name: 'SRAM scan associative memory',
         module: (AssociativeMemoryConfigurator()
-              ..architectureKnob.value = AssociativeMemoryArchitecture.sramScan)
+              ..architectureKnob.value =
+                  AssociativeMemoryArchitecture.synchronousScan)
             .createModule(),
         asset:
             'rohd_src/memory/associative/ready_valid_associative_memory.dart',

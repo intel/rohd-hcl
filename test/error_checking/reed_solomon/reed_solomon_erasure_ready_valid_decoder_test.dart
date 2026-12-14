@@ -34,7 +34,7 @@ void main() {
       Logic(width: code.messageSymbols * code.field.degree),
     );
     final erasureMask = Logic(width: code.length);
-    final decoder = ReedSolomonErasureReadyValidDecoder(
+    final decoder = ReadyValidReedSolomonErasureDecoder(
       code: code,
       erasureCount: 1,
       unknownErrorCapacity: 1,
