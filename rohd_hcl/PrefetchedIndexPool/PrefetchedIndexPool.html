@@ -196,7 +196,7 @@
       (localRestore &amp; restoreCondition).named(&#39;${name}_restore_accepted&#39;);
   storageReset &lt;= localReset | acceptedRestore;
   final safeResponseValid = Logic(name: &#39;${name}_safe_response_valid&#39;);
-  final responseBuffer = MemoryFrontBuffer&lt;Logic&gt;(
+  final responseBuffer = MemoryReadResponseBuffer&lt;Logic&gt;(
       clk: localClk,
       reset: storageReset,
       responseValid: safeResponseValid,

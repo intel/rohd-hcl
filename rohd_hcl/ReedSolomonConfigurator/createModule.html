@@ -97,7 +97,7 @@ Module createModule() {
     case ReedSolomonArchitecture.encoder:
       return ReedSolomonEncoder(Logic(width: messageWidth), code: code);
     case ReedSolomonArchitecture.readyValidEncoder:
-      return ReedSolomonReadyValidEncoder(
+      return ReadyValidReedSolomonEncoder(
         code: code,
         upstream: upstream,
         downstream: downstream,
@@ -109,7 +109,7 @@ Module createModule() {
         correctionCapacity: correctionCapacityKnob.value,
       );
     case ReedSolomonArchitecture.readyValidDecoder:
-      return ReedSolomonReadyValidDecoder(
+      return ReadyValidReedSolomonDecoder(
         code: code,
         correctionCapacity: correctionCapacityKnob.value,
         upstream: upstream,
@@ -124,7 +124,7 @@ Module createModule() {
         unknownErrorCapacity: correctionCapacityKnob.value,
       );
     case ReedSolomonArchitecture.erasureReadyValidDecoder:
-      return ReedSolomonErasureReadyValidDecoder(
+      return ReadyValidReedSolomonErasureDecoder(
         code: code,
         erasureCount: erasureCountKnob.value,
         unknownErrorCapacity: correctionCapacityKnob.value,

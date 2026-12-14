@@ -1256,7 +1256,7 @@
         }
       }
     },
-    "MemoryFrontBuffer_D2_W2": {
+    "MemoryReadResponseBuffer_D2_W2": {
       "attributes": {
         "src": "generated"
       },
@@ -4003,7 +4003,7 @@
         },
         "ready_valid_free_index_queue_core_prefetch": {
           "hide_name": 0,
-          "type": "MemoryFrontBuffer_D2_W2",
+          "type": "MemoryReadResponseBuffer_D2_W2",
           "parameters": {},
           "attributes": {},
           "port_directions": {

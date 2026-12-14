@@ -58,6 +58,9 @@
 <li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">OutputLogicType</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
 <li><span class="parameter" id="param-transform"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidPayloadTransform.html">ReadyValidPayloadTransform</a><span class="signature">&lt;<wbr><span class="type-parameter">InputLogicType</span>, <span class="type-parameter">OutputLogicType</span>&gt;</span></span> <span class="parameter-name">transform</span>, </span></li>
 <li><span class="parameter" id="param-transformName"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">transformName</span>, </span></li>
+<li><span class="parameter" id="param-predicate"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">predicate</span>(<ol class="parameter-list single-line"> <li><span class="parameter" id="param-input"><span class="type-annotation">InputLogicType</span> <span class="parameter-name">input</span></span></li>
+</ol>)?, </span></li>
+<li><span class="parameter" id="param-predicateName"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">predicateName</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ready_valid_metadata_adapter&#39;</span>, </span></li>
 </ol>})
     </section>
@@ -66,6 +69,12 @@
   <p>Creates a typed combinational payload transformation.</p>
 <p><code>transformName</code> must be a stable SystemVerilog identifier unique to the
 transform's behavior and output schema.</p>
+<p>If supplied, <code>predicate</code> builds a one-bit pass signal from the input
+payload. A false result consumes the input without a downstream offer,
+even when the downstream is stalled. A true result forwards the offer
+with normal backpressure. The predicate must not depend on upstream
+ready. Supply <code>predicateName</code> exactly when supplying <code>predicate</code>; it
+must be a stable SystemVerilog identifier identifying the predicate.</p>
 </section>
 
 
@@ -78,12 +87,22 @@ transform's behavior and output schema.</p>
     required ReadyValidPayloadTransform&lt;InputLogicType, OutputLogicType&gt;
         transform,
     required String transformName,
+    Logic Function(InputLogicType input)? predicate,
+    String? predicateName,
     String name = &#39;ready_valid_metadata_adapter&#39;})
     : super(
-          definitionName: &#39;ReadyValidMetadataAdapter_T${transformName}_&#39;
+          definitionName: &#39;ReadyValidMetadataAdapter_&#39;
+              &#39;${_predicatePrefix(predicateName)}&#39;
+              &#39;T${transformName}_&#39;
               &#39;W${upstream.data.width}x${downstream.data.width}&#39;,
           name: name) {
-  _validateTransformName(transformName);
+  _validatePolicyName(transformName, &#39;transformName&#39;);
+  if ((predicate == null) != (predicateName == null)) {
+    throw ArgumentError(&#39;Supply predicate and predicateName together.&#39;);
+  }
+  if (predicateName != null) {
+    _validatePolicyName(predicateName, &#39;predicateName&#39;);
+  }
   upstream.requireProviderComposableWith(downstream.contract,
       consumerName: name);
   _upstream = addPairInterface(upstream, PairRole.consumer,
@@ -93,8 +112,18 @@ transform's behavior and output schema.</p>
 
   final transformedData = transform(_upstream.data);
   _validateTransformedPayload(transformedData, _downstream.data);
-  _upstream.ready &lt;= _downstream.ready;
-  _downstream.valid &lt;= _upstream.valid;
+  if (predicate == null) {
+    _upstream.ready &lt;= _downstream.ready;
+    _downstream.valid &lt;= _upstream.valid;
+  } else {
+    final pass = predicate(_upstream.data);
+    if (pass.width != 1) {
+      throw ArgumentError.value(
+          pass.width, &#39;predicate&#39;, &#39;Must return one bit.&#39;);
+    }
+    _upstream.ready &lt;= _downstream.ready | ~pass;
+    _downstream.valid &lt;= _upstream.valid &amp; pass;
+  }
   connectPackedPayload(_downstream.data, transformedData.packed);
 }</code></pre>
 </section>

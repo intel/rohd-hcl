@@ -57,8 +57,8 @@
   <p>Routes one KV tile to the query heads that share its KV head.</p>
 <p><a href="../rohd_hcl/GroupedQueryAttentionTileDistributor/mapping.html">mapping</a> selects MHA, GQA, or MQA behavior. The runtime <code>keyValueHead</code>
 input is converted to a query-head destination mask and delivered through
-<a href="../rohd_hcl/TensorTileMulticast-class.html">TensorTileMulticast</a>. An out-of-range head is consumed without delivery
-and pulses <a href="../rohd_hcl/GroupedQueryAttentionTileDistributor/invalidKeyValueHead.html">invalidKeyValueHead</a>.</p>
+<a href="../rohd_hcl/ReadyValidTensorTileMulticast-class.html">ReadyValidTensorTileMulticast</a>. An out-of-range head is consumed without
+delivery and pulses <a href="../rohd_hcl/GroupedQueryAttentionTileDistributor/invalidKeyValueHead.html">invalidKeyValueHead</a>.</p>
 </section>
 
 

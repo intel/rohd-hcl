@@ -59,9 +59,11 @@
 <li><span class="parameter" id="buildTyped-param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="buildTyped-param-code"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/LdpcCode-class.html">LdpcCode</a></span> <span class="parameter-name">code</span>, </span></li>
 <li><span class="parameter" id="buildTyped-param-llrWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">llrWidth</span>, </span></li>
-<li><span class="parameter" id="buildTyped-param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidCodecInterface-class.html">ReadyValidCodecInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
-<li><span class="parameter" id="buildTyped-param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidCodecInterface-class.html">ReadyValidCodecInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">Output</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
+<li><span class="parameter" id="buildTyped-param-accept"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">accept</span>, </span></li>
+<li><span class="parameter" id="buildTyped-param-inputFrame"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CodecFrame-class.html">CodecFrame</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>&gt;</span></span> <span class="parameter-name">inputFrame</span>, </span></li>
+<li><span class="parameter" id="buildTyped-param-resultSchema"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CodecFrame-class.html">CodecFrame</a><span class="signature">&lt;<wbr><span class="type-parameter">Output</span>&gt;</span></span> <span class="parameter-name">resultSchema</span>, </span></li>
 <li><span class="parameter" id="buildTyped-param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span></li>
+<li><span class="parameter" id="buildTyped-param-consumeResult"><span class="type-annotation"><a href="../../rohd_hcl/StaticOrRuntimeParameter-class.html">StaticOrRuntimeParameter</a>?</span> <span class="parameter-name">consumeResult</span>, </span></li>
 </ol>})
 
       
@@ -70,6 +72,8 @@
     
 <section class="desc markdown">
   <p>Instantiates a decoder with the declared types of both payloads.</p>
+<p>Omit <code>consumeResult</code> for a scheduled consumer, or supply a runtime action
+to retain each result. Packed Logic remains a supported payload schema.</p>
 </section>
 
 
@@ -82,24 +86,23 @@
   required Logic reset,
   required LdpcCode code,
   required int llrWidth,
-  required ReadyValidCodecInterface&lt;Input&gt; upstream,
-  required ReadyValidCodecInterface&lt;Output&gt; downstream,
+  required Logic accept,
+  required CodecFrame&lt;Input&gt; inputFrame,
+  required CodecFrame&lt;Output&gt; resultSchema,
   required String name,
-}) {
-  final builder = _buildTyped;
-  if (builder == null) {
-    throw StateError(&#39;LDPC decoder $identity does not have a typed builder.&#39;);
-  }
-  return builder&lt;Input, Output&gt;(
-    clk: clk,
-    reset: reset,
-    code: code,
-    llrWidth: llrWidth,
-    upstream: upstream,
-    downstream: downstream,
-    name: name,
-  );
-}</code></pre>
+  StaticOrRuntimeParameter? consumeResult,
+}) =&gt;
+        _build&lt;Input, Output&gt;(
+          clk: clk,
+          reset: reset,
+          code: code,
+          llrWidth: llrWidth,
+          accept: accept,
+          inputFrame: inputFrame,
+          resultSchema: resultSchema,
+          consumeResult: consumeResult,
+          name: name,
+        );</code></pre>
 </section>
 
 

@@ -225,7 +225,7 @@
     name: &#39;response_tracker&#39;,
   );
 
-  final responseBuffers = &lt;MemoryFrontBuffer&lt;LogicType&gt;&gt;[];
+  final responseBuffers = &lt;MemoryReadResponseBuffer&lt;LogicType&gt;&gt;[];
   &#47;&#47; Null for a scheduled client, which reserves nothing.
   final clientCanReserve = &lt;Logic?&gt;[];
   responseAvailable = [];
@@ -253,7 +253,7 @@
     final retainedForClient = memoryRead.valid &amp;
         responseTracker.trackedResponseValid &amp;
         responseTracker.responseMetadata.eq(Const(client, width: ownerWidth));
-    final buffer = MemoryFrontBuffer&lt;LogicType&gt;(
+    final buffer = MemoryReadResponseBuffer&lt;LogicType&gt;(
       clk: localClk,
       reset: localReset,
       responseValid: retainedForClient,

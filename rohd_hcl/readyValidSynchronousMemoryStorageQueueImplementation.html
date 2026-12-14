@@ -138,7 +138,7 @@ to one for conservative compatibility.</p>
         );
         final responseData = cloneInterfacePayload(upstream.data);
         responseData &lt;= read.data;
-        final responseBuffer = MemoryFrontBuffer&lt;LogicType&gt;(
+        final responseBuffer = MemoryReadResponseBuffer&lt;LogicType&gt;(
           clk: clk,
           reset: storageReset,
           responseValid: read.valid,

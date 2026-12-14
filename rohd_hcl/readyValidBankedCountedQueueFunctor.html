@@ -54,7 +54,7 @@
 
     <section class="multi-line-signature">
         
-<span class="returntype"><a href="../rohd_hcl/CountedWideQueueFunctor-class.html">CountedWideQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>
+<span class="returntype"><a href="../rohd_hcl/ReadyValidCountedWideQueueFunctor-class.html">ReadyValidCountedWideQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>
 <span class="name ">readyValidBankedCountedQueueFunctor</span>&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="readyValidBankedCountedQueueFunctor-param-topology"><span class="type-annotation"><a href="../rohd_hcl/CountedQueueBankingTopology-class.html">CountedQueueBankingTopology</a></span> <span class="parameter-name">topology</span></span></li>
 </ol>)
 
@@ -73,10 +73,10 @@ Incompatible circular windows are rejected rather than serialized.</p>
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">CountedWideQueueFunctor&lt;LogicType&gt;
+  <pre class="language-dart"><code class="language-dart">ReadyValidCountedWideQueueFunctor&lt;LogicType&gt;
     readyValidBankedCountedQueueFunctor&lt;LogicType extends Logic&gt;(
             CountedQueueBankingTopology topology) =&gt;
-        CountedWideQueueFunctor(
+        ReadyValidCountedWideQueueFunctor(
           &#39;registerBanks_${topology.identity}&#39;,
           ({
             required clk,

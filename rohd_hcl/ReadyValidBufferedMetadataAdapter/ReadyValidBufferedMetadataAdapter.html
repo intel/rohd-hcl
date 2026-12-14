@@ -87,7 +87,7 @@ transform's behavior and output schema.</p>
           definitionName: &#39;ReadyValidBufferedMetadataAdapter_T&#39;
               &#39;${transformName}_&#39;
               &#39;W${upstream.data.width}x${downstream.data.width}&#39;) {
-  _validateTransformName(transformName);
+  _validatePolicyName(transformName, &#39;transformName&#39;);
   final localClk = addInput(&#39;clk&#39;, clk);
   final localReset = addInput(&#39;reset&#39;, reset);
   addOutput(&#39;occupied&#39;);

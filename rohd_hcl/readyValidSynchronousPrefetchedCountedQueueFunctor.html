@@ -54,7 +54,7 @@
 
     <section class="multi-line-signature">
         
-<span class="returntype"><a href="../rohd_hcl/CountedWideQueueFunctor-class.html">CountedWideQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>
+<span class="returntype"><a href="../rohd_hcl/ReadyValidCountedWideQueueFunctor-class.html">ReadyValidCountedWideQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>
 <span class="name ">readyValidSynchronousPrefetchedCountedQueueFunctor</span>&lt;<wbr><span class="type-parameter">LogicType extends Logic</span>&gt;(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="readyValidSynchronousPrefetchedCountedQueueFunctor-param-bankingTopology"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/CountedQueueBankingTopology-class.html">CountedQueueBankingTopology</a></span> <span class="parameter-name">bankingTopology</span>, </span></li>
 <li><span class="parameter" id="readyValidSynchronousPrefetchedCountedQueueFunctor-param-memoryFunctor"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/SynchronousMemoryFunctor-class.html">SynchronousMemoryFunctor</a></span> <span class="parameter-name">memoryFunctor</span>, </span></li>
 <li><span class="parameter" id="readyValidSynchronousPrefetchedCountedQueueFunctor-param-memoryReadLatency"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">memoryReadLatency</span> = <span class="default-value">1</span>, </span></li>
@@ -74,7 +74,7 @@
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">CountedWideQueueFunctor&lt;LogicType&gt;
+  <pre class="language-dart"><code class="language-dart">ReadyValidCountedWideQueueFunctor&lt;LogicType&gt;
     readyValidSynchronousPrefetchedCountedQueueFunctor&lt;
             LogicType extends Logic&gt;({
   required CountedQueueBankingTopology bankingTopology,
@@ -84,7 +84,7 @@
   SynchronousRamReadUnderWrite readUnderWrite =
       SynchronousRamReadUnderWrite.readFirst,
 }) =&gt;
-        CountedWideQueueFunctor(
+        ReadyValidCountedWideQueueFunctor(
           &#39;synchronousPrefetched_${memoryFunctor.identity}_&#39;
           &#39;${bankingTopology.identity}_L${memoryReadLatency}_&#39;
           &#39;U${readUnderWrite.name}_&#39;

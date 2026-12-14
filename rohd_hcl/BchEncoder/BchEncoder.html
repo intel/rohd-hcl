@@ -54,15 +54,15 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">BchEncoder&lt;<wbr><span class="type-parameter">Input extends Logic</span>, <span class="type-parameter">Output extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-code"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/BchCode-class.html">BchCode</a></span> <span class="parameter-name">code</span>, </span></li>
-<li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidCodecInterface-class.html">ReadyValidCodecInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
-<li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidCodecInterface-class.html">ReadyValidCodecInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">Output</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
+      <span class="name ">BchEncoder&lt;<wbr><span class="type-parameter">Input extends Logic</span>, <span class="type-parameter">Output extends Logic</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-message"><span>required</span> <span class="type-annotation">Input</span> <span class="parameter-name">message</span>, </span></li>
+<li><span class="parameter" id="param-codewordSchema"><span>required</span> <span class="type-annotation">Output</span> <span class="parameter-name">codewordSchema</span>, </span></li>
+<li><span class="parameter" id="param-code"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/BchCode-class.html">BchCode</a></span> <span class="parameter-name">code</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;bch_encoder&#39;</span>, </span></li>
 </ol>})
     </section>
     
 <section class="desc markdown">
-  <p>Creates a BCH encoder from <code>code</code>.</p>
+  <p>Creates a BCH encoder without transport or frame-handshake ports.</p>
 </section>
 
 
@@ -70,40 +70,39 @@
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">BchEncoder({
+  required Input message,
+  required Output codewordSchema,
   required BchCode code,
-  required ReadyValidCodecInterface&lt;Input&gt; upstream,
-  required ReadyValidCodecInterface&lt;Output&gt; downstream,
   super.name = &#39;bch_encoder&#39;,
 }) : super(
         definitionName: widthQualifiedDefinitionName(
           &#39;BchEncoder_${code.configurationSignature}_&#39;,
-          [upstream.data, downstream.data],
+          [message, codewordSchema],
         ),
       ) {
-  if (upstream.data.data.width != code.messageBits) {
-    throw PortWidthMismatchException(
-      upstream.data.data,
-      code.messageBits,
-    );
+  if (message.width != code.messageBits) {
+    throw PortWidthMismatchException(message, code.messageBits);
   }
-  if (downstream.data.data.width != code.length) {
-    throw PortWidthMismatchException(
-      downstream.data.data,
-      code.length,
-    );
+  if (codewordSchema.width != code.length) {
+    throw PortWidthMismatchException(codewordSchema, code.length);
+  }
+  this.message = addTypedInput(&#39;message&#39;, message);
+  codeword = addTypedPayloadOutput(this, &#39;codeword&#39;, codewordSchema);
+  final shiftedMessage =
+      this.message.packed.zeroExtend(code.fullLength) &lt;&lt; code.parityBits;
+  var remainder = shiftedMessage;
+  for (var exponent = code.fullLength - 1;
+      exponent &gt;= code.parityBits;
+      exponent--) {
+    final shiftedGenerator = Const(
+        code.generatorPolynomial.coefficients &lt;&lt; (exponent - code.parityBits),
+        width: code.fullLength);
+    remainder =
+        mux(remainder[exponent], remainder ^ shiftedGenerator, remainder);
   }
 
-  final input = addPairInterface(upstream, PairRole.consumer,
-      uniquify: (original) =&gt; &#39;upstream_$original&#39;);
-  final output = addPairInterface(downstream, PairRole.provider,
-      uniquify: (original) =&gt; &#39;downstream_$original&#39;);
-  ReadyValidMetadataAdapter&lt;CodecFrame&lt;Input&gt;, CodecFrame&lt;Output&gt;&gt;(
-    upstream: input,
-    downstream: output,
-    transform: (frame) =&gt; _encodeFrame(frame, code, output.data),
-    transformName: &#39;bch_${code.configurationSignature}&#39;,
-    name: &#39;frame_adapter&#39;,
-  );
+  final fullCodeword = shiftedMessage | remainder;
+  connectPackedPayload(codeword, fullCodeword.slice(code.length - 1, 0));
 }</code></pre>
 </section>
 

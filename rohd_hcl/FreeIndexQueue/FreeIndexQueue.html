@@ -151,7 +151,7 @@
   final held = IrrevocableReadyValidInterface&lt;Logic&gt;(
       Logic(name: &#39;${name}_held_index&#39;, width: indexWidth));
   held.ready &lt;= localAllocate;
-  final responseBuffer = MemoryFrontBuffer&lt;Logic&gt;(
+  final responseBuffer = MemoryReadResponseBuffer&lt;Logic&gt;(
     clk: localClk,
     reset: localReset,
     responseValid: read.valid,

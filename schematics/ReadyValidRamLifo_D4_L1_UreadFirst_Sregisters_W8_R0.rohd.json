@@ -924,7 +924,7 @@
         }
       }
     },
-    "MemoryFrontBuffer_D1_W8": {
+    "MemoryReadResponseBuffer_D1_W8": {
       "attributes": {
         "src": "generated"
       },
@@ -4242,7 +4242,7 @@
         },
         "refill_buffer": {
           "hide_name": 0,
-          "type": "MemoryFrontBuffer_D1_W8",
+          "type": "MemoryReadResponseBuffer_D1_W8",
           "parameters": {},
           "attributes": {},
           "port_directions": {

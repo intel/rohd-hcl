@@ -56,12 +56,12 @@
       const
       <span class="name ">LdpcDecoderFunctor</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-identity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">identity</span>, </span></li>
 <li><span class="parameter" id="param-contract"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/LdpcDecoderContract-class.html">LdpcDecoderContract</a></span> <span class="parameter-name">contract</span>, </span></li>
-<li><span class="parameter" id="param-build"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/LdpcDecoderBuilder.html">LdpcDecoderBuilder</a></span> <span class="parameter-name">build</span>, </span></li>
+<li><span class="parameter" id="param-build"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/TypedLdpcDecoderBuilder.html">TypedLdpcDecoderBuilder</a></span> <span class="parameter-name">build</span>, </span></li>
 </ol>})
     </section>
     
 <section class="desc markdown">
-  <p>Creates a decoder recipe with a packed-compatible builder.</p>
+  <p>Creates an engine recipe that preserves declared payload types.</p>
 </section>
 
 
@@ -71,9 +71,8 @@
   <pre class="language-dart"><code class="language-dart">const LdpcDecoderFunctor({
   required this.identity,
   required this.contract,
-  required LdpcDecoderBuilder build,
-})  : _build = build,
-      _buildTyped = null;</code></pre>
+  required TypedLdpcDecoderBuilder build,
+}) : _build = build;</code></pre>
 </section>
 
 

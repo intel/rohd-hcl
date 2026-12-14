@@ -89,13 +89,14 @@ Module createModule() {
       ? AssociativeResultShape.matchVectorAndSelectedIndex
       : AssociativeResultShape.selectedIndex;
 
-  if (architectureKnob.value == AssociativeMemoryArchitecture.sramScan) {
+  if (architectureKnob.value ==
+      AssociativeMemoryArchitecture.synchronousScan) {
     final request = AssociativeLookupRequest(keyWidth: keyWidth);
     final response = AssociativeLookupResponse(
       indexWidth: indexWidth,
       entryCount: entryCount,
     );
-    return ReadyValidSramScanAssociativeMemory(
+    return ReadyValidSynchronousScanAssociativeMemory(
       clk: clk,
       reset: reset,
       lookupRequest: ReadyAndValidInterface(request),

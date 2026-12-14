@@ -180,7 +180,7 @@
   associativeLookup.key &lt;=
       [localLookup.sequenceId, localLookup.logicalBlock].concat();
 
-  final memory = SramScanAssociativeMemory(
+  final memory = SynchronousScanAssociativeMemory(
     clk: clk,
     reset: reset,
     update: invalidating | install,

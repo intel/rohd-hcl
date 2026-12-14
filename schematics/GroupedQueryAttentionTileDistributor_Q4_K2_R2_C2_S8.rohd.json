@@ -490,44 +490,44 @@
               91
             ],
             "retainedPayload_data[0][0]": [
-              329,
-              330,
-              331,
-              332,
-              333,
-              334,
-              335,
-              336
+              297,
+              298,
+              299,
+              300,
+              301,
+              302,
+              303,
+              304
             ],
             "retainedPayload_data[0][1]": [
-              337,
-              338,
-              339,
-              340,
-              341,
-              342,
-              343,
-              344
+              305,
+              306,
+              307,
+              308,
+              309,
+              310,
+              311,
+              312
             ],
             "retainedPayload_data[1][0]": [
-              345,
-              346,
-              347,
-              348,
-              349,
-              350,
-              351,
-              352
+              313,
+              314,
+              315,
+              316,
+              317,
+              318,
+              319,
+              320
             ],
             "retainedPayload_data[1][1]": [
-              353,
-              354,
-              355,
-              356,
-              357,
-              358,
-              359,
-              360
+              321,
+              322,
+              323,
+              324,
+              325,
+              326,
+              327,
+              328
             ],
             "retainedPayload_rowMask": [
               214,
@@ -989,38 +989,38 @@
               39
             ],
             "data": [
-              281,
-              282,
-              283,
-              284,
-              285,
-              286,
-              287,
-              288,
-              289,
-              290,
-              291,
-              292,
-              293,
-              294,
-              295,
-              296,
-              297,
-              298,
-              299,
-              300,
-              301,
-              302,
-              303,
-              304,
-              305,
-              306,
-              307,
-              308,
-              309,
-              310,
-              311,
-              312
+              329,
+              330,
+              331,
+              332,
+              333,
+              334,
+              335,
+              336,
+              337,
+              338,
+              339,
+              340,
+              341,
+              342,
+              343,
+              344,
+              345,
+              346,
+              347,
+              348,
+              349,
+              350,
+              351,
+              352,
+              353,
+              354,
+              355,
+              356,
+              357,
+              358,
+              359,
+              360
             ],
             "rowMask": [
               134,
@@ -1071,44 +1071,44 @@
           },
           "connections": {
             "data": [
-              329,
-              330,
-              331,
-              332,
-              333,
-              334,
-              335,
-              336
+              297,
+              298,
+              299,
+              300,
+              301,
+              302,
+              303,
+              304
             ],
             "data_1": [
-              337,
-              338,
-              339,
-              340,
-              341,
-              342,
-              343,
-              344
+              305,
+              306,
+              307,
+              308,
+              309,
+              310,
+              311,
+              312
             ],
             "data_2": [
-              345,
-              346,
-              347,
-              348,
-              349,
-              350,
-              351,
-              352
+              313,
+              314,
+              315,
+              316,
+              317,
+              318,
+              319,
+              320
             ],
             "data_3": [
-              353,
-              354,
-              355,
-              356,
-              357,
-              358,
-              359,
-              360
+              321,
+              322,
+              323,
+              324,
+              325,
+              326,
+              327,
+              328
             ],
             "rowMask": [
               214,
@@ -1530,14 +1530,14 @@
         },
         "payload_data[0][0]": {
           "bits": [
-            281,
-            282,
-            283,
-            284,
-            285,
-            286,
-            287,
-            288
+            329,
+            330,
+            331,
+            332,
+            333,
+            334,
+            335,
+            336
           ],
           "logic_type": {
             "width": 8
@@ -1548,14 +1548,14 @@
         },
         "payload_data[0][1]": {
           "bits": [
-            289,
-            290,
-            291,
-            292,
-            293,
-            294,
-            295,
-            296
+            337,
+            338,
+            339,
+            340,
+            341,
+            342,
+            343,
+            344
           ],
           "logic_type": {
             "width": 8
@@ -1566,14 +1566,14 @@
         },
         "payload_data[1][0]": {
           "bits": [
-            297,
-            298,
-            299,
-            300,
-            301,
-            302,
-            303,
-            304
+            345,
+            346,
+            347,
+            348,
+            349,
+            350,
+            351,
+            352
           ],
           "logic_type": {
             "width": 8
@@ -1584,14 +1584,14 @@
         },
         "payload_data[1][1]": {
           "bits": [
-            305,
-            306,
-            307,
-            308,
-            309,
-            310,
-            311,
-            312
+            353,
+            354,
+            355,
+            356,
+            357,
+            358,
+            359,
+            360
           ],
           "logic_type": {
             "width": 8
@@ -1635,14 +1635,14 @@
         },
         "retainedPayload_data[0][0]": {
           "bits": [
-            329,
-            330,
-            331,
-            332,
-            333,
-            334,
-            335,
-            336
+            297,
+            298,
+            299,
+            300,
+            301,
+            302,
+            303,
+            304
           ],
           "logic_type": {
             "width": 8
@@ -1653,14 +1653,14 @@
         },
         "retainedPayload_data[0][1]": {
           "bits": [
-            337,
-            338,
-            339,
-            340,
-            341,
-            342,
-            343,
-            344
+            305,
+            306,
+            307,
+            308,
+            309,
+            310,
+            311,
+            312
           ],
           "logic_type": {
             "width": 8
@@ -1671,14 +1671,14 @@
         },
         "retainedPayload_data[1][0]": {
           "bits": [
-            345,
-            346,
-            347,
-            348,
-            349,
-            350,
-            351,
-            352
+            313,
+            314,
+            315,
+            316,
+            317,
+            318,
+            319,
+            320
           ],
           "logic_type": {
             "width": 8
@@ -1689,14 +1689,14 @@
         },
         "retainedPayload_data[1][1]": {
           "bits": [
-            353,
-            354,
-            355,
-            356,
-            357,
-            358,
-            359,
-            360
+            321,
+            322,
+            323,
+            324,
+            325,
+            326,
+            327,
+            328
           ],
           "logic_type": {
             "width": 8
@@ -1818,22 +1818,22 @@
         },
         "payload_data[0]": {
           "bits": [
-            281,
-            282,
-            283,
-            284,
-            285,
-            286,
-            287,
-            288,
-            289,
-            290,
-            291,
-            292,
-            293,
-            294,
-            295,
-            296
+            329,
+            330,
+            331,
+            332,
+            333,
+            334,
+            335,
+            336,
+            337,
+            338,
+            339,
+            340,
+            341,
+            342,
+            343,
+            344
           ],
           "logic_type": {
             "width": 16,
@@ -1846,7 +1846,7 @@
             "preserved_name": 1
           }
         },
-        "payload_data[1]": {
+        "retainedPayload_data[0]": {
           "bits": [
             297,
             298,
@@ -1878,6 +1878,36 @@
         },
         "retainedPayload_data[1]": {
           "bits": [
+            313,
+            314,
+            315,
+            316,
+            317,
+            318,
+            319,
+            320,
+            321,
+            322,
+            323,
+            324,
+            325,
+            326,
+            327,
+            328
+          ],
+          "logic_type": {
+            "width": 16,
+            "arrayDims": [
+              2
+            ],
+            "elementWidth": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "payload_data[1]": {
+          "bits": [
             345,
             346,
             347,
@@ -1906,24 +1936,8 @@
             "preserved_name": 1
           }
         },
-        "payload_data": {
+        "retainedPayload_data": {
           "bits": [
-            281,
-            282,
-            283,
-            284,
-            285,
-            286,
-            287,
-            288,
-            289,
-            290,
-            291,
-            292,
-            293,
-            294,
-            295,
-            296,
             297,
             298,
             299,
@@ -1939,7 +1953,23 @@
             309,
             310,
             311,
-            312
+            312,
+            313,
+            314,
+            315,
+            316,
+            317,
+            318,
+            319,
+            320,
+            321,
+            322,
+            323,
+            324,
+            325,
+            326,
+            327,
+            328
           ],
           "logic_type": {
             "width": 32,
@@ -1960,37 +1990,7 @@
             "preserved_name": 1
           }
         },
-        "retainedPayload_data[0]": {
-          "bits": [
-            329,
-            330,
-            331,
-            332,
-            333,
-            334,
-            335,
-            336,
-            337,
-            338,
-            339,
-            340,
-            341,
-            342,
-            343,
-            344
-          ],
-          "logic_type": {
-            "width": 16,
-            "arrayDims": [
-              2
-            ],
-            "elementWidth": 8
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
-        },
-        "retainedPayload_data": {
+        "payload_data": {
           "bits": [
             329,
             330,
@@ -2513,7 +2513,115 @@
             ]
           }
         },
-        "struct_unpack_0_tile": {
+        "struct_unpack_0_retainedPayload": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "retainedPayload",
+            "FIELD_COUNT": 3,
+            "FIELD_0_NAME": "data",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 32,
+            "FIELD_1_NAME": "rowMask",
+            "FIELD_1_OFFSET": 32,
+            "FIELD_1_WIDTH": 2,
+            "FIELD_2_NAME": "columnMask",
+            "FIELD_2_OFFSET": 34,
+            "FIELD_2_WIDTH": 2
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "data": "output",
+            "rowMask": "output",
+            "columnMask": "output"
+          },
+          "connections": {
+            "A": [
+              164,
+              165,
+              166,
+              167,
+              168,
+              169,
+              170,
+              171,
+              172,
+              173,
+              174,
+              175,
+              176,
+              177,
+              178,
+              179,
+              180,
+              181,
+              182,
+              183,
+              184,
+              185,
+              186,
+              187,
+              188,
+              189,
+              190,
+              191,
+              192,
+              193,
+              194,
+              195,
+              196,
+              197,
+              198,
+              199
+            ],
+            "data": [
+              304,
+              305,
+              306,
+              307,
+              308,
+              309,
+              310,
+              311,
+              312,
+              313,
+              314,
+              315,
+              316,
+              317,
+              318,
+              319,
+              320,
+              321,
+              322,
+              323,
+              324,
+              325,
+              326,
+              327,
+              328,
+              329,
+              330,
+              331,
+              332,
+              333,
+              334,
+              335
+            ],
+            "rowMask": [
+              236,
+              237
+            ],
+            "columnMask": [
+              238,
+              239
+            ]
+          }
+        },
+        "struct_unpack_1_tile": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -2621,114 +2729,6 @@
             ]
           }
         },
-        "struct_unpack_1_retainedPayload": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "retainedPayload",
-            "FIELD_COUNT": 3,
-            "FIELD_0_NAME": "data",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 32,
-            "FIELD_1_NAME": "rowMask",
-            "FIELD_1_OFFSET": 32,
-            "FIELD_1_WIDTH": 2,
-            "FIELD_2_NAME": "columnMask",
-            "FIELD_2_OFFSET": 34,
-            "FIELD_2_WIDTH": 2
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "data": "output",
-            "rowMask": "output",
-            "columnMask": "output"
-          },
-          "connections": {
-            "A": [
-              164,
-              165,
-              166,
-              167,
-              168,
-              169,
-              170,
-              171,
-              172,
-              173,
-              174,
-              175,
-              176,
-              177,
-              178,
-              179,
-              180,
-              181,
-              182,
-              183,
-              184,
-              185,
-              186,
-              187,
-              188,
-              189,
-              190,
-              191,
-              192,
-              193,
-              194,
-              195,
-              196,
-              197,
-              198,
-              199
-            ],
-            "data": [
-              320,
-              321,
-              322,
-              323,
-              324,
-              325,
-              326,
-              327,
-              328,
-              329,
-              330,
-              331,
-              332,
-              333,
-              334,
-              335,
-              336,
-              337,
-              338,
-              339,
-              340,
-              341,
-              342,
-              343,
-              344,
-              345,
-              346,
-              347,
-              348,
-              349,
-              350,
-              351
-            ],
-            "rowMask": [
-              236,
-              237
-            ],
-            "columnMask": [
-              238,
-              239
-            ]
-          }
-        },
         "struct_concat_6_retainedTile": {
           "hide_name": 0,
           "type": "$struct_pack",
@@ -2768,6 +2768,26 @@
           },
           "connections": {
             "data": [
+              304,
+              305,
+              306,
+              307,
+              308,
+              309,
+              310,
+              311
+            ],
+            "data_1": [
+              312,
+              313,
+              314,
+              315,
+              316,
+              317,
+              318,
+              319
+            ],
+            "data_2": [
               320,
               321,
               322,
@@ -2777,7 +2797,7 @@
               326,
               327
             ],
-            "data_1": [
+            "data_3": [
               328,
               329,
               330,
@@ -2786,26 +2806,6 @@
               333,
               334,
               335
-            ],
-            "data_2": [
-              336,
-              337,
-              338,
-              339,
-              340,
-              341,
-              342,
-              343
-            ],
-            "data_3": [
-              344,
-              345,
-              346,
-              347,
-              348,
-              349,
-              350,
-              351
             ],
             "rowMask": [
               236,
@@ -3631,6 +3631,42 @@
         },
         "retainedTile_data[0][0]": {
           "bits": [
+            304,
+            305,
+            306,
+            307,
+            308,
+            309,
+            310,
+            311
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "retainedTile_data[0][1]": {
+          "bits": [
+            312,
+            313,
+            314,
+            315,
+            316,
+            317,
+            318,
+            319
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "retainedTile_data[1][0]": {
+          "bits": [
             320,
             321,
             322,
@@ -3647,7 +3683,7 @@
             "preserved_name": 1
           }
         },
-        "retainedTile_data[0][1]": {
+        "retainedTile_data[1][1]": {
           "bits": [
             328,
             329,
@@ -3657,42 +3693,6 @@
             333,
             334,
             335
-          ],
-          "logic_type": {
-            "width": 8
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
-        },
-        "retainedTile_data[1][0]": {
-          "bits": [
-            336,
-            337,
-            338,
-            339,
-            340,
-            341,
-            342,
-            343
-          ],
-          "logic_type": {
-            "width": 8
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
-        },
-        "retainedTile_data[1][1]": {
-          "bits": [
-            344,
-            345,
-            346,
-            347,
-            348,
-            349,
-            350,
-            351
           ],
           "logic_type": {
             "width": 8
@@ -3725,24 +3725,24 @@
             "preserved_name": 1
           }
         },
-        "tile_data[1]": {
+        "tile_data[0]": {
           "bits": [
-            272,
-            273,
-            274,
-            275,
-            276,
-            277,
-            278,
-            279,
-            280,
-            281,
-            282,
-            283,
-            284,
-            285,
-            286,
-            287
+            256,
+            257,
+            258,
+            259,
+            260,
+            261,
+            262,
+            263,
+            264,
+            265,
+            266,
+            267,
+            268,
+            269,
+            270,
+            271
           ],
           "logic_type": {
             "width": 16,
@@ -3809,54 +3809,24 @@
             "preserved_name": 1
           }
         },
-        "tile_data[0]": {
+        "tile_data[1]": {
           "bits": [
-            256,
-            257,
-            258,
-            259,
-            260,
-            261,
-            262,
-            263,
-            264,
-            265,
-            266,
-            267,
-            268,
-            269,
-            270,
-            271
-          ],
-          "logic_type": {
-            "width": 16,
-            "arrayDims": [
-              2
-            ],
-            "elementWidth": 8
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
-        },
-        "retainedTile_data[1]": {
-          "bits": [
-            336,
-            337,
-            338,
-            339,
-            340,
-            341,
-            342,
-            343,
-            344,
-            345,
-            346,
-            347,
-            348,
-            349,
-            350,
-            351
+            272,
+            273,
+            274,
+            275,
+            276,
+            277,
+            278,
+            279,
+            280,
+            281,
+            282,
+            283,
+            284,
+            285,
+            286,
+            287
           ],
           "logic_type": {
             "width": 16,
@@ -3871,6 +3841,22 @@
         },
         "retainedTile_data": {
           "bits": [
+            304,
+            305,
+            306,
+            307,
+            308,
+            309,
+            310,
+            311,
+            312,
+            313,
+            314,
+            315,
+            316,
+            317,
+            318,
+            319,
             320,
             321,
             322,
@@ -3886,23 +3872,7 @@
             332,
             333,
             334,
-            335,
-            336,
-            337,
-            338,
-            339,
-            340,
-            341,
-            342,
-            343,
-            344,
-            345,
-            346,
-            347,
-            348,
-            349,
-            350,
-            351
+            335
           ],
           "logic_type": {
             "width": 32,
@@ -3924,6 +3894,36 @@
           }
         },
         "retainedTile_data[0]": {
+          "bits": [
+            304,
+            305,
+            306,
+            307,
+            308,
+            309,
+            310,
+            311,
+            312,
+            313,
+            314,
+            315,
+            316,
+            317,
+            318,
+            319
+          ],
+          "logic_type": {
+            "width": 16,
+            "arrayDims": [
+              2
+            ],
+            "elementWidth": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "retainedTile_data[1]": {
           "bits": [
             320,
             321,
@@ -10515,115 +10515,7 @@
             ]
           }
         },
-        "struct_unpack_0_downstream_3_tile": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "downstream_3_tile",
-            "FIELD_COUNT": 3,
-            "FIELD_0_NAME": "data",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 32,
-            "FIELD_1_NAME": "rowMask",
-            "FIELD_1_OFFSET": 32,
-            "FIELD_1_WIDTH": 2,
-            "FIELD_2_NAME": "columnMask",
-            "FIELD_2_OFFSET": 34,
-            "FIELD_2_WIDTH": 2
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "data": "output",
-            "rowMask": "output",
-            "columnMask": "output"
-          },
-          "connections": {
-            "A": [
-              990,
-              991,
-              992,
-              993,
-              994,
-              995,
-              996,
-              997,
-              998,
-              999,
-              1000,
-              1001,
-              1002,
-              1003,
-              1004,
-              1005,
-              1006,
-              1007,
-              1008,
-              1009,
-              1010,
-              1011,
-              1012,
-              1013,
-              1014,
-              1015,
-              1016,
-              1017,
-              1018,
-              1019,
-              1020,
-              1021,
-              1022,
-              1023,
-              1024,
-              1025
-            ],
-            "data": [
-              522,
-              523,
-              524,
-              525,
-              526,
-              527,
-              528,
-              529,
-              530,
-              531,
-              532,
-              533,
-              534,
-              535,
-              536,
-              537,
-              538,
-              539,
-              540,
-              541,
-              542,
-              543,
-              544,
-              545,
-              546,
-              547,
-              548,
-              549,
-              550,
-              551,
-              552,
-              553
-            ],
-            "rowMask": [
-              554,
-              555
-            ],
-            "columnMask": [
-              556,
-              557
-            ]
-          }
-        },
-        "struct_unpack_1_downstream_2_tile": {
+        "struct_unpack_0_downstream_2_tile": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -10728,6 +10620,114 @@
             "columnMask": [
               456,
               457
+            ]
+          }
+        },
+        "struct_unpack_1_downstream_3_tile": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "downstream_3_tile",
+            "FIELD_COUNT": 3,
+            "FIELD_0_NAME": "data",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 32,
+            "FIELD_1_NAME": "rowMask",
+            "FIELD_1_OFFSET": 32,
+            "FIELD_1_WIDTH": 2,
+            "FIELD_2_NAME": "columnMask",
+            "FIELD_2_OFFSET": 34,
+            "FIELD_2_WIDTH": 2
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "data": "output",
+            "rowMask": "output",
+            "columnMask": "output"
+          },
+          "connections": {
+            "A": [
+              990,
+              991,
+              992,
+              993,
+              994,
+              995,
+              996,
+              997,
+              998,
+              999,
+              1000,
+              1001,
+              1002,
+              1003,
+              1004,
+              1005,
+              1006,
+              1007,
+              1008,
+              1009,
+              1010,
+              1011,
+              1012,
+              1013,
+              1014,
+              1015,
+              1016,
+              1017,
+              1018,
+              1019,
+              1020,
+              1021,
+              1022,
+              1023,
+              1024,
+              1025
+            ],
+            "data": [
+              522,
+              523,
+              524,
+              525,
+              526,
+              527,
+              528,
+              529,
+              530,
+              531,
+              532,
+              533,
+              534,
+              535,
+              536,
+              537,
+              538,
+              539,
+              540,
+              541,
+              542,
+              543,
+              544,
+              545,
+              546,
+              547,
+              548,
+              549,
+              550,
+              551,
+              552,
+              553
+            ],
+            "rowMask": [
+              554,
+              555
+            ],
+            "columnMask": [
+              556,
+              557
             ]
           }
         },
@@ -10839,115 +10839,7 @@
             ]
           }
         },
-        "struct_unpack_3_downstream_0_tile": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "downstream_0_tile",
-            "FIELD_COUNT": 3,
-            "FIELD_0_NAME": "data",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 32,
-            "FIELD_1_NAME": "rowMask",
-            "FIELD_1_OFFSET": 32,
-            "FIELD_1_WIDTH": 2,
-            "FIELD_2_NAME": "columnMask",
-            "FIELD_2_OFFSET": 34,
-            "FIELD_2_WIDTH": 2
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "data": "output",
-            "rowMask": "output",
-            "columnMask": "output"
-          },
-          "connections": {
-            "A": [
-              882,
-              883,
-              884,
-              885,
-              886,
-              887,
-              888,
-              889,
-              890,
-              891,
-              892,
-              893,
-              894,
-              895,
-              896,
-              897,
-              898,
-              899,
-              900,
-              901,
-              902,
-              903,
-              904,
-              905,
-              906,
-              907,
-              908,
-              909,
-              910,
-              911,
-              912,
-              913,
-              914,
-              915,
-              916,
-              917
-            ],
-            "data": [
-              222,
-              223,
-              224,
-              225,
-              226,
-              227,
-              228,
-              229,
-              230,
-              231,
-              232,
-              233,
-              234,
-              235,
-              236,
-              237,
-              238,
-              239,
-              240,
-              241,
-              242,
-              243,
-              244,
-              245,
-              246,
-              247,
-              248,
-              249,
-              250,
-              251,
-              252,
-              253
-            ],
-            "rowMask": [
-              254,
-              255
-            ],
-            "columnMask": [
-              256,
-              257
-            ]
-          }
-        },
-        "struct_unpack_4_upstream_tile": {
+        "struct_unpack_3_upstream_tile": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -11052,6 +10944,114 @@
             "columnMask": [
               844,
               845
+            ]
+          }
+        },
+        "struct_unpack_4_downstream_0_tile": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "downstream_0_tile",
+            "FIELD_COUNT": 3,
+            "FIELD_0_NAME": "data",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 32,
+            "FIELD_1_NAME": "rowMask",
+            "FIELD_1_OFFSET": 32,
+            "FIELD_1_WIDTH": 2,
+            "FIELD_2_NAME": "columnMask",
+            "FIELD_2_OFFSET": 34,
+            "FIELD_2_WIDTH": 2
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "data": "output",
+            "rowMask": "output",
+            "columnMask": "output"
+          },
+          "connections": {
+            "A": [
+              882,
+              883,
+              884,
+              885,
+              886,
+              887,
+              888,
+              889,
+              890,
+              891,
+              892,
+              893,
+              894,
+              895,
+              896,
+              897,
+              898,
+              899,
+              900,
+              901,
+              902,
+              903,
+              904,
+              905,
+              906,
+              907,
+              908,
+              909,
+              910,
+              911,
+              912,
+              913,
+              914,
+              915,
+              916,
+              917
+            ],
+            "data": [
+              222,
+              223,
+              224,
+              225,
+              226,
+              227,
+              228,
+              229,
+              230,
+              231,
+              232,
+              233,
+              234,
+              235,
+              236,
+              237,
+              238,
+              239,
+              240,
+              241,
+              242,
+              243,
+              244,
+              245,
+              246,
+              247,
+              248,
+              249,
+              250,
+              251,
+              252,
+              253
+            ],
+            "rowMask": [
+              254,
+              255
+            ],
+            "columnMask": [
+              256,
+              257
             ]
           }
         },

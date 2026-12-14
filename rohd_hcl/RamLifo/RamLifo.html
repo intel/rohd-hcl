@@ -162,7 +162,7 @@
   final refill = ReadyAndValidInterface&lt;Logic&gt;(
     Logic(width: localPushData.width, name: &#39;refill&#39;),
   );
-  ReadResponseBuffer&lt;Logic&gt;(
+  SingleEntryMemoryReadResponseBuffer&lt;Logic&gt;(
     clk: localClk,
     reset: localReset,
     responseValid: read.valid,

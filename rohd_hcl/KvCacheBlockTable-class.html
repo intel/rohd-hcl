@@ -57,7 +57,7 @@
   <p>Protocol-neutral paged KV-cache logical-to-physical block table.</p>
 <p>Bindings are installed at caller-selected entry indices. A lookup scans the
 associative logical key, a concatenation of the sequence identifier and
-logical block, with <a href="../rohd_hcl/SramScanAssociativeMemory-class.html">SramScanAssociativeMemory</a>, and returns the
+logical block, with <a href="../rohd_hcl/SynchronousScanAssociativeMemory-class.html">SynchronousScanAssociativeMemory</a>, and returns the
 selected physical block and reference count. Bulk invalidation is
 sequenced by <a href="../rohd_hcl/AssociativeInvalidator-class.html">AssociativeInvalidator</a>; its entry updates have priority over
 binding updates.</p>
@@ -71,7 +71,7 @@ control, the result or completion is held until that action takes it.
 With the control omitted or fixed true, its consumer is scheduled: the
 result or completion is presented for exactly one cycle, and the core has
 no input and no retention for it. The choice passes to the
-<a href="../rohd_hcl/SramScanAssociativeMemory-class.html">SramScanAssociativeMemory</a> and <a href="../rohd_hcl/AssociativeInvalidator-class.html">AssociativeInvalidator</a> inside.</p>
+<a href="../rohd_hcl/SynchronousScanAssociativeMemory-class.html">SynchronousScanAssociativeMemory</a> and <a href="../rohd_hcl/AssociativeInvalidator-class.html">AssociativeInvalidator</a> inside.</p>
 <p>Callers should avoid installing duplicate logical keys. If duplicates
 exist, the lowest physical table entry is returned and
 <a href="../rohd_hcl/KvCacheBlockLookupResult/duplicateMatch.html">KvCacheBlockLookupResult.duplicateMatch</a> is asserted.</p>

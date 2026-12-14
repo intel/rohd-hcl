@@ -58,15 +58,17 @@
 <li><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span></li>
 <li><span class="parameter" id="param-code"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/BchCode-class.html">BchCode</a></span> <span class="parameter-name">code</span>, </span></li>
 <li><span class="parameter" id="param-correctionCapacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">correctionCapacity</span>, </span></li>
-<li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidCodecInterface-class.html">ReadyValidCodecInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
-<li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidCodecInterface-class.html">ReadyValidCodecInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">Output</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
+<li><span class="parameter" id="param-accept"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">accept</span>, </span></li>
+<li><span class="parameter" id="param-inputFrame"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CodecFrame-class.html">CodecFrame</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>&gt;</span></span> <span class="parameter-name">inputFrame</span>, </span></li>
+<li><span class="parameter" id="param-resultSchema"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CodecFrame-class.html">CodecFrame</a><span class="signature">&lt;<wbr><span class="type-parameter">Output</span>&gt;</span></span> <span class="parameter-name">resultSchema</span>, </span></li>
+<li><span class="parameter" id="param-consumeResult"><span class="type-annotation"><a href="../../rohd_hcl/StaticOrRuntimeParameter-class.html">StaticOrRuntimeParameter</a>?</span> <span class="parameter-name">consumeResult</span>, </span></li>
 <li><span class="parameter" id="param-pipelineDepth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">pipelineDepth</span> = <span class="default-value">3</span>, </span></li>
 <li><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;bch_general_pipelined_decoder&#39;</span>, </span></li>
 </ol>})
     </section>
     
 <section class="desc markdown">
-  <p>Creates the established capacity-parameterized BCH decoder boundary.</p>
+  <p>Creates a capacity-parameterized pipelined decoder.</p>
 </section>
 
 
@@ -74,43 +76,143 @@
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">BchGeneralPipelinedDecoder({
-  required super.clk,
-  required super.reset,
+  required Logic clk,
+  required Logic reset,
   required BchCode code,
   required int correctionCapacity,
-  required super.upstream,
-  required super.downstream,
+  required super.accept,
+  required super.inputFrame,
+  required super.resultSchema,
+  super.consumeResult,
   this.pipelineDepth = 3,
   super.name = &#39;bch_general_pipelined_decoder&#39;,
 }) : super(
         definitionName: widthQualifiedDefinitionName(
           &#39;BchGeneralPipelinedDecoder_${code.configurationSignature}_&#39;
           &#39;T${correctionCapacity}_P${pipelineDepth}_&#39;,
-          [upstream.data, downstream.data],
-        ),
-        buildEngine: ({
-          required clk,
-          required reset,
-          required accept,
-          required inputFrame,
-          required resultSchema,
-          required consumeResult,
-          required name,
-        }) =&gt;
-            BchGeneralPipelinedDecoderCore&lt;Input, Output&gt;(
-          clk: clk,
-          reset: reset,
-          code: code,
-          correctionCapacity: correctionCapacity,
-          accept: accept,
-          inputFrame: inputFrame,
-          resultSchema: resultSchema,
-          consumeResult: consumeResult,
-          pipelineDepth: pipelineDepth,
-          name: name,
+          [inputFrame, resultSchema],
         ),
       ) {
-  status = addTypedOutput(&#39;status&#39;, engine.status.clone)..gets(engine.status);
+  if (correctionCapacity &lt; 1) {
+    throw ArgumentError.value(correctionCapacity, &#39;correctionCapacity&#39;);
+  }
+  if (pipelineDepth &lt; 3) {
+    throw ArgumentError.value(
+      pipelineDepth,
+      &#39;pipelineDepth&#39;,
+      &#39;Must be at least three.&#39;,
+    );
+  }
+  if (code.designedDistance - 1 &lt; correctionCapacity * 2) {
+    throw ArgumentError(
+      &#39;BCH designed distance must provide twice the correction capacity &#39;
+      &#39;in consecutive syndromes.&#39;,
+    );
+  }
+  if (inputFrame.data.width != code.length) {
+    throw PortWidthMismatchException(inputFrame.data, code.length);
+  }
+  if (result.data.width != code.messageBits) {
+    throw PortWidthMismatchException(
+      result.data,
+      code.messageBits,
+    );
+  }
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final codeword = inputFrame.data.packed;
+  final syndromeCalculator = BchSyndromeCalculator(codeword, code: code);
+  final syndromes = syndromeCalculator.syndromes;
+  final locator = Logic(
+    width: code.field.degree * (correctionCapacity + 1),
+    name: &#39;locator&#39;,
+  );
+  final locatorDegree =
+      Logic(width: (correctionCapacity + 1).bitLength, name: &#39;locatorDegree&#39;);
+  final correctedCodeword =
+      Logic(width: code.length, name: &#39;correctedCodeword&#39;);
+  final message = Logic(width: code.messageBits, name: &#39;message&#39;);
+  final errorDetected = Logic(name: &#39;errorDetected&#39;);
+  final corrected = Logic(name: &#39;corrected&#39;);
+  final uncorrectable = Logic(name: &#39;uncorrectable&#39;);
+
+  final stageOperations = &lt;List&lt;Conditional&gt; Function(PipelineStageInfo)&gt;[
+    (p) =&gt; [
+          p.get(syndromes) &lt; syndromeCalculator.syndromes,
+        ],
+    (p) {
+      final locatorStage = BchBerlekampMassey(
+        p.get(syndromes),
+        code: code,
+        correctionCapacity: correctionCapacity,
+      );
+      return [
+        p.get(locator) &lt; locatorStage.locator,
+        &#47;&#47; The bounded two-error locator exposes an extra degree bit.
+        p.get(locatorDegree) &lt;
+            locatorStage.locatorDegree.getRange(0, locatorDegree.width),
+      ];
+    },
+    (p) {
+      final correctionStage = BchCorrectionStage(
+        p.get(codeword),
+        p.get(locator),
+        p.get(locatorDegree),
+        code: code,
+        correctionCapacity: correctionCapacity,
+      );
+      final detected = p.get(syndromes).or();
+      return [
+        p.get(correctedCodeword) &lt; correctionStage.correctedCodeword,
+        p.get(message) &lt; correctionStage.message,
+        p.get(errorDetected) &lt; detected,
+        p.get(corrected) &lt; detected &amp; correctionStage.valid,
+        p.get(uncorrectable) &lt; detected &amp; correctionStage.uncorrectable,
+      ];
+    },
+  ];
+  for (var index = 3; index &lt; pipelineDepth; index++) {
+    stageOperations.add((p) =&gt; []);
+  }
+
+  final pipeline = ReadyValidPipeline(
+    localClk,
+    accept,
+    resultReady,
+    reset: localReset,
+    signals: [
+      codeword,
+      syndromes,
+      inputFrame.start,
+      inputFrame.last,
+      locator,
+      locatorDegree,
+      correctedCodeword,
+      message,
+      errorDetected,
+      corrected,
+      uncorrectable,
+    ],
+    stages: stageOperations,
+  );
+
+  canAccept &lt;= pipeline.readyPipeIn;
+  resultValid &lt;= pipeline.validPipeOut;
+  connectPackedPayload(result.data, pipeline.get(message));
+  result.start &lt;= pipeline.get(inputFrame.start);
+  result.last &lt;= pipeline.get(inputFrame.last);
+
+  status = addTypedOutput(
+    &#39;status&#39;,
+    CodecDecodeStatus(iterationWidth: pipelineDepth.bitLength).clone,
+  );
+  status.errorDetected &lt;= pipeline.get(errorDetected);
+  status.corrected &lt;= pipeline.get(corrected);
+  status.uncorrectable &lt;= pipeline.get(uncorrectable);
+  status.frameDone &lt;= pipeline.get(inputFrame.last);
+  status.iterationCount &lt;=
+      Const(pipelineDepth, width: status.iterationCount.width);
 }</code></pre>
 </section>
 

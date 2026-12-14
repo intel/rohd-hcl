@@ -68,7 +68,7 @@
     </section>
     
 <section class="desc markdown">
-  <p>Builds the ready/valid shell recipe for the memory-backed layered engine.</p>
+  <p>Builds a synchronous-memory-backed layered QC-LDPC decoder functor.</p>
 </section>
 
 
@@ -83,7 +83,7 @@
   int offset = 0,
   QcLdpcDecoderStateFunctor stateFunctor = registerQcLdpcDecoderStateFunctor,
 }) =&gt;
-    LdpcDecoderFunctor.typed(
+    LdpcDecoderFunctor(
       identity: &#39;memoryLayeredMinSumP${parallelism}I${maxIterations}_&#39;
           &#39;A${normalizationNumerator}S${normalizationShift}O${offset}_&#39;
           &#39;${stateFunctor.identity}&#39;,
@@ -98,8 +98,10 @@
         required reset,
         required code,
         required llrWidth,
-        required upstream,
-        required downstream,
+        required accept,
+        required inputFrame,
+        required resultSchema,
+        required consumeResult,
         required name,
       }) {
         if (code is! QcLdpcCode) {
@@ -113,14 +115,13 @@
           clk: clk,
           reset: reset,
           code: code,
-          schedule: QcLdpcLayerSchedule(
-            code: code,
-            parallelism: parallelism,
-          ),
+          schedule: QcLdpcLayerSchedule(code: code, parallelism: parallelism),
           llrWidth: llrWidth,
           maxIterations: maxIterations,
-          upstream: upstream,
-          downstream: downstream,
+          accept: accept,
+          inputFrame: inputFrame,
+          resultSchema: resultSchema,
+          consumeResult: consumeResult,
           normalizationNumerator: normalizationNumerator,
           normalizationShift: normalizationShift,
           offset: offset,

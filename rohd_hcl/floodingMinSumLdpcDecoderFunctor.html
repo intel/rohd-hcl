@@ -66,7 +66,7 @@
     </section>
     
 <section class="desc markdown">
-  <p>Creates the ready/valid shell recipe for the flooding min-sum engine.</p>
+  <p>Creates a replaceable flooding min-sum decoder implementation.</p>
 </section>
 
 
@@ -79,7 +79,7 @@
   int normalizationShift = 0,
   int offset = 0,
 }) =&gt;
-    LdpcDecoderFunctor.typed(
+    LdpcDecoderFunctor(
       identity: &#39;floodingMinSum_I${maxIterations}_&#39;
           &#39;A${normalizationNumerator}S${normalizationShift}_O$offset&#39;,
       contract: LdpcDecoderContract.minSum(
@@ -93,8 +93,10 @@
         required reset,
         required code,
         required llrWidth,
-        required upstream,
-        required downstream,
+        required accept,
+        required inputFrame,
+        required resultSchema,
+        required consumeResult,
         required name,
       }) =&gt;
           LdpcMinSumDecoder&lt;Input, Output&gt;(
@@ -103,8 +105,10 @@
         code: code,
         llrWidth: llrWidth,
         maxIterations: maxIterations,
-        upstream: upstream,
-        downstream: downstream,
+        accept: accept,
+        inputFrame: inputFrame,
+        resultSchema: resultSchema,
+        consumeResult: consumeResult,
         normalizationNumerator: normalizationNumerator,
         normalizationShift: normalizationShift,
         offset: offset,

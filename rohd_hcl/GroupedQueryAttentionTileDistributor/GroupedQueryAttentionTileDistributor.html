@@ -144,7 +144,7 @@
     mappedDestinations,
     Const(0, width: mapping.queryHeadCount),
   ).named(&#39;destination_mask&#39;);
-  final multicast = TensorTileMulticast&lt;TLogic, TValue&gt;(
+  final multicast = ReadyValidTensorTileMulticast&lt;TLogic, TValue&gt;(
     clk: localClk,
     reset: localReset,
     upstream: _upstream,

@@ -61,7 +61,7 @@
 <li><span class="parameter" id="param-destinationGenerator"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidDestinationGenerator.html">ReadyValidDestinationGenerator</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span> <span class="parameter-name">destinationGenerator</span>, </span></li>
 <li><span class="parameter" id="param-inputCapacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">inputCapacity</span>, </span></li>
 <li><span class="parameter" id="param-speedup"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">speedup</span>, </span></li>
-<li><span class="parameter" id="param-inputStorageImplementation"><span class="type-annotation"><a href="../../rohd_hcl/CountedWideQueueFunctor-class.html">CountedWideQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span>?</span> <span class="parameter-name">inputStorageImplementation</span>, </span></li>
+<li><span class="parameter" id="param-inputStorageImplementation"><span class="type-annotation"><a href="../../rohd_hcl/ReadyValidCountedWideQueueFunctor-class.html">ReadyValidCountedWideQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span>?</span> <span class="parameter-name">inputStorageImplementation</span>, </span></li>
 <li><span class="parameter" id="param-iterationCount"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">iterationCount</span>, </span></li>
 <li><span class="parameter" id="param-arbiterPolicy"><span class="type-annotation"><a href="../../rohd_hcl/IterativeBipartiteArbiterPolicy.html">IterativeBipartiteArbiterPolicy</a></span> <span class="parameter-name">arbiterPolicy</span> = <span class="default-value">IterativeBipartiteArbiterPolicy.iSlip</span>, </span></li>
 <li><span class="parameter" id="param-flush"><span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>?</span> <span class="parameter-name">flush</span>, </span></li>
@@ -86,7 +86,7 @@
   required ReadyValidDestinationGenerator&lt;LogicType&gt; destinationGenerator,
   required this.inputCapacity,
   required this.speedup,
-  CountedWideQueueFunctor&lt;LogicType&gt;? inputStorageImplementation,
+  ReadyValidCountedWideQueueFunctor&lt;LogicType&gt;? inputStorageImplementation,
   int? iterationCount,
   this.arbiterPolicy = IterativeBipartiteArbiterPolicy.iSlip,
   Logic? flush,
@@ -188,7 +188,7 @@
       readyValidCountedQueueFunctor&lt;LogicType&gt;();
   final queueOutputs = &lt;ReadyValidInterface&lt;CompactedLanes&lt;LogicType&gt;&gt;&gt;[];
   final queueDequeueCounts = &lt;Logic&gt;[];
-  final queues = &lt;CountedWideQueue&lt;LogicType&gt;&gt;[];
+  final queues = &lt;ReadyValidCountedWideQueue&lt;LogicType&gt;&gt;[];
   for (var input = 0; input &lt; inputCount; input++) {
     final queueOutput = ReadyAndValidInterface(
       this.upstreams[input].data.cloneTyped(name: &#39;input_${input}_head&#39;),

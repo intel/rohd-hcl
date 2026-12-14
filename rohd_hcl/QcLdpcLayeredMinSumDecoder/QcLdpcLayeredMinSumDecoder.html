@@ -60,8 +60,10 @@
 <li><span class="parameter" id="param-schedule"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/QcLdpcLayerSchedule-class.html">QcLdpcLayerSchedule</a></span> <span class="parameter-name">schedule</span>, </span></li>
 <li><span class="parameter" id="param-llrWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">llrWidth</span>, </span></li>
 <li><span class="parameter" id="param-maxIterations"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maxIterations</span>, </span></li>
-<li><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidCodecInterface-class.html">ReadyValidCodecInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span></li>
-<li><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/ReadyValidCodecInterface-class.html">ReadyValidCodecInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">Output</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span></li>
+<li><span class="parameter" id="param-accept"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">accept</span>, </span></li>
+<li><span class="parameter" id="param-inputFrame"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CodecFrame-class.html">CodecFrame</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>&gt;</span></span> <span class="parameter-name">inputFrame</span>, </span></li>
+<li><span class="parameter" id="param-resultSchema"><span>required</span> <span class="type-annotation"><a href="../../rohd_hcl/CodecFrame-class.html">CodecFrame</a><span class="signature">&lt;<wbr><span class="type-parameter">Output</span>&gt;</span></span> <span class="parameter-name">resultSchema</span>, </span></li>
+<li><span class="parameter" id="param-consumeResult"><span class="type-annotation"><a href="../../rohd_hcl/StaticOrRuntimeParameter-class.html">StaticOrRuntimeParameter</a>?</span> <span class="parameter-name">consumeResult</span>, </span></li>
 <li><span class="parameter" id="param-normalizationNumerator"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">normalizationNumerator</span> = <span class="default-value">1</span>, </span></li>
 <li><span class="parameter" id="param-normalizationShift"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">normalizationShift</span> = <span class="default-value">0</span>, </span></li>
 <li><span class="parameter" id="param-offset"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">offset</span> = <span class="default-value">0</span>, </span></li>
@@ -70,7 +72,7 @@
     </section>
     
 <section class="desc markdown">
-  <p>Attaches ready/valid transport without changing the established API.</p>
+  <p>Creates a partially parallel layered decoder.</p>
 </section>
 
 
@@ -78,14 +80,16 @@
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">QcLdpcLayeredMinSumDecoder({
-  required super.clk,
-  required super.reset,
+  required Logic clk,
+  required Logic reset,
   required this.code,
   required this.schedule,
   required this.llrWidth,
   required this.maxIterations,
-  required super.upstream,
-  required super.downstream,
+  required super.accept,
+  required super.inputFrame,
+  required super.resultSchema,
+  super.consumeResult,
   this.normalizationNumerator = 1,
   this.normalizationShift = 0,
   this.offset = 0,
@@ -97,42 +101,279 @@
           &#39;P${schedule.parallelism}_Q${llrWidth}_I${maxIterations}_&#39;
           &#39;A${normalizationNumerator}S${normalizationShift}_O${offset}_&#39;
           &#39;${code.configurationSignature}_&#39;,
-          [upstream.data, downstream.data],
-        ),
-        buildEngine: ({
-          required clk,
-          required reset,
-          required accept,
-          required inputFrame,
-          required resultSchema,
-          required consumeResult,
-          required name,
-        }) =&gt;
-            QcLdpcLayeredMinSumDecoderCore&lt;Input, Output&gt;(
-          clk: clk,
-          reset: reset,
-          code: code,
-          schedule: schedule,
-          llrWidth: llrWidth,
-          maxIterations: maxIterations,
-          accept: accept,
-          inputFrame: inputFrame,
-          resultSchema: resultSchema,
-          consumeResult: consumeResult,
-          normalizationNumerator: normalizationNumerator,
-          normalizationShift: normalizationShift,
-          offset: offset,
-          name: name,
+          [inputFrame, resultSchema],
         ),
       ) {
-  status = addTypedOutput(&#39;status&#39;, engine.status.clone)..gets(engine.status);
-  addOutput(&#39;decodedCodeword&#39;, width: code.length) &lt;= engine.decodedCodeword;
-  addOutput(&#39;syndrome&#39;, width: code.parityBits) &lt;= engine.syndrome;
-  addOutput(&#39;busy&#39;) &lt;= engine.busy;
-  addOutput(&#39;scheduleStep&#39;, width: engine.scheduleStep.width) &lt;=
-      engine.scheduleStep;
-  addOutput(&#39;currentIteration&#39;, width: engine.currentIteration.width) &lt;=
-      engine.currentIteration;
+  if (!identical(schedule.code, code)) {
+    throw ArgumentError(
+      &#39;The QC schedule must have been constructed from this code object.&#39;,
+    );
+  }
+  validateLdpcMinSumConfiguration(
+    llrWidth: llrWidth,
+    maxIterations: maxIterations,
+    normalizationNumerator: normalizationNumerator,
+    normalizationShift: normalizationShift,
+    offset: offset,
+  );
+  validateLdpcDecoderPayloads(inputFrame.data, result.data,
+      code: code, llrWidth: llrWidth);
+
+  final localClk = addInput(&#39;clk&#39;, clk);
+  final localReset = addInput(&#39;reset&#39;, reset);
+  final stepWidth = max(1, schedule.stepCount.log2Ceil);
+  final iterationWidth = max(1, (maxIterations + 1).log2Ceil);
+  addOutput(&#39;decodedCodeword&#39;, width: code.length);
+  addOutput(&#39;syndrome&#39;, width: code.parityBits);
+  addOutput(&#39;busy&#39;);
+  addOutput(&#39;scheduleStep&#39;, width: stepWidth);
+  addOutput(&#39;currentIteration&#39;, width: iterationWidth);
+  status = addTypedOutput(
+    &#39;status&#39;,
+    CodecDecodeStatus(iterationWidth: iterationWidth).clone,
+  );
+
+  final processing = Logic(name: &#39;processing&#39;);
+  final outputValid = Logic(name: &#39;output_valid&#39;);
+  final step = Logic(name: &#39;step&#39;, width: stepWidth);
+  final iteration = Logic(name: &#39;iteration&#39;, width: iterationWidth);
+  final inputHadError = Logic(name: &#39;input_had_error&#39;);
+  final beliefs = [
+    for (var variable = 0; variable &lt; code.length; variable++)
+      Logic(name: &#39;belief_$variable&#39;, width: llrWidth),
+  ];
+  final checkMessages = [
+    for (var edge = 0; edge &lt; code.edgeCount; edge++)
+      Logic(name: &#39;check_message_$edge&#39;, width: llrWidth),
+  ];
+  final outputMessage =
+      Logic(name: &#39;output_message&#39;, width: code.messageBits);
+  final outputCodeword = Logic(name: &#39;output_codeword&#39;, width: code.length);
+  final outputSyndrome =
+      Logic(name: &#39;output_syndrome&#39;, width: code.parityBits);
+  final outputStart = Logic(name: &#39;output_start&#39;);
+  final outputLast = Logic(name: &#39;output_last&#39;);
+  final outputErrorDetected = Logic(name: &#39;output_error_detected&#39;);
+  final outputCorrected = Logic(name: &#39;output_corrected&#39;);
+  final outputUncorrectable = Logic(name: &#39;output_uncorrectable&#39;);
+  final outputIterations =
+      Logic(name: &#39;output_iterations&#39;, width: iterationWidth);
+
+  final packedInput = inputFrame.data.packed;
+  final inputLlrs = [
+    for (var variable = 0; variable &lt; code.length; variable++)
+      packedInput.getRange(variable * llrWidth, (variable + 1) * llrWidth),
+  ];
+  final inputHardCodeword = _packHardDecisions(inputLlrs);
+  final inputSyndrome = BinaryLinearTransform(
+    inputHardCodeword,
+    matrix: code.parityCheckMatrix,
+    name: &#39;input_syndrome&#39;,
+  ).result;
+
+  final maximumDegree = code.checkDegrees.reduce(max);
+  final edgeWidth = max(1, code.edgeCount.log2Ceil);
+  final variableWidth = max(1, code.length.log2Ceil);
+  final selectedEdges = &lt;List&lt;Logic&gt;&gt;[];
+  final selectedVariables = &lt;List&lt;Logic&gt;&gt;[];
+  final selectedValids = &lt;List&lt;Logic&gt;&gt;[];
+  final updatedMessages = &lt;List&lt;Logic&gt;&gt;[];
+  final updatedBeliefs = &lt;List&lt;Logic&gt;&gt;[];
+
+  for (var lane = 0; lane &lt; schedule.parallelism; lane++) {
+    final laneEdges = &lt;Logic&gt;[];
+    final laneVariables = &lt;Logic&gt;[];
+    final laneValids = &lt;Logic&gt;[];
+    final extrinsic = &lt;Logic&gt;[];
+    for (var slot = 0; slot &lt; maximumDegree; slot++) {
+      final validByStep = &lt;int&gt;[];
+      final edgeByStep = &lt;int&gt;[];
+      final variableByStep = &lt;int&gt;[];
+      for (final scheduledStep in schedule.steps) {
+        final edges = scheduledStep.laneEdges[lane];
+        final slotValid = slot &lt; edges.length;
+        validByStep.add(slotValid ? 1 : 0);
+        edgeByStep.add(slotValid ? edges[slot].edgeIndex : 0);
+        variableByStep.add(slotValid ? edges[slot].variableIndex : 0);
+      }
+      final selectedValid = _selectStepConstant(
+        step,
+        validByStep,
+        width: 1,
+        name: &#39;lane_${lane}_slot_${slot}_valid&#39;,
+      );
+      final selectedEdge = _selectStepConstant(
+        step,
+        edgeByStep,
+        width: edgeWidth,
+        name: &#39;lane_${lane}_slot_${slot}_edge&#39;,
+      );
+      final selectedVariable = _selectStepConstant(
+        step,
+        variableByStep,
+        width: variableWidth,
+        name: &#39;lane_${lane}_slot_${slot}_variable&#39;,
+      );
+      laneValids.add(selectedValid);
+      laneEdges.add(selectedEdge);
+      laneVariables.add(selectedVariable);
+      extrinsic.add(
+        saturatingLdpcSignedDifference(
+          beliefs.selectIndex(selectedVariable),
+          checkMessages.selectIndex(selectedEdge),
+          width: llrWidth,
+          name: &#39;lane_${lane}_slot_${slot}_extrinsic&#39;,
+        ),
+      );
+    }
+    final node = LdpcMinSumCheckNode(
+      extrinsic,
+      activeMask: laneValids.rconcat(),
+      normalizationNumerator: normalizationNumerator,
+      normalizationShift: normalizationShift,
+      offset: offset,
+      name: &#39;lane_${lane}_check&#39;,
+    );
+    selectedEdges.add(laneEdges);
+    selectedVariables.add(laneVariables);
+    selectedValids.add(laneValids);
+    updatedMessages.add(node.messages);
+    updatedBeliefs.add([
+      for (var slot = 0; slot &lt; maximumDegree; slot++)
+        saturatingLdpcSignedSum(
+          [extrinsic[slot], node.messages[slot]],
+          width: llrWidth,
+          name: &#39;lane_${lane}_slot_${slot}_belief&#39;,
+        ),
+    ]);
+  }
+
+  final nextBeliefs = &lt;Logic&gt;[];
+  for (var variable = 0; variable &lt; code.length; variable++) {
+    var selected = beliefs[variable];
+    for (var lane = 0; lane &lt; schedule.parallelism; lane++) {
+      for (var slot = 0; slot &lt; maximumDegree; slot++) {
+        final matches = selectedValids[lane][slot] &amp;
+            selectedVariables[lane][slot].eq(variable);
+        selected = mux(matches, updatedBeliefs[lane][slot], selected);
+      }
+    }
+    nextBeliefs.add(selected.named(&#39;next_belief_$variable&#39;));
+  }
+  final nextCheckMessages = &lt;Logic&gt;[];
+  for (var edge = 0; edge &lt; code.edgeCount; edge++) {
+    var selected = checkMessages[edge];
+    for (var lane = 0; lane &lt; schedule.parallelism; lane++) {
+      for (var slot = 0; slot &lt; maximumDegree; slot++) {
+        final matches =
+            selectedValids[lane][slot] &amp; selectedEdges[lane][slot].eq(edge);
+        selected = mux(matches, updatedMessages[lane][slot], selected);
+      }
+    }
+    nextCheckMessages.add(
+      selected.named(&#39;next_check_message_$edge&#39;),
+    );
+  }
+
+  final nextHardCodeword = _packHardDecisions(nextBeliefs);
+  final nextSyndrome = BinaryLinearTransform(
+    nextHardCodeword,
+    matrix: code.parityCheckMatrix,
+    name: &#39;next_syndrome&#39;,
+  ).result;
+  final inputMessage = _extractMessage(inputHardCodeword, code);
+  final nextMessage = _extractMessage(nextHardCodeword, code);
+  final inputAccepted = accepted;
+  final outputAccepted = outputValid &amp; resultReady;
+  final inputClean = ~inputSyndrome.or();
+  final nextConverged = ~nextSyndrome.or();
+  final lastStep = step.eq(schedule.stepCount - 1);
+  final nextIteration = iteration + Const(1, width: iterationWidth);
+  final finalIteration = nextIteration.eq(maxIterations);
+
+  canAccept &lt;= ~processing &amp; (~outputValid | resultReady);
+  resultValid &lt;= outputValid;
+  connectPackedPayload(result.data, outputMessage);
+  result.start &lt;= outputStart;
+  result.last &lt;= outputLast;
+  decodedCodeword &lt;= outputCodeword;
+  syndrome &lt;= outputSyndrome;
+  busy &lt;= processing;
+  scheduleStep &lt;= step;
+  currentIteration &lt;= iteration;
+  status.errorDetected &lt;= outputErrorDetected;
+  status.corrected &lt;= outputCorrected;
+  status.uncorrectable &lt;= outputUncorrectable;
+  status.frameDone &lt;= outputValid &amp; outputLast;
+  status.iterationCount &lt;= outputIterations;
+
+  Sequential(localClk, reset: localReset, resetValues: {
+    processing: 0,
+    outputValid: 0,
+    step: 0,
+    iteration: 0,
+    inputHadError: 0,
+    outputMessage: 0,
+    outputCodeword: 0,
+    outputSyndrome: 0,
+    outputStart: 0,
+    outputLast: 0,
+    outputErrorDetected: 0,
+    outputCorrected: 0,
+    outputUncorrectable: 0,
+    outputIterations: 0,
+    for (final belief in beliefs) belief: 0,
+    for (final message in checkMessages) message: 0,
+  }, [
+    If(outputAccepted, then: [outputValid &lt; 0]),
+    If(inputAccepted, then: [
+      outputStart &lt; inputFrame.start,
+      outputLast &lt; inputFrame.last,
+      inputHadError &lt; ~inputClean,
+      If(inputClean, then: [
+        processing &lt; 0,
+        outputValid &lt; 1,
+        outputMessage &lt; inputMessage,
+        outputCodeword &lt; inputHardCodeword,
+        outputSyndrome &lt; inputSyndrome,
+        outputErrorDetected &lt; 0,
+        outputCorrected &lt; 0,
+        outputUncorrectable &lt; 0,
+        outputIterations &lt; 0,
+      ], orElse: [
+        processing &lt; 1,
+        step &lt; 0,
+        iteration &lt; 0,
+        for (var variable = 0; variable &lt; code.length; variable++)
+          beliefs[variable] &lt; inputLlrs[variable],
+        for (final message in checkMessages) message &lt; 0,
+      ]),
+    ]),
+    If(processing, then: [
+      for (var variable = 0; variable &lt; code.length; variable++)
+        beliefs[variable] &lt; nextBeliefs[variable],
+      for (var edge = 0; edge &lt; code.edgeCount; edge++)
+        checkMessages[edge] &lt; nextCheckMessages[edge],
+      If(lastStep, then: [
+        iteration &lt; nextIteration,
+        If(nextConverged | finalIteration, then: [
+          processing &lt; 0,
+          outputValid &lt; 1,
+          outputMessage &lt; nextMessage,
+          outputCodeword &lt; nextHardCodeword,
+          outputSyndrome &lt; nextSyndrome,
+          outputErrorDetected &lt; inputHadError,
+          outputCorrected &lt; inputHadError &amp; nextConverged,
+          outputUncorrectable &lt; ~nextConverged,
+          outputIterations &lt; nextIteration,
+        ], orElse: [
+          step &lt; 0,
+        ]),
+      ], orElse: [
+        step &lt; step + 1,
+      ]),
+    ]),
+  ]);
 }</code></pre>
 </section>
 

@@ -54,8 +54,7 @@
 
     
 <section class="desc markdown">
-  <p>A compatible recipe for ready/valid LDPC decoder shells.</p>
-<p>Use <a href="../rohd_hcl/LdpcDecoderCoreFunctor-class.html">LdpcDecoderCoreFunctor</a> for a protocol-neutral action boundary.</p>
+  <p>A named, replaceable protocol-neutral LDPC engine implementation.</p>
 </section>
 
 
@@ -65,17 +64,10 @@
     <h2>Constructors</h2>
     <dl class="constructor-summary-list">
         <dt id="LdpcDecoderFunctor.new" class="callable">
-          <span class="name"><a href="../rohd_hcl/LdpcDecoderFunctor/LdpcDecoderFunctor.html">LdpcDecoderFunctor</a></span><span class="signature">({<span class="parameter" id="param-identity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">identity</span>, </span><span class="parameter" id="param-contract"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/LdpcDecoderContract-class.html">LdpcDecoderContract</a></span> <span class="parameter-name">contract</span>, </span><span class="parameter" id="param-build"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/LdpcDecoderBuilder.html">LdpcDecoderBuilder</a></span> <span class="parameter-name">build</span></span>})</span>
+          <span class="name"><a href="../rohd_hcl/LdpcDecoderFunctor/LdpcDecoderFunctor.html">LdpcDecoderFunctor</a></span><span class="signature">({<span class="parameter" id="param-identity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">identity</span>, </span><span class="parameter" id="param-contract"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/LdpcDecoderContract-class.html">LdpcDecoderContract</a></span> <span class="parameter-name">contract</span>, </span><span class="parameter" id="param-build"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/TypedLdpcDecoderBuilder.html">TypedLdpcDecoderBuilder</a></span> <span class="parameter-name">build</span></span>})</span>
         </dt>
         <dd>
-          Creates a decoder recipe with a packed-compatible builder.
-            <div class="constructor-modifier features">const</div>
-        </dd>
-        <dt id="LdpcDecoderFunctor.typed" class="callable">
-          <span class="name"><a href="../rohd_hcl/LdpcDecoderFunctor/LdpcDecoderFunctor.typed.html">LdpcDecoderFunctor.typed</a></span><span class="signature">({<span class="parameter" id="typed-param-identity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">identity</span>, </span><span class="parameter" id="typed-param-contract"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/LdpcDecoderContract-class.html">LdpcDecoderContract</a></span> <span class="parameter-name">contract</span>, </span><span class="parameter" id="typed-param-build"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/TypedLdpcDecoderBuilder.html">TypedLdpcDecoderBuilder</a></span> <span class="parameter-name">build</span></span>})</span>
-        </dt>
-        <dd>
-          Creates a decoder recipe preserving declared payload types.
+          Creates an engine recipe that preserves declared payload types.
             <div class="constructor-modifier features">const</div>
         </dd>
     </dl>
@@ -134,18 +126,6 @@
 
 </dd>
 
-        <dt id="supportsTypedPayloads" class="property">
-  <span class="name"><a href="../rohd_hcl/LdpcDecoderFunctor/supportsTypedPayloads.html">supportsTypedPayloads</a></span>
-  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
-  
-
-</dt>
-<dd>
-  Whether this functor can build with declared payload types.
-  <div class="features"><span class="feature">no setter</span></div>
-
-</dd>
-
     </dl>
   </section>
 
@@ -156,7 +136,7 @@
     <h2>Methods</h2>
     <dl class="callables">
         <dt id="buildTyped" class="callable">
-  <span class="name"><a href="../rohd_hcl/LdpcDecoderFunctor/buildTyped.html">buildTyped</a></span><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span><span class="signature">(<wbr>{<span class="parameter" id="buildTyped-param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="buildTyped-param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="buildTyped-param-code"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/LdpcCode-class.html">LdpcCode</a></span> <span class="parameter-name">code</span>, </span><span class="parameter" id="buildTyped-param-llrWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">llrWidth</span>, </span><span class="parameter" id="buildTyped-param-upstream"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidCodecInterface-class.html">ReadyValidCodecInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span><span class="parameter" id="buildTyped-param-downstream"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidCodecInterface-class.html">ReadyValidCodecInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">Output</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span><span class="parameter" id="buildTyped-param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span></span>})
+  <span class="name"><a href="../rohd_hcl/LdpcDecoderFunctor/buildTyped.html">buildTyped</a></span><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span><span class="signature">(<wbr>{<span class="parameter" id="buildTyped-param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="buildTyped-param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="buildTyped-param-code"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/LdpcCode-class.html">LdpcCode</a></span> <span class="parameter-name">code</span>, </span><span class="parameter" id="buildTyped-param-llrWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">llrWidth</span>, </span><span class="parameter" id="buildTyped-param-accept"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">accept</span>, </span><span class="parameter" id="buildTyped-param-inputFrame"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/CodecFrame-class.html">CodecFrame</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>&gt;</span></span> <span class="parameter-name">inputFrame</span>, </span><span class="parameter" id="buildTyped-param-resultSchema"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/CodecFrame-class.html">CodecFrame</a><span class="signature">&lt;<wbr><span class="type-parameter">Output</span>&gt;</span></span> <span class="parameter-name">resultSchema</span>, </span><span class="parameter" id="buildTyped-param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="buildTyped-param-consumeResult"><span class="type-annotation"><a href="../rohd_hcl/StaticOrRuntimeParameter-class.html">StaticOrRuntimeParameter</a>?</span> <span class="parameter-name">consumeResult</span></span>})
     <span class="returntype parameter">&#8594; <a href="../rohd_hcl/LdpcDecoder-class.html">LdpcDecoder</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>, <span class="type-parameter">Output</span>&gt;</span></span>
   </span>
   
@@ -164,19 +144,6 @@
 </dt>
 <dd>
   Instantiates a decoder with the declared types of both payloads.
-  
-
-</dd>
-
-        <dt id="call" class="callable">
-  <span class="name"><a href="../rohd_hcl/LdpcDecoderFunctor/call.html">call</a></span><span class="signature">(<wbr>{<span class="parameter" id="call-param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="call-param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="call-param-code"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/LdpcCode-class.html">LdpcCode</a></span> <span class="parameter-name">code</span>, </span><span class="parameter" id="call-param-llrWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">llrWidth</span>, </span><span class="parameter" id="call-param-upstream"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidCodecInterface-class.html">ReadyValidCodecInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span><span class="parameter" id="call-param-downstream"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidCodecInterface-class.html">ReadyValidCodecInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span><span class="parameter" id="call-param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span></span>})
-    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/LdpcDecoder-class.html">LdpcDecoder</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>
-  </span>
-  
-
-</dt>
-<dd>
-  Instantiates a decoder through the packed-compatible API.
   
 
 </dd>

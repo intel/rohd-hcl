@@ -1087,14 +1087,6 @@ and silent replacement.
   Provides a scoped default <a href="../rohd_hcl/MemoryConfiguration-class.html">MemoryConfiguration</a> during elaboration.
 </dd>
 
-          <dt id="MemoryFrontBuffer">
-  <span class="name "><a href="../rohd_hcl/MemoryFrontBuffer-class.html">MemoryFrontBuffer</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
-
-</dt>
-<dd>
-  Converts raw memory responses into an irrevocable elastic output stream.
-</dd>
-
           <dt id="MemoryIndexAllocator">
   <span class="name "><a href="../rohd_hcl/MemoryIndexAllocator-class.html">MemoryIndexAllocator</a></span> 
 
@@ -1117,6 +1109,14 @@ and silent replacement.
 </dt>
 <dd>
   Addressed data-port geometry, without imposing latency or access rules.
+</dd>
+
+          <dt id="MemoryReadResponseBuffer">
+  <span class="name "><a href="../rohd_hcl/MemoryReadResponseBuffer-class.html">MemoryReadResponseBuffer</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Converts raw memory responses into an irrevocable elastic output stream.
 </dd>
 
           <dt id="MemoryStateAccess">
@@ -1337,20 +1337,20 @@ ports.
   A synchronous read port carrying decoder status with each response.
 </dd>
 
-          <dt id="ReadResponseBuffer">
-  <span class="name "><a href="../rohd_hcl/ReadResponseBuffer-class.html">ReadResponseBuffer</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
-
-</dt>
-<dd>
-  Converts an unbackpressured memory response into an irrevocable stream.
-</dd>
-
           <dt id="ReadResponseTracker">
   <span class="name "><a href="../rohd_hcl/ReadResponseTracker-class.html">ReadResponseTracker</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
 </dt>
 <dd>
   Associates issued read metadata with ordered raw-memory responses.
+</dd>
+
+          <dt id="ReadThroughCache">
+  <span class="name "><a href="../rohd_hcl/ReadThroughCache-class.html">ReadThroughCache</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Read-only, blocking read-through composition for an untagged backing port.
 </dd>
 
           <dt id="ReadyValidAssociativeInvalidator">
@@ -1417,12 +1417,12 @@ ports.
   Shares one synchronous 1R1W memory port among ready/valid clients.
 </dd>
 
-          <dt id="ReadyValidSramScanAssociativeMemory">
-  <span class="name "><a href="../rohd_hcl/ReadyValidSramScanAssociativeMemory-class.html">ReadyValidSramScanAssociativeMemory</a></span> 
+          <dt id="ReadyValidSynchronousScanAssociativeMemory">
+  <span class="name "><a href="../rohd_hcl/ReadyValidSynchronousScanAssociativeMemory-class.html">ReadyValidSynchronousScanAssociativeMemory</a></span> 
 
 </dt>
 <dd>
-  A ready/valid shell around <a href="../rohd_hcl/SramScanAssociativeMemory-class.html">SramScanAssociativeMemory</a>.
+  A ready/valid shell around <a href="../rohd_hcl/SynchronousScanAssociativeMemory-class.html">SynchronousScanAssociativeMemory</a>.
 </dd>
 
           <dt id="ReferenceCountedAssociativeEntryImage">
@@ -1650,6 +1650,14 @@ ports.
 reset, preserving the payload type <code>T</code> at every stage.
 </dd>
 
+          <dt id="SingleEntryMemoryReadResponseBuffer">
+  <span class="name "><a href="../rohd_hcl/SingleEntryMemoryReadResponseBuffer-class.html">SingleEntryMemoryReadResponseBuffer</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Converts an unbackpressured memory response into an irrevocable stream.
+</dd>
+
           <dt id="SlidingWindow">
   <span class="name "><a href="../rohd_hcl/SlidingWindow-class.html">SlidingWindow</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
@@ -1672,14 +1680,6 @@ reset, preserving the payload type <code>T</code> at every stage.
 </dt>
 <dd>
   Adapts snapshot and restore callbacks to the software transaction contract.
-</dd>
-
-          <dt id="SramScanAssociativeMemory">
-  <span class="name "><a href="../rohd_hcl/SramScanAssociativeMemory-class.html">SramScanAssociativeMemory</a><span class="signature">&lt;<wbr><span class="type-parameter">KeyType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
-
-</dt>
-<dd>
-  Protocol-neutral deterministic full-scan associative memory.
 </dd>
 
           <dt id="StateSnapshot">
@@ -1842,6 +1842,15 @@ reset, preserving the payload type <code>T</code> at every stage.
   Evaluates a hardware expression of a structure against a stored value.
 </dd>
 
+          <dt id="SubwordAccess">
+  <span class="name "><a href="../rohd_hcl/SubwordAccess-class.html">SubwordAccess</a></span> 
+
+</dt>
+<dd>
+  Combinational steering for naturally aligned subwords of a little-endian
+memory beat. Byte offset zero selects bits 7:0. No request is issued.
+</dd>
+
           <dt id="SynchronousAssociativeLookupPortInterface">
   <span class="name "><a href="../rohd_hcl/SynchronousAssociativeLookupPortInterface-class.html">SynchronousAssociativeLookupPortInterface</a></span> 
 
@@ -1968,6 +1977,14 @@ reset, preserving the payload type <code>T</code> at every stage.
 </dt>
 <dd>
   A synthesizable flop-backed synchronous memory.
+</dd>
+
+          <dt id="SynchronousScanAssociativeMemory">
+  <span class="name "><a href="../rohd_hcl/SynchronousScanAssociativeMemory-class.html">SynchronousScanAssociativeMemory</a><span class="signature">&lt;<wbr><span class="type-parameter">KeyType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Protocol-neutral deterministic full-scan associative memory.
 </dd>
 
           <dt id="SystemCModelOptions">
@@ -3204,20 +3221,7 @@ software model, with SystemC and Verilog exports.
 
 </dt>
 <dd>
-  Selects the key-store functor for an SRAM scan of <code>entryCount</code> keys.
-  
-
-</dd>
-
-          <dt id="sramScanAssociativeMemoryContract" class="callable">
-  <span class="name"><a href="../rohd_hcl/sramScanAssociativeMemoryContract.html">sramScanAssociativeMemoryContract</a></span><span class="signature">(<wbr>{<span class="parameter" id="sramScanAssociativeMemoryContract-param-keyWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">keyWidth</span>, </span><span class="parameter" id="sramScanAssociativeMemoryContract-param-entryCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">entryCount</span>, </span><span class="parameter" id="sramScanAssociativeMemoryContract-param-readLatency"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">readLatency</span>, </span><span class="parameter" id="sramScanAssociativeMemoryContract-param-memoryFunctor"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/SynchronousMemoryFunctor-class.html">SynchronousMemoryFunctor</a></span> <span class="parameter-name">memoryFunctor</span>, </span><span class="parameter" id="sramScanAssociativeMemoryContract-param-matchMode"><span class="type-annotation"><a href="../rohd_hcl/AssociativeMatchMode.html">AssociativeMatchMode</a></span> <span class="parameter-name">matchMode</span> = <span class="default-value">AssociativeMatchMode.exact</span>, </span><span class="parameter" id="sramScanAssociativeMemoryContract-param-matchSelection"><span class="type-annotation"><a href="../rohd_hcl/AssociativeMatchSelection.html">AssociativeMatchSelection</a></span> <span class="parameter-name">matchSelection</span> = <span class="default-value">AssociativeMatchSelection.lowestIndex</span>, </span><span class="parameter" id="sramScanAssociativeMemoryContract-param-resultShape"><span class="type-annotation"><a href="../rohd_hcl/AssociativeResultShape.html">AssociativeResultShape</a></span> <span class="parameter-name">resultShape</span> = <span class="default-value">AssociativeResultShape.matchVectorAndSelectedIndex</span>, </span><span class="parameter" id="sramScanAssociativeMemoryContract-param-resetTiming"><span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryResetTiming.html">AssociativeMemoryResetTiming</a></span> <span class="parameter-name">resetTiming</span> = <span class="default-value">AssociativeMemoryResetTiming.synchronous</span></span>})
-    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/ScheduledAssociativeMemoryContract-class.html">ScheduledAssociativeMemoryContract</a></span>
-  </span>
-  
-
-</dt>
-<dd>
-  The contract of an SRAM scan over <code>entryCount</code> keys of <code>keyWidth</code> bits.
+  Selects the key-store functor for a synchronous scan of <code>entryCount</code> keys.
   
 
 </dd>
@@ -3257,6 +3261,20 @@ software model, with SystemC and Verilog exports.
 </dt>
 <dd>
   Builds a <a href="../rohd_hcl/SynchronousRegisterFile-class.html">SynchronousRegisterFile</a> through <a href="../rohd_hcl/SynchronousMemoryBuilder.html">SynchronousMemoryBuilder</a>.
+  
+
+</dd>
+
+          <dt id="synchronousScanAssociativeMemoryContract" class="callable">
+  <span class="name"><a href="../rohd_hcl/synchronousScanAssociativeMemoryContract.html">synchronousScanAssociativeMemoryContract</a></span><span class="signature">(<wbr>{<span class="parameter" id="synchronousScanAssociativeMemoryContract-param-keyWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">keyWidth</span>, </span><span class="parameter" id="synchronousScanAssociativeMemoryContract-param-entryCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">entryCount</span>, </span><span class="parameter" id="synchronousScanAssociativeMemoryContract-param-readLatency"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">readLatency</span>, </span><span class="parameter" id="synchronousScanAssociativeMemoryContract-param-memoryFunctor"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/SynchronousMemoryFunctor-class.html">SynchronousMemoryFunctor</a></span> <span class="parameter-name">memoryFunctor</span>, </span><span class="parameter" id="synchronousScanAssociativeMemoryContract-param-matchMode"><span class="type-annotation"><a href="../rohd_hcl/AssociativeMatchMode.html">AssociativeMatchMode</a></span> <span class="parameter-name">matchMode</span> = <span class="default-value">AssociativeMatchMode.exact</span>, </span><span class="parameter" id="synchronousScanAssociativeMemoryContract-param-matchSelection"><span class="type-annotation"><a href="../rohd_hcl/AssociativeMatchSelection.html">AssociativeMatchSelection</a></span> <span class="parameter-name">matchSelection</span> = <span class="default-value">AssociativeMatchSelection.lowestIndex</span>, </span><span class="parameter" id="synchronousScanAssociativeMemoryContract-param-resultShape"><span class="type-annotation"><a href="../rohd_hcl/AssociativeResultShape.html">AssociativeResultShape</a></span> <span class="parameter-name">resultShape</span> = <span class="default-value">AssociativeResultShape.matchVectorAndSelectedIndex</span>, </span><span class="parameter" id="synchronousScanAssociativeMemoryContract-param-resetTiming"><span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryResetTiming.html">AssociativeMemoryResetTiming</a></span> <span class="parameter-name">resetTiming</span> = <span class="default-value">AssociativeMemoryResetTiming.synchronous</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/ScheduledAssociativeMemoryContract-class.html">ScheduledAssociativeMemoryContract</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  The contract of a synchronous scan over <code>entryCount</code> keys, each
+<code>keyWidth</code> bits wide.
   
 
 </dd>

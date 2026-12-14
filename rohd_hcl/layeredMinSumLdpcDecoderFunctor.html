@@ -67,7 +67,7 @@
     </section>
     
 <section class="desc markdown">
-  <p>Creates the ready/valid shell recipe for the layered min-sum engine.</p>
+  <p>Creates a replaceable register-backed layered QC-LDPC decoder.</p>
 </section>
 
 
@@ -81,7 +81,7 @@
   int normalizationShift = 0,
   int offset = 0,
 }) =&gt;
-    LdpcDecoderFunctor.typed(
+    LdpcDecoderFunctor(
       identity: &#39;layeredMinSum_P${parallelism}_I${maxIterations}_&#39;
           &#39;A${normalizationNumerator}S${normalizationShift}_O$offset&#39;,
       contract: LdpcDecoderContract.minSum(
@@ -95,8 +95,10 @@
         required reset,
         required code,
         required llrWidth,
-        required upstream,
-        required downstream,
+        required accept,
+        required inputFrame,
+        required resultSchema,
+        required consumeResult,
         required name,
       }) {
         if (code is! QcLdpcCode) {
@@ -110,14 +112,13 @@
           clk: clk,
           reset: reset,
           code: code,
-          schedule: QcLdpcLayerSchedule(
-            code: code,
-            parallelism: parallelism,
-          ),
+          schedule: QcLdpcLayerSchedule(code: code, parallelism: parallelism),
           llrWidth: llrWidth,
           maxIterations: maxIterations,
-          upstream: upstream,
-          downstream: downstream,
+          accept: accept,
+          inputFrame: inputFrame,
+          resultSchema: resultSchema,
+          consumeResult: consumeResult,
           normalizationNumerator: normalizationNumerator,
           normalizationShift: normalizationShift,
           offset: offset,

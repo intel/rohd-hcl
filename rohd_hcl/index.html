@@ -472,6 +472,14 @@
   Accepted memory request with allocated queue and sequence identities.
 </dd>
 
+          <dt id="ApbAddressDecoder">
+  <span class="name "><a href="../rohd_hcl/ApbAddressDecoder-class.html">ApbAddressDecoder</a></span> 
+
+</dt>
+<dd>
+  Routes one APB4 requester to disjoint byte-address windows.
+</dd>
+
           <dt id="ApbCompleter">
   <span class="name "><a href="../rohd_hcl/ApbCompleter-class.html">ApbCompleter</a></span> 
 
@@ -2615,14 +2623,6 @@ and can be leveraged for wrapping bursts.
 
 </dt>
 <dd>
-  A combinational, single-block BCH encoder on a framed ready/valid channel.
-</dd>
-
-          <dt id="BchEncoderCore">
-  <span class="name "><a href="../rohd_hcl/BchEncoderCore-class.html">BchEncoderCore</a><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
-
-</dt>
-<dd>
   A protocol-neutral combinational BCH encoder.
 </dd>
 
@@ -2647,14 +2647,6 @@ and can be leveraged for wrapping bursts.
 
 </dt>
 <dd>
-  Compatible ready/valid shell over <a href="../rohd_hcl/BchGeneralPipelinedDecoderCore-class.html">BchGeneralPipelinedDecoderCore</a>.
-</dd>
-
-          <dt id="BchGeneralPipelinedDecoderCore">
-  <span class="name "><a href="../rohd_hcl/BchGeneralPipelinedDecoderCore-class.html">BchGeneralPipelinedDecoderCore</a><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
-
-</dt>
-<dd>
   A capacity-parameterized pipelined BCH decoder.
 </dd>
 
@@ -2663,39 +2655,7 @@ and can be leveraged for wrapping bursts.
 
 </dt>
 <dd>
-  Compatible ready/valid shell over <a href="../rohd_hcl/BchIterativeEncoderCore-class.html">BchIterativeEncoderCore</a>.
-</dd>
-
-          <dt id="BchIterativeEncoderCore">
-  <span class="name "><a href="../rohd_hcl/BchIterativeEncoderCore-class.html">BchIterativeEncoderCore</a><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
-
-</dt>
-<dd>
   A registered, one-entry iterative BCH encoder.
-</dd>
-
-          <dt id="BchPipelinedDecoder">
-  <span class="name "><a href="../rohd_hcl/BchPipelinedDecoder-class.html">BchPipelinedDecoder</a><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
-
-</dt>
-<dd>
-  Compatible ready/valid shell over <a href="../rohd_hcl/BchPipelinedDecoderCore-class.html">BchPipelinedDecoderCore</a>.
-</dd>
-
-          <dt id="BchPipelinedDecoderCore">
-  <span class="name "><a href="../rohd_hcl/BchPipelinedDecoderCore-class.html">BchPipelinedDecoderCore</a><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
-
-</dt>
-<dd>
-  A configurable-depth, backpressured BCH single-error decoder.
-</dd>
-
-          <dt id="BchReadyValidDecoder">
-  <span class="name "><a href="../rohd_hcl/BchReadyValidDecoder-class.html">BchReadyValidDecoder</a><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
-
-</dt>
-<dd>
-  A combinational single-error BCH decoder on a framed ready/valid channel.
 </dd>
 
           <dt id="BchSingleErrorDecoder">
@@ -2704,6 +2664,14 @@ and can be leveraged for wrapping bursts.
 </dt>
 <dd>
   Combinational BCH decoder for clean or single-bit-corrupted codewords.
+</dd>
+
+          <dt id="BchSingleErrorPipelinedDecoder">
+  <span class="name "><a href="../rohd_hcl/BchSingleErrorPipelinedDecoder-class.html">BchSingleErrorPipelinedDecoder</a><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A configurable-depth, backpressured BCH single-error decoder.
 </dd>
 
           <dt id="BchSyndromeCalculator">
@@ -2732,14 +2700,6 @@ and can be leveraged for wrapping bursts.
 
           <dt id="BchTwoErrorPipelinedDecoder">
   <span class="name "><a href="../rohd_hcl/BchTwoErrorPipelinedDecoder-class.html">BchTwoErrorPipelinedDecoder</a><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
-
-</dt>
-<dd>
-  Compatible ready/valid shell over <a href="../rohd_hcl/BchTwoErrorPipelinedDecoderCore-class.html">BchTwoErrorPipelinedDecoderCore</a>.
-</dd>
-
-          <dt id="BchTwoErrorPipelinedDecoderCore">
-  <span class="name "><a href="../rohd_hcl/BchTwoErrorPipelinedDecoderCore-class.html">BchTwoErrorPipelinedDecoderCore</a><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
 </dt>
 <dd>
@@ -3797,22 +3757,6 @@ performing common tasks with it.
 </dt>
 <dd>
   A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for <a href="../rohd_hcl/CountedQueue-class.html">CountedQueue</a> and <a href="../rohd_hcl/ReadyValidCountedQueue-class.html">ReadyValidCountedQueue</a>.
-</dd>
-
-          <dt id="CountedWideQueue">
-  <span class="name "><a href="../rohd_hcl/CountedWideQueue-class.html">CountedWideQueue</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
-
-</dt>
-<dd>
-  Contract for an ordered queue that accepts and removes dense lane prefixes.
-</dd>
-
-          <dt id="CountedWideQueueFunctor">
-  <span class="name "><a href="../rohd_hcl/CountedWideQueueFunctor-class.html">CountedWideQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
-
-</dt>
-<dd>
-  Late-bound implementation of a counted wide queue.
 </dd>
 
           <dt id="Counter">
@@ -6044,7 +5988,7 @@ pattern.
 
 </dt>
 <dd>
-  Existing ready/valid transaction and status surface for LDPC shells.
+  Common protocol-neutral action and status surface for LDPC engines.
 </dd>
 
           <dt id="LdpcDecoderContract">
@@ -6053,22 +5997,6 @@ pattern.
 </dt>
 <dd>
   Static capability description for an LDPC decoder implementation.
-</dd>
-
-          <dt id="LdpcDecoderCore">
-  <span class="name "><a href="../rohd_hcl/LdpcDecoderCore-class.html">LdpcDecoderCore</a><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
-
-</dt>
-<dd>
-  Common protocol-neutral action and status surface for LDPC engines.
-</dd>
-
-          <dt id="LdpcDecoderCoreFunctor">
-  <span class="name "><a href="../rohd_hcl/LdpcDecoderCoreFunctor-class.html">LdpcDecoderCoreFunctor</a></span> 
-
-</dt>
-<dd>
-  A named, replaceable protocol-neutral LDPC engine implementation.
 </dd>
 
           <dt id="LdpcDecodeResult">
@@ -6084,7 +6012,7 @@ pattern.
 
 </dt>
 <dd>
-  A compatible recipe for ready/valid LDPC decoder shells.
+  A named, replaceable protocol-neutral LDPC engine implementation.
 </dd>
 
           <dt id="LdpcEncoder">
@@ -6124,23 +6052,7 @@ pattern.
 
 </dt>
 <dd>
-  Compatible ready/valid shell over <a href="../rohd_hcl/LdpcMinSumDecoderCore-class.html">LdpcMinSumDecoderCore</a>.
-</dd>
-
-          <dt id="LdpcMinSumDecoderCore">
-  <span class="name "><a href="../rohd_hcl/LdpcMinSumDecoderCore-class.html">LdpcMinSumDecoderCore</a><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
-
-</dt>
-<dd>
   A multi-cycle flooding-schedule LDPC min-sum decoder.
-</dd>
-
-          <dt id="LdpcReadyValidEncoder">
-  <span class="name "><a href="../rohd_hcl/LdpcReadyValidEncoder-class.html">LdpcReadyValidEncoder</a><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
-
-</dt>
-<dd>
-  A combinational systematic LDPC encoder on a framed ready/valid channel.
 </dd>
 
           <dt id="LdpcSyndromeCalculator">
@@ -6756,22 +6668,6 @@ dimension-ordered routing.
   Provides a scoped default <a href="../rohd_hcl/MemoryConfiguration-class.html">MemoryConfiguration</a> during elaboration.
 </dd>
 
-          <dt id="MemoryFrontBuffer">
-  <span class="name "><a href="../rohd_hcl/MemoryFrontBuffer-class.html">MemoryFrontBuffer</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
-
-</dt>
-<dd>
-  Converts raw memory responses into an irrevocable elastic output stream.
-</dd>
-
-          <dt id="MemoryFrontBufferConfigurator">
-  <span class="name "><a href="../rohd_hcl/MemoryFrontBufferConfigurator-class.html">MemoryFrontBufferConfigurator</a></span> 
-
-</dt>
-<dd>
-  A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for <a href="../rohd_hcl/MemoryFrontBuffer-class.html">MemoryFrontBuffer</a>.
-</dd>
-
           <dt id="MemoryIndexAllocator">
   <span class="name "><a href="../rohd_hcl/MemoryIndexAllocator-class.html">MemoryIndexAllocator</a></span> 
 
@@ -6859,6 +6755,22 @@ store data.
 </dt>
 <dd>
   One load or store request entering a shared memory-order queue.
+</dd>
+
+          <dt id="MemoryReadResponseBuffer">
+  <span class="name "><a href="../rohd_hcl/MemoryReadResponseBuffer-class.html">MemoryReadResponseBuffer</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Converts raw memory responses into an irrevocable elastic output stream.
+</dd>
+
+          <dt id="MemoryReadResponseBufferConfigurator">
+  <span class="name "><a href="../rohd_hcl/MemoryReadResponseBufferConfigurator-class.html">MemoryReadResponseBufferConfigurator</a></span> 
+
+</dt>
+<dd>
+  A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for <a href="../rohd_hcl/MemoryReadResponseBuffer-class.html">MemoryReadResponseBuffer</a>.
 </dd>
 
           <dt id="MemoryStateAccess">
@@ -8414,14 +8326,6 @@ their shifts. This is a base class for the <a href="../rohd_hcl/PartialProduct-c
 
 </dt>
 <dd>
-  Compatible ready/valid shell over <a href="../rohd_hcl/QcLdpcLayeredMinSumDecoderCore-class.html">QcLdpcLayeredMinSumDecoderCore</a>.
-</dd>
-
-          <dt id="QcLdpcLayeredMinSumDecoderCore">
-  <span class="name "><a href="../rohd_hcl/QcLdpcLayeredMinSumDecoderCore-class.html">QcLdpcLayeredMinSumDecoderCore</a><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
-
-</dt>
-<dd>
   A partially parallel layered min-sum decoder for quasi-cyclic LDPC codes.
 </dd>
 
@@ -8443,14 +8347,6 @@ their shifts. This is a base class for the <a href="../rohd_hcl/PartialProduct-c
 
           <dt id="QcLdpcMemoryLayeredMinSumDecoder">
   <span class="name "><a href="../rohd_hcl/QcLdpcMemoryLayeredMinSumDecoder-class.html">QcLdpcMemoryLayeredMinSumDecoder</a><span class="signature">&lt;<wbr><span class="type-parameter">In extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Out extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
-
-</dt>
-<dd>
-  Compatible ready/valid shell over <a href="../rohd_hcl/QcLdpcMemoryLayeredMinSumDecoderCore-class.html">QcLdpcMemoryLayeredMinSumDecoderCore</a>.
-</dd>
-
-          <dt id="QcLdpcMemoryLayeredMinSumDecoderCore">
-  <span class="name "><a href="../rohd_hcl/QcLdpcMemoryLayeredMinSumDecoderCore-class.html">QcLdpcMemoryLayeredMinSumDecoderCore</a><span class="signature">&lt;<wbr><span class="type-parameter">In extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Out extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
 </dt>
 <dd>
@@ -8524,14 +8420,6 @@ synchronous backing memory.
   A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for <a href="../rohd_hcl/RamLifo-class.html">RamLifo</a> and <a href="../rohd_hcl/ReadyValidRamLifo-class.html">ReadyValidRamLifo</a>.
 </dd>
 
-          <dt id="ReadResponseBuffer">
-  <span class="name "><a href="../rohd_hcl/ReadResponseBuffer-class.html">ReadResponseBuffer</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
-
-</dt>
-<dd>
-  Converts an unbackpressured memory response into an irrevocable stream.
-</dd>
-
           <dt id="ReadResponseTracker">
   <span class="name "><a href="../rohd_hcl/ReadResponseTracker-class.html">ReadResponseTracker</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
@@ -8546,6 +8434,14 @@ synchronous backing memory.
 </dt>
 <dd>
   A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for <a href="../rohd_hcl/ReadResponseTracker-class.html">ReadResponseTracker</a>.
+</dd>
+
+          <dt id="ReadThroughCache">
+  <span class="name "><a href="../rohd_hcl/ReadThroughCache-class.html">ReadThroughCache</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Read-only, blocking read-through composition for an untagged backing port.
 </dd>
 
           <dt id="ReadyAndValidInterface">
@@ -8644,6 +8540,54 @@ computed.
 <dd>
   Ready/valid shell for <a href="../rohd_hcl/BankedIndexPool-class.html">BankedIndexPool</a>, which composes independent
 index-allocation banks into one global identity pool.
+</dd>
+
+          <dt id="ReadyValidBchEncoder">
+  <span class="name "><a href="../rohd_hcl/ReadyValidBchEncoder-class.html">ReadyValidBchEncoder</a><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A combinational, single-block BCH encoder on a framed ready/valid channel.
+</dd>
+
+          <dt id="ReadyValidBchGeneralPipelinedDecoder">
+  <span class="name "><a href="../rohd_hcl/ReadyValidBchGeneralPipelinedDecoder-class.html">ReadyValidBchGeneralPipelinedDecoder</a><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A ready/valid shell over <a href="../rohd_hcl/BchGeneralPipelinedDecoder-class.html">BchGeneralPipelinedDecoder</a>.
+</dd>
+
+          <dt id="ReadyValidBchIterativeEncoder">
+  <span class="name "><a href="../rohd_hcl/ReadyValidBchIterativeEncoder-class.html">ReadyValidBchIterativeEncoder</a><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A ready/valid shell over <a href="../rohd_hcl/BchIterativeEncoder-class.html">BchIterativeEncoder</a>.
+</dd>
+
+          <dt id="ReadyValidBchSingleErrorDecoder">
+  <span class="name "><a href="../rohd_hcl/ReadyValidBchSingleErrorDecoder-class.html">ReadyValidBchSingleErrorDecoder</a><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A combinational single-error BCH decoder on a framed ready/valid channel.
+</dd>
+
+          <dt id="ReadyValidBchSingleErrorPipelinedDecoder">
+  <span class="name "><a href="../rohd_hcl/ReadyValidBchSingleErrorPipelinedDecoder-class.html">ReadyValidBchSingleErrorPipelinedDecoder</a><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A ready/valid shell over <a href="../rohd_hcl/BchSingleErrorPipelinedDecoder-class.html">BchSingleErrorPipelinedDecoder</a>.
+</dd>
+
+          <dt id="ReadyValidBchTwoErrorPipelinedDecoder">
+  <span class="name "><a href="../rohd_hcl/ReadyValidBchTwoErrorPipelinedDecoder-class.html">ReadyValidBchTwoErrorPipelinedDecoder</a><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A ready/valid shell over <a href="../rohd_hcl/BchTwoErrorPipelinedDecoder-class.html">BchTwoErrorPipelinedDecoder</a>.
 </dd>
 
           <dt id="ReadyValidBlockInterleaver">
@@ -8774,6 +8718,22 @@ channel.
 </dt>
 <dd>
   An end-to-end counted input-queued switch with explicit speedup.
+</dd>
+
+          <dt id="ReadyValidCountedWideQueue">
+  <span class="name "><a href="../rohd_hcl/ReadyValidCountedWideQueue-class.html">ReadyValidCountedWideQueue</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Contract for an ordered queue that accepts and removes dense lane prefixes.
+</dd>
+
+          <dt id="ReadyValidCountedWideQueueFunctor">
+  <span class="name "><a href="../rohd_hcl/ReadyValidCountedWideQueueFunctor-class.html">ReadyValidCountedWideQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Late-bound implementation of a counted wide queue.
 </dd>
 
           <dt id="ReadyValidCreditGate">
@@ -9179,6 +9139,38 @@ frame.
   Atomically binds counted payload lanes to independent tag offers.
 </dd>
 
+          <dt id="ReadyValidLdpcDecoder">
+  <span class="name "><a href="../rohd_hcl/ReadyValidLdpcDecoder-class.html">ReadyValidLdpcDecoder</a><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Existing ready/valid transaction and status surface for LDPC shells.
+</dd>
+
+          <dt id="ReadyValidLdpcDecoderFunctor">
+  <span class="name "><a href="../rohd_hcl/ReadyValidLdpcDecoderFunctor-class.html">ReadyValidLdpcDecoderFunctor</a></span> 
+
+</dt>
+<dd>
+  A compatible recipe for ready/valid LDPC decoder shells.
+</dd>
+
+          <dt id="ReadyValidLdpcEncoder">
+  <span class="name "><a href="../rohd_hcl/ReadyValidLdpcEncoder-class.html">ReadyValidLdpcEncoder</a><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A combinational systematic LDPC encoder on a framed ready/valid channel.
+</dd>
+
+          <dt id="ReadyValidLdpcMinSumDecoder">
+  <span class="name "><a href="../rohd_hcl/ReadyValidLdpcMinSumDecoder-class.html">ReadyValidLdpcMinSumDecoder</a><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A ready/valid shell over <a href="../rohd_hcl/LdpcMinSumDecoder-class.html">LdpcMinSumDecoder</a>.
+</dd>
+
           <dt id="ReadyValidLifo">
   <span class="name "><a href="../rohd_hcl/ReadyValidLifo-class.html">ReadyValidLifo</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
@@ -9428,6 +9420,22 @@ frame.
   A combinational lowest-index-wins ready/valid mux.
 </dd>
 
+          <dt id="ReadyValidQcLdpcLayeredMinSumDecoder">
+  <span class="name "><a href="../rohd_hcl/ReadyValidQcLdpcLayeredMinSumDecoder-class.html">ReadyValidQcLdpcLayeredMinSumDecoder</a><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A ready/valid shell over <a href="../rohd_hcl/QcLdpcLayeredMinSumDecoder-class.html">QcLdpcLayeredMinSumDecoder</a>.
+</dd>
+
+          <dt id="ReadyValidQcLdpcMemoryLayeredMinSumDecoder">
+  <span class="name "><a href="../rohd_hcl/ReadyValidQcLdpcMemoryLayeredMinSumDecoder-class.html">ReadyValidQcLdpcMemoryLayeredMinSumDecoder</a><span class="signature">&lt;<wbr><span class="type-parameter">In extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Out extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A ready/valid shell over <a href="../rohd_hcl/QcLdpcMemoryLayeredMinSumDecoder-class.html">QcLdpcMemoryLayeredMinSumDecoder</a>.
+</dd>
+
           <dt id="ReadyValidQueue">
   <span class="name "><a href="../rohd_hcl/ReadyValidQueue-class.html">ReadyValidQueue</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
@@ -9525,12 +9533,36 @@ memory.
   A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for <a href="../rohd_hcl/ReadyValidRecoverySequencer-class.html">ReadyValidRecoverySequencer</a>.
 </dd>
 
+          <dt id="ReadyValidReedSolomonDecoder">
+  <span class="name "><a href="../rohd_hcl/ReadyValidReedSolomonDecoder-class.html">ReadyValidReedSolomonDecoder</a><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A combinational Reed--Solomon decoder on a framed ready/valid channel.
+</dd>
+
           <dt id="ReadyValidReedSolomonEccAdapter">
   <span class="name "><a href="../rohd_hcl/ReadyValidReedSolomonEccAdapter-class.html">ReadyValidReedSolomonEccAdapter</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
 </dt>
 <dd>
   Protects a ready/valid payload with a systematic Reed--Solomon code.
+</dd>
+
+          <dt id="ReadyValidReedSolomonEncoder">
+  <span class="name "><a href="../rohd_hcl/ReadyValidReedSolomonEncoder-class.html">ReadyValidReedSolomonEncoder</a><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A combinational systematic RS encoder on a framed ready/valid channel.
+</dd>
+
+          <dt id="ReadyValidReedSolomonErasureDecoder">
+  <span class="name "><a href="../rohd_hcl/ReadyValidReedSolomonErasureDecoder-class.html">ReadyValidReedSolomonErasureDecoder</a><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A framed ready/valid wrapper for a fixed-count erasure-aware RS decoder.
 </dd>
 
           <dt id="ReadyValidRegister">
@@ -9717,14 +9749,6 @@ memory.
   A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for <a href="../rohd_hcl/ReadyValidSkidBuffer-class.html">ReadyValidSkidBuffer</a>.
 </dd>
 
-          <dt id="ReadyValidSramScanAssociativeMemory">
-  <span class="name "><a href="../rohd_hcl/ReadyValidSramScanAssociativeMemory-class.html">ReadyValidSramScanAssociativeMemory</a></span> 
-
-</dt>
-<dd>
-  A ready/valid shell around <a href="../rohd_hcl/SramScanAssociativeMemory-class.html">SramScanAssociativeMemory</a>.
-</dd>
-
           <dt id="ReadyValidStorageQueue">
   <span class="name "><a href="../rohd_hcl/ReadyValidStorageQueue-class.html">ReadyValidStorageQueue</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
@@ -9805,6 +9829,14 @@ memory.
   A counted wide queue with banked synchronous storage and a prefetched head.
 </dd>
 
+          <dt id="ReadyValidSynchronousScanAssociativeMemory">
+  <span class="name "><a href="../rohd_hcl/ReadyValidSynchronousScanAssociativeMemory-class.html">ReadyValidSynchronousScanAssociativeMemory</a></span> 
+
+</dt>
+<dd>
+  A ready/valid shell around <a href="../rohd_hcl/SynchronousScanAssociativeMemory-class.html">SynchronousScanAssociativeMemory</a>.
+</dd>
+
           <dt id="ReadyValidTagAllocator">
   <span class="name "><a href="../rohd_hcl/ReadyValidTagAllocator-class.html">ReadyValidTagAllocator</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
@@ -9883,6 +9915,14 @@ memory.
 </dt>
 <dd>
   Ready/valid adapter around the synchronous accumulating bank.
+</dd>
+
+          <dt id="ReadyValidTensorTileMulticast">
+  <span class="name "><a href="../rohd_hcl/ReadyValidTensorTileMulticast-class.html">ReadyValidTensorTileMulticast</a><span class="signature">&lt;<wbr><span class="type-parameter">TLogic extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">TValue</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Distributes each accepted tensor tile to selected ready/valid consumers.
 </dd>
 
           <dt id="ReadyValidTensorTileTiler">
@@ -10239,14 +10279,6 @@ inline so that the <a href="../rohd_hcl/ReductionTreeGenerator/operation.html">o
   Builds a packed Reed--Solomon erasure locator from a symbol mask.
 </dd>
 
-          <dt id="ReedSolomonErasureReadyValidDecoder">
-  <span class="name "><a href="../rohd_hcl/ReedSolomonErasureReadyValidDecoder-class.html">ReedSolomonErasureReadyValidDecoder</a><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
-
-</dt>
-<dd>
-  A framed ready/valid wrapper for a fixed-count erasure-aware RS decoder.
-</dd>
-
           <dt id="ReedSolomonForneyMagnitude">
   <span class="name "><a href="../rohd_hcl/ReedSolomonForneyMagnitude-class.html">ReedSolomonForneyMagnitude</a></span> 
 
@@ -10261,22 +10293,6 @@ inline so that the <a href="../rohd_hcl/ReductionTreeGenerator/operation.html">o
 </dt>
 <dd>
   Combinational modified-syndrome generator for a fixed erasure count.
-</dd>
-
-          <dt id="ReedSolomonReadyValidDecoder">
-  <span class="name "><a href="../rohd_hcl/ReedSolomonReadyValidDecoder-class.html">ReedSolomonReadyValidDecoder</a><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
-
-</dt>
-<dd>
-  A combinational Reed--Solomon decoder on a framed ready/valid channel.
-</dd>
-
-          <dt id="ReedSolomonReadyValidEncoder">
-  <span class="name "><a href="../rohd_hcl/ReedSolomonReadyValidEncoder-class.html">ReedSolomonReadyValidEncoder</a><span class="signature">&lt;<wbr><span class="type-parameter">Input extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">Output extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
-
-</dt>
-<dd>
-  A combinational systematic RS encoder on a framed ready/valid channel.
 </dd>
 
           <dt id="ReedSolomonSyndromeCalculator">
@@ -11504,6 +11520,14 @@ the end-around carry to get the correct sum.
 forms of <a href="../rohd_hcl/SignMagnitudeValue-class.html">SignMagnitudeValue</a>s.
 </dd>
 
+          <dt id="SingleEntryMemoryReadResponseBuffer">
+  <span class="name "><a href="../rohd_hcl/SingleEntryMemoryReadResponseBuffer-class.html">SingleEntryMemoryReadResponseBuffer</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Converts an unbackpressured memory response into an irrevocable stream.
+</dd>
+
           <dt id="Sklansky">
   <span class="name "><a href="../rohd_hcl/Sklansky-class.html">Sklansky</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
@@ -11702,22 +11726,6 @@ forms of <a href="../rohd_hcl/SignMagnitudeValue-class.html">SignMagnitudeValue<
 </dt>
 <dd>
   A tracker for <a href="../rohd_hcl/SpiInterface-class.html">SpiInterface</a>.
-</dd>
-
-          <dt id="SramScanAssociativeMemory">
-  <span class="name "><a href="../rohd_hcl/SramScanAssociativeMemory-class.html">SramScanAssociativeMemory</a><span class="signature">&lt;<wbr><span class="type-parameter">KeyType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
-
-</dt>
-<dd>
-  Protocol-neutral deterministic full-scan associative memory.
-</dd>
-
-          <dt id="SramScanAssociativeMemoryConfigurator">
-  <span class="name "><a href="../rohd_hcl/SramScanAssociativeMemoryConfigurator-class.html">SramScanAssociativeMemoryConfigurator</a></span> 
-
-</dt>
-<dd>
-  A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for <a href="../rohd_hcl/SramScanAssociativeMemory-class.html">SramScanAssociativeMemory</a>.
 </dd>
 
           <dt id="StatefulArbiter">
@@ -12098,6 +12106,15 @@ optional output staging.
   Set of knobs for subnormal treatment.
 </dd>
 
+          <dt id="SubwordAccess">
+  <span class="name "><a href="../rohd_hcl/SubwordAccess-class.html">SubwordAccess</a></span> 
+
+</dt>
+<dd>
+  Combinational steering for naturally aligned subwords of a little-endian
+memory beat. Byte offset zero selects bits 7:0. No request is issued.
+</dd>
+
           <dt id="Sum">
   <span class="name "><a href="../rohd_hcl/Sum-class.html">Sum</a></span> 
 
@@ -12323,6 +12340,22 @@ sum or count.
 </dt>
 <dd>
   A synthesizable flop-backed synchronous memory.
+</dd>
+
+          <dt id="SynchronousScanAssociativeMemory">
+  <span class="name "><a href="../rohd_hcl/SynchronousScanAssociativeMemory-class.html">SynchronousScanAssociativeMemory</a><span class="signature">&lt;<wbr><span class="type-parameter">KeyType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Protocol-neutral deterministic full-scan associative memory.
+</dd>
+
+          <dt id="SynchronousScanAssociativeMemoryConfigurator">
+  <span class="name "><a href="../rohd_hcl/SynchronousScanAssociativeMemoryConfigurator-class.html">SynchronousScanAssociativeMemoryConfigurator</a></span> 
+
+</dt>
+<dd>
+  A <a href="../rohd_hcl/Configurator-class.html">Configurator</a> for <a href="../rohd_hcl/SynchronousScanAssociativeMemory-class.html">SynchronousScanAssociativeMemory</a>.
 </dd>
 
           <dt id="SystemCModelOptions">
@@ -12766,14 +12799,6 @@ for tags and returns the index of the matching tag if found.
   Configures runtime nested M/N/K coordinate traversal.
 </dd>
 
-          <dt id="TensorTileMulticast">
-  <span class="name "><a href="../rohd_hcl/TensorTileMulticast-class.html">TensorTileMulticast</a><span class="signature">&lt;<wbr><span class="type-parameter">TLogic extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">TValue</span>&gt;</span></span> 
-
-</dt>
-<dd>
-  Distributes each accepted tensor tile to selected ready/valid consumers.
-</dd>
-
           <dt id="TensorTileMulticastConfigurator">
   <span class="name "><a href="../rohd_hcl/TensorTileMulticastConfigurator-class.html">TensorTileMulticastConfigurator</a></span> 
 
@@ -12783,7 +12808,7 @@ for tags and returns the index of the matching tag if found.
 </dd>
 
           <dt id="TensorTileMulticastCore">
-  <span class="name "><a href="../rohd_hcl/TensorTileMulticastCore-class.html">TensorTileMulticastCore</a><span class="signature">&lt;<wbr><span class="type-parameter">TLogic extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">TValue</span>&gt;</span></span> 
+  <span class="name deprecated"><a class="deprecated" href="../rohd_hcl/TensorTileMulticastCore-class.html">TensorTileMulticastCore</a><span class="signature">&lt;<wbr><span class="type-parameter">TLogic extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">TValue</span>&gt;</span></span> 
 
 </dt>
 <dd>
@@ -15614,19 +15639,6 @@ dimension-ordered routing.
 
 </dd>
 
-          <dt id="floodingMinSumLdpcDecoderCoreFunctor" class="callable">
-  <span class="name"><a href="../rohd_hcl/floodingMinSumLdpcDecoderCoreFunctor.html">floodingMinSumLdpcDecoderCoreFunctor</a></span><span class="signature">(<wbr>{<span class="parameter" id="floodingMinSumLdpcDecoderCoreFunctor-param-maxIterations"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maxIterations</span>, </span><span class="parameter" id="floodingMinSumLdpcDecoderCoreFunctor-param-normalizationNumerator"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">normalizationNumerator</span> = <span class="default-value">1</span>, </span><span class="parameter" id="floodingMinSumLdpcDecoderCoreFunctor-param-normalizationShift"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">normalizationShift</span> = <span class="default-value">0</span>, </span><span class="parameter" id="floodingMinSumLdpcDecoderCoreFunctor-param-offset"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">offset</span> = <span class="default-value">0</span></span>})
-    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/LdpcDecoderCoreFunctor-class.html">LdpcDecoderCoreFunctor</a></span>
-  </span>
-  
-
-</dt>
-<dd>
-  Creates a replaceable flooding min-sum decoder implementation.
-  
-
-</dd>
-
           <dt id="floodingMinSumLdpcDecoderFunctor" class="callable">
   <span class="name"><a href="../rohd_hcl/floodingMinSumLdpcDecoderFunctor.html">floodingMinSumLdpcDecoderFunctor</a></span><span class="signature">(<wbr>{<span class="parameter" id="floodingMinSumLdpcDecoderFunctor-param-maxIterations"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maxIterations</span>, </span><span class="parameter" id="floodingMinSumLdpcDecoderFunctor-param-normalizationNumerator"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">normalizationNumerator</span> = <span class="default-value">1</span>, </span><span class="parameter" id="floodingMinSumLdpcDecoderFunctor-param-normalizationShift"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">normalizationShift</span> = <span class="default-value">0</span>, </span><span class="parameter" id="floodingMinSumLdpcDecoderFunctor-param-offset"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">offset</span> = <span class="default-value">0</span></span>})
     <span class="returntype parameter">&#8594; <a href="../rohd_hcl/LdpcDecoderFunctor-class.html">LdpcDecoderFunctor</a></span>
@@ -15635,7 +15647,7 @@ dimension-ordered routing.
 
 </dt>
 <dd>
-  Creates the ready/valid shell recipe for the flooding min-sum engine.
+  Creates a replaceable flooding min-sum decoder implementation.
   
 
 </dd>
@@ -15861,19 +15873,6 @@ dimension-ordered routing.
 
 </dd>
 
-          <dt id="layeredMinSumLdpcDecoderCoreFunctor" class="callable">
-  <span class="name"><a href="../rohd_hcl/layeredMinSumLdpcDecoderCoreFunctor.html">layeredMinSumLdpcDecoderCoreFunctor</a></span><span class="signature">(<wbr>{<span class="parameter" id="layeredMinSumLdpcDecoderCoreFunctor-param-parallelism"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">parallelism</span>, </span><span class="parameter" id="layeredMinSumLdpcDecoderCoreFunctor-param-maxIterations"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maxIterations</span>, </span><span class="parameter" id="layeredMinSumLdpcDecoderCoreFunctor-param-normalizationNumerator"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">normalizationNumerator</span> = <span class="default-value">1</span>, </span><span class="parameter" id="layeredMinSumLdpcDecoderCoreFunctor-param-normalizationShift"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">normalizationShift</span> = <span class="default-value">0</span>, </span><span class="parameter" id="layeredMinSumLdpcDecoderCoreFunctor-param-offset"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">offset</span> = <span class="default-value">0</span></span>})
-    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/LdpcDecoderCoreFunctor-class.html">LdpcDecoderCoreFunctor</a></span>
-  </span>
-  
-
-</dt>
-<dd>
-  Creates a replaceable register-backed layered QC-LDPC decoder.
-  
-
-</dd>
-
           <dt id="layeredMinSumLdpcDecoderFunctor" class="callable">
   <span class="name"><a href="../rohd_hcl/layeredMinSumLdpcDecoderFunctor.html">layeredMinSumLdpcDecoderFunctor</a></span><span class="signature">(<wbr>{<span class="parameter" id="layeredMinSumLdpcDecoderFunctor-param-parallelism"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">parallelism</span>, </span><span class="parameter" id="layeredMinSumLdpcDecoderFunctor-param-maxIterations"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maxIterations</span>, </span><span class="parameter" id="layeredMinSumLdpcDecoderFunctor-param-normalizationNumerator"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">normalizationNumerator</span> = <span class="default-value">1</span>, </span><span class="parameter" id="layeredMinSumLdpcDecoderFunctor-param-normalizationShift"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">normalizationShift</span> = <span class="default-value">0</span>, </span><span class="parameter" id="layeredMinSumLdpcDecoderFunctor-param-offset"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">offset</span> = <span class="default-value">0</span></span>})
     <span class="returntype parameter">&#8594; <a href="../rohd_hcl/LdpcDecoderFunctor-class.html">LdpcDecoderFunctor</a></span>
@@ -15882,7 +15881,7 @@ dimension-ordered routing.
 
 </dt>
 <dd>
-  Creates the ready/valid shell recipe for the layered min-sum engine.
+  Creates a replaceable register-backed layered QC-LDPC decoder.
   
 
 </dd>
@@ -15926,19 +15925,6 @@ dimension-ordered routing.
 
 </dd>
 
-          <dt id="memoryLayeredMinSumLdpcDecoderCoreFunctor" class="callable">
-  <span class="name"><a href="../rohd_hcl/memoryLayeredMinSumLdpcDecoderCoreFunctor.html">memoryLayeredMinSumLdpcDecoderCoreFunctor</a></span><span class="signature">(<wbr>{<span class="parameter" id="memoryLayeredMinSumLdpcDecoderCoreFunctor-param-parallelism"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">parallelism</span>, </span><span class="parameter" id="memoryLayeredMinSumLdpcDecoderCoreFunctor-param-maxIterations"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maxIterations</span>, </span><span class="parameter" id="memoryLayeredMinSumLdpcDecoderCoreFunctor-param-normalizationNumerator"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">normalizationNumerator</span> = <span class="default-value">1</span>, </span><span class="parameter" id="memoryLayeredMinSumLdpcDecoderCoreFunctor-param-normalizationShift"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">normalizationShift</span> = <span class="default-value">0</span>, </span><span class="parameter" id="memoryLayeredMinSumLdpcDecoderCoreFunctor-param-offset"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">offset</span> = <span class="default-value">0</span>, </span><span class="parameter" id="memoryLayeredMinSumLdpcDecoderCoreFunctor-param-stateFunctor"><span class="type-annotation"><a href="../rohd_hcl/QcLdpcDecoderStateFunctor-class.html">QcLdpcDecoderStateFunctor</a></span> <span class="parameter-name">stateFunctor</span> = <span class="default-value">registerQcLdpcDecoderStateFunctor</span></span>})
-    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/LdpcDecoderCoreFunctor-class.html">LdpcDecoderCoreFunctor</a></span>
-  </span>
-  
-
-</dt>
-<dd>
-  Builds a synchronous-memory-backed layered QC-LDPC decoder functor.
-  
-
-</dd>
-
           <dt id="memoryLayeredMinSumLdpcDecoderFunctor" class="callable">
   <span class="name"><a href="../rohd_hcl/memoryLayeredMinSumLdpcDecoderFunctor.html">memoryLayeredMinSumLdpcDecoderFunctor</a></span><span class="signature">(<wbr>{<span class="parameter" id="memoryLayeredMinSumLdpcDecoderFunctor-param-parallelism"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">parallelism</span>, </span><span class="parameter" id="memoryLayeredMinSumLdpcDecoderFunctor-param-maxIterations"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maxIterations</span>, </span><span class="parameter" id="memoryLayeredMinSumLdpcDecoderFunctor-param-normalizationNumerator"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">normalizationNumerator</span> = <span class="default-value">1</span>, </span><span class="parameter" id="memoryLayeredMinSumLdpcDecoderFunctor-param-normalizationShift"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">normalizationShift</span> = <span class="default-value">0</span>, </span><span class="parameter" id="memoryLayeredMinSumLdpcDecoderFunctor-param-offset"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">offset</span> = <span class="default-value">0</span>, </span><span class="parameter" id="memoryLayeredMinSumLdpcDecoderFunctor-param-stateFunctor"><span class="type-annotation"><a href="../rohd_hcl/QcLdpcDecoderStateFunctor-class.html">QcLdpcDecoderStateFunctor</a></span> <span class="parameter-name">stateFunctor</span> = <span class="default-value">registerQcLdpcDecoderStateFunctor</span></span>})
     <span class="returntype parameter">&#8594; <a href="../rohd_hcl/LdpcDecoderFunctor-class.html">LdpcDecoderFunctor</a></span>
@@ -15947,7 +15933,7 @@ dimension-ordered routing.
 
 </dt>
 <dd>
-  Builds the ready/valid shell recipe for the memory-backed layered engine.
+  Builds a synchronous-memory-backed layered QC-LDPC decoder functor.
   
 
 </dd>
@@ -16149,7 +16135,7 @@ dimension-ordered routing.
 
           <dt id="readyValidBankedCountedQueueFunctor" class="callable">
   <span class="name"><a href="../rohd_hcl/readyValidBankedCountedQueueFunctor.html">readyValidBankedCountedQueueFunctor</a></span><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="readyValidBankedCountedQueueFunctor-param-topology"><span class="type-annotation"><a href="../rohd_hcl/CountedQueueBankingTopology-class.html">CountedQueueBankingTopology</a></span> <span class="parameter-name">topology</span></span>)
-    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/CountedWideQueueFunctor-class.html">CountedWideQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/ReadyValidCountedWideQueueFunctor-class.html">ReadyValidCountedWideQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>
   </span>
   
 
@@ -16176,13 +16162,52 @@ dimension-ordered routing.
 
           <dt id="readyValidCountedQueueFunctor" class="callable">
   <span class="name"><a href="../rohd_hcl/readyValidCountedQueueFunctor.html">readyValidCountedQueueFunctor</a></span><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span><span class="signature">(<wbr>)
-    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/CountedWideQueueFunctor-class.html">CountedWideQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/ReadyValidCountedWideQueueFunctor-class.html">ReadyValidCountedWideQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>
   </span>
   
 
 </dt>
 <dd>
   Creates the portable register-backed counted wide-queue functor.
+  
+
+</dd>
+
+          <dt id="readyValidFloodingMinSumLdpcDecoderFunctor" class="callable">
+  <span class="name"><a href="../rohd_hcl/readyValidFloodingMinSumLdpcDecoderFunctor.html">readyValidFloodingMinSumLdpcDecoderFunctor</a></span><span class="signature">(<wbr>{<span class="parameter" id="readyValidFloodingMinSumLdpcDecoderFunctor-param-maxIterations"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maxIterations</span>, </span><span class="parameter" id="readyValidFloodingMinSumLdpcDecoderFunctor-param-normalizationNumerator"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">normalizationNumerator</span> = <span class="default-value">1</span>, </span><span class="parameter" id="readyValidFloodingMinSumLdpcDecoderFunctor-param-normalizationShift"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">normalizationShift</span> = <span class="default-value">0</span>, </span><span class="parameter" id="readyValidFloodingMinSumLdpcDecoderFunctor-param-offset"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">offset</span> = <span class="default-value">0</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/ReadyValidLdpcDecoderFunctor-class.html">ReadyValidLdpcDecoderFunctor</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates the ready/valid shell recipe for the flooding min-sum engine.
+  
+
+</dd>
+
+          <dt id="readyValidLayeredMinSumLdpcDecoderFunctor" class="callable">
+  <span class="name"><a href="../rohd_hcl/readyValidLayeredMinSumLdpcDecoderFunctor.html">readyValidLayeredMinSumLdpcDecoderFunctor</a></span><span class="signature">(<wbr>{<span class="parameter" id="readyValidLayeredMinSumLdpcDecoderFunctor-param-parallelism"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">parallelism</span>, </span><span class="parameter" id="readyValidLayeredMinSumLdpcDecoderFunctor-param-maxIterations"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maxIterations</span>, </span><span class="parameter" id="readyValidLayeredMinSumLdpcDecoderFunctor-param-normalizationNumerator"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">normalizationNumerator</span> = <span class="default-value">1</span>, </span><span class="parameter" id="readyValidLayeredMinSumLdpcDecoderFunctor-param-normalizationShift"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">normalizationShift</span> = <span class="default-value">0</span>, </span><span class="parameter" id="readyValidLayeredMinSumLdpcDecoderFunctor-param-offset"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">offset</span> = <span class="default-value">0</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/ReadyValidLdpcDecoderFunctor-class.html">ReadyValidLdpcDecoderFunctor</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates the ready/valid shell recipe for the layered min-sum engine.
+  
+
+</dd>
+
+          <dt id="readyValidMemoryLayeredMinSumLdpcDecoderFunctor" class="callable">
+  <span class="name"><a href="../rohd_hcl/readyValidMemoryLayeredMinSumLdpcDecoderFunctor.html">readyValidMemoryLayeredMinSumLdpcDecoderFunctor</a></span><span class="signature">(<wbr>{<span class="parameter" id="readyValidMemoryLayeredMinSumLdpcDecoderFunctor-param-parallelism"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">parallelism</span>, </span><span class="parameter" id="readyValidMemoryLayeredMinSumLdpcDecoderFunctor-param-maxIterations"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maxIterations</span>, </span><span class="parameter" id="readyValidMemoryLayeredMinSumLdpcDecoderFunctor-param-normalizationNumerator"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">normalizationNumerator</span> = <span class="default-value">1</span>, </span><span class="parameter" id="readyValidMemoryLayeredMinSumLdpcDecoderFunctor-param-normalizationShift"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">normalizationShift</span> = <span class="default-value">0</span>, </span><span class="parameter" id="readyValidMemoryLayeredMinSumLdpcDecoderFunctor-param-offset"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">offset</span> = <span class="default-value">0</span>, </span><span class="parameter" id="readyValidMemoryLayeredMinSumLdpcDecoderFunctor-param-stateFunctor"><span class="type-annotation"><a href="../rohd_hcl/QcLdpcDecoderStateFunctor-class.html">QcLdpcDecoderStateFunctor</a></span> <span class="parameter-name">stateFunctor</span> = <span class="default-value">registerQcLdpcDecoderStateFunctor</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/ReadyValidLdpcDecoderFunctor-class.html">ReadyValidLdpcDecoderFunctor</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Builds the ready/valid shell recipe for the memory-backed layered engine.
   
 
 </dd>
@@ -16293,7 +16318,7 @@ dimension-ordered routing.
 
           <dt id="readyValidSynchronousPrefetchedCountedQueueFunctor" class="callable">
   <span class="name"><a href="../rohd_hcl/readyValidSynchronousPrefetchedCountedQueueFunctor.html">readyValidSynchronousPrefetchedCountedQueueFunctor</a></span><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span><span class="signature">(<wbr>{<span class="parameter" id="readyValidSynchronousPrefetchedCountedQueueFunctor-param-bankingTopology"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/CountedQueueBankingTopology-class.html">CountedQueueBankingTopology</a></span> <span class="parameter-name">bankingTopology</span>, </span><span class="parameter" id="readyValidSynchronousPrefetchedCountedQueueFunctor-param-memoryFunctor"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/SynchronousMemoryFunctor-class.html">SynchronousMemoryFunctor</a></span> <span class="parameter-name">memoryFunctor</span>, </span><span class="parameter" id="readyValidSynchronousPrefetchedCountedQueueFunctor-param-memoryReadLatency"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">memoryReadLatency</span> = <span class="default-value">1</span>, </span><span class="parameter" id="readyValidSynchronousPrefetchedCountedQueueFunctor-param-prefetchDepth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">prefetchDepth</span>, </span><span class="parameter" id="readyValidSynchronousPrefetchedCountedQueueFunctor-param-readUnderWrite"><span class="type-annotation"><a href="../rohd_hcl/SynchronousRamReadUnderWrite.html">SynchronousRamReadUnderWrite</a></span> <span class="parameter-name">readUnderWrite</span> = <span class="default-value">SynchronousRamReadUnderWrite.readFirst</span></span>})
-    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/CountedWideQueueFunctor-class.html">CountedWideQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/ReadyValidCountedWideQueueFunctor-class.html">ReadyValidCountedWideQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>
   </span>
   
 
@@ -16494,7 +16519,7 @@ dimension-ordered routing.
 
 </dt>
 <dd>
-  Selects the key-store functor for an SRAM scan of <code>entryCount</code> keys.
+  Selects the key-store functor for a synchronous scan of <code>entryCount</code> keys.
   
 
 </dd>
@@ -16508,19 +16533,6 @@ dimension-ordered routing.
 </dt>
 <dd>
   Admits every valid pool selection with available aggregate capacity.
-  
-
-</dd>
-
-          <dt id="sramScanAssociativeMemoryContract" class="callable">
-  <span class="name"><a href="../rohd_hcl/sramScanAssociativeMemoryContract.html">sramScanAssociativeMemoryContract</a></span><span class="signature">(<wbr>{<span class="parameter" id="sramScanAssociativeMemoryContract-param-keyWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">keyWidth</span>, </span><span class="parameter" id="sramScanAssociativeMemoryContract-param-entryCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">entryCount</span>, </span><span class="parameter" id="sramScanAssociativeMemoryContract-param-readLatency"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">readLatency</span>, </span><span class="parameter" id="sramScanAssociativeMemoryContract-param-memoryFunctor"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/SynchronousMemoryFunctor-class.html">SynchronousMemoryFunctor</a></span> <span class="parameter-name">memoryFunctor</span>, </span><span class="parameter" id="sramScanAssociativeMemoryContract-param-matchMode"><span class="type-annotation"><a href="../rohd_hcl/AssociativeMatchMode.html">AssociativeMatchMode</a></span> <span class="parameter-name">matchMode</span> = <span class="default-value">AssociativeMatchMode.exact</span>, </span><span class="parameter" id="sramScanAssociativeMemoryContract-param-matchSelection"><span class="type-annotation"><a href="../rohd_hcl/AssociativeMatchSelection.html">AssociativeMatchSelection</a></span> <span class="parameter-name">matchSelection</span> = <span class="default-value">AssociativeMatchSelection.lowestIndex</span>, </span><span class="parameter" id="sramScanAssociativeMemoryContract-param-resultShape"><span class="type-annotation"><a href="../rohd_hcl/AssociativeResultShape.html">AssociativeResultShape</a></span> <span class="parameter-name">resultShape</span> = <span class="default-value">AssociativeResultShape.matchVectorAndSelectedIndex</span>, </span><span class="parameter" id="sramScanAssociativeMemoryContract-param-resetTiming"><span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryResetTiming.html">AssociativeMemoryResetTiming</a></span> <span class="parameter-name">resetTiming</span> = <span class="default-value">AssociativeMemoryResetTiming.synchronous</span></span>})
-    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/ScheduledAssociativeMemoryContract-class.html">ScheduledAssociativeMemoryContract</a></span>
-  </span>
-  
-
-</dt>
-<dd>
-  The contract of an SRAM scan over <code>entryCount</code> keys of <code>keyWidth</code> bits.
   
 
 </dd>
@@ -16638,6 +16650,20 @@ dimension-ordered routing.
 </dt>
 <dd>
   Builds a <a href="../rohd_hcl/SynchronousRegisterFile-class.html">SynchronousRegisterFile</a> through <a href="../rohd_hcl/SynchronousMemoryBuilder.html">SynchronousMemoryBuilder</a>.
+  
+
+</dd>
+
+          <dt id="synchronousScanAssociativeMemoryContract" class="callable">
+  <span class="name"><a href="../rohd_hcl/synchronousScanAssociativeMemoryContract.html">synchronousScanAssociativeMemoryContract</a></span><span class="signature">(<wbr>{<span class="parameter" id="synchronousScanAssociativeMemoryContract-param-keyWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">keyWidth</span>, </span><span class="parameter" id="synchronousScanAssociativeMemoryContract-param-entryCount"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">entryCount</span>, </span><span class="parameter" id="synchronousScanAssociativeMemoryContract-param-readLatency"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">readLatency</span>, </span><span class="parameter" id="synchronousScanAssociativeMemoryContract-param-memoryFunctor"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/SynchronousMemoryFunctor-class.html">SynchronousMemoryFunctor</a></span> <span class="parameter-name">memoryFunctor</span>, </span><span class="parameter" id="synchronousScanAssociativeMemoryContract-param-matchMode"><span class="type-annotation"><a href="../rohd_hcl/AssociativeMatchMode.html">AssociativeMatchMode</a></span> <span class="parameter-name">matchMode</span> = <span class="default-value">AssociativeMatchMode.exact</span>, </span><span class="parameter" id="synchronousScanAssociativeMemoryContract-param-matchSelection"><span class="type-annotation"><a href="../rohd_hcl/AssociativeMatchSelection.html">AssociativeMatchSelection</a></span> <span class="parameter-name">matchSelection</span> = <span class="default-value">AssociativeMatchSelection.lowestIndex</span>, </span><span class="parameter" id="synchronousScanAssociativeMemoryContract-param-resultShape"><span class="type-annotation"><a href="../rohd_hcl/AssociativeResultShape.html">AssociativeResultShape</a></span> <span class="parameter-name">resultShape</span> = <span class="default-value">AssociativeResultShape.matchVectorAndSelectedIndex</span>, </span><span class="parameter" id="synchronousScanAssociativeMemoryContract-param-resetTiming"><span class="type-annotation"><a href="../rohd_hcl/AssociativeMemoryResetTiming.html">AssociativeMemoryResetTiming</a></span> <span class="parameter-name">resetTiming</span> = <span class="default-value">AssociativeMemoryResetTiming.synchronous</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/ScheduledAssociativeMemoryContract-class.html">ScheduledAssociativeMemoryContract</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  The contract of a synchronous scan over <code>entryCount</code> keys, each
+<code>keyWidth</code> bits wide.
   
 
 </dd>
@@ -17529,20 +17555,6 @@ hardware).
   </dd>
 
           
-  <dt id="CountedWideQueueBuilder" class="callable">
-    <span class="name"><a href="../rohd_hcl/CountedWideQueueBuilder.html">CountedWideQueueBuilder</a></span>&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;<span class="signature">
-      <span class="returntype parameter">= <a href="../rohd_hcl/CountedWideQueue-class.html">CountedWideQueue</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span> Function<span class="signature">({<span class="parameter" id="param-almostEmptyThreshold"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">almostEmptyThreshold</span>, </span><span class="parameter" id="param-almostFullThreshold"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">almostFullThreshold</span>, </span><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-dequeueCount"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeueCount</span>, </span><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span><span class="parameter" id="param-flush"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">flush</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstream</span></span>})</span></span>
-    </span>
-    
-
-  </dt>
-  <dd>
-    Builds one counted wide-queue implementation.
-    
-
-  </dd>
-
-          
   <dt id="CreditReturnReleaseGenerator" class="callable">
     <span class="name"><a href="../rohd_hcl/CreditReturnReleaseGenerator.html">CreditReturnReleaseGenerator</a></span><span class="signature">
       <span class="returntype parameter">= <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a> Function<span class="signature">({<span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-creditReturned"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">creditReturned</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-pending"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">pending</span>, </span><span class="parameter" id="param-released"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">released</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span></span>})</span></span>
@@ -17711,20 +17723,6 @@ hardware).
   </dt>
   <dd>
     Generates a one-hot issue selection from eligibility and relative age.
-    
-
-  </dd>
-
-          
-  <dt id="LdpcDecoderBuilder" class="callable">
-    <span class="name"><a href="../rohd_hcl/LdpcDecoderBuilder.html">LdpcDecoderBuilder</a></span><span class="signature">
-      <span class="returntype parameter">= <a href="../rohd_hcl/LdpcDecoder-class.html">LdpcDecoder</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span> Function<span class="signature">({<span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-code"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/LdpcCode-class.html">LdpcCode</a></span> <span class="parameter-name">code</span>, </span><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidCodecInterface-class.html">ReadyValidCodecInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span><span class="parameter" id="param-llrWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">llrWidth</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidCodecInterface-class.html">ReadyValidCodecInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">upstream</span></span>})</span></span>
-    </span>
-    
-
-  </dt>
-  <dd>
-    Builds one LDPC shell through the packed-compatible API.
     
 
   </dd>
@@ -18056,6 +18054,20 @@ hardware).
   </dd>
 
           
+  <dt id="ReadyValidCountedWideQueueBuilder" class="callable">
+    <span class="name"><a href="../rohd_hcl/ReadyValidCountedWideQueueBuilder.html">ReadyValidCountedWideQueueBuilder</a></span>&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;<span class="signature">
+      <span class="returntype parameter">= <a href="../rohd_hcl/ReadyValidCountedWideQueue-class.html">ReadyValidCountedWideQueue</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span> Function<span class="signature">({<span class="parameter" id="param-almostEmptyThreshold"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">almostEmptyThreshold</span>, </span><span class="parameter" id="param-almostFullThreshold"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">almostFullThreshold</span>, </span><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-dequeueCount"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeueCount</span>, </span><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span><span class="parameter" id="param-flush"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">flush</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstream</span></span>})</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Builds one counted wide-queue implementation.
+    
+
+  </dd>
+
+          
   <dt id="ReadyValidCreditCostGenerator" class="callable">
     <span class="name"><a href="../rohd_hcl/ReadyValidCreditCostGenerator.html">ReadyValidCreditCostGenerator</a></span>&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;<span class="signature">
       <span class="returntype parameter">= <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a> Function<span class="signature">(<span class="parameter" id="param-data"><span class="type-annotation">LogicType</span> <span class="parameter-name">data</span></span>)</span></span>
@@ -18093,6 +18105,20 @@ hardware).
   </dt>
   <dd>
     Generates one fragment payload from a retained transaction and its index.
+    
+
+  </dd>
+
+          
+  <dt id="ReadyValidLdpcDecoderBuilder" class="callable">
+    <span class="name"><a href="../rohd_hcl/ReadyValidLdpcDecoderBuilder.html">ReadyValidLdpcDecoderBuilder</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="../rohd_hcl/ReadyValidLdpcDecoder-class.html">ReadyValidLdpcDecoder</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span> Function<span class="signature">({<span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-code"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/LdpcCode-class.html">LdpcCode</a></span> <span class="parameter-name">code</span>, </span><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidCodecInterface-class.html">ReadyValidCodecInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span><span class="parameter" id="param-llrWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">llrWidth</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidCodecInterface-class.html">ReadyValidCodecInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> <span class="parameter-name">upstream</span></span>})</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Builds one LDPC shell through the packed-compatible API.
     
 
   </dd>
@@ -18209,21 +18235,6 @@ payload arriving on <code>(inputPort, inputVc)</code>.
     
 
   </dd>
-
-          
-  <dt id="ReadyValidTensorTileMulticast" class="">
-  <span class="name"><a href="../rohd_hcl/ReadyValidTensorTileMulticast.html">ReadyValidTensorTileMulticast</a></span>&lt;<wbr><span class="type-parameter">TLogic extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">TValue</span>&gt;
-    = <a href="../rohd_hcl/TensorTileMulticast-class.html">TensorTileMulticast</a><span class="signature">&lt;<wbr><span class="type-parameter">TLogic</span>, <span class="type-parameter">TValue</span>&gt;</span>
-  </span>
-  
-
-</dt>
-<dd>
-  Protocol-prefixed name for the existing <a href="../rohd_hcl/TensorTileMulticast-class.html">TensorTileMulticast</a> shell.
-  
-
-</dd>
-
 
           
   <dt id="ReassemblyPayloadGenerator" class="callable">
@@ -18525,6 +18536,21 @@ payload arriving on <code>(inputPort, inputVc)</code>.
   </dd>
 
           
+  <dt id="TensorTileMulticast" class="">
+  <span class="name"><a href="../rohd_hcl/TensorTileMulticast.html">TensorTileMulticast</a></span>&lt;<wbr><span class="type-parameter">TLogic extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>, <span class="type-parameter">TValue</span>&gt;
+    = <a class="deprecated" href="../rohd_hcl/TensorTileMulticastCore-class.html">TensorTileMulticastCore</a><span class="signature">&lt;<wbr><span class="type-parameter">TLogic</span>, <span class="type-parameter">TValue</span>&gt;</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Protocol-neutral tensor-tile multicast with explicit load and advance.
+  
+
+</dd>
+
+
+          
   <dt id="TokenBucketRefillGenerator" class="callable">
     <span class="name"><a href="../rohd_hcl/TokenBucketRefillGenerator.html">TokenBucketRefillGenerator</a></span><span class="signature">
       <span class="returntype parameter">= <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a> Function<span class="signature">({<span class="parameter" id="param-accepted"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">accepted</span>, </span><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-tokenWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">tokenWidth</span>, </span><span class="parameter" id="param-tokens"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">tokens</span></span>})</span></span>
@@ -18611,27 +18637,27 @@ payload arriving on <code>(inputPort, inputVc)</code>.
           
   <dt id="TypedLdpcDecoderBuilder" class="callable">
     <span class="name"><a href="../rohd_hcl/TypedLdpcDecoderBuilder.html">TypedLdpcDecoderBuilder</a></span><span class="signature">
-      <span class="returntype parameter">= <a href="../rohd_hcl/LdpcDecoder-class.html">LdpcDecoder</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>, <span class="type-parameter">Output</span>&gt;</span> Function&lt;<wbr><span class="type-parameter">Input extends Logic</span>, <span class="type-parameter">Output extends Logic</span>&gt;<span class="signature">({<span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-code"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/LdpcCode-class.html">LdpcCode</a></span> <span class="parameter-name">code</span>, </span><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidCodecInterface-class.html">ReadyValidCodecInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">Output</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span><span class="parameter" id="param-llrWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">llrWidth</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidCodecInterface-class.html">ReadyValidCodecInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>&gt;</span></span> <span class="parameter-name">upstream</span></span>})</span></span>
-    </span>
-    
-
-  </dt>
-  <dd>
-    Builds an LDPC shell preserving the types of its framed ports.
-    
-
-  </dd>
-
-          
-  <dt id="TypedLdpcDecoderCoreBuilder" class="callable">
-    <span class="name"><a href="../rohd_hcl/TypedLdpcDecoderCoreBuilder.html">TypedLdpcDecoderCoreBuilder</a></span><span class="signature">
-      <span class="returntype parameter">= <a href="../rohd_hcl/LdpcDecoderCore-class.html">LdpcDecoderCore</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>, <span class="type-parameter">Output</span>&gt;</span> Function&lt;<wbr><span class="type-parameter">Input extends Logic</span>, <span class="type-parameter">Output extends Logic</span>&gt;<span class="signature">({<span class="parameter" id="param-accept"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">accept</span>, </span><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-code"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/LdpcCode-class.html">LdpcCode</a></span> <span class="parameter-name">code</span>, </span><span class="parameter" id="param-consumeResult"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/StaticOrRuntimeParameter-class.html">StaticOrRuntimeParameter</a>?</span> <span class="parameter-name">consumeResult</span>, </span><span class="parameter" id="param-inputFrame"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/CodecFrame-class.html">CodecFrame</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>&gt;</span></span> <span class="parameter-name">inputFrame</span>, </span><span class="parameter" id="param-llrWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">llrWidth</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-resultSchema"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/CodecFrame-class.html">CodecFrame</a><span class="signature">&lt;<wbr><span class="type-parameter">Output</span>&gt;</span></span> <span class="parameter-name">resultSchema</span></span>})</span></span>
+      <span class="returntype parameter">= <a href="../rohd_hcl/LdpcDecoder-class.html">LdpcDecoder</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>, <span class="type-parameter">Output</span>&gt;</span> Function&lt;<wbr><span class="type-parameter">Input extends Logic</span>, <span class="type-parameter">Output extends Logic</span>&gt;<span class="signature">({<span class="parameter" id="param-accept"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">accept</span>, </span><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-code"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/LdpcCode-class.html">LdpcCode</a></span> <span class="parameter-name">code</span>, </span><span class="parameter" id="param-consumeResult"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/StaticOrRuntimeParameter-class.html">StaticOrRuntimeParameter</a>?</span> <span class="parameter-name">consumeResult</span>, </span><span class="parameter" id="param-inputFrame"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/CodecFrame-class.html">CodecFrame</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>&gt;</span></span> <span class="parameter-name">inputFrame</span>, </span><span class="parameter" id="param-llrWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">llrWidth</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-resultSchema"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/CodecFrame-class.html">CodecFrame</a><span class="signature">&lt;<wbr><span class="type-parameter">Output</span>&gt;</span></span> <span class="parameter-name">resultSchema</span></span>})</span></span>
     </span>
     
 
   </dt>
   <dd>
     Builds an LDPC engine without requiring a transport interface.
+    
+
+  </dd>
+
+          
+  <dt id="TypedReadyValidLdpcDecoderBuilder" class="callable">
+    <span class="name"><a href="../rohd_hcl/TypedReadyValidLdpcDecoderBuilder.html">TypedReadyValidLdpcDecoderBuilder</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="../rohd_hcl/ReadyValidLdpcDecoder-class.html">ReadyValidLdpcDecoder</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>, <span class="type-parameter">Output</span>&gt;</span> Function&lt;<wbr><span class="type-parameter">Input extends Logic</span>, <span class="type-parameter">Output extends Logic</span>&gt;<span class="signature">({<span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-code"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/LdpcCode-class.html">LdpcCode</a></span> <span class="parameter-name">code</span>, </span><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidCodecInterface-class.html">ReadyValidCodecInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">Output</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span><span class="parameter" id="param-llrWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">llrWidth</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidCodecInterface-class.html">ReadyValidCodecInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>&gt;</span></span> <span class="parameter-name">upstream</span></span>})</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Builds an LDPC shell preserving the types of its framed ports.
     
 
   </dd>

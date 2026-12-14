@@ -3737,79 +3737,7 @@
             ]
           }
         },
-        "struct_unpack_0_offerFlit": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "offerFlit",
-            "FIELD_COUNT": 3,
-            "FIELD_0_NAME": "anonymous_0",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 2,
-            "FIELD_1_NAME": "header",
-            "FIELD_1_OFFSET": 2,
-            "FIELD_1_WIDTH": 8,
-            "FIELD_2_NAME": "data",
-            "FIELD_2_OFFSET": 10,
-            "FIELD_2_WIDTH": 8
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "anonymous_0": "output",
-            "header": "output",
-            "data": "output"
-          },
-          "connections": {
-            "A": [
-              166,
-              167,
-              168,
-              169,
-              170,
-              171,
-              172,
-              173,
-              174,
-              175,
-              176,
-              177,
-              178,
-              179,
-              180,
-              181,
-              182,
-              183
-            ],
-            "anonymous_0": [
-              116,
-              117
-            ],
-            "header": [
-              118,
-              119,
-              120,
-              121,
-              122,
-              123,
-              124,
-              125
-            ],
-            "data": [
-              126,
-              127,
-              128,
-              129,
-              130,
-              131,
-              132,
-              133
-            ]
-          }
-        },
-        "struct_unpack_1_in_noc_packet": {
+        "struct_unpack_0_in_noc_packet": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -3900,6 +3828,78 @@
               87,
               88,
               89
+            ]
+          }
+        },
+        "struct_unpack_1_offerFlit": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "offerFlit",
+            "FIELD_COUNT": 3,
+            "FIELD_0_NAME": "anonymous_0",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 2,
+            "FIELD_1_NAME": "header",
+            "FIELD_1_OFFSET": 2,
+            "FIELD_1_WIDTH": 8,
+            "FIELD_2_NAME": "data",
+            "FIELD_2_OFFSET": 10,
+            "FIELD_2_WIDTH": 8
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "anonymous_0": "output",
+            "header": "output",
+            "data": "output"
+          },
+          "connections": {
+            "A": [
+              166,
+              167,
+              168,
+              169,
+              170,
+              171,
+              172,
+              173,
+              174,
+              175,
+              176,
+              177,
+              178,
+              179,
+              180,
+              181,
+              182,
+              183
+            ],
+            "anonymous_0": [
+              116,
+              117
+            ],
+            "header": [
+              118,
+              119,
+              120,
+              121,
+              122,
+              123,
+              124,
+              125
+            ],
+            "data": [
+              126,
+              127,
+              128,
+              129,
+              130,
+              131,
+              132,
+              133
             ]
           }
         },

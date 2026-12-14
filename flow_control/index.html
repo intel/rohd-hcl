@@ -275,22 +275,6 @@
   Physical banking geometry for a counted queue with one read and write port.
 </dd>
 
-          <dt id="CountedWideQueue">
-  <span class="name "><a href="../rohd_hcl/CountedWideQueue-class.html">CountedWideQueue</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
-
-</dt>
-<dd>
-  Contract for an ordered queue that accepts and removes dense lane prefixes.
-</dd>
-
-          <dt id="CountedWideQueueFunctor">
-  <span class="name "><a href="../rohd_hcl/CountedWideQueueFunctor-class.html">CountedWideQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
-
-</dt>
-<dd>
-  Late-bound implementation of a counted wide queue.
-</dd>
-
           <dt id="CreditAsyncFifoBridge">
   <span class="name "><a href="../rohd_hcl/CreditAsyncFifoBridge-class.html">CreditAsyncFifoBridge</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
 
@@ -1410,6 +1394,22 @@ channel.
 </dt>
 <dd>
   A portable register-backed counted wide queue.
+</dd>
+
+          <dt id="ReadyValidCountedWideQueue">
+  <span class="name "><a href="../rohd_hcl/ReadyValidCountedWideQueue-class.html">ReadyValidCountedWideQueue</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Contract for an ordered queue that accepts and removes dense lane prefixes.
+</dd>
+
+          <dt id="ReadyValidCountedWideQueueFunctor">
+  <span class="name "><a href="../rohd_hcl/ReadyValidCountedWideQueueFunctor-class.html">ReadyValidCountedWideQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Late-bound implementation of a counted wide queue.
 </dd>
 
           <dt id="ReadyValidCreditGate">
@@ -3109,7 +3109,7 @@ optional output staging.
 
           <dt id="readyValidBankedCountedQueueFunctor" class="callable">
   <span class="name"><a href="../rohd_hcl/readyValidBankedCountedQueueFunctor.html">readyValidBankedCountedQueueFunctor</a></span><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="readyValidBankedCountedQueueFunctor-param-topology"><span class="type-annotation"><a href="../rohd_hcl/CountedQueueBankingTopology-class.html">CountedQueueBankingTopology</a></span> <span class="parameter-name">topology</span></span>)
-    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/CountedWideQueueFunctor-class.html">CountedWideQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/ReadyValidCountedWideQueueFunctor-class.html">ReadyValidCountedWideQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>
   </span>
   
 
@@ -3136,7 +3136,7 @@ optional output staging.
 
           <dt id="readyValidCountedQueueFunctor" class="callable">
   <span class="name"><a href="../rohd_hcl/readyValidCountedQueueFunctor.html">readyValidCountedQueueFunctor</a></span><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span><span class="signature">(<wbr>)
-    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/CountedWideQueueFunctor-class.html">CountedWideQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/ReadyValidCountedWideQueueFunctor-class.html">ReadyValidCountedWideQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>
   </span>
   
 
@@ -3253,7 +3253,7 @@ optional output staging.
 
           <dt id="readyValidSynchronousPrefetchedCountedQueueFunctor" class="callable">
   <span class="name"><a href="../rohd_hcl/readyValidSynchronousPrefetchedCountedQueueFunctor.html">readyValidSynchronousPrefetchedCountedQueueFunctor</a></span><span class="signature">&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span><span class="signature">(<wbr>{<span class="parameter" id="readyValidSynchronousPrefetchedCountedQueueFunctor-param-bankingTopology"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/CountedQueueBankingTopology-class.html">CountedQueueBankingTopology</a></span> <span class="parameter-name">bankingTopology</span>, </span><span class="parameter" id="readyValidSynchronousPrefetchedCountedQueueFunctor-param-memoryFunctor"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/SynchronousMemoryFunctor-class.html">SynchronousMemoryFunctor</a></span> <span class="parameter-name">memoryFunctor</span>, </span><span class="parameter" id="readyValidSynchronousPrefetchedCountedQueueFunctor-param-memoryReadLatency"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">memoryReadLatency</span> = <span class="default-value">1</span>, </span><span class="parameter" id="readyValidSynchronousPrefetchedCountedQueueFunctor-param-prefetchDepth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">prefetchDepth</span>, </span><span class="parameter" id="readyValidSynchronousPrefetchedCountedQueueFunctor-param-readUnderWrite"><span class="type-annotation"><a href="../rohd_hcl/SynchronousRamReadUnderWrite.html">SynchronousRamReadUnderWrite</a></span> <span class="parameter-name">readUnderWrite</span> = <span class="default-value">SynchronousRamReadUnderWrite.readFirst</span></span>})
-    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/CountedWideQueueFunctor-class.html">CountedWideQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>
+    <span class="returntype parameter">&#8594; <a href="../rohd_hcl/ReadyValidCountedWideQueueFunctor-class.html">ReadyValidCountedWideQueueFunctor</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>
   </span>
   
 
@@ -3458,20 +3458,6 @@ optional output staging.
   </dd>
 
           
-  <dt id="CountedWideQueueBuilder" class="callable">
-    <span class="name"><a href="../rohd_hcl/CountedWideQueueBuilder.html">CountedWideQueueBuilder</a></span>&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;<span class="signature">
-      <span class="returntype parameter">= <a href="../rohd_hcl/CountedWideQueue-class.html">CountedWideQueue</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span> Function<span class="signature">({<span class="parameter" id="param-almostEmptyThreshold"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">almostEmptyThreshold</span>, </span><span class="parameter" id="param-almostFullThreshold"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">almostFullThreshold</span>, </span><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-dequeueCount"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeueCount</span>, </span><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span><span class="parameter" id="param-flush"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">flush</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstream</span></span>})</span></span>
-    </span>
-    
-
-  </dt>
-  <dd>
-    Builds one counted wide-queue implementation.
-    
-
-  </dd>
-
-          
   <dt id="CreditReturnReleaseGenerator" class="callable">
     <span class="name"><a href="../rohd_hcl/CreditReturnReleaseGenerator.html">CreditReturnReleaseGenerator</a></span><span class="signature">
       <span class="returntype parameter">= <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a> Function<span class="signature">({<span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-creditReturned"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">creditReturned</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-pending"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">pending</span>, </span><span class="parameter" id="param-released"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">released</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span></span>})</span></span>
@@ -3635,6 +3621,20 @@ optional output staging.
   </dt>
   <dd>
     Creates the data-port shape used by a physical-register state.
+    
+
+  </dd>
+
+          
+  <dt id="ReadyValidCountedWideQueueBuilder" class="callable">
+    <span class="name"><a href="../rohd_hcl/ReadyValidCountedWideQueueBuilder.html">ReadyValidCountedWideQueueBuilder</a></span>&lt;<wbr><span class="type-parameter">LogicType extends <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;<span class="signature">
+      <span class="returntype parameter">= <a href="../rohd_hcl/ReadyValidCountedWideQueue-class.html">ReadyValidCountedWideQueue</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span> Function<span class="signature">({<span class="parameter" id="param-almostEmptyThreshold"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">almostEmptyThreshold</span>, </span><span class="parameter" id="param-almostFullThreshold"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">almostFullThreshold</span>, </span><span class="parameter" id="param-capacity"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">capacity</span>, </span><span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-dequeueCount"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">dequeueCount</span>, </span><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span><span class="parameter" id="param-flush"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">flush</span>, </span><span class="parameter" id="param-name"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidInterface-class.html">ReadyValidInterface</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../rohd_hcl/CompactedLanes-class.html">CompactedLanes</a><span class="signature">&lt;<wbr><span class="type-parameter">LogicType</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">upstream</span></span>})</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Builds one counted wide-queue implementation.
     
 
   </dd>

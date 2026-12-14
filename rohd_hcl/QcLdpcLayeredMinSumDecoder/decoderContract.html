@@ -53,38 +53,37 @@
 </h1></div>
 
     
-
-    
+      <section class="multi-line-signature">
         
-  <section id="getter">
-    <section class="multi-line-signature">
-      
   <div>
     <ol class="annotation-list">
         <li>@<a href="https://api.flutter.dev/flutter/dart-core/override-constant.html">override</a></li>
     </ol>
   </div>
-      <span class="returntype"><a href="../../rohd_hcl/LdpcDecoderContract-class.html">LdpcDecoderContract</a></span>
-      get
-      <span class="name ">decoderContract</span>
-      <div class="features"><span class="feature">override</span></div>
+        <a href="../../rohd_hcl/LdpcDecoderContract-class.html">LdpcDecoderContract</a>
+        <span class="name ">decoderContract</span>
+        <div class="features"><span class="feature">late</span><span class="feature">final</span></div>
 
-    </section>
-    
+      </section>
+      
 <section class="desc markdown">
   <p>Static implementation capabilities.</p>
 </section>
 
-    
+      
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@override
-LdpcDecoderContract get decoderContract =&gt; engine.decoderContract;</code></pre>
+late final LdpcDecoderContract decoderContract = LdpcDecoderContract.minSum(
+  schedule: LdpcDecoderScheduleKind.layered,
+  stateStorage: LdpcDecoderStateStorageKind.registers,
+  maximumIterations: maxIterations,
+  checkParallelism: schedule.parallelism,
+);</code></pre>
 </section>
 
-  </section>
 
-
+    
 </div> <!-- /.main-content -->
 <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
   <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->

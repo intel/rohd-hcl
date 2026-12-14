@@ -54,10 +54,8 @@
 
     
 <section class="desc markdown">
-  <p>A combinational, single-block BCH encoder on a framed ready/valid channel.</p>
-<p>Each accepted input beat is treated as one complete BCH message block.
-Frame markers are preserved, and the output codeword is held stable whenever
-the downstream contract stalls it.</p>
+  <p>A protocol-neutral combinational BCH encoder.</p>
+<p>The message and encoded codeword retain their independently declared types.</p>
 </section>
 
 
@@ -94,19 +92,31 @@ the downstream contract stalls it.</p>
     <h2>Constructors</h2>
     <dl class="constructor-summary-list">
         <dt id="BchEncoder.new" class="callable">
-          <span class="name"><a href="../rohd_hcl/BchEncoder/BchEncoder.html">BchEncoder</a></span><span class="signature">({<span class="parameter" id="param-code"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/BchCode-class.html">BchCode</a></span> <span class="parameter-name">code</span>, </span><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidCodecInterface-class.html">ReadyValidCodecInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidCodecInterface-class.html">ReadyValidCodecInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">Output</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;bch_encoder&#39;</span></span>})</span>
+          <span class="name"><a href="../rohd_hcl/BchEncoder/BchEncoder.html">BchEncoder</a></span><span class="signature">({<span class="parameter" id="param-message"><span>required</span> <span class="type-annotation">Input</span> <span class="parameter-name">message</span>, </span><span class="parameter" id="param-codewordSchema"><span>required</span> <span class="type-annotation">Output</span> <span class="parameter-name">codewordSchema</span>, </span><span class="parameter" id="param-code"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/BchCode-class.html">BchCode</a></span> <span class="parameter-name">code</span>, </span><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;bch_encoder&#39;</span></span>})</span>
         </dt>
         <dd>
-          Creates a BCH encoder from <code>code</code>.
+          Creates a BCH encoder without transport or frame-handshake ports.
         </dd>
     </dl>
   </section>
     
   <section
-      class="summary offset-anchor inherited"
+      class="summary offset-anchor"
       id="instance-properties">
     <h2>Properties</h2>
     <dl class="properties">
+        <dt id="codeword" class="property">
+  <span class="name"><a href="../rohd_hcl/BchEncoder/codeword.html">codeword</a></span>
+  <span class="signature">&#8596; Output</span>
+  
+
+</dt>
+<dd>
+  Encoded codeword with the declared output schema.
+  <div class="features"><span class="feature">late</span><span class="feature">final</span></div>
+
+</dd>
+
         <dt id="definitionName" class="property inherited">
   <span class="name"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Module/definitionName.html">definitionName</a></span>
   <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
@@ -194,6 +204,18 @@ signals.
   An <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a> of all <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a>s contained within this <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Module-class.html">Module</a> which are
 <em>not</em> an input or output port of this <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Module-class.html">Module</a>.
   <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="message" class="property">
+  <span class="name"><a href="../rohd_hcl/BchEncoder/message.html">message</a></span>
+  <span class="signature">&#8596; Input</span>
+  
+
+</dt>
+<dd>
+  Registered message payload.
+  <div class="features"><span class="feature">late</span><span class="feature">final</span></div>
 
 </dd>
 

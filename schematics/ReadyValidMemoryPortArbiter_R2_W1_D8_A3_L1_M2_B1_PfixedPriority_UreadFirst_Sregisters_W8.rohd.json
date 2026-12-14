@@ -2645,7 +2645,7 @@
         }
       }
     },
-    "MemoryFrontBuffer_D1_W8": {
+    "MemoryReadResponseBuffer_D1_W8": {
       "attributes": {
         "src": "generated"
       },
@@ -6202,7 +6202,7 @@
         }
       }
     },
-    "MemoryFrontBuffer_D1_W8_0": {
+    "MemoryReadResponseBuffer_D1_W8_0": {
       "attributes": {
         "src": "generated"
       },
@@ -7852,7 +7852,7 @@
       "cells": {
         "response_0": {
           "hide_name": 0,
-          "type": "MemoryFrontBuffer_D1_W8_0",
+          "type": "MemoryReadResponseBuffer_D1_W8_0",
           "parameters": {},
           "attributes": {},
           "port_directions": {
@@ -8567,7 +8567,7 @@
         },
         "response_1": {
           "hide_name": 0,
-          "type": "MemoryFrontBuffer_D1_W8",
+          "type": "MemoryReadResponseBuffer_D1_W8",
           "parameters": {},
           "attributes": {},
           "port_directions": {

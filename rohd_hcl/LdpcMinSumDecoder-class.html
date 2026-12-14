@@ -54,7 +54,20 @@
 
     
 <section class="desc markdown">
-  <p>Compatible ready/valid shell over <a href="../rohd_hcl/LdpcMinSumDecoderCore-class.html">LdpcMinSumDecoderCore</a>.</p>
+  <p>A multi-cycle flooding-schedule LDPC min-sum decoder.</p>
+<p>The input beat carries one signed two's-complement LLR per codeword
+variable in a one-dimensional array or packed with variable zero first.
+Positive LLRs favor zero and negative LLRs favor one. One complete flooding
+iteration executes per clock cycle.</p>
+<p>Check magnitudes may be normalized by
+<code>normalizationNumerator / 2^normalizationShift</code>, then reduced by <a href="../rohd_hcl/LdpcMinSumDecoder/offset.html">offset</a>.
+The defaults implement plain min-sum. A positive <a href="../rohd_hcl/LdpcMinSumDecoder/offset.html">offset</a> implements offset
+min-sum; a fractional normalization implements normalized min-sum.</p>
+<p>A clean hard decision completes with zero iterations. Otherwise decoding
+stops early when all parity checks pass or after <a href="../rohd_hcl/LdpcMinSumDecoder/maxIterations.html">maxIterations</a>. With
+runtime consumption, the output and <a href="../rohd_hcl/LdpcMinSumDecoder/status.html">status</a> remain stable until consumed.
+Convergence proves only that a codeword was found; LDPC decoding does not
+provide a bounded-distance correction guarantee.</p>
 </section>
 
 
@@ -66,18 +79,13 @@
     <ul class="gt-separated dark clazz-relationships">
       <li><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></li>
         <li><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Module-class.html">Module</a></li>
-        <li><a href="../rohd_hcl/ReadyValidCodecEngineShell-class.html">ReadyValidCodecEngineShell</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>, <span class="type-parameter">Output</span>, <span class="type-parameter"><a href="../rohd_hcl/LdpcMinSumDecoderCore-class.html">LdpcMinSumDecoderCore</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>, <span class="type-parameter">Output</span>&gt;</span></span>&gt;</span></li>
+        <li><a href="../rohd_hcl/CodecEngine-class.html">CodecEngine</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>, <span class="type-parameter">Output</span>&gt;</span></li>
+        <li><a href="../rohd_hcl/LdpcDecoder-class.html">LdpcDecoder</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>, <span class="type-parameter">Output</span>&gt;</span></li>
       <li>LdpcMinSumDecoder</li>
     </ul>
   </dd>
 
         
-  <dt>Implemented types</dt>
-  <dd>
-    <ul class="comma-separated clazz-relationships">
-        <li><a href="../rohd_hcl/LdpcDecoder-class.html">LdpcDecoder</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>, <span class="type-parameter">Output</span>&gt;</span></li>
-    </ul>
-  </dd>
         
 
 
@@ -98,10 +106,10 @@
     <h2>Constructors</h2>
     <dl class="constructor-summary-list">
         <dt id="LdpcMinSumDecoder.new" class="callable">
-          <span class="name"><a href="../rohd_hcl/LdpcMinSumDecoder/LdpcMinSumDecoder.html">LdpcMinSumDecoder</a></span><span class="signature">({<span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-code"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/LdpcCode-class.html">LdpcCode</a></span> <span class="parameter-name">code</span>, </span><span class="parameter" id="param-llrWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">llrWidth</span>, </span><span class="parameter" id="param-maxIterations"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maxIterations</span>, </span><span class="parameter" id="param-upstream"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidCodecInterface-class.html">ReadyValidCodecInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>&gt;</span></span> <span class="parameter-name">upstream</span>, </span><span class="parameter" id="param-downstream"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/ReadyValidCodecInterface-class.html">ReadyValidCodecInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">Output</span>&gt;</span></span> <span class="parameter-name">downstream</span>, </span><span class="parameter" id="param-normalizationNumerator"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">normalizationNumerator</span> = <span class="default-value">1</span>, </span><span class="parameter" id="param-normalizationShift"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">normalizationShift</span> = <span class="default-value">0</span>, </span><span class="parameter" id="param-offset"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">offset</span> = <span class="default-value">0</span>, </span><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ldpc_min_sum_decoder&#39;</span></span>})</span>
+          <span class="name"><a href="../rohd_hcl/LdpcMinSumDecoder/LdpcMinSumDecoder.html">LdpcMinSumDecoder</a></span><span class="signature">({<span class="parameter" id="param-clk"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">clk</span>, </span><span class="parameter" id="param-reset"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">reset</span>, </span><span class="parameter" id="param-code"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/LdpcCode-class.html">LdpcCode</a></span> <span class="parameter-name">code</span>, </span><span class="parameter" id="param-llrWidth"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">llrWidth</span>, </span><span class="parameter" id="param-maxIterations"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maxIterations</span>, </span><span class="parameter" id="param-accept"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span> <span class="parameter-name">accept</span>, </span><span class="parameter" id="param-inputFrame"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/CodecFrame-class.html">CodecFrame</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>&gt;</span></span> <span class="parameter-name">inputFrame</span>, </span><span class="parameter" id="param-resultSchema"><span>required</span> <span class="type-annotation"><a href="../rohd_hcl/CodecFrame-class.html">CodecFrame</a><span class="signature">&lt;<wbr><span class="type-parameter">Output</span>&gt;</span></span> <span class="parameter-name">resultSchema</span>, </span><span class="parameter" id="param-consumeResult"><span class="type-annotation"><a href="../rohd_hcl/StaticOrRuntimeParameter-class.html">StaticOrRuntimeParameter</a>?</span> <span class="parameter-name">consumeResult</span>, </span><span class="parameter" id="param-normalizationNumerator"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">normalizationNumerator</span> = <span class="default-value">1</span>, </span><span class="parameter" id="param-normalizationShift"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">normalizationShift</span> = <span class="default-value">0</span>, </span><span class="parameter" id="param-offset"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">offset</span> = <span class="default-value">0</span>, </span><span class="parameter" id="param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;ldpc_min_sum_decoder&#39;</span></span>})</span>
         </dt>
         <dd>
-          Attaches ready/valid transport without changing the established API.
+          Creates an iterative soft-decision min-sum decoder.
         </dd>
     </dl>
   </section>
@@ -111,6 +119,30 @@
       id="instance-properties">
     <h2>Properties</h2>
     <dl class="properties">
+        <dt id="accept" class="property inherited">
+  <span class="name"><a href="../rohd_hcl/CodecEngine/accept.html">accept</a></span>
+  <span class="signature">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Caller-provided input action, qualified internally by the engine.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="accepted" class="property inherited">
+  <span class="name"><a href="../rohd_hcl/CodecEngine/accepted.html">accepted</a></span>
+  <span class="signature">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Accepted input action.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
         <dt id="busy" class="property">
   <span class="name"><a href="../rohd_hcl/LdpcMinSumDecoder/busy.html">busy</a></span>
   <span class="signature">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>
@@ -118,8 +150,20 @@
 
 </dt>
 <dd>
-  High while the implementation owns an input block.
+  High while iterative decoding owns an input block.
   <div class="features"><span class="feature">no setter</span><span class="feature">override</span></div>
+
+</dd>
+
+        <dt id="canAccept" class="property inherited">
+  <span class="name"><a href="../rohd_hcl/CodecEngine/canAccept.html">canAccept</a></span>
+  <span class="signature">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Whether an input action can be accepted.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
 
 </dd>
 
@@ -130,7 +174,7 @@
 
 </dt>
 <dd>
-  Code descriptor accepted by the implementation.
+  Code descriptor used by this decoder.
   <div class="features"><span class="feature">final</span></div>
 
 </dd>
@@ -142,7 +186,7 @@
 
 </dt>
 <dd>
-  Best hard-decision codeword associated with downstream.
+  Best hard-decision codeword associated with the output.
   <div class="features"><span class="feature">no setter</span><span class="feature">override</span></div>
 
 </dd>
@@ -155,7 +199,7 @@
 </dt>
 <dd>
   Static implementation capabilities.
-  <div class="features"><span class="feature">no setter</span><span class="feature">override</span></div>
+  <div class="features"><span class="feature">late</span><span class="feature">final</span></div>
 
 </dd>
 
@@ -169,30 +213,6 @@
   The definition name of this <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Module-class.html">Module</a> used when instantiating instances in
 generated code.
   <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
-
-</dd>
-
-        <dt id="downstream" class="property inherited">
-  <span class="name"><a href="../rohd_hcl/ReadyValidCodecEngineShell/downstream.html">downstream</a></span>
-  <span class="signature">&#8596; <a href="../rohd_hcl/ReadyValidCodecInterface-class.html">ReadyValidCodecInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">Output</span>&gt;</span></span>
-  
-
-</dt>
-<dd class="inherited">
-  Registered downstream interface.
-  <div class="features"><span class="feature">late</span><span class="feature">final</span><span class="feature">inherited</span></div>
-
-</dd>
-
-        <dt id="engine" class="property inherited">
-  <span class="name"><a href="../rohd_hcl/ReadyValidCodecEngineShell/engine.html">engine</a></span>
-  <span class="signature">&#8596; <a href="../rohd_hcl/LdpcMinSumDecoderCore-class.html">LdpcMinSumDecoderCore</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>, <span class="type-parameter">Output</span>&gt;</span></span>
-  
-
-</dt>
-<dd class="inherited">
-  The independently usable codec engine.
-  <div class="features"><span class="feature">late</span><span class="feature">final</span><span class="feature">inherited</span></div>
 
 </dd>
 
@@ -247,6 +267,18 @@ signals.
 
 </dd>
 
+        <dt id="inputFrame" class="property inherited">
+  <span class="name"><a href="../rohd_hcl/CodecEngine/inputFrame.html">inputFrame</a></span>
+  <span class="signature">&#8596; <a href="../rohd_hcl/CodecFrame-class.html">CodecFrame</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>&gt;</span></span>
+  
+
+</dt>
+<dd class="inherited">
+  Registered input frame.
+  <div class="features"><span class="feature">late</span><span class="feature">final</span><span class="feature">inherited</span></div>
+
+</dd>
+
         <dt id="inputs" class="property inherited">
   <span class="name"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Module/inputs.html">inputs</a></span>
   <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>&gt;</span></span>
@@ -280,7 +312,7 @@ signals.
 
 </dt>
 <dd>
-  Width of each input reliability value.
+  Width of each signed LLR.
   <div class="features"><span class="feature">final</span></div>
 
 </dd>
@@ -316,7 +348,7 @@ signals.
 
 </dt>
 <dd>
-  Numerator of the normalization factor.
+  Numerator of the check-magnitude normalization factor.
   <div class="features"><span class="feature">final</span></div>
 
 </dd>
@@ -328,7 +360,7 @@ signals.
 
 </dt>
 <dd>
-  Power-of-two normalization denominator shift.
+  Power-of-two denominator shift of the normalization factor.
   <div class="features"><span class="feature">final</span></div>
 
 </dd>
@@ -340,7 +372,7 @@ signals.
 
 </dt>
 <dd>
-  Offset subtracted from normalized check magnitudes.
+  Non-negative offset subtracted from normalized check magnitudes.
   <div class="features"><span class="feature">final</span></div>
 
 </dd>
@@ -396,6 +428,54 @@ or else it will fail.
 
 </dd>
 
+        <dt id="result" class="property inherited">
+  <span class="name"><a href="../rohd_hcl/CodecEngine/result.html">result</a></span>
+  <span class="signature">&#8596; <a href="../rohd_hcl/CodecFrame-class.html">CodecFrame</a><span class="signature">&lt;<wbr><span class="type-parameter">Output</span>&gt;</span></span>
+  
+
+</dt>
+<dd class="inherited">
+  Typed output frame associated with <a href="../rohd_hcl/CodecEngine/resultValid.html">resultValid</a>.
+  <div class="features"><span class="feature">late</span><span class="feature">final</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="resultReady" class="property inherited">
+  <span class="name"><a href="../rohd_hcl/CodecEngine/resultReady.html">resultReady</a></span>
+  <span class="signature">&#8596; <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Resolved result-consumption action; constant high for scheduled consumers.
+  <div class="features"><span class="feature">late</span><span class="feature">final</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="resultValid" class="property inherited">
+  <span class="name"><a href="../rohd_hcl/CodecEngine/resultValid.html">resultValid</a></span>
+  <span class="signature">&#8594; <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Logic-class.html">Logic</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Whether a result is available.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="retainsResults" class="property inherited">
+  <span class="name"><a href="../rohd_hcl/CodecEngine/retainsResults.html">retainsResults</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Whether the engine retains results for a runtime consumer.
+  <div class="features"><span class="feature">final</span><span class="feature">inherited</span></div>
+
+</dd>
+
         <dt id="runtimeType" class="property inherited">
   <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/runtimeType.html">runtimeType</a></span>
   <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Type-class.html">Type</a></span>
@@ -428,7 +508,7 @@ inputs, outputs, and internal signals of this <a href="https://pub.dev/documenta
 
 </dt>
 <dd>
-  Status associated with downstream.
+  Decode status associated with the retained output.
   <div class="features"><span class="feature">late</span><span class="feature">final</span><span class="feature">override-getter</span></div>
 
 </dd>
@@ -464,7 +544,7 @@ inputs, outputs, and internal signals of this <a href="https://pub.dev/documenta
 
 </dt>
 <dd>
-  Final syndrome associated with downstream.
+  Final syndrome associated with the output.
   <div class="features"><span class="feature">no setter</span><span class="feature">override</span></div>
 
 </dd>
@@ -479,18 +559,6 @@ inputs, outputs, and internal signals of this <a href="https://pub.dev/documenta
   If this module has a <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Module/parent.html">parent</a>, after <a href="https://pub.dev/documentation/rohd/0.7.7/rohd/Module/build.html">build</a> this will be a guaranteed
 unique name within its scope.
   <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
-
-</dd>
-
-        <dt id="upstream" class="property inherited">
-  <span class="name"><a href="../rohd_hcl/ReadyValidCodecEngineShell/upstream.html">upstream</a></span>
-  <span class="signature">&#8596; <a href="../rohd_hcl/ReadyValidCodecInterface-class.html">ReadyValidCodecInterface</a><span class="signature">&lt;<wbr><span class="type-parameter">Input</span>&gt;</span></span>
-  
-
-</dt>
-<dd class="inherited">
-  Registered upstream interface.
-  <div class="features"><span class="feature">late</span><span class="feature">final</span><span class="feature">inherited</span></div>
 
 </dd>
 
