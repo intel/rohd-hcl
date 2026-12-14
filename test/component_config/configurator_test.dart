@@ -18,6 +18,7 @@ import 'package:rohd_hcl/src/component_config/components/component_registry.dart
 import 'package:test/test.dart';
 
 import '../../confapp/test/example_component.dart';
+import '../environment/icarus_test_utils.dart';
 
 /// A module that just wraps a hierarchy around a given module.
 class Wrapper extends Module {
@@ -157,7 +158,7 @@ void main() {
     cycle({'retire': 1}, {'resultValid': 1, 'result': result});
     cycle({'retire': 0}, {'resultValid': 0, 'canLoad': 1});
     await SimCompare.checkFunctionalVector(module, vectors);
-    SimCompare.checkIverilogVector(module, vectors);
+    checkIverilogVector(module, vectors);
   });
 
   test('RMS preview retains mean-square range at the negative input limit',
@@ -177,7 +178,7 @@ void main() {
     ];
     await SimCompare.checkFunctionalVector(module, vectors);
     expect(module.status.overflow.value, LogicValue.zero);
-    SimCompare.checkIverilogVector(module, vectors);
+    checkIverilogVector(module, vectors);
   });
 
   test('shared attention format generates all cores and transport adapters',
@@ -207,7 +208,7 @@ void main() {
           expect(module.scoreFractionBits, 2);
         }
         await module.build();
-        SimCompare.checkIverilogVector(module, const [], buildOnly: true);
+        checkIverilogVector(module, const [], buildOnly: true);
       }
     }
   }, timeout: const Timeout(Duration(minutes: 3)));
@@ -289,7 +290,7 @@ void main() {
       expect(module.dumpSystemVerilog(), contains(module.definitionName),
           reason: cfg.name);
       expect(module.outputs, isNotEmpty, reason: cfg.name);
-      SimCompare.checkIverilogVector(module, const [], buildOnly: true);
+      checkIverilogVector(module, const [], buildOnly: true);
     }
   }, timeout: const Timeout(Duration(minutes: 3)));
 
@@ -314,7 +315,7 @@ void main() {
       expect(shell.inputs.keys.any((name) => name.endsWith('_valid')), isTrue,
           reason: '${cfg.name} shell must expose its protocol');
       expect(shell.dumpSystemVerilog(), contains(shell.definitionName));
-      SimCompare.checkIverilogVector(shell, const [], buildOnly: true);
+      checkIverilogVector(shell, const [], buildOnly: true);
       final restored = componentRegistry
           .singleWhere((other) => other.name == cfg.name)
         ..loadJson(cfg.toJson());
@@ -363,7 +364,7 @@ void main() {
       final rtl = module.dumpSystemVerilog();
       expect(rtl, contains(module.definitionName), reason: cfg.name);
       expect(rtl.length, lessThanOrEqualTo(60000), reason: cfg.name);
-      SimCompare.checkIverilogVector(module, const [], buildOnly: true);
+      checkIverilogVector(module, const [], buildOnly: true);
     }
   }, timeout: const Timeout(Duration(minutes: 3)));
 
@@ -381,7 +382,7 @@ void main() {
       await core.build();
       expect(core.inputs.keys.where((name) => name.endsWith('_valid')), isEmpty,
           reason: '${cfg.name} action core must not require ready/valid');
-      SimCompare.checkIverilogVector(core, const [], buildOnly: true);
+      checkIverilogVector(core, const [], buildOnly: true);
       boundary.value = ConfiguratorBoundary.readyValid;
       final shell = cfg.createModule();
       await shell.build();
@@ -407,7 +408,7 @@ void main() {
       await core.build();
       expect(core.inputs.keys.where((name) => name.endsWith('_valid')), isEmpty,
           reason: '${cfg.name} action core must not require ready/valid');
-      SimCompare.checkIverilogVector(core, const [], buildOnly: true);
+      checkIverilogVector(core, const [], buildOnly: true);
       boundary.value = ConfiguratorBoundary.readyValid;
       final shell = cfg.createModule();
       await shell.build();
@@ -416,7 +417,7 @@ void main() {
       expect(shell.subModules.map((module) => module.definitionName),
           contains(core.definitionName),
           reason: '${cfg.name} shell must wrap its action core');
-      SimCompare.checkIverilogVector(shell, const [], buildOnly: true);
+      checkIverilogVector(shell, const [], buildOnly: true);
       final restored = componentRegistry
           .singleWhere((other) => other.name == cfg.name)
         ..loadJson(cfg.toJson());
@@ -445,7 +446,7 @@ void main() {
       expect(scheduled.inputs.keys.where(consumes), isEmpty,
           reason: '${cfg.name} must not wait for a scheduled consumer');
       expect(scheduled.definitionName, isNot(retained.definitionName));
-      SimCompare.checkIverilogVector(scheduled, const [], buildOnly: true);
+      checkIverilogVector(scheduled, const [], buildOnly: true);
       retain.value = true;
       boundary.value = ConfiguratorBoundary.readyValid;
     }
@@ -497,7 +498,7 @@ void main() {
     expect(restored.toJson(), transpose.toJson());
     expect(await restored.generateSV(), contains('TensorTileTranspose'));
     await module.build();
-    SimCompare.checkIverilogVector(module, const [], buildOnly: true);
+    checkIverilogVector(module, const [], buildOnly: true);
 
     final scratchpad = TensorScratchpadConfigurator()
       ..depthKnob.value = 5
@@ -510,14 +511,14 @@ void main() {
       final storage = scratchpad.createModule();
       await storage.build();
       expect(storage.dumpSystemVerilog(), contains('TensorScratchpadCore'));
-      SimCompare.checkIverilogVector(storage, const [], buildOnly: true);
+      checkIverilogVector(storage, const [], buildOnly: true);
     }
     final dma = TensorDmaConfigurator()..unpackedKnob.value = true;
     dma.elementKnob.fractionBitsKnob.value = 2;
     final movement = dma.createModule();
     await movement.build();
     expect(movement.dumpSystemVerilog(), contains('TensorDmaEngine'));
-    SimCompare.checkIverilogVector(movement, const [], buildOnly: true);
+    checkIverilogVector(movement, const [], buildOnly: true);
     final pooling = PoolingWindowSequencerConfigurator()
       ..splitsKnob.value = true;
     expect(pooling.createModule().inputs, contains('splitCount'));

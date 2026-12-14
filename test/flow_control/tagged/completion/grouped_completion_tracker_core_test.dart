@@ -17,6 +17,8 @@ import 'package:rohd_hcl/src/flow_control/tagged/completion/grouped_completion_t
 import 'package:rohd_hcl/src/flow_control/tagged/completion/grouped_completion_tracker_core.dart';
 import 'package:test/test.dart';
 
+import '../../../environment/icarus_test_utils.dart';
+
 const _capacity = 3;
 const _maxUops = 3;
 const _tagWidth = 2;
@@ -349,7 +351,7 @@ void main() {
         Vector({'clk': 1}, {'occupiedTags': 0, 'ready': 1}),
       ];
       await SimCompare.checkFunctionalVector(dut, vectors);
-      SimCompare.checkIverilogVector(dut, vectors);
+      checkIverilogVector(dut, vectors);
     });
   }
 

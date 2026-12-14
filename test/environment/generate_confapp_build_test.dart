@@ -12,6 +12,8 @@ import 'dart:io';
 
 import 'package:test/test.dart';
 
+import 'test_runtime_utils.dart';
+
 void main() {
   late Directory fixture;
   late String packages;
@@ -19,12 +21,11 @@ void main() {
   setUp(() async {
     packages = File('.dart_tool/package_config.json').absolute.path;
     fixture = await Directory.systemTemp.createTemp('confapp_build_test_');
-    await Directory('${fixture.path}/tool').create();
-    await Directory('${fixture.path}/confapp').create();
+    await Directory('${fixture.path}/confapp/tool').create(recursive: true);
     await Directory('${fixture.path}/output/assets/rohd_src/nested')
         .create(recursive: true);
-    await File('tool/generate_confapp_build.dart')
-        .copy('${fixture.path}/tool/generate_confapp_build.dart');
+    await File('confapp/tool/generate_confapp_build.dart')
+        .copy('${fixture.path}/confapp/tool/generate_confapp_build.dart');
     await File('${fixture.path}/pubspec.yaml').writeAsString('''
 name: rohd_hcl
 dependency_overrides:
@@ -48,6 +49,8 @@ dev_dependencies:
 flutter:
   assets:
     - assets/icon.png
+    - assets/rohd_src/
+    - assets/rohd_src/old/
 dependency_overrides:
   rohd_hcl:
     path: ..
@@ -69,10 +72,10 @@ dependency_overrides:
   });
 
   Future<ProcessResult> generate() => Process.run(
-        Platform.resolvedExecutable,
+        testDartExecutable,
         [
           '--packages=$packages',
-          '${fixture.path}/tool/generate_confapp_build.dart',
+          '${fixture.path}/confapp/tool/generate_confapp_build.dart',
           '${fixture.path}/output',
         ],
       );

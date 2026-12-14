@@ -15,6 +15,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../../environment/icarus_test_utils.dart';
+
 /// Five indices in two interleaved banks: bank zero owns 0, 2, and 4, and
 /// bank one owns 1 and 3.
 class _PoolHarness extends Module {
@@ -354,7 +356,7 @@ void main() {
             same(dut.core.banks));
       }
       await SimCompare.checkFunctionalVector(dut, vectors);
-      SimCompare.checkIverilogVector(dut, vectors);
+      checkIverilogVector(dut, vectors);
     });
 
     // A prefetched bank rebuilds its free ring after reset, one row a cycle,

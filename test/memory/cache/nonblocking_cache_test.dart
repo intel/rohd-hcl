@@ -17,7 +17,7 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../../icarus_test_utils.dart';
+import '../../environment/icarus_test_utils.dart';
 import '../backend_miter_utils.dart';
 
 class _Device extends MiterDevice {
@@ -625,7 +625,7 @@ void main() {
         final rtl = _Device(readLatency: latency);
         await rtl.build();
         await checkPackedIcarusVectors(rtl, trace);
-      });
+      }, timeout: const Timeout(Duration(minutes: 3)));
       for (final backend in ['Dart', 'Icarus', 'SystemC']) {
         test('cycle matches modeled $backend', () async {
           final modeled = _Device(model: true, readLatency: latency);

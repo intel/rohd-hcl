@@ -18,8 +18,9 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../systemc_test_utils.dart';
-import '../verilator_test_utils.dart';
+import '../environment/icarus_test_utils.dart';
+import '../environment/systemc_test_utils.dart';
+import '../environment/verilator_test_utils.dart';
 
 void main() {
   tearDown(() async {
@@ -87,7 +88,7 @@ void main() {
         Vector({'clk': 0}, {'readResponseValid': 0}),
       ];
       await SimCompare.checkFunctionalVector(harness, vectors);
-      SimCompare.checkIverilogVector(harness, vectors);
+      checkIverilogVector(harness, vectors);
       if (useSram && canRunSystemC()) {
         await _checkBehavioralSystemC(vectors);
       }
@@ -150,6 +151,9 @@ void main() {
       expect(systemVerilog, contains('module TensorScratchpadHarness'));
       expect(systemVerilog, contains('module TensorScratchpad_'));
       File(sourcePath).writeAsStringSync(systemVerilog);
+      if (!canRunIcarus(buildOnly: true)) {
+        return;
+      }
       final result =
           Process.runSync('iverilog', ['-g2012', '-tnull', sourcePath]);
       expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');

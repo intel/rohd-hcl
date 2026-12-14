@@ -15,7 +15,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../verilator_test_utils.dart';
+import '../environment/icarus_test_utils.dart';
+import '../environment/verilator_test_utils.dart';
 
 class _Beat extends LogicStructure {
   _Beat({String? name})
@@ -292,7 +293,7 @@ void main() {
           {'packedOut': 0xab31, 'firstOut': 0x31, 'secondOut': 0xab}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('packs an unnamed locally assembled structured array in generated RTL',
@@ -305,7 +306,7 @@ void main() {
           {'packedOut': 0xab31, 'firstOut': 0x31, 'secondOut': 0xab}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   for (final order in PackedLaneOrder.values) {
@@ -321,7 +322,7 @@ void main() {
               {'packedOut': packed, 'firstOut': 0x31, 'secondOut': 0xab}),
         ];
         await SimCompare.checkFunctionalVector(dut, vectors);
-        SimCompare.checkIverilogVector(dut, vectors);
+        checkIverilogVector(dut, vectors);
       });
     }
   }
@@ -474,7 +475,7 @@ void main() {
       Vector({'select': 1}, {'out0': second, 'out1': first, 'valid': 1}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('compaction checks each routed input and output schema', () {
@@ -535,7 +536,7 @@ void main() {
         Vector({'clk': 1}, {'validOut': 0}),
       ];
       await SimCompare.checkFunctionalVector(dut, vectors);
-      SimCompare.checkIverilogVector(dut, vectors);
+      checkIverilogVector(dut, vectors);
     });
   }
 
@@ -582,7 +583,7 @@ void main() {
       }),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('buffered permutation validates typed payloads and identities', () {
@@ -669,7 +670,7 @@ void main() {
         Vector({'clk': 1}, {'validOut': 0, 'readyIn': 1}),
       ];
       await SimCompare.checkFunctionalVector(dut, vectors);
-      SimCompare.checkIverilogVector(dut, vectors);
+      checkIverilogVector(dut, vectors);
     });
   }
 
@@ -693,6 +694,6 @@ void main() {
       Vector({'clk': 1}, {'emitting': 1, 'out0': first, 'out1': second}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 }

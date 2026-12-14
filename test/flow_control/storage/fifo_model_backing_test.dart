@@ -13,7 +13,8 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../../systemc_test_utils.dart';
+import '../../environment/icarus_test_utils.dart';
+import '../../environment/systemc_test_utils.dart';
 
 // Compare the FIFO backends with the same four-state storage policy.
 final _bitwiseFlopStorage = RegisterFileFunctor(
@@ -325,14 +326,15 @@ int sc_main(int argc, char** argv) {
   return 0;
 }
 ''');
-      if (!canRunSystemC()) {
-        return;
-      }
+      final hasSystemC = canRunSystemC();
       final dir = await Directory.systemTemp.createTemp('async_fifo_verilog_');
       try {
         await File('${dir.path}/fifo.sv').writeAsString(source!);
         await File('${dir.path}/test.sv').writeAsString(bench.toString());
         await File('${dir.path}/input.txt').writeAsString(image);
+        if (!canRunIcarus()) {
+          return;
+        }
         final compile = await Process.run(
             'iverilog', ['-g2012', '-o', 'test', 'fifo.sv', 'test.sv'],
             workingDirectory: dir.path);
@@ -353,28 +355,38 @@ int sc_main(int argc, char** argv) {
             .writeAsString(generateModelSystemC(fifo, 'AsyncFifoSystemC')!);
         await File('${dir.path}/systemc.cpp')
             .writeAsString(systemCBench.toString());
-        final systemCCompile = await Process.run(
-            'g++', ['-std=c++17', 'systemc.cpp', '-lsystemc', '-o', 'systemc'],
-            workingDirectory: dir.path);
-        expect(systemCCompile.exitCode, 0,
-            reason: '${systemCCompile.stdout}\n${systemCCompile.stderr}');
-        final systemCRun =
-            await Process.run('./systemc', [], workingDirectory: dir.path);
-        expect(systemCRun.exitCode, 0,
-            reason: '${systemCRun.stdout}\n${systemCRun.stderr}');
-        expect(
-            (systemCRun.stdout as String)
-                .split('\n')
-                .where((line) => line.startsWith('V '))
-                .map((line) => line.toLowerCase())
-                .toList(),
-            expected);
-        final systemCImage =
-            await File('${dir.path}/systemc_out.txt').readAsString();
-        expect(systemCImage.toLowerCase(), expectedImage.toLowerCase());
-        fifo.restorePortableExecutionImage(systemCImage);
-        expect(fifo.portableExecutionImage().toLowerCase(),
-            systemCImage.toLowerCase());
+        if (hasSystemC) {
+          final systemCCompile = await Process.run(
+              'g++',
+              [
+                '-std=c++17',
+                ...systemCHeaderArguments,
+                'systemc.cpp',
+                '-lsystemc',
+                '-o',
+                'systemc'
+              ],
+              workingDirectory: dir.path);
+          expect(systemCCompile.exitCode, 0,
+              reason: '${systemCCompile.stdout}\n${systemCCompile.stderr}');
+          final systemCRun =
+              await Process.run('./systemc', [], workingDirectory: dir.path);
+          expect(systemCRun.exitCode, 0,
+              reason: '${systemCRun.stdout}\n${systemCRun.stderr}');
+          expect(
+              (systemCRun.stdout as String)
+                  .split('\n')
+                  .where((line) => line.startsWith('V '))
+                  .map((line) => line.toLowerCase())
+                  .toList(),
+              expected);
+          final systemCImage =
+              await File('${dir.path}/systemc_out.txt').readAsString();
+          expect(systemCImage.toLowerCase(), expectedImage.toLowerCase());
+          fifo.restorePortableExecutionImage(systemCImage);
+          expect(fifo.portableExecutionImage().toLowerCase(),
+              systemCImage.toLowerCase());
+        }
         await File('${dir.path}/staged.txt').writeAsString(stagedImage);
         await File('${dir.path}/normalize.sv').writeAsString(r'''
 module normalize_test;
@@ -400,13 +412,18 @@ endmodule
             await Process.run('vvp', ['normalize'], workingDirectory: dir.path);
         expect(normalizeRun.exitCode, 0,
             reason: '${normalizeRun.stdout}\n${normalizeRun.stderr}');
-        final systemCNormalizeRun = await Process.run(
-            './systemc', ['normalize'],
-            workingDirectory: dir.path);
-        expect(systemCNormalizeRun.exitCode, 0,
-            reason:
-                '${systemCNormalizeRun.stdout}\n${systemCNormalizeRun.stderr}');
-        for (final name in ['normalized.txt', 'systemc_normalized.txt']) {
+        if (hasSystemC) {
+          final systemCNormalizeRun = await Process.run(
+              './systemc', ['normalize'],
+              workingDirectory: dir.path);
+          expect(systemCNormalizeRun.exitCode, 0,
+              reason: '${systemCNormalizeRun.stdout}\n'
+                  '${systemCNormalizeRun.stderr}');
+        }
+        for (final name in [
+          'normalized.txt',
+          if (hasSystemC) 'systemc_normalized.txt'
+        ]) {
           expect((await File('${dir.path}/$name').readAsString()).toLowerCase(),
               normalizedImage.toLowerCase());
         }
@@ -453,11 +470,16 @@ endmodule
             workingDirectory: dir.path);
         expect(sparseRun.exitCode, 0,
             reason: '${sparseRun.stdout}\n${sparseRun.stderr}');
-        final systemCSparseRun =
-            await Process.run('./systemc', ['00'], workingDirectory: dir.path);
-        expect(systemCSparseRun.exitCode, 0,
-            reason: '${systemCSparseRun.stdout}\n${systemCSparseRun.stderr}');
-        for (final name in ['phase_out.txt', 'systemc_phase_out.txt']) {
+        if (hasSystemC) {
+          final systemCSparseRun = await Process.run('./systemc', ['00'],
+              workingDirectory: dir.path);
+          expect(systemCSparseRun.exitCode, 0,
+              reason: '${systemCSparseRun.stdout}\n${systemCSparseRun.stderr}');
+        }
+        for (final name in [
+          'phase_out.txt',
+          if (hasSystemC) 'systemc_phase_out.txt'
+        ]) {
           expect((await File('${dir.path}/$name').readAsString()).toLowerCase(),
               sparseImage.toLowerCase());
         }
@@ -485,14 +507,16 @@ endmodule
               (await File('${dir.path}/phase_out.txt').readAsString())
                   .toLowerCase(),
               phaseImage.toLowerCase());
-          final systemCPhaseRun = await Process.run('./systemc', [phase],
-              workingDirectory: dir.path);
-          expect(systemCPhaseRun.exitCode, 0,
-              reason: '${systemCPhaseRun.stdout}\n${systemCPhaseRun.stderr}');
-          expect(
-              (await File('${dir.path}/systemc_phase_out.txt').readAsString())
-                  .toLowerCase(),
-              phaseImage.toLowerCase());
+          if (hasSystemC) {
+            final systemCPhaseRun = await Process.run('./systemc', [phase],
+                workingDirectory: dir.path);
+            expect(systemCPhaseRun.exitCode, 0,
+                reason: '${systemCPhaseRun.stdout}\n${systemCPhaseRun.stderr}');
+            expect(
+                (await File('${dir.path}/systemc_phase_out.txt').readAsString())
+                    .toLowerCase(),
+                phaseImage.toLowerCase());
+          }
         }
         await File('${dir.path}/unknown.sv').writeAsString(r'''
 module unknown;
@@ -604,6 +628,9 @@ module test;
   end
 endmodule
 ''');
+      if (!canRunIcarus()) {
+        return;
+      }
       final compile = await Process.run(
           'iverilog', ['-g2012', '-o', 'test', 'fifo.sv', 'test.sv'],
           workingDirectory: dir.path);
@@ -671,19 +698,30 @@ int sc_main(int argc, char** argv) {
   return 0;
 }
 ''');
-      final systemCCompile = await Process.run(
-          'g++', ['-std=c++17', 'systemc.cpp', '-lsystemc', '-o', 'systemc'],
-          workingDirectory: dir.path);
-      expect(systemCCompile.exitCode, 0,
-          reason: '${systemCCompile.stdout}\n${systemCCompile.stderr}');
-      final systemCRun =
-          await Process.run('./systemc', [], workingDirectory: dir.path);
-      expect(systemCRun.exitCode, 0,
-          reason: '${systemCRun.stdout}\n${systemCRun.stderr}');
-      expect(
-          (await File('${dir.path}/systemc_out.txt').readAsString())
-              .toLowerCase(),
-          returned.toLowerCase());
+      final hasSystemC = canRunSystemC();
+      if (hasSystemC) {
+        final systemCCompile = await Process.run(
+            'g++',
+            [
+              '-std=c++17',
+              ...systemCHeaderArguments,
+              'systemc.cpp',
+              '-lsystemc',
+              '-o',
+              'systemc'
+            ],
+            workingDirectory: dir.path);
+        expect(systemCCompile.exitCode, 0,
+            reason: '${systemCCompile.stdout}\n${systemCCompile.stderr}');
+        final systemCRun =
+            await Process.run('./systemc', [], workingDirectory: dir.path);
+        expect(systemCRun.exitCode, 0,
+            reason: '${systemCRun.stdout}\n${systemCRun.stderr}');
+        expect(
+            (await File('${dir.path}/systemc_out.txt').readAsString())
+                .toLowerCase(),
+            returned.toLowerCase());
+      }
       await action(() {
         write.put(1);
         read.put(1);
@@ -760,14 +798,16 @@ endmodule
           (await File('${dir.path}/sparse_out.txt').readAsString())
               .toLowerCase(),
           sparse.toLowerCase());
-      final systemCSparseRun = await Process.run('./systemc', ['sparse'],
-          workingDirectory: dir.path);
-      expect(systemCSparseRun.exitCode, 0,
-          reason: '${systemCSparseRun.stdout}\n${systemCSparseRun.stderr}');
-      expect(
-          (await File('${dir.path}/systemc_sparse_out.txt').readAsString())
-              .toLowerCase(),
-          sparse.toLowerCase());
+      if (hasSystemC) {
+        final systemCSparseRun = await Process.run('./systemc', ['sparse'],
+            workingDirectory: dir.path);
+        expect(systemCSparseRun.exitCode, 0,
+            reason: '${systemCSparseRun.stdout}\n${systemCSparseRun.stderr}');
+        expect(
+            (await File('${dir.path}/systemc_sparse_out.txt').readAsString())
+                .toLowerCase(),
+            sparse.toLowerCase());
+      }
       await action(() => read.put(0));
       await action(() => clk.put(1));
       final highPhase = fifo.portableExecutionImage();
@@ -795,14 +835,16 @@ endmodule
       expect(
           (await File('${dir.path}/high_out.txt').readAsString()).toLowerCase(),
           highPhase.toLowerCase());
-      final systemCHighRun =
-          await Process.run('./systemc', ['high'], workingDirectory: dir.path);
-      expect(systemCHighRun.exitCode, 0,
-          reason: '${systemCHighRun.stdout}\n${systemCHighRun.stderr}');
-      expect(
-          (await File('${dir.path}/systemc_high_out.txt').readAsString())
-              .toLowerCase(),
-          highPhase.toLowerCase());
+      if (hasSystemC) {
+        final systemCHighRun = await Process.run('./systemc', ['high'],
+            workingDirectory: dir.path);
+        expect(systemCHighRun.exitCode, 0,
+            reason: '${systemCHighRun.stdout}\n${systemCHighRun.stderr}');
+        expect(
+            (await File('${dir.path}/systemc_high_out.txt').readAsString())
+                .toLowerCase(),
+            highPhase.toLowerCase());
+      }
       await File('${dir.path}/unknown.sv').writeAsString(r'''
 module unknown;
   reg clk=0, reset=1, we=0, re=0;
@@ -966,6 +1008,9 @@ int sc_main(int, char**) {
             await File('${dir.path}/fifo.sv')
                 .writeAsString(generateModelSystemVerilog(fifo, 'FifoModel')!);
             await File('${dir.path}/test.sv').writeAsString(bench.toString());
+            if (!canRunIcarus()) {
+              return;
+            }
             final compile = await Process.run(
                 'iverilog', ['-g2012', '-o', 'test', 'fifo.sv', 'test.sv'],
                 workingDirectory: dir.path);
@@ -1002,12 +1047,23 @@ int sc_main(int, char**) {
                     .map((line) => line.toLowerCase())
                     .toList(),
                 expected);
+            if (!canRunSystemC()) {
+              return;
+            }
             await File('${dir.path}/model.h')
                 .writeAsString(generateModelSystemC(fifo, 'FifoSystemC')!);
             await File('${dir.path}/systemc.cpp')
                 .writeAsString(systemCBench.toString());
-            final systemCCompile = await Process.run('g++',
-                ['-std=c++17', 'systemc.cpp', '-lsystemc', '-o', 'systemc'],
+            final systemCCompile = await Process.run(
+                'g++',
+                [
+                  '-std=c++17',
+                  ...systemCHeaderArguments,
+                  'systemc.cpp',
+                  '-lsystemc',
+                  '-o',
+                  'systemc'
+                ],
                 workingDirectory: dir.path);
             expect(systemCCompile.exitCode, 0,
                 reason: '${systemCCompile.stdout}\n${systemCCompile.stderr}');
@@ -1084,8 +1140,19 @@ int sc_main(int, char**) {
   return 0;
 }
 ''');
+      if (!canRunSystemC()) {
+        return;
+      }
       final compile = await Process.run(
-          'g++', ['-std=c++17', 'test.cpp', '-lsystemc', '-o', 'test'],
+          'g++',
+          [
+            '-std=c++17',
+            ...systemCHeaderArguments,
+            'test.cpp',
+            '-lsystemc',
+            '-o',
+            'test'
+          ],
           workingDirectory: dir.path);
       expect(compile.exitCode, 0,
           reason: '${compile.stdout}\n${compile.stderr}');

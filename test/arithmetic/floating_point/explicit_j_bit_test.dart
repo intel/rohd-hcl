@@ -17,7 +17,7 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../../icarus_test_utils.dart';
+import '../../environment/icarus_test_utils.dart';
 
 double _explicitValue(int bits, {bool flushSubnormal = false}) {
   final sign = bits >> 6 == 0 ? 1 : -1;
@@ -92,7 +92,7 @@ void main() {
         }),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   for (final flush in [false, true]) {
@@ -144,7 +144,7 @@ void main() {
         Vector({'source': bits}, {'destination': _implicitEncoding(bits)}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   for (final exponentWidth in [1, 2, 3, 4]) {
@@ -193,7 +193,7 @@ void main() {
             ];
             await SimCompare.checkFunctionalVector(dut, vectors);
             if (roundingMode == FloatingPointRoundingMode.roundNearestEven) {
-              SimCompare.checkIverilogVector(dut, vectors);
+              checkIverilogVector(dut, vectors);
             }
           });
         }
@@ -236,7 +236,7 @@ void main() {
       Vector({'value': 8}, {'zero': 1, 'subnormal': 0, 'normal': 0}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('aligned converter rejects an explicit format without a fraction', () {
@@ -316,7 +316,7 @@ void main() {
         Vector({'source': bits}, {'destination': encoding(bits)}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('aligned converter uses the selected leading-one encoder', () async {
@@ -356,7 +356,7 @@ void main() {
         }),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('unknown mantissa propagates through aligned classification', () async {
@@ -376,7 +376,7 @@ void main() {
         }),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('alignment is opt-in and does not change implicit-J RTL', () async {

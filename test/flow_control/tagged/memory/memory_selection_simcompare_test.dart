@@ -17,6 +17,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../../environment/icarus_test_utils.dart';
+
 void main() {
   tearDown(Simulator.reset);
 
@@ -56,7 +58,7 @@ void main() {
         vectors.add(Vector(inputs, _referenceSelections(inputs, count)));
       }
       await SimCompare.checkFunctionalVector(harness, vectors);
-      SimCompare.checkIverilogVector(harness, vectors);
+      checkIverilogVector(harness, vectors);
       final rtl = harness.dumpSystemVerilog();
       expect(rtl, contains('module AssociativeMatchSelector_'));
       expect(rtl, contains('module MemoryAddressMatcher_'));

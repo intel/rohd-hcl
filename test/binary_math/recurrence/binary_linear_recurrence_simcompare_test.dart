@@ -15,6 +15,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
+
 void main() {
   tearDown(() async {
     await Simulator.reset();
@@ -156,7 +158,7 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(recurrence, vectors);
-    SimCompare.checkIverilogVector(recurrence, vectors);
+    checkIverilogVector(recurrence, vectors);
   });
 
   test(
@@ -253,7 +255,7 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(recurrence, vectors);
-    SimCompare.checkIverilogVector(recurrence, vectors);
+    checkIverilogVector(recurrence, vectors);
   });
 
   test('enable-only recurrence holds and advances in generated RTL', () async {
@@ -324,7 +326,7 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(recurrence, vectors);
-    SimCompare.checkIverilogVector(recurrence, vectors);
+    checkIverilogVector(recurrence, vectors);
   });
 
   for (final (taps, steps) in [
@@ -414,7 +416,7 @@ void main() {
       cycle(reset: 1, load: 1, loadState: 15);
 
       await SimCompare.checkFunctionalVector(dut, vectors);
-      SimCompare.checkIverilogVector(dut, vectors);
+      checkIverilogVector(dut, vectors);
     });
   }
 
@@ -436,7 +438,7 @@ void main() {
       Vector({'clk': 0, 'reset': 0}, {'state': 1, 'data_out': 3}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('tap-list LFSR forwards asynchronous reset', () async {
@@ -455,7 +457,7 @@ void main() {
       Vector({'clk': 0, 'reset': 0}, {'state': 5, 'data_out': 1}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('tap-list LFSR validates its configuration', () {

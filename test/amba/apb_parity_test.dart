@@ -15,6 +15,8 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_vf/rohd_vf.dart';
 import 'package:test/test.dart';
 
+import '../environment/icarus_test_utils.dart';
+
 int _oddByteParity(LogicValue data) {
   var code = 0;
   for (var start = 0; start < data.width; start += 8) {
@@ -228,7 +230,7 @@ void main() {
       Vector({'PREADY': 1}, {'response_error': 1, 'error': 1}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('request checks apply in setup and cover every write byte', () async {

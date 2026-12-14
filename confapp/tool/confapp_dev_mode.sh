@@ -4,7 +4,7 @@
 
 set -euo pipefail
 
-repo_root="$(cd "$(dirname "$0")/.." && pwd)"
+repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$repo_root"
 
 mode="${1:-}"
@@ -23,14 +23,14 @@ viewer_local_path="${SCHEMATIC_VIEWER_LOCAL_PATH:-${ROHD_SCHEMATIC_VIEWER_PATH:-
 
 usage() {
   cat <<'USAGE'
-Usage: tool/confapp_dev_mode.sh <mode>
+Usage: confapp/tool/confapp_dev_mode.sh <mode>
 
 Configure individual package sources:
-  tool/confapp_dev_mode.sh configure <package> <source> ...
+  confapp/tool/confapp_dev_mode.sh configure <package> <source> ...
   where each source is hosted, git, or local.
 
 For example:
-  tool/confapp_dev_mode.sh configure \
+  confapp/tool/confapp_dev_mode.sh configure \
     rohd_schematic_viewer local \
     rohd_source_navigator local
 
@@ -277,7 +277,7 @@ write_configured_overrides() {
   local path
   local index
   local -a edits=()
-  local -A seen_packages=()
+  local seen_packages=""
 
   check_workspace_overrides
 
@@ -291,11 +291,13 @@ write_configured_overrides() {
     source="${args[index + 1]}"
     validate_package "$package"
     validate_source "$package" "$source"
-    if [[ -n "${seen_packages[$package]:-}" ]]; then
-      echo "Package '$package' was configured more than once." >&2
-      exit 2
-    fi
-    seen_packages["$package"]=1
+    case " $seen_packages " in
+      *" $package "*)
+        echo "Package '$package' was configured more than once." >&2
+        exit 2
+        ;;
+    esac
+    seen_packages="$seen_packages $package"
 
     if [[ "$source" == "local" ]]; then
       if [[ "$package" == "rohd_schematic_viewer" ]]; then
@@ -334,7 +336,7 @@ write_configured_overrides() {
     edits+=("$package" "$source" "$url" "$ref" "$path")
   done
 
-  dart "$repo_root/tool/update_confapp_overrides.dart" "$repo_root" "${edits[@]}"
+  dart "$repo_root/confapp/tool/update_confapp_overrides.dart" "$repo_root" "${edits[@]}"
 }
 
 write_source_state() {
@@ -378,25 +380,25 @@ write_group_configuration() {
         rohd_source_navigator) navigator_source="$saved_source" ;;
         rohd_schematic_viewer) viewer_source="$saved_source" ;;
         rohd_git_url)
-          [[ -v ROHD_GIT_URL ]] || rohd_git_url="$saved_source"
+          [[ -n "${ROHD_GIT_URL+x}" ]] || rohd_git_url="$saved_source"
           ;;
         rohd_git_ref)
-          [[ -v ROHD_GIT_REF ]] || rohd_git_ref="$saved_source"
+          [[ -n "${ROHD_GIT_REF+x}" ]] || rohd_git_ref="$saved_source"
           ;;
         rohd_local_path)
-          [[ -v ROHD_LOCAL_PATH ]] || rohd_local_path="$saved_source"
+          [[ -n "${ROHD_LOCAL_PATH+x}" ]] || rohd_local_path="$saved_source"
           ;;
         viewer_git_url)
-          [[ -v SCHEMATIC_VIEWER_GIT_URL ]] ||
+          [[ -n "${SCHEMATIC_VIEWER_GIT_URL+x}" ]] ||
             viewer_git_url="$saved_source"
           ;;
         viewer_git_ref)
-          [[ -v SCHEMATIC_VIEWER_GIT_REF ]] ||
+          [[ -n "${SCHEMATIC_VIEWER_GIT_REF+x}" ]] ||
             viewer_git_ref="$saved_source"
           ;;
         viewer_local_path)
-          if [[ ! -v SCHEMATIC_VIEWER_LOCAL_PATH &&
-            ! -v ROHD_SCHEMATIC_VIEWER_PATH ]]; then
+          if [[ -z "${SCHEMATIC_VIEWER_LOCAL_PATH+x}" &&
+            -z "${ROHD_SCHEMATIC_VIEWER_PATH+x}" ]]; then
             viewer_local_path="$saved_source"
           fi
           ;;

@@ -16,7 +16,8 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../../systemc_test_utils.dart';
+import '../../environment/icarus_test_utils.dart';
+import '../../environment/systemc_test_utils.dart';
 
 CsrInstanceConfig _register(String name, BigInt offset, int width) =>
     CsrInstanceConfig.wide(
@@ -475,6 +476,9 @@ int sc_main(int, char**) {
                         SystemCUnknownOutputPolicy.zeroUntilReset)));
         await File('${directory.path}/test.cpp')
             .writeAsString(systemc.toString());
+        if (!canRunIcarus()) {
+          return;
+        }
         await _run('iverilog', [
           '-g2012',
           '-o',

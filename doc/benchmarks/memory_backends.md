@@ -7,11 +7,16 @@ unrelated process peaks.
 
 ## Reproduce
 
+For a smaller Dart-only synchronous-memory workload with masked writes, run
+`dart run tool/benchmarks/synchronous_memory_benchmark.dart` once for flops and again with
+`--software` for the model. This separate check does not measure native
+backends or matched process baselines.
+
 From the repository root on Linux, with Dart, g++, SystemC, Icarus Verilog,
 `timeout`, and Bash installed:
 
 ```sh
-dart run tool/memory_benchmark.dart \
+dart run tool/benchmarks/memory_benchmark.dart \
   --sizes=16,64,256 --cycles=2000 --repeats=3 \
   --timeout=180 --memory-mib=3072 --output=/tmp/hcl-memory-bench
 ```
@@ -36,7 +41,7 @@ Outputs include:
 Regenerate a summary without running simulations:
 
 ```sh
-dart run tool/memory_benchmark.dart --summarize=/tmp/hcl-memory-bench
+dart run tool/benchmarks/memory_benchmark.dart --summarize=/tmp/hcl-memory-bench
 ```
 
 `--families=...`, `--sizes=...`, `--cycles=...` and `--repeats=...` select smaller
@@ -172,7 +177,7 @@ The merged CSV marks the five follow-up rows with `source_run`; the other 109
 rows are from the full sweep. To reproduce the associative follow-up:
 
 ```sh
-dart run tool/memory_benchmark.dart \
+dart run tool/benchmarks/memory_benchmark.dart \
   --families=associative --sizes=256 --cycles=2000 --repeats=3 \
   --timeout=1800 --memory-mib=3072 --output=/tmp/hcl-associative-extended
 ```

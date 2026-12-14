@@ -12,7 +12,9 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../verilator_test_utils.dart';
+import '../environment/icarus_test_utils.dart';
+import '../environment/systemc_test_utils.dart';
+import '../environment/verilator_test_utils.dart';
 
 class _Record extends LogicStructure {
   Logic get key => elements[0];
@@ -254,12 +256,12 @@ class _ToggleHarness<T extends Logic> extends Module {
 Future<void> _compare(Module dut, List<Vector> vectors,
     {bool systemC = false, bool verilator = false}) async {
   await SimCompare.checkFunctionalVector(dut, vectors);
-  SimCompare.checkIverilogVector(dut, vectors);
+  checkIverilogVector(dut, vectors);
   if (verilator) {
     checkVerilatorVector(dut, vectors);
   }
   if (systemC) {
-    SimCompare.checkSystemCVector(dut, vectors);
+    checkSystemCVector(dut, vectors);
   }
 }
 

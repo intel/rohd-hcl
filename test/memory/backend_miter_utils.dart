@@ -16,8 +16,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../icarus_test_utils.dart';
-import '../systemc_test_utils.dart';
+import '../environment/icarus_test_utils.dart';
+import '../environment/systemc_test_utils.dart';
 
 /// A design under test exposed through scalar `clk`, `reset`, and stimulus
 /// ports.

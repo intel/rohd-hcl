@@ -16,6 +16,8 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../../environment/icarus_test_utils.dart';
+
 void main() {
   test('framed resource owner compiles in Icarus', () async {
     final upstream =
@@ -39,6 +41,9 @@ void main() {
     final sourcePath = '${directory.path}/framed_resource_owner.sv';
     try {
       File(sourcePath).writeAsStringSync(owner.dumpSystemVerilog());
+      if (!canRunIcarus(buildOnly: true)) {
+        return;
+      }
       final result =
           Process.runSync('iverilog', ['-g2012', '-tnull', sourcePath]);
       expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');

@@ -10,12 +10,12 @@
 @TestOn('vm')
 library;
 
-import 'dart:io';
-
 import 'package:rohd/rohd.dart';
 import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
+
+import '../../environment/icarus_test_utils.dart';
 
 class _CompoundControlHarness extends Module {
   _CompoundControlHarness(Logic a, Logic b, Logic subtract) {
@@ -52,7 +52,7 @@ void main() {
     final harness =
         _CompoundControlHarness(Logic(width: 4), Logic(width: 4), Logic());
     await harness.build();
-    SimCompare.checkIverilogVector(harness, [
+    checkIverilogVector(harness, [
       Vector({
         'a': 7,
         'b': 3,
@@ -74,14 +74,5 @@ void main() {
         'legacy': 4
       }),
     ]);
-  }, skip: _iverilogUnavailableReason());
-}
-
-String? _iverilogUnavailableReason() {
-  try {
-    final result = Process.runSync('iverilog', const ['-V']);
-    return result.exitCode == 0 ? null : 'Icarus Verilog is unavailable.';
-  } on ProcessException {
-    return 'Icarus Verilog is not installed.';
-  }
+  });
 }

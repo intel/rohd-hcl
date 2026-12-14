@@ -13,7 +13,8 @@ import 'package:rohd_hcl/bit_operations/selection/priority_mux.dart' as general;
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../../verilator_test_utils.dart';
+import '../../environment/icarus_test_utils.dart';
+import '../../environment/verilator_test_utils.dart';
 
 class _Payload extends LogicStructure {
   _Payload({String name = 'payload', String tagName = 'tag'})
@@ -120,7 +121,7 @@ void main() {
       Vector({'selector': 3}, {'result': 3}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
     expect(
         () => general.PriorityMux<_NamedPayload>(
             Logic(),
@@ -156,7 +157,7 @@ void main() {
         })
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
     checkVerilatorVector(dut, vectors);
   });
 
@@ -173,7 +174,7 @@ void main() {
           {'result': LogicValue.ofString('1x0x')}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
     expect(dut.result.elements.first.name, 'tag');
     expect(
         () => OneHotMux<Logic>(Logic(width: 3), [
@@ -229,7 +230,7 @@ void main() {
         })
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
     checkVerilatorVector(dut, vectors);
   });
 
@@ -250,7 +251,7 @@ void main() {
           {'result': LogicValue.ofString('x10x')}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('typed priority mux rejects incompatible payload layouts', () {
@@ -338,7 +339,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('legacy priority mux keeps flat structured inputs and result', () {

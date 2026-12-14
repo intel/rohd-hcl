@@ -17,7 +17,7 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../../systemc_test_utils.dart';
+import '../../environment/systemc_test_utils.dart';
 
 AssociativeMemoryRequest _config({
   AssociativeMatchMode mode = AssociativeMatchMode.exact,
@@ -346,8 +346,12 @@ int sc_main(int, char**) {
   return 4;
 }
 ''');
+      if (!canRunSystemC()) {
+        return;
+      }
       final compile = await Process.run('g++', [
         '-std=c++17',
+        ...systemCHeaderArguments,
         '${directory.path}/test.cpp',
         '-lsystemc',
         '-o',
@@ -422,8 +426,12 @@ int sc_main(int argc, char** argv) {
   return argc>1 && argv[1][0]=='d' ? 0 : 2;
 }
 ''');
+      if (!canRunSystemC()) {
+        return;
+      }
       final compile = await Process.run('g++', [
         '-std=c++17',
+        ...systemCHeaderArguments,
         '${directory.path}/test.cpp',
         '-lsystemc',
         '-o',
@@ -477,8 +485,12 @@ int sc_main(int, char**) {
   return 0;
 }
 ''');
+      if (!canRunSystemC()) {
+        return;
+      }
       final compile = await Process.run('g++', [
         '-std=c++17',
+        ...systemCHeaderArguments,
         '${directory.path}/test.cpp',
         '-lsystemc',
         '-o',

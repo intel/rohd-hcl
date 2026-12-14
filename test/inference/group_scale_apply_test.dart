@@ -8,9 +8,10 @@
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
+
+import '../environment/icarus_test_utils.dart';
 
 void main() {
   tearDown(() async {
@@ -47,7 +48,7 @@ void main() {
         SynthBuilder(shared, synthesizer),
         shared,
       );
-      SimCompare.checkIverilogVector(shared, const [], buildOnly: true);
+      checkIverilogVector(shared, const [], buildOnly: true);
       _injectSigned(values, [3, -5, 120, -128].take(laneCount).toList());
       for (final (scale, active) in [
         (3, (1 << laneCount) - 1),

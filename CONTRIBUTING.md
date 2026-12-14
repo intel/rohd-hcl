@@ -70,31 +70,57 @@ the root `rohd_hcl` package. [Flutter](https://docs.flutter.dev/get-started/inst
 is only required when developing, analyzing, or testing the `confapp`
 configuration app or `doc/schematic_viewer`.
 
-The root test suite uses Icarus Verilog. Verilator and SystemC checks are
-optional locally and skip when their toolchains are unavailable. On Ubuntu,
-install the native dependencies for full coverage with:
+Icarus Verilog, Verilator and SystemC provide additional native test coverage.
+Their checks are optional locally and skip when the toolchains are unavailable.
+On Ubuntu, install the native dependencies for full coverage with:
 
 ```shell
 sudo apt-get update
 sudo apt-get install -y iverilog verilator g++ libsystemc-dev ccache
 ```
 
+On macOS, the native tools can be installed with Homebrew:
+
+```shell
+brew install icarus-verilog verilator systemc ccache
+```
+
+The Xcode Command Line Tools are needed for native compilation. HCL's test
+helpers discover Homebrew SystemC and provide a temporary macOS vector
+bridge for ROHD releases that cannot discover its dynamic library.
+
+Icarus checks skip when `iverilog` or `vvp` is missing, or when
+`ROHD_SKIP_IVERILOG=1` is set. Compile-only checks need only `iverilog`.
+HCL handles this independently of the ROHD version. Tests combining Dart and
+Icarus checks still run their Dart assertions, although they may be reported
+as skipped. Setting `ROHD_REQUIRE_IVERILOG=1` or `CI=true` makes missing or
+disabled Icarus a failure. The timeout benchmark test also skips locally when
+GNU `timeout` is unavailable.
+
 CI and the development-container setup install these dependencies. Set
-`ROHD_REQUIRE_VERILATOR=1` and `ROHD_REQUIRE_SYSTEMC=1` to require both optional
-backends, as CI does. A failure compiling or running a generated design with
-an available tool is still a test failure.
+`ROHD_REQUIRE_IVERILOG=1`, `ROHD_REQUIRE_VERILATOR=1`, and
+`ROHD_REQUIRE_SYSTEMC=1` to require the native backends, as CI does. A failure
+compiling or running a generated design with an available tool is still a test
+failure.
+Optional-tool skip reasons are quiet during successful runs and are included
+in diagnostics if the same test later fails. Known harmless Icarus constant
+select diagnostics are likewise retained for failures.
+The Icarus vector helpers probe enum casts and packed-to-enum register
+assignments, and use packed SystemVerilog when the compiler rejects either.
+When both are supported, they check the default enum-bearing SystemVerilog.
 
 Compiling for the native backends is most of what their tests cost, so use
 the helpers that share that work rather than calling the tools directly.
-`checkVerilatorVector` in `test/verilator_test_utils.dart` builds the model
+`checkVerilatorVector` in `test/environment/verilator_test_utils.dart` builds the model
 without C++ optimization and, when `ccache` is installed, reuses compiled
 objects: Verilator's runtime is the same for every design and is most of
 building a small one. A test that compiles its own SystemC harness passes
-`systemCHeaderArguments` from `test/systemc_test_utils.dart` to the compiler,
-before the source file, to use a `<systemc>` header precompiled once under
-`tmp_test/systemc_pch`. The [two- and four-state native miter helpers](test/memory/backend_miter_utils.dart)
+`systemCHeaderArguments` from `test/environment/systemc_test_utils.dart` to the compiler,
+before the source file. On Linux this uses a `<systemc>` header precompiled
+once under `tmp_test/systemc_pch`; on macOS it selects Homebrew paths. The
+[two- and four-state native miter helpers](test/memory/backend_miter_utils.dart)
 replay vectors from a table instead of generating C++ statements for every
-vector. For large packed Icarus traces, [use table-driven replay](test/icarus_test_utils.dart)
+vector. For large packed Icarus traces, [use table-driven replay](test/environment/icarus_test_utils.dart)
 with exact X/Z comparisons and independently optional drives and checks.
 Run a tool's `main` in the test rather than starting `dart run`,
 which compiles the tool again each time.
@@ -128,8 +154,15 @@ shared backend comparison helpers (`test/memory/backend_miter_utils.dart`), or
 the Verilator warning-check helper, and runs them with two concurrent suites to limit native
 compiler contention. These checks supplement, rather than replace, the full
 root suite in the General workflow and the main-branch coverage workflow.
-`tool/gh_actions/run_tests.sh` accepts test-runner arguments for focused CI runs;
-without arguments it still runs the full root suite and requires both backends.
+`tool/gh_actions/run_tests.sh` accepts test-runner arguments for focused runs.
+It requires the native backends in CI; locally, set
+`ROHD_REQUIRE_IVERILOG=1`, `ROHD_REQUIRE_VERILATOR=1`, and
+`ROHD_REQUIRE_SYSTEMC=1` to require them. The runner uses `dart` on `PATH`,
+which must match the SDK used to resolve the workspace.
+
+Environment, repository-tooling, and test-runner policy tests live in
+`test/environment/`, with benchmark tests in its `benchmarks/` subdirectory.
+Shared simulator helpers also live there for use by component tests.
 
 When investigating a slow test, use CI log timestamps to find candidate files.
 The expanded reporter can display the oldest active test as other tests
@@ -142,12 +175,13 @@ Local native SystemC skips use a concise availability message rather than
 printing the compiler probe output. `ROHD_REQUIRE_SYSTEMC=1` turns an
 unavailable toolchain into a failure with the full probe diagnostic.
 
-ROHD caches a precompiled SystemC header in `tmp_test/pch`. If SystemC is
+On Linux, ROHD caches a precompiled SystemC header in `tmp_test/pch`. If SystemC is
 first used by concurrent test isolates, they can race while building this
 shared cache, corrupting it and causing native compiler errors. The shared CI
 test runner and coverage workflow prepare the cache serially using ROHD's
-compiler path before starting parallel tests. This preflight requires SystemC,
-checks generated behavior, and fails if the precompiled header is not created.
+compiler path before starting parallel tests. This preflight requires SystemC
+and checks generated behavior; on Linux it also checks that the precompiled
+header was created. macOS uses the native headers instead of this cache.
 For local parallel native runs with a cold cache, prepare it first:
 
 ```shell
@@ -197,7 +231,7 @@ output of your component using different parameters:
 ```shell
 dart pub get
 (cd confapp && flutter pub get)
-bash tool/generate_confapp_assets.sh
+bash confapp/tool/generate_confapp_assets.sh
 cd build/confapp
 flutter run --no-pub --profile -d web-server --web-hostname=0.0.0.0 --web-port=3000
 ```
@@ -213,7 +247,7 @@ dart pub get
 dart test
 ```
 
-The optional `test/netlist_yosys_components_test.dart` compares selected
+The optional `test/environment/netlist_yosys_components_test.dart` compares selected
 combinational components' ROHD JSON and SystemVerilog using Yosys. It requires
 a local ROHD checkout with `omitRohdMetadata` and
 `tool/yosys_netlist_miter.dart`, plus `yosys` on `PATH` (or `ROHD_YOSYS` set to
@@ -227,9 +261,9 @@ not require Flutter. `confapp/pubspec.yaml` declares a local `dependency_overrid
 entry pointing `rohd_hcl` to `..`, so Confapp resolves against the local
 checkout with `(cd confapp && flutter pub get)`. Pub excludes Confapp and any
 local `pubspec_overrides.yaml` from the published `rohd_hcl` package.
-Confapp's source assets are generated only for app builds and tests. The
-generator creates an ignored project in `build/confapp`, leaving the root
-manifest and ordinary root tests independent of the generated assets.
+Confapp's asset generator creates an ignored project in `build/confapp` with
+its bundled source assets, leaving the root manifest and ordinary root tests
+independent of the generated assets.
 
 The app includes the root `analysis_options.yaml`, keeping both packages on the same
 analyzer policy while retaining app-specific generated-file exclusions. Open
@@ -246,9 +280,18 @@ dart pub get
 dart analyze --fatal-infos
 dart test
 (cd confapp && flutter pub get && flutter analyze --fatal-infos)
-bash tool/generate_confapp_assets.sh
-(cd build/confapp && flutter test --no-pub --platform chrome)
+bash tool/gh_actions/run_flutter_tests.sh
 ```
+
+Run the root suite with `dart test`; use `flutter test` from the generated
+Confapp project for Flutter widget tests. The packages use different test
+runtimes and should not be combined in a single Flutter test run.
+
+The Confapp runner checks bundled assets on Flutter's default test platform and
+runs browser interop and tracing tests in Chrome. Flutter's Chrome test server
+does not serve the bundled assets required by the asset tests. Chrome or Chromium
+is optional locally and required in CI; set `CHROME_EXECUTABLE` to select a
+specific browser executable. An invalid explicit setting is an error.
 
 The coverage workflow runs the root test suite with Dart line coverage and
 publishes a badge for `main` after successful collection. With `lcov` installed,
@@ -425,7 +468,7 @@ components as examples.
       `lib/src/component_config/components/component_registry.dart`.
    1. Add the module's source path to
       `confapp/lib/hcl/module_source_assets.dart` and run `bash
-      tool/generate_confapp_assets.sh`.
+      confapp/tool/generate_confapp_assets.sh`.
 1. Add or update the permanent topic documentation under `doc/components/` and
    link it from [doc/README.md](doc/README.md). Update the root README when
    introducing a new category.
@@ -439,8 +482,9 @@ components as examples.
 After registering a `Configurator`, run `dart run gen/generate.dart` to generate
 native ROHD netlists for the registered components in `build/*.rohd.json`.
 The configuration app also offers a synthesized schematic by running Yosys in
-a web worker. For equivalent command-line conversion, install OSS CAD Suite
-with `tool/gh_actions/install_opencadsuite.sh` and run
+a web worker. For equivalent command-line conversion, install Yosys for your
+platform. On Linux x86-64, the devcontainer setup can install OSS CAD Suite
+with `tool/gh_actions/install_opencadsuite.sh`. Then run
 `tool/converters/verilog_json.sh <module.sv>`.
 
 The `confapp/` directory contains the source code for the Flutter configuration

@@ -237,7 +237,7 @@ List<String> _parseParts(String filePath, String rawSource, String repoRoot) {
 }
 
 void main(List<String> args) {
-  final rootDir = File.fromUri(Platform.script).parent.parent.absolute;
+  final rootDir = File.fromUri(Platform.script).parent.parent.parent.absolute;
   final repoRoot = _posix(rootDir.path);
 
   // 1. Scan all lib/src/**/*.dart files for classes, exports, and parts.
@@ -441,7 +441,7 @@ void main(List<String> args) {
     ..writeln('// module_source_assets.dart')
     ..writeln('// GENERATED FILE - do not edit by hand.')
     ..writeln(
-        '// Regenerate with: dart tool/generate_module_source_assets.dart')
+        '// Regenerate with: dart confapp/tool/generate_module_source_assets.dart')
     ..writeln('//')
     ..writeln('// Maps configurable modules to bundled ROHD source assets.')
     ..writeln()

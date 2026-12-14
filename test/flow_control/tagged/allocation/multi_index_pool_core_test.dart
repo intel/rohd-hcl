@@ -15,6 +15,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../../environment/icarus_test_utils.dart';
+
 class _PoolHarness extends Module {
   static const _capacity = 3;
   static const _lanes = 2;
@@ -298,7 +300,7 @@ void main() {
             : dut.pool;
         expect(core.subModules.whereType<MemoryModel>(), hasLength(1));
       } else {
-        SimCompare.checkIverilogVector(dut, vectors);
+        checkIverilogVector(dut, vectors);
       }
     });
   }

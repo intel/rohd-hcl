@@ -12,6 +12,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
+
 String _expectedMajority(String bits) {
   final ones = bits.split('').where((bit) => bit == '1').length;
   final unknowns =
@@ -61,7 +63,7 @@ void main() {
               {'majority': LogicValue.ofString(_expectedMajority(bits))})
       ];
       await SimCompare.checkFunctionalVector(dut, vectors);
-      SimCompare.checkIverilogVector(dut, vectors);
+      checkIverilogVector(dut, vectors);
     });
   }
 
@@ -85,7 +87,7 @@ void main() {
               {'majority': LogicValue.ofString(_expectedMajority(bits))})
       ];
       await SimCompare.checkFunctionalVector(dut, vectors);
-      SimCompare.checkIverilogVector(dut, vectors);
+      checkIverilogVector(dut, vectors);
     });
   }
 
@@ -98,7 +100,7 @@ void main() {
             {'carry': LogicValue.ofString(_expectedMajority(bits))})
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('multiple majority networks coexist in one RTL module', () async {
@@ -118,7 +120,7 @@ void main() {
           })
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('existing value majority keeps its tie and invalid-input behavior', () {

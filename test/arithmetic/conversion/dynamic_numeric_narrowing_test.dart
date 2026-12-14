@@ -15,6 +15,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
+
 int _reference(int bits, int shift,
     {required bool signed,
     required int outputWidth,
@@ -125,7 +127,7 @@ void main() {
           vectors.add(Vector({'value': bits, 'shift': amount}, expected));
         }
       }
-      SimCompare.checkIverilogVector(dut, vectors);
+      checkIverilogVector(dut, vectors);
     }
   }, timeout: const Timeout(Duration(minutes: 3)));
 }

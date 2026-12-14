@@ -16,6 +16,8 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../../environment/icarus_test_utils.dart';
+
 void main() {
   Future<void> compiles(Module module, String fileName) async {
     await module.build();
@@ -23,6 +25,9 @@ void main() {
     final sourcePath = '${directory.path}/$fileName.sv';
     try {
       File(sourcePath).writeAsStringSync(module.dumpSystemVerilog());
+      if (!canRunIcarus(buildOnly: true)) {
+        return;
+      }
       final result =
           Process.runSync('iverilog', ['-g2012', '-tnull', sourcePath]);
       expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');

@@ -10,12 +10,11 @@
 @TestOn('vm')
 library;
 
-import 'dart:io';
-
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
+
+import '../../environment/icarus_test_utils.dart';
 
 void main() {
   tearDown(() async {
@@ -36,17 +35,8 @@ void main() {
       multiplierIdentity: 'compressionTreeR4',
     );
     await dotProduct.build();
-    SimCompare.checkIverilogVector(dotProduct, const [], buildOnly: true);
-  }, skip: _iverilogUnavailableReason());
-}
-
-String? _iverilogUnavailableReason() {
-  try {
-    final result = Process.runSync('iverilog', const ['-V']);
-    return result.exitCode == 0 ? null : 'Icarus Verilog is unavailable.';
-  } on ProcessException {
-    return 'Icarus Verilog is not installed.';
-  }
+    checkIverilogVector(dotProduct, const [], buildOnly: true);
+  });
 }
 
 Multiplier _compressionTreeMultiplier(

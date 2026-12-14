@@ -16,7 +16,7 @@ import 'dart:convert';
 import 'package:rohd/rohd.dart';
 import 'package:test/test.dart';
 
-import '../../tool/csr_model_benchmark.dart' as benchmark;
+import '../../../tool/benchmarks/csr_model_benchmark.dart' as benchmark;
 
 void main() {
   tearDown(Simulator.reset);
@@ -30,7 +30,7 @@ void main() {
       final printed = <String>[];
       await runZoned(
           () => benchmark.main([
-                '--yaml=test/tool/fixtures/csr_model_benchmark.yaml',
+                '--yaml=test/environment/benchmarks/fixtures/csr_model_benchmark.yaml',
                 if (software) '--software',
               ]),
           zoneSpecification: ZoneSpecification(

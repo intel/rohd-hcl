@@ -66,12 +66,13 @@ Map<String, dynamic> overridesFor(Directory directory) {
 
 void main(List<String> args) {
   if (args.length != 1) {
-    stderr.writeln('Usage: dart tool/generate_confapp_build.dart <build-dir>');
+    stderr.writeln(
+        'Usage: dart confapp/tool/generate_confapp_build.dart <build-dir>');
     exitCode = 2;
     return;
   }
 
-  final root = File.fromUri(Platform.script).parent.parent.absolute;
+  final root = File.fromUri(Platform.script).parent.parent.parent.absolute;
   final app = Directory.fromUri(root.uri.resolve('confapp/'));
   final build = Directory(args.single).absolute;
   final manifest = readYaml(File.fromUri(app.uri.resolve('pubspec.yaml')))
@@ -113,6 +114,8 @@ void main(List<String> args) {
       .toList()
     ..sort();
   assets
+    ..removeWhere(
+        (asset) => asset is String && asset.startsWith('assets/rohd_src/'))
     ..add('assets/rohd_src/')
     ..addAll(directories.map((directory) => 'assets/rohd_src/$directory'));
 

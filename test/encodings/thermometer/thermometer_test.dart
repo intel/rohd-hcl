@@ -15,6 +15,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
+
 void main() {
   tearDown(Simulator.reset);
 
@@ -31,7 +33,7 @@ void main() {
         }),
     ];
     await SimCompare.checkFunctionalVector(encoder, vectors);
-    SimCompare.checkIverilogVector(encoder, vectors);
+    checkIverilogVector(encoder, vectors);
   });
 
   test('decoder counts bits and detects non-thermometer inputs', () async {
@@ -47,7 +49,7 @@ void main() {
         }),
     ];
     await SimCompare.checkFunctionalVector(decoder, vectors);
-    SimCompare.checkIverilogVector(decoder, vectors);
+    checkIverilogVector(decoder, vectors);
   });
 
   for (final width in [1, 2, 4]) {
@@ -66,7 +68,7 @@ void main() {
           }),
       ];
       await SimCompare.checkFunctionalVector(encoder, encodeVectors);
-      SimCompare.checkIverilogVector(encoder, encodeVectors);
+      checkIverilogVector(encoder, encodeVectors);
       await Simulator.reset();
 
       final decoder = ThermometerToBinary(Logic(width: width));
@@ -81,7 +83,7 @@ void main() {
           }),
       ];
       await SimCompare.checkFunctionalVector(decoder, decodeVectors);
-      SimCompare.checkIverilogVector(decoder, decodeVectors);
+      checkIverilogVector(decoder, decodeVectors);
     });
   }
 }

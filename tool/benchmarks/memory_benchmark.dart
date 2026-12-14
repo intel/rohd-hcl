@@ -13,6 +13,7 @@ import 'dart:io';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 
+import '../systemc_paths.dart';
 import 'memory_benchmark_basic_cases.dart';
 import 'memory_benchmark_case.dart';
 import 'memory_benchmark_extra_cases.dart';
@@ -86,7 +87,7 @@ Future<int> runMemoryBenchmark(List<String> args) async {
   final measureCompile = await Process.run('g++', [
     '-std=c++17',
     '-O2',
-    '${Directory.current.path}/tool/memory_benchmark_measure.cpp',
+    '${Directory.current.path}/tool/benchmarks/memory_benchmark_measure.cpp',
     '-o',
     measurementTool,
   ]);
@@ -157,7 +158,7 @@ Future<int> runMemoryBenchmark(List<String> args) async {
     Platform.resolvedExecutable,
     'compile',
     'exe',
-    '${Directory.current.path}/tool/memory_benchmark.dart',
+    '${Directory.current.path}/tool/benchmarks/memory_benchmark.dart',
     '-o',
     executable,
   ], 'dart_aot_compile', root);
@@ -317,6 +318,7 @@ Future<int> runMemoryBenchmark(List<String> args) async {
               : [
                   'g++',
                   '-std=c++17',
+                  ...homebrewSystemCArguments(),
                   '-O2',
                   '$label.cpp',
                   '-lsystemc',

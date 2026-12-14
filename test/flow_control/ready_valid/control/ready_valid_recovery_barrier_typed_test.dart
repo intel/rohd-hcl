@@ -6,6 +6,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../../environment/icarus_test_utils.dart';
+
 class _Domain extends Logic implements PayloadShapeMetadata {
   @override
   final String payloadShapeMetadata;
@@ -146,7 +148,7 @@ void main() {
             {'clk': 1}, {'completionValid': 0, 'busy': 0, 'requestReady': 1}),
       ];
       await SimCompare.checkFunctionalVector(dut, vectors);
-      SimCompare.checkIverilogVector(dut, vectors);
+      checkIverilogVector(dut, vectors);
     });
   }
 }

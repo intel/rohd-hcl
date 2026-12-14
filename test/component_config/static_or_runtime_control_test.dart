@@ -22,6 +22,8 @@ import 'package:rohd_hcl/src/exceptions.dart';
 import 'package:rohd_hcl/src/static_or_runtime_parameter.dart';
 import 'package:test/test.dart';
 
+import '../environment/icarus_test_utils.dart';
+
 class _TestModule extends Module {
   _TestModule({super.definitionName});
 }
@@ -131,7 +133,7 @@ void main() {
       Vector({}, {'result': 0x31})
     ];
     await SimCompare.checkFunctionalVector(parent, vectors);
-    SimCompare.checkIverilogVector(parent, vectors);
+    checkIverilogVector(parent, vectors);
   });
 
   test('typed runtime input rejects flattened constant-containing structures',

@@ -118,7 +118,8 @@ class MemoryModelVerilog implements ComponentModelVerilog {
       for (var index = 0; index < d.readMasked.length; index++) {
         source.writeln('''
   logic [${d.dataWidth - 1}:0] data_pipe_$index [0:${d.readLatency - 1}];
-  logic valid_pipe_$index [0:${d.readLatency - 1}];
+  // Packed validity avoids stale continuous-assignment updates in Icarus 11.
+  logic [${d.readLatency - 1}:0] valid_pipe_$index;
   logic [${d.dataWidth - 1}:0] requested_$index;
   assign rd_data_$index=normalize_read_$index(data_pipe_$index[${d.readLatency - 1}]);
   assign rd_valid_$index=valid_pipe_$index[${d.readLatency - 1}];

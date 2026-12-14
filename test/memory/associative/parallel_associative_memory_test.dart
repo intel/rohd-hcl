@@ -21,6 +21,8 @@ import 'package:rohd_hcl/src/memory/associative/associative_matcher.dart'
     show AssociativeMatcherImplementation;
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
+
 class _Key extends LogicStructure {
   _Key({String? name})
       : super([Logic(name: 'low', width: 4), Logic(name: 'high', width: 4)],
@@ -439,7 +441,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('synchronous lookup retains array schemas and packed compatibility',
@@ -495,7 +497,7 @@ void main() {
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
       if (!behavioral) {
-        SimCompare.checkIverilogVector(dut, vectors);
+        checkIverilogVector(dut, vectors);
       }
     });
 
@@ -541,7 +543,7 @@ void main() {
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
       if (!behavioral) {
-        SimCompare.checkIverilogVector(dut, vectors);
+        checkIverilogVector(dut, vectors);
       }
     });
   }
@@ -636,7 +638,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('indexed side read observes state and propagates unknown indices',
@@ -671,7 +673,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('side-read binding requires a matching request and index width', () {
@@ -972,7 +974,7 @@ void main() {
       ];
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
-      SimCompare.checkIverilogVector(dut, vectors);
+      checkIverilogVector(dut, vectors);
     });
   }
 
@@ -1001,7 +1003,7 @@ void main() {
       Vector({'clk': 1}, {'hit': 1, 'index': 1, 'matchBits': 2}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   for (final schema in <Logic>[
@@ -1104,7 +1106,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('rejects incompatible key layouts and reset timing', () {
@@ -1148,7 +1150,7 @@ void main() {
       ];
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
-      SimCompare.checkIverilogVector(dut, vectors);
+      checkIverilogVector(dut, vectors);
     });
   }
 

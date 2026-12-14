@@ -10,8 +10,10 @@
 import 'dart:io';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
+import 'package:rohd/src/utilities/simcompare.dart' show SimCompare, Vector;
 import 'package:test/test.dart';
+
+import 'optional_tool_test_utils.dart';
 
 /// Verilator arguments that shorten the C++ build of a test.
 ///
@@ -40,6 +42,8 @@ bool _haveCcache() {
 /// [SimCompare.checkVerilatorVector] does, with [verilatorBuildArguments].
 bool checkVerilatorVector(Module dut, List<Vector> vectors) =>
     SimCompare.checkVerilatorVector(dut, vectors,
+        requireTool: Platform.environment['CI'] == 'true' ? true : null,
+        onSkip: markOptionalToolTestSkipped,
         verilatorExtraArgs: verilatorBuildArguments);
 
 void expectNoVerilatorWarnings(Module dut, List<String> warningNames) {
@@ -50,10 +54,11 @@ void expectNoVerilatorWarnings(Module dut, List<String> warningNames) {
       rethrow;
     }
     const reason = 'Verilator executable not found.';
-    if (Platform.environment['ROHD_REQUIRE_VERILATOR'] == '1') {
+    if (Platform.environment['ROHD_REQUIRE_VERILATOR'] == '1' ||
+        Platform.environment['CI'] == 'true') {
       fail(reason);
     }
-    markTestSkipped(reason);
+    markOptionalToolTestSkipped(reason);
     return;
   }
   final dir = Directory.systemTemp.createTempSync('rohd_hcl_verilator_');

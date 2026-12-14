@@ -17,6 +17,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../environment/icarus_test_utils.dart';
+
 void main() {
   tearDown(Simulator.reset);
 
@@ -111,7 +113,7 @@ void main() {
           primed: 1,
           expected: outputRow(next, 0));
       await SimCompare.checkFunctionalVector(dut, vectors);
-      SimCompare.checkIverilogVector(dut, vectors);
+      checkIverilogVector(dut, vectors);
     });
   }
 
@@ -168,7 +170,7 @@ void main() {
       await SimCompare.checkFunctionalVector(dut, vectors);
       expect(dut.dataOut.value.arrayValues,
           [(LogicValue.ofInt(0x42, 8), 1), (LogicValue.ofInt(0x64, 8), 1)]);
-      SimCompare.checkIverilogVector(dut, vectors);
+      checkIverilogVector(dut, vectors);
     });
   }
 
@@ -210,7 +212,7 @@ void main() {
       expect(vectors.length, 2 * (8 * dimension + 40));
       expect(checked, greaterThan(2 * dimension));
       await SimCompare.checkFunctionalVector(dut, vectors);
-      SimCompare.checkIverilogVector(dut, vectors);
+      checkIverilogVector(dut, vectors);
       await Simulator.reset();
     }
   },

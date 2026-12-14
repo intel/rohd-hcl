@@ -15,6 +15,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
+
 class _ReservationsHarness extends Module {
   _ReservationsHarness() {
     final reserves = [
@@ -148,7 +150,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   for (final tree in [false, true]) {
@@ -172,7 +174,7 @@ void main() {
         await dut.build();
         await SimCompare.checkFunctionalVector(dut, vectors);
         if (!behavioral) {
-          SimCompare.checkIverilogVector(dut, vectors);
+          checkIverilogVector(dut, vectors);
         }
       });
     }

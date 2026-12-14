@@ -16,6 +16,8 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../../environment/icarus_test_utils.dart';
+
 CompactedLanes<Logic> _countedLanes(String name) => CompactedLanes<Logic>(
       TypedLogicArray<Logic, LogicValue>(
         [3],
@@ -50,6 +52,9 @@ void main() {
     final sourcePath = '${directory.path}/prefetched_counted_queue.sv';
     try {
       File(sourcePath).writeAsStringSync(queue.dumpSystemVerilog());
+      if (!canRunIcarus(buildOnly: true)) {
+        return;
+      }
       final result =
           Process.runSync('iverilog', ['-g2012', '-tnull', sourcePath]);
       expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');

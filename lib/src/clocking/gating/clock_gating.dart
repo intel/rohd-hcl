@@ -12,6 +12,7 @@ import 'package:rohd/rohd.dart';
 // ignore: implementation_imports
 import 'package:rohd/src/utilities/uniquifier.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
+import 'package:rohd_hcl/src/utils.dart';
 
 /// An [Interface] for controlling [ClockGate]s.
 class ClockGateControlInterface extends PairInterface {
@@ -209,7 +210,7 @@ class ClockGate extends Module {
           ? addTypedInput<Logic>(resetName, resetValue)
           : super.addInput(resetName, resetValue, width: original.width);
     }
-    result <= flop(_freeClk, input, reset: _reset, resetValue: resetValue);
+    result <= condFlop(_freeClk, input, reset: _reset, resetValue: resetValue);
     _controlledCache[original] = result;
     return result;
   }

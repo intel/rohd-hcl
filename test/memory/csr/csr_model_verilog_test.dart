@@ -13,7 +13,8 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../../systemc_test_utils.dart';
+import '../../environment/icarus_test_utils.dart';
+import '../../environment/systemc_test_utils.dart';
 
 import 'csr_model_test.dart' show csrSoftwareTestConfig;
 
@@ -76,6 +77,9 @@ module tb;
   end
 endmodule
 ''');
+      if (!canRunIcarus()) {
+        return;
+      }
       await _run(directory.path, 'iverilog',
           ['-g2012', '-o', 'sim', 'csr.sv', 'test.sv']);
       await _run(directory.path, 'vvp', ['sim']);
@@ -133,6 +137,9 @@ module tb;
   end
 endmodule
 ''');
+      if (!canRunIcarus()) {
+        return;
+      }
       await _run(path, 'iverilog', [
         '-g2012',
         '-o',
@@ -274,6 +281,9 @@ endmodule
         await File('$path/csr.sv')
             .writeAsString(generateModelSystemVerilog(top, 'CsrModel')!);
         await File('$path/test.sv').writeAsString(bench.toString());
+        if (!canRunIcarus()) {
+          return;
+        }
         await _run(
             path, 'iverilog', ['-g2012', '-o', 'sim', 'csr.sv', 'test.sv']);
         await _run(path, 'vvp', ['sim']);
@@ -370,6 +380,7 @@ int sc_main(int argc,char**) {
       await File('$path/test.cpp').writeAsString(cpp.toString());
       await _run(path, 'g++', [
         '-std=c++17',
+        ...systemCHeaderArguments,
         'test.cpp',
         '-lsystemc',
         '-o',
@@ -412,6 +423,9 @@ int sc_main(int argc,char**) {
 endmodule
 ''');
       await File('$path/test.sv').writeAsString(verilog.toString());
+      if (!canRunIcarus()) {
+        return;
+      }
       await _run(path, 'iverilog', [
         '-g2012',
         '-o',

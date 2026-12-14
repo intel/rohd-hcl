@@ -17,8 +17,9 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../systemc_test_utils.dart';
-import '../verilator_test_utils.dart';
+import '../environment/icarus_test_utils.dart';
+import '../environment/systemc_test_utils.dart';
+import '../environment/verilator_test_utils.dart';
 
 void main() {
   tearDown(() async {
@@ -70,7 +71,7 @@ void main() {
     for (final module in [first, renamed, unpacked, unsigned]) {
       expect(module.definitionName, matches(r'^[A-Za-z_][A-Za-z0-9_]*$'));
       await module.build();
-      SimCompare.checkIverilogVector(module, const [], buildOnly: true);
+      checkIverilogVector(module, const [], buildOnly: true);
     }
   });
 
@@ -513,9 +514,9 @@ void main() {
     });
     cycle(0, 0, second, {'active': 0, 'complete': 0});
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
     if (canRunSystemC()) {
-      SimCompare.checkSystemCVector(dut, vectors);
+      checkSystemCVector(dut, vectors);
     }
     checkVerilatorVector(dut, vectors);
     expectNoVerilatorWarnings(dut, ['LATCH', 'UNOPTFLAT']);

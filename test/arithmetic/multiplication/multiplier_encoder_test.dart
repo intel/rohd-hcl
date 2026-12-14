@@ -15,6 +15,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
+
 const _randomIterations = 4;
 
 class _PortModule extends Module {}
@@ -171,7 +173,7 @@ void main() {
       Vector({'encoded': 5}, {'result': 5}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('evaluating partial products reads live rows without adding logic', () {

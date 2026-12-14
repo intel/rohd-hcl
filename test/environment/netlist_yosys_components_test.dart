@@ -12,12 +12,13 @@ library;
 
 import 'dart:convert';
 import 'dart:io';
-import 'dart:isolate';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/bit_operations/selection/priority_mux.dart' as typed;
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
+
+import 'test_runtime_utils.dart';
 
 class _Pair extends LogicStructure {
   _Pair({super.name})
@@ -146,20 +147,16 @@ void _checkTechmapShapes(Map<String, dynamic> document, String? techmap) {
   }
 }
 
-Future<void> main() async {
+void main() {
   final configuration = _optionalConfiguration();
-  final uri =
-      await Isolate.resolvePackageUri(Uri.parse('package:rohd/rohd.dart'));
-  final tool = uri == null
-      ? null
-      : File(
-          '${File.fromUri(uri).parent.parent.path}/tool/yosys_netlist_miter.dart');
+  final tool =
+      File('${testPackageRoot('rohd').path}/tool/yosys_netlist_miter.dart');
   final configuredYosys = Platform.environment['ROHD_YOSYS'];
   final yosys = configuredYosys ?? 'yosys';
   final available = _yosysAvailable(yosys);
   final skip = configuration == null
       ? 'Requires ROHD with omitRohdMetadata support'
-      : tool == null || !tool.existsSync()
+      : !tool.existsSync()
           ? 'Requires the ROHD checkout with its Yosys miter tool'
           : !available && configuredYosys == null
               ? 'Yosys executable not available'
@@ -214,8 +211,8 @@ Future<void> main() async {
       if (techmap != null) {
         await map.writeAsString(techmap);
       }
-      final result = await Process.run(Platform.resolvedExecutable, [
-        tool!.path,
+      final result = await Process.run(testDartExecutable, [
+        tool.path,
         netlist.path,
         sv.path,
         module.definitionName,

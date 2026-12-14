@@ -17,7 +17,7 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../../../icarus_test_utils.dart';
+import '../../../environment/icarus_test_utils.dart';
 
 class _CreditMultiplyLink extends Module {
   final clk = SimpleClockGenerator(10).clk;

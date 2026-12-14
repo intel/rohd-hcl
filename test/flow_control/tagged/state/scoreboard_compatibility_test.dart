@@ -17,6 +17,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../../environment/icarus_test_utils.dart';
+
 class _ScoreboardHarness extends Module {
   _ScoreboardHarness(int capacity, int tagWidth)
       : super(
@@ -143,7 +145,7 @@ void main() {
         expect(scoreboard.outputs, contains('mark_ready_ready'));
         final vectors = _scoreboardVectors(capacity, tagWidth);
         await SimCompare.checkFunctionalVector(harness, vectors);
-        SimCompare.checkIverilogVector(harness, vectors);
+        checkIverilogVector(harness, vectors);
       });
     }
   }

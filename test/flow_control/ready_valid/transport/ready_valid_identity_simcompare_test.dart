@@ -14,7 +14,8 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:test/test.dart';
 
-import '../../../support/ready_valid_identity_fixture.dart';
+import '../../../environment/icarus_test_utils.dart';
+import 'ready_valid_identity_fixture.dart';
 
 void main() {
   tearDown(() async {
@@ -89,6 +90,6 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(fixture, vectors);
-    SimCompare.checkIverilogVector(fixture, vectors);
+    checkIverilogVector(fixture, vectors);
   });
 }

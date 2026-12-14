@@ -10,9 +10,11 @@
 import 'dart:async';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
+import 'package:rohd/src/utilities/simcompare.dart' show SimCompare, Vector;
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
+
+import '../environment/icarus_test_utils.dart';
 
 class _Payload extends LogicStructure {
   _Payload({String? name})
@@ -490,7 +492,7 @@ void main() {
         Vector({'clk': 1}, {'outValid1': 0, 'creditReturn': 0, 'occupancy': 0}),
       ];
       await SimCompare.checkFunctionalVector(dut, vectors);
-      SimCompare.checkIverilogVector(dut, vectors);
+      checkIverilogVector(dut, vectors);
     });
   }
 
@@ -512,7 +514,7 @@ void main() {
       }),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('memory front buffer validates typed response schemas', () {
@@ -557,7 +559,7 @@ void main() {
       Vector({'clk': 1}, {'validOut': 0}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('metadata writes compare declared schemas across packed lanes', () {
@@ -755,7 +757,7 @@ void main() {
         }),
       ];
       await SimCompare.checkFunctionalVector(module, vectors);
-      SimCompare.checkIverilogVector(module, vectors);
+      checkIverilogVector(module, vectors);
     });
 
     test('credit connections reject mismatched layouts: multiPool=$multiPool',
@@ -824,7 +826,7 @@ void main() {
         Vector({'validIn': 1}, {'out': LogicValue.ofString('10xz')})
       ];
       await SimCompare.checkFunctionalVector(module, vectors);
-      SimCompare.checkIverilogVector(module, vectors);
+      checkIverilogVector(module, vectors);
     });
 
     test('credit ports preserve unpacked typed arrays: multiPool=$multiPool',
@@ -1107,7 +1109,7 @@ void main() {
       }),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('credited and mixed forks validate each output shape', () {
@@ -1207,7 +1209,7 @@ void main() {
         equals(create(packed(), domain('b')).definitionName));
     final dut = create(_Payload(), Logic(name: 'data', width: 8));
     await dut.build();
-    SimCompare.checkIverilogVector(dut, [], buildOnly: true);
+    checkIverilogVector(dut, [], buildOnly: true);
   });
 
   test('tagged writeback and decode status reject malformed nested clones', () {
@@ -1318,7 +1320,7 @@ void main() {
       Vector({'clk': 1}, {'data': 0x5a, 'ready': 1, 'isSpeculative': 0}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('multi-issue queue checks operation and wakeup payload schemas',
@@ -1371,7 +1373,7 @@ void main() {
     final fanout =
         create(packed(), domain('a'), [packed()], secondIssuedOp: domain('b'));
     await fanout.build();
-    SimCompare.checkIverilogVector(fanout, [], buildOnly: true);
+    checkIverilogVector(fanout, [], buildOnly: true);
     expect(create(domain('a'), packed(), [packed()]).definitionName,
         equals(create(domain('b'), packed(), [packed()]).definitionName));
     expect(
@@ -1433,7 +1435,7 @@ void main() {
       final fanout = create(
           [packed()], [domain('a'), domain(allowsDistinctOutputs ? 'b' : 'a')]);
       await fanout.build();
-      SimCompare.checkIverilogVector(fanout, [], buildOnly: true);
+      checkIverilogVector(fanout, [], buildOnly: true);
       expect(create([domain('a')]).definitionName,
           equals(create([domain('b')]).definitionName));
     }
@@ -1454,7 +1456,7 @@ void main() {
         equals(create(domain('b'), packed()).definitionName));
     final dut = create(_Payload(), packed());
     await dut.build();
-    SimCompare.checkIverilogVector(dut, [], buildOnly: true);
+    checkIverilogVector(dut, [], buildOnly: true);
   });
 
   test('Reed-Solomon adapter checks declared endpoint payloads', () {
@@ -1525,7 +1527,7 @@ void main() {
       Vector({'clk': 1}, {'validOut': 0, 'occupied': 0}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('rewindable windows retain typed payloads and use width-based names',
@@ -1547,7 +1549,7 @@ void main() {
     final structured = create(_Payload());
     expect(structured.headWindow.lanes.arrayElements.single, isA<_Payload>());
     await structured.build();
-    SimCompare.checkIverilogVector(structured, [], buildOnly: true);
+    checkIverilogVector(structured, [], buildOnly: true);
     expect(create(_DomainLogic('a', name: 'data')).definitionName,
         equals(create(_DomainLogic('b', name: 'data')).definitionName));
     expect(() => create(_MisclonedDomain('a', name: 'data')),
@@ -1630,7 +1632,7 @@ void main() {
       }),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('load-store boundary validates selected metadata and field geometry',
@@ -1799,7 +1801,7 @@ void main() {
     expect(first.definitionName, equals(second.definitionName));
     final fanout = create(packed(), domain('a'), domain('b'), domain('c'));
     await fanout.build();
-    SimCompare.checkIverilogVector(fanout, [], buildOnly: true);
+    checkIverilogVector(fanout, [], buildOnly: true);
   });
 
   test('externally allocated LSQ checks update geometry and metadata identity',

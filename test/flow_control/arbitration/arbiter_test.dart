@@ -13,7 +13,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../../verilator_test_utils.dart';
+import '../../environment/icarus_test_utils.dart';
+import '../../environment/verilator_test_utils.dart';
 
 void main() {
   tearDown(() async {
@@ -57,7 +58,7 @@ void main() {
       Vector({'clk': 1}, {'grant_0': 0}),
     ];
     await SimCompare.checkFunctionalVector(arbiter, vectors);
-    SimCompare.checkIverilogVector(arbiter, vectors);
+    checkIverilogVector(arbiter, vectors);
     checkVerilatorVector(arbiter, vectors);
   });
 

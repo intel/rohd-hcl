@@ -15,6 +15,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
+
 Map<String, int> _reference(int bits, bool signed, int outputWidth, int shift,
     NumericRoundingMode rounding, NumericOverflowMode overflow) {
   final value = signed && bits >= 16 ? bits - 32 : bits;
@@ -79,7 +81,7 @@ void main() {
               ];
               await SimCompare.checkFunctionalVector(dut, vectors);
               if (shift == 2 && outputWidth == 3) {
-                SimCompare.checkIverilogVector(dut, vectors);
+                checkIverilogVector(dut, vectors);
               }
               await Simulator.reset();
             }

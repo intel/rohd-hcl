@@ -12,19 +12,65 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
+import 'package:rohd/rohd.dart';
+import 'package:rohd/src/utilities/simcompare.dart' show SimCompare, Vector;
 import 'package:test/test.dart';
+
+import '../../tool/systemc_paths.dart';
+import 'optional_tool_test_utils.dart';
+import 'systemc_legacy_macos.dart';
+
+/// Checks SystemC vectors with quiet optional-tool skips.
+bool checkSystemCVector(Module dut, List<Vector> vectors,
+    {String? systemcHome, String? systemcLib, bool? requireTool}) {
+  String? unavailable;
+  final passed = SimCompare.checkSystemCVector(dut, vectors,
+      systemcHome: systemcHome,
+      systemcLib: systemcLib,
+      requireTool: false,
+      onSkip: (reason) => unavailable = reason);
+  if (unavailable == null) {
+    if (!passed) {
+      fail('SystemC returned without passing or reporting a skip.');
+    }
+    return passed;
+  }
+  if (Platform.isMacOS &&
+      unavailable!.startsWith('SystemC headers and library were not found.')) {
+    final explicit = systemcHome != null && systemcLib != null;
+    if (!explicit ||
+        (File('$systemcHome/systemc.h').existsSync() &&
+            File('$systemcLib/libsystemc.dylib').existsSync())) {
+      final toolchain = explicit
+          ? _SystemCToolchain.probe(include: systemcHome, lib: systemcLib)
+          : _systemC;
+      if (toolchain.unavailable == null) {
+        return checkLegacyMacOSSystemCVector(
+            dut, vectors, toolchain.headerArguments);
+      }
+      unavailable = toolchain.unavailable;
+    }
+  }
+  if (requireTool ??
+      (Platform.environment['ROHD_REQUIRE_SYSTEMC'] == '1' ||
+          Platform.environment['CI'] == 'true')) {
+    fail(unavailable!);
+  }
+  markOptionalToolTestSkipped(unavailable!);
+  return false;
+}
 
 /// Why the native SystemC test harness cannot compile, or null if available.
 final String? systemCUnavailable = _systemC.unavailable;
 
-/// Compiler arguments that make a SystemC harness use a `<systemc>` header
-/// precompiled once for all tests, to go before the source file.
+/// Compiler arguments for a SystemC harness, to go before the source file.
 ///
 /// Parsing `<systemc>` is most of what compiling a small harness costs. The
 /// precompiled header includes nothing else, so a harness is compiled exactly
 /// as it would be without these arguments; they need `-std=c++17` and no
 /// optimization, and the compiler reads `<systemc>` itself if they do not
-/// apply.
+/// apply. On macOS these arguments instead select the Homebrew installation;
+/// Apple's compiler cannot use the relocated precompiled header.
 List<String> get systemCHeaderArguments => _systemC.headerArguments;
 
 /// Skips the current check if the native SystemC toolchain is unavailable.
@@ -33,13 +79,11 @@ bool canRunSystemC() {
   if (reason == null) {
     return true;
   }
-  if (Platform.environment['ROHD_REQUIRE_SYSTEMC'] == '1') {
+  if (Platform.environment['ROHD_REQUIRE_SYSTEMC'] == '1' ||
+      Platform.environment['CI'] == 'true') {
     fail(reason);
   }
-  markTestSkipped(
-      'Optional SystemC checks skipped: native toolchain unavailable. '
-      'Set ROHD_REQUIRE_SYSTEMC=1 to require it '
-      'and show the probe diagnostic.');
+  markOptionalToolTestSkipped(reason);
   return false;
 }
 
@@ -68,7 +112,7 @@ class _SystemCToolchain {
   ///
   /// Test files run in parallel. The header is built in a directory of its
   /// own and renamed into place, so that no compiler reads a partial one.
-  factory _SystemCToolchain.probe() {
+  factory _SystemCToolchain.probe({String? include, String? lib}) {
     final scratch = Directory(_cache)..createSync(recursive: true);
     final building = scratch.createTempSync('building_');
     try {
@@ -83,6 +127,10 @@ class _SystemCToolchain {
         }
         return const _SystemCToolchain._(
             '$_compiler not found; cannot run SystemC checks.', []);
+      }
+      if (Platform.isMacOS) {
+        return _SystemCToolchain._probeMacOS(building,
+            include: include, lib: lib);
       }
       final dependencies = Process.runSync(
           _compiler, [_standard, '-x', 'c++-header', '-M', header.path]);
@@ -146,6 +194,31 @@ class _SystemCToolchain {
         building.deleteSync(recursive: true);
       }
     }
+  }
+
+  factory _SystemCToolchain._probeMacOS(Directory building,
+      {String? include, String? lib}) {
+    final arguments = <String>[];
+    if (include != null && lib != null) {
+      arguments.addAll(['-I$include', '-L$lib']);
+    } else {
+      arguments.addAll(homebrewSystemCArguments());
+    }
+    final source = File('${building.path}/probe.cpp')
+      ..writeAsStringSync('#include <systemc>\n'
+          'int sc_main(int, char**) { return 0; }\n');
+    final link = Process.runSync(_compiler, [
+      _standard,
+      ...arguments,
+      source.path,
+      '-lsystemc',
+      '-o',
+      '${building.path}/probe',
+    ]);
+    if (link.exitCode != 0) {
+      return _SystemCToolchain._failed(link);
+    }
+    return _SystemCToolchain._(null, arguments);
   }
 
   _SystemCToolchain._failed(ProcessResult result)

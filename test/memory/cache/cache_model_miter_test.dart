@@ -14,10 +14,10 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
 import '../backend_miter_utils.dart';
 
 const _addressWidth = 8;
@@ -636,7 +636,7 @@ void main() {
       await device.build();
       final vectors = await goldenMiterVectors(
           device, randomMiterSteps(device, cycles: 300, seed: backingLatency));
-      SimCompare.checkIverilogVector(device, vectors);
+      checkIverilogVector(device, vectors);
     });
   }
 

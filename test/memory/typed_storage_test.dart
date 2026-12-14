@@ -16,7 +16,9 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 import 'package:test/test.dart';
 
-import '../verilator_test_utils.dart';
+import '../environment/icarus_test_utils.dart';
+import '../environment/systemc_test_utils.dart';
+import '../environment/verilator_test_utils.dart';
 
 class _Word extends LogicStructure {
   Logic get low => elements[0];
@@ -232,12 +234,12 @@ Future<void> _compare(Module dut, List<Vector> vectors,
   await dut.build();
   await SimCompare.checkFunctionalVector(dut, vectors);
   if (systemC) {
-    SimCompare.checkSystemCVector(dut, vectors);
+    checkSystemCVector(dut, vectors);
   } else if (verilator) {
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
     checkVerilatorVector(dut, vectors);
   } else {
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   }
 }
 

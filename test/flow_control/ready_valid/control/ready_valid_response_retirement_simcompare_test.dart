@@ -15,6 +15,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../../environment/icarus_test_utils.dart';
+
 void main() {
   tearDown(() async {
     await Simulator.reset();
@@ -176,7 +178,7 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(retirement, vectors);
-    SimCompare.checkIverilogVector(retirement, vectors);
+    checkIverilogVector(retirement, vectors);
   });
 
   test('an early key-zero reply waits for a valid order token', () async {

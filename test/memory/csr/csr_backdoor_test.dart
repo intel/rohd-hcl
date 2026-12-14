@@ -15,6 +15,8 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
+
 const _csrWidth = 32;
 
 /// A status register: read only from the frontdoor, written by hardware
@@ -77,7 +79,7 @@ void main() {
       Vector({'local_status': 0xc3}, {'field': 3}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('backdoor read registration validates only selected payloads', () {
@@ -235,7 +237,7 @@ void main() {
       Vector({'clk': 1}, {'downstream_valid': 0}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('a readOnly register is still backdoor writeable', () async {

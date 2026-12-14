@@ -16,6 +16,8 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../../environment/icarus_test_utils.dart';
+
 void main() {
   test('registered stage samples cleanly in generated RTL', () async {
     final upstream = ReadyValidInterface<Logic>(Logic(width: 8, name: 'data'));
@@ -104,6 +106,9 @@ endmodule
 
     try {
       File(sourcePath).writeAsStringSync(testbench);
+      if (!canRunIcarus()) {
+        return;
+      }
       final compile = Process.runSync(
           'iverilog', ['-g2012', '-o', executablePath, sourcePath]);
       expect(compile.exitCode, 0,

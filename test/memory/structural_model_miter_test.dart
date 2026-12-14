@@ -17,7 +17,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../systemc_test_utils.dart';
+import '../environment/icarus_test_utils.dart';
+import '../environment/systemc_test_utils.dart';
 
 class _Device extends Module {
   _Device({required bool behavioralCsr, required bool behavioralCam}) {
@@ -202,7 +203,7 @@ void main() {
         await device.build();
         await SimCompare.checkFunctionalVector(device, vectors);
         if (!behavioralCsr && !behavioralCam) {
-          SimCompare.checkIverilogVector(device, vectors);
+          checkIverilogVector(device, vectors);
         }
         await _checkSystemC(device, vectors);
       });

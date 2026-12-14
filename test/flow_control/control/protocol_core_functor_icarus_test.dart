@@ -17,6 +17,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
+
 class _ProtocolPilotHarness extends Module {
   _ProtocolPilotHarness()
       : super(definitionName: 'ProtocolPilotHierarchyHarness') {
@@ -179,6 +181,9 @@ void main() {
       final source = File('${directory.path}/protocol_pilot.sv');
       try {
         source.writeAsStringSync(systemVerilog);
+        if (!canRunIcarus(buildOnly: true)) {
+          return;
+        }
         final result = Process.runSync('iverilog', [
           '-g2012',
           '-tnull',
@@ -193,7 +198,6 @@ void main() {
         directory.deleteSync(recursive: true);
       }
     },
-    skip: _iverilogUnavailableReason(),
   );
 
   test('FIFO functor replacement behavior matches generated RTL', () async {
@@ -260,8 +264,8 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(harness, vectors);
-    SimCompare.checkIverilogVector(harness, vectors);
-  }, skip: _iverilogUnavailableReason());
+    checkIverilogVector(harness, vectors);
+  });
 
   test('nested atomic credit FIFO reuse matches generated RTL', () async {
     final harness = _CreditFifoAtomicSimCompareHarness();
@@ -354,15 +358,6 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(harness, vectors);
-    SimCompare.checkIverilogVector(harness, vectors);
-  }, skip: _iverilogUnavailableReason());
-}
-
-String? _iverilogUnavailableReason() {
-  try {
-    final result = Process.runSync('iverilog', const ['-V']);
-    return result.exitCode == 0 ? null : 'Icarus Verilog is unavailable.';
-  } on ProcessException {
-    return 'Icarus Verilog is not installed.';
-  }
+    checkIverilogVector(harness, vectors);
+  });
 }

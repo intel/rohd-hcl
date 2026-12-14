@@ -12,6 +12,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
+
 int _reference(List<int> indices, List<int> valids, int outputWidth) {
   var result = 0;
   for (var i = 0; i < indices.length; i++) {
@@ -115,7 +117,7 @@ void main() {
       final vectors = _exhaustiveVectors(count, indexWidth, outputWidth);
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
-      SimCompare.checkIverilogVector(dut, vectors);
+      checkIverilogVector(dut, vectors);
     });
   }
 
@@ -143,7 +145,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('bounded hardware for very wide index', () async {
@@ -155,7 +157,7 @@ void main() {
     await dut.build();
     expect(dut.dumpSystemVerilog(), isNot(contains('18446744073709551616')));
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('mixed geometries elaborate together', () async {
@@ -168,7 +170,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('documented composition', () async {
@@ -187,7 +189,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('rejects invalid geometry and valid signals', () {

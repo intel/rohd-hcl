@@ -16,7 +16,6 @@ tmp*
 *.vcd
 .vscode/*
 confapp/.vscode/*
-confapp/assets/rohd_src/
 /pubspec_overrides.yaml
 /pubspec_overrides.yaml.disabled*
 /confapp/pubspec_overrides.yaml

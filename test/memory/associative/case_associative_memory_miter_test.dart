@@ -11,10 +11,10 @@
 library;
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
 import '../backend_miter_utils.dart';
 import 'associative_model_miter_utils.dart';
 
@@ -147,7 +147,7 @@ void main() {
               output.key.startsWith('lookup_hit') &&
               output.value == LogicValue.one)),
           isTrue);
-      SimCompare.checkIverilogVector(device, vectors);
+      checkIverilogVector(device, vectors);
       await checkFourStateModelSystemC(device.memory.description,
           device.memory.generateSystemC(className: 'Dut'), vectors);
     });
@@ -197,7 +197,7 @@ void main() {
     ];
     expect(hits,
         [LogicValue.one, LogicValue.zero, LogicValue.zero, LogicValue.zero]);
-    SimCompare.checkIverilogVector(device, vectors);
+    checkIverilogVector(device, vectors);
     await checkFourStateModelSystemC(device.memory.description,
         device.memory.generateSystemC(className: 'Dut'), vectors);
   });

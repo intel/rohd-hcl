@@ -147,7 +147,11 @@ not generate the family indexes.
 
 ### Error control
 
-- [Error-control selection, typed status, BCH, Reed-Solomon, CRC, and LDPC](./components/ecc.md).
+- [Error-control selection and typed status](./components/ecc.md), including
+  [Hamming](./components/ecc.md#hamming), [Hsiao](./components/ecc.md#hsiao),
+  [BCH](./components/ecc.md#bch),
+  [Reed-Solomon](./components/ecc.md#reed-solomon),
+  [CRC](./components/ecc.md#crc), and [LDPC](./components/ecc.md#ldpc-soft-reads).
 - [Protocol-neutral codec engines and transport shells](./components/ecc.md#engines-and-transport).
 - [Parity and grouped parity](./components/parity.md).
 - [Protected synchronous memory](./components/memory.md#protected-synchronous-memory).

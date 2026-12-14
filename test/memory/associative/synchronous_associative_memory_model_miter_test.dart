@@ -18,6 +18,7 @@ import 'package:rohd_hcl/rohd_hcl.dart'
     hide SynchronousAssociativeLookupPortInterface;
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
 import '../backend_miter_utils.dart';
 
 typedef _Configuration = ({
@@ -214,6 +215,9 @@ void main() {
     final dir = await Directory.systemTemp.createTemp('associative_verilog_');
     try {
       await File('${dir.path}/model.sv').writeAsString(verilog!);
+      if (!canRunIcarus(buildOnly: true)) {
+        return;
+      }
       final compile = await Process.run('iverilog',
           ['-g2012', '-o', '${dir.path}/model', '${dir.path}/model.sv']);
       expect(compile.exitCode, 0,

@@ -15,6 +15,9 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
+import '../../environment/systemc_test_utils.dart';
+
 class _Metadata extends LogicStructure {
   _Metadata({String name = 'metadata'})
       : super([Logic(name: 'valid'), Logic(name: 'state', width: 3)],
@@ -308,7 +311,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('capabilities validate operations and extension encodings', () {
@@ -554,14 +557,14 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
-    SimCompare.checkSystemCVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
+    checkSystemCVector(dut, vectors);
   });
 
   test('differently shaped request queues coexist in generated RTL', () async {
     final dut = _DifferentShapesHarness();
     await dut.build();
-    SimCompare.checkIverilogVector(dut, [
+    checkIverilogVector(dut, [
       Vector({'clk': 0, 'reset': 1}, {}),
       Vector({'clk': 1}, {}),
       Vector({'clk': 0, 'reset': 0}, {}),

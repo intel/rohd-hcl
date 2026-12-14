@@ -18,7 +18,8 @@ import 'package:rohd_hcl/memory/associative/parallel_associative_memory.dart';
 import 'package:rohd_hcl/rohd_hcl.dart' hide ParallelAssociativeMemory;
 import 'package:test/test.dart';
 
-import '../../systemc_test_utils.dart';
+import '../../environment/icarus_test_utils.dart';
+import '../../environment/systemc_test_utils.dart';
 
 class _Harness extends Module {
   _Harness(AssociativeMatchSelection selection) {
@@ -204,7 +205,7 @@ void main() {
       final dut = _Harness(selection);
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
-      SimCompare.checkIverilogVector(dut, vectors);
+      checkIverilogVector(dut, vectors);
       await _checkSystemC(model, keys, queries, results);
     });
   }

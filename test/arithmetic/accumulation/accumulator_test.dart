@@ -12,6 +12,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
+
 void main() {
   tearDown(() async {
     await Simulator.reset();
@@ -114,7 +116,7 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(accumulator, vectors);
-    SimCompare.checkIverilogVector(accumulator, vectors);
+    checkIverilogVector(accumulator, vectors);
   });
 
   test('saturates at the natural maximum', () async {
@@ -138,7 +140,7 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(accumulator, vectors);
-    SimCompare.checkIverilogVector(accumulator, vectors);
+    checkIverilogVector(accumulator, vectors);
   });
 
   test('counter omits unrequested status ports and history', () async {
@@ -179,6 +181,6 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(counter, vectors);
-    SimCompare.checkIverilogVector(counter, vectors);
+    checkIverilogVector(counter, vectors);
   });
 }

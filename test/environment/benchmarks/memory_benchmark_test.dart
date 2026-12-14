@@ -18,10 +18,27 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../../tool/memory_benchmark.dart' as benchmark;
-import '../../tool/memory_benchmark_basic_cases.dart';
-import '../../tool/memory_benchmark_case.dart';
-import '../../tool/memory_benchmark_extra_cases.dart';
+import '../../../tool/benchmarks/memory_benchmark.dart' as benchmark;
+import '../../../tool/benchmarks/memory_benchmark_basic_cases.dart';
+import '../../../tool/benchmarks/memory_benchmark_case.dart';
+import '../../../tool/benchmarks/memory_benchmark_extra_cases.dart';
+import '../icarus_test_utils.dart';
+import '../optional_tool_test_utils.dart';
+import '../systemc_test_utils.dart';
+
+bool _canRunTimeout() {
+  try {
+    final version = Process.runSync('timeout', ['--version']);
+    expect(version.exitCode, 0, reason: '${version.stderr}');
+    return true;
+  } on ProcessException catch (error) {
+    if (error.errorCode != 2 || Platform.environment['CI'] == 'true') {
+      rethrow;
+    }
+    markOptionalToolTestSkipped('GNU timeout is unavailable.');
+    return false;
+  }
+}
 
 void main() {
   tearDown(Simulator.reset);
@@ -114,6 +131,12 @@ void main() {
   // The runner AOT-compiles a worker and builds native harnesses.
   test('runner measures native processes and detects corrupted references',
       timeout: const Timeout(Duration(minutes: 6)), () async {
+    if (!canRunIcarus()) {
+      return;
+    }
+    if (!canRunSystemC() || !_canRunTimeout()) {
+      return;
+    }
     final temporary = await Directory.systemTemp.createTemp('hcl_bench_test_');
     final output = '${temporary.path}/results';
     try {
@@ -288,12 +311,15 @@ void main() {
   });
 
   test('timeout preserves censored process measurements', () async {
+    if (!_canRunTimeout()) {
+      return;
+    }
     final temporary = await Directory.systemTemp.createTemp('hcl_time_test_');
     try {
       final compile = await Process.run('g++', [
         '-std=c++17',
         '-O2',
-        'tool/memory_benchmark_measure.cpp',
+        'tool/benchmarks/memory_benchmark_measure.cpp',
         '-o',
         '${temporary.path}/measure',
       ]);

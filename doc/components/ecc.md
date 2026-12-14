@@ -13,6 +13,11 @@ Choose the code and the transport separately.
 | Decode soft evidence or retry with better media reads | `LdpcCode` or `QcLdpcCode`, a min-sum decoder, and optionally `StorageLdpcRetryController` |
 | Protect a stored word with a reusable memory backing | [`ProtectedSynchronousMemory`](memory.md#protected-synchronous-memory) |
 
+## Parity
+
+Parity detects errors without correcting them. See the [parity guide](parity.md)
+for single-bit and grouped parity generation and checking.
+
 ## Engines and transport
 
 Choose an encoding/decoding engine independently of ingress and egress.
@@ -92,6 +97,8 @@ describes the shared boundary.
 
 ## Hamming and Hsiao
 
+### Hamming
+
 Hamming transmitters and receivers support the following policies for positive
 payload widths:
 
@@ -101,6 +108,11 @@ payload widths:
 | Double Error Detection (SEDDED) | 2 | 0 | No |
 | Single Error Correction, Double Error Detection (SECDED) | 2 | 1 | Yes |
 | Triple Error Detection (SEDDEDTED) | 3 | 0 | Yes |
+
+### Hsiao
+
+`HsiaoEccTransmitter` and `HsiaoEccReceiver` provide SECDED using an Hsiao
+code rather than a configurable Hamming policy.
 
 ### Typed payloads and status
 
@@ -158,9 +170,6 @@ valid input. Use a register or queue when the source cannot hold an offer.
 
 `BchCode` and `ReedSolomonCode` describe the finite field, code geometry, and
 shortening. Their software `encode` methods provide reference codewords.
-Use combinational decoders for a scheduled datapath, pipelined BCH cores
-for elastic registered stages, or `BchIterativeEncoder` when the
-next message can wait for the current result.
 
 The combinational encoders generate parity with balanced XOR trees. Syndrome
 generation and Chien search use the same approach for fixed polynomial
@@ -174,11 +183,26 @@ implementations.
 Framed shells use `ReadyValidCodecInterface<T>`; an accepted beat carries a
 complete message or codeword and explicit `start` and `last` markers. Message
 and codeword schemas may differ because encoding changes the representation.
-The core operates on the packed bits, with Reed-Solomon symbol zero in the
-least-significant field element. A decoder's `CodecDecodeStatus` is associated
-with its valid output beat. For erasure decoding, supply an `erasureMask`
-with one bit per codeword symbol; the mask must accompany the
-input offer through any stall.
+The core operates on packed bits. A decoder's `CodecDecodeStatus` is associated
+with its valid output beat.
+
+### BCH
+
+`BchCode` describes a primitive binary BCH code. Use combinational decoders
+for a scheduled datapath, pipelined BCH cores for elastic registered stages,
+or `BchIterativeEncoder` when the next message can wait for the current
+result. `BchGeneralDecoder` requires at least twice its configured correction
+capacity in consecutive syndromes and exposes detected, corrected, and
+uncorrectable indications.
+
+### Reed-Solomon
+
+Reed-Solomon operates on finite-field symbols, with symbol zero in the
+least-significant field element. `ReedSolomonDecoder` corrects unknown symbol
+errors; `ReedSolomonErasureDecoder` also accepts an `erasureMask` with one bit
+per codeword symbol. Its configured erasure count plus twice the unknown-error
+capacity must not exceed the parity-symbol budget. The mask must accompany
+the input offer through any stall.
 
 ## CRC
 
@@ -190,6 +214,10 @@ restore the initial remainder; read `checksum` for the finalized result.
 CRC detects corruption and does not provide corrected data.
 
 ## LDPC soft reads
+
+`LdpcEncoder` builds a systematic codeword from an arbitrary parity-check
+matrix; the QC encoder uses a quasi-cyclic code description. For soft-decision
+decoding, select a min-sum implementation for the code and storage needs.
 
 `LdpcMinSumDecoder` is a flooding reference implementation. The QC layered
 decoders use the code's structured schedule; the memory-backed version keeps

@@ -16,7 +16,8 @@ import 'dart:convert';
 import 'package:rohd/rohd.dart';
 import 'package:test/test.dart';
 
-import '../../tool/synchronous_memory_benchmark.dart' as benchmark;
+import '../../../tool/benchmarks/synchronous_memory_benchmark.dart'
+    as benchmark;
 
 void main() {
   tearDown(Simulator.reset);

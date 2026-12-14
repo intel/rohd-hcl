@@ -15,6 +15,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../../environment/icarus_test_utils.dart';
+
 class _Metadata extends LogicStructure {
   _Metadata({String name = 'metadata'})
       : super([
@@ -197,7 +199,7 @@ void main() {
         Vector({'clk': 1}, {'registeredLookup': 9, 'registeredEntry1': 9}),
       ];
       await SimCompare.checkFunctionalVector(dut, vectors);
-      SimCompare.checkIverilogVector(dut, vectors);
+      checkIverilogVector(dut, vectors);
     });
   }
 

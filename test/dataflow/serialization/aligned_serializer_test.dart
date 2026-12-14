@@ -12,6 +12,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
+
 class _SerializerPair extends Module {
   _SerializerPair() {
     final clk = addInput('clk', Logic());
@@ -115,7 +117,7 @@ void main() {
       }),
     ];
     await SimCompare.checkFunctionalVector(tx, vectors);
-    SimCompare.checkIverilogVector(tx, vectors);
+    checkIverilogVector(tx, vectors);
   });
 
   test('aligned single-element serializer keeps the input live', () async {
@@ -158,7 +160,7 @@ void main() {
       }),
     ];
     await SimCompare.checkFunctionalVector(tx, vectors);
-    SimCompare.checkIverilogVector(tx, vectors);
+    checkIverilogVector(tx, vectors);
   });
 
   for (final flopInput in [false, true]) {
@@ -187,7 +189,7 @@ void main() {
         Vector({'clk': 0}, {'serialized': 0x33, 'count': 0, 'done': 0}),
       ];
       await SimCompare.checkFunctionalVector(tx, vectors);
-      SimCompare.checkIverilogVector(tx, vectors);
+      checkIverilogVector(tx, vectors);
     });
   }
 
@@ -250,6 +252,6 @@ void main() {
       }),
     ];
     await SimCompare.checkFunctionalVector(pair, vectors);
-    SimCompare.checkIverilogVector(pair, vectors);
+    checkIverilogVector(pair, vectors);
   });
 }

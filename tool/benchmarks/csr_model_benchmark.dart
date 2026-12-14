@@ -18,8 +18,8 @@ import 'package:yaml/yaml.dart';
 /// Measures CSR configuration, construction, build, and simulation separately.
 ///
 /// Run each implementation in a fresh process for comparable peak RSS:
-/// `dart run tool/csr_model_benchmark.dart --count=6325 --software`
-/// `dart run tool/csr_model_benchmark.dart --yaml=/path/map.yaml --software`
+/// `dart run tool/benchmarks/csr_model_benchmark.dart --count=6325 --software`
+/// `dart run tool/benchmarks/csr_model_benchmark.dart --yaml=/path/map.yaml --software`
 ///
 /// YAML support is a benchmark adapter for the supplied module/blocks/registers
 /// schema, not a replacement for the downstream configuration loader.

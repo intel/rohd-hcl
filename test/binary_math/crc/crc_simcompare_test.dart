@@ -17,6 +17,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
+
 void main() {
   tearDown(() async {
     await Simulator.reset();
@@ -140,7 +142,7 @@ void main() {
 
       expect(configuration.finalize(state), BigInt.from(standard.check));
       await SimCompare.checkFunctionalVector(crc, vectors);
-      SimCompare.checkIverilogVector(crc, vectors);
+      checkIverilogVector(crc, vectors);
     });
   }
 
@@ -198,7 +200,7 @@ void main() {
       }));
 
       await SimCompare.checkFunctionalVector(crc, vectors);
-      SimCompare.checkIverilogVector(crc, vectors);
+      checkIverilogVector(crc, vectors);
     });
   }
 
@@ -243,7 +245,7 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(crc, vectors);
-    SimCompare.checkIverilogVector(crc, vectors);
+    checkIverilogVector(crc, vectors);
   });
 
   test('validates CRC configurations and serial input width', () {

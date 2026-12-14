@@ -18,7 +18,8 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_vf/rohd_vf.dart';
 import 'package:test/test.dart';
 
-import '../../verilator_test_utils.dart';
+import '../../environment/icarus_test_utils.dart';
+import '../../environment/verilator_test_utils.dart';
 
 // helper method to compute 2's complement representation
 // of the provided value based on its bit width
@@ -656,7 +657,7 @@ void main() {
       }
 
       await SimCompare.checkFunctionalVector(dut, vectors);
-      SimCompare.checkIverilogVector(dut, vectors);
+      checkIverilogVector(dut, vectors);
       checkVerilatorVector(dut, vectors);
       expectNoVerilatorWarnings(dut, ['WIDTHEXPAND', 'CASEINCOMPLETE']);
     });
@@ -727,7 +728,7 @@ void main() {
       cycle(ready: 1, readyIn: 1, validOut: 0);
 
       await SimCompare.checkFunctionalVector(dut, vectors);
-      SimCompare.checkIverilogVector(dut, vectors);
+      checkIverilogVector(dut, vectors);
       checkVerilatorVector(dut, vectors);
       expectNoVerilatorWarnings(dut, ['WIDTHEXPAND', 'CASEINCOMPLETE']);
     });

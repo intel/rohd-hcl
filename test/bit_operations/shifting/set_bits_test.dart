@@ -12,6 +12,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
+
 /// Expected output of [SetBits] for input [v] of width [w] and [count].
 int _expectedSet(int v, int w, int count,
     {required bool lsbs, required bool fill}) {
@@ -49,7 +51,7 @@ void main() {
 
         await SimCompare.checkFunctionalVector(dut, vectors);
         if (lsbs && fill) {
-          SimCompare.checkIverilogVector(dut, vectors);
+          checkIverilogVector(dut, vectors);
         }
       });
 
@@ -74,7 +76,7 @@ void main() {
 
           await SimCompare.checkFunctionalVector(dut, vectors);
           if (width == 8 && lsbs && fill) {
-            SimCompare.checkIverilogVector(dut, vectors);
+            checkIverilogVector(dut, vectors);
           }
         });
       }

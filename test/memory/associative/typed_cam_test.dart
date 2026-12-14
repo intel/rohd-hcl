@@ -18,6 +18,9 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
+import '../../environment/systemc_test_utils.dart';
+
 class _Tag extends LogicStructure {
   Logic get key => elements[0];
   Logic get context => elements[1];
@@ -121,9 +124,9 @@ Future<void> _compare(Module dut, List<Vector> vectors,
     {bool systemC = false}) async {
   await dut.build();
   await SimCompare.checkFunctionalVector(dut, vectors);
-  SimCompare.checkIverilogVector(dut, vectors);
+  checkIverilogVector(dut, vectors);
   if (systemC) {
-    SimCompare.checkSystemCVector(dut, vectors);
+    checkSystemCVector(dut, vectors);
   }
 }
 

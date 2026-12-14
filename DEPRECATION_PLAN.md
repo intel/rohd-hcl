@@ -58,6 +58,21 @@ At the next breaking release, remove `TensorTileMulticastCore` and make
 runtime-type name change for callers that inspect it or use it for source
 lookup.
 
+## SystemC toolchain compatibility
+
+HCL's test-side SystemC toolchain handling supports the released ROHD 0.7.6
+dependency while accounting for macOS Homebrew paths and compiler behavior.
+ROHD's newer SystemC implementation discovers macOS libraries and their C++
+ABI itself. Once a released ROHD version provides the required supported
+toolchain and vector-checking APIs, and HCL can adopt it without excluding
+supported consumers, migrate HCL's SystemC checks to those APIs and retire
+the redundant compatibility code.
+
+Before removing the bridge, verify native SystemC vector checks and behavioral
+model harnesses on macOS and Linux, including optional-tool skips, required CI
+checks, and cold-cache parallel execution. HCL-specific behavioral model
+generation and harnesses remain HCL's responsibility.
+
 ## Model naming
 
 Behavioral implementations use `<Component>Model` for ROHD/Dart,

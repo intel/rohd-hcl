@@ -18,6 +18,8 @@ import 'package:rohd_hcl/rohd_hcl.dart'
     hide SynchronousAssociativeLookupPortInterface;
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
+
 void main() {
   test('synchronous parallel associative memory compiles in Icarus', () async {
     final update =
@@ -46,6 +48,9 @@ void main() {
     final sourcePath = '${directory.path}/synchronous_parallel_cam.sv';
     try {
       File(sourcePath).writeAsStringSync(memory.dumpSystemVerilog());
+      if (!canRunIcarus(buildOnly: true)) {
+        return;
+      }
       final result =
           Process.runSync('iverilog', ['-g2012', '-tnull', sourcePath]);
       expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');

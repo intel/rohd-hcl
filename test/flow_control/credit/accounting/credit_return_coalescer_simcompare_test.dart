@@ -15,6 +15,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../../environment/icarus_test_utils.dart';
+
 void main() {
   tearDown(() async {
     await Simulator.reset();
@@ -57,7 +59,7 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(coalescer, vectors);
-    SimCompare.checkIverilogVector(coalescer, vectors);
+    checkIverilogVector(coalescer, vectors);
   });
 
   test('maximum batch comparison does not wrap in RTL', () async {
@@ -95,6 +97,6 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(coalescer, vectors);
-    SimCompare.checkIverilogVector(coalescer, vectors);
+    checkIverilogVector(coalescer, vectors);
   });
 }

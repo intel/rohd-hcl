@@ -15,7 +15,7 @@ repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
 
 # The source assets are intentionally generated and ignored by Git. Build
 # them here so deployment jobs work from a fresh checkout.
-bash "$repo_root/tool/generate_confapp_assets.sh"
+bash "$repo_root/confapp/tool/generate_confapp_assets.sh"
 
 cd "$repo_root/build/confapp"
 

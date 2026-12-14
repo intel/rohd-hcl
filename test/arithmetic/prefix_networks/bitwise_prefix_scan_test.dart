@@ -16,6 +16,7 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/arithmetic/prefix_networks/parallel_prefix_operations.dart';
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
 import 'prefix_rtl_structure.dart';
 
 final _generators = <String, ParallelPrefixGenerator<Logic>>{
@@ -66,19 +67,6 @@ class _ScanHarness extends Module {
         }
       }
     }
-  }
-}
-
-String? _missingIcarus() {
-  try {
-    for (final tool in ['iverilog', 'vvp']) {
-      if (Process.runSync(tool, ['-V']).exitCode != 0) {
-        return '$tool unavailable';
-      }
-    }
-    return null;
-  } on ProcessException {
-    return 'Icarus Verilog unavailable';
   }
 }
 
@@ -173,6 +161,9 @@ module testbench;
       final executable = File('$base.out');
       try {
         source.writeAsStringSync('${harness.dumpSystemVerilog()}\n$bench');
+        if (!canRunIcarus()) {
+          return;
+        }
         final compile = await Process.run('iverilog',
             ['-g2012', '-s', 'testbench', '-o', executable.path, source.path]);
         expect(compile.exitCode, 0,
@@ -187,6 +178,6 @@ module testbench;
           executable.deleteSync();
         }
       }
-    }, skip: _missingIcarus());
+    });
   }
 }

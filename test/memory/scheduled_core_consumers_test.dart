@@ -16,6 +16,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../environment/icarus_test_utils.dart';
+
 /// A runtime consume action for the retained form of a core.
 StaticOrRuntimeParameter _runtime(Logic action, String name) =>
     StaticOrRuntimeParameter.runtime(action, name: name);
@@ -112,7 +114,7 @@ Future<Map<String, int>> _expectSameAsAlwaysTaken({
     _recordCycle(scheduled, vectors, compared);
   }
   await Simulator.endSimulation();
-  SimCompare.checkIverilogVector(scheduled, vectors);
+  checkIverilogVector(scheduled, vectors);
   return qualified;
 }
 
@@ -502,7 +504,7 @@ void main() {
         // Reads are accepted in nearly every cycle, back to back.
         expect(accepted, greaterThan(150));
         await Simulator.endSimulation();
-        SimCompare.checkIverilogVector(dut, vectors);
+        checkIverilogVector(dut, vectors);
       });
     }
 

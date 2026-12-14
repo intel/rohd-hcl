@@ -16,6 +16,8 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../environment/icarus_test_utils.dart';
+
 void main() {
   tearDown(() async {
     await Simulator.reset();
@@ -46,6 +48,9 @@ void main() {
       expect(systemVerilog, contains('module TensorMulticastHarness'));
       expect(systemVerilog, contains('module TensorTileMulticast_'));
       File(sourcePath).writeAsStringSync(systemVerilog);
+      if (!canRunIcarus(buildOnly: true)) {
+        return;
+      }
       final result =
           Process.runSync('iverilog', ['-g2012', '-tnull', sourcePath]);
       expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');
@@ -81,6 +86,9 @@ void main() {
         contains('module GroupedQueryAttentionTileDistributor_'),
       );
       File(sourcePath).writeAsStringSync(systemVerilog);
+      if (!canRunIcarus(buildOnly: true)) {
+        return;
+      }
       final result =
           Process.runSync('iverilog', ['-g2012', '-tnull', sourcePath]);
       expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');

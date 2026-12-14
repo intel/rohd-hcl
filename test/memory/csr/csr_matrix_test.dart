@@ -21,7 +21,8 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../../systemc_test_utils.dart';
+import '../../environment/icarus_test_utils.dart';
+import '../../environment/systemc_test_utils.dart';
 
 const int _dataWidth = 32;
 const int _addrWidth = 8;
@@ -301,8 +302,6 @@ LogicValue _portValue(_Op op, String name, int width) => switch (name) {
       'matrix_ctrl_ro_fields_backdoor_ro_fields_wrData' => op.hardwareValue,
       _ => LogicValue.ofInt(0, width),
     };
-
-bool _hasTool(String tool) => Process.runSync('which', [tool]).exitCode == 0;
 
 String _normalize(String text) => text
     .split('\n')
@@ -659,7 +658,7 @@ Future<Map<bool, _ModeLegs>> _matrix() => _matrixFuture ??= _runMatrix();
 
 Future<Map<bool, _ModeLegs>> _runMatrix() async {
   final haveSystemC = systemCUnavailable == null;
-  final haveIverilog = _hasTool('iverilog');
+  final haveIverilog = isIcarusAvailable;
   final pending = <bool, _Pending>{};
   for (final asyncReset in [false, true]) {
     final rtl = _buildSynthTop(
@@ -722,8 +721,6 @@ void main() {
   tearDown(Simulator.reset);
 
   const matrixTimeout = Timeout(Duration(minutes: 3));
-  final skipIverilog = _hasTool('iverilog') ? null : 'iverilog not on PATH';
-
   group('CSR implementation matrix', () {
     for (final asyncReset in [false, true]) {
       final mode = asyncReset ? 'async' : 'sync';
@@ -833,14 +830,20 @@ void main() {
       });
 
       test('[$mode] SystemVerilog RTL via iverilog matches golden trace',
-          timeout: matrixTimeout, skip: skipIverilog, () async {
+          timeout: matrixTimeout, () async {
+        if (!canRunIcarus()) {
+          return;
+        }
         final legs = (await _matrix())[asyncReset]!;
         final outcome = await legs.systemVerilog!;
         expect(outcome.trace, legs.golden, reason: outcome.log);
       });
 
       test('[$mode] behavioral Verilog matches the four-state golden trace',
-          timeout: matrixTimeout, skip: skipIverilog, () async {
+          timeout: matrixTimeout, () async {
+        if (!canRunIcarus()) {
+          return;
+        }
         final legs = (await _matrix())[asyncReset]!;
         final outcome = await legs.behavioralVerilog!;
         expect(outcome.trace, legs.golden, reason: outcome.log);

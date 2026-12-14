@@ -17,6 +17,8 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_vf/rohd_vf.dart';
 import 'package:test/test.dart';
 
+import '../environment/icarus_test_utils.dart';
+
 class ApbCompleterTestModule extends Module {
   ApbCompleterTestModule(ApbInterface intf) {
     intf = addInterfacePorts(
@@ -555,7 +557,7 @@ void main() {
     await runTest(apbTest);
     final dut = apbTest.completer;
     final name = dut.name;
-    SimCompare.checkIverilogVector(dut, [
+    checkIverilogVector(dut, [
       Vector({
         '${name}_PCLK': 0,
         '${name}_PRESETn': 0,
@@ -582,7 +584,7 @@ void main() {
     final clk = '${name}_PCLK';
     final enable = '${name}_PENABLE';
     const data = 0x12345678;
-    SimCompare.checkIverilogVector(dut, [
+    checkIverilogVector(dut, [
       Vector({clk: 0, '${name}_PRESETn': 0}, {}),
       Vector({clk: 1}, {}),
       Vector({

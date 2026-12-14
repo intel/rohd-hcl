@@ -18,7 +18,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../../systemc_test_utils.dart';
+import '../../environment/icarus_test_utils.dart';
+import '../../environment/systemc_test_utils.dart';
 
 class _Harness extends Module {
   FixedPriorityCacheSchedulerModel? scheduler;
@@ -119,6 +120,9 @@ module test;
     }
     bench.writeln('    \$finish;\n  end\nendmodule');
     await File('${dir.path}/test.sv').writeAsString(bench.toString());
+    if (!canRunIcarus()) {
+      return;
+    }
     final compile = await Process.run(
         'iverilog', ['-g2012', '-o', 'test', 'model.sv', 'test.sv'],
         workingDirectory: dir.path);
@@ -314,8 +318,8 @@ void main() {
     }
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
-    SimCompare.checkSystemCVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
+    checkSystemCVector(dut, vectors);
   });
 
   test('unknown demand propagates instead of producing a definite grant',
@@ -349,7 +353,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('behavioral Dart and SystemC match Verilog for four-state arbitration',
@@ -411,7 +415,7 @@ void main() {
     }
     await Simulator.run();
     expect(vectors.length, 600);
-    SimCompare.checkIverilogVector(rtl, vectors);
+    checkIverilogVector(rtl, vectors);
     await _checkBehavioralVerilog(behavioral.scheduler!, vectors);
     await _checkBehavioralSystemC(vectors, SystemCModelPortType.fourState);
     await _checkBehavioralSystemC(
@@ -526,6 +530,9 @@ int sc_main(int, char**) {
         end endmodule
 ''');
         await File('${dir.path}/test.sv').writeAsString(sv.toString());
+        if (!canRunIcarus()) {
+          return;
+        }
         final compile = await Process.run(
             'iverilog', ['-g2012', '-o', 'verilog', 'model.sv', 'test.sv'],
             workingDirectory: dir.path);

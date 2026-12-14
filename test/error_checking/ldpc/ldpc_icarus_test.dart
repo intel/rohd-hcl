@@ -17,6 +17,8 @@ import 'package:rohd_hcl/src/error_control/ldpc/ldpc_encoder.dart';
 import 'package:rohd_hcl/src/error_control/ldpc/ldpc_syndrome_calculator.dart';
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
+
 void main() {
   setUp(() async {
     await Simulator.reset();
@@ -33,7 +35,7 @@ void main() {
       code: code,
     );
     await encoder.build();
-    SimCompare.checkIverilogVector(
+    checkIverilogVector(
       encoder,
       [
         for (var message = 0; message < 1 << code.messageBits; message++)
@@ -55,7 +57,7 @@ void main() {
     final encoded = code.encode(BigInt.from(0x2d));
     final corrupted = encoded ^ (BigInt.one << 1);
     final expectedSyndrome = code.syndrome(corrupted);
-    SimCompare.checkIverilogVector(
+    checkIverilogVector(
       calculator,
       [
         Vector(

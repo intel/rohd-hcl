@@ -13,7 +13,7 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../verilator_test_utils.dart';
+import '../environment/verilator_test_utils.dart';
 
 /// The overflow-detecting adder and multiplier at each of their result
 /// widths, [CeilDivide], and [Log2Ceil], on shared operands.

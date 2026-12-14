@@ -15,6 +15,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../../environment/icarus_test_utils.dart';
+
 const _count = 3;
 const _tagWidth = 2;
 
@@ -391,7 +393,7 @@ void main() {
       // The 3-bit out-of-range tag must not alias a valid 2-bit or 1-bit tag.
       final vectors = precedenceVectors(5);
       await SimCompare.checkFunctionalVector(dut, vectors);
-      SimCompare.checkIverilogVector(dut, vectors);
+      checkIverilogVector(dut, vectors);
     });
 
     test('release without replacement rejects late mutations: $boundary',
@@ -445,7 +447,7 @@ void main() {
         }),
       ];
       await SimCompare.checkFunctionalVector(dut, vectors);
-      SimCompare.checkIverilogVector(dut, vectors);
+      checkIverilogVector(dut, vectors);
     });
   }
 

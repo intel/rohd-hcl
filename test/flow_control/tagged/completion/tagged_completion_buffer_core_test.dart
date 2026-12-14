@@ -15,6 +15,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../../environment/icarus_test_utils.dart';
+
 class _CompletionHarness extends Module {
   _CompletionHarness(
       {required bool scheduled, bool qualifiedSelection = false}) {
@@ -138,7 +140,7 @@ void main() {
       Vector({'clk': 1}, {'occupancy': 0, 'validOut': 0}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('held completion transfers before cancellation with valid-first ready',
@@ -200,7 +202,7 @@ void main() {
       Vector({'clk': 1}, {'occupancy': 0, 'validOut': 0}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('disabled selection suppresses new offers without dropping held beats',

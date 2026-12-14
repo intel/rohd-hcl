@@ -13,9 +13,11 @@ library;
 import 'dart:async';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
+import 'package:rohd/src/utilities/simcompare.dart' show Vector;
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
+
+import '../../../environment/icarus_test_utils.dart';
 
 typedef _Flit = Frame<Logic>;
 typedef _Reply = ({int vc, int generation, bool resolution, bool aborted});
@@ -627,7 +629,7 @@ void main() {
           await Simulator.endSimulation();
         }
         if (run.replay) {
-          SimCompare.checkIverilogVector(dut, run.vectors);
+          checkIverilogVector(dut, run.vectors);
         }
       });
     }

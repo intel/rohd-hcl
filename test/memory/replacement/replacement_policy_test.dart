@@ -15,6 +15,9 @@ import 'package:rohd_hcl/memory/associative/parallel_associative_memory.dart';
 import 'package:rohd_hcl/rohd_hcl.dart' hide ParallelAssociativeMemory;
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
+import '../../environment/systemc_test_utils.dart';
+
 class _Harness extends Module {
   _Harness(int count, {required bool tree, bool behavioral = false}) {
     final width = max(1, (count - 1).bitLength);
@@ -377,9 +380,9 @@ void main() {
         }
         await SimCompare.checkFunctionalVector(dut, vectors);
         if (!behavioral) {
-          SimCompare.checkIverilogVector(dut, vectors);
+          checkIverilogVector(dut, vectors);
           if ((!tree && count == 3) || (tree && count == 4)) {
-            SimCompare.checkSystemCVector(dut, vectors);
+            checkSystemCVector(dut, vectors);
           }
         }
       });
@@ -469,7 +472,7 @@ void main() {
       Vector({'clk': 0, 'allocEn0': 0}, {'grant0': 0, 'invalidCommit': 1}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('replacement composes with associative-memory validity', () async {
@@ -520,6 +523,6 @@ void main() {
           {'hit': 1, 'hitIndex': 1}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 }

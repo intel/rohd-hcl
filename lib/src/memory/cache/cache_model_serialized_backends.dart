@@ -578,7 +578,7 @@ ${[
       backing[i]={m,v,a};
     end
   endtask
-  task automatic clear();
+  task automatic clear;
     state=IDLE; owner=0; saved_way=0; status=0; count=0; fetch_count=0;
     fill_miss=0; saved='0; victim='0; old_data='0; old_metadata='0;
     for (integer i=0;i<${sets * ways};i=i+1) line_valid[i]=0;
@@ -589,13 +589,13 @@ ${[
 ${d.initialBacking.entries.map((e) => "    write_backing(${l.a}'b${_bits(LogicValue.ofBigInt(e.key, l.a))},${l.dw}'b${_bits(e.value.data)},${l.mw}'b${_bits(e.value.metadata)});").join('\n')}
     clear();
   end
-  task automatic complete_read();
+  task automatic complete_read;
     old_data=pending_read;
     status=op()==1 ? 2 : fill_miss ? 1 : 0;
     state=reads_hit() && !fill_miss ? RESPOND :
         merges() && !fill_miss ? WRITE : EVICT;
   endtask
-  task automatic probe();
+  task automatic probe;
     integer set, hit_way, allocation, way, base;
     logic evicts, needs_read;
     begin
@@ -625,7 +625,7 @@ ${d.initialBacking.entries.map((e) => "    write_backing(${l.a}'b${_bits(LogicVa
       end
     end
   endtask
-  task automatic write_line();
+  task automatic write_line;
     integer index;
     begin
       index=set_of()*$ways+saved_way;
@@ -763,7 +763,7 @@ ${d.initialBacking.entries.map((e) => "    write_backing(${l.a}'b${_bits(LogicVa
   logic [${l.mw + l.dw + l.a - 1}:0] loaded_backing[];
   task automatic load_execution(input string path);
     integer fd, entries, loaded_state, loaded_owner, loaded_way, loaded_status,
-      loaded_count, loaded_fetch;
+      loaded_count, loaded_fetch, ignored;
     logic loaded_fill_miss;
     logic [${l.rq - 1}:0] loaded_saved;
     logic [${l.a - 1}:0] loaded_victim, a;
@@ -779,7 +779,7 @@ ${d.initialBacking.entries.map((e) => "    write_backing(${l.a}'b${_bits(LogicVa
       if (read_token(fd)!="RHCL_CACHE_EXEC_V2") \$fatal(1,"Invalid cache image version");
       if (read_token(fd)!="$identity") \$fatal(1,"Incompatible cache image identity");
       if (parse_integer(read_token(fd),1)!=clk) \$fatal(1,"Mismatched cache clock phase");
-      void'(parse_integer(read_token(fd),0));
+      ignored=parse_integer(read_token(fd),0);
       for (integer i=0;i<$sets;i=i+1) loaded_next[i]=parse_integer(read_token(fd),${ways - 1});
       for (integer i=0;i<${sets * ways};i=i+1) begin
         loaded_valid[i]=parse_integer(read_token(fd),1);
@@ -793,8 +793,8 @@ ${d.initialBacking.entries.map((e) => "    write_backing(${l.a}'b${_bits(LogicVa
               \$fatal(1,"Duplicate resident cache address");
         end
       end
-      void'(parse_integer(read_token(fd),0));
-      for (integer p=0;p<${d.portCount};p=p+1) void'(parse_integer(read_token(fd),0));
+      ignored=parse_integer(read_token(fd),0);
+      for (integer p=0;p<${d.portCount};p=p+1) ignored=parse_integer(read_token(fd),0);
       entries=parse_integer(read_token(fd),64'h7fffffff);
       loaded_backing=new[entries];
       for (integer i=0;i<entries;i=i+1) begin

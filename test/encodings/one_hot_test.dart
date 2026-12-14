@@ -14,6 +14,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../environment/icarus_test_utils.dart';
+
 class _OneHotExtensions extends Module {
   _OneHotExtensions(int width) {
     final onehot = addInput('onehot', Logic(width: width), width: width);
@@ -110,7 +112,7 @@ void main() {
           Vector(unknownInputs,
               {'decoded': simulatedDecode, 'encoded': simulatedEncode}),
         ]);
-        SimCompare.checkIverilogVector(dut, [
+        checkIverilogVector(dut, [
           ...commonVectors,
           Vector(unknownInputs, {
             // The case codec's RTL takes its default branch for this input.

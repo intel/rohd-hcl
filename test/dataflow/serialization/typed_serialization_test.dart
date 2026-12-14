@@ -14,6 +14,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
+
 class _Word extends LogicStructure {
   Logic get data => elements[0];
   Logic get last => elements[1];
@@ -92,7 +94,7 @@ void main() {
       Vector({'clk': 1}, {'result': 0x3131}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   for (final unpacked in [0, 1]) {
@@ -122,7 +124,7 @@ void main() {
             {'serialized': second, 'count': 1, 'done': 1}),
       ];
       await SimCompare.checkFunctionalVector(tx, vectors);
-      SimCompare.checkIverilogVector(tx, vectors);
+      checkIverilogVector(tx, vectors);
     });
   }
   tearDown(() async {
@@ -406,7 +408,7 @@ void main() {
       Vector({'clk': 1}, {'serialized': secondSlice}),
     ];
     await SimCompare.checkFunctionalVector(tx, vectors);
-    SimCompare.checkIverilogVector(tx, vectors);
+    checkIverilogVector(tx, vectors);
   });
 
   test('invalid lengths, empty dimensions and mismatched leaves fail', () {
@@ -449,7 +451,7 @@ void main() {
         Vector({'clk': 1}, {'serialized': 3, 'count': 0, 'done': 0}),
       ];
       await SimCompare.checkFunctionalVector(tx, vectors);
-      SimCompare.checkIverilogVector(tx, vectors);
+      checkIverilogVector(tx, vectors);
     });
 
     test('typed deserializer vectors $dimensions', () async {
@@ -471,7 +473,7 @@ void main() {
             {'deserialized': 3 | (5 << source.width), 'count': 0, 'done': 1}),
       ];
       await SimCompare.checkFunctionalVector(rx, vectors);
-      SimCompare.checkIverilogVector(rx, vectors);
+      checkIverilogVector(rx, vectors);
     });
 
     // The full aggregate is captured once at the start of the transfer.
@@ -491,7 +493,7 @@ void main() {
         Vector({'clk': 1}, {'serialized': 5, 'count': 1, 'done': 1}),
       ];
       await SimCompare.checkFunctionalVector(tx, vectors);
-      SimCompare.checkIverilogVector(tx, vectors);
+      checkIverilogVector(tx, vectors);
     });
   }
 }

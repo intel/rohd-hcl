@@ -12,6 +12,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../environment/icarus_test_utils.dart';
+
 class _Domain extends Logic implements PayloadShapeMetadata {
   @override
   final String payloadShapeMetadata;
@@ -417,7 +419,7 @@ void main() {
       ];
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
-      SimCompare.checkIverilogVector(dut, vectors);
+      checkIverilogVector(dut, vectors);
     });
   }
 
@@ -507,7 +509,7 @@ void main() {
       Vector({'clk': 1}, {'validOut': 0}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('lane routing supports typed and packed-to-structured endpoints',
@@ -534,7 +536,7 @@ void main() {
       _aligner(_lanes((_) => Logic(width: 8)), _lanes((_) => _Payload())),
     ]) {
       await module.build();
-      SimCompare.checkIverilogVector(module, [], buildOnly: true);
+      checkIverilogVector(module, [], buildOnly: true);
     }
   });
 
@@ -590,7 +592,7 @@ void main() {
       Vector({'clk': 1}, {'validOut': 0}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('fragmentation validates generated and endpoint payload schemas', () {
@@ -689,7 +691,7 @@ void main() {
       }),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('fragmentation accepts packed constant callback results', () async {
@@ -719,7 +721,7 @@ void main() {
     );
     for (final module in [fragmenter, reassembler]) {
       await module.build();
-      SimCompare.checkIverilogVector(module, [], buildOnly: true);
+      checkIverilogVector(module, [], buildOnly: true);
     }
   });
 
@@ -733,7 +735,7 @@ void main() {
       Vector({'clk': 1}, {'identity': 0x35, 'inverted': 0xca}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('scalar frame names include count, not payload metadata', () {
@@ -806,7 +808,7 @@ void main() {
       final module = create(Logic(name: 'data', width: 8),
           _lanes((_) => _Payload(), unpacked: 1));
       await module.build();
-      SimCompare.checkIverilogVector(module, [], buildOnly: true);
+      checkIverilogVector(module, [], buildOnly: true);
     }
   });
 
@@ -876,6 +878,6 @@ void main() {
       Vector({'clk': 1}, {'validOut': 0}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 }

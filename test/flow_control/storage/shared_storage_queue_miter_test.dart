@@ -13,10 +13,10 @@ library;
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
 import '../../memory/backend_miter_utils.dart';
 
 class _Payload extends LogicStructure {
@@ -152,7 +152,7 @@ void main() {
     expect(popValid(4), 0, reason: 'after pop');
     expect(popValid(5), LogicValue.x, reason: 'after illegal pop');
     expect(popValid(7), 0, reason: 'after recovery');
-    SimCompare.checkIverilogVector(device, vectors);
+    checkIverilogVector(device, vectors);
   });
 
   for (final (channels, entries, structured) in [

@@ -12,6 +12,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../environment/icarus_test_utils.dart';
+
 void main() {
   tearDown(() async {
     await Simulator.reset();
@@ -148,7 +150,7 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('packed-element transpose matches descriptor and RTL', () async {
@@ -178,7 +180,7 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('static and runtime permutation controls select wiring or bypass',
@@ -194,7 +196,7 @@ void main() {
       Vector({'data_in': 0x3}, {'result': 0x3}),
       Vector({'data_in': 0xa}, {'result': 0xa}),
     ]);
-    SimCompare.checkIverilogVector(bypassed, [
+    checkIverilogVector(bypassed, [
       Vector({'data_in': 0x3}, {'result': 0x3}),
       Vector({'data_in': 0xa}, {'result': 0xa}),
     ]);
@@ -214,7 +216,7 @@ void main() {
       Vector({'data_in': 0x3, 'apply_permutation': 1}, {'result': 0xc}),
     ];
     await SimCompare.checkFunctionalVector(controlled, vectors);
-    SimCompare.checkIverilogVector(controlled, vectors);
+    checkIverilogVector(controlled, vectors);
   });
 
   test('static permutation validates widths', () {

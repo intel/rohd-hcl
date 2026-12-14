@@ -17,8 +17,9 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../systemc_test_utils.dart';
-import '../verilator_test_utils.dart';
+import '../environment/icarus_test_utils.dart';
+import '../environment/systemc_test_utils.dart';
+import '../environment/verilator_test_utils.dart';
 
 void main() {
   tearDown(Simulator.reset);
@@ -95,9 +96,9 @@ void main() {
     cycle({'reset': 1}, {'resultValid': 1});
     cycle({'reset': 0}, {'busy': 0, 'resultValid': 0, 'canLoad': 1});
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
     if (canRunSystemC()) {
-      SimCompare.checkSystemCVector(dut, vectors);
+      checkSystemCVector(dut, vectors);
     }
     checkVerilatorVector(dut, vectors);
     expectNoVerilatorWarnings(dut, ['LATCH', 'UNOPTFLAT']);
@@ -376,7 +377,7 @@ void main() {
     });
     cycle(0, 0, command, {'busy': 0, 'invalidCommand': 0});
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('direct typed scratchpad retires responses without a handshake',

@@ -858,10 +858,10 @@ software loads, explicit scope overrides, APB response latency, and
 For reproducible measurements, run each implementation in a fresh process:
 
 ```sh
-dart run tool/csr_model_benchmark.dart --count=1000
-dart run tool/csr_model_benchmark.dart --count=1000 --software
-dart run tool/csr_model_benchmark.dart --count=6325 --software
-dart run tool/csr_model_benchmark.dart --software --yaml=/path/to/map.yaml
+dart run tool/benchmarks/csr_model_benchmark.dart --count=1000
+dart run tool/benchmarks/csr_model_benchmark.dart --count=1000 --software
+dart run tool/benchmarks/csr_model_benchmark.dart --count=6325 --software
+dart run tool/benchmarks/csr_model_benchmark.dart --software --yaml=/path/to/map.yaml
 ```
 
 The optional YAML adapter supports the inspected module/blocks/registers schema;

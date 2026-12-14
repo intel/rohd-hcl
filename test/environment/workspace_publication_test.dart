@@ -13,6 +13,8 @@ import 'dart:io';
 import 'package:test/test.dart';
 import 'package:yaml/yaml.dart';
 
+import 'test_runtime_utils.dart';
+
 void main() {
   final repository = Directory.current;
   late Directory fixture;
@@ -37,8 +39,8 @@ void main() {
     expect(confapp, isNot(contains('resolution')));
     expect((confappOverrides['rohd_hcl'] as YamlMap)['path'], '..');
 
-    final result = await Process.run(
-        Platform.resolvedExecutable, ['pub', 'deps', '--json']);
+    final result =
+        await Process.run(testDartExecutable, ['pub', 'deps', '--json']);
     expect(result.exitCode, 0, reason: '${result.stderr}');
     final graph = jsonDecode(result.stdout as String) as Map<String, dynamic>;
     final packages = (graph['packages'] as List<dynamic>)
@@ -52,13 +54,12 @@ void main() {
 
   test('dependency configuration preserves unrelated existing overrides',
       () async {
-    await Directory('${fixture.path}/tool').create();
-    await Directory('${fixture.path}/confapp').create();
+    await Directory('${fixture.path}/confapp/tool').create(recursive: true);
     await Directory('${fixture.path}/.dart_tool').create();
-    await File('tool/confapp_dev_mode.sh')
-        .copy('${fixture.path}/tool/confapp_dev_mode.sh');
-    await File('tool/update_confapp_overrides.dart')
-        .copy('${fixture.path}/tool/update_confapp_overrides.dart');
+    await File('confapp/tool/confapp_dev_mode.sh')
+        .copy('${fixture.path}/confapp/tool/confapp_dev_mode.sh');
+    await File('confapp/tool/update_confapp_overrides.dart')
+        .copy('${fixture.path}/confapp/tool/update_confapp_overrides.dart');
     await File('.dart_tool/package_config.json')
         .copy('${fixture.path}/.dart_tool/package_config.json');
     await File('pubspec.yaml').copy('${fixture.path}/pubspec.yaml');
@@ -89,7 +90,7 @@ dependency_overrides:
 
     Future<ProcessResult> configure(List<String> args) => Process.run(
           'bash',
-          ['${fixture.path}/tool/confapp_dev_mode.sh', ...args],
+          ['${fixture.path}/confapp/tool/confapp_dev_mode.sh', ...args],
         );
 
     final configured = await configure(['configure-group', 'rohd', 'git']);
@@ -132,13 +133,12 @@ dependency_overrides:
 
   test('selected inline overrides are shadowed without losing other entries',
       () async {
-    await Directory('${fixture.path}/tool').create();
-    await Directory('${fixture.path}/confapp').create();
+    await Directory('${fixture.path}/confapp/tool').create(recursive: true);
     await Directory('${fixture.path}/.dart_tool').create();
-    await File('tool/confapp_dev_mode.sh')
-        .copy('${fixture.path}/tool/confapp_dev_mode.sh');
-    await File('tool/update_confapp_overrides.dart')
-        .copy('${fixture.path}/tool/update_confapp_overrides.dart');
+    await File('confapp/tool/confapp_dev_mode.sh')
+        .copy('${fixture.path}/confapp/tool/confapp_dev_mode.sh');
+    await File('confapp/tool/update_confapp_overrides.dart')
+        .copy('${fixture.path}/confapp/tool/update_confapp_overrides.dart');
     await File('.dart_tool/package_config.json')
         .copy('${fixture.path}/.dart_tool/package_config.json');
     await File('${fixture.path}/pubspec.yaml').writeAsString('''
@@ -157,7 +157,7 @@ dependency_overrides:
 ''');
 
     final result = await Process.run('bash', [
-      '${fixture.path}/tool/confapp_dev_mode.sh',
+      '${fixture.path}/confapp/tool/confapp_dev_mode.sh',
       'configure',
       'rohd',
       'git',
@@ -182,7 +182,7 @@ dependency_overrides:
   rohd: ^0.7.0
 ''');
     final reset = await Process.run('bash', [
-      '${fixture.path}/tool/confapp_dev_mode.sh',
+      '${fixture.path}/confapp/tool/confapp_dev_mode.sh',
       'configure',
       'rohd',
       'hosted',
@@ -198,13 +198,12 @@ dependency_overrides:
   test(
       'confapp_dev_mode works without root pubspec_overrides and keeps '
       'rohd_hcl path', () async {
-    await Directory('${fixture.path}/tool').create();
-    await Directory('${fixture.path}/confapp').create();
+    await Directory('${fixture.path}/confapp/tool').create(recursive: true);
     await Directory('${fixture.path}/.dart_tool').create();
-    await File('tool/confapp_dev_mode.sh')
-        .copy('${fixture.path}/tool/confapp_dev_mode.sh');
-    await File('tool/update_confapp_overrides.dart')
-        .copy('${fixture.path}/tool/update_confapp_overrides.dart');
+    await File('confapp/tool/confapp_dev_mode.sh')
+        .copy('${fixture.path}/confapp/tool/confapp_dev_mode.sh');
+    await File('confapp/tool/update_confapp_overrides.dart')
+        .copy('${fixture.path}/confapp/tool/update_confapp_overrides.dart');
     await File('.dart_tool/package_config.json')
         .copy('${fixture.path}/.dart_tool/package_config.json');
     await File('pubspec.yaml').copy('${fixture.path}/pubspec.yaml');
@@ -212,7 +211,7 @@ dependency_overrides:
         .copy('${fixture.path}/confapp/pubspec.yaml');
 
     final configured = await Process.run('bash', [
-      '${fixture.path}/tool/confapp_dev_mode.sh',
+      '${fixture.path}/confapp/tool/confapp_dev_mode.sh',
       'configure',
       'rohd',
       'git',
@@ -228,7 +227,7 @@ dependency_overrides:
     expect((appDeps['rohd'] as YamlMap)['git'], isNotNull);
 
     final reset = await Process.run('bash', [
-      '${fixture.path}/tool/confapp_dev_mode.sh',
+      '${fixture.path}/confapp/tool/confapp_dev_mode.sh',
       'manifest',
     ]);
     expect(reset.exitCode, 0, reason: '${reset.stderr}');
@@ -279,7 +278,7 @@ void main() {
       ['test'],
     ]) {
       final result = await Process.run(
-        Platform.resolvedExecutable,
+        testDartExecutable,
         args,
         workingDirectory: consumer.path,
       );

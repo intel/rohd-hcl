@@ -6,6 +6,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../../environment/icarus_test_utils.dart';
+
 TypedLogicArray<ByteMaskedStore, LogicValue> _candidates(
         {required bool unpacked}) =>
     TypedLogicArray<ByteMaskedStore, LogicValue>(
@@ -100,6 +102,6 @@ void main() {
   test('packed and unpacked forwarders coexist in RTL', () async {
     final dut = _ForwarderHarness();
     await dut.build();
-    SimCompare.checkIverilogVector(dut, vectors());
+    checkIverilogVector(dut, vectors());
   });
 }

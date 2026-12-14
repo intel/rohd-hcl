@@ -18,7 +18,8 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../../systemc_test_utils.dart';
+import '../../environment/icarus_test_utils.dart';
+import '../../environment/systemc_test_utils.dart';
 
 class _Rig {
   final clk = Logic()..put(0);
@@ -161,6 +162,56 @@ class _Rig {
 
 void main() {
   tearDown(Simulator.reset);
+
+  test('serialized Verilog validates and restores execution images', () async {
+    if (!canRunIcarus()) {
+      return;
+    }
+    final rig = _Rig(serialized: true);
+    await rig.initialize();
+    final image = rig.cache
+        .portableExecutionImage(format: CacheExecutionImageFormat.stream);
+    final tokens = image.trim().split(RegExp(r'\s+'));
+    tokens[3] = '1';
+    final verilog = generateModelSystemVerilog(rig.cache, 'CacheModel')!;
+    final dir =
+        await Directory.systemTemp.createTemp('cache_serialized_image_');
+    try {
+      await File('${dir.path}/input.txt').writeAsString(image);
+      await File('${dir.path}/bad.txt').writeAsString(tokens.join('\n'));
+      await File('${dir.path}/test.sv').writeAsString('''
+$verilog
+module tb;
+  reg clk=0;
+  CacheModel dut(.clk(clk));
+  initial begin
+    #1;
+    if (\$test\$plusargs("bad")) dut.load_execution("bad.txt");
+    else dut.load_execution("input.txt");
+    dut.save_execution("output.txt");
+    \$finish;
+  end
+endmodule
+''');
+      final compile = await Process.run(
+          'iverilog', ['-g2012', '-s', 'tb', '-o', 'test.vvp', 'test.sv'],
+          workingDirectory: dir.path);
+      expect(compile.exitCode, 0,
+          reason: '${compile.stdout}\n${compile.stderr}');
+      final run =
+          await Process.run('vvp', ['test.vvp'], workingDirectory: dir.path);
+      expect(run.exitCode, 0, reason: '${run.stdout}\n${run.stderr}');
+      final output = await File('${dir.path}/output.txt').readAsString();
+      expect(output.toLowerCase().trim().split(RegExp(r'\s+')),
+          image.toLowerCase().trim().split(RegExp(r'\s+')));
+      final bad = await Process.run('vvp', ['test.vvp', '+bad'],
+          workingDirectory: dir.path);
+      expect(bad.exitCode, isNot(0), reason: '${bad.stdout}\n${bad.stderr}');
+      expect(bad.stdout, contains('Cache integer out of range'));
+    } finally {
+      await dir.delete(recursive: true);
+    }
+  });
 
   for (final eligibility in [false, true]) {
     test('rejects imported cache cycle overflow eligibility=$eligibility',
@@ -333,7 +384,15 @@ void main() {
         await File('${dir.path}/test.cpp')
             .writeAsString(_systemCBench(rig, steps, checkpoint));
         final compile = await Process.run(
-            'g++', ['-std=c++17', 'test.cpp', '-lsystemc', '-o', 'test'],
+            'g++',
+            [
+              '-std=c++17',
+              ...systemCHeaderArguments,
+              'test.cpp',
+              '-lsystemc',
+              '-o',
+              'test'
+            ],
             workingDirectory: dir.path);
         expect(compile.exitCode, 0,
             reason: '${compile.stdout}\n${compile.stderr}');
@@ -359,6 +418,9 @@ void main() {
         await File('${dir.path}/model.sv').writeAsString(verilog!);
         await File('${dir.path}/test.sv')
             .writeAsString(_verilogBench(rig, steps, checkpoint));
+        if (!canRunIcarus()) {
+          return;
+        }
         final svCompile = await Process.run(
             'iverilog', ['-g2012', '-s', 'tb', '-o', 'test.vvp', 'test.sv'],
             workingDirectory: dir.path);

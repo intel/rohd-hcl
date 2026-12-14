@@ -10,8 +10,7 @@
             "request": "launch",
             "program": "${workspaceFolder}/../build/confapp/test/",
             "cwd": "${workspaceFolder}/../build/confapp",
-            "preLaunchTask": "Generate Confapp Assets",
-            "args": ["--platform", "chrome"]
+            "preLaunchTask": "Generate Confapp Assets"
         },
     ]
 }

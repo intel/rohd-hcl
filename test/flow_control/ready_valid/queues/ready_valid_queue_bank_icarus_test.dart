@@ -16,6 +16,8 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../../environment/icarus_test_utils.dart';
+
 void main() {
   test('queue bank compiles in Icarus', () async {
     final enqueue = ReadyAndValidInterface<PoolRequest<Logic>>(
@@ -39,6 +41,9 @@ void main() {
     final sourcePath = '${directory.path}/queue_bank.sv';
     try {
       File(sourcePath).writeAsStringSync(bank.dumpSystemVerilog());
+      if (!canRunIcarus(buildOnly: true)) {
+        return;
+      }
       final result =
           Process.runSync('iverilog', ['-g2012', '-tnull', sourcePath]);
       expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');

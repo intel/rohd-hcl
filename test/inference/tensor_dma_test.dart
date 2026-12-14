@@ -14,6 +14,8 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../environment/icarus_test_utils.dart';
+
 void main() {
   tearDown(() async {
     await Simulator.reset();
@@ -246,6 +248,9 @@ void main() {
       try {
         final source = File('${directory.path}/dma.sv');
         await source.writeAsString(fixture.dut.dumpSystemVerilog());
+        if (!canRunIcarus(buildOnly: true)) {
+          return;
+        }
         final compile =
             await Process.run('iverilog', ['-g2012', '-tnull', source.path]);
         expect(compile.exitCode, 0,

@@ -88,7 +88,7 @@ jobs:
         uses: devcontainers/ci@v0.3
         with:
           push: never
-          runCmd: tool/gh_actions/run_tests.sh
+          runCmd: CI=true tool/gh_actions/run_tests.sh
 
   run-checks:
     name: Run Checks
@@ -132,7 +132,7 @@ jobs:
         run: tool/gh_actions/run_flutter_tests.sh
 
       - name: Test root package on WebAssembly
-        run: dart test -p chrome -c dart2wasm test/wasm_compatibility_test.dart
+        run: dart test -p chrome -c dart2wasm test/environment/wasm_compatibility_test.dart
 
       - name: Build static site
         run: tool/gh_actions/hcl_site_generation_build.sh

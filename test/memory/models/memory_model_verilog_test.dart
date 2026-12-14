@@ -17,6 +17,8 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
+
 enum _Kind { first, second }
 
 class _EnumWord extends LogicStructure {
@@ -85,6 +87,9 @@ Future<void> _replay(MemoryModel model, List<Map<String, LogicValue>> cycles,
   final directory = await Directory.systemTemp.createTemp('hcl_mem_verilog_');
   try {
     await File('${directory.path}/test.sv').writeAsString('$verilog\n$source');
+    if (!canRunIcarus()) {
+      return;
+    }
     final compile = await Process.run(
         'iverilog', ['-g2012', '-s', 'test', '-o', 'test.bin', 'test.sv'],
         workingDirectory: directory.path);

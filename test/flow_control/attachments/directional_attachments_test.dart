@@ -12,6 +12,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
+
 class _NamedPayload extends LogicStructure {
   final String suffix;
 
@@ -81,7 +83,7 @@ void main() {
       Vector({'ready': 1}, {'out': 37, 'accept': 1, 'transfer': 1}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
     expect(
         () => ReadyValidIngressAttachmentPolicy<_NamedPayload>(
                 supportsSameCycleReplacement: true)
@@ -109,7 +111,7 @@ void main() {
       Vector({'ready': 1}, {'data': 0x31, 'transfer': 1}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
     expect(
         () => ReadyValidEgressAttachmentPolicy<Logic>().attach(
               downstream: ReadyValidInterface<Logic>(

@@ -39,6 +39,7 @@ jobs:
 
       - name: Generate coverage and badge
         env:
+          ROHD_REQUIRE_IVERILOG: '1'
           ROHD_REQUIRE_VERILATOR: '1'
           ROHD_REQUIRE_SYSTEMC: '1'
         run: |

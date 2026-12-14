@@ -22,6 +22,8 @@ import 'package:rohd_hcl/memory/associative/parallel_associative_memory.dart';
 import 'package:rohd_hcl/rohd_hcl.dart' hide ParallelAssociativeMemory;
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
+
 AssociativeMemoryRequest _config({
   int keyWidth = 4,
   int indexWidth = 2,
@@ -213,7 +215,7 @@ void main() {
       Vector({'storedKey_0': 2}, {'matchVector': 0, 'hit': 0}),
     ];
     await SimCompare.checkFunctionalVector(matcher, matchVectors);
-    SimCompare.checkIverilogVector(matcher, matchVectors);
+    checkIverilogVector(matcher, matchVectors);
     await Simulator.reset();
 
     final selector = general.AssociativeMatchSelector<_NamedKey>(
@@ -226,7 +228,7 @@ void main() {
           {'valid': 1, 'selectedIndex': 0, 'selectedOneHot': 1}),
     ];
     await SimCompare.checkFunctionalVector(selector, selectionVectors);
-    SimCompare.checkIverilogVector(selector, selectionVectors);
+    checkIverilogVector(selector, selectionVectors);
 
     final incompatible = _NamedKey(name: 'otherKey', suffix: 'other');
     expect(
@@ -266,7 +268,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('typed associative constant schemas retain format validation', () {
@@ -372,7 +374,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   for (final nested in [false, true]) {
@@ -396,7 +398,7 @@ void main() {
       ];
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
-      SimCompare.checkIverilogVector(dut, vectors);
+      checkIverilogVector(dut, vectors);
     });
   }
 

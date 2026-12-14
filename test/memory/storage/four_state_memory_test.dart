@@ -13,6 +13,8 @@ import 'package:rohd_hcl/memory/associative/parallel_associative_memory.dart';
 import 'package:rohd_hcl/rohd_hcl.dart' hide ParallelAssociativeMemory;
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
+
 class _RegisterFileFixture {
   final clk = Logic()..put(0);
   final reset = Logic()..put(0);
@@ -256,7 +258,7 @@ void main() {
         }),
       ];
       await SimCompare.checkFunctionalVector(memory, vectors);
-      SimCompare.checkIverilogVector(memory, vectors);
+      checkIverilogVector(memory, vectors);
     });
   }
 
@@ -762,7 +764,7 @@ void main() {
         }),
       ];
       await SimCompare.checkFunctionalVector(memory, vectors);
-      SimCompare.checkIverilogVector(memory, vectors);
+      checkIverilogVector(memory, vectors);
     });
   }
 
@@ -791,6 +793,6 @@ void main() {
       Vector({'clk': 1}, {'validMask': LogicValue.ofString('10xx')}),
     ];
     await SimCompare.checkFunctionalVector(memory, vectors);
-    SimCompare.checkIverilogVector(memory, vectors);
+    checkIverilogVector(memory, vectors);
   });
 }

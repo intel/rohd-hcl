@@ -6,6 +6,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../../environment/icarus_test_utils.dart';
+
 enum _Kind { registered, fallThrough, skid, slice, pipeline }
 
 class _Domain extends Logic implements PayloadShapeMetadata {
@@ -210,7 +212,7 @@ void main() {
           Vector({'clk': 1}, {'validOut': 0}),
         ];
         await SimCompare.checkFunctionalVector(dut, vectors);
-        SimCompare.checkIverilogVector(dut, vectors);
+        checkIverilogVector(dut, vectors);
       });
     }
   }
@@ -236,7 +238,7 @@ void main() {
       Vector({'clk': 1}, {'validOut': 0}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('register slice flush discards a stalled item', () async {
@@ -258,7 +260,7 @@ void main() {
       Vector({'clk': 1}, {'validOut': 0}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('skid buffer configurations coexist in one RTL hierarchy', () async {
@@ -284,7 +286,7 @@ void main() {
       }),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('valid-only delay checks schemas and names payload width', () {
@@ -336,7 +338,7 @@ void main() {
         Vector({'clk': 1}, {'validOut': 0}),
       ];
       await SimCompare.checkFunctionalVector(dut, vectors);
-      SimCompare.checkIverilogVector(dut, vectors);
+      checkIverilogVector(dut, vectors);
     });
   }
 }

@@ -23,7 +23,26 @@ class _PackedReplayProbe extends Module {
   }
 }
 
+enum _Mode { zero, one, two, three }
+
+class _EnumReplayProbe extends Module {
+  _EnumReplayProbe() {
+    final data = addInput('data', Logic(width: 2), width: 2);
+    final mode = LogicEnum<_Mode>(_Mode.values)..gets(data);
+    addOutput('payload', width: 2) <= mode;
+  }
+}
+
 void main() {
+  test('packed replay supports enums on Icarus without enum casts', () async {
+    final dut = _EnumReplayProbe();
+    await dut.build();
+    await checkPackedIcarusVectors(dut, [
+      Vector({'data': 1}, {'payload': 1}),
+      Vector({'data': 2}, {'payload': 2}),
+    ]);
+  });
+
   test('packed replay holds absent inputs and skips absent checks', () async {
     final dut = _PackedReplayProbe();
     await dut.build();
@@ -37,6 +56,9 @@ void main() {
   });
 
   test('packed replay reports the step when X differs from Z', () async {
+    if (!canRunIcarus()) {
+      return;
+    }
     final dut = _PackedReplayProbe();
     await dut.build();
     await expectLater(

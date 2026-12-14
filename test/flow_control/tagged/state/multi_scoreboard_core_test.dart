@@ -15,6 +15,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../../environment/icarus_test_utils.dart';
+
 enum _Boundary { actions, modelBackedActions, readyValid }
 
 class _ScoreboardHarness extends Module {
@@ -245,7 +247,7 @@ void main() {
         final core = dut.subModules.whereType<MultiScoreboard>().single;
         expect(core.subModules.whereType<MemoryModel>(), hasLength(1));
       } else {
-        SimCompare.checkIverilogVector(dut, vectors);
+        checkIverilogVector(dut, vectors);
       }
     });
   }

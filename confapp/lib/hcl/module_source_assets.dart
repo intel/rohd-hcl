@@ -3,7 +3,7 @@
 //
 // module_source_assets.dart
 // GENERATED FILE - do not edit by hand.
-// Regenerate with: dart tool/generate_module_source_assets.dart
+// Regenerate with: dart confapp/tool/generate_module_source_assets.dart
 //
 // Maps configurable modules to bundled ROHD source assets.
 
@@ -30,6 +30,8 @@ const moduleSourceAssets = <String, String>{
       'rohd_src/flow_control/tagged/scheduling/age_selectors.dart',
   'AgeMatrixTracker':
       'rohd_src/flow_control/tagged/scheduling/age_matrix_tracker.dart',
+  'ApbAddressDecoder':
+      'rohd_src/interfaces/amba/endpoints/apb_address_decoder.dart',
   'ApbCsrCompleter':
       'rohd_src/interfaces/amba/endpoints/apb_csr_completer.dart',
   'ApbParityChecker': 'rohd_src/interfaces/amba/apb_parity.dart',
@@ -1185,6 +1187,7 @@ String? moduleSourceAsset(Module module) => switch (module) {
       Accumulator() => moduleSourceAssets['Accumulator'],
       AgeMatrixSelector() => moduleSourceAssets['AgeMatrixSelector'],
       AgeMatrixTracker() => moduleSourceAssets['AgeMatrixTracker'],
+      ApbAddressDecoder() => moduleSourceAssets['ApbAddressDecoder'],
       ApbParityChecker() => moduleSourceAssets['ApbParityChecker'],
       ApbParityGenerator() => moduleSourceAssets['ApbParityGenerator'],
       AssociativeInvalidateMemory() =>

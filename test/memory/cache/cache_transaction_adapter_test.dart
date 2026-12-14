@@ -15,6 +15,9 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
+import '../../environment/systemc_test_utils.dart';
+
 class _Payload extends LogicStructure {
   _Payload({String name = 'payload'})
       : super([Logic(name: 'low', width: 2), Logic(name: 'high', width: 2)],
@@ -172,7 +175,7 @@ void main() {
       Vector({'clk': 1}, {'cqd': 0}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('staged requests retain nested enum mappings', () async {
@@ -210,7 +213,7 @@ void main() {
       Vector({'clk': 1}, {'cqv': 1, 'cqd': data}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('tracks tokens through stalls, out-of-order responses and reset',
@@ -269,8 +272,8 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
-    SimCompare.checkSystemCVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
+    checkSystemCVector(dut, vectors);
   });
 
   test('full capacity releases only on the response edge', () async {
@@ -309,7 +312,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 
   test('unknown tokens cannot create known transfers or diagnostics', () async {
@@ -355,6 +358,6 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    SimCompare.checkIverilogVector(dut, vectors);
+    checkIverilogVector(dut, vectors);
   });
 }

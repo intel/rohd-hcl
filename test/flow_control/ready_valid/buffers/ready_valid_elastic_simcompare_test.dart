@@ -15,6 +15,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../../environment/icarus_test_utils.dart';
+
 List<Vector> _resetVectors() => [
       Vector({
         'clk': 0,
@@ -46,7 +48,7 @@ List<Vector> _resetVectors() => [
 Future<void> _checkParity(Module module, List<Vector> vectors) async {
   await module.build();
   await SimCompare.checkFunctionalVector(module, vectors);
-  SimCompare.checkIverilogVector(module, vectors);
+  checkIverilogVector(module, vectors);
 }
 
 ReadyValidInterface<Logic> _interface() =>

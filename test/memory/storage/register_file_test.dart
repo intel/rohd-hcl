@@ -12,6 +12,8 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../../environment/icarus_test_utils.dart';
+
 class _ReadHarness extends Module {
   _ReadHarness(RegisterFileReadUnderWrite policy) {
     final write = DataPortInterface<Logic>(8, 2)
@@ -80,7 +82,7 @@ void main() {
         }),
       ];
       await SimCompare.checkFunctionalVector(dut, vectors);
-      SimCompare.checkIverilogVector(dut, vectors);
+      checkIverilogVector(dut, vectors);
     });
   }
 

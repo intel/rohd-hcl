@@ -11,12 +11,14 @@ dart pub get
 (cd confapp && flutter pub get)
 ```
 
-Confapp source assets are not needed for root dependency resolution or root
-tests. For Confapp builds and tests, `bash tool/generate_confapp_assets.sh`
+For Confapp builds and tests, `bash confapp/tool/generate_confapp_assets.sh`
 creates an ignored project in `build/confapp`, including a generated
 `pubspec.yaml` and a mirror of `lib/src/`. Asset entries are written to that
 generated manifest, not to either `pubspec_overrides.yaml`. The generated
-project reuses `confapp/pubspec.lock` when present and merges any existing
+source-asset link `confapp/assets/rohd_src` points to `lib/src/` and is
+ignored by Git; the generator creates it if needed and refuses to replace an
+unexpected path. The generated project reuses `confapp/pubspec.lock` when
+present and merges existing
 dependency overrides without modifying them. It links to the Confapp source and
 tests; rerun the generator after changing ROHD-HCL source files, dependencies,
 overrides, or static assets. It requires `rsync`. In VS Code, the **Generate
@@ -42,8 +44,8 @@ override file when a dependency source differs from its manifest entry:
 
 ```bash
 # Set the ROHD-family packages and viewer independently.
-bash tool/confapp_dev_mode.sh configure-group all hosted
-bash tool/confapp_dev_mode.sh configure-group schematic hosted
+bash confapp/tool/confapp_dev_mode.sh configure-group all hosted
+bash confapp/tool/confapp_dev_mode.sh configure-group schematic hosted
 ```
 
 The **Configure ROHD Dependency**, **Configure Package Dependencies**,
@@ -73,9 +75,9 @@ Configure tasks.
 The common local shortcuts are:
 
 ```bash
-bash tool/confapp_dev_mode.sh local-rohd
-bash tool/confapp_dev_mode.sh local-viewer
-bash tool/confapp_dev_mode.sh local-all
+bash confapp/tool/confapp_dev_mode.sh local-rohd
+bash confapp/tool/confapp_dev_mode.sh local-viewer
+bash confapp/tool/confapp_dev_mode.sh local-all
 ```
 
 The defaults are `~/max/rohd` and
@@ -97,12 +99,56 @@ normalized to an HTTPS URL. Hosted does not open a second prompt. The helper
 persists the separate ROHD and schematic-viewer Git repositories, refs, and
 local paths so configuring one dependency group does not reset another.
 
+### Testing the schematic viewer from local Unpub
+
+With Unpub running at `http://127.0.0.1:4000` and the viewer release uploaded,
+add the following to the ignored `confapp/pubspec_overrides.yaml`. Merge it
+into any existing `dependency_overrides` map, replacing any previous
+`rohd_schematic_viewer` entry. Use the exact version uploaded for the rehearsal.
+
+```yaml
+dependency_overrides:
+  rohd_schematic_viewer:
+    hosted: http://127.0.0.1:4000
+    version: 0.3.3
+```
+
+Leave `PUB_HOSTED_URL` unset so other hosted packages still resolve from
+Pub.dev. If you use a proxy, ensure `127.0.0.1` bypasses it.
+
+```bash
+flutter pub get
+bash confapp/tool/generate_confapp_assets.sh
+cd build/confapp
+flutter build web --release --no-pub --output=build/web-js
+flutter build web --release --wasm --no-pub --output=build/web-wasm
+```
+
+In `build/confapp/pubspec.lock` (relative to the repository root), confirm
+`rohd_schematic_viewer` has `source: hosted`, the loopback URL, and the
+expected version. Both builds should include
+`assets/packages/rohd_schematic_viewer/assets/js/elk.bundled.js` under their
+output directories. No native Confapp build is needed. To return to the
+default registry, remove only the viewer override or select
+`configure-group schematic hosted`, then resolve and regenerate.
+
 ## Running Confapp
+
+To run directly from the workspace:
+
+```bash
+flutter pub get
+cd confapp
+flutter run --no-pub -d web-server
+```
+
+Direct runs do not bundle ROHD source assets for cross-probing. For those
+assets, use the generated standalone project:
 
 ```bash
 dart pub get
 (cd confapp && flutter pub get)
-bash tool/generate_confapp_assets.sh
+bash confapp/tool/generate_confapp_assets.sh
 cd build/confapp
 flutter run --no-pub --profile -d web-server --web-hostname=0.0.0.0 --web-port=3000
 ```
@@ -121,6 +167,9 @@ stack traces.
 
 Use **ROHD-HCL Confapp: Web Release WASM** to build and serve the experimental
 WASM target on port `8081`. Set `CONFAPP_WASM_WEB_PORT` to override that port.
+
+From a terminal, use `bash confapp/tool/confapp_web.sh` for debug, or pass `release` or
+`wasm` for the corresponding release mode.
 
 ## Browser validation
 
@@ -156,8 +205,7 @@ launcher is experimental.
 ## Validation
 
 ```bash
-bash -n tool/confapp_dev_mode.sh tool/confapp_web_debug.sh \
-  tool/confapp_web_release.sh tool/confapp_web_wasm.sh
+bash -n confapp/tool/confapp_dev_mode.sh confapp/tool/confapp_web.sh
 python3 -m json.tool .vscode/tasks.json >/dev/null
 dart pub get
 dart analyze --fatal-infos

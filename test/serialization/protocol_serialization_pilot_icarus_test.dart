@@ -16,6 +16,8 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
+import '../environment/icarus_test_utils.dart';
+
 TypedLogicArray<Logic, LogicValue> _frame(
   String name, {
   int numUnpackedDimensions = 0,
@@ -347,6 +349,9 @@ Future<void> _compileIcarus(Module module, String directoryName) async {
   try {
     final source = File('${directory.path}/design.sv')
       ..writeAsStringSync(module.dumpSystemVerilog());
+    if (!canRunIcarus(buildOnly: true)) {
+      return;
+    }
     final result = Process.runSync('iverilog', [
       '-g2012',
       '-tnull',

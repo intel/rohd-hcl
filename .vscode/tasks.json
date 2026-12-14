@@ -4,7 +4,7 @@
         {
             "label": "Configure ROHD Dependency",
             "type": "shell",
-            "command": "bash tool/confapp_dev_mode.sh configure-group rohd ${input:rohdSource} && (cd confapp && flutter pub get)",
+            "command": "bash confapp/tool/confapp_dev_mode.sh configure-group rohd ${input:rohdSource} && (cd confapp && flutter pub get)",
             "options": {
                 "cwd": "${workspaceFolder}",
                 "env": {
@@ -23,7 +23,7 @@
         {
             "label": "Configure Package Dependencies",
             "type": "shell",
-            "command": "bash tool/confapp_dev_mode.sh configure-group package ${input:packageSource} && (cd confapp && flutter pub get)",
+            "command": "bash confapp/tool/confapp_dev_mode.sh configure-group package ${input:packageSource} && (cd confapp && flutter pub get)",
             "options": {
                 "cwd": "${workspaceFolder}",
                 "env": {
@@ -42,7 +42,7 @@
         {
             "label": "Configure Widget Dependencies",
             "type": "shell",
-            "command": "bash tool/confapp_dev_mode.sh configure-group widget ${input:widgetSource} && (cd confapp && flutter pub get)",
+            "command": "bash confapp/tool/confapp_dev_mode.sh configure-group widget ${input:widgetSource} && (cd confapp && flutter pub get)",
             "options": {
                 "cwd": "${workspaceFolder}",
                 "env": {
@@ -61,7 +61,7 @@
         {
             "label": "Configure Schematic Dependency",
             "type": "shell",
-            "command": "bash tool/confapp_dev_mode.sh configure-group schematic ${input:schematicSource} && (cd confapp && flutter pub get)",
+            "command": "bash confapp/tool/confapp_dev_mode.sh configure-group schematic ${input:schematicSource} && (cd confapp && flutter pub get)",
             "options": {
                 "cwd": "${workspaceFolder}",
                 "env": {
@@ -80,7 +80,7 @@
         {
             "label": "Configure All ROHD Dependency Sources",
             "type": "shell",
-            "command": "bash tool/confapp_dev_mode.sh configure-group all ${input:allDependencySource} && (cd confapp && flutter pub get)",
+            "command": "bash confapp/tool/confapp_dev_mode.sh configure-group all ${input:allDependencySource} && (cd confapp && flutter pub get)",
             "options": {
                 "cwd": "${workspaceFolder}",
                 "env": {
@@ -99,7 +99,7 @@
         {
             "label": "Generate Confapp Assets",
             "type": "shell",
-            "command": "bash tool/generate_confapp_assets.sh",
+            "command": "bash confapp/tool/generate_confapp_assets.sh",
             "options": {
                 "cwd": "${workspaceFolder}"
             },
@@ -111,7 +111,7 @@
         {
             "label": "ROHD-HCL Confapp: Web Release",
             "type": "shell",
-            "command": "bash tool/confapp_web_release.sh",
+            "command": "bash confapp/tool/confapp_web.sh release",
             "options": {
                 "cwd": "${workspaceFolder}"
             },
@@ -137,7 +137,7 @@
         {
             "label": "ROHD-HCL Confapp: Web Release WASM",
             "type": "shell",
-            "command": "bash tool/confapp_web_wasm.sh",
+            "command": "bash confapp/tool/confapp_web.sh wasm",
             "options": {
                 "cwd": "${workspaceFolder}"
             },
@@ -163,7 +163,7 @@
         {
             "label": "ROHD-HCL Confapp: Web Debug",
             "type": "shell",
-            "command": "bash tool/confapp_web_debug.sh",
+            "command": "bash confapp/tool/confapp_web.sh debug",
             "options": {
                 "cwd": "${workspaceFolder}"
             },
@@ -190,7 +190,7 @@
         {
             "label": "Show Confapp Dependency Mode",
             "type": "shell",
-            "command": "bash tool/confapp_dev_mode.sh show",
+            "command": "bash confapp/tool/confapp_dev_mode.sh show",
             "options": {
                 "cwd": "${workspaceFolder}"
             },
