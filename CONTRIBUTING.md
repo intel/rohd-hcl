@@ -162,7 +162,9 @@ which must match the SDK used to resolve the workspace.
 
 Environment, repository-tooling, and test-runner policy tests live in
 `test/environment/`, with benchmark tests in its `benchmarks/` subdirectory.
-Shared simulator helpers also live there for use by component tests.
+Shared simulator helpers also live there for use by component tests. The
+Icarus and native-backend policy tests run nested test processes and use a
+two-minute per-test timeout to allow for CI contention.
 
 When investigating a slow test, use CI log timestamps to find candidate files.
 The expanded reporter can display the oldest active test as other tests

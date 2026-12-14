@@ -8,6 +8,7 @@
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 @TestOn('vm')
+@Timeout(Duration(minutes: 2))
 library;
 
 import 'dart:io';
