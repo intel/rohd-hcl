@@ -104,7 +104,8 @@ compiling or running a generated design with an available tool is still a test
 failure.
 Optional-tool skip reasons are quiet during successful runs and are included
 in diagnostics if the same test later fails. Known harmless Icarus constant
-select diagnostics are likewise retained for failures.
+select diagnostics are likewise retained when ROHD emits them; newer ROHD
+versions suppress them before HCL receives them.
 The Icarus vector helpers probe enum casts and packed-to-enum register
 assignments, and use packed SystemVerilog when the compiler rejects either.
 When both are supported, they check the default enum-bearing SystemVerilog.

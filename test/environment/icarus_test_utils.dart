@@ -145,7 +145,7 @@ bool canRunIcarus({bool buildOnly = false}) {
 void checkIverilogVector(Module dut, List<Vector> vectors,
     {bool buildOnly = false}) {
   if (canRunIcarus(buildOnly: buildOnly)) {
-    // Released ROHD masks the older "not currently supported" spelling only.
+    // ROHD 0.7.6 masks only the older "not currently supported" spelling.
     final warning = RegExp(r'sorry: constant selects in always_\* processes '
         r'are not fully supported \(the process will be sensitive to all bits');
     runZoned(

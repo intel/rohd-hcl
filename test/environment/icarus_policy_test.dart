@@ -150,7 +150,6 @@ fi
     });
     expect(failure.exitCode, isNot(0));
     expect(failure.stdout, contains('error: a real compiler error'));
-    expect(failure.stdout, contains('sorry: constant selects'));
   });
 
   test('an assertion after a skipped comparison still fails', () async {
