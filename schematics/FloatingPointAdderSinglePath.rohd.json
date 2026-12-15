@@ -16679,7 +16679,63 @@
             ]
           }
         },
-        "struct_unpack_0_b": {
+        "struct_unpack_0_a": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "a",
+            "FIELD_COUNT": 3,
+            "FIELD_0_NAME": "mantissa",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 5,
+            "FIELD_1_NAME": "exponent",
+            "FIELD_1_OFFSET": 5,
+            "FIELD_1_WIDTH": 4,
+            "FIELD_2_NAME": "sign",
+            "FIELD_2_OFFSET": 9,
+            "FIELD_2_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "mantissa": "output",
+            "exponent": "output",
+            "sign": "output"
+          },
+          "connections": {
+            "A": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11
+            ],
+            "mantissa": [
+              355,
+              356,
+              357,
+              358,
+              359
+            ],
+            "exponent": [
+              351,
+              352,
+              353,
+              354
+            ],
+            "sign": [
+              350
+            ]
+          }
+        },
+        "struct_unpack_2_b": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -16735,7 +16791,7 @@
             ]
           }
         },
-        "struct_unpack_1_out": {
+        "struct_unpack_3_out": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -16799,11 +16855,11 @@
             ]
           }
         },
-        "struct_unpack_3_a": {
+        "struct_unpack_4_out": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
-            "STRUCT_NAME": "a",
+            "STRUCT_NAME": "out",
             "FIELD_COUNT": 3,
             "FIELD_0_NAME": "mantissa",
             "FIELD_0_OFFSET": 0,
@@ -16826,36 +16882,36 @@
           },
           "connections": {
             "A": [
-              2,
-              3,
-              4,
-              5,
-              6,
-              7,
-              8,
-              9,
-              10,
-              11
+              485,
+              486,
+              487,
+              488,
+              489,
+              490,
+              491,
+              492,
+              493,
+              494
             ],
             "mantissa": [
-              355,
-              356,
-              357,
-              358,
-              359
+              495,
+              496,
+              497,
+              498,
+              499
             ],
             "exponent": [
-              351,
-              352,
-              353,
-              354
+              500,
+              501,
+              502,
+              503
             ],
             "sign": [
-              350
+              504
             ]
           }
         },
-        "struct_unpack_4_out": {
+        "struct_unpack_5_out": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -16916,62 +16972,6 @@
             ],
             "explicitJBit": [
               299
-            ]
-          }
-        },
-        "struct_unpack_5_out": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "out",
-            "FIELD_COUNT": 3,
-            "FIELD_0_NAME": "mantissa",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 5,
-            "FIELD_1_NAME": "exponent",
-            "FIELD_1_OFFSET": 5,
-            "FIELD_1_WIDTH": 4,
-            "FIELD_2_NAME": "sign",
-            "FIELD_2_OFFSET": 9,
-            "FIELD_2_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "mantissa": "output",
-            "exponent": "output",
-            "sign": "output"
-          },
-          "connections": {
-            "A": [
-              485,
-              486,
-              487,
-              488,
-              489,
-              490,
-              491,
-              492,
-              493,
-              494
-            ],
-            "mantissa": [
-              495,
-              496,
-              497,
-              498,
-              499
-            ],
-            "exponent": [
-              500,
-              501,
-              502,
-              503
-            ],
-            "sign": [
-              504
             ]
           }
         },

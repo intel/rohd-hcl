@@ -30209,11 +30209,11 @@
             ]
           }
         },
-        "struct_unpack_0_issue_tag_release": {
+        "struct_unpack_0_release_tag_release": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
-            "STRUCT_NAME": "issue_tag_release",
+            "STRUCT_NAME": "release_tag_release",
             "FIELD_COUNT": 1,
             "FIELD_0_NAME": "tag",
             "FIELD_0_OFFSET": 0,
@@ -30228,12 +30228,12 @@
           },
           "connections": {
             "A": [
-              37,
-              38
+              34,
+              35
             ],
             "tag": [
-              139,
-              140
+              137,
+              138
             ]
           }
         },
@@ -30265,35 +30265,7 @@
             ]
           }
         },
-        "struct_unpack_2_release_tag_release": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "release_tag_release",
-            "FIELD_COUNT": 1,
-            "FIELD_0_NAME": "tag",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 2
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "tag": "output"
-          },
-          "connections": {
-            "A": [
-              34,
-              35
-            ],
-            "tag": [
-              137,
-              138
-            ]
-          }
-        },
-        "struct_unpack_3_acquire_acquire_metadata_miss_status_entry": {
+        "struct_unpack_2_acquire_acquire_metadata_miss_status_entry": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -30384,6 +30356,34 @@
             ],
             "completed": [
               136
+            ]
+          }
+        },
+        "struct_unpack_3_issue_tag_release": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "issue_tag_release",
+            "FIELD_COUNT": 1,
+            "FIELD_0_NAME": "tag",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 2
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "tag": "output"
+          },
+          "connections": {
+            "A": [
+              37,
+              38
+            ],
+            "tag": [
+              139,
+              140
             ]
           }
         },

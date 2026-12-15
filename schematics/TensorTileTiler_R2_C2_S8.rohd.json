@@ -3639,63 +3639,7 @@
             ]
           }
         },
-        "struct_unpack_0_d0_0": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "d0_0",
-            "FIELD_COUNT": 3,
-            "FIELD_0_NAME": "anonymous_0",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "rowActive",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 1,
-            "FIELD_2_NAME": "columnActive",
-            "FIELD_2_OFFSET": 9,
-            "FIELD_2_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "anonymous_0": "output",
-            "rowActive": "output",
-            "columnActive": "output"
-          },
-          "connections": {
-            "A": [
-              380,
-              381,
-              382,
-              383,
-              384,
-              385,
-              386,
-              387,
-              388,
-              389
-            ],
-            "anonymous_0": [
-              316,
-              317,
-              318,
-              319,
-              320,
-              321,
-              322,
-              323
-            ],
-            "rowActive": [
-              126
-            ],
-            "columnActive": [
-              153
-            ]
-          }
-        },
-        "struct_unpack_1_element": {
+        "struct_unpack_0_element": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -3759,7 +3703,7 @@
             ]
           }
         },
-        "struct_unpack_2_d0_2": {
+        "struct_unpack_1_d0_2": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -3815,7 +3759,7 @@
             ]
           }
         },
-        "struct_unpack_3_d0_1": {
+        "struct_unpack_2_d0_1": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -3871,7 +3815,7 @@
             ]
           }
         },
-        "struct_unpack_4_d0_3": {
+        "struct_unpack_3_d0_3": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -3924,6 +3868,62 @@
             ],
             "columnActive": [
               211
+            ]
+          }
+        },
+        "struct_unpack_4_d0_0": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "d0_0",
+            "FIELD_COUNT": 3,
+            "FIELD_0_NAME": "anonymous_0",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "rowActive",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 1,
+            "FIELD_2_NAME": "columnActive",
+            "FIELD_2_OFFSET": 9,
+            "FIELD_2_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "anonymous_0": "output",
+            "rowActive": "output",
+            "columnActive": "output"
+          },
+          "connections": {
+            "A": [
+              380,
+              381,
+              382,
+              383,
+              384,
+              385,
+              386,
+              387,
+              388,
+              389
+            ],
+            "anonymous_0": [
+              316,
+              317,
+              318,
+              319,
+              320,
+              321,
+              322,
+              323
+            ],
+            "rowActive": [
+              126
+            ],
+            "columnActive": [
+              153
             ]
           }
         },

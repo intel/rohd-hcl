@@ -52368,11 +52368,11 @@
             ]
           }
         },
-        "struct_unpack_0_release_2_release_2": {
+        "struct_unpack_0_release_1_release_1": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
-            "STRUCT_NAME": "release_2_release_2",
+            "STRUCT_NAME": "release_1_release_1",
             "FIELD_COUNT": 1,
             "FIELD_0_NAME": "tag",
             "FIELD_0_OFFSET": 0,
@@ -52387,12 +52387,12 @@
           },
           "connections": {
             "A": [
-              39,
-              40
+              36,
+              37
             ],
             "tag": [
-              127,
-              128
+              125,
+              126
             ]
           }
         },
@@ -52452,11 +52452,11 @@
             ]
           }
         },
-        "struct_unpack_3_release_1_release_1": {
+        "struct_unpack_3_release_2_release_2": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
-            "STRUCT_NAME": "release_1_release_1",
+            "STRUCT_NAME": "release_2_release_2",
             "FIELD_COUNT": 1,
             "FIELD_0_NAME": "tag",
             "FIELD_0_OFFSET": 0,
@@ -52471,12 +52471,12 @@
           },
           "connections": {
             "A": [
-              36,
-              37
+              39,
+              40
             ],
             "tag": [
-              125,
-              126
+              127,
+              128
             ]
           }
         },
@@ -79690,55 +79690,7 @@
             ]
           }
         },
-        "struct_unpack_0_upstream_0_up_0": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "upstream_0_up_0",
-            "FIELD_COUNT": 2,
-            "FIELD_0_NAME": "data",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "pool",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "data": "output",
-            "pool": "output"
-          },
-          "connections": {
-            "A": [
-              12,
-              13,
-              14,
-              15,
-              16,
-              17,
-              18,
-              19,
-              20
-            ],
-            "data": [
-              474,
-              475,
-              476,
-              477,
-              478,
-              479,
-              480,
-              481
-            ],
-            "pool": [
-              482
-            ]
-          }
-        },
-        "struct_unpack_1_downstream_credit_0_token": {
+        "struct_unpack_0_downstream_credit_0_token": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -79813,6 +79765,54 @@
             "epoch": [
               328,
               329
+            ]
+          }
+        },
+        "struct_unpack_1_upstream_0_up_0": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "upstream_0_up_0",
+            "FIELD_COUNT": 2,
+            "FIELD_0_NAME": "data",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "pool",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "data": "output",
+            "pool": "output"
+          },
+          "connections": {
+            "A": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20
+            ],
+            "data": [
+              474,
+              475,
+              476,
+              477,
+              478,
+              479,
+              480,
+              481
+            ],
+            "pool": [
+              482
             ]
           }
         },
@@ -92831,7 +92831,7 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "struct_unpack_1_downstream_credit_0_token_epoch": {
+        "struct_unpack_0_downstream_credit_0_token_epoch": {
           "bits": [
             328,
             329
@@ -93476,55 +93476,7 @@
             ]
           }
         },
-        "struct_unpack_0_ingress_0": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "ingress_0",
-            "FIELD_COUNT": 2,
-            "FIELD_0_NAME": "data",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "pool",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "data": "output",
-            "pool": "output"
-          },
-          "connections": {
-            "A": [
-              13,
-              14,
-              15,
-              16,
-              17,
-              18,
-              19,
-              20,
-              21
-            ],
-            "data": [
-              84,
-              85,
-              86,
-              87,
-              88,
-              89,
-              90,
-              91
-            ],
-            "pool": [
-              92
-            ]
-          }
-        },
-        "struct_unpack_1_downstream_0_down_0": {
+        "struct_unpack_0_downstream_0_down_0": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -93572,11 +93524,11 @@
             ]
           }
         },
-        "struct_unpack_2_downstream_1_down_1": {
+        "struct_unpack_1_ingress_0": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
-            "STRUCT_NAME": "downstream_1_down_1",
+            "STRUCT_NAME": "ingress_0",
             "FIELD_COUNT": 2,
             "FIELD_0_NAME": "data",
             "FIELD_0_OFFSET": 0,
@@ -93595,32 +93547,32 @@
           },
           "connections": {
             "A": [
-              147,
-              148,
-              149,
-              150,
-              151,
-              152,
-              153,
-              154,
-              155
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
             ],
             "data": [
-              111,
-              112,
-              113,
-              114,
-              115,
-              116,
-              117,
-              118
+              84,
+              85,
+              86,
+              87,
+              88,
+              89,
+              90,
+              91
             ],
             "pool": [
-              119
+              92
             ]
           }
         },
-        "struct_unpack_3_ingress_1": {
+        "struct_unpack_2_ingress_1": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -93665,6 +93617,54 @@
             ],
             "pool": [
               101
+            ]
+          }
+        },
+        "struct_unpack_3_downstream_1_down_1": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "downstream_1_down_1",
+            "FIELD_COUNT": 2,
+            "FIELD_0_NAME": "data",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "pool",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "data": "output",
+            "pool": "output"
+          },
+          "connections": {
+            "A": [
+              147,
+              148,
+              149,
+              150,
+              151,
+              152,
+              153,
+              154,
+              155
+            ],
+            "data": [
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              117,
+              118
+            ],
+            "pool": [
+              119
             ]
           }
         },

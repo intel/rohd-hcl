@@ -29406,35 +29406,7 @@
             ]
           }
         },
-        "struct_unpack_2_release_tag_release": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "release_tag_release",
-            "FIELD_COUNT": 1,
-            "FIELD_0_NAME": "tag",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 2
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "tag": "output"
-          },
-          "connections": {
-            "A": [
-              33,
-              34
-            ],
-            "tag": [
-              131,
-              132
-            ]
-          }
-        },
-        "struct_unpack_3_issue_tag_release": {
+        "struct_unpack_2_issue_tag_release": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -29459,6 +29431,34 @@
             "tag": [
               133,
               134
+            ]
+          }
+        },
+        "struct_unpack_3_release_tag_release": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "release_tag_release",
+            "FIELD_COUNT": 1,
+            "FIELD_0_NAME": "tag",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 2
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "tag": "output"
+          },
+          "connections": {
+            "A": [
+              33,
+              34
+            ],
+            "tag": [
+              131,
+              132
             ]
           }
         },

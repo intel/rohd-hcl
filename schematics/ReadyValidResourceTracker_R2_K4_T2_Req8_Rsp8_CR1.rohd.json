@@ -7973,7 +7973,43 @@
             ]
           }
         },
-        "struct_unpack_0_cancel_resourceCancellation": {
+        "struct_unpack_0_allocation_resourceOwnership": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "allocation_resourceOwnership",
+            "FIELD_COUNT": 2,
+            "FIELD_0_NAME": "ownedResource",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 1,
+            "FIELD_1_NAME": "tag",
+            "FIELD_1_OFFSET": 1,
+            "FIELD_1_WIDTH": 2
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "ownedResource": "output",
+            "tag": "output"
+          },
+          "connections": {
+            "A": [
+              6,
+              7,
+              8
+            ],
+            "ownedResource": [
+              66
+            ],
+            "tag": [
+              64,
+              65
+            ]
+          }
+        },
+        "struct_unpack_1_cancel_resourceCancellation": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -8009,7 +8045,7 @@
             ]
           }
         },
-        "struct_unpack_1_release_resourceRelease": {
+        "struct_unpack_2_release_resourceRelease": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -8034,42 +8070,6 @@
             "tag": [
               61,
               62
-            ]
-          }
-        },
-        "struct_unpack_2_allocation_resourceOwnership": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "allocation_resourceOwnership",
-            "FIELD_COUNT": 2,
-            "FIELD_0_NAME": "ownedResource",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 1,
-            "FIELD_1_NAME": "tag",
-            "FIELD_1_OFFSET": 1,
-            "FIELD_1_WIDTH": 2
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "ownedResource": "output",
-            "tag": "output"
-          },
-          "connections": {
-            "A": [
-              6,
-              7,
-              8
-            ],
-            "ownedResource": [
-              66
-            ],
-            "tag": [
-              64,
-              65
             ]
           }
         },

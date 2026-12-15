@@ -88,28 +88,21 @@
     received,
     width: received.width,
   );
-  final results = &lt;Logic&gt;[];
-  for (var syndrome = 0; syndrome &lt; code.paritySymbols; syndrome++) {
-    final point = GfLogic.constant(
-      code.field.x.pow(
-        BigInt.from((code.firstRoot + syndrome) % code.fullLength),
-      ),
-    );
-    var value = GfLogic.constant(code.field.zero);
-    for (var index = code.length - 1; index &gt;= 0; index--) {
-      final symbol = GfLogic.of(
-        localReceived.slice(
-          (index + 1) * symbolWidth - 1,
-          index * symbolWidth,
-        ),
-        field: code.field,
-      );
-      value = value * point + symbol;
-    }
-    results.add(value);
-  }
+  final evaluation = BinaryLinearTransform(
+    localReceived,
+    matrix: gfPolynomialEvaluationMatrix(
+      points: [
+        for (var index = 0; index &lt; code.paritySymbols; index++)
+          code.field.x.pow(
+            BigInt.from((code.firstRoot + index) % code.fullLength),
+          ),
+      ],
+      coefficientCount: code.length,
+      coefficientWidth: symbolWidth,
+    ),
+  );
   addOutput(&#39;syndromes&#39;, width: symbolWidth * code.paritySymbols) &lt;=
-      results.rconcat();
+      evaluation.result;
 }</code></pre>
 </section>
 

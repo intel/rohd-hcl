@@ -88,21 +88,20 @@
   }
   this.message = addTypedInput(&#39;message&#39;, message);
   codeword = addTypedPayloadOutput(this, &#39;codeword&#39;, codewordSchema);
-  final shiftedMessage =
-      this.message.packed.zeroExtend(code.fullLength) &lt;&lt; code.parityBits;
-  var remainder = shiftedMessage;
-  for (var exponent = code.fullLength - 1;
-      exponent &gt;= code.parityBits;
-      exponent--) {
-    final shiftedGenerator = Const(
-        code.generatorPolynomial.coefficients &lt;&lt; (exponent - code.parityBits),
-        width: code.fullLength);
-    remainder =
-        mux(remainder[exponent], remainder ^ shiftedGenerator, remainder);
+  final packedMessage = this.message.packed;
+  final generator = code.generatorPolynomial;
+  var remainder = BinaryPolynomial(BigInt.one &lt;&lt; code.parityBits) % generator;
+  final parityColumns = &lt;BigInt&gt;[];
+  for (var bit = 0; bit &lt; code.messageBits; bit++) {
+    parityColumns.add(remainder.coefficients);
+    remainder = BinaryPolynomial(remainder.coefficients &lt;&lt; 1) % generator;
   }
-
-  final fullCodeword = shiftedMessage | remainder;
-  connectPackedPayload(codeword, fullCodeword.slice(code.length - 1, 0));
+  final parity = BinaryLinearTransform(
+    packedMessage,
+    matrix:
+        BinaryMatrix(parityColumns, columnCount: code.parityBits).transpose(),
+  ).result;
+  connectPackedPayload(codeword, [packedMessage, parity].concat());
 }</code></pre>
 </section>
 

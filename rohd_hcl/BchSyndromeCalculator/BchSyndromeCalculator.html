@@ -82,31 +82,21 @@
     throw PortWidthMismatchException(codeword, code.length);
   }
   final localCodeword = addInput(&#39;codeword&#39;, codeword, width: code.length);
-  final results = &lt;Logic&gt;[];
-  for (var root = code.firstRoot;
-      root &lt; code.firstRoot + code.designedDistance - 1;
-      root++) {
-    final point = GfLogic.constant(
-      code.field.x.pow(BigInt.from(root % code.fullLength)),
-    );
-    var value = GfLogic.constant(code.field.zero);
-    for (var index = code.fullLength - 1; index &gt;= 0; index--) {
-      final coefficient = GfLogic.of(
-        index &lt; code.length
-            ? mux(
-                localCodeword[index],
-                Logic.from(Const(1, width: code.field.degree)),
-                Logic.from(Const(0, width: code.field.degree)),
-              )
-            : Const(0, width: code.field.degree),
-        field: code.field,
-      );
-      value = (value * point) + coefficient;
-    }
-    results.add(value);
-  }
+  final evaluation = BinaryLinearTransform(
+    localCodeword,
+    matrix: gfPolynomialEvaluationMatrix(
+      points: [
+        for (var index = 0; index &lt; syndromeCount; index++)
+          code.field.x.pow(
+            BigInt.from((code.firstRoot + index) % code.fullLength),
+          ),
+      ],
+      coefficientCount: code.length,
+      coefficientWidth: 1,
+    ),
+  );
   addOutput(&#39;syndromes&#39;, width: syndromeWidth * syndromeCount) &lt;=
-      results.rconcat();
+      evaluation.result;
 }</code></pre>
 </section>
 

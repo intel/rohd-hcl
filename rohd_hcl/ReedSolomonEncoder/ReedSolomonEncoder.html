@@ -82,38 +82,37 @@
     throw PortWidthMismatchException(message, messageWidth);
   }
   final localMessage = addInput(&#39;message&#39;, message, width: messageWidth);
-  var work = &lt;GfLogic&gt;[
-    for (var index = 0; index &lt; code.paritySymbols; index++)
-      GfLogic.constant(code.field.zero),
-    for (var index = 0; index &lt; code.messageSymbols; index++)
-      GfLogic.of(
-        localMessage.slice((index + 1) * width - 1, index * width),
-        field: code.field,
-      ),
+  final generator = code.generatorPolynomial;
+  final paritySymbols = code.paritySymbols;
+  final parityWidth = paritySymbols * width;
+  final basis = [
+    for (var bit = 0; bit &lt; width; bit++)
+      code.field.element(BigInt.one &lt;&lt; bit),
   ];
-  for (var index = code.length - 1; index &gt;= code.paritySymbols; index--) {
-    final scale = work[index];
-    final next = List&lt;GfLogic&gt;.from(work);
-    for (var coefficient = 0;
-        coefficient &lt;= code.paritySymbols;
-        coefficient++) {
-      final target = index - coefficient;
-      final generator = GfLogic.constant(
-        code.generatorPolynomial[code.paritySymbols - coefficient],
-      );
-      next[target] = next[target] + scale * generator;
+  &#47;&#47; For a monic generator, x^paritySymbols reduces to its low coefficients.
+  var remainder = generator.take(paritySymbols).toList();
+  final parityColumns = &lt;BigInt&gt;[];
+  for (var symbol = 0; symbol &lt; code.messageSymbols; symbol++) {
+    for (final element in basis) {
+      var column = BigInt.zero;
+      for (var index = 0; index &lt; paritySymbols; index++) {
+        column |= (element * remainder[index]).value &lt;&lt; (width * index);
+      }
+      parityColumns.add(column);
     }
-    work = next;
+    final leading = remainder.last;
+    remainder = [
+      for (var index = 0; index &lt; paritySymbols; index++)
+        (index == 0 ? code.field.zero : remainder[index - 1]) +
+            leading * generator[index],
+    ];
   }
-  final codeword = &lt;GfLogic&gt;[
-    ...work.take(code.paritySymbols),
-    for (var index = 0; index &lt; code.messageSymbols; index++)
-      GfLogic.of(
-        localMessage.slice((index + 1) * width - 1, index * width),
-        field: code.field,
-      ),
-  ];
-  addOutput(&#39;codeword&#39;, width: code.length * width).gets(codeword.rconcat());
+  final parity = BinaryLinearTransform(
+    localMessage,
+    matrix: BinaryMatrix(parityColumns, columnCount: parityWidth).transpose(),
+  ).result;
+  addOutput(&#39;codeword&#39;, width: code.length * width) &lt;=
+      [localMessage, parity].concat();
 }</code></pre>
 </section>
 
