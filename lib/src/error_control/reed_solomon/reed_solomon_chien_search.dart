@@ -8,7 +8,7 @@
 // Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd_hcl/src/arithmetic/finite_field/gf_logic.dart';
+import 'package:rohd_hcl/src/error_control/chien_root_mask.dart';
 import 'package:rohd_hcl/src/error_control/reed_solomon/reed_solomon_code.dart';
 
 /// Combinational Chien search for a Reed--Solomon locator polynomial.
@@ -59,48 +59,12 @@ class ReedSolomonChienSearch extends Module {
       locatorDegree,
       width: locatorDegree.width,
     );
-    Logic mask = Const(0, width: code.length);
-    Logic count = Const(0, width: locatorDegree.width);
-
-    for (var position = 0; position < code.length; position++) {
-      final inverseRoot = GfLogic.constant(
-        code.field.x.pow(
-          BigInt.from((code.fullLength - position) % code.fullLength),
-        ),
-      );
-      var value = GfLogic.of(
-        localLocator.slice(
-          correctionCapacity * width + width - 1,
-          correctionCapacity * width,
-        ),
-        field: code.field,
-      );
-      for (var coefficient = correctionCapacity - 1;
-          coefficient >= 0;
-          coefficient--) {
-        final coefficientValue = GfLogic.of(
-          localLocator.slice(
-            coefficient * width + width - 1,
-            coefficient * width,
-          ),
-          field: code.field,
-        );
-        value = value * inverseRoot + coefficientValue;
-      }
-      final isRoot = value.eq(GfLogic.constant(code.field.zero));
-      mask = mask |
-          mux(
-            isRoot,
-            Logic.from(Const(BigInt.one << position, width: code.length)),
-            Logic.from(Const(0, width: code.length)),
-          );
-      count = mux(
-        isRoot,
-        count + Const(1, width: count.width),
-        count,
-      );
-    }
-
+    final (:mask, :count) = chienRootMask(
+      localLocator,
+      field: code.field,
+      length: code.length,
+      countWidth: localDegree.width,
+    );
     addOutput('errorMask', width: code.length) <= mask;
     addOutput('errorCount', width: count.width) <= count;
     final rootsMatch = count.eq(localDegree);

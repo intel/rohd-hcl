@@ -13,6 +13,8 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
 void main() {
+  tearDown(Simulator.reset);
+
   test('matches the Reed-Solomon syndrome oracle', () async {
     final field = BinaryExtensionField(
       modulus: BinaryPolynomial.fromBinary('1011'),
@@ -31,15 +33,6 @@ void main() {
     ];
     final encoded = code.encode(message);
     final received = [...encoded]..[2] += field.one;
-    var packedReceived = BigInt.zero;
-    for (var index = 0; index < received.length; index++) {
-      packedReceived |= received[index].value << (index * field.degree);
-    }
-    final oracle = code.syndromes(received);
-    var packedExpected = BigInt.zero;
-    for (var index = 0; index < oracle.length; index++) {
-      packedExpected |= oracle[index].value << (index * field.degree);
-    }
     final dut = ReedSolomonSyndromeCalculator(
       Logic(width: code.length * field.degree),
       code: code,
@@ -47,12 +40,52 @@ void main() {
     await dut.build();
     await SimCompare.checkFunctionalVector(
       dut,
-      [
-        Vector(
-          {'received': packedReceived},
-          {'syndromes': packedExpected},
-        ),
-      ],
+      [_syndromeVector(code, received)],
     );
   });
+
+  test('preserves symbol order when shortened syndrome roots wrap', () async {
+    final field =
+        BinaryExtensionField(modulus: BinaryPolynomial(BigInt.from(0x25)));
+    final code = ReedSolomonCode(
+      field: field,
+      length: 26,
+      messageSymbols: 20,
+      firstRoot: 29,
+      shortening: 5,
+    );
+    final calculator = ReedSolomonSyndromeCalculator(
+      Logic(width: code.length * field.degree),
+      code: code,
+    );
+    await calculator.build();
+    final vectors = [
+      _syndromeVector(code, List.filled(code.length, field.zero)),
+      for (var bit = 0; bit < code.length * field.degree; bit++)
+        _syndromeVector(code, [
+          for (var index = 0; index < code.length; index++)
+            if (index == bit ~/ field.degree)
+              field.element(BigInt.one << (bit % field.degree))
+            else
+              field.zero,
+        ]),
+      for (final seed in [2, 15, 23])
+        _syndromeVector(code, [
+          for (var index = 0; index < code.length; index++)
+            field.elementFromInt((seed + index * 13) & 31),
+        ]),
+    ];
+    await SimCompare.checkFunctionalVector(calculator, vectors);
+    SimCompare.checkIverilogVector(calculator, vectors);
+  });
 }
+
+Vector _syndromeVector(ReedSolomonCode code, List<GfValue> received) => Vector(
+      {'received': _pack(received, code.field.degree)},
+      {'syndromes': _pack(code.syndromes(received), code.field.degree)},
+    );
+
+BigInt _pack(List<GfValue> symbols, int width) => symbols.indexed.fold(
+      BigInt.zero,
+      (packed, entry) => packed | (entry.$2.value << (entry.$1 * width)),
+    );

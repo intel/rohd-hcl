@@ -81,4 +81,46 @@ void main() {
       ],
     );
   });
+
+  test('retains the systematic symbols with a non-default generator', () async {
+    final field =
+        BinaryExtensionField(modulus: BinaryPolynomial(BigInt.from(0x25)));
+    final code = ReedSolomonCode(
+      field: field,
+      length: 18,
+      messageSymbols: 12,
+      firstRoot: 29,
+      shortening: 13,
+    );
+    final message = Logic(width: code.messageSymbols * field.degree);
+    final encoder = ReedSolomonEncoder(message, code: code);
+    await encoder.build();
+
+    BigInt pack(List<GfValue> symbols) => symbols.indexed.fold(
+          BigInt.zero,
+          (word, entry) => word | (entry.$2.value << (entry.$1 * field.degree)),
+        );
+    final inputs = [
+      BigInt.zero,
+      for (var bit = 0; bit < message.width; bit++) BigInt.one << bit,
+      for (final seed in [5, 23])
+        pack([
+          for (var index = 0; index < code.messageSymbols; index++)
+            field.elementFromInt((seed * (index + 1)) & 31),
+        ]),
+    ];
+    final vectors = <Vector>[];
+    for (final input in inputs) {
+      final expected = code.encode([
+        for (var index = 0; index < code.messageSymbols; index++)
+          field.element((input >> (index * field.degree)) & field.elementMask),
+      ]);
+      vectors.add(Vector(
+        {'message': input},
+        {'codeword': pack(expected)},
+      ));
+    }
+    await SimCompare.checkFunctionalVector(encoder, vectors);
+    SimCompare.checkIverilogVector(encoder, vectors);
+  });
 }

@@ -51,6 +51,30 @@ void main() {
         LogicValue.of(code.encode(BigInt.from(0x53)) & BigInt.one, width: 1));
   });
 
+  test('encodes each shortened message position', () async {
+    final code = BchCode(
+      field: BinaryExtensionField(modulus: BinaryPolynomial(BigInt.from(0x25))),
+      designedDistance: 5,
+      shortening: 5,
+    );
+    final message = Logic(width: code.messageBits);
+    final encoder = BchEncoder(
+      message: message,
+      codewordSchema: Logic(width: code.length),
+      code: code,
+    );
+    await encoder.build();
+    for (final word in [
+      0,
+      for (var bit = 0; bit < code.messageBits; bit++) 1 << bit,
+      0xa53c,
+      0xffff,
+    ]) {
+      message.put(word);
+      expect(encoder.codeword.value.toBigInt(), code.encode(BigInt.from(word)));
+    }
+  });
+
   test('constructs a framed BCH encoder with message and codeword widths', () {
     final code = BchCode(
       field: BinaryExtensionField(
