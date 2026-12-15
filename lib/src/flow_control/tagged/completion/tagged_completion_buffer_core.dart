@@ -21,6 +21,7 @@ import 'package:rohd_hcl/src/static_or_runtime_control.dart';
 /// The parent selects the offered FIFO with `selectedTag`. An `enqueue`
 /// admits one beat while [canEnqueue] is high. A dequeue for the same tag
 /// can make room for a beat on the same edge even while that FIFO is full.
+/// If supplied, `selectEnable` qualifies new offers from `selectedTag`.
 ///
 /// Omitting `dequeue`, or fixing it true, takes every valid selected beat
 /// and generates no dequeue input or offer retention. With a runtime
@@ -57,7 +58,7 @@ class TaggedCompletionBuffer<LogicType extends Logic> extends Module {
   /// High when `enqueue` offers a tag outside the configured domain.
   Logic get invalidCompletionTag => output('invalidCompletionTag');
 
-  /// High when the parent's selection tag is outside the configured domain.
+  /// High when the enabled selection tag is outside the configured domain.
   Logic get invalidSelectedTag => output('invalidSelectedTag');
 
   /// High when a taken cancellation tag is outside the configured domain.
@@ -86,11 +87,13 @@ class TaggedCompletionBuffer<LogicType extends Logic> extends Module {
     required Logic cancelTag,
     required this.tagCount,
     required this.depthPerTag,
+    Logic? selectEnable,
     StaticOrRuntimeParameter? dequeue,
     super.name = 'tagged_completion_buffer',
   }) : super(
           definitionName: 'TaggedCompletionBuffer_T${tagCount}_D${depthPerTag}_'
               'W${enqueueData.data.width}_TW${enqueueData.tagWidth}'
+              '${selectEnable == null ? '' : '_SelectEnable'}'
               '${scheduledTransferSuffix(dequeue, 'Scheduled')}',
         ) {
     if (tagCount < 1) {
@@ -114,6 +117,9 @@ class TaggedCompletionBuffer<LogicType extends Logic> extends Module {
     final localEnqueueData = addTypedInput('enqueueData', enqueueData);
     final localSelectedTag =
         addInput('selectedTag', selectedTag, width: tagWidth);
+    final localSelectEnable = selectEnable == null
+        ? Const(1)
+        : addInput('selectEnable', selectEnable);
     final localCancel = addInput('cancel', cancel);
     final localCancelTag = addInput('cancelTag', cancelTag, width: tagWidth);
     final localDequeue =
@@ -180,8 +186,13 @@ class TaggedCompletionBuffer<LogicType extends Logic> extends Module {
           for (var tag = 0; tag < tagCount; tag++)
             selectedMatches[tag] & canceledTags[tag],
         ].rconcat().or();
+    final selectionEnabled =
+        held == null ? localSelectEnable : localSelectEnable | held.valid;
     addOutput('outputValid') <=
-        effectiveSelectedTagValid & selectedValid & ~selectedCanceled;
+        selectionEnabled &
+            effectiveSelectedTagValid &
+            selectedValid &
+            ~selectedCanceled;
     final selectedTaken =
         localDequeue == null ? outputValid : outputValid & localDequeue;
 
@@ -212,7 +223,7 @@ class TaggedCompletionBuffer<LogicType extends Logic> extends Module {
       readEnables[tag] <= selectedTaken & selectedMatches[tag];
     }
     addOutput('invalidCompletionTag') <= localEnqueue & ~completionTagValid;
-    addOutput('invalidSelectedTag') <= ~selectedTagValid;
+    addOutput('invalidSelectedTag') <= localSelectEnable & ~selectedTagValid;
     addOutput('invalidCancelTag') <= cancelAccepted & ~cancelTagValid;
     addOutput('cancelMiss') <=
         cancelAccepted & cancelTagValid & canceledFifoEmpty;

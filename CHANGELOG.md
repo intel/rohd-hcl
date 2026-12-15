@@ -65,6 +65,7 @@
 
 ### Ready/valid and credit transport
 
+- Fixed `ReadyValidBufferedResponseRetirement` stalling when an early reply matched the order queue's invalid payload. `TaggedCompletionBuffer` and its ready/valid shell accept an optional `selectEnable` to suppress new offers without dropping a stalled beat.
 - `ReadyValidMetadataAdapter` optionally filters input payloads with a named predicate, consuming nonmatches even when the downstream is stalled.
 - Deprecated `TensorTileMulticastCore` in favor of the protocol-neutral `TensorTileMulticast`; both names have the same runtime type and RTL. The formerly internal ready/valid shell is now `ReadyValidTensorTileMulticast`; see the [deprecation plan](DEPRECATION_PLAN.md#tensor-tile-multicast-naming).
 - Added `CreditCarrySaveMultiplier` with typed operand pairs and separate operand-buffer and downstream-product credits; operand credits return on dispatch.

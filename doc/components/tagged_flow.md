@@ -346,10 +346,12 @@ duplicate-aware presence, not unique tag allocation or response reordering.
 ## Completion and Retirement
 
 `ReadyValidTaggedCompletionBuffer` queues completion beats per tag and offers
-the tag an external policy selects. Its offer is irrevocable: once a beat has
-stalled it transfers before a cancellation of that tag is taken, and the
-cancellation then purges the remaining beats. Purging a completion does not
-release the tag; the lifecycle owner does that.
+the tag an external policy selects. Use `selectEnable` when that policy can
+have no valid selection, such as an order queue without a valid head. Beats
+can still enqueue when there is space, and a stalled offer remains valid.
+Once a beat has stalled it transfers before a cancellation of that tag is
+taken, and the cancellation then purges the remaining beats. Purging a
+completion does not release the tag; the lifecycle owner does that.
 `ReadyValidMultiTaggedCompletionTable` stores one single-beat completion per
 tag with several write and lookup ports.
 
@@ -363,8 +365,9 @@ schema and the detached observation remains held until reset. Use the core's
 turns the oldest entry of an order window into the token a selector consumes.
 Use `ReadyValidResponseRetirementGate` if the source can supply the head
 response without waiting behind a later one. If it cannot, use
-`ReadyValidBufferedResponseRetirement` to accept early responses. The buffered
-block allows just one outstanding request per key: use a distinct compact
+`ReadyValidBufferedResponseRetirement` to accept early responses even before
+the oldest request token reaches the order queue's output. The buffered block
+allows just one outstanding request per key: use a distinct compact
 tag per request when the caller can repeat an ID. The default flop FIFOs
 normalize stored Z bits to X; the unbuffered gate does not store the payload.
 

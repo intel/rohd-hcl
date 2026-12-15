@@ -19,9 +19,10 @@ import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 ///
 /// The selected tag chooses which per-tag FIFO is exposed on [downstream].
 /// Ordering policy is deliberately external: an ordered-token queue, age
-/// selector, or explicit requester can drive the selection. Once an output is
-/// stalled, its selected tag is retained until acceptance so the downstream
-/// offer remains irrevocable even if the external selection changes. An
+/// selector, or explicit requester can drive the selection. `selectEnable`,
+/// when supplied, qualifies new offers. Beats can still be enqueued while
+/// there is space. Once an output is stalled, its selected tag is retained
+/// until acceptance even if the external selection changes or is disabled. An
 /// accepted [cancel] purges every retained beat for its tag and drops a
 /// same-cycle completion for that tag. Cancellation can suppress a matching
 /// beat before it stalls, but waits until after any held beat transfers.
@@ -52,7 +53,7 @@ class ReadyValidTaggedCompletionBuffer<LogicType extends Logic> extends Module {
   /// High when [upstream] offers a tag outside the configured domain.
   Logic get invalidCompletionTag => output('invalidCompletionTag');
 
-  /// High when the selection tag is outside the configured domain.
+  /// High when the enabled selection tag is outside the configured domain.
   Logic get invalidSelectedTag => output('invalidSelectedTag');
 
   /// High when an accepted cancellation tag is outside the configured domain.
@@ -80,11 +81,13 @@ class ReadyValidTaggedCompletionBuffer<LogicType extends Logic> extends Module {
     required ReadyValidInterface<TaggedCompletion<LogicType>> downstream,
     required this.tagCount,
     required this.depthPerTag,
+    Logic? selectEnable,
     super.name = 'ready_valid_tagged_completion_buffer',
   }) : super(
           definitionName: 'ReadyValidTaggedCompletionBuffer_'
               'T${tagCount}_D${depthPerTag}_W${upstream.data.data.width}_'
-              'TW${upstream.data.tagWidth}_R${cancel.data.reasonWidth}',
+              'TW${upstream.data.tagWidth}_R${cancel.data.reasonWidth}'
+              '${selectEnable == null ? '' : '_SelectEnable'}',
         ) {
     if (downstream.data.tagWidth != upstream.data.tagWidth ||
         !rohdPayloadsCompatible([upstream.data.data, downstream.data.data],
@@ -102,6 +105,8 @@ class ReadyValidTaggedCompletionBuffer<LogicType extends Logic> extends Module {
     final localReset = addInput('reset', reset);
     final localSelectedTag =
         addInput('selectedTag', selectedTag, width: selectedTag.width);
+    final localSelectEnable =
+        selectEnable == null ? null : addInput('selectEnable', selectEnable);
     this.upstream = addPairInterface(upstream, PairRole.consumer,
         uniquify: (original) => 'upstream_$original');
     this.cancel = addPairInterface(cancel, PairRole.consumer,
@@ -128,6 +133,7 @@ class ReadyValidTaggedCompletionBuffer<LogicType extends Logic> extends Module {
       enqueue: enqueue,
       enqueueData: enqueueData,
       selectedTag: localSelectedTag,
+      selectEnable: localSelectEnable,
       cancel: cancelAction,
       cancelTag: cancelData.tag,
       tagCount: tagCount,

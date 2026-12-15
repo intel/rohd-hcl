@@ -178,4 +178,58 @@ void main() {
     await SimCompare.checkFunctionalVector(retirement, vectors);
     SimCompare.checkIverilogVector(retirement, vectors);
   });
+
+  test('an early key-zero reply waits for a valid order token', () async {
+    const requestDepth = 8;
+    final retirement = ReadyValidBufferedResponseRetirement<Logic>(
+      clk: Logic(),
+      reset: Logic(),
+      requestValid: Logic(),
+      requestKey: Logic(width: 3),
+      upstream: ValidThenReadyInterface(Logic(name: 'response', width: 3)),
+      downstream:
+          IrrevocableReadyValidInterface(Logic(name: 'response', width: 3)),
+      keyCount: 8,
+      requestDepth: requestDepth,
+      responseDepthPerKey: 1,
+      responseKey: (response) => response,
+    );
+    await retirement.build();
+
+    final vectors = <Vector>[];
+    void cycle(Map<String, int> inputs, [Map<String, int> outputs = const {}]) {
+      vectors
+        ..add(Vector({'clk': 0, ...inputs}, outputs))
+        ..add(Vector({'clk': 1}, {}));
+    }
+
+    cycle({
+      'reset': 1,
+      'requestValid': 0,
+      'requestKey': 0,
+      'upstream_valid': 0,
+      'upstream_response': 0,
+      'downstream_ready': 0,
+    });
+    cycle(
+        {'reset': 0, 'requestValid': 1, 'requestKey': 1}, {'requestReady': 1});
+    cycle({'requestKey': 0}, {'requestReady': 1});
+    cycle({'requestValid': 0, 'upstream_valid': 1},
+        {'upstream_ready': 1, 'downstream_valid': 0});
+    cycle(
+        {'upstream_response': 1}, {'upstream_ready': 1, 'downstream_valid': 0});
+
+    // Both replies can arrive before the token queue presents a valid head.
+    for (var i = 0; i < requestDepth; i++) {
+      cycle({'upstream_valid': 0});
+    }
+    const head = {'downstream_valid': 1, 'downstream_response': 1};
+    cycle({}, head);
+    cycle({'downstream_ready': 1}, head);
+    cycle({}, {'downstream_valid': 1, 'downstream_response': 0});
+    cycle({}, {'downstream_valid': 0, 'empty': 1});
+
+    await SimCompare.checkFunctionalVector(retirement, vectors);
+    SimCompare.checkIverilogVector(retirement, vectors);
+  });
 }
