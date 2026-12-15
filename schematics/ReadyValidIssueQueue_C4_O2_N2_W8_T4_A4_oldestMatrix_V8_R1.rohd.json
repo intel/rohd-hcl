@@ -35550,69 +35550,7 @@
             ]
           }
         },
-        "struct_unpack_0_wakeupData0": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "wakeupData0",
-            "FIELD_COUNT": 3,
-            "FIELD_0_NAME": "wakeup_0_data",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "tag",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 4,
-            "FIELD_2_NAME": "speculative",
-            "FIELD_2_OFFSET": 12,
-            "FIELD_2_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "wakeup_0_data": "output",
-            "tag": "output",
-            "speculative": "output"
-          },
-          "connections": {
-            "A": [
-              55,
-              56,
-              57,
-              58,
-              59,
-              60,
-              61,
-              62,
-              63,
-              64,
-              65,
-              66,
-              67
-            ],
-            "wakeup_0_data": [
-              831,
-              832,
-              833,
-              834,
-              835,
-              836,
-              837,
-              838
-            ],
-            "tag": [
-              827,
-              828,
-              829,
-              830
-            ],
-            "speculative": [
-              955
-            ]
-          }
-        },
-        "struct_unpack_1_wakeupData1": {
+        "struct_unpack_0_wakeupData1": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -35674,7 +35612,7 @@
             ]
           }
         },
-        "struct_unpack_2_dispatchData": {
+        "struct_unpack_1_dispatchData": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -35750,6 +35688,68 @@
             ],
             "consumedMask": [
               1528
+            ]
+          }
+        },
+        "struct_unpack_2_wakeupData0": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "wakeupData0",
+            "FIELD_COUNT": 3,
+            "FIELD_0_NAME": "wakeup_0_data",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "tag",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 4,
+            "FIELD_2_NAME": "speculative",
+            "FIELD_2_OFFSET": 12,
+            "FIELD_2_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "wakeup_0_data": "output",
+            "tag": "output",
+            "speculative": "output"
+          },
+          "connections": {
+            "A": [
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              61,
+              62,
+              63,
+              64,
+              65,
+              66,
+              67
+            ],
+            "wakeup_0_data": [
+              831,
+              832,
+              833,
+              834,
+              835,
+              836,
+              837,
+              838
+            ],
+            "tag": [
+              827,
+              828,
+              829,
+              830
+            ],
+            "speculative": [
+              955
             ]
           }
         },
@@ -51849,151 +51849,7 @@
             ]
           }
         },
-        "struct_unpack_3_entry0": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "entry0",
-            "FIELD_COUNT": 6,
-            "FIELD_0_NAME": "dispatch_entry_operation",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "dispatch_entry_operand0",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 14,
-            "FIELD_2_NAME": "dispatch_entry_operand1",
-            "FIELD_2_OFFSET": 22,
-            "FIELD_2_WIDTH": 14,
-            "FIELD_3_NAME": "destinationTag",
-            "FIELD_3_OFFSET": 36,
-            "FIELD_3_WIDTH": 4,
-            "FIELD_4_NAME": "destinationValid",
-            "FIELD_4_OFFSET": 40,
-            "FIELD_4_WIDTH": 1,
-            "FIELD_5_NAME": "age",
-            "FIELD_5_OFFSET": 41,
-            "FIELD_5_WIDTH": 4
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "dispatch_entry_operation": "output",
-            "dispatch_entry_operand0": "output",
-            "dispatch_entry_operand1": "output",
-            "destinationTag": "output",
-            "destinationValid": "output",
-            "age": "output"
-          },
-          "connections": {
-            "A": [
-              856,
-              857,
-              858,
-              859,
-              860,
-              861,
-              862,
-              863,
-              864,
-              865,
-              866,
-              867,
-              868,
-              869,
-              870,
-              871,
-              872,
-              873,
-              874,
-              875,
-              876,
-              877,
-              878,
-              879,
-              880,
-              881,
-              882,
-              883,
-              884,
-              885,
-              886,
-              887,
-              888,
-              889,
-              890,
-              891,
-              892,
-              893,
-              894,
-              895,
-              896,
-              897,
-              898,
-              899,
-              900
-            ],
-            "dispatch_entry_operation": [
-              1036,
-              1037,
-              1038,
-              1039,
-              1040,
-              1041,
-              1042,
-              1043
-            ],
-            "dispatch_entry_operand0": [
-              1381,
-              1382,
-              1383,
-              1384,
-              1385,
-              1386,
-              1387,
-              1388,
-              1389,
-              1390,
-              1391,
-              1392,
-              1393,
-              1394
-            ],
-            "dispatch_entry_operand1": [
-              1395,
-              1396,
-              1397,
-              1398,
-              1399,
-              1400,
-              1401,
-              1402,
-              1403,
-              1404,
-              1405,
-              1406,
-              1407,
-              1408
-            ],
-            "destinationTag": [
-              1072,
-              1073,
-              1074,
-              1075
-            ],
-            "destinationValid": [
-              1076
-            ],
-            "age": [
-              1077,
-              1078,
-              1079,
-              1080
-            ]
-          }
-        },
-        "struct_unpack_4_dispatch_entry_operand0_dependency": {
+        "struct_unpack_0_dispatch_entry_operand0_dependency": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -52024,46 +51880,116 @@
           },
           "connections": {
             "A": [
-              1381,
-              1382,
-              1383,
-              1384,
-              1385,
-              1386,
-              1387,
-              1388,
-              1389,
-              1390,
-              1391,
-              1392,
-              1393,
-              1394
+              1235,
+              1236,
+              1237,
+              1238,
+              1239,
+              1240,
+              1241,
+              1242,
+              1243,
+              1244,
+              1245,
+              1246,
+              1247,
+              1248
             ],
             "dispatch_entry_operand0": [
-              1044,
-              1045,
-              1046,
-              1047,
-              1048,
-              1049,
-              1050,
-              1051
+              699,
+              700,
+              701,
+              702,
+              703,
+              704,
+              705,
+              706
             ],
             "tag": [
-              1052,
-              1053,
-              1054,
-              1055
+              730,
+              731,
+              732,
+              733
             ],
             "ready": [
-              1056
+              734
             ],
             "speculative": [
-              1057
+              735
             ]
           }
         },
-        "struct_unpack_5_wakeup_0_wakeup_0_data_wakeup": {
+        "struct_unpack_1_dispatch_entry_operand0_dependency": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "dispatch_entry_operand0_dependency",
+            "FIELD_COUNT": 4,
+            "FIELD_0_NAME": "dispatch_entry_operand0",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "tag",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 4,
+            "FIELD_2_NAME": "ready",
+            "FIELD_2_OFFSET": 12,
+            "FIELD_2_WIDTH": 1,
+            "FIELD_3_NAME": "speculative",
+            "FIELD_3_OFFSET": 13,
+            "FIELD_3_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "dispatch_entry_operand0": "output",
+            "tag": "output",
+            "ready": "output",
+            "speculative": "output"
+          },
+          "connections": {
+            "A": [
+              1263,
+              1264,
+              1265,
+              1266,
+              1267,
+              1268,
+              1269,
+              1270,
+              1271,
+              1272,
+              1273,
+              1274,
+              1275,
+              1276
+            ],
+            "dispatch_entry_operand0": [
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1185,
+              1186
+            ],
+            "tag": [
+              1187,
+              1188,
+              1189,
+              1190
+            ],
+            "ready": [
+              1191
+            ],
+            "speculative": [
+              1192
+            ]
+          }
+        },
+        "struct_unpack_2_wakeup_0_wakeup_0_data_wakeup": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -52125,295 +52051,290 @@
             ]
           }
         },
-        "struct_unpack_6_entry1": {
+        "struct_unpack_3_invalidation_wakeup_invalidation": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
-            "STRUCT_NAME": "entry1",
-            "FIELD_COUNT": 6,
-            "FIELD_0_NAME": "dispatch_entry_operation",
+            "STRUCT_NAME": "invalidation_wakeup_invalidation",
+            "FIELD_COUNT": 1,
+            "FIELD_0_NAME": "tag",
             "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "dispatch_entry_operand0",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 14,
-            "FIELD_2_NAME": "dispatch_entry_operand1",
-            "FIELD_2_OFFSET": 22,
-            "FIELD_2_WIDTH": 14,
-            "FIELD_3_NAME": "destinationTag",
-            "FIELD_3_OFFSET": 36,
-            "FIELD_3_WIDTH": 4,
-            "FIELD_4_NAME": "destinationValid",
-            "FIELD_4_OFFSET": 40,
-            "FIELD_4_WIDTH": 1,
-            "FIELD_5_NAME": "age",
-            "FIELD_5_OFFSET": 41,
-            "FIELD_5_WIDTH": 4
+            "FIELD_0_WIDTH": 4
           },
           "attributes": {},
           "is_synthetic": true,
           "synthetic_origin": "structureUnpack",
           "port_directions": {
             "A": "input",
-            "dispatch_entry_operation": "output",
-            "dispatch_entry_operand0": "output",
-            "dispatch_entry_operand1": "output",
-            "destinationTag": "output",
-            "destinationValid": "output",
-            "age": "output"
+            "tag": "output"
           },
           "connections": {
             "A": [
-              901,
-              902,
-              903,
-              904,
-              905,
-              906,
-              907,
-              908,
-              909,
-              910,
-              911,
-              912,
-              913,
-              914,
-              915,
-              916,
-              917,
-              918,
-              919,
-              920,
-              921,
-              922,
-              923,
-              924,
-              925,
-              926,
-              927,
-              928,
-              929,
-              930,
-              931,
-              932,
-              933,
-              934,
-              935,
-              936,
-              937,
-              938,
-              939,
-              940,
-              941,
-              942,
-              943,
-              944,
-              945
+              85,
+              86,
+              87,
+              88
             ],
-            "dispatch_entry_operation": [
-              1081,
-              1082,
-              1083,
-              1084,
-              1085,
-              1086,
-              1087,
-              1088
-            ],
-            "dispatch_entry_operand0": [
-              1409,
-              1410,
-              1411,
-              1412,
-              1413,
-              1414,
-              1415,
-              1416,
-              1417,
-              1418,
-              1419,
-              1420,
-              1421,
-              1422
-            ],
-            "dispatch_entry_operand1": [
-              1423,
-              1424,
-              1425,
-              1426,
-              1427,
-              1428,
-              1429,
-              1430,
-              1431,
-              1432,
-              1433,
-              1434,
-              1435,
-              1436
-            ],
-            "destinationTag": [
-              1117,
-              1118,
-              1119,
-              1120
-            ],
-            "destinationValid": [
-              1121
-            ],
-            "age": [
-              1122,
-              1123,
-              1124,
-              1125
+            "tag": [
+              678,
+              679,
+              680,
+              681
             ]
           }
         },
-        "struct_unpack_7_issueEntry0": {
+        "struct_unpack_4_dispatch_entry_operand1_dependency": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
-            "STRUCT_NAME": "issueEntry0",
-            "FIELD_COUNT": 6,
-            "FIELD_0_NAME": "dispatch_entry_operation",
+            "STRUCT_NAME": "dispatch_entry_operand1_dependency",
+            "FIELD_COUNT": 4,
+            "FIELD_0_NAME": "dispatch_entry_operand1",
             "FIELD_0_OFFSET": 0,
             "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "dispatch_entry_operand0",
+            "FIELD_1_NAME": "tag",
             "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 14,
-            "FIELD_2_NAME": "dispatch_entry_operand1",
-            "FIELD_2_OFFSET": 22,
-            "FIELD_2_WIDTH": 14,
-            "FIELD_3_NAME": "destinationTag",
-            "FIELD_3_OFFSET": 36,
-            "FIELD_3_WIDTH": 4,
-            "FIELD_4_NAME": "destinationValid",
-            "FIELD_4_OFFSET": 40,
-            "FIELD_4_WIDTH": 1,
-            "FIELD_5_NAME": "age",
-            "FIELD_5_OFFSET": 41,
-            "FIELD_5_WIDTH": 4
+            "FIELD_1_WIDTH": 4,
+            "FIELD_2_NAME": "ready",
+            "FIELD_2_OFFSET": 12,
+            "FIELD_2_WIDTH": 1,
+            "FIELD_3_NAME": "speculative",
+            "FIELD_3_OFFSET": 13,
+            "FIELD_3_WIDTH": 1
           },
           "attributes": {},
           "is_synthetic": true,
           "synthetic_origin": "structureUnpack",
           "port_directions": {
             "A": "input",
-            "dispatch_entry_operation": "output",
-            "dispatch_entry_operand0": "output",
             "dispatch_entry_operand1": "output",
-            "destinationTag": "output",
-            "destinationValid": "output",
-            "age": "output"
+            "tag": "output",
+            "ready": "output",
+            "speculative": "output"
           },
           "connections": {
             "A": [
-              811,
-              812,
-              813,
-              814,
-              815,
-              816,
-              817,
-              818,
-              819,
-              820,
-              821,
-              822,
-              823,
-              824,
-              825,
-              826,
-              827,
-              828,
-              829,
-              830,
-              831,
-              832,
-              833,
-              834,
-              835,
-              836,
-              837,
-              838,
-              839,
-              840,
-              841,
-              842,
-              843,
-              844,
-              845,
-              846,
-              847,
-              848,
-              849,
-              850,
-              851,
-              852,
-              853,
-              854,
-              855
-            ],
-            "dispatch_entry_operation": [
-              691,
-              692,
-              693,
-              694,
-              695,
-              696,
-              697,
-              698
-            ],
-            "dispatch_entry_operand0": [
-              1437,
-              1438,
-              1439,
-              1440,
-              1441,
-              1442,
-              1443,
-              1444,
-              1445,
-              1446,
-              1447,
-              1448,
-              1449,
-              1450
+              1277,
+              1278,
+              1279,
+              1280,
+              1281,
+              1282,
+              1283,
+              1284,
+              1285,
+              1286,
+              1287,
+              1288,
+              1289,
+              1290
             ],
             "dispatch_entry_operand1": [
-              1451,
-              1452,
-              1453,
-              1454,
-              1455,
-              1456,
-              1457,
-              1458,
-              1459,
-              1460,
-              1461,
-              1462,
-              1463,
-              1464
+              1193,
+              1194,
+              1195,
+              1196,
+              1197,
+              1198,
+              1199,
+              1200
             ],
-            "destinationTag": [
-              721,
-              722,
-              723,
-              724
+            "tag": [
+              1201,
+              1202,
+              1203,
+              1204
             ],
-            "destinationValid": [
-              725
+            "ready": [
+              1205
             ],
-            "age": [
-              726,
-              727,
-              728,
-              729
+            "speculative": [
+              1206
             ]
           }
         },
-        "struct_unpack_8_dispatch_entry_operand0_dependency": {
+        "struct_unpack_5_cancel_tag_cancel": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "cancel_tag_cancel",
+            "FIELD_COUNT": 2,
+            "FIELD_0_NAME": "tag",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 4,
+            "FIELD_1_NAME": "reason",
+            "FIELD_1_OFFSET": 4,
+            "FIELD_1_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "tag": "output",
+            "reason": "output"
+          },
+          "connections": {
+            "A": [
+              90,
+              91,
+              92,
+              93,
+              94
+            ],
+            "tag": [
+              684,
+              685,
+              686,
+              687
+            ],
+            "reason": [
+              688
+            ]
+          }
+        },
+        "struct_unpack_6_dispatch_dispatch_bundle": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "dispatch_dispatch_bundle",
+            "FIELD_COUNT": 2,
+            "FIELD_0_NAME": "validCount",
+            "FIELD_0_OFFSET": 45,
+            "FIELD_0_WIDTH": 1,
+            "FIELD_1_NAME": "consumedMask",
+            "FIELD_1_OFFSET": 46,
+            "FIELD_1_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "validCount": "output",
+            "consumedMask": "output"
+          },
+          "connections": {
+            "A": [
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              55
+            ],
+            "validCount": [
+              736
+            ],
+            "consumedMask": [
+              737
+            ]
+          }
+        },
+        "struct_unpack_8_wakeup_1_wakeup_1_data_wakeup": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "wakeup_1_wakeup_1_data_wakeup",
+            "FIELD_COUNT": 3,
+            "FIELD_0_NAME": "wakeup_1_data",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "tag",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 4,
+            "FIELD_2_NAME": "speculative",
+            "FIELD_2_OFFSET": 12,
+            "FIELD_2_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "wakeup_1_data": "output",
+            "tag": "output",
+            "speculative": "output"
+          },
+          "connections": {
+            "A": [
+              71,
+              72,
+              73,
+              74,
+              75,
+              76,
+              77,
+              78,
+              79,
+              80,
+              81,
+              82,
+              83
+            ],
+            "wakeup_1_data": [
+              664,
+              665,
+              666,
+              667,
+              668,
+              669,
+              670,
+              671
+            ],
+            "tag": [
+              672,
+              673,
+              674,
+              675
+            ],
+            "speculative": [
+              676
+            ]
+          }
+        },
+        "struct_unpack_9_dispatch_entry_operand0_dependency": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -52444,46 +52365,46 @@
           },
           "connections": {
             "A": [
-              1465,
-              1466,
-              1467,
-              1468,
-              1469,
-              1470,
-              1471,
-              1472,
-              1473,
-              1474,
-              1475,
-              1476,
-              1477,
-              1478
+              1333,
+              1334,
+              1335,
+              1336,
+              1337,
+              1338,
+              1339,
+              1340,
+              1341,
+              1342,
+              1343,
+              1344,
+              1345,
+              1346
             ],
             "dispatch_entry_operand0": [
-              1134,
-              1135,
-              1136,
-              1137,
-              1138,
-              1139,
-              1140,
-              1141
+              1044,
+              1045,
+              1046,
+              1047,
+              1048,
+              1049,
+              1050,
+              1051
             ],
             "tag": [
-              1142,
-              1143,
-              1144,
-              1145
+              1052,
+              1053,
+              1054,
+              1055
             ],
             "ready": [
-              1146
+              1056
             ],
             "speculative": [
-              1147
+              1057
             ]
           }
         },
-        "struct_unpack_10_entry2": {
+        "struct_unpack_11_entry2": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -52579,36 +52500,36 @@
               1133
             ],
             "dispatch_entry_operand0": [
-              1465,
-              1466,
-              1467,
-              1468,
-              1469,
-              1470,
-              1471,
-              1472,
-              1473,
-              1474,
-              1475,
-              1476,
-              1477,
-              1478
+              1361,
+              1362,
+              1363,
+              1364,
+              1365,
+              1366,
+              1367,
+              1368,
+              1369,
+              1370,
+              1371,
+              1372,
+              1373,
+              1374
             ],
             "dispatch_entry_operand1": [
-              1493,
-              1494,
-              1495,
-              1496,
-              1497,
-              1498,
-              1499,
-              1500,
-              1501,
-              1502,
-              1503,
-              1504,
-              1505,
-              1506
+              1375,
+              1376,
+              1377,
+              1378,
+              1379,
+              1380,
+              1381,
+              1382,
+              1383,
+              1384,
+              1385,
+              1386,
+              1387,
+              1388
             ],
             "destinationTag": [
               1162,
@@ -52627,177 +52548,108 @@
             ]
           }
         },
-        "struct_unpack_11_dispatch_entry_operand1_dependency": {
+        "struct_unpack_12_entry1": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
-            "STRUCT_NAME": "dispatch_entry_operand1_dependency",
-            "FIELD_COUNT": 4,
-            "FIELD_0_NAME": "dispatch_entry_operand1",
+            "STRUCT_NAME": "entry1",
+            "FIELD_COUNT": 6,
+            "FIELD_0_NAME": "dispatch_entry_operation",
             "FIELD_0_OFFSET": 0,
             "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "tag",
+            "FIELD_1_NAME": "dispatch_entry_operand0",
             "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 4,
-            "FIELD_2_NAME": "ready",
-            "FIELD_2_OFFSET": 12,
-            "FIELD_2_WIDTH": 1,
-            "FIELD_3_NAME": "speculative",
-            "FIELD_3_OFFSET": 13,
-            "FIELD_3_WIDTH": 1
+            "FIELD_1_WIDTH": 14,
+            "FIELD_2_NAME": "dispatch_entry_operand1",
+            "FIELD_2_OFFSET": 22,
+            "FIELD_2_WIDTH": 14,
+            "FIELD_3_NAME": "destinationTag",
+            "FIELD_3_OFFSET": 36,
+            "FIELD_3_WIDTH": 4,
+            "FIELD_4_NAME": "destinationValid",
+            "FIELD_4_OFFSET": 40,
+            "FIELD_4_WIDTH": 1,
+            "FIELD_5_NAME": "age",
+            "FIELD_5_OFFSET": 41,
+            "FIELD_5_WIDTH": 4
           },
           "attributes": {},
           "is_synthetic": true,
           "synthetic_origin": "structureUnpack",
           "port_directions": {
             "A": "input",
+            "dispatch_entry_operation": "output",
+            "dispatch_entry_operand0": "output",
             "dispatch_entry_operand1": "output",
-            "tag": "output",
-            "ready": "output",
-            "speculative": "output"
+            "destinationTag": "output",
+            "destinationValid": "output",
+            "age": "output"
           },
           "connections": {
             "A": [
-              1451,
-              1452,
-              1453,
-              1454,
-              1455,
-              1456,
-              1457,
-              1458,
-              1459,
-              1460,
-              1461,
-              1462,
-              1463,
-              1464
+              901,
+              902,
+              903,
+              904,
+              905,
+              906,
+              907,
+              908,
+              909,
+              910,
+              911,
+              912,
+              913,
+              914,
+              915,
+              916,
+              917,
+              918,
+              919,
+              920,
+              921,
+              922,
+              923,
+              924,
+              925,
+              926,
+              927,
+              928,
+              929,
+              930,
+              931,
+              932,
+              933,
+              934,
+              935,
+              936,
+              937,
+              938,
+              939,
+              940,
+              941,
+              942,
+              943,
+              944,
+              945
             ],
-            "dispatch_entry_operand1": [
-              707,
-              708,
-              709,
-              710,
-              711,
-              712,
-              713,
-              714
+            "dispatch_entry_operation": [
+              1081,
+              1082,
+              1083,
+              1084,
+              1085,
+              1086,
+              1087,
+              1088
             ],
-            "tag": [
-              715,
-              716,
-              717,
-              718
-            ],
-            "ready": [
-              719
-            ],
-            "speculative": [
-              720
-            ]
-          }
-        },
-        "struct_unpack_12_dispatch_entry_operand1_dependency": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "dispatch_entry_operand1_dependency",
-            "FIELD_COUNT": 4,
-            "FIELD_0_NAME": "dispatch_entry_operand1",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "tag",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 4,
-            "FIELD_2_NAME": "ready",
-            "FIELD_2_OFFSET": 12,
-            "FIELD_2_WIDTH": 1,
-            "FIELD_3_NAME": "speculative",
-            "FIELD_3_OFFSET": 13,
-            "FIELD_3_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "dispatch_entry_operand1": "output",
-            "tag": "output",
-            "ready": "output",
-            "speculative": "output"
-          },
-          "connections": {
-            "A": [
-              1423,
-              1424,
-              1425,
-              1426,
-              1427,
-              1428,
-              1429,
-              1430,
-              1431,
-              1432,
-              1433,
-              1434,
-              1435,
-              1436
-            ],
-            "dispatch_entry_operand1": [
-              1103,
-              1104,
-              1105,
-              1106,
-              1107,
-              1108,
-              1109,
-              1110
-            ],
-            "tag": [
-              1111,
-              1112,
-              1113,
-              1114
-            ],
-            "ready": [
-              1115
-            ],
-            "speculative": [
-              1116
-            ]
-          }
-        },
-        "struct_unpack_14_dispatch_entry_operand1_dependency": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "dispatch_entry_operand1_dependency",
-            "FIELD_COUNT": 4,
-            "FIELD_0_NAME": "dispatch_entry_operand1",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "tag",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 4,
-            "FIELD_2_NAME": "ready",
-            "FIELD_2_OFFSET": 12,
-            "FIELD_2_WIDTH": 1,
-            "FIELD_3_NAME": "speculative",
-            "FIELD_3_OFFSET": 13,
-            "FIELD_3_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "dispatch_entry_operand1": "output",
-            "tag": "output",
-            "ready": "output",
-            "speculative": "output"
-          },
-          "connections": {
-            "A": [
+            "dispatch_entry_operand0": [
+              1389,
+              1390,
+              1391,
+              1392,
+              1393,
+              1394,
               1395,
               1396,
               1397,
@@ -52805,180 +52657,42 @@
               1399,
               1400,
               1401,
-              1402,
+              1402
+            ],
+            "dispatch_entry_operand1": [
               1403,
               1404,
               1405,
               1406,
               1407,
-              1408
+              1408,
+              1409,
+              1410,
+              1411,
+              1412,
+              1413,
+              1414,
+              1415,
+              1416
             ],
-            "dispatch_entry_operand1": [
-              1058,
-              1059,
-              1060,
-              1061,
-              1062,
-              1063,
-              1064,
-              1065
+            "destinationTag": [
+              1117,
+              1118,
+              1119,
+              1120
             ],
-            "tag": [
-              1066,
-              1067,
-              1068,
-              1069
+            "destinationValid": [
+              1121
             ],
-            "ready": [
-              1070
-            ],
-            "speculative": [
-              1071
+            "age": [
+              1122,
+              1123,
+              1124,
+              1125
             ]
           }
         },
-        "struct_unpack_15_wakeup_1_wakeup_1_data_wakeup": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "wakeup_1_wakeup_1_data_wakeup",
-            "FIELD_COUNT": 3,
-            "FIELD_0_NAME": "wakeup_1_data",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "tag",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 4,
-            "FIELD_2_NAME": "speculative",
-            "FIELD_2_OFFSET": 12,
-            "FIELD_2_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "wakeup_1_data": "output",
-            "tag": "output",
-            "speculative": "output"
-          },
-          "connections": {
-            "A": [
-              71,
-              72,
-              73,
-              74,
-              75,
-              76,
-              77,
-              78,
-              79,
-              80,
-              81,
-              82,
-              83
-            ],
-            "wakeup_1_data": [
-              664,
-              665,
-              666,
-              667,
-              668,
-              669,
-              670,
-              671
-            ],
-            "tag": [
-              672,
-              673,
-              674,
-              675
-            ],
-            "speculative": [
-              676
-            ]
-          }
-        },
-        "struct_unpack_16_dispatch_dispatch_bundle": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "dispatch_dispatch_bundle",
-            "FIELD_COUNT": 2,
-            "FIELD_0_NAME": "validCount",
-            "FIELD_0_OFFSET": 45,
-            "FIELD_0_WIDTH": 1,
-            "FIELD_1_NAME": "consumedMask",
-            "FIELD_1_OFFSET": 46,
-            "FIELD_1_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "validCount": "output",
-            "consumedMask": "output"
-          },
-          "connections": {
-            "A": [
-              9,
-              10,
-              11,
-              12,
-              13,
-              14,
-              15,
-              16,
-              17,
-              18,
-              19,
-              20,
-              21,
-              22,
-              23,
-              24,
-              25,
-              26,
-              27,
-              28,
-              29,
-              30,
-              31,
-              32,
-              33,
-              34,
-              35,
-              36,
-              37,
-              38,
-              39,
-              40,
-              41,
-              42,
-              43,
-              44,
-              45,
-              46,
-              47,
-              48,
-              49,
-              50,
-              51,
-              52,
-              53,
-              54,
-              55
-            ],
-            "validCount": [
-              736
-            ],
-            "consumedMask": [
-              737
-            ]
-          }
-        },
-        "struct_unpack_18_dispatch_entry_operand0_dependency": {
+        "struct_unpack_13_dispatch_entry_operand0_dependency": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -53009,226 +52723,46 @@
           },
           "connections": {
             "A": [
-              1437,
-              1438,
-              1439,
-              1440,
-              1441,
-              1442,
-              1443,
-              1444,
-              1445,
-              1446,
-              1447,
-              1448,
-              1449,
-              1450
+              1389,
+              1390,
+              1391,
+              1392,
+              1393,
+              1394,
+              1395,
+              1396,
+              1397,
+              1398,
+              1399,
+              1400,
+              1401,
+              1402
             ],
             "dispatch_entry_operand0": [
-              699,
-              700,
-              701,
-              702,
-              703,
-              704,
-              705,
-              706
+              1089,
+              1090,
+              1091,
+              1092,
+              1093,
+              1094,
+              1095,
+              1096
             ],
             "tag": [
-              730,
-              731,
-              732,
-              733
+              1097,
+              1098,
+              1099,
+              1100
             ],
             "ready": [
-              734
+              1101
             ],
             "speculative": [
-              735
+              1102
             ]
           }
         },
-        "struct_unpack_19_dispatch_entry_operand1_dependency": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "dispatch_entry_operand1_dependency",
-            "FIELD_COUNT": 4,
-            "FIELD_0_NAME": "dispatch_entry_operand1",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "tag",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 4,
-            "FIELD_2_NAME": "ready",
-            "FIELD_2_OFFSET": 12,
-            "FIELD_2_WIDTH": 1,
-            "FIELD_3_NAME": "speculative",
-            "FIELD_3_OFFSET": 13,
-            "FIELD_3_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "dispatch_entry_operand1": "output",
-            "tag": "output",
-            "ready": "output",
-            "speculative": "output"
-          },
-          "connections": {
-            "A": [
-              1535,
-              1536,
-              1537,
-              1538,
-              1539,
-              1540,
-              1541,
-              1542,
-              1543,
-              1544,
-              1545,
-              1546,
-              1547,
-              1548
-            ],
-            "dispatch_entry_operand1": [
-              1193,
-              1194,
-              1195,
-              1196,
-              1197,
-              1198,
-              1199,
-              1200
-            ],
-            "tag": [
-              1201,
-              1202,
-              1203,
-              1204
-            ],
-            "ready": [
-              1205
-            ],
-            "speculative": [
-              1206
-            ]
-          }
-        },
-        "struct_unpack_20_dispatch_entry_operand0_dependency": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "dispatch_entry_operand0_dependency",
-            "FIELD_COUNT": 4,
-            "FIELD_0_NAME": "dispatch_entry_operand0",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "tag",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 4,
-            "FIELD_2_NAME": "ready",
-            "FIELD_2_OFFSET": 12,
-            "FIELD_2_WIDTH": 1,
-            "FIELD_3_NAME": "speculative",
-            "FIELD_3_OFFSET": 13,
-            "FIELD_3_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "dispatch_entry_operand0": "output",
-            "tag": "output",
-            "ready": "output",
-            "speculative": "output"
-          },
-          "connections": {
-            "A": [
-              1549,
-              1550,
-              1551,
-              1552,
-              1553,
-              1554,
-              1555,
-              1556,
-              1557,
-              1558,
-              1559,
-              1560,
-              1561,
-              1562
-            ],
-            "dispatch_entry_operand0": [
-              1179,
-              1180,
-              1181,
-              1182,
-              1183,
-              1184,
-              1185,
-              1186
-            ],
-            "tag": [
-              1187,
-              1188,
-              1189,
-              1190
-            ],
-            "ready": [
-              1191
-            ],
-            "speculative": [
-              1192
-            ]
-          }
-        },
-        "struct_unpack_22_cancel_tag_cancel": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "cancel_tag_cancel",
-            "FIELD_COUNT": 2,
-            "FIELD_0_NAME": "tag",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 4,
-            "FIELD_1_NAME": "reason",
-            "FIELD_1_OFFSET": 4,
-            "FIELD_1_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "tag": "output",
-            "reason": "output"
-          },
-          "connections": {
-            "A": [
-              90,
-              91,
-              92,
-              93,
-              94
-            ],
-            "tag": [
-              684,
-              685,
-              686,
-              687
-            ],
-            "reason": [
-              688
-            ]
-          }
-        },
-        "struct_unpack_24_entry3": {
+        "struct_unpack_16_entry3": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -53324,36 +52858,36 @@
               1178
             ],
             "dispatch_entry_operand0": [
-              1549,
-              1550,
-              1551,
-              1552,
-              1553,
-              1554,
-              1555,
-              1556,
-              1557,
-              1558,
-              1559,
-              1560,
-              1561,
-              1562
+              1263,
+              1264,
+              1265,
+              1266,
+              1267,
+              1268,
+              1269,
+              1270,
+              1271,
+              1272,
+              1273,
+              1274,
+              1275,
+              1276
             ],
             "dispatch_entry_operand1": [
-              1535,
-              1536,
-              1537,
-              1538,
-              1539,
-              1540,
-              1541,
-              1542,
-              1543,
-              1544,
-              1545,
-              1546,
-              1547,
-              1548
+              1277,
+              1278,
+              1279,
+              1280,
+              1281,
+              1282,
+              1283,
+              1284,
+              1285,
+              1286,
+              1287,
+              1288,
+              1289,
+              1290
             ],
             "destinationTag": [
               1207,
@@ -53372,7 +52906,147 @@
             ]
           }
         },
-        "struct_unpack_25_dispatch_entry_operand0_dependency": {
+        "struct_unpack_19_dispatch_entry_operand1_dependency": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "dispatch_entry_operand1_dependency",
+            "FIELD_COUNT": 4,
+            "FIELD_0_NAME": "dispatch_entry_operand1",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "tag",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 4,
+            "FIELD_2_NAME": "ready",
+            "FIELD_2_OFFSET": 12,
+            "FIELD_2_WIDTH": 1,
+            "FIELD_3_NAME": "speculative",
+            "FIELD_3_OFFSET": 13,
+            "FIELD_3_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "dispatch_entry_operand1": "output",
+            "tag": "output",
+            "ready": "output",
+            "speculative": "output"
+          },
+          "connections": {
+            "A": [
+              1532,
+              1533,
+              1534,
+              1535,
+              1536,
+              1537,
+              1538,
+              1539,
+              1540,
+              1541,
+              1542,
+              1543,
+              1544,
+              1545
+            ],
+            "dispatch_entry_operand1": [
+              1058,
+              1059,
+              1060,
+              1061,
+              1062,
+              1063,
+              1064,
+              1065
+            ],
+            "tag": [
+              1066,
+              1067,
+              1068,
+              1069
+            ],
+            "ready": [
+              1070
+            ],
+            "speculative": [
+              1071
+            ]
+          }
+        },
+        "struct_unpack_20_dispatch_entry_operand1_dependency": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "dispatch_entry_operand1_dependency",
+            "FIELD_COUNT": 4,
+            "FIELD_0_NAME": "dispatch_entry_operand1",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "tag",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 4,
+            "FIELD_2_NAME": "ready",
+            "FIELD_2_OFFSET": 12,
+            "FIELD_2_WIDTH": 1,
+            "FIELD_3_NAME": "speculative",
+            "FIELD_3_OFFSET": 13,
+            "FIELD_3_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "dispatch_entry_operand1": "output",
+            "tag": "output",
+            "ready": "output",
+            "speculative": "output"
+          },
+          "connections": {
+            "A": [
+              1546,
+              1547,
+              1548,
+              1549,
+              1550,
+              1551,
+              1552,
+              1553,
+              1554,
+              1555,
+              1556,
+              1557,
+              1558,
+              1559
+            ],
+            "dispatch_entry_operand1": [
+              707,
+              708,
+              709,
+              710,
+              711,
+              712,
+              713,
+              714
+            ],
+            "tag": [
+              715,
+              716,
+              717,
+              718
+            ],
+            "ready": [
+              719
+            ],
+            "speculative": [
+              720
+            ]
+          }
+        },
+        "struct_unpack_22_dispatch_entry_operand0_dependency": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -53403,6 +53077,370 @@
           },
           "connections": {
             "A": [
+              1361,
+              1362,
+              1363,
+              1364,
+              1365,
+              1366,
+              1367,
+              1368,
+              1369,
+              1370,
+              1371,
+              1372,
+              1373,
+              1374
+            ],
+            "dispatch_entry_operand0": [
+              1134,
+              1135,
+              1136,
+              1137,
+              1138,
+              1139,
+              1140,
+              1141
+            ],
+            "tag": [
+              1142,
+              1143,
+              1144,
+              1145
+            ],
+            "ready": [
+              1146
+            ],
+            "speculative": [
+              1147
+            ]
+          }
+        },
+        "struct_unpack_23_entry0": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "entry0",
+            "FIELD_COUNT": 6,
+            "FIELD_0_NAME": "dispatch_entry_operation",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "dispatch_entry_operand0",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 14,
+            "FIELD_2_NAME": "dispatch_entry_operand1",
+            "FIELD_2_OFFSET": 22,
+            "FIELD_2_WIDTH": 14,
+            "FIELD_3_NAME": "destinationTag",
+            "FIELD_3_OFFSET": 36,
+            "FIELD_3_WIDTH": 4,
+            "FIELD_4_NAME": "destinationValid",
+            "FIELD_4_OFFSET": 40,
+            "FIELD_4_WIDTH": 1,
+            "FIELD_5_NAME": "age",
+            "FIELD_5_OFFSET": 41,
+            "FIELD_5_WIDTH": 4
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "dispatch_entry_operation": "output",
+            "dispatch_entry_operand0": "output",
+            "dispatch_entry_operand1": "output",
+            "destinationTag": "output",
+            "destinationValid": "output",
+            "age": "output"
+          },
+          "connections": {
+            "A": [
+              856,
+              857,
+              858,
+              859,
+              860,
+              861,
+              862,
+              863,
+              864,
+              865,
+              866,
+              867,
+              868,
+              869,
+              870,
+              871,
+              872,
+              873,
+              874,
+              875,
+              876,
+              877,
+              878,
+              879,
+              880,
+              881,
+              882,
+              883,
+              884,
+              885,
+              886,
+              887,
+              888,
+              889,
+              890,
+              891,
+              892,
+              893,
+              894,
+              895,
+              896,
+              897,
+              898,
+              899,
+              900
+            ],
+            "dispatch_entry_operation": [
+              1036,
+              1037,
+              1038,
+              1039,
+              1040,
+              1041,
+              1042,
+              1043
+            ],
+            "dispatch_entry_operand0": [
+              1333,
+              1334,
+              1335,
+              1336,
+              1337,
+              1338,
+              1339,
+              1340,
+              1341,
+              1342,
+              1343,
+              1344,
+              1345,
+              1346
+            ],
+            "dispatch_entry_operand1": [
+              1532,
+              1533,
+              1534,
+              1535,
+              1536,
+              1537,
+              1538,
+              1539,
+              1540,
+              1541,
+              1542,
+              1543,
+              1544,
+              1545
+            ],
+            "destinationTag": [
+              1072,
+              1073,
+              1074,
+              1075
+            ],
+            "destinationValid": [
+              1076
+            ],
+            "age": [
+              1077,
+              1078,
+              1079,
+              1080
+            ]
+          }
+        },
+        "struct_unpack_25_issueEntry0": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "issueEntry0",
+            "FIELD_COUNT": 6,
+            "FIELD_0_NAME": "dispatch_entry_operation",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "dispatch_entry_operand0",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 14,
+            "FIELD_2_NAME": "dispatch_entry_operand1",
+            "FIELD_2_OFFSET": 22,
+            "FIELD_2_WIDTH": 14,
+            "FIELD_3_NAME": "destinationTag",
+            "FIELD_3_OFFSET": 36,
+            "FIELD_3_WIDTH": 4,
+            "FIELD_4_NAME": "destinationValid",
+            "FIELD_4_OFFSET": 40,
+            "FIELD_4_WIDTH": 1,
+            "FIELD_5_NAME": "age",
+            "FIELD_5_OFFSET": 41,
+            "FIELD_5_WIDTH": 4
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "dispatch_entry_operation": "output",
+            "dispatch_entry_operand0": "output",
+            "dispatch_entry_operand1": "output",
+            "destinationTag": "output",
+            "destinationValid": "output",
+            "age": "output"
+          },
+          "connections": {
+            "A": [
+              811,
+              812,
+              813,
+              814,
+              815,
+              816,
+              817,
+              818,
+              819,
+              820,
+              821,
+              822,
+              823,
+              824,
+              825,
+              826,
+              827,
+              828,
+              829,
+              830,
+              831,
+              832,
+              833,
+              834,
+              835,
+              836,
+              837,
+              838,
+              839,
+              840,
+              841,
+              842,
+              843,
+              844,
+              845,
+              846,
+              847,
+              848,
+              849,
+              850,
+              851,
+              852,
+              853,
+              854,
+              855
+            ],
+            "dispatch_entry_operation": [
+              691,
+              692,
+              693,
+              694,
+              695,
+              696,
+              697,
+              698
+            ],
+            "dispatch_entry_operand0": [
+              1235,
+              1236,
+              1237,
+              1238,
+              1239,
+              1240,
+              1241,
+              1242,
+              1243,
+              1244,
+              1245,
+              1246,
+              1247,
+              1248
+            ],
+            "dispatch_entry_operand1": [
+              1546,
+              1547,
+              1548,
+              1549,
+              1550,
+              1551,
+              1552,
+              1553,
+              1554,
+              1555,
+              1556,
+              1557,
+              1558,
+              1559
+            ],
+            "destinationTag": [
+              721,
+              722,
+              723,
+              724
+            ],
+            "destinationValid": [
+              725
+            ],
+            "age": [
+              726,
+              727,
+              728,
+              729
+            ]
+          }
+        },
+        "struct_unpack_26_dispatch_entry_operand1_dependency": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "dispatch_entry_operand1_dependency",
+            "FIELD_COUNT": 4,
+            "FIELD_0_NAME": "dispatch_entry_operand1",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "tag",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 4,
+            "FIELD_2_NAME": "ready",
+            "FIELD_2_OFFSET": 12,
+            "FIELD_2_WIDTH": 1,
+            "FIELD_3_NAME": "speculative",
+            "FIELD_3_OFFSET": 13,
+            "FIELD_3_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "dispatch_entry_operand1": "output",
+            "tag": "output",
+            "ready": "output",
+            "speculative": "output"
+          },
+          "connections": {
+            "A": [
+              1403,
+              1404,
+              1405,
+              1406,
+              1407,
+              1408,
               1409,
               1410,
               1411,
@@ -53410,35 +53448,29 @@
               1413,
               1414,
               1415,
-              1416,
-              1417,
-              1418,
-              1419,
-              1420,
-              1421,
-              1422
+              1416
             ],
-            "dispatch_entry_operand0": [
-              1089,
-              1090,
-              1091,
-              1092,
-              1093,
-              1094,
-              1095,
-              1096
+            "dispatch_entry_operand1": [
+              1103,
+              1104,
+              1105,
+              1106,
+              1107,
+              1108,
+              1109,
+              1110
             ],
             "tag": [
-              1097,
-              1098,
-              1099,
-              1100
+              1111,
+              1112,
+              1113,
+              1114
             ],
             "ready": [
-              1101
+              1115
             ],
             "speculative": [
-              1102
+              1116
             ]
           }
         },
@@ -53473,20 +53505,20 @@
           },
           "connections": {
             "A": [
-              1493,
-              1494,
-              1495,
-              1496,
-              1497,
-              1498,
-              1499,
-              1500,
-              1501,
-              1502,
-              1503,
-              1504,
-              1505,
-              1506
+              1375,
+              1376,
+              1377,
+              1378,
+              1379,
+              1380,
+              1381,
+              1382,
+              1383,
+              1384,
+              1385,
+              1386,
+              1387,
+              1388
             ],
             "dispatch_entry_operand1": [
               1148,
@@ -53509,38 +53541,6 @@
             ],
             "speculative": [
               1161
-            ]
-          }
-        },
-        "struct_unpack_28_invalidation_wakeup_invalidation": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "invalidation_wakeup_invalidation",
-            "FIELD_COUNT": 1,
-            "FIELD_0_NAME": "tag",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 4
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "tag": "output"
-          },
-          "connections": {
-            "A": [
-              85,
-              86,
-              87,
-              88
-            ],
-            "tag": [
-              678,
-              679,
-              680,
-              681
             ]
           }
         },
@@ -59109,270 +59109,22 @@
           },
           "attributes": {}
         },
-        "entry0_dispatch_entry_operand0_dependency_0": {
-          "bits": [
-            1381,
-            1382,
-            1383,
-            1384,
-            1385,
-            1386,
-            1387,
-            1388,
-            1389,
-            1390,
-            1391,
-            1392,
-            1393,
-            1394
-          ],
-          "logic_type": {
-            "typeName": "DependencyOperand<Logic>",
-            "fields": [
-              {
-                "name": "dispatch_entry_operand0",
-                "width": 8,
-                "bits": [
-                  1381,
-                  1382,
-                  1383,
-                  1384,
-                  1385,
-                  1386,
-                  1387,
-                  1388
-                ]
-              },
-              {
-                "name": "tag",
-                "width": 4,
-                "bits": [
-                  1389,
-                  1390,
-                  1391,
-                  1392
-                ]
-              },
-              {
-                "name": "ready",
-                "width": 1,
-                "bits": [
-                  1393
-                ]
-              },
-              {
-                "name": "speculative",
-                "width": 1,
-                "bits": [
-                  1394
-                ]
-              }
-            ]
-          },
-          "attributes": {}
-        },
-        "entry0_dispatch_entry_operand1_dependency_0": {
-          "bits": [
-            1395,
-            1396,
-            1397,
-            1398,
-            1399,
-            1400,
-            1401,
-            1402,
-            1403,
-            1404,
-            1405,
-            1406,
-            1407,
-            1408
-          ],
-          "logic_type": {
-            "typeName": "DependencyOperand<Logic>",
-            "fields": [
-              {
-                "name": "dispatch_entry_operand1",
-                "width": 8,
-                "bits": [
-                  1395,
-                  1396,
-                  1397,
-                  1398,
-                  1399,
-                  1400,
-                  1401,
-                  1402
-                ]
-              },
-              {
-                "name": "tag",
-                "width": 4,
-                "bits": [
-                  1403,
-                  1404,
-                  1405,
-                  1406
-                ]
-              },
-              {
-                "name": "ready",
-                "width": 1,
-                "bits": [
-                  1407
-                ]
-              },
-              {
-                "name": "speculative",
-                "width": 1,
-                "bits": [
-                  1408
-                ]
-              }
-            ]
-          },
-          "attributes": {}
-        },
-        "entry1_dispatch_entry_operand0_dependency_0": {
-          "bits": [
-            1409,
-            1410,
-            1411,
-            1412,
-            1413,
-            1414,
-            1415,
-            1416,
-            1417,
-            1418,
-            1419,
-            1420,
-            1421,
-            1422
-          ],
-          "logic_type": {
-            "typeName": "DependencyOperand<Logic>",
-            "fields": [
-              {
-                "name": "dispatch_entry_operand0",
-                "width": 8,
-                "bits": [
-                  1409,
-                  1410,
-                  1411,
-                  1412,
-                  1413,
-                  1414,
-                  1415,
-                  1416
-                ]
-              },
-              {
-                "name": "tag",
-                "width": 4,
-                "bits": [
-                  1417,
-                  1418,
-                  1419,
-                  1420
-                ]
-              },
-              {
-                "name": "ready",
-                "width": 1,
-                "bits": [
-                  1421
-                ]
-              },
-              {
-                "name": "speculative",
-                "width": 1,
-                "bits": [
-                  1422
-                ]
-              }
-            ]
-          },
-          "attributes": {}
-        },
-        "entry1_dispatch_entry_operand1_dependency_0": {
-          "bits": [
-            1423,
-            1424,
-            1425,
-            1426,
-            1427,
-            1428,
-            1429,
-            1430,
-            1431,
-            1432,
-            1433,
-            1434,
-            1435,
-            1436
-          ],
-          "logic_type": {
-            "typeName": "DependencyOperand<Logic>",
-            "fields": [
-              {
-                "name": "dispatch_entry_operand1",
-                "width": 8,
-                "bits": [
-                  1423,
-                  1424,
-                  1425,
-                  1426,
-                  1427,
-                  1428,
-                  1429,
-                  1430
-                ]
-              },
-              {
-                "name": "tag",
-                "width": 4,
-                "bits": [
-                  1431,
-                  1432,
-                  1433,
-                  1434
-                ]
-              },
-              {
-                "name": "ready",
-                "width": 1,
-                "bits": [
-                  1435
-                ]
-              },
-              {
-                "name": "speculative",
-                "width": 1,
-                "bits": [
-                  1436
-                ]
-              }
-            ]
-          },
-          "attributes": {}
-        },
         "issueEntry0_dispatch_entry_operand0_dependency": {
           "bits": [
-            1437,
-            1438,
-            1439,
-            1440,
-            1441,
-            1442,
-            1443,
-            1444,
-            1445,
-            1446,
-            1447,
-            1448,
-            1449,
-            1450
+            1235,
+            1236,
+            1237,
+            1238,
+            1239,
+            1240,
+            1241,
+            1242,
+            1243,
+            1244,
+            1245,
+            1246,
+            1247,
+            1248
           ],
           "logic_type": {
             "typeName": "DependencyOperand<Logic>",
@@ -59381,122 +59133,60 @@
                 "name": "dispatch_entry_operand0",
                 "width": 8,
                 "bits": [
-                  1437,
-                  1438,
-                  1439,
-                  1440,
-                  1441,
-                  1442,
-                  1443,
-                  1444
+                  1235,
+                  1236,
+                  1237,
+                  1238,
+                  1239,
+                  1240,
+                  1241,
+                  1242
                 ]
               },
               {
                 "name": "tag",
                 "width": 4,
                 "bits": [
-                  1445,
-                  1446,
-                  1447,
-                  1448
+                  1243,
+                  1244,
+                  1245,
+                  1246
                 ]
               },
               {
                 "name": "ready",
                 "width": 1,
                 "bits": [
-                  1449
+                  1247
                 ]
               },
               {
                 "name": "speculative",
                 "width": 1,
                 "bits": [
-                  1450
+                  1248
                 ]
               }
             ]
           },
           "attributes": {}
         },
-        "issueEntry0_dispatch_entry_operand1_dependency": {
+        "entry3_dispatch_entry_operand0_dependency_0": {
           "bits": [
-            1451,
-            1452,
-            1453,
-            1454,
-            1455,
-            1456,
-            1457,
-            1458,
-            1459,
-            1460,
-            1461,
-            1462,
-            1463,
-            1464
-          ],
-          "logic_type": {
-            "typeName": "DependencyOperand<Logic>",
-            "fields": [
-              {
-                "name": "dispatch_entry_operand1",
-                "width": 8,
-                "bits": [
-                  1451,
-                  1452,
-                  1453,
-                  1454,
-                  1455,
-                  1456,
-                  1457,
-                  1458
-                ]
-              },
-              {
-                "name": "tag",
-                "width": 4,
-                "bits": [
-                  1459,
-                  1460,
-                  1461,
-                  1462
-                ]
-              },
-              {
-                "name": "ready",
-                "width": 1,
-                "bits": [
-                  1463
-                ]
-              },
-              {
-                "name": "speculative",
-                "width": 1,
-                "bits": [
-                  1464
-                ]
-              }
-            ]
-          },
-          "attributes": {}
-        },
-        "entry2_dispatch_entry_operand0_dependency_0": {
-          "bits": [
-            1465,
-            1466,
-            1467,
-            1468,
-            1469,
-            1470,
-            1471,
-            1472,
-            1473,
-            1474,
-            1475,
-            1476,
-            1477,
-            1478
+            1263,
+            1264,
+            1265,
+            1266,
+            1267,
+            1268,
+            1269,
+            1270,
+            1271,
+            1272,
+            1273,
+            1274,
+            1275,
+            1276
           ],
           "logic_type": {
             "typeName": "DependencyOperand<Logic>",
@@ -59505,100 +59195,38 @@
                 "name": "dispatch_entry_operand0",
                 "width": 8,
                 "bits": [
-                  1465,
-                  1466,
-                  1467,
-                  1468,
-                  1469,
-                  1470,
-                  1471,
-                  1472
+                  1263,
+                  1264,
+                  1265,
+                  1266,
+                  1267,
+                  1268,
+                  1269,
+                  1270
                 ]
               },
               {
                 "name": "tag",
                 "width": 4,
                 "bits": [
-                  1473,
-                  1474,
-                  1475,
-                  1476
+                  1271,
+                  1272,
+                  1273,
+                  1274
                 ]
               },
               {
                 "name": "ready",
                 "width": 1,
                 "bits": [
-                  1477
+                  1275
                 ]
               },
               {
                 "name": "speculative",
                 "width": 1,
                 "bits": [
-                  1478
-                ]
-              }
-            ]
-          },
-          "attributes": {}
-        },
-        "entry2_dispatch_entry_operand1_dependency_0": {
-          "bits": [
-            1493,
-            1494,
-            1495,
-            1496,
-            1497,
-            1498,
-            1499,
-            1500,
-            1501,
-            1502,
-            1503,
-            1504,
-            1505,
-            1506
-          ],
-          "logic_type": {
-            "typeName": "DependencyOperand<Logic>",
-            "fields": [
-              {
-                "name": "dispatch_entry_operand1",
-                "width": 8,
-                "bits": [
-                  1493,
-                  1494,
-                  1495,
-                  1496,
-                  1497,
-                  1498,
-                  1499,
-                  1500
-                ]
-              },
-              {
-                "name": "tag",
-                "width": 4,
-                "bits": [
-                  1501,
-                  1502,
-                  1503,
-                  1504
-                ]
-              },
-              {
-                "name": "ready",
-                "width": 1,
-                "bits": [
-                  1505
-                ]
-              },
-              {
-                "name": "speculative",
-                "width": 1,
-                "bits": [
-                  1506
+                  1276
                 ]
               }
             ]
@@ -59607,6 +59235,381 @@
         },
         "entry3_dispatch_entry_operand1_dependency_0": {
           "bits": [
+            1277,
+            1278,
+            1279,
+            1280,
+            1281,
+            1282,
+            1283,
+            1284,
+            1285,
+            1286,
+            1287,
+            1288,
+            1289,
+            1290
+          ],
+          "logic_type": {
+            "typeName": "DependencyOperand<Logic>",
+            "fields": [
+              {
+                "name": "dispatch_entry_operand1",
+                "width": 8,
+                "bits": [
+                  1277,
+                  1278,
+                  1279,
+                  1280,
+                  1281,
+                  1282,
+                  1283,
+                  1284
+                ]
+              },
+              {
+                "name": "tag",
+                "width": 4,
+                "bits": [
+                  1285,
+                  1286,
+                  1287,
+                  1288
+                ]
+              },
+              {
+                "name": "ready",
+                "width": 1,
+                "bits": [
+                  1289
+                ]
+              },
+              {
+                "name": "speculative",
+                "width": 1,
+                "bits": [
+                  1290
+                ]
+              }
+            ]
+          },
+          "attributes": {}
+        },
+        "entry0_dispatch_entry_operand0_dependency_0": {
+          "bits": [
+            1333,
+            1334,
+            1335,
+            1336,
+            1337,
+            1338,
+            1339,
+            1340,
+            1341,
+            1342,
+            1343,
+            1344,
+            1345,
+            1346
+          ],
+          "logic_type": {
+            "typeName": "DependencyOperand<Logic>",
+            "fields": [
+              {
+                "name": "dispatch_entry_operand0",
+                "width": 8,
+                "bits": [
+                  1333,
+                  1334,
+                  1335,
+                  1336,
+                  1337,
+                  1338,
+                  1339,
+                  1340
+                ]
+              },
+              {
+                "name": "tag",
+                "width": 4,
+                "bits": [
+                  1341,
+                  1342,
+                  1343,
+                  1344
+                ]
+              },
+              {
+                "name": "ready",
+                "width": 1,
+                "bits": [
+                  1345
+                ]
+              },
+              {
+                "name": "speculative",
+                "width": 1,
+                "bits": [
+                  1346
+                ]
+              }
+            ]
+          },
+          "attributes": {}
+        },
+        "entry2_dispatch_entry_operand0_dependency_0": {
+          "bits": [
+            1361,
+            1362,
+            1363,
+            1364,
+            1365,
+            1366,
+            1367,
+            1368,
+            1369,
+            1370,
+            1371,
+            1372,
+            1373,
+            1374
+          ],
+          "logic_type": {
+            "typeName": "DependencyOperand<Logic>",
+            "fields": [
+              {
+                "name": "dispatch_entry_operand0",
+                "width": 8,
+                "bits": [
+                  1361,
+                  1362,
+                  1363,
+                  1364,
+                  1365,
+                  1366,
+                  1367,
+                  1368
+                ]
+              },
+              {
+                "name": "tag",
+                "width": 4,
+                "bits": [
+                  1369,
+                  1370,
+                  1371,
+                  1372
+                ]
+              },
+              {
+                "name": "ready",
+                "width": 1,
+                "bits": [
+                  1373
+                ]
+              },
+              {
+                "name": "speculative",
+                "width": 1,
+                "bits": [
+                  1374
+                ]
+              }
+            ]
+          },
+          "attributes": {}
+        },
+        "entry2_dispatch_entry_operand1_dependency_0": {
+          "bits": [
+            1375,
+            1376,
+            1377,
+            1378,
+            1379,
+            1380,
+            1381,
+            1382,
+            1383,
+            1384,
+            1385,
+            1386,
+            1387,
+            1388
+          ],
+          "logic_type": {
+            "typeName": "DependencyOperand<Logic>",
+            "fields": [
+              {
+                "name": "dispatch_entry_operand1",
+                "width": 8,
+                "bits": [
+                  1375,
+                  1376,
+                  1377,
+                  1378,
+                  1379,
+                  1380,
+                  1381,
+                  1382
+                ]
+              },
+              {
+                "name": "tag",
+                "width": 4,
+                "bits": [
+                  1383,
+                  1384,
+                  1385,
+                  1386
+                ]
+              },
+              {
+                "name": "ready",
+                "width": 1,
+                "bits": [
+                  1387
+                ]
+              },
+              {
+                "name": "speculative",
+                "width": 1,
+                "bits": [
+                  1388
+                ]
+              }
+            ]
+          },
+          "attributes": {}
+        },
+        "entry1_dispatch_entry_operand0_dependency_0": {
+          "bits": [
+            1389,
+            1390,
+            1391,
+            1392,
+            1393,
+            1394,
+            1395,
+            1396,
+            1397,
+            1398,
+            1399,
+            1400,
+            1401,
+            1402
+          ],
+          "logic_type": {
+            "typeName": "DependencyOperand<Logic>",
+            "fields": [
+              {
+                "name": "dispatch_entry_operand0",
+                "width": 8,
+                "bits": [
+                  1389,
+                  1390,
+                  1391,
+                  1392,
+                  1393,
+                  1394,
+                  1395,
+                  1396
+                ]
+              },
+              {
+                "name": "tag",
+                "width": 4,
+                "bits": [
+                  1397,
+                  1398,
+                  1399,
+                  1400
+                ]
+              },
+              {
+                "name": "ready",
+                "width": 1,
+                "bits": [
+                  1401
+                ]
+              },
+              {
+                "name": "speculative",
+                "width": 1,
+                "bits": [
+                  1402
+                ]
+              }
+            ]
+          },
+          "attributes": {}
+        },
+        "entry1_dispatch_entry_operand1_dependency_0": {
+          "bits": [
+            1403,
+            1404,
+            1405,
+            1406,
+            1407,
+            1408,
+            1409,
+            1410,
+            1411,
+            1412,
+            1413,
+            1414,
+            1415,
+            1416
+          ],
+          "logic_type": {
+            "typeName": "DependencyOperand<Logic>",
+            "fields": [
+              {
+                "name": "dispatch_entry_operand1",
+                "width": 8,
+                "bits": [
+                  1403,
+                  1404,
+                  1405,
+                  1406,
+                  1407,
+                  1408,
+                  1409,
+                  1410
+                ]
+              },
+              {
+                "name": "tag",
+                "width": 4,
+                "bits": [
+                  1411,
+                  1412,
+                  1413,
+                  1414
+                ]
+              },
+              {
+                "name": "ready",
+                "width": 1,
+                "bits": [
+                  1415
+                ]
+              },
+              {
+                "name": "speculative",
+                "width": 1,
+                "bits": [
+                  1416
+                ]
+              }
+            ]
+          },
+          "attributes": {}
+        },
+        "entry0_dispatch_entry_operand1_dependency_0": {
+          "bits": [
+            1532,
+            1533,
+            1534,
             1535,
             1536,
             1537,
@@ -59617,10 +59620,7 @@
             1542,
             1543,
             1544,
-            1545,
-            1546,
-            1547,
-            1548
+            1545
           ],
           "logic_type": {
             "typeName": "DependencyOperand<Logic>",
@@ -59629,46 +59629,49 @@
                 "name": "dispatch_entry_operand1",
                 "width": 8,
                 "bits": [
+                  1532,
+                  1533,
+                  1534,
                   1535,
                   1536,
                   1537,
                   1538,
-                  1539,
-                  1540,
-                  1541,
-                  1542
+                  1539
                 ]
               },
               {
                 "name": "tag",
                 "width": 4,
                 "bits": [
-                  1543,
-                  1544,
-                  1545,
-                  1546
+                  1540,
+                  1541,
+                  1542,
+                  1543
                 ]
               },
               {
                 "name": "ready",
                 "width": 1,
                 "bits": [
-                  1547
+                  1544
                 ]
               },
               {
                 "name": "speculative",
                 "width": 1,
                 "bits": [
-                  1548
+                  1545
                 ]
               }
             ]
           },
           "attributes": {}
         },
-        "entry3_dispatch_entry_operand0_dependency_0": {
+        "issueEntry0_dispatch_entry_operand1_dependency": {
           "bits": [
+            1546,
+            1547,
+            1548,
             1549,
             1550,
             1551,
@@ -59679,50 +59682,47 @@
             1556,
             1557,
             1558,
-            1559,
-            1560,
-            1561,
-            1562
+            1559
           ],
           "logic_type": {
             "typeName": "DependencyOperand<Logic>",
             "fields": [
               {
-                "name": "dispatch_entry_operand0",
+                "name": "dispatch_entry_operand1",
                 "width": 8,
                 "bits": [
+                  1546,
+                  1547,
+                  1548,
                   1549,
                   1550,
                   1551,
                   1552,
-                  1553,
-                  1554,
-                  1555,
-                  1556
+                  1553
                 ]
               },
               {
                 "name": "tag",
                 "width": 4,
                 "bits": [
-                  1557,
-                  1558,
-                  1559,
-                  1560
+                  1554,
+                  1555,
+                  1556,
+                  1557
                 ]
               },
               {
                 "name": "ready",
                 "width": 1,
                 "bits": [
-                  1561
+                  1558
                 ]
               },
               {
                 "name": "speculative",
                 "width": 1,
                 "bits": [
-                  1562
+                  1559
                 ]
               }
             ]
@@ -62878,7 +62878,645 @@
             ]
           }
         },
-        "struct_unpack_0_wakeup_0_wakeup_0_data_wakeup": {
+        "struct_unpack_1_dispatch_entry_operand1_dependency": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "dispatch_entry_operand1_dependency",
+            "FIELD_COUNT": 4,
+            "FIELD_0_NAME": "dispatch_entry_operand1",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "tag",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 4,
+            "FIELD_2_NAME": "ready",
+            "FIELD_2_OFFSET": 12,
+            "FIELD_2_WIDTH": 1,
+            "FIELD_3_NAME": "speculative",
+            "FIELD_3_OFFSET": 13,
+            "FIELD_3_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "dispatch_entry_operand1": "output",
+            "tag": "output",
+            "ready": "output",
+            "speculative": "output"
+          },
+          "connections": {
+            "A": [
+              1246,
+              1247,
+              1248,
+              1249,
+              1250,
+              1251,
+              1252,
+              1253,
+              1254,
+              1255,
+              1256,
+              1257,
+              1258,
+              1259
+            ],
+            "dispatch_entry_operand1": [
+              1193,
+              1194,
+              1195,
+              1196,
+              1197,
+              1198,
+              1199,
+              1200
+            ],
+            "tag": [
+              1201,
+              1202,
+              1203,
+              1204
+            ],
+            "ready": [
+              1205
+            ],
+            "speculative": [
+              1206
+            ]
+          }
+        },
+        "struct_unpack_2_dispatch_entry_operand0_dependency": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "dispatch_entry_operand0_dependency",
+            "FIELD_COUNT": 4,
+            "FIELD_0_NAME": "dispatch_entry_operand0",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "tag",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 4,
+            "FIELD_2_NAME": "ready",
+            "FIELD_2_OFFSET": 12,
+            "FIELD_2_WIDTH": 1,
+            "FIELD_3_NAME": "speculative",
+            "FIELD_3_OFFSET": 13,
+            "FIELD_3_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "dispatch_entry_operand0": "output",
+            "tag": "output",
+            "ready": "output",
+            "speculative": "output"
+          },
+          "connections": {
+            "A": [
+              1274,
+              1275,
+              1276,
+              1277,
+              1278,
+              1279,
+              1280,
+              1281,
+              1282,
+              1283,
+              1284,
+              1285,
+              1286,
+              1287
+            ],
+            "dispatch_entry_operand0": [
+              1044,
+              1045,
+              1046,
+              1047,
+              1048,
+              1049,
+              1050,
+              1051
+            ],
+            "tag": [
+              1052,
+              1053,
+              1054,
+              1055
+            ],
+            "ready": [
+              1056
+            ],
+            "speculative": [
+              1057
+            ]
+          }
+        },
+        "struct_unpack_4_dispatch_entry_operand0_dependency": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "dispatch_entry_operand0_dependency",
+            "FIELD_COUNT": 4,
+            "FIELD_0_NAME": "dispatch_entry_operand0",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "tag",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 4,
+            "FIELD_2_NAME": "ready",
+            "FIELD_2_OFFSET": 12,
+            "FIELD_2_WIDTH": 1,
+            "FIELD_3_NAME": "speculative",
+            "FIELD_3_OFFSET": 13,
+            "FIELD_3_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "dispatch_entry_operand0": "output",
+            "tag": "output",
+            "ready": "output",
+            "speculative": "output"
+          },
+          "connections": {
+            "A": [
+              1316,
+              1317,
+              1318,
+              1319,
+              1320,
+              1321,
+              1322,
+              1323,
+              1324,
+              1325,
+              1326,
+              1327,
+              1328,
+              1329
+            ],
+            "dispatch_entry_operand0": [
+              1089,
+              1090,
+              1091,
+              1092,
+              1093,
+              1094,
+              1095,
+              1096
+            ],
+            "tag": [
+              1097,
+              1098,
+              1099,
+              1100
+            ],
+            "ready": [
+              1101
+            ],
+            "speculative": [
+              1102
+            ]
+          }
+        },
+        "struct_unpack_5_entry0": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "entry0",
+            "FIELD_COUNT": 6,
+            "FIELD_0_NAME": "dispatch_entry_operation",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "dispatch_entry_operand0",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 14,
+            "FIELD_2_NAME": "dispatch_entry_operand1",
+            "FIELD_2_OFFSET": 22,
+            "FIELD_2_WIDTH": 14,
+            "FIELD_3_NAME": "destinationTag",
+            "FIELD_3_OFFSET": 36,
+            "FIELD_3_WIDTH": 4,
+            "FIELD_4_NAME": "destinationValid",
+            "FIELD_4_OFFSET": 40,
+            "FIELD_4_WIDTH": 1,
+            "FIELD_5_NAME": "age",
+            "FIELD_5_OFFSET": 41,
+            "FIELD_5_WIDTH": 4
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "dispatch_entry_operation": "output",
+            "dispatch_entry_operand0": "output",
+            "dispatch_entry_operand1": "output",
+            "destinationTag": "output",
+            "destinationValid": "output",
+            "age": "output"
+          },
+          "connections": {
+            "A": [
+              842,
+              843,
+              844,
+              845,
+              846,
+              847,
+              848,
+              849,
+              850,
+              851,
+              852,
+              853,
+              854,
+              855,
+              856,
+              857,
+              858,
+              859,
+              860,
+              861,
+              862,
+              863,
+              864,
+              865,
+              866,
+              867,
+              868,
+              869,
+              870,
+              871,
+              872,
+              873,
+              874,
+              875,
+              876,
+              877,
+              878,
+              879,
+              880,
+              881,
+              882,
+              883,
+              884,
+              885,
+              886
+            ],
+            "dispatch_entry_operation": [
+              1036,
+              1037,
+              1038,
+              1039,
+              1040,
+              1041,
+              1042,
+              1043
+            ],
+            "dispatch_entry_operand0": [
+              1274,
+              1275,
+              1276,
+              1277,
+              1278,
+              1279,
+              1280,
+              1281,
+              1282,
+              1283,
+              1284,
+              1285,
+              1286,
+              1287
+            ],
+            "dispatch_entry_operand1": [
+              1420,
+              1421,
+              1422,
+              1423,
+              1424,
+              1425,
+              1426,
+              1427,
+              1428,
+              1429,
+              1430,
+              1431,
+              1432,
+              1433
+            ],
+            "destinationTag": [
+              1072,
+              1073,
+              1074,
+              1075
+            ],
+            "destinationValid": [
+              1076
+            ],
+            "age": [
+              1077,
+              1078,
+              1079,
+              1080
+            ]
+          }
+        },
+        "struct_unpack_6_entry1": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "entry1",
+            "FIELD_COUNT": 6,
+            "FIELD_0_NAME": "dispatch_entry_operation",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "dispatch_entry_operand0",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 14,
+            "FIELD_2_NAME": "dispatch_entry_operand1",
+            "FIELD_2_OFFSET": 22,
+            "FIELD_2_WIDTH": 14,
+            "FIELD_3_NAME": "destinationTag",
+            "FIELD_3_OFFSET": 36,
+            "FIELD_3_WIDTH": 4,
+            "FIELD_4_NAME": "destinationValid",
+            "FIELD_4_OFFSET": 40,
+            "FIELD_4_WIDTH": 1,
+            "FIELD_5_NAME": "age",
+            "FIELD_5_OFFSET": 41,
+            "FIELD_5_WIDTH": 4
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "dispatch_entry_operation": "output",
+            "dispatch_entry_operand0": "output",
+            "dispatch_entry_operand1": "output",
+            "destinationTag": "output",
+            "destinationValid": "output",
+            "age": "output"
+          },
+          "connections": {
+            "A": [
+              887,
+              888,
+              889,
+              890,
+              891,
+              892,
+              893,
+              894,
+              895,
+              896,
+              897,
+              898,
+              899,
+              900,
+              901,
+              902,
+              903,
+              904,
+              905,
+              906,
+              907,
+              908,
+              909,
+              910,
+              911,
+              912,
+              913,
+              914,
+              915,
+              916,
+              917,
+              918,
+              919,
+              920,
+              921,
+              922,
+              923,
+              924,
+              925,
+              926,
+              927,
+              928,
+              929,
+              930,
+              931
+            ],
+            "dispatch_entry_operation": [
+              1081,
+              1082,
+              1083,
+              1084,
+              1085,
+              1086,
+              1087,
+              1088
+            ],
+            "dispatch_entry_operand0": [
+              1316,
+              1317,
+              1318,
+              1319,
+              1320,
+              1321,
+              1322,
+              1323,
+              1324,
+              1325,
+              1326,
+              1327,
+              1328,
+              1329
+            ],
+            "dispatch_entry_operand1": [
+              1434,
+              1435,
+              1436,
+              1437,
+              1438,
+              1439,
+              1440,
+              1441,
+              1442,
+              1443,
+              1444,
+              1445,
+              1446,
+              1447
+            ],
+            "destinationTag": [
+              1117,
+              1118,
+              1119,
+              1120
+            ],
+            "destinationValid": [
+              1121
+            ],
+            "age": [
+              1122,
+              1123,
+              1124,
+              1125
+            ]
+          }
+        },
+        "struct_unpack_9_dispatch_entry_operand0_dependency": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "dispatch_entry_operand0_dependency",
+            "FIELD_COUNT": 4,
+            "FIELD_0_NAME": "dispatch_entry_operand0",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "tag",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 4,
+            "FIELD_2_NAME": "ready",
+            "FIELD_2_OFFSET": 12,
+            "FIELD_2_WIDTH": 1,
+            "FIELD_3_NAME": "speculative",
+            "FIELD_3_OFFSET": 13,
+            "FIELD_3_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "dispatch_entry_operand0": "output",
+            "tag": "output",
+            "ready": "output",
+            "speculative": "output"
+          },
+          "connections": {
+            "A": [
+              1490,
+              1491,
+              1492,
+              1493,
+              1494,
+              1495,
+              1496,
+              1497,
+              1498,
+              1499,
+              1500,
+              1501,
+              1502,
+              1503
+            ],
+            "dispatch_entry_operand0": [
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1185,
+              1186
+            ],
+            "tag": [
+              1187,
+              1188,
+              1189,
+              1190
+            ],
+            "ready": [
+              1191
+            ],
+            "speculative": [
+              1192
+            ]
+          }
+        },
+        "struct_unpack_10_dispatch_entry_operand1_dependency": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "dispatch_entry_operand1_dependency",
+            "FIELD_COUNT": 4,
+            "FIELD_0_NAME": "dispatch_entry_operand1",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "tag",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 4,
+            "FIELD_2_NAME": "ready",
+            "FIELD_2_OFFSET": 12,
+            "FIELD_2_WIDTH": 1,
+            "FIELD_3_NAME": "speculative",
+            "FIELD_3_OFFSET": 13,
+            "FIELD_3_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "dispatch_entry_operand1": "output",
+            "tag": "output",
+            "ready": "output",
+            "speculative": "output"
+          },
+          "connections": {
+            "A": [
+              1504,
+              1505,
+              1506,
+              1507,
+              1508,
+              1509,
+              1510,
+              1511,
+              1512,
+              1513,
+              1514,
+              1515,
+              1516,
+              1517
+            ],
+            "dispatch_entry_operand1": [
+              1148,
+              1149,
+              1150,
+              1151,
+              1152,
+              1153,
+              1154,
+              1155
+            ],
+            "tag": [
+              1156,
+              1157,
+              1158,
+              1159
+            ],
+            "ready": [
+              1160
+            ],
+            "speculative": [
+              1161
+            ]
+          }
+        },
+        "struct_unpack_11_wakeup_0_wakeup_0_data_wakeup": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -62940,7 +63578,537 @@
             ]
           }
         },
-        "struct_unpack_3_dispatch_entry_operand0_dependency": {
+        "struct_unpack_13_entry3": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "entry3",
+            "FIELD_COUNT": 6,
+            "FIELD_0_NAME": "dispatch_entry_operation",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "dispatch_entry_operand0",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 14,
+            "FIELD_2_NAME": "dispatch_entry_operand1",
+            "FIELD_2_OFFSET": 22,
+            "FIELD_2_WIDTH": 14,
+            "FIELD_3_NAME": "destinationTag",
+            "FIELD_3_OFFSET": 36,
+            "FIELD_3_WIDTH": 4,
+            "FIELD_4_NAME": "destinationValid",
+            "FIELD_4_OFFSET": 40,
+            "FIELD_4_WIDTH": 1,
+            "FIELD_5_NAME": "age",
+            "FIELD_5_OFFSET": 41,
+            "FIELD_5_WIDTH": 4
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "dispatch_entry_operation": "output",
+            "dispatch_entry_operand0": "output",
+            "dispatch_entry_operand1": "output",
+            "destinationTag": "output",
+            "destinationValid": "output",
+            "age": "output"
+          },
+          "connections": {
+            "A": [
+              977,
+              978,
+              979,
+              980,
+              981,
+              982,
+              983,
+              984,
+              985,
+              986,
+              987,
+              988,
+              989,
+              990,
+              991,
+              992,
+              993,
+              994,
+              995,
+              996,
+              997,
+              998,
+              999,
+              1000,
+              1001,
+              1002,
+              1003,
+              1004,
+              1005,
+              1006,
+              1007,
+              1008,
+              1009,
+              1010,
+              1011,
+              1012,
+              1013,
+              1014,
+              1015,
+              1016,
+              1017,
+              1018,
+              1019,
+              1020,
+              1021
+            ],
+            "dispatch_entry_operation": [
+              1171,
+              1172,
+              1173,
+              1174,
+              1175,
+              1176,
+              1177,
+              1178
+            ],
+            "dispatch_entry_operand0": [
+              1490,
+              1491,
+              1492,
+              1493,
+              1494,
+              1495,
+              1496,
+              1497,
+              1498,
+              1499,
+              1500,
+              1501,
+              1502,
+              1503
+            ],
+            "dispatch_entry_operand1": [
+              1246,
+              1247,
+              1248,
+              1249,
+              1250,
+              1251,
+              1252,
+              1253,
+              1254,
+              1255,
+              1256,
+              1257,
+              1258,
+              1259
+            ],
+            "destinationTag": [
+              1207,
+              1208,
+              1209,
+              1210
+            ],
+            "destinationValid": [
+              1211
+            ],
+            "age": [
+              1212,
+              1213,
+              1214,
+              1215
+            ]
+          }
+        },
+        "struct_unpack_14_dispatch_entry_operand1_dependency": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "dispatch_entry_operand1_dependency",
+            "FIELD_COUNT": 4,
+            "FIELD_0_NAME": "dispatch_entry_operand1",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "tag",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 4,
+            "FIELD_2_NAME": "ready",
+            "FIELD_2_OFFSET": 12,
+            "FIELD_2_WIDTH": 1,
+            "FIELD_3_NAME": "speculative",
+            "FIELD_3_OFFSET": 13,
+            "FIELD_3_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "dispatch_entry_operand1": "output",
+            "tag": "output",
+            "ready": "output",
+            "speculative": "output"
+          },
+          "connections": {
+            "A": [
+              1434,
+              1435,
+              1436,
+              1437,
+              1438,
+              1439,
+              1440,
+              1441,
+              1442,
+              1443,
+              1444,
+              1445,
+              1446,
+              1447
+            ],
+            "dispatch_entry_operand1": [
+              1103,
+              1104,
+              1105,
+              1106,
+              1107,
+              1108,
+              1109,
+              1110
+            ],
+            "tag": [
+              1111,
+              1112,
+              1113,
+              1114
+            ],
+            "ready": [
+              1115
+            ],
+            "speculative": [
+              1116
+            ]
+          }
+        },
+        "struct_unpack_15_issue_0_issue_entry": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "issue_0_issue_entry",
+            "FIELD_COUNT": 6,
+            "FIELD_0_NAME": "issue_entry_operation",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "issue_entry_operand0",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 14,
+            "FIELD_2_NAME": "issue_entry_operand1",
+            "FIELD_2_OFFSET": 22,
+            "FIELD_2_WIDTH": 14,
+            "FIELD_3_NAME": "destinationTag",
+            "FIELD_3_OFFSET": 36,
+            "FIELD_3_WIDTH": 4,
+            "FIELD_4_NAME": "destinationValid",
+            "FIELD_4_OFFSET": 40,
+            "FIELD_4_WIDTH": 1,
+            "FIELD_5_NAME": "age",
+            "FIELD_5_OFFSET": 41,
+            "FIELD_5_WIDTH": 4
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "issue_entry_operation": "output",
+            "issue_entry_operand0": "output",
+            "issue_entry_operand1": "output",
+            "destinationTag": "output",
+            "destinationValid": "output",
+            "age": "output"
+          },
+          "connections": {
+            "A": [
+              797,
+              798,
+              799,
+              800,
+              801,
+              802,
+              803,
+              804,
+              805,
+              806,
+              807,
+              808,
+              809,
+              810,
+              811,
+              812,
+              813,
+              814,
+              815,
+              816,
+              817,
+              818,
+              819,
+              820,
+              821,
+              822,
+              823,
+              824,
+              825,
+              826,
+              827,
+              828,
+              829,
+              830,
+              831,
+              832,
+              833,
+              834,
+              835,
+              836,
+              837,
+              838,
+              839,
+              840,
+              841
+            ],
+            "issue_entry_operation": [
+              664,
+              665,
+              666,
+              667,
+              668,
+              669,
+              670,
+              671
+            ],
+            "issue_entry_operand0": [
+              1560,
+              1561,
+              1562,
+              1563,
+              1564,
+              1565,
+              1566,
+              1567,
+              1568,
+              1569,
+              1570,
+              1571,
+              1572,
+              1573
+            ],
+            "issue_entry_operand1": [
+              1574,
+              1575,
+              1576,
+              1577,
+              1578,
+              1579,
+              1580,
+              1581,
+              1582,
+              1583,
+              1584,
+              1585,
+              1586,
+              1587
+            ],
+            "destinationTag": [
+              700,
+              701,
+              702,
+              703
+            ],
+            "destinationValid": [
+              704
+            ],
+            "age": [
+              705,
+              706,
+              707,
+              708
+            ]
+          }
+        },
+        "struct_unpack_16_wakeup_1_wakeup_1_data_wakeup": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "wakeup_1_wakeup_1_data_wakeup",
+            "FIELD_COUNT": 3,
+            "FIELD_0_NAME": "wakeup_1_data",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "tag",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 4,
+            "FIELD_2_NAME": "speculative",
+            "FIELD_2_OFFSET": 12,
+            "FIELD_2_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "wakeup_1_data": "output",
+            "tag": "output",
+            "speculative": "output"
+          },
+          "connections": {
+            "A": [
+              68,
+              69,
+              70,
+              71,
+              72,
+              73,
+              74,
+              75,
+              76,
+              77,
+              78,
+              79,
+              80
+            ],
+            "wakeup_1_data": [
+              641,
+              642,
+              643,
+              644,
+              645,
+              646,
+              647,
+              648
+            ],
+            "tag": [
+              649,
+              650,
+              651,
+              652
+            ],
+            "speculative": [
+              653
+            ]
+          }
+        },
+        "struct_unpack_17_dispatch_entry_operand1_dependency": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "dispatch_entry_operand1_dependency",
+            "FIELD_COUNT": 4,
+            "FIELD_0_NAME": "dispatch_entry_operand1",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "tag",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 4,
+            "FIELD_2_NAME": "ready",
+            "FIELD_2_OFFSET": 12,
+            "FIELD_2_WIDTH": 1,
+            "FIELD_3_NAME": "speculative",
+            "FIELD_3_OFFSET": 13,
+            "FIELD_3_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "dispatch_entry_operand1": "output",
+            "tag": "output",
+            "ready": "output",
+            "speculative": "output"
+          },
+          "connections": {
+            "A": [
+              1420,
+              1421,
+              1422,
+              1423,
+              1424,
+              1425,
+              1426,
+              1427,
+              1428,
+              1429,
+              1430,
+              1431,
+              1432,
+              1433
+            ],
+            "dispatch_entry_operand1": [
+              1058,
+              1059,
+              1060,
+              1061,
+              1062,
+              1063,
+              1064,
+              1065
+            ],
+            "tag": [
+              1066,
+              1067,
+              1068,
+              1069
+            ],
+            "ready": [
+              1070
+            ],
+            "speculative": [
+              1071
+            ]
+          }
+        },
+        "struct_unpack_18_cancel_tag_cancel": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "cancel_tag_cancel",
+            "FIELD_COUNT": 2,
+            "FIELD_0_NAME": "tag",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 4,
+            "FIELD_1_NAME": "reason",
+            "FIELD_1_OFFSET": 4,
+            "FIELD_1_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "tag": "output",
+            "reason": "output"
+          },
+          "connections": {
+            "A": [
+              87,
+              88,
+              89,
+              90,
+              91
+            ],
+            "tag": [
+              658,
+              659,
+              660,
+              661
+            ],
+            "reason": [
+              662
+            ]
+          }
+        },
+        "struct_unpack_20_dispatch_entry_operand0_dependency": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -62971,52 +64139,52 @@
           },
           "connections": {
             "A": [
-              1246,
-              1247,
-              1248,
-              1249,
-              1250,
-              1251,
-              1252,
-              1253,
-              1254,
-              1255,
-              1256,
-              1257,
-              1258,
-              1259
+              1588,
+              1589,
+              1590,
+              1591,
+              1592,
+              1593,
+              1594,
+              1595,
+              1596,
+              1597,
+              1598,
+              1599,
+              1600,
+              1601
             ],
             "dispatch_entry_operand0": [
-              1179,
-              1180,
-              1181,
-              1182,
-              1183,
-              1184,
-              1185,
-              1186
+              1134,
+              1135,
+              1136,
+              1137,
+              1138,
+              1139,
+              1140,
+              1141
             ],
             "tag": [
-              1187,
-              1188,
-              1189,
-              1190
+              1142,
+              1143,
+              1144,
+              1145
             ],
             "ready": [
-              1191
+              1146
             ],
             "speculative": [
-              1192
+              1147
             ]
           }
         },
-        "struct_unpack_4_dispatch_entry_operand1_dependency": {
+        "struct_unpack_22_issue_entry_operand1_dependency": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
-            "STRUCT_NAME": "dispatch_entry_operand1_dependency",
+            "STRUCT_NAME": "issue_entry_operand1_dependency",
             "FIELD_COUNT": 4,
-            "FIELD_0_NAME": "dispatch_entry_operand1",
+            "FIELD_0_NAME": "issue_entry_operand1",
             "FIELD_0_OFFSET": 0,
             "FIELD_0_WIDTH": 8,
             "FIELD_1_NAME": "tag",
@@ -63034,123 +64202,53 @@
           "synthetic_origin": "structureUnpack",
           "port_directions": {
             "A": "input",
-            "dispatch_entry_operand1": "output",
+            "issue_entry_operand1": "output",
             "tag": "output",
             "ready": "output",
             "speculative": "output"
           },
           "connections": {
             "A": [
-              1260,
-              1261,
-              1262,
-              1263,
-              1264,
-              1265,
-              1266,
-              1267,
-              1268,
-              1269,
-              1270,
-              1271,
-              1272,
-              1273
+              1574,
+              1575,
+              1576,
+              1577,
+              1578,
+              1579,
+              1580,
+              1581,
+              1582,
+              1583,
+              1584,
+              1585,
+              1586,
+              1587
             ],
-            "dispatch_entry_operand1": [
-              1103,
-              1104,
-              1105,
-              1106,
-              1107,
-              1108,
-              1109,
-              1110
+            "issue_entry_operand1": [
+              686,
+              687,
+              688,
+              689,
+              690,
+              691,
+              692,
+              693
             ],
             "tag": [
-              1111,
-              1112,
-              1113,
-              1114
+              694,
+              695,
+              696,
+              697
             ],
             "ready": [
-              1115
+              698
             ],
             "speculative": [
-              1116
+              699
             ]
           }
         },
-        "struct_unpack_5_dispatch_entry_operand1_dependency": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "dispatch_entry_operand1_dependency",
-            "FIELD_COUNT": 4,
-            "FIELD_0_NAME": "dispatch_entry_operand1",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "tag",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 4,
-            "FIELD_2_NAME": "ready",
-            "FIELD_2_OFFSET": 12,
-            "FIELD_2_WIDTH": 1,
-            "FIELD_3_NAME": "speculative",
-            "FIELD_3_OFFSET": 13,
-            "FIELD_3_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "dispatch_entry_operand1": "output",
-            "tag": "output",
-            "ready": "output",
-            "speculative": "output"
-          },
-          "connections": {
-            "A": [
-              1274,
-              1275,
-              1276,
-              1277,
-              1278,
-              1279,
-              1280,
-              1281,
-              1282,
-              1283,
-              1284,
-              1285,
-              1286,
-              1287
-            ],
-            "dispatch_entry_operand1": [
-              1058,
-              1059,
-              1060,
-              1061,
-              1062,
-              1063,
-              1064,
-              1065
-            ],
-            "tag": [
-              1066,
-              1067,
-              1068,
-              1069
-            ],
-            "ready": [
-              1070
-            ],
-            "speculative": [
-              1071
-            ]
-          }
-        },
-        "struct_unpack_6_dispatch_dispatch_entry": {
+        "struct_unpack_23_dispatch_dispatch_entry": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -63330,13 +64428,13 @@
             ]
           }
         },
-        "struct_unpack_7_dispatch_entry_operand0_dependency": {
+        "struct_unpack_24_issue_entry_operand0_dependency": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
-            "STRUCT_NAME": "dispatch_entry_operand0_dependency",
+            "STRUCT_NAME": "issue_entry_operand0_dependency",
             "FIELD_COUNT": 4,
-            "FIELD_0_NAME": "dispatch_entry_operand0",
+            "FIELD_0_NAME": "issue_entry_operand0",
             "FIELD_0_OFFSET": 0,
             "FIELD_0_WIDTH": 8,
             "FIELD_1_NAME": "tag",
@@ -63354,53 +64452,85 @@
           "synthetic_origin": "structureUnpack",
           "port_directions": {
             "A": "input",
-            "dispatch_entry_operand0": "output",
+            "issue_entry_operand0": "output",
             "tag": "output",
             "ready": "output",
             "speculative": "output"
           },
           "connections": {
             "A": [
-              1330,
-              1331,
-              1332,
-              1333,
-              1334,
-              1335,
-              1336,
-              1337,
-              1338,
-              1339,
-              1340,
-              1341,
-              1342,
-              1343
+              1560,
+              1561,
+              1562,
+              1563,
+              1564,
+              1565,
+              1566,
+              1567,
+              1568,
+              1569,
+              1570,
+              1571,
+              1572,
+              1573
             ],
-            "dispatch_entry_operand0": [
-              1044,
-              1045,
-              1046,
-              1047,
-              1048,
-              1049,
-              1050,
-              1051
+            "issue_entry_operand0": [
+              672,
+              673,
+              674,
+              675,
+              676,
+              677,
+              678,
+              679
             ],
             "tag": [
-              1052,
-              1053,
-              1054,
-              1055
+              680,
+              681,
+              682,
+              683
             ],
             "ready": [
-              1056
+              684
             ],
             "speculative": [
-              1057
+              685
             ]
           }
         },
-        "struct_unpack_10_entry2": {
+        "struct_unpack_27_invalidation_wakeup_invalidation": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "invalidation_wakeup_invalidation",
+            "FIELD_COUNT": 1,
+            "FIELD_0_NAME": "tag",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 4
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "tag": "output"
+          },
+          "connections": {
+            "A": [
+              82,
+              83,
+              84,
+              85
+            ],
+            "tag": [
+              654,
+              655,
+              656,
+              657
+            ]
+          }
+        },
+        "struct_unpack_28_entry2": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -63496,36 +64626,36 @@
               1133
             ],
             "dispatch_entry_operand0": [
-              1372,
-              1373,
-              1374,
-              1375,
-              1376,
-              1377,
-              1378,
-              1379,
-              1380,
-              1381,
-              1382,
-              1383,
-              1384,
-              1385
+              1588,
+              1589,
+              1590,
+              1591,
+              1592,
+              1593,
+              1594,
+              1595,
+              1596,
+              1597,
+              1598,
+              1599,
+              1600,
+              1601
             ],
             "dispatch_entry_operand1": [
-              1386,
-              1387,
-              1388,
-              1389,
-              1390,
-              1391,
-              1392,
-              1393,
-              1394,
-              1395,
-              1396,
-              1397,
-              1398,
-              1399
+              1504,
+              1505,
+              1506,
+              1507,
+              1508,
+              1509,
+              1510,
+              1511,
+              1512,
+              1513,
+              1514,
+              1515,
+              1516,
+              1517
             ],
             "destinationTag": [
               1162,
@@ -63541,1136 +64671,6 @@
               1168,
               1169,
               1170
-            ]
-          }
-        },
-        "struct_unpack_11_dispatch_entry_operand1_dependency": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "dispatch_entry_operand1_dependency",
-            "FIELD_COUNT": 4,
-            "FIELD_0_NAME": "dispatch_entry_operand1",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "tag",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 4,
-            "FIELD_2_NAME": "ready",
-            "FIELD_2_OFFSET": 12,
-            "FIELD_2_WIDTH": 1,
-            "FIELD_3_NAME": "speculative",
-            "FIELD_3_OFFSET": 13,
-            "FIELD_3_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "dispatch_entry_operand1": "output",
-            "tag": "output",
-            "ready": "output",
-            "speculative": "output"
-          },
-          "connections": {
-            "A": [
-              1400,
-              1401,
-              1402,
-              1403,
-              1404,
-              1405,
-              1406,
-              1407,
-              1408,
-              1409,
-              1410,
-              1411,
-              1412,
-              1413
-            ],
-            "dispatch_entry_operand1": [
-              1193,
-              1194,
-              1195,
-              1196,
-              1197,
-              1198,
-              1199,
-              1200
-            ],
-            "tag": [
-              1201,
-              1202,
-              1203,
-              1204
-            ],
-            "ready": [
-              1205
-            ],
-            "speculative": [
-              1206
-            ]
-          }
-        },
-        "struct_unpack_13_entry1": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "entry1",
-            "FIELD_COUNT": 6,
-            "FIELD_0_NAME": "dispatch_entry_operation",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "dispatch_entry_operand0",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 14,
-            "FIELD_2_NAME": "dispatch_entry_operand1",
-            "FIELD_2_OFFSET": 22,
-            "FIELD_2_WIDTH": 14,
-            "FIELD_3_NAME": "destinationTag",
-            "FIELD_3_OFFSET": 36,
-            "FIELD_3_WIDTH": 4,
-            "FIELD_4_NAME": "destinationValid",
-            "FIELD_4_OFFSET": 40,
-            "FIELD_4_WIDTH": 1,
-            "FIELD_5_NAME": "age",
-            "FIELD_5_OFFSET": 41,
-            "FIELD_5_WIDTH": 4
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "dispatch_entry_operation": "output",
-            "dispatch_entry_operand0": "output",
-            "dispatch_entry_operand1": "output",
-            "destinationTag": "output",
-            "destinationValid": "output",
-            "age": "output"
-          },
-          "connections": {
-            "A": [
-              887,
-              888,
-              889,
-              890,
-              891,
-              892,
-              893,
-              894,
-              895,
-              896,
-              897,
-              898,
-              899,
-              900,
-              901,
-              902,
-              903,
-              904,
-              905,
-              906,
-              907,
-              908,
-              909,
-              910,
-              911,
-              912,
-              913,
-              914,
-              915,
-              916,
-              917,
-              918,
-              919,
-              920,
-              921,
-              922,
-              923,
-              924,
-              925,
-              926,
-              927,
-              928,
-              929,
-              930,
-              931
-            ],
-            "dispatch_entry_operation": [
-              1081,
-              1082,
-              1083,
-              1084,
-              1085,
-              1086,
-              1087,
-              1088
-            ],
-            "dispatch_entry_operand0": [
-              1414,
-              1415,
-              1416,
-              1417,
-              1418,
-              1419,
-              1420,
-              1421,
-              1422,
-              1423,
-              1424,
-              1425,
-              1426,
-              1427
-            ],
-            "dispatch_entry_operand1": [
-              1260,
-              1261,
-              1262,
-              1263,
-              1264,
-              1265,
-              1266,
-              1267,
-              1268,
-              1269,
-              1270,
-              1271,
-              1272,
-              1273
-            ],
-            "destinationTag": [
-              1117,
-              1118,
-              1119,
-              1120
-            ],
-            "destinationValid": [
-              1121
-            ],
-            "age": [
-              1122,
-              1123,
-              1124,
-              1125
-            ]
-          }
-        },
-        "struct_unpack_14_entry0": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "entry0",
-            "FIELD_COUNT": 6,
-            "FIELD_0_NAME": "dispatch_entry_operation",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "dispatch_entry_operand0",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 14,
-            "FIELD_2_NAME": "dispatch_entry_operand1",
-            "FIELD_2_OFFSET": 22,
-            "FIELD_2_WIDTH": 14,
-            "FIELD_3_NAME": "destinationTag",
-            "FIELD_3_OFFSET": 36,
-            "FIELD_3_WIDTH": 4,
-            "FIELD_4_NAME": "destinationValid",
-            "FIELD_4_OFFSET": 40,
-            "FIELD_4_WIDTH": 1,
-            "FIELD_5_NAME": "age",
-            "FIELD_5_OFFSET": 41,
-            "FIELD_5_WIDTH": 4
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "dispatch_entry_operation": "output",
-            "dispatch_entry_operand0": "output",
-            "dispatch_entry_operand1": "output",
-            "destinationTag": "output",
-            "destinationValid": "output",
-            "age": "output"
-          },
-          "connections": {
-            "A": [
-              842,
-              843,
-              844,
-              845,
-              846,
-              847,
-              848,
-              849,
-              850,
-              851,
-              852,
-              853,
-              854,
-              855,
-              856,
-              857,
-              858,
-              859,
-              860,
-              861,
-              862,
-              863,
-              864,
-              865,
-              866,
-              867,
-              868,
-              869,
-              870,
-              871,
-              872,
-              873,
-              874,
-              875,
-              876,
-              877,
-              878,
-              879,
-              880,
-              881,
-              882,
-              883,
-              884,
-              885,
-              886
-            ],
-            "dispatch_entry_operation": [
-              1036,
-              1037,
-              1038,
-              1039,
-              1040,
-              1041,
-              1042,
-              1043
-            ],
-            "dispatch_entry_operand0": [
-              1330,
-              1331,
-              1332,
-              1333,
-              1334,
-              1335,
-              1336,
-              1337,
-              1338,
-              1339,
-              1340,
-              1341,
-              1342,
-              1343
-            ],
-            "dispatch_entry_operand1": [
-              1274,
-              1275,
-              1276,
-              1277,
-              1278,
-              1279,
-              1280,
-              1281,
-              1282,
-              1283,
-              1284,
-              1285,
-              1286,
-              1287
-            ],
-            "destinationTag": [
-              1072,
-              1073,
-              1074,
-              1075
-            ],
-            "destinationValid": [
-              1076
-            ],
-            "age": [
-              1077,
-              1078,
-              1079,
-              1080
-            ]
-          }
-        },
-        "struct_unpack_15_entry3": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "entry3",
-            "FIELD_COUNT": 6,
-            "FIELD_0_NAME": "dispatch_entry_operation",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "dispatch_entry_operand0",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 14,
-            "FIELD_2_NAME": "dispatch_entry_operand1",
-            "FIELD_2_OFFSET": 22,
-            "FIELD_2_WIDTH": 14,
-            "FIELD_3_NAME": "destinationTag",
-            "FIELD_3_OFFSET": 36,
-            "FIELD_3_WIDTH": 4,
-            "FIELD_4_NAME": "destinationValid",
-            "FIELD_4_OFFSET": 40,
-            "FIELD_4_WIDTH": 1,
-            "FIELD_5_NAME": "age",
-            "FIELD_5_OFFSET": 41,
-            "FIELD_5_WIDTH": 4
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "dispatch_entry_operation": "output",
-            "dispatch_entry_operand0": "output",
-            "dispatch_entry_operand1": "output",
-            "destinationTag": "output",
-            "destinationValid": "output",
-            "age": "output"
-          },
-          "connections": {
-            "A": [
-              977,
-              978,
-              979,
-              980,
-              981,
-              982,
-              983,
-              984,
-              985,
-              986,
-              987,
-              988,
-              989,
-              990,
-              991,
-              992,
-              993,
-              994,
-              995,
-              996,
-              997,
-              998,
-              999,
-              1000,
-              1001,
-              1002,
-              1003,
-              1004,
-              1005,
-              1006,
-              1007,
-              1008,
-              1009,
-              1010,
-              1011,
-              1012,
-              1013,
-              1014,
-              1015,
-              1016,
-              1017,
-              1018,
-              1019,
-              1020,
-              1021
-            ],
-            "dispatch_entry_operation": [
-              1171,
-              1172,
-              1173,
-              1174,
-              1175,
-              1176,
-              1177,
-              1178
-            ],
-            "dispatch_entry_operand0": [
-              1246,
-              1247,
-              1248,
-              1249,
-              1250,
-              1251,
-              1252,
-              1253,
-              1254,
-              1255,
-              1256,
-              1257,
-              1258,
-              1259
-            ],
-            "dispatch_entry_operand1": [
-              1400,
-              1401,
-              1402,
-              1403,
-              1404,
-              1405,
-              1406,
-              1407,
-              1408,
-              1409,
-              1410,
-              1411,
-              1412,
-              1413
-            ],
-            "destinationTag": [
-              1207,
-              1208,
-              1209,
-              1210
-            ],
-            "destinationValid": [
-              1211
-            ],
-            "age": [
-              1212,
-              1213,
-              1214,
-              1215
-            ]
-          }
-        },
-        "struct_unpack_16_issue_0_issue_entry": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "issue_0_issue_entry",
-            "FIELD_COUNT": 6,
-            "FIELD_0_NAME": "issue_entry_operation",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "issue_entry_operand0",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 14,
-            "FIELD_2_NAME": "issue_entry_operand1",
-            "FIELD_2_OFFSET": 22,
-            "FIELD_2_WIDTH": 14,
-            "FIELD_3_NAME": "destinationTag",
-            "FIELD_3_OFFSET": 36,
-            "FIELD_3_WIDTH": 4,
-            "FIELD_4_NAME": "destinationValid",
-            "FIELD_4_OFFSET": 40,
-            "FIELD_4_WIDTH": 1,
-            "FIELD_5_NAME": "age",
-            "FIELD_5_OFFSET": 41,
-            "FIELD_5_WIDTH": 4
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "issue_entry_operation": "output",
-            "issue_entry_operand0": "output",
-            "issue_entry_operand1": "output",
-            "destinationTag": "output",
-            "destinationValid": "output",
-            "age": "output"
-          },
-          "connections": {
-            "A": [
-              797,
-              798,
-              799,
-              800,
-              801,
-              802,
-              803,
-              804,
-              805,
-              806,
-              807,
-              808,
-              809,
-              810,
-              811,
-              812,
-              813,
-              814,
-              815,
-              816,
-              817,
-              818,
-              819,
-              820,
-              821,
-              822,
-              823,
-              824,
-              825,
-              826,
-              827,
-              828,
-              829,
-              830,
-              831,
-              832,
-              833,
-              834,
-              835,
-              836,
-              837,
-              838,
-              839,
-              840,
-              841
-            ],
-            "issue_entry_operation": [
-              664,
-              665,
-              666,
-              667,
-              668,
-              669,
-              670,
-              671
-            ],
-            "issue_entry_operand0": [
-              1456,
-              1457,
-              1458,
-              1459,
-              1460,
-              1461,
-              1462,
-              1463,
-              1464,
-              1465,
-              1466,
-              1467,
-              1468,
-              1469
-            ],
-            "issue_entry_operand1": [
-              1470,
-              1471,
-              1472,
-              1473,
-              1474,
-              1475,
-              1476,
-              1477,
-              1478,
-              1479,
-              1480,
-              1481,
-              1482,
-              1483
-            ],
-            "destinationTag": [
-              700,
-              701,
-              702,
-              703
-            ],
-            "destinationValid": [
-              704
-            ],
-            "age": [
-              705,
-              706,
-              707,
-              708
-            ]
-          }
-        },
-        "struct_unpack_17_issue_entry_operand0_dependency": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "issue_entry_operand0_dependency",
-            "FIELD_COUNT": 4,
-            "FIELD_0_NAME": "issue_entry_operand0",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "tag",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 4,
-            "FIELD_2_NAME": "ready",
-            "FIELD_2_OFFSET": 12,
-            "FIELD_2_WIDTH": 1,
-            "FIELD_3_NAME": "speculative",
-            "FIELD_3_OFFSET": 13,
-            "FIELD_3_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "issue_entry_operand0": "output",
-            "tag": "output",
-            "ready": "output",
-            "speculative": "output"
-          },
-          "connections": {
-            "A": [
-              1456,
-              1457,
-              1458,
-              1459,
-              1460,
-              1461,
-              1462,
-              1463,
-              1464,
-              1465,
-              1466,
-              1467,
-              1468,
-              1469
-            ],
-            "issue_entry_operand0": [
-              672,
-              673,
-              674,
-              675,
-              676,
-              677,
-              678,
-              679
-            ],
-            "tag": [
-              680,
-              681,
-              682,
-              683
-            ],
-            "ready": [
-              684
-            ],
-            "speculative": [
-              685
-            ]
-          }
-        },
-        "struct_unpack_18_dispatch_entry_operand0_dependency": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "dispatch_entry_operand0_dependency",
-            "FIELD_COUNT": 4,
-            "FIELD_0_NAME": "dispatch_entry_operand0",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "tag",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 4,
-            "FIELD_2_NAME": "ready",
-            "FIELD_2_OFFSET": 12,
-            "FIELD_2_WIDTH": 1,
-            "FIELD_3_NAME": "speculative",
-            "FIELD_3_OFFSET": 13,
-            "FIELD_3_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "dispatch_entry_operand0": "output",
-            "tag": "output",
-            "ready": "output",
-            "speculative": "output"
-          },
-          "connections": {
-            "A": [
-              1414,
-              1415,
-              1416,
-              1417,
-              1418,
-              1419,
-              1420,
-              1421,
-              1422,
-              1423,
-              1424,
-              1425,
-              1426,
-              1427
-            ],
-            "dispatch_entry_operand0": [
-              1089,
-              1090,
-              1091,
-              1092,
-              1093,
-              1094,
-              1095,
-              1096
-            ],
-            "tag": [
-              1097,
-              1098,
-              1099,
-              1100
-            ],
-            "ready": [
-              1101
-            ],
-            "speculative": [
-              1102
-            ]
-          }
-        },
-        "struct_unpack_19_issue_entry_operand1_dependency": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "issue_entry_operand1_dependency",
-            "FIELD_COUNT": 4,
-            "FIELD_0_NAME": "issue_entry_operand1",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "tag",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 4,
-            "FIELD_2_NAME": "ready",
-            "FIELD_2_OFFSET": 12,
-            "FIELD_2_WIDTH": 1,
-            "FIELD_3_NAME": "speculative",
-            "FIELD_3_OFFSET": 13,
-            "FIELD_3_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "issue_entry_operand1": "output",
-            "tag": "output",
-            "ready": "output",
-            "speculative": "output"
-          },
-          "connections": {
-            "A": [
-              1470,
-              1471,
-              1472,
-              1473,
-              1474,
-              1475,
-              1476,
-              1477,
-              1478,
-              1479,
-              1480,
-              1481,
-              1482,
-              1483
-            ],
-            "issue_entry_operand1": [
-              686,
-              687,
-              688,
-              689,
-              690,
-              691,
-              692,
-              693
-            ],
-            "tag": [
-              694,
-              695,
-              696,
-              697
-            ],
-            "ready": [
-              698
-            ],
-            "speculative": [
-              699
-            ]
-          }
-        },
-        "struct_unpack_20_wakeup_1_wakeup_1_data_wakeup": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "wakeup_1_wakeup_1_data_wakeup",
-            "FIELD_COUNT": 3,
-            "FIELD_0_NAME": "wakeup_1_data",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "tag",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 4,
-            "FIELD_2_NAME": "speculative",
-            "FIELD_2_OFFSET": 12,
-            "FIELD_2_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "wakeup_1_data": "output",
-            "tag": "output",
-            "speculative": "output"
-          },
-          "connections": {
-            "A": [
-              68,
-              69,
-              70,
-              71,
-              72,
-              73,
-              74,
-              75,
-              76,
-              77,
-              78,
-              79,
-              80
-            ],
-            "wakeup_1_data": [
-              641,
-              642,
-              643,
-              644,
-              645,
-              646,
-              647,
-              648
-            ],
-            "tag": [
-              649,
-              650,
-              651,
-              652
-            ],
-            "speculative": [
-              653
-            ]
-          }
-        },
-        "struct_unpack_24_dispatch_entry_operand0_dependency": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "dispatch_entry_operand0_dependency",
-            "FIELD_COUNT": 4,
-            "FIELD_0_NAME": "dispatch_entry_operand0",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "tag",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 4,
-            "FIELD_2_NAME": "ready",
-            "FIELD_2_OFFSET": 12,
-            "FIELD_2_WIDTH": 1,
-            "FIELD_3_NAME": "speculative",
-            "FIELD_3_OFFSET": 13,
-            "FIELD_3_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "dispatch_entry_operand0": "output",
-            "tag": "output",
-            "ready": "output",
-            "speculative": "output"
-          },
-          "connections": {
-            "A": [
-              1372,
-              1373,
-              1374,
-              1375,
-              1376,
-              1377,
-              1378,
-              1379,
-              1380,
-              1381,
-              1382,
-              1383,
-              1384,
-              1385
-            ],
-            "dispatch_entry_operand0": [
-              1134,
-              1135,
-              1136,
-              1137,
-              1138,
-              1139,
-              1140,
-              1141
-            ],
-            "tag": [
-              1142,
-              1143,
-              1144,
-              1145
-            ],
-            "ready": [
-              1146
-            ],
-            "speculative": [
-              1147
-            ]
-          }
-        },
-        "struct_unpack_25_dispatch_entry_operand1_dependency": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "dispatch_entry_operand1_dependency",
-            "FIELD_COUNT": 4,
-            "FIELD_0_NAME": "dispatch_entry_operand1",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "tag",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 4,
-            "FIELD_2_NAME": "ready",
-            "FIELD_2_OFFSET": 12,
-            "FIELD_2_WIDTH": 1,
-            "FIELD_3_NAME": "speculative",
-            "FIELD_3_OFFSET": 13,
-            "FIELD_3_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "dispatch_entry_operand1": "output",
-            "tag": "output",
-            "ready": "output",
-            "speculative": "output"
-          },
-          "connections": {
-            "A": [
-              1386,
-              1387,
-              1388,
-              1389,
-              1390,
-              1391,
-              1392,
-              1393,
-              1394,
-              1395,
-              1396,
-              1397,
-              1398,
-              1399
-            ],
-            "dispatch_entry_operand1": [
-              1148,
-              1149,
-              1150,
-              1151,
-              1152,
-              1153,
-              1154,
-              1155
-            ],
-            "tag": [
-              1156,
-              1157,
-              1158,
-              1159
-            ],
-            "ready": [
-              1160
-            ],
-            "speculative": [
-              1161
-            ]
-          }
-        },
-        "struct_unpack_26_cancel_tag_cancel": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "cancel_tag_cancel",
-            "FIELD_COUNT": 2,
-            "FIELD_0_NAME": "tag",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 4,
-            "FIELD_1_NAME": "reason",
-            "FIELD_1_OFFSET": 4,
-            "FIELD_1_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "tag": "output",
-            "reason": "output"
-          },
-          "connections": {
-            "A": [
-              87,
-              88,
-              89,
-              90,
-              91
-            ],
-            "tag": [
-              658,
-              659,
-              660,
-              661
-            ],
-            "reason": [
-              662
-            ]
-          }
-        },
-        "struct_unpack_27_invalidation_wakeup_invalidation": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "invalidation_wakeup_invalidation",
-            "FIELD_COUNT": 1,
-            "FIELD_0_NAME": "tag",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 4
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "tag": "output"
-          },
-          "connections": {
-            "A": [
-              82,
-              83,
-              84,
-              85
-            ],
-            "tag": [
-              654,
-              655,
-              656,
-              657
             ]
           }
         },
@@ -70229,7 +70229,7 @@
           },
           "attributes": {}
         },
-        "entry3_dispatch_entry_operand0_dependency_0": {
+        "entry3_dispatch_entry_operand1_dependency_0": {
           "bits": [
             1246,
             1247,
@@ -70250,7 +70250,7 @@
             "typeName": "DependencyOperand<Logic>",
             "fields": [
               {
-                "name": "dispatch_entry_operand0",
+                "name": "dispatch_entry_operand1",
                 "width": 8,
                 "bits": [
                   1246,
@@ -70291,69 +70291,7 @@
           },
           "attributes": {}
         },
-        "entry1_dispatch_entry_operand1_dependency_0": {
-          "bits": [
-            1260,
-            1261,
-            1262,
-            1263,
-            1264,
-            1265,
-            1266,
-            1267,
-            1268,
-            1269,
-            1270,
-            1271,
-            1272,
-            1273
-          ],
-          "logic_type": {
-            "typeName": "DependencyOperand<Logic>",
-            "fields": [
-              {
-                "name": "dispatch_entry_operand1",
-                "width": 8,
-                "bits": [
-                  1260,
-                  1261,
-                  1262,
-                  1263,
-                  1264,
-                  1265,
-                  1266,
-                  1267
-                ]
-              },
-              {
-                "name": "tag",
-                "width": 4,
-                "bits": [
-                  1268,
-                  1269,
-                  1270,
-                  1271
-                ]
-              },
-              {
-                "name": "ready",
-                "width": 1,
-                "bits": [
-                  1272
-                ]
-              },
-              {
-                "name": "speculative",
-                "width": 1,
-                "bits": [
-                  1273
-                ]
-              }
-            ]
-          },
-          "attributes": {}
-        },
-        "entry0_dispatch_entry_operand1_dependency_0": {
+        "entry0_dispatch_entry_operand0_dependency_0": {
           "bits": [
             1274,
             1275,
@@ -70374,7 +70312,7 @@
             "typeName": "DependencyOperand<Logic>",
             "fields": [
               {
-                "name": "dispatch_entry_operand1",
+                "name": "dispatch_entry_operand0",
                 "width": 8,
                 "bits": [
                   1274,
@@ -70415,22 +70353,22 @@
           },
           "attributes": {}
         },
-        "entry0_dispatch_entry_operand0_dependency_0": {
+        "entry1_dispatch_entry_operand0_dependency_0": {
           "bits": [
-            1330,
-            1331,
-            1332,
-            1333,
-            1334,
-            1335,
-            1336,
-            1337,
-            1338,
-            1339,
-            1340,
-            1341,
-            1342,
-            1343
+            1316,
+            1317,
+            1318,
+            1319,
+            1320,
+            1321,
+            1322,
+            1323,
+            1324,
+            1325,
+            1326,
+            1327,
+            1328,
+            1329
           ],
           "logic_type": {
             "typeName": "DependencyOperand<Logic>",
@@ -70439,60 +70377,184 @@
                 "name": "dispatch_entry_operand0",
                 "width": 8,
                 "bits": [
-                  1330,
-                  1331,
-                  1332,
-                  1333,
-                  1334,
-                  1335,
-                  1336,
-                  1337
+                  1316,
+                  1317,
+                  1318,
+                  1319,
+                  1320,
+                  1321,
+                  1322,
+                  1323
                 ]
               },
               {
                 "name": "tag",
                 "width": 4,
                 "bits": [
-                  1338,
-                  1339,
-                  1340,
-                  1341
+                  1324,
+                  1325,
+                  1326,
+                  1327
                 ]
               },
               {
                 "name": "ready",
                 "width": 1,
                 "bits": [
-                  1342
+                  1328
                 ]
               },
               {
                 "name": "speculative",
                 "width": 1,
                 "bits": [
-                  1343
+                  1329
                 ]
               }
             ]
           },
           "attributes": {}
         },
-        "entry2_dispatch_entry_operand0_dependency_0": {
+        "entry0_dispatch_entry_operand1_dependency_0": {
           "bits": [
-            1372,
-            1373,
-            1374,
-            1375,
-            1376,
-            1377,
-            1378,
-            1379,
-            1380,
-            1381,
-            1382,
-            1383,
-            1384,
-            1385
+            1420,
+            1421,
+            1422,
+            1423,
+            1424,
+            1425,
+            1426,
+            1427,
+            1428,
+            1429,
+            1430,
+            1431,
+            1432,
+            1433
+          ],
+          "logic_type": {
+            "typeName": "DependencyOperand<Logic>",
+            "fields": [
+              {
+                "name": "dispatch_entry_operand1",
+                "width": 8,
+                "bits": [
+                  1420,
+                  1421,
+                  1422,
+                  1423,
+                  1424,
+                  1425,
+                  1426,
+                  1427
+                ]
+              },
+              {
+                "name": "tag",
+                "width": 4,
+                "bits": [
+                  1428,
+                  1429,
+                  1430,
+                  1431
+                ]
+              },
+              {
+                "name": "ready",
+                "width": 1,
+                "bits": [
+                  1432
+                ]
+              },
+              {
+                "name": "speculative",
+                "width": 1,
+                "bits": [
+                  1433
+                ]
+              }
+            ]
+          },
+          "attributes": {}
+        },
+        "entry1_dispatch_entry_operand1_dependency_0": {
+          "bits": [
+            1434,
+            1435,
+            1436,
+            1437,
+            1438,
+            1439,
+            1440,
+            1441,
+            1442,
+            1443,
+            1444,
+            1445,
+            1446,
+            1447
+          ],
+          "logic_type": {
+            "typeName": "DependencyOperand<Logic>",
+            "fields": [
+              {
+                "name": "dispatch_entry_operand1",
+                "width": 8,
+                "bits": [
+                  1434,
+                  1435,
+                  1436,
+                  1437,
+                  1438,
+                  1439,
+                  1440,
+                  1441
+                ]
+              },
+              {
+                "name": "tag",
+                "width": 4,
+                "bits": [
+                  1442,
+                  1443,
+                  1444,
+                  1445
+                ]
+              },
+              {
+                "name": "ready",
+                "width": 1,
+                "bits": [
+                  1446
+                ]
+              },
+              {
+                "name": "speculative",
+                "width": 1,
+                "bits": [
+                  1447
+                ]
+              }
+            ]
+          },
+          "attributes": {}
+        },
+        "entry3_dispatch_entry_operand0_dependency_0": {
+          "bits": [
+            1490,
+            1491,
+            1492,
+            1493,
+            1494,
+            1495,
+            1496,
+            1497,
+            1498,
+            1499,
+            1500,
+            1501,
+            1502,
+            1503
           ],
           "logic_type": {
             "typeName": "DependencyOperand<Logic>",
@@ -70501,38 +70563,38 @@
                 "name": "dispatch_entry_operand0",
                 "width": 8,
                 "bits": [
-                  1372,
-                  1373,
-                  1374,
-                  1375,
-                  1376,
-                  1377,
-                  1378,
-                  1379
+                  1490,
+                  1491,
+                  1492,
+                  1493,
+                  1494,
+                  1495,
+                  1496,
+                  1497
                 ]
               },
               {
                 "name": "tag",
                 "width": 4,
                 "bits": [
-                  1380,
-                  1381,
-                  1382,
-                  1383
+                  1498,
+                  1499,
+                  1500,
+                  1501
                 ]
               },
               {
                 "name": "ready",
                 "width": 1,
                 "bits": [
-                  1384
+                  1502
                 ]
               },
               {
                 "name": "speculative",
                 "width": 1,
                 "bits": [
-                  1385
+                  1503
                 ]
               }
             ]
@@ -70541,20 +70603,20 @@
         },
         "entry2_dispatch_entry_operand1_dependency_0": {
           "bits": [
-            1386,
-            1387,
-            1388,
-            1389,
-            1390,
-            1391,
-            1392,
-            1393,
-            1394,
-            1395,
-            1396,
-            1397,
-            1398,
-            1399
+            1504,
+            1505,
+            1506,
+            1507,
+            1508,
+            1509,
+            1510,
+            1511,
+            1512,
+            1513,
+            1514,
+            1515,
+            1516,
+            1517
           ],
           "logic_type": {
             "typeName": "DependencyOperand<Logic>",
@@ -70563,162 +70625,38 @@
                 "name": "dispatch_entry_operand1",
                 "width": 8,
                 "bits": [
-                  1386,
-                  1387,
-                  1388,
-                  1389,
-                  1390,
-                  1391,
-                  1392,
-                  1393
+                  1504,
+                  1505,
+                  1506,
+                  1507,
+                  1508,
+                  1509,
+                  1510,
+                  1511
                 ]
               },
               {
                 "name": "tag",
                 "width": 4,
                 "bits": [
-                  1394,
-                  1395,
-                  1396,
-                  1397
+                  1512,
+                  1513,
+                  1514,
+                  1515
                 ]
               },
               {
                 "name": "ready",
                 "width": 1,
                 "bits": [
-                  1398
+                  1516
                 ]
               },
               {
                 "name": "speculative",
                 "width": 1,
                 "bits": [
-                  1399
-                ]
-              }
-            ]
-          },
-          "attributes": {}
-        },
-        "entry3_dispatch_entry_operand1_dependency_0": {
-          "bits": [
-            1400,
-            1401,
-            1402,
-            1403,
-            1404,
-            1405,
-            1406,
-            1407,
-            1408,
-            1409,
-            1410,
-            1411,
-            1412,
-            1413
-          ],
-          "logic_type": {
-            "typeName": "DependencyOperand<Logic>",
-            "fields": [
-              {
-                "name": "dispatch_entry_operand1",
-                "width": 8,
-                "bits": [
-                  1400,
-                  1401,
-                  1402,
-                  1403,
-                  1404,
-                  1405,
-                  1406,
-                  1407
-                ]
-              },
-              {
-                "name": "tag",
-                "width": 4,
-                "bits": [
-                  1408,
-                  1409,
-                  1410,
-                  1411
-                ]
-              },
-              {
-                "name": "ready",
-                "width": 1,
-                "bits": [
-                  1412
-                ]
-              },
-              {
-                "name": "speculative",
-                "width": 1,
-                "bits": [
-                  1413
-                ]
-              }
-            ]
-          },
-          "attributes": {}
-        },
-        "entry1_dispatch_entry_operand0_dependency_0": {
-          "bits": [
-            1414,
-            1415,
-            1416,
-            1417,
-            1418,
-            1419,
-            1420,
-            1421,
-            1422,
-            1423,
-            1424,
-            1425,
-            1426,
-            1427
-          ],
-          "logic_type": {
-            "typeName": "DependencyOperand<Logic>",
-            "fields": [
-              {
-                "name": "dispatch_entry_operand0",
-                "width": 8,
-                "bits": [
-                  1414,
-                  1415,
-                  1416,
-                  1417,
-                  1418,
-                  1419,
-                  1420,
-                  1421
-                ]
-              },
-              {
-                "name": "tag",
-                "width": 4,
-                "bits": [
-                  1422,
-                  1423,
-                  1424,
-                  1425
-                ]
-              },
-              {
-                "name": "ready",
-                "width": 1,
-                "bits": [
-                  1426
-                ]
-              },
-              {
-                "name": "speculative",
-                "width": 1,
-                "bits": [
-                  1427
+                  1517
                 ]
               }
             ]
@@ -70727,20 +70665,20 @@
         },
         "issue_0_issue_entry_issue_entry_operand0_dependency": {
           "bits": [
-            1456,
-            1457,
-            1458,
-            1459,
-            1460,
-            1461,
-            1462,
-            1463,
-            1464,
-            1465,
-            1466,
-            1467,
-            1468,
-            1469
+            1560,
+            1561,
+            1562,
+            1563,
+            1564,
+            1565,
+            1566,
+            1567,
+            1568,
+            1569,
+            1570,
+            1571,
+            1572,
+            1573
           ],
           "logic_type": {
             "typeName": "DependencyOperand<Logic>",
@@ -70749,38 +70687,38 @@
                 "name": "issue_entry_operand0",
                 "width": 8,
                 "bits": [
-                  1456,
-                  1457,
-                  1458,
-                  1459,
-                  1460,
-                  1461,
-                  1462,
-                  1463
+                  1560,
+                  1561,
+                  1562,
+                  1563,
+                  1564,
+                  1565,
+                  1566,
+                  1567
                 ]
               },
               {
                 "name": "tag",
                 "width": 4,
                 "bits": [
-                  1464,
-                  1465,
-                  1466,
-                  1467
+                  1568,
+                  1569,
+                  1570,
+                  1571
                 ]
               },
               {
                 "name": "ready",
                 "width": 1,
                 "bits": [
-                  1468
+                  1572
                 ]
               },
               {
                 "name": "speculative",
                 "width": 1,
                 "bits": [
-                  1469
+                  1573
                 ]
               }
             ]
@@ -70789,20 +70727,20 @@
         },
         "issue_0_issue_entry_issue_entry_operand1_dependency": {
           "bits": [
-            1470,
-            1471,
-            1472,
-            1473,
-            1474,
-            1475,
-            1476,
-            1477,
-            1478,
-            1479,
-            1480,
-            1481,
-            1482,
-            1483
+            1574,
+            1575,
+            1576,
+            1577,
+            1578,
+            1579,
+            1580,
+            1581,
+            1582,
+            1583,
+            1584,
+            1585,
+            1586,
+            1587
           ],
           "logic_type": {
             "typeName": "DependencyOperand<Logic>",
@@ -70811,38 +70749,100 @@
                 "name": "issue_entry_operand1",
                 "width": 8,
                 "bits": [
-                  1470,
-                  1471,
-                  1472,
-                  1473,
-                  1474,
-                  1475,
-                  1476,
-                  1477
+                  1574,
+                  1575,
+                  1576,
+                  1577,
+                  1578,
+                  1579,
+                  1580,
+                  1581
                 ]
               },
               {
                 "name": "tag",
                 "width": 4,
                 "bits": [
-                  1478,
-                  1479,
-                  1480,
-                  1481
+                  1582,
+                  1583,
+                  1584,
+                  1585
                 ]
               },
               {
                 "name": "ready",
                 "width": 1,
                 "bits": [
-                  1482
+                  1586
                 ]
               },
               {
                 "name": "speculative",
                 "width": 1,
                 "bits": [
-                  1483
+                  1587
+                ]
+              }
+            ]
+          },
+          "attributes": {}
+        },
+        "entry2_dispatch_entry_operand0_dependency_0": {
+          "bits": [
+            1588,
+            1589,
+            1590,
+            1591,
+            1592,
+            1593,
+            1594,
+            1595,
+            1596,
+            1597,
+            1598,
+            1599,
+            1600,
+            1601
+          ],
+          "logic_type": {
+            "typeName": "DependencyOperand<Logic>",
+            "fields": [
+              {
+                "name": "dispatch_entry_operand0",
+                "width": 8,
+                "bits": [
+                  1588,
+                  1589,
+                  1590,
+                  1591,
+                  1592,
+                  1593,
+                  1594,
+                  1595
+                ]
+              },
+              {
+                "name": "tag",
+                "width": 4,
+                "bits": [
+                  1596,
+                  1597,
+                  1598,
+                  1599
+                ]
+              },
+              {
+                "name": "ready",
+                "width": 1,
+                "bits": [
+                  1600
+                ]
+              },
+              {
+                "name": "speculative",
+                "width": 1,
+                "bits": [
+                  1601
                 ]
               }
             ]

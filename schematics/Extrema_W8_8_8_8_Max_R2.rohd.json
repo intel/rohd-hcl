@@ -414,56 +414,6 @@
           },
           "connections": {
             "A": [
-              115,
-              116,
-              117,
-              118,
-              119,
-              120,
-              121,
-              122,
-              123,
-              124
-            ],
-            "payload": [
-              46,
-              47,
-              48,
-              49,
-              50,
-              51,
-              52,
-              53
-            ],
-            "index": [
-              44,
-              45
-            ]
-          }
-        },
-        "struct_unpack_1_out": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "out",
-            "FIELD_COUNT": 2,
-            "FIELD_0_NAME": "payload",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "index",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 2
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "payload": "output",
-            "index": "output"
-          },
-          "connections": {
-            "A": [
               162,
               163,
               164,
@@ -491,7 +441,7 @@
             ]
           }
         },
-        "struct_unpack_2_out": {
+        "struct_unpack_1_out": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -538,6 +488,56 @@
             "index": [
               205,
               206
+            ]
+          }
+        },
+        "struct_unpack_2_out": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "out",
+            "FIELD_COUNT": 2,
+            "FIELD_0_NAME": "payload",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "index",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 2
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "payload": "output",
+            "index": "output"
+          },
+          "connections": {
+            "A": [
+              115,
+              116,
+              117,
+              118,
+              119,
+              120,
+              121,
+              122,
+              123,
+              124
+            ],
+            "payload": [
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53
+            ],
+            "index": [
+              44,
+              45
             ]
           }
         },

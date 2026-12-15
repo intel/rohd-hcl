@@ -2765,55 +2765,7 @@
             ]
           }
         },
-        "struct_unpack_0_offerBeat": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "offerBeat",
-            "FIELD_COUNT": 2,
-            "FIELD_0_NAME": "data",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "last",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "data": "output",
-            "last": "output"
-          },
-          "connections": {
-            "A": [
-              95,
-              96,
-              97,
-              98,
-              99,
-              100,
-              101,
-              102,
-              103
-            ],
-            "data": [
-              69,
-              70,
-              71,
-              72,
-              73,
-              74,
-              75,
-              76
-            ],
-            "last": [
-              77
-            ]
-          }
-        },
-        "struct_unpack_1_in__a_frame": {
+        "struct_unpack_0_in__a_frame": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -2874,6 +2826,54 @@
             ],
             "last": [
               58
+            ]
+          }
+        },
+        "struct_unpack_1_offerBeat": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "offerBeat",
+            "FIELD_COUNT": 2,
+            "FIELD_0_NAME": "data",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "last",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "data": "output",
+            "last": "output"
+          },
+          "connections": {
+            "A": [
+              95,
+              96,
+              97,
+              98,
+              99,
+              100,
+              101,
+              102,
+              103
+            ],
+            "data": [
+              69,
+              70,
+              71,
+              72,
+              73,
+              74,
+              75,
+              76
+            ],
+            "last": [
+              77
             ]
           }
         },

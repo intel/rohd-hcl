@@ -1001,35 +1001,7 @@
             ]
           }
         },
-        "struct_unpack_0_destination": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "destination",
-            "FIELD_COUNT": 1,
-            "FIELD_0_NAME": "index",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 2
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "index": "output"
-          },
-          "connections": {
-            "A": [
-              4,
-              5
-            ],
-            "index": [
-              12,
-              13
-            ]
-          }
-        },
-        "struct_unpack_1_current": {
+        "struct_unpack_0_current": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -1054,6 +1026,34 @@
             "index": [
               10,
               11
+            ]
+          }
+        },
+        "struct_unpack_1_destination": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "destination",
+            "FIELD_COUNT": 1,
+            "FIELD_0_NAME": "index",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 2
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "index": "output"
+          },
+          "connections": {
+            "A": [
+              4,
+              5
+            ],
+            "index": [
+              12,
+              13
             ]
           }
         },
