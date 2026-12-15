@@ -100,6 +100,60 @@ class _Harness {
 void main() {
   tearDown(Simulator.reset);
 
+  for (final stalledBeat in ['head', 'body', 'tail']) {
+    test('defers pulsed cancellation until stalled $stalledBeat transfers',
+        () async {
+      final harness = _Harness(deferredCompletion: true);
+      await harness.start();
+      harness.allocation
+        ..valid.inject(1)
+        ..data.inject(2);
+      if (stalledBeat != 'head') {
+        await harness.offerBeat(data: 0x40, first: 1, last: 0);
+        await harness.clk.nextPosedge;
+        harness.allocation.valid.inject(0);
+      }
+      harness.downstream.ready.inject(0);
+      await harness.offerBeat(
+          data: 0x41,
+          first: stalledBeat == 'head' ? 1 : 0,
+          last: stalledBeat == 'tail' ? 1 : 0);
+      await harness.clk.nextPosedge;
+      final heldData = harness.downstream.data.value;
+      harness.cancel.inject(1);
+      await harness.clk.nextNegedge;
+      expect(harness.downstream.valid.value, LogicValue.one);
+      expect(harness.downstream.data.value, heldData);
+      expect(harness.owner.cancelled.value, LogicValue.zero);
+      expect(harness.release.valid.value, LogicValue.zero);
+      await harness.clk.nextPosedge;
+      harness.cancel.inject(0);
+      for (var cycle = 0; cycle < 2; cycle++) {
+        await harness.clk.nextPosedge;
+        expect(harness.downstream.valid.value, LogicValue.one);
+        expect(harness.downstream.data.value, heldData);
+        expect(harness.release.valid.value, LogicValue.zero);
+      }
+      harness.downstream.ready.inject(1);
+      await Simulator.tick();
+      expect(harness.downstream.accepted.value, LogicValue.one);
+      await harness.clk.nextPosedge;
+      harness.allocation.valid.inject(0);
+      await harness.offerBeat(data: 0x42, first: 0, last: 0);
+      expect(harness.upstream.ready.value, LogicValue.zero);
+      expect(harness.downstream.valid.value, LogicValue.zero);
+      expect(harness.owner.cancelled.value, LogicValue.one);
+      await harness.clk.nextPosedge;
+      harness.upstream.valid.inject(0);
+      expect(harness.release.valid.value, LogicValue.one);
+      expect(harness.release.data.tag.value.toInt(), 2);
+      harness.release.ready.inject(1);
+      await harness.clk.nextPosedge;
+      expect(harness.owner.ownershipActive.value, LogicValue.zero);
+      await Simulator.endSimulation();
+    });
+  }
+
   test('retains one resource from head through tail and stalled release',
       () async {
     final harness = _Harness();

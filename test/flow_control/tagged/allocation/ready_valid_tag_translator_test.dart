@@ -63,6 +63,152 @@ void main() {
     await Simulator.reset();
   });
 
+  for (final capacity in [2, 3]) {
+    test('retains a stalled compact tag when a lower tag returns C$capacity',
+        () async {
+      final clk = SimpleClockGenerator(10).clk;
+      final reset = Logic();
+      final tagWidth = (capacity - 1).bitLength;
+      final requests =
+          IrrevocableReadyValidInterface(Tagged(Logic(width: 8), tagWidth: 4));
+      final issued = IrrevocableReadyValidInterface(
+          Tagged(Logic(width: 8), tagWidth: tagWidth));
+      final replies =
+          ReadyAndValidInterface(Tagged(Logic(width: 8), tagWidth: tagWidth));
+      final returned =
+          ReadyAndValidInterface(Tagged(Logic(width: 8), tagWidth: 4));
+      final translator = ReadyValidTagTranslator(
+        clk: clk,
+        reset: reset,
+        upstreamRequests: requests,
+        downstreamRequests: issued,
+        downstreamResponses: replies,
+        upstreamResponses: returned,
+        maxInFlight: capacity,
+      );
+      await translator.build();
+      unawaited(Simulator.run());
+      reset.inject(1);
+      requests.valid.inject(0);
+      requests.data.data.inject(42);
+      issued.ready.inject(1);
+      replies.valid.inject(0);
+      replies.data.inject(0);
+      returned.ready.inject(1);
+      await clk.nextPosedge;
+      reset.inject(0);
+      requests.valid.inject(1);
+      requests.data.tag.inject(9);
+      await clk.nextPosedge;
+      requests.data.tag.inject(10);
+      issued.ready.inject(0);
+      await clk.nextNegedge;
+      expect(issued.valid.value, LogicValue.one);
+      expect(issued.data.tag.value.toInt(), 1);
+      final held = issued.data.value;
+      await clk.nextPosedge;
+      replies.data.tag.inject(0);
+      replies.valid.inject(1);
+      await clk.nextNegedge;
+      expect(issued.valid.value, LogicValue.one);
+      expect(issued.data.value, held);
+      await clk.nextPosedge;
+      replies.valid.inject(0);
+      await clk.nextPosedge;
+      expect(issued.data.value, held);
+      issued.ready.inject(1);
+      await Simulator.tick();
+      expect(issued.accepted.value, LogicValue.one);
+      await clk.nextPosedge;
+      expect(issued.data.previousValue, held);
+      requests.valid.inject(0);
+      replies.data.tag.inject(1);
+      replies.data.data.inject(0xaa);
+      replies.valid.inject(1);
+      await clk.nextNegedge;
+      expect(returned.valid.value, LogicValue.one);
+      expect(returned.data.tag.value.toInt(), 10);
+      await clk.nextPosedge;
+      replies.valid.inject(0);
+      requests.data.tag.inject(11);
+      requests.valid.inject(1);
+      await clk.nextNegedge;
+      expect(issued.data.tag.value.toInt(), 0);
+      await Simulator.endSimulation();
+    });
+  }
+
+  for (final race in ['unrelated final', 'same non-final', 'same final']) {
+    test('qualifies cancellation against $race response only', () async {
+      final clk = SimpleClockGenerator(10).clk;
+      final reset = Logic();
+      final requests =
+          ReadyAndValidInterface(Tagged(Logic(width: 8), tagWidth: 4));
+      final issued =
+          ReadyAndValidInterface(Tagged(Logic(width: 8), tagWidth: 1));
+      final replies =
+          ReadyAndValidInterface(Tagged(Logic(width: 8), tagWidth: 1));
+      final returned =
+          ReadyAndValidInterface(Tagged(Logic(width: 8), tagWidth: 4));
+      final cancel = ReadyAndValidInterface(TagCancel(tagWidth: 4));
+      final translator = ReadyValidTagTranslator(
+        clk: clk,
+        reset: reset,
+        upstreamRequests: requests,
+        downstreamRequests: issued,
+        downstreamResponses: replies,
+        upstreamResponses: returned,
+        maxInFlight: 2,
+        cancellation: cancel,
+        responseCompletion: (data) => data[0],
+        responseCompletionName: 'bitZero',
+      );
+      await translator.build();
+      unawaited(Simulator.run());
+      reset.inject(1);
+      requests.valid.inject(0);
+      requests.data.data.inject(0);
+      issued.ready.inject(1);
+      replies.valid.inject(0);
+      replies.data.inject(0);
+      returned.ready.inject(1);
+      cancel.valid.inject(0);
+      cancel.data.inject(0);
+      await clk.nextPosedge;
+      reset.inject(0);
+      for (final tag in [9, 10]) {
+        requests.data.tag.inject(tag);
+        requests.valid.inject(1);
+        await clk.nextPosedge;
+      }
+      requests.valid.inject(0);
+      replies.data.tag.inject(0);
+      replies.data.data.inject(race == 'same non-final' ? 0 : 1);
+      replies.valid.inject(1);
+      cancel.data.tag.inject(race == 'unrelated final' ? 10 : 9);
+      cancel.valid.inject(1);
+      await clk.nextNegedge;
+      expect(cancel.accepted.value, LogicValue.one);
+      expect(translator.cancelAccepted.value,
+          race == 'same final' ? LogicValue.zero : LogicValue.one);
+      expect(returned.valid.value, LogicValue.one);
+      await clk.nextPosedge;
+      cancel.valid.inject(0);
+      replies.data.tag.inject(race == 'unrelated final' ? 1 : 0);
+      replies.data.data.inject(1);
+      await clk.nextNegedge;
+      expect(returned.valid.value, LogicValue.zero);
+      if (race == 'same final') {
+        expect(translator.invalidResponse.value, LogicValue.one);
+      } else {
+        expect(translator.canceledResponse.value, LogicValue.one);
+        expect(translator.invalidResponse.value, LogicValue.zero);
+        expect(replies.ready.value, LogicValue.one);
+      }
+      await Simulator.endSimulation();
+    });
+  }
+
   test('maps tiny TileLink sources through compact request and response tags',
       () async {
     final clk = SimpleClockGenerator(10).clk;

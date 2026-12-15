@@ -65,6 +65,11 @@
 
 ### Ready/valid and credit transport
 
+- Fixed `ReadyValidBufferedResponseRetirement` stalling when an early reply matched the order queue's invalid payload. `TaggedCompletionBuffer` and its ready/valid shell accept an optional `selectEnable` to suppress new offers without dropping a stalled beat.
+- Fixed `ReadyValidFramedResourceOwner` retracting irrevocable stalled beats on cancellation; the shell now retains cancellation until the offered beat transfers, without changing the action core's cancellation behavior.
+- `ReadyValidVirtualChannelRouter` attaches the framed action core directly at its revocable internal boundary, preserving destructive cancellation without dequeuing blocked input beats.
+- Fixed `ReadyValidTagTranslator` changing a stalled compact tag when a lower tag returns and losing cancellations during unrelated or non-final responses.
+- `ReadyValidAtomicCommitBoundary` now exposes ready-then-valid output contracts and rejects valid-dependent commit and effect consumers; ingress storage and registered egress compositions remain supported.
 - `ReadyValidMetadataAdapter` optionally filters input payloads with a named predicate, consuming nonmatches even when the downstream is stalled.
 - Deprecated `TensorTileMulticastCore` in favor of the protocol-neutral `TensorTileMulticast`; both names have the same runtime type and RTL. The formerly internal ready/valid shell is now `ReadyValidTensorTileMulticast`; see the [deprecation plan](DEPRECATION_PLAN.md#tensor-tile-multicast-naming).
 - Added `CreditCarrySaveMultiplier` with typed operand pairs and separate operand-buffer and downstream-product credits; operand credits return on dispatch.

@@ -307,7 +307,11 @@ actions correspond to a handshake, the shell attaches them with a policy:
 - A core that must see the raw offer is attached with `coreGatesAccept: true`.
   `ReadyValidFramedResourceOwner` presents its upstream beat and its
   allocation offer that way, because the core takes the allocation only
-  together with the first beat.
+  together with the first beat. The shell retains cancellation while an
+  irrevocable downstream beat is stalled: that beat transfers first, then
+  cancellation blocks subsequent beats and releases ownership. A pulsed cancel
+  is not lost, and reset clears the pending cancellation. The action core's
+  immediate cancellation behavior is unchanged.
 - An egress whose core qualifies the dequeue itself, as the `StorageQueue`
   and `QueueBank` output stages do, uses the egress policy with
   `coreGatesTransfer: true`.

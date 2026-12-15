@@ -18,6 +18,9 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 /// downstream request consumer accepts it. The original tag remains reserved
 /// until a response bearing the compact tag satisfies `responseCompletion`.
 /// Invalid response tags are consumed and flagged by [invalidResponse].
+/// A stalled request retains its compact tag; request valid and payload retain
+/// the input provider's contract. Cancellation quarantines its matching mapping
+/// unless that mapping's final response transfers on the same edge.
 /// {@category Flow Control}
 class ReadyValidTagTranslator<RequestType extends Logic,
     ResponseType extends Logic> extends Module {
@@ -285,21 +288,34 @@ class ReadyValidTagTranslator<RequestType extends Logic,
             this.downstreamResponses.ready &
             responseComplete)
         .named('response_completed');
-    final allocateGrant = allocationGenerator(
-        available: List.generate(
-            maxInFlight,
-            (index) =>
-                (~lifecycle.liveTags[index] |
-                    (responseCompleted & responseMatches[index])) &
-                domainMatches[index]),
+    final availableTags = List.generate(
+        maxInFlight,
+        (index) =>
+            (~lifecycle.liveTags[index] |
+                (responseCompleted & responseMatches[index])) &
+            domainMatches[index]);
+    final allocationCandidate = allocationGenerator(
+        available: availableTags,
         accepted: requestAccepted,
         clk: localClk,
         reset: localReset,
         name: 'allocation');
-    if (allocateGrant.length != maxInFlight) {
+    if (allocationCandidate.length != maxInFlight) {
       throw ArgumentError.value(allocationGenerator, 'allocationGenerator',
           'Must produce one grant bit for each compact tag.');
     }
+    final allocation = GrantRetainer(
+      clk: localClk,
+      reset: localReset,
+      candidate: allocationCandidate.rconcat(),
+      requests: availableTags.rconcat(),
+      capture: this.downstreamRequests.stalled,
+      release: requestAccepted,
+      name: 'request_allocation',
+    );
+    final allocateGrant = [
+      for (var index = 0; index < maxInFlight; index++) allocation.grant[index],
+    ];
     final cancelMatches = List.generate(
         maxInFlight, (index) => Logic(name: 'cancel_match_$index'));
 
@@ -366,15 +382,17 @@ class ReadyValidTagTranslator<RequestType extends Logic,
 
     requestAccepted <=
         this.upstreamRequests.valid & this.upstreamRequests.ready;
-    final responseAccepted = (this.downstreamResponses.valid &
-            (responseMapped | responseCanceled) &
-            this.downstreamResponses.ready)
-        .named('response_accepted');
     final cancellationMapped =
         cancelMatches.rconcat().or().named('cancellation_mapped');
-    // A completing response wins a same-edge cancellation race for that tag.
+    final cancellationCompletesResponse = (responseCompleted &
+            List.generate(maxInFlight,
+                    (index) => cancelMatches[index] & responseMatches[index])
+                .rconcat()
+                .or())
+        .named('cancellation_completes_response');
+    // Only the final response of the canceled mapping wins this race.
     final cancellationAccepted =
-        (localCancelValid & cancellationMapped & ~responseAccepted)
+        (localCancelValid & cancellationMapped & ~cancellationCompletesResponse)
             .named('cancellation_accepted');
     final timeoutWidth =
         timeoutCycles == null ? 1 : max(1, timeoutCycles.log2Ceil);

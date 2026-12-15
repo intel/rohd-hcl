@@ -151,6 +151,11 @@ token belonging to another VC can delay the drain. This only prevents stale
 pipeline tokens from reappearing: cancellation does not purge the input VC or
 recover partial packets already sent downstream.
 
+The router attaches `FramedResourceOwner` directly at its revocable internal
+boundary so cancellation releases ownership without consuming blocked input
+beats. Use `ReadyValidFramedResourceOwner` at an irrevocable boundary instead;
+that shell retains cancellation until an already stalled beat transfers.
+
 An arbitrated path is not automatically irrevocable. If its offer may change
 while stalled, add a retaining stage at the output when the next component
 requires stability. Frame locking prevents interleaved **transfers**; it does

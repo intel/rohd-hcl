@@ -278,6 +278,7 @@ class ReadyValidBufferedResponseRetirement<ResponseLogicType extends Logic>
         upstream: completionInput,
         cancel: completionCancel,
         selectedTag: orderedTokens.data,
+        selectEnable: orderedTokens.valid,
         downstream: selectedCompletion,
         tagCount: keyCount,
         depthPerTag: responseDepthPerKey,

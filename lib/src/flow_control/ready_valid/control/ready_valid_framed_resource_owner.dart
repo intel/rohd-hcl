@@ -25,7 +25,8 @@ import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 /// lifecycle controller accepts it. Backpressuring [release] therefore models
 /// delayed release conditions such as waiting for a tail credit. [cancel]
 /// stops forwarding and releases an active resource without accepting another
-/// beat.
+/// beat, except that an already stalled downstream beat must transfer first.
+/// A cancellation received during that stall is retained even if it is pulsed.
 ///
 /// When [completion] is supplied, accepting a final beat stops further
 /// forwarding but retains ownership until [completion] is asserted. This lets a
@@ -169,6 +170,21 @@ class ReadyValidFramedResourceOwner<LogicType extends Logic> extends Module {
         this.allocation.data.cloneTyped(name: 'allocated_resource');
     final transfer = Logic(name: 'transfer');
     final takeRelease = Logic(name: 'take_release');
+    var coreCancel = this.cancel;
+    if (cancel != null) {
+      final held = Logic(name: 'held_offer');
+      final pendingCancel = Logic(name: 'pending_cancel');
+      coreCancel = ((this.cancel | pendingCancel) & ~held).named('core_cancel');
+      Sequential(this.clk, reset: this.reset, resetValues: {
+        held: 0,
+        pendingCancel: 0,
+      }, [
+        If(this.downstream.stalled, then: [held < 1]),
+        If(this.downstream.accepted, then: [held < 0]),
+        If(held & this.cancel, then: [pendingCancel < 1]),
+        If(coreCancel, then: [pendingCancel < 0]),
+      ]);
+    }
     final core = FramedResourceOwner<LogicType>(
       clk: this.clk,
       reset: this.reset,
@@ -181,7 +197,7 @@ class ReadyValidFramedResourceOwner<LogicType extends Logic> extends Module {
       resourceCount: resourceCount,
       isFirst: isFirst,
       isFinal: isFinal,
-      cancel: cancel == null ? null : this.cancel,
+      cancel: cancel == null ? null : coreCancel,
       completion: completion == null ? null : this.completion,
       name: 'core',
     );

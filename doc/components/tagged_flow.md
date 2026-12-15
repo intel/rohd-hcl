@@ -311,7 +311,13 @@ own lane readiness; it does not allocate or restore ownership.
 `ReadyValidTagTranslator` replaces a caller tag with a compact one and
 restores it on the response. It correlates replies but does not order them.
 For a multibeat response, set the completion predicate to identify the
-final beat so the mapping survives the earlier transfers.
+final beat so the mapping survives the earlier transfers. A stalled request
+retains its selected compact tag even when a lower tag becomes free. Request
+valid and payload still follow the input provider's contract; use an
+irrevocable input or an ingress register when stable stalled requests are
+required. Cancellation quarantines the matching mapping while responses for
+other tags or non-final beats transfer. Only an accepted final response for
+that same mapping wins the cancellation race.
 
 ## Queueing by Stream
 
@@ -346,10 +352,12 @@ duplicate-aware presence, not unique tag allocation or response reordering.
 ## Completion and Retirement
 
 `ReadyValidTaggedCompletionBuffer` queues completion beats per tag and offers
-the tag an external policy selects. Its offer is irrevocable: once a beat has
-stalled it transfers before a cancellation of that tag is taken, and the
-cancellation then purges the remaining beats. Purging a completion does not
-release the tag; the lifecycle owner does that.
+the tag an external policy selects. Use `selectEnable` when that policy can
+have no valid selection, such as an order queue without a valid head. Beats
+can still enqueue when there is space, and a stalled offer remains valid.
+Once a beat has stalled it transfers before a cancellation of that tag is
+taken, and the cancellation then purges the remaining beats. Purging a
+completion does not release the tag; the lifecycle owner does that.
 `ReadyValidMultiTaggedCompletionTable` stores one single-beat completion per
 tag with several write and lookup ports.
 
@@ -363,8 +371,9 @@ schema and the detached observation remains held until reset. Use the core's
 turns the oldest entry of an order window into the token a selector consumes.
 Use `ReadyValidResponseRetirementGate` if the source can supply the head
 response without waiting behind a later one. If it cannot, use
-`ReadyValidBufferedResponseRetirement` to accept early responses. The buffered
-block allows just one outstanding request per key: use a distinct compact
+`ReadyValidBufferedResponseRetirement` to accept early responses even before
+the oldest request token reaches the order queue's output. The buffered block
+allows just one outstanding request per key: use a distinct compact
 tag per request when the caller can repeat an ID. The default flop FIFOs
 normalize stored Z bits to X; the unbuffered gate does not store the payload.
 
@@ -377,7 +386,14 @@ a pending exception or flush.
 `PreciseStoreCommitBoundary` make the side effects of a retiring operation
 take place together or not at all. The atomic boundary blocks new candidates
 during flush; name custom effects with `definitionIdentity` and a custom
-replay key with `policyIdentity`. `PreciseStoreCommitBoundary` names its
+replay key with `policyIdentity`. Its commit and effect outputs are
+ready-then-valid: every output consumer must drive ready independently of
+valid, and incompatible contracts are rejected at construction. Custom
+`AtomicCommitEffect` implementations must also keep ready independent of
+valid. Registered ingress remains composable, and a `ReadyValidRegister` at
+each egress converts the atomic outputs into irrevocable offers for
+valid-first consumers without changing the atomic acceptance of the effects.
+`PreciseStoreCommitBoundary` names its
 `isStore` callback with `storePredicateName`.
 `ReadyValidCompletionIdentityValidator` drops completions whose tag generation
 is stale.

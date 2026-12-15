@@ -16,12 +16,15 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
 class _CompletionHarness extends Module {
-  _CompletionHarness({required bool scheduled}) {
+  _CompletionHarness(
+      {required bool scheduled, bool qualifiedSelection = false}) {
     final clk = addInput('clk', Logic());
     final reset = addInput('reset', Logic());
     final enqueue = addInput('enqueue', Logic());
     final cancel = addInput('cancel', Logic());
     final selectedTag = addInput('selectedTag', Logic(width: 2), width: 2);
+    final selectEnable =
+        qualifiedSelection ? addInput('selectEnable', Logic()) : null;
     final cancelTag = addInput('cancelTag', Logic(width: 2), width: 2);
     final incoming = TaggedCompletion<Logic>(
       LogicStructure([
@@ -46,6 +49,7 @@ class _CompletionHarness extends Module {
         enqueue: enqueue,
         enqueueData: incoming,
         selectedTag: selectedTag,
+        selectEnable: selectEnable,
         cancel: cancel,
         cancelTag: cancelTag,
         tagCount: 3,
@@ -72,6 +76,7 @@ class _CompletionHarness extends Module {
         upstream: upstream,
         cancel: cancellation,
         selectedTag: selectedTag,
+        selectEnable: selectEnable,
         downstream: downstream,
         tagCount: 3,
         depthPerTag: 2,
@@ -193,6 +198,46 @@ void main() {
         'cancelMiss': 0,
       }),
       Vector({'clk': 1}, {'occupancy': 0, 'validOut': 0}),
+    ];
+    await SimCompare.checkFunctionalVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
+  });
+
+  test('disabled selection suppresses new offers without dropping held beats',
+      () async {
+    final dut = _CompletionHarness(scheduled: false, qualifiedSelection: true);
+    await dut.build();
+    final vectors = [
+      Vector({
+        'clk': 0,
+        'reset': 1,
+        'enqueue': 0,
+        'take': 0,
+        'cancel': 0,
+        'selectedTag': 1,
+        'selectEnable': 0,
+        'cancelTag': 0,
+        'tagIn': 1,
+        'dataIn': 0x31,
+        'finalIn': 1,
+      }, {}),
+      Vector({'clk': 1}, {'validOut': 0}),
+      Vector({'clk': 0, 'reset': 0, 'enqueue': 1}, {'readyIn': 1}),
+      Vector({'clk': 1}, {'validOut': 0, 'occupancy': 1}),
+      Vector({'clk': 0, 'tagIn': 2, 'dataIn': 0x42}, {'readyIn': 1}),
+      Vector({'clk': 1}, {'validOut': 0, 'occupancy': 2}),
+      Vector({'clk': 0, 'enqueue': 0, 'selectEnable': 1},
+          {'validOut': 1, 'tagOut': 1, 'dataOut': 0x31}),
+      Vector({'clk': 1}, {}),
+      Vector({'clk': 0, 'selectedTag': 2, 'selectEnable': 0},
+          {'validOut': 1, 'tagOut': 1, 'dataOut': 0x31}),
+      Vector({'clk': 1}, {'occupancy': 2}),
+      Vector(
+          {'clk': 0, 'take': 1}, {'validOut': 1, 'tagOut': 1, 'dataOut': 0x31}),
+      Vector({'clk': 1}, {'validOut': 0, 'occupancy': 1}),
+      Vector({'clk': 0, 'selectEnable': 1},
+          {'validOut': 1, 'tagOut': 2, 'dataOut': 0x42}),
+      Vector({'clk': 1}, {'validOut': 0, 'occupancy': 0}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
     SimCompare.checkIverilogVector(dut, vectors);
