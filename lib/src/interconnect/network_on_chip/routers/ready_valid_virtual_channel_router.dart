@@ -166,7 +166,7 @@ class _VirtualChannelRecoveryHooks {
 /// Each physical input owns either a [ReadyValidQueueBank] of private input VCs
 /// or a [ReadyValidCachedHeadSharedMultiQueue] with one shared slot pool. The
 /// head of every VC independently participates in output-VC allocation. A
-/// [ReadyValidFramedResourceOwner] retains the selected output VC through the
+/// [FramedResourceOwner] retains the selected output VC through the
 /// accepted final beat. One VC per physical input then participates in legal
 /// bipartite switch matching and typed crossbar traversal.
 ///
@@ -831,13 +831,15 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
     ];
     final owners = [
       for (var lane = 0; lane < inputLaneCount; lane++)
-        ReadyValidFramedResourceOwner<LogicType>(
+        FramedResourceOwner<LogicType>(
           clk: this.clk,
           reset: this.reset,
-          upstream: ownerHeads[lane],
-          downstream: ownerOutputs[lane],
-          allocation: allocationInterfaces[lane],
-          release: releaseInterfaces[lane],
+          beatValid: ownerHeads[lane].valid,
+          beat: ownerHeads[lane].data,
+          transfer: ownerOutputs[lane].accepted,
+          allocate: allocationInterfaces[lane].valid,
+          allocatedResource: allocationInterfaces[lane].data,
+          takeRelease: releaseInterfaces[lane].ready,
           resourceCount: outputResourceCount,
           isFirst: isFirst,
           isFinal: isFinal,
@@ -848,6 +850,18 @@ class ReadyValidVirtualChannelRouter<LogicType extends Logic> extends Module {
           name: 'owner_$lane',
         ),
     ];
+    // Internal offers are revocable; cancellation must not dequeue a blocked
+    // input beat just to drain an irrevocable owner shell.
+    for (var lane = 0; lane < inputLaneCount; lane++) {
+      ownerHeads[lane].ready <=
+          ownerOutputs[lane].ready & owners[lane].canTransfer;
+      allocationInterfaces[lane].ready <=
+          ownerOutputs[lane].ready & owners[lane].canAllocate;
+      ownerOutputs[lane].valid <= owners[lane].transferValid;
+      ownerOutputs[lane].data <= ownerHeads[lane].data;
+      releaseInterfaces[lane].valid <= owners[lane].releaseValid;
+      releaseInterfaces[lane].data.tag <= owners[lane].releaseResource;
+    }
     if (recovery != null) {
       _resourceByLane = addOutputArray('resourceByLane',
           dimensions: [inputLaneCount], elementWidth: resourceWidth);
