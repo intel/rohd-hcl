@@ -9,6 +9,7 @@
 - Fixed behavioral memory, associative-memory and serialized-cache Verilog compatibility with Icarus 11.
 - Added macOS Homebrew SystemC support for native HCL tests, including a temporary vector bridge for ROHD 0.7.6.
 - Improved configurator component documentation links and bundled source assets.
+- Generate the Confapp module source map locally instead of tracking it in Git.
 - Moved Confapp tooling to `confapp/tool/` and consolidated the web debug, release and Wasm scripts into `confapp/tool/confapp_web.sh`; use the `debug`, `release` or `wasm` argument to select a mode.
 - Moved benchmark tools to `tool/benchmarks/` and grouped environment tests and native simulator helpers under `test/environment/`.
 - Made Confapp browser tests optional when Chrome is unavailable locally, while continuing to require Chrome in CI.

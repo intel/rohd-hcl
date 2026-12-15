@@ -53,12 +53,14 @@ void main() {
     await File('confapp/tool/generate_confapp_assets.sh')
         .copy('${fixture.path}/confapp/tool/generate_confapp_assets.sh');
     await File('${fixture.path}/lib/src/example.dart').writeAsString('source');
-    await File('${fixture.path}/confapp/lib/hcl/module_source_assets.dart')
-        .writeAsString("'rohd_src/example.dart'\n");
     await File('${fixture.path}/.dart_tool/package_config.json')
         .writeAsString('{}');
     sourceLink = Link('${fixture.path}/confapp/assets/rohd_src');
-    await executable('dart', 'exit 0');
+    await executable('dart', r'''
+case "$1" in
+  */generate_module_source_assets.dart)
+    printf "'rohd_src/example.dart'\n" > "$(dirname "$1")/../lib/hcl/module_source_assets.dart" ;;
+esac''');
     await executable('flutter', 'exit 0');
     await executable('rsync', r'''
 for arg in "$@"; do
@@ -75,8 +77,12 @@ esac''');
   });
 
   test('creates and reuses the source link when generating assets', () async {
+    final generated =
+        File('${fixture.path}/confapp/lib/hcl/module_source_assets.dart');
+    expect(generated.existsSync(), isFalse);
     final result = await generate();
     expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');
+    expect(await generated.readAsString(), "'rohd_src/example.dart'\n");
     expect(await sourceLink.target(), '../../lib/src');
     final copy =
         File('${fixture.path}/build/confapp/assets/rohd_src/example.dart');

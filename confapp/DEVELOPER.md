@@ -15,6 +15,10 @@ For Confapp builds and tests, `bash confapp/tool/generate_confapp_assets.sh`
 creates an ignored project in `build/confapp`, including a generated
 `pubspec.yaml` and a mirror of `lib/src/`. Asset entries are written to that
 generated manifest, not to either `pubspec_overrides.yaml`. The generated
+`confapp/lib/hcl/module_source_assets.dart` is not checked in; run
+`dart confapp/tool/generate_module_source_assets.dart` before analyzing
+Confapp directly, or use `tool/gh_actions/analyze_flutter_source.sh`.
+The generated
 source-asset link `confapp/assets/rohd_src` points to `lib/src/` and is
 ignored by Git; the generator creates it if needed and refuses to replace an
 unexpected path. The generated project reuses `confapp/pubspec.lock` when
@@ -209,5 +213,6 @@ bash -n confapp/tool/confapp_dev_mode.sh confapp/tool/confapp_web.sh
 python3 -m json.tool .vscode/tasks.json >/dev/null
 dart pub get
 dart analyze --fatal-infos
-(cd confapp && flutter pub get && flutter analyze --fatal-infos)
+(cd confapp && flutter pub get)
+tool/gh_actions/analyze_flutter_source.sh
 ```

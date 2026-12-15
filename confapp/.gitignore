@@ -32,6 +32,7 @@ migrate_working_dir/
 .pub/
 /build/
 /assets/rohd_src
+/lib/hcl/module_source_assets.dart
 
 # Symbolication related
 app.*.symbols

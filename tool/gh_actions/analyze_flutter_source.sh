@@ -13,6 +13,8 @@ set -euo pipefail
 
 repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
 
+dart "$repo_root/confapp/tool/generate_module_source_assets.dart"
+
 cd "$repo_root/confapp"
 
 flutter analyze --fatal-infos

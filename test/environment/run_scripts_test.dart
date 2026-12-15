@@ -107,6 +107,55 @@ void main() {
     });
   });
 
+  group('Confapp analysis', () {
+    setUp(() async {
+      await Directory('${fixture.path}/tool/gh_actions')
+          .create(recursive: true);
+      await Directory('${fixture.path}/confapp/lib/hcl')
+          .create(recursive: true);
+      await File('tool/gh_actions/analyze_flutter_source.sh')
+          .copy('${fixture.path}/tool/gh_actions/analyze_flutter_source.sh');
+      await linkCommands({'dirname': '/usr/bin/dirname'});
+      await executable('${bin.path}/dart', r'''
+echo "dart $*" >> "$LOG"
+if [[ "${FAIL_GENERATOR:-0}" == 1 ]]; then exit 1; fi
+: > "$SOURCE_FILE"''');
+      await executable('${bin.path}/flutter', r'''
+[[ -f "$SOURCE_FILE" ]] || exit 1
+echo "flutter $* $PWD" >> "$LOG"''');
+    });
+
+    Future<ProcessResult> analyze({bool failGenerator = false}) => run(
+          'tool/gh_actions/analyze_flutter_source.sh',
+          workingDirectory: fixture.path,
+          environment: {
+            'PATH': bin.path,
+            'SOURCE_FILE':
+                '${fixture.path}/confapp/lib/hcl/module_source_assets.dart',
+            if (failGenerator) 'FAIL_GENERATOR': '1',
+          },
+        );
+
+    test('generates the source map before analysis', () async {
+      final result = await analyze();
+      expect(result.exitCode, 0, reason: '${result.stderr}');
+      final root = fixture.resolveSymbolicLinksSync();
+      expect(await log.readAsLines(), [
+        'dart $root/confapp/tool/generate_module_source_assets.dart',
+        'flutter analyze --fatal-infos $root/confapp',
+      ]);
+    });
+
+    test('does not analyze after generation fails', () async {
+      final result = await analyze(failGenerator: true);
+      expect(result.exitCode, isNot(0));
+      final root = fixture.resolveSymbolicLinksSync();
+      expect(await log.readAsLines(), [
+        'dart $root/confapp/tool/generate_module_source_assets.dart',
+      ]);
+    });
+  });
+
   group('OSS CAD Suite installer', () {
     final script =
         File('tool/gh_actions/install_opencadsuite.sh').absolute.path;
