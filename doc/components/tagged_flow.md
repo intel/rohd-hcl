@@ -311,7 +311,13 @@ own lane readiness; it does not allocate or restore ownership.
 `ReadyValidTagTranslator` replaces a caller tag with a compact one and
 restores it on the response. It correlates replies but does not order them.
 For a multibeat response, set the completion predicate to identify the
-final beat so the mapping survives the earlier transfers.
+final beat so the mapping survives the earlier transfers. A stalled request
+retains its selected compact tag even when a lower tag becomes free. Request
+valid and payload still follow the input provider's contract; use an
+irrevocable input or an ingress register when stable stalled requests are
+required. Cancellation quarantines the matching mapping while responses for
+other tags or non-final beats transfer. Only an accepted final response for
+that same mapping wins the cancellation race.
 
 ## Queueing by Stream
 
@@ -380,7 +386,14 @@ a pending exception or flush.
 `PreciseStoreCommitBoundary` make the side effects of a retiring operation
 take place together or not at all. The atomic boundary blocks new candidates
 during flush; name custom effects with `definitionIdentity` and a custom
-replay key with `policyIdentity`. `PreciseStoreCommitBoundary` names its
+replay key with `policyIdentity`. Its commit and effect outputs are
+ready-then-valid: every output consumer must drive ready independently of
+valid, and incompatible contracts are rejected at construction. Custom
+`AtomicCommitEffect` implementations must also keep ready independent of
+valid. Registered ingress remains composable, and a `ReadyValidRegister` at
+each egress converts the atomic outputs into irrevocable offers for
+valid-first consumers without changing the atomic acceptance of the effects.
+`PreciseStoreCommitBoundary` names its
 `isStore` callback with `storePredicateName`.
 `ReadyValidCompletionIdentityValidator` drops completions whose tag generation
 is stale.

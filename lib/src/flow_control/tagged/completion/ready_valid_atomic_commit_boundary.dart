@@ -111,7 +111,12 @@ class ReadyValidAtomicCommitEffect<CommitType extends Logic,
     CommitType candidate, {
     required String portPrefix,
   }) {
-    channel = module.addPairInterface(downstream, PairRole.provider,
+    downstream.requireConsumerComposableWith(ReadyValidContract.readyThenValid,
+        providerName: module.name);
+    channel = module.addPairInterfaceFrom(
+        ReadyThenValidInterface<EffectType>(downstream.data.cloneTyped()),
+        downstream,
+        PairRole.provider,
         uniquify: (original) => '${portPrefix}_$original');
     final localSidebands = [
       for (var index = 0; index < sidebands.length; index++)
@@ -151,6 +156,10 @@ String _atomicCommitDefinitionName<CommitType extends Logic>(
 /// candidate can be accepted in the same cycle. Effect valid signals are
 /// gated by that single commit decision, so no downstream effect observes a
 /// partial transaction.
+///
+/// Output consumers, including effects, must drive ready independently of
+/// valid. Outputs have a ready-then-valid contract, not an irrevocable one.
+/// Insert storage after an output when its next consumer needs valid first.
 ///
 /// `flush` discards a pending candidate, blocks admission, and suppresses all
 /// effects. When `replayKey` is supplied, a candidate with the same key as
@@ -217,13 +226,21 @@ class ReadyValidAtomicCommitBoundary<CommitType extends Logic> extends Module {
       throw ArgumentError.value(policyIdentity, 'policyIdentity',
           'A replay key requires a distinct policy identity.');
     }
+    candidate.requireProviderComposableWith(ReadyValidContract.readyAndValid,
+        consumerName: name);
+    commitOutput.requireConsumerComposableWith(
+        ReadyValidContract.readyThenValid,
+        providerName: name);
 
     final localClk = addInput('clk', clk);
     final localReset = addInput('reset', reset);
     final localFlush = addInput('flush', flush ?? Const(0));
     this.candidate = addPairInterface(candidate, PairRole.consumer,
         uniquify: (original) => 'candidate_$original');
-    this.commitOutput = addPairInterface(commitOutput, PairRole.provider,
+    this.commitOutput = addPairInterfaceFrom(
+        ReadyThenValidInterface<CommitType>(commitOutput.data.cloneTyped()),
+        commitOutput,
+        PairRole.provider,
         uniquify: (original) => 'commitOutput_$original');
 
     final pending = Logic(name: 'pending');
