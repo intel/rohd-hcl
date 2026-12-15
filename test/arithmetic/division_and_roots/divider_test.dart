@@ -18,7 +18,6 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_vf/rohd_vf.dart';
 import 'package:test/test.dart';
 
-import '../../environment/icarus_test_utils.dart';
 import '../../environment/verilator_test_utils.dart';
 
 // helper method to compute 2's complement representation

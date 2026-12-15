@@ -18,7 +18,6 @@ import 'package:rohd_hcl/src/component_config/components/component_registry.dart
 import 'package:test/test.dart';
 
 import '../../confapp/test/example_component.dart';
-import '../environment/icarus_test_utils.dart';
 
 /// A module that just wraps a hierarchy around a given module.
 class Wrapper extends Module {

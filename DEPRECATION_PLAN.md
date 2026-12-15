@@ -73,6 +73,15 @@ model harnesses on macOS and Linux, including optional-tool skips, required CI
 checks, and cold-cache parallel execution. HCL-specific behavioral model
 generation and harnesses remain HCL's responsibility.
 
+## Icarus test compatibility
+
+The deprecated Icarus test helpers provide optional-tool handling and enum
+compatibility while HCL supports ROHD 0.7.6. Once a released ROHD version
+provides equivalent Icarus enum handling and optional-tool policy, migrate
+callers to ROHD's test APIs. Remove the deprecated exports in a breaking
+release after the replacement is available and validated on macOS and Linux.
+HCL's packed-trace replay remains separate.
+
 ## Model naming
 
 Behavioral implementations use `<Component>Model` for ROHD/Dart,

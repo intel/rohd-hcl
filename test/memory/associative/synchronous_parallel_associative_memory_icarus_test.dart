@@ -18,8 +18,6 @@ import 'package:rohd_hcl/rohd_hcl.dart'
     hide SynchronousAssociativeLookupPortInterface;
 import 'package:test/test.dart';
 
-import '../../environment/icarus_test_utils.dart';
-
 void main() {
   test('synchronous parallel associative memory compiles in Icarus', () async {
     final update =

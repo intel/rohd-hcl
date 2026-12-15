@@ -14,8 +14,6 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../../environment/icarus_test_utils.dart';
-
 /// This [CompressorTestMod] module is used to test instantiation, where we can
 /// catch trace errors (IO not added) not found in a simple test instantiation.
 class CompressorTestMod extends Module {

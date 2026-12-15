@@ -16,8 +16,6 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../../environment/icarus_test_utils.dart';
-
 Future<void> _compiles(Module module, String name) async {
   await module.build();
   final directory = Directory.systemTemp.createTempSync('rohd_hcl_lifo_');

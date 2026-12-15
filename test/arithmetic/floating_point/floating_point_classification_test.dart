@@ -17,8 +17,6 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../../environment/icarus_test_utils.dart';
-
 double _value(int bits) {
   final sign = bits >> 5 == 0 ? 1 : -1;
   final exponent = (bits >> 2) & 7;

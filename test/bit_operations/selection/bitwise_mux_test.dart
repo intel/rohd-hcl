@@ -12,8 +12,6 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../../environment/icarus_test_utils.dart';
-
 /// Builds one-hot per-bit selects for [sources], where `sources[j]` is the
 /// index of the input that bit `j` takes. Returns the select words and the
 /// expected output for [inputVals].

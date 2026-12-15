@@ -13,12 +13,12 @@ library;
 import 'dart:io';
 
 import 'package:rohd/rohd.dart';
+import 'package:rohd_hcl/rohd_hcl.dart' show canRunIcarus;
 import 'package:rohd_hcl/src/arithmetic/prefix_networks/parallel_prefix_operations.dart';
 import 'package:rohd_hcl/src/encodings/gray/binary_gray.dart';
 import 'package:test/test.dart';
 
 import '../../arithmetic/prefix_networks/prefix_rtl_structure.dart';
-import '../../environment/icarus_test_utils.dart';
 
 final _generators = <String, ParallelPrefixGenerator<Logic>>{
   'ripple': Ripple<Logic>.new,

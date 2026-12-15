@@ -21,8 +21,6 @@ import 'package:rohd_hcl/src/memory/associative/associative_matcher.dart'
     show AssociativeMatcherImplementation;
 import 'package:test/test.dart';
 
-import '../../environment/icarus_test_utils.dart';
-
 class _Key extends LogicStructure {
   _Key({String? name})
       : super([Logic(name: 'low', width: 4), Logic(name: 'high', width: 4)],

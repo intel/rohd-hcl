@@ -18,8 +18,6 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../../environment/icarus_test_utils.dart';
-
 int _multiply(int a, int b, int modulus) {
   var product = 0;
   for (var bit = 0; bit < 3; bit++) {

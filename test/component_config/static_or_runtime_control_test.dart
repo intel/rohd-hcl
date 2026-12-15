@@ -15,14 +15,13 @@ import 'package:rohd_hcl/rohd_hcl.dart'
         BinaryPolynomial,
         FixedPoint,
         FixedPointValue,
-        GfLogic;
+        GfLogic,
+        checkIverilogVector;
 import 'package:rohd_hcl/src/exceptions.dart';
 // This test intentionally imports the deprecated compatibility path.
 // ignore: deprecated_member_use_from_same_package
 import 'package:rohd_hcl/src/static_or_runtime_parameter.dart';
 import 'package:test/test.dart';
-
-import '../environment/icarus_test_utils.dart';
 
 class _TestModule extends Module {
   _TestModule({super.definitionName});

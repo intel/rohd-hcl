@@ -16,8 +16,6 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../../../environment/icarus_test_utils.dart';
-
 CompactedLanes<Logic> countedLanes(String name) => CompactedLanes<Logic>(
     TypedLogicArray<Logic, LogicValue>(
         [4], ({name}) => Logic(name: name, width: 8),

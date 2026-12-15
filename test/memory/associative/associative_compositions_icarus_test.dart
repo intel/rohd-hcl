@@ -16,8 +16,6 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../../environment/icarus_test_utils.dart';
-
 void _compile(Module module, String fileName) {
   final directory =
       Directory.systemTemp.createTempSync('rohd_hcl_associative_composition_');

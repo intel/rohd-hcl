@@ -18,7 +18,6 @@ import 'package:rohd_hcl/rohd_hcl.dart'
     hide SynchronousAssociativeLookupPortInterface;
 import 'package:test/test.dart';
 
-import '../../environment/icarus_test_utils.dart';
 import '../backend_miter_utils.dart';
 
 typedef _Configuration = ({

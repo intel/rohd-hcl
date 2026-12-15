@@ -15,8 +15,6 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../../environment/icarus_test_utils.dart';
-
 int _advance(int state) => (state >> 1) | (((state ^ (state >> 1)) & 1) << 2);
 
 int _word(int state) => (state & 1) | ((_advance(state) & 1) << 1);

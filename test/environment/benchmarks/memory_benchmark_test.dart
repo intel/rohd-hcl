@@ -16,14 +16,13 @@ import 'dart:io';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/src/test/optional_tool_test_utils.dart';
 import 'package:test/test.dart';
 
 import '../../../tool/benchmarks/memory_benchmark.dart' as benchmark;
 import '../../../tool/benchmarks/memory_benchmark_basic_cases.dart';
 import '../../../tool/benchmarks/memory_benchmark_case.dart';
 import '../../../tool/benchmarks/memory_benchmark_extra_cases.dart';
-import '../icarus_test_utils.dart';
-import '../optional_tool_test_utils.dart';
 import '../systemc_test_utils.dart';
 
 bool _canRunTimeout() {

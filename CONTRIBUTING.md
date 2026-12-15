@@ -121,7 +121,7 @@ before the source file. On Linux this uses a `<systemc>` header precompiled
 once under `tmp_test/systemc_pch`; on macOS it selects Homebrew paths. The
 [two- and four-state native miter helpers](test/memory/backend_miter_utils.dart)
 replay vectors from a table instead of generating C++ statements for every
-vector. For large packed Icarus traces, [use table-driven replay](test/environment/icarus_test_utils.dart)
+vector. For large packed Icarus traces, [use table-driven replay](lib/src/test/icarus_test_utils.dart)
 with exact X/Z comparisons and independently optional drives and checks.
 Run a tool's `main` in the test rather than starting `dart run`,
 which compiles the tool again each time.
@@ -163,8 +163,10 @@ which must match the SDK used to resolve the workspace.
 
 Environment, repository-tooling, and test-runner policy tests live in
 `test/environment/`, with benchmark tests in its `benchmarks/` subdirectory.
-Shared simulator helpers also live there for use by component tests. The
-Icarus and native-backend policy tests run nested test processes and use a
+The main HCL library temporarily exports deprecated VM-only Icarus test
+compatibility helpers until ROHD provides equivalent support; other simulator
+helpers live under `test/environment/`. The Icarus and native-backend policy
+tests run nested test processes and use a
 two-minute per-test timeout to allow for CI contention.
 
 When investigating a slow test, use CI log timestamps to find candidate files.

@@ -14,9 +14,10 @@ import 'dart:math';
 import 'package:rohd/rohd.dart';
 import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/src/test/icarus_test_utils.dart'
+    show checkPackedIcarusVectors;
 import 'package:test/test.dart';
 
-import '../environment/icarus_test_utils.dart';
 import '../environment/systemc_test_utils.dart';
 
 /// A design under test exposed through scalar `clk`, `reset`, and stimulus

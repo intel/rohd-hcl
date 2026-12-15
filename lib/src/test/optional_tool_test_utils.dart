@@ -9,6 +9,7 @@
 
 import 'package:test/test.dart';
 // Older test_api releases do not export Invoker.
+// ignore: implementation_imports
 import 'package:test_api/src/backend/invoker.dart' show Invoker;
 
 final _skipReasons = Expando<Set<String>>();

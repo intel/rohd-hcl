@@ -14,10 +14,10 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:rohd/rohd.dart';
 import 'package:rohd/src/utilities/simcompare.dart' show SimCompare, Vector;
+import 'package:rohd_hcl/src/test/optional_tool_test_utils.dart';
 import 'package:test/test.dart';
 
 import '../../tool/systemc_paths.dart';
-import 'optional_tool_test_utils.dart';
 import 'systemc_legacy_macos.dart';
 
 /// Checks SystemC vectors with quiet optional-tool skips.

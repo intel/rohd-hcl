@@ -18,8 +18,6 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../../environment/icarus_test_utils.dart';
-
 // The reference is deliberately the deprecated CAM.
 // ignore_for_file: deprecated_member_use_from_same_package
 

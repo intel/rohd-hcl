@@ -19,7 +19,6 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_hcl/src/interfaces/spi/endpoints/spi_shift_register.dart';
 import 'package:test/test.dart';
 
-import '../environment/icarus_test_utils.dart';
 import '../environment/verilator_test_utils.dart';
 
 class _ShiftHarness extends Module {

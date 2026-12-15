@@ -12,8 +12,6 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../../environment/icarus_test_utils.dart';
-
 /// Expected output of [Pad] for input [v] of width [w] widened to [atLeast].
 int _expectedPad(int v, int w, int atLeast,
     {required bool lsbs, required bool fill}) {

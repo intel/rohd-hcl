@@ -13,6 +13,7 @@ library;
 import 'dart:io';
 
 import 'package:rohd/rohd.dart';
+import 'package:rohd_hcl/rohd_hcl.dart' show canRunIcarus;
 import 'package:rohd_hcl/src/binary_math/algebra/binary_polynomial.dart';
 import 'package:rohd_hcl/src/dataflow/layout/permutation_descriptor.dart';
 import 'package:rohd_hcl/src/error_control/crc/crc_configuration.dart';
@@ -28,8 +29,6 @@ import 'package:rohd_hcl/src/flow_control/ready_valid/transport/ready_valid_inte
 // ignore: unused_import
 import 'package:rohd_hcl/src/rohd_compatibility.dart';
 import 'package:test/test.dart';
-
-import '../../environment/icarus_test_utils.dart';
 
 void main() {
   setUp(() async {

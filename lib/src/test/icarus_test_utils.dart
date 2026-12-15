@@ -11,11 +11,12 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:rohd/rohd.dart';
+// ROHD exposes these test APIs through its implementation library.
+// ignore: implementation_imports
 import 'package:rohd/src/utilities/simcompare.dart' show SimCompare, Vector;
-import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/src/memory/behavioral/memory_value_codec.dart';
+import 'package:rohd_hcl/src/test/optional_tool_test_utils.dart';
 import 'package:test/test.dart';
-
-import 'optional_tool_test_utils.dart';
 
 final _toolAvailability = <String, bool>{};
 SystemVerilogSynthesizerConfiguration? _icarusConfiguration;
@@ -124,12 +125,19 @@ String? _icarusUnavailable({bool buildOnly = false}) {
 }
 
 /// Whether Icarus is available without marking the current test skipped.
+@Deprecated('Temporary compatibility helper; use ROHD tool checks when they '
+    'provide equivalent Icarus compatibility.')
 bool get isIcarusAvailable => _icarusUnavailable() == null;
 
 /// Whether Icarus can run in the current test.
 ///
 /// [buildOnly] permits compilation when `vvp` is unavailable.
-bool canRunIcarus({bool buildOnly = false}) {
+@Deprecated('Temporary compatibility helper; use ROHD tool checks when they '
+    'provide equivalent Icarus compatibility.')
+bool canRunIcarus({bool buildOnly = false}) =>
+    _canRunIcarus(buildOnly: buildOnly);
+
+bool _canRunIcarus({bool buildOnly = false}) {
   final reason = _icarusUnavailable(buildOnly: buildOnly);
   if (reason == null) {
     return true;
@@ -142,9 +150,12 @@ bool canRunIcarus({bool buildOnly = false}) {
 }
 
 /// Checks [vectors] with Icarus when the optional tool is available.
+@Deprecated('Temporary compatibility helper; use '
+    'SimCompare.checkIverilogVector when ROHD provides equivalent Icarus '
+    'enum compatibility.')
 void checkIverilogVector(Module dut, List<Vector> vectors,
     {bool buildOnly = false}) {
-  if (canRunIcarus(buildOnly: buildOnly)) {
+  if (_canRunIcarus(buildOnly: buildOnly)) {
     // ROHD 0.7.6 masks only the older "not currently supported" spelling.
     final warning = RegExp(r'sorry: constant selects in always_\* processes '
         r'are not fully supported \(the process will be sensitive to all bits');
@@ -176,7 +187,7 @@ Future<void> checkPackedIcarusVectors(Module dut, List<Vector> vectors) async {
   if (vectors.isEmpty) {
     throw ArgumentError.value(vectors, 'vectors', 'A trace cannot be empty.');
   }
-  if (!canRunIcarus()) {
+  if (!_canRunIcarus()) {
     return;
   }
   final ports = [

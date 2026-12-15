@@ -15,8 +15,6 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../../../environment/icarus_test_utils.dart';
-
 class _CompletionHarness extends Module {
   _CompletionHarness(
       {required bool scheduled, bool qualifiedSelection = false}) {

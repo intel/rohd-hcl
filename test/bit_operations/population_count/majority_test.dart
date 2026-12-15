@@ -12,8 +12,6 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../../environment/icarus_test_utils.dart';
-
 String _expectedMajority(String bits) {
   final ones = bits.split('').where((bit) => bit == '1').length;
   final unknowns =

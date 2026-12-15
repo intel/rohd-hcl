@@ -13,8 +13,6 @@ import 'package:rohd_hcl/memory/associative/parallel_associative_memory.dart';
 import 'package:rohd_hcl/rohd_hcl.dart' hide ParallelAssociativeMemory;
 import 'package:test/test.dart';
 
-import '../../environment/icarus_test_utils.dart';
-
 class _RegisterFileFixture {
   final clk = Logic()..put(0);
   final reset = Logic()..put(0);

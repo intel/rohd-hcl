@@ -11,9 +11,8 @@ import 'dart:io';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd/src/utilities/simcompare.dart' show SimCompare, Vector;
+import 'package:rohd_hcl/src/test/optional_tool_test_utils.dart';
 import 'package:test/test.dart';
-
-import 'optional_tool_test_utils.dart';
 
 /// Verilator arguments that shorten the C++ build of a test.
 ///

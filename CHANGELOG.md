@@ -4,12 +4,13 @@
 - Generated module names now favor hardware configuration and payload widths over encoded schemas. For example, `ReadyValidRegister_W32` can be reused across differently named stages. Payload compatibility checks and public port names are unchanged; see [naming generated modules](doc/components/payload_schemas.md#naming-generated-modules).
 - For tensor RTL names, use `InferenceTensorTile.definitionLayoutLabel`. The deprecated `tensorTileStreamShapeIdentity` retains its previous output for callers that need to recognize legacy names.
 - Made Icarus, Verilator and SystemC optional for local tests while requiring them in CI.
+- Exported deprecated Icarus compatibility helpers temporarily while awaiting equivalent ROHD test support.
 - Fixed SystemVerilog reset assignments for enum-containing registers in `condFlop`, clock-controlled signals and staged cache requests.
 - Fixed behavioral memory, associative-memory and serialized-cache Verilog compatibility with Icarus 11.
 - Added macOS Homebrew SystemC support for native HCL tests, including a temporary vector bridge for ROHD 0.7.6.
 - Improved configurator component documentation links and bundled source assets.
 - Moved Confapp tooling to `confapp/tool/` and consolidated the web debug, release and Wasm scripts into `confapp/tool/confapp_web.sh`; use the `debug`, `release` or `wasm` argument to select a mode.
-- Moved benchmark tools to `tool/benchmarks/` and grouped environment tests and shared simulator helpers under `test/environment/`.
+- Moved benchmark tools to `tool/benchmarks/` and grouped environment tests and native simulator helpers under `test/environment/`.
 - Made Confapp browser tests optional when Chrome is unavailable locally, while continuing to require Chrome in CI.
 
 ### Error control

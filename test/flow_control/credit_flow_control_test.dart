@@ -14,8 +14,6 @@ import 'package:rohd/src/utilities/simcompare.dart' show SimCompare, Vector;
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../environment/icarus_test_utils.dart';
-
 class _Payload extends LogicStructure {
   _Payload({String? name})
       : super([Logic(name: 'low', width: 4), Logic(name: 'high', width: 4)],

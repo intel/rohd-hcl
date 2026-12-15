@@ -16,8 +16,6 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../environment/icarus_test_utils.dart';
-
 TypedLogicArray<Logic, LogicValue> _frame(
   String name, {
   int numUnpackedDimensions = 0,

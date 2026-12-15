@@ -19,8 +19,6 @@ import 'package:rohd_hcl/src/memory/cache/cache_model_description.dart';
 import 'package:rohd_hcl/src/memory/cache/cache_model_verilog.dart';
 import 'package:test/test.dart';
 
-import '../../environment/icarus_test_utils.dart';
-
 CacheModelDescription _description(
         {int operationLatency = 0,
         Map<BigInt, CacheModelBlock> initialBacking = const {}}) =>

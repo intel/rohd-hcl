@@ -14,7 +14,6 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
 import '../../../../example/counted_speedup_switch_example.dart';
-import '../../../environment/icarus_test_utils.dart';
 
 CompactedLanes<ExampleRoutedWord> _lanes(String name) => CompactedLanes(
       TypedLogicArray<ExampleRoutedWord, LogicValue>(

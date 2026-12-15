@@ -17,8 +17,6 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../environment/icarus_test_utils.dart';
-
 class _Harness extends Module {
   _Harness({int banks = 1, int dataWidth = 32}) {
     final clk = addInput('clk', Logic());

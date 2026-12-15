@@ -18,7 +18,6 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
 import '../../example/attention_engine_example.dart';
-import '../environment/icarus_test_utils.dart';
 
 void main() {
   tearDown(() async {

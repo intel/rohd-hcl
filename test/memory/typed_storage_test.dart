@@ -16,7 +16,6 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 import 'package:test/test.dart';
 
-import '../environment/icarus_test_utils.dart';
 import '../environment/systemc_test_utils.dart';
 import '../environment/verilator_test_utils.dart';
 

@@ -16,8 +16,6 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../../../environment/icarus_test_utils.dart';
-
 void main() {
   test('shared multi-queue compiles in Icarus', () async {
     final queue = ReadyValidSharedMultiQueue<Logic>(

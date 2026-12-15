@@ -19,7 +19,6 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../../environment/icarus_test_utils.dart';
 import '../../environment/systemc_test_utils.dart';
 
 // Native compilation shares CPU with other suites and can exceed 30 seconds.

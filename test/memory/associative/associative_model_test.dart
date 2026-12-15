@@ -22,8 +22,6 @@ import 'package:rohd_hcl/memory/associative/parallel_associative_memory.dart';
 import 'package:rohd_hcl/rohd_hcl.dart' hide ParallelAssociativeMemory;
 import 'package:test/test.dart';
 
-import '../../environment/icarus_test_utils.dart';
-
 AssociativeMemoryRequest _config({
   int keyWidth = 4,
   int indexWidth = 2,

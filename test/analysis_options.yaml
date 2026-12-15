@@ -1,0 +1,7 @@
+include: ../analysis_options.yaml
+
+linter:
+  rules:
+    deprecated_member_use_from_same_package: false
+    # Existing deprecation-specific ignores remain valid when this bridge ends.
+    unnecessary_ignore: false

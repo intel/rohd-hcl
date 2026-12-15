@@ -17,8 +17,6 @@ import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
-import '../../../environment/icarus_test_utils.dart';
-
 enum _OwnerKind { scalar, multi, completion }
 
 class _TaggedStorageHarness extends Module {

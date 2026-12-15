@@ -12,10 +12,9 @@ library;
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd/src/utilities/simcompare.dart';
+import 'package:rohd_hcl/rohd_hcl.dart' show checkIverilogVector;
 import 'package:rohd_hcl/src/dataflow/selection/minimum_and_second_minimum.dart';
 import 'package:test/test.dart';
-
-import 'environment/icarus_test_utils.dart';
 
 void main() {
   setUp(() async {

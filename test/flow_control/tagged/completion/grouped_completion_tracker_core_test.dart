@@ -12,12 +12,11 @@ library;
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd/src/utilities/simcompare.dart';
+import 'package:rohd_hcl/rohd_hcl.dart' show checkIverilogVector;
 import 'package:rohd_hcl/src/flow_control/ready_valid/transport/ready_valid_interface.dart';
 import 'package:rohd_hcl/src/flow_control/tagged/completion/grouped_completion_tracker.dart';
 import 'package:rohd_hcl/src/flow_control/tagged/completion/grouped_completion_tracker_core.dart';
 import 'package:test/test.dart';
-
-import '../../../environment/icarus_test_utils.dart';
 
 const _capacity = 3;
 const _maxUops = 3;

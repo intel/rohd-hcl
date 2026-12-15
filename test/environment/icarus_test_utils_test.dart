@@ -12,9 +12,10 @@ library;
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd/src/utilities/simcompare.dart';
+import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/src/test/icarus_test_utils.dart'
+    show checkPackedIcarusVectors;
 import 'package:test/test.dart';
-
-import 'icarus_test_utils.dart';
 
 class _PackedReplayProbe extends Module {
   _PackedReplayProbe() {

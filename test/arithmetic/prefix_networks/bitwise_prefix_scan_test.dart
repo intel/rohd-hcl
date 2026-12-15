@@ -13,10 +13,10 @@ library;
 import 'dart:io';
 
 import 'package:rohd/rohd.dart';
+import 'package:rohd_hcl/rohd_hcl.dart' show canRunIcarus;
 import 'package:rohd_hcl/src/arithmetic/prefix_networks/parallel_prefix_operations.dart';
 import 'package:test/test.dart';
 
-import '../../environment/icarus_test_utils.dart';
 import 'prefix_rtl_structure.dart';
 
 final _generators = <String, ParallelPrefixGenerator<Logic>>{

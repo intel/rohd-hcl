@@ -17,8 +17,6 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_vf/rohd_vf.dart';
 import 'package:test/test.dart';
 
-import '../environment/icarus_test_utils.dart';
-
 class ApbCompleterTestModule extends Module {
   ApbCompleterTestModule(ApbInterface intf) {
     intf = addInterfacePorts(
