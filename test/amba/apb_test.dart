@@ -353,6 +353,25 @@ void main() {
     expect(apb.getPorts([ApbDirection.fromCompleter]), contains('PWAKEUP'));
   });
 
+  test('APB5 optional PNSE getter and modules', () async {
+    final legacy = ApbInterface();
+    expect(legacy.nsePort, same(legacy.nse));
+
+    final withNse = ApbInterface.apb5(rmeSupport: true);
+    expect(withNse.nsePort, same(withNse.nse));
+    expect(withNse.clone().nsePort, isNotNull);
+
+    final withoutNse = ApbInterface.apb5();
+    expect(withoutNse.nsePort, isNull);
+    expect(() => withoutNse.nse, throwsA(anything));
+    expect(withoutNse.clone().nsePort, isNull);
+
+    withoutNse.clk <= Logic();
+    withoutNse.resetN <= Logic();
+    await ApbCompleterTestModule(withoutNse).build();
+    await ApbRequesterTest(withoutNse).build();
+  });
+
   test(
     'versioned APB interfaces elaborate and clone the revision pin sets',
     () {
