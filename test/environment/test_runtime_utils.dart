@@ -2,13 +2,38 @@
 // SPDX-License-Identifier: BSD-3-Clause
 //
 // test_runtime_utils.dart
-// Resolves the Dart executable and package roots used by subprocess tests.
+// Runs isolated tests and resolves their Dart executable and package roots.
 //
 // 2026 December 14
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'dart:convert';
 import 'dart:io';
+
+import 'package:test/test.dart';
+
+/// Runs an isolated test runner and stops it before test fixtures are removed.
+Future<ProcessResult> runTestSubprocess(List<String> arguments,
+    {required Map<String, String> environment}) async {
+  final process = await Process.start(
+      testDartExecutable, ['test', ...arguments],
+      environment: environment);
+  final stdout = process.stdout.transform(utf8.decoder).join();
+  final stderr = process.stderr.transform(utf8.decoder).join();
+  var exited = false;
+  final exitCode = process.exitCode.then((code) {
+    exited = true;
+    return code;
+  });
+  addTearDown(() async {
+    if (!exited) {
+      process.kill(ProcessSignal.sigkill);
+    }
+    await exitCode;
+    await Future.wait([stdout, stderr]);
+  });
+  return ProcessResult(process.pid, await exitCode, await stdout, await stderr);
+}
 
 /// The Dart CLI, including when tests are hosted by Flutter's test engine.
 String get testDartExecutable {

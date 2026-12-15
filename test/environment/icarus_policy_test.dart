@@ -20,16 +20,10 @@ import 'test_runtime_utils.dart';
 void main() {
   late Directory fixture;
   late File marker;
-  late String runner;
-  final packages = File('.dart_tool/package_config.json').absolute.path;
   final policyFixture =
       File('test/environment/fixtures/icarus_policy_fixture.dart')
           .absolute
           .path;
-
-  setUpAll(() {
-    runner = testPackageRoot('test').uri.resolve('bin/test.dart').toFilePath();
-  });
 
   setUp(() async {
     fixture = await Directory.systemTemp.createTemp('hcl_icarus_policy_');
@@ -42,11 +36,8 @@ void main() {
 
   Future<ProcessResult> run(Map<String, String> overrides,
           {String? testFile, String? testName}) =>
-      Process.run(
-        testDartExecutable,
+      runTestSubprocess(
         [
-          '--packages=$packages',
-          runner,
           if (testFile == null) policyFixture else File(testFile).absolute.path,
           '--reporter',
           'expanded',

@@ -20,18 +20,12 @@ import 'test_runtime_utils.dart';
 void main() {
   late Directory fixture;
   late File marker;
-  late String runner;
-  final packages = File('.dart_tool/package_config.json').absolute.path;
   final backendFixture =
       File('test/environment/fixtures/native_backend_policy_fixture.dart')
           .absolute
           .path;
   final preflight =
       File('tool/gh_actions/prepare_systemc_test.dart').absolute.path;
-
-  setUpAll(() {
-    runner = testPackageRoot('test').uri.resolve('bin/test.dart').toFilePath();
-  });
 
   setUp(() async {
     fixture = await Directory.systemTemp.createTemp('hcl_native_policy_');
@@ -44,11 +38,8 @@ void main() {
 
   Future<ProcessResult> run(
           String file, String? name, Map<String, String> overrides) =>
-      Process.run(
-        testDartExecutable,
+      runTestSubprocess(
         [
-          '--packages=$packages',
-          runner,
           file,
           '--reporter',
           'expanded',
