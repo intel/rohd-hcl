@@ -15,6 +15,7 @@ import 'dart:math';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 import '../backend_miter_utils.dart';
@@ -635,7 +636,7 @@ void main() {
       await device.build();
       final vectors = await goldenMiterVectors(
           device, randomMiterSteps(device, cycles: 300, seed: backingLatency));
-      checkIverilogVector(device, vectors);
+      SimCompare.checkIverilogVector(device, vectors);
     });
   }
 

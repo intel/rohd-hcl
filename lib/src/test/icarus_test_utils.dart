@@ -125,15 +125,11 @@ String? _icarusUnavailable({bool buildOnly = false}) {
 }
 
 /// Whether Icarus is available without marking the current test skipped.
-@Deprecated('Temporary compatibility helper; use ROHD tool checks when they '
-    'provide equivalent Icarus compatibility.')
 bool get isIcarusAvailable => _icarusUnavailable() == null;
 
 /// Whether Icarus can run in the current test.
 ///
 /// [buildOnly] permits compilation when `vvp` is unavailable.
-@Deprecated('Temporary compatibility helper; use ROHD tool checks when they '
-    'provide equivalent Icarus compatibility.')
 bool canRunIcarus({bool buildOnly = false}) =>
     _canRunIcarus(buildOnly: buildOnly);
 
@@ -150,24 +146,41 @@ bool _canRunIcarus({bool buildOnly = false}) {
 }
 
 /// Checks [vectors] with Icarus when the optional tool is available.
-@Deprecated('Temporary compatibility helper; use '
-    'SimCompare.checkIverilogVector when ROHD provides equivalent Icarus '
-    'enum compatibility.')
-void checkIverilogVector(Module dut, List<Vector> vectors,
-    {bool buildOnly = false}) {
+void checkIverilogVector(
+  Module dut,
+  List<Vector> vectors, {
+  String? moduleName,
+  bool dontDeleteTmpFiles = false,
+  bool dumpWaves = false,
+  List<String> iverilogExtraArgs = const [],
+  bool allowWarnings = false,
+  bool maskKnownWarnings = true,
+  bool enableChecking = true,
+  bool buildOnly = false,
+  SystemVerilogSynthesizerConfiguration? synthesizerConfiguration,
+}) {
   if (_canRunIcarus(buildOnly: buildOnly)) {
     // ROHD 0.7.6 masks only the older "not currently supported" spelling.
     final warning = RegExp(r'sorry: constant selects in always_\* processes '
         r'are not fully supported \(the process will be sensitive to all bits');
     runZoned(
       () => SimCompare.checkIverilogVector(dut, vectors,
+          moduleName: moduleName,
+          dontDeleteTmpFiles: dontDeleteTmpFiles,
+          dumpWaves: dumpWaves,
+          iverilogExtraArgs: iverilogExtraArgs,
+          allowWarnings: allowWarnings,
+          maskKnownWarnings: maskKnownWarnings,
+          enableChecking: enableChecking,
           buildOnly: buildOnly,
-          synthesizerConfiguration: _supportedIcarusConfiguration),
+          synthesizerConfiguration:
+              synthesizerConfiguration ?? _supportedIcarusConfiguration),
       zoneSpecification: ZoneSpecification(print: (self, parent, zone, line) {
         final lines = line.split('\n');
-        final ignored = lines.where(warning.hasMatch).toList();
-        final remaining =
-            lines.where((line) => !warning.hasMatch(line)).toList();
+        final ignored =
+            lines.where((line) => maskKnownWarnings && warning.hasMatch(line));
+        final remaining = lines
+            .where((line) => !maskKnownWarnings || !warning.hasMatch(line));
         if (ignored.isNotEmpty) {
           printOnFailure(ignored.join('\n'));
         }

@@ -8,8 +8,8 @@
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -114,7 +114,7 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(accumulator, vectors);
-    checkIverilogVector(accumulator, vectors);
+    SimCompare.checkIverilogVector(accumulator, vectors);
   });
 
   test('saturates at the natural maximum', () async {
@@ -138,7 +138,7 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(accumulator, vectors);
-    checkIverilogVector(accumulator, vectors);
+    SimCompare.checkIverilogVector(accumulator, vectors);
   });
 
   test('counter omits unrequested status ports and history', () async {
@@ -179,6 +179,6 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(counter, vectors);
-    checkIverilogVector(counter, vectors);
+    SimCompare.checkIverilogVector(counter, vectors);
   });
 }

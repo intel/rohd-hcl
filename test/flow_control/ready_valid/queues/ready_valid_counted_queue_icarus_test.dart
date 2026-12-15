@@ -14,6 +14,7 @@ import 'dart:io';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 CompactedLanes<Logic> _countedLanes(String name) => CompactedLanes<Logic>(
@@ -43,7 +44,7 @@ void main() {
     final sourcePath = '${directory.path}/counted_queue.sv';
     try {
       File(sourcePath).writeAsStringSync(queue.dumpSystemVerilog());
-      if (!canRunIcarus(buildOnly: true)) {
+      if (!SimCompare.canRunIcarus(buildOnly: true)) {
         return;
       }
       final result =
@@ -75,7 +76,7 @@ void main() {
     final sourcePath = '${directory.path}/banked_counted_queue.sv';
     try {
       File(sourcePath).writeAsStringSync(queue.dumpSystemVerilog());
-      if (!canRunIcarus(buildOnly: true)) {
+      if (!SimCompare.canRunIcarus(buildOnly: true)) {
         return;
       }
       final result =

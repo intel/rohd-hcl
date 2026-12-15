@@ -14,8 +14,8 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 import '../../environment/systemc_test_utils.dart';
@@ -119,7 +119,7 @@ module test;
     }
     bench.writeln('    \$finish;\n  end\nendmodule');
     await File('${dir.path}/test.sv').writeAsString(bench.toString());
-    if (!canRunIcarus()) {
+    if (!SimCompare.canRunIcarus()) {
       return;
     }
     final compile = await Process.run(
@@ -317,7 +317,7 @@ void main() {
     }
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
     checkSystemCVector(dut, vectors);
   });
 
@@ -352,7 +352,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('behavioral Dart and SystemC match Verilog for four-state arbitration',
@@ -414,7 +414,7 @@ void main() {
     }
     await Simulator.run();
     expect(vectors.length, 600);
-    checkIverilogVector(rtl, vectors);
+    SimCompare.checkIverilogVector(rtl, vectors);
     await _checkBehavioralVerilog(behavioral.scheduler!, vectors);
     await _checkBehavioralSystemC(vectors, SystemCModelPortType.fourState);
     await _checkBehavioralSystemC(
@@ -529,7 +529,7 @@ int sc_main(int, char**) {
         end endmodule
 ''');
         await File('${dir.path}/test.sv').writeAsString(sv.toString());
-        if (!canRunIcarus()) {
+        if (!SimCompare.canRunIcarus()) {
           return;
         }
         final compile = await Process.run(

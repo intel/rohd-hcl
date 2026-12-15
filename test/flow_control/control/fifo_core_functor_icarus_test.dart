@@ -13,8 +13,8 @@ library;
 import 'dart:io';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 class _SplitPayload extends LogicStructure {
@@ -177,7 +177,7 @@ void main() {
         final source = File('${directory.path}/fifo_core.sv');
         try {
           source.writeAsStringSync(systemVerilog);
-          if (!canRunIcarus(buildOnly: true)) {
+          if (!SimCompare.canRunIcarus(buildOnly: true)) {
             return;
           }
           final result = Process.runSync('iverilog', [
@@ -221,7 +221,7 @@ void main() {
     final source = File('${directory.path}/shape_identity.sv');
     try {
       source.writeAsStringSync(systemVerilog);
-      if (!canRunIcarus(buildOnly: true)) {
+      if (!SimCompare.canRunIcarus(buildOnly: true)) {
         return;
       }
       final result = Process.runSync('iverilog', [
@@ -350,7 +350,7 @@ void main() {
       ];
 
       await SimCompare.checkFunctionalVector(harness, vectors);
-      checkIverilogVector(harness, vectors);
+      SimCompare.checkIverilogVector(harness, vectors);
     });
   }
 
@@ -467,7 +467,7 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(harness, vectors);
-    checkIverilogVector(harness, vectors);
+    SimCompare.checkIverilogVector(harness, vectors);
   });
 
   test('empty bypass matches generated RTL', () async {
@@ -533,6 +533,6 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(harness, vectors);
-    checkIverilogVector(harness, vectors);
+    SimCompare.checkIverilogVector(harness, vectors);
   });
 }

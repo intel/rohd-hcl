@@ -11,8 +11,8 @@
 library;
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -47,7 +47,7 @@ void main() {
       ];
 
       await SimCompare.checkFunctionalVector(counter, vectors);
-      checkIverilogVector(counter, vectors);
+      SimCompare.checkIverilogVector(counter, vectors);
     });
   }
 
@@ -124,7 +124,7 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(counter, vectors);
-    checkIverilogVector(counter, vectors);
+    SimCompare.checkIverilogVector(counter, vectors);
   });
 
   test('credit counter supports atomic net accounting and runtime load',
@@ -238,6 +238,6 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(counter, vectors);
-    checkIverilogVector(counter, vectors);
+    SimCompare.checkIverilogVector(counter, vectors);
   });
 }

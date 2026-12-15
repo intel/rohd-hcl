@@ -11,8 +11,8 @@
 library;
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 int _advance(int state) => (state >> 1) | (((state ^ (state >> 1)) & 1) << 2);
@@ -134,6 +134,6 @@ void main() {
     cycle(reset: true);
 
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 }

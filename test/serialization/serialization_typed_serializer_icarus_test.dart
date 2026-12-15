@@ -14,6 +14,7 @@ import 'dart:io';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -38,7 +39,7 @@ void main() {
     final path = '${directory.path}/typed_serializer.sv';
     try {
       File(path).writeAsStringSync(harness.dumpSystemVerilog());
-      if (!canRunIcarus(buildOnly: true)) {
+      if (!SimCompare.canRunIcarus(buildOnly: true)) {
         return;
       }
       final result = Process.runSync('iverilog', ['-g2012', '-tnull', path]);

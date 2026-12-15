@@ -11,8 +11,8 @@
 library;
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 enum _Boundary { actions, scheduledWakeups, readyValid }
@@ -257,7 +257,7 @@ void main() {
             {'queryBusy': 0, 'readValue': 0x22}),
       ];
       await SimCompare.checkFunctionalVector(dut, vectors);
-      checkIverilogVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
     });
   }
 
@@ -290,7 +290,7 @@ void main() {
       Vector({'clk': 1}, {'queryBusy': 0, 'readValue': 0x5a}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('rejects wakeup transfers without a value and mismatched geometry', () {

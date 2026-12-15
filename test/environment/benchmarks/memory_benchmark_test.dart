@@ -16,6 +16,7 @@ import 'dart:io';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:rohd_hcl/src/test/optional_tool_test_utils.dart';
 import 'package:test/test.dart';
 
@@ -130,7 +131,7 @@ void main() {
   // The runner AOT-compiles a worker and builds native harnesses.
   test('runner measures native processes and detects corrupted references',
       timeout: const Timeout(Duration(minutes: 6)), () async {
-    if (!canRunIcarus()) {
+    if (!SimCompare.canRunIcarus()) {
       return;
     }
     if (!canRunSystemC() || !_canRunTimeout()) {

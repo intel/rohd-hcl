@@ -9,10 +9,10 @@
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/memory/associative/synchronous_associative_lookup_port_interface.dart'
     as general;
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 import 'package:test/test.dart';
 
@@ -235,10 +235,10 @@ Future<void> _compare(Module dut, List<Vector> vectors,
   if (systemC) {
     checkSystemCVector(dut, vectors);
   } else if (verilator) {
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
     checkVerilatorVector(dut, vectors);
   } else {
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   }
 }
 

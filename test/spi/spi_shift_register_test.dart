@@ -12,10 +12,10 @@
 
 import 'package:logging/logging.dart';
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/interfaces/spi/endpoints/spi_main.dart' as general;
 import 'package:rohd_hcl/interfaces/spi/endpoints/spi_sub.dart' as general;
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:rohd_hcl/src/interfaces/spi/endpoints/spi_shift_register.dart';
 import 'package:test/test.dart';
 
@@ -248,7 +248,7 @@ void main() {
     vectors.add(Vector({}, {'mainOut': 0x69, 'subOut': 0xa6}));
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('typed SPI ports retain independent schemas and transfer bits',
@@ -293,7 +293,7 @@ void main() {
     }));
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
     checkVerilatorVector(dut, vectors);
   });
 
@@ -313,7 +313,7 @@ void main() {
     vectors.add(Vector({'clock': 0}, {'received': 0xa6, 'low': 6}));
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('typed SPI preserves unpacked array ports in generated HDL', () async {
@@ -343,7 +343,7 @@ void main() {
     vectors.add(Vector({}, {'received': 0xa6, 'first': 6}));
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('typed SPI definition names describe transfer widths', () {
@@ -546,7 +546,7 @@ void main() {
           state: 0);
 
       await SimCompare.checkFunctionalVector(dut, vectors);
-      checkIverilogVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
       checkVerilatorVector(dut, vectors);
     });
   }
@@ -606,7 +606,7 @@ void main() {
     expect(subShift, 0xa6);
 
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
     checkVerilatorVector(dut, vectors);
     expectNoVerilatorWarnings(dut, ['WIDTHEXPAND', 'UNOPTFLAT']);
   });
@@ -649,7 +649,7 @@ void main() {
       step({'clock': 1}, {'received': 0xb});
 
       await SimCompare.checkFunctionalVector(dut, vectors);
-      checkIverilogVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
       checkVerilatorVector(dut, vectors);
     });
   }

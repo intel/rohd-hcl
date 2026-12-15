@@ -12,6 +12,7 @@ library;
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -33,7 +34,7 @@ void main() {
       multiplierIdentity: 'compressionTreeR4',
     );
     await dotProduct.build();
-    checkIverilogVector(dotProduct, const [], buildOnly: true);
+    SimCompare.checkIverilogVector(dotProduct, const [], buildOnly: true);
   });
 }
 

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 enum _Fanout { demux, broadcast, selective }
@@ -229,7 +229,7 @@ void main() {
               }),
             ];
       await SimCompare.checkFunctionalVector(dut, vectors);
-      checkIverilogVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
     });
   }
 
@@ -253,7 +253,7 @@ void main() {
   test('different selective fork schemas coexist in generated RTL', () async {
     final dut = _MixedForkHarness();
     await dut.build();
-    checkIverilogVector(dut, [], buildOnly: true);
+    SimCompare.checkIverilogVector(dut, [], buildOnly: true);
   });
 
   test('selective fork retains an unpacked array through a packed bridge',
@@ -279,7 +279,7 @@ void main() {
       Vector({'clk': 1}, {'validOut': 0}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('join checks corresponding fields and names its complete configuration',
@@ -352,6 +352,6 @@ void main() {
       Vector({'clk': 1}, {'validOut': 0}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 }

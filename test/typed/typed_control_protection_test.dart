@@ -8,8 +8,8 @@
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 import '../environment/systemc_test_utils.dart';
@@ -251,7 +251,7 @@ Future<void> _compare(Module dut, List<Vector> vectors,
   if (systemC) {
     checkSystemCVector(dut, vectors);
   } else {
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   }
 }
 

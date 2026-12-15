@@ -14,6 +14,7 @@ import 'dart:io';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -39,7 +40,7 @@ void main() {
     final sourcePath = '${directory.path}/cached_head_queue.sv';
     try {
       File(sourcePath).writeAsStringSync(queue.dumpSystemVerilog());
-      if (!canRunIcarus(buildOnly: true)) {
+      if (!SimCompare.canRunIcarus(buildOnly: true)) {
         return;
       }
       final result =

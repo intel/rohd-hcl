@@ -14,8 +14,8 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 import '../../environment/systemc_test_utils.dart';
@@ -119,7 +119,7 @@ module test;
     }
     bench.writeln('    \$finish;\n  end\nendmodule');
     await File('${dir.path}/test.sv').writeAsString(bench.toString());
-    if (!canRunIcarus()) {
+    if (!SimCompare.canRunIcarus()) {
       return;
     }
     final compile = await Process.run(
@@ -280,7 +280,7 @@ void main() {
       ];
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
-      checkIverilogVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
       checkVerilatorVector(dut, vectors.take(6).toList());
     });
   }
@@ -411,7 +411,7 @@ module test;
   end
 endmodule
 ''');
-      if (!canRunIcarus()) {
+      if (!SimCompare.canRunIcarus()) {
         return;
       }
       final compile = await Process.run(
@@ -486,7 +486,7 @@ module test;
   end
 endmodule
 ''');
-      if (!canRunIcarus()) {
+      if (!SimCompare.canRunIcarus()) {
         return;
       }
       final compileVerilog = await Process.run(
@@ -705,7 +705,7 @@ module test;
   end
 endmodule
 ''');
-      if (!canRunIcarus()) {
+      if (!SimCompare.canRunIcarus()) {
         return;
       }
       final compile = await Process.run(
@@ -921,7 +921,7 @@ module test;
   end
 endmodule
 ''');
-        if (!canRunIcarus()) {
+        if (!SimCompare.canRunIcarus()) {
           return;
         }
         final compile = await Process.run(
@@ -978,7 +978,7 @@ endmodule
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('snapshots restore storage and registered output', () async {
@@ -1272,7 +1272,7 @@ int sc_main(int, char**) {
     }
     await Simulator.run();
     expect(vectors.length, 240);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
     await _checkBehavioralVerilog(dut.sram, vectors);
     await _checkSystemC(vectors, portType: SystemCModelPortType.fourState);
     await _checkSystemC(vectors.take(60).toList(),

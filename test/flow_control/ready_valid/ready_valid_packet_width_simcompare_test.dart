@@ -11,8 +11,8 @@
 library;
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 TypedLogicArray<Logic, LogicValue> _array(int length, String name) =>
@@ -23,7 +23,7 @@ TypedLogicArray<Logic, LogicValue> _array(int length, String name) =>
 Future<void> _checkParity(Module module, List<Vector> vectors) async {
   await module.build();
   await SimCompare.checkFunctionalVector(module, vectors);
-  checkIverilogVector(module, vectors);
+  SimCompare.checkIverilogVector(module, vectors);
 }
 
 List<Vector> _vectors(String dataPort, int data,

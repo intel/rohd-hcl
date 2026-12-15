@@ -13,8 +13,8 @@ library;
 import 'dart:io';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -111,7 +111,7 @@ void main() {
           primed: 1,
           expected: outputRow(next, 0));
       await SimCompare.checkFunctionalVector(dut, vectors);
-      checkIverilogVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
     });
   }
 
@@ -168,7 +168,7 @@ void main() {
       await SimCompare.checkFunctionalVector(dut, vectors);
       expect(dut.dataOut.value.arrayValues,
           [(LogicValue.ofInt(0x42, 8), 1), (LogicValue.ofInt(0x64, 8), 1)]);
-      checkIverilogVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
     });
   }
 
@@ -210,7 +210,7 @@ void main() {
       expect(vectors.length, 2 * (8 * dimension + 40));
       expect(checked, greaterThan(2 * dimension));
       await SimCompare.checkFunctionalVector(dut, vectors);
-      checkIverilogVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
       await Simulator.reset();
     }
   },

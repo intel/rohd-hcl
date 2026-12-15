@@ -13,8 +13,8 @@ library;
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 double _value(int bits) {
@@ -65,7 +65,7 @@ void main() {
         }),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('compares every pair of small-format encodings', () async {
@@ -88,7 +88,7 @@ void main() {
           }),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('classifies E4M3 including its finite maximum exponent', () async {
@@ -109,7 +109,7 @@ void main() {
         }),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('compares E4M3 boundary values', () async {
@@ -148,7 +148,7 @@ void main() {
           }),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('compares subnormals as signed zeros when configured', () async {
@@ -172,7 +172,7 @@ void main() {
           }),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('preserves unknown sign during classification of zero', () async {
@@ -194,7 +194,7 @@ void main() {
         }),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('zero comparison does not depend on an unknown sign', () async {
@@ -216,7 +216,7 @@ void main() {
         }),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('rejects different formats and explicit J-bit inputs', () {

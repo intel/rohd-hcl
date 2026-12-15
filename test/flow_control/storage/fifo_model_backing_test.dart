@@ -11,6 +11,7 @@ import 'dart:io';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 import '../../environment/systemc_test_utils.dart';
@@ -331,7 +332,7 @@ int sc_main(int argc, char** argv) {
         await File('${dir.path}/fifo.sv').writeAsString(source!);
         await File('${dir.path}/test.sv').writeAsString(bench.toString());
         await File('${dir.path}/input.txt').writeAsString(image);
-        if (!canRunIcarus()) {
+        if (!SimCompare.canRunIcarus()) {
           return;
         }
         final compile = await Process.run(
@@ -627,7 +628,7 @@ module test;
   end
 endmodule
 ''');
-      if (!canRunIcarus()) {
+      if (!SimCompare.canRunIcarus()) {
         return;
       }
       final compile = await Process.run(
@@ -1007,7 +1008,7 @@ int sc_main(int, char**) {
             await File('${dir.path}/fifo.sv')
                 .writeAsString(generateModelSystemVerilog(fifo, 'FifoModel')!);
             await File('${dir.path}/test.sv').writeAsString(bench.toString());
-            if (!canRunIcarus()) {
+            if (!SimCompare.canRunIcarus()) {
               return;
             }
             final compile = await Process.run(

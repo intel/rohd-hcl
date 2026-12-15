@@ -12,6 +12,7 @@ library;
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 import '../backend_miter_utils.dart';
@@ -146,7 +147,7 @@ void main() {
               output.key.startsWith('lookup_hit') &&
               output.value == LogicValue.one)),
           isTrue);
-      checkIverilogVector(device, vectors);
+      SimCompare.checkIverilogVector(device, vectors);
       await checkFourStateModelSystemC(device.memory.description,
           device.memory.generateSystemC(className: 'Dut'), vectors);
     });
@@ -196,7 +197,7 @@ void main() {
     ];
     expect(hits,
         [LogicValue.one, LogicValue.zero, LogicValue.zero, LogicValue.zero]);
-    checkIverilogVector(device, vectors);
+    SimCompare.checkIverilogVector(device, vectors);
     await checkFourStateModelSystemC(device.memory.description,
         device.memory.generateSystemC(className: 'Dut'), vectors);
   });

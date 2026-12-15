@@ -10,8 +10,8 @@
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -38,7 +38,7 @@ void main() {
       Vector({'clk': 1}, {'valid': 1, 'data': 0x5a}),
     ];
     await SimCompare.checkFunctionalVector(harness, vectors);
-    checkIverilogVector(harness, vectors);
+    SimCompare.checkIverilogVector(harness, vectors);
   });
 
   test('multi-port model functor instantiates sparse backing', () async {

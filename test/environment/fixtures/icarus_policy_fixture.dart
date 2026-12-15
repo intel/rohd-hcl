@@ -10,8 +10,7 @@
 import 'dart:io';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
-import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 enum _ProbeMode { zero, one }
@@ -28,19 +27,20 @@ void main() {
   test('optional comparison continues subsequent assertions', () async {
     final dut = _Probe();
     await dut.build();
-    checkIverilogVector(
+    SimCompare.checkIverilogVector(
       dut,
       [
         Vector({'value': 0}, {'out': 0})
       ],
       buildOnly: Platform.environment['ICARUS_POLICY_BUILD_ONLY'] == '1',
+      iverilogExtraArgs: const ['-Wall'],
     );
     File(Platform.environment['ICARUS_POLICY_MARKER']!).writeAsStringSync('ok');
     expect(Platform.environment['ICARUS_POLICY_FAIL'], isNot('1'));
   });
 
   test('direct checks honor required policy', () {
-    if (!canRunIcarus()) {
+    if (!SimCompare.canRunIcarus()) {
       return;
     }
   });

@@ -19,6 +19,7 @@ import 'dart:io';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 import '../../environment/systemc_test_utils.dart';
@@ -657,7 +658,7 @@ Future<Map<bool, _ModeLegs>> _matrix() => _matrixFuture ??= _runMatrix();
 
 Future<Map<bool, _ModeLegs>> _runMatrix() async {
   final haveSystemC = systemCUnavailable == null;
-  final haveIverilog = isIcarusAvailable;
+  final haveIverilog = SimCompare.isIcarusAvailable;
   final pending = <bool, _Pending>{};
   for (final asyncReset in [false, true]) {
     final rtl = _buildSynthTop(
@@ -830,7 +831,7 @@ void main() {
 
       test('[$mode] SystemVerilog RTL via iverilog matches golden trace',
           timeout: matrixTimeout, () async {
-        if (!canRunIcarus()) {
+        if (!SimCompare.canRunIcarus()) {
           return;
         }
         final legs = (await _matrix())[asyncReset]!;
@@ -840,7 +841,7 @@ void main() {
 
       test('[$mode] behavioral Verilog matches the four-state golden trace',
           timeout: matrixTimeout, () async {
-        if (!canRunIcarus()) {
+        if (!SimCompare.canRunIcarus()) {
           return;
         }
         final legs = (await _matrix())[asyncReset]!;

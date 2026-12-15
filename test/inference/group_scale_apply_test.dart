@@ -9,6 +9,7 @@
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -46,7 +47,7 @@ void main() {
         SynthBuilder(shared, synthesizer),
         shared,
       );
-      checkIverilogVector(shared, const [], buildOnly: true);
+      SimCompare.checkIverilogVector(shared, const [], buildOnly: true);
       _injectSigned(values, [3, -5, 120, -128].take(laneCount).toList());
       for (final (scale, active) in [
         (3, (1 << laneCount) - 1),

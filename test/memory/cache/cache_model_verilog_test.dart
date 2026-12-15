@@ -15,6 +15,7 @@ import 'dart:math';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:rohd_hcl/src/memory/cache/cache_model_description.dart';
 import 'package:rohd_hcl/src/memory/cache/cache_model_verilog.dart';
 import 'package:test/test.dart';
@@ -121,7 +122,7 @@ void main() {
   test('wide four-state transactions, eviction, growth and V2 round trip',
       () async {
     final image = '${work.path}/execution.txt';
-    if (!canRunIcarus()) {
+    if (!SimCompare.canRunIcarus()) {
       return;
     }
     final result = await run('''
@@ -181,7 +182,7 @@ void main() {
         metadata: LogicValue.ofInt(2, 2),
       ),
     });
-    if (!canRunIcarus()) {
+    if (!SimCompare.canRunIcarus()) {
       return;
     }
     final result = await run('''
@@ -204,7 +205,7 @@ void main() {
       final invalid = File('${work.path}/invalid.txt')
         ..writeAsStringSync('RHCL_CACHE_EXEC_V2 cache_verilog_test 0 $value '
             '0 0 0 0 0 0 0 0 0 0');
-      if (!canRunIcarus()) {
+      if (!SimCompare.canRunIcarus()) {
         return;
       }
       final result = await run('dut.load_execution("${invalid.path}");');
@@ -233,7 +234,7 @@ void main() {
 
     const max = 0x7fffffffffffffff;
     writeCounter(max);
-    if (!canRunIcarus()) {
+    if (!SimCompare.canRunIcarus()) {
       return;
     }
     final cycleOverflow = await run('''
@@ -277,7 +278,7 @@ void main() {
           '1 1 $zeros 01 1 3 $zeros 01 '
           '2 ${transaction(0, '4', 2)} ${transaction(1, '5', 0)} '
           '0 0 0');
-    if (!canRunIcarus()) {
+    if (!SimCompare.canRunIcarus()) {
       return;
     }
     final result = await run('''
@@ -312,7 +313,7 @@ void main() {
 
   test('propagates unknown grants but rejects unknown sampled controls',
       () async {
-    if (!canRunIcarus()) {
+    if (!SimCompare.canRunIcarus()) {
       return;
     }
     final result = await run(r'''
@@ -348,7 +349,7 @@ void main() {
     for (var i = 0; i < bad.length; i++) {
       final path = '${work.path}/invalid$i.txt';
       File(path).writeAsStringSync(bad[i]);
-      if (!canRunIcarus()) {
+      if (!SimCompare.canRunIcarus()) {
         return;
       }
       final result = await run('dut.load_execution("$path");');
@@ -466,7 +467,7 @@ void main() {
       await pulse();
       expected.add(image());
     }
-    if (!canRunIcarus()) {
+    if (!SimCompare.canRunIcarus()) {
       return;
     }
     final result = await run(body.toString());

@@ -11,8 +11,8 @@
 library;
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -36,7 +36,7 @@ void main() {
         Vector({'clk': 0, 'reset': 0}, {'enable': divisor == 1 ? 1 : 0}),
       ];
       await SimCompare.checkFunctionalVector(divider, vectors);
-      checkIverilogVector(divider, vectors);
+      SimCompare.checkIverilogVector(divider, vectors);
     });
   }
 
@@ -61,6 +61,6 @@ void main() {
       ],
     ];
     await SimCompare.checkFunctionalVector(divider, vectors);
-    checkIverilogVector(divider, vectors);
+    SimCompare.checkIverilogVector(divider, vectors);
   });
 }

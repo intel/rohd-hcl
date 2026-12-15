@@ -13,8 +13,8 @@ library;
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 enum _OwnerKind { scalar, multi, completion }
@@ -314,7 +314,7 @@ void main() {
         Vector(idle, {'value': value, 'mask': mask, 'lookupLive': 1}),
       ];
       await SimCompare.checkFunctionalVector(harness, vectors);
-      checkIverilogVector(harness, vectors);
+      SimCompare.checkIverilogVector(harness, vectors);
     });
     for (final capacity in [1, 2, 3, 4]) {
       test('${kind.name} typed storage contract C$capacity', () async {
@@ -323,7 +323,7 @@ void main() {
         await harness.build();
         final vectors = _storageVectors(kind, capacity, tagWidth);
         await SimCompare.checkFunctionalVector(harness, vectors);
-        checkIverilogVector(harness, vectors);
+        SimCompare.checkIverilogVector(harness, vectors);
       });
     }
   }

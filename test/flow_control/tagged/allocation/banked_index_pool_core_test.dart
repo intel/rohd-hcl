@@ -11,8 +11,8 @@
 library;
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 /// Five indices in two interleaved banks: bank zero owns 0, 2, and 4, and
@@ -354,7 +354,7 @@ void main() {
             same(dut.core.banks));
       }
       await SimCompare.checkFunctionalVector(dut, vectors);
-      checkIverilogVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
     });
 
     // A prefetched bank rebuilds its free ring after reset, one row a cycle,

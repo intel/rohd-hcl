@@ -8,9 +8,9 @@
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/bit_operations/selection/priority_mux.dart' as general;
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 import 'package:test/test.dart';
 
@@ -444,7 +444,7 @@ void main() {
       Vector({'clk': 1}, {'dataOut': second, 'validOut': 1}),
     ];
     await SimCompare.checkFunctionalVector(readyOnly, readyVectors);
-    checkIverilogVector(readyOnly, readyVectors);
+    SimCompare.checkIverilogVector(readyOnly, readyVectors);
 
     await Simulator.reset();
     final validOnly = _AdapterHarness(_AdapterKind.validOnly);
@@ -461,7 +461,7 @@ void main() {
       Vector({'clk': 1}, {'dataOut': second, 'validOut': 1}),
     ];
     await SimCompare.checkFunctionalVector(validOnly, validVectors);
-    checkIverilogVector(validOnly, validVectors);
+    SimCompare.checkIverilogVector(validOnly, validVectors);
 
     await Simulator.reset();
     final readyValid = _AdapterHarness(_AdapterKind.readyValid);
@@ -473,7 +473,7 @@ void main() {
           {'readyIn': 1, 'validOut': 0, 'dataOut': second}),
     ];
     await SimCompare.checkFunctionalVector(readyValid, directVectors);
-    checkIverilogVector(readyValid, directVectors);
+    SimCompare.checkIverilogVector(readyValid, directVectors);
   });
 
   test('CDC wrapper preserves schemas and synchronizer identities', () async {
@@ -566,7 +566,7 @@ void main() {
       }),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   final readyValidTypes = <String, ReadyValidInterface<Logic> Function(Logic)?>{
@@ -585,7 +585,7 @@ void main() {
         Vector({'validIn': 1}, {'out': LogicValue.ofString('10xz')})
       ];
       await SimCompare.checkFunctionalVector(dut, vectors);
-      checkIverilogVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
     });
   }
 
@@ -694,7 +694,7 @@ void main() {
       Vector({'clk': 1}, {'validOut': 1, 'out': 0xa5}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('typed interfaces accept matching structured constant sources',
@@ -707,7 +707,7 @@ void main() {
       Vector({'validOnly': 1, 'readyValid': 1}, {'first': 0x31, 'second': 0x31})
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
     final incompatible = FixedPoint(
         integerWidth: 4, fractionWidth: 4, signed: false, name: 'data');
     expect(
@@ -733,7 +733,7 @@ void main() {
           {'output_data': 0x3c, 'output_valid': 0}),
     ];
     await SimCompare.checkFunctionalVector(module, vectors);
-    checkIverilogVector(module, vectors);
+    SimCompare.checkIverilogVector(module, vectors);
   });
 
   test('shared payload registration preserves manual wiring RTL', () async {
@@ -936,6 +936,6 @@ void main() {
       Vector({'selector': 1, 'inputData': 3}, {'first': 3, 'second': 3}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 }

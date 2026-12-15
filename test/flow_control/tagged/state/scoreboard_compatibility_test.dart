@@ -13,8 +13,8 @@ library;
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 class _ScoreboardHarness extends Module {
@@ -143,7 +143,7 @@ void main() {
         expect(scoreboard.outputs, contains('mark_ready_ready'));
         final vectors = _scoreboardVectors(capacity, tagWidth);
         await SimCompare.checkFunctionalVector(harness, vectors);
-        checkIverilogVector(harness, vectors);
+        SimCompare.checkIverilogVector(harness, vectors);
       });
     }
   }

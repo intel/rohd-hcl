@@ -15,6 +15,7 @@ import 'dart:math';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 import '../../environment/systemc_test_utils.dart';
@@ -312,7 +313,7 @@ int sc_main(int, char**) {
         await File('${directory.path}/tb.sv').writeAsString(verilog.toString());
         await File('${directory.path}/model.h').writeAsString(systemC);
         await File('${directory.path}/test.cpp').writeAsString(cpp.toString());
-        if (!canRunIcarus()) {
+        if (!SimCompare.canRunIcarus()) {
           return;
         }
         await _run('iverilog', [

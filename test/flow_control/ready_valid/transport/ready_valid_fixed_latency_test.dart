@@ -13,8 +13,8 @@ library;
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 class _Compute extends Module {
@@ -506,7 +506,7 @@ void main() {
       }),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('unpacked array IDs survive a pipeline in generated RTL', () async {
@@ -537,7 +537,7 @@ void main() {
       }),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('widened unpacked array IDs retain their schema through the queue',
@@ -565,7 +565,7 @@ void main() {
       Vector({'clk': 0}, {'output_valid': 1, 'result': 0xa5, 'result_id': 9}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('widened structured constant IDs survive a stalled result', () async {
@@ -595,7 +595,7 @@ void main() {
           {'output_valid': 1, 'result': 0xa5, 'result_id': 10}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('fixed-latency core may return a matching structured constant',
@@ -618,7 +618,7 @@ void main() {
       Vector({'clk': 0, 'ready': 1}, {'output_valid': 1, 'result': 0x31}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   for (final (latency, interval, capacity, withId, multiCycle) in [
@@ -719,7 +719,7 @@ void main() {
       expect(retiredCount, greaterThan(5));
       expect(outstanding, 0);
       await SimCompare.checkFunctionalVector(dut, vectors);
-      checkIverilogVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
     });
   }
 
@@ -762,7 +762,7 @@ void main() {
           ..add(Vector({'clk': 1, ...inputs}, {}));
       }
       await SimCompare.checkFunctionalVector(dut, vectors);
-      checkIverilogVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
     });
   }
 
@@ -850,7 +850,7 @@ void main() {
       }),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test(
@@ -879,7 +879,7 @@ void main() {
           {'outstanding': 0, 'error': 0}),
     ];
     await SimCompare.checkFunctionalVector(tracker, vectors);
-    checkIverilogVector(tracker, vectors);
+    SimCompare.checkIverilogVector(tracker, vectors);
   });
 
   test('tracker rejects retirement before an in-flight result completes',
@@ -910,7 +910,7 @@ void main() {
           {'outstanding': 0, 'error': 0}),
     ];
     await SimCompare.checkFunctionalVector(tracker, vectors);
-    checkIverilogVector(tracker, vectors);
+    SimCompare.checkIverilogVector(tracker, vectors);
   });
 
   test('wrapper validates timing, identity, and core result shape', () {

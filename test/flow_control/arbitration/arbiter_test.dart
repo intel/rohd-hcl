@@ -8,9 +8,10 @@
 // Author: Max Korbel <max.korbel@intel.com>
 
 import 'dart:async';
+
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 import '../../environment/verilator_test_utils.dart';
@@ -57,7 +58,7 @@ void main() {
       Vector({'clk': 1}, {'grant_0': 0}),
     ];
     await SimCompare.checkFunctionalVector(arbiter, vectors);
-    checkIverilogVector(arbiter, vectors);
+    SimCompare.checkIverilogVector(arbiter, vectors);
     checkVerilatorVector(arbiter, vectors);
   });
 

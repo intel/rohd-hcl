@@ -13,8 +13,8 @@ library;
 import 'dart:io';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 class _ProtocolPilotHarness extends Module {
@@ -179,7 +179,7 @@ void main() {
       final source = File('${directory.path}/protocol_pilot.sv');
       try {
         source.writeAsStringSync(systemVerilog);
-        if (!canRunIcarus(buildOnly: true)) {
+        if (!SimCompare.canRunIcarus(buildOnly: true)) {
           return;
         }
         final result = Process.runSync('iverilog', [
@@ -262,7 +262,7 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(harness, vectors);
-    checkIverilogVector(harness, vectors);
+    SimCompare.checkIverilogVector(harness, vectors);
   });
 
   test('nested atomic credit FIFO reuse matches generated RTL', () async {
@@ -356,6 +356,6 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(harness, vectors);
-    checkIverilogVector(harness, vectors);
+    SimCompare.checkIverilogVector(harness, vectors);
   });
 }

@@ -11,8 +11,8 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 Future<void> _edge(Logic clk) async {
@@ -262,7 +262,7 @@ void main() {
     t.inputs['reset'] = 0;
     t.read(1, BigInt.from(0x12bb56dd));
     await SimCompare.checkFunctionalVector(dut, t.vectors);
-    checkIverilogVector(dut, t.vectors);
+    SimCompare.checkIverilogVector(dut, t.vectors);
   });
 
   test('accumulator wraps per lane before applying byte masks', () async {
@@ -297,7 +297,7 @@ void main() {
       )
       ..read(2, BigInt.parse('800000ff00000300', radix: 16));
     await SimCompare.checkFunctionalVector(dut, t.vectors);
-    checkIverilogVector(dut, t.vectors);
+    SimCompare.checkIverilogVector(dut, t.vectors);
   });
 
   test('default accumulator row width preserves all 16 lanes', () async {
@@ -317,7 +317,7 @@ void main() {
           address: 0, data: increment, mask: mask, accumulate: true, rmw: true)
       ..read(0, BigInt.from(42));
     await SimCompare.checkFunctionalVector(dut, t.vectors);
-    checkIverilogVector(dut, t.vectors);
+    SimCompare.checkIverilogVector(dut, t.vectors);
   });
 
   test('random masked accumulations agree with a per-byte model', () async {
@@ -368,6 +368,6 @@ void main() {
         ..read(address, rows[address], tag: i % 4);
     }
     await SimCompare.checkFunctionalVector(dut, t.vectors);
-    checkIverilogVector(dut, t.vectors);
+    SimCompare.checkIverilogVector(dut, t.vectors);
   });
 }

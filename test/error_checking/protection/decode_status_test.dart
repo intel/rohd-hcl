@@ -11,8 +11,8 @@
 library;
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -39,7 +39,7 @@ void main() {
       Vector({'status': 0x12a55}, {'statusOut': 0x12a55}),
     ];
     await SimCompare.checkFunctionalVector(fixture, vectors);
-    checkIverilogVector(fixture, vectors);
+    SimCompare.checkIverilogVector(fixture, vectors);
   });
 
   test('iterative status preserves shape through typed RTL ports', () async {
@@ -56,7 +56,7 @@ void main() {
       Vector({'status': 0x45}, {'statusOut': 0x45}),
     ];
     await SimCompare.checkFunctionalVector(fixture, vectors);
-    checkIverilogVector(fixture, vectors);
+    SimCompare.checkIverilogVector(fixture, vectors);
   });
 
   test('status widths must be positive', () {
@@ -119,7 +119,7 @@ void main() {
       ),
     ];
     await SimCompare.checkFunctionalVector(fixture, vectors);
-    checkIverilogVector(fixture, vectors);
+    SimCompare.checkIverilogVector(fixture, vectors);
   });
 }
 

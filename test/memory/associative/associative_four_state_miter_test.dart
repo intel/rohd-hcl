@@ -13,9 +13,9 @@ library;
 import 'dart:io';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/memory/associative/parallel_associative_memory.dart';
 import 'package:rohd_hcl/rohd_hcl.dart' hide ParallelAssociativeMemory;
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 import '../../environment/systemc_test_utils.dart';
@@ -204,7 +204,7 @@ void main() {
       final dut = _Harness(selection);
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
-      checkIverilogVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
       await _checkSystemC(model, keys, queries, results);
     });
   }

@@ -11,8 +11,8 @@
 library;
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 class _ReplayReleaseHarness extends Module {
@@ -81,6 +81,6 @@ void main() {
               }),
     ];
     await SimCompare.checkFunctionalVector(harness, vectors);
-    checkIverilogVector(harness, vectors);
+    SimCompare.checkIverilogVector(harness, vectors);
   });
 }

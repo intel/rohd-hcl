@@ -11,8 +11,8 @@
 library;
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 class _PoolHarness extends Module {
@@ -298,7 +298,7 @@ void main() {
             : dut.pool;
         expect(core.subModules.whereType<MemoryModel>(), hasLength(1));
       } else {
-        checkIverilogVector(dut, vectors);
+        SimCompare.checkIverilogVector(dut, vectors);
       }
     });
   }

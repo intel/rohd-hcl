@@ -13,8 +13,8 @@ library;
 import 'dart:async';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 class _Line extends LogicStructure {
@@ -169,7 +169,7 @@ void main() {
       }),
     ];
     await SimCompare.checkFunctionalVector(rig.sidecars, vectors);
-    checkIverilogVector(rig.sidecars, vectors);
+    SimCompare.checkIverilogVector(rig.sidecars, vectors);
   });
 
   test('rejects requests that do not match the layout', () {

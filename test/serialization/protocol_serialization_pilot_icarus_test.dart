@@ -14,6 +14,7 @@ import 'dart:io';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 TypedLogicArray<Logic, LogicValue> _frame(
@@ -347,7 +348,7 @@ Future<void> _compileIcarus(Module module, String directoryName) async {
   try {
     final source = File('${directory.path}/design.sv')
       ..writeAsStringSync(module.dumpSystemVerilog());
-    if (!canRunIcarus(buildOnly: true)) {
+    if (!SimCompare.canRunIcarus(buildOnly: true)) {
       return;
     }
     final result = Process.runSync('iverilog', [

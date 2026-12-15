@@ -14,6 +14,7 @@ import 'dart:io';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 import '../../environment/systemc_test_utils.dart';
@@ -475,7 +476,7 @@ int sc_main(int, char**) {
                         SystemCUnknownOutputPolicy.zeroUntilReset)));
         await File('${directory.path}/test.cpp')
             .writeAsString(systemc.toString());
-        if (!canRunIcarus()) {
+        if (!SimCompare.canRunIcarus()) {
           return;
         }
         await _run('iverilog', [

@@ -163,10 +163,11 @@ which must match the SDK used to resolve the workspace.
 
 Environment, repository-tooling, and test-runner policy tests live in
 `test/environment/`, with benchmark tests in its `benchmarks/` subdirectory.
-The main HCL library temporarily exports deprecated VM-only Icarus test
-compatibility helpers until ROHD provides equivalent support; other simulator
-helpers live under `test/environment/`. The Icarus and native-backend policy
-tests run nested test processes and use a
+The VM-only `package:rohd_hcl/rohd_hcl_test.dart` temporarily provides a
+deprecated `SimCompare` shim until ROHD provides equivalent Icarus support.
+It preserves vector comparison calls and provides `SimCompare.canRunIcarus`
+for tests that invoke Icarus directly. Other simulator helpers live under
+`test/environment/`. The Icarus and native-backend policy tests run nested test processes and use a
 two-minute per-test timeout to allow for CI contention.
 
 When investigating a slow test, use CI log timestamps to find candidate files.

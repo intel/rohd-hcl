@@ -8,8 +8,8 @@
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -52,7 +52,7 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(delayLine, vectors);
-    checkIverilogVector(delayLine, vectors);
+    SimCompare.checkIverilogVector(delayLine, vectors);
   });
 
   test('tap ordering follows the requested delays', () async {
@@ -96,7 +96,7 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(window, vectors);
-    checkIverilogVector(window, vectors);
+    SimCompare.checkIverilogVector(window, vectors);
   });
 
   test('delay and window configurations are validated', () {

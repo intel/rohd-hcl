@@ -13,8 +13,8 @@ library;
 import 'dart:async';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -103,7 +103,7 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(counter, vectors);
-    checkIverilogVector(counter, vectors);
+    SimCompare.checkIverilogVector(counter, vectors);
   });
 
   test('saturating policy applies the bounded portion', () async {
@@ -144,7 +144,7 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(counter, vectors);
-    checkIverilogVector(counter, vectors);
+    SimCompare.checkIverilogVector(counter, vectors);
   });
 
   test('atomic net policy allows a same-cycle returned credit', () async {
@@ -191,7 +191,7 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(counter, vectors);
-    checkIverilogVector(counter, vectors);
+    SimCompare.checkIverilogVector(counter, vectors);
   });
 
   test('reports the configured low-water credit threshold in RTL', () async {
@@ -244,7 +244,7 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(counter, vectors);
-    checkIverilogVector(counter, vectors);
+    SimCompare.checkIverilogVector(counter, vectors);
   });
 
   test('synchronous clear and bounded load take priority over events',
@@ -359,7 +359,7 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(counter, vectors);
-    checkIverilogVector(counter, vectors);
+    SimCompare.checkIverilogVector(counter, vectors);
   });
 
   test('consumes an accepted ready-valid counted return event', () async {

@@ -14,8 +14,8 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 import '../../environment/systemc_test_utils.dart';
@@ -628,9 +628,9 @@ int sc_main(int, char**) {
       }
       await Simulator.run();
       expect(vectors.length, 240);
-      checkIverilogVector(rtl, vectors);
+      SimCompare.checkIverilogVector(rtl, vectors);
       // The software harness emits the model's behavioral Verilog.
-      checkIverilogVector(software, vectors);
+      SimCompare.checkIverilogVector(software, vectors);
       final description = ReplacementPolicyModelDescription(
           replacementKind: kind,
           entryCount: count,
@@ -724,7 +724,7 @@ int sc_main(int, char**) {
         });
       }
       await Simulator.run();
-      checkIverilogVector(software, vectors);
+      SimCompare.checkIverilogVector(software, vectors);
     });
   }
 }

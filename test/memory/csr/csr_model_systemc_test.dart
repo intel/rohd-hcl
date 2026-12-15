@@ -11,8 +11,8 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 import '../../environment/systemc_test_utils.dart';
@@ -314,7 +314,7 @@ int sc_main(int,char**) {
         ...initial,
         Vector({'clk': LogicValue.x}, {'rd': unknown, 'hardware': unknown}),
       ]);
-      checkIverilogVector(rtl, [
+      SimCompare.checkIverilogVector(rtl, [
         ...initial,
         Vector({'clk': LogicValue.x}, {'rd': 0, 'hardware': 0}),
       ]);
@@ -343,7 +343,7 @@ int sc_main(int,char**) {
       ...initial,
       Vector({'reset': LogicValue.x}, {'rd': unknown, 'hardware': unknown}),
     ]);
-    checkIverilogVector(rtl, [
+    SimCompare.checkIverilogVector(rtl, [
       ...initial,
       Vector({'reset': LogicValue.x}, {'rd': 0, 'hardware': 0}),
     ]);
@@ -383,7 +383,7 @@ int sc_main(int,char**) {
       Vector({'clk': 0, 'hwe': 0, 'ra': 2}, {'rd': 0, 'hardware': 0x5a}),
     ];
     await SimCompare.checkFunctionalVector(rtl, vectors);
-    checkIverilogVector(rtl, vectors);
+    SimCompare.checkIverilogVector(rtl, vectors);
     await Simulator.reset();
     final software = _CsrParent(CsrImplementation.model);
     await software.build();

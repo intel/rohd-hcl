@@ -11,8 +11,8 @@
 library;
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 import '../../environment/systemc_test_utils.dart';
@@ -178,7 +178,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   for (final storage in CacheDataStorage.values) {
@@ -226,7 +226,7 @@ void main() {
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
       if (storage == CacheDataStorage.registerFile) {
-        checkIverilogVector(dut, vectors);
+        SimCompare.checkIverilogVector(dut, vectors);
       }
     });
   }
@@ -302,7 +302,7 @@ void main() {
       ];
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
-      checkIverilogVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
     });
   }
 
@@ -341,7 +341,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('multi-fill completes later eviction first and reset cancels pending',
@@ -395,7 +395,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('multi-fill commits two evictions on the same edge', () async {
@@ -440,7 +440,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   for (final storage in CacheDataStorage.values) {
@@ -540,7 +540,7 @@ void main() {
           await dut.build();
           await SimCompare.checkFunctionalVector(dut, vectors);
           if (storage == CacheDataStorage.registerFile) {
-            checkIverilogVector(dut, vectors);
+            SimCompare.checkIverilogVector(dut, vectors);
             if (parallel && replacement == CacheReplacement.roundRobin) {
               checkSystemCVector(dut, vectors);
             }
@@ -606,7 +606,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('cache rejects an array with insufficient simultaneous ports', () {
@@ -743,7 +743,7 @@ void main() {
       }
       await SimCompare.checkFunctionalVector(dut, vectors);
       if (storage == CacheDataStorage.registerFile) {
-        checkIverilogVector(dut, vectors);
+        SimCompare.checkIverilogVector(dut, vectors);
       }
     });
   }
@@ -790,7 +790,7 @@ void main() {
           {'lh': 1, 'ld': LogicValue.ofString('01xx01xx')}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('forwarding excludes fills incompatible with known address bits',
@@ -832,7 +832,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('parallel mode allows the later eviction to complete first', () async {
@@ -876,7 +876,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   for (final storage in CacheDataStorage.values) {
@@ -971,7 +971,7 @@ void main() {
         await dut.build();
         await SimCompare.checkFunctionalVector(dut, vectors);
         if (storage == CacheDataStorage.registerFile) {
-          checkIverilogVector(dut, vectors);
+          SimCompare.checkIverilogVector(dut, vectors);
           if (parallel) {
             checkSystemCVector(dut, vectors);
           }
@@ -1076,7 +1076,7 @@ void main() {
           await dut.build();
           await SimCompare.checkFunctionalVector(dut, vectors);
           if (storage == CacheDataStorage.registerFile) {
-            checkIverilogVector(dut, vectors);
+            SimCompare.checkIverilogVector(dut, vectors);
           }
         });
       }

@@ -13,8 +13,8 @@ library;
 import 'dart:io';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:rohd_hcl/src/test/icarus_test_utils.dart'
     show checkPackedIcarusVectors;
 import 'package:test/test.dart';
@@ -147,7 +147,7 @@ void main() {
     final sourcePath = '${directory.path}/ldpc_decoder.sv';
     try {
       File(sourcePath).writeAsStringSync(decoder.dumpSystemVerilog());
-      if (!canRunIcarus(buildOnly: true)) {
+      if (!SimCompare.canRunIcarus(buildOnly: true)) {
         return;
       }
       final result = Process.runSync('iverilog', [

@@ -11,8 +11,8 @@
 library;
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 enum _Boundary { scheduledCore, retainedCore, readyValid }
@@ -227,7 +227,7 @@ void main() {
       final dut = _QueueHarness(boundary);
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, retainedVectors);
-      checkIverilogVector(dut, retainedVectors);
+      SimCompare.checkIverilogVector(dut, retainedVectors);
     });
   }
 
@@ -271,7 +271,7 @@ void main() {
       Vector({'clk': 1}, {'occupancy': 0, 'responseValid': 0}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('core rejects configurations it cannot build', () {

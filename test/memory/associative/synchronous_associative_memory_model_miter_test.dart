@@ -16,6 +16,7 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/memory/associative/synchronous_associative_lookup_port_interface.dart';
 import 'package:rohd_hcl/rohd_hcl.dart'
     hide SynchronousAssociativeLookupPortInterface;
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 import '../backend_miter_utils.dart';
@@ -214,7 +215,7 @@ void main() {
     final dir = await Directory.systemTemp.createTemp('associative_verilog_');
     try {
       await File('${dir.path}/model.sv').writeAsString(verilog!);
-      if (!canRunIcarus(buildOnly: true)) {
+      if (!SimCompare.canRunIcarus(buildOnly: true)) {
         return;
       }
       final compile = await Process.run('iverilog',

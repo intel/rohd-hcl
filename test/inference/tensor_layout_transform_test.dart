@@ -13,8 +13,8 @@ library;
 import 'dart:async';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 import '../environment/systemc_test_utils.dart';
@@ -70,7 +70,7 @@ void main() {
     for (final module in [first, renamed, unpacked, unsigned]) {
       expect(module.definitionName, matches(r'^[A-Za-z_][A-Za-z0-9_]*$'));
       await module.build();
-      checkIverilogVector(module, const [], buildOnly: true);
+      SimCompare.checkIverilogVector(module, const [], buildOnly: true);
     }
   });
 
@@ -513,7 +513,7 @@ void main() {
     });
     cycle(0, 0, second, {'active': 0, 'complete': 0});
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
     if (canRunSystemC()) {
       checkSystemCVector(dut, vectors);
     }

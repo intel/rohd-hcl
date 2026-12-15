@@ -8,8 +8,8 @@
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 /// Expected output of [SetBits] for input [v] of width [w] and [count].
@@ -49,7 +49,7 @@ void main() {
 
         await SimCompare.checkFunctionalVector(dut, vectors);
         if (lsbs && fill) {
-          checkIverilogVector(dut, vectors);
+          SimCompare.checkIverilogVector(dut, vectors);
         }
       });
 
@@ -74,7 +74,7 @@ void main() {
 
           await SimCompare.checkFunctionalVector(dut, vectors);
           if (width == 8 && lsbs && fill) {
-            checkIverilogVector(dut, vectors);
+            SimCompare.checkIverilogVector(dut, vectors);
           }
         });
       }

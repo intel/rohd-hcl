@@ -14,6 +14,7 @@ import 'dart:math';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 import '../../memory/backend_miter_utils.dart';
@@ -151,7 +152,7 @@ void main() {
     expect(popValid(4), 0, reason: 'after pop');
     expect(popValid(5), LogicValue.x, reason: 'after illegal pop');
     expect(popValid(7), 0, reason: 'after recovery');
-    checkIverilogVector(device, vectors);
+    SimCompare.checkIverilogVector(device, vectors);
   });
 
   for (final (channels, entries, structured) in [

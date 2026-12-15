@@ -15,6 +15,7 @@ import 'dart:io';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 ReadyValidFifo<Logic> _fifo({required bool allowSameCycleReplacement}) =>
@@ -44,7 +45,7 @@ void main() {
     final source = File('${directory.path}/ready_valid_fifo.sv');
     try {
       source.writeAsStringSync(replacement.dumpSystemVerilog());
-      if (!canRunIcarus(buildOnly: true)) {
+      if (!SimCompare.canRunIcarus(buildOnly: true)) {
         return;
       }
       final result =

@@ -8,15 +8,14 @@
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart'
     show
         BinaryExtensionField,
         BinaryPolynomial,
         FixedPoint,
         FixedPointValue,
-        GfLogic,
-        checkIverilogVector;
+        GfLogic;
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:rohd_hcl/src/exceptions.dart';
 // This test intentionally imports the deprecated compatibility path.
 // ignore: deprecated_member_use_from_same_package
@@ -132,7 +131,7 @@ void main() {
       Vector({}, {'result': 0x31})
     ];
     await SimCompare.checkFunctionalVector(parent, vectors);
-    checkIverilogVector(parent, vectors);
+    SimCompare.checkIverilogVector(parent, vectors);
   });
 
   test('typed runtime input rejects flattened constant-containing structures',

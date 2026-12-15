@@ -9,9 +9,10 @@
 
 import 'dart:async';
 import 'dart:math';
+
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 /// This [CompressorTestMod] module is used to test instantiation, where we can
@@ -403,7 +404,7 @@ void main() {
       }
     }
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   for (final use42 in [false, true]) {
@@ -438,7 +439,7 @@ void main() {
       expect(
           dut.compressor.evaluate().$1.toUnsigned(dut.output('result').width),
           BigInt.from(lastResult));
-      checkIverilogVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
     });
   }
 
@@ -469,7 +470,7 @@ void main() {
     cycle(1, reset: 0, enable: 0, expected: 6);
     cycle(1, reset: 0, enable: 1, expected: 3);
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('4:2 compressor covers all inputs in functional simulation and RTL',
@@ -496,7 +497,7 @@ void main() {
       }
     }
     await SimCompare.checkFunctionalVector(compressor, vectors);
-    checkIverilogVector(compressor, vectors);
+    SimCompare.checkIverilogVector(compressor, vectors);
   });
 
   for (final (widths, shifts) in [
@@ -548,7 +549,7 @@ void main() {
           expect(term.evaluate(), term.logic.value);
         }
       }
-      checkIverilogVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
     });
   }
 
@@ -590,7 +591,7 @@ void main() {
       }
     }
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('4:2 tree pipeline honors reset and enable in RTL', () async {
@@ -616,7 +617,7 @@ void main() {
     cycle(1, reset: 0, enable: 1, expected: 3);
     cycle(7, reset: 1, enable: 1, expected: 0);
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('4:2 multiplier and MAC pipelines honor reset and enable in RTL',
@@ -652,7 +653,7 @@ void main() {
     cycle(a: 2, b: 3, c: 4, reset: 0, enable: 1, product: 6, mac: 10);
     cycle(a: 0, b: 0, c: 0, reset: 1, enable: 1, product: 0, mac: 0);
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('4:2 trees with different shifts and clocks coexist in RTL', () async {
@@ -675,7 +676,7 @@ void main() {
           {'plain': 6, 'shifted': 9, 'clocked': 6}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('Column Compressor: evaluate flopped', () async {

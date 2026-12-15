@@ -15,6 +15,7 @@ import 'dart:io';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 import '../../example/attention_engine_example.dart';
@@ -35,7 +36,7 @@ void main() {
       try {
         final source = File('${directory.path}/attention_engine.sv');
         await source.writeAsString(example.systemVerilog);
-        if (!canRunIcarus(buildOnly: true)) {
+        if (!SimCompare.canRunIcarus(buildOnly: true)) {
           return;
         }
         final compile = await Process.run('iverilog', [
@@ -82,7 +83,7 @@ void main() {
       expect(systemVerilog, contains('module ScratchpadFixedPointAttention_'));
       expect(systemVerilog, contains('module TensorScratchpad_'));
       File(sourcePath).writeAsStringSync(systemVerilog);
-      if (!canRunIcarus(buildOnly: true)) {
+      if (!SimCompare.canRunIcarus(buildOnly: true)) {
         return;
       }
       final result = Process.runSync('iverilog', [

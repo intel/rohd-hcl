@@ -26,13 +26,4 @@ export 'src/models/models.dart';
 export 'src/pipeline_timing_contract.dart';
 export 'src/rohd_compatibility.dart';
 export 'src/static_or_runtime_control.dart';
-export 'src/test/icarus_test_utils.dart'
-    show
-        // Keep this compatibility name available until ROHD replaces it.
-        // ignore: deprecated_member_use_from_same_package
-        canRunIcarus,
-        // Keep this compatibility name available until ROHD replaces it.
-        // ignore: deprecated_member_use_from_same_package
-        checkIverilogVector,
-        isIcarusAvailable;
 export 'src/utils.dart';

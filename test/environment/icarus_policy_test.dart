@@ -208,8 +208,9 @@ fi
     final result = await run({'ICARUS_POLICY_BUILD_ONLY': '1'});
     expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');
     expect(result.stdout, isNot(contains('All tests skipped')));
-    expect(await File('${fixture.path}/tool.log').readAsString(),
-        contains('-g2012'));
+    final toolLog = await File('${fixture.path}/tool.log').readAsString();
+    expect(toolLog, contains('-g2012'));
+    expect(toolLog, contains('-Wall'));
     expect(await marker.readAsString(), 'ok');
   });
 

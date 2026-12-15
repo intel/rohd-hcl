@@ -15,8 +15,8 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 import '../../environment/systemc_test_utils.dart';
@@ -695,7 +695,7 @@ void main() {
     expect(request.data.numUnpackedDimensions, 1);
     final vectors = _vectors(1, useAdapter: true);
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('rejects unsupported operation without modifying state', () async {
@@ -729,7 +729,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('rejects synchronous metadata for the serialized core', () {
@@ -802,7 +802,7 @@ void main() {
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
       if (!behavioral) {
-        checkIverilogVector(dut, vectors);
+        SimCompare.checkIverilogVector(dut, vectors);
       }
     });
   }
@@ -873,7 +873,7 @@ void main() {
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
       if (!behavioral) {
-        checkIverilogVector(dut, vectors);
+        SimCompare.checkIverilogVector(dut, vectors);
       }
     });
   }
@@ -883,7 +883,7 @@ void main() {
     final vectors = _vectors(2, useAdapter: true);
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('typed transactions use inferred SRAM data', timeout: _compileTimeout,
@@ -895,7 +895,7 @@ void main() {
     printOnFailure('Cache build completed after ${timing.elapsed}.');
     await SimCompare.checkFunctionalVector(dut, vectors);
     printOnFailure('Dart simulation completed after ${timing.elapsed}.');
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
     printOnFailure('Icarus check completed after ${timing.elapsed}.');
     await _checkBehavioralHierarchy(dut, vectors);
   });
@@ -917,7 +917,7 @@ void main() {
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
       if (!behavioral) {
-        checkIverilogVector(dut, vectors);
+        SimCompare.checkIverilogVector(dut, vectors);
         checkSystemCVector(dut, vectors);
       }
     });
@@ -932,7 +932,7 @@ void main() {
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
       if (!behavioral) {
-        checkIverilogVector(dut, vectors);
+        SimCompare.checkIverilogVector(dut, vectors);
       }
     });
   }
@@ -1006,7 +1006,7 @@ void main() {
       if (behavioralTags) {
         await _checkBehavioralHierarchy(dut, vectors);
       } else {
-        checkIverilogVector(dut, vectors);
+        SimCompare.checkIverilogVector(dut, vectors);
       }
     });
   }
@@ -1075,7 +1075,7 @@ void main() {
         if (behavioralTags) {
           await _checkBehavioralHierarchy(dut, vectors);
         } else {
-          checkIverilogVector(dut, vectors);
+          SimCompare.checkIverilogVector(dut, vectors);
         }
       });
     }
@@ -1090,7 +1090,7 @@ void main() {
         await dut.build();
         await SimCompare.checkFunctionalVector(dut, vectors);
         if (!behavioral) {
-          checkIverilogVector(dut, vectors);
+          SimCompare.checkIverilogVector(dut, vectors);
           if (latency == 1) {
             checkSystemCVector(dut, vectors);
           }
@@ -1117,7 +1117,7 @@ void main() {
     }
     await SimCompare.checkFunctionalVector(dut, vectors);
     final observedVectors = observed.map((vector) => vector!).toList();
-    checkIverilogVector(dut, observedVectors);
+    SimCompare.checkIverilogVector(dut, observedVectors);
     await _checkBehavioralHierarchy(dut, observedVectors);
     expect(() => generateModelSystemCHierarchy(dut, select: (_) => true),
         throwsUnsupportedError);
@@ -1173,7 +1173,7 @@ void main() {
       }
       await Simulator.run();
       final trace = observed.map((vector) => vector!).toList();
-      checkIverilogVector(rtl, trace);
+      SimCompare.checkIverilogVector(rtl, trace);
       await _checkBehavioralHierarchy(software, trace);
     });
   }

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 class _Domain extends Logic implements PayloadShapeMetadata {
@@ -247,7 +247,7 @@ void main() {
         Vector({'clk': 1}, {'active': 0, 'releaseValid': 0}),
       ];
       await SimCompare.checkFunctionalVector(dut, vectors);
-      checkIverilogVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
     });
   }
 
@@ -284,7 +284,7 @@ void main() {
           Vector({'clk': 1}, {'outValid': 0}),
         ];
         await SimCompare.checkFunctionalVector(dut, vectors);
-        checkIverilogVector(dut, vectors);
+        SimCompare.checkIverilogVector(dut, vectors);
       });
     }
   }

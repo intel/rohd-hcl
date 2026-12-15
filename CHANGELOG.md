@@ -4,7 +4,7 @@
 - Generated module names now favor hardware configuration and payload widths over encoded schemas. For example, `ReadyValidRegister_W32` can be reused across differently named stages. Payload compatibility checks and public port names are unchanged; see [naming generated modules](doc/components/payload_schemas.md#naming-generated-modules).
 - For tensor RTL names, use `InferenceTensorTile.definitionLayoutLabel`. The deprecated `tensorTileStreamShapeIdentity` retains its previous output for callers that need to recognize legacy names.
 - Made Icarus, Verilator and SystemC optional for local tests while requiring them in CI.
-- Exported deprecated Icarus compatibility helpers temporarily while awaiting equivalent ROHD test support.
+- Added a deprecated `SimCompare` test shim temporarily while awaiting equivalent ROHD Icarus support.
 - Fixed SystemVerilog reset assignments for enum-containing registers in `condFlop`, clock-controlled signals and staged cache requests.
 - Fixed behavioral memory, associative-memory and serialized-cache Verilog compatibility with Icarus 11.
 - Added macOS Homebrew SystemC support for native HCL tests, including a temporary vector bridge for ROHD 0.7.6.

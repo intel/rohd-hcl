@@ -11,8 +11,8 @@
 library;
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 class _CompoundControlHarness extends Module {
@@ -50,7 +50,7 @@ void main() {
     final harness =
         _CompoundControlHarness(Logic(width: 4), Logic(width: 4), Logic());
     await harness.build();
-    checkIverilogVector(harness, [
+    SimCompare.checkIverilogVector(harness, [
       Vector({
         'a': 7,
         'b': 3,

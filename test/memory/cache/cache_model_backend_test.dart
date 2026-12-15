@@ -16,6 +16,7 @@ import 'dart:math';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 import '../../environment/systemc_test_utils.dart';
@@ -163,7 +164,7 @@ void main() {
   tearDown(Simulator.reset);
 
   test('serialized Verilog validates and restores execution images', () async {
-    if (!canRunIcarus()) {
+    if (!SimCompare.canRunIcarus()) {
       return;
     }
     final rig = _Rig(serialized: true);
@@ -417,7 +418,7 @@ endmodule
         await File('${dir.path}/model.sv').writeAsString(verilog!);
         await File('${dir.path}/test.sv')
             .writeAsString(_verilogBench(rig, steps, checkpoint));
-        if (!canRunIcarus()) {
+        if (!SimCompare.canRunIcarus()) {
           return;
         }
         final svCompile = await Process.run(

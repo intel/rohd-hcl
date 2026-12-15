@@ -11,12 +11,12 @@
 library;
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/memory/associative/parallel_associative_memory.dart';
 import 'package:rohd_hcl/memory/associative/synchronous_associative_lookup_port_interface.dart'
     as general;
-import 'package:rohd_hcl/rohd_hcl.dart' hide ParallelAssociativeMemory;
 import 'package:rohd_hcl/rohd_hcl.dart' as legacy;
+import 'package:rohd_hcl/rohd_hcl.dart' hide ParallelAssociativeMemory;
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_matcher.dart'
     show AssociativeMatcherImplementation;
 import 'package:test/test.dart';
@@ -439,7 +439,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('synchronous lookup retains array schemas and packed compatibility',
@@ -495,7 +495,7 @@ void main() {
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
       if (!behavioral) {
-        checkIverilogVector(dut, vectors);
+        SimCompare.checkIverilogVector(dut, vectors);
       }
     });
 
@@ -541,7 +541,7 @@ void main() {
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
       if (!behavioral) {
-        checkIverilogVector(dut, vectors);
+        SimCompare.checkIverilogVector(dut, vectors);
       }
     });
   }
@@ -636,7 +636,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('indexed side read observes state and propagates unknown indices',
@@ -671,7 +671,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('side-read binding requires a matching request and index width', () {
@@ -972,7 +972,7 @@ void main() {
       ];
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
-      checkIverilogVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
     });
   }
 
@@ -1001,7 +1001,7 @@ void main() {
       Vector({'clk': 1}, {'hit': 1, 'index': 1, 'matchBits': 2}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   for (final schema in <Logic>[
@@ -1104,7 +1104,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('rejects incompatible key layouts and reset timing', () {
@@ -1148,7 +1148,7 @@ void main() {
       ];
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
-      checkIverilogVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
     });
   }
 

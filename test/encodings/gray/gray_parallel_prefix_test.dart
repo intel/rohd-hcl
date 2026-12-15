@@ -13,7 +13,7 @@ library;
 import 'dart:io';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd_hcl/rohd_hcl.dart' show canRunIcarus;
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:rohd_hcl/src/arithmetic/prefix_networks/parallel_prefix_operations.dart';
 import 'package:rohd_hcl/src/encodings/gray/binary_gray.dart';
 import 'package:test/test.dart';
@@ -144,7 +144,7 @@ module testbench;
       final executable = File('$base.out');
       try {
         source.writeAsStringSync('${harness.dumpSystemVerilog()}\n$bench');
-        if (!canRunIcarus()) {
+        if (!SimCompare.canRunIcarus()) {
           return;
         }
         final compile = await Process.run('iverilog',

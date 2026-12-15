@@ -8,8 +8,8 @@
 // Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart' show SimCompare, Vector;
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart' show SimCompare, Vector;
 import 'package:test/test.dart';
 
 class _Domain extends Logic implements PayloadShapeMetadata {
@@ -182,7 +182,7 @@ void main() {
       Vector({'readyOut': 1}, {'validOut': 1, 'readyIn': 1, 'dataOut': value}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('predicate drops nonmatches and backpressures matches', () async {
@@ -197,7 +197,7 @@ void main() {
       Vector({'dataIn': 0x23, 'validIn': 0}, {'validOut': 0}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('predicate requires a one-bit result and a stable identity', () {
@@ -245,7 +245,7 @@ void main() {
       Vector({'clk': 1}, {'validOut': 0}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   for (final buffered in [false, true]) {
@@ -287,7 +287,7 @@ void main() {
                     {'validOut': 1, 'readyIn': 1, ...lanes(second)}),
               ];
         await SimCompare.checkFunctionalVector(dut, vectors);
-        checkIverilogVector(dut, vectors);
+        SimCompare.checkIverilogVector(dut, vectors);
       });
     }
   }

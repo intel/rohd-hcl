@@ -11,8 +11,8 @@
 library;
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 /// Two load slots and one store slot behind either boundary.
@@ -456,7 +456,7 @@ void main() {
       final dut = _QueueHarness(readyValid: readyValid);
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
-      checkIverilogVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
     });
 
     test('queue rejects a sequence space the live window fills: $boundary', () {
@@ -559,7 +559,7 @@ void main() {
       ];
       await SimCompare.checkFunctionalVector(dut, collisions);
       if (storage == null) {
-        checkIverilogVector(dut, collisions);
+        SimCompare.checkIverilogVector(dut, collisions);
       }
     });
 
@@ -618,7 +618,7 @@ void main() {
       ];
       await SimCompare.checkFunctionalVector(dut, collisions);
       if (storage == null) {
-        checkIverilogVector(dut, collisions);
+        SimCompare.checkIverilogVector(dut, collisions);
       }
     });
   }

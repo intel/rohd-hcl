@@ -12,8 +12,8 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 /// A runtime consume action for the retained form of a core.
@@ -112,7 +112,7 @@ Future<Map<String, int>> _expectSameAsAlwaysTaken({
     _recordCycle(scheduled, vectors, compared);
   }
   await Simulator.endSimulation();
-  checkIverilogVector(scheduled, vectors);
+  SimCompare.checkIverilogVector(scheduled, vectors);
   return qualified;
 }
 
@@ -502,7 +502,7 @@ void main() {
         // Reads are accepted in nearly every cycle, back to back.
         expect(accepted, greaterThan(150));
         await Simulator.endSimulation();
-        checkIverilogVector(dut, vectors);
+        SimCompare.checkIverilogVector(dut, vectors);
       });
     }
 

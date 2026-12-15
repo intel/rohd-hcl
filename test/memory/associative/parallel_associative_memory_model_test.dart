@@ -15,8 +15,8 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 import '../../environment/systemc_test_utils.dart';
@@ -216,7 +216,7 @@ Future<void> _checkBehavioralVerilog(
     await File('${dir.path}/model.sv')
         .writeAsString(generateModelSystemVerilog(model, 'Cam')!);
     await File('${dir.path}/test.sv').writeAsString(testbench.toString());
-    if (!canRunIcarus()) {
+    if (!SimCompare.canRunIcarus()) {
       return;
     }
     final compile = await Process.run(
@@ -297,7 +297,7 @@ void main() {
     }
     await Simulator.run();
     final vectors = trace.map((item) => item!).toList();
-    checkIverilogVector(rtl, [
+    SimCompare.checkIverilogVector(rtl, [
       for (final (step, vector) in vectors.indexed)
         if (step >= 3 && step <= 5)
           Vector(vector.inputValues, vectors[1].expectedOutputValues)
@@ -469,7 +469,7 @@ void main() {
         }
         await Simulator.run();
         final vectors = trace.map((vector) => vector!).toList();
-        checkIverilogVector(rtl, vectors);
+        SimCompare.checkIverilogVector(rtl, vectors);
         await _checkBehavioralVerilog(software, vectors);
         await _checkSystemC(software, vectors);
       });
@@ -617,7 +617,7 @@ void main() {
           }
           await Simulator.run();
           final vectors = trace.map((vector) => vector!).toList();
-          checkIverilogVector(rtl, vectors);
+          SimCompare.checkIverilogVector(rtl, vectors);
           await _checkBehavioralVerilog(software, vectors);
           await _checkSystemC(software, vectors);
         });
@@ -1044,7 +1044,7 @@ end
 endmodule
 ''');
       await File('${dir.path}/test.sv').writeAsString(sv.toString());
-      if (!canRunIcarus()) {
+      if (!SimCompare.canRunIcarus()) {
         return;
       }
       final verilogCompile = await Process.run(
@@ -1274,7 +1274,7 @@ module test;
 endmodule
 ''';
         await File('${dir.path}/test.sv').writeAsString(sv);
-        if (!canRunIcarus()) {
+        if (!SimCompare.canRunIcarus()) {
           return;
         }
         final compile = await Process.run(

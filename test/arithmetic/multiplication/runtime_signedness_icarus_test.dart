@@ -11,8 +11,8 @@
 library;
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -46,7 +46,7 @@ void main() {
         }));
       }
     }
-    checkIverilogVector(multiplier, vectors);
+    SimCompare.checkIverilogVector(multiplier, vectors);
   });
 
   test('shared multiplier control works in HDL', () async {
@@ -61,7 +61,7 @@ void main() {
     );
     await multiplier.build();
 
-    checkIverilogVector(multiplier, [
+    SimCompare.checkIverilogVector(multiplier, [
       Vector({'a': 7, 'b': 6, 'sharedSigned': 0}, {'product': 42}),
       Vector({'sharedSigned': 1}, {'product': 2}),
     ]);
@@ -101,6 +101,6 @@ void main() {
         }
       }
     }
-    checkIverilogVector(mac, vectors);
+    SimCompare.checkIverilogVector(mac, vectors);
   });
 }

@@ -13,8 +13,8 @@ library;
 import 'dart:convert';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -140,7 +140,7 @@ void main() {
 
       expect(configuration.finalize(state), BigInt.from(standard.check));
       await SimCompare.checkFunctionalVector(crc, vectors);
-      checkIverilogVector(crc, vectors);
+      SimCompare.checkIverilogVector(crc, vectors);
     });
   }
 
@@ -198,7 +198,7 @@ void main() {
       }));
 
       await SimCompare.checkFunctionalVector(crc, vectors);
-      checkIverilogVector(crc, vectors);
+      SimCompare.checkIverilogVector(crc, vectors);
     });
   }
 
@@ -243,7 +243,7 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(crc, vectors);
-    checkIverilogVector(crc, vectors);
+    SimCompare.checkIverilogVector(crc, vectors);
   });
 
   test('validates CRC configurations and serial input width', () {

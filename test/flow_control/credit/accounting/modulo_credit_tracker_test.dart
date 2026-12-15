@@ -11,8 +11,8 @@
 library;
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -108,7 +108,7 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(tracker, vectors);
-    checkIverilogVector(tracker, vectors);
+    SimCompare.checkIverilogVector(tracker, vectors);
   });
 
   test('rejects stale and ambiguous finite updates, supports infinite mode',
@@ -195,7 +195,7 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(tracker, vectors);
-    checkIverilogVector(tracker, vectors);
+    SimCompare.checkIverilogVector(tracker, vectors);
   });
 
   test('does not accept consumption or updates while clearing', () async {
@@ -271,6 +271,6 @@ void main() {
     ];
 
     await SimCompare.checkFunctionalVector(tracker, vectors);
-    checkIverilogVector(tracker, vectors);
+    SimCompare.checkIverilogVector(tracker, vectors);
   });
 }

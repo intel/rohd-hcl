@@ -8,8 +8,8 @@
 // Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 class _Domain extends Logic implements PayloadShapeMetadata {
@@ -211,7 +211,7 @@ void main() {
           expect(structured.lookupState.metadata, isA<_Payload>());
         }
         await structured.build();
-        checkIverilogVector(structured, [], buildOnly: true);
+        SimCompare.checkIverilogVector(structured, [], buildOnly: true);
       }
     });
   }
@@ -236,7 +236,7 @@ void main() {
       Vector({'clk': 1}, {'lookupValid': 1, 'dataOut': value}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('miss metadata preserves four-state structured data in RTL', () async {
@@ -252,7 +252,7 @@ void main() {
       Vector({'clk': 1}, {'lookupHit': 1, 'dataOut': value}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('memory arbiter labels widths and validates response schemas', () async {
@@ -266,7 +266,7 @@ void main() {
         throwsA(isA<Exception>()));
     final structured = _arbiter(_Payload());
     await structured.build();
-    checkIverilogVector(structured, [], buildOnly: true);
+    SimCompare.checkIverilogVector(structured, [], buildOnly: true);
     // Clients read the same stored words, so their schemas must agree.
     expect(
         () => _arbiter(_Domain('a', name: 'data'),
@@ -275,6 +275,6 @@ void main() {
     final shared = _arbiter(_Domain('a', name: 'data'),
         secondResponse: _Domain('a', name: 'data'));
     await shared.build();
-    checkIverilogVector(shared, [], buildOnly: true);
+    SimCompare.checkIverilogVector(shared, [], buildOnly: true);
   });
 }

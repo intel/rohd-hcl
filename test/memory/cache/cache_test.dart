@@ -13,8 +13,8 @@ library;
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 import '../../environment/systemc_test_utils.dart';
@@ -392,7 +392,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('cache ports preserve structures in both interface directions', () {
@@ -504,7 +504,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('single-port cache rejects mismatched port geometry and payloads', () {
@@ -685,7 +685,7 @@ void main() {
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
       if (dataStorage == CacheDataStorage.registerFile) {
-        checkIverilogVector(dut, vectors);
+        SimCompare.checkIverilogVector(dut, vectors);
       }
       if (label == 'set associative') {
         checkSystemCVector(dut, vectors);
@@ -719,7 +719,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   for (final storage in CacheDataStorage.values) {
@@ -787,7 +787,7 @@ void main() {
         await dut.build();
         await SimCompare.checkFunctionalVector(dut, vectors);
         if (storage == CacheDataStorage.registerFile) {
-          checkIverilogVector(dut, vectors);
+          SimCompare.checkIverilogVector(dut, vectors);
         }
       });
     }
@@ -823,7 +823,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   for (final storage in CacheDataStorage.values) {
@@ -867,7 +867,7 @@ void main() {
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
       if (storage == CacheDataStorage.registerFile) {
-        checkIverilogVector(dut, vectors);
+        SimCompare.checkIverilogVector(dut, vectors);
       }
     });
   }
@@ -891,7 +891,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   for (final storage in CacheDataStorage.values) {
@@ -925,7 +925,7 @@ void main() {
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
       if (storage == CacheDataStorage.registerFile) {
-        checkIverilogVector(dut, vectors);
+        SimCompare.checkIverilogVector(dut, vectors);
       }
     });
   }
@@ -965,7 +965,7 @@ void main() {
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
       if (storage == CacheDataStorage.registerFile) {
-        checkIverilogVector(dut, vectors);
+        SimCompare.checkIverilogVector(dut, vectors);
       }
     });
   }
@@ -1067,7 +1067,7 @@ void main() {
           {'clk': 0, 'fill_valid': 0}, {'lookup_hit': 1, 'lookup_data': 0xa5}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('named cache constructors create the requested organizations', () async {
@@ -1137,7 +1137,7 @@ void main() {
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
       if (storage == CacheDataStorage.registerFile) {
-        checkIverilogVector(dut, vectors);
+        SimCompare.checkIverilogVector(dut, vectors);
       }
     });
   }
@@ -1197,7 +1197,7 @@ void main() {
       ]);
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
-      checkIverilogVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
       await Simulator.reset();
     }
   });
@@ -1281,7 +1281,7 @@ void main() {
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
       if (storage == CacheDataStorage.registerFile) {
-        checkIverilogVector(dut, vectors);
+        SimCompare.checkIverilogVector(dut, vectors);
       }
     });
   }

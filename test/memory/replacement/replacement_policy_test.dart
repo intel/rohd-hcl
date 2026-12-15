@@ -10,9 +10,9 @@
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/memory/associative/parallel_associative_memory.dart';
 import 'package:rohd_hcl/rohd_hcl.dart' hide ParallelAssociativeMemory;
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 import '../../environment/systemc_test_utils.dart';
@@ -379,7 +379,7 @@ void main() {
         }
         await SimCompare.checkFunctionalVector(dut, vectors);
         if (!behavioral) {
-          checkIverilogVector(dut, vectors);
+          SimCompare.checkIverilogVector(dut, vectors);
           if ((!tree && count == 3) || (tree && count == 4)) {
             checkSystemCVector(dut, vectors);
           }
@@ -471,7 +471,7 @@ void main() {
       Vector({'clk': 0, 'allocEn0': 0}, {'grant0': 0, 'invalidCommit': 1}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('replacement composes with associative-memory validity', () async {
@@ -522,6 +522,6 @@ void main() {
           {'hit': 1, 'hitIndex': 1}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 }

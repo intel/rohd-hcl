@@ -13,13 +13,13 @@ library;
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/memory/associative/associative_match_selector.dart'
     as general;
 import 'package:rohd_hcl/memory/associative/associative_matcher.dart'
     as general;
 import 'package:rohd_hcl/memory/associative/parallel_associative_memory.dart';
 import 'package:rohd_hcl/rohd_hcl.dart' hide ParallelAssociativeMemory;
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 AssociativeMemoryRequest _config({
@@ -213,7 +213,7 @@ void main() {
       Vector({'storedKey_0': 2}, {'matchVector': 0, 'hit': 0}),
     ];
     await SimCompare.checkFunctionalVector(matcher, matchVectors);
-    checkIverilogVector(matcher, matchVectors);
+    SimCompare.checkIverilogVector(matcher, matchVectors);
     await Simulator.reset();
 
     final selector = general.AssociativeMatchSelector<_NamedKey>(
@@ -226,7 +226,7 @@ void main() {
           {'valid': 1, 'selectedIndex': 0, 'selectedOneHot': 1}),
     ];
     await SimCompare.checkFunctionalVector(selector, selectionVectors);
-    checkIverilogVector(selector, selectionVectors);
+    SimCompare.checkIverilogVector(selector, selectionVectors);
 
     final incompatible = _NamedKey(name: 'otherKey', suffix: 'other');
     expect(
@@ -266,7 +266,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('typed associative constant schemas retain format validation', () {
@@ -372,7 +372,7 @@ void main() {
     ];
     await dut.build();
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   for (final nested in [false, true]) {
@@ -396,7 +396,7 @@ void main() {
       ];
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
-      checkIverilogVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
     });
   }
 

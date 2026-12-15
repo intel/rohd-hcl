@@ -11,8 +11,8 @@
 library;
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 const _laneCount = 3;
@@ -267,7 +267,7 @@ void main() {
         }),
       ];
       await SimCompare.checkFunctionalVector(dut, vectors);
-      checkIverilogVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
     });
 
     test('$boundary prefix capture retains, yields an edge, and quiesces',
@@ -400,7 +400,7 @@ void main() {
         Vector({'clk': 1}, {'retirementValid': 0, 'count': 0, 'mask': 0}),
       ];
       await SimCompare.checkFunctionalVector(dut, vectors);
-      checkIverilogVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
     });
   }
 
@@ -440,7 +440,7 @@ void main() {
       Vector({'clk': 1}, {'retirementValid': 0, 'busy': 0, 'quiesced': 1}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('cores reject mismatched tag widths and lane schemas', () {

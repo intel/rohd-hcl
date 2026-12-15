@@ -8,8 +8,8 @@
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 class _NamedPayload extends LogicStructure {
@@ -81,7 +81,7 @@ void main() {
       Vector({'ready': 1}, {'out': 37, 'accept': 1, 'transfer': 1}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
     expect(
         () => ReadyValidIngressAttachmentPolicy<_NamedPayload>(
                 supportsSameCycleReplacement: true)
@@ -109,7 +109,7 @@ void main() {
       Vector({'ready': 1}, {'data': 0x31, 'transfer': 1}),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
     expect(
         () => ReadyValidEgressAttachmentPolicy<Logic>().attach(
               downstream: ReadyValidInterface<Logic>(

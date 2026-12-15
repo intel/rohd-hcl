@@ -12,6 +12,7 @@ library;
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 import '../backend_miter_utils.dart';
@@ -144,7 +145,7 @@ void main() {
             isTrue,
             reason: 'Stimulus must produce lookup hits of $expected.');
       }
-      checkIverilogVector(device, vectors);
+      SimCompare.checkIverilogVector(device, vectors);
       await checkFourStateModelSystemC(device.memory.description,
           device.memory.generateSystemC(className: 'Dut'), vectors);
     });
@@ -203,7 +204,7 @@ void main() {
     expect(output(11, 'valid_count'), LogicValue.ofInt(1, 2));
     expect(output(14, 'lookup_hit_0'), LogicValue.x);
     expect(output(15, 'lookup_hit_0'), LogicValue.x);
-    checkIverilogVector(device, vectors);
+    SimCompare.checkIverilogVector(device, vectors);
     await checkFourStateModelSystemC(device.memory.description,
         device.memory.generateSystemC(className: 'Dut'), vectors);
   });

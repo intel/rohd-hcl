@@ -16,6 +16,7 @@ import 'dart:math';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 // The reference is deliberately the deprecated CAM.
@@ -342,7 +343,7 @@ module testbench;
   end
 endmodule
 ''');
-      if (!canRunIcarus()) {
+      if (!SimCompare.canRunIcarus()) {
         return;
       }
       final compile = await Process.run('iverilog', [

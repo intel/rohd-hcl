@@ -12,6 +12,7 @@ import 'dart:io';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -246,7 +247,7 @@ void main() {
       try {
         final source = File('${directory.path}/dma.sv');
         await source.writeAsString(fixture.dut.dumpSystemVerilog());
-        if (!canRunIcarus(buildOnly: true)) {
+        if (!SimCompare.canRunIcarus(buildOnly: true)) {
           return;
         }
         final compile =

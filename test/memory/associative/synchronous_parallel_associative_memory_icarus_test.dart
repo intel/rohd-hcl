@@ -16,6 +16,7 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/memory/associative/synchronous_associative_lookup_port_interface.dart';
 import 'package:rohd_hcl/rohd_hcl.dart'
     hide SynchronousAssociativeLookupPortInterface;
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -46,7 +47,7 @@ void main() {
     final sourcePath = '${directory.path}/synchronous_parallel_cam.sv';
     try {
       File(sourcePath).writeAsStringSync(memory.dumpSystemVerilog());
-      if (!canRunIcarus(buildOnly: true)) {
+      if (!SimCompare.canRunIcarus(buildOnly: true)) {
         return;
       }
       final result =

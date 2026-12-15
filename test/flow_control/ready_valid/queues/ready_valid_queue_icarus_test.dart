@@ -11,8 +11,8 @@
 library;
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 class _NamedPacket extends LogicStructure {
@@ -114,7 +114,7 @@ void main() {
       ];
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
-      checkIverilogVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
     });
   }
 
@@ -192,7 +192,7 @@ void main() {
       ];
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
-      checkIverilogVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
     });
 
     for (final policy in ReadyValidQueuePolicy.values) {
@@ -211,7 +211,7 @@ void main() {
         ];
         await dut.build();
         await SimCompare.checkFunctionalVector(dut, vectors);
-        checkIverilogVector(dut, vectors);
+        SimCompare.checkIverilogVector(dut, vectors);
       });
 
       test('$storage $policy blocks new offers on the flush edge', () async {
@@ -256,7 +256,7 @@ void main() {
         ];
         await dut.build();
         await SimCompare.checkFunctionalVector(dut, vectors);
-        checkIverilogVector(dut, vectors);
+        SimCompare.checkIverilogVector(dut, vectors);
       });
     }
   }

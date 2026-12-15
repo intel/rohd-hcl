@@ -11,8 +11,8 @@
 library;
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 const _capacity = 2;
@@ -425,7 +425,7 @@ void main() {
         Vector({'clk': 1}, {'occupancy': 1}),
       ];
       await SimCompare.checkFunctionalVector(dut, vectors);
-      checkIverilogVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
     });
   }
 
@@ -475,6 +475,6 @@ void main() {
     // Each issue lane may declare its own format over a packed operation.
     final fanout = _shell(issueOperations: [_Format('a'), _Format('b')]);
     await fanout.build();
-    checkIverilogVector(fanout, [], buildOnly: true);
+    SimCompare.checkIverilogVector(fanout, [], buildOnly: true);
   });
 }

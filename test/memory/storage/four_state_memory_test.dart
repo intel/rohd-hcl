@@ -8,9 +8,9 @@
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/memory/associative/parallel_associative_memory.dart';
 import 'package:rohd_hcl/rohd_hcl.dart' hide ParallelAssociativeMemory;
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 class _RegisterFileFixture {
@@ -256,7 +256,7 @@ void main() {
         }),
       ];
       await SimCompare.checkFunctionalVector(memory, vectors);
-      checkIverilogVector(memory, vectors);
+      SimCompare.checkIverilogVector(memory, vectors);
     });
   }
 
@@ -762,7 +762,7 @@ void main() {
         }),
       ];
       await SimCompare.checkFunctionalVector(memory, vectors);
-      checkIverilogVector(memory, vectors);
+      SimCompare.checkIverilogVector(memory, vectors);
     });
   }
 
@@ -791,6 +791,6 @@ void main() {
       Vector({'clk': 1}, {'validMask': LogicValue.ofString('10xx')}),
     ];
     await SimCompare.checkFunctionalVector(memory, vectors);
-    checkIverilogVector(memory, vectors);
+    SimCompare.checkIverilogVector(memory, vectors);
   });
 }

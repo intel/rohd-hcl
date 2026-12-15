@@ -11,6 +11,7 @@ import 'dart:async';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 import '../../../../example/counted_speedup_switch_example.dart';
@@ -145,7 +146,7 @@ void main() {
     );
     await counted.build();
     await scalar.build();
-    checkIverilogVector(counted, [], buildOnly: true);
+    SimCompare.checkIverilogVector(counted, [], buildOnly: true);
     unawaited(Simulator.run());
     reset.inject(1);
     for (final input in countedInputs) {

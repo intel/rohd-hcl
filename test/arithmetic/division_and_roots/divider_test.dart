@@ -13,8 +13,8 @@ import 'dart:math';
 
 import 'package:logging/logging.dart';
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:rohd_vf/rohd_vf.dart';
 import 'package:test/test.dart';
 
@@ -656,7 +656,7 @@ void main() {
       }
 
       await SimCompare.checkFunctionalVector(dut, vectors);
-      checkIverilogVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
       checkVerilatorVector(dut, vectors);
       expectNoVerilatorWarnings(dut, ['WIDTHEXPAND', 'CASEINCOMPLETE']);
     });
@@ -727,7 +727,7 @@ void main() {
       cycle(ready: 1, readyIn: 1, validOut: 0);
 
       await SimCompare.checkFunctionalVector(dut, vectors);
-      checkIverilogVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
       checkVerilatorVector(dut, vectors);
       expectNoVerilatorWarnings(dut, ['WIDTHEXPAND', 'CASEINCOMPLETE']);
     });

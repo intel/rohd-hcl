@@ -10,8 +10,8 @@
 import 'dart:async';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart' show Vector;
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart' show SimCompare, Vector;
 import 'package:test/test.dart';
 
 class _TerminalParent extends Module {
@@ -286,7 +286,7 @@ void main() {
       depth: 3,
     );
     await queue.build();
-    checkIverilogVector(queue, [], buildOnly: true);
+    SimCompare.checkIverilogVector(queue, [], buildOnly: true);
     unawaited(Simulator.run());
     reset.inject(1);
     upstream.valid.inject(0);
@@ -354,7 +354,7 @@ void main() {
     );
     final dut = parent.endpoint;
     await parent.build();
-    checkIverilogVector(parent, [], buildOnly: true);
+    SimCompare.checkIverilogVector(parent, [], buildOnly: true);
     unawaited(Simulator.run());
     Future<void> settle() async {
       final done = Completer<void>();
@@ -734,7 +734,7 @@ void main() {
     record(1);
     await clk.nextPosedge;
     await Simulator.endSimulation();
-    checkIverilogVector(core, vectors);
+    SimCompare.checkIverilogVector(core, vectors);
   });
 
   for (final (shared, pipelined, returnLatency) in [
@@ -766,7 +766,7 @@ void main() {
       );
       await dut.build();
       if (pipelined && returnLatency == 3) {
-        checkIverilogVector(dut, [], buildOnly: true);
+        SimCompare.checkIverilogVector(dut, [], buildOnly: true);
       }
       unawaited(Simulator.run());
       reset.inject(1);
@@ -1205,7 +1205,7 @@ void main() {
       expect(dut.output('cancelPending').value.toInt() & 1, 0);
       await Simulator.endSimulation();
       if (!shared) {
-        checkIverilogVector(dut, vectors);
+        SimCompare.checkIverilogVector(dut, vectors);
       }
     });
   }
@@ -1357,7 +1357,7 @@ void main() {
       );
       await dut.build();
       if (shared) {
-        checkIverilogVector(dut, [], buildOnly: true);
+        SimCompare.checkIverilogVector(dut, [], buildOnly: true);
       }
       unawaited(Simulator.run());
       reset.inject(1);

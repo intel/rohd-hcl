@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 class _Domain extends Logic implements PayloadShapeMetadata {
@@ -329,7 +329,7 @@ void main() {
     final core =
         compatible.subModules.whereType<PhysicalRegisterState<Logic>>().single;
     expect(core.wakeupData.single.data, isA<_Domain>());
-    checkIverilogVector(compatible, [], buildOnly: true);
+    SimCompare.checkIverilogVector(compatible, [], buildOnly: true);
   });
 
   test('precise commit and compressed retirement preserve metadata schemas',
@@ -433,7 +433,7 @@ void main() {
       }),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('registered observations retain distinct layouts and four-state values',
@@ -477,7 +477,7 @@ void main() {
       }),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('distinct callback policies coexist in generated RTL', () async {
@@ -528,7 +528,7 @@ void main() {
       }),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('recovery status masks preserve four-state participant ordering',
@@ -549,6 +549,6 @@ void main() {
       }),
     ];
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 }

@@ -11,8 +11,7 @@
 library;
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
-import 'package:rohd_hcl/rohd_hcl.dart' show checkIverilogVector;
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/transport/ready_valid_interface.dart';
 import 'package:rohd_hcl/src/flow_control/tagged/completion/grouped_completion_tracker.dart';
 import 'package:rohd_hcl/src/flow_control/tagged/completion/grouped_completion_tracker_core.dart';
@@ -350,7 +349,7 @@ void main() {
         Vector({'clk': 1}, {'occupiedTags': 0, 'ready': 1}),
       ];
       await SimCompare.checkFunctionalVector(dut, vectors);
-      checkIverilogVector(dut, vectors);
+      SimCompare.checkIverilogVector(dut, vectors);
     });
   }
 

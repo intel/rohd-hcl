@@ -13,8 +13,8 @@ library;
 import 'dart:io';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 class _Harness extends Module {
@@ -102,7 +102,7 @@ void main() {
         ..add(Vector({...input, 'clk': 1}, const {}));
     }
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   },
       skip: path == null
           ? 'Set GEMMINI_SCRATCHPAD_BANK_VECTORS to upstream reference vectors.'
@@ -182,7 +182,7 @@ void main() {
       'responseOverflow1': 0,
     });
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('reset discards a stalled response without clearing SRAM', () async {
@@ -234,7 +234,7 @@ void main() {
       'responseOverflow0': 0,
     });
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 
   test('128-bit rows preserve high and low masked byte writes', () async {
@@ -280,6 +280,6 @@ void main() {
           BigInt.parse('ff112233445566778899aabbccddee11', radix: 16),
     });
     await SimCompare.checkFunctionalVector(dut, vectors);
-    checkIverilogVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
   });
 }

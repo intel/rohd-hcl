@@ -13,8 +13,8 @@ library;
 import 'dart:io';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 class _MixedMatrixHarness extends Module {
@@ -199,7 +199,7 @@ void main() {
       ),
     ];
     await SimCompare.checkFunctionalVector(harness, vectors);
-    checkIverilogVector(harness, vectors);
+    SimCompare.checkIverilogVector(harness, vectors);
 
     final directory = Directory('build/mixed_protocol_matrix_icarus');
     if (directory.existsSync()) {
@@ -209,7 +209,7 @@ void main() {
     try {
       final source = File('${directory.path}/mixed_matrix.sv')
         ..writeAsStringSync(harness.dumpSystemVerilog());
-      if (!canRunIcarus(buildOnly: true)) {
+      if (!SimCompare.canRunIcarus(buildOnly: true)) {
         return;
       }
       final result = Process.runSync('iverilog', [

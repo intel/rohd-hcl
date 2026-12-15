@@ -13,7 +13,7 @@ library;
 import 'dart:io';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd_hcl/rohd_hcl.dart' show canRunIcarus;
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:rohd_hcl/src/binary_math/algebra/binary_polynomial.dart';
 import 'package:rohd_hcl/src/dataflow/layout/permutation_descriptor.dart';
 import 'package:rohd_hcl/src/error_control/crc/crc_configuration.dart';
@@ -108,7 +108,7 @@ Future<void> _expectCompiles(Module module, String fileStem) async {
   final sourcePath = '${directory.path}/$fileStem.sv';
   try {
     File(sourcePath).writeAsStringSync(module.dumpSystemVerilog());
-    if (!canRunIcarus(buildOnly: true)) {
+    if (!SimCompare.canRunIcarus(buildOnly: true)) {
       return;
     }
     final result = Process.runSync(

@@ -75,12 +75,13 @@ generation and harnesses remain HCL's responsibility.
 
 ## Icarus test compatibility
 
-The deprecated Icarus test helpers provide optional-tool handling and enum
-compatibility while HCL supports ROHD 0.7.6. Once a released ROHD version
-provides equivalent Icarus enum handling and optional-tool policy, migrate
-callers to ROHD's test APIs. Remove the deprecated exports in a breaking
-release after the replacement is available and validated on macOS and Linux.
-HCL's packed-trace replay remains separate.
+The deprecated `SimCompare` shim in `package:rohd_hcl/rohd_hcl_test.dart`
+provides optional-tool handling and enum compatibility while HCL supports ROHD
+0.7.6. Once a released ROHD version provides equivalent Icarus enum handling
+and optional-tool policy, migrate vector callers to ROHD's test APIs and direct
+Icarus callers to an equivalent availability guard. Remove the deprecated
+export in a breaking release after the replacement is validated on macOS and
+Linux. HCL's packed-trace replay remains separate.
 
 ## Model naming
 

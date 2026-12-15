@@ -11,6 +11,7 @@ import 'dart:io';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 import '../../environment/systemc_test_utils.dart';
@@ -76,7 +77,7 @@ module tb;
   end
 endmodule
 ''');
-      if (!canRunIcarus()) {
+      if (!SimCompare.canRunIcarus()) {
         return;
       }
       await _run(directory.path, 'iverilog',
@@ -136,7 +137,7 @@ module tb;
   end
 endmodule
 ''');
-      if (!canRunIcarus()) {
+      if (!SimCompare.canRunIcarus()) {
         return;
       }
       await _run(path, 'iverilog', [
@@ -280,7 +281,7 @@ endmodule
         await File('$path/csr.sv')
             .writeAsString(generateModelSystemVerilog(top, 'CsrModel')!);
         await File('$path/test.sv').writeAsString(bench.toString());
-        if (!canRunIcarus()) {
+        if (!SimCompare.canRunIcarus()) {
           return;
         }
         await _run(
@@ -422,7 +423,7 @@ int sc_main(int argc,char**) {
 endmodule
 ''');
       await File('$path/test.sv').writeAsString(verilog.toString());
-      if (!canRunIcarus()) {
+      if (!SimCompare.canRunIcarus()) {
         return;
       }
       await _run(path, 'iverilog', [
