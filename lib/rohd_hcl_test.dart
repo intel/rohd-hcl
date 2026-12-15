@@ -10,5 +10,12 @@
 /// Temporary VM-only test compatibility APIs for supported ROHD releases.
 library;
 
-export 'package:rohd/src/utilities/simcompare.dart' hide SimCompare;
+export 'package:rohd/src/utilities/simcompare.dart'
+    show
+        SimCompareBackend,
+        SimCompareBackendResult,
+        SimCompareBackendStatus,
+        SimCompareReport,
+        SystemCVectorExecutable,
+        Vector;
 export 'src/test/simcompare.dart';
