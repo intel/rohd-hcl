@@ -1,0 +1,112 @@
+// Copyright (C) 2026 Intel Corporation
+// SPDX-License-Identifier: BSD-3-Clause
+//
+// set_associative_cache_sidecar_model.dart
+// Implementation of Set Associative Cache Sidecar Model.
+//
+// 2026 September 19
+// Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
+
+import 'package:rohd_hcl/src/memory/state/logical_state_images.dart';
+import 'package:rohd_hcl/src/memory/state/state_transactions.dart';
+
+/// Independent logical model of set-associative tag/data/valid sidecars.
+///
+/// To model `SetAssociativeCacheSidecars` on one clock edge, apply an update
+/// before same-edge invalidations: invalidation wins the validity of the slot
+/// while the tag and payload are still written.
+class SetAssociativeCacheSidecarModel<DataType extends Object>
+    with
+        SoftwareStateTransactionEndpoint<
+            SetAssociativeCacheSidecarImage<DataType>> {
+  /// Number of cache sets.
+  final int setCount;
+
+  /// Number of ways per set.
+  final int wayCount;
+
+  late List<int?> _tags;
+  late List<DataType?> _payloads;
+  late Set<int> _allocatedSlots;
+
+  /// Creates an empty sidecar model.
+  SetAssociativeCacheSidecarModel({
+    required this.setCount,
+    required this.wayCount,
+  }) {
+    if (setCount <= 0 || wayCount <= 0) {
+      throw ArgumentError('Set and way counts must be positive.');
+    }
+    reset();
+  }
+
+  /// Current atomic tag/payload/validity image.
+  @override
+  SetAssociativeCacheSidecarImage<DataType> get image =>
+      SetAssociativeCacheSidecarImage(
+        setCount: setCount,
+        wayCount: wayCount,
+        tags: _tags,
+        payloads: _payloads,
+        allocatedSlots: _allocatedSlots,
+      );
+
+  /// Updates one sidecar slot.
+  void update({
+    required int set,
+    required int way,
+    required int tag,
+    required DataType data,
+    required bool valid,
+  }) {
+    final index = image.slot(set, way);
+    _tags[index] = tag;
+    _payloads[index] = data;
+    if (valid) {
+      _allocatedSlots.add(index);
+    } else {
+      _allocatedSlots.remove(index);
+    }
+  }
+
+  /// Finds the lowest valid way of [set] whose tag is [tag].
+  ///
+  /// As in `SetAssociativeCacheSidecars`, a miss reports way zero and no
+  /// payload.
+  ({bool hit, int way, DataType? data}) lookup(
+      {required int set, required int tag}) {
+    for (var way = 0; way < wayCount; way++) {
+      final index = image.slot(set, way);
+      if (_allocatedSlots.contains(index) && _tags[index] == tag) {
+        return (hit: true, way: way, data: _payloads[index]);
+      }
+    }
+    return (hit: false, way: 0, data: null);
+  }
+
+  /// Invalidates one sidecar slot.
+  void invalidate({required int set, required int way}) =>
+      _allocatedSlots.remove(image.slot(set, way));
+
+  /// Invalidates all sidecar slots.
+  void invalidateAll() => _allocatedSlots.clear();
+
+  /// Restores an image with matching cache geometry.
+  @override
+  void load(SetAssociativeCacheSidecarImage<DataType> image) {
+    if (image.setCount != setCount || image.wayCount != wayCount) {
+      throw ArgumentError('Image geometry must match cache geometry.');
+    }
+    _tags = List<int?>.from(image.tags);
+    _payloads = List<DataType?>.from(image.payloads);
+    _allocatedSlots = Set<int>.from(image.allocatedSlots);
+  }
+
+  /// Clears all logical slots.
+  void reset() {
+    final capacity = setCount * wayCount;
+    _tags = List<int?>.filled(capacity, null);
+    _payloads = List<DataType?>.filled(capacity, null);
+    _allocatedSlots = <int>{};
+  }
+}
