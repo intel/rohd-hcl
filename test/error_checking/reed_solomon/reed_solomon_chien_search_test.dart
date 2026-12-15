@@ -53,6 +53,19 @@ void main() {
             'uncorrectable': 0,
           },
         ),
+        Vector(
+          {'locator': locator, 'locatorDegree': 1},
+          {
+            'errorMask': (BigInt.one << 1) | (BigInt.one << 4),
+            'errorCount': 2,
+            'valid': 0,
+            'uncorrectable': 1,
+          },
+        ),
+        Vector(
+          {'locator': 0, 'locatorDegree': 0},
+          {'errorMask': 0x7f, 'errorCount': 3, 'valid': 0, 'uncorrectable': 1},
+        ),
       ],
     );
   });

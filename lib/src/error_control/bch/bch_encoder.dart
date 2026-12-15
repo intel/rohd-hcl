@@ -8,6 +8,9 @@
 // Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
+import 'package:rohd_hcl/src/binary_math/algebra/binary_linear_transform.dart';
+import 'package:rohd_hcl/src/binary_math/algebra/binary_matrix.dart';
+import 'package:rohd_hcl/src/binary_math/algebra/binary_polynomial.dart';
 import 'package:rohd_hcl/src/error_control/bch/bch_code.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/adapters/ready_valid_codec.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/adapters/ready_valid_metadata_adapter.dart';
@@ -104,20 +107,19 @@ class BchEncoder<Input extends Logic, Output extends Logic> extends Module {
     }
     this.message = addTypedInput('message', message);
     codeword = addTypedPayloadOutput(this, 'codeword', codewordSchema);
-    final shiftedMessage =
-        this.message.packed.zeroExtend(code.fullLength) << code.parityBits;
-    var remainder = shiftedMessage;
-    for (var exponent = code.fullLength - 1;
-        exponent >= code.parityBits;
-        exponent--) {
-      final shiftedGenerator = Const(
-          code.generatorPolynomial.coefficients << (exponent - code.parityBits),
-          width: code.fullLength);
-      remainder =
-          mux(remainder[exponent], remainder ^ shiftedGenerator, remainder);
+    final packedMessage = this.message.packed;
+    final generator = code.generatorPolynomial;
+    var remainder = BinaryPolynomial(BigInt.one << code.parityBits) % generator;
+    final parityColumns = <BigInt>[];
+    for (var bit = 0; bit < code.messageBits; bit++) {
+      parityColumns.add(remainder.coefficients);
+      remainder = BinaryPolynomial(remainder.coefficients << 1) % generator;
     }
-
-    final fullCodeword = shiftedMessage | remainder;
-    connectPackedPayload(codeword, fullCodeword.slice(code.length - 1, 0));
+    final parity = BinaryLinearTransform(
+      packedMessage,
+      matrix:
+          BinaryMatrix(parityColumns, columnCount: code.parityBits).transpose(),
+    ).result;
+    connectPackedPayload(codeword, [packedMessage, parity].concat());
   }
 }

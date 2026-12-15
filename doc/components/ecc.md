@@ -162,6 +162,15 @@ Use combinational decoders for a scheduled datapath, pipelined BCH cores
 for elastic registered stages, or `BchIterativeEncoder` when the
 next message can wait for the current result.
 
+The combinational encoders generate parity with balanced XOR trees. Syndrome
+generation and Chien search use the same approach for fixed polynomial
+evaluation points. Reed-Solomon Forney evaluation also folds its fixed
+scaling factors into those trees and shares the derivative inverse when it
+doesn't depend on position. The transforms remain combinational and do not
+add pipeline stages. Syndrome, parity, and correction guarantees are for
+binary inputs; the exact propagation of X/Z can differ between RTL
+implementations.
+
 Framed shells use `ReadyValidCodecInterface<T>`; an accepted beat carries a
 complete message or codeword and explicit `start` and `last` markers. Message
 and codeword schemas may differ because encoding changes the representation.

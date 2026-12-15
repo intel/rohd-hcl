@@ -10,6 +10,7 @@
 - ECC receivers and ready/valid adapters preserve declared payloads and expose status through module ports. Typed lane arrays, storage LDPC soft reads, and protected-memory ports and requests are supported alongside packed inputs.
 - LDPC decoder functors preserve typed soft-sample arrays and decoded-message schemas with `buildTyped`; packed callers remain supported. Array dimensions must match the code and sample width, not just the total bit count.
 - Protocol-neutral typed BCH and LDPC engines have plain names and support scheduled or retained results; their `ReadyValid` shells attach transport separately, and LDPC engine functors preserve typed sample and message schemas. See [codec engines and transport](doc/components/ecc.md#engines-and-transport).
+- Reduced BCH and Reed-Solomon combinational depth by using balanced parity, syndrome, and root evaluation logic; code formats and cycle timing are unchanged.
 
 ### Memory and storage
 

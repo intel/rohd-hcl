@@ -8,7 +8,8 @@
 // Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd_hcl/src/arithmetic/finite_field/gf_logic.dart';
+import 'package:rohd_hcl/src/arithmetic/finite_field/gf_polynomial_evaluation_matrix.dart';
+import 'package:rohd_hcl/src/binary_math/algebra/binary_linear_transform.dart';
 import 'package:rohd_hcl/src/error_control/bch/bch_code.dart';
 
 /// Combinational calculator for consecutive BCH syndromes.
@@ -40,30 +41,20 @@ class BchSyndromeCalculator extends Module {
       throw PortWidthMismatchException(codeword, code.length);
     }
     final localCodeword = addInput('codeword', codeword, width: code.length);
-    final results = <Logic>[];
-    for (var root = code.firstRoot;
-        root < code.firstRoot + code.designedDistance - 1;
-        root++) {
-      final point = GfLogic.constant(
-        code.field.x.pow(BigInt.from(root % code.fullLength)),
-      );
-      var value = GfLogic.constant(code.field.zero);
-      for (var index = code.fullLength - 1; index >= 0; index--) {
-        final coefficient = GfLogic.of(
-          index < code.length
-              ? mux(
-                  localCodeword[index],
-                  Logic.from(Const(1, width: code.field.degree)),
-                  Logic.from(Const(0, width: code.field.degree)),
-                )
-              : Const(0, width: code.field.degree),
-          field: code.field,
-        );
-        value = (value * point) + coefficient;
-      }
-      results.add(value);
-    }
+    final evaluation = BinaryLinearTransform(
+      localCodeword,
+      matrix: gfPolynomialEvaluationMatrix(
+        points: [
+          for (var index = 0; index < syndromeCount; index++)
+            code.field.x.pow(
+              BigInt.from((code.firstRoot + index) % code.fullLength),
+            ),
+        ],
+        coefficientCount: code.length,
+        coefficientWidth: 1,
+      ),
+    );
     addOutput('syndromes', width: syndromeWidth * syndromeCount) <=
-        results.rconcat();
+        evaluation.result;
   }
 }

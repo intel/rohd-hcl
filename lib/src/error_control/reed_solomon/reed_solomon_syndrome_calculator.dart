@@ -8,7 +8,8 @@
 // Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd_hcl/src/arithmetic/finite_field/gf_logic.dart';
+import 'package:rohd_hcl/src/arithmetic/finite_field/gf_polynomial_evaluation_matrix.dart';
+import 'package:rohd_hcl/src/binary_math/algebra/binary_linear_transform.dart';
 import 'package:rohd_hcl/src/error_control/reed_solomon/reed_solomon_code.dart';
 
 /// Combinational calculator for consecutive Reed--Solomon syndromes.
@@ -41,27 +42,20 @@ class ReedSolomonSyndromeCalculator extends Module {
       received,
       width: received.width,
     );
-    final results = <Logic>[];
-    for (var syndrome = 0; syndrome < code.paritySymbols; syndrome++) {
-      final point = GfLogic.constant(
-        code.field.x.pow(
-          BigInt.from((code.firstRoot + syndrome) % code.fullLength),
-        ),
-      );
-      var value = GfLogic.constant(code.field.zero);
-      for (var index = code.length - 1; index >= 0; index--) {
-        final symbol = GfLogic.of(
-          localReceived.slice(
-            (index + 1) * symbolWidth - 1,
-            index * symbolWidth,
-          ),
-          field: code.field,
-        );
-        value = value * point + symbol;
-      }
-      results.add(value);
-    }
+    final evaluation = BinaryLinearTransform(
+      localReceived,
+      matrix: gfPolynomialEvaluationMatrix(
+        points: [
+          for (var index = 0; index < code.paritySymbols; index++)
+            code.field.x.pow(
+              BigInt.from((code.firstRoot + index) % code.fullLength),
+            ),
+        ],
+        coefficientCount: code.length,
+        coefficientWidth: symbolWidth,
+      ),
+    );
     addOutput('syndromes', width: symbolWidth * code.paritySymbols) <=
-        results.rconcat();
+        evaluation.result;
   }
 }

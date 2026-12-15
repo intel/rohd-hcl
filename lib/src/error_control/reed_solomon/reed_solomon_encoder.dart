@@ -8,7 +8,8 @@
 // Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd_hcl/src/arithmetic/finite_field/gf_logic.dart';
+import 'package:rohd_hcl/src/binary_math/algebra/binary_linear_transform.dart';
+import 'package:rohd_hcl/src/binary_math/algebra/binary_matrix.dart';
 import 'package:rohd_hcl/src/error_control/reed_solomon/reed_solomon_code.dart';
 
 /// A combinational systematic Reed--Solomon encoder.
@@ -34,37 +35,36 @@ class ReedSolomonEncoder extends Module {
       throw PortWidthMismatchException(message, messageWidth);
     }
     final localMessage = addInput('message', message, width: messageWidth);
-    var work = <GfLogic>[
-      for (var index = 0; index < code.paritySymbols; index++)
-        GfLogic.constant(code.field.zero),
-      for (var index = 0; index < code.messageSymbols; index++)
-        GfLogic.of(
-          localMessage.slice((index + 1) * width - 1, index * width),
-          field: code.field,
-        ),
+    final generator = code.generatorPolynomial;
+    final paritySymbols = code.paritySymbols;
+    final parityWidth = paritySymbols * width;
+    final basis = [
+      for (var bit = 0; bit < width; bit++)
+        code.field.element(BigInt.one << bit),
     ];
-    for (var index = code.length - 1; index >= code.paritySymbols; index--) {
-      final scale = work[index];
-      final next = List<GfLogic>.from(work);
-      for (var coefficient = 0;
-          coefficient <= code.paritySymbols;
-          coefficient++) {
-        final target = index - coefficient;
-        final generator = GfLogic.constant(
-          code.generatorPolynomial[code.paritySymbols - coefficient],
-        );
-        next[target] = next[target] + scale * generator;
+    // For a monic generator, x^paritySymbols reduces to its low coefficients.
+    var remainder = generator.take(paritySymbols).toList();
+    final parityColumns = <BigInt>[];
+    for (var symbol = 0; symbol < code.messageSymbols; symbol++) {
+      for (final element in basis) {
+        var column = BigInt.zero;
+        for (var index = 0; index < paritySymbols; index++) {
+          column |= (element * remainder[index]).value << (width * index);
+        }
+        parityColumns.add(column);
       }
-      work = next;
+      final leading = remainder.last;
+      remainder = [
+        for (var index = 0; index < paritySymbols; index++)
+          (index == 0 ? code.field.zero : remainder[index - 1]) +
+              leading * generator[index],
+      ];
     }
-    final codeword = <GfLogic>[
-      ...work.take(code.paritySymbols),
-      for (var index = 0; index < code.messageSymbols; index++)
-        GfLogic.of(
-          localMessage.slice((index + 1) * width - 1, index * width),
-          field: code.field,
-        ),
-    ];
-    addOutput('codeword', width: code.length * width).gets(codeword.rconcat());
+    final parity = BinaryLinearTransform(
+      localMessage,
+      matrix: BinaryMatrix(parityColumns, columnCount: parityWidth).transpose(),
+    ).result;
+    addOutput('codeword', width: code.length * width) <=
+        [localMessage, parity].concat();
   }
 }

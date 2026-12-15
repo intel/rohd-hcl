@@ -10,6 +10,8 @@
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/arithmetic/finite_field/gf_inverse.dart';
 import 'package:rohd_hcl/src/arithmetic/finite_field/gf_logic.dart';
+import 'package:rohd_hcl/src/arithmetic/finite_field/gf_polynomial_evaluation_matrix.dart';
+import 'package:rohd_hcl/src/binary_math/algebra/binary_linear_transform.dart';
 import 'package:rohd_hcl/src/error_control/reed_solomon/reed_solomon_code.dart';
 
 /// Combinational Forney error-magnitude evaluator.
@@ -74,45 +76,68 @@ class ReedSolomonForneyMagnitude extends Module {
       }
     }
 
-    Logic packed = Const(0, width: code.length * width);
-    for (var position = 0; position < code.length; position++) {
-      final inverseRoot = GfLogic.constant(
-        code.field.x.pow(
-          BigInt.from((code.fullLength - position) % code.fullLength),
+    final field = code.field;
+    final alpha = field.x;
+    final order = field.multiplicativeOrder;
+    final scaleExponent = BigInt.one - BigInt.from(code.firstRoot);
+    final inverseRoots = [
+      for (var position = 0; position < code.length; position++)
+        alpha.pow((order - BigInt.from(position)) % order),
+    ];
+    final evaluations = BinaryLinearTransform(
+      omega.rconcat(),
+      matrix: gfPolynomialEvaluationMatrix(
+        points: inverseRoots,
+        coefficientCount: omega.length,
+        coefficientWidth: width,
+        scales: [
+          for (var position = 0; position < code.length; position++)
+            alpha.pow((scaleExponent * BigInt.from(position)) % order),
+        ],
+      ),
+    ).result;
+
+    GfLogic atPosition(Logic packed, int position) => GfLogic.of(
+          packed.getRange(position * width, (position + 1) * width),
+          field: field,
+        );
+    // In characteristic two, the derivative is a polynomial in x^2 with
+    // the odd locator coefficients. For degree <= 2 it is position-invariant.
+    final oddCoefficients = [
+      for (var index = 1; index <= correctionCapacity; index += 2)
+        locatorCoefficient(index),
+    ];
+    final List<GfLogic> inverses;
+    if (oddCoefficients.length <= 1) {
+      final derivative = oddCoefficients.isEmpty
+          ? GfLogic.constant(field.zero)
+          : oddCoefficients.single;
+      final inverse = GfInverse.typed(derivative).gfResult;
+      inverses = List.filled(code.length, inverse);
+    } else {
+      final derivatives = BinaryLinearTransform(
+        oddCoefficients.rconcat(),
+        matrix: gfPolynomialEvaluationMatrix(
+          points: [for (final root in inverseRoots) root.square()],
+          coefficientCount: oddCoefficients.length,
+          coefficientWidth: width,
         ),
-      );
-      var evaluator = omega.last;
-      for (var coefficient = omega.length - 2;
-          coefficient >= 0;
-          coefficient--) {
-        evaluator = evaluator * inverseRoot + omega[coefficient];
-      }
-      var derivative = GfLogic.constant(code.field.zero);
-      for (var coefficient = correctionCapacity;
-          coefficient > 0;
-          coefficient--) {
-        derivative = derivative * inverseRoot;
-        if (coefficient.isOdd) {
-          derivative += locatorCoefficient(coefficient);
-        }
-      }
-      final inverseDerivative = GfInverse.typed(derivative);
-      final location = code.field.x.pow(BigInt.from(position));
-      final scale = GfLogic.constant(
-        location.pow(BigInt.from((1 - code.firstRoot) % code.fullLength)),
-      );
-      final magnitude = evaluator * scale * inverseDerivative.gfResult;
-      final selected = GfLogic.of(
-        mux(
-          localMask[position],
-          magnitude,
-          GfLogic.constant(code.field.zero),
-        ),
-        field: code.field,
-      );
-      packed = packed | selected.zeroExtend(packed.width) << (position * width);
+      ).result;
+      inverses = [
+        for (var position = 0; position < code.length; position++)
+          GfInverse.typed(atPosition(derivatives, position)).gfResult,
+      ];
     }
-    addOutput('magnitudes', width: packed.width) <= packed;
+
+    addOutput('magnitudes', width: code.length * width) <=
+        [
+          for (var position = 0; position < code.length; position++)
+            mux(
+              localMask[position],
+              atPosition(evaluations, position) * inverses[position],
+              Const(0, width: width),
+            ),
+        ].rconcat();
     addOutput('valid') <= localMask.or();
   }
 }
