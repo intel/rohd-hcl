@@ -60,6 +60,9 @@ remains held until <a href="../rohd_hcl/ReadyValidAtomicCommitBoundary/commitOut
 candidate can be accepted in the same cycle. Effect valid signals are
 gated by that single commit decision, so no downstream effect observes a
 partial transaction.</p>
+<p>Output consumers, including effects, must drive ready independently of
+valid. Outputs have a ready-then-valid contract, not an irrevocable one.
+Insert storage after an output when its next consumer needs valid first.</p>
 <p><code>flush</code> discards a pending candidate, blocks admission, and suppresses all
 effects. When <code>replayKey</code> is supplied, a candidate with the same key as
 the most recently committed candidate is accepted at the input boundary

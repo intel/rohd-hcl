@@ -280,21 +280,34 @@ SystemVerilog-safe <code>responseCompletionName</code> for its generated definit
           this.downstreamResponses.ready &amp;
           responseComplete)
       .named(&#39;response_completed&#39;);
-  final allocateGrant = allocationGenerator(
-      available: List.generate(
-          maxInFlight,
-          (index) =&gt;
-              (~lifecycle.liveTags[index] |
-                  (responseCompleted &amp; responseMatches[index])) &amp;
-              domainMatches[index]),
+  final availableTags = List.generate(
+      maxInFlight,
+      (index) =&gt;
+          (~lifecycle.liveTags[index] |
+              (responseCompleted &amp; responseMatches[index])) &amp;
+          domainMatches[index]);
+  final allocationCandidate = allocationGenerator(
+      available: availableTags,
       accepted: requestAccepted,
       clk: localClk,
       reset: localReset,
       name: &#39;allocation&#39;);
-  if (allocateGrant.length != maxInFlight) {
+  if (allocationCandidate.length != maxInFlight) {
     throw ArgumentError.value(allocationGenerator, &#39;allocationGenerator&#39;,
         &#39;Must produce one grant bit for each compact tag.&#39;);
   }
+  final allocation = GrantRetainer(
+    clk: localClk,
+    reset: localReset,
+    candidate: allocationCandidate.rconcat(),
+    requests: availableTags.rconcat(),
+    capture: this.downstreamRequests.stalled,
+    release: requestAccepted,
+    name: &#39;request_allocation&#39;,
+  );
+  final allocateGrant = [
+    for (var index = 0; index &lt; maxInFlight; index++) allocation.grant[index],
+  ];
   final cancelMatches = List.generate(
       maxInFlight, (index) =&gt; Logic(name: &#39;cancel_match_$index&#39;));
 
@@ -361,15 +374,17 @@ SystemVerilog-safe <code>responseCompletionName</code> for its generated definit
 
   requestAccepted &lt;=
       this.upstreamRequests.valid &amp; this.upstreamRequests.ready;
-  final responseAccepted = (this.downstreamResponses.valid &amp;
-          (responseMapped | responseCanceled) &amp;
-          this.downstreamResponses.ready)
-      .named(&#39;response_accepted&#39;);
   final cancellationMapped =
       cancelMatches.rconcat().or().named(&#39;cancellation_mapped&#39;);
-  &#47;&#47; A completing response wins a same-edge cancellation race for that tag.
+  final cancellationCompletesResponse = (responseCompleted &amp;
+          List.generate(maxInFlight,
+                  (index) =&gt; cancelMatches[index] &amp; responseMatches[index])
+              .rconcat()
+              .or())
+      .named(&#39;cancellation_completes_response&#39;);
+  &#47;&#47; Only the final response of the canceled mapping wins this race.
   final cancellationAccepted =
-      (localCancelValid &amp; cancellationMapped &amp; ~responseAccepted)
+      (localCancelValid &amp; cancellationMapped &amp; ~cancellationCompletesResponse)
           .named(&#39;cancellation_accepted&#39;);
   final timeoutWidth =
       timeoutCycles == null ? 1 : max(1, timeoutCycles.log2Ceil);

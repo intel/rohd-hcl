@@ -63,7 +63,8 @@ accepted beat selected by <code>isFinal</code> moves the owner into release.</p>
 lifecycle controller accepts it. Backpressuring <a href="../rohd_hcl/ReadyValidFramedResourceOwner/release.html">release</a> therefore models
 delayed release conditions such as waiting for a tail credit. <a href="../rohd_hcl/ReadyValidFramedResourceOwner/cancel.html">cancel</a>
 stops forwarding and releases an active resource without accepting another
-beat.</p>
+beat, except that an already stalled downstream beat must transfer first.
+A cancellation received during that stall is retained even if it is pulsed.</p>
 <p>When <a href="../rohd_hcl/ReadyValidFramedResourceOwner/completion.html">completion</a> is supplied, accepting a final beat stops further
 forwarding but retains ownership until <a href="../rohd_hcl/ReadyValidFramedResourceOwner/completion.html">completion</a> is asserted. This lets a
 downstream pipeline accept a tail before the tail reaches its externally

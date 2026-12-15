@@ -148,6 +148,21 @@
       this.allocation.data.cloneTyped(name: &#39;allocated_resource&#39;);
   final transfer = Logic(name: &#39;transfer&#39;);
   final takeRelease = Logic(name: &#39;take_release&#39;);
+  var coreCancel = this.cancel;
+  if (cancel != null) {
+    final held = Logic(name: &#39;held_offer&#39;);
+    final pendingCancel = Logic(name: &#39;pending_cancel&#39;);
+    coreCancel = ((this.cancel | pendingCancel) &amp; ~held).named(&#39;core_cancel&#39;);
+    Sequential(this.clk, reset: this.reset, resetValues: {
+      held: 0,
+      pendingCancel: 0,
+    }, [
+      If(this.downstream.stalled, then: [held &lt; 1]),
+      If(this.downstream.accepted, then: [held &lt; 0]),
+      If(held &amp; this.cancel, then: [pendingCancel &lt; 1]),
+      If(coreCancel, then: [pendingCancel &lt; 0]),
+    ]);
+  }
   final core = FramedResourceOwner&lt;LogicType&gt;(
     clk: this.clk,
     reset: this.reset,
@@ -160,7 +175,7 @@
     resourceCount: resourceCount,
     isFirst: isFirst,
     isFinal: isFinal,
-    cancel: cancel == null ? null : this.cancel,
+    cancel: cancel == null ? null : coreCancel,
     completion: completion == null ? null : this.completion,
     name: &#39;core&#39;,
   );

@@ -113,13 +113,21 @@ the key selection in the generated definition.</p>
     throw ArgumentError.value(policyIdentity, &#39;policyIdentity&#39;,
         &#39;A replay key requires a distinct policy identity.&#39;);
   }
+  candidate.requireProviderComposableWith(ReadyValidContract.readyAndValid,
+      consumerName: name);
+  commitOutput.requireConsumerComposableWith(
+      ReadyValidContract.readyThenValid,
+      providerName: name);
 
   final localClk = addInput(&#39;clk&#39;, clk);
   final localReset = addInput(&#39;reset&#39;, reset);
   final localFlush = addInput(&#39;flush&#39;, flush ?? Const(0));
   this.candidate = addPairInterface(candidate, PairRole.consumer,
       uniquify: (original) =&gt; &#39;candidate_$original&#39;);
-  this.commitOutput = addPairInterface(commitOutput, PairRole.provider,
+  this.commitOutput = addPairInterfaceFrom(
+      ReadyThenValidInterface&lt;CommitType&gt;(commitOutput.data.cloneTyped()),
+      commitOutput,
+      PairRole.provider,
       uniquify: (original) =&gt; &#39;commitOutput_$original&#39;);
 
   final pending = Logic(name: &#39;pending&#39;);

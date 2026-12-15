@@ -83,7 +83,12 @@ void connect(
   CommitType candidate, {
   required String portPrefix,
 }) {
-  channel = module.addPairInterface(downstream, PairRole.provider,
+  downstream.requireConsumerComposableWith(ReadyValidContract.readyThenValid,
+      providerName: module.name);
+  channel = module.addPairInterfaceFrom(
+      ReadyThenValidInterface&lt;EffectType&gt;(downstream.data.cloneTyped()),
+      downstream,
+      PairRole.provider,
       uniquify: (original) =&gt; &#39;${portPrefix}_$original&#39;);
   final localSidebands = [
     for (var index = 0; index &lt; sidebands.length; index++)

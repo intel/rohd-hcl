@@ -58,7 +58,7 @@
 <p>Each physical input owns either a <a href="../rohd_hcl/ReadyValidQueueBank-class.html">ReadyValidQueueBank</a> of private input VCs
 or a <a href="../rohd_hcl/ReadyValidCachedHeadSharedMultiQueue-class.html">ReadyValidCachedHeadSharedMultiQueue</a> with one shared slot pool. The
 head of every VC independently participates in output-VC allocation. A
-<a href="../rohd_hcl/ReadyValidFramedResourceOwner-class.html">ReadyValidFramedResourceOwner</a> retains the selected output VC through the
+<a href="../rohd_hcl/FramedResourceOwner-class.html">FramedResourceOwner</a> retains the selected output VC through the
 accepted final beat. One VC per physical input then participates in legal
 bipartite switch matching and typed crossbar traversal.</p>
 <p>Output VC identities are local to each physical output and are carried in
