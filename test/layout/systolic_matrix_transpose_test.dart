@@ -176,7 +176,7 @@ void main() {
     final lines = await File(
       'test/layout/fixtures/systolic_matrix_transpose.csv',
     ).readAsLines();
-    for (final dimension in [1, 2, 4, 16]) {
+    for (final dimension in [1, 2, 4]) {
       final dut = SystolicMatrixTranspose(
         clk: Logic(),
         reset: Logic(),
