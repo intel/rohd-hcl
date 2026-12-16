@@ -88,7 +88,9 @@ will be treated as synchronous.</li>
 supply an explicit registered output schema. A null <code>clk</code> returns <code>d</code>
 unchanged. Use <code>condFlop&lt;Logic&gt;</code> for scalar constants or nets that need a
 driveable registered result. The output must be compatible with the input
-and any signal reset value; packed values remain valid bridges.</p>
+and any signal reset value; packed values remain valid bridges.
+Enum-containing payloads use packed register state while retaining their
+declared output schema.</p>
 </section>
 
 
@@ -136,12 +138,65 @@ and any signal reset value; packed values remain valid bridges.</p>
     return output;
   }
 
+  final inputHasEnum = _containsEnum(d);
+  final generatedOutput =
+      outputGenerator == null || inputHasEnum ? null : checkedOutput(name: &#39;q&#39;);
+  if (inputHasEnum ||
+      (generatedOutput != null &amp;&amp; _containsEnum(generatedOutput))) {
+    final schema = generatedOutput ?? checkedOutput(name: &#39;q&#39;);
+    if (schema.width != d.width) {
+      throw PortWidthMismatchException.equalWidth(schema, d);
+    }
+    if (resetValue is Logic &amp;&amp; resetValue.width != schema.width) {
+      throw PortWidthMismatchException.equalWidth(resetValue, schema);
+    }
+    if (schema.name != &#39;q&#39; ||
+        schema is Const ||
+        schema.isNet ||
+        (schema is LogicStructure &amp;&amp; (schema.hasConsts || schema.hasNets))) {
+      throw LogicConstructionException(
+          &#39;Register output generator must create a driveable output named q.&#39;);
+    }
+    final output = schema.cloneTyped(name: &#39;${d.name}_flopped&#39;);
+    final bits = Logic(name: &#39;${d.name}_flop_bits&#39;, width: d.width);
+    final load = bits &lt; d.packed;
+    dynamic packedReset = resetValue is Logic ? resetValue.packed : resetValue;
+    final enumSchema = schema is LogicEnum
+        ? schema
+        : d is LogicEnum
+            ? d
+            : null;
+    if (reset != null &amp;&amp; resetValue is Enum &amp;&amp; enumSchema != null) {
+      packedReset = enumSchema.mapping[resetValue];
+      if (packedReset == null) {
+        throw ArgumentError.value(
+            resetValue, &#39;resetValue&#39;, &#39;Not present in the input enum mapping.&#39;);
+      }
+    }
+    &#47;&#47; ROHD 0.7.x emits untyped reset assignments to enum-valued flop outputs.
+    Sequential(
+        clk,
+        en == null
+            ? [load]
+            : [
+                If(en, then: [load])
+              ],
+        reset: reset,
+        resetValues: reset == null ? null : {bits: packedReset ?? 0},
+        asyncReset: asyncReset);
+    return output..gets(bits);
+  }
+
   final registered = flop&lt;LogicType&gt;(clk, d,
       en: en,
       reset: reset,
       resetValue: resetValue,
       asyncReset: asyncReset,
-      outputGenerator: generator == null ? null : checkedOutput);
+      outputGenerator: generatedOutput != null
+          ? ({name}) =&gt; generatedOutput
+          : generator == null
+              ? null
+              : checkedOutput);
   return registered.cloneTyped(name: &#39;${d.name}_flopped&#39;)..gets(registered);
 }</code></pre>
 </section>

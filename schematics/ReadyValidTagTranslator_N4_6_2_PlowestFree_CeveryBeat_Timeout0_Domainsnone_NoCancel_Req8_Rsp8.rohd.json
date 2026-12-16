@@ -9604,71 +9604,7 @@
             ]
           }
         },
-        "struct_unpack_0_cancel_mappingCancellation": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "cancel_mappingCancellation",
-            "FIELD_COUNT": 2,
-            "FIELD_0_NAME": "tag",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 2,
-            "FIELD_1_NAME": "reason",
-            "FIELD_1_OFFSET": 2,
-            "FIELD_1_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "tag": "output",
-            "reason": "output"
-          },
-          "connections": {
-            "A": [
-              15,
-              16,
-              17
-            ],
-            "tag": [
-              109,
-              110
-            ],
-            "reason": [
-              111
-            ]
-          }
-        },
-        "struct_unpack_1_release_mappingRelease": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "release_mappingRelease",
-            "FIELD_COUNT": 1,
-            "FIELD_0_NAME": "tag",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 2
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "tag": "output"
-          },
-          "connections": {
-            "A": [
-              24,
-              25
-            ],
-            "tag": [
-              97,
-              98
-            ]
-          }
-        },
-        "struct_unpack_2_allocation_tagMapping": {
+        "struct_unpack_0_allocation_tagMapping": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -9711,6 +9647,70 @@
             "tag": [
               100,
               101
+            ]
+          }
+        },
+        "struct_unpack_1_release_mappingRelease": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "release_mappingRelease",
+            "FIELD_COUNT": 1,
+            "FIELD_0_NAME": "tag",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 2
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "tag": "output"
+          },
+          "connections": {
+            "A": [
+              24,
+              25
+            ],
+            "tag": [
+              97,
+              98
+            ]
+          }
+        },
+        "struct_unpack_2_cancel_mappingCancellation": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "cancel_mappingCancellation",
+            "FIELD_COUNT": 2,
+            "FIELD_0_NAME": "tag",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 2,
+            "FIELD_1_NAME": "reason",
+            "FIELD_1_OFFSET": 2,
+            "FIELD_1_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "tag": "output",
+            "reason": "output"
+          },
+          "connections": {
+            "A": [
+              15,
+              16,
+              17
+            ],
+            "tag": [
+              109,
+              110
+            ],
+            "reason": [
+              111
             ]
           }
         },
@@ -19048,57 +19048,7 @@
             ]
           }
         },
-        "struct_unpack_0_downstream_response_downstream_response_data_tagged": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "downstream_response_downstream_response_data_tagged",
-            "FIELD_COUNT": 2,
-            "FIELD_0_NAME": "downstream_response_data",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "tag",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 2
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "downstream_response_data": "output",
-            "tag": "output"
-          },
-          "connections": {
-            "A": [
-              20,
-              21,
-              22,
-              23,
-              24,
-              25,
-              26,
-              27,
-              28,
-              29
-            ],
-            "downstream_response_data": [
-              92,
-              93,
-              94,
-              95,
-              96,
-              97,
-              98,
-              99
-            ],
-            "tag": [
-              90,
-              91
-            ]
-          }
-        },
-        "struct_unpack_1_upstream_request_upstream_request_data_tagged": {
+        "struct_unpack_0_upstream_request_upstream_request_data_tagged": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -19153,6 +19103,56 @@
               168,
               169,
               170
+            ]
+          }
+        },
+        "struct_unpack_1_downstream_response_downstream_response_data_tagged": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "downstream_response_downstream_response_data_tagged",
+            "FIELD_COUNT": 2,
+            "FIELD_0_NAME": "downstream_response_data",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "tag",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 2
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "downstream_response_data": "output",
+            "tag": "output"
+          },
+          "connections": {
+            "A": [
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29
+            ],
+            "downstream_response_data": [
+              92,
+              93,
+              94,
+              95,
+              96,
+              97,
+              98,
+              99
+            ],
+            "tag": [
+              90,
+              91
             ]
           }
         },

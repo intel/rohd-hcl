@@ -113,7 +113,7 @@ when a driveable delayed output is required.</p>
         ? addTypedInput&lt;Logic&gt;(resetName, resetValue)
         : super.addInput(resetName, resetValue, width: original.width);
   }
-  result &lt;= flop(_freeClk, input, reset: _reset, resetValue: resetValue);
+  result &lt;= condFlop(_freeClk, input, reset: _reset, resetValue: resetValue);
   _controlledCache[original] = result;
   return result;
 }</code></pre>

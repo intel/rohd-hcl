@@ -52368,63 +52368,7 @@
             ]
           }
         },
-        "struct_unpack_0_release_0_release_0": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "release_0_release_0",
-            "FIELD_COUNT": 1,
-            "FIELD_0_NAME": "tag",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 2
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "tag": "output"
-          },
-          "connections": {
-            "A": [
-              33,
-              34
-            ],
-            "tag": [
-              123,
-              124
-            ]
-          }
-        },
-        "struct_unpack_1_release_2_release_2": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "release_2_release_2",
-            "FIELD_COUNT": 1,
-            "FIELD_0_NAME": "tag",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 2
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "tag": "output"
-          },
-          "connections": {
-            "A": [
-              39,
-              40
-            ],
-            "tag": [
-              127,
-              128
-            ]
-          }
-        },
-        "struct_unpack_2_release_1_release_1": {
+        "struct_unpack_0_release_1_release_1": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -52452,7 +52396,7 @@
             ]
           }
         },
-        "struct_unpack_3_release_3_release_3": {
+        "struct_unpack_1_release_3_release_3": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -52477,6 +52421,62 @@
             "tag": [
               129,
               130
+            ]
+          }
+        },
+        "struct_unpack_2_release_2_release_2": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "release_2_release_2",
+            "FIELD_COUNT": 1,
+            "FIELD_0_NAME": "tag",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 2
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "tag": "output"
+          },
+          "connections": {
+            "A": [
+              39,
+              40
+            ],
+            "tag": [
+              127,
+              128
+            ]
+          }
+        },
+        "struct_unpack_3_release_0_release_0": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "release_0_release_0",
+            "FIELD_COUNT": 1,
+            "FIELD_0_NAME": "tag",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 2
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "tag": "output"
+          },
+          "connections": {
+            "A": [
+              33,
+              34
+            ],
+            "tag": [
+              123,
+              124
             ]
           }
         },
@@ -79690,18 +79690,27 @@
             ]
           }
         },
-        "struct_unpack_0_upstream_1_up_1": {
+        "struct_unpack_0_downstream_credit_0_token": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
-            "STRUCT_NAME": "upstream_1_up_1",
-            "FIELD_COUNT": 2,
+            "STRUCT_NAME": "downstream_credit_0_token",
+            "FIELD_COUNT": 5,
             "FIELD_0_NAME": "data",
             "FIELD_0_OFFSET": 0,
             "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "pool",
+            "FIELD_1_NAME": "resource",
             "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 1
+            "FIELD_1_WIDTH": 2,
+            "FIELD_2_NAME": "lane",
+            "FIELD_2_OFFSET": 10,
+            "FIELD_2_WIDTH": 2,
+            "FIELD_3_NAME": "finalBeat",
+            "FIELD_3_OFFSET": 12,
+            "FIELD_3_WIDTH": 1,
+            "FIELD_4_NAME": "epoch",
+            "FIELD_4_OFFSET": 13,
+            "FIELD_4_WIDTH": 2
           },
           "attributes": {},
           "is_synthetic": true,
@@ -79709,32 +79718,53 @@
           "port_directions": {
             "A": "input",
             "data": "output",
-            "pool": "output"
+            "resource": "output",
+            "lane": "output",
+            "finalBeat": "output",
+            "epoch": "output"
           },
           "connections": {
             "A": [
-              22,
-              23,
-              24,
-              25,
-              26,
-              27,
-              28,
-              29,
-              30
+              777,
+              778,
+              779,
+              780,
+              781,
+              782,
+              783,
+              784,
+              785,
+              786,
+              787,
+              788,
+              789,
+              790,
+              791
             ],
             "data": [
-              465,
-              466,
-              467,
-              468,
-              469,
-              470,
-              471,
-              472
+              313,
+              314,
+              315,
+              316,
+              317,
+              318,
+              319,
+              320
             ],
-            "pool": [
-              473
+            "resource": [
+              322,
+              323
+            ],
+            "lane": [
+              311,
+              312
+            ],
+            "finalBeat": [
+              324
+            ],
+            "epoch": [
+              328,
+              329
             ]
           }
         },
@@ -79816,27 +79846,18 @@
             ]
           }
         },
-        "struct_unpack_2_downstream_credit_0_token": {
+        "struct_unpack_2_upstream_1_up_1": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
-            "STRUCT_NAME": "downstream_credit_0_token",
-            "FIELD_COUNT": 5,
+            "STRUCT_NAME": "upstream_1_up_1",
+            "FIELD_COUNT": 2,
             "FIELD_0_NAME": "data",
             "FIELD_0_OFFSET": 0,
             "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "resource",
+            "FIELD_1_NAME": "pool",
             "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 2,
-            "FIELD_2_NAME": "lane",
-            "FIELD_2_OFFSET": 10,
-            "FIELD_2_WIDTH": 2,
-            "FIELD_3_NAME": "finalBeat",
-            "FIELD_3_OFFSET": 12,
-            "FIELD_3_WIDTH": 1,
-            "FIELD_4_NAME": "epoch",
-            "FIELD_4_OFFSET": 13,
-            "FIELD_4_WIDTH": 2
+            "FIELD_1_WIDTH": 1
           },
           "attributes": {},
           "is_synthetic": true,
@@ -79844,53 +79865,32 @@
           "port_directions": {
             "A": "input",
             "data": "output",
-            "resource": "output",
-            "lane": "output",
-            "finalBeat": "output",
-            "epoch": "output"
+            "pool": "output"
           },
           "connections": {
             "A": [
-              777,
-              778,
-              779,
-              780,
-              781,
-              782,
-              783,
-              784,
-              785,
-              786,
-              787,
-              788,
-              789,
-              790,
-              791
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
             ],
             "data": [
-              313,
-              314,
-              315,
-              316,
-              317,
-              318,
-              319,
-              320
+              465,
+              466,
+              467,
+              468,
+              469,
+              470,
+              471,
+              472
             ],
-            "resource": [
-              322,
-              323
-            ],
-            "lane": [
-              311,
-              312
-            ],
-            "finalBeat": [
-              324
-            ],
-            "epoch": [
-              328,
-              329
+            "pool": [
+              473
             ]
           }
         },
@@ -92831,18 +92831,18 @@
           "hide_name": 1,
           "attributes": {}
         },
-        "struct_unpack_1_downstream_credit_1_token_epoch": {
+        "struct_unpack_0_downstream_credit_0_token_epoch": {
           "bits": [
-            434,
-            435
+            328,
+            329
           ],
           "hide_name": 1,
           "attributes": {}
         },
-        "struct_unpack_2_downstream_credit_0_token_epoch": {
+        "struct_unpack_1_downstream_credit_1_token_epoch": {
           "bits": [
-            328,
-            329
+            434,
+            435
           ],
           "hide_name": 1,
           "attributes": {}
@@ -93476,7 +93476,55 @@
             ]
           }
         },
-        "struct_unpack_0_downstream_0_down_0": {
+        "struct_unpack_0_downstream_1_down_1": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "downstream_1_down_1",
+            "FIELD_COUNT": 2,
+            "FIELD_0_NAME": "data",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 8,
+            "FIELD_1_NAME": "pool",
+            "FIELD_1_OFFSET": 8,
+            "FIELD_1_WIDTH": 1
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "data": "output",
+            "pool": "output"
+          },
+          "connections": {
+            "A": [
+              147,
+              148,
+              149,
+              150,
+              151,
+              152,
+              153,
+              154,
+              155
+            ],
+            "data": [
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              117,
+              118
+            ],
+            "pool": [
+              119
+            ]
+          }
+        },
+        "struct_unpack_1_downstream_0_down_0": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -93524,7 +93572,7 @@
             ]
           }
         },
-        "struct_unpack_1_ingress_0": {
+        "struct_unpack_2_ingress_0": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -93569,54 +93617,6 @@
             ],
             "pool": [
               92
-            ]
-          }
-        },
-        "struct_unpack_2_downstream_1_down_1": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "downstream_1_down_1",
-            "FIELD_COUNT": 2,
-            "FIELD_0_NAME": "data",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 8,
-            "FIELD_1_NAME": "pool",
-            "FIELD_1_OFFSET": 8,
-            "FIELD_1_WIDTH": 1
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "data": "output",
-            "pool": "output"
-          },
-          "connections": {
-            "A": [
-              147,
-              148,
-              149,
-              150,
-              151,
-              152,
-              153,
-              154,
-              155
-            ],
-            "data": [
-              111,
-              112,
-              113,
-              114,
-              115,
-              116,
-              117,
-              118
-            ],
-            "pool": [
-              119
             ]
           }
         },

@@ -145,7 +145,7 @@
       flop(localClk, mux(accept, Const(1), mux(issue, Const(0), staged)),
           reset: localReset);
   stagedData &lt;=
-      flop&lt;CacheTransactionRequest&lt;T, M, C&gt;&gt;(
+      condFlop&lt;CacheTransactionRequest&lt;T, M, C&gt;&gt;(
           localClk,
           mux&lt;CacheTransactionRequest&lt;T, M, C&gt;&gt;(
               accept, inputRequests.data, stagedData),

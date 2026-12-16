@@ -748,7 +748,7 @@
               77
             ],
             "Y": [
-              341
+              366
             ]
           }
         },
@@ -767,16 +767,16 @@
           },
           "connections": {
             "S": [
-              341
+              366
             ],
             "A": [
-              342
+              367
             ],
             "B": [
-              343
+              368
             ],
             "Y": [
-              344
+              369
             ]
           }
         },
@@ -801,7 +801,7 @@
               2
             ],
             "D": [
-              344
+              369
             ],
             "Q": [
               152
@@ -829,7 +829,7 @@
               152
             ],
             "Y": [
-              345
+              370
             ]
           }
         },
@@ -851,13 +851,13 @@
           },
           "connections": {
             "A": [
-              346
+              371
             ],
             "B": [
-              345
+              370
             ],
             "Y": [
-              347
+              372
             ]
           }
         },
@@ -879,13 +879,13 @@
           },
           "connections": {
             "A": [
-              347
+              372
             ],
             "B": [
-              348
+              373
             ],
             "Y": [
-              349
+              374
             ]
           }
         },
@@ -907,10 +907,10 @@
           },
           "connections": {
             "A": [
-              349
+              374
             ],
             "B": [
-              350
+              375
             ],
             "Y": [
               77
@@ -932,10 +932,10 @@
           },
           "connections": {
             "A": [
-              351
+              376
             ],
             "Y": [
-              350
+              375
             ]
           }
         },
@@ -957,13 +957,13 @@
           },
           "connections": {
             "A": [
-              352
+              377
             ],
             "B": [
-              353
+              378
             ],
             "Y": [
-              351
+              376
             ]
           }
         },
@@ -988,10 +988,10 @@
               153
             ],
             "B": [
-              354
+              379
             ],
             "Y": [
-              352
+              377
             ]
           }
         },
@@ -1013,7 +1013,7 @@
               153
             ],
             "Y": [
-              355
+              380
             ]
           }
         },
@@ -1035,13 +1035,13 @@
           },
           "connections": {
             "A": [
-              355
+              380
             ],
             "B": [
-              356
+              381
             ],
             "Y": [
-              348
+              373
             ]
           }
         },
@@ -1063,7 +1063,7 @@
               154
             ],
             "Y": [
-              356
+              381
             ]
           }
         },
@@ -1088,10 +1088,10 @@
               154
             ],
             "B": [
-              357
+              382
             ],
             "Y": [
-              353
+              378
             ]
           }
         },
@@ -1117,11 +1117,11 @@
               156
             ],
             "B": [
-              285,
-              286
+              310,
+              311
             ],
             "Y": [
-              357
+              382
             ]
           }
         },
@@ -1147,11 +1147,11 @@
               156
             ],
             "B": [
-              300,
-              301
+              325,
+              326
             ],
             "Y": [
-              358
+              383
             ]
           }
         },
@@ -1176,10 +1176,10 @@
               154
             ],
             "B": [
-              358
+              383
             ],
             "Y": [
-              359
+              384
             ]
           }
         },
@@ -1201,13 +1201,13 @@
           },
           "connections": {
             "A": [
-              360
+              385
             ],
             "B": [
-              359
+              384
             ],
             "Y": [
-              361
+              386
             ]
           }
         },
@@ -1229,10 +1229,10 @@
           },
           "connections": {
             "A": [
-              362
+              387
             ],
             "B": [
-              361
+              386
             ],
             "Y": [
               96
@@ -1257,13 +1257,13 @@
           },
           "connections": {
             "A": [
-              363
+              388
             ],
             "B": [
               52
             ],
             "Y": [
-              362
+              387
             ]
           }
         },
@@ -1285,7 +1285,7 @@
               3
             ],
             "Y": [
-              363
+              388
             ]
           }
         },
@@ -1313,7 +1313,7 @@
               147
             ],
             "Y": [
-              364
+              389
             ]
           }
         },
@@ -1335,13 +1335,13 @@
           },
           "connections": {
             "A": [
-              364
+              389
             ],
             "B": [
               153
             ],
             "Y": [
-              365
+              390
             ]
           }
         },
@@ -1363,13 +1363,13 @@
           },
           "connections": {
             "A": [
-              365
+              390
             ],
             "B": [
-              366
+              391
             ],
             "Y": [
-              367
+              392
             ]
           }
         },
@@ -1388,16 +1388,16 @@
           },
           "connections": {
             "S": [
-              367
+              392
             ],
             "A": [
               153
             ],
             "B": [
-              368
+              393
             ],
             "Y": [
-              369
+              394
             ]
           }
         },
@@ -1416,16 +1416,16 @@
           },
           "connections": {
             "S": [
-              370
+              395
             ],
             "A": [
-              369
+              394
             ],
             "B": [
-              371
+              396
             ],
             "Y": [
-              372
+              397
             ]
           }
         },
@@ -1450,7 +1450,7 @@
               2
             ],
             "D": [
-              372
+              397
             ],
             "Q": [
               153
@@ -1478,13 +1478,13 @@
           },
           "connections": {
             "A": [
-              373
+              398
             ],
             "B": [
-              374
+              399
             ],
             "Y": [
-              370
+              395
             ]
           }
         },
@@ -1506,13 +1506,13 @@
           },
           "connections": {
             "A": [
-              341
+              366
             ],
             "B": [
-              375
+              400
             ],
             "Y": [
-              374
+              399
             ]
           }
         },
@@ -1534,7 +1534,7 @@
               153
             ],
             "Y": [
-              375
+              400
             ]
           }
         },
@@ -1553,19 +1553,19 @@
           },
           "connections": {
             "S": [
-              370
+              395
             ],
             "A": [
               157,
               158
             ],
             "B": [
-              285,
-              286
+              310,
+              311
             ],
             "Y": [
-              376,
-              377
+              401,
+              402
             ]
           }
         },
@@ -1590,8 +1590,8 @@
               2
             ],
             "D": [
-              376,
-              377
+              401,
+              402
             ],
             "Q": [
               157,
@@ -1624,11 +1624,11 @@
               158
             ],
             "B": [
-              285,
-              286
+              310,
+              311
             ],
             "Y": [
-              354
+              379
             ]
           }
         },
@@ -1647,36 +1647,9 @@
           },
           "connections": {
             "S": [
-              341
+              366
             ],
             "A": [
-              378,
-              379,
-              380,
-              381,
-              382,
-              383,
-              384,
-              385,
-              386,
-              387,
-              388,
-              389,
-              390,
-              391,
-              392,
-              393,
-              394,
-              395,
-              396,
-              397,
-              398,
-              399,
-              400,
-              401,
-              402
-            ],
-            "B": [
               403,
               404,
               405,
@@ -1703,7 +1676,7 @@
               426,
               427
             ],
-            "Y": [
+            "B": [
               428,
               429,
               430,
@@ -1729,6 +1702,33 @@
               450,
               451,
               452
+            ],
+            "Y": [
+              453,
+              454,
+              455,
+              456,
+              457,
+              458,
+              459,
+              460,
+              461,
+              462,
+              463,
+              464,
+              465,
+              466,
+              467,
+              468,
+              469,
+              470,
+              471,
+              472,
+              473,
+              474,
+              475,
+              476,
+              477
             ]
           }
         },
@@ -1753,33 +1753,6 @@
               2
             ],
             "D": [
-              478,
-              479,
-              480,
-              481,
-              482,
-              483,
-              484,
-              485,
-              486,
-              487,
-              488,
-              489,
-              490,
-              491,
-              492,
-              493,
-              494,
-              495,
-              496,
-              497,
-              498,
-              499,
-              500,
-              501,
-              502
-            ],
-            "Q": [
               503,
               504,
               505,
@@ -1806,6 +1779,33 @@
               526,
               527
             ],
+            "Q": [
+              528,
+              529,
+              530,
+              531,
+              532,
+              533,
+              534,
+              535,
+              536,
+              537,
+              538,
+              539,
+              540,
+              541,
+              542,
+              543,
+              544,
+              545,
+              546,
+              547,
+              548,
+              549,
+              550,
+              551,
+              552
+            ],
             "SRST": [
               3
             ]
@@ -1826,19 +1826,19 @@
           },
           "connections": {
             "S": [
-              528
+              553
             ],
             "A": [
               155,
               156
             ],
             "B": [
-              285,
-              286
+              310,
+              311
             ],
             "Y": [
-              529,
-              530
+              554,
+              555
             ]
           }
         },
@@ -1863,8 +1863,8 @@
               2
             ],
             "D": [
-              529,
-              530
+              554,
+              555
             ],
             "Q": [
               155,
@@ -1893,13 +1893,13 @@
           },
           "connections": {
             "A": [
-              531
+              556
             ],
             "B": [
-              532
+              557
             ],
             "Y": [
-              528
+              553
             ]
           }
         },
@@ -1921,13 +1921,13 @@
           },
           "connections": {
             "A": [
-              341
+              366
             ],
             "B": [
-              533
+              558
             ],
             "Y": [
-              531
+              556
             ]
           }
         },
@@ -1949,7 +1949,7 @@
               154
             ],
             "Y": [
-              533
+              558
             ]
           }
         },
@@ -1968,10 +1968,10 @@
           },
           "connections": {
             "A": [
-              534
+              559
             ],
             "Y": [
-              532
+              557
             ]
           }
         },
@@ -1993,13 +1993,13 @@
           },
           "connections": {
             "A": [
-              535
+              560
             ],
             "B": [
-              536
+              561
             ],
             "Y": [
-              534
+              559
             ]
           }
         },
@@ -2021,7 +2021,7 @@
               153
             ],
             "Y": [
-              536
+              561
             ]
           }
         },
@@ -2040,16 +2040,16 @@
           },
           "connections": {
             "S": [
-              528
+              553
             ],
             "A": [
-              539
+              564
             ],
             "B": [
-              540
+              565
             ],
             "Y": [
-              541
+              566
             ]
           }
         },
@@ -2074,7 +2074,7 @@
               2
             ],
             "D": [
-              541
+              566
             ],
             "Q": [
               154
@@ -2099,16 +2099,16 @@
           },
           "connections": {
             "S": [
-              542
+              567
             ],
             "A": [
               154
             ],
             "B": [
-              543
+              568
             ],
             "Y": [
-              539
+              564
             ]
           }
         },
@@ -2130,13 +2130,13 @@
           },
           "connections": {
             "A": [
-              544
+              569
             ],
             "B": [
-              545
+              570
             ],
             "Y": [
-              542
+              567
             ]
           }
         },
@@ -2158,13 +2158,13 @@
           },
           "connections": {
             "A": [
-              364
+              389
             ],
             "B": [
               154
             ],
             "Y": [
-              544
+              569
             ]
           }
         },
@@ -2190,11 +2190,11 @@
               156
             ],
             "B": [
-              300,
-              301
+              325,
+              326
             ],
             "Y": [
-              545
+              570
             ]
           }
         },
@@ -2220,11 +2220,11 @@
               158
             ],
             "B": [
-              300,
-              301
+              325,
+              326
             ],
             "Y": [
-              546
+              571
             ]
           }
         },
@@ -2249,10 +2249,10 @@
               153
             ],
             "B": [
-              546
+              571
             ],
             "Y": [
-              360
+              385
             ]
           }
         },
@@ -2278,11 +2278,11 @@
               158
             ],
             "B": [
-              300,
-              301
+              325,
+              326
             ],
             "Y": [
-              366
+              391
             ]
           }
         },
@@ -2308,11 +2308,11 @@
               158
             ],
             "B": [
-              318,
-              319
+              343,
+              344
             ],
             "Y": [
-              547
+              572
             ]
           }
         },
@@ -2337,10 +2337,10 @@
               153
             ],
             "B": [
-              547
+              572
             ],
             "Y": [
-              548
+              573
             ]
           }
         },
@@ -2362,13 +2362,13 @@
           },
           "connections": {
             "A": [
-              548
+              573
             ],
             "B": [
-              549
+              574
             ],
             "Y": [
-              550
+              575
             ]
           }
         },
@@ -2390,10 +2390,10 @@
           },
           "connections": {
             "A": [
-              551
+              576
             ],
             "B": [
-              550
+              575
             ],
             "Y": [
               120
@@ -2418,13 +2418,13 @@
           },
           "connections": {
             "A": [
-              552
+              577
             ],
             "B": [
               76
             ],
             "Y": [
-              551
+              576
             ]
           }
         },
@@ -2446,7 +2446,7 @@
               3
             ],
             "Y": [
-              552
+              577
             ]
           }
         },
@@ -2468,13 +2468,13 @@
           },
           "connections": {
             "A": [
-              553
+              578
             ],
             "B": [
               76
             ],
             "Y": [
-              554
+              579
             ]
           }
         },
@@ -2496,10 +2496,10 @@
           },
           "connections": {
             "A": [
-              554
+              579
             ],
             "B": [
-              555
+              580
             ],
             "Y": [
               151
@@ -2521,10 +2521,10 @@
           },
           "connections": {
             "A": [
-              550
+              575
             ],
             "Y": [
-              555
+              580
             ]
           }
         },
@@ -2546,7 +2546,7 @@
               3
             ],
             "Y": [
-              553
+              578
             ]
           }
         },
@@ -2568,10 +2568,10 @@
           },
           "connections": {
             "A": [
-              556
+              581
             ],
             "B": [
-              550
+              575
             ],
             "Y": [
               148
@@ -2596,13 +2596,13 @@
           },
           "connections": {
             "A": [
-              557
+              582
             ],
             "B": [
               31
             ],
             "Y": [
-              556
+              581
             ]
           }
         },
@@ -2624,7 +2624,7 @@
               3
             ],
             "Y": [
-              557
+              582
             ]
           }
         },
@@ -2649,10 +2649,10 @@
               154
             ],
             "B": [
-              558
+              583
             ],
             "Y": [
-              549
+              574
             ]
           }
         },
@@ -2678,11 +2678,11 @@
               156
             ],
             "B": [
-              318,
-              319
+              343,
+              344
             ],
             "Y": [
-              558
+              583
             ]
           }
         },
@@ -2704,10 +2704,10 @@
           },
           "connections": {
             "A": [
-              559
+              584
             ],
             "B": [
-              361
+              386
             ],
             "Y": [
               147
@@ -2732,13 +2732,13 @@
           },
           "connections": {
             "A": [
-              560
+              585
             ],
             "B": [
               30
             ],
             "Y": [
-              559
+              584
             ]
           }
         },
@@ -2760,7 +2760,7 @@
               3
             ],
             "Y": [
-              560
+              585
             ]
           }
         },
@@ -2782,13 +2782,13 @@
           },
           "connections": {
             "A": [
-              561
+              586
             ],
             "B": [
               52
             ],
             "Y": [
-              562
+              587
             ]
           }
         },
@@ -2810,10 +2810,10 @@
           },
           "connections": {
             "A": [
-              562
+              587
             ],
             "B": [
-              563
+              588
             ],
             "Y": [
               150
@@ -2835,10 +2835,10 @@
           },
           "connections": {
             "A": [
-              361
+              386
             ],
             "Y": [
-              563
+              588
             ]
           }
         },
@@ -2860,7 +2860,7 @@
               3
             ],
             "Y": [
-              561
+              586
             ]
           }
         },
@@ -2882,10 +2882,10 @@
           },
           "connections": {
             "A": [
-              564
+              589
             ],
             "B": [
-              351
+              376
             ],
             "Y": [
               149
@@ -2910,13 +2910,13 @@
           },
           "connections": {
             "A": [
-              565
+              590
             ],
             "B": [
               29
             ],
             "Y": [
-              564
+              589
             ]
           }
         },
@@ -2938,7 +2938,7 @@
               3
             ],
             "Y": [
-              565
+              590
             ]
           }
         },
@@ -2960,7 +2960,7 @@
               3
             ],
             "Y": [
-              346
+              371
             ]
           }
         },
@@ -2982,7 +2982,7 @@
           },
           "connections": {
             "A": [
-              566
+              591
             ],
             "B": [
               152
@@ -3016,7 +3016,7 @@
               33
             ],
             "Y": [
-              567
+              592
             ]
           }
         },
@@ -3035,16 +3035,16 @@
           },
           "connections": {
             "S": [
-              567
+              592
             ],
             "A": [
               152
             ],
             "B": [
-              568
+              593
             ],
             "Y": [
-              342
+              367
             ]
           }
         },
@@ -3066,11 +3066,211 @@
               3
             ],
             "Y": [
-              566
+              591
             ]
           }
         },
-        "struct_unpack_0_input_request_cache_request": {
+        "struct_unpack_0_cache_response_cache_response": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "cache_response_cache_response",
+            "FIELD_COUNT": 6,
+            "FIELD_0_NAME": "token",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 2,
+            "FIELD_1_NAME": "status",
+            "FIELD_1_OFFSET": 2,
+            "FIELD_1_WIDTH": 2,
+            "FIELD_2_NAME": "data",
+            "FIELD_2_OFFSET": 4,
+            "FIELD_2_WIDTH": 8,
+            "FIELD_3_NAME": "lineMetadata",
+            "FIELD_3_OFFSET": 12,
+            "FIELD_3_WIDTH": 2,
+            "FIELD_4_NAME": "requestContext",
+            "FIELD_4_OFFSET": 14,
+            "FIELD_4_WIDTH": 2,
+            "FIELD_5_NAME": "result",
+            "FIELD_5_OFFSET": 16,
+            "FIELD_5_WIDTH": 2
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "token": "output",
+            "status": "output",
+            "data": "output",
+            "lineMetadata": "output",
+            "requestContext": "output",
+            "result": "output"
+          },
+          "connections": {
+            "A": [
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49,
+              50,
+              51
+            ],
+            "token": [
+              325,
+              326
+            ],
+            "status": [
+              327,
+              328
+            ],
+            "data": [
+              329,
+              330,
+              331,
+              332,
+              333,
+              334,
+              335,
+              336
+            ],
+            "lineMetadata": [
+              337,
+              338
+            ],
+            "requestContext": [
+              339,
+              340
+            ],
+            "result": [
+              341,
+              342
+            ]
+          }
+        },
+        "struct_unpack_1_q": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "q",
+            "FIELD_COUNT": 7,
+            "FIELD_0_NAME": "operation",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 2,
+            "FIELD_1_NAME": "address",
+            "FIELD_1_OFFSET": 2,
+            "FIELD_1_WIDTH": 8,
+            "FIELD_2_NAME": "token",
+            "FIELD_2_OFFSET": 10,
+            "FIELD_2_WIDTH": 2,
+            "FIELD_3_NAME": "data",
+            "FIELD_3_OFFSET": 12,
+            "FIELD_3_WIDTH": 8,
+            "FIELD_4_NAME": "writeMask",
+            "FIELD_4_OFFSET": 20,
+            "FIELD_4_WIDTH": 1,
+            "FIELD_5_NAME": "lineMetadata",
+            "FIELD_5_OFFSET": 21,
+            "FIELD_5_WIDTH": 2,
+            "FIELD_6_NAME": "requestContext",
+            "FIELD_6_OFFSET": 23,
+            "FIELD_6_WIDTH": 2
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "operation": "output",
+            "address": "output",
+            "token": "output",
+            "data": "output",
+            "writeMask": "output",
+            "lineMetadata": "output",
+            "requestContext": "output"
+          },
+          "connections": {
+            "A": [
+              528,
+              529,
+              530,
+              531,
+              532,
+              533,
+              534,
+              535,
+              536,
+              537,
+              538,
+              539,
+              540,
+              541,
+              542,
+              543,
+              544,
+              545,
+              546,
+              547,
+              548,
+              549,
+              550,
+              551,
+              552
+            ],
+            "operation": [
+              163,
+              164
+            ],
+            "address": [
+              165,
+              166,
+              167,
+              168,
+              169,
+              170,
+              171,
+              172
+            ],
+            "token": [
+              197,
+              198
+            ],
+            "data": [
+              215,
+              216,
+              217,
+              218,
+              219,
+              220,
+              221,
+              222
+            ],
+            "writeMask": [
+              225
+            ],
+            "lineMetadata": [
+              230,
+              231
+            ],
+            "requestContext": [
+              236,
+              237
+            ]
+          }
+        },
+        "struct_unpack_2_input_request_cache_request": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -3140,357 +3340,47 @@
               28
             ],
             "operation": [
-              275,
-              276
-            ],
-            "address": [
-              277,
-              278,
-              279,
-              280,
-              281,
-              282,
-              283,
-              284
-            ],
-            "token": [
-              285,
-              286
-            ],
-            "data": [
-              287,
-              288,
-              289,
-              290,
-              291,
-              292,
-              293,
-              294
-            ],
-            "writeMask": [
-              295
-            ],
-            "lineMetadata": [
-              296,
-              297
-            ],
-            "requestContext": [
-              298,
-              299
-            ]
-          }
-        },
-        "struct_unpack_1_cache_response_cache_response": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "cache_response_cache_response",
-            "FIELD_COUNT": 6,
-            "FIELD_0_NAME": "token",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 2,
-            "FIELD_1_NAME": "status",
-            "FIELD_1_OFFSET": 2,
-            "FIELD_1_WIDTH": 2,
-            "FIELD_2_NAME": "data",
-            "FIELD_2_OFFSET": 4,
-            "FIELD_2_WIDTH": 8,
-            "FIELD_3_NAME": "lineMetadata",
-            "FIELD_3_OFFSET": 12,
-            "FIELD_3_WIDTH": 2,
-            "FIELD_4_NAME": "requestContext",
-            "FIELD_4_OFFSET": 14,
-            "FIELD_4_WIDTH": 2,
-            "FIELD_5_NAME": "result",
-            "FIELD_5_OFFSET": 16,
-            "FIELD_5_WIDTH": 2
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "token": "output",
-            "status": "output",
-            "data": "output",
-            "lineMetadata": "output",
-            "requestContext": "output",
-            "result": "output"
-          },
-          "connections": {
-            "A": [
-              34,
-              35,
-              36,
-              37,
-              38,
-              39,
-              40,
-              41,
-              42,
-              43,
-              44,
-              45,
-              46,
-              47,
-              48,
-              49,
-              50,
-              51
-            ],
-            "token": [
               300,
               301
             ],
-            "status": [
+            "address": [
               302,
-              303
-            ],
-            "data": [
+              303,
               304,
               305,
               306,
               307,
               308,
-              309,
+              309
+            ],
+            "token": [
               310,
               311
             ],
-            "lineMetadata": [
+            "data": [
               312,
-              313
-            ],
-            "requestContext": [
+              313,
               314,
-              315
-            ],
-            "result": [
+              315,
               316,
-              317
-            ]
-          }
-        },
-        "struct_unpack_2_out": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "out",
-            "FIELD_COUNT": 7,
-            "FIELD_0_NAME": "operation",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 2,
-            "FIELD_1_NAME": "address",
-            "FIELD_1_OFFSET": 2,
-            "FIELD_1_WIDTH": 8,
-            "FIELD_2_NAME": "token",
-            "FIELD_2_OFFSET": 10,
-            "FIELD_2_WIDTH": 2,
-            "FIELD_3_NAME": "data",
-            "FIELD_3_OFFSET": 12,
-            "FIELD_3_WIDTH": 8,
-            "FIELD_4_NAME": "writeMask",
-            "FIELD_4_OFFSET": 20,
-            "FIELD_4_WIDTH": 1,
-            "FIELD_5_NAME": "lineMetadata",
-            "FIELD_5_OFFSET": 21,
-            "FIELD_5_WIDTH": 2,
-            "FIELD_6_NAME": "requestContext",
-            "FIELD_6_OFFSET": 23,
-            "FIELD_6_WIDTH": 2
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "operation": "output",
-            "address": "output",
-            "token": "output",
-            "data": "output",
-            "writeMask": "output",
-            "lineMetadata": "output",
-            "requestContext": "output"
-          },
-          "connections": {
-            "A": [
-              428,
-              429,
-              430,
-              431,
-              432,
-              433,
-              434,
-              435,
-              436,
-              437,
-              438,
-              439,
-              440,
-              441,
-              442,
-              443,
-              444,
-              445,
-              446,
-              447,
-              448,
-              449,
-              450,
-              451,
-              452
-            ],
-            "operation": [
-              453,
-              454
-            ],
-            "address": [
-              455,
-              456,
-              457,
-              458,
-              459,
-              460,
-              461,
-              462
-            ],
-            "token": [
-              463,
-              464
-            ],
-            "data": [
-              465,
-              466,
-              467,
-              468,
-              469,
-              470,
-              471,
-              472
+              317,
+              318,
+              319
             ],
             "writeMask": [
-              473
+              320
             ],
             "lineMetadata": [
-              474,
-              475
+              321,
+              322
             ],
             "requestContext": [
-              476,
-              477
+              323,
+              324
             ]
           }
         },
-        "struct_unpack_3_q": {
-          "hide_name": 0,
-          "type": "$struct_unpack",
-          "parameters": {
-            "STRUCT_NAME": "q",
-            "FIELD_COUNT": 7,
-            "FIELD_0_NAME": "operation",
-            "FIELD_0_OFFSET": 0,
-            "FIELD_0_WIDTH": 2,
-            "FIELD_1_NAME": "address",
-            "FIELD_1_OFFSET": 2,
-            "FIELD_1_WIDTH": 8,
-            "FIELD_2_NAME": "token",
-            "FIELD_2_OFFSET": 10,
-            "FIELD_2_WIDTH": 2,
-            "FIELD_3_NAME": "data",
-            "FIELD_3_OFFSET": 12,
-            "FIELD_3_WIDTH": 8,
-            "FIELD_4_NAME": "writeMask",
-            "FIELD_4_OFFSET": 20,
-            "FIELD_4_WIDTH": 1,
-            "FIELD_5_NAME": "lineMetadata",
-            "FIELD_5_OFFSET": 21,
-            "FIELD_5_WIDTH": 2,
-            "FIELD_6_NAME": "requestContext",
-            "FIELD_6_OFFSET": 23,
-            "FIELD_6_WIDTH": 2
-          },
-          "attributes": {},
-          "is_synthetic": true,
-          "synthetic_origin": "structureUnpack",
-          "port_directions": {
-            "A": "input",
-            "operation": "output",
-            "address": "output",
-            "token": "output",
-            "data": "output",
-            "writeMask": "output",
-            "lineMetadata": "output",
-            "requestContext": "output"
-          },
-          "connections": {
-            "A": [
-              503,
-              504,
-              505,
-              506,
-              507,
-              508,
-              509,
-              510,
-              511,
-              512,
-              513,
-              514,
-              515,
-              516,
-              517,
-              518,
-              519,
-              520,
-              521,
-              522,
-              523,
-              524,
-              525,
-              526,
-              527
-            ],
-            "operation": [
-              163,
-              164
-            ],
-            "address": [
-              165,
-              166,
-              167,
-              168,
-              169,
-              170,
-              171,
-              172
-            ],
-            "token": [
-              185,
-              186
-            ],
-            "data": [
-              195,
-              196,
-              197,
-              198,
-              199,
-              200,
-              201,
-              202
-            ],
-            "writeMask": [
-              204
-            ],
-            "lineMetadata": [
-              207,
-              208
-            ],
-            "requestContext": [
-              211,
-              212
-            ]
-          }
-        },
-        "struct_unpack_4_cache_eviction_cache_eviction": {
+        "struct_unpack_3_cache_eviction_cache_eviction": {
           "hide_name": 0,
           "type": "$struct_unpack",
           "parameters": {
@@ -3554,39 +3444,149 @@
               75
             ],
             "token": [
-              318,
-              319
+              343,
+              344
             ],
             "cause": [
-              320
+              345
             ],
             "address": [
-              321,
-              322,
-              323,
-              324,
-              325,
-              326,
-              327,
-              328
+              346,
+              347,
+              348,
+              349,
+              350,
+              351,
+              352,
+              353
             ],
             "data": [
-              329,
-              330,
-              331,
-              332,
-              333,
-              334,
-              335,
-              336
+              354,
+              355,
+              356,
+              357,
+              358,
+              359,
+              360,
+              361
             ],
             "lineMetadata": [
-              337,
-              338
+              362,
+              363
             ],
             "requestContext": [
-              339,
-              340
+              364,
+              365
+            ]
+          }
+        },
+        "struct_unpack_4_out": {
+          "hide_name": 0,
+          "type": "$struct_unpack",
+          "parameters": {
+            "STRUCT_NAME": "out",
+            "FIELD_COUNT": 7,
+            "FIELD_0_NAME": "operation",
+            "FIELD_0_OFFSET": 0,
+            "FIELD_0_WIDTH": 2,
+            "FIELD_1_NAME": "address",
+            "FIELD_1_OFFSET": 2,
+            "FIELD_1_WIDTH": 8,
+            "FIELD_2_NAME": "token",
+            "FIELD_2_OFFSET": 10,
+            "FIELD_2_WIDTH": 2,
+            "FIELD_3_NAME": "data",
+            "FIELD_3_OFFSET": 12,
+            "FIELD_3_WIDTH": 8,
+            "FIELD_4_NAME": "writeMask",
+            "FIELD_4_OFFSET": 20,
+            "FIELD_4_WIDTH": 1,
+            "FIELD_5_NAME": "lineMetadata",
+            "FIELD_5_OFFSET": 21,
+            "FIELD_5_WIDTH": 2,
+            "FIELD_6_NAME": "requestContext",
+            "FIELD_6_OFFSET": 23,
+            "FIELD_6_WIDTH": 2
+          },
+          "attributes": {},
+          "is_synthetic": true,
+          "synthetic_origin": "structureUnpack",
+          "port_directions": {
+            "A": "input",
+            "operation": "output",
+            "address": "output",
+            "token": "output",
+            "data": "output",
+            "writeMask": "output",
+            "lineMetadata": "output",
+            "requestContext": "output"
+          },
+          "connections": {
+            "A": [
+              453,
+              454,
+              455,
+              456,
+              457,
+              458,
+              459,
+              460,
+              461,
+              462,
+              463,
+              464,
+              465,
+              466,
+              467,
+              468,
+              469,
+              470,
+              471,
+              472,
+              473,
+              474,
+              475,
+              476,
+              477
+            ],
+            "operation": [
+              478,
+              479
+            ],
+            "address": [
+              480,
+              481,
+              482,
+              483,
+              484,
+              485,
+              486,
+              487
+            ],
+            "token": [
+              488,
+              489
+            ],
+            "data": [
+              490,
+              491,
+              492,
+              493,
+              494,
+              495,
+              496,
+              497
+            ],
+            "writeMask": [
+              498
+            ],
+            "lineMetadata": [
+              499,
+              500
+            ],
+            "requestContext": [
+              501,
+              502
             ]
           }
         },
@@ -3629,34 +3629,34 @@
           },
           "connections": {
             "token": [
-              300,
-              301
+              325,
+              326
             ],
             "status": [
-              302,
-              303
+              327,
+              328
             ],
             "data": [
-              304,
-              305,
-              306,
-              307,
-              308,
-              309,
-              310,
-              311
+              329,
+              330,
+              331,
+              332,
+              333,
+              334,
+              335,
+              336
             ],
             "lineMetadata": [
-              312,
-              313
+              337,
+              338
             ],
             "requestContext": [
-              314,
-              315
+              339,
+              340
             ],
             "result": [
-              316,
-              317
+              341,
+              342
             ],
             "Y": [
               78,
@@ -3719,39 +3719,39 @@
           },
           "connections": {
             "token": [
-              318,
-              319
+              343,
+              344
             ],
             "cause": [
-              320
+              345
             ],
             "address": [
-              321,
-              322,
-              323,
-              324,
-              325,
-              326,
-              327,
-              328
+              346,
+              347,
+              348,
+              349,
+              350,
+              351,
+              352,
+              353
             ],
             "data": [
-              329,
-              330,
-              331,
-              332,
-              333,
-              334,
-              335,
-              336
+              354,
+              355,
+              356,
+              357,
+              358,
+              359,
+              360,
+              361
             ],
             "lineMetadata": [
-              337,
-              338
+              362,
+              363
             ],
             "requestContext": [
-              339,
-              340
+              364,
+              365
             ],
             "Y": [
               97,
@@ -3837,29 +3837,29 @@
               172
             ],
             "token": [
-              185,
-              186
+              197,
+              198
             ],
             "data": [
-              195,
-              196,
-              197,
-              198,
-              199,
-              200,
-              201,
-              202
+              215,
+              216,
+              217,
+              218,
+              219,
+              220,
+              221,
+              222
             ],
             "writeMask": [
-              204
+              225
             ],
             "lineMetadata": [
-              207,
-              208
+              230,
+              231
             ],
             "requestContext": [
-              211,
-              212
+              236,
+              237
             ],
             "Y": [
               121,
@@ -3947,56 +3947,56 @@
               172
             ],
             "token": [
-              185,
-              186
+              197,
+              198
             ],
             "data": [
-              195,
-              196,
-              197,
-              198,
-              199,
-              200,
-              201,
-              202
+              215,
+              216,
+              217,
+              218,
+              219,
+              220,
+              221,
+              222
             ],
             "writeMask": [
-              204
+              225
             ],
             "lineMetadata": [
-              207,
-              208
+              230,
+              231
             ],
             "requestContext": [
-              211,
-              212
+              236,
+              237
             ],
             "Y": [
-              378,
-              379,
-              380,
-              381,
-              382,
-              383,
-              384,
-              385,
-              386,
-              387,
-              388,
-              389,
-              390,
-              391,
-              392,
-              393,
-              394,
-              395,
-              396,
-              397,
-              398,
-              399,
-              400,
-              401,
-              402
+              403,
+              404,
+              405,
+              406,
+              407,
+              408,
+              409,
+              410,
+              411,
+              412,
+              413,
+              414,
+              415,
+              416,
+              417,
+              418,
+              419,
+              420,
+              421,
+              422,
+              423,
+              424,
+              425,
+              426,
+              427
             ]
           }
         },
@@ -4043,70 +4043,70 @@
           },
           "connections": {
             "operation": [
-              275,
-              276
+              300,
+              301
             ],
             "address": [
-              277,
-              278,
-              279,
-              280,
-              281,
-              282,
-              283,
-              284
+              302,
+              303,
+              304,
+              305,
+              306,
+              307,
+              308,
+              309
             ],
             "token": [
-              285,
-              286
+              310,
+              311
             ],
             "data": [
-              287,
-              288,
-              289,
-              290,
-              291,
-              292,
-              293,
-              294
+              312,
+              313,
+              314,
+              315,
+              316,
+              317,
+              318,
+              319
             ],
             "writeMask": [
-              295
+              320
             ],
             "lineMetadata": [
-              296,
-              297
+              321,
+              322
             ],
             "requestContext": [
-              298,
-              299
+              323,
+              324
             ],
             "Y": [
-              403,
-              404,
-              405,
-              406,
-              407,
-              408,
-              409,
-              410,
-              411,
-              412,
-              413,
-              414,
-              415,
-              416,
-              417,
-              418,
-              419,
-              420,
-              421,
-              422,
-              423,
-              424,
-              425,
-              426,
-              427
+              428,
+              429,
+              430,
+              431,
+              432,
+              433,
+              434,
+              435,
+              436,
+              437,
+              438,
+              439,
+              440,
+              441,
+              442,
+              443,
+              444,
+              445,
+              446,
+              447,
+              448,
+              449,
+              450,
+              451,
+              452
             ]
           }
         },
@@ -4153,47 +4153,10 @@
           },
           "connections": {
             "operation": [
-              453,
-              454
+              478,
+              479
             ],
             "address": [
-              455,
-              456,
-              457,
-              458,
-              459,
-              460,
-              461,
-              462
-            ],
-            "token": [
-              463,
-              464
-            ],
-            "data": [
-              465,
-              466,
-              467,
-              468,
-              469,
-              470,
-              471,
-              472
-            ],
-            "writeMask": [
-              473
-            ],
-            "lineMetadata": [
-              474,
-              475
-            ],
-            "requestContext": [
-              476,
-              477
-            ],
-            "Y": [
-              478,
-              479,
               480,
               481,
               482,
@@ -4201,9 +4164,13 @@
               484,
               485,
               486,
-              487,
+              487
+            ],
+            "token": [
               488,
-              489,
+              489
+            ],
+            "data": [
               490,
               491,
               492,
@@ -4211,12 +4178,45 @@
               494,
               495,
               496,
-              497,
-              498,
+              497
+            ],
+            "writeMask": [
+              498
+            ],
+            "lineMetadata": [
               499,
-              500,
+              500
+            ],
+            "requestContext": [
               501,
               502
+            ],
+            "Y": [
+              503,
+              504,
+              505,
+              506,
+              507,
+              508,
+              509,
+              510,
+              511,
+              512,
+              513,
+              514,
+              515,
+              516,
+              517,
+              518,
+              519,
+              520,
+              521,
+              522,
+              523,
+              524,
+              525,
+              526,
+              527
             ]
           }
         },
@@ -4230,7 +4230,7 @@
           },
           "connections": {
             "1'h1": [
-              343
+              368
             ]
           }
         },
@@ -4244,7 +4244,7 @@
           },
           "connections": {
             "1'h0": [
-              368
+              393
             ]
           }
         },
@@ -4258,7 +4258,7 @@
           },
           "connections": {
             "1'h1": [
-              371
+              396
             ]
           }
         },
@@ -4272,7 +4272,7 @@
           },
           "connections": {
             "1'h1": [
-              373
+              398
             ]
           }
         },
@@ -4286,7 +4286,7 @@
           },
           "connections": {
             "1'h0": [
-              535
+              560
             ]
           }
         },
@@ -4300,7 +4300,7 @@
           },
           "connections": {
             "1'h1": [
-              540
+              565
             ]
           }
         },
@@ -4314,7 +4314,7 @@
           },
           "connections": {
             "1'h0": [
-              543
+              568
             ]
           }
         },
@@ -4328,7 +4328,7 @@
           },
           "connections": {
             "1'h0": [
-              568
+              593
             ]
           }
         }
@@ -5099,8 +5099,8 @@
         },
         "cache_request_token": {
           "bits": [
-            285,
-            286
+            310,
+            311
           ],
           "logic_type": {
             "width": 2
@@ -5111,8 +5111,8 @@
         },
         "cache_request_operation": {
           "bits": [
-            275,
-            276
+            300,
+            301
           ],
           "logic_type": {
             "width": 2
@@ -5121,13 +5121,31 @@
             "preserved_name": 1
           }
         },
-        "staged_data_operation": {
+        "out_flopped_operation": {
           "bits": [
             163,
             164
           ],
           "logic_type": {
             "width": 2
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "out_flopped_address": {
+          "bits": [
+            165,
+            166,
+            167,
+            168,
+            169,
+            170,
+            171,
+            172
+          ],
+          "logic_type": {
+            "width": 8
           },
           "attributes": {
             "preserved_name": 1
@@ -5151,6 +5169,30 @@
             "preserved_name": 1
           }
         },
+        "staged_data_operation": {
+          "bits": [
+            163,
+            164
+          ],
+          "logic_type": {
+            "width": 2
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "cache_request_operation_0": {
+          "bits": [
+            163,
+            164
+          ],
+          "logic_type": {
+            "width": 2
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
         "cache_request_address": {
           "bits": [
             165,
@@ -5169,22 +5211,10 @@
             "preserved_name": 1
           }
         },
-        "cache_request_operation_0": {
-          "bits": [
-            163,
-            164
-          ],
-          "logic_type": {
-            "width": 2
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
-        },
         "cache_request_token_0": {
           "bits": [
-            185,
-            186
+            197,
+            198
           ],
           "logic_type": {
             "width": 2
@@ -5195,8 +5225,20 @@
         },
         "staged_data_token": {
           "bits": [
-            185,
-            186
+            197,
+            198
+          ],
+          "logic_type": {
+            "width": 2
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "out_flopped_token": {
+          "bits": [
+            197,
+            198
           ],
           "logic_type": {
             "width": 2
@@ -5207,14 +5249,14 @@
         },
         "cache_request_data": {
           "bits": [
-            195,
-            196,
-            197,
-            198,
-            199,
-            200,
-            201,
-            202
+            215,
+            216,
+            217,
+            218,
+            219,
+            220,
+            221,
+            222
           ],
           "logic_type": {
             "width": 8
@@ -5225,14 +5267,32 @@
         },
         "staged_data_data": {
           "bits": [
-            195,
-            196,
-            197,
-            198,
-            199,
-            200,
-            201,
-            202
+            215,
+            216,
+            217,
+            218,
+            219,
+            220,
+            221,
+            222
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "out_flopped_data": {
+          "bits": [
+            215,
+            216,
+            217,
+            218,
+            219,
+            220,
+            221,
+            222
           ],
           "logic_type": {
             "width": 8
@@ -5243,7 +5303,7 @@
         },
         "cache_request_writeMask": {
           "bits": [
-            204
+            225
           ],
           "logic_type": {
             "width": 1
@@ -5254,7 +5314,18 @@
         },
         "staged_data_writeMask": {
           "bits": [
-            204
+            225
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "out_flopped_writeMask": {
+          "bits": [
+            225
           ],
           "logic_type": {
             "width": 1
@@ -5265,8 +5336,8 @@
         },
         "cache_request_lineMetadata": {
           "bits": [
-            207,
-            208
+            230,
+            231
           ],
           "logic_type": {
             "width": 2
@@ -5277,8 +5348,20 @@
         },
         "staged_data_lineMetadata": {
           "bits": [
-            207,
-            208
+            230,
+            231
+          ],
+          "logic_type": {
+            "width": 2
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "out_flopped_lineMetadata": {
+          "bits": [
+            230,
+            231
           ],
           "logic_type": {
             "width": 2
@@ -5289,8 +5372,8 @@
         },
         "cache_request_requestContext": {
           "bits": [
-            211,
-            212
+            236,
+            237
           ],
           "logic_type": {
             "width": 2
@@ -5301,8 +5384,20 @@
         },
         "staged_data_requestContext": {
           "bits": [
-            211,
-            212
+            236,
+            237
+          ],
+          "logic_type": {
+            "width": 2
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "out_flopped_requestContext": {
+          "bits": [
+            236,
+            237
           ],
           "logic_type": {
             "width": 2
@@ -5313,14 +5408,14 @@
         },
         "cache_request_address_0": {
           "bits": [
-            277,
-            278,
-            279,
-            280,
-            281,
-            282,
-            283,
-            284
+            302,
+            303,
+            304,
+            305,
+            306,
+            307,
+            308,
+            309
           ],
           "logic_type": {
             "width": 8
@@ -5331,14 +5426,14 @@
         },
         "cache_request_data_0": {
           "bits": [
-            287,
-            288,
-            289,
-            290,
-            291,
-            292,
-            293,
-            294
+            312,
+            313,
+            314,
+            315,
+            316,
+            317,
+            318,
+            319
           ],
           "logic_type": {
             "width": 8
@@ -5349,7 +5444,7 @@
         },
         "cache_request_writeMask_0": {
           "bits": [
-            295
+            320
           ],
           "logic_type": {
             "width": 1
@@ -5360,8 +5455,8 @@
         },
         "cache_request_lineMetadata_0": {
           "bits": [
-            296,
-            297
+            321,
+            322
           ],
           "logic_type": {
             "width": 2
@@ -5372,8 +5467,8 @@
         },
         "cache_request_requestContext_0": {
           "bits": [
-            298,
-            299
+            323,
+            324
           ],
           "logic_type": {
             "width": 2
@@ -5384,8 +5479,8 @@
         },
         "cache_response_token": {
           "bits": [
-            300,
-            301
+            325,
+            326
           ],
           "logic_type": {
             "width": 2
@@ -5396,8 +5491,8 @@
         },
         "cache_response_status": {
           "bits": [
-            302,
-            303
+            327,
+            328
           ],
           "logic_type": {
             "width": 2
@@ -5407,101 +5502,6 @@
           }
         },
         "cache_response_data": {
-          "bits": [
-            304,
-            305,
-            306,
-            307,
-            308,
-            309,
-            310,
-            311
-          ],
-          "logic_type": {
-            "width": 8
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
-        },
-        "cache_response_lineMetadata": {
-          "bits": [
-            312,
-            313
-          ],
-          "logic_type": {
-            "width": 2
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
-        },
-        "cache_response_requestContext": {
-          "bits": [
-            314,
-            315
-          ],
-          "logic_type": {
-            "width": 2
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
-        },
-        "cache_response_result": {
-          "bits": [
-            316,
-            317
-          ],
-          "logic_type": {
-            "width": 2
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
-        },
-        "cache_eviction_token": {
-          "bits": [
-            318,
-            319
-          ],
-          "logic_type": {
-            "width": 2
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
-        },
-        "cache_eviction_cause": {
-          "bits": [
-            320
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
-        },
-        "cache_eviction_address": {
-          "bits": [
-            321,
-            322,
-            323,
-            324,
-            325,
-            326,
-            327,
-            328
-          ],
-          "logic_type": {
-            "width": 8
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
-        },
-        "cache_eviction_data": {
           "bits": [
             329,
             330,
@@ -5519,7 +5519,7 @@
             "preserved_name": 1
           }
         },
-        "cache_eviction_lineMetadata": {
+        "cache_response_lineMetadata": {
           "bits": [
             337,
             338
@@ -5531,7 +5531,7 @@
             "preserved_name": 1
           }
         },
-        "cache_eviction_requestContext": {
+        "cache_response_requestContext": {
           "bits": [
             339,
             340
@@ -5543,10 +5543,10 @@
             "preserved_name": 1
           }
         },
-        "input_request_cache_request_operation": {
+        "cache_response_result": {
           "bits": [
-            275,
-            276
+            341,
+            342
           ],
           "logic_type": {
             "width": 2
@@ -5555,28 +5555,10 @@
             "preserved_name": 1
           }
         },
-        "input_request_cache_request_address": {
+        "cache_eviction_token": {
           "bits": [
-            277,
-            278,
-            279,
-            280,
-            281,
-            282,
-            283,
-            284
-          ],
-          "logic_type": {
-            "width": 8
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
-        },
-        "input_request_cache_request_token": {
-          "bits": [
-            285,
-            286
+            343,
+            344
           ],
           "logic_type": {
             "width": 2
@@ -5585,27 +5567,9 @@
             "preserved_name": 1
           }
         },
-        "input_request_cache_request_data": {
+        "cache_eviction_cause": {
           "bits": [
-            287,
-            288,
-            289,
-            290,
-            291,
-            292,
-            293,
-            294
-          ],
-          "logic_type": {
-            "width": 8
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
-        },
-        "input_request_cache_request_writeMask": {
-          "bits": [
-            295
+            345
           ],
           "logic_type": {
             "width": 1
@@ -5614,10 +5578,46 @@
             "preserved_name": 1
           }
         },
-        "input_request_cache_request_lineMetadata": {
+        "cache_eviction_address": {
           "bits": [
-            296,
-            297
+            346,
+            347,
+            348,
+            349,
+            350,
+            351,
+            352,
+            353
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "cache_eviction_data": {
+          "bits": [
+            354,
+            355,
+            356,
+            357,
+            358,
+            359,
+            360,
+            361
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "cache_eviction_lineMetadata": {
+          "bits": [
+            362,
+            363
           ],
           "logic_type": {
             "width": 2
@@ -5626,10 +5626,10 @@
             "preserved_name": 1
           }
         },
-        "input_request_cache_request_requestContext": {
+        "cache_eviction_requestContext": {
           "bits": [
-            298,
-            299
+            364,
+            365
           ],
           "logic_type": {
             "width": 2
@@ -5638,7 +5638,7 @@
             "preserved_name": 1
           }
         },
-        "cache_response_cache_response_token": {
+        "input_request_cache_request_operation": {
           "bits": [
             300,
             301
@@ -5650,28 +5650,16 @@
             "preserved_name": 1
           }
         },
-        "cache_response_cache_response_status": {
+        "input_request_cache_request_address": {
           "bits": [
             302,
-            303
-          ],
-          "logic_type": {
-            "width": 2
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
-        },
-        "cache_response_cache_response_data": {
-          "bits": [
+            303,
             304,
             305,
             306,
             307,
             308,
-            309,
-            310,
-            311
+            309
           ],
           "logic_type": {
             "width": 8
@@ -5680,55 +5668,37 @@
             "preserved_name": 1
           }
         },
-        "cache_response_cache_response_lineMetadata": {
+        "input_request_cache_request_token": {
+          "bits": [
+            310,
+            311
+          ],
+          "logic_type": {
+            "width": 2
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "input_request_cache_request_data": {
           "bits": [
             312,
-            313
-          ],
-          "logic_type": {
-            "width": 2
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
-        },
-        "cache_response_cache_response_requestContext": {
-          "bits": [
+            313,
             314,
-            315
-          ],
-          "logic_type": {
-            "width": 2
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
-        },
-        "cache_response_cache_response_result": {
-          "bits": [
+            315,
             316,
-            317
-          ],
-          "logic_type": {
-            "width": 2
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
-        },
-        "cache_eviction_cache_eviction_token": {
-          "bits": [
+            317,
             318,
             319
           ],
           "logic_type": {
-            "width": 2
+            "width": 8
           },
           "attributes": {
             "preserved_name": 1
           }
         },
-        "cache_eviction_cache_eviction_cause": {
+        "input_request_cache_request_writeMask": {
           "bits": [
             320
           ],
@@ -5739,25 +5709,55 @@
             "preserved_name": 1
           }
         },
-        "cache_eviction_cache_eviction_address": {
+        "input_request_cache_request_lineMetadata": {
           "bits": [
             321,
-            322,
-            323,
-            324,
-            325,
-            326,
-            327,
-            328
+            322
           ],
           "logic_type": {
-            "width": 8
+            "width": 2
           },
           "attributes": {
             "preserved_name": 1
           }
         },
-        "cache_eviction_cache_eviction_data": {
+        "input_request_cache_request_requestContext": {
+          "bits": [
+            323,
+            324
+          ],
+          "logic_type": {
+            "width": 2
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "cache_response_cache_response_token": {
+          "bits": [
+            325,
+            326
+          ],
+          "logic_type": {
+            "width": 2
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "cache_response_cache_response_status": {
+          "bits": [
+            327,
+            328
+          ],
+          "logic_type": {
+            "width": 2
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "cache_response_cache_response_data": {
           "bits": [
             329,
             330,
@@ -5775,7 +5775,7 @@
             "preserved_name": 1
           }
         },
-        "cache_eviction_cache_eviction_lineMetadata": {
+        "cache_response_cache_response_lineMetadata": {
           "bits": [
             337,
             338
@@ -5787,7 +5787,7 @@
             "preserved_name": 1
           }
         },
-        "cache_eviction_cache_eviction_requestContext": {
+        "cache_response_cache_response_requestContext": {
           "bits": [
             339,
             340
@@ -5799,223 +5799,102 @@
             "preserved_name": 1
           }
         },
-        "control": {
+        "cache_response_cache_response_result": {
           "bits": [
-            341
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_out": {
-          "bits": [
+            341,
             342
           ],
           "logic_type": {
-            "width": 1
+            "width": 2
           },
-          "attributes": {}
+          "attributes": {
+            "preserved_name": 1
+          }
         },
-        "_d": {
+        "cache_eviction_cache_eviction_token": {
           "bits": [
+            343,
             344
           ],
           "logic_type": {
-            "width": 1
+            "width": 2
           },
-          "attributes": {}
+          "attributes": {
+            "preserved_name": 1
+          }
         },
-        "_staged_b": {
+        "cache_eviction_cache_eviction_cause": {
           "bits": [
             345
           ],
           "logic_type": {
             "width": 1
           },
-          "attributes": {}
+          "attributes": {
+            "preserved_name": 1
+          }
         },
-        "_reset_b": {
+        "cache_eviction_cache_eviction_address": {
           "bits": [
-            346
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_reset_b_and__staged_b": {
-          "bits": [
-            347
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_s_b_or__s_b": {
-          "bits": [
-            348
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_reset_b_and__staged_b_and__s_b_or__s_b": {
-          "bits": [
-            349
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_s_and__s_equals_token_or__s_and__s_equals_token_b": {
-          "bits": [
-            350
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_s_and__s_equals_token_or__s_and__s_equals_token_0": {
-          "bits": [
-            351
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_s_and__s_equals_token": {
-          "bits": [
-            352
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_in1__s_and__s_equals_token": {
-          "bits": [
+            346,
+            347,
+            348,
+            349,
+            350,
+            351,
+            352,
             353
           ],
           "logic_type": {
-            "width": 1
+            "width": 8
           },
-          "attributes": {}
+          "attributes": {
+            "preserved_name": 1
+          }
         },
-        "_s_equals_token": {
+        "cache_eviction_cache_eviction_data": {
           "bits": [
-            354
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_s_b": {
-          "bits": [
-            355
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_in1__s_b": {
-          "bits": [
-            356
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_in1__s_equals_token": {
-          "bits": [
-            357
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_s_equals_token_0": {
-          "bits": [
-            358
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_s_and__s_equals_token_0": {
-          "bits": [
-            359
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_in0__s_and__s_equals_token": {
-          "bits": [
-            360
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_in1__s_and__s_equals_token_or__s_and__s_equals_token": {
-          "bits": [
+            354,
+            355,
+            356,
+            357,
+            358,
+            359,
+            360,
             361
           ],
           "logic_type": {
-            "width": 1
+            "width": 8
           },
-          "attributes": {}
+          "attributes": {
+            "preserved_name": 1
+          }
         },
-        "_reset_b_and_valid": {
+        "cache_eviction_cache_eviction_lineMetadata": {
           "bits": [
-            362
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_in0__reset_b": {
-          "bits": [
+            362,
             363
           ],
           "logic_type": {
-            "width": 1
+            "width": 2
           },
-          "attributes": {}
+          "attributes": {
+            "preserved_name": 1
+          }
         },
-        "_valid_and_ready": {
+        "cache_eviction_cache_eviction_requestContext": {
           "bits": [
-            364
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_valid_and_ready_and__s": {
-          "bits": [
+            364,
             365
           ],
           "logic_type": {
-            "width": 1
+            "width": 2
           },
-          "attributes": {}
+          "attributes": {
+            "preserved_name": 1
+          }
         },
-        "_s_equals_token_1": {
+        "control": {
           "bits": [
             366
           ],
@@ -6024,7 +5903,7 @@
           },
           "attributes": {}
         },
-        "_valid_and_ready_and__s_and__s_equals_token": {
+        "_out": {
           "bits": [
             367
           ],
@@ -6033,7 +5912,7 @@
           },
           "attributes": {}
         },
-        "_d0__out": {
+        "_d": {
           "bits": [
             369
           ],
@@ -6042,7 +5921,7 @@
           },
           "attributes": {}
         },
-        "_const_1_and__valid_and_ready_and__s_b": {
+        "_staged_b": {
           "bits": [
             370
           ],
@@ -6051,7 +5930,16 @@
           },
           "attributes": {}
         },
-        "_out_0": {
+        "_reset_b": {
+          "bits": [
+            371
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_reset_b_and__staged_b": {
           "bits": [
             372
           ],
@@ -6060,7 +5948,16 @@
           },
           "attributes": {}
         },
-        "_valid_and_ready_and__s_b": {
+        "_s_b_or__s_b": {
+          "bits": [
+            373
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_reset_b_and__staged_b_and__s_b_or__s_b": {
           "bits": [
             374
           ],
@@ -6069,7 +5966,7 @@
           },
           "attributes": {}
         },
-        "_s_b_0": {
+        "_s_and__s_equals_token_or__s_and__s_equals_token_b": {
           "bits": [
             375
           ],
@@ -6078,10 +5975,208 @@
           },
           "attributes": {}
         },
+        "_s_and__s_equals_token_or__s_and__s_equals_token_0": {
+          "bits": [
+            376
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_s_and__s_equals_token": {
+          "bits": [
+            377
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__s_and__s_equals_token": {
+          "bits": [
+            378
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_s_equals_token": {
+          "bits": [
+            379
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_s_b": {
+          "bits": [
+            380
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__s_b": {
+          "bits": [
+            381
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__s_equals_token": {
+          "bits": [
+            382
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_s_equals_token_0": {
+          "bits": [
+            383
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_s_and__s_equals_token_0": {
+          "bits": [
+            384
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in0__s_and__s_equals_token": {
+          "bits": [
+            385
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__s_and__s_equals_token_or__s_and__s_equals_token": {
+          "bits": [
+            386
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_reset_b_and_valid": {
+          "bits": [
+            387
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in0__reset_b": {
+          "bits": [
+            388
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_valid_and_ready": {
+          "bits": [
+            389
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_valid_and_ready_and__s": {
+          "bits": [
+            390
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_s_equals_token_1": {
+          "bits": [
+            391
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_valid_and_ready_and__s_and__s_equals_token": {
+          "bits": [
+            392
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_d0__out": {
+          "bits": [
+            394
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_const_1_and__valid_and_ready_and__s_b": {
+          "bits": [
+            395
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_out_0": {
+          "bits": [
+            397
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_valid_and_ready_and__s_b": {
+          "bits": [
+            399
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_s_b_0": {
+          "bits": [
+            400
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
         "_out_1": {
           "bits": [
-            376,
-            377
+            401,
+            402
           ],
           "logic_type": {
             "width": 2
@@ -6089,108 +6184,6 @@
           "attributes": {}
         },
         "d0": {
-          "bits": [
-            378,
-            379,
-            380,
-            381,
-            382,
-            383,
-            384,
-            385,
-            386,
-            387,
-            388,
-            389,
-            390,
-            391,
-            392,
-            393,
-            394,
-            395,
-            396,
-            397,
-            398,
-            399,
-            400,
-            401,
-            402
-          ],
-          "logic_type": {
-            "typeName": "CacheTransactionRequest<Logic, Logic, Logic>",
-            "fields": [
-              {
-                "name": "operation",
-                "width": 2,
-                "bits": [
-                  378,
-                  379
-                ]
-              },
-              {
-                "name": "address",
-                "width": 8,
-                "bits": [
-                  380,
-                  381,
-                  382,
-                  383,
-                  384,
-                  385,
-                  386,
-                  387
-                ]
-              },
-              {
-                "name": "token",
-                "width": 2,
-                "bits": [
-                  388,
-                  389
-                ]
-              },
-              {
-                "name": "data",
-                "width": 8,
-                "bits": [
-                  390,
-                  391,
-                  392,
-                  393,
-                  394,
-                  395,
-                  396,
-                  397
-                ]
-              },
-              {
-                "name": "writeMask",
-                "width": 1,
-                "bits": [
-                  398
-                ]
-              },
-              {
-                "name": "lineMetadata",
-                "width": 2,
-                "bits": [
-                  399,
-                  400
-                ]
-              },
-              {
-                "name": "requestContext",
-                "width": 2,
-                "bits": [
-                  401,
-                  402
-                ]
-              }
-            ]
-          },
-          "attributes": {}
-        },
-        "d1": {
           "bits": [
             403,
             404,
@@ -6292,7 +6285,7 @@
           },
           "attributes": {}
         },
-        "out": {
+        "d1": {
           "bits": [
             428,
             429,
@@ -6394,18 +6387,10 @@
           },
           "attributes": {}
         },
-        "out_operation": {
+        "out": {
           "bits": [
             453,
-            454
-          ],
-          "logic_type": {
-            "width": 2
-          },
-          "attributes": {}
-        },
-        "out_address": {
-          "bits": [
+            454,
             455,
             456,
             457,
@@ -6413,25 +6398,9 @@
             459,
             460,
             461,
-            462
-          ],
-          "logic_type": {
-            "width": 8
-          },
-          "attributes": {}
-        },
-        "out_token": {
-          "bits": [
+            462,
             463,
-            464
-          ],
-          "logic_type": {
-            "width": 2
-          },
-          "attributes": {}
-        },
-        "out_data": {
-          "bits": [
+            464,
             465,
             466,
             467,
@@ -6439,69 +6408,12 @@
             469,
             470,
             471,
-            472
-          ],
-          "logic_type": {
-            "width": 8
-          },
-          "attributes": {}
-        },
-        "out_writeMask": {
-          "bits": [
-            473
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "out_lineMetadata": {
-          "bits": [
+            472,
+            473,
             474,
-            475
-          ],
-          "logic_type": {
-            "width": 2
-          },
-          "attributes": {}
-        },
-        "out_requestContext": {
-          "bits": [
+            475,
             476,
             477
-          ],
-          "logic_type": {
-            "width": 2
-          },
-          "attributes": {}
-        },
-        "d": {
-          "bits": [
-            478,
-            479,
-            480,
-            481,
-            482,
-            483,
-            484,
-            485,
-            486,
-            487,
-            488,
-            489,
-            490,
-            491,
-            492,
-            493,
-            494,
-            495,
-            496,
-            497,
-            498,
-            499,
-            500,
-            501,
-            502
           ],
           "logic_type": {
             "typeName": "CacheTransactionRequest<Logic, Logic, Logic>",
@@ -6510,74 +6422,155 @@
                 "name": "operation",
                 "width": 2,
                 "bits": [
-                  478,
-                  479
+                  453,
+                  454
                 ]
               },
               {
                 "name": "address",
                 "width": 8,
                 "bits": [
-                  480,
-                  481,
-                  482,
-                  483,
-                  484,
-                  485,
-                  486,
-                  487
+                  455,
+                  456,
+                  457,
+                  458,
+                  459,
+                  460,
+                  461,
+                  462
                 ]
               },
               {
                 "name": "token",
                 "width": 2,
                 "bits": [
-                  488,
-                  489
+                  463,
+                  464
                 ]
               },
               {
                 "name": "data",
                 "width": 8,
                 "bits": [
-                  490,
-                  491,
-                  492,
-                  493,
-                  494,
-                  495,
-                  496,
-                  497
+                  465,
+                  466,
+                  467,
+                  468,
+                  469,
+                  470,
+                  471,
+                  472
                 ]
               },
               {
                 "name": "writeMask",
                 "width": 1,
                 "bits": [
-                  498
+                  473
                 ]
               },
               {
                 "name": "lineMetadata",
                 "width": 2,
                 "bits": [
-                  499,
-                  500
+                  474,
+                  475
                 ]
               },
               {
                 "name": "requestContext",
                 "width": 2,
                 "bits": [
-                  501,
-                  502
+                  476,
+                  477
                 ]
               }
             ]
           },
           "attributes": {}
         },
-        "q": {
+        "out_operation": {
+          "bits": [
+            478,
+            479
+          ],
+          "logic_type": {
+            "width": 2
+          },
+          "attributes": {}
+        },
+        "out_address": {
+          "bits": [
+            480,
+            481,
+            482,
+            483,
+            484,
+            485,
+            486,
+            487
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "out_token": {
+          "bits": [
+            488,
+            489
+          ],
+          "logic_type": {
+            "width": 2
+          },
+          "attributes": {}
+        },
+        "out_data": {
+          "bits": [
+            490,
+            491,
+            492,
+            493,
+            494,
+            495,
+            496,
+            497
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {}
+        },
+        "out_writeMask": {
+          "bits": [
+            498
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "out_lineMetadata": {
+          "bits": [
+            499,
+            500
+          ],
+          "logic_type": {
+            "width": 2
+          },
+          "attributes": {}
+        },
+        "out_requestContext": {
+          "bits": [
+            501,
+            502
+          ],
+          "logic_type": {
+            "width": 2
+          },
+          "attributes": {}
+        },
+        "d": {
           "bits": [
             503,
             504,
@@ -6679,179 +6672,109 @@
           },
           "attributes": {}
         },
-        "_valid_and_ready_and__s_b_and__const_0_or__s_b_b": {
+        "q": {
           "bits": [
-            528
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_out_2": {
-          "bits": [
+            528,
             529,
-            530
-          ],
-          "logic_type": {
-            "width": 2
-          },
-          "attributes": {}
-        },
-        "_in0__valid_and_ready_and__s_b": {
-          "bits": [
-            531
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_const_0_or__s_b_b": {
-          "bits": [
-            532
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_s_b_1": {
-          "bits": [
-            533
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_const_0_or__s_b": {
-          "bits": [
-            534
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_s_b_2": {
-          "bits": [
-            536
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_out_3": {
-          "bits": [
-            539
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_out_4": {
-          "bits": [
-            541
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_control__valid_and_ready_and__s_and__s_equals_token": {
-          "bits": [
-            542
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_in0__valid_and_ready_and__s": {
-          "bits": [
-            544
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_s_equals_token_2": {
-          "bits": [
-            545
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_s_equals_token_3": {
-          "bits": [
-            546
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_s_equals_token_4": {
-          "bits": [
-            547
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_s_and__s_equals_token_1": {
-          "bits": [
-            548
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_s_and__s_equals_token_2": {
-          "bits": [
-            549
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_s_and__s_equals_token_or__s_and__s_equals_token": {
-          "bits": [
-            550
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_in0__reset_b_and_valid": {
-          "bits": [
-            551
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_reset_b_0": {
-          "bits": [
+            530,
+            531,
+            532,
+            533,
+            534,
+            535,
+            536,
+            537,
+            538,
+            539,
+            540,
+            541,
+            542,
+            543,
+            544,
+            545,
+            546,
+            547,
+            548,
+            549,
+            550,
+            551,
             552
           ],
           "logic_type": {
-            "width": 1
+            "typeName": "CacheTransactionRequest<Logic, Logic, Logic>",
+            "fields": [
+              {
+                "name": "operation",
+                "width": 2,
+                "bits": [
+                  528,
+                  529
+                ]
+              },
+              {
+                "name": "address",
+                "width": 8,
+                "bits": [
+                  530,
+                  531,
+                  532,
+                  533,
+                  534,
+                  535,
+                  536,
+                  537
+                ]
+              },
+              {
+                "name": "token",
+                "width": 2,
+                "bits": [
+                  538,
+                  539
+                ]
+              },
+              {
+                "name": "data",
+                "width": 8,
+                "bits": [
+                  540,
+                  541,
+                  542,
+                  543,
+                  544,
+                  545,
+                  546,
+                  547
+                ]
+              },
+              {
+                "name": "writeMask",
+                "width": 1,
+                "bits": [
+                  548
+                ]
+              },
+              {
+                "name": "lineMetadata",
+                "width": 2,
+                "bits": [
+                  549,
+                  550
+                ]
+              },
+              {
+                "name": "requestContext",
+                "width": 2,
+                "bits": [
+                  551,
+                  552
+                ]
+              }
+            ]
           },
           "attributes": {}
         },
-        "_reset_b_1": {
+        "_valid_and_ready_and__s_b_and__const_0_or__s_b_b": {
           "bits": [
             553
           ],
@@ -6860,25 +6783,17 @@
           },
           "attributes": {}
         },
-        "_reset_b_and_valid_0": {
+        "_out_2": {
           "bits": [
-            554
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_in1__s_and__s_equals_token_or__s_and__s_equals_token_b": {
-          "bits": [
+            554,
             555
           ],
           "logic_type": {
-            "width": 1
+            "width": 2
           },
           "attributes": {}
         },
-        "_reset_b_and_ready": {
+        "_in0__valid_and_ready_and__s_b": {
           "bits": [
             556
           ],
@@ -6887,7 +6802,7 @@
           },
           "attributes": {}
         },
-        "_reset_b_2": {
+        "_const_0_or__s_b_b": {
           "bits": [
             557
           ],
@@ -6896,7 +6811,7 @@
           },
           "attributes": {}
         },
-        "_s_equals_token_5": {
+        "_s_b_1": {
           "bits": [
             558
           ],
@@ -6905,7 +6820,7 @@
           },
           "attributes": {}
         },
-        "_in0__reset_b_and_ready": {
+        "_const_0_or__s_b": {
           "bits": [
             559
           ],
@@ -6914,16 +6829,7 @@
           },
           "attributes": {}
         },
-        "_reset_b_3": {
-          "bits": [
-            560
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_reset_b_4": {
+        "_s_b_2": {
           "bits": [
             561
           ],
@@ -6932,25 +6838,7 @@
           },
           "attributes": {}
         },
-        "_reset_b_and_valid_1": {
-          "bits": [
-            562
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_s_and__s_equals_token_or__s_and__s_equals_token_b_0": {
-          "bits": [
-            563
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_reset_b_and_valid_2": {
+        "_out_3": {
           "bits": [
             564
           ],
@@ -6959,16 +6847,7 @@
           },
           "attributes": {}
         },
-        "_reset_b_5": {
-          "bits": [
-            565
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {}
-        },
-        "_reset_b_6": {
+        "_out_4": {
           "bits": [
             566
           ],
@@ -6977,7 +6856,7 @@
           },
           "attributes": {}
         },
-        "_control__valid_and_ready": {
+        "_control__valid_and_ready_and__s_and__s_equals_token": {
           "bits": [
             567
           ],
@@ -6986,10 +6865,226 @@
           },
           "attributes": {}
         },
+        "_in0__valid_and_ready_and__s": {
+          "bits": [
+            569
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_s_equals_token_2": {
+          "bits": [
+            570
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_s_equals_token_3": {
+          "bits": [
+            571
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_s_equals_token_4": {
+          "bits": [
+            572
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_s_and__s_equals_token_1": {
+          "bits": [
+            573
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_s_and__s_equals_token_2": {
+          "bits": [
+            574
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_s_and__s_equals_token_or__s_and__s_equals_token": {
+          "bits": [
+            575
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in0__reset_b_and_valid": {
+          "bits": [
+            576
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_reset_b_0": {
+          "bits": [
+            577
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_reset_b_1": {
+          "bits": [
+            578
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_reset_b_and_valid_0": {
+          "bits": [
+            579
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in1__s_and__s_equals_token_or__s_and__s_equals_token_b": {
+          "bits": [
+            580
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_reset_b_and_ready": {
+          "bits": [
+            581
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_reset_b_2": {
+          "bits": [
+            582
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_s_equals_token_5": {
+          "bits": [
+            583
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_in0__reset_b_and_ready": {
+          "bits": [
+            584
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_reset_b_3": {
+          "bits": [
+            585
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_reset_b_4": {
+          "bits": [
+            586
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_reset_b_and_valid_1": {
+          "bits": [
+            587
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_s_and__s_equals_token_or__s_and__s_equals_token_b_0": {
+          "bits": [
+            588
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_reset_b_and_valid_2": {
+          "bits": [
+            589
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_reset_b_5": {
+          "bits": [
+            590
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_reset_b_6": {
+          "bits": [
+            591
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
+        "_control__valid_and_ready": {
+          "bits": [
+            592
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {}
+        },
         "output_response_cache_response_token": {
           "bits": [
-            300,
-            301
+            325,
+            326
           ],
           "logic_type": {
             "width": 2
@@ -7000,8 +7095,8 @@
         },
         "output_response_cache_response_status": {
           "bits": [
-            302,
-            303
+            327,
+            328
           ],
           "logic_type": {
             "width": 2
@@ -7011,101 +7106,6 @@
           }
         },
         "output_response_cache_response_data": {
-          "bits": [
-            304,
-            305,
-            306,
-            307,
-            308,
-            309,
-            310,
-            311
-          ],
-          "logic_type": {
-            "width": 8
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
-        },
-        "output_response_cache_response_lineMetadata": {
-          "bits": [
-            312,
-            313
-          ],
-          "logic_type": {
-            "width": 2
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
-        },
-        "output_response_cache_response_requestContext": {
-          "bits": [
-            314,
-            315
-          ],
-          "logic_type": {
-            "width": 2
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
-        },
-        "output_response_cache_response_result": {
-          "bits": [
-            316,
-            317
-          ],
-          "logic_type": {
-            "width": 2
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
-        },
-        "output_eviction_cache_eviction_token": {
-          "bits": [
-            318,
-            319
-          ],
-          "logic_type": {
-            "width": 2
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
-        },
-        "output_eviction_cache_eviction_cause": {
-          "bits": [
-            320
-          ],
-          "logic_type": {
-            "width": 1
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
-        },
-        "output_eviction_cache_eviction_address": {
-          "bits": [
-            321,
-            322,
-            323,
-            324,
-            325,
-            326,
-            327,
-            328
-          ],
-          "logic_type": {
-            "width": 8
-          },
-          "attributes": {
-            "preserved_name": 1
-          }
-        },
-        "output_eviction_cache_eviction_data": {
           "bits": [
             329,
             330,
@@ -7123,7 +7123,7 @@
             "preserved_name": 1
           }
         },
-        "output_eviction_cache_eviction_lineMetadata": {
+        "output_response_cache_response_lineMetadata": {
           "bits": [
             337,
             338
@@ -7135,10 +7135,105 @@
             "preserved_name": 1
           }
         },
-        "output_eviction_cache_eviction_requestContext": {
+        "output_response_cache_response_requestContext": {
           "bits": [
             339,
             340
+          ],
+          "logic_type": {
+            "width": 2
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "output_response_cache_response_result": {
+          "bits": [
+            341,
+            342
+          ],
+          "logic_type": {
+            "width": 2
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "output_eviction_cache_eviction_token": {
+          "bits": [
+            343,
+            344
+          ],
+          "logic_type": {
+            "width": 2
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "output_eviction_cache_eviction_cause": {
+          "bits": [
+            345
+          ],
+          "logic_type": {
+            "width": 1
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "output_eviction_cache_eviction_address": {
+          "bits": [
+            346,
+            347,
+            348,
+            349,
+            350,
+            351,
+            352,
+            353
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "output_eviction_cache_eviction_data": {
+          "bits": [
+            354,
+            355,
+            356,
+            357,
+            358,
+            359,
+            360,
+            361
+          ],
+          "logic_type": {
+            "width": 8
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "output_eviction_cache_eviction_lineMetadata": {
+          "bits": [
+            362,
+            363
+          ],
+          "logic_type": {
+            "width": 2
+          },
+          "attributes": {
+            "preserved_name": 1
+          }
+        },
+        "output_eviction_cache_eviction_requestContext": {
+          "bits": [
+            364,
+            365
           ],
           "logic_type": {
             "width": 2
@@ -7179,8 +7274,8 @@
         },
         "cache_request_cache_request_token": {
           "bits": [
-            185,
-            186
+            197,
+            198
           ],
           "logic_type": {
             "width": 2
@@ -7191,14 +7286,14 @@
         },
         "cache_request_cache_request_data": {
           "bits": [
-            195,
-            196,
-            197,
-            198,
-            199,
-            200,
-            201,
-            202
+            215,
+            216,
+            217,
+            218,
+            219,
+            220,
+            221,
+            222
           ],
           "logic_type": {
             "width": 8
@@ -7209,7 +7304,7 @@
         },
         "cache_request_cache_request_writeMask": {
           "bits": [
-            204
+            225
           ],
           "logic_type": {
             "width": 1
@@ -7220,8 +7315,8 @@
         },
         "cache_request_cache_request_lineMetadata": {
           "bits": [
-            207,
-            208
+            230,
+            231
           ],
           "logic_type": {
             "width": 2
@@ -7232,8 +7327,8 @@
         },
         "cache_request_cache_request_requestContext": {
           "bits": [
-            211,
-            212
+            236,
+            237
           ],
           "logic_type": {
             "width": 2
@@ -7244,7 +7339,7 @@
         },
         "const_0_1_h1": {
           "bits": [
-            343
+            368
           ],
           "attributes": {
             "computed": 1
@@ -7252,7 +7347,7 @@
         },
         "const_1_1_h0": {
           "bits": [
-            368
+            393
           ],
           "attributes": {
             "computed": 1
@@ -7260,7 +7355,7 @@
         },
         "const_2_1_h1": {
           "bits": [
-            371
+            396
           ],
           "attributes": {
             "computed": 1
@@ -7268,7 +7363,7 @@
         },
         "const_3_1_h1": {
           "bits": [
-            373
+            398
           ],
           "attributes": {
             "computed": 1
@@ -7276,7 +7371,7 @@
         },
         "const_4_1_h0": {
           "bits": [
-            535
+            560
           ],
           "attributes": {
             "computed": 1
@@ -7284,7 +7379,7 @@
         },
         "const_5_1_h1": {
           "bits": [
-            540
+            565
           ],
           "attributes": {
             "computed": 1
@@ -7292,7 +7387,7 @@
         },
         "const_6_1_h0": {
           "bits": [
-            543
+            568
           ],
           "attributes": {
             "computed": 1
@@ -7300,7 +7395,7 @@
         },
         "const_7_1_h0": {
           "bits": [
-            568
+            593
           ],
           "attributes": {
             "computed": 1
