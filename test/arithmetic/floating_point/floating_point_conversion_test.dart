@@ -7,7 +7,6 @@
 // 2025 January 30
 // Author: Desmond A Kirkpatrick <desmond.a.kirkpatrick@intel.com
 
-import 'dart:io';
 import 'dart:math';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
@@ -398,26 +397,23 @@ $expected (${expected.toDouble()})\texpected
       FloatingPointValue ofExplicitString(String s) =>
           fpj.valuePopulator().ofSpacedBinaryString(s);
 
-      final fvj = ofExplicitString('0 1011 0001'); //trueS = 3 ok
-      if (fvj.isLegalValue()) {
-        final fp = FloatingPoint(
-            exponentWidth: exponentWidth + delta, mantissaWidth: mantissaWidth);
+      final fvj = ofExplicitString('0 1011 1001');
+      expect(fvj.isLegalValue(), isTrue);
+      final fp = FloatingPoint(
+          exponentWidth: exponentWidth + delta, mantissaWidth: mantissaWidth);
 
-        fpj.put(fvj);
+      fpj.put(fvj);
 
-        final expected = fp.valuePopulator().ofFloatingPointValueRounded(fvj);
+      final expected = fp.valuePopulator().ofFloatingPointValueRounded(fvj);
 
-        FloatingPointConverter(fpj, fp);
-        final computed = fp.floatingPointValue;
-        expect(computed, equals(expected), reason: '''
+      FloatingPointConverter(fpj, fp);
+      final computed = fp.floatingPointValue;
+      expect(computed, equals(expected), reason: '''
 input:      $fvj  ${fvj.toDouble()}
 normalized: ${fvj.canonicalize()} ${fvj.canonicalize().toDouble()}
 computed:   $computed ${computed.toDouble()}
 expected:   $expected ${expected.toDouble()}
 ''');
-      } else {
-        stdout.write('illegal jbit value');
-      }
     });
 
     test('FP: conversion explicit to implicit j-bit exhaustive round-trip', () {
@@ -546,25 +542,22 @@ expected:   $fpv
           fpj.valuePopulator().ofSpacedBinaryString(s);
 
       final fvj = ofExplicitString('0 0000 0001');
-      if (fvj.isLegalValue()) {
-        final fp = FloatingPoint(
-            exponentWidth: exponentWidth + delta,
-            mantissaWidth: mantissaWidth,
-            explicitJBit: true);
+      expect(fvj.isLegalValue(), isTrue);
+      final fp = FloatingPoint(
+          exponentWidth: exponentWidth + delta,
+          mantissaWidth: mantissaWidth,
+          explicitJBit: true);
 
-        fpj.put(fvj);
-        final expected = fp.valuePopulator().ofFloatingPointValueRounded(fvj);
+      fpj.put(fvj);
+      final expected = fp.valuePopulator().ofFloatingPointValueRounded(fvj);
 
-        FloatingPointConverter(fpj, fp);
-        final computed = fp.floatingPointValue;
-        expect(computed.canonicalize(), equals(expected), reason: '''
+      FloatingPointConverter(fpj, fp);
+      final computed = fp.floatingPointValue;
+      expect(computed.canonicalize(), equals(expected), reason: '''
 input:    $fvj
 computed: $computed
 expected: $expected
 ''');
-      } else {
-        stdout.write('illegal jbit value');
-      }
     });
 
     test('FP: conversion explicit to explicit j-bit exhaustive round-trip', () {

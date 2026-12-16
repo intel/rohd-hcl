@@ -11,11 +11,11 @@
 library;
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
-import '../verilator_test_utils.dart';
+import '../environment/verilator_test_utils.dart';
 
 class _Beat extends LogicStructure {
   _Beat({String? name})

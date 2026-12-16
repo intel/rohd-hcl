@@ -15,6 +15,7 @@ import 'dart:math';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 enum _Kind { first, second }
@@ -85,6 +86,9 @@ Future<void> _replay(MemoryModel model, List<Map<String, LogicValue>> cycles,
   final directory = await Directory.systemTemp.createTemp('hcl_mem_verilog_');
   try {
     await File('${directory.path}/test.sv').writeAsString('$verilog\n$source');
+    if (!SimCompare.canRunIcarus()) {
+      return;
+    }
     final compile = await Process.run(
         'iverilog', ['-g2012', '-s', 'test', '-o', 'test.bin', 'test.sv'],
         workingDirectory: directory.path);

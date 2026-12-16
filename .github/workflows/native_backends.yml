@@ -44,7 +44,7 @@ jobs:
         uses: dart-lang/setup-dart@v1
 
       - name: Install project dependencies
-        run: tool/gh_actions/install_dependencies.sh
+        run: dart pub get
 
       - name: Install native test dependencies
         run: sudo apt-get update && sudo apt-get install -y iverilog verilator g++ libsystemc-dev ccache
@@ -64,4 +64,4 @@ jobs:
           fi
           mapfile -t test_files <<< "$selected"
           printf 'Selected test files:\n%s\n' "$selected"
-          tool/gh_actions/run_tests.sh "${test_files[@]}" --concurrency=2
+          dart tool/run_tests.dart "${test_files[@]}" --concurrency=2

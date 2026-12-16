@@ -14,10 +14,14 @@ import 'dart:io';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 void main() {
   test('memory-backed miss-status table compiles in Icarus', () async {
+    if (!SimCompare.canRunIcarus(buildOnly: true)) {
+      return;
+    }
     final acquire = ReadyAndValidInterface<MissStatusEntry<Logic>>(
         MissStatusEntry(Logic(name: 'metadata', width: 8),
             lineAddressWidth: 8, transactionTagWidth: 2, mergeCountWidth: 2));

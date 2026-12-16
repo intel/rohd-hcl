@@ -36,7 +36,7 @@ void main() {
 
   group('sparse memory storage', () {
     test('can load a simple file (legacy)', () {
-      final hex = File('test/example1.hex').readAsStringSync();
+      final hex = File('test/models/fixtures/example1.hex').readAsStringSync();
       final storage = SparseMemoryStorage(addrWidth: 32, dataWidth: 32)
         ..loadMemString(hex);
 
@@ -56,7 +56,7 @@ void main() {
     });
 
     test('can load, dump, and reload a simple file', () {
-      final hex = File('test/example1.hex').readAsStringSync();
+      final hex = File('test/models/fixtures/example1.hex').readAsStringSync();
       final storage = SparseMemoryStorage(addrWidth: 32, dataWidth: 32)
         ..loadMemString(hex);
 

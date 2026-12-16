@@ -13,9 +13,11 @@ library;
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
+
+import '../../environment/systemc_test_utils.dart';
 
 class _CacheHarness extends Module {
   _CacheHarness(int sets, int ways, CacheReplacement replacement,
@@ -686,7 +688,7 @@ void main() {
         SimCompare.checkIverilogVector(dut, vectors);
       }
       if (label == 'set associative') {
-        SimCompare.checkSystemCVector(dut, vectors);
+        checkSystemCVector(dut, vectors);
       }
     });
   }

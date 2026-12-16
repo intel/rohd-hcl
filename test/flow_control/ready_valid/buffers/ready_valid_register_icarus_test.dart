@@ -14,6 +14,7 @@ import 'dart:io';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -104,6 +105,9 @@ endmodule
 
     try {
       File(sourcePath).writeAsStringSync(testbench);
+      if (!SimCompare.canRunIcarus()) {
+        return;
+      }
       final compile = Process.runSync(
           'iverilog', ['-g2012', '-o', executablePath, sourcePath]);
       expect(compile.exitCode, 0,

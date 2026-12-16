@@ -11,6 +11,11 @@
 
 set -euo pipefail
 
+if [[ "$(uname -s)" != Linux || "$(uname -m)" != x86_64 ]]; then
+	echo "This OSS CAD Suite installer supports Linux x86-64 only; install Yosys for your platform instead." >&2
+	exit 1
+fi
+
 sudo apt-get update
 sudo apt-get install -y \
 	git \

@@ -128,14 +128,16 @@ void main() {
       } else {
         expect((module as CsrBlock).asyncReset, isTrue);
       }
-      expect(await restored.generateSV(), contains('module '));
+      await module.build();
+      expect(module.dumpSystemVerilog(), contains('module '));
     }
 
     restored.registersKnob.count = 1;
     final single = restored.createModule() as CsrTop;
     expect(single.config.blockSize, BigInt.one);
     expect(single.addrWidth, 1);
-    expect(await restored.generateSV(), contains('module '));
+    await single.build();
+    expect(single.dumpSystemVerilog(), contains('module '));
   });
 
   test('CSR configurator rejects invalid register settings', () {
@@ -180,17 +182,18 @@ void main() {
       PrbsGeneratorConfigurator(),
       PrbsCheckerConfigurator(),
     ];
+    final restoredConfigs = componentRegistry;
     for (final config in configs) {
-      final restored = componentRegistry.singleWhere(
+      final restored = restoredConfigs.singleWhere(
           (candidate) => candidate.runtimeType == config.runtimeType)
         ..loadJson(config.toJson());
       expect(restored.toJson(), config.toJson(), reason: config.name);
-      expect(restored.createModule().runtimeType,
-          config.createModule().runtimeType,
+      final module = restored.createModule();
+      expect(module.runtimeType, config.createModule().runtimeType,
           reason: config.name);
-      expect(await restored.generateSV(), contains('module '),
+      await _Parent(module).build();
+      expect(module.dumpSystemVerilog(), contains('module '),
           reason: config.name);
-      await _Parent(restored.createModule()).build();
     }
   });
 
@@ -406,8 +409,9 @@ void main() {
       variant.restored.loadJson(variant.config.toJson());
       expect(variant.restored.toJson(), variant.config.toJson());
       expect(variant.restored.createModule().runtimeType, variant.type);
-      expect(await variant.config.generateSV(), contains('module '));
-      await _Parent(variant.config.createModule()).build();
+      final module = variant.config.createModule();
+      await _Parent(module).build();
+      expect(module.dumpSystemVerilog(), contains('module '));
     }
   });
 
@@ -472,8 +476,8 @@ void main() {
       (config: CsrExampleConfigurator(), type: CsrTop),
     ];
     for (final variant in variants) {
-      expect(variant.config.createModule().runtimeType, variant.type,
-          reason: variant.config.name);
+      final module = variant.config.createModule();
+      expect(module.runtimeType, variant.type, reason: variant.config.name);
       final restored = componentRegistry.singleWhere(
         (candidate) => candidate.runtimeType == variant.config.runtimeType,
       )..loadJson(variant.config.toJson());
@@ -481,9 +485,9 @@ void main() {
           reason: '${variant.config.name} did not round-trip');
       expect(restored.createModule().runtimeType, variant.type,
           reason: '${variant.config.name} changed implementation on load');
-      expect(await variant.config.generateSV(), contains('module '),
+      await _Parent(module).build();
+      expect(module.dumpSystemVerilog(), contains('module '),
           reason: variant.config.name);
-      await _Parent(variant.config.createModule()).build();
     }
   });
 

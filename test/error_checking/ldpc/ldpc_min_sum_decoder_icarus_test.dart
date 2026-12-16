@@ -13,11 +13,11 @@ library;
 import 'dart:io';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
+import 'package:rohd_hcl/src/test/icarus_test_utils.dart'
+    show checkPackedIcarusVectors;
 import 'package:test/test.dart';
-
-import '../../icarus_test_utils.dart';
 
 void main() {
   setUp(() async {
@@ -31,6 +31,9 @@ void main() {
   for (final retained in [false, true]) {
     test('nested codec cores replay ${retained ? "retained" : "scheduled"} RTL',
         () async {
+      if (!SimCompare.canRunIcarus()) {
+        return;
+      }
       final harness = _CodecCoreHarness(retained: retained);
       await harness.build();
       final message = BigInt.from(0x2d);
@@ -105,6 +108,9 @@ void main() {
   }
 
   test('typed iterative min-sum decoder compiles in Icarus', () async {
+    if (!SimCompare.canRunIcarus(buildOnly: true)) {
+      return;
+    }
     final code = QcLdpcCode(
       baseMatrix: const [
         [0, 0, 0, -1],

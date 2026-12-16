@@ -13,8 +13,10 @@ library;
 import 'dart:io';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
+import 'package:rohd/src/utilities/simcompare.dart' show Vector;
 import 'package:test/test.dart';
+
+import '../../test/environment/systemc_test_utils.dart';
 
 class _SystemCPchProbe extends Module {
   _SystemCPchProbe() {
@@ -28,7 +30,7 @@ void main() {
     final dut = _SystemCPchProbe();
     await dut.build();
     expect(
-      SimCompare.checkSystemCVector(
+      checkSystemCVector(
         dut,
         [
           Vector({'value': 0x5a}, {'inverted': 0xa5}),
@@ -41,9 +43,11 @@ void main() {
 
     // ROHD can fall back to uncached compilation when PCH creation fails.
     // CI must instead stop before parallel isolates attempt initialization.
-    for (final artifact in ['systemc.h.gch', 'systemc.pch']) {
-      expect(File('tmp_test/pch/$artifact').lengthSync(), greaterThan(0),
-          reason: 'SystemC cache must be ready before parallel tests.');
+    if (!Platform.isMacOS) {
+      for (final artifact in ['systemc.h.gch', 'systemc.pch']) {
+        expect(File('tmp_test/pch/$artifact').lengthSync(), greaterThan(0),
+            reason: 'SystemC cache must be ready before parallel tests.');
+      }
     }
   }, timeout: const Timeout(Duration(minutes: 3)));
 }

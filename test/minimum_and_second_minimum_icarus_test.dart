@@ -11,7 +11,7 @@
 library;
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:rohd_hcl/src/dataflow/selection/minimum_and_second_minimum.dart';
 import 'package:test/test.dart';
 

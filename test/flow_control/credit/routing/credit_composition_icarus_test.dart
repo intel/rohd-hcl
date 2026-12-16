@@ -13,8 +13,8 @@ library;
 import 'dart:io';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 class _ContractFifoHarness extends Module {
@@ -142,6 +142,9 @@ void main() {
         expect(systemVerilog, isNotEmpty);
         final source = File('${directory.path}/composition_$index.sv')
           ..writeAsStringSync(systemVerilog);
+        if (!SimCompare.canRunIcarus(buildOnly: true)) {
+          return;
+        }
         final result = Process.runSync('iverilog', [
           '-g2012',
           '-tnull',
@@ -156,7 +159,7 @@ void main() {
     } finally {
       directory.deleteSync(recursive: true);
     }
-  }, skip: _iverilogUnavailableReason());
+  });
 
   test('contract-derived FIFO matches generated RTL', () async {
     final harness = _ContractFifoHarness();
@@ -223,7 +226,7 @@ void main() {
     ];
     await SimCompare.checkFunctionalVector(harness, vectors);
     SimCompare.checkIverilogVector(harness, vectors);
-  }, skip: _iverilogUnavailableReason());
+  });
 
   test('credited round-robin mux matches generated RTL', () async {
     final harness = _CreditMuxHarness();
@@ -316,7 +319,7 @@ void main() {
     ];
     await SimCompare.checkFunctionalVector(harness, vectors);
     SimCompare.checkIverilogVector(harness, vectors);
-  }, skip: _iverilogUnavailableReason());
+  });
 
   test('credited selective fork matches generated RTL', () async {
     final harness = _CreditForkHarness();
@@ -478,14 +481,5 @@ void main() {
     ];
     await SimCompare.checkFunctionalVector(harness, vectors);
     SimCompare.checkIverilogVector(harness, vectors);
-  }, skip: _iverilogUnavailableReason());
-}
-
-String? _iverilogUnavailableReason() {
-  try {
-    final result = Process.runSync('iverilog', const ['-V']);
-    return result.exitCode == 0 ? null : 'Icarus Verilog is unavailable.';
-  } on ProcessException {
-    return 'Icarus Verilog is not installed.';
-  }
+  });
 }

@@ -10,10 +10,10 @@
 import 'dart:convert';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/interfaces/spi/endpoints/spi_main.dart' as general;
 import 'package:rohd_hcl/interfaces/spi/endpoints/spi_sub.dart' as general;
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:rohd_hcl/src/component_config/components/component_registry.dart';
 import 'package:test/test.dart';
 
@@ -278,9 +278,10 @@ void main() {
     final inference = componentRegistry
         .where((cfg) => cfg.category == ComponentCategory.inference)
         .toList();
+    final restoredConfigs = componentRegistry;
     expect(inference, hasLength(25));
     for (final cfg in inference) {
-      final restored = componentRegistry
+      final restored = restoredConfigs
           .singleWhere((other) => other.name == cfg.name)
         ..loadJson(cfg.toJson());
       expect(restored.toJson(), cfg.toJson(), reason: cfg.name);
@@ -298,6 +299,7 @@ void main() {
     final configurations = componentRegistry.where((cfg) =>
         cfg.category == ComponentCategory.inference &&
         cfg.knobs.containsKey('Boundary'));
+    final restoredConfigs = componentRegistry;
     expect(configurations, hasLength(7));
     for (final cfg in configurations) {
       final boundary = cfg.knobs['Boundary'];
@@ -315,7 +317,7 @@ void main() {
           reason: '${cfg.name} shell must expose its protocol');
       expect(shell.dumpSystemVerilog(), contains(shell.definitionName));
       SimCompare.checkIverilogVector(shell, const [], buildOnly: true);
-      final restored = componentRegistry
+      final restored = restoredConfigs
           .singleWhere((other) => other.name == cfg.name)
         ..loadJson(cfg.toJson());
       expect(restored.toJson(), cfg.toJson());
@@ -353,8 +355,9 @@ void main() {
       KvCacheBlockTableConfigurator(),
       TappedDelayLineConfigurator(),
     ];
+    final restoredConfigs = componentRegistry;
     for (final cfg in memory) {
-      final restored = componentRegistry
+      final restored = restoredConfigs
           .singleWhere((other) => other.name == cfg.name)
         ..loadJson(cfg.toJson());
       expect(restored.toJson(), cfg.toJson(), reason: cfg.name);
@@ -398,6 +401,7 @@ void main() {
     final configurations = componentRegistry.where((cfg) =>
         cfg.category == ComponentCategory.flowControl &&
         cfg.knobs['Boundary'] is ChoiceConfigKnob<ConfiguratorBoundary>);
+    final restoredConfigs = componentRegistry;
     expect(configurations, hasLength(7));
     for (final cfg in configurations) {
       final boundary = cfg.knobs['Boundary']!
@@ -417,7 +421,7 @@ void main() {
           contains(core.definitionName),
           reason: '${cfg.name} shell must wrap its action core');
       SimCompare.checkIverilogVector(shell, const [], buildOnly: true);
-      final restored = componentRegistry
+      final restored = restoredConfigs
           .singleWhere((other) => other.name == cfg.name)
         ..loadJson(cfg.toJson());
       expect(restored.toJson(), cfg.toJson(), reason: cfg.name);
@@ -627,8 +631,9 @@ void main() {
   });
 
   test('all configurator knobs round-trip through JSON', () {
+    final restoredConfigs = componentRegistry;
     for (final configured in componentRegistry) {
-      final loaded = componentRegistry.singleWhere(
+      final loaded = restoredConfigs.singleWhere(
         (candidate) => candidate.runtimeType == configured.runtimeType,
       )..loadJson(configured.toJson());
 
@@ -1324,20 +1329,22 @@ void main() {
   group('configurator builds', () {
     for (final componentConfigurator in componentRegistry) {
       test(componentConfigurator.name, () async {
-        // generates verilog stand-alone
-        await componentConfigurator.generateSV();
+        final module = componentConfigurator.createModule();
 
         // MultiCycleDivider is independently verified in divider_test.dart.
         // Its PairInterface-based hierarchy cannot be nested under this
         // generic output-only wrapper because it cannot own prewired inputs.
         if (componentConfigurator is MultiCycleDividerConfigurator) {
+          await module.build();
+          module.dumpSystemVerilog();
           return;
         }
 
-        // generates within a wrapping module (check for input/output rules)
-        final mod = Wrapper(componentConfigurator.createModule());
-        await mod.build();
-        mod.dumpSystemVerilog();
+        // Build through the parent once, then synthesize both hierarchy roots.
+        final wrapper = Wrapper(module);
+        await wrapper.build();
+        module.dumpSystemVerilog();
+        wrapper.dumpSystemVerilog();
       });
     }
   });

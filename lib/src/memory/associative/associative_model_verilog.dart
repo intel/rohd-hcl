@@ -77,7 +77,8 @@ String generateAssociativeModelVerilog(
   logic projected_valids [0:${e - 1}];
   logic old_clk;
   logic [${resultWidth - 1}:0] visible [0:${l - 1}];
-  logic visible_valid [0:${l - 1}];
+  // Packed validity avoids stale continuous-assignment updates in Icarus 11.
+  logic [${l - 1}:0] visible_valid;
   logic [${resultWidth - 1}:0] accepted [0:${l - 1}];
   logic accepted_valid [0:${l - 1}];
   logic incoming_en [0:${u - 1}];
@@ -160,7 +161,7 @@ String generateAssociativeModelVerilog(
     find = {vector, select_index(found, selected, '0), found};
   endfunction''')
     ..writeln('''
-  task automatic clear_state();
+  task automatic clear_state;
     for (integer i = 0; i < $e; i = i + 1) begin
       keys[i] = '0; valids[i] = 1'b0;
     end''');

@@ -14,6 +14,7 @@ import 'dart:io';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -34,6 +35,9 @@ void main() {
     final sourcePath = '${directory.path}/iterative_arbiter.sv';
     try {
       File(sourcePath).writeAsStringSync(arbiter.dumpSystemVerilog());
+      if (!SimCompare.canRunIcarus(buildOnly: true)) {
+        return;
+      }
       final result =
           Process.runSync('iverilog', ['-g2012', '-tnull', sourcePath]);
       expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');

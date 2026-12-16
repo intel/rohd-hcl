@@ -15,11 +15,11 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
-import '../../systemc_test_utils.dart';
+import '../../environment/systemc_test_utils.dart';
 
 // Native compilation shares CPU with other suites and can exceed 30 seconds.
 const _compileTimeout = Timeout(Duration(minutes: 3));
@@ -911,14 +911,14 @@ void main() {
 
   for (final behavioral in [false, true]) {
     test('typed transactions through adapter and core behavioral=$behavioral',
-        () async {
+        timeout: _compileTimeout, () async {
       final dut = _TypedHarness(_Data(), behavioral: behavioral);
       final vectors = _vectors(1, useAdapter: true);
       await dut.build();
       await SimCompare.checkFunctionalVector(dut, vectors);
       if (!behavioral) {
         SimCompare.checkIverilogVector(dut, vectors);
-        SimCompare.checkSystemCVector(dut, vectors);
+        checkSystemCVector(dut, vectors);
       }
     });
   }
@@ -1084,7 +1084,7 @@ void main() {
   for (final latency in [1, 2, 3]) {
     for (final behavioral in [false, true]) {
       test('serialized cache latency $latency behavioral=$behavioral',
-          () async {
+          timeout: _compileTimeout, () async {
         final dut = _Harness(latency, behavioral: behavioral);
         final vectors = _vectors(latency);
         await dut.build();
@@ -1092,7 +1092,7 @@ void main() {
         if (!behavioral) {
           SimCompare.checkIverilogVector(dut, vectors);
           if (latency == 1) {
-            SimCompare.checkSystemCVector(dut, vectors);
+            checkSystemCVector(dut, vectors);
           }
         }
       });

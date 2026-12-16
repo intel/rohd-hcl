@@ -14,8 +14,8 @@ library;
 // ignore_for_file: deprecated_member_use_from_same_package
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 int _multiply(int a, int b, int modulus) {

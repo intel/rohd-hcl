@@ -10,11 +10,9 @@
 @TestOn('vm')
 library;
 
-import 'dart:io';
-
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -49,7 +47,7 @@ void main() {
       }
     }
     SimCompare.checkIverilogVector(multiplier, vectors);
-  }, skip: _iverilogUnavailableReason());
+  });
 
   test('shared multiplier control works in HDL', () async {
     final signed = Logic(name: 'sharedSigned');
@@ -67,7 +65,7 @@ void main() {
       Vector({'a': 7, 'b': 6, 'sharedSigned': 0}, {'product': 42}),
       Vector({'sharedSigned': 1}, {'product': 2}),
     ]);
-  }, skip: _iverilogUnavailableReason());
+  });
 
   test('unnamed MAC controls select independently in HDL', () async {
     final mac = CompressionTreeMultiplyAccumulate(
@@ -104,14 +102,5 @@ void main() {
       }
     }
     SimCompare.checkIverilogVector(mac, vectors);
-  }, skip: _iverilogUnavailableReason());
-}
-
-String? _iverilogUnavailableReason() {
-  try {
-    final result = Process.runSync('iverilog', const ['-V']);
-    return result.exitCode == 0 ? null : 'Icarus Verilog is unavailable.';
-  } on ProcessException {
-    return 'Icarus Verilog is not installed.';
-  }
+  });
 }

@@ -14,11 +14,11 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
-import '../../systemc_test_utils.dart';
+import '../../environment/systemc_test_utils.dart';
 import '../backend_miter_utils.dart';
 
 class _Harness extends Module {

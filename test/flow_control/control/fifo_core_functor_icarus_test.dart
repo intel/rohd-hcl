@@ -13,8 +13,8 @@ library;
 import 'dart:io';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 class _SplitPayload extends LogicStructure {
@@ -177,6 +177,9 @@ void main() {
         final source = File('${directory.path}/fifo_core.sv');
         try {
           source.writeAsStringSync(systemVerilog);
+          if (!SimCompare.canRunIcarus(buildOnly: true)) {
+            return;
+          }
           final result = Process.runSync('iverilog', [
             '-g2012',
             '-tnull',
@@ -191,7 +194,6 @@ void main() {
           directory.deleteSync(recursive: true);
         }
       },
-      skip: _iverilogUnavailableReason(),
     );
   }
 
@@ -219,6 +221,9 @@ void main() {
     final source = File('${directory.path}/shape_identity.sv');
     try {
       source.writeAsStringSync(systemVerilog);
+      if (!SimCompare.canRunIcarus(buildOnly: true)) {
+        return;
+      }
       final result = Process.runSync('iverilog', [
         '-g2012',
         '-tnull',
@@ -232,7 +237,7 @@ void main() {
     } finally {
       directory.deleteSync(recursive: true);
     }
-  }, skip: _iverilogUnavailableReason());
+  });
 
   for (final depth in [1, 3]) {
     test('initialized depth $depth replacement matches generated RTL',
@@ -346,7 +351,7 @@ void main() {
 
       await SimCompare.checkFunctionalVector(harness, vectors);
       SimCompare.checkIverilogVector(harness, vectors);
-    }, skip: _iverilogUnavailableReason());
+    });
   }
 
   test('full replacement matches generated RTL', () async {
@@ -463,7 +468,7 @@ void main() {
 
     await SimCompare.checkFunctionalVector(harness, vectors);
     SimCompare.checkIverilogVector(harness, vectors);
-  }, skip: _iverilogUnavailableReason());
+  });
 
   test('empty bypass matches generated RTL', () async {
     final harness = _NestedFifoHarness(depth: 2, generateBypass: true);
@@ -529,14 +534,5 @@ void main() {
 
     await SimCompare.checkFunctionalVector(harness, vectors);
     SimCompare.checkIverilogVector(harness, vectors);
-  }, skip: _iverilogUnavailableReason());
-}
-
-String? _iverilogUnavailableReason() {
-  try {
-    final result = Process.runSync('iverilog', const ['-V']);
-    return result.exitCode == 0 ? null : 'Icarus Verilog is unavailable.';
-  } on ProcessException {
-    return 'Icarus Verilog is not installed.';
-  }
+  });
 }

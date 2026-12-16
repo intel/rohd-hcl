@@ -8,9 +8,11 @@
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
+
+import '../environment/systemc_test_utils.dart';
 
 class _Packet extends LogicStructure {
   _Packet({String? name})
@@ -82,6 +84,40 @@ class _TypedFlop<T extends Logic> extends Module {
         resetValue: 5,
         asyncReset: asyncReset);
     addTypedOutput('result', schema.cloneTyped) <= registered;
+  }
+}
+
+class _EnumResetFlop extends Module {
+  late final Logic registered;
+
+  _EnumResetFlop({required bool packedInput, required bool asyncReset}) {
+    final schema = LogicEnum<_State>.withMapping(
+        {_State.first: 5, _State.second: 9, _State.third: 17});
+    final bits = addInput('data', Logic(width: 5), width: 5);
+    final data = packedInput ? bits : (schema.clone()..gets(bits));
+    registered = condFlop<Logic>(addInput('clk', Logic()), data,
+        en: addInput('enable', Logic()),
+        reset: addInput('reset', Logic()),
+        resetValue: _State.second,
+        asyncReset: asyncReset,
+        outputGenerator: schema.clone);
+    addOutput('result', width: 5) <= registered;
+  }
+}
+
+class _EnumDynamicResetFlop extends Module {
+  _EnumDynamicResetFlop() {
+    final schema = LogicEnum<_State>.withMapping(
+        {_State.first: 5, _State.second: 9, _State.third: 17});
+    final data = schema.clone(name: 'payload')
+      ..gets(addInput('data', Logic(width: 5), width: 5));
+    final resetData = schema.clone(name: 'resetPayload')
+      ..gets(addInput('resetData', Logic(width: 5), width: 5));
+    addOutput('result', width: 5) <=
+        condFlop(addInput('clk', Logic()), data,
+            en: addInput('enable', Logic()),
+            reset: addInput('reset', Logic()),
+            resetValue: resetData);
   }
 }
 
@@ -192,7 +228,7 @@ Future<void> _compare(Module dut, List<Vector> vectors,
   await SimCompare.checkFunctionalVector(dut, vectors);
   SimCompare.checkIverilogVector(dut, vectors);
   if (systemC) {
-    SimCompare.checkSystemCVector(dut, vectors);
+    checkSystemCVector(dut, vectors);
   }
 }
 
@@ -581,6 +617,61 @@ void main() {
     final literal = Const(9, width: 8);
     final Const constantBypass = condFlop(null, literal);
     expect(constantBypass, same(literal));
+  });
+
+  for (final packedInput in [false, true]) {
+    for (final asyncReset in [false, true]) {
+      test(
+          'enum reset mapping with packedInput=$packedInput '
+          'asyncReset=$asyncReset', () async {
+        final dut =
+            _EnumResetFlop(packedInput: packedInput, asyncReset: asyncReset);
+        await dut.build();
+        expect(dut.registered, isA<LogicEnum<_State>>());
+        expect(SimCompare.checkSystemCVector(dut, [], buildOnly: true), isTrue);
+        await _compare(dut, [
+          Vector({'clk': 0, 'reset': 1, 'enable': 1, 'data': 5}, {}),
+          Vector({'clk': 1}, {'result': 9}),
+          Vector({'clk': 0, 'reset': 0, 'data': 17}, {'result': 9}),
+          Vector({'clk': 1}, {'result': 17}),
+          Vector({'clk': 0, 'enable': 0, 'data': 5}, {'result': 17}),
+          Vector({'clk': 1}, {'result': 17}),
+          Vector({'clk': 0, 'reset': 1}, {'result': asyncReset ? 9 : 17}),
+          Vector({'clk': 1}, {'result': 9}),
+        ]);
+      });
+    }
+  }
+
+  test('enum reset rejects values absent from the mapping', () {
+    final schema = LogicEnum<_State>.withMapping({_State.first: 5});
+    expect(
+        () => condFlop(Logic(), schema,
+            reset: Logic(), resetValue: _State.second),
+        throwsArgumentError);
+    expect(
+        () => condFlop(Logic(), schema,
+            reset: Logic(), resetValue: Logic(width: schema.width + 1)),
+        throwsA(isA<PortWidthMismatchException>()));
+  });
+
+  test('enum register accepts a compatible dynamic reset value', () async {
+    final dut = _EnumDynamicResetFlop();
+    await dut.build();
+    await _compare(dut, [
+      Vector({
+        'clk': 0,
+        'reset': 1,
+        'enable': 1,
+        'data': 5,
+        'resetData': 9,
+      }, {}),
+      Vector({'clk': 1}, {'result': 9}),
+      Vector({'clk': 0, 'reset': 0, 'data': 17}, {'result': 9}),
+      Vector({'clk': 1}, {'result': 17}),
+      Vector({'clk': 0, 'reset': 1, 'resetData': 5}, {'result': 17}),
+      Vector({'clk': 1}, {'result': 5}),
+    ]);
   });
 
   test('scalar constants can explicitly request a driveable Logic result',

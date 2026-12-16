@@ -9,9 +9,10 @@
 
 import 'dart:async';
 import 'dart:math';
+
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 /// This [CompressorTestMod] module is used to test instantiation, where we can

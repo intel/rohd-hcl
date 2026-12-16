@@ -8,11 +8,12 @@
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
-import '../verilator_test_utils.dart';
+import '../environment/systemc_test_utils.dart';
+import '../environment/verilator_test_utils.dart';
 
 class _Record extends LogicStructure {
   Logic get key => elements[0];
@@ -259,7 +260,7 @@ Future<void> _compare(Module dut, List<Vector> vectors,
     checkVerilatorVector(dut, vectors);
   }
   if (systemC) {
-    SimCompare.checkSystemCVector(dut, vectors);
+    checkSystemCVector(dut, vectors);
   }
 }
 

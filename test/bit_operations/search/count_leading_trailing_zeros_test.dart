@@ -8,11 +8,11 @@
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
-import '../../verilator_test_utils.dart';
+import '../../environment/verilator_test_utils.dart';
 
 int _clz(int v, int w) {
   for (var i = w - 1; i >= 0; i--) {

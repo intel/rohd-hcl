@@ -19,9 +19,12 @@ import 'dart:io';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
+import 'package:rohd_hcl/src/test/native_test_tools.dart';
+import 'package:rohd_hcl/src/test/optional_tool_test_utils.dart';
 import 'package:test/test.dart';
 
-import '../../systemc_test_utils.dart';
+import '../../environment/systemc_test_utils.dart';
 
 const int _dataWidth = 32;
 const int _addrWidth = 8;
@@ -301,8 +304,6 @@ LogicValue _portValue(_Op op, String name, int width) => switch (name) {
       'matrix_ctrl_ro_fields_backdoor_ro_fields_wrData' => op.hardwareValue,
       _ => LogicValue.ofInt(0, width),
     };
-
-bool _hasTool(String tool) => Process.runSync('which', [tool]).exitCode == 0;
 
 String _normalize(String text) => text
     .split('\n')
@@ -659,7 +660,7 @@ Future<Map<bool, _ModeLegs>> _matrix() => _matrixFuture ??= _runMatrix();
 
 Future<Map<bool, _ModeLegs>> _runMatrix() async {
   final haveSystemC = systemCUnavailable == null;
-  final haveIverilog = _hasTool('iverilog');
+  final haveIverilog = SimCompare.isIcarusAvailable;
   final pending = <bool, _Pending>{};
   for (final asyncReset in [false, true]) {
     final rtl = _buildSynthTop(
@@ -722,8 +723,6 @@ void main() {
   tearDown(Simulator.reset);
 
   const matrixTimeout = Timeout(Duration(minutes: 3));
-  final skipIverilog = _hasTool('iverilog') ? null : 'iverilog not on PATH';
-
   group('CSR implementation matrix', () {
     for (final asyncReset in [false, true]) {
       final mode = asyncReset ? 'async' : 'sync';
@@ -806,8 +805,12 @@ void main() {
         }
       });
 
-      test('[$mode] CSR reset storage synthesizes with yosys',
-          skip: _hasTool('yosys') ? null : 'yosys not on PATH', () async {
+      test('[$mode] CSR reset storage synthesizes with yosys', () async {
+        const yosys = NativeTestTool.yosys;
+        if (!yosys.isAvailable) {
+          markOptionalToolTestSkipped('Yosys executable not available');
+          return;
+        }
         final directory =
             await Directory.systemTemp.createTemp('hcl_csr_synth_');
         try {
@@ -820,7 +823,7 @@ void main() {
               'read_verilog -sv "$path"; hierarchy -top ${top.definitionName}; '
               'proc; opt; check -assert';
           final synthesis =
-              await Process.run('yosys', ['-Q', '-T', '-p', script]);
+              await Process.run(yosys.executable, ['-Q', '-T', '-p', script]);
           expect(synthesis.exitCode, 0,
               reason: 'asyncReset=$asyncReset\n'
                   '${synthesis.stdout}\n${synthesis.stderr}');
@@ -833,14 +836,20 @@ void main() {
       });
 
       test('[$mode] SystemVerilog RTL via iverilog matches golden trace',
-          timeout: matrixTimeout, skip: skipIverilog, () async {
+          timeout: matrixTimeout, () async {
+        if (!SimCompare.canRunIcarus()) {
+          return;
+        }
         final legs = (await _matrix())[asyncReset]!;
         final outcome = await legs.systemVerilog!;
         expect(outcome.trace, legs.golden, reason: outcome.log);
       });
 
       test('[$mode] behavioral Verilog matches the four-state golden trace',
-          timeout: matrixTimeout, skip: skipIverilog, () async {
+          timeout: matrixTimeout, () async {
+        if (!SimCompare.canRunIcarus()) {
+          return;
+        }
         final legs = (await _matrix())[asyncReset]!;
         final outcome = await legs.behavioralVerilog!;
         expect(outcome.trace, legs.golden, reason: outcome.log);

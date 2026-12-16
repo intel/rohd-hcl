@@ -15,6 +15,7 @@ import 'dart:io';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 import '../../example/attention_engine_example.dart';
@@ -25,10 +26,22 @@ void main() {
   });
 
   test(
-    'public attention engine example runs and emits compilable RTL',
+    'public attention engine example runs and emits RTL',
     () async {
       final example = await runAttentionExample();
       expect(example.values, [3, 2]);
+      expect(example.systemVerilog, contains('module AttentionEngine'));
+    },
+    timeout: const Timeout(Duration(minutes: 2)),
+  );
+
+  test(
+    'public attention engine example RTL compiles in Icarus',
+    () async {
+      if (!SimCompare.canRunIcarus(buildOnly: true)) {
+        return;
+      }
+      final example = await runAttentionExample();
       final directory = Directory.systemTemp.createTempSync(
         'rohd_hcl_attention_example_',
       );
@@ -51,9 +64,13 @@ void main() {
         directory.deleteSync(recursive: true);
       }
     },
+    timeout: const Timeout(Duration(minutes: 2)),
   );
 
   test('nested scratchpads and attention compile in Icarus', () async {
+    if (!SimCompare.canRunIcarus(buildOnly: true)) {
+      return;
+    }
     final harness = _ScratchpadAttentionHarness(
       clk: Logic(),
       reset: Logic(),
@@ -88,7 +105,7 @@ void main() {
     } finally {
       directory.deleteSync(recursive: true);
     }
-  });
+  }, timeout: const Timeout(Duration(minutes: 2)));
 
   test('nested scratchpads supply an attention request', () async {
     final clk = SimpleClockGenerator(10).clk;

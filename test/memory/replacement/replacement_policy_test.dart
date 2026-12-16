@@ -10,10 +10,12 @@
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/memory/associative/parallel_associative_memory.dart';
 import 'package:rohd_hcl/rohd_hcl.dart' hide ParallelAssociativeMemory;
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
+
+import '../../environment/systemc_test_utils.dart';
 
 class _Harness extends Module {
   _Harness(int count, {required bool tree, bool behavioral = false}) {
@@ -379,7 +381,7 @@ void main() {
         if (!behavioral) {
           SimCompare.checkIverilogVector(dut, vectors);
           if ((!tree && count == 3) || (tree && count == 4)) {
-            SimCompare.checkSystemCVector(dut, vectors);
+            checkSystemCVector(dut, vectors);
           }
         }
       });

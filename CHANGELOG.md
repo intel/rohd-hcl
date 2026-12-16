@@ -3,6 +3,24 @@
 - Added `ApbAddressDecoder` for one APB4 requester and disjoint byte-address windows, with wait-state forwarding and error completion on a decode miss.
 - Generated module names now favor hardware configuration and payload widths over encoded schemas. For example, `ReadyValidRegister_W32` can be reused across differently named stages. Payload compatibility checks and public port names are unchanged; see [naming generated modules](doc/components/payload_schemas.md#naming-generated-modules).
 - For tensor RTL names, use `InferenceTensorTile.definitionLayoutLabel`. The deprecated `tensorTileStreamShapeIdentity` retains its previous output for callers that need to recognize legacy names.
+- Made Icarus, Verilator and SystemC optional for local tests while requiring them in CI.
+- The shared Dart root test launcher replaces the Bash runner, caches native-tool probes with quiet optional skips, and prepares SystemC before running tests when it is required.
+- Separated the attention example's Dart/RTL test from optional Icarus compilation, allowed longer RTL-generation time under suite load, and quieted expected AMBA BFM diagnostics in tests.
+- Skip expensive compile-only inference, storage LDPC, miss-status and scan-associative setup when Icarus is unavailable; reuse compiled policy-test fixtures while retaining fresh-process isolation, assertions and all environment cases.
+- Reuse configurator test circuits for standalone and nested RTL generation and avoid repeated registry construction, retaining the existing configuration and synthesis checks.
+- Isolate serializer timing configurations with fresh inputs and clocks so later cases do not also simulate earlier circuits, preserving both input-flop variants and timing checks.
+- Reduce exhaustive Hamming test assertion overhead without changing wired circuits, seeds or error patterns, and skip setup for five more Icarus-only LDPC cases when the tool is unavailable.
+- Fixed the CSR matrix's Yosys availability check so the suite loads when the optional synthesis tool is absent, while reporting broken tool installations as errors.
+- Added a deprecated `SimCompare` test shim temporarily while awaiting equivalent ROHD Icarus support.
+- Fixed SystemVerilog reset assignments for enum-containing registers in `condFlop`, clock-controlled signals and staged cache requests.
+- Fixed behavioral memory, associative-memory and serialized-cache Verilog compatibility with Icarus 11.
+- Added macOS Homebrew SystemC support for native HCL tests, including a temporary vector bridge for ROHD 0.7.6.
+- Improved configurator component documentation links and bundled source assets.
+- Generate the Confapp module source map locally instead of tracking it in Git.
+- Confapp dependency configuration, asset generation, web launching, and testing use shared Dart entry points under `confapp/tool/` on Windows, Linux, and macOS. The old Bash entry points are removed; the web launcher still accepts `debug`, `release`, or `wasm`.
+- Local repository checks and Confapp source analysis now use the same Dart commands on Windows, Linux, and macOS.
+- Moved benchmark tools to `tool/benchmarks/` and grouped environment tests and native simulator helpers under `test/environment/`.
+- CI checks Confapp tooling on Linux, macOS, and Windows. Confapp browser tests remain optional when Chrome is unavailable locally and required in CI.
 
 ### Error control
 
@@ -191,8 +209,8 @@
 
 - Arithmetic tests that built one component after another on shared input signals, in a loop or across the tests of a group, now give each component its own inputs. Driving a shared input simulated every component built so far, which made sweeps quadratically slow; nothing that is checked has changed.
 - The six tests that each compiled a small combinational component for Verilator are one compilation in `derived_quantities_verilator_test.dart`; the components' own tests keep the comparison of ROHD with Icarus Verilog.
-- Verilator checks in tests go through `checkVerilatorVector` in `test/verilator_test_utils.dart`, which compiles the model without C++ optimization and reuses compiled objects through `ccache` when it is installed; CI, the development container, and the Codespaces setup now install it. Verilator's runtime was being compiled again for every test, which was most of each build.
-- Tests that compile their own SystemC harness share one precompiled `<systemc>` header, built on first use under `tmp_test/systemc_pch`, through `systemCHeaderArguments` in `test/systemc_test_utils.dart`.
+- Verilator checks in tests go through `checkVerilatorVector` in `test/environment/verilator_test_utils.dart`, which compiles the model without C++ optimization and reuses compiled objects through `ccache` when it is installed; CI, the development container, and the Codespaces setup now install it. Verilator's runtime was being compiled again for every test, which was most of each build.
+- Tests that compile their own SystemC harness share one precompiled `<systemc>` header, built on first use under `tmp_test/systemc_pch`, through `systemCHeaderArguments` in `test/environment/systemc_test_utils.dart`.
 - The CSR benchmark test runs the benchmark in the test process instead of compiling it with `dart run` for each case, which had brought it to the default 30-second timeout on a loaded machine.
 - The reduction-tree tests use the shortest sequences that reach their cases instead of 290 and 1,024 elements: every radix of a 65-element sequence (one more than a power of 2, 4 and 8), four radix-4 levels in two pipeline stages, and a 128-element mux tree with two pipeline stages where 1,024 elements gave three.
 - The SystemC harnesses of the cache scheduler's four-state arbitration test and of the replacement-policy miter apply their vectors from a table in a loop instead of a statement for every bit of every vector.

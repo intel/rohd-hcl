@@ -13,11 +13,11 @@ library;
 import 'dart:io';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
+import 'package:rohd_hcl/src/test/icarus_test_utils.dart'
+    show checkPackedIcarusVectors;
 import 'package:test/test.dart';
-
-import '../../../icarus_test_utils.dart';
 
 void main() {
   tearDown(Simulator.reset);
@@ -102,6 +102,9 @@ void main() {
   );
 
   test('shared-capacity iSLIP VOQ switch compiles in Icarus', () async {
+    if (!SimCompare.canRunIcarus(buildOnly: true)) {
+      return;
+    }
     final upstreams = [
       for (var input = 0; input < 3; input++)
         ReadyAndValidInterface(

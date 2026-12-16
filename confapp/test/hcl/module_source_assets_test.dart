@@ -61,6 +61,36 @@ void main() {
     }
   });
 
+  test('every indexed source asset is bundled', () async {
+    for (final asset in moduleSourceAssets.values.toSet()) {
+      expect(await rootBundle.loadString(bundledSourceAssetPath(asset)),
+          isNotEmpty,
+          reason: asset);
+    }
+  });
+
+  test('error-control architecture sources are bundled', () async {
+    final bch = BchConfigurator();
+    final reedSolomon = ReedSolomonConfigurator();
+    final ldpc = LdpcConfigurator();
+    final modules = <Module>[
+      for (final architecture in BchArchitecture.values)
+        (bch..architectureKnob.value = architecture).createModule(),
+      for (final architecture in ReedSolomonArchitecture.values)
+        (reedSolomon..architectureKnob.value = architecture).createModule(),
+      for (final architecture in LdpcArchitecture.values)
+        (ldpc..architectureKnob.value = architecture).createModule(),
+    ];
+    for (final module in modules) {
+      final asset = moduleSourceAsset(module);
+      expect(asset, isNotNull, reason: '${module.runtimeType}');
+      final source =
+          await rootBundle.loadString(bundledSourceAssetPath(asset!));
+      final className = module.runtimeType.toString().split('<').first;
+      expect(source, matches('class $className(?:<|\\s)'), reason: asset);
+    }
+  });
+
   test('new compute and binary modules use their specific sources', () {
     final configs = <String, Configurator>{
       'Accumulator': AccumulatorConfigurator(),

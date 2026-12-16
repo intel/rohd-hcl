@@ -14,12 +14,12 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
-import '../../systemc_test_utils.dart';
-import '../../verilator_test_utils.dart';
+import '../../environment/systemc_test_utils.dart';
+import '../../environment/verilator_test_utils.dart';
 
 LogicValue _alternateCodecValue(LogicValue value) => value;
 const _alternateCodec = LogicValueCodec<LogicValue>(
@@ -119,6 +119,9 @@ module test;
     }
     bench.writeln('    \$finish;\n  end\nendmodule');
     await File('${dir.path}/test.sv').writeAsString(bench.toString());
+    if (!SimCompare.canRunIcarus()) {
+      return;
+    }
     final compile = await Process.run(
         'iverilog', ['-g2012', '-o', 'test', 'sram.sv', 'test.sv'],
         workingDirectory: dir.path);
@@ -408,6 +411,9 @@ module test;
   end
 endmodule
 ''');
+      if (!SimCompare.canRunIcarus()) {
+        return;
+      }
       final compile = await Process.run(
           'iverilog', ['-g2012', '-o', 'test', 'sram.sv', 'test.sv'],
           workingDirectory: dir.path);
@@ -480,6 +486,9 @@ module test;
   end
 endmodule
 ''');
+      if (!SimCompare.canRunIcarus()) {
+        return;
+      }
       final compileVerilog = await Process.run(
           'iverilog', ['-g2012', '-o', 'test', 'sram.sv', 'test.sv'],
           workingDirectory: dir.path);
@@ -518,6 +527,9 @@ endmodule
       expect(dut.sram.peek(1), LogicValue.ofString('10xx0011'));
       expect(dut.sram.peek(2), isNull);
 
+      if (!canRunSystemC()) {
+        return;
+      }
       await File('${dir.path}/model.h')
           .writeAsString(dut.sram.generateSystemC(className: 'Sram'));
       await File('${dir.path}/test.cpp').writeAsString('''
@@ -557,7 +569,15 @@ int sc_main(int, char**) {
 }
 ''');
       final compileSystemC = await Process.run(
-          'g++', ['-std=c++17', 'test.cpp', '-lsystemc', '-o', 'systemc_test'],
+          'g++',
+          [
+            '-std=c++17',
+            ...systemCHeaderArguments,
+            'test.cpp',
+            '-lsystemc',
+            '-o',
+            'systemc_test'
+          ],
           workingDirectory: dir.path);
       expect(compileSystemC.exitCode, 0,
           reason: '${compileSystemC.stdout}\n${compileSystemC.stderr}');
@@ -621,7 +641,15 @@ int sc_main(int, char**) {
 }
 ''');
       final compileTwoState = await Process.run(
-          'g++', ['-std=c++17', 'test.cpp', '-lsystemc', '-o', 'two_state'],
+          'g++',
+          [
+            '-std=c++17',
+            ...systemCHeaderArguments,
+            'test.cpp',
+            '-lsystemc',
+            '-o',
+            'two_state'
+          ],
           workingDirectory: dir.path);
       expect(compileTwoState.exitCode, 0,
           reason: '${compileTwoState.stdout}\n${compileTwoState.stderr}');
@@ -677,6 +705,9 @@ module test;
   end
 endmodule
 ''');
+      if (!SimCompare.canRunIcarus()) {
+        return;
+      }
       final compile = await Process.run(
           'iverilog', ['-g2012', '-o', 'test', 'sram.sv', 'test.sv'],
           workingDirectory: dir.path);
@@ -766,12 +797,15 @@ endmodule
       expect(dut.sram.portableExecutionImage(),
           startsWith('RHCL_SRAM_EXEC_V1 1 1\n'));
 
-      await File('${dir.path}/model.h').writeAsString(dut.sram.generateSystemC(
-          className: 'Sram',
-          options: const SystemCModelOptions(
-              portType: SystemCModelPortType.twoState,
-              unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset)));
-      await File('${dir.path}/test.cpp').writeAsString(r'''
+      if (canRunSystemC()) {
+        await File('${dir.path}/model.h').writeAsString(dut.sram
+            .generateSystemC(
+                className: 'Sram',
+                options: const SystemCModelOptions(
+                    portType: SystemCModelPortType.twoState,
+                    unknownOutputs:
+                        SystemCUnknownOutputPolicy.zeroUntilReset)));
+        await File('${dir.path}/test.cpp').writeAsString(r'''
 #include "model.h"
 #include <fstream>
 #include <sstream>
@@ -818,27 +852,36 @@ int sc_main(int, char**) {
   return 0;
 }
 ''');
-      final compileCpp = await Process.run(
-          'g++', ['-std=c++17', 'test.cpp', '-lsystemc', '-o', 'systemc_test'],
-          workingDirectory: dir.path);
-      expect(compileCpp.exitCode, 0,
-          reason: '${compileCpp.stdout}\n${compileCpp.stderr}');
-      final systemc =
-          await Process.run('./systemc_test', [], workingDirectory: dir.path);
-      expect(systemc.exitCode, 0,
-          reason: '${systemc.stdout}\n${systemc.stderr}');
-      final returned = await File('${dir.path}/systemc.txt').readAsString();
-      var lowered = false;
-      Simulator.registerAction(Simulator.time + 1, () {
-        dut.input('clk').put(0);
-        lowered = true;
-      });
-      while (!lowered) {
-        await Simulator.tick();
+        final compileCpp = await Process.run(
+            'g++',
+            [
+              '-std=c++17',
+              ...systemCHeaderArguments,
+              'test.cpp',
+              '-lsystemc',
+              '-o',
+              'systemc_test'
+            ],
+            workingDirectory: dir.path);
+        expect(compileCpp.exitCode, 0,
+            reason: '${compileCpp.stdout}\n${compileCpp.stderr}');
+        final systemc =
+            await Process.run('./systemc_test', [], workingDirectory: dir.path);
+        expect(systemc.exitCode, 0,
+            reason: '${systemc.stdout}\n${systemc.stderr}');
+        final returned = await File('${dir.path}/systemc.txt').readAsString();
+        var lowered = false;
+        Simulator.registerAction(Simulator.time + 1, () {
+          dut.input('clk').put(0);
+          lowered = true;
+        });
+        while (!lowered) {
+          await Simulator.tick();
+        }
+        dut.sram.restorePortableExecutionImage(returned);
+        expect(dut.sram.portableExecutionImage().toLowerCase(),
+            returned.toLowerCase());
       }
-      dut.sram.restorePortableExecutionImage(returned);
-      expect(dut.sram.portableExecutionImage().toLowerCase(),
-          returned.toLowerCase());
       expect(futureEventRan, isFalse);
       while (!futureEventRan) {
         await Simulator.tick();
@@ -878,6 +921,9 @@ module test;
   end
 endmodule
 ''');
+        if (!SimCompare.canRunIcarus()) {
+          return;
+        }
         final compile = await Process.run(
             'iverilog', ['-g2012', '-o', 'test', 'sram.sv', 'test.sv'],
             workingDirectory: dir.path);

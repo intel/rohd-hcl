@@ -11,10 +11,10 @@
 library;
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
-import '../../../support/ready_valid_identity_fixture.dart';
+import 'ready_valid_identity_fixture.dart';
 
 void main() {
   tearDown(() async {

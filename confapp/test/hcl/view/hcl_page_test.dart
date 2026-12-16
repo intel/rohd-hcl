@@ -14,6 +14,7 @@ import 'package:confapp/hcl/cubit/component_cubit.dart';
 import 'package:confapp/hcl/cubit/system_verilog_cubit.dart';
 import 'package:confapp/hcl/hcl.dart';
 import 'package:confapp/hcl/view/screen/configuration_yaml.dart';
+import 'package:confapp/hcl/view/screen/dart_syntax_code_controller.dart';
 import 'package:confapp/hcl/view/screen/sidebar_widget.dart';
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
@@ -179,6 +180,12 @@ Future<void> pumpUntilOutputContains(
 }
 
 void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    // Complete the shared asset-backed initialization outside fake time.
+    await DartSyntaxHighlighter.load();
+  });
+
   testWidgets('YAML tab validates edits and regenerates the selected component',
       (tester) async {
     final previous = components;
@@ -554,6 +561,28 @@ knobs:
     );
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('loads Reed-Solomon source from the app bundle', (tester) async {
+    final previous = components;
+    components = [ReedSolomonConfigurator()];
+    addTearDown(() => components = previous);
+    await pumpHclPage(tester);
+    await tester.tap(find.widgetWithText(Tab, 'ROHD Source'));
+    await tester.pump();
+
+    final source = find.byWidgetPredicate((widget) =>
+        widget is TextField &&
+        (widget.controller?.text.contains('class ReedSolomonDecoder') ??
+            false));
+    for (var i = 0; i < 100 && source.evaluate().isEmpty; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(source, findsOneWidget);
+    expect(find.text('Missing source asset'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -690,7 +719,8 @@ knobs:
         findsOneWidget);
     expect(
       tester.widget<Link>(link).uri.toString(),
-      'https://github.com/intel/rohd-hcl/blob/main/doc/components/binary_math.md',
+      'https://github.com/intel/rohd-hcl/blob/main/doc/components/binary_math.md'
+      '#recurrences-and-signatures',
     );
   });
 

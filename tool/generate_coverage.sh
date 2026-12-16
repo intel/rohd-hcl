@@ -30,7 +30,7 @@ if [ "$#" -gt 0 ]; then
 fi
 
 mkdir -p "${coverage_dir}"
-dart run test:test --coverage-path="${coverage_dir}/lcov.info"
+dart tool/run_tests.dart --coverage-path="${coverage_dir}/lcov.info"
 
 # requires installing "lcov":
 # > sudo apt install lcov

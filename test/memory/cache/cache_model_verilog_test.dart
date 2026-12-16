@@ -15,6 +15,7 @@ import 'dart:math';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:rohd_hcl/src/memory/cache/cache_model_description.dart';
 import 'package:rohd_hcl/src/memory/cache/cache_model_verilog.dart';
 import 'package:test/test.dart';
@@ -121,6 +122,9 @@ void main() {
   test('wide four-state transactions, eviction, growth and V2 round trip',
       () async {
     final image = '${work.path}/execution.txt';
+    if (!SimCompare.canRunIcarus()) {
+      return;
+    }
     final result = await run('''
     port_0_response_ready=1; port_1_response_ready=1;
     port_0_eviction_ready=1; port_1_eviction_ready=1;
@@ -178,6 +182,9 @@ void main() {
         metadata: LogicValue.ofInt(2, 2),
       ),
     });
+    if (!SimCompare.canRunIcarus()) {
+      return;
+    }
     final result = await run('''
       request(0, 4, 80'd5, 80'd0, 2'b00, 3'd1); tick();
       port_0_request_valid=0;
@@ -198,6 +205,9 @@ void main() {
       final invalid = File('${work.path}/invalid.txt')
         ..writeAsStringSync('RHCL_CACHE_EXEC_V2 cache_verilog_test 0 $value '
             '0 0 0 0 0 0 0 0 0 0');
+      if (!SimCompare.canRunIcarus()) {
+        return;
+      }
       final result = await run('dut.load_execution("${invalid.path}");');
       expect(result.exitCode, isNot(0), reason: 'Accepted cycle $value');
       expect(result.stdout, contains('Invalid cache integer'));
@@ -224,6 +234,9 @@ void main() {
 
     const max = 0x7fffffffffffffff;
     writeCounter(max);
+    if (!SimCompare.canRunIcarus()) {
+      return;
+    }
     final cycleOverflow = await run('''
     dut.load_execution("${image.path}"); #1; tick();
     ''');
@@ -265,6 +278,9 @@ void main() {
           '1 1 $zeros 01 1 3 $zeros 01 '
           '2 ${transaction(0, '4', 2)} ${transaction(1, '5', 0)} '
           '0 0 0');
+    if (!SimCompare.canRunIcarus()) {
+      return;
+    }
     final result = await run('''
     dut.load_execution("${image.path}"); #1;
     tick();
@@ -297,6 +313,9 @@ void main() {
 
   test('propagates unknown grants but rejects unknown sampled controls',
       () async {
+    if (!SimCompare.canRunIcarus()) {
+      return;
+    }
     final result = await run(r'''
     port_0_request_valid=1'bx; #1;
     if (port_0_request_ready!==1'bx || port_0_tokenConflict!==1'bx ||
@@ -330,6 +349,9 @@ void main() {
     for (var i = 0; i < bad.length; i++) {
       final path = '${work.path}/invalid$i.txt';
       File(path).writeAsStringSync(bad[i]);
+      if (!SimCompare.canRunIcarus()) {
+        return;
+      }
       final result = await run('dut.load_execution("$path");');
       expect(result.exitCode, isNot(0),
           reason: 'Invalid image $i was accepted');
@@ -444,6 +466,9 @@ void main() {
       body.writeln('tick(); dut.save_execution("${work.path}/step$step.txt");');
       await pulse();
       expected.add(image());
+    }
+    if (!SimCompare.canRunIcarus()) {
+      return;
     }
     final result = await run(body.toString());
     expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');

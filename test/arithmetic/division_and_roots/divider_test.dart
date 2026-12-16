@@ -13,12 +13,12 @@ import 'dart:math';
 
 import 'package:logging/logging.dart';
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:rohd_vf/rohd_vf.dart';
 import 'package:test/test.dart';
 
-import '../../verilator_test_utils.dart';
+import '../../environment/verilator_test_utils.dart';
 
 // helper method to compute 2's complement representation
 // of the provided value based on its bit width

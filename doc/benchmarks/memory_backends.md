@@ -7,21 +7,32 @@ unrelated process peaks.
 
 ## Reproduce
 
-From the repository root on Linux, with Dart, g++, SystemC, Icarus Verilog,
-`timeout`, and Bash installed:
+For a smaller Dart-only synchronous-memory workload with masked writes, run
+`dart run tool/benchmarks/synchronous_memory_benchmark.dart` once for flops and again with
+`--software` for the model. This separate check does not measure native
+backends or matched process baselines.
+
+From the repository root on Linux or macOS, with Dart, g++, SystemC,
+Icarus Verilog, GNU `timeout` (or Homebrew `gtimeout`), and Bash installed
+(native measurements are not supported on Windows):
 
 ```sh
-dart run tool/memory_benchmark.dart \
+dart run tool/benchmarks/memory_benchmark.dart \
   --sizes=16,64,256 --cycles=2000 --repeats=3 \
   --timeout=180 --memory-mib=3072 --output=/tmp/hcl-memory-bench
 ```
 
 The output directory must be new or empty. Cases execute sequentially, with a
 fresh process for every trial. Each child has a 180-second wall-time limit and
-a 3072-MiB virtual-address-space limit by default; the latter is a safety bound,
-not the measured resident-memory footprint. Failed and timed-out stages are
-recorded explicitly and make the runner exit nonzero. Unsupported combinations
-are recorded separately, never replaced with an unrelated model.
+a 3072-MiB memory safety limit by default. On Linux this is a hard
+virtual-address-space limit. On macOS a watchdog samples the sum of RSS for
+processes in the benchmark process group every 25 ms and kills the group when
+the sum exceeds the limit. This is not a hard cap: usage can exceed the
+threshold between samples, and processes that leave the group are not covered.
+The sum can count shared pages more than once. The limit policy is recorded in
+`environment.json`; it is not the measured peak RSS. Failed and timed-out
+stages are recorded explicitly and make the runner exit nonzero. Unsupported
+combinations are recorded separately, never replaced with an unrelated model.
 
 Outputs include:
 
@@ -36,7 +47,7 @@ Outputs include:
 Regenerate a summary without running simulations:
 
 ```sh
-dart run tool/memory_benchmark.dart --summarize=/tmp/hcl-memory-bench
+dart run tool/benchmarks/memory_benchmark.dart --summarize=/tmp/hcl-memory-bench
 ```
 
 `--families=...`, `--sizes=...`, `--cycles=...` and `--repeats=...` select smaller
@@ -99,8 +110,8 @@ compilation is reported separately. Native SystemC uses
 `g++ -std=c++17 -O2 -lsystemc`; Verilog uses Icarus `-g2012` and `vvp`.
 Generation, native compilation, and execution are distinct stages.
 
-The Linux measurement helper uses a monotonic clock around `fork`/`exec`/`wait4`
-and reports `ru_maxrss` in KiB. Thus native sub-10-ms runs are not rounded to
+The measurement helper uses a monotonic clock around `fork`/`exec`/`wait4`
+and reports `ru_maxrss` in KiB on both Linux and macOS. Thus native sub-10-ms runs are not rounded to
 zero as they can be by a two-decimal `/usr/bin/time` display. The outer Dart
 launcher's own elapsed time is retained for diagnostics, but is **not** the
 runtime used in the tables. Peak RSS includes runtime libraries, simulator
@@ -172,7 +183,7 @@ The merged CSV marks the five follow-up rows with `source_run`; the other 109
 rows are from the full sweep. To reproduce the associative follow-up:
 
 ```sh
-dart run tool/memory_benchmark.dart \
+dart run tool/benchmarks/memory_benchmark.dart \
   --families=associative --sizes=256 --cycles=2000 --repeats=3 \
   --timeout=1800 --memory-mib=3072 --output=/tmp/hcl-associative-extended
 ```

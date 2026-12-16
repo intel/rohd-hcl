@@ -8,7 +8,6 @@
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart'
     show
         BinaryExtensionField,
@@ -16,6 +15,7 @@ import 'package:rohd_hcl/rohd_hcl.dart'
         FixedPoint,
         FixedPointValue,
         GfLogic;
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:rohd_hcl/src/exceptions.dart';
 // This test intentionally imports the deprecated compatibility path.
 // ignore: deprecated_member_use_from_same_package

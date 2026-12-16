@@ -15,11 +15,11 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
-import '../../systemc_test_utils.dart';
+import '../../environment/systemc_test_utils.dart';
 import '../backend_miter_utils.dart';
 
 LogicValue _alternateCodecValue(LogicValue value) => value;
@@ -216,6 +216,9 @@ Future<void> _checkBehavioralVerilog(
     await File('${dir.path}/model.sv')
         .writeAsString(generateModelSystemVerilog(model, 'Cam')!);
     await File('${dir.path}/test.sv').writeAsString(testbench.toString());
+    if (!SimCompare.canRunIcarus()) {
+      return;
+    }
     final compile = await Process.run(
         'iverilog', ['-g2012', '-o', 'test', 'model.sv', 'test.sv'],
         workingDirectory: dir.path);
@@ -984,8 +987,19 @@ int sc_main(int, char**) {
 }
 ''');
       await File('${dir.path}/test.cpp').writeAsString(cpp.toString());
+      if (!canRunSystemC()) {
+        return;
+      }
       final compile = await Process.run(
-          'g++', ['-std=c++17', 'test.cpp', '-lsystemc', '-o', 'systemc_test'],
+          'g++',
+          [
+            '-std=c++17',
+            ...systemCHeaderArguments,
+            'test.cpp',
+            '-lsystemc',
+            '-o',
+            'systemc_test'
+          ],
           workingDirectory: dir.path);
       expect(compile.exitCode, 0,
           reason: '${compile.stdout}\n${compile.stderr}');
@@ -1030,6 +1044,9 @@ end
 endmodule
 ''');
       await File('${dir.path}/test.sv').writeAsString(sv.toString());
+      if (!SimCompare.canRunIcarus()) {
+        return;
+      }
       final verilogCompile = await Process.run(
           'iverilog', ['-g2012', '-o', 'verilog_test', 'model.sv', 'test.sv'],
           workingDirectory: dir.path);
@@ -1214,8 +1231,19 @@ int sc_main(int, char**) {
 }
 ''';
           await File('${dir.path}/test.cpp').writeAsString(cpp);
-          final compile = await Process.run('g++',
-              ['-std=c++17', 'test.cpp', '-lsystemc', '-o', 'systemc_test'],
+          if (!canRunSystemC()) {
+            return;
+          }
+          final compile = await Process.run(
+              'g++',
+              [
+                '-std=c++17',
+                ...systemCHeaderArguments,
+                'test.cpp',
+                '-lsystemc',
+                '-o',
+                'systemc_test'
+              ],
               workingDirectory: dir.path);
           expect(compile.exitCode, 0,
               reason: '$width $twoState\n${compile.stdout}\n${compile.stderr}');
@@ -1246,6 +1274,9 @@ module test;
 endmodule
 ''';
         await File('${dir.path}/test.sv').writeAsString(sv);
+        if (!SimCompare.canRunIcarus()) {
+          return;
+        }
         final compile = await Process.run(
             'iverilog', ['-g2012', '-o', 'verilog_test', 'model.sv', 'test.sv'],
             workingDirectory: dir.path);

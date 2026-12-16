@@ -46,7 +46,7 @@ The website's API documentation groups these barrels into documentation-only
 family indexes and lists the separate generic migration entry points together.
 Family index pages are not public import paths; applications should continue
 to use the package barrel and the documented migration imports. The website
-build uses `tool/gh_actions/generate_documentation.sh`; plain `dart doc` does
+build uses `dart tool/generate_family_documentation.dart`; plain `dart doc` does
 not generate the family indexes.
 
 ## Components
@@ -147,7 +147,11 @@ not generate the family indexes.
 
 ### Error control
 
-- [Error-control selection, typed status, BCH, Reed-Solomon, CRC, and LDPC](./components/ecc.md).
+- [Error-control selection and typed status](./components/ecc.md), including
+  [Hamming](./components/ecc.md#hamming), [Hsiao](./components/ecc.md#hsiao),
+  [BCH](./components/ecc.md#bch),
+  [Reed-Solomon](./components/ecc.md#reed-solomon),
+  [CRC](./components/ecc.md#crc), and [LDPC](./components/ecc.md#ldpc-soft-reads).
 - [Protocol-neutral codec engines and transport shells](./components/ecc.md#engines-and-transport).
 - [Parity and grouped parity](./components/parity.md).
 - [Protected synchronous memory](./components/memory.md#protected-synchronous-memory).

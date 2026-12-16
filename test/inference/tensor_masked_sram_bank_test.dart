@@ -13,8 +13,8 @@ library;
 import 'dart:io';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 class _Harness extends Module {
@@ -63,12 +63,13 @@ class _Harness extends Module {
 
 void main() {
   tearDown(Simulator.reset);
-  final path = Platform.environment['GEMMINI_SCRATCHPAD_BANK_VECTORS'];
-  test('matches upstream scratchpad bank timing and data', () async {
+  test('matches reference masked SRAM bank timing and data', () async {
     final dut = _Harness();
     await dut.build();
     final vectors = <Vector>[];
-    final lines = await File(path!).readAsLines();
+    final lines = await File(
+      'test/inference/fixtures/tensor_masked_sram_bank.csv',
+    ).readAsLines();
     expect(lines.length, 360);
     for (final line in lines) {
       final f = line.split(',').map(int.parse).toList();
@@ -103,10 +104,7 @@ void main() {
     }
     await SimCompare.checkFunctionalVector(dut, vectors);
     SimCompare.checkIverilogVector(dut, vectors);
-  },
-      skip: path == null
-          ? 'Set GEMMINI_SCRATCHPAD_BANK_VECTORS to upstream reference vectors.'
-          : null);
+  });
 
   test('independent banks pipeline reads while another response is stalled',
       () async {

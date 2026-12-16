@@ -11,9 +11,11 @@
 library;
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
+
+import '../../environment/systemc_test_utils.dart';
 
 class _Payload extends LogicStructure {
   _Payload({String name = 'payload'})
@@ -540,7 +542,7 @@ void main() {
           if (storage == CacheDataStorage.registerFile) {
             SimCompare.checkIverilogVector(dut, vectors);
             if (parallel && replacement == CacheReplacement.roundRobin) {
-              SimCompare.checkSystemCVector(dut, vectors);
+              checkSystemCVector(dut, vectors);
             }
           }
         });
@@ -971,7 +973,7 @@ void main() {
         if (storage == CacheDataStorage.registerFile) {
           SimCompare.checkIverilogVector(dut, vectors);
           if (parallel) {
-            SimCompare.checkSystemCVector(dut, vectors);
+            checkSystemCVector(dut, vectors);
           }
         }
       });

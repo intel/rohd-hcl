@@ -9,14 +9,15 @@
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/memory/associative/synchronous_associative_lookup_port_interface.dart'
     as general;
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 import 'package:test/test.dart';
 
-import '../verilator_test_utils.dart';
+import '../environment/systemc_test_utils.dart';
+import '../environment/verilator_test_utils.dart';
 
 class _Word extends LogicStructure {
   Logic get low => elements[0];
@@ -232,7 +233,7 @@ Future<void> _compare(Module dut, List<Vector> vectors,
   await dut.build();
   await SimCompare.checkFunctionalVector(dut, vectors);
   if (systemC) {
-    SimCompare.checkSystemCVector(dut, vectors);
+    checkSystemCVector(dut, vectors);
   } else if (verilator) {
     SimCompare.checkIverilogVector(dut, vectors);
     checkVerilatorVector(dut, vectors);

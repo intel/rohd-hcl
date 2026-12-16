@@ -14,6 +14,7 @@ import 'dart:io';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -22,6 +23,9 @@ void main() {
   });
 
   test('inference primitives compile in Icarus', () async {
+    if (!SimCompare.canRunIcarus(buildOnly: true)) {
+      return;
+    }
     final left = _lanes(4, 4, 'left');
     final right = _lanes(4, 3, 'right');
     final dotProduct = MixedPrecisionDotProduct(

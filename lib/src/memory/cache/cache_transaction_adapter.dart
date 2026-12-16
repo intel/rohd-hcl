@@ -12,6 +12,7 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/flow_control/ready_valid/transport/ready_valid_interface.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 import 'package:rohd_hcl/src/memory/cache/cache_transaction_contract.dart';
+import 'package:rohd_hcl/src/utils.dart';
 
 /// Buffers requests and tracks tokens across a transactional cache port.
 ///
@@ -121,7 +122,7 @@ class CacheTransactionAdapter<T extends Logic, M extends Logic, C extends Logic,
         flop(localClk, mux(accept, Const(1), mux(issue, Const(0), staged)),
             reset: localReset);
     stagedData <=
-        flop<CacheTransactionRequest<T, M, C>>(
+        condFlop<CacheTransactionRequest<T, M, C>>(
             localClk,
             mux<CacheTransactionRequest<T, M, C>>(
                 accept, inputRequests.data, stagedData),

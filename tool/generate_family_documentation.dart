@@ -95,9 +95,18 @@ export 'src/$path'${hidden.isEmpty ? '' : ' hide $hidden'};
       ['doc', '--output', '${root.path}/doc/api'],
       workingDirectory: temporary.path,
     );
-    stdout.write(result.stdout);
-    stderr.write(result.stderr);
-    exitCode = result.exitCode;
+    // Dartdoc may report issues without returning a failing exit status.
+    final diagnostics = '${result.stdout}\n${result.stderr}';
+    if (result.exitCode == 0 &&
+        (diagnostics.contains('no issues found') ||
+            diagnostics.contains('Success!'))) {
+      stdout.writeln('Documentation check passed!');
+    } else {
+      stderr
+        ..writeln(diagnostics)
+        ..writeln('Documentation failed since some issues were found');
+      exitCode = result.exitCode == 0 ? 1 : result.exitCode;
+    }
   } finally {
     await temporary.delete(recursive: true);
   }

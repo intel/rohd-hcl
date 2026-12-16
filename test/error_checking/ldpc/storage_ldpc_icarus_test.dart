@@ -13,6 +13,7 @@ library;
 import 'dart:io';
 
 import 'package:rohd/rohd.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:rohd_hcl/src/binary_math/algebra/binary_polynomial.dart';
 import 'package:rohd_hcl/src/dataflow/layout/permutation_descriptor.dart';
 import 'package:rohd_hcl/src/error_control/crc/crc_configuration.dart';
@@ -39,6 +40,9 @@ void main() {
   });
 
   test('memory-backed layered decoder compiles in Icarus', () async {
+    if (!SimCompare.canRunIcarus(buildOnly: true)) {
+      return;
+    }
     final code = _smallQcCode();
     final decoder = ReadyValidQcLdpcMemoryLayeredMinSumDecoder(
       clk: Logic(),
@@ -58,6 +62,9 @@ void main() {
   });
 
   test('structured CRC page encoder compiles in Icarus', () async {
+    if (!SimCompare.canRunIcarus(buildOnly: true)) {
+      return;
+    }
     final code = _smallQcCode();
     final crc = CrcConfiguration(
       polynomial: BinaryPolynomial.fromExponents(const [2, 1, 0]),
@@ -84,6 +91,9 @@ void main() {
   });
 
   test('reliability monitor compiles in Icarus', () async {
+    if (!SimCompare.canRunIcarus(buildOnly: true)) {
+      return;
+    }
     final upstream = ReadyValidInterface(_result('telemetry_input'));
     final downstream = ReadyValidInterface(_result('telemetry_output'));
     final monitor = StorageLdpcReliabilityMonitor(

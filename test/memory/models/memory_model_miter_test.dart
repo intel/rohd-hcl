@@ -15,9 +15,10 @@ import 'dart:math';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
-import '../../systemc_test_utils.dart';
+import '../../environment/systemc_test_utils.dart';
 
 typedef _Write = ({bool enable, int address, int data, int mask});
 typedef _Step = ({
@@ -140,17 +141,11 @@ List<String> _trace(String output) => output
 void main() {
   tearDown(Simulator.reset);
 
-  final missing = [
-    for (final tool in ['iverilog', 'vvp', 'g++'])
-      if (Process.runSync('which', [tool]).exitCode != 0) tool
-  ];
   for (final policy in RegisterFileReadUnderWrite.values) {
     test(
         'two-state Dart, Verilog and SystemC register-file miter '
         '${policy.name}',
-        timeout: const Timeout(Duration(minutes: 3)),
-        skip: missing.isEmpty ? null : 'Missing tools: ${missing.join(', ')}',
-        () async {
+        timeout: const Timeout(Duration(minutes: 3)), () async {
       final steps = _stimulus();
       final clk = Logic()..put(0);
       final reset = Logic()..put(0);
@@ -318,6 +313,9 @@ int sc_main(int, char**) {
         await File('${directory.path}/tb.sv').writeAsString(verilog.toString());
         await File('${directory.path}/model.h').writeAsString(systemC);
         await File('${directory.path}/test.cpp').writeAsString(cpp.toString());
+        if (!SimCompare.canRunIcarus()) {
+          return;
+        }
         await _run('iverilog', [
           '-g2012',
           '-o',
@@ -325,6 +323,11 @@ int sc_main(int, char**) {
           '${directory.path}/tb.sv',
           '${directory.path}/dut.sv'
         ]);
+        final verilogRun = await _run('vvp', ['-n', '${directory.path}/sim']);
+        final collisionCycle = steps.length - 1;
+        expect(dartTrace.last, 'M $collisionCycle after 44015 44015');
+        expect(_trace(verilogRun.stdout as String), dartTrace,
+            reason: 'Verilog register file differs from its behavioral model');
         if (!canRunSystemC()) {
           return;
         }
@@ -337,14 +340,9 @@ int sc_main(int, char**) {
           '-o',
           '${directory.path}/test'
         ]);
-        final verilogRun = await _run('vvp', ['-n', '${directory.path}/sim']);
         final systemCRun = await _run('${directory.path}/test', []);
         expect(_trace(systemCRun.stdout as String), dartTrace,
             reason: 'SystemC memory differs from Dart memory');
-        final collisionCycle = steps.length - 1;
-        expect(dartTrace.last, 'M $collisionCycle after 44015 44015');
-        expect(_trace(verilogRun.stdout as String), dartTrace,
-            reason: 'Verilog register file differs from its behavioral model');
       } finally {
         await directory.delete(recursive: true);
       }

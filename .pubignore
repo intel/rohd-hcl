@@ -27,11 +27,14 @@ devtools_options.yaml
 # Exceptions
 !.vscode/extensions.json
 !confapp/.vscode/extensions.json
-!confapp/.vscode/launch.json
 
 #########
 
 # Special things for .pubignore
 confapp
 doc/schematic_viewer
-test/tool/workspace_publication_test.dart
+test/environment/component_documentation_links_test.dart
+test/environment/generate_confapp_assets_script_test.dart
+test/environment/generate_confapp_build_test.dart
+test/environment/run_scripts_test.dart
+test/environment/workspace_publication_test.dart

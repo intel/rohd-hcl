@@ -13,12 +13,12 @@ library;
 import 'dart:async';
 
 import 'package:rohd/rohd.dart';
-import 'package:rohd/src/utilities/simcompare.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
-import '../systemc_test_utils.dart';
-import '../verilator_test_utils.dart';
+import '../environment/systemc_test_utils.dart';
+import '../environment/verilator_test_utils.dart';
 
 void main() {
   tearDown(() async {
@@ -515,7 +515,7 @@ void main() {
     await SimCompare.checkFunctionalVector(dut, vectors);
     SimCompare.checkIverilogVector(dut, vectors);
     if (canRunSystemC()) {
-      SimCompare.checkSystemCVector(dut, vectors);
+      checkSystemCVector(dut, vectors);
     }
     checkVerilatorVector(dut, vectors);
     expectNoVerilatorWarnings(dut, ['LATCH', 'UNOPTFLAT']);

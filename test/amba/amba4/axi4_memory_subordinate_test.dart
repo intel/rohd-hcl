@@ -9,6 +9,7 @@
 
 import 'dart:async';
 
+import 'package:logging/logging.dart';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_vf/rohd_vf.dart';
@@ -30,7 +31,8 @@ class _ResponseMonitorTest extends Test {
   final response = Axi4BChannelInterface(userWidth: 0);
   final captured = <LogicValue?>[];
 
-  _ResponseMonitorTest() : super('responseMonitor', randomSeed: 123) {
+  _ResponseMonitorTest()
+      : super('responseMonitor', randomSeed: 123, printLevel: Level.WARNING) {
     sys.clk <= SimpleClockGenerator(10).clk;
     sys.resetN.put(0);
     response.valid.put(0);
@@ -74,7 +76,8 @@ class _MemoryTest extends Test {
   final readData = <int>[];
   late final Axi4RequestChannelInterface request;
 
-  _MemoryTest(this.scenario) : super(scenario.name, randomSeed: 123) {
+  _MemoryTest(this.scenario)
+      : super(scenario.name, randomSeed: 123, printLevel: Level.WARNING) {
     final isRead = scenario == _Scenario.readAddress;
     final earlyData = scenario == _Scenario.writeDataTiming;
     final sampledData = scenario == _Scenario.writeDataSampling;
@@ -188,6 +191,10 @@ class _MemoryTest extends Test {
     storage
       ..writeData(LogicValue.ofInt(0, 32), LogicValue.ofInt(0x11111111, 32))
       ..writeData(LogicValue.ofInt(4, 32), LogicValue.ofInt(0x22222222, 32));
+    if (scenario == _Scenario.queuedWrites) {
+      storage.writeData(
+          LogicValue.ofInt(8, 32), LogicValue.ofInt(0x33333333, 32));
+    }
     if (scenario == _Scenario.queuedWrites) {
       for (var i = 0; i < 3; i++) {
         await sys.clk.nextNegedge;
