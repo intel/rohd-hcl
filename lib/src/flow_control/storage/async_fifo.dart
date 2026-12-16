@@ -126,6 +126,7 @@ class AsyncFifo<T extends Logic> extends Module
   /// Encodes the complete model-backed FIFO state as a versioned text image.
   ///
   /// A plain [Logic] payload and settled, known clocks are required.
+  /// Initialized payload words, including reset baselines, are enumerated.
   String portableExecutionImage() => _executionState.portableExecutionImage();
 
   /// Restores a compatible text image with matching external clock phases.

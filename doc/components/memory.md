@@ -56,8 +56,8 @@ specify its payload type explicitly if Dart cannot infer it, for example
 
 A subclass of `DataPortInterface` is the
 [`MaskedDataPortInterface`](https://intel.github.io/rohd-hcl/rohd_hcl/MaskedDataPortInterface-class.html),
-which adds `mask` to the `control` group of signals. The `mask` signal is a
-byte-enable signal, where each bit of `mask` controls one byte of packed `data`.
+which adds `mask` to the `control` group of signals. Each mask bit controls one
+segment of packed `data`, with a default segment width of eight bits.
 `MaskedDataPortInterface<T>.typed(schema, addrWidth)` preserves typed payloads
 with byte-granular total widths.
 
@@ -121,8 +121,9 @@ emits a synthesizable Verilog array intended for single-port SRAM inference; the
 synthesis flow determines whether it maps to a particular physical macro. Its
 single shared port permits at most one read or write per edge, has one-cycle
 registered reads, holds the output when no read is performed, and does not clear
-stored words on reset. Reset does clear the read output. Masked writes are not
-supported; an adapter can perform a read-modify-write if needed. Unknown and
+stored words on reset. Reset does clear the read output. Masked writes update
+independently enabled segments; X/Z mask bits do not select their segments,
+matching the generated Verilog `if`. Unknown and
 out-of-range read addresses produce X; unknown and out-of-range write addresses
 leave storage unchanged.
 
@@ -281,6 +282,15 @@ functor from a requested geometry and an explicit or scoped
 `MemoryConfigurationScope` policy. The
 [scoped defaults](behavioral_models.md#explicit-selection-versus-scoped-defaults)
 table lists how every memory component resolves its backing.
+
+For a byte-masked external macro, configure
+`externalSynchronousRamFunctor(..., maskSegmentWidth: 8)`. Its generated
+instance has a `write_mask` input and a `MASK_WIDTH` parameter equal to the
+number of mask bits. Unmasked writes through this functor drive all mask bits
+high; masked ports must use the configured segment width. The default, with no
+`maskSegmentWidth`, retains the unmasked macro interface and rejects masked
+requests. The macro must implement the declared read latency and collision
+policy.
 
 ### Typed words
 

@@ -288,8 +288,8 @@ void main() {
         port_0_eviction_cache_eviction[2:0]!==3'b001)
       \$fatal(1,"Younger independent set did not begin first");
     tick();
-    if (dut.offer_count[0]!=2 ||
-        dut.offers[0][0]!=1 || dut.offers[0][1]!=0)
+    if (dut.offer_count[0]!=2 || port_0_eviction_valid!==1 ||
+        port_0_eviction_cache_eviction[2:0]!==3'b001)
       \$fatal(1,"Eviction offers were reordered by acceptance");
     dut.save_execution("${work.path}/ordered.txt");
     dut.load_execution("${work.path}/ordered.txt"); #1;

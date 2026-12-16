@@ -128,6 +128,7 @@ class Fifo<LogicType extends Logic> extends Module
   /// Encodes the complete model-backed FIFO state as a versioned text image.
   ///
   /// A plain [Logic] payload and a settled, known clock are required.
+  /// Initialized payload words, including reset baselines, are enumerated.
   String portableExecutionImage() => _executionState.portableExecutionImage();
 
   /// Restores a compatible text image with the same external clock phase.

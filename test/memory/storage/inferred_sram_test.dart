@@ -75,6 +75,38 @@ class _UnpackedHarness<T extends Logic> extends Module {
   }
 }
 
+class _MaskedHarness<T extends Logic> extends Module {
+  late final InferredSram<T> sram;
+
+  _MaskedHarness(T schema, int segmentWidth) {
+    final write =
+        MaskedDataPortInterface<T>.typed(schema, 2, segmentWidth: segmentWidth);
+    final read = DataPortInterface<T>.typed(schema, 2);
+    write.en <= addInput('we', Logic());
+    write.addr <= addInput('wa', Logic(width: 2), width: 2);
+    write.data <=
+        addInput('wd', Logic(width: schema.width), width: schema.width);
+    write.mask <=
+        addInput('wm', Logic(width: write.mask.width), width: write.mask.width);
+    read.en <= addInput('re', Logic());
+    read.addr <= addInput('ra', Logic(width: 2), width: 2);
+    final factory = inferredSramArray<T>();
+    sram = factory(
+      clk: addInput('clk', Logic()),
+      reset: addInput('reset', Logic()),
+      writePorts: [write],
+      readPorts: [read],
+      entryCount: 3,
+      readLatency: 1,
+      maxConcurrentReads: 1,
+      maxConcurrentWrites: 1,
+      maxConcurrentAccesses: 1,
+      name: 'memory',
+    ) as InferredSram<T>;
+    addOutput('out', width: schema.width) <= read.data;
+  }
+}
+
 String _bit(LogicValue bit) {
   if (bit == LogicValue.zero) {
     return '0';
@@ -92,7 +124,8 @@ String _bits(LogicValue value) =>
     [for (var bit = value.width - 1; bit >= 0; bit--) _bit(value[bit])].join();
 
 Future<void> _checkBehavioralVerilog(
-    InferredSram<Logic> sram, List<Vector> vectors) async {
+    InferredSram<Logic> sram, List<Vector> vectors,
+    {int width = 8, int? maskWidth}) async {
   final dir = await Directory.systemTemp.createTemp('inferred_sram_verilog_');
   try {
     await File('${dir.path}/sram.sv')
@@ -101,21 +134,39 @@ Future<void> _checkBehavioralVerilog(
 module test;
   reg clk, reset, we, re;
   reg [1:0] wa, ra;
-  reg [7:0] wd;
-  wire [7:0] out;
+  reg [${width - 1}:0] wd;
+  ${maskWidth == null ? '' : 'reg [${maskWidth - 1}:0] wm;'}
+  wire [${width - 1}:0] out;
   Sram dut(.clk(clk), .reset(reset), .wr_en_0(we), .wr_addr_0(wa),
-      .wr_data_0(wd), .rd_en_0(re), .rd_addr_0(ra), .rd_data_0(out));
+      .wr_data_0(wd), ${maskWidth == null ? '' : '.wr_mask_0(wm),'}
+      .rd_en_0(re), .rd_addr_0(ra), .rd_data_0(out));
   initial begin
 ''');
     final expected = <String>[];
+    final widths = {
+      'clk': 1,
+      'reset': 1,
+      'we': 1,
+      're': 1,
+      'wa': 2,
+      'ra': 2,
+      'wd': width,
+      if (maskWidth != null) 'wm': maskWidth
+    };
     for (final (step, vector) in vectors.indexed) {
       for (final entry in vector.inputValues.entries) {
-        final value = entry.value as LogicValue;
+        final value = LogicValue.of(entry.value,
+            width: widths[entry.key] ??
+                (throw StateError('Unknown SRAM input ${entry.key}')));
         bench.writeln("    ${entry.key}=${value.width}'b${_bits(value)};");
       }
-      bench.writeln('    #1; \$display("V $step %b", out);');
-      expected.add(
-          'V $step ${_bits(vector.expectedOutputValues['out'] as LogicValue)}');
+      bench.writeln('    #1;');
+      if (vector.expectedOutputValues.containsKey('out')) {
+        bench.writeln('    \$display("V $step %b", out);');
+        final value =
+            LogicValue.of(vector.expectedOutputValues['out'], width: width);
+        expected.add('V $step ${_bits(value)}');
+      }
     }
     bench.writeln('    \$finish;\n  end\nendmodule');
     await File('${dir.path}/test.sv').writeAsString(bench.toString());
@@ -140,18 +191,31 @@ module test;
 }
 
 Future<void> _checkSystemC(List<Vector> vectors,
-    {required SystemCModelPortType portType}) async {
+    {required SystemCModelPortType portType,
+    int width = 8,
+    int? maskSegmentWidth}) async {
   final twoState = portType == SystemCModelPortType.twoState;
   final dir = await Directory.systemTemp.createTemp('inferred_sram_miter_');
   try {
-    final model =
-        InferredSramDescription(addrWidth: 2, dataWidth: 8, entryCount: 3)
-            .generateSystemC(
-                className: 'Sram',
-                options: SystemCModelOptions(
-                    portType: portType,
-                    unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset));
+    final model = InferredSramDescription(
+            addrWidth: 2,
+            dataWidth: width,
+            entryCount: 3,
+            maskSegmentWidth: maskSegmentWidth)
+        .generateSystemC(
+            className: 'Sram',
+            options: SystemCModelOptions(
+                portType: portType,
+                unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset));
     await File('${dir.path}/model.h').writeAsString(model);
+    final maskWidth =
+        maskSegmentWidth == null ? null : width ~/ maskSegmentWidth;
+    final maskType = maskWidth == 1
+        ? (twoState ? 'bool' : 'sc_logic')
+        : (twoState ? 'sc_uint<$maskWidth>' : 'sc_lv<$maskWidth>');
+    final dataType = width == 1
+        ? (twoState ? 'bool' : 'sc_logic')
+        : (twoState ? 'sc_uint<$width>' : 'sc_lv<$width>');
     final cpp = StringBuffer('''
 #include "model.h"
 #include <iostream>
@@ -160,16 +224,30 @@ using namespace sc_dt;
 int sc_main(int, char**) {
   sc_signal<${twoState ? 'bool' : 'sc_logic'}> clk, reset, we, re;
   sc_signal<${twoState ? 'sc_uint<2>' : 'sc_lv<2>'}> wa, ra;
-  sc_signal<${twoState ? 'sc_uint<8>' : 'sc_lv<8>'}> wd, out;
+  sc_signal<$dataType> wd, out;
+  ${maskWidth == null ? '' : 'sc_signal<$maskType> wm;'}
   Sram dut("dut");
   dut.clk(clk); dut.reset(reset); dut.wr_en_0(we); dut.wr_addr_0(wa);
   dut.wr_data_0(wd); dut.rd_en_0(re); dut.rd_addr_0(ra); dut.rd_data_0(out);
+  ${maskSegmentWidth == null ? '' : 'dut.wr_mask_0(wm);'}
   Sram::image saved;
 ''');
     final expected = <String>[];
+    final widths = {
+      'clk': 1,
+      'reset': 1,
+      'we': 1,
+      're': 1,
+      'wa': 2,
+      'ra': 2,
+      'wd': width,
+      if (maskSegmentWidth != null) 'wm': width ~/ maskSegmentWidth
+    };
     void drive(Vector vector) {
       for (final input in vector.inputValues.entries) {
-        final value = input.value as LogicValue;
+        final value = LogicValue.of(input.value,
+            width: widths[input.key] ??
+                (throw StateError('Unknown SRAM input ${input.key}')));
         if (twoState) {
           cpp.writeln('  ${input.key}=${value.toInt()};');
         } else if (value.width == 1) {
@@ -187,10 +265,13 @@ int sc_main(int, char**) {
 
     void capture(String label, Vector vector) {
       final output = twoState
-          ? 'sc_lv<8>(out.read()).to_string()'
-          : 'out.read().to_string()';
+          ? 'sc_lv<$width>(out.read()).to_string()'
+          : width == 1
+              ? 'std::string(1,out.read().to_char())'
+              : 'out.read().to_string()';
       cpp.writeln('  std::cout << "M $label " << $output << ' r'"\n";');
-      final value = _bits(vector.expectedOutputValues['out'] as LogicValue);
+      final value = _bits(
+          LogicValue.of(vector.expectedOutputValues['out'], width: width));
       expected.add('M $label $value');
     }
 
@@ -199,16 +280,19 @@ int sc_main(int, char**) {
       if (step == 20) {
         cpp.writeln('  saved=dut.snapshot();');
       }
-      if (!(twoState && step == 0)) {
+      if (!(twoState && step == 0) &&
+          vector.expectedOutputValues.containsKey('out')) {
         capture('$step', vector);
       }
     }
-    cpp.writeln('  dut.restore(saved);');
-    drive(vectors[20]);
-    capture('restore', vectors[20]);
-    for (var step = 21; step <= 40; step++) {
-      drive(vectors[step]);
-      capture('replay$step', vectors[step]);
+    if (vectors.length > 20) {
+      cpp.writeln('  dut.restore(saved);');
+      drive(vectors[20]);
+      capture('restore', vectors[20]);
+      for (var step = 21; step <= 40 && step < vectors.length; step++) {
+        drive(vectors[step]);
+        capture('replay$step', vectors[step]);
+      }
     }
     cpp.writeln('  return 0;\n}');
     await File('${dir.path}/test.cpp').writeAsString(cpp.toString());
@@ -239,6 +323,196 @@ int sc_main(int, char**) {
 
 void main() {
   tearDown(Simulator.reset);
+
+  test('masked SRAM preserves byte lanes across simulation backends', () async {
+    final dut = _MaskedHarness(Logic(width: 16), 8);
+    await dut.build();
+    expect(dut.sram.description.inputPorts['wr_mask_0'], 2);
+    final vectors = [
+      Vector({
+        'clk': 0,
+        'reset': 1,
+        'we': 0,
+        'wa': 1,
+        'wd': 0,
+        'wm': 0,
+        're': 0,
+        'ra': 1
+      }, {}),
+      Vector({'clk': 1}, {'out': 0}),
+      Vector({'clk': 0, 'reset': 0, 'we': 1, 'wd': 0xabcd, 'wm': 3}, {}),
+      Vector({'clk': 1}, {'out': 0}),
+      Vector({'clk': 0, 'wd': 0x1234, 'wm': 1, 're': 1}, {}),
+      Vector({'clk': 1}, {'out': 0}),
+      Vector({'clk': 0, 'we': 0, 're': 1}, {}),
+      Vector({'clk': 1}, {'out': 0xab34}),
+      Vector({'clk': 0, 'we': 1, 're': 0, 'wd': 0xffff, 'wm': 0}, {}),
+      Vector({'clk': 1}, {'out': 0xab34}),
+      Vector({'clk': 0, 'we': 0, 're': 1}, {}),
+      Vector({'clk': 1}, {'out': 0xab34}),
+    ];
+    await SimCompare.checkFunctionalVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
+    await _checkBehavioralVerilog(dut.sram, vectors, width: 16, maskWidth: 2);
+    for (final type in SystemCModelPortType.values) {
+      await _checkSystemC(vectors,
+          portType: type, width: 16, maskSegmentWidth: 8);
+    }
+  });
+
+  test('masked unpacked SRAM retains disabled and unknown segments', () async {
+    final dut = _MaskedHarness(_NestedPayload(), 4);
+    await dut.build();
+    final vectors = [
+      Vector({
+        'clk': 0,
+        'reset': 1,
+        'we': 0,
+        'wa': 1,
+        'wd': 0,
+        'wm': 0,
+        're': 0,
+        'ra': 1
+      }, {}),
+      Vector({'clk': 1}, {'out': 0}),
+      Vector({'clk': 0, 'reset': 0, 'we': 1, 'wd': 0xab, 'wm': 3}, {}),
+      Vector({'clk': 1}, {'out': 0}),
+      Vector({'clk': 0, 'wd': 0x3c, 'wm': LogicValue.ofString('x1')}, {}),
+      Vector({'clk': 1}, {'out': 0}),
+      Vector({'clk': 0, 'we': 0, 're': 1}, {}),
+      Vector({'clk': 1}, {'out': 0xac}),
+      Vector({
+        'clk': 0,
+        'we': 1,
+        're': 0,
+        'wd': LogicValue.ofString('10zz0011'),
+        'wm': LogicValue.ofString('1z'),
+      }, {}),
+      Vector({'clk': 1}, {'out': 0xac}),
+      Vector({'clk': 0, 'we': 0, 're': 1}, {}),
+      Vector({'clk': 1}, {'out': LogicValue.ofString('10xx1100')}),
+      Vector({'clk': 0, 'we': 1, 're': 0, 'wa': 0, 'wd': 0xff, 'wm': 0}, {}),
+      Vector({'clk': 1}, {'out': LogicValue.ofString('10xx1100')}),
+      Vector({'clk': 0, 'wa': 2, 'wd': 0x5a, 'wm': 2}, {}),
+      Vector({'clk': 1}, {'out': LogicValue.ofString('10xx1100')}),
+      Vector({'clk': 0, 'we': 0, 're': 1, 'ra': 2}, {}),
+      Vector({'clk': 1}, {'out': LogicValue.ofString('0101xxxx')}),
+    ];
+    await SimCompare.checkFunctionalVector(dut, vectors);
+    expect(dut.sram.peek(0), isNull);
+    SimCompare.checkIverilogVector(dut, vectors);
+    await _checkBehavioralVerilog(dut.sram, vectors, maskWidth: 2);
+    await _checkSystemC(vectors,
+        portType: SystemCModelPortType.fourState, maskSegmentWidth: 4);
+  });
+
+  test('single-bit byte mask works on both SystemC boundaries', () async {
+    final dut = _MaskedHarness(Logic(width: 8), 8);
+    await dut.build();
+    final vectors = [
+      Vector({
+        'clk': 0,
+        'reset': 1,
+        'we': 0,
+        'wa': 1,
+        'wd': 0,
+        'wm': 0,
+        're': 0,
+        'ra': 1
+      }, {}),
+      Vector({'clk': 1}, {'out': 0}),
+      Vector({'clk': 0, 'reset': 0, 'we': 1, 'wd': 0xa5, 'wm': 1}, {}),
+      Vector({'clk': 1}, {'out': 0}),
+      Vector({'clk': 0, 'we': 0, 're': 1}, {}),
+      Vector({'clk': 1}, {'out': 0xa5}),
+    ];
+    await SimCompare.checkFunctionalVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
+    await _checkBehavioralVerilog(dut.sram, vectors, maskWidth: 1);
+    for (final type in SystemCModelPortType.values) {
+      await _checkSystemC(vectors, portType: type, maskSegmentWidth: 8);
+    }
+  });
+
+  test('scalar masked SRAM works on both SystemC boundaries', () async {
+    final dut = _MaskedHarness(Logic(), 1);
+    await dut.build();
+    final vectors = [
+      Vector({
+        'clk': 0,
+        'reset': 1,
+        'we': 0,
+        'wa': 1,
+        'wd': 0,
+        'wm': 0,
+        're': 0,
+        'ra': 1
+      }, {}),
+      Vector({'clk': 1}, {'out': 0}),
+      Vector({'clk': 0, 'reset': 0, 'we': 1, 'wd': 1, 'wm': 1}, {}),
+      Vector({'clk': 1}, {'out': 0}),
+      Vector({'clk': 0, 'we': 0, 're': 1}, {}),
+      Vector({'clk': 1}, {'out': 1}),
+    ];
+    await SimCompare.checkFunctionalVector(dut, vectors);
+    SimCompare.checkIverilogVector(dut, vectors);
+    await _checkBehavioralVerilog(dut.sram, vectors, width: 1, maskWidth: 1);
+    for (final type in SystemCModelPortType.values) {
+      await _checkSystemC(vectors,
+          portType: type, width: 1, maskSegmentWidth: 1);
+    }
+  });
+
+  test('masked unpacked SRAM works in a SystemC hierarchy', () async {
+    final dut = _MaskedHarness(_NestedPayload(), 4);
+    await dut.build();
+    final hierarchy = generateModelSystemCHierarchy(
+      dut,
+      select: (module) => module is InferredSram,
+      unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset,
+    );
+    if (!canRunSystemC()) {
+      return;
+    }
+    final directory = await Directory.systemTemp.createTemp('masked_sram_sc_');
+    try {
+      final source = File('${directory.path}/test.cpp')..writeAsStringSync('''
+${hierarchy.source}
+int sc_main(int, char**) {
+  sc_signal<bool> clk, reset, we, re;
+  sc_signal<sc_uint<2>> wa, ra, wm;
+  sc_signal<sc_uint<8>> wd, out;
+  ${hierarchy.topClassName} dut("dut");
+  dut.clk(clk); dut.reset(reset); dut.we(we); dut.re(re);
+  dut.wa(wa); dut.ra(ra); dut.wd(wd); dut.wm(wm); dut.out(out);
+  clk=0; reset=1; we=0; re=0; wa=1; ra=1; wm=3; wd=0xab;
+  sc_start(1, SC_NS);
+  clk=1; sc_start(1, SC_NS);
+  clk=0; reset=0; we=1; sc_start(1, SC_NS);
+  clk=1; sc_start(1, SC_NS);
+  clk=0; wd=0x34; wm=1; sc_start(1, SC_NS);
+  clk=1; sc_start(1, SC_NS);
+  clk=0; we=0; re=1; sc_start(1, SC_NS);
+  clk=1; sc_start(1, SC_NS);
+  return out.read() == 0xa4 ? 0 : 1;
+}
+''');
+      final compile = await Process.run('g++', [
+        '-std=c++17',
+        ...systemCHeaderArguments,
+        source.path,
+        '-lsystemc',
+        '-o',
+        '${directory.path}/test',
+      ]);
+      expect(compile.exitCode, 0,
+          reason: '${compile.stdout}\n${compile.stderr}');
+      final run = await Process.run('${directory.path}/test', []);
+      expect(run.exitCode, 0, reason: '${run.stdout}\n${run.stderr}');
+    } finally {
+      await directory.delete(recursive: true);
+    }
+  });
 
   for (final (label, schema) in <(String, Logic)>[
     (
