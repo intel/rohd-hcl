@@ -26,19 +26,28 @@ void main() {
   });
 
   test(
-    'public attention engine example runs and emits compilable RTL',
+    'public attention engine example runs and emits RTL',
     () async {
       final example = await runAttentionExample();
       expect(example.values, [3, 2]);
+      expect(example.systemVerilog, contains('module AttentionEngine'));
+    },
+    timeout: const Timeout(Duration(minutes: 2)),
+  );
+
+  test(
+    'public attention engine example RTL compiles in Icarus',
+    () async {
+      if (!SimCompare.canRunIcarus(buildOnly: true)) {
+        return;
+      }
+      final example = await runAttentionExample();
       final directory = Directory.systemTemp.createTempSync(
         'rohd_hcl_attention_example_',
       );
       try {
         final source = File('${directory.path}/attention_engine.sv');
         await source.writeAsString(example.systemVerilog);
-        if (!SimCompare.canRunIcarus(buildOnly: true)) {
-          return;
-        }
         final compile = await Process.run('iverilog', [
           '-g2012',
           '-s',
@@ -55,9 +64,13 @@ void main() {
         directory.deleteSync(recursive: true);
       }
     },
+    timeout: const Timeout(Duration(minutes: 2)),
   );
 
   test('nested scratchpads and attention compile in Icarus', () async {
+    if (!SimCompare.canRunIcarus(buildOnly: true)) {
+      return;
+    }
     final harness = _ScratchpadAttentionHarness(
       clk: Logic(),
       reset: Logic(),
@@ -83,9 +96,6 @@ void main() {
       expect(systemVerilog, contains('module ScratchpadFixedPointAttention_'));
       expect(systemVerilog, contains('module TensorScratchpad_'));
       File(sourcePath).writeAsStringSync(systemVerilog);
-      if (!SimCompare.canRunIcarus(buildOnly: true)) {
-        return;
-      }
       final result = Process.runSync('iverilog', [
         '-g2012',
         '-tnull',
@@ -95,7 +105,7 @@ void main() {
     } finally {
       directory.deleteSync(recursive: true);
     }
-  });
+  }, timeout: const Timeout(Duration(minutes: 2)));
 
   test('nested scratchpads supply an attention request', () async {
     final clk = SimpleClockGenerator(10).clk;

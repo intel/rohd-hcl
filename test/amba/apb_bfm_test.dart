@@ -11,6 +11,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:logging/logging.dart';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_vf/rohd_vf.dart';
@@ -53,7 +54,7 @@ class ApbBfmTest extends Test {
     this.interTxnDelay = 0,
     this.withRandomRspDelays = false,
     this.withErrors = false,
-  }) : super(randomSeed: 123) {
+  }) : super(randomSeed: 123, printLevel: Level.SEVERE) {
     intf = interface ?? ApbInterface(includeSlvErr: true);
 
     intf.clk <= SimpleClockGenerator(10).clk;

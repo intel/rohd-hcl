@@ -1,4 +1,4 @@
-// Copyright (C) 2024-2025 Intel Corporation
+// Copyright (C) 2024-2026 Intel Corporation
 // SPDX-License-Identifier: BSD-3-Clause
 //
 // serialization_test.dart
@@ -405,15 +405,15 @@ void main() {
 
   // This test ensures that the clock cycles and counts of the serializer
   // line up when doing back-to-back transfers.
-  test('serializer timing', () async {
-    const len = 10;
-    const width = 8;
-    final dataIn = LogicArray([len], width);
-    final clk = SimpleClockGenerator(10).clk;
-    final start = Logic();
-    final reset = Logic();
-    unawaited(Simulator.run());
-    for (final testFlopped in [false, true]) {
+  for (final testFlopped in [false, true]) {
+    test('serializer timing flopInput=$testFlopped', () async {
+      const len = 10;
+      const width = 8;
+      final dataIn = LogicArray([len], width);
+      final clk = SimpleClockGenerator(10).clk;
+      final start = Logic();
+      final reset = Logic();
+      unawaited(Simulator.run());
       final mod = Serializer(dataIn,
           clk: clk, reset: reset, enable: start, flopInput: testFlopped);
 
@@ -460,12 +460,12 @@ void main() {
       }
       expect(mod.count.value.toInt(), equals(predictedClk));
       expect(mod.serialized.value.toInt(), equals(predictedClk));
-    }
 
-    await clk.nextPosedge;
-    await clk.nextPosedge;
-    await Simulator.endSimulation();
-  });
+      await clk.nextPosedge;
+      await clk.nextPosedge;
+      await Simulator.endSimulation();
+    });
+  }
 
   test('deserializer to serializer to deserializer', () async {
     const len = 6;

@@ -19,6 +19,9 @@ import 'package:test/test.dart';
 
 void main() {
   test('memory-backed miss-status table compiles in Icarus', () async {
+    if (!SimCompare.canRunIcarus(buildOnly: true)) {
+      return;
+    }
     final acquire = ReadyAndValidInterface<MissStatusEntry<Logic>>(
         MissStatusEntry(Logic(name: 'metadata', width: 8),
             lineAddressWidth: 8, transactionTagWidth: 2, mergeCountWidth: 2));
@@ -42,9 +45,6 @@ void main() {
     final sourcePath = '${directory.path}/miss_status_table.sv';
     try {
       File(sourcePath).writeAsStringSync(dut.dumpSystemVerilog());
-      if (!SimCompare.canRunIcarus(buildOnly: true)) {
-        return;
-      }
       final result =
           Process.runSync('iverilog', ['-g2012', '-tnull', sourcePath]);
       expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');

@@ -19,6 +19,9 @@ import 'package:test/test.dart';
 
 void main() {
   test('scheduled scan associative memory compiles in Icarus', () async {
+    if (!SimCompare.canRunIcarus(buildOnly: true)) {
+      return;
+    }
     final lookupRequest =
         ReadyValidInterface(AssociativeLookupRequest(keyWidth: 8));
     final updateRequest = ReadyValidInterface(
@@ -41,9 +44,6 @@ void main() {
     final sourcePath = '${directory.path}/sram_scan_cam.sv';
     try {
       File(sourcePath).writeAsStringSync(memory.dumpSystemVerilog());
-      if (!SimCompare.canRunIcarus(buildOnly: true)) {
-        return;
-      }
       final result =
           Process.runSync('iverilog', ['-g2012', '-tnull', sourcePath]);
       expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');

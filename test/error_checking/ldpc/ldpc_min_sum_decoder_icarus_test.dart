@@ -31,6 +31,9 @@ void main() {
   for (final retained in [false, true]) {
     test('nested codec cores replay ${retained ? "retained" : "scheduled"} RTL',
         () async {
+      if (!SimCompare.canRunIcarus()) {
+        return;
+      }
       final harness = _CodecCoreHarness(retained: retained);
       await harness.build();
       final message = BigInt.from(0x2d);
@@ -105,6 +108,9 @@ void main() {
   }
 
   test('typed iterative min-sum decoder compiles in Icarus', () async {
+    if (!SimCompare.canRunIcarus(buildOnly: true)) {
+      return;
+    }
     final code = QcLdpcCode(
       baseMatrix: const [
         [0, 0, 0, -1],
@@ -147,9 +153,6 @@ void main() {
     final sourcePath = '${directory.path}/ldpc_decoder.sv';
     try {
       File(sourcePath).writeAsStringSync(decoder.dumpSystemVerilog());
-      if (!SimCompare.canRunIcarus(buildOnly: true)) {
-        return;
-      }
       final result = Process.runSync('iverilog', [
         '-g2012',
         '-tnull',

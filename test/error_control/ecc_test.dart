@@ -37,6 +37,23 @@ void main() {
 
         await rx.build();
 
+        void checkUncorrectable() {
+          final uncorrectable = rx.uncorrectableError.value;
+          final correctable = rx.correctableError.value;
+          final originalData = rx.originalData.value;
+          final expectedData =
+              receivedTransmission.value.getRange(0, inputData.width);
+          if (uncorrectable != LogicValue.one ||
+              correctable != LogicValue.zero ||
+              originalData != expectedData) {
+            fail('$hammingType dataWidth=$dataWidth '
+                'data=${inputData.value} errors=${errorInjectionVector.value}: '
+                'expected uncorrectable=1, correctable=0, data=$expectedData; '
+                'got uncorrectable=$uncorrectable, correctable=$correctable, '
+                'data=$originalData');
+          }
+        }
+
         // test no error
         errorInjectionVector.put(0);
         expect(rx.uncorrectableError.value.toBool(), isFalse);
@@ -65,11 +82,7 @@ void main() {
               inputData.put(rand.nextLogicValue(width: dataWidth));
               errorInjectionVector.put((BigInt.one << i) | (BigInt.one << j));
 
-              expect(rx.uncorrectableError.value.toBool(), isTrue);
-              expect(rx.correctableError.value.toBool(), isFalse);
-              // don't care what corrected data is...
-              expect(rx.originalData.value,
-                  receivedTransmission.value.getRange(0, inputData.width));
+              checkUncorrectable();
             }
           }
         }
@@ -83,11 +96,7 @@ void main() {
                 errorInjectionVector.put(
                     (BigInt.one << i) | (BigInt.one << j) | (BigInt.one << k));
 
-                expect(rx.uncorrectableError.value.toBool(), isTrue);
-                expect(rx.correctableError.value.toBool(), isFalse);
-                // don't care what corrected data is...
-                expect(rx.originalData.value,
-                    receivedTransmission.value.getRange(0, inputData.width));
+                checkUncorrectable();
               }
             }
           }

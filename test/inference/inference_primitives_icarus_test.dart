@@ -23,6 +23,9 @@ void main() {
   });
 
   test('inference primitives compile in Icarus', () async {
+    if (!SimCompare.canRunIcarus(buildOnly: true)) {
+      return;
+    }
     final left = _lanes(4, 4, 'left');
     final right = _lanes(4, 3, 'right');
     final dotProduct = MixedPrecisionDotProduct(
@@ -412,9 +415,6 @@ Future<void> _expectCompiles(Module module, String name) async {
   final path = '${directory.path}/$name.sv';
   try {
     File(path).writeAsStringSync(module.dumpSystemVerilog());
-    if (!SimCompare.canRunIcarus(buildOnly: true)) {
-      return;
-    }
     final result = Process.runSync('iverilog', ['-g2012', '-tnull', path]);
     expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');
   } finally {

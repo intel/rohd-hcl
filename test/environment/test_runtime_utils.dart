@@ -14,9 +14,40 @@ import 'package:test/test.dart';
 
 /// Runs an isolated test runner and stops it before test fixtures are removed.
 Future<ProcessResult> runTestSubprocess(List<String> arguments,
+        {required Map<String, String> environment}) =>
+    _runDartSubprocess(['test', ...arguments], environment: environment);
+
+/// Compiles a standalone fixture once for a group of isolated policy tests.
+///
+/// Call from `setUpAll` so the kernel remains available until `tearDownAll`.
+Future<String> compileTestFixture(String source) async {
+  final directory = await Directory.systemTemp.createTemp('hcl_test_fixture_');
+  addTearDown(() => directory.delete(recursive: true));
+  final kernel = '${directory.path}/fixture.dill';
+  final result = await _runDartSubprocess([
+    'compile',
+    'kernel',
+    '--packages',
+    File('.dart_tool/package_config.json').absolute.path,
+    '--output',
+    kernel,
+    source,
+  ], environment: Platform.environment);
+  expect(result.exitCode, 0,
+      reason: 'Failed to compile $source:\n${result.stdout}\n${result.stderr}');
+  return kernel;
+}
+
+/// Runs a compiled fixture in a fresh process, with assertions enabled.
+Future<ProcessResult> runTestFixture(String kernel,
+        {required Map<String, String> environment,
+        List<String> arguments = const []}) =>
+    _runDartSubprocess(['--enable-asserts', kernel, ...arguments],
+        environment: environment);
+
+Future<ProcessResult> _runDartSubprocess(List<String> arguments,
     {required Map<String, String> environment}) async {
-  final process = await Process.start(
-      testDartExecutable, ['test', ...arguments],
+  final process = await Process.start(testDartExecutable, arguments,
       environment: environment);
   final stdout = process.stdout.transform(utf8.decoder).join();
   final stderr = process.stderr.transform(utf8.decoder).join();

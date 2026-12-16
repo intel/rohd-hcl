@@ -19,7 +19,8 @@ class _CreditTest extends Test {
   final sys = Axi5SystemInterface();
   late final Future<void> Function() scenario;
 
-  _CreditTest() : super('axi5Credit', randomSeed: 123) {
+  _CreditTest()
+      : super('axi5Credit', randomSeed: 123, printLevel: Level.SEVERE) {
     sys.clk <= SimpleClockGenerator(10).clk;
     sys.resetN.put(0);
   }

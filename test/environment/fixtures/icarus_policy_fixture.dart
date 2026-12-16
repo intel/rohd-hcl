@@ -25,6 +25,10 @@ class _Probe extends Module {
 
 void main() {
   test('optional comparison continues subsequent assertions', () async {
+    assert(
+      Platform.environment['ICARUS_POLICY_ASSERT'] != '1',
+      'intentional policy fixture assertion',
+    );
     final dut = _Probe();
     await dut.build();
     SimCompare.checkIverilogVector(

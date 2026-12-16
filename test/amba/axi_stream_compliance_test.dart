@@ -9,6 +9,7 @@
 
 import 'dart:async';
 
+import 'package:logging/logging.dart';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_vf/rohd_vf.dart';
@@ -19,7 +20,8 @@ class _StreamTest extends Test {
   final Logic resetN;
   late final Future<void> Function() scenario;
 
-  _StreamTest(this.clk, this.resetN) : super('stream', randomSeed: 123) {
+  _StreamTest(this.clk, this.resetN)
+      : super('stream', randomSeed: 123, printLevel: Level.SEVERE) {
     clk <= SimpleClockGenerator(10).clk;
     resetN.put(0);
   }

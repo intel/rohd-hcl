@@ -27,6 +27,9 @@ void main() {
   });
 
   test('systematic encoder matches Icarus', () async {
+    if (!SimCompare.canRunIcarus()) {
+      return;
+    }
     final code = _smallQcCode();
     final encoder = LdpcEncoder(
       Logic(width: code.messageBits),
@@ -46,6 +49,9 @@ void main() {
   });
 
   test('syndrome calculator matches Icarus', () async {
+    if (!SimCompare.canRunIcarus()) {
+      return;
+    }
     final code = _smallQcCode();
     final calculator = LdpcSyndromeCalculator(
       Logic(width: code.length),

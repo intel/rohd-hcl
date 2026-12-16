@@ -717,7 +717,24 @@ class _Pending {
   final Future<_Outcome>? systemCTwoState;
 }
 
+bool _yosysAvailable() {
+  try {
+    final result = Process.runSync('yosys', ['-V']);
+    if (result.exitCode != 0) {
+      throw StateError(
+          'Yosys version probe failed:\n${result.stdout}\n${result.stderr}');
+    }
+    return true;
+  } on ProcessException catch (error) {
+    if (error.errorCode != 2) {
+      rethrow;
+    }
+    return false;
+  }
+}
+
 void main() {
+  final haveYosys = _yosysAvailable();
   tearDown(Simulator.reset);
 
   const matrixTimeout = Timeout(Duration(minutes: 3));
@@ -804,7 +821,7 @@ void main() {
       });
 
       test('[$mode] CSR reset storage synthesizes with yosys',
-          skip: _hasTool('yosys') ? null : 'yosys not on PATH', () async {
+          skip: haveYosys ? null : 'yosys not on PATH', () async {
         final directory =
             await Directory.systemTemp.createTemp('hcl_csr_synth_');
         try {

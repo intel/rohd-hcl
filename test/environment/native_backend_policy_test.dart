@@ -26,6 +26,11 @@ void main() {
           .path;
   final preflight =
       File('tool/gh_actions/prepare_systemc_test.dart').absolute.path;
+  late String compiledFixture;
+
+  setUpAll(() async {
+    compiledFixture = await compileTestFixture(backendFixture);
+  });
 
   setUp(() async {
     fixture = await Directory.systemTemp.createTemp('hcl_native_policy_');
@@ -37,25 +42,31 @@ void main() {
   });
 
   Future<ProcessResult> run(
-          String file, String? name, Map<String, String> overrides) =>
-      runTestSubprocess(
-        [
-          file,
-          '--reporter',
-          'expanded',
-          if (name != null) ...['--name', name],
-        ],
-        environment: {
-          ...Platform.environment,
-          'PATH': fixture.path,
-          'CI': 'false',
-          'ROHD_REQUIRE_VERILATOR': '0',
-          'ROHD_REQUIRE_SYSTEMC': '0',
-          'NATIVE_POLICY_MARKER': marker.path,
-          'NATIVE_POLICY_FAIL': '0',
-          ...overrides,
-        },
-      );
+      String file, String? name, Map<String, String> overrides) {
+    final environment = {
+      ...Platform.environment,
+      'PATH': fixture.path,
+      'CI': 'false',
+      'ROHD_REQUIRE_VERILATOR': '0',
+      'ROHD_REQUIRE_SYSTEMC': '0',
+      'NATIVE_POLICY_MARKER': marker.path,
+      'NATIVE_POLICY_FAIL': '0',
+      ...overrides,
+    };
+    if (file == backendFixture) {
+      return runTestFixture(compiledFixture,
+          arguments: [if (name != null) name], environment: environment);
+    }
+    return runTestSubprocess(
+      [
+        file,
+        '--reporter',
+        'expanded',
+        if (name != null) ...['--name', name],
+      ],
+      environment: environment,
+    );
+  }
 
   for (final name in [
     'Verilator comparison',

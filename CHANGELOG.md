@@ -4,6 +4,12 @@
 - Generated module names now favor hardware configuration and payload widths over encoded schemas. For example, `ReadyValidRegister_W32` can be reused across differently named stages. Payload compatibility checks and public port names are unchanged; see [naming generated modules](doc/components/payload_schemas.md#naming-generated-modules).
 - For tensor RTL names, use `InferenceTensorTile.definitionLayoutLabel`. The deprecated `tensorTileStreamShapeIdentity` retains its previous output for callers that need to recognize legacy names.
 - Made Icarus, Verilator and SystemC optional for local tests while requiring them in CI.
+- Separated the attention example's Dart/RTL test from optional Icarus compilation, allowed longer RTL-generation time under suite load, and quieted expected AMBA BFM diagnostics in tests.
+- Skip expensive compile-only inference, storage LDPC, miss-status and scan-associative setup when Icarus is unavailable; reuse compiled policy-test fixtures while retaining fresh-process isolation, assertions and all environment cases.
+- Reuse configurator test circuits for standalone and nested RTL generation and avoid repeated registry construction, retaining the existing configuration and synthesis checks.
+- Isolate serializer timing configurations with fresh inputs and clocks so later cases do not also simulate earlier circuits, preserving both input-flop variants and timing checks.
+- Reduce exhaustive Hamming test assertion overhead without changing wired circuits, seeds or error patterns, and skip setup for five more Icarus-only LDPC cases when the tool is unavailable.
+- Fixed the CSR matrix's Yosys availability check so the suite loads when the optional synthesis tool is absent, while reporting broken tool installations as errors.
 - Added a deprecated `SimCompare` test shim temporarily while awaiting equivalent ROHD Icarus support.
 - Fixed SystemVerilog reset assignments for enum-containing registers in `condFlop`, clock-controlled signals and staged cache requests.
 - Fixed behavioral memory, associative-memory and serialized-cache Verilog compatibility with Icarus 11.

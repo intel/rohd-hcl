@@ -24,6 +24,11 @@ void main() {
       File('test/environment/fixtures/icarus_policy_fixture.dart')
           .absolute
           .path;
+  late String compiledFixture;
+
+  setUpAll(() async {
+    compiledFixture = await compileTestFixture(policyFixture);
+  });
 
   setUp(() async {
     fixture = await Directory.systemTemp.createTemp('hcl_icarus_policy_');
@@ -35,33 +40,39 @@ void main() {
   });
 
   Future<ProcessResult> run(Map<String, String> overrides,
-          {String? testFile, String? testName}) =>
-      runTestSubprocess(
-        [
-          if (testFile == null) policyFixture else File(testFile).absolute.path,
-          '--reporter',
-          'expanded',
-          if (testName != null) ...['--plain-name', testName],
-        ],
-        environment: {
-          ...Platform.environment,
-          'PATH': fixture.path,
-          'CI': 'false',
-          'ROHD_SKIP_IVERILOG': '0',
-          'ROHD_REQUIRE_IVERILOG': '0',
-          'ICARUS_POLICY_MARKER': marker.path,
-          'ICARUS_POLICY_FAIL': '0',
-          'ICARUS_POLICY_BUILD_ONLY': '0',
-          'ICARUS_POLICY_WARNING': '0',
-          'ICARUS_POLICY_ERROR': '0',
-          'ICARUS_POLICY_UNSUPPORTED_ENUM': '0',
-          'ICARUS_POLICY_IMPLICIT_ENUM': '0',
-          'ICARUS_POLICY_PROBE_ERROR': '0',
-          'ICARUS_POLICY_PACKED_PROBE_ERROR': '0',
-          'ICARUS_TOOL_LOG': '${fixture.path}/tool.log',
-          ...overrides,
-        },
-      );
+      {String? testFile, String? testName}) {
+    final environment = {
+      ...Platform.environment,
+      'PATH': fixture.path,
+      'CI': 'false',
+      'ROHD_SKIP_IVERILOG': '0',
+      'ROHD_REQUIRE_IVERILOG': '0',
+      'ICARUS_POLICY_MARKER': marker.path,
+      'ICARUS_POLICY_FAIL': '0',
+      'ICARUS_POLICY_ASSERT': '0',
+      'ICARUS_POLICY_BUILD_ONLY': '0',
+      'ICARUS_POLICY_WARNING': '0',
+      'ICARUS_POLICY_ERROR': '0',
+      'ICARUS_POLICY_UNSUPPORTED_ENUM': '0',
+      'ICARUS_POLICY_IMPLICIT_ENUM': '0',
+      'ICARUS_POLICY_PROBE_ERROR': '0',
+      'ICARUS_POLICY_PACKED_PROBE_ERROR': '0',
+      'ICARUS_TOOL_LOG': '${fixture.path}/tool.log',
+      ...overrides,
+    };
+    if (testFile == null) {
+      return runTestFixture(compiledFixture, environment: environment);
+    }
+    return runTestSubprocess(
+      [
+        File(testFile).absolute.path,
+        '--reporter',
+        'expanded',
+        if (testName != null) ...['--plain-name', testName],
+      ],
+      environment: environment,
+    );
+  }
 
   Future<void> installFakeIverilog() async {
     final iverilog = File('${fixture.path}/iverilog');
@@ -123,6 +134,13 @@ fi
     expect(result.stdout, contains('All tests skipped'));
     expect(result.stdout, isNot(contains('Icarus executable not found')));
     expect(await marker.readAsString(), 'ok');
+  });
+
+  test('compiled fixtures keep Dart assertions enabled', () async {
+    final result = await run({'ICARUS_POLICY_ASSERT': '1'});
+    expect(result.exitCode, isNot(0));
+    expect(result.stdout, contains('intentional policy fixture assertion'));
+    expect(marker.existsSync(), isFalse);
   });
 
   test('known Icarus diagnostic is quiet but real errors remain visible',

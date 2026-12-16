@@ -125,17 +125,33 @@ vector. For large packed Icarus traces, [use table-driven replay](lib/src/test/i
 with exact X/Z comparisons and independently optional drives and checks.
 Run a tool's `main` in the test rather than starting `dart run`,
 which compiles the tool again each time.
+For compile-only native tests, check tool availability before constructing or
+building the design. Keep Dart assertions outside that guard in tests that
+also check simulation or generated RTL without the native tool.
 
 A component stays connected to the signals it was built on. When a loop, or
 the tests of a group, build one component after another on the same input
 signals, driving those signals simulates every component built so far. Give
 each component its own inputs: create them inside the loop, or in `setUp`.
+Include clocks, resets, enables and interface side inputs in that isolation,
+not just payload data. For sequential configuration sweeps, prefer a separate
+test per configuration with fresh signals and simulator teardown; old circuits
+can otherwise keep running on a shared clock even when their data is unchanged.
+Keep deliberate side-by-side equivalence checks that assert every variant.
 
 When only the operands change, build the test circuit once per configuration.
 Reuse reference calculations across cases where the reference is unchanged,
 and construct detailed diagnostics only on failure. When combinational variants
 need identical vectors, a test wrapper can check each variant's outputs in one
 native invocation per input shape.
+
+For configurator catalog tests that emit both standalone and nested RTL, build
+the child through its wrapper once, then synthesize the child and wrapper as
+separate roots. ROHD cannot nest a child that has already been built standalone.
+Keep configuration variants and public `generateSV()` API checks covered. For
+round-trip matrices with one case per configurator, obtain the restoration
+registry once per test, not once per lookup; do not share mutable configurators
+between tests or independent variants.
 
 Cache behavioral-SystemC hierarchy checks use a three-minute per-test
 compilation budget, matching the existing CSR checks, rather than the default
@@ -169,6 +185,11 @@ It preserves vector comparison calls and provides `SimCompare.canRunIcarus`
 for tests that invoke Icarus directly. Other simulator helpers live under
 `test/environment/`. The Icarus and native-backend policy tests run nested test processes and use a
 two-minute per-test timeout to allow for CI contention.
+Their small standalone fixtures are compiled to kernel once in `setUpAll`
+with `compileTestFixture`, then run with `runTestFixture` in a fresh process
+for every environment case. Assertions remain enabled, and fixture kernels
+are removed after the group. Real-test integration cases still use
+`runTestSubprocess` so their normal runner configuration and selection apply.
 
 When investigating a slow test, use CI log timestamps to find candidate files.
 The expanded reporter can display the oldest active test as other tests
@@ -176,6 +197,13 @@ finish; time between progress lines is not an individual test's duration.
 Re-run selected files with `--name`, `--concurrency=1`, and `--reporter=json`
 to compare their `testStart` and `testDone` timestamps without running the
 full suite.
+To capture timings while keeping successful output quiet, use
+`dart test --reporter failures-only --file-reporter json:test-timings.json`.
+Separate synthetic `loading ...` events and setup/teardown hooks from test
+bodies, and confirm hotspots serially before comparing changes. Concurrent
+durations include contention; overlapping test durations are not suite wall
+time. Keep existing exhaustive inputs and seeded vectors while first removing
+repeated compilation, construction, or reference calculations.
 
 Local native SystemC skips use a concise availability message rather than
 printing the compiler probe output. `ROHD_REQUIRE_SYSTEMC=1` turns an

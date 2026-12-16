@@ -40,6 +40,9 @@ void main() {
   });
 
   test('memory-backed layered decoder compiles in Icarus', () async {
+    if (!SimCompare.canRunIcarus(buildOnly: true)) {
+      return;
+    }
     final code = _smallQcCode();
     final decoder = ReadyValidQcLdpcMemoryLayeredMinSumDecoder(
       clk: Logic(),
@@ -59,6 +62,9 @@ void main() {
   });
 
   test('structured CRC page encoder compiles in Icarus', () async {
+    if (!SimCompare.canRunIcarus(buildOnly: true)) {
+      return;
+    }
     final code = _smallQcCode();
     final crc = CrcConfiguration(
       polynomial: BinaryPolynomial.fromExponents(const [2, 1, 0]),
@@ -85,6 +91,9 @@ void main() {
   });
 
   test('reliability monitor compiles in Icarus', () async {
+    if (!SimCompare.canRunIcarus(buildOnly: true)) {
+      return;
+    }
     final upstream = ReadyValidInterface(_result('telemetry_input'));
     final downstream = ReadyValidInterface(_result('telemetry_output'));
     final monitor = StorageLdpcReliabilityMonitor(
@@ -108,9 +117,6 @@ Future<void> _expectCompiles(Module module, String fileStem) async {
   final sourcePath = '${directory.path}/$fileStem.sv';
   try {
     File(sourcePath).writeAsStringSync(module.dumpSystemVerilog());
-    if (!SimCompare.canRunIcarus(buildOnly: true)) {
-      return;
-    }
     final result = Process.runSync(
       'iverilog',
       ['-g2012', '-tnull', sourcePath],
