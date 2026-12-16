@@ -305,14 +305,14 @@ Map<String, String> _settings(Map<String, String> saved) {
           : saved[key] ?? fallback;
 
   final viewerPath = _defaultLocal('true-release/rohd-schematic-viewer');
-  final viewerLocal = Platform.environment.containsKey(
-              'SCHEMATIC_VIEWER_LOCAL_PATH') ||
-          Platform.environment.containsKey('ROHD_SCHEMATIC_VIEWER_PATH')
-      ? confappSetting(
-          'SCHEMATIC_VIEWER_LOCAL_PATH',
-          confappSetting('ROHD_SCHEMATIC_VIEWER_PATH', viewerPath),
-        )
-      : saved['viewer_local_path'] ?? viewerPath;
+  final viewerLocal =
+      Platform.environment.containsKey('SCHEMATIC_VIEWER_LOCAL_PATH') ||
+              Platform.environment.containsKey('ROHD_SCHEMATIC_VIEWER_PATH')
+          ? confappSetting(
+              'SCHEMATIC_VIEWER_LOCAL_PATH',
+              confappSetting('ROHD_SCHEMATIC_VIEWER_PATH', viewerPath),
+            )
+          : saved['viewer_local_path'] ?? viewerPath;
   return {
     for (final package in _packages) package: saved[package] ?? 'hosted',
     'rohd_git_url': read(
@@ -406,7 +406,8 @@ Future<String> _sourceValue(
     value = line;
   } else {
     // Keep the existing editable default on Unix terminals.
-    const read = r'IFS= read -e -r -i "$1" -p "$2: " value </dev/tty 2>/dev/tty '
+    const read =
+        r'IFS= read -e -r -i "$1" -p "$2: " value </dev/tty 2>/dev/tty '
         r'&& printf "%s" "$value"';
     final result = Process.runSync('bash', [
       '-c',

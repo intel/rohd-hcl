@@ -61,7 +61,15 @@ void createConfappDirectoryLink(
   // Pass quoted paths through the environment rather than CMD syntax.
   final result = Process.runSync(
     'cmd.exe',
-    ['/d', '/v:off', '/c', 'mklink', '/J', '%CONFAPP_LINK%', '%CONFAPP_TARGET%'],
+    [
+      '/d',
+      '/v:off',
+      '/c',
+      'mklink',
+      '/J',
+      '%CONFAPP_LINK%',
+      '%CONFAPP_TARGET%'
+    ],
     environment: {
       'CONFAPP_LINK': '"${link.absolute.path}"',
       'CONFAPP_TARGET': '"${target.absolute.path}"',

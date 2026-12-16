@@ -12,7 +12,8 @@ import 'dart:io';
 import 'confapp_tool_utils.dart';
 
 Future<void> main(List<String> arguments) async {
-  const usage = 'Usage: dart confapp/tool/confapp_web.dart [debug|release|wasm]';
+  const usage =
+      'Usage: dart confapp/tool/confapp_web.dart [debug|release|wasm]';
   if (arguments.length > 1) {
     stderr.writeln(usage);
     exitCode = 2;
@@ -55,20 +56,25 @@ Future<void> main(List<String> arguments) async {
     final build = Directory.fromUri(root.uri.resolve('build/confapp'));
     final dart = Platform.resolvedExecutable;
     final flutter = findConfappFlutter();
-    final assets = File.fromUri(app.uri.resolve('tool/generate_confapp_assets.dart'));
+    final assets =
+        File.fromUri(app.uri.resolve('tool/generate_confapp_assets.dart'));
     for (final (executable, args, directory) in [
       (dart, ['pub', 'get'], root),
       (flutter, ['pub', 'get'], app),
       (dart, [assets.path], root),
-      (flutter, [
-        'run',
-        ...flags,
-        '--no-pub',
-        '-d',
-        'web-server',
-        '--web-hostname=127.0.0.1',
-        '--web-port=$port',
-      ], build),
+      (
+        flutter,
+        [
+          'run',
+          ...flags,
+          '--no-pub',
+          '-d',
+          'web-server',
+          '--web-hostname=127.0.0.1',
+          '--web-port=$port',
+        ],
+        build
+      ),
     ]) {
       final status = await runToolProcess(
         executable,

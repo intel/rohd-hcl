@@ -113,8 +113,7 @@ NativeSystemCProbe captureNativeSystemCProbe() => (
     );
 
 final _systemC = switch (cachedNativeSystemCProbe) {
-  final probe? =>
-    _SystemCToolchain._(probe.unavailable, probe.headerArguments),
+  final probe? => _SystemCToolchain._(probe.unavailable, probe.headerArguments),
   null => _SystemCToolchain.probe(),
 };
 

@@ -29,28 +29,46 @@ Future<int> runLocalChecks({required String dartExecutable}) async {
   }
 
   final steps = [
-    ('Install project dependencies', [
-      ['pub', 'get'],
-    ]),
-    ('Verify project formatting', [
-      ['format', '--output=none', '--set-exit-if-changed', '.'],
-    ]),
-    ('Analyze project source', [
-      if (dartOnly)
-        for (final directory in ['lib', 'test', 'tool', 'example', 'gen'])
-          ['analyze', '--fatal-infos', directory]
-      else
-        ['analyze', '--fatal-infos'],
-    ]),
-    ('Check project documentation', [
-      ['tool/generate_family_documentation.dart'],
-    ]),
-    ('Run project tests', [
-      ['tool/run_tests.dart'],
-    ]),
-    ('Check temporary test files', [
-      ['tool/gh_actions/check_tmp_test_files.dart'],
-    ]),
+    (
+      'Install project dependencies',
+      [
+        ['pub', 'get'],
+      ]
+    ),
+    (
+      'Verify project formatting',
+      [
+        ['format', '--output=none', '--set-exit-if-changed', '.'],
+      ]
+    ),
+    (
+      'Analyze project source',
+      [
+        if (dartOnly)
+          for (final directory in ['lib', 'test', 'tool', 'example', 'gen'])
+            ['analyze', '--fatal-infos', directory]
+        else
+          ['analyze', '--fatal-infos'],
+      ]
+    ),
+    (
+      'Check project documentation',
+      [
+        ['tool/generate_family_documentation.dart'],
+      ]
+    ),
+    (
+      'Run project tests',
+      [
+        ['tool/run_tests.dart'],
+      ]
+    ),
+    (
+      'Check temporary test files',
+      [
+        ['tool/gh_actions/check_tmp_test_files.dart'],
+      ]
+    ),
   ];
   for (final (step, commands) in steps) {
     stdout.writeln('\nStep: $step');
