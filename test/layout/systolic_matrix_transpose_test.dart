@@ -172,9 +172,10 @@ void main() {
     });
   }
 
-  final referencePath = Platform.environment['GEMMINI_TRANSPOSE_VECTORS'];
-  test('matches pinned upstream transposer step by step', () async {
-    final lines = await File(referencePath!).readAsLines();
+  test('matches reference transpose vectors step by step', () async {
+    final lines = await File(
+      'test/layout/fixtures/systolic_matrix_transpose.csv',
+    ).readAsLines();
     for (final dimension in [1, 2, 4, 16]) {
       final dut = SystolicMatrixTranspose(
         clk: Logic(),
@@ -213,10 +214,7 @@ void main() {
       SimCompare.checkIverilogVector(dut, vectors);
       await Simulator.reset();
     }
-  },
-      skip: referencePath == null
-          ? 'Set GEMMINI_TRANSPOSE_VECTORS to upstream reference vectors.'
-          : null);
+  });
 }
 
 class _Sample extends LogicStructure implements PayloadShapeMetadata {
