@@ -8,10 +8,63 @@
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
+
+class _ExternalWord extends LogicStructure {
+  _ExternalWord({super.name})
+      : super([Logic(name: 'low', width: 8), Logic(name: 'high', width: 8)]);
+
+  @override
+  _ExternalWord clone({String? name}) => _ExternalWord(name: name ?? this.name);
+}
+
+class _ExternalMaskedSramHarness extends Module {
+  _ExternalMaskedSramHarness(
+      {required bool masked, bool supportsMask = true, bool typed = false}) {
+    final clk = addInput('clk', Logic());
+    final reset = addInput('reset', Logic());
+    final schema = typed ? _ExternalWord() : Logic(width: 16);
+    final write = masked
+        ? MaskedDataPortInterface<Logic>.typed(schema, 2)
+        : DataPortInterface<Logic>.typed(schema, 2);
+    write.en <= addInput('we', Logic());
+    write.addr <= addInput('wa', Logic(width: 2), width: 2);
+    write.data <= addInput('wd', Logic(width: 16), width: 16);
+    if (write is MaskedDataPortInterface<Logic>) {
+      write.mask <= addInput('wm', Logic(width: 2), width: 2);
+    }
+    final read = SynchronousReadDataPortInterface<Logic>.typed(schema, 2);
+    read.en <= addInput('re', Logic());
+    read.addr <= addInput('ra', Logic(width: 2), width: 2);
+    final functor = externalSynchronousRamFunctor(
+      definitionName: 'target_masked_sram',
+      maskSegmentWidth: supportsMask ? 8 : null,
+      supportedReadUnderWrite: const {SynchronousRamReadUnderWrite.readFirst},
+    );
+    final request = SynchronousMemoryRequest.fromPorts(
+      writePorts: [write],
+      readPorts: [read],
+      entryCount: 4,
+      readLatency: 1,
+      readUnderWrite: SynchronousRamReadUnderWrite.readFirst,
+    );
+    MemoryConfiguration(backing: MemoryBacking.sram, sramFunctor: functor)
+        .resolve(request)
+        .instantiate(
+            clk: clk,
+            reset: reset,
+            writePorts: [write],
+            readPorts: [read],
+            name: 'memory');
+    addOutput('out', width: 16) <= read.data;
+    addOutput('valid') <= read.valid;
+  }
+}
 
 void main() {
   tearDown(() async {
@@ -104,6 +157,136 @@ void main() {
         throwsArgumentError);
   });
 
+  test('external masked binding validates geometry and mask shape', () {
+    final unmasked = externalSynchronousRamFunctor(
+      definitionName: 'unmasked_sram',
+      supportedReadUnderWrite: const {SynchronousRamReadUnderWrite.readFirst},
+    );
+    final masked = externalSynchronousRamFunctor(
+      definitionName: 'masked_sram',
+      maskSegmentWidth: 8,
+      supportedReadUnderWrite: const {SynchronousRamReadUnderWrite.readFirst},
+    );
+    SynchronousMemoryRequest request(int width) => SynchronousMemoryRequest(
+          dataWidth: width,
+          addrWidth: 2,
+          entryCount: 4,
+          writePortCount: 1,
+          readPortCount: 1,
+          maskedWritePorts: const [true],
+          readLatency: 1,
+          readUnderWrite: SynchronousRamReadUnderWrite.readFirst,
+        );
+    expect(() => unmasked.resolve(request(16)), throwsArgumentError);
+    expect(masked.resolve(request(16)).contract.implementationKind,
+        SynchronousMemoryImplementationKind.external);
+    expect(() => masked.resolve(request(12)), throwsArgumentError);
+    expect(
+        () => externalSynchronousRamFunctor(
+              definitionName: 'invalid_sram',
+              maskSegmentWidth: 0,
+              supportedReadUnderWrite: const {
+                SynchronousRamReadUnderWrite.readFirst
+              },
+            ),
+        throwsArgumentError);
+    expect(
+        () => masked.resolve(request(16)).instantiate(
+              clk: Logic(),
+              reset: Logic(),
+              writePorts: [
+                MaskedDataPortInterface<Logic>(16, 2, segmentWidth: 4)
+              ],
+              readPorts: [SynchronousReadDataPortInterface<Logic>(16, 2)],
+              name: 'wrong_mask',
+            ),
+        throwsArgumentError);
+  });
+
+  test('external unmasked macro retains its original interface', () async {
+    final dut = _ExternalMaskedSramHarness(masked: false, supportsMask: false);
+    await dut.build();
+    final source = dut.dumpSystemVerilog();
+    expect(source, isNot(contains('MASK_WIDTH')));
+    expect(source, isNot(contains('write_mask')));
+  });
+
+  for (final (masked, typed) in [
+    (true, false),
+    (false, false),
+    (true, true),
+    (false, true),
+  ]) {
+    test(
+        'external masked macro '
+        '${masked ? 'preserves lanes' : 'enables all lanes'} '
+        'with ${typed ? 'typed' : 'scalar'} payload', () async {
+      final dut = _ExternalMaskedSramHarness(masked: masked, typed: typed);
+      await dut.build();
+      final source = dut.dumpSystemVerilog();
+      expect(source, contains('MASK_WIDTH'));
+      expect(source, contains('write_mask'));
+      if (!SimCompare.canRunIcarus()) {
+        return;
+      }
+      final directory =
+          await Directory.systemTemp.createTemp('hcl_masked_macro_');
+      try {
+        final file = File('${directory.path}/test.sv')..writeAsStringSync('''
+$source
+module target_masked_sram #(
+        parameter DEPTH=4, WIDTH=16, READ_LATENCY=1,
+        parameter READ_UNDER_WRITE="readFirst", MASK_WIDTH=2
+) (
+        input clk, input write_en, input [1:0] write_addr,
+        input [WIDTH-1:0] write_data, input [MASK_WIDTH-1:0] write_mask,
+        input read_en, input [1:0] read_addr,
+        output reg [WIDTH-1:0] read_data, output reg read_valid
+);
+        reg [WIDTH-1:0] memory [0:DEPTH-1];
+        always @(posedge clk) begin
+          if (write_en)
+            for (integer lane=0; lane<MASK_WIDTH; lane=lane+1)
+              if (write_mask[lane])
+                memory[write_addr][lane*(WIDTH/MASK_WIDTH) +: WIDTH/MASK_WIDTH] <=
+                    write_data[lane*(WIDTH/MASK_WIDTH) +: WIDTH/MASK_WIDTH];
+          read_valid <= read_en;
+          if (read_en) read_data <= memory[read_addr];
+        end
+endmodule
+module test;
+        reg clk=0, reset=0, we=0, re=0;
+        reg [1:0] wa=1, ra=1;
+        reg [15:0] wd=0;
+        ${masked ? 'reg [1:0] wm=0;' : ''}
+        wire [15:0] out;
+        wire valid;
+        ${dut.definitionName} dut(.clk(clk), .reset(reset), .we(we), .wa(wa),
+            .wd(wd), ${masked ? '.wm(wm),' : ''} .re(re), .ra(ra), .out(out), .valid(valid));
+        task tick; begin #1 clk=1; #1 clk=0; #1; end endtask
+        initial begin
+          we=1; wd=16'habcd; ${masked ? "wm=2'b11;" : ''} tick();
+          wd=16'h1234; ${masked ? "wm=2'b01;" : ''} tick();
+          we=0; re=1; tick();
+          if (!valid || out !== 16'h${masked ? 'ab34' : '1234'})
+            \$fatal(1,"masked macro result %h valid %b",out,valid);
+          \$finish;
+        end
+endmodule
+''');
+        final compile = await Process.run(
+            'iverilog', ['-g2012', '-s', 'test', '-o', 'sim', file.path],
+            workingDirectory: directory.path);
+        expect(compile.exitCode, 0,
+            reason: '${compile.stdout}\n${compile.stderr}');
+        final run =
+            await Process.run('vvp', ['sim'], workingDirectory: directory.path);
+        expect(run.exitCode, 0, reason: '${run.stdout}\n${run.stderr}');
+      } finally {
+        await directory.delete(recursive: true);
+      }
+    });
+  }
   test('resolved effective latency is available before instantiation', () {
     var observedReadLatency = -1;
     final implementation = SynchronousMemoryFunctor(

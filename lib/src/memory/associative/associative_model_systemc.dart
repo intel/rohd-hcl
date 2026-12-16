@@ -108,6 +108,7 @@ class AssociativeModelDescription
       ..writeln('#include <algorithm>')
       ..writeln('#include <array>')
       ..writeln('#include <cstdint>')
+      ..writeln('#include <map>')
       ..writeln('#include <vector>')
       ..writeln(systemCSparseStorageDefinition)
       ..writeln('SC_MODULE($className) {')
@@ -189,6 +190,13 @@ class AssociativeModelDescription
     packed[${c.keyWidth}]=value.valid;
     entries.write(std::to_string(i),packed);
   }
+  static std::vector<int> stored_indices(const entry_storage& entries) {
+    std::vector<int> indices;
+    for(const auto& item:entries.explicit_entries())
+      indices.push_back(std::stoi(item.first));
+    std::sort(indices.begin(),indices.end());
+    return indices;
+  }
   static index select_index(bit control, const index& yes, const index& no) {
     if(control==sc_dt::SC_LOGIC_1) return yes;
     if(control==sc_dt::SC_LOGIC_0) return no;
@@ -202,8 +210,9 @@ class AssociativeModelDescription
     result out{sc_dt::SC_LOGIC_0, index(0), matches(0)};
     bit found=sc_dt::SC_LOGIC_0;
     index selected(0);
-    for(int i=0;i<${c.entryCount};++i) {
+    for(int i:stored_indices(entries)) {
       auto stored=read_entry(entries,i);
+      if(stored.valid==sc_dt::SC_LOGIC_0) continue;
       bit equal=${c.matchMode == AssociativeMatchMode.masked ? 'equal_key(query & mask, stored.value & mask)' : 'equal_key(query, stored.value)'};
       bit match=stored.valid & equal;
       out.vector[i]=match;
@@ -300,27 +309,28 @@ class AssociativeModelDescription
     std::vector<update> all=data.updates;
     all.insert(all.end(),incoming.begin(),incoming.end());
     auto apply_due=[&](entry_storage& entries, std::uint64_t due) {
-      for(int target=0;target<${c.entryCount};++target) {
-        const update* chosen=nullptr;
-        for(const auto& item:all) {
-          if(item.due!=due || item.index_value!=static_cast<unsigned>(target))
-            continue;
-          if(chosen==nullptr || item.port ${c.updateCollisionPolicy == AssociativeUpdateCollisionPolicy.lowestPortWins ? '<' : '>'} chosen->port)
-            chosen=&item;
-        }
-        if(chosen!=nullptr)
-          write_entry(entries,target,{chosen->value,chosen->valid});
+      std::map<unsigned,const update*> chosen;
+      for(const auto& item:all) {
+        if(item.due!=due) continue;
+        auto found=chosen.find(item.index_value);
+        if(found==chosen.end() || item.port ${c.updateCollisionPolicy == AssociativeUpdateCollisionPolicy.lowestPortWins ? '<' : '>'} found->second->port)
+          chosen[item.index_value]=&item;
       }
+      for(const auto& item:chosen)
+        write_entry(entries,item.first,{item.second->value,item.second->valid});
     };
     apply_due(next,data.cycle);
 ''');
     if (c.duplicateKeyPolicy == AssociativeDuplicateKeyPolicy.disallow) {
       output.writeln('''
     auto validate=[&](const entry_storage& entries) {
-      for(int i=0;i<${c.entryCount};++i) {
-        auto a=read_entry(entries,i);
-        for(int j=i+1;j<${c.entryCount};++j) {
-          auto b=read_entry(entries,j);
+      auto indices=stored_indices(entries);
+      for(std::size_t i=0;i<indices.size();++i) {
+        auto a=read_entry(entries,indices[i]);
+        if(a.valid==sc_dt::SC_LOGIC_0) continue;
+        for(std::size_t j=i+1;j<indices.size();++j) {
+          auto b=read_entry(entries,indices[j]);
+          if(b.valid==sc_dt::SC_LOGIC_0) continue;
           if((a.valid & b.valid & equal_key(a.value,b.value))
               !=sc_dt::SC_LOGIC_0) {
             SC_REPORT_ERROR("ASSOCIATIVE_DUPLICATE",

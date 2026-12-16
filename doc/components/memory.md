@@ -56,8 +56,8 @@ specify its payload type explicitly if Dart cannot infer it, for example
 
 A subclass of `DataPortInterface` is the
 [`MaskedDataPortInterface`](https://intel.github.io/rohd-hcl/rohd_hcl/MaskedDataPortInterface-class.html),
-which adds `mask` to the `control` group of signals. The `mask` signal is a
-byte-enable signal, where each bit of `mask` controls one byte of packed `data`.
+which adds `mask` to the `control` group of signals. Each mask bit controls one
+segment of packed `data`, with a default segment width of eight bits.
 `MaskedDataPortInterface<T>.typed(schema, addrWidth)` preserves typed payloads
 with byte-granular total widths.
 
@@ -121,8 +121,9 @@ emits a synthesizable Verilog array intended for single-port SRAM inference; the
 synthesis flow determines whether it maps to a particular physical macro. Its
 single shared port permits at most one read or write per edge, has one-cycle
 registered reads, holds the output when no read is performed, and does not clear
-stored words on reset. Reset does clear the read output. Masked writes are not
-supported; an adapter can perform a read-modify-write if needed. Unknown and
+stored words on reset. Reset does clear the read output. Masked writes update
+independently enabled segments; X/Z mask bits do not select their segments,
+matching the generated Verilog `if`. Unknown and
 out-of-range read addresses produce X; unknown and out-of-range write addresses
 leave storage unchanged.
 
@@ -150,7 +151,9 @@ storage while retaining the portable multi-port module's arbitration, masks,
 read latency, and supported collision policies. Similarly,
 `trueDualPortMemoryModelFunctor` selects sparse backing for the portable true
 dual-port interface. Both retain their structural control and read pipelines;
-they are not synthesizable replacements. The default implementations continue
+their built-in model backing connects the actual addressed ports instead of
+elaborating signals, writes, or read cases for every entry. They are not
+synthesizable replacements. The default implementations continue
 to use flops; `memoryConfiguration` or a model-backed scope selects the model
 storage too. `SynchronousReadOnlyMemory` takes the same `memoryConfiguration`;
 `MemoryBacking.model` selects its software backing. It keeps the synthesizable ROM's
@@ -161,6 +164,43 @@ read as zero. The model is simulation-only.
 Model-backed storage can supply behavioral Verilog or SystemC in a larger
 simulation. See [behavioral hierarchy export](behavioral_models.md#the-behavioral-model-capability)
 for model selection and port compatibility.
+
+### Simulation storage complexity
+
+Dart, behavioral Verilog, and SystemC addressed models use hash-backed sparse
+overrides. A normal known-address read or write does not search the configured
+depth. Uniform
+reset clears the overrides and installs an implicit default word; it does not
+populate every address. A common dynamic reset word is sampled once, while
+independently driven per-entry reset inputs must each be sampled. Static
+nonuniform reset or ROM contents are retained as an indexed baseline rather
+than copied into the overrides on each reset.
+
+Associative matching walks currently stored entries, not empty locations
+through the configured depth. Miss-status, reference-counted, and bounded-probe
+software tables use hash indexes for exact-key matching.
+An explicitly requested full-depth match vector, dense logical image, or
+memory-file dump can still require depth-sized output work; a sparse lookup
+does not change that public result shape.
+
+Behavioral Verilog uses growable hash tables built from Icarus-compatible
+dynamic arrays. Capacity grows with stored entries rather than configured
+depth; clearing storage releases the arrays and installs a default word,
+without reset epochs. Portable snapshots sort stored addresses only when
+requested. The ordinary synthesizable SRAM template still describes a hardware
+array; sparse allocation applies to the simulation-only behavioral export.
+
+Addressed models retain uncertain writes as symbolic address regions instead
+of enumerating every possible destination. Resolving these effects depends on
+the recorded write history and intersecting regions, not configured depth.
+Simultaneous masked writes retain their pre-edge word and port-priority
+semantics across backends.
+
+`MemoryStorageImage` records implicit baselines separately from `entries`;
+`entries` and `SparseMemoryStorage.addresses` enumerate allocated overrides,
+not every reset word. Use `getData` or the state adapter's `peek` to inspect
+the effective value of an address. Snapshot/restore preserves the baseline,
+explicit overrides, and symbolic uncertain writes.
 
 `InferredSram` provides `peek`, `poke`, `snapshot`, `restore`, and
 `stateTransactions` for simulation. Its execution image includes the stored
@@ -242,6 +282,15 @@ functor from a requested geometry and an explicit or scoped
 `MemoryConfigurationScope` policy. The
 [scoped defaults](behavioral_models.md#explicit-selection-versus-scoped-defaults)
 table lists how every memory component resolves its backing.
+
+For a byte-masked external macro, configure
+`externalSynchronousRamFunctor(..., maskSegmentWidth: 8)`. Its generated
+instance has a `write_mask` input and a `MASK_WIDTH` parameter equal to the
+number of mask bits. Unmasked writes through this functor drive all mask bits
+high; masked ports must use the configured segment width. The default, with no
+`maskSegmentWidth`, retains the unmasked macro interface and rejects masked
+requests. The macro must implement the declared read latency and collision
+policy.
 
 ### Typed words
 
@@ -613,14 +662,15 @@ To model a specific `RegisterFile`, use its matching configuration:
 ```dart
 final model = MemoryModel<Logic>.registerFile(
   clk, reset, [write], [read], entryCount: 16,
-  resetValues: List.filled(16, LogicValue.ofInt(0, 32)),
 );
 ```
 
 This mode uses synchronous reset, combinational reads, zero for disabled or
 out-of-range reads, and the RTL's same-word write priority. Each masked write
 uses the pre-edge word for its unmasked bytes, so the last enabled port wins the
-entire word. Reset values default to zero; `resetValueSignals` can override
+entire word. Reset values default to zero; `resetValue` selects a uniform static baseline
+without constructing a depth-sized list, and `resetValueSignal` selects a
+common sampled runtime baseline. `resetValueSignals` can override
 individual static entries with runtime `Logic` inputs. Optional
 `initialValues` give power-on contents before the first reset, in Dart and in
 both native exports; without them, unwritten words read as X in the default
@@ -640,8 +690,9 @@ Use the same `fourStatePolicy` on the model and the flop implementation.
 Behavioral Verilog and SystemC follow that policy, too. Snapshots can only be
 restored to a model using the same policy.
 For the default invalid-write policy, known write enables and addresses use
-direct indexed updates; uncertain write selection uses the per-entry
-four-state path. Disabled writes do not require a valid address.
+hash-backed updates; uncertain write selection records symbolic four-state
+effects without enumerating the configured entries. Disabled writes do not
+require a valid address.
 
 `generateModelSystemVerilog(model, moduleName)` supports the finite
 register-file configuration, including ordered masked writes, static or

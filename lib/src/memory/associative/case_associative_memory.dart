@@ -15,6 +15,7 @@ import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 import 'package:rohd_hcl/src/memory/contracts/memory.dart';
 import 'package:rohd_hcl/src/memory/contracts/memory_backing.dart';
 import 'package:rohd_hcl/src/memory/state/stored_value.dart';
+import 'package:rohd_hcl/src/models/sparse_memory_storage.dart';
 
 String _backingName(MemoryConfiguration? configuration) =>
     resolveMemoryConfiguration(configuration).backing.name;
@@ -241,25 +242,23 @@ class CaseAssociativeMemory extends Module
       List<AssociativeUpdatePortInterface> updates,
       List<AssociativeLookupPortInterface> lookups,
       int keyWidth) {
-    final unknown = (
-      key: LogicValue.filled(keyWidth, LogicValue.x),
-      valid: LogicValue.x,
-    );
-    final zero = (
-      key: LogicValue.ofInt(0, keyWidth),
-      valid: LogicValue.zero,
-    );
-    var entries = List.filled(entryCount, unknown);
+    final width = entryCount == 1 ? 1 : (entryCount - 1).bitLength;
+    final unknown = LogicValue.filled(keyWidth + 1, LogicValue.x);
+    final zero = LogicValue.ofInt(0, keyWidth + 1);
+    final entries =
+        SparseMemoryStorage(addrWidth: width, dataWidth: keyWidth + 1)
+          ..resetToDefault(entryCount: entryCount, value: unknown);
 
     void refreshLookup(AssociativeLookupPortInterface lookup) {
       var index = 0;
       var hit = false;
-      for (var i = 0; i < entryCount; i++) {
-        if (entries[i].valid == LogicValue.one &&
-            entries[i].key == lookup.key.value) {
-          index = i;
+      for (final address in entries.addresses) {
+        final entry = entries.getData(address)!;
+        if (entry[keyWidth] == LogicValue.one &&
+            entry.getRange(0, keyWidth) == lookup.key.value &&
+            (!hit || address.toInt() < index)) {
+          index = address.toInt();
           hit = true;
-          break;
         }
       }
       lookup.index.put(index);
@@ -270,8 +269,15 @@ class CaseAssociativeMemory extends Module
       lookups.forEach(refreshLookup);
       if (enableValidTracking) {
         var count = LogicValue.ofInt(0, validCount!.width);
-        for (final entry in entries) {
-          count += entry.valid.zeroExtend(count.width);
+        for (final address in entries.addresses) {
+          count += entries.getData(address)![keyWidth].zeroExtend(count.width);
+        }
+        for (final region in entries.implicitWordRegions(
+            pattern: LogicValue.filled(width, LogicValue.x),
+            entryCount: entryCount,
+            fallback: unknown)) {
+          count += LogicValue.ofInt(region.count, count.width) *
+              region.value[keyWidth].zeroExtend(count.width);
         }
         validCount!.put(count);
         full!.put(count.eq(LogicValue.ofInt(entryCount, count.width)));
@@ -284,7 +290,7 @@ class CaseAssociativeMemory extends Module
     }
     clk.changed.listen((event) {
       if (!event.previousValue.isValid || !event.newValue.isValid) {
-        entries = List.filled(entryCount, unknown);
+        entries.resetToDefault(entryCount: entryCount, value: unknown);
         refresh();
         return;
       }
@@ -294,22 +300,42 @@ class CaseAssociativeMemory extends Module
       }
       final resetValue = reset.previousValue!;
       if (resetValue == LogicValue.one) {
-        entries = List.filled(entryCount, zero);
+        entries.resetToDefault(entryCount: entryCount, value: zero);
       } else if (resetValue != LogicValue.zero) {
-        entries = List.filled(entryCount, unknown);
+        entries.resetToDefault(entryCount: entryCount, value: unknown);
       } else {
-        for (var i = 0; i < entryCount; i++) {
-          for (final update in updates) {
-            final select = update.en.previousValue! &
-                storedValueIndexMatches(update.index.previousValue!, i);
-            if (select == LogicValue.one) {
-              entries[i] = (
-                key: normalizeStoredValue(update.key.previousValue!),
-                valid: normalizeStoredValue(update.entryValid.previousValue!),
-              );
-            } else if (select != LogicValue.zero) {
-              entries[i] = unknown;
+        for (final update in updates) {
+          final enable = update.en.previousValue!;
+          if (enable == LogicValue.zero) {
+            continue;
+          }
+          final address = update.index.previousValue!;
+          if (address.isValid) {
+            if (address.toBigInt() >= BigInt.from(entryCount)) {
+              continue;
             }
+            entries.setData(
+                LogicValue.ofBigInt(address.toBigInt(), width),
+                enable == LogicValue.one
+                    ? normalizeStoredValue(LogicValue.of([
+                        update.key.previousValue!,
+                        update.entryValid.previousValue!
+                      ]))
+                    : unknown);
+          } else if (![
+            for (var bit = width; bit < address.width; bit++) address[bit]
+          ].contains(LogicValue.one)) {
+            entries.writeSimultaneous(SimultaneousMemoryWrite(
+                addrWidth: width,
+                entryCount: entryCount,
+                fallback: unknown,
+                writes: [
+                  MemoryWriteTransform(address.getRange(0, width),
+                      zero: unknown,
+                      one: unknown,
+                      unknown: unknown,
+                      highImpedance: unknown)
+                ]));
           }
         }
       }

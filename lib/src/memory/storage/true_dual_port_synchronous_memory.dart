@@ -257,8 +257,9 @@ class TrueDualPortSynchronousMemory<LogicType extends Logic> extends Module {
     }
 
     final prototype = this.ports.first.writeData;
+    final indexedModel = isIndexedRegisterFileModel(storageFunctor);
     final storage = List<Logic>.generate(
-      entryCount,
+      indexedModel ? 0 : entryCount,
       (index) => prototype.cloneTyped(name: 'storage_$index'),
     );
     final segmentWidth =
@@ -266,11 +267,11 @@ class TrueDualPortSynchronousMemory<LogicType extends Logic> extends Module {
     final nextStorage = storageFunctor == null
         ? storage
         : [
-            for (var index = 0; index < entryCount; index++)
+            for (var index = 0; !indexedModel && index < entryCount; index++)
               prototype.cloneTyped(name: 'next_storage_$index')
           ];
     final writes = [
-      for (var entry = 0; entry < entryCount; entry++)
+      for (var entry = 0; !indexedModel && entry < entryCount; entry++)
         for (var port = 0; port < 2; port++)
           If(
             this.ports[port].writeEn &
@@ -295,7 +296,7 @@ class TrueDualPortSynchronousMemory<LogicType extends Logic> extends Module {
             ],
             orElse: writes),
       ]);
-    } else {
+    } else if (!indexedModel) {
       Combinational([
         for (var entry = 0; entry < entryCount; entry++)
           nextStorage[entry] < storage[entry],
@@ -312,6 +313,41 @@ class TrueDualPortSynchronousMemory<LogicType extends Logic> extends Module {
         name: '${name}_storage',
       );
     }
+    List<Logic>? indexedReads;
+    if (indexedModel) {
+      final writes = [
+        for (var index = 0; index < this.ports.length; index++)
+          if (maskWidth == null)
+            DataPortInterface<Logic>.typed(prototype, addrWidth)
+          else
+            MaskedDataPortInterface<Logic>.typed(prototype, addrWidth,
+                segmentWidth: segmentWidth),
+      ];
+      for (var index = 0; index < writes.length; index++) {
+        final write = writes[index];
+        final port = this.ports[index];
+        write.en <= port.writeEn;
+        write.addr <= port.addr;
+        write.data <= port.writeData;
+        if (write is MaskedDataPortInterface<Logic>) {
+          write.mask <= port.writeMask!;
+        }
+      }
+      indexedReads = connectIndexedRegisterFile(
+        clk: localClk,
+        reset: localReset,
+        writePorts: writes,
+        writeEnables: [
+          for (var index = 0; index < writes.length; index++)
+            writes[index].en & writeGrants[index],
+        ],
+        readAddresses: [for (final port in this.ports) port.addr],
+        prototype: prototype,
+        entryCount: entryCount,
+        name: '${name}_storage',
+        bitwiseWriteMask: true,
+      );
+    }
 
     for (var portIndex = 0; portIndex < this.ports.length; portIndex++) {
       final port = this.ports[portIndex];
@@ -323,48 +359,43 @@ class TrueDualPortSynchronousMemory<LogicType extends Logic> extends Module {
               writeGrants[writer] &
               this.ports[writer].addr.eq(port.addr)
       ];
+      Conditional selectWord(Logic word) =>
+          readUnderWrite == SynchronousRamReadUnderWrite.noChange
+              ? If(acceptedWrite[0] | acceptedWrite[1],
+                  then: [dataAtRequest < port.readData],
+                  orElse: [dataAtRequest < word])
+              : readUnderWrite == SynchronousRamReadUnderWrite.writeFirst
+                  ? If.block([
+                      for (var writer = 0; writer < 2; writer++)
+                        Iff(acceptedWrite[writer], [
+                          dataAtRequest <
+                              _maskedWrite(
+                                word,
+                                this.ports[writer].writeData,
+                                this.ports[writer].writeMask,
+                                segmentWidth,
+                              ),
+                        ]),
+                      Else([dataAtRequest < word]),
+                    ])
+                  : dataAtRequest < word;
       Combinational([
         If(~port.readEn, then: [
           dataAtRequest < Const(0, width: dataWidth),
         ], orElse: [
-          Case(port.addr, [
-            for (var entry = 0; entry < entryCount; entry++)
-              CaseItem(Const(entry, width: addrWidth), [
-                if (readUnderWrite == SynchronousRamReadUnderWrite.noChange)
-                  If(
-                    acceptedWrite[0] | acceptedWrite[1],
-                    then: [dataAtRequest < port.readData],
-                    orElse: [dataAtRequest < storage[entry]],
-                  )
-                else if (readUnderWrite ==
-                    SynchronousRamReadUnderWrite.writeFirst)
-                  If.block([
-                    Iff(acceptedWrite[0], [
-                      dataAtRequest <
-                          _maskedWrite(
-                            storage[entry],
-                            this.ports[0].writeData,
-                            this.ports[0].writeMask,
-                            segmentWidth,
-                          ),
-                    ]),
-                    Iff(acceptedWrite[1], [
-                      dataAtRequest <
-                          _maskedWrite(
-                            storage[entry],
-                            this.ports[1].writeData,
-                            this.ports[1].writeMask,
-                            segmentWidth,
-                          ),
-                    ]),
-                    Else([dataAtRequest < storage[entry]]),
-                  ])
-                else
-                  dataAtRequest < storage[entry],
-              ]),
-          ], defaultItem: [
-            dataAtRequest < Const(0, width: dataWidth),
-          ]),
+          if (indexedReads != null)
+            If(indexedMemoryAddressValid(port.addr, entryCount),
+                then: [selectWord(indexedReads[portIndex])],
+                orElse: [dataAtRequest < Const(0, width: dataWidth)])
+          else
+            Case(port.addr, [
+              for (var entry = 0; entry < entryCount; entry++)
+                CaseItem(Const(entry, width: addrWidth), [
+                  selectWord(storage[entry]),
+                ]),
+            ], defaultItem: [
+              dataAtRequest < Const(0, width: dataWidth),
+            ]),
         ]),
       ]);
 

@@ -8,6 +8,7 @@
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:rohd_hcl/src/memory/associative/associative_memory_contract.dart';
+import 'package:rohd_hcl/src/memory/associative/associative_model_native_storage.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_model_systemc.dart';
 
 /// Generates simulation-only Verilog matching
@@ -69,12 +70,9 @@ String generateAssociativeModelVerilog(
   }
 
   source.writeln('''
-  logic [${k - 1}:0] keys [0:${e - 1}];
-  logic valids [0:${e - 1}];
-  logic [${k - 1}:0] next_keys [0:${e - 1}];
-  logic next_valids [0:${e - 1}];
-  logic [${k - 1}:0] projected_keys [0:${e - 1}];
-  logic projected_valids [0:${e - 1}];
+  ${associativeModelVerilogStorage(entryCount: e, wordWidth: k + 1)}
+  ${associativeModelVerilogStorage(entryCount: e, wordWidth: k + 1, prefix: 'next_')}
+  ${associativeModelVerilogStorage(entryCount: e, wordWidth: k + 1, prefix: 'projected_')}
   logic old_clk;
   logic [${resultWidth - 1}:0] visible [0:${l - 1}];
   // Packed validity avoids stale continuous-assignment updates in Icarus 11.
@@ -146,10 +144,15 @@ String generateAssociativeModelVerilog(
     logic [${e - 1}:0] vector;
     logic [${k - 1}:0] stored;
     logic stored_valid;
+    logic [$k:0] entry;
+    longint unsigned i;
+    integer limit;
     found = 1'b0; selected = '0; vector = '0;
-    for (integer i = 0; i < $e; i = i + 1) begin
-      stored = use_next ? next_keys[i] : keys[i];
-      stored_valid = use_next ? next_valids[i] : valids[i];
+    limit=use_next ? next_stored_count : stored_count;
+    for (integer position = 0; position < limit; position = position + 1) begin
+      i=use_next ? next_stored_indices[position] : stored_indices[position];
+      entry=use_next ? next_read_entry(i) : read_entry(i);
+      stored = entry[${k - 1}:0]; stored_valid=entry[$k];
       match = stored_valid & ${masked ? 'equal_key(query & mask, stored & mask)' : 'equal_key(query, stored)'};
       vector[i] = match;
       preferred = \$isunknown(selected) ? 1'bx
@@ -162,9 +165,7 @@ String generateAssociativeModelVerilog(
   endfunction''')
     ..writeln('''
   task automatic clear_state;
-    for (integer i = 0; i < $e; i = i + 1) begin
-      keys[i] = '0; valids[i] = 1'b0;
-    end''');
+    clear_entries('0); next_clear_entries('0); projected_clear_entries('0);''');
   if (ul > 0) {
     source.writeln('    for (integer i = 0; i < ${ul * u}; i = i + 1) '
         "pending_en[i] = 1'b0;");
@@ -192,8 +193,8 @@ String generateAssociativeModelVerilog(
     String apply(int p) {
       final s = slot(p);
       return "      if ($en[$s] === 1'b1) begin "
-          'projected_keys[$index[$s]] = $key[$s]; '
-          'projected_valids[$index[$s]] = $valid[$s]; end';
+          "projected_write_entry(longint'($index[$s]), "
+          '{$valid[$s],$key[$s]}); end';
     }
 
     return order.map(apply).join('\n');
@@ -202,11 +203,18 @@ String generateAssociativeModelVerilog(
   final validate =
       c.duplicateKeyPolicy == AssociativeDuplicateKeyPolicy.disallow
           ? '''
-      for (integer i = 0; i < $e; i = i + 1)
-        for (integer j = i + 1; j < $e; j = j + 1)
-          if ((projected_valids[i] & projected_valids[j] &
-              equal_key(projected_keys[i], projected_keys[j])) !== 1'b0)
-            \$fatal(1, "Entries may contain duplicate keys");'''
+      begin
+        logic [$k:0] first, second;
+        for (integer i = 0; i < projected_stored_count; i = i + 1) begin
+          first=projected_read_entry(projected_stored_indices[i]);
+          for (integer j = i + 1; j < projected_stored_count; j = j + 1) begin
+            second=projected_read_entry(projected_stored_indices[j]);
+            if ((first[$k] & second[$k] &
+                equal_key(first[${k - 1}:0],second[${k - 1}:0])) !== 1'b0)
+              \$fatal(1, "Entries may contain duplicate keys");
+          end
+        end
+      end'''
           : '';
 
   source.writeln('''
@@ -250,18 +258,19 @@ String generateAssociativeModelVerilog(
   // The next state applies the updates that are due on this edge.
   source
     ..writeln('''
-      for (integer i = 0; i < $e; i = i + 1) begin
-        projected_keys[i] = keys[i]; projected_valids[i] = valids[i];
-      end''')
+      projected_clear_entries('0);
+      for (integer position = 0; position < stored_count; position = position + 1)
+        projected_write_entry(stored_indices[position],read_entry(stored_indices[position]));''')
     ..writeln(ul == 0
         ? applyToProjected('incoming_en', 'incoming_index', 'incoming_key',
             'incoming_valid', (p) => '$p')
         : applyToProjected('pending_en', 'pending_index', 'pending_key',
             'pending_valid', (p) => '${(ul - 1) * u + p}'))
     ..writeln('''
-      for (integer i = 0; i < $e; i = i + 1) begin
-        next_keys[i] = projected_keys[i]; next_valids[i] = projected_valids[i];
-      end
+      next_clear_entries('0);
+      for (integer position = 0; position < projected_stored_count; position = position + 1)
+        next_write_entry(projected_stored_indices[position],
+            projected_read_entry(projected_stored_indices[position]));
 $validate''');
   if (validate.isNotEmpty && ul > 0) {
     // Later updates must not create duplicates either, in due order.
@@ -287,9 +296,9 @@ $validate''');
       accepted[$p] = find(lookup_${p}_key_i, $mask, $useNext);''');
   }
   source.writeln('''
-      for (integer i = 0; i < $e; i = i + 1) begin
-        keys[i] = next_keys[i]; valids[i] = next_valids[i];
-      end''');
+      clear_entries('0);
+      for (integer position = 0; position < next_stored_count; position = position + 1)
+        write_entry(next_stored_indices[position],next_read_entry(next_stored_indices[position]));''');
   if (ul > 0) {
     source.writeln('''
       for (integer s = ${ul - 1}; s > 0; s = s - 1)

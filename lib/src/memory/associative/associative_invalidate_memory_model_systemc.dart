@@ -11,7 +11,9 @@
 // ignore: implementation_imports
 import 'package:rohd/src/utilities/sanitizer.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_invalidate_memory_model_verilog.dart';
+import 'package:rohd_hcl/src/memory/associative/associative_model_native_regions.dart';
 import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
+import 'package:rohd_hcl/src/memory/behavioral/systemc_storage.dart';
 
 /// Frozen port geometry of a model-backed `AssociativeInvalidateMemory`.
 ///
@@ -121,7 +123,8 @@ class AssociativeInvalidateMemoryModelDescription
     if(previous!=sc_dt::SC_LOGIC_0 || clock!=sc_dt::SC_LOGIC_1) return;''';
     final source = StringBuffer()
       ..writeln('#pragma once')
-      ..writeln('#include <systemc>')
+      ..writeln(systemCSparseStorageDefinition)
+      ..writeln(systemCAssociativeRegionDefinition)
       ..writeln('SC_MODULE($className) {')
       ..writeln('  using bit=sc_dt::sc_logic;')
       ..writeln('  using key=sc_dt::sc_lv<$k>;')
@@ -137,7 +140,13 @@ class AssociativeInvalidateMemoryModelDescription
       }
     }
     source.writeln('''
-  tag entries[$e];
+  using region_tools=RohdHclAssociativeRegions<$k,$indexWidth,true>;
+  using storage_type=typename region_tools::storage;
+  storage_type entries;
+  bit default_value=sc_dt::SC_LOGIC_X;
+  tag read(unsigned long long index) const {
+    return entries.read(region_tools::address(index),tag(default_value));
+  }
   bit old_clock=sc_dt::SC_LOGIC_X;
   bool reset_seen=false;
   sc_core::sc_event changed;
@@ -169,7 +178,7 @@ class AssociativeInvalidateMemoryModelDescription
     return result;
   }
   void clear(bit value) {
-    for(int i=0;i<$e;++i) entries[i]=tag(value);
+    entries.clear(); default_value=value;
   }
   void tick() {
     ${twoState ? '' : clockCheck}
@@ -177,8 +186,27 @@ class AssociativeInvalidateMemoryModelDescription
     if(rst==sc_dt::SC_LOGIC_1) { clear(sc_dt::SC_LOGIC_0); reset_seen=true; }
     else if(rst!=sc_dt::SC_LOGIC_0) clear(sc_dt::SC_LOGIC_X);
     else {
-      tag next[$e];
-      for(int i=0;i<$e;++i) {
+''');
+    for (var w = 0; w < writeCount; w++) {
+      source.writeln('''
+      if(${io.scalar('write_en_$w')}!=sc_dt::SC_LOGIC_0) {
+        address addr=${io.vector('write_addr_$w', indexWidth)};
+        if(addr.is_01()) {
+          sc_dt::sc_biguint<$indexWidth> index(addr);
+          if(index<${e}ULL) {
+            auto i=index.to_uint64();
+            entries.write(region_tools::address(i),read(i));
+          }
+        }
+      }
+''');
+    }
+    source.writeln('''
+      auto old=region_tools::all(entries,${e}ULL,tag(default_value));
+      std::vector<typename storage_type::transform> updates;
+      for(const auto& item:old) {
+        auto i=region_tools::minimum(item.pattern);
+        tag stored=item.value;
         bit write=sc_dt::SC_LOGIC_0, invalidate=sc_dt::SC_LOGIC_0;''');
     for (var w = 0; w < writeCount; w++) {
       source.writeln('        write=write | (${io.scalar('write_en_$w')} & '
@@ -186,7 +214,7 @@ class AssociativeInvalidateMemoryModelDescription
     }
     for (var l = 0; l < lookupCount; l++) {
       source.writeln('        invalidate=invalidate | '
-          '(${io.scalar('lookup_invalidate_$l')} & equal(entries[i], '
+          '(${io.scalar('lookup_invalidate_$l')} & equal(stored, '
           'make_tag(sc_dt::SC_LOGIC_1,'
           '${io.vector('lookup_key_$l', keyWidth)})));');
     }
@@ -194,12 +222,15 @@ class AssociativeInvalidateMemoryModelDescription
         ? 'tag(sc_dt::SC_LOGIC_0)'
         : 'make_tag(sc_dt::SC_LOGIC_1,${io.vector('write_data_0', keyWidth)})';
     source.writeln('''
-        tag invalid_data=entries[i];
+        tag invalid_data=stored;
         invalid_data[$k]=sc_dt::SC_LOGIC_0;
-        next[i]=choose(invalidate,invalid_data,
-            choose(write,$writeData,entries[i]));
+        tag value=choose(invalidate,invalid_data,
+            choose(write,$writeData,stored));
+        if(entries.contains(item.pattern)) entries.write(item.pattern,value);
+        else if(value!=stored)
+          updates.push_back({item.pattern,value,value,value,value});
       }
-      for(int i=0;i<$e;++i) entries[i]=next[i];
+      if(!updates.empty()) entries.write_batch(updates,region_tools::limit(${e}ULL));
     }
     changed.notify(sc_core::SC_ZERO_TIME);
   }
@@ -212,12 +243,13 @@ class AssociativeInvalidateMemoryModelDescription
       if(!query.is_01()) {
         index=address(sc_dt::SC_LOGIC_X); hit=sc_dt::SC_LOGIC_X;
       } else {
-        for(int i=0;i<$e;++i) {
-          if(!entries[i].is_01()) {
-            index=address(sc_dt::SC_LOGIC_X); hit=sc_dt::SC_LOGIC_X; break;
-          }
-          if(query==entries[i]) {
-            index=address(i); hit=sc_dt::SC_LOGIC_1; break;
+        unsigned long long best=${e}ULL;
+        for(const auto& item:region_tools::all(entries,${e}ULL,tag(default_value))) {
+          auto i=region_tools::minimum(item.pattern);
+          if(i<best && (!item.value.is_01() || query==item.value)) {
+            best=i;
+            if(item.value.is_01()) { index=address(i); hit=sc_dt::SC_LOGIC_1; }
+            else { index=address(sc_dt::SC_LOGIC_X); hit=sc_dt::SC_LOGIC_X; }
           }
         }
       }
@@ -227,11 +259,11 @@ class AssociativeInvalidateMemoryModelDescription
     }
     if (trackValidity) {
       source.writeln('''
-    { bool settled=true; unsigned count=0;
-      for(int i=0;i<$e;++i) {
-        bit valid=entries[i][$k];
+    { bool settled=true; unsigned long long count=0;
+      for(const auto& item:region_tools::all(entries,${e}ULL,tag(default_value))) {
+        bit valid=item.value[$k];
         if(!known(valid)) settled=false;
-        else if(valid==sc_dt::SC_LOGIC_1) ++count;
+        else if(valid==sc_dt::SC_LOGIC_1) count+=item.count;
       }
       sc_dt::sc_lv<$countWidth> total(sc_dt::SC_LOGIC_X);
       bit all=sc_dt::SC_LOGIC_X, none=sc_dt::SC_LOGIC_X;

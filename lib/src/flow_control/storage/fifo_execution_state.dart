@@ -159,13 +159,20 @@ class FifoExecutionState {
         storage.uncertainWrites.isNotEmpty) {
       throw StateError('FIFO payload has unsupported pending state.');
     }
-    final addresses = storage.entries.keys.toList()..sort();
+    final words = <BigInt, LogicValue>{
+      if (storage.defaultEntryCount case final count?)
+        for (var index = 0; index < count; index++)
+          BigInt.from(index):
+              storage.defaultValue ?? storage.defaultValues![index],
+      ...storage.entries,
+    };
+    final addresses = words.keys.toList()..sort();
     final result = StringBuffer(
         'RHCL_FIFO_EXEC_V1 $identity $phases ${addresses.length}\n');
     for (final address in addresses) {
       result.writeln(
           '${address.toRadixString(2).padLeft(_payload!.addrWidth, '0')} '
-          '${MemoryValueCodec.binary(storage.entries[address]!)}');
+          '${MemoryValueCodec.binary(words[address]!)}');
     }
     for (final register in image._registers) {
       result.writeln(MemoryValueCodec.binary(register));
