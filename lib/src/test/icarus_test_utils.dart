@@ -15,10 +15,10 @@ import 'package:rohd/rohd.dart';
 // ignore: implementation_imports
 import 'package:rohd/src/utilities/simcompare.dart' show SimCompare, Vector;
 import 'package:rohd_hcl/src/memory/behavioral/memory_value_codec.dart';
+import 'package:rohd_hcl/src/test/native_test_tools.dart';
 import 'package:rohd_hcl/src/test/optional_tool_test_utils.dart';
 import 'package:test/test.dart';
 
-final _toolAvailability = <String, bool>{};
 SystemVerilogSynthesizerConfiguration? _icarusConfiguration;
 
 SystemVerilogSynthesizerConfiguration get _supportedIcarusConfiguration {
@@ -72,56 +72,19 @@ bool get _icarusRequired =>
     Platform.environment['ROHD_REQUIRE_IVERILOG'] == '1' ||
     Platform.environment['CI'] == 'true';
 
-bool _existsOnPath(String executable) {
-  final names = [
-    executable,
-    if (Platform.isWindows)
-      for (final extension
-          in (Platform.environment['PATHEXT'] ?? '.EXE;.BAT;.CMD;.COM')
-              .split(';'))
-        '$executable$extension',
-  ];
-  final paths = (Platform.environment['PATH'] ?? '')
-      .split(Platform.isWindows ? ';' : ':');
-  return paths.any((path) => names.any((name) =>
-      FileSystemEntity.typeSync(
-          path.isEmpty ? name : '$path${Platform.pathSeparator}$name',
-          followLinks: false) !=
-      FileSystemEntityType.notFound));
-}
-
 String? _icarusUnavailable({bool buildOnly = false}) {
-  String? reason;
   if (Platform.environment['ROHD_SKIP_IVERILOG'] == '1') {
-    reason = 'Icarus checks disabled by ROHD_SKIP_IVERILOG=1.';
-  } else {
-    for (final tool in ['iverilog', if (!buildOnly) 'vvp']) {
-      final available = _toolAvailability.putIfAbsent(tool, () {
-        try {
-          final result = Process.runSync(tool, ['-V']);
-          if (result.exitCode != 0) {
-            fail('$tool failed its availability check:\n'
-                '${result.stdout}\n${result.stderr}');
-          }
-          return true;
-        } on ProcessException catch (error) {
-          if (error.errorCode != 2 &&
-              !(Platform.isWindows && error.errorCode == 3)) {
-            rethrow;
-          }
-          if (_existsOnPath(tool)) {
-            rethrow;
-          }
-          return false;
-        }
-      });
-      if (!available) {
-        reason = 'Icarus executable not found: $tool.';
-        break;
-      }
+    return 'Icarus checks disabled by ROHD_SKIP_IVERILOG=1.';
+  }
+  for (final tool in [
+    NativeTestTool.iverilog,
+    if (!buildOnly) NativeTestTool.vvp,
+  ]) {
+    if (!tool.isAvailable) {
+      return 'Icarus executable not found: ${tool.executable}.';
     }
   }
-  return reason;
+  return null;
 }
 
 /// Whether Icarus is available without marking the current test skipped.

@@ -17,7 +17,15 @@ import 'test_runtime_utils.dart';
 
 void main() {
   final repository = Directory.current;
+  final packages = File('.dart_tool/package_config.json').absolute.path;
   late Directory fixture;
+  late String configurationKernel;
+
+  setUpAll(() async {
+    configurationKernel = await compileTestFixture(
+      File('confapp/tool/confapp_dev_mode.dart').absolute.path,
+    );
+  });
 
   setUp(() async {
     fixture = await Directory.systemTemp.createTemp('hcl_publication_test_');
@@ -26,6 +34,53 @@ void main() {
   tearDown(() async {
     await fixture.delete(recursive: true);
   });
+
+  File fixtureFile(String path) => File.fromUri(fixture.uri.resolve(path));
+
+  Future<void> prepareConfiguration() async {
+    await fixtureFile('confapp/tool/confapp_dev_mode.dart')
+        .parent
+        .create(recursive: true);
+    for (final path in [
+      '.dart_tool/package_config.json',
+      'pubspec.yaml',
+      'confapp/pubspec.yaml',
+    ]) {
+      final destination = fixtureFile(path);
+      await destination.parent.create(recursive: true);
+      await File(path).copy(destination.path);
+    }
+    await File(configurationKernel)
+        .copy(fixtureFile('confapp/tool/confapp_dev_mode.dill').path);
+  }
+
+  Future<ProcessResult> configure(List<String> args,
+          {Map<String, String> environment = const {}}) =>
+      runTestDartTool(
+        [
+          '--packages=$packages',
+          fixtureFile('confapp/tool/confapp_dev_mode.dill').path,
+          ...args,
+        ],
+        workingDirectory: fixture.path,
+        environment: {
+          for (final entry in Platform.environment.entries)
+            if (!const {
+              'ROHD_GIT_URL',
+              'ROHD_GIT_REF',
+              'ROHD_LOCAL_PATH',
+              'ROHD_SCHEMATIC_VIEWER_PATH',
+              'SCHEMATIC_VIEWER_GIT_URL',
+              'SCHEMATIC_VIEWER_GIT_REF',
+              'SCHEMATIC_VIEWER_LOCAL_PATH',
+            }.contains(entry.key))
+              entry.key: entry.value,
+          'CONFAPP_PROMPT_SOURCE_VALUE': '0',
+          'ROHD_SOURCE_VALUE': '',
+          'SCHEMATIC_VIEWER_SOURCE_VALUE': '',
+          ...environment,
+        },
+      );
 
   test('root package resolves standalone without Confapp or Flutter', () async {
     final manifest =
@@ -54,17 +109,7 @@ void main() {
 
   test('dependency configuration preserves unrelated existing overrides',
       () async {
-    await Directory('${fixture.path}/confapp/tool').create(recursive: true);
-    await Directory('${fixture.path}/.dart_tool').create();
-    await File('confapp/tool/confapp_dev_mode.sh')
-        .copy('${fixture.path}/confapp/tool/confapp_dev_mode.sh');
-    await File('confapp/tool/update_confapp_overrides.dart')
-        .copy('${fixture.path}/confapp/tool/update_confapp_overrides.dart');
-    await File('.dart_tool/package_config.json')
-        .copy('${fixture.path}/.dart_tool/package_config.json');
-    await File('pubspec.yaml').copy('${fixture.path}/pubspec.yaml');
-    await File('confapp/pubspec.yaml')
-        .copy('${fixture.path}/confapp/pubspec.yaml');
+    await prepareConfiguration();
     final workspaceFile = File('${fixture.path}/pubspec_overrides.yaml');
     await workspaceFile.writeAsString('''
 # Keep the local workspace.
@@ -87,11 +132,6 @@ dependency_overrides:
   custom_app: ^2.0.0
 ''');
     final originalApp = await appOverride.readAsString();
-
-    Future<ProcessResult> configure(List<String> args) => Process.run(
-          'bash',
-          ['${fixture.path}/confapp/tool/confapp_dev_mode.sh', ...args],
-        );
 
     final configured = await configure(['configure-group', 'rohd', 'git']);
     expect(configured.exitCode, 0, reason: '${configured.stderr}');
@@ -129,18 +169,11 @@ dependency_overrides:
     expect(afterReset['resolution'], 'workspace');
     expect(afterReset['dependency_overrides'], {'custom_app': '^2.0.0'});
     expect(File('${appOverride.path}.disabled.1').existsSync(), isTrue);
-  });
+  }, tags: 'confapp-tooling');
 
   test('selected inline overrides are shadowed without losing other entries',
       () async {
-    await Directory('${fixture.path}/confapp/tool').create(recursive: true);
-    await Directory('${fixture.path}/.dart_tool').create();
-    await File('confapp/tool/confapp_dev_mode.sh')
-        .copy('${fixture.path}/confapp/tool/confapp_dev_mode.sh');
-    await File('confapp/tool/update_confapp_overrides.dart')
-        .copy('${fixture.path}/confapp/tool/update_confapp_overrides.dart');
-    await File('.dart_tool/package_config.json')
-        .copy('${fixture.path}/.dart_tool/package_config.json');
+    await prepareConfiguration();
     await File('${fixture.path}/pubspec.yaml').writeAsString('''
 name: rohd_hcl
 dependency_overrides:
@@ -156,12 +189,7 @@ dependency_overrides:
   app_custom: ^2.0.0
 ''');
 
-    final result = await Process.run('bash', [
-      '${fixture.path}/confapp/tool/confapp_dev_mode.sh',
-      'configure',
-      'rohd',
-      'git',
-    ]);
+    final result = await configure(['configure', 'rohd', 'git']);
     expect(result.exitCode, 0, reason: '${result.stderr}');
     final root = loadYaml(
             await File('${fixture.path}/pubspec_overrides.yaml').readAsString())
@@ -181,41 +209,21 @@ workspace:
 dependency_overrides:
   rohd: ^0.7.0
 ''');
-    final reset = await Process.run('bash', [
-      '${fixture.path}/confapp/tool/confapp_dev_mode.sh',
-      'configure',
-      'rohd',
-      'hosted',
-    ]);
+    final reset = await configure(['configure', 'rohd', 'hosted']);
     expect(reset.exitCode, 0, reason: '${reset.stderr}');
     final resetRoot = loadYaml(
             await File('${fixture.path}/pubspec_overrides.yaml').readAsString())
         as YamlMap;
     expect(resetRoot['workspace'], ['confapp']);
     expect(resetRoot['dependency_overrides'], isEmpty);
-  });
+  }, tags: 'confapp-tooling');
 
   test(
       'confapp_dev_mode works without root pubspec_overrides and keeps '
       'rohd_hcl path', () async {
-    await Directory('${fixture.path}/confapp/tool').create(recursive: true);
-    await Directory('${fixture.path}/.dart_tool').create();
-    await File('confapp/tool/confapp_dev_mode.sh')
-        .copy('${fixture.path}/confapp/tool/confapp_dev_mode.sh');
-    await File('confapp/tool/update_confapp_overrides.dart')
-        .copy('${fixture.path}/confapp/tool/update_confapp_overrides.dart');
-    await File('.dart_tool/package_config.json')
-        .copy('${fixture.path}/.dart_tool/package_config.json');
-    await File('pubspec.yaml').copy('${fixture.path}/pubspec.yaml');
-    await File('confapp/pubspec.yaml')
-        .copy('${fixture.path}/confapp/pubspec.yaml');
+    await prepareConfiguration();
 
-    final configured = await Process.run('bash', [
-      '${fixture.path}/confapp/tool/confapp_dev_mode.sh',
-      'configure',
-      'rohd',
-      'git',
-    ]);
+    final configured = await configure(['configure', 'rohd', 'git']);
     expect(configured.exitCode, 0, reason: '${configured.stderr}');
     expect(
         File('${fixture.path}/pubspec_overrides.yaml').existsSync(), isFalse);
@@ -226,10 +234,7 @@ dependency_overrides:
     expect((appDeps['rohd_hcl'] as YamlMap)['path'], '..');
     expect((appDeps['rohd'] as YamlMap)['git'], isNotNull);
 
-    final reset = await Process.run('bash', [
-      '${fixture.path}/confapp/tool/confapp_dev_mode.sh',
-      'manifest',
-    ]);
+    final reset = await configure(['manifest']);
     expect(reset.exitCode, 0, reason: '${reset.stderr}');
     final afterReset = loadYaml(
         await File('${fixture.path}/confapp/pubspec_overrides.yaml')
@@ -237,7 +242,74 @@ dependency_overrides:
     expect(afterReset['dependency_overrides'], {
       'rohd_hcl': {'path': '..'},
     });
-  });
+  }, tags: 'confapp-tooling');
+
+  test('Confapp source task accepts a local checkout path with spaces',
+      () async {
+    await prepareConfiguration();
+    final manifest = fixtureFile('local ROHD/pubspec.yaml');
+    await manifest.parent.create();
+    await manifest.writeAsString('name: rohd\n');
+    final bin = await Directory.fromUri(fixture.uri.resolve('bin')).create();
+    final flutter = await installTestFlutter(bin);
+    final flutterLog = fixtureFile('flutter.log');
+
+    final result = await configure(
+      ['configure-group', 'rohd', 'local', '--pub-get'],
+      environment: {
+        'ROHD_SOURCE_VALUE': manifest.parent.path,
+        'CONFAPP_FLUTTER_BIN': flutter,
+        'CONFAPP_TEST_LOG': flutterLog.path,
+      },
+    );
+    expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');
+    final app = loadYaml(
+      await fixtureFile('confapp/pubspec_overrides.yaml').readAsString(),
+    ) as YamlMap;
+    final dependencies = app['dependency_overrides'] as YamlMap;
+    expect((dependencies['rohd'] as YamlMap)['path'],
+        await manifest.parent.resolveSymbolicLinks());
+    expect(await fixtureFile('.confapp_dependency_sources').readAsLines(),
+        contains('rohd=local'));
+    expect(await flutterLog.readAsLines(), ['flutter pub get']);
+  }, tags: 'confapp-tooling');
+
+  test('Confapp groups retain separate Git sources and package paths',
+      () async {
+    await prepareConfiguration();
+    final rohd = await configure(
+      ['configure-group', 'package', 'git'],
+      environment: {
+        'ROHD_SOURCE_VALUE': 'https://github.com/example/rohd.git:branch=one',
+      },
+    );
+    expect(rohd.exitCode, 0, reason: '${rohd.stderr}');
+    final viewer = await configure(
+      ['configure-group', 'schematic', 'git'],
+      environment: {
+        'SCHEMATIC_VIEWER_SOURCE_VALUE': 'github.com/example/viewer:branch-two',
+      },
+    );
+    expect(viewer.exitCode, 0, reason: '${viewer.stderr}');
+    final widget = await configure(['configure-group', 'widget', 'git']);
+    expect(widget.exitCode, 0, reason: '${widget.stderr}');
+    final content = loadYaml(
+      await fixtureFile('confapp/pubspec_overrides.yaml').readAsString(),
+    ) as YamlMap;
+    final dependencies = content['dependency_overrides'] as YamlMap;
+    expect(
+      (dependencies['rohd_devtools_widgets'] as YamlMap)['git'],
+      {
+        'url': 'https://github.com/example/rohd.git',
+        'ref': 'branch=one',
+        'path': 'packages/rohd_devtools_widgets',
+      },
+    );
+    expect(
+      (dependencies['rohd_schematic_viewer'] as YamlMap)['git'],
+      {'url': 'https://github.com/example/viewer', 'ref': 'branch-two'},
+    );
+  }, tags: 'confapp-tooling');
 
   test('a consumer without Confapp resolves hosted ROHD', () async {
     final package = Directory('${fixture.path}/package');

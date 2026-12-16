@@ -17,6 +17,7 @@ import 'dart:io';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_hcl/rohd_hcl_test.dart';
+import 'package:rohd_hcl/src/test/native_test_tools.dart';
 import 'package:rohd_hcl/src/test/optional_tool_test_utils.dart';
 import 'package:test/test.dart';
 
@@ -26,18 +27,22 @@ import '../../../tool/benchmarks/memory_benchmark_case.dart';
 import '../../../tool/benchmarks/memory_benchmark_extra_cases.dart';
 import '../systemc_test_utils.dart';
 
-bool _canRunTimeout() {
-  try {
-    final version = Process.runSync('timeout', ['--version']);
-    expect(version.exitCode, 0, reason: '${version.stderr}');
-    return true;
-  } on ProcessException catch (error) {
-    if (error.errorCode != 2 || Platform.environment['CI'] == 'true') {
-      rethrow;
-    }
-    markOptionalToolTestSkipped('GNU timeout is unavailable.');
+bool _canMeasureNativeProcesses() {
+  if (benchmark.memoryBenchmarkPlatformIssue case final issue?) {
+    markOptionalToolTestSkipped(issue);
     return false;
   }
+  final version = NativeTestTool.timeout.version;
+  if (version == null) {
+    const reason = 'GNU timeout is unavailable.';
+    if (Platform.environment['CI'] == 'true') {
+      fail(reason);
+    }
+    markOptionalToolTestSkipped(reason);
+    return false;
+  }
+  expect(version, contains('GNU coreutils'), reason: 'Expected GNU timeout.');
+  return true;
 }
 
 void main() {
@@ -131,10 +136,9 @@ void main() {
   // The runner AOT-compiles a worker and builds native harnesses.
   test('runner measures native processes and detects corrupted references',
       timeout: const Timeout(Duration(minutes: 6)), () async {
-    if (!SimCompare.canRunIcarus()) {
-      return;
-    }
-    if (!canRunSystemC() || !_canRunTimeout()) {
+    if (!_canMeasureNativeProcesses() ||
+        !SimCompare.canRunIcarus() ||
+        !canRunSystemC()) {
       return;
     }
     final temporary = await Directory.systemTemp.createTemp('hcl_bench_test_');
@@ -310,8 +314,27 @@ void main() {
     }
   });
 
+  if (Platform.isWindows) {
+    test('sweep reports unsupported native measurements before creating output',
+        () async {
+      final fixture =
+          await Directory.systemTemp.createTemp('hcl_native_benchmark_test_');
+      addTearDown(() => fixture.delete(recursive: true));
+      final output = Directory.fromUri(fixture.uri.resolve('results'));
+      await expectLater(
+        benchmark.runMemoryBenchmark(['--output=${output.path}']),
+        throwsA(isA<UnsupportedError>().having(
+          (error) => error.message,
+          'message',
+          contains('POSIX wait4'),
+        )),
+      );
+      expect(output.existsSync(), isFalse);
+    });
+  }
+
   test('timeout preserves censored process measurements', () async {
-    if (!_canRunTimeout()) {
+    if (!_canMeasureNativeProcesses()) {
       return;
     }
     final temporary = await Directory.systemTemp.createTemp('hcl_time_test_');

@@ -20,19 +20,27 @@ import 'test_runtime_utils.dart';
 void main() {
   late Directory fixture;
   late File marker;
+  late File iverilog;
   final policyFixture =
       File('test/environment/fixtures/icarus_policy_fixture.dart')
           .absolute
           .path;
   late String compiledFixture;
+  late String compiledIverilog;
 
   setUpAll(() async {
     compiledFixture = await compileTestFixture(policyFixture);
+    compiledIverilog = await compileTestFixture(
+      File('test/environment/fixtures/fake_iverilog.dart').absolute.path,
+      executable: true,
+    );
   });
 
   setUp(() async {
     fixture = await Directory.systemTemp.createTemp('hcl_icarus_policy_');
     marker = File('${fixture.path}/marker');
+    iverilog = File.fromUri(
+        fixture.uri.resolve(Platform.isWindows ? 'iverilog.exe' : 'iverilog'));
   });
 
   tearDown(() async {
@@ -74,59 +82,8 @@ void main() {
     );
   }
 
-  Future<void> installFakeIverilog() async {
-    final iverilog = File('${fixture.path}/iverilog');
-    await iverilog.writeAsString(r'''
-#!/bin/sh
-case "$*" in
-  *hcl_packed_probe.sv*)
-    if [ "$ICARUS_POLICY_PACKED_PROBE_ERROR" = "1" ]; then
-      echo "unexpected packed probe failure" >&2
-      exit 1
-    fi
-    exit 0 ;;
-  *hcl_enum_cast_probe.sv*)
-    if [ "$ICARUS_POLICY_PROBE_ERROR" = "1" ]; then
-      echo "unexpected probe failure" >&2
-      exit 1
-    fi
-    if [ "$ICARUS_POLICY_UNSUPPORTED_ENUM" = "1" ]; then
-      echo "sorry: This cast operation is not yet supported." >&2
-      exit 1
-    fi
-    if [ "$ICARUS_POLICY_IMPLICIT_ENUM" = "1" ]; then
-      echo "error: This assignment requires an explicit cast." >&2
-      exit 1
-    fi
-    exit 0 ;;
-esac
-printf "%s\n" "$*" >> "$ICARUS_TOOL_LOG"
-for arg in "$@"; do
-  case "$arg" in *.sv) source="$arg" ;; esac
-done
-if [ -n "$source" ]; then
-  while IFS= read -r line; do
-    case "$line" in *"typedef enum"*) echo "enum generated" >> "$ICARUS_TOOL_LOG" ;; esac
-  done < "$source"
-fi
-while [ "$#" -gt 0 ]; do
-  if [ "$1" = "-o" ]; then
-    shift
-    : > "$1"
-    break
-  fi
-  shift
-done
-if [ "$ICARUS_POLICY_WARNING" = "1" ]; then
-  echo "test.sv:1: sorry: constant selects in always_* processes are not fully supported (the process will be sensitive to all bits in 'value')." >&2
-fi
-if [ "$ICARUS_POLICY_ERROR" = "1" ]; then
-  echo "test.sv:2: error: a real compiler error" >&2
-fi
-''');
-    final chmod = await Process.run('chmod', ['+x', iverilog.path]);
-    expect(chmod.exitCode, 0, reason: '${chmod.stderr}');
-  }
+  Future<void> installFakeIverilog() =>
+      installTestExecutable(compiledIverilog, iverilog);
 
   test('missing Icarus skips comparisons but continues the test', () async {
     final result = await run({});
@@ -260,10 +217,12 @@ fi
 
   test('an installed but unlaunchable tool fails rather than skipping',
       () async {
-    final iverilog = File('${fixture.path}/iverilog');
-    await iverilog.writeAsString('#!/nonexistent/icarus-interpreter\n');
-    final chmod = await Process.run('chmod', ['+x', iverilog.path]);
-    expect(chmod.exitCode, 0, reason: '${chmod.stderr}');
+    if (Platform.isWindows) {
+      await iverilog.writeAsString('not an executable\n');
+    } else {
+      // The launcher reports a missing file even though the PATH entry exists.
+      await Link(iverilog.path).create('${fixture.path}/missing-iverilog');
+    }
     final result = await run({});
     expect(result.exitCode, isNot(0));
     expect(result.stdout, contains('ProcessException'));

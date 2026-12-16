@@ -46,7 +46,7 @@ The website's API documentation groups these barrels into documentation-only
 family indexes and lists the separate generic migration entry points together.
 Family index pages are not public import paths; applications should continue
 to use the package barrel and the documented migration imports. The website
-build uses `tool/gh_actions/generate_documentation.sh`; plain `dart doc` does
+build uses `dart tool/generate_family_documentation.dart`; plain `dart doc` does
 not generate the family indexes.
 
 ## Components

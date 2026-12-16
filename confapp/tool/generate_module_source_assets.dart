@@ -237,7 +237,12 @@ List<String> _parseParts(String filePath, String rawSource, String repoRoot) {
 }
 
 void main(List<String> args) {
-  final rootDir = File.fromUri(Platform.script).parent.parent.parent.absolute;
+  generateModuleSourceAssets(
+      File.fromUri(Platform.script).parent.parent.parent.absolute);
+}
+
+/// Generates Confapp's source map and returns the assets it references.
+Set<String> generateModuleSourceAssets(Directory rootDir) {
   final repoRoot = _posix(rootDir.path);
 
   // 1. Scan all lib/src/**/*.dart files for classes, exports, and parts.
@@ -501,4 +506,5 @@ void main(List<String> args) {
     'Generated ${outFile.path} with ${sortedAssetKeys.length} source assets '
     'and ${switchCases.length} module patterns.',
   );
+  return assetMap.values.toSet();
 }

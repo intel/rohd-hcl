@@ -11,6 +11,7 @@ import 'dart:io';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd/src/utilities/simcompare.dart' show SimCompare, Vector;
+import 'package:rohd_hcl/src/test/native_test_tools.dart';
 import 'package:rohd_hcl/src/test/optional_tool_test_utils.dart';
 import 'package:test/test.dart';
 
@@ -26,38 +27,34 @@ final List<String> verilatorBuildArguments = [
     '-MAKEFLAGS',
     '$flags=-O0'
   ],
-  if (_haveCcache()) ...['-MAKEFLAGS', 'OBJCACHE=ccache'],
+  if (NativeTestTool.ccache.isAvailable) ...['-MAKEFLAGS', 'OBJCACHE=ccache'],
 ];
 
-bool _haveCcache() {
-  try {
-    return Process.runSync('ccache', ['--version']).exitCode == 0;
-  } on ProcessException {
-    return false;
+bool _canRunVerilator() {
+  if (NativeTestTool.verilator.isAvailable) {
+    return true;
   }
+  const reason = 'Verilator executable not found.';
+  if (Platform.environment['ROHD_REQUIRE_VERILATOR'] == '1' ||
+      Platform.environment['CI'] == 'true') {
+    fail(reason);
+  }
+  markOptionalToolTestSkipped(reason);
+  return false;
 }
 
 /// Checks [vectors] on [dut] in Verilator as
 /// [SimCompare.checkVerilatorVector] does, with [verilatorBuildArguments].
-bool checkVerilatorVector(Module dut, List<Vector> vectors) =>
-    SimCompare.checkVerilatorVector(dut, vectors,
-        requireTool: Platform.environment['CI'] == 'true' ? true : null,
-        onSkip: markOptionalToolTestSkipped,
-        verilatorExtraArgs: verilatorBuildArguments);
+bool checkVerilatorVector(Module dut, List<Vector> vectors) {
+  if (!_canRunVerilator()) {
+    return false;
+  }
+  return SimCompare.checkVerilatorVector(dut, vectors,
+      requireTool: true, verilatorExtraArgs: verilatorBuildArguments);
+}
 
 void expectNoVerilatorWarnings(Module dut, List<String> warningNames) {
-  try {
-    Process.runSync('verilator', ['--version']);
-  } on ProcessException catch (error) {
-    if (error.errorCode != 2) {
-      rethrow;
-    }
-    const reason = 'Verilator executable not found.';
-    if (Platform.environment['ROHD_REQUIRE_VERILATOR'] == '1' ||
-        Platform.environment['CI'] == 'true') {
-      fail(reason);
-    }
-    markOptionalToolTestSkipped(reason);
+  if (!_canRunVerilator()) {
     return;
   }
   final dir = Directory.systemTemp.createTempSync('rohd_hcl_verilator_');

@@ -18,6 +18,11 @@ import 'memory_benchmark_basic_cases.dart';
 import 'memory_benchmark_case.dart';
 import 'memory_benchmark_extra_cases.dart';
 
+/// Explains why native process measurements cannot run on this platform.
+String? get memoryBenchmarkPlatformIssue => Platform.isWindows
+    ? 'Native benchmark measurements require POSIX wait4 and GNU timeout.'
+    : null;
+
 String _option(List<String> args, String name, String fallback) => args
     .firstWhere((arg) => arg.startsWith('--$name='),
         orElse: () => '--$name=$fallback')
@@ -55,6 +60,9 @@ Future<int> runMemoryBenchmark(List<String> args) async {
   if (args.contains('--worker')) {
     await _worker(args);
     return 0;
+  }
+  if (memoryBenchmarkPlatformIssue case final issue?) {
+    throw UnsupportedError(issue);
   }
   final sizes =
       _option(args, 'sizes', '16,64,256').split(',').map(int.parse).toList();

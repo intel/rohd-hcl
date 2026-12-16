@@ -94,8 +94,9 @@ Icarus checks skip when `iverilog` or `vvp` is missing, or when
 HCL handles this independently of the ROHD version. Tests combining Dart and
 Icarus checks still run their Dart assertions, although they may be reported
 as skipped. Setting `ROHD_REQUIRE_IVERILOG=1` or `CI=true` makes missing or
-disabled Icarus a failure. The timeout benchmark test also skips locally when
-GNU `timeout` is unavailable.
+disabled Icarus a failure. The native memory benchmark timeout test requires
+POSIX process accounting and GNU `timeout`. It skips on native Windows and
+locally when GNU `timeout` is unavailable.
 
 CI and the development-container setup install these dependencies. Set
 `ROHD_REQUIRE_IVERILOG=1`, `ROHD_REQUIRE_VERILATOR=1`, and
@@ -103,8 +104,12 @@ CI and the development-container setup install these dependencies. Set
 compiling or running a generated design with an available tool is still a test
 failure.
 Optional-tool skip reasons are quiet during successful runs and are included
-in diagnostics if the same test later fails. Known harmless Icarus constant
-select diagnostics are likewise retained when ROHD emits them; newer ROHD
+in diagnostics if the same test later fails. The root test launcher shares
+its executable and default SystemC harness probes across test isolates.
+Compilation and checks inside upstream ROHD simulators still run normally;
+for example, ROHD's Verilator comparison runs its own `--version` check.
+Known harmless Icarus constant select diagnostics are likewise retained when
+ROHD emits them; newer ROHD
 versions suppress them before HCL receives them.
 The Icarus vector helpers probe enum casts and packed-to-enum register
 assignments, and use packed SystemVerilog when the compiler rejects either.
@@ -160,9 +165,10 @@ simulation is fast. These checks report native generation, compilation, and
 execution phases on failure; this does not change the global test timeout.
 
 The **General** workflow runs the full root suite in both **Run Host Checks**
-and **Run Devcontainer Tests**. The jobs can run in parallel on separate
-runners. The **Run Checks** gate succeeds only after both pass and still
-gates deployment.
+and **Run Devcontainer Tests** on Linux. It also runs the `confapp-tooling`,
+`root-test-runner`, and `local-checks` tests on macOS and Windows. The
+**Run Checks** gate succeeds only after these jobs pass and still gates
+deployment.
 
 The **Native Backends** workflow reports separate **SystemC Checks** and
 **Verilator Checks** on pull requests, pushes to `main`, and manual runs.
@@ -171,11 +177,11 @@ shared backend comparison helpers (`test/memory/backend_miter_utils.dart`), or
 the Verilator warning-check helper, and runs them with two concurrent suites to limit native
 compiler contention. These checks supplement, rather than replace, the full
 root suite in the General workflow and the main-branch coverage workflow.
-`tool/gh_actions/run_tests.sh` accepts test-runner arguments for focused runs.
+`dart tool/run_tests.dart` accepts test-runner arguments for focused runs.
 It requires the native backends in CI; locally, set
 `ROHD_REQUIRE_IVERILOG=1`, `ROHD_REQUIRE_VERILATOR=1`, and
-`ROHD_REQUIRE_SYSTEMC=1` to require them. The runner uses `dart` on `PATH`,
-which must match the SDK used to resolve the workspace.
+`ROHD_REQUIRE_SYSTEMC=1` to require them. When SystemC is required, the
+launcher runs its cache preflight serially before starting the tests.
 
 Environment, repository-tooling, and test-runner policy tests live in
 `test/environment/`, with benchmark tests in its `benchmarks/` subdirectory.
@@ -211,12 +217,12 @@ unavailable toolchain into a failure with the full probe diagnostic.
 
 On Linux, ROHD caches a precompiled SystemC header in `tmp_test/pch`. If SystemC is
 first used by concurrent test isolates, they can race while building this
-shared cache, corrupting it and causing native compiler errors. The shared CI
-test runner and coverage workflow prepare the cache serially using ROHD's
-compiler path before starting parallel tests. This preflight requires SystemC
-and checks generated behavior; on Linux it also checks that the precompiled
-header was created. macOS uses the native headers instead of this cache.
-For local parallel native runs with a cold cache, prepare it first:
+shared cache, corrupting it and causing native compiler errors. When SystemC
+is required, the Dart test launcher used by CI and coverage prepares the
+cache serially before starting parallel tests. This preflight checks generated
+behavior and, on Linux, verifies that the precompiled header was created.
+macOS uses the native headers instead of this cache. For local parallel runs
+with a cold cache and SystemC optional, prepare it first:
 
 ```shell
 dart run test:test tool/gh_actions/prepare_systemc_test.dart --concurrency=1
@@ -264,8 +270,10 @@ output of your component using different parameters:
 
 ```shell
 dart pub get
-(cd confapp && flutter pub get)
-bash confapp/tool/generate_confapp_assets.sh
+cd confapp
+flutter pub get
+cd ..
+dart confapp/tool/generate_confapp_assets.dart
 cd build/confapp
 flutter run --no-pub --profile -d web-server --web-hostname=0.0.0.0 --web-port=3000
 ```
@@ -278,8 +286,17 @@ Once requirements are installed, you can clone and run the test suite:
 git clone https://github.com/intel/rohd-hcl.git
 cd rohd-hcl
 dart pub get
-dart test
+dart tool/run_tests.dart
 ```
+
+The launcher accepts the same arguments as `dart test`. It checks optional
+tools once for the run and discards the results afterward. Tests launched
+without it (including from an IDE), or in a subprocess with a different tool
+environment, probe lazily once per suite instead.
+
+Use `dart tool/run_checks.dart` to run dependency resolution, formatting,
+analysis, documentation, tests, and the stray waveform check from the root.
+It runs natively on Windows, Linux, and macOS.
 
 The optional `test/environment/netlist_yosys_components_test.dart` compares selected
 combinational components' ROHD JSON and SystemVerilog using Yosys. It requires
@@ -312,20 +329,24 @@ To validate both packages:
 ```shell
 dart pub get
 dart analyze --fatal-infos
-dart test
-(cd confapp && flutter pub get && flutter analyze --fatal-infos)
-bash tool/gh_actions/run_flutter_tests.sh
+dart tool/run_tests.dart
+cd confapp
+flutter pub get
+cd ..
+dart confapp/tool/analyze_confapp.dart
+dart confapp/tool/run_confapp_tests.dart
 ```
 
-Run the root suite with `dart test`; use `flutter test` from the generated
-Confapp project for Flutter widget tests. The packages use different test
-runtimes and should not be combined in a single Flutter test run.
+Run the root suite with `dart tool/run_tests.dart`; use `flutter test` from the
+generated Confapp project for Flutter widget tests. The packages use different
+test runtimes and should not be combined in a single Flutter test run.
 
 The Confapp runner checks bundled assets on Flutter's default test platform and
 runs browser interop and tracing tests in Chrome. Flutter's Chrome test server
 does not serve the bundled assets required by the asset tests. Chrome or Chromium
 is optional locally and required in CI; set `CHROME_EXECUTABLE` to select a
 specific browser executable. An invalid explicit setting is an error.
+CI uses the same Dart runner on Linux as local runs on Windows and macOS.
 
 The coverage workflow runs the root test suite with Dart line coverage and
 publishes a badge for `main` after successful collection. With `lcov` installed,
@@ -501,8 +522,8 @@ components as examples.
    1. Update the component registry in
       `lib/src/component_config/components/component_registry.dart`.
    1. Add the module's source path to
-      `confapp/lib/hcl/module_source_assets.dart` and run `bash
-      confapp/tool/generate_confapp_assets.sh`.
+      `confapp/lib/hcl/module_source_assets.dart` and run
+      `dart confapp/tool/generate_confapp_assets.dart`.
 1. Add or update the permanent topic documentation under `doc/components/` and
    link it from [doc/README.md](doc/README.md). Update the root README when
    introducing a new category.

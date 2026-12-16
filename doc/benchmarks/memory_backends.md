@@ -13,7 +13,8 @@ For a smaller Dart-only synchronous-memory workload with masked writes, run
 backends or matched process baselines.
 
 From the repository root on Linux, with Dart, g++, SystemC, Icarus Verilog,
-`timeout`, and Bash installed:
+GNU `timeout`, and Bash installed (native measurements are not supported on
+Windows):
 
 ```sh
 dart run tool/benchmarks/memory_benchmark.dart \

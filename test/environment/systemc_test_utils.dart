@@ -14,21 +14,33 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:rohd/rohd.dart';
 import 'package:rohd/src/utilities/simcompare.dart' show SimCompare, Vector;
+import 'package:rohd_hcl/src/test/native_test_tools.dart';
 import 'package:rohd_hcl/src/test/optional_tool_test_utils.dart';
 import 'package:test/test.dart';
 
 import '../../tool/systemc_paths.dart';
 import 'systemc_legacy_macos.dart';
 
+const _missingCompiler = 'g++ not found; cannot run SystemC checks.';
+final _vectorUnavailable = <(String?, String?), String>{};
+final _explicitSystemC = <(String, String), _SystemCToolchain>{};
+
 /// Checks SystemC vectors with quiet optional-tool skips.
 bool checkSystemCVector(Module dut, List<Vector> vectors,
     {String? systemcHome, String? systemcLib, bool? requireTool}) {
-  String? unavailable;
+  final key = (systemcHome, systemcLib);
+  final cached = _vectorUnavailable[key] ??
+      (NativeTestTool.cxx.isAvailable ? null : _missingCompiler);
+  if (cached != null) {
+    return _skipSystemC(cached, requireTool: requireTool);
+  }
+  String? reason;
   final passed = SimCompare.checkSystemCVector(dut, vectors,
       systemcHome: systemcHome,
       systemcLib: systemcLib,
       requireTool: false,
-      onSkip: (reason) => unavailable = reason);
+      onSkip: (message) => reason = message);
+  var unavailable = reason;
   if (unavailable == null) {
     if (!passed) {
       fail('SystemC returned without passing or reporting a skip.');
@@ -36,27 +48,39 @@ bool checkSystemCVector(Module dut, List<Vector> vectors,
     return passed;
   }
   if (Platform.isMacOS &&
-      unavailable!.startsWith('SystemC headers and library were not found.')) {
+      unavailable.startsWith('SystemC headers and library were not found.')) {
     final explicit = systemcHome != null && systemcLib != null;
     if (!explicit ||
         (File('$systemcHome/systemc.h').existsSync() &&
             File('$systemcLib/libsystemc.dylib').existsSync())) {
       final toolchain = explicit
-          ? _SystemCToolchain.probe(include: systemcHome, lib: systemcLib)
+          ? _explicitSystemC.putIfAbsent(
+              (systemcHome, systemcLib),
+              () => _SystemCToolchain.probe(
+                include: systemcHome,
+                lib: systemcLib,
+              ),
+            )
           : _systemC;
-      if (toolchain.unavailable == null) {
+      if (toolchain.unavailable case final missing?) {
+        unavailable = missing;
+      } else {
         return checkLegacyMacOSSystemCVector(
             dut, vectors, toolchain.headerArguments);
       }
-      unavailable = toolchain.unavailable;
     }
   }
+  _vectorUnavailable[key] = unavailable;
+  return _skipSystemC(unavailable, requireTool: requireTool);
+}
+
+bool _skipSystemC(String reason, {bool? requireTool}) {
   if (requireTool ??
       (Platform.environment['ROHD_REQUIRE_SYSTEMC'] == '1' ||
           Platform.environment['CI'] == 'true')) {
-    fail(unavailable!);
+    fail(reason);
   }
-  markOptionalToolTestSkipped(unavailable!);
+  markOptionalToolTestSkipped(reason);
   return false;
 }
 
@@ -79,17 +103,22 @@ bool canRunSystemC() {
   if (reason == null) {
     return true;
   }
-  if (Platform.environment['ROHD_REQUIRE_SYSTEMC'] == '1' ||
-      Platform.environment['CI'] == 'true') {
-    fail(reason);
-  }
-  markOptionalToolTestSkipped(reason);
-  return false;
+  return _skipSystemC(reason);
 }
 
-final _SystemCToolchain _systemC = _SystemCToolchain.probe();
+/// Records the default harness probe so other suites can reuse its result.
+NativeSystemCProbe captureNativeSystemCProbe() => (
+      unavailable: _systemC.unavailable,
+      headerArguments: _systemC.headerArguments,
+    );
 
-/// The native SystemC toolchain, probed once for each test file.
+final _systemC = switch (cachedNativeSystemCProbe) {
+  final probe? =>
+    _SystemCToolchain._(probe.unavailable, probe.headerArguments),
+  null => _SystemCToolchain.probe(),
+};
+
+/// The native SystemC harness toolchain.
 class _SystemCToolchain {
   /// Why SystemC cannot be compiled and linked, or null if it can.
   final String? unavailable;
@@ -113,21 +142,15 @@ class _SystemCToolchain {
   /// Test files run in parallel. The header is built in a directory of its
   /// own and renamed into place, so that no compiler reads a partial one.
   factory _SystemCToolchain.probe({String? include, String? lib}) {
+    final version = NativeTestTool.cxx.version;
+    if (version == null) {
+      return const _SystemCToolchain._(_missingCompiler, []);
+    }
     final scratch = Directory(_cache)..createSync(recursive: true);
     final building = scratch.createTempSync('building_');
     try {
       final header = File('${building.path}/$_header')
         ..writeAsStringSync('#include <systemc>\n');
-      final ProcessResult version;
-      try {
-        version = Process.runSync(_compiler, ['--version']);
-      } on ProcessException catch (error) {
-        if (error.errorCode != 2) {
-          rethrow;
-        }
-        return const _SystemCToolchain._(
-            '$_compiler not found; cannot run SystemC checks.', []);
-      }
       if (Platform.isMacOS) {
         return _SystemCToolchain._probeMacOS(building,
             include: include, lib: lib);
@@ -140,7 +163,7 @@ class _SystemCToolchain {
 
       // A precompiled header is not checked against the headers it was made
       // from, so the compiler and every header read identify it here.
-      final identity = StringBuffer(version.stdout.toString());
+      final identity = StringBuffer(version);
       for (final path in dependencies.stdout.toString().split(RegExp(r'\s+'))) {
         if (path.startsWith('/') && path != header.absolute.path) {
           final stat = File(path).statSync();

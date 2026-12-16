@@ -116,9 +116,6 @@ void main(List<String> args) {
   }
 
   final root = Directory(args.first).absolute;
-  final app = Directory.fromUri(root.uri.resolve('confapp/'));
-  final rootOverrides = OverrideFile(root);
-  final appOverrides = OverrideFile(app);
   final selected = <String>{};
   final replacements = <String, Object>{};
 
@@ -149,6 +146,18 @@ void main(List<String> args) {
     }
   }
 
+  updateConfappOverrides(root, selected, replacements);
+}
+
+/// Updates the selected dependencies without replacing unrelated settings.
+void updateConfappOverrides(
+  Directory root,
+  Set<String> selected,
+  Map<String, Object> replacements,
+) {
+  final app = Directory.fromUri(root.uri.resolve('confapp/'));
+  final rootOverrides = OverrideFile(root);
+  final appOverrides = OverrideFile(app);
   rootOverrides.removeSelected(selected);
   appOverrides.removeSelected(selected.difference(replacements.keys.toSet()));
   for (final entry in replacements.entries) {

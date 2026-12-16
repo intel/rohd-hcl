@@ -4,7 +4,7 @@
         {
             "label": "Configure ROHD Dependency",
             "type": "shell",
-            "command": "bash confapp/tool/confapp_dev_mode.sh configure-group rohd ${input:rohdSource} && (cd confapp && flutter pub get)",
+            "command": "dart confapp/tool/confapp_dev_mode.dart configure-group rohd ${input:rohdSource} --pub-get",
             "options": {
                 "cwd": "${workspaceFolder}",
                 "env": {
@@ -23,7 +23,7 @@
         {
             "label": "Configure Package Dependencies",
             "type": "shell",
-            "command": "bash confapp/tool/confapp_dev_mode.sh configure-group package ${input:packageSource} && (cd confapp && flutter pub get)",
+            "command": "dart confapp/tool/confapp_dev_mode.dart configure-group package ${input:packageSource} --pub-get",
             "options": {
                 "cwd": "${workspaceFolder}",
                 "env": {
@@ -42,7 +42,7 @@
         {
             "label": "Configure Widget Dependencies",
             "type": "shell",
-            "command": "bash confapp/tool/confapp_dev_mode.sh configure-group widget ${input:widgetSource} && (cd confapp && flutter pub get)",
+            "command": "dart confapp/tool/confapp_dev_mode.dart configure-group widget ${input:widgetSource} --pub-get",
             "options": {
                 "cwd": "${workspaceFolder}",
                 "env": {
@@ -61,7 +61,7 @@
         {
             "label": "Configure Schematic Dependency",
             "type": "shell",
-            "command": "bash confapp/tool/confapp_dev_mode.sh configure-group schematic ${input:schematicSource} && (cd confapp && flutter pub get)",
+            "command": "dart confapp/tool/confapp_dev_mode.dart configure-group schematic ${input:schematicSource} --pub-get",
             "options": {
                 "cwd": "${workspaceFolder}",
                 "env": {
@@ -80,7 +80,7 @@
         {
             "label": "Configure All ROHD Dependency Sources",
             "type": "shell",
-            "command": "bash confapp/tool/confapp_dev_mode.sh configure-group all ${input:allDependencySource} && (cd confapp && flutter pub get)",
+            "command": "dart confapp/tool/confapp_dev_mode.dart configure-group all ${input:allDependencySource} --pub-get",
             "options": {
                 "cwd": "${workspaceFolder}",
                 "env": {
@@ -99,7 +99,7 @@
         {
             "label": "Generate Confapp Assets",
             "type": "shell",
-            "command": "bash confapp/tool/generate_confapp_assets.sh",
+            "command": "dart confapp/tool/generate_confapp_assets.dart",
             "options": {
                 "cwd": "${workspaceFolder}"
             },
@@ -111,21 +111,26 @@
         {
             "label": "ROHD-HCL Confapp: Web Release",
             "type": "shell",
-            "command": "bash confapp/tool/confapp_web.sh release",
+            "command": "dart confapp/tool/confapp_web.dart release",
             "options": {
                 "cwd": "${workspaceFolder}"
             },
             "isBackground": true,
             "problemMatcher": {
                 "owner": "confapp-web-release",
+                "fileLocation": ["autoDetect", "${workspaceFolder}/build/confapp"],
                 "pattern": {
-                    "regexp": "^(CONFAPP_TASK_DIAGNOSTIC: .+)$",
-                    "message": 1
+                    "regexp": "^(.+\\.dart):(\\d+):(\\d+): (Error|Warning): (.+)$",
+                    "file": 1,
+                    "line": 2,
+                    "column": 3,
+                    "severity": 4,
+                    "message": 5
                 },
                 "background": {
                     "activeOnStart": true,
-                    "beginsPattern": "^Launching lib/main\\.dart",
-                    "endsPattern": "is being served at"
+                    "beginsPattern": "^Launching .*lib[/\\\\]main\\.dart",
+                    "endsPattern": "is being served at https?://"
                 }
             },
             "presentation": {
@@ -137,21 +142,26 @@
         {
             "label": "ROHD-HCL Confapp: Web Release WASM",
             "type": "shell",
-            "command": "bash confapp/tool/confapp_web.sh wasm",
+            "command": "dart confapp/tool/confapp_web.dart wasm",
             "options": {
                 "cwd": "${workspaceFolder}"
             },
             "isBackground": true,
             "problemMatcher": {
                 "owner": "confapp-web-wasm",
+                "fileLocation": ["autoDetect", "${workspaceFolder}/build/confapp"],
                 "pattern": {
-                    "regexp": "^(CONFAPP_TASK_DIAGNOSTIC: .+)$",
-                    "message": 1
+                    "regexp": "^(.+\\.dart):(\\d+):(\\d+): (Error|Warning): (.+)$",
+                    "file": 1,
+                    "line": 2,
+                    "column": 3,
+                    "severity": 4,
+                    "message": 5
                 },
                 "background": {
                     "activeOnStart": true,
-                    "beginsPattern": "^Launching lib/main\\.dart",
-                    "endsPattern": "is being served at"
+                    "beginsPattern": "^Launching .*lib[/\\\\]main\\.dart",
+                    "endsPattern": "is being served at https?://"
                 }
             },
             "presentation": {
@@ -163,21 +173,26 @@
         {
             "label": "ROHD-HCL Confapp: Web Debug",
             "type": "shell",
-            "command": "bash confapp/tool/confapp_web.sh debug",
+            "command": "dart confapp/tool/confapp_web.dart debug",
             "options": {
                 "cwd": "${workspaceFolder}"
             },
             "isBackground": true,
             "problemMatcher": {
                 "owner": "confapp-web",
+                "fileLocation": ["autoDetect", "${workspaceFolder}/build/confapp"],
                 "pattern": {
-                    "regexp": "^(CONFAPP_TASK_DIAGNOSTIC: .+)$",
-                    "message": 1
+                    "regexp": "^(.+\\.dart):(\\d+):(\\d+): (Error|Warning): (.+)$",
+                    "file": 1,
+                    "line": 2,
+                    "column": 3,
+                    "severity": 4,
+                    "message": 5
                 },
                 "background": {
                     "activeOnStart": true,
-                    "beginsPattern": "^Launching lib/main\\.dart",
-                    "endsPattern": "is being served at"
+                    "beginsPattern": "^Launching .*lib[/\\\\]main\\.dart",
+                    "endsPattern": "is being served at https?://"
                 }
             },
             "presentation": {
@@ -190,7 +205,7 @@
         {
             "label": "Show Confapp Dependency Mode",
             "type": "shell",
-            "command": "bash confapp/tool/confapp_dev_mode.sh show",
+            "command": "dart confapp/tool/confapp_dev_mode.dart show",
             "options": {
                 "cwd": "${workspaceFolder}"
             },

@@ -8,43 +8,56 @@
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 @TestOn('vm')
+@Timeout(Duration(minutes: 2))
 library;
 
 import 'dart:io';
 
+import 'package:rohd_hcl/src/test/native_test_tools.dart';
 import 'package:test/test.dart';
+
+import 'test_runtime_utils.dart';
 
 void main() {
   late Directory fixture;
   late Directory bin;
   late File log;
 
-  Future<void> executable(String path, String contents) async {
-    final file = File(path);
-    await file.writeAsString('#!/bin/bash\n$contents\n');
-    final result = await Process.run('chmod', ['+x', file.path]);
-    expect(result.exitCode, 0, reason: '${result.stderr}');
+  File fixtureFile(String path) => File.fromUri(fixture.uri.resolve(path));
+
+  Future<File> copyFixtureTool(String path) async {
+    final destination = fixtureFile(path);
+    await destination.parent.create(recursive: true);
+    final copied = await File(path).copy(destination.path);
+    return copied;
   }
 
-  Future<void> linkCommands(Map<String, String> commands) async {
-    for (final entry in commands.entries) {
-      await Link('${bin.path}/${entry.key}').create(entry.value);
-    }
-  }
-
-  Future<ProcessResult> run(
-    String script, {
-    List<String> arguments = const [],
-    Map<String, String> environment = const {},
-    String? workingDirectory,
+  Map<String, String> testEnvironment(
+    Map<String, String> overrides, {
+    Set<String> without = const {},
   }) =>
-      Process.run(
-        '/bin/bash',
-        [script, ...arguments],
-        workingDirectory: workingDirectory,
-        environment: {'LOG': log.path, ...environment},
-        includeParentEnvironment: false,
-      );
+      {
+        for (final entry in Platform.environment.entries)
+          if (!overrides.containsKey(entry.key.toUpperCase()) &&
+              !without.contains(entry.key.toUpperCase()))
+            entry.key: entry.value,
+        ...overrides,
+      };
+
+  Future<File> stubConfappAssetGenerator(Directory tool) =>
+      File.fromUri(tool.uri.resolve('generate_confapp_assets.dart'))
+          .writeAsString(r'''
+import 'dart:io';
+
+void main() {
+  File(Platform.environment['CONFAPP_TEST_LOG']!)
+      .writeAsStringSync('generate\n', mode: FileMode.append);
+  exitCode = int.parse(Platform.environment['CONFAPP_TEST_GENERATE_EXIT']!);
+  if (exitCode == 0) {
+    Directory('build/confapp').createSync(recursive: true);
+  }
+}
+''');
 
   setUp(() async {
     fixture = await Directory.systemTemp.createTemp('hcl_script_runner_');
@@ -57,29 +70,38 @@ void main() {
   });
 
   group('local checks', () {
-    setUp(() async {
-      await Directory('${fixture.path}/tool/gh_actions')
-          .create(recursive: true);
-      await File('tool/run_checks.sh')
-          .copy('${fixture.path}/tool/run_checks.sh');
-      await executable('${fixture.path}/dart', r'echo "dart $*" >> "$LOG"');
-      for (final name in [
-        'install_dependencies',
-        'verify_formatting',
-        'analyze_source',
-        'generate_documentation',
-        'run_tests',
-        'check_tmp_test',
-      ]) {
-        await executable('${fixture.path}/tool/gh_actions/$name.sh',
-            'echo "$name" >> "\$LOG"');
-      }
+    late String checks;
+    late File dart;
+
+    setUpAll(() async {
+      checks = await compileTestFixture(
+        File('test/environment/fixtures/local_checks_fixture.dart')
+            .absolute
+            .path,
+      );
     });
 
-    Future<ProcessResult> runChecks() => run(
-          'tool/run_checks.sh',
+    setUp(() async {
+      dart = await installTestCommand(
+        bin,
+        'dart',
+        windows: '''
+>> "%LOG%" echo dart %*
+exit /b %CHECK_EXIT%''',
+        posix: r'''
+echo "dart $*" >> "$LOG"
+exit "$CHECK_EXIT"''',
+      );
+    });
+
+    Future<ProcessResult> runChecks({int status = 0}) => runTestDartTool(
+          ['--enable-asserts', checks, dart.path],
           workingDirectory: fixture.path,
-          environment: {'PATH': fixture.path},
+          environment: testEnvironment({
+            'PATH': bin.path,
+            'LOG': log.path,
+            'CHECK_EXIT': '$status',
+          }),
         );
 
     test('runs Dart-only checks without Flutter', () async {
@@ -87,12 +109,12 @@ void main() {
       expect(result.exitCode, 0, reason: '${result.stderr}');
       expect(await log.readAsLines(), [
         'dart pub get',
-        'verify_formatting',
+        'dart format --output=none --set-exit-if-changed .',
         for (final directory in ['lib', 'test', 'tool', 'example', 'gen'])
           'dart analyze --fatal-infos $directory',
-        'generate_documentation',
-        'run_tests',
-        'check_tmp_test',
+        'dart tool/generate_family_documentation.dart',
+        'dart tool/run_tests.dart',
+        'dart tool/gh_actions/check_tmp_test_files.dart',
       ]);
     });
 
@@ -105,70 +127,120 @@ void main() {
       expect(await override.readAsString(), 'workspace: [confapp]\n');
       expect(log.existsSync(), isFalse);
     });
-  });
 
-  group('Confapp analysis', () {
-    setUp(() async {
-      await Directory('${fixture.path}/tool/gh_actions')
-          .create(recursive: true);
-      await Directory('${fixture.path}/confapp/lib/hcl')
-          .create(recursive: true);
-      await File('tool/gh_actions/analyze_flutter_source.sh')
-          .copy('${fixture.path}/tool/gh_actions/analyze_flutter_source.sh');
-      await linkCommands({'dirname': '/usr/bin/dirname'});
-      await executable('${bin.path}/dart', r'''
-echo "dart $*" >> "$LOG"
-if [[ "${FAIL_GENERATOR:-0}" == 1 ]]; then exit 1; fi
-: > "$SOURCE_FILE"''');
-      await executable('${bin.path}/flutter', r'''
-[[ -f "$SOURCE_FILE" ]] || exit 1
-echo "flutter $* $PWD" >> "$LOG"''');
+    test('stops after the first failed command', () async {
+      final result = await runChecks(status: 42);
+      expect(result.exitCode, 42, reason: '${result.stderr}');
+      expect(result.stderr, contains('Install project dependencies'));
+      expect(await log.readAsLines(), ['dart pub get']);
     });
 
-    Future<ProcessResult> analyze({bool failGenerator = false}) => run(
-          'tool/gh_actions/analyze_flutter_source.sh',
+    test('rejects root waveforms but allows nested waveforms', () async {
+      final nested = fixtureFile('tmp_test/nested.vcd');
+      await nested.create(recursive: true);
+      final checker = File('tool/gh_actions/check_tmp_test_files.dart');
+
+      Future<ProcessResult> check() => runTestDartTool(
+            [checker.absolute.path],
+            workingDirectory: fixture.path,
+            environment: Platform.environment,
+          );
+
+      final clean = await check();
+      expect(clean.exitCode, 0, reason: '${clean.stderr}');
+      await fixtureFile('unexpected.vcd').create();
+      final dirty = await check();
+      expect(dirty.exitCode, 1);
+      expect(dirty.stderr, contains('VCD files found'));
+    });
+  }, tags: 'local-checks');
+
+  group('Confapp analysis', () {
+    const analyzer = 'confapp/tool/analyze_confapp.dart';
+    const sourceMap = 'confapp/lib/hcl/module_source_assets.dart';
+
+    setUp(() async {
+      for (final path in [
+        'tool/host_tools.dart',
+        analyzer,
+        'confapp/tool/confapp_tool_utils.dart',
+        'confapp/tool/generate_module_source_assets.dart',
+      ]) {
+        await copyFixtureTool(path);
+      }
+      await fixtureFile(sourceMap).parent.create(recursive: true);
+      final source = fixtureFile('lib/src/example.dart');
+      await source.parent.create(recursive: true);
+      await source.writeAsString('class Example extends Module {}\n');
+      await fixtureFile('lib/rohd_hcl.dart')
+          .writeAsString("export 'src/example.dart';\n");
+      await installTestCommand(
+        bin,
+        'flutter',
+        windows: r'''
+>> "%LOG%" echo flutter %*
+if not exist "lib\hcl\module_source_assets.dart" exit /b 42
+exit /b 0''',
+        posix: r'''
+echo "flutter $*" >> "$LOG"
+[ -f lib/hcl/module_source_assets.dart ]''',
+      );
+    });
+
+    Future<ProcessResult> analyze() => runTestDartTool(
+          [fixtureFile(analyzer).path],
           workingDirectory: fixture.path,
-          environment: {
+          environment: testEnvironment({
             'PATH': bin.path,
-            'SOURCE_FILE':
-                '${fixture.path}/confapp/lib/hcl/module_source_assets.dart',
-            if (failGenerator) 'FAIL_GENERATOR': '1',
-          },
+            'LOG': log.path,
+            'CONFAPP_FLUTTER_BIN': '',
+          }),
         );
 
     test('generates the source map before analysis', () async {
       final result = await analyze();
       expect(result.exitCode, 0, reason: '${result.stderr}');
-      final root = fixture.resolveSymbolicLinksSync();
-      expect(await log.readAsLines(), [
-        'dart $root/confapp/tool/generate_module_source_assets.dart',
-        'flutter analyze --fatal-infos $root/confapp',
-      ]);
+      expect(await fixtureFile(sourceMap).readAsString(),
+          contains('rohd_src/example.dart'));
+      expect(await log.readAsLines(), ['flutter analyze --fatal-infos']);
     });
 
     test('does not analyze after generation fails', () async {
-      final result = await analyze(failGenerator: true);
+      await Directory(fixtureFile(sourceMap).path).create();
+      final result = await analyze();
       expect(result.exitCode, isNot(0));
-      final root = fixture.resolveSymbolicLinksSync();
-      expect(await log.readAsLines(), [
-        'dart $root/confapp/tool/generate_module_source_assets.dart',
-      ]);
+      expect(result.stderr, contains('module_source_assets.dart'));
+      expect(log.existsSync(), isFalse);
     });
-  });
+  }, tags: 'confapp-tooling');
 
+  final installerSkip =
+      Platform.isWindows ? 'Tests the Linux installer using Bash.' : false;
   group('OSS CAD Suite installer', () {
     final script =
         File('tool/gh_actions/install_opencadsuite.sh').absolute.path;
 
+    Future<void> executable(String name, String contents) async {
+      final file = File.fromUri(bin.uri.resolve(name));
+      await file.writeAsString('#!/bin/bash\n$contents\n');
+      final result = await Process.run('chmod', ['+x', file.path]);
+      expect(result.exitCode, 0, reason: '${result.stderr}');
+    }
+
     Future<ProcessResult> runInstaller(
         String system, String architecture) async {
-      await executable('${bin.path}/uname', '''
+      await executable('uname', '''
 case "\$1" in
   -s) echo "$system" ;;
   -m) echo "$architecture" ;;
 esac''');
-      await executable('${bin.path}/sudo', r'echo "$*" >> "$LOG"');
-      final result = await run(script, environment: {'PATH': bin.path});
+      await executable('sudo', r'echo "$*" >> "$LOG"');
+      final result = await Process.run(
+        '/bin/bash',
+        [script],
+        environment: {'PATH': bin.path, 'LOG': log.path},
+        includeParentEnvironment: false,
+      );
       return result;
     }
 
@@ -191,28 +263,82 @@ esac''');
       expect(calls.first, 'apt-get update');
       expect(calls.last, 'tar -xzf oss-cad-suite-build.tgz');
     });
-  });
+  }, skip: installerSkip);
 
   group('root test runner', () {
-    final script = File('tool/gh_actions/run_tests.sh').absolute.path;
+    const prepareSystemC = '1:1:1:run test:test '
+        'tool/gh_actions/prepare_systemc_test.dart --concurrency=1';
+    late String runner;
+    late String versionStub;
+    late File dart;
+    late File probes;
 
-    setUp(() async {
-      await executable('${fixture.path}/dart', r'''
-echo "$ROHD_REQUIRE_IVERILOG:$ROHD_REQUIRE_VERILATOR:$ROHD_REQUIRE_SYSTEMC:$*" \
-  >> "$LOG"''');
+    setUpAll(() async {
+      runner = await compileTestFixture(
+        File('test/environment/fixtures/root_test_runner_fixture.dart')
+            .absolute
+            .path,
+      );
+      versionStub = await compileTestFixture(
+        File('test/environment/fixtures/fake_iverilog.dart').absolute.path,
+        executable: true,
+      );
     });
 
+    setUp(() async {
+      probes = File.fromUri(fixture.uri.resolve('probes'));
+      dart = await installTestCommand(
+        bin,
+        'dart',
+        windows: '''
+set "REQUESTED=%ROHD_REQUIRE_IVERILOG%:%ROHD_REQUIRE_VERILATOR%"
+>> "%LOG%" echo %REQUESTED%:%ROHD_REQUIRE_SYSTEMC%:%*
+exit /b %ROOT_TEST_EXIT%''',
+        posix: r'''
+echo "$ROHD_REQUIRE_IVERILOG:$ROHD_REQUIRE_VERILATOR:$ROHD_REQUIRE_SYSTEMC:$*" \
+  >> "$LOG"
+exit "$ROOT_TEST_EXIT"''',
+      );
+    });
+
+    Future<void> installNativeTools(List<String> names) async {
+      for (final name in names) {
+        final tool = File.fromUri(
+          bin.uri.resolve(Platform.isWindows ? '$name.exe' : name),
+        );
+        await installTestExecutable(versionStub, tool);
+      }
+    }
+
     Future<ProcessResult> runTests(
-            [Map<String, String> environment = const {}]) =>
-        run(script,
-            arguments: ['test/example_test.dart'],
-            environment: {'PATH': fixture.path, ...environment});
+        [Map<String, String> environment = const {}]) {
+      final overrides = {
+        'PATH': bin.path,
+        'CI': 'false',
+        'ROHD_REQUIRE_IVERILOG': '0',
+        'ROHD_REQUIRE_VERILATOR': '0',
+        'ROHD_REQUIRE_SYSTEMC': '0',
+        'ROHD_SKIP_IVERILOG': '0',
+        'LOG': log.path,
+        'ICARUS_TOOL_LOG': probes.path,
+        'ROOT_TEST_EXIT': '0',
+        ...environment,
+      };
+      return runTestDartTool(
+        ['--enable-asserts', runner, dart.path, 'test/example_test.dart'],
+        workingDirectory: fixture.path,
+        environment: testEnvironment(
+          overrides,
+          without: {nativeTestPreflightVariable, 'ROHD_YOSYS'},
+        ),
+      );
+    }
 
     test('runs locally without Flutter or native tools', () async {
       final result = await runTests();
       expect(result.exitCode, 0, reason: '${result.stderr}');
-      expect(
-          await log.readAsLines(), [':::run test:test test/example_test.dart']);
+      expect(await log.readAsLines(),
+          ['0:0:0:run test:test test/example_test.dart']);
     });
 
     test('CI rejects missing Icarus before running tests', () async {
@@ -223,7 +349,7 @@ echo "$ROHD_REQUIRE_IVERILOG:$ROHD_REQUIRE_VERILATOR:$ROHD_REQUIRE_SYSTEMC:$*" \
     });
 
     test('CI rejects missing vvp before running tests', () async {
-      await executable('${fixture.path}/iverilog', 'exit 0');
+      await installNativeTools(['iverilog']);
       final result = await runTests({'CI': 'true'});
       expect(result.exitCode, isNot(0));
       expect(
@@ -232,8 +358,7 @@ echo "$ROHD_REQUIRE_IVERILOG:$ROHD_REQUIRE_VERILATOR:$ROHD_REQUIRE_SYSTEMC:$*" \
     });
 
     test('CI rejects missing Verilator before running tests', () async {
-      await executable('${fixture.path}/iverilog', 'exit 0');
-      await executable('${fixture.path}/vvp', 'exit 0');
+      await installNativeTools(['iverilog', 'vvp']);
       final result = await runTests({'CI': 'true'});
       expect(result.exitCode, isNot(0));
       expect(
@@ -242,43 +367,33 @@ echo "$ROHD_REQUIRE_IVERILOG:$ROHD_REQUIRE_VERILATOR:$ROHD_REQUIRE_SYSTEMC:$*" \
     });
 
     test('CI stops when the SystemC preflight fails', () async {
-      for (final name in ['iverilog', 'vvp', 'verilator']) {
-        await executable('${fixture.path}/$name', 'exit 0');
-      }
-      await executable('${fixture.path}/dart', r'''
-echo "$*" >> "$LOG"
-exit 42''');
-      final result = await runTests({'CI': 'true'});
+      await installNativeTools(['iverilog', 'vvp', 'verilator']);
+      final result = await runTests({'CI': 'true', 'ROOT_TEST_EXIT': '42'});
       expect(result.exitCode, 42);
-      expect(await log.readAsLines(), [
-        'run test:test tool/gh_actions/prepare_systemc_test.dart --concurrency=1',
-      ]);
+      expect(await log.readAsLines(), [prepareSystemC]);
     });
 
     test('CI requires backends and prepares SystemC before tests', () async {
-      for (final name in ['iverilog', 'vvp', 'verilator']) {
-        await executable('${fixture.path}/$name', 'exit 0');
-      }
+      await installNativeTools(['iverilog', 'vvp', 'verilator']);
       final result = await runTests({'CI': 'true'});
       expect(result.exitCode, 0, reason: '${result.stderr}');
-      const prepare = '1:1:1:run test:test '
-          'tool/gh_actions/prepare_systemc_test.dart --concurrency=1';
       expect(await log.readAsLines(), [
-        prepare,
+        prepareSystemC,
         '1:1:1:run test:test test/example_test.dart',
       ]);
+      expect(await probes.readAsLines(), ['-V', '-V', '--version']);
     });
 
     test('required Icarus cannot be explicitly skipped', () async {
-      await executable('${fixture.path}/iverilog', 'exit 0');
-      await executable('${fixture.path}/vvp', 'exit 0');
+      await installNativeTools(['iverilog', 'vvp']);
       final result = await runTests(
           {'ROHD_REQUIRE_IVERILOG': '1', 'ROHD_SKIP_IVERILOG': '1'});
       expect(result.exitCode, isNot(0));
       expect(result.stderr, contains('cannot be skipped'));
       expect(log.existsSync(), isFalse);
+      expect(probes.existsSync(), isFalse);
     });
-  });
+  }, tags: 'root-test-runner');
 
   group('Confapp test runner', () {
     const interop = 'run test:test --platform chrome '
@@ -286,33 +401,74 @@ exit 42''');
     const tracing = 'test --no-pub --platform chrome '
         'test/hcl/view/screen/flc_trace_data_test.dart';
 
+    late File runner;
+
     setUp(() async {
-      await Directory('${fixture.path}/tool/gh_actions')
+      final tool = await Directory.fromUri(fixture.uri.resolve('confapp/tool'))
           .create(recursive: true);
-      await Directory('${fixture.path}/confapp/tool').create(recursive: true);
-      await Directory('${fixture.path}/build/confapp').create(recursive: true);
-      await File('tool/gh_actions/run_flutter_tests.sh')
-          .copy('${fixture.path}/tool/gh_actions/run_flutter_tests.sh');
-      await executable(
-          '${fixture.path}/confapp/tool/generate_confapp_assets.sh',
-          r'echo generate >> "$LOG"');
-      await linkCommands({
-        'bash': '/bin/bash',
-        'dirname': '/usr/bin/dirname',
-        'readlink': '/usr/bin/readlink',
-      });
-      await executable('${bin.path}/uname', 'echo Linux');
-      await executable('${bin.path}/flutter',
-          r'echo "flutter ${CHROME_EXECUTABLE:-} $*" >> "$LOG"');
-      await executable('${bin.path}/dart', r'''
-echo "dart $CHROME_EXECUTABLE $*" >> "$LOG"
-exit "${DART_EXIT:-0}"''');
+      for (final path in [
+        'tool/host_tools.dart',
+        'confapp/tool/run_confapp_tests.dart',
+        'confapp/tool/confapp_tool_utils.dart',
+      ]) {
+        await copyFixtureTool(path);
+      }
+      runner = await File.fromUri(tool.uri.resolve('run_fixture.dart'))
+          .writeAsString('''
+import 'confapp_tool_utils.dart';
+import 'run_confapp_tests.dart';
+
+Future<void> main() => runConfappCli(
+  () => runConfappTests(confappWorkspace, browserLocations: const []),
+);
+''');
+      await stubConfappAssetGenerator(tool);
+      await installTestCommand(
+        bin,
+        'flutter',
+        windows: '>> "%CONFAPP_TEST_LOG%" echo flutter %CHROME_EXECUTABLE% %*',
+        posix: r'echo "flutter ${CHROME_EXECUTABLE:-} $*"'
+            r' >> "$CONFAPP_TEST_LOG"',
+      );
+      await installTestCommand(
+        bin,
+        'dart',
+        windows: '''
+>> "%CONFAPP_TEST_LOG%" echo dart %CHROME_EXECUTABLE% %*
+exit /b %DART_EXIT%''',
+        posix: r'''
+echo "dart $CHROME_EXECUTABLE $*" >> "$CONFAPP_TEST_LOG"
+exit "$DART_EXIT"''',
+      );
     });
 
+    Future<String> installBrowser(String name) async =>
+        (await installTestCommand(
+          bin,
+          name,
+          windows: 'exit /b 0',
+          posix: 'exit 0',
+        ))
+            .path;
+
     Future<ProcessResult> runFlutter(
-            [Map<String, String> environment = const {}]) =>
-        run('${fixture.path}/tool/gh_actions/run_flutter_tests.sh',
-            environment: {'PATH': bin.path, ...environment});
+        [Map<String, String> environment = const {}]) {
+      final overrides = {
+        'PATH': bin.path,
+        'PATHEXT': '.exe;.bat;.cmd;.com',
+        'CI': 'false',
+        'CONFAPP_FLUTTER_BIN': '',
+        'CONFAPP_TEST_GENERATE_EXIT': '0',
+        'CONFAPP_TEST_LOG': log.path,
+        'DART_EXIT': '0',
+        ...environment,
+      };
+      return runTestDartTool(
+        [runner.path],
+        workingDirectory: fixture.path,
+        environment: testEnvironment(overrides, without: {'CHROME_EXECUTABLE'}),
+      );
+    }
 
     test('runs non-browser tests and skips Chrome when unavailable locally',
         () async {
@@ -330,23 +486,24 @@ exit "${DART_EXIT:-0}"''');
     });
 
     test('rejects an invalid explicit browser', () async {
-      final result =
-          await runFlutter({'CHROME_EXECUTABLE': '${fixture.path}/missing'});
+      final missing = File.fromUri(fixture.uri.resolve('missing')).path;
+      final result = await runFlutter({'CHROME_EXECUTABLE': missing});
       expect(result.exitCode, isNot(0));
       expect(result.stderr, contains('Invalid CHROME_EXECUTABLE'));
       expect(await log.readAsLines(),
-          ['generate', 'flutter ${fixture.path}/missing test --no-pub']);
+          ['generate', 'flutter $missing test --no-pub']);
     });
 
     test('rejects an explicitly empty browser setting', () async {
+      await installBrowser('chromium');
       final result = await runFlutter({'CHROME_EXECUTABLE': ''});
       expect(result.exitCode, isNot(0));
       expect(result.stderr, contains('Invalid CHROME_EXECUTABLE'));
+      expect(await log.readAsLines(), ['generate', 'flutter  test --no-pub']);
     });
 
     test('uses discovered Chromium for both browser suites', () async {
-      final chrome = '${bin.path}/chromium';
-      await executable(chrome, 'exit 0');
+      final chrome = await installBrowser('chromium');
       final result = await runFlutter({'CI': 'true'});
       expect(result.exitCode, 0, reason: '${result.stderr}');
       expect(await log.readAsLines(), [
@@ -358,8 +515,7 @@ exit "${DART_EXIT:-0}"''');
     });
 
     test('uses an explicit browser path containing spaces', () async {
-      final chrome = '${fixture.path}/my browser';
-      await executable(chrome, 'exit 0');
+      final chrome = await installBrowser('my browser');
       final result = await runFlutter({'CHROME_EXECUTABLE': chrome});
       expect(result.exitCode, 0, reason: '${result.stderr}');
       expect(await log.readAsLines(), [
@@ -371,36 +527,58 @@ exit "${DART_EXIT:-0}"''');
     });
 
     test('propagates browser test failures', () async {
-      await executable('${bin.path}/google-chrome', 'exit 0');
+      final chrome = await installBrowser('google-chrome');
       final result = await runFlutter({'DART_EXIT': '42'});
       expect(result.exitCode, 42);
       expect(await log.readAsLines(), [
         'generate',
         'flutter  test --no-pub',
-        'dart ${bin.path}/google-chrome $interop',
+        'dart $chrome $interop',
       ]);
     });
-  });
+
+    test('propagates asset generation failure before launching Flutter',
+        () async {
+      final result = await runFlutter({'CONFAPP_TEST_GENERATE_EXIT': '42'});
+      expect(result.exitCode, 42);
+      expect(await log.readAsLines(), ['generate']);
+    });
+  }, tags: 'confapp-tooling');
 
   group('Confapp web', () {
+    late File launcher;
+
     setUp(() async {
-      await Directory('${fixture.path}/confapp/tool').create(recursive: true);
-      await Directory('${fixture.path}/build/confapp').create(recursive: true);
-      await File('confapp/tool/confapp_web.sh')
-          .copy('${fixture.path}/confapp/tool/confapp_web.sh');
-      await executable(
-          '${fixture.path}/confapp/tool/generate_confapp_assets.sh',
-          r'echo generate >> "$LOG"');
-      await linkCommands({'bash': '/bin/bash', 'dirname': '/usr/bin/dirname'});
-      await executable('${bin.path}/dart', r'echo "dart $*" >> "$LOG"');
-      await executable('${bin.path}/flutter', r'echo "flutter $*" >> "$LOG"');
+      final tool = await Directory.fromUri(fixture.uri.resolve('confapp/tool'))
+          .create(recursive: true);
+      launcher = await copyFixtureTool('confapp/tool/confapp_web.dart');
+      await copyFixtureTool('confapp/tool/confapp_tool_utils.dart');
+      await copyFixtureTool('tool/host_tools.dart');
+      await File.fromUri(fixture.uri.resolve('pubspec.yaml')).writeAsString('''
+name: confapp_web_fixture
+environment:
+  sdk: '>=3.6.0 <4.0.0'
+''');
+      await stubConfappAssetGenerator(tool);
+      await installTestFlutter(bin);
     });
 
     Future<ProcessResult> runWeb(List<String> arguments,
             [Map<String, String> environment = const {}]) =>
-        run('${fixture.path}/confapp/tool/confapp_web.sh',
-            arguments: arguments,
-            environment: {'PATH': bin.path, ...environment});
+        Process.run(
+          testDartExecutable,
+          [launcher.path, ...arguments],
+          workingDirectory: fixture.path,
+          environment: {
+            'PATH': bin.path,
+            'CONFAPP_FLUTTER_BIN': '',
+            'CONFAPP_WEB_PORT': '',
+            'CONFAPP_WASM_WEB_PORT': '',
+            'CONFAPP_TEST_GENERATE_EXIT': '0',
+            'CONFAPP_TEST_LOG': log.path,
+            ...environment,
+          },
+        );
 
     for (final (mode, flags, port) in [
       ('debug', '', '8080'),
@@ -412,8 +590,12 @@ exit "${DART_EXIT:-0}"''');
         expect(result.exitCode, 0, reason: '${result.stderr}');
         final server = 'flutter run $flags--no-pub -d web-server '
             '--web-hostname=127.0.0.1 --web-port=$port';
+        expect(
+          File.fromUri(fixture.uri.resolve('.dart_tool/package_config.json'))
+              .existsSync(),
+          isTrue,
+        );
         expect(await log.readAsLines(), [
-          'dart pub get',
           'flutter pub get',
           'generate',
           server,
@@ -435,14 +617,28 @@ exit "${DART_EXIT:-0}"''');
     });
 
     test('uses the configured Flutter executable', () async {
-      final flutter = '${fixture.path}/flutter executable';
-      await executable(flutter, r'echo "custom flutter $*" >> "$LOG"');
+      final flutter = await installTestFlutter(bin, name: 'custom flutter');
       final result =
           await runWeb(['release'], {'CONFAPP_FLUTTER_BIN': flutter});
       expect(result.exitCode, 0, reason: '${result.stderr}');
       final calls = await log.readAsLines();
-      expect(calls[1], 'custom flutter pub get');
+      expect(calls.first, 'custom flutter pub get');
       expect(calls.last, startsWith('custom flutter run --release '));
+    });
+
+    test('propagates asset generation failure without starting the web server',
+        () async {
+      final result =
+          await runWeb(['release'], {'CONFAPP_TEST_GENERATE_EXIT': '42'});
+      expect(result.exitCode, 42, reason: '${result.stderr}');
+      expect(await log.readAsLines(), ['flutter pub get', 'generate']);
+    });
+
+    test('rejects invalid ports without running tools', () async {
+      final result = await runWeb(['release'], {'CONFAPP_WEB_PORT': '70000'});
+      expect(result.exitCode, 2);
+      expect(result.stderr, contains('CONFAPP_WEB_PORT must be an integer'));
+      expect(log.existsSync(), isFalse);
     });
 
     test('rejects invalid modes without running tools', () async {
@@ -458,5 +654,5 @@ exit "${DART_EXIT:-0}"''');
       expect(result.stdout, contains('debug|release|wasm'));
       expect(log.existsSync(), isFalse);
     });
-  });
+  }, tags: 'confapp-tooling');
 }

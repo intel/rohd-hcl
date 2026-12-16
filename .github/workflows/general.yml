@@ -44,35 +44,35 @@ jobs:
         run: tool/gh_actions/install_pana.sh
 
       - name: Install project dependencies
-        run: tool/gh_actions/install_dependencies.sh
+        run: dart pub get
 
       - name: Verify published workspace contents
         run: bash tool/gh_actions/check_published_workspace.sh
 
       - name: Verify project formatting
-        run: tool/gh_actions/verify_formatting.sh
+        run: dart format --output=none --set-exit-if-changed .
 
       - name: Analyze project source
-        run: tool/gh_actions/analyze_source.sh
+        run: dart analyze --fatal-infos
 
       - name: Run Pana on project source
         continue-on-error: true
         run: tool/gh_actions/pana_source.sh
 
       - name: Check project documentation
-        run: tool/gh_actions/generate_documentation.sh
+        run: dart tool/generate_family_documentation.dart
 
       - name: Install native test dependencies
         run: sudo apt-get update && sudo apt-get install -y iverilog verilator g++ libsystemc-dev ccache
 
       - name: Run root package tests
-        run: tool/gh_actions/run_tests.sh
+        run: dart tool/run_tests.dart
 
       - name: Generate component netlists
         run: dart run gen/generate.dart
 
       - name: Check temporary test files
-        run: tool/gh_actions/check_tmp_test.sh
+        run: dart tool/gh_actions/check_tmp_test_files.dart
 
   run-devcontainer-tests:
     name: Run Devcontainer Tests
@@ -88,24 +88,51 @@ jobs:
         uses: devcontainers/ci@v0.3
         with:
           push: never
-          runCmd: CI=true tool/gh_actions/run_tests.sh
+          runCmd: CI=true dart tool/run_tests.dart
+
+  run-dart-tool-checks:
+    name: Dart Tools (${{ matrix.os }})
+    permissions: {}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Dart
+        uses: dart-lang/setup-dart@v1
+
+      - name: Resolve root package dependencies
+        run: dart pub get
+
+      - name: Run platform tooling tests
+        run: >-
+          dart test --tags 'confapp-tooling || root-test-runner || local-checks'
+          test/environment
 
   run-checks:
     name: Run Checks
-    needs: [run-host-checks, run-devcontainer-tests]
+    needs: [run-host-checks, run-devcontainer-tests, run-dart-tool-checks]
     if: ${{ always() }}
     permissions: {}
     timeout-minutes: 5
     runs-on: ${{ github.repository_owner == 'intel' && 'intel-ubuntu-latest' || 'ubuntu-latest' }}
     steps:
-      - name: Require both environments to pass
+      - name: Require host, devcontainer, and Dart tool checks to pass
         env:
           HOST_RESULT: ${{ needs.run-host-checks.result }}
           DEVCONTAINER_RESULT: ${{ needs.run-devcontainer-tests.result }}
+          DART_TOOLS_RESULT: ${{ needs.run-dart-tool-checks.result }}
         run: |
           echo "Run Host Checks: $HOST_RESULT"
           echo "Run Devcontainer Tests: $DEVCONTAINER_RESULT"
-          [[ "$HOST_RESULT" == success && "$DEVCONTAINER_RESULT" == success ]]
+          echo "Dart Tools: $DART_TOOLS_RESULT"
+          [[ "$HOST_RESULT" == success && "$DEVCONTAINER_RESULT" == success &&
+             "$DART_TOOLS_RESULT" == success ]]
 
   run-flutter-checks:
     name: Run Flutter Checks
@@ -126,10 +153,10 @@ jobs:
         run: tool/gh_actions/install_dependencies_generator_site.sh
 
       - name: Analyze flutter source
-        run: tool/gh_actions/analyze_flutter_source.sh
+        run: dart confapp/tool/analyze_confapp.dart
 
       - name: Run confapp tests
-        run: tool/gh_actions/run_flutter_tests.sh
+        run: dart confapp/tool/run_confapp_tests.dart
 
       - name: Test root package on WebAssembly
         run: dart test -p chrome -c dart2wasm test/environment/wasm_compatibility_test.dart
@@ -170,10 +197,10 @@ jobs:
           version: 3.47.2
 
       - name: Install project dependencies
-        run: tool/gh_actions/install_dependencies.sh
+        run: dart pub get
 
       - name: Generate project documentation
-        run: tool/gh_actions/generate_documentation.sh
+        run: dart tool/generate_family_documentation.dart
 
       - name: Generate schematic pages
         run: tool/gh_actions/create_schematic_pages.sh
@@ -203,7 +230,7 @@ jobs:
           version: 3.47.2
 
       - name: Install project dependencies
-        run: tool/gh_actions/install_dependencies.sh
+        run: dart pub get
 
       - name: Build static site
         run: tool/gh_actions/hcl_site_generation_build.sh

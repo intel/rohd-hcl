@@ -151,7 +151,7 @@ change the selection or discard its configuration.
 `lib/hcl/module_source_assets.dart` is generated and not checked in. It is
 created by
 [`tool/generate_module_source_assets.dart`](tool/generate_module_source_assets.dart)
-(invoked by `bash confapp/tool/generate_confapp_assets.sh`) by scanning all exported
+(invoked by `dart confapp/tool/generate_confapp_assets.dart`) by scanning all exported
 concrete `Module` classes under `lib/`. You do not need to edit it by hand.
 Run `dart confapp/tool/generate_module_source_assets.dart` from the repository
 root before analyzing Confapp without the full asset generator. Confapp
@@ -165,10 +165,12 @@ positions.
 Resolve dependencies and run the source asset generator from the repository
 root after source changes:
 
-```bash
+```shell
 dart pub get
-(cd confapp && flutter pub get)
-bash confapp/tool/generate_confapp_assets.sh
+cd confapp
+flutter pub get
+cd ..
+dart confapp/tool/generate_confapp_assets.dart
 ```
 
 It creates an ignored Confapp build project under `build/confapp`, with its own
@@ -219,13 +221,15 @@ The source workspace's bare `dart test` guard still requires Flutter tests.
 The full Confapp test runner checks bundled assets on Flutter's default test
 platform and runs browser interop and tracing tests in Chrome when available:
 
-```bash
-bash tool/gh_actions/run_flutter_tests.sh
+```shell
+dart confapp/tool/run_confapp_tests.dart
 ```
 
-Chrome is required in CI but optional locally; `CHROME_EXECUTABLE` selects a
-specific browser. Flutter's Chrome test server does not serve the bundled
-assets needed by the asset tests. To run individual tracing regressions:
+Run this command from the repository root on Windows, Linux, or macOS. Chrome
+is required in CI but optional locally. If `CHROME_EXECUTABLE` is set, it must
+name a browser executable; an empty value is an error. Flutter's Chrome test
+server does not serve the bundled assets needed by the asset tests. To run
+individual tracing regressions:
 
 ```bash
 cd build/confapp

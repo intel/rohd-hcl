@@ -20,6 +20,8 @@ import 'dart:io';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_hcl/rohd_hcl_test.dart';
+import 'package:rohd_hcl/src/test/native_test_tools.dart';
+import 'package:rohd_hcl/src/test/optional_tool_test_utils.dart';
 import 'package:test/test.dart';
 
 import '../../environment/systemc_test_utils.dart';
@@ -717,24 +719,7 @@ class _Pending {
   final Future<_Outcome>? systemCTwoState;
 }
 
-bool _yosysAvailable() {
-  try {
-    final result = Process.runSync('yosys', ['-V']);
-    if (result.exitCode != 0) {
-      throw StateError(
-          'Yosys version probe failed:\n${result.stdout}\n${result.stderr}');
-    }
-    return true;
-  } on ProcessException catch (error) {
-    if (error.errorCode != 2) {
-      rethrow;
-    }
-    return false;
-  }
-}
-
 void main() {
-  final haveYosys = _yosysAvailable();
   tearDown(Simulator.reset);
 
   const matrixTimeout = Timeout(Duration(minutes: 3));
@@ -820,8 +805,12 @@ void main() {
         }
       });
 
-      test('[$mode] CSR reset storage synthesizes with yosys',
-          skip: haveYosys ? null : 'yosys not on PATH', () async {
+      test('[$mode] CSR reset storage synthesizes with yosys', () async {
+        const yosys = NativeTestTool.yosys;
+        if (!yosys.isAvailable) {
+          markOptionalToolTestSkipped('Yosys executable not available');
+          return;
+        }
         final directory =
             await Directory.systemTemp.createTemp('hcl_csr_synth_');
         try {
@@ -834,7 +823,7 @@ void main() {
               'read_verilog -sv "$path"; hierarchy -top ${top.definitionName}; '
               'proc; opt; check -assert';
           final synthesis =
-              await Process.run('yosys', ['-Q', '-T', '-p', script]);
+              await Process.run(yosys.executable, ['-Q', '-T', '-p', script]);
           expect(synthesis.exitCode, 0,
               reason: 'asyncReset=$asyncReset\n'
                   '${synthesis.stdout}\n${synthesis.stderr}');

@@ -4,6 +4,7 @@
 - Generated module names now favor hardware configuration and payload widths over encoded schemas. For example, `ReadyValidRegister_W32` can be reused across differently named stages. Payload compatibility checks and public port names are unchanged; see [naming generated modules](doc/components/payload_schemas.md#naming-generated-modules).
 - For tensor RTL names, use `InferenceTensorTile.definitionLayoutLabel`. The deprecated `tensorTileStreamShapeIdentity` retains its previous output for callers that need to recognize legacy names.
 - Made Icarus, Verilator and SystemC optional for local tests while requiring them in CI.
+- The shared Dart root test launcher replaces the Bash runner, caches native-tool probes with quiet optional skips, and prepares SystemC before running tests when it is required.
 - Separated the attention example's Dart/RTL test from optional Icarus compilation, allowed longer RTL-generation time under suite load, and quieted expected AMBA BFM diagnostics in tests.
 - Skip expensive compile-only inference, storage LDPC, miss-status and scan-associative setup when Icarus is unavailable; reuse compiled policy-test fixtures while retaining fresh-process isolation, assertions and all environment cases.
 - Reuse configurator test circuits for standalone and nested RTL generation and avoid repeated registry construction, retaining the existing configuration and synthesis checks.
@@ -16,9 +17,10 @@
 - Added macOS Homebrew SystemC support for native HCL tests, including a temporary vector bridge for ROHD 0.7.6.
 - Improved configurator component documentation links and bundled source assets.
 - Generate the Confapp module source map locally instead of tracking it in Git.
-- Moved Confapp tooling to `confapp/tool/` and consolidated the web debug, release and Wasm scripts into `confapp/tool/confapp_web.sh`; use the `debug`, `release` or `wasm` argument to select a mode.
+- Confapp dependency configuration, asset generation, web launching, and testing use shared Dart entry points under `confapp/tool/` on Windows, Linux, and macOS. The old Bash entry points are removed; the web launcher still accepts `debug`, `release`, or `wasm`.
+- Local repository checks and Confapp source analysis now use the same Dart commands on Windows, Linux, and macOS.
 - Moved benchmark tools to `tool/benchmarks/` and grouped environment tests and native simulator helpers under `test/environment/`.
-- Made Confapp browser tests optional when Chrome is unavailable locally, while continuing to require Chrome in CI.
+- CI checks Confapp tooling on Linux, macOS, and Windows. Confapp browser tests remain optional when Chrome is unavailable locally and required in CI.
 
 ### Error control
 

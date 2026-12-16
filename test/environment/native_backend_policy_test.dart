@@ -117,17 +117,15 @@ void main() {
   });
 
   test('async FIFO still runs Icarus when SystemC is missing', () async {
+    final executable = await compileTestFixture(
+      File('test/environment/fixtures/fake_iverilog.dart').absolute.path,
+      executable: true,
+    );
     for (final name in ['iverilog', 'vvp']) {
-      final tool = File('${fixture.path}/$name');
-      await tool.writeAsString(r'''
-#!/bin/sh
-if [ "$1" = "-V" ]; then exit 0; fi
-printf called > "$NATIVE_POLICY_MARKER"
-echo "intentional Icarus compile failure" >&2
-exit 1
-''');
-      final chmod = await Process.run('chmod', ['+x', tool.path]);
-      expect(chmod.exitCode, 0, reason: '${chmod.stderr}');
+      final tool = File.fromUri(
+        fixture.uri.resolve(Platform.isWindows ? '$name.exe' : name),
+      );
+      await installTestExecutable(executable, tool);
     }
     final fifo = File('test/flow_control/storage/fifo_model_backing_test.dart')
         .absolute
@@ -136,6 +134,7 @@ exit 1
         fifo, 'async FIFO Verilog execution replay depth 2 stages 2', {
       'ROHD_SKIP_IVERILOG': '0',
       'ROHD_REQUIRE_IVERILOG': '0',
+      'ICARUS_POLICY_FAIL_COMPILE_MARKER': marker.path,
     });
     expect(result.exitCode, isNot(0));
     expect(result.stdout, contains('intentional Icarus compile failure'));

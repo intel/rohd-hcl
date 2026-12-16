@@ -16,6 +16,8 @@ import 'dart:io';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/bit_operations/selection/priority_mux.dart' as typed;
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/src/test/native_test_tools.dart';
+import 'package:rohd_hcl/src/test/optional_tool_test_utils.dart';
 import 'package:test/test.dart';
 
 import 'test_runtime_utils.dart';
@@ -75,14 +77,6 @@ NetlistSynthesizerConfiguration? _optionalConfiguration() {
     // ignore: avoid_catching_errors
   } on NoSuchMethodError {
     return null;
-  }
-}
-
-bool _yosysAvailable(String executable) {
-  try {
-    return Process.runSync(executable, ['-V']).exitCode == 0;
-  } on ProcessException {
-    return false;
   }
 }
 
@@ -151,16 +145,8 @@ void main() {
   final configuration = _optionalConfiguration();
   final tool =
       File('${testPackageRoot('rohd').path}/tool/yosys_netlist_miter.dart');
-  final configuredYosys = Platform.environment['ROHD_YOSYS'];
-  final yosys = configuredYosys ?? 'yosys';
-  final available = _yosysAvailable(yosys);
-  final skip = configuration == null
-      ? 'Requires ROHD with omitRohdMetadata support'
-      : !tool.existsSync()
-          ? 'Requires the ROHD checkout with its Yosys miter tool'
-          : !available && configuredYosys == null
-              ? 'Yosys executable not available'
-              : null;
+  const yosys = NativeTestTool.yosys;
+  final hasMiterTool = tool.existsSync();
 
   final cases = <(String, Module Function(), String?)>[
     ('full adder', () => FullAdder(Logic(), Logic(), carryIn: Logic()), null),
@@ -192,9 +178,23 @@ void main() {
 
   for (final (name, create, techmap) in cases) {
     test('$name JSON and SystemVerilog have equivalent outputs', () async {
+      if (configuration == null) {
+        markOptionalToolTestSkipped(
+            'Requires ROHD with omitRohdMetadata support');
+        return;
+      }
+      if (!hasMiterTool) {
+        markOptionalToolTestSkipped(
+            'Requires the ROHD checkout with its Yosys miter tool');
+        return;
+      }
+      if (!yosys.isAvailable) {
+        markOptionalToolTestSkipped('Yosys executable not available');
+        return;
+      }
       final module = create();
       await module.build();
-      final json = NetlistSynthesizer(configuration: configuration!)
+      final json = NetlistSynthesizer(configuration: configuration)
           .synthesizeToJson(module);
       _checkTechmapShapes(jsonDecode(json) as Map<String, dynamic>, techmap);
       final directory = await Directory.systemTemp.createTemp('hcl_yosys_');
@@ -218,11 +218,11 @@ void main() {
         module.definitionName,
         if (techmap != null) map.path,
       ], environment: {
-        'ROHD_YOSYS': yosys
+        'ROHD_YOSYS': yosys.executable
       });
       expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');
       expect(result.stdout,
           contains('SAT proof finished - no model found: SUCCESS'));
-    }, skip: skip);
+    });
   }
 }

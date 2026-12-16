@@ -29,5 +29,5 @@ devtools_options.yaml
 # Exceptions
 !.vscode/extensions.json
 !.vscode/tasks.json
+!.vscode/launch.json
 !confapp/.vscode/extensions.json
-!confapp/.vscode/launch.json

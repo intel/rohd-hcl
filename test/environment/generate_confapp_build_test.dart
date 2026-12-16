@@ -7,6 +7,9 @@
 // 2026 November 9
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
+@Tags(['confapp-tooling'])
+library;
+
 import 'dart:convert';
 import 'dart:io';
 
@@ -101,7 +104,9 @@ dependency_overrides:
     expect(rootDependency['path'], fixture.path);
     expect(
       localDependency['path'],
-      Directory('${fixture.path}/local dependency#1').path,
+      fixture.uri
+          .resolveUri(Uri(pathSegments: ['local dependency#1']))
+          .toFilePath(),
     );
     final overrides = manifest['dependency_overrides'] as Map<String, dynamic>;
     final rohdOverride = overrides['rohd'] as Map<String, dynamic>;

@@ -25,7 +25,7 @@ tool/gh_codespaces/install_flutter.sh
 export PATH="/usr/local/flutter/bin:$PATH"
 
 # Install root and Confapp dependencies.
-tool/gh_actions/install_dependencies.sh
+dart pub get
 (cd confapp && flutter pub get)
 
 # Install CAD Suite (includes yosys)
