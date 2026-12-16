@@ -165,7 +165,7 @@ Model-backed storage can supply behavioral Verilog or SystemC in a larger
 simulation. See [behavioral hierarchy export](behavioral_models.md#the-behavioral-model-capability)
 for model selection and port compatibility.
 
-#### Simulation storage complexity
+### Simulation storage complexity
 
 Dart, behavioral Verilog, and SystemC addressed models use hash-backed sparse
 overrides. A normal known-address read or write does not search the configured
