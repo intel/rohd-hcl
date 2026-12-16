@@ -26,19 +26,25 @@ class InferredSramDescription implements ComponentModelDescription {
   /// Number of words.
   final int entryCount;
 
+  /// Data bits per write-mask bit, or null for an unmasked write port.
+  final int? maskSegmentWidth;
+
   /// Creates a validated SRAM description.
   ///
   /// `addressWidth` is the deprecated former name of [addrWidth].
   InferredSramDescription({
     required this.dataWidth,
     required this.entryCount,
+    this.maskSegmentWidth,
     int? addrWidth,
     @Deprecated('Use addrWidth instead.') int? addressWidth,
   }) : addrWidth = resolveAddrWidth(addrWidth, addressWidth) {
     if (this.addrWidth < 1 ||
         dataWidth < 1 ||
         entryCount < 1 ||
-        BigInt.from(entryCount) > (BigInt.one << this.addrWidth)) {
+        BigInt.from(entryCount) > (BigInt.one << this.addrWidth) ||
+        (maskSegmentWidth != null &&
+            (maskSegmentWidth! < 1 || dataWidth % maskSegmentWidth! != 0))) {
       throw ArgumentError('Invalid SRAM geometry.');
     }
   }
@@ -53,6 +59,8 @@ class InferredSramDescription implements ComponentModelDescription {
         'wr_en_0': 1,
         'wr_addr_0': addrWidth,
         'wr_data_0': dataWidth,
+        if (maskSegmentWidth != null)
+          'wr_mask_0': dataWidth ~/ maskSegmentWidth!,
         'rd_en_0': 1,
         'rd_addr_0': addrWidth,
       });
@@ -257,7 +265,22 @@ class InferredSramDescription implements ComponentModelDescription {
       output.write(word(0));
     } else if(we==sc_dt::SC_LOGIC_1) {
       address addr=${vector('wr_addr_0', addrWidth)};
-      if(inRange(addr)) storage.write(addr.to_string(),${vector('wr_data_0', dataWidth)});
+      if(inRange(addr)) {
+        ${maskSegmentWidth == null ? "storage.write(addr.to_string(),${vector('wr_data_0', dataWidth)});" : '''
+        auto mask=${vector('wr_mask_0', dataWidth ~/ maskSegmentWidth!)};
+        word data=${vector('wr_data_0', dataWidth)};
+        word result=storage.read(addr.to_string(),unknown());
+        bool touched=false;
+        for(int lane=0;lane<${dataWidth ~/ maskSegmentWidth!};++lane) {
+          if(bit(mask[lane])==sc_dt::SC_LOGIC_1) {
+            for(int b=0;b<$maskSegmentWidth;++b)
+              result[lane*$maskSegmentWidth+b]=data[lane*$maskSegmentWidth+b];
+            touched=true;
+          }
+        }
+        if(touched) storage.write(addr.to_string(),result);
+        '''}
+      }
     } else if(re==sc_dt::SC_LOGIC_1) {
       address addr=${vector('rd_addr_0', addrWidth)};
       output.write(inRange(addr) ? storage.read(addr.to_string(),unknown()) : unknown());

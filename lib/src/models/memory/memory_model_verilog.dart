@@ -296,7 +296,6 @@ class MemoryModelVerilog implements ComponentModelVerilog {
           dataWidth: d.dataWidth,
           prefix: 'raw_',
           initialValue: "'${pessimistic ? 'x' : 'z'}"))
-      ..writeln(_symbolicStorage(d, count, sparseReads: sparseReads))
       ..writeln("  logic old_clk=1'bx;")
       ..writeln("  logic storage_changed=1'b0;");
     if (masked) {
@@ -345,6 +344,7 @@ class MemoryModelVerilog implements ComponentModelVerilog {
       source.writeln('  wire [${d.dataWidth - 1}:0] write_data_$index= '
           "${storedBits('normalize_write_$index(wr_data_$index)')};");
     }
+    source.writeln(_symbolicStorage(d, count, sparseReads: sparseReads));
     if (rf == null) {
       for (var index = 0; index < d.readMasked.length; index++) {
         source.writeln('''

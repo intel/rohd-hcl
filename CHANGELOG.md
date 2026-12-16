@@ -32,6 +32,7 @@
 
 ### Memory and storage
 
+- Added segmented masked writes to inferred SRAM arrays and optional masked external 1R1W SRAM bindings.
 - Model-backed multi-port and true dual-port memories now connect actual addressed ports instead of elaborating a bank per entry. Dart, behavioral Verilog, and SystemC models use hash-backed sparse overrides and implicit reset baselines; behavioral Verilog uses growable Icarus-compatible dynamic arrays rather than depth-sized storage or reset epochs. Uncertain addressed writes retain symbolic regions instead of enumerating possible destinations. Sparse associative matching visits stored items rather than configured depth, and exact-key software tables use hash indexes. Masks, collision policies, read pipelines, and four-state behavior are preserved; see [simulation storage complexity](doc/components/memory.md#simulation-storage-complexity).
 - Added experimental `ReadThroughCache` for one tracked read miss at a time; its optional whole-cache `invalidate` preserves outstanding response accounting without reinstalling old data. See [blocking read-through cache](doc/components/associative_memory.md#blocking-read-through-cache).
 - Added `SubwordAccess` for combinational little-endian byte masks, store alignment, and signed or unsigned extraction from memory beats. See [memory access composition](doc/components/memory.md#memory-access-composition).

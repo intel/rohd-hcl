@@ -24,8 +24,9 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 /// target flow.
 ///
 /// A read request samples the `read` port's `en` and `addr` at a rising edge.
-/// becomes valid after [readLatency] cycles. [readUnderWrite] explicitly
+/// Its response becomes valid after [readLatency] cycles. [readUnderWrite]
 /// declares same-address collision behavior for the target implementation.
+/// A masked port adds `write_mask` and the integer `MASK_WIDTH` parameter.
 /// {@category Memory}
 class ExternalSynchronousRam extends ExternalSystemVerilogModule {
   /// Number of addressable words.
@@ -56,6 +57,8 @@ class ExternalSynchronousRam extends ExternalSystemVerilogModule {
           'WIDTH': '${write.dataWidth}',
           'READ_LATENCY': '$readLatency',
           'READ_UNDER_WRITE': '"${readUnderWrite.systemVerilogParameter}"',
+          if (write is MaskedDataPortInterface)
+            'MASK_WIDTH': '${write.mask.width}',
           ...?parameters,
         }) {
     if (entryCount < 1 || readLatency < 1) {
@@ -81,6 +84,11 @@ class ExternalSynchronousRam extends ExternalSystemVerilogModule {
 ///
 /// The returned builder can be supplied to a memory-using controller after the
 /// target flow chooses a macro, inferred-memory wrapper, or simulation model.
+/// Set [maskSegmentWidth] to the number of data bits per mask bit (typically
+/// eight) for a macro with `write_mask` and `MASK_WIDTH`. An unmasked write is
+/// adapted by driving every mask bit high. Masked ports must use the configured
+/// segment width. With no segment width, the original unmasked interface is
+/// retained and masked requests are rejected.
 SynchronousMemoryFunctor externalSynchronousRamFunctor({
   required String definitionName,
   required Set<SynchronousRamReadUnderWrite> supportedReadUnderWrite,
@@ -91,44 +99,91 @@ SynchronousMemoryFunctor externalSynchronousRamFunctor({
   int? maximumDataWidth,
   int minimumReadLatency = 1,
   int? maximumReadLatency,
+  int? maskSegmentWidth,
   Map<String, String>? parameters,
-}) =>
-    SynchronousMemoryFunctor(
-        identity: identity ?? definitionName,
-        capabilities: SynchronousMemoryCapabilities(
-            minimumWritePorts: 1,
-            maximumWritePorts: 1,
-            minimumReadPorts: 1,
-            maximumReadPorts: 1,
-            supportsMaskedWrites: false,
-            minimumEntryCount: minimumEntryCount,
-            maximumEntryCount: maximumEntryCount,
-            minimumDataWidth: minimumDataWidth,
-            maximumDataWidth: maximumDataWidth,
-            minimumReadLatency: minimumReadLatency,
-            maximumReadLatency: maximumReadLatency,
-            supportedReadUnderWrite: supportedReadUnderWrite,
-            resetBehavior: SynchronousMemoryResetBehavior.none,
-            implementationKind: SynchronousMemoryImplementationKind.external),
-        build: (
-            {required clk,
-            required reset,
-            required writePorts,
-            required readPorts,
-            required entryCount,
-            required readLatency,
-            required writeLatency,
-            required readUnderWrite,
-            required name}) {
-          ExternalSynchronousRam(
-            clk: clk,
-            write: writePorts.single,
-            read: readPorts.single,
-            entryCount: entryCount,
-            readLatency: readLatency,
-            readUnderWrite: readUnderWrite,
-            definitionName: definitionName,
-            parameters: parameters,
-            name: name,
-          );
-        });
+}) {
+  if (maskSegmentWidth != null && maskSegmentWidth < 1) {
+    throw ArgumentError.value(maskSegmentWidth, 'maskSegmentWidth',
+        'The mask segment width must be positive.');
+  }
+  return SynchronousMemoryFunctor(
+      identity: identity ?? definitionName,
+      capabilities: SynchronousMemoryCapabilities(
+          minimumWritePorts: 1,
+          maximumWritePorts: 1,
+          minimumReadPorts: 1,
+          maximumReadPorts: 1,
+          supportsMaskedWrites: maskSegmentWidth != null,
+          minimumEntryCount: minimumEntryCount,
+          maximumEntryCount: maximumEntryCount,
+          minimumDataWidth: minimumDataWidth,
+          maximumDataWidth: maximumDataWidth,
+          minimumReadLatency: minimumReadLatency,
+          maximumReadLatency: maximumReadLatency,
+          supportedReadUnderWrite: supportedReadUnderWrite,
+          resetBehavior: SynchronousMemoryResetBehavior.none,
+          implementationKind: SynchronousMemoryImplementationKind.external),
+      resolve: maskSegmentWidth == null
+          ? null
+          : (request) {
+              if (request.dataWidth % maskSegmentWidth != 0) {
+                throw ArgumentError('Memory data width must be divisible by '
+                    'the mask segment width $maskSegmentWidth.');
+              }
+              return SynchronousMemoryContract(
+                readLatency: request.readLatency,
+                writeLatency: 0,
+                readUnderWrite: request.readUnderWrite,
+                bankConflictPolicy: request.bankConflictPolicy,
+                bankCount: request.bankCount,
+                bankMapping: request.bankMapping,
+                resetBehavior: SynchronousMemoryResetBehavior.none,
+                implementationKind:
+                    SynchronousMemoryImplementationKind.external,
+              );
+            },
+      build: (
+          {required clk,
+          required reset,
+          required writePorts,
+          required readPorts,
+          required entryCount,
+          required readLatency,
+          required writeLatency,
+          required readUnderWrite,
+          required name}) {
+        final originalWrite = writePorts.single;
+        final DataPortInterface write;
+        if (maskSegmentWidth != null &&
+            originalWrite is MaskedDataPortInterface &&
+            originalWrite.segmentWidth != maskSegmentWidth) {
+          throw ArgumentError('Write port mask segment width must be '
+              '$maskSegmentWidth.');
+        }
+        if (maskSegmentWidth != null &&
+            originalWrite is! MaskedDataPortInterface) {
+          final masked = MaskedDataPortInterface<Logic>.typed(
+              originalWrite.data, originalWrite.addrWidth,
+              segmentWidth: maskSegmentWidth);
+          masked.en <= originalWrite.en;
+          masked.addr <= originalWrite.addr;
+          masked.data <= originalWrite.data;
+          masked.mask <=
+              Const(LogicValue.filled(masked.mask.width, LogicValue.one));
+          write = masked;
+        } else {
+          write = originalWrite;
+        }
+        ExternalSynchronousRam(
+          clk: clk,
+          write: write,
+          read: readPorts.single,
+          entryCount: entryCount,
+          readLatency: readLatency,
+          readUnderWrite: readUnderWrite,
+          definitionName: definitionName,
+          parameters: parameters,
+          name: name,
+        );
+      });
+}
