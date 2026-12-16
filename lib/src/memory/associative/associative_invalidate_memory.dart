@@ -7,12 +7,15 @@
 // 2026 December 2
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
+import 'dart:collection';
+
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_invalidate_memory_model_systemc.dart';
 import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 import 'package:rohd_hcl/src/memory/contracts/memory.dart';
 import 'package:rohd_hcl/src/memory/contracts/memory_backing.dart';
 import 'package:rohd_hcl/src/memory/state/stored_value.dart';
+import 'package:rohd_hcl/src/models/sparse_memory_storage.dart';
 
 String _backingName(MemoryConfiguration? memoryConfiguration) =>
     resolveMemoryConfiguration(memoryConfiguration).backing.name;
@@ -267,29 +270,95 @@ class AssociativeInvalidateMemory extends Module
       int keyWidth,
       int indexWidth) {
     final unknown = LogicValue.filled(keyWidth + 1, LogicValue.x);
-    var entries = List.filled(entryCount, unknown);
+    final invalidEntry = LogicValue.ofInt(0, keyWidth + 1);
     LogicValue tagValue(LogicValue valid, LogicValue key) =>
         LogicValue.of([...List.generate(keyWidth, (i) => key[i]), valid]);
 
+    // Keep the exact-key directory while state is known. Symbolic effects
+    // retain invalid keys: later uncertain writes can expose them.
+    final validKeys = <int, BigInt>{};
+    final keyIndices = <BigInt, SplayTreeSet<int>>{};
+    final entries = SparseMemoryStorage(
+        addrWidth: indexWidth,
+        dataWidth: keyWidth + 1,
+        preserveHighImpedance: true)
+      ..resetToDefault(entryCount: entryCount, value: unknown);
+    var symbolic = true;
+    LogicValue address(int index) => LogicValue.ofInt(index, indexWidth);
+    int firstIndex(LogicValue pattern) {
+      var first = 0;
+      for (var bit = 0; bit < pattern.width; bit++) {
+        if (pattern[bit] == LogicValue.one) {
+          first |= 1 << bit;
+        }
+      }
+      return first;
+    }
+
+    Iterable<({LogicValue pattern, LogicValue value, int count})> regions() =>
+        entries.implicitWordRegions(
+            pattern: LogicValue.filled(indexWidth, LogicValue.x),
+            entryCount: entryCount,
+            fallback: unknown);
+
+    void addValid(int index, BigInt key) {
+      validKeys[index] = key;
+      (keyIndices[key] ??= SplayTreeSet<int>()).add(index);
+    }
+
+    void removeValid(int index) {
+      final key = validKeys.remove(index);
+      if (key != null) {
+        final indices = keyIndices[key]!..remove(index);
+        if (indices.isEmpty) {
+          keyIndices.remove(key);
+        }
+      }
+    }
+
+    void clearSparse() {
+      validKeys.clear();
+      keyIndices.clear();
+      symbolic = false;
+    }
+
+    void makeUnknown() {
+      clearSparse();
+      entries.resetToDefault(entryCount: entryCount, value: unknown);
+      symbolic = true;
+    }
+
     void refreshLookup(AssociativeInvalidateLookupPort lookup) {
-      final query = tagValue(LogicValue.one, lookup.key.value);
+      final key = lookup.key.value;
       var index = LogicValue.ofInt(0, indexWidth);
       var hit = LogicValue.zero;
-      if (!query.isValid) {
+      if (!key.isValid) {
         index = LogicValue.filled(indexWidth, LogicValue.x);
         hit = LogicValue.x;
+      } else if (!symbolic) {
+        final indices = keyIndices[key.toBigInt()];
+        if (indices != null) {
+          index = LogicValue.ofInt(indices.first, indexWidth);
+          hit = LogicValue.one;
+        }
       } else {
-        for (var i = 0; i < entryCount; i++) {
-          if (!entries[i].isValid) {
-            index = LogicValue.filled(indexWidth, LogicValue.x);
-            hit = LogicValue.x;
-            break;
+        final query = tagValue(LogicValue.one, key);
+        var best = entryCount;
+        void consider(int candidate, LogicValue value) {
+          if (candidate < best && (!value.isValid || query == value)) {
+            best = candidate;
+            index = value.isValid
+                ? address(candidate)
+                : LogicValue.filled(indexWidth, LogicValue.x);
+            hit = value.isValid ? LogicValue.one : LogicValue.x;
           }
-          if (query == entries[i]) {
-            index = LogicValue.ofInt(i, indexWidth);
-            hit = LogicValue.one;
-            break;
-          }
+        }
+
+        for (final stored in entries.addresses) {
+          consider(stored.toInt(), entries.getData(stored)!);
+        }
+        for (final region in regions()) {
+          consider(firstIndex(region.pattern), region.value);
         }
       }
       lookup.index.put(index);
@@ -299,9 +368,16 @@ class AssociativeInvalidateMemory extends Module
     void refresh() {
       lookups.forEach(refreshLookup);
       if (enableValidTracking) {
-        var count = LogicValue.ofInt(0, validCount!.width);
-        for (final entry in entries) {
-          count += entry[keyWidth].zeroExtend(validCount!.width);
+        var count = LogicValue.ofInt(validKeys.length, validCount!.width);
+        if (symbolic) {
+          count = LogicValue.ofInt(0, validCount!.width);
+          for (final stored in entries.addresses) {
+            count += entries.getData(stored)![keyWidth].zeroExtend(count.width);
+          }
+          for (final region in regions()) {
+            count += LogicValue.ofInt(region.count, count.width) *
+                region.value[keyWidth].zeroExtend(count.width);
+          }
         }
         validCount!.put(count);
         full!.put(count.eq(LogicValue.ofInt(entryCount, count.width)));
@@ -309,12 +385,74 @@ class AssociativeInvalidateMemory extends Module
       }
     }
 
+    // Applies a non-reset edge to the sparse form, or returns false when an
+    // unknown control could affect the result.
+    bool applyKnownEdge() {
+      final written = <int>{};
+      for (final w in writes) {
+        final enable = w.en.previousValue!;
+        if (!enable.isValid) {
+          return false;
+        }
+        if (enable == LogicValue.one) {
+          final address = w.addr.previousValue!;
+          if (!address.isValid) {
+            return false;
+          }
+          final entry = address.toBigInt();
+          if (entry < BigInt.from(entryCount)) {
+            written.add(entry.toInt());
+          }
+        }
+      }
+      BigInt? writeKey;
+      if (written.isNotEmpty) {
+        final data = writes.first.data.previousValue!;
+        if (!data.isValid) {
+          return false;
+        }
+        writeKey = data.toBigInt();
+      }
+      final invalidated = <int>{};
+      for (final lookup in lookups) {
+        final invalidate = lookup.invalidate.previousValue!;
+        if (!invalidate.isValid) {
+          return false;
+        }
+        if (invalidate == LogicValue.one) {
+          final key = lookup.key.previousValue!;
+          if (!key.isValid) {
+            return false;
+          }
+          invalidated.addAll(keyIndices[key.toBigInt()] ?? const <int>{});
+        }
+      }
+      // Invalidation uses pre-edge contents and wins over writes.
+      for (final entry in invalidated) {
+        removeValid(entry);
+        final old = entries.getData(address(entry))!;
+        entries.setData(address(entry),
+            tagValue(LogicValue.zero, old.getRange(0, keyWidth)));
+      }
+      for (final entry in written) {
+        if (!invalidated.contains(entry)) {
+          removeValid(entry);
+          addValid(entry, writeKey!);
+          entries.setData(
+              address(entry),
+              tagValue(
+                  LogicValue.one, LogicValue.ofBigInt(writeKey, keyWidth)));
+        }
+      }
+      return true;
+    }
+
     for (final lookup in lookups) {
       lookup.key.glitch.listen((_) => refreshLookup(lookup));
     }
     clk.changed.listen((event) {
       if (!event.previousValue.isValid || !event.newValue.isValid) {
-        entries = List.filled(entryCount, unknown);
+        makeUnknown();
         refresh();
         return;
       }
@@ -324,34 +462,67 @@ class AssociativeInvalidateMemory extends Module
       }
       final resetValue = reset.previousValue!;
       if (resetValue == LogicValue.one) {
-        entries = List.filled(entryCount, LogicValue.ofInt(0, keyWidth + 1));
+        clearSparse();
+        entries.resetToDefault(entryCount: entryCount, value: invalidEntry);
       } else if (resetValue != LogicValue.zero) {
-        entries = List.filled(entryCount, unknown);
-      } else {
-        final next = <LogicValue>[];
-        for (var i = 0; i < entryCount; i++) {
+        makeUnknown();
+      } else if (symbolic || !applyKnownEdge()) {
+        for (final write in writes) {
+          final addr = write.addr.previousValue!;
+          if (write.en.previousValue != LogicValue.zero &&
+              addr.isValid &&
+              addr.toBigInt() < BigInt.from(entryCount)) {
+            entries.setData(addr, entries.getData(addr)!);
+          }
+        }
+        final implicit = regions().toList();
+        LogicValue next(int index, LogicValue old) {
           var write = LogicValue.zero;
           for (final w in writes) {
-            write |= w.en.previousValue! &
-                w.addr.previousValue!.eq(LogicValue.ofInt(i, indexWidth));
+            write |=
+                w.en.previousValue! & w.addr.previousValue!.eq(address(index));
           }
           var invalidate = LogicValue.zero;
           for (final l in lookups) {
             invalidate |= l.invalidate.previousValue! &
-                entries[i].eq(tagValue(LogicValue.one, l.key.previousValue!));
+                old.eq(tagValue(LogicValue.one, l.key.previousValue!));
           }
           final writeData = writes.isEmpty
               ? LogicValue.ofInt(0, keyWidth + 1)
               : tagValue(LogicValue.one, writes.first.data.previousValue!);
           final invalidData =
-              tagValue(LogicValue.zero, entries[i].slice(keyWidth - 1, 0));
-          next.add(selectLogicValue(invalidate, invalidData,
-              selectLogicValue(write, writeData, entries[i])));
+              tagValue(LogicValue.zero, old.slice(keyWidth - 1, 0));
+          return selectLogicValue(
+              invalidate, invalidData, selectLogicValue(write, writeData, old));
         }
-        entries = next;
+
+        for (final stored in entries.addresses) {
+          entries.setData(
+              stored, next(stored.toInt(), entries.getData(stored)!));
+        }
+        final transforms = <MemoryWriteTransform>[];
+        for (final region in implicit) {
+          final value = next(firstIndex(region.pattern), region.value);
+          if (value == region.value) {
+            continue;
+          }
+          transforms.add(MemoryWriteTransform(region.pattern,
+              zero: value, one: value, unknown: value, highImpedance: value));
+        }
+        if (transforms.isNotEmpty) {
+          entries.writeSimultaneous(SimultaneousMemoryWrite(
+              addrWidth: indexWidth,
+              entryCount: entryCount,
+              fallback: unknown,
+              writes: transforms));
+        }
+        validKeys.clear();
+        keyIndices.clear();
+        symbolic = true;
       }
       refresh();
     });
+    // State is unknown until the first reset, as in RTL.
     Simulator.injectAction(refresh);
   }
 }

@@ -21,6 +21,7 @@ confapp/.vscode/*
 /.confapp_dependency_sources
 *tracker.json
 *tracker.log
+/.dynamic*.log
 devtools_options.yaml
 *.sv
 

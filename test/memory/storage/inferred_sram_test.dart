@@ -405,8 +405,9 @@ module test;
     if (out !== 8'b10xx0011) $fatal(1, "bad restored output");
     re=1; tick();
     if (out !== 8'b10xx0011) $fatal(1, "bad restored memory");
-    if (dut.present[0] !== 0 || dut.present[1] !== 1 ||
-        dut.present[2] !== 0) $fatal(1, "bad sparse state");
+    if (dut.stored_count!=1 || dut.find_stored_word(2'd0)>=0 ||
+        dut.find_stored_word(2'd1)<0 || dut.find_stored_word(2'd2)>=0)
+      $fatal(1, "bad sparse state");
     $finish;
   end
 endmodule
@@ -426,6 +427,70 @@ endmodule
           'RHCL_SRAM_V1 2 8 3 1\n10xx0011\n01 10xx0011\n');
     } finally {
       await dir.delete(recursive: true);
+    }
+  });
+
+  test('deep behavioral SRAM allocates and restores only stored wide addresses',
+      () async {
+    final memory = InferredSram<Logic>(
+      Logic(),
+      Logic(),
+      [DataPortInterface<Logic>(16, 80)],
+      [DataPortInterface<Logic>(16, 80)],
+      entryCount: 1 << 40,
+    );
+    final high = (BigInt.one << 39) + BigInt.from(17);
+    memory
+      ..pokeBigInt(high, LogicValue.ofInt(0x9abc, 16))
+      ..poke(0, LogicValue.ofInt(0x1234, 16));
+    final image = memory.portableSnapshot();
+    final directory = await Directory.systemTemp.createTemp('sram_deep_');
+    try {
+      await File('${directory.path}/input.txt').writeAsString(image);
+      await File('${directory.path}/sram.sv')
+          .writeAsString(generateModelSystemVerilog(memory, 'Sram')!);
+      await File('${directory.path}/test.sv').writeAsString('''
+module test;
+  reg clk=0, reset=0, we=0, re=0;
+  reg [79:0] wa=0, ra=0;
+  reg [15:0] wd=0;
+  wire [15:0] out;
+  Sram dut(.clk(clk), .reset(reset), .wr_en_0(we), .wr_addr_0(wa),
+      .wr_data_0(wd), .rd_en_0(re), .rd_addr_0(ra), .rd_data_0(out));
+  task tick; begin #1 clk=1; #1 clk=0; #1; end endtask
+  initial begin
+    #1;
+    if(dut.stored_count!=0 || dut.stored_capacity!=0)
+      \$fatal(1,"Unwritten SRAM allocated storage");
+    dut.load_state("input.txt");
+    if(dut.stored_count!=2 || dut.stored_capacity!=8 ||
+        dut.loaded_stored_count!=0 || dut.loaded_stored_capacity!=0)
+      \$fatal(1,"Restore allocation depends on memory depth");
+    dut.save_state("output.txt");
+    re=1; ra=80'd$high; tick();
+    if(out !== 16'h9abc) \$fatal(1,"Wide address was truncated");
+    reset=1; tick();
+    if(out !== 16'h0 || dut.stored_count!=2 ||
+        dut.stored_word(80'd$high) !== 16'h9abc)
+      \$fatal(1,"Reset changed SRAM contents");
+    reset=0; re=0; we=1; wa=80'd${high + BigInt.one}; wd=16'h5678; tick();
+    if(dut.stored_count!=3 || dut.stored_capacity!=8)
+      \$fatal(1,"Write allocation depends on memory depth");
+    \$finish;
+  end
+endmodule
+''');
+      final compile = await Process.run('iverilog',
+          ['-g2012', '-s', 'test', '-o', 'test', 'sram.sv', 'test.sv'],
+          workingDirectory: directory.path);
+      expect(compile.exitCode, 0,
+          reason: '${compile.stdout}\n${compile.stderr}');
+      final run =
+          await Process.run('vvp', ['test'], workingDirectory: directory.path);
+      expect(run.exitCode, 0, reason: '${run.stdout}\n${run.stderr}');
+      expect(await File('${directory.path}/output.txt').readAsString(), image);
+    } finally {
+      await directory.delete(recursive: true);
     }
   });
 
@@ -476,9 +541,9 @@ module test;
       .wr_data_0(wd), .rd_en_0(re), .rd_addr_0(ra), .rd_data_0(out));
   initial begin
     #1; dut.load_state("dart.txt"); #1;
-    if(out !== 8'b10xx0011 || dut.present[0] !== 1 ||
-       dut.memory[0] !== 8'bxxxxxxxx ||
-       dut.present[1] !== 1 || dut.present[2] !== 0)
+    if(out !== 8'b10xx0011 || dut.find_stored_word(0) < 0 ||
+       dut.stored_word(0) !== 8'bxxxxxxxx ||
+       dut.find_stored_word(1) < 0 || dut.find_stored_word(2) >= 0)
       $fatal(1, "Dart to Verilog restore failed");
     we=1; wa=0; wd=8'h5a; #1 clk=1; #1 clk=0; #1;
     dut.save_state("verilog.txt");
@@ -694,7 +759,7 @@ module test;
       .wr_data_0(wd), .rd_en_0(re), .rd_addr_0(ra), .rd_data_0(out));
   initial begin
     #1; dut.load_execution("dart.txt");
-    if(dut.reset_seen !== 0 || dut.memory[1] !== 8'b10xx0011)
+    if(dut.reset_seen !== 0 || dut.stored_word(1) !== 8'b10xx0011)
       $fatal(1,"Dart execution import failed");
     reset=1; #1; clk=1; #1;
     dut.save_execution("verilog_high.txt");

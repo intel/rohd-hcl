@@ -21,7 +21,7 @@ class _SerializedCacheEngine {
   final Logic clk;
   final Logic reset;
   final List<CacheTransactionPort<Logic, Logic, Logic, Logic>> ports;
-  final List<List<_Line?>> lines;
+  final _CacheSets lines;
 
   late final int _addressWidth = ports.first.requests.data.address.width;
   late final int _dataWidth = ports.first.requests.data.data.width;
@@ -148,9 +148,7 @@ class _SerializedCacheEngine {
     }
     if (resetValue == LogicValue.one) {
       _clearRegisters();
-      for (final ways in lines) {
-        ways.fillRange(0, ways.length, null);
-      }
+      cache._resetLines();
       cache.replacement.reset();
       refresh();
       return;
@@ -226,14 +224,12 @@ class _SerializedCacheEngine {
     final set = _set;
     final ways = lines[set];
     final address = _address.toBigInt();
-    final hitWay =
-        _supported ? ways.indexWhere((line) => line?.address == address) : -1;
+    final hitWay = _supported ? ways.findAddress(address) : -1;
     final hit = hitWay >= 0;
     if (hit) {
       cache.replacement.access(set, hitWay);
     }
-    final allocationWay = cache.replacement
-        .select(set, List.unmodifiable(ways.map((line) => line != null)));
+    final allocationWay = cache._selectWay(set, ways);
     final victim = ways[allocationWay];
     final way = hit ? hitWay : allocationWay;
     final needsRead = ((_readsHit || _merges || _isInvalidate) && hit) ||

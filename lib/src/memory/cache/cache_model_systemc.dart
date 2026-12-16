@@ -77,6 +77,7 @@ String generateCacheModelSystemC(
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 SC_MODULE($className) {
@@ -94,7 +95,7 @@ SC_MODULE($className) {
   ${d.outputPorts.entries.map((p) => 'sc_core::sc_out<${type(p.value)}> ${p.key}{"${p.key}"};').join('\n  ')}
   struct Line { Address address; Data data; Metadata metadata; };
   struct Pending {
-    int way; bool hit;
+    long long way; bool hit;
     std::optional<Data> before_data;
     std::optional<Metadata> before_metadata;
   };
@@ -121,13 +122,27 @@ SC_MODULE($className) {
     }
   };
   struct State {
-    std::array<std::array<std::optional<Line>,${d.waysPerSet}>,${d.setCount}> lines;
-    std::array<int,${d.setCount}> next{};
+    std::unordered_map<long long,std::map<long long,Line>> lines;
+    std::unordered_map<long long,long long> next;
     std::vector<Tx> transactions;
     std::array<std::deque<Tx>,${d.portCount}> offers;
     std::map<std::string,Line,AddressLess> backing;
     std::int64_t cycle=0;
   } state;
+  static const std::map<long long,Line>& read_set(const State& image,long long set) {
+    static const std::map<long long,Line> empty;
+    auto found=image.lines.find(set);
+    return found==image.lines.end() ? empty : found->second;
+  }
+  static std::optional<Line> resident(const State& image,long long set,long long way) {
+    const auto& ways=read_set(image,set);
+    auto found=ways.find(way);
+    return found==ways.end() ? std::optional<Line>{} : found->second;
+  }
+  static long long next_way(const State& image,long long set) {
+    auto found=image.next.find(set);
+    return found==image.next.end() ? 0 : found->second;
+  }
   bit old_clock{sc_dt::SC_LOGIC_X};
   sc_core::sc_event changed;
   static bool known(bit x) {
@@ -168,9 +183,9 @@ SC_MODULE($className) {
     }
     return result;
   }
-  static int set_of(const Address& address) {
+  static long long set_of(const Address& address) {
     sc_dt::sc_biguint<$a> value(address);
-    return (value % ${d.setCount}).to_uint();
+    return (value % ${d.setCount}).to_uint64();
   }
   static Data merge(const Data& old_data,const Data& new_data,const Mask& mask) {
     Data value;
@@ -196,15 +211,20 @@ SC_MODULE($className) {
   }
   void commit(Transaction& txn) {
     auto pending=txn.pending.value();
-    int set=set_of(txn.address);
-    auto& line=state.lines[set][pending.way];
-    if(txn.operation==3) line.reset();
+    auto set=set_of(txn.address);
+    if(txn.operation==3) {
+      auto found=state.lines.find(set);
+      if(found!=state.lines.end()) {
+        found->second.erase(pending.way);
+        if(found->second.empty()) state.lines.erase(found);
+      }
+    }
     else {
       Data data=(txn.operation==2 || txn.operation==5)
         ? merge(pending.before_data.value(),txn.data,txn.mask)
         : txn.operation==4 ? pending.before_data.value() : txn.data;
       Metadata metadata=txn.operation==4 ? pending.before_metadata.value() : txn.metadata;
-      line=Line{txn.address,normalize(data),normalize(metadata)};
+      state.lines[set][pending.way]=Line{txn.address,normalize(data),normalize(metadata)};
       if(!pending.hit) state.next[set]=(pending.way+1)%${d.waysPerSet};
     }
     if(txn.operation==1) finish(txn,2);
@@ -212,34 +232,33 @@ SC_MODULE($className) {
     txn.pending.reset();
   }
   void begin(Transaction& txn,const Tx& owner) {
-    int set=set_of(txn.address), way=-1;
-    auto& ways=state.lines[set];
-    for(int w=0;w<${d.waysPerSet};++w)
-      if(ways[w] && ways[w]->address==txn.address) { way=w; break; }
+    long long set=set_of(txn.address), way=-1;
+    const auto& ways=read_set(state,set);
+    for(const auto& item:ways)
+      if(item.second.address==txn.address) { way=item.first; break; }
     bool hit=way>=0;
     if(txn.operation<0 || txn.operation>5) { finish(txn,3); return; }
     if(!hit && txn.operation!=1 && txn.operation!=4 && txn.operation!=5) {
       finish(txn,1); return;
     }
     if(hit && (txn.operation==0 || txn.operation==4)) {
-      finish(txn,0,ways[way]->data,ways[way]->metadata); return;
+      finish(txn,0,ways.at(way).data,ways.at(way).metadata); return;
     }
     std::optional<Data> before_data;
     std::optional<Metadata> before_metadata;
-    if(hit) { before_data=ways[way]->data; before_metadata=ways[way]->metadata; }
+    if(hit) { before_data=ways.at(way).data; before_metadata=ways.at(way).metadata; }
     else if(txn.operation==4 || txn.operation==5) {
       auto fetched=backing_read(txn.address);
       before_data=fetched.data; before_metadata=fetched.metadata;
     }
     if(!hit) {
-      way=state.next[set];
-      for(int offset=0;offset<${d.waysPerSet};++offset) {
-        int candidate=(state.next[set]+offset)%${d.waysPerSet};
-        if(!ways[candidate]) { way=candidate; break; }
-      }
+      way=next_way(state,set);
+      if(ways.size()<${d.waysPerSet}u)
+        while(ways.count(way)) way=(way+1)%${d.waysPerSet};
     }
     txn.pending=Pending{way,hit,before_data,before_metadata};
-    auto victim=txn.operation==3 || !hit ? ways[way] : std::optional<Line>{};
+    auto victim=txn.operation==3 || !hit
+        ? resident(state,set,way) : std::optional<Line>{};
     if(!victim) commit(txn);
     else {
       txn.eviction=victim; txn.cause=txn.operation==3 ? 1 : 0;
@@ -363,16 +382,16 @@ SC_MODULE($className) {
       state.transactions.push_back(txn);
     }
     int begun=0;
-    std::array<bool,${d.setCount}> blocked{};
+    std::set<long long> blocked;
     for(auto& txn:state.transactions) {
       if(txn->status>=0) continue;
-      int set=set_of(txn->address);
-      if(blocked[set]) continue;
+      auto set=set_of(txn->address);
+      if(blocked.count(set)) continue;
       if(txn->eviction || txn->eligible>state.cycle || begun==${d.operationsPerCycle}) {
-        blocked[set]=true; continue;
+        blocked.insert(set); continue;
       }
       begin(*txn,txn); ++begun;
-      if(txn->status<0) blocked[set]=true;
+      if(txn->status<0) blocked.insert(set);
     }
     changed.notify(sc_core::SC_ZERO_TIME);
   }
@@ -392,8 +411,10 @@ SC_MODULE($className) {
     std::ostringstream out;
     out << "RHCL_CACHE_EXEC_V2\\n${d.identity}\\n" << clk.read().to_char()
         << "\\n" << state.cycle << "\\n";
-    for(int value:state.next) out << value << "\\n";
-    for(const auto& set:state.lines) for(const auto& line:set) write_line(out,line);
+    for(int set=0;set<${d.setCount};++set) out << next_way(state,set) << "\\n";
+    for(int set=0;set<${d.setCount};++set)
+      for(int way=0;way<${d.waysPerSet};++way)
+        write_line(out,resident(state,set,way));
     out << state.transactions.size() << "\\n";
     for(const auto& t:state.transactions) {
       out << t->port << "\\n" << t->operation << "\\n" << hex(t->address)
@@ -472,13 +493,17 @@ SC_MODULE($className) {
     if(phase[0]!=clk.read().to_char()) throw std::logic_error("Cache image phase mismatch");
     State saved;
     saved.cycle=number(input,0,std::numeric_limits<std::int64_t>::max());
-    for(auto& value:saved.next) value=int(number(input,0,${d.waysPerSet - 1}));
+    for(int set=0;set<${d.setCount};++set) {
+      int value=int(number(input,0,${d.waysPerSet - 1}));
+      if(value) saved.next[set]=value;
+    }
     for(int s=0;s<${d.setCount};++s) {
       std::set<std::string> seen;
-      for(auto& line:saved.lines[s]) if(number(input,0,1)) {
-        line=read_line(input);
-        if(set_of(line->address)!=s || !seen.insert(hex(line->address)).second)
+      for(int way=0;way<${d.waysPerSet};++way) if(number(input,0,1)) {
+        auto line=read_line(input);
+        if(set_of(line.address)!=s || !seen.insert(hex(line.address)).second)
           throw std::invalid_argument("Invalid resident cache address");
+        saved.lines[s][way]=line;
       }
     }
     auto count=number(input,0,${d.maxOutstanding});
@@ -519,9 +544,9 @@ SC_MODULE($className) {
         if(t->operation<1 || ((t->operation==2 || t->operation==4 ||
            t->operation==5 || p.hit) && (!p.before_data || !p.before_metadata)))
           throw std::invalid_argument("Invalid cache pending state");
-        int set=set_of(t->address);
-        const auto& resident=saved.lines[set][p.way];
-        if(!resident || !same_line(*resident,*t->eviction) ||
+        auto set=set_of(t->address);
+        const auto line=resident(saved,set,p.way);
+        if(!line || !same_line(*line,*t->eviction) ||
            t->eligible>saved.cycle)
           throw std::invalid_argument("Invalid cache victim");
         for(const auto& earlier:saved.transactions)

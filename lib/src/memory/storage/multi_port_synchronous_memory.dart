@@ -163,18 +163,19 @@ class MultiPortSynchronousMemory<LogicType extends Logic> extends Module {
     }
 
     final prototype = allPorts.first.data;
+    final indexedModel = isIndexedRegisterFileModel(storageFunctor);
     final storage = [
-      for (var index = 0; index < entryCount; index++)
+      for (var index = 0; !indexedModel && index < entryCount; index++)
         prototype.cloneTyped(name: 'storage_$index')
     ];
     final nextStorage = storageFunctor == null
         ? storage
         : [
-            for (var index = 0; index < entryCount; index++)
+            for (var index = 0; !indexedModel && index < entryCount; index++)
               prototype.cloneTyped(name: 'next_storage_$index')
           ];
     final writes = [
-      for (var entry = 0; entry < entryCount; entry++)
+      for (var entry = 0; !indexedModel && entry < entryCount; entry++)
         for (var port = 0; port < this.writePorts.length; port++)
           If(
             this.writePorts[port].en &
@@ -194,7 +195,7 @@ class MultiPortSynchronousMemory<LogicType extends Logic> extends Module {
             ],
             orElse: writes),
       ]);
-    } else {
+    } else if (!indexedModel) {
       Combinational([
         for (var entry = 0; entry < entryCount; entry++)
           nextStorage[entry] < storage[entry],
@@ -211,6 +212,21 @@ class MultiPortSynchronousMemory<LogicType extends Logic> extends Module {
         name: '${name}_storage',
       );
     }
+    final indexedReads = indexedModel
+        ? connectIndexedRegisterFile(
+            clk: localClk,
+            reset: localReset,
+            writePorts: this.writePorts,
+            writeEnables: [
+              for (var writer = 0; writer < this.writePorts.length; writer++)
+                this.writePorts[writer].en & writeGrants[writer],
+            ],
+            readAddresses: [for (final read in this.readPorts) read.addr],
+            prototype: prototype,
+            entryCount: entryCount,
+            name: '${name}_storage',
+          )
+        : null;
 
     for (var port = 0; port < this.readPorts.length; port++) {
       final read = this.readPorts[port];
@@ -222,42 +238,41 @@ class MultiPortSynchronousMemory<LogicType extends Logic> extends Module {
               writeGrants[writer] &
               this.writePorts[writer].addr.eq(read.addr),
       ];
+      Conditional selectWord(Logic word) => readUnderWrite ==
+              SynchronousRamReadUnderWrite.noChange
+          ? If(
+              acceptedWrites.isEmpty ? Const(0) : acceptedWrites.concat().or(),
+              then: [requestData < read.data],
+              orElse: [requestData < word],
+            )
+          : readUnderWrite == SynchronousRamReadUnderWrite.writeFirst
+              ? If.block([
+                  for (var writer = 0;
+                      writer < this.writePorts.length;
+                      writer++)
+                    Iff(acceptedWrites[writer], [
+                      requestData < _mergeWrite(word, this.writePorts[writer]),
+                    ]),
+                  Else([requestData < word]),
+                ])
+              : requestData < word;
       Combinational([
         If(~read.en, then: [
           requestData < Const(0, width: dataWidth),
         ], orElse: [
-          Case(read.addr, [
-            for (var entry = 0; entry < entryCount; entry++)
-              CaseItem(Const(entry, width: addrWidth), [
-                if (readUnderWrite == SynchronousRamReadUnderWrite.noChange)
-                  If(
-                    acceptedWrites.isEmpty
-                        ? Const(0)
-                        : acceptedWrites.concat().or(),
-                    then: [requestData < read.data],
-                    orElse: [requestData < storage[entry]],
-                  )
-                else if (readUnderWrite ==
-                    SynchronousRamReadUnderWrite.writeFirst)
-                  If.block([
-                    for (var writer = 0;
-                        writer < this.writePorts.length;
-                        writer++)
-                      Iff(acceptedWrites[writer], [
-                        requestData <
-                            _mergeWrite(
-                              storage[entry],
-                              this.writePorts[writer],
-                            ),
-                      ]),
-                    Else([requestData < storage[entry]]),
-                  ])
-                else
-                  requestData < storage[entry],
-              ]),
-          ], defaultItem: [
-            requestData < Const(0, width: dataWidth)
-          ]),
+          if (indexedReads != null)
+            If(indexedMemoryAddressValid(read.addr, entryCount),
+                then: [selectWord(indexedReads[port])],
+                orElse: [requestData < Const(0, width: dataWidth)])
+          else
+            Case(read.addr, [
+              for (var entry = 0; entry < entryCount; entry++)
+                CaseItem(Const(entry, width: addrWidth), [
+                  selectWord(storage[entry]),
+                ]),
+            ], defaultItem: [
+              requestData < Const(0, width: dataWidth)
+            ]),
         ]),
       ]);
       var valid = read.en;
@@ -284,13 +299,14 @@ class MultiPortSynchronousMemory<LogicType extends Logic> extends Module {
     if (port is! MaskedDataPortInterface<LogicType>) {
       return port.data;
     }
-    final byteCount = dataWidth ~/ 8;
+    final byteCount = port.mask.width;
+    final segmentWidth = dataWidth ~/ byteCount;
     final bytes = [
       for (var index = 0; index < byteCount; index++)
         mux(
           port.mask[index],
-          port.data.slice(index * 8 + 7, index * 8),
-          oldData.slice(index * 8 + 7, index * 8),
+          port.data.slice((index + 1) * segmentWidth - 1, index * segmentWidth),
+          oldData.slice((index + 1) * segmentWidth - 1, index * segmentWidth),
         )
     ];
     return bytes.reversed.toList().concat();

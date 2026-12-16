@@ -419,7 +419,7 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
     if (_preserveBits) {
       return mux(select, data, previous);
     }
-    final result = Logic(width: 8);
+    final result = Logic(width: data.width);
     Combinational([
       Case(
           select,
@@ -429,7 +429,7 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
           ],
           exactMatch: true,
           defaultItem: [
-            result < Const(LogicValue.filled(8, LogicValue.x)),
+            result < Const(LogicValue.filled(data.width, LogicValue.x)),
           ]),
     ]);
     return result;
@@ -439,11 +439,13 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
           DataPortInterface<LogicType> port, Logic value, Logic previous) =>
       port is MaskedDataPortInterface<LogicType>
           ? [
-              for (var byte = 0; byte < dataWidth ~/ 8; byte++)
+              for (var byte = 0; byte < port.mask.width; byte++)
                 _selectByte(
                   port.mask[byte],
-                  value.getRange(byte * 8, (byte + 1) * 8),
-                  previous.getRange(byte * 8, (byte + 1) * 8),
+                  value.getRange(
+                      byte * port.segmentWidth, (byte + 1) * port.segmentWidth),
+                  previous.getRange(
+                      byte * port.segmentWidth, (byte + 1) * port.segmentWidth),
                 ),
             ].rconcat()
           : value;

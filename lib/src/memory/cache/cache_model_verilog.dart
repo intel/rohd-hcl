@@ -7,12 +7,16 @@
 // 2026 November 13
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
+import 'dart:math';
+
 import 'package:rohd/rohd.dart';
 // ROHD's sanitizer also rejects SystemVerilog keywords.
 // ignore: implementation_imports
 import 'package:rohd/src/utilities/sanitizer.dart';
 import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
+import 'package:rohd_hcl/src/memory/behavioral/sparse_memory_verilog_storage.dart';
 import 'package:rohd_hcl/src/memory/cache/cache_model_description.dart';
+import 'package:rohd_hcl/src/memory/cache/cache_model_native_storage.dart';
 import 'package:rohd_hcl/src/memory/cache/cache_model_serialized_backends.dart';
 
 /// Simulation-only transactional cache with portable execution state.
@@ -44,6 +48,34 @@ class CacheModelVerilog implements ComponentModelVerilog {
     final maskw = req['writeMask']!;
     final maxw = [...req.values, ...rsp.values, ...ev.values, 64]
         .reduce((a, b) => a > b ? a : b);
+    const transactionArrays = [
+      'queue',
+      'owner',
+      'operation',
+      'status',
+      'cause',
+      'pending_way',
+      'victim',
+      'pending',
+      'hit',
+      'before_present',
+      'before_meta_present',
+      'address',
+      'victim_address',
+      'token',
+      'data',
+      'before_data',
+      'response_data',
+      'victim_data',
+      'metadata',
+      'before_metadata',
+      'response_metadata',
+      'victim_metadata',
+      'mask',
+      'context_bits',
+      'eligible',
+    ];
+    final offerWidth = max(1, (d.portCount * d.maxOutstanding - 1).bitLength);
     String field(String packed, Map<String, int> fields, String name) =>
         '$packed[${d.offset(fields, name)} +: ${fields[name]}]';
     final ports = [
@@ -56,32 +88,52 @@ class CacheModelVerilog implements ComponentModelVerilog {
 module $moduleName (
   ${ports.join(',\n  ')}
 );
-  localparam integer S=${d.setCount}, W=${d.waysPerSet},
-    P=${d.portCount}, N=${d.maxOutstanding},
+  localparam longint S=${d.setCount}, W=${d.waysPerSet};
+  localparam integer P=${d.portCount}, N=${d.maxOutstanding},
     AW=$aw, DW=$dw, MW=$mw, TW=$tw, CW=$cw, KW=$maskw,
     BW=${aw + dw + mw}, MAXW=$maxw;
   longint cycle=0;
-  integer next_way[0:S-1];
-  logic resident[0:S*W-1];
-  logic [AW-1:0] line_address[0:S*W-1];
-  logic [DW-1:0] line_data[0:S*W-1];
-  logic [MW-1:0] line_metadata[0:S*W-1];
+  ${cacheModelVerilogSparseLines(sets: d.setCount, ways: d.waysPerSet, addressWidth: aw, dataWidth: dw, metadataWidth: mw)}
+  ${sparseMemoryVerilogStorage(addrWidth: max(1, (d.setCount - 1).bitLength), dataWidth: 64, prefix: 'blocked_', initialValue: "'0")}
+  ${sparseMemoryVerilogStorage(addrWidth: max(1, (d.maxOutstanding - 1).bitLength), dataWidth: 1, prefix: 'slot_', initialValue: "'0")}
+  ${sparseMemoryVerilogStorage(addrWidth: offerWidth, dataWidth: 32, prefix: 'offer_', initialValue: "'0")}
   // Dynamic packed entries avoid simulator-specific associative arrays.
   logic [BW-1:0] backing[];
-  integer count=0, queue[0:N-1], offer_count[0:P-1], offers[0:P-1][0:N-1];
-  integer owner[0:N-1], operation[0:N-1], status[0:N-1];
-  integer cause[0:N-1], pending_way[0:N-1];
-  logic used[0:N-1], victim[0:N-1], pending[0:N-1], hit[0:N-1];
-  logic before_present[0:N-1], before_meta_present[0:N-1];
-  logic [AW-1:0] address[0:N-1], victim_address[0:N-1];
-  logic [TW-1:0] token[0:N-1];
-  logic [DW-1:0] data[0:N-1], before_data[0:N-1],
-    response_data[0:N-1], victim_data[0:N-1];
-  logic [MW-1:0] metadata[0:N-1], before_metadata[0:N-1],
-    response_metadata[0:N-1], victim_metadata[0:N-1];
-  logic [KW-1:0] mask[0:N-1];
-  logic [CW-1:0] context_bits[0:N-1];
-  longint eligible[0:N-1];
+  integer count=0, transaction_capacity=0, queue[], offer_count[0:P-1];
+  integer owner[], operation[], status[], cause[];
+  longint pending_way[];
+  logic victim[], pending[], hit[], before_present[], before_meta_present[];
+  logic [AW-1:0] address[], victim_address[];
+  logic [TW-1:0] token[];
+  logic [DW-1:0] data[], before_data[], response_data[], victim_data[];
+  logic [MW-1:0] metadata[], before_metadata[], response_metadata[], victim_metadata[];
+  logic [KW-1:0] mask[];
+  logic [CW-1:0] context_bits[];
+  longint eligible[];
+  function automatic integer offer_at(input integer port_number, position);
+    offer_at=integer'(offer_stored_word($offerWidth'(port_number)*$offerWidth'(N)+$offerWidth'(position)));
+  endfunction
+  task automatic store_offer(input integer port_number, position, value);
+    offer_store_word($offerWidth'(port_number)*$offerWidth'(N)+$offerWidth'(position),32'(value));
+  endtask
+  task automatic grow_transactions(input integer required_size);
+    integer capacity;
+    begin
+      if (required_size>transaction_capacity) begin
+        capacity=transaction_capacity==0 ? (N<8 ? N : 8) : transaction_capacity;
+        while (capacity<required_size) capacity=capacity>N/2 ? N : capacity*2;
+${transactionArrays.map((name) => '        $name=new[capacity]($name);').join('\n')}
+        transaction_capacity=capacity;
+      end
+    end
+  endtask
+  task automatic clear_transactions;
+    begin
+${transactionArrays.map((name) => '      $name.delete();').join('\n')}
+      transaction_capacity=0;
+      slot_clear_words('0); offer_clear_words('0);
+    end
+  endtask
   logic [${d.packedWidth(req) - 1}:0] request_bits[0:P-1], sampled_request[0:P-1];
   logic request_valid[0:P-1], request_ready[0:P-1], response_ready[0:P-1],
     eviction_ready[0:P-1];
@@ -94,6 +146,9 @@ module $moduleName (
   logic output_response_valid[0:P-1], output_eviction_valid[0:P-1],
     token_conflict[0:P-1];
   logic old_clock;
+  function automatic logic used_slot(input integer index);
+    used_slot=slot_stored_word(${max(1, (d.maxOutstanding - 1).bitLength)}'(index));
+  endfunction
   function automatic [MAXW-1:0] normalize(input [MAXW-1:0] value);
     for (integer i=0;i<MAXW;i=i+1)
       normalize[i]=value[i] === 1'bz ? 1'bx : value[i];
@@ -132,21 +187,19 @@ module $moduleName (
     end
   endtask
   task automatic commit_operation(input integer t);
-    integer s, row;
+    longint s, row;
     logic [DW-1:0] value;
     begin
       s=address[t]%S; row=s*W+pending_way[t];
-      if (operation[t]==3) resident[row]=0;
+      if (operation[t]==3) drop_resident(row);
       else begin
         if (operation[t]==2 || operation[t]==5)
           value=merge_data(before_data[t],data[t],mask[t]);
         else if (operation[t]==4) value=before_data[t];
         else value=data[t];
-        resident[row]=1; line_address[row]=address[t];
-        line_data[row]=normalize(value);
-        line_metadata[row]=normalize(operation[t]==4 ?
-          before_metadata[t] : metadata[t]);
-        if (!hit[t]) next_way[s]=(pending_way[t]+1)%W;
+        store_line(row,address[t],DW'(normalize(value)),
+            MW'(normalize(operation[t]==4 ? before_metadata[t] : metadata[t])));
+        if (!hit[t]) write_next_way(s,(pending_way[t]+1)%W);
       end
       finish(t,operation[t]==1 ? 2 : (hit[t] ? 0 : 1));
       if (operation[t]!=1) begin
@@ -157,24 +210,25 @@ module $moduleName (
     end
   endtask
   task automatic begin_operation(input integer t);
-    integer s, way, row, bi, candidate;
+    longint s, way, row, candidate;
+    integer bi;
     begin
       s=address[t]%S; way=-1;
-      for (integer i=0;i<W;i=i+1)
-        if (resident[s*W+i] && line_address[s*W+i]==address[t]) way=i;
+      for (longint i=resident_head(s);i>=0;i=resident_next(i))
+        if (read_line_address(i)==address[t]) way=i%W;
       hit[t]=way>=0;
       if (operation[t]<0 || operation[t]>5) finish(t,3);
       else if (!hit[t] && operation[t]!=1 && operation[t]!=4 && operation[t]!=5)
         finish(t,1);
       else if (hit[t] && (operation[t]==0 || operation[t]==4)) begin
-        finish(t,0); response_data[t]=line_data[s*W+way];
-        response_metadata[t]=line_metadata[s*W+way];
+        finish(t,0); response_data[t]=read_line_data(s*W+way);
+        response_metadata[t]=read_line_metadata(s*W+way);
       end else begin
         before_present[t]=hit[t] || operation[t]==4 || operation[t]==5;
         before_meta_present[t]=before_present[t];
         if (hit[t]) begin
-          before_data[t]=line_data[s*W+way];
-          before_metadata[t]=line_metadata[s*W+way];
+          before_data[t]=read_line_data(s*W+way);
+          before_metadata[t]=read_line_metadata(s*W+way);
         end else begin
           before_data[t]='x; before_metadata[t]='x;
           if (operation[t]==4 || operation[t]==5) begin
@@ -184,18 +238,17 @@ module $moduleName (
               before_metadata[t]=MW'(backing[bi] >> (AW+DW));
             end
           end
-          way=next_way[s];
-          for (integer i=W-1;i>=0;i=i-1) begin
-            candidate=(next_way[s]+i)%W;
-            if (!resident[s*W+candidate]) way=candidate;
+          way=read_next_way(s); candidate=0;
+          while (candidate<W && is_resident(s*W+way)) begin
+            way=(way+1)%W; candidate=candidate+1;
           end
         end
         pending[t]=1; pending_way[t]=way; row=s*W+way;
-        if (operation[t]==3 || (!hit[t] && resident[row])) begin
-          victim[t]=1; victim_address[t]=line_address[row];
-          victim_data[t]=line_data[row]; victim_metadata[t]=line_metadata[row];
+        if (operation[t]==3 || (!hit[t] && is_resident(row))) begin
+          victim[t]=1; victim_address[t]=read_line_address(row);
+          victim_data[t]=read_line_data(row); victim_metadata[t]=read_line_metadata(row);
           cause[t]=operation[t]==3 ? 1 : 0;
-          offers[owner[t]][offer_count[owner[t]]]=t;
+          store_offer(owner[t],offer_count[owner[t]],t);
           offer_count[owner[t]]=offer_count[owner[t]]+1;
         end else commit_operation(t);
       end
@@ -229,7 +282,7 @@ module $moduleName (
           if (owner[queue[i]]==p) response_slot[p]=queue[i];
         t=response_slot[p];
         if (t>=0) if (status[t]<0) response_slot[p]=-1;
-        eviction_slot[p]=offer_count[p]>0 ? offers[p][0] : -1;
+        eviction_slot[p]=offer_count[p]>0 ? offer_at(p,0) : -1;
         output_response_valid[p]=reset === 1'b1 ? 1'b0 :
           \$isunknown(reset) ? 1'bx : response_slot[p]>=0;
         output_eviction_valid[p]=reset === 1'b1 ? 1'b0 :
@@ -304,22 +357,18 @@ module $moduleName (
     old_clock=clk;
     backing=new[0];
 ${d.initialBacking.entries.map((e) => "    write_backing(AW'('b${_bits(LogicValue.ofBigInt(e.key, aw))}),DW'('b${_bits(e.value.data)}),MW'('b${_bits(e.value.metadata)}));").join('\n')}
-    for (integer i=0;i<S;i=i+1) next_way[i]=0;
-    for (integer i=0;i<S*W;i=i+1) resident[i]=0;
-    for (integer i=0;i<N;i=i+1) used[i]=0;
     for (integer i=0;i<P;i=i+1) offer_count[i]=0;
     refresh_outputs();
   end
   task automatic clock_edge;
-    integer t, slot, begun, s, pos;
-    logic blocked[0:S-1];
+    integer t, slot, begun, pos;
+    longint s;
     begin
       if (\$isunknown(reset)) \$fatal(1,"Unknown cache reset");
       if (reset) begin
         count=0; cycle=0;
-        for (integer i=0;i<N;i=i+1) used[i]=0;
-        for (integer i=0;i<S*W;i=i+1) resident[i]=0;
-        for (integer i=0;i<S;i=i+1) next_way[i]=0;
+        clear_lines();
+        clear_transactions(); blocked_clear_words('0);
         for (integer i=0;i<P;i=i+1) offer_count[i]=0;
       end else begin
         // Freeze every handshake before removing or committing anything.
@@ -342,7 +391,7 @@ ${d.initialBacking.entries.map((e) => "    write_backing(AW'('b${_bits(LogicValu
               pos=-1;
               for (integer i=0;i<count;i=i+1) if (queue[i]==t) pos=i;
               for (integer i=pos;i<count-1;i=i+1) queue[i]=queue[i+1];
-              count=count-1; used[t]=0;
+              count=count-1; slot_store_word(${max(1, (d.maxOutstanding - 1).bitLength)}'(t),1'b0);
             end
           end
           t=sampled_eviction[p];
@@ -351,7 +400,7 @@ ${d.initialBacking.entries.map((e) => "    write_backing(AW'('b${_bits(LogicValu
               \$fatal(1,"Unknown cache eviction ready");
             if (sampled_eviction_ready[p]) begin
               for (integer i=0;i<offer_count[p]-1;i=i+1)
-                offers[p][i]=offers[p][i+1];
+                store_offer(p,i,offer_at(p,i+1));
               offer_count[p]=offer_count[p]-1;
               write_backing(victim_address[t],victim_data[t],victim_metadata[t]);
               victim[t]=0; commit_operation(t);
@@ -370,10 +419,11 @@ ${d.initialBacking.entries.map((e) => "    write_backing(AW'('b${_bits(LogicValu
                 {${field('sampled_request[p]', req, 'operation')},
                  ${field('sampled_request[p]', req, 'address')},
                  ${field('sampled_request[p]', req, 'token')}});
-            slot=-1;
-            for (integer i=N-1;i>=0;i=i-1) if (!used[i]) slot=i;
-            if (slot<0) \$fatal(1,"Cache capacity invariant");
-            t=slot; used[t]=1; owner[t]=p;
+            slot=0;
+            while (slot<N && used_slot(slot)) slot=slot+1;
+            if (slot>=N) \$fatal(1,"Cache capacity invariant");
+            t=slot; grow_transactions(t+1);
+            slot_store_word(${max(1, (d.maxOutstanding - 1).bitLength)}'(t),1'b1); owner[t]=p;
             operation[t]=${field('sampled_request[p]', req, 'operation')}<=5 ?
               integer'(${field('sampled_request[p]', req, 'operation')}) : -1;
 ''');
@@ -398,15 +448,16 @@ ${d.initialBacking.entries.map((e) => "    write_backing(AW'('b${_bits(LogicValu
           end
         end
         begun=0;
-        for (integer i=0;i<S;i=i+1) blocked[i]=0;
         for (integer i=0;i<count;i=i+1) begin
           t=queue[i]; s=address[t]%S;
-          if (status[t]<0 && !blocked[s]) begin
+          if (status[t]<0 && blocked_stored_word(${max(1, (d.setCount - 1).bitLength)}'(s))!=cycle) begin
             if (victim[t] || eligible[t]>cycle || begun==${d.operationsPerCycle})
-              blocked[s]=1;
+              blocked_store_word(${max(1, (d.setCount - 1).bitLength)}'(s),cycle);
             else begin
               begin_operation(t); begun=begun+1;
-              if (status[t]<0) blocked[s]=1;
+              if (status[t]<0) begin
+                blocked_store_word(${max(1, (d.setCount - 1).bitLength)}'(s),cycle);
+              end
             end
           end
         end
@@ -449,12 +500,12 @@ ${d.initialBacking.entries.map((e) => "    write_backing(AW'('b${_bits(LogicValu
       fd=\$fopen(path,"w");
       if (!fd) \$fatal(1,"Cannot open cache execution output");
       \$fwrite(fd,"RHCL_CACHE_EXEC_V2 $identity %b %0d\\n",clk,cycle);
-      for (integer i=0;i<S;i=i+1) \$fwrite(fd,"%0d ",next_way[i]);
+      for (integer i=0;i<S;i=i+1) \$fwrite(fd,"%0d ",read_next_way(i));
       \$fwrite(fd,"\\n");
       for (integer i=0;i<S*W;i=i+1) begin
-        \$fwrite(fd,"%0d",resident[i]);
-        if (resident[i]) \$fwrite(fd," %s %b %b",
-          canonical_address(line_address[i]),line_data[i],line_metadata[i]);
+        \$fwrite(fd,"%0d",is_resident(i));
+        if (is_resident(i)) \$fwrite(fd," %s %b %b",
+          canonical_address(read_line_address(i)),read_line_data(i),read_line_metadata(i));
         \$fwrite(fd,"\\n");
       end
       \$fwrite(fd,"%0d\\n",count);
@@ -483,7 +534,7 @@ ${d.initialBacking.entries.map((e) => "    write_backing(AW'('b${_bits(LogicValu
         for (integer i=0;i<offer_count[p];i=i+1) begin
           index=-1;
           for (integer j=0;j<count;j=j+1)
-            if (queue[j]==offers[p][i]) index=j;
+            if (queue[j]==offer_at(p,i)) index=j;
           \$fwrite(fd," %0d",index);
         end
         \$fwrite(fd,"\\n");
@@ -583,24 +634,23 @@ ${d.initialBacking.entries.map((e) => "    write_backing(AW'('b${_bits(LogicValu
 
   // Detached staging arrays ensure that even late parse errors cannot partially
   // replace a running execution.
-  longint loaded_cycle, loaded_eligible[0:N-1];
-  integer loaded_count, loaded_next[0:S-1], loaded_owner[0:N-1],
-    loaded_operation[0:N-1], loaded_status[0:N-1], loaded_cause[0:N-1],
-    loaded_way[0:N-1], loaded_offer_count[0:P-1], loaded_offers[0:P-1][0:N-1];
-  logic loaded_resident[0:S*W-1], loaded_victim[0:N-1],
-    loaded_pending[0:N-1], loaded_hit[0:N-1], loaded_before[0:N-1],
-    loaded_before_meta[0:N-1], loaded_response[0:N-1], loaded_response_meta[0:N-1],
-    loaded_offered[0:N-1];
-  logic [AW-1:0] loaded_line_address[0:S*W-1], loaded_address[0:N-1],
-    loaded_victim_address[0:N-1];
-  logic [DW-1:0] loaded_line_data[0:S*W-1], loaded_data[0:N-1],
-    loaded_before_data[0:N-1], loaded_response_data[0:N-1], loaded_victim_data[0:N-1];
-  logic [MW-1:0] loaded_line_metadata[0:S*W-1], loaded_metadata[0:N-1],
-    loaded_before_metadata[0:N-1], loaded_response_metadata[0:N-1],
-    loaded_victim_metadata[0:N-1];
-  logic [TW-1:0] loaded_token[0:N-1];
-  logic [KW-1:0] loaded_mask[0:N-1];
-  logic [CW-1:0] loaded_context[0:N-1];
+  longint loaded_cycle, loaded_eligible[];
+  longint loaded_next[], loaded_way[];
+  integer loaded_count, loaded_owner[],
+    loaded_operation[], loaded_status[], loaded_cause[],
+    loaded_offer_count[0:P-1], loaded_offers[];
+  logic loaded_resident[], loaded_victim[],
+    loaded_pending[], loaded_hit[], loaded_before[],
+    loaded_before_meta[], loaded_response[], loaded_response_meta[],
+    loaded_offered[];
+  logic [AW-1:0] loaded_line_address[], loaded_address[], loaded_victim_address[];
+  logic [DW-1:0] loaded_line_data[], loaded_data[],
+    loaded_before_data[], loaded_response_data[], loaded_victim_data[];
+  logic [MW-1:0] loaded_line_metadata[], loaded_metadata[],
+    loaded_before_metadata[], loaded_response_metadata[], loaded_victim_metadata[];
+  logic [TW-1:0] loaded_token[];
+  logic [KW-1:0] loaded_mask[];
+  logic [CW-1:0] loaded_context[];
   logic [BW-1:0] loaded_backing[];
   task automatic load_execution(input string path);
     integer fd, result, phase, row, s, index, backing_count;
@@ -609,6 +659,9 @@ ${d.initialBacking.entries.map((e) => "    write_backing(AW'('b${_bits(LogicValu
     logic [DW-1:0] v;
     logic [MW-1:0] m;
     begin
+      loaded_next=new[S]; loaded_resident=new[S*W];
+      loaded_line_address=new[S*W]; loaded_line_data=new[S*W];
+      loaded_line_metadata=new[S*W];
       if (\$isunknown(clk)) \$fatal(1,"Unknown cache load phase");
       fd=\$fopen(path,"r");
       if (!fd) \$fatal(1,"Cannot open cache execution input");
@@ -637,6 +690,36 @@ ${d.initialBacking.entries.map((e) => "    write_backing(AW'('b${_bits(LogicValu
         end
       end
       loaded_count=parse_integer(read_token(fd),0,N);
+${[
+      'eligible',
+      'owner',
+      'operation',
+      'status',
+      'cause',
+      'way',
+      'victim',
+      'pending',
+      'hit',
+      'before',
+      'before_meta',
+      'response',
+      'response_meta',
+      'offered',
+      'address',
+      'victim_address',
+      'data',
+      'before_data',
+      'response_data',
+      'victim_data',
+      'metadata',
+      'before_metadata',
+      'response_metadata',
+      'victim_metadata',
+      'token',
+      'mask',
+      'context',
+    ].map((name) => '      loaded_$name=new[loaded_count];').join('\n')}
+      loaded_offers=new[P*loaded_count];
       for (integer t=0;t<loaded_count;t=t+1) begin
         loaded_owner[t]=parse_integer(read_token(fd),0,P-1);
         loaded_operation[t]=parse_integer(read_token(fd),-1,5);
@@ -717,7 +800,7 @@ ${d.initialBacking.entries.map((e) => "    write_backing(AW'('b${_bits(LogicValu
           index=parse_integer(read_token(fd),0,loaded_count-1);
           if (loaded_offered[index] || loaded_owner[index]!=p ||
               !loaded_victim[index]) \$fatal(1,"Invalid cache eviction offer");
-          loaded_offered[index]=1; loaded_offers[p][i]=index;
+          loaded_offered[index]=1; loaded_offers[p*loaded_count+i]=index;
         end
       end
       for (integer t=0;t<loaded_count;t=t+1)
@@ -738,13 +821,18 @@ ${d.initialBacking.entries.map((e) => "    write_backing(AW'('b${_bits(LogicValu
       if (result==1) \$fatal(1,"Trailing cache execution tokens");
       \$fclose(fd);
       cycle=loaded_cycle; count=loaded_count;
-      for (integer i=0;i<S;i=i+1) next_way[i]=loaded_next[i];
+      clear_lines();
+      clear_transactions(); blocked_clear_words('0);
+      grow_transactions(count);
+      for (integer i=0;i<S;i=i+1)
+        if (loaded_next[i]!=0) write_next_way(i,loaded_next[i]);
       for (integer i=0;i<S*W;i=i+1) begin
-        resident[i]=loaded_resident[i]; line_address[i]=loaded_line_address[i];
-        line_data[i]=loaded_line_data[i]; line_metadata[i]=loaded_line_metadata[i];
+        if (loaded_resident[i])
+          store_line(i,loaded_line_address[i],loaded_line_data[i],loaded_line_metadata[i]);
       end
-      for (integer t=0;t<N;t=t+1) begin
-        used[t]=t<count; queue[t]=t;
+      for (integer t=0;t<count;t=t+1) begin
+        slot_store_word(${max(1, (description.maxOutstanding - 1).bitLength)}'(t),1'b1);
+        queue[t]=t;
         if (t<count) begin
           owner[t]=loaded_owner[t]; operation[t]=loaded_operation[t];
           address[t]=loaded_address[t]; token[t]=loaded_token[t];
@@ -763,7 +851,8 @@ ${d.initialBacking.entries.map((e) => "    write_backing(AW'('b${_bits(LogicValu
       end
       for (integer p=0;p<P;p=p+1) begin
         offer_count[p]=loaded_offer_count[p];
-        for (integer i=0;i<offer_count[p];i=i+1) offers[p][i]=loaded_offers[p][i];
+        for (integer i=0;i<offer_count[p];i=i+1)
+          store_offer(p,i,loaded_offers[p*loaded_count+i]);
       end
       backing=loaded_backing;
       old_clock=clk;

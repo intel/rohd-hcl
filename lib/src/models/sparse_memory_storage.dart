@@ -31,6 +31,114 @@ class UncertainMemoryWrite {
       {required this.address, required this.affectedBits});
 }
 
+/// One address-selected, bitwise unary transformation of a pre-edge word.
+///
+/// The four tables specify the result for each old bit being 0, 1, X, or Z.
+class MemoryWriteTransform {
+  /// Addresses selected by this write; X/Z bits are wildcards.
+  final LogicValue address;
+
+  /// Result for an old zero bit.
+  final LogicValue zero;
+
+  /// Result for an old one bit.
+  final LogicValue one;
+
+  /// Result for an old unknown bit.
+  final LogicValue unknown;
+
+  /// Result for an old high-impedance bit.
+  final LogicValue highImpedance;
+
+  /// Freezes a transformation independent of configured memory depth.
+  const MemoryWriteTransform(this.address,
+      {required this.zero,
+      required this.one,
+      required this.unknown,
+      required this.highImpedance});
+
+  /// Applies the tables independently to each bit.
+  LogicValue apply(LogicValue old) => [
+        for (var bit = 0; bit < old.width; bit++)
+          if (old[bit] == LogicValue.zero)
+            zero[bit]
+          else if (old[bit] == LogicValue.one)
+            one[bit]
+          else if (old[bit] == LogicValue.z)
+            highImpedance[bit]
+          else
+            unknown[bit]
+      ].rconcat();
+}
+
+/// Simultaneous ordered writes, all observing the same pre-edge word.
+///
+/// This typed symbolic effect retains the legacy snapshot write-list shape.
+/// Its inherited poison fields are placeholders; consumers must apply the
+/// batch rather than interpreting it as an independent OR-X write.
+class SimultaneousMemoryWrite extends UncertainMemoryWrite {
+  /// Ordered potentially selected writers.
+  final List<MemoryWriteTransform> writes;
+
+  /// Finite address bound.
+  final int entryCount;
+
+  /// Old value used when storage has neither an override nor a baseline.
+  final LogicValue fallback;
+
+  /// Creates an immutable simultaneous batch.
+  SimultaneousMemoryWrite(
+      {required int addrWidth,
+      required this.entryCount,
+      required this.fallback,
+      required Iterable<MemoryWriteTransform> writes})
+      : writes = List.unmodifiable(writes),
+        super(
+            address: LogicValue.filled(addrWidth, LogicValue.x),
+            affectedBits: LogicValue.filled(fallback.width, LogicValue.zero));
+
+  /// Rejects malformed batches before any storage mutation.
+  void validate(int addrWidth, int dataWidth) {
+    if (entryCount < 1 ||
+        BigInt.from(entryCount) > BigInt.one << addrWidth ||
+        fallback.width != dataWidth ||
+        writes.any((write) =>
+            write.address.width != addrWidth ||
+            [write.zero, write.one, write.unknown, write.highImpedance]
+                .any((table) => table.width != dataWidth))) {
+      throw ArgumentError('Invalid simultaneous memory write.');
+    }
+  }
+}
+
+/// Counts addresses matching a four-state cube below [entryCount].
+int matchingMemoryAddresses(LogicValue pattern, int entryCount) {
+  if (entryCount <= 0) {
+    return 0;
+  }
+  final capacity = BigInt.one << pattern.width;
+  final requested = BigInt.from(entryCount);
+  final limit = (requested < capacity ? requested : capacity) - BigInt.one;
+  var below = 0;
+  var equal = 1;
+  for (var bit = pattern.width - 1; bit >= 0; bit--) {
+    final zero = pattern[bit] != LogicValue.one;
+    final one = pattern[bit] != LogicValue.zero;
+    below *= (zero ? 1 : 0) + (one ? 1 : 0);
+    if (((limit >> bit) & BigInt.one) != BigInt.zero) {
+      if (zero) {
+        below += equal;
+      }
+      if (!one) {
+        equal = 0;
+      }
+    } else if (!zero) {
+      equal = 0;
+    }
+  }
+  return below + equal;
+}
+
 /// How storage handles a write with an unknown address or control.
 enum MemoryStorageInvalidWritePolicy {
   /// Make potentially affected data bits unknown.
@@ -297,6 +405,8 @@ abstract class MemoryStorage {
     loadMemString(hexMemContents);
   }
 
+  Iterable<LogicValue> get _dumpAddresses => addresses;
+
   /// Dumps the contents of memory to a verilog-compliant hex file.
   ///
   /// The address will increment each [bitsPerAddress] bits of data between
@@ -307,13 +417,12 @@ abstract class MemoryStorage {
       throw RohdHclException('Radix must be a positive power of 2 (max 16).');
     }
 
-    if (isEmpty) {
+    final addrs = _dumpAddresses.sorted();
+    if (addrs.isEmpty) {
       return '';
     }
 
     final bitsPerChar = radix.log2Ceil;
-
-    final addrs = addresses.sorted();
 
     final memString = StringBuffer();
 
@@ -407,6 +516,40 @@ class SparseMemoryStorage extends MemoryStorage
   final Map<LogicValue, LogicValue> _memory = {};
   final List<UncertainMemoryWrite> _uncertainWrites = [];
   final bool _legacyDirectInvalidWrite;
+  LogicValue? _defaultValue;
+  List<LogicValue>? _defaultValues;
+  int? _defaultEntryCount;
+
+  /// Uniform baseline for absent words, when configured.
+  LogicValue? get defaultValue => _defaultValue;
+
+  /// Immutable nonuniform baseline, indexed by address.
+  List<LogicValue>? get defaultValues => _defaultValues;
+
+  /// Number of words covered by the baseline.
+  int? get defaultEntryCount => _defaultEntryCount;
+
+  /// Clears overrides and installs an immutable reset or power-on baseline.
+  ///
+  /// [values] must be immutable and already validated by its owner. Uniform
+  /// resets need only [value] and [entryCount], independent of memory depth.
+  void resetToDefault({
+    required int entryCount,
+    LogicValue? value,
+    List<LogicValue>? values,
+  }) {
+    if (entryCount < 1 ||
+        BigInt.from(entryCount) > BigInt.one << addrWidth ||
+        (value == null) == (values == null) ||
+        (value != null && value.width != dataWidth) ||
+        (values != null && values.length != entryCount)) {
+      throw ArgumentError('Invalid sparse memory baseline.');
+    }
+    reset();
+    _defaultValue = value;
+    _defaultValues = values;
+    _defaultEntryCount = entryCount;
+  }
 
   /// Whether raw [setData] and symbolic state loads preserve high-impedance.
   /// The inherited timed [writeData] API still normalizes high-impedance bits.
@@ -454,6 +597,9 @@ class SparseMemoryStorage extends MemoryStorage
   }
 
   void _validateUncertainWrite(UncertainMemoryWrite write) {
+    if (write is SimultaneousMemoryWrite) {
+      write.validate(addrWidth, dataWidth);
+    }
     if (write.address.width != addrWidth ||
         write.address.isValid ||
         write.affectedBits.width != dataWidth ||
@@ -485,6 +631,136 @@ class SparseMemoryStorage extends MemoryStorage
     return result;
   }
 
+  LogicValue? _applySymbolic(
+      UncertainMemoryWrite write, LogicValue address, LogicValue? old) {
+    if (write is SimultaneousMemoryWrite) {
+      if (address.toBigInt() >= BigInt.from(write.entryCount)) {
+        return old;
+      }
+      final before = old ?? write.fallback;
+      var result = old;
+      for (final transform in write.writes) {
+        if (_matches(transform.address, address)) {
+          result = transform.apply(before);
+        }
+      }
+      return result == null || preserveHighImpedance
+          ? result
+          : normalizeStoredValue(result);
+    }
+    return old != null && _matches(write.address, address)
+        ? _applyUncertainty(old, write.affectedBits)
+        : old;
+  }
+
+  /// Applies a compact batch, eagerly updating only allocated overrides.
+  void writeSimultaneous(SimultaneousMemoryWrite batch) =>
+      loadSymbolicState({}, [batch]);
+
+  /// Disjoint implicit word regions, excluding allocated overrides.
+  ///
+  /// Splitting follows symbolic address constraints, not configured depth.
+  /// Nonuniform baselines should instead be traversed as supplied stored words.
+  /// With [splitOverrides] false, counts still exclude overrides but patterns
+  /// may include them; word-value reductions can avoid needless partitioning.
+  Iterable<({LogicValue pattern, LogicValue value, int count})>
+      implicitWordRegions(
+          {required LogicValue pattern,
+          required int entryCount,
+          required LogicValue fallback,
+          bool splitOverrides = true}) sync* {
+    if (pattern.width != addrWidth ||
+        fallback.width != dataWidth ||
+        entryCount < 1 ||
+        BigInt.from(entryCount) > BigInt.one << addrWidth) {
+      throw ArgumentError('Invalid implicit region geometry.');
+    }
+    if (_defaultValues != null) {
+      throw StateError('Nonuniform baseline requires explicit traversal.');
+    }
+    final allocated = addresses;
+    final constraints = [
+      for (final write in _uncertainWrites)
+        if (write is SimultaneousMemoryWrite)
+          for (final transform in write.writes) transform.address
+        else
+          write.address,
+      if (splitOverrides) ...allocated,
+    ];
+    Iterable<({LogicValue pattern, LogicValue value, int count})> visit(
+        LogicValue region) sync* {
+      final total = matchingMemoryAddresses(region, entryCount);
+      if (total == 0) {
+        return;
+      }
+      final explicit = allocated
+          .where((address) =>
+              address.toBigInt() < BigInt.from(entryCount) &&
+              _matches(region, address))
+          .length;
+      if (total == explicit) {
+        return;
+      }
+      int? split;
+      for (final constraint in constraints) {
+        var overlaps = true;
+        int? candidate;
+        for (var bit = 0; bit < addrWidth; bit++) {
+          if (region[bit].isValid &&
+              constraint[bit].isValid &&
+              region[bit] != constraint[bit]) {
+            overlaps = false;
+            break;
+          }
+          if (!region[bit].isValid && constraint[bit].isValid) {
+            candidate = bit;
+          }
+        }
+        if (overlaps && candidate != null) {
+          split = candidate;
+          break;
+        }
+      }
+      if (split == null) {
+        for (final bound in [
+          if (_defaultEntryCount != null) _defaultEntryCount!,
+          for (final write in _uncertainWrites)
+            if (write is SimultaneousMemoryWrite) write.entryCount
+        ]) {
+          if (bound >= entryCount) {
+            continue;
+          }
+          final inside = matchingMemoryAddresses(region, bound);
+          if (inside > 0 && inside < total) {
+            for (var bit = addrWidth - 1; bit >= 0; bit--) {
+              if (!region[bit].isValid) {
+                split = bit;
+                break;
+              }
+            }
+            break;
+          }
+        }
+      }
+      if (split != null) {
+        yield* visit(region.withSet(split, LogicValue.zero));
+        yield* visit(region.withSet(split, LogicValue.one));
+        return;
+      }
+      final address = [
+        for (var bit = 0; bit < addrWidth; bit++)
+          if (region[bit] == LogicValue.one) LogicValue.one else LogicValue.zero
+      ].rconcat();
+      yield (
+        pattern: region,
+        value: _implicitData(address, fallback: fallback)!,
+        count: total - explicit
+      );
+    }
+
+    yield* visit(pattern);
+  }
+
   /// Validates and atomically applies symbolic writes and explicit entries.
   ///
   /// Explicit entries in [entries] take precedence over [writes].
@@ -509,10 +785,8 @@ class SparseMemoryStorage extends MemoryStorage
         : List<UncertainMemoryWrite>.of(_uncertainWrites);
     for (final write in writes) {
       for (final address in nextMemory.keys.toList()) {
-        if (_matches(write.address, address)) {
-          nextMemory[address] =
-              _applyUncertainty(nextMemory[address]!, write.affectedBits);
-        }
+        nextMemory[address] =
+            _applySymbolic(write, address, nextMemory[address])!;
       }
       nextWrites.add(write);
     }
@@ -562,9 +836,7 @@ class SparseMemoryStorage extends MemoryStorage
     }
     var result = onInvalidRead(aligned, dataWidth);
     for (final write in _uncertainWrites) {
-      if (_matches(write.address, aligned)) {
-        result = _applyUncertainty(result, write.affectedBits);
-      }
+      result = _applySymbolic(write, aligned, result)!;
     }
     return result;
   }
@@ -592,20 +864,70 @@ class SparseMemoryStorage extends MemoryStorage
       throw RohdHclException('Address width must be $addrWidth.');
     }
 
-    return _memory[addr];
+    final explicit = _memory[addr];
+    if (explicit != null) {
+      return explicit;
+    }
+    if (!addr.isValid) {
+      return null;
+    }
+    return _implicitData(addr);
+  }
+
+  LogicValue? _implicitData(LogicValue addr, {LogicValue? fallback}) {
+    var result = _defaultEntryCount != null &&
+            addr.toBigInt() < BigInt.from(_defaultEntryCount!)
+        ? _defaultValue ?? _defaultValues![addr.toBigInt().toInt()]
+        : null;
+    if (result == null) {
+      for (final write in _uncertainWrites) {
+        if (write is SimultaneousMemoryWrite &&
+            addr.toBigInt() < BigInt.from(write.entryCount) &&
+            write.writes
+                .any((transform) => _matches(transform.address, addr))) {
+          result = write.fallback;
+          break;
+        }
+      }
+    }
+    result ??= fallback;
+    for (final write in _uncertainWrites) {
+      result = _applySymbolic(write, addr, result);
+    }
+    return result;
   }
 
   @override
   void reset() {
     _memory.clear();
     _uncertainWrites.clear();
+    _defaultValue = null;
+    _defaultValues = null;
+    _defaultEntryCount = null;
   }
 
+  /// Whether there are no allocated overrides or symbolic writes.
+  ///
+  /// An implicit reset baseline does not allocate entries.
   @override
   bool get isEmpty => _memory.isEmpty && _uncertainWrites.isEmpty;
 
+  /// Addresses of allocated overrides, excluding an implicit reset baseline.
   @override
   List<LogicValue> get addresses => _memory.keys.toList();
+
+  @override
+  Iterable<LogicValue> get _dumpAddresses sync* {
+    final count = _defaultEntryCount ?? 0;
+    for (var index = 0; index < count; index++) {
+      yield LogicValue.ofInt(index, addrWidth);
+    }
+    for (final address in _memory.keys) {
+      if (address.toBigInt() >= BigInt.from(count)) {
+        yield address;
+      }
+    }
+  }
 }
 
 /// Sparse storage with a portable, constant value for unpopulated reads.

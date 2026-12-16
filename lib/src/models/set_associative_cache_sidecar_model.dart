@@ -7,6 +7,8 @@
 // 2026 September 19
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
+import 'dart:collection';
+
 import 'package:rohd_hcl/src/memory/state/logical_state_images.dart';
 import 'package:rohd_hcl/src/memory/state/state_transactions.dart';
 
@@ -25,9 +27,10 @@ class SetAssociativeCacheSidecarModel<DataType extends Object>
   /// Number of ways per set.
   final int wayCount;
 
-  late List<int?> _tags;
-  late List<DataType?> _payloads;
-  late Set<int> _allocatedSlots;
+  final Map<int, int> _tags = {};
+  final Map<int, DataType> _payloads = {};
+  final Set<int> _allocatedSlots = {};
+  final Map<(int, int), SplayTreeSet<int>> _waysByTag = {};
 
   /// Creates an empty sidecar model.
   SetAssociativeCacheSidecarModel({
@@ -46,8 +49,9 @@ class SetAssociativeCacheSidecarModel<DataType extends Object>
       SetAssociativeCacheSidecarImage(
         setCount: setCount,
         wayCount: wayCount,
-        tags: _tags,
-        payloads: _payloads,
+        tags: Iterable.generate(setCount * wayCount, (index) => _tags[index]),
+        payloads:
+            Iterable.generate(setCount * wayCount, (index) => _payloads[index]),
         allocatedSlots: _allocatedSlots,
       );
 
@@ -59,13 +63,13 @@ class SetAssociativeCacheSidecarModel<DataType extends Object>
     required DataType data,
     required bool valid,
   }) {
-    final index = image.slot(set, way);
+    final index = _slot(set, way);
+    invalidate(set: set, way: way);
     _tags[index] = tag;
     _payloads[index] = data;
     if (valid) {
       _allocatedSlots.add(index);
-    } else {
-      _allocatedSlots.remove(index);
+      (_waysByTag[(set, tag)] ??= SplayTreeSet<int>()).add(way);
     }
   }
 
@@ -75,21 +79,32 @@ class SetAssociativeCacheSidecarModel<DataType extends Object>
   /// payload.
   ({bool hit, int way, DataType? data}) lookup(
       {required int set, required int tag}) {
-    for (var way = 0; way < wayCount; way++) {
-      final index = image.slot(set, way);
-      if (_allocatedSlots.contains(index) && _tags[index] == tag) {
-        return (hit: true, way: way, data: _payloads[index]);
-      }
+    _slot(set, 0);
+    final ways = _waysByTag[(set, tag)];
+    if (ways != null) {
+      final way = ways.first;
+      return (hit: true, way: way, data: _payloads[_slot(set, way)]);
     }
     return (hit: false, way: 0, data: null);
   }
 
   /// Invalidates one sidecar slot.
-  void invalidate({required int set, required int way}) =>
-      _allocatedSlots.remove(image.slot(set, way));
+  void invalidate({required int set, required int way}) {
+    final index = _slot(set, way);
+    if (_allocatedSlots.remove(index)) {
+      final key = (set, _tags[index]!);
+      final ways = _waysByTag[key]!..remove(way);
+      if (ways.isEmpty) {
+        _waysByTag.remove(key);
+      }
+    }
+  }
 
   /// Invalidates all sidecar slots.
-  void invalidateAll() => _allocatedSlots.clear();
+  void invalidateAll() {
+    _allocatedSlots.clear();
+    _waysByTag.clear();
+  }
 
   /// Restores an image with matching cache geometry.
   @override
@@ -97,16 +112,34 @@ class SetAssociativeCacheSidecarModel<DataType extends Object>
     if (image.setCount != setCount || image.wayCount != wayCount) {
       throw ArgumentError('Image geometry must match cache geometry.');
     }
-    _tags = List<int?>.from(image.tags);
-    _payloads = List<DataType?>.from(image.payloads);
-    _allocatedSlots = Set<int>.from(image.allocatedSlots);
+    reset();
+    for (final (index, tag) in image.tags.indexed) {
+      if (tag != null) {
+        _tags[index] = tag;
+      }
+      final payload = image.payloads[index];
+      if (payload != null) {
+        _payloads[index] = payload;
+      }
+    }
+    _allocatedSlots.addAll(image.allocatedSlots);
+    for (final index in _allocatedSlots) {
+      (_waysByTag[(index ~/ wayCount, _tags[index]!)] ??= SplayTreeSet<int>())
+          .add(index % wayCount);
+    }
   }
 
   /// Clears all logical slots.
   void reset() {
-    final capacity = setCount * wayCount;
-    _tags = List<int?>.filled(capacity, null);
-    _payloads = List<DataType?>.filled(capacity, null);
-    _allocatedSlots = <int>{};
+    _tags.clear();
+    _payloads.clear();
+    invalidateAll();
+  }
+
+  int _slot(int set, int way) {
+    if (set < 0 || set >= setCount || way < 0 || way >= wayCount) {
+      throw RangeError('Set/way pair is outside cache geometry.');
+    }
+    return set * wayCount + way;
   }
 }

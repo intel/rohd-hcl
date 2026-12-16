@@ -64,7 +64,7 @@ class TaggedStateTableModel<DataType extends Object>
   /// Same-tag write/release behavior.
   final TaggedStateCollisionPolicy collisionPolicy;
 
-  late List<DataType?> _entries;
+  final Map<int, DataType> _entries = {};
 
   /// Creates an empty tagged-state model.
   TaggedStateTableModel({
@@ -74,15 +74,15 @@ class TaggedStateTableModel<DataType extends Object>
     if (capacity <= 0) {
       throw ArgumentError.value(capacity, 'capacity', 'Must be positive.');
     }
-    _entries = List<DataType?>.filled(capacity, null);
   }
 
   /// Current immutable logical image.
   @override
-  TaggedStateTableImage<DataType> get image => TaggedStateTableImage(_entries);
+  TaggedStateTableImage<DataType> get image => TaggedStateTableImage(
+      Iterable.generate(capacity, (index) => _entries[index]));
 
   /// Number of allocated entries.
-  int get allocatedCount => image.allocatedCount;
+  int get allocatedCount => _entries.length;
 
   /// Whether no entries are allocated.
   bool get empty => allocatedCount == 0;
@@ -113,7 +113,7 @@ class TaggedStateTableModel<DataType extends Object>
     if (validRelease &&
         (!collision ||
             collisionPolicy == TaggedStateCollisionPolicy.releaseWins)) {
-      _entries[releaseTag] = null;
+      _entries.remove(releaseTag);
     }
 
     return TaggedStateModelCycleResult(
@@ -128,7 +128,7 @@ class TaggedStateTableModel<DataType extends Object>
 
   /// Clears all logical allocations.
   void reset() {
-    _entries = List<DataType?>.filled(capacity, null);
+    _entries.clear();
   }
 
   /// Replaces model state from a compatible logical image.
@@ -138,7 +138,12 @@ class TaggedStateTableModel<DataType extends Object>
       throw ArgumentError.value(
           image.capacity, 'image', 'Must match capacity $capacity.');
     }
-    _entries = List<DataType?>.from(image.entries);
+    _entries
+      ..clear()
+      ..addEntries([
+        for (final (index, entry) in image.entries.indexed)
+          if (entry != null) MapEntry(index, entry),
+      ]);
   }
 }
 

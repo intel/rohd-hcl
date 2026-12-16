@@ -39,6 +39,8 @@ class _Harness extends Module {
       int operationsPerCycle = 2,
       int operationLatency = 1,
       int waysPerSet = 1,
+      int setCount = 2,
+      CacheModelTiming timing = CacheModelTiming.concurrent,
       int addressWidth = 8,
       Logic? dataSchema,
       CacheModelReplacement? replacement}) {
@@ -92,18 +94,29 @@ class _Harness extends Module {
       addOutput('${prefix}_ed', width: 8) <= port.evictions.data.data;
       addOutput('${prefix}_em', width: 2) <= port.evictions.data.lineMetadata;
     }
-    cache = CacheModel<Logic, Logic, Logic, Logic>(
-      clk: addInput('clk', Logic()),
-      reset: addInput('reset', Logic()),
-      ports: ports,
-      setCount: 2,
-      waysPerSet: waysPerSet,
-      maxOutstanding: maxOutstanding,
-      operationsPerCycle: operationsPerCycle,
-      operationLatency: operationLatency,
-      replacement: replacement,
-      backingStore: backing,
-    );
+    final clk = addInput('clk', Logic());
+    final reset = addInput('reset', Logic());
+    cache = timing == CacheModelTiming.serialized
+        ? CacheModel<Logic, Logic, Logic, Logic>.serialized(
+            clk: clk,
+            reset: reset,
+            ports: ports,
+            setCount: setCount,
+            waysPerSet: waysPerSet,
+            backingStore: backing,
+          )
+        : CacheModel<Logic, Logic, Logic, Logic>(
+            clk: clk,
+            reset: reset,
+            ports: ports,
+            setCount: setCount,
+            waysPerSet: waysPerSet,
+            maxOutstanding: maxOutstanding,
+            operationsPerCycle: operationsPerCycle,
+            operationLatency: operationLatency,
+            replacement: replacement,
+            backingStore: backing,
+          );
   }
 }
 
@@ -257,6 +270,116 @@ Map<String, int> _initial() => {
 
 void main() {
   tearDown(Simulator.reset);
+
+  test('round robin keeps untouched sets implicit across reset', () {
+    const setCount = 1 << 40;
+    final replacement = CacheModelRoundRobin(setCount: setCount, waysPerSet: 3)
+      ..allocate(setCount - 1, 1);
+    expect(replacement.select(setCount - 1, [true, true, true]), 2);
+    expect(replacement.select(0, [true, true, true]), 0);
+    replacement.reset();
+    expect(replacement.select(setCount - 1, [true, true, true]), 0);
+  });
+
+  test('cache reset discards sparse lines without visiting unused sets',
+      () async {
+    final dut = _Harness(setCount: 1 << 40, waysPerSet: 2, addressWidth: 48);
+    await dut.build();
+    await SimCompare.checkFunctionalVector(dut, [
+      Vector(_initial(), {}),
+      Vector({'clk': 1}, {}),
+      Vector({
+        'clk': 0,
+        'reset': 0,
+        'p0_iv': 1,
+        'p0_op': CacheTransactionOperation.fill.code,
+        'p0_addr': (1 << 40) - 1,
+        'p0_data': 0x5a,
+      }, {
+        'p0_ir': 1
+      }),
+      Vector({'clk': 1}, {}),
+      Vector({'clk': 0, 'p0_iv': 0}, {}),
+      Vector({'clk': 1}, {'p0_rv': 1}),
+      Vector({'clk': 0, 'reset': 1}, {}),
+      Vector({'clk': 1}, {}),
+      Vector({
+        'clk': 0,
+        'reset': 0,
+        'p0_iv': 1,
+        'p0_op': CacheTransactionOperation.lookup.code,
+      }, {
+        'p0_ir': 1
+      }),
+      Vector({'clk': 1}, {}),
+      Vector({'clk': 0, 'p0_iv': 0}, {}),
+      Vector({
+        'clk': 1
+      }, {
+        'p0_rv': 1,
+        'p0_status': CacheTransactionStatus.miss.code,
+        'p0_rd': 0,
+      }),
+    ]);
+  });
+
+  for (final timing in CacheModelTiming.values) {
+    test('sparse $timing fully associative lookup skips unused ways', () async {
+      final dut = _Harness(
+          setCount: 1, waysPerSet: 1 << 40, addressWidth: 48, timing: timing);
+      await dut.build();
+      final address = BigInt.from(17);
+      final data = LogicValue.ofInt(0xa5, 8);
+      final metadata = LogicValue.ofInt(1, 2);
+      dut.cache.poke(address, data: data, metadata: metadata);
+      expect(dut.cache.peek(address)?.data, data);
+      expect(dut.cache.peek(BigInt.from(19)), isNull);
+      await SimCompare.checkFunctionalVector(dut, [
+        Vector({
+          ..._initial(),
+          'reset': 0,
+          'p0_iv': 1,
+          'p0_op': CacheTransactionOperation.lookup.code,
+          'p0_addr': 17,
+        }, {
+          'p0_ir': 1
+        }),
+        Vector({'clk': 1}, {}),
+        for (var cycle = 0; cycle < 6; cycle++) ...[
+          Vector({'clk': 0, 'p0_iv': 0}, {}),
+          Vector({'clk': 1}, {}),
+        ],
+        Vector({
+          'clk': 0
+        }, {
+          'p0_rv': 1,
+          'p0_status': CacheTransactionStatus.hit.code,
+          'p0_rd': 0xa5,
+        }),
+        Vector({'clk': 1}, {}),
+        Vector({'clk': 0, 'reset': 1}, {}),
+        Vector({'clk': 1}, {}),
+      ]);
+      expect(dut.cache.peek(address), isNull);
+    });
+
+    test('sparse $timing reset clears resident data but not backing', () async {
+      final dut = _Harness(setCount: 1 << 40, addressWidth: 48, timing: timing);
+      await dut.build();
+      final address = BigInt.from((1 << 40) - 1);
+      final data = LogicValue.ofInt(0x5a, 8);
+      final metadata = LogicValue.ofInt(2, 2);
+      dut.cache.poke(address, data: data, metadata: metadata);
+      dut.backing.write(address, data: data, metadata: metadata);
+      expect(dut.cache.peek(address)?.data, data);
+      await SimCompare.checkFunctionalVector(dut, [
+        Vector(_initial(), {}),
+        Vector({'clk': 1}, {}),
+      ]);
+      expect(dut.cache.peek(address), isNull);
+      expect(dut.backing.read(address).data, data);
+    });
+  }
 
   test('legacy cache import and names forward to the canonical model', () {
     const CacheModel<Logic, Logic, Logic, Logic>? current = null;

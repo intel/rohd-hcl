@@ -946,17 +946,17 @@ class SynchronousRegisterFile<LogicType extends Logic>
                   (write is MaskedDataPortInterface<LogicType>
                       ? [
                           for (var byteIndex = 0;
-                              byteIndex < dataWidth ~/ 8;
+                              byteIndex < write.mask.width;
                               byteIndex++)
                             mux(
                               write.mask[byteIndex],
                               write.data.getRange(
-                                byteIndex * 8,
-                                (byteIndex + 1) * 8,
+                                byteIndex * write.segmentWidth,
+                                (byteIndex + 1) * write.segmentWidth,
                               ),
                               storage[entry].packed.getRange(
-                                    byteIndex * 8,
-                                    (byteIndex + 1) * 8,
+                                    byteIndex * write.segmentWidth,
+                                    (byteIndex + 1) * write.segmentWidth,
                                   ),
                             ),
                         ].rconcat()

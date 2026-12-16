@@ -10,8 +10,10 @@
 // ROHD's sanitizer also rejects C++ and SystemVerilog keywords.
 // ignore: implementation_imports
 import 'package:rohd/src/utilities/sanitizer.dart';
+import 'package:rohd_hcl/src/memory/associative/associative_model_native_regions.dart';
 import 'package:rohd_hcl/src/memory/associative/case_associative_memory_model_verilog.dart';
 import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
+import 'package:rohd_hcl/src/memory/behavioral/systemc_storage.dart';
 
 /// Frozen port geometry of a model-backed `CaseAssociativeMemory`.
 ///
@@ -106,6 +108,10 @@ class CaseAssociativeMemoryModelDescription
     final io = _SystemCPorts(className, options);
     final twoState = io.twoState;
     final emit = io.emit;
+    final storageWidth = [
+      ...updateIndexWidths,
+      ...lookupIndexWidths,
+    ].reduce((a, b) => a > b ? a : b);
     const clockCheck = '''
     bit clock=clk.read(), previous=old_clock;
     old_clock=clock;
@@ -117,7 +123,8 @@ class CaseAssociativeMemoryModelDescription
     if(previous!=sc_dt::SC_LOGIC_0 || clock!=sc_dt::SC_LOGIC_1) return;''';
     final source = StringBuffer()
       ..writeln('#pragma once')
-      ..writeln('#include <systemc>')
+      ..writeln(systemCSparseStorageDefinition)
+      ..writeln(systemCAssociativeRegionDefinition)
       ..writeln('SC_MODULE($className) {')
       ..writeln('  using bit=sc_dt::sc_logic;')
       ..writeln('  using key=sc_dt::sc_lv<$keyWidth>;');
@@ -131,8 +138,17 @@ class CaseAssociativeMemoryModelDescription
       }
     }
     source.writeln('''
-  key keys[$entryCount];
-  bit valid[$entryCount];
+  struct entry { key value; bit valid; };
+  using region_tools=RohdHclAssociativeRegions<$keyWidth,$storageWidth>;
+  using storage_type=typename region_tools::storage;
+  storage_type entries;
+  void write(unsigned long long index,const entry& value) {
+    typename storage_type::word packed;
+    for(int b=0;b<$keyWidth;++b) packed[b]=value.value[b];
+    packed[$keyWidth]=value.valid;
+    entries.write(region_tools::address(index),packed);
+  }
+  bit default_valid=sc_dt::SC_LOGIC_X;
   bit old_clock=sc_dt::SC_LOGIC_X;
   bool reset_seen=false;
   sc_core::sc_event changed;
@@ -158,29 +174,39 @@ class CaseAssociativeMemoryModelDescription
     return result;
   }
   void clear(bit value) {
-    for(int i=0;i<$entryCount;++i) { keys[i]=key(value); valid[i]=value; }
+    entries.clear(); default_valid=value;
   }
   void tick() {
     ${twoState ? '' : clockCheck}
     bit rst=${io.scalar('reset')};
     if(rst==sc_dt::SC_LOGIC_1) { clear(sc_dt::SC_LOGIC_0); reset_seen=true; }
     else if(rst!=sc_dt::SC_LOGIC_0) clear(sc_dt::SC_LOGIC_X);
-    else {
-      for(int i=0;i<$entryCount;++i) {''');
+    else {''');
     for (var u = 0; u < updateIndexWidths.length; u++) {
       source.writeln('''
-        { bit selected=${io.scalar('update_en_$u')} & matches_index(${io.vector('update_index_$u', updateIndexWidths[u])},i);
-          if(selected==sc_dt::SC_LOGIC_1) {
+      { bit en=${io.scalar('update_en_$u')};
+        auto addr=${io.vector('update_index_$u', updateIndexWidths[u])};
+        if(en!=sc_dt::SC_LOGIC_0) {
+          if(addr.is_01()) {
+            sc_dt::sc_biguint<${updateIndexWidths[u]}> index(addr);
+            if(index<${entryCount}ULL) {
+              auto i=index.to_uint64();
+              if(en==sc_dt::SC_LOGIC_1) {
             key value=${io.vector('update_key_$u', keyWidth)};
             for(int b=0;b<$keyWidth;++b) value[b]=normalize(value[b]);
-            keys[i]=value; valid[i]=normalize(${io.scalar('update_entryValid_$u')});
-          } else if(selected!=sc_dt::SC_LOGIC_0) {
-            keys[i]=key(sc_dt::SC_LOGIC_X); valid[i]=sc_dt::SC_LOGIC_X;
+                write(i,{value,normalize(${io.scalar('update_entryValid_$u')})});
+              } else write(i,{key(sc_dt::SC_LOGIC_X),bit(sc_dt::SC_LOGIC_X)});
+            }
+          } else {
+            sc_dt::sc_lv<$storageWidth> pattern(0);
+            for(int b=0;b<${updateIndexWidths[u]};++b) pattern[b]=addr[b];
+            region_tools::assign(entries,pattern.to_string(),
+                typename storage_type::word(sc_dt::SC_LOGIC_X),${entryCount}ULL);
           }
-        }''');
+        }
+      }''');
     }
     source.writeln('''
-      }
     }
     changed.notify(sc_core::SC_ZERO_TIME);
   }
@@ -188,13 +214,16 @@ class CaseAssociativeMemoryModelDescription
     for (var j = 0; j < lookupIndexWidths.length; j++) {
       final w = lookupIndexWidths[j];
       source.writeln('''
-    { key query=${io.vector('lookup_key_$j', keyWidth)}; int index=0; bool hit=false;
-      for(int i=0;i<$entryCount && !hit;++i) {
-        if(valid[i]!=sc_dt::SC_LOGIC_1) continue;
+    { key query=${io.vector('lookup_key_$j', keyWidth)};
+      unsigned long long index=0; bool hit=false;
+      for(const auto& item:entries.explicit_entries()) {
+        auto i=region_tools::minimum(item.first);
+        const auto& stored=item.second;
+        if(bit(stored[$keyWidth])!=sc_dt::SC_LOGIC_1) continue;
         bool same=true;
         for(int b=0;b<$keyWidth;++b)
-          if(bit(keys[i][b])!=bit(query[b])) same=false;
-        if(same) { index=i; hit=true; }
+          if(bit(stored[b])!=bit(query[b])) same=false;
+        if(same && (!hit || i<index)) { index=i; hit=true; }
       }
       ${emit('lookup_index_$j', 'sc_dt::sc_lv<$w>(index)', w)}
       ${emit('lookup_hit_$j', 'lv(bit(hit))', 1)}
@@ -202,10 +231,12 @@ class CaseAssociativeMemoryModelDescription
     }
     if (trackValidity) {
       source.writeln('''
-    { bool settled=true; unsigned count=0;
-      for(int i=0;i<$entryCount;++i) {
-        if(!known(valid[i])) settled=false;
-        else if(valid[i]==sc_dt::SC_LOGIC_1) ++count;
+    { bool settled=true; unsigned long long count=0;
+      for(const auto& item:region_tools::all(entries,${entryCount}ULL,
+          typename storage_type::word(default_valid))) {
+        bit valid=item.value[$keyWidth];
+        if(!known(valid)) settled=false;
+        else if(valid==sc_dt::SC_LOGIC_1) count+=item.count;
       }
       sc_dt::sc_lv<$countWidth> total(sc_dt::SC_LOGIC_X);
       bit all=sc_dt::SC_LOGIC_X, none=sc_dt::SC_LOGIC_X;

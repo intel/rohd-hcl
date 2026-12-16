@@ -14,8 +14,74 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
+import '../backend_miter_utils.dart';
+
 void main() {
   tearDown(Simulator.reset);
+
+  for (final dualPort in [false, true]) {
+    test('${dualPort ? 'true dual' : 'multi'}-port deep model stays sparse',
+        () async {
+      Future<Module> build(int depth) async {
+        final clk = Logic()..put(0);
+        final reset = Logic()..put(1);
+        final Module memory;
+        if (dualPort) {
+          memory = TrueDualPortSynchronousMemory(
+            clk: clk,
+            reset: reset,
+            ports: List.generate(
+                2,
+                (_) => TrueDualPortMemoryPort(64, 15, maskWidth: 16)
+                  ..writeEn.put(0)
+                  ..readEn.put(1)
+                  ..addr.put(1)
+                  ..writeData.put(0)
+                  ..writeMask!.put(0)),
+            entryCount: depth,
+            storageImplementation: registerFileModelFunctor,
+          );
+        } else {
+          memory = MultiPortSynchronousMemory(
+            clk: clk,
+            reset: reset,
+            writePorts: [
+              MaskedDataPortInterface(64, 15)
+                ..en.put(0)
+                ..addr.put(0)
+                ..data.put(0)
+                ..mask.put(0),
+            ],
+            readPorts: [
+              SynchronousReadDataPortInterface(64, 15)
+                ..en.put(1)
+                ..addr.put(1),
+            ],
+            entryCount: depth,
+            storageImplementation: registerFileModelFunctor,
+          );
+        }
+        await memory.build();
+        await _cycle(clk);
+        final model = memory.subModules.whereType<MemoryModel>().single;
+        expect(model.storage.addresses, isEmpty);
+        expect(model.storage.getData(LogicValue.ofInt(depth - 1, 15)),
+            LogicValue.ofInt(0, 64));
+        expect(model.numWrites, dualPort ? 2 : 1);
+        expect(model.numReads, dualPort ? 2 : 1);
+        return memory;
+      }
+
+      int graphSize(Module module) =>
+          module.internalSignals.length +
+          module.inputs.length +
+          module.outputs.length +
+          module.subModules.fold(0, (size, child) => size + graphSize(child));
+      final shallow = await build(3);
+      final deep = await build(32768);
+      expect(graphSize(deep), lessThanOrEqualTo(graphSize(shallow)));
+    });
+  }
 
   test('default multi-port backing remains synthesizable', () async {
     final harness = _FunctorHarness(
@@ -72,6 +138,19 @@ void main() {
   });
 
   for (final collision in SynchronousRamReadUnderWrite.values) {
+    for (final dualPort in [false, true]) {
+      test('${dualPort ? 'true dual' : 'multi'}-port $collision backend miter',
+          () async {
+        await checkBackendMiter(
+          rtl: _IndexedMemoryMiter(
+              model: false, dualPort: dualPort, collision: collision),
+          model: () => _IndexedMemoryMiter(
+              model: true, dualPort: dualPort, collision: collision),
+          select: (module) => module is MemoryModel,
+        );
+      });
+    }
+
     for (final policy in SynchronousMemoryBankConflictPolicy.values) {
       test('multi-port $collision $policy', () async {
         final clk = Logic()..put(0);
@@ -145,6 +224,73 @@ void main() {
         );
         await _compare(clk, reset, controls, flop, model);
       });
+    }
+  }
+}
+
+class _IndexedMemoryMiter extends MiterDevice {
+  _IndexedMemoryMiter({
+    required bool model,
+    required bool dualPort,
+    required SynchronousRamReadUnderWrite collision,
+  }) : super('indexed_memory_miter') {
+    final backing = model ? registerFileModelFunctor : null;
+    if (dualPort) {
+      final ports = [
+        for (var index = 0; index < 2; index++)
+          TrueDualPortMemoryPort(8, 2, maskWidth: 2)
+            ..writeEn.gets(stimulate('we$index', 1))
+            ..readEn.gets(stimulate('re$index', 1))
+            ..addr.gets(stimulate('a$index', 2))
+            ..writeData.gets(stimulate('d$index', 8))
+            ..writeMask!.gets(stimulate('m$index', 2)),
+      ];
+      final memory = TrueDualPortSynchronousMemory(
+        clk: clk,
+        reset: reset,
+        ports: ports,
+        entryCount: 3,
+        readLatency: 2,
+        readUnderWrite: collision,
+        writeConflictPolicy: TrueDualPortWriteConflictPolicy.port1Wins,
+        storageImplementation: backing,
+      );
+      for (var index = 0; index < ports.length; index++) {
+        observe('q$index', ports[index].readData);
+        observe('v$index', ports[index].readValid);
+        observe('g$index', memory.writeGrants[index]);
+      }
+    } else {
+      final writes = [
+        for (var index = 0; index < 2; index++)
+          MaskedDataPortInterface(8, 2, segmentWidth: 4)
+            ..en.gets(stimulate('we$index', 1))
+            ..addr.gets(stimulate('wa$index', 2))
+            ..data.gets(stimulate('d$index', 8))
+            ..mask.gets(stimulate('m$index', 2)),
+      ];
+      final reads = [
+        for (var index = 0; index < 2; index++)
+          SynchronousReadDataPortInterface(8, 2)
+            ..en.gets(stimulate('re$index', 1))
+            ..addr.gets(stimulate('ra$index', 2)),
+      ];
+      final memory = MultiPortSynchronousMemory(
+        clk: clk,
+        reset: reset,
+        writePorts: writes,
+        readPorts: reads,
+        entryCount: 3,
+        readLatency: 2,
+        readUnderWrite: collision,
+        conflictPolicy: SynchronousMemoryBankConflictPolicy.lowestPortWins,
+        storageImplementation: backing,
+      );
+      for (var index = 0; index < reads.length; index++) {
+        observe('q$index', reads[index].data);
+        observe('v$index', reads[index].valid);
+        observe('g$index', memory.writeGrants[index]);
+      }
     }
   }
 }

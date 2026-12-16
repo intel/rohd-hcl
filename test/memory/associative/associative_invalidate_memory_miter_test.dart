@@ -106,6 +106,58 @@ class _Device extends MiterDevice {
 void main() {
   tearDown(Simulator.reset);
 
+  test('deep sparse invalidate CAM keeps symbolic writes and reset',
+      timeout: const Timeout(Duration(minutes: 3)), () async {
+    const config = (
+      entries: (1 << 40) + 3,
+      keyWidth: 3,
+      indexWidth: 80,
+      writes: 1,
+      lookups: 1,
+      tracking: true
+    );
+    final device = _Device(config, model: true);
+    await device.build();
+    final vectors = await recordMiterVectors(device, [
+      {
+        'clk': 0,
+        'reset': 1,
+        'write_en_0': 0,
+        'write_addr_0': 0,
+        'write_data_0': 5,
+        'lookup_key_0': 5,
+        'lookup_invalidate_0': 0,
+      },
+      {'clk': 1},
+      {
+        'clk': 0,
+        'reset': 0,
+        'write_en_0': 1,
+        'write_addr_0': config.entries - 1
+      },
+      {'clk': 1},
+      {'clk': 0, 'write_addr_0': 3},
+      {'clk': 1},
+      {
+        'clk': 0,
+        'write_addr_0': LogicValue.ofInt(0, 80).withSet(0, LogicValue.x)
+      },
+      {'clk': 1},
+      {'clk': 0, 'write_en_0': 0, 'lookup_invalidate_0': 1},
+      {'clk': 1},
+      {'clk': 0, 'reset': 1},
+      {'clk': 1},
+    ]);
+    expect(vectors[5].expectedOutputValues['lookup_index_0'],
+        LogicValue.ofInt(3, 80));
+    expect(vectors[7].expectedOutputValues['lookup_hit_0'], LogicValue.x);
+    expect(vectors.last.expectedOutputValues['valid_count'],
+        LogicValue.ofInt(0, device.output('valid_count').width));
+    SimCompare.checkIverilogVector(device, vectors);
+    await checkFourStateModelSystemC(device.memory.description,
+        device.memory.generateSystemC(className: 'Dut'), vectors);
+  });
+
   for (final config in _configs) {
     test('RTL and model backends agree: ${_label(config)}',
         timeout: const Timeout(Duration(minutes: 3)), () async {
