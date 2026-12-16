@@ -39,7 +39,11 @@ enum NativeTestTool {
   const NativeTestTool(this._command, [this._versionFlag = '--version']);
 
   /// The command used both for the probe and for actual execution.
-  String get executable =>
+  String get executable => this == timeout
+      ? _probes.putIfAbsent(this, () => _Probe.run(this)).executable
+      : _configuredExecutable;
+
+  String get _configuredExecutable =>
       this == yosys ? Platform.environment['ROHD_YOSYS'] ?? _command : _command;
 
   /// Cached version output, or null if the optional command is absent.
@@ -149,18 +153,25 @@ final _probes = <NativeTestTool, _Probe>{
 };
 
 class _Probe {
+  final String executable;
   final int? exitCode;
   final int? launchError;
   final String stdout;
   final String stderr;
 
-  const _Probe(this.exitCode, this.launchError, this.stdout, this.stderr);
+  const _Probe(this.executable, this.exitCode, this.launchError, this.stdout,
+      this.stderr);
 
   _Probe.fromJson(Map<String, Object?> json)
-      : this(json['exitCode'] as int?, json['launchError'] as int?,
-            json['stdout']! as String, json['stderr']! as String);
+      : this(
+            json['executable']! as String,
+            json['exitCode'] as int?,
+            json['launchError'] as int?,
+            json['stdout']! as String,
+            json['stderr']! as String);
 
   Map<String, Object?> toJson() => {
+        'executable': executable,
         'exitCode': exitCode,
         'launchError': launchError,
         'stdout': stdout,
@@ -168,21 +179,33 @@ class _Probe {
       };
 
   factory _Probe.run(NativeTestTool tool) {
-    final executable = tool.executable;
+    final first = _Probe._command(tool, tool._configuredExecutable);
+    if (tool == NativeTestTool.timeout &&
+        ((first.exitCode == null && first.launchError == null) ||
+            (first.exitCode == 0 && !first.stdout.contains('GNU coreutils')))) {
+      final fallback = _Probe._command(tool, 'gtimeout');
+      if (fallback.exitCode != null || fallback.launchError != null) {
+        return fallback;
+      }
+    }
+    return first;
+  }
+
+  factory _Probe._command(NativeTestTool tool, String executable) {
     if (executable.isEmpty) {
-      return const _Probe(null, null, '', '');
+      return _Probe(executable, null, null, '', '');
     }
     try {
       final result = Process.runSync(executable, [tool._versionFlag]);
-      return _Probe(
-          result.exitCode, null, '${result.stdout}', '${result.stderr}');
+      return _Probe(executable, result.exitCode, null, '${result.stdout}',
+          '${result.stderr}');
     } on ProcessException catch (error) {
       final notFound =
           error.errorCode == 2 || (Platform.isWindows && error.errorCode == 3);
       if (notFound && !_entryExists(executable)) {
-        return const _Probe(null, null, '', '');
+        return _Probe(executable, null, null, '', '');
       }
-      return _Probe(null, error.errorCode, '', error.message);
+      return _Probe(executable, null, error.errorCode, '', error.message);
     }
   }
 

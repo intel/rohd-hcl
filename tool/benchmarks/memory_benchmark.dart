@@ -12,6 +12,7 @@ import 'dart:io';
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/src/test/native_test_tools.dart';
 
 import '../systemc_paths.dart';
 import 'memory_benchmark_basic_cases.dart';
@@ -64,6 +65,11 @@ Future<int> runMemoryBenchmark(List<String> args) async {
   if (memoryBenchmarkPlatformIssue case final issue?) {
     throw UnsupportedError(issue);
   }
+  final timeoutVersion = NativeTestTool.timeout.version;
+  if (timeoutVersion == null || !timeoutVersion.contains('GNU coreutils')) {
+    throw StateError('GNU timeout (timeout or gtimeout) is required.');
+  }
+  final timeoutExecutable = NativeTestTool.timeout.executable;
   final sizes =
       _option(args, 'sizes', '16,64,256').split(',').map(int.parse).toList();
   final families = _option(
@@ -110,18 +116,23 @@ Future<int> runMemoryBenchmark(List<String> args) async {
     final metric = '$cwd/$name.time.json';
     final watch = Stopwatch()..start();
     final process = await Process.run(
-        'timeout',
+        timeoutExecutable,
         [
           '--signal=TERM',
           '--kill-after=5',
           '$seconds',
           measurementTool,
           metric,
-          'bash',
-          '-c',
-          r'ulimit -v "$1"; shift; exec "$@"',
-          'benchmark',
-          '${memoryMiB * 1024}',
+          if (Platform.isMacOS) ...[
+            '--rss-limit-mib',
+            '$memoryMiB',
+          ] else ...[
+            'bash',
+            '-c',
+            r'ulimit -v "$1" || exit 1; shift; exec "$@"',
+            'benchmark',
+            '${memoryMiB * 1024}',
+          ],
           ...command,
         ],
         workingDirectory: cwd);
@@ -173,7 +184,8 @@ Future<int> runMemoryBenchmark(List<String> args) async {
   record({'stage': 'common_dart_aot_compile', ...compilation});
   if (compilation['status'] != 'ok') {
     await results.close();
-    throw StateError('Dart benchmark worker compilation failed.');
+    throw StateError(
+        'Dart benchmark worker compilation failed: ${compilation['error']}');
   }
   final versions = <String, Object?>{};
   for (final command in [
@@ -183,7 +195,10 @@ Future<int> runMemoryBenchmark(List<String> args) async {
     ['uname', '-a'],
     ['git', 'rev-parse', 'HEAD'],
     ['git', 'status', '--porcelain'],
-    ['lscpu'],
+    if (Platform.isMacOS)
+      ['sysctl', '-n', 'machdep.cpu.brand_string']
+    else
+      ['lscpu'],
   ]) {
     final version = await Process.run(command.first, command.skip(1).toList());
     versions[command.join(' ')] = {
@@ -201,6 +216,9 @@ Future<int> runMemoryBenchmark(List<String> args) async {
     'repeats': repeats,
     'timeout_seconds': seconds,
     'memory_limit_mib': memoryMiB,
+    'memory_limit_policy': Platform.isMacOS
+        ? 'sampled_process_group_rss'
+        : 'virtual_address_space',
     'versions': versions,
     'native_compiler': 'g++ -std=c++17 -O2 -lsystemc',
     'dart_execution': 'AOT executable (common compilation reported separately)',

@@ -20,6 +20,67 @@ import 'package:test/test.dart';
 import 'test_runtime_utils.dart';
 
 void main() {
+  if (!Platform.isWindows) {
+    for (final nonGnuTimeout in [false, true]) {
+      test(
+          'preflight selects gtimeout with '
+          '${nonGnuTimeout ? 'non-GNU' : 'missing'} timeout', () async {
+        final fixture =
+            await Directory.systemTemp.createTemp('hcl_timeout_probe_');
+        addTearDown(() => fixture.delete(recursive: true));
+        final log = File.fromUri(fixture.uri.resolve('probe.log'));
+        await installTestCommand(fixture, 'gtimeout',
+            windows: '',
+            posix: 'echo "\$*" >> "\$HCL_PROBE_LOG"\n'
+                'echo "timeout (GNU coreutils) fixture"');
+        if (nonGnuTimeout) {
+          await installTestCommand(fixture, 'timeout',
+              windows: '',
+              posix: 'echo "timeout \$*" >> "\$HCL_PROBE_LOG"\n'
+                  'echo "non-GNU timeout"');
+        }
+        final suite = File.fromUri(fixture.uri.resolve('timeout_test.dart'));
+        await suite.writeAsString('''
+import 'dart:io';
+import 'package:rohd_hcl/src/test/native_test_tools.dart';
+import 'package:test/test.dart';
+void main() {
+  test('uses the probed executable', () {
+    expect(NativeTestTool.timeout.version, contains('GNU coreutils'));
+    expect(NativeTestTool.timeout.executable, 'gtimeout');
+    expect(Process.runSync(NativeTestTool.timeout.executable, ['--fixture']).exitCode, 0);
+  });
+}
+''');
+        final environment = {
+          'PATH': fixture.path,
+          'CI': 'false',
+          'ROHD_REQUIRE_IVERILOG': '0',
+          'ROHD_REQUIRE_VERILATOR': '0',
+          'ROHD_REQUIRE_SYSTEMC': '0',
+          'HCL_PROBE_LOG': log.path,
+        };
+        final result = await runTestDartTool(
+          ['tool/run_tests.dart', '--reporter', 'expanded', suite.path],
+          workingDirectory: Directory.current.path,
+          environment: {
+            for (final entry in Platform.environment.entries)
+              if (!environment.containsKey(entry.key.toUpperCase()) &&
+                  entry.key.toUpperCase() != nativeTestPreflightVariable)
+                entry.key: entry.value,
+            ...environment,
+          },
+        );
+        expect(result.exitCode, 0,
+            reason: '${result.stdout}\n${result.stderr}');
+        expect(await log.readAsLines(), [
+          if (nonGnuTimeout) 'timeout --version',
+          '--version',
+          '--fixture',
+        ]);
+      });
+    }
+  }
   for (final broken in [false, true]) {
     test(
         'preflight shares ${broken ? 'probe failure' : 'tool availability'} '

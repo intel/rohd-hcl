@@ -82,7 +82,7 @@ sudo apt-get install -y iverilog verilator g++ libsystemc-dev ccache
 On macOS, the native tools can be installed with Homebrew:
 
 ```shell
-brew install icarus-verilog verilator systemc ccache
+brew install icarus-verilog verilator systemc ccache coreutils
 ```
 
 The Xcode Command Line Tools are needed for native compilation. HCL's test
@@ -96,7 +96,8 @@ Icarus checks still run their Dart assertions, although they may be reported
 as skipped. Setting `ROHD_REQUIRE_IVERILOG=1` or `CI=true` makes missing or
 disabled Icarus a failure. The native memory benchmark timeout test requires
 POSIX process accounting and GNU `timeout`. It skips on native Windows and
-locally when GNU `timeout` is unavailable.
+locally when GNU `timeout` is unavailable. Homebrew's `gtimeout` is detected
+automatically, including when a non-GNU `timeout` is on `PATH`.
 
 CI and the development-container setup install these dependencies. Set
 `ROHD_REQUIRE_IVERILOG=1`, `ROHD_REQUIRE_VERILATOR=1`, and

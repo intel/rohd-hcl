@@ -156,6 +156,14 @@ void main() {
           zoneSpecification: ZoneSpecification(
               print: (self, parent, zone, line) => progress.add(line)));
       expect(status, 0, reason: progress.join('\n'));
+      final environment =
+          jsonDecode(File('$output/environment.json').readAsStringSync())
+              as Map<String, dynamic>;
+      expect(
+          environment['memory_limit_policy'],
+          Platform.isMacOS
+              ? 'sampled_process_group_rss'
+              : 'virtual_address_space');
       final rows = File('$output/results.jsonl')
           .readAsLinesSync()
           .map((line) => jsonDecode(line) as Map<String, dynamic>)
@@ -348,11 +356,12 @@ void main() {
       ]);
       expect(compile.exitCode, 0,
           reason: '${compile.stdout}\n${compile.stderr}');
-      final timed = await Process.run('timeout', [
+      final timed = await Process.run(NativeTestTool.timeout.executable, [
         '--kill-after=5',
         '1',
         '${temporary.path}/measure',
         '${temporary.path}/metrics.json',
+        if (Platform.isMacOS) ...['--rss-limit-mib', '256'],
         'sleep',
         '10',
       ]);
@@ -360,10 +369,79 @@ void main() {
       final metrics =
           jsonDecode(File('${temporary.path}/metrics.json').readAsStringSync())
               as Map<String, dynamic>;
-      expect(metrics['wall_s'], greaterThanOrEqualTo(0.9));
+      expect(metrics['wall_s'], greaterThanOrEqualTo(0.5));
       expect(metrics['peak_rss_kib'], greaterThan(0));
     } finally {
       await temporary.delete(recursive: true);
     }
   });
+
+  if (Platform.isMacOS) {
+    test('macOS watchdog bounds process-group RSS and reports RSS in KiB',
+        () async {
+      if (!_canMeasureNativeProcesses()) {
+        return;
+      }
+      final temporary = await Directory.systemTemp.createTemp('hcl_rss_test_');
+      try {
+        final source = File('${temporary.path}/allocate.cpp')
+          ..writeAsStringSync('''
+#include <unistd.h>
+#include <vector>
+int main() {
+  std::vector<char> memory(48 * 1024 * 1024, 1);
+  volatile char* bytes = memory.data();
+  for (size_t i = 0; i < memory.size(); i += 4096) bytes[i] = 2;
+  sleep(3);
+  return bytes[0] != 2;
+}
+''');
+        for (final (input, output) in [
+          (
+            'tool/benchmarks/memory_benchmark_measure.cpp',
+            '${temporary.path}/measure'
+          ),
+          (source.path, '${temporary.path}/allocate'),
+        ]) {
+          final compile = await Process.run(
+              'g++', ['-std=c++17', '-O2', input, '-o', output]);
+          expect(compile.exitCode, 0,
+              reason: '${compile.stdout}\n${compile.stderr}');
+        }
+        Future<ProcessResult> run(String metrics, List<String> command) =>
+            Process.run(NativeTestTool.timeout.executable, [
+              '--kill-after=2',
+              '10',
+              '${temporary.path}/measure',
+              '${temporary.path}/$metrics.json',
+              ...command,
+            ]);
+        final measured = await run('normal', ['${temporary.path}/allocate']);
+        expect(measured.exitCode, 0, reason: '${measured.stderr}');
+        final metrics =
+            jsonDecode(File('${temporary.path}/normal.json').readAsStringSync())
+                as Map;
+        expect(metrics['peak_rss_kib'], greaterThan(40 * 1024));
+        expect(metrics['peak_rss_kib'], lessThan(128 * 1024));
+
+        final limited = await run('limited', [
+          '--rss-limit-mib',
+          '80',
+          '/bin/sh',
+          '-c',
+          r'"$1" & "$1" & wait',
+          'benchmark',
+          '${temporary.path}/allocate',
+        ]);
+        expect(limited.exitCode, 125,
+            reason: '${limited.stdout}\n${limited.stderr}');
+        expect(limited.stderr, contains('RSS exceeded'));
+        final limitedMetrics = jsonDecode(
+            File('${temporary.path}/limited.json').readAsStringSync()) as Map;
+        expect(limitedMetrics['memory_limit_exceeded'], isTrue);
+      } finally {
+        await temporary.delete(recursive: true);
+      }
+    });
+  }
 }

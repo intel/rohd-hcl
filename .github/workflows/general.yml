@@ -114,6 +114,14 @@ jobs:
           dart test --tags 'confapp-tooling || root-test-runner || local-checks'
           test/environment
 
+      - name: Install macOS native benchmark dependencies
+        if: runner.os == 'macOS'
+        run: brew install icarus-verilog verilator systemc coreutils
+
+      - name: Run macOS native benchmark tests
+        if: runner.os == 'macOS'
+        run: dart test test/environment/benchmarks/memory_benchmark_test.dart
+
   run-checks:
     name: Run Checks
     needs: [run-host-checks, run-devcontainer-tests, run-dart-tool-checks]
