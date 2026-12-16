@@ -14,6 +14,7 @@ import 'package:rohd/src/utilities/sanitizer.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 import 'package:rohd_hcl/src/memory/behavioral/memory_value_codec.dart';
+import 'package:rohd_hcl/src/memory/behavioral/sparse_memory_verilog_storage.dart';
 import 'package:rohd_hcl/src/memory/contracts/memory.dart';
 import 'package:rohd_hcl/src/memory/contracts/memory_array.dart';
 import 'package:rohd_hcl/src/memory/state/state_transactions.dart';
@@ -163,7 +164,7 @@ class InferredSram<T extends Logic> extends Memory<T>
       throw ArgumentError.value(
           moduleName, 'moduleName', 'Invalid identifier.');
     }
-    return _verilogDefinition(moduleName, behavioral: true);
+    return _behavioralVerilogDefinition(moduleName);
   }
 
   @override
@@ -405,8 +406,7 @@ class InferredSram<T extends Logic> extends Memory<T>
   @override
   String definitionVerilog(String definitionType) =>
       _sramVerilog(definitionType, addrWidth, dataWidth, entryCount);
-  String _verilogDefinition(String definitionType, {bool behavioral = false}) =>
-      '''
+  String _behavioralVerilogDefinition(String definitionType) => '''
 module $definitionType (
   input logic clk, input logic reset,
   input logic wr_en_0, input logic [${addrWidth - 1}:0] wr_addr_0,
@@ -414,48 +414,47 @@ module $definitionType (
   input logic rd_en_0, input logic [${addrWidth - 1}:0] rd_addr_0,
   output logic [${dataWidth - 1}:0] rd_data_0
 );
-  logic [${dataWidth - 1}:0] memory [0:${entryCount - 1}];
-${behavioral ? _behavioralStateTasks : ''}
+${sparseMemoryVerilogStorage(addrWidth: addrWidth, dataWidth: dataWidth)}
+${sparseMemoryVerilogStorage(addrWidth: addrWidth, dataWidth: dataWidth, prefix: 'loaded_')}
+$_behavioralStateTasks
   always @(posedge clk) begin
     if (reset) begin
       rd_data_0 <= '0;
-      ${behavioral ? "reset_seen <= 1'b1;" : ''}
+      reset_seen <= 1'b1;
     end else if (wr_en_0) begin
-      memory[wr_addr_0] <= wr_data_0 ^ {$dataWidth{1'b0}};
-      ${behavioral ? "if ((^wr_addr_0 !== 1'bx) && wr_addr_0 <= $addrWidth'd${entryCount - 1}) present[wr_addr_0] <= 1'b1;" : ''}
-    end else if (rd_en_0)
-      rd_data_0 <= memory[rd_addr_0];
+      if (!\$isunknown(wr_addr_0) &&
+          wr_addr_0 <= $addrWidth'd${entryCount - 1})
+        store_word(wr_addr_0,wr_data_0 ^ {$dataWidth{1'b0}});
+    end else if (rd_en_0) begin
+      if (!\$isunknown(rd_addr_0) &&
+          rd_addr_0 <= $addrWidth'd${entryCount - 1})
+        rd_data_0 <= stored_word(rd_addr_0);
+      else rd_data_0 <= 'x;
+    end
   end
 endmodule
 ''';
 
   String get _behavioralStateTasks => '''
-  reg present [0:${entryCount - 1}];
   reg reset_seen = 1'b0;
-  integer init_index;
-  initial begin
-    for (init_index = 0; init_index < $entryCount; init_index = init_index + 1)
-      present[init_index] = 0;
-  end
 
   task automatic write_state(input integer fd);
-    integer i, count;
+    integer positions[];
     begin
-      count = 0;
-      for (i = 0; i < $entryCount; i = i + 1)
-        if (present[i]) count = count + 1;
-      \$fwrite(fd, "RHCL_SRAM_V1 $addrWidth $dataWidth $entryCount %0d\\n", count);
+      stored_snapshot_order(positions);
+      \$fwrite(fd, "RHCL_SRAM_V1 $addrWidth $dataWidth $entryCount %0d\\n", stored_count);
       \$fwrite(fd, "%b\\n", rd_data_0);
-      for (i = 0; i < $entryCount; i = i + 1)
-        if (present[i]) \$fwrite(fd, "%b %b\\n", $addrWidth'(i), memory[i]);
+      for (integer i=0;i<positions.size();i=i+1)
+        \$fwrite(fd, "%b %b\\n",
+            stored_address(positions[i]),stored_value(positions[i]));
     end
   endtask
 
   task automatic read_state(input integer fd);
-    integer status, count, digit, i, j, index;
+    integer status, digit, j;
+    longint unsigned count;
     string magic, aw, dw, depth, count_text, output_bits, address_bits, data_bits, extra;
-    reg [${dataWidth - 1}:0] next_output, next_memory [0:${entryCount - 1}];
-    reg next_present [0:${entryCount - 1}];
+    reg [${dataWidth - 1}:0] next_output, next_word;
     reg [${addrWidth - 1}:0] address_value;
     begin
       status = \$fscanf(fd, "%s %s %s %s %s", magic, aw, dw, depth, count_text);
@@ -485,11 +484,8 @@ endmodule
           default: \$fatal(1, "Invalid SRAM output bit");
         endcase
       end
-      for (i = 0; i < $entryCount; i = i + 1) begin
-        next_present[i] = 0;
-        next_memory[i] = 'x;
-      end
-      for (i = 0; i < count; i = i + 1) begin
+      loaded_clear_words('x);
+      for (longint unsigned i=0;i<count;i=i+1) begin
         status = \$fscanf(fd, "%s %s", address_bits, data_bits);
         if (status != 2 || address_bits.len() != $addrWidth ||
             data_bits.len() != $dataWidth)
@@ -503,24 +499,24 @@ endmodule
         end
         if (address_value > $addrWidth'd${entryCount - 1})
           \$fatal(1, "SRAM address out of range");
-        index = address_value;
-        if (next_present[index]) \$fatal(1, "Duplicate SRAM address");
-        next_present[index] = 1;
+        if (loaded_find_stored_word(address_value)>=0)
+          \$fatal(1, "Duplicate SRAM address");
         for (j = 0; j < $dataWidth; j = j + 1) begin
           case (data_bits[j])
-            "0": next_memory[index][$dataWidth-1-j] = 1'b0;
-            "1": next_memory[index][$dataWidth-1-j] = 1'b1;
-            "x", "X": next_memory[index][$dataWidth-1-j] = 1'bx;
+            "0": next_word[$dataWidth-1-j] = 1'b0;
+            "1": next_word[$dataWidth-1-j] = 1'b1;
+            "x", "X": next_word[$dataWidth-1-j] = 1'bx;
             default: \$fatal(1, "Invalid SRAM data bit");
           endcase
         end
+        loaded_store_word(address_value,next_word);
       end
       status = \$fscanf(fd, "%s", extra);
       if (status > 0 || !\$feof(fd)) \$fatal(1, "Trailing SRAM state data");
-      for (i = 0; i < $entryCount; i = i + 1) begin
-        memory[i] = next_memory[i];
-        present[i] = next_present[i];
-      end
+      clear_words('x);
+      for(integer i=0;i<loaded_stored_count;i=i+1)
+        store_word(loaded_stored_address(i),loaded_stored_value(i));
+      loaded_clear_words('x);
       rd_data_0 = next_output;
     end
   endtask

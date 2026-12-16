@@ -7,6 +7,8 @@
 // 2026 September 4
 // Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
+import 'dart:collection';
+
 import 'package:rohd_hcl/src/memory/state/logical_state_images.dart';
 import 'package:rohd_hcl/src/memory/state/state_transactions.dart';
 
@@ -99,9 +101,13 @@ class MissStatusTableModel<LineAddressType extends Object,
   /// Maximum requests merged into one line miss.
   final int maximumMerges;
 
-  late List<
+  final Map<
+      int,
       MissStatusEntryImage<LineAddressType, TransactionTagType,
-          MetadataType>?> _entries;
+          MetadataType>> _entries = {};
+  final Map<LineAddressType, int> _indices = {};
+  final SplayTreeSet<int> _released = SplayTreeSet<int>();
+  int _nextIndex = 0;
 
   /// Creates an empty miss-status model.
   MissStatusTableModel({
@@ -111,18 +117,16 @@ class MissStatusTableModel<LineAddressType extends Object,
     if (capacity <= 0 || maximumMerges <= 0) {
       throw ArgumentError('capacity and maximumMerges must be positive.');
     }
-    _entries = List<
-        MissStatusEntryImage<LineAddressType, TransactionTagType,
-            MetadataType>?>.filled(capacity, null);
   }
 
   /// Current immutable logical image.
   @override
   MissStatusTableImage<LineAddressType, TransactionTagType, MetadataType>
-      get image => MissStatusTableImage(_entries);
+      get image => MissStatusTableImage(
+          Iterable.generate(capacity, (index) => _entries[index]));
 
   /// Number of allocated distinct line misses.
-  int get allocatedCount => image.allocatedCount;
+  int get allocatedCount => _entries.length;
 
   /// Whether every physical entry is allocated.
   bool get full => allocatedCount == capacity;
@@ -133,13 +137,8 @@ class MissStatusTableModel<LineAddressType extends Object,
     MissStatusEntryImage<LineAddressType, TransactionTagType,
         MetadataType> entry
   })? lookup(LineAddressType lineAddress) {
-    for (var index = 0; index < capacity; index++) {
-      final entry = _entries[index];
-      if (entry?.lineAddress == lineAddress) {
-        return (index: index, entry: entry!);
-      }
-    }
-    return null;
+    final index = _indices[lineAddress];
+    return index == null ? null : (index: index, entry: _entries[index]!);
   }
 
   /// Merges an equal line or allocates a new miss.
@@ -172,8 +171,7 @@ class MissStatusTableModel<LineAddressType extends Object,
       );
     }
 
-    final freeIndex = _entries.indexOf(null);
-    if (freeIndex < 0) {
+    if (full) {
       return const MissStatusModelAcquireResult(
         accepted: false,
         index: null,
@@ -181,6 +179,9 @@ class MissStatusTableModel<LineAddressType extends Object,
         mergeOverflow: false,
       );
     }
+    final freeIndex = _released.isEmpty ? _nextIndex++ : _released.first;
+    _released.remove(freeIndex);
+    _indices[request.lineAddress] = freeIndex;
     _entries[freeIndex] = MissStatusEntryImage(
       lineAddress: request.lineAddress,
       transactionTag: request.transactionTag,
@@ -208,16 +209,20 @@ class MissStatusTableModel<LineAddressType extends Object,
     }
     final entry = _entries[index]!;
     final reclaimed = entry.mergeCount == 1;
-    _entries[index] = reclaimed
-        ? null
-        : MissStatusEntryImage(
-            lineAddress: entry.lineAddress,
-            transactionTag: entry.transactionTag,
-            metadata: entry.metadata,
-            mergeCount: entry.mergeCount - 1,
-            issued: entry.issued,
-            completed: entry.completed,
-          );
+    if (reclaimed) {
+      _entries.remove(index);
+      _indices.remove(entry.lineAddress);
+      _released.add(index);
+    } else {
+      _entries[index] = MissStatusEntryImage(
+        lineAddress: entry.lineAddress,
+        transactionTag: entry.transactionTag,
+        metadata: entry.metadata,
+        mergeCount: entry.mergeCount - 1,
+        issued: entry.issued,
+        completed: entry.completed,
+      );
+    }
     return MissStatusModelReleaseResult(
       accepted: true,
       reclaimed: reclaimed,
@@ -253,9 +258,10 @@ class MissStatusTableModel<LineAddressType extends Object,
 
   /// Clears all miss and lifecycle state.
   void reset() {
-    _entries = List<
-        MissStatusEntryImage<LineAddressType, TransactionTagType,
-            MetadataType>?>.filled(capacity, null);
+    _entries.clear();
+    _indices.clear();
+    _released.clear();
+    _nextIndex = 0;
   }
 
   /// Replaces model state from a compatible image.
@@ -272,8 +278,16 @@ class MissStatusTableModel<LineAddressType extends Object,
       throw ArgumentError(
           'Image capacity and merge counts must fit this model.');
     }
-    _entries = List<
-        MissStatusEntryImage<LineAddressType, TransactionTagType,
-            MetadataType>?>.from(image.entries);
+    reset();
+    _nextIndex = image.entries.lastIndexWhere((entry) => entry != null) + 1;
+    for (var index = 0; index < _nextIndex; index++) {
+      final entry = image.entries[index];
+      if (entry != null) {
+        _entries[index] = entry;
+        _indices[entry.lineAddress] = index;
+      } else {
+        _released.add(index);
+      }
+    }
   }
 }

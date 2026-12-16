@@ -144,6 +144,9 @@ class TrueDualPortMemoryFunctor {
 }
 
 /// True dual-port memory with simulation-only sparse word storage.
+///
+/// Port arbitration and read pipelines remain structural, but word storage
+/// does not elaborate per-entry signals, write conditions, or read cases.
 const trueDualPortMemoryModelFunctor = TrueDualPortMemoryFunctor(
   identity: 'trueDualPortModel',
   build: _buildTrueDualPortMemoryModel,

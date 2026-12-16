@@ -11,6 +11,7 @@
 // ignore: implementation_imports
 import 'package:rohd/src/utilities/sanitizer.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_invalidate_memory_model_systemc.dart';
+import 'package:rohd_hcl/src/memory/associative/associative_model_native_storage.dart';
 
 /// Generates a simulation-only implementation of `AssociativeInvalidateMemory`.
 ///
@@ -35,8 +36,7 @@ String generateAssociativeInvalidateMemoryModelVerilog(
 module $moduleName (
   ${ports.join(',\n  ')}
 );
-  logic [$k:0] entries [0:${e - 1}];
-  logic [$k:0] next_entries [0:${e - 1}];
+  ${associativeModelVerilogStorage(entryCount: e, wordWidth: k + 1)}
   logic old_clock;
   initial old_clock=clk;
   function automatic [$k:0] choose(input logic control,
@@ -53,15 +53,38 @@ module $moduleName (
 
   always @(clk) begin : update_state
     logic wr, inv;
+    logic [$k:0] stored, value;
+    logic [$k:0] old_values[];
+    longint unsigned i;
     if (\$isunknown(old_clock) || \$isunknown(clk)) begin
-      for (integer i=0;i<$e;i=i+1) entries[i]='x;
+      clear_entries('x);
     end else if (old_clock == 1'b0 && clk == 1'b1) begin
       if (reset === 1'b1) begin
-        for (integer i=0;i<$e;i=i+1) entries[i]='0;
+        clear_entries('0);
       end else if (reset !== 1'b0) begin
-        for (integer i=0;i<$e;i=i+1) entries[i]='x;
+        clear_entries('x);
       end else begin
-        for (integer i=0;i<$e;i=i+1) begin
+''');
+  for (var p = 0; p < d.writeCount; p++) {
+    source.writeln('''
+        if (write_en_$p !== 1'b0 && !\$isunknown(write_addr_$p) &&
+            write_addr_$p < ${w + 1}'($e) &&
+            !entry_present(longint'(write_addr_$p)))
+          write_entry(longint'(write_addr_$p),read_entry(longint'(write_addr_$p)));
+''');
+  }
+  source.writeln('''
+        collect_implicit_regions();
+        old_values=new[stored_count];
+        for (integer position=0;position<stored_count;position=position+1)
+          old_values[position]=read_entry(stored_indices[position]);
+        for (integer position=0;position<stored_count+implicit_count;position=position+1) begin
+          if (position<stored_count) begin
+            i=stored_indices[position]; stored=old_values[position];
+          end else begin
+            i=longint'(region_minimum(implicit_patterns[position-stored_count]));
+            stored=implicit_values[position-stored_count];
+          end
           wr=1'b0; inv=1'b0;
 ''');
   for (var p = 0; p < d.writeCount; p++) {
@@ -70,14 +93,16 @@ module $moduleName (
   }
   for (var p = 0; p < d.lookupCount; p++) {
     source.writeln('          inv=inv | (lookup_invalidate_$p & '
-        "same_tag(entries[i], {1'b1, lookup_key_$p}));");
+        "same_tag(stored, {1'b1, lookup_key_$p}));");
   }
   final writeData = d.writeCount == 0 ? "${k + 1}'(0)" : "{1'b1, write_data_0}";
   source.writeln('''
-          next_entries[i]=choose(inv, {1'b0, entries[i][${k - 1}:0]},
-              choose(wr, $writeData, entries[i]));
+          value=choose(inv, {1'b0, stored[${k - 1}:0]},
+              choose(wr, $writeData, stored));
+          if (position<stored_count) write_entry(i,value);
+          else if (value !== stored)
+            write_region(implicit_patterns[position-stored_count],value);
         end
-        for (integer i=0;i<$e;i=i+1) entries[i]=next_entries[i];
       end
     end
     old_clock=clk;
@@ -85,22 +110,30 @@ module $moduleName (
 ''');
   for (var j = 0; j < d.lookupCount; j++) {
     source.writeln('''
-  always @* begin : lookup_$j
+  always @(storage_revision or lookup_key_$j) begin : lookup_$j
     logic [$k:0] query;
-    logic done;
-    query={1'b1, lookup_key_$j}; done=1'b0;
+    logic [$k:0] stored;
+    longint unsigned best;
+    longint unsigned i;
+    query={1'b1, lookup_key_$j}; best=$e;
     lookup_index_$j='0; lookup_hit_$j=1'b0;
     if (\$isunknown(query)) begin
       lookup_index_$j='x; lookup_hit_$j=1'bx;
     end else begin
-      for (integer i=0;i<$e;i=i+1)
-        if (!done) begin
-          if (\$isunknown(entries[i])) begin
-            lookup_index_$j='x; lookup_hit_$j=1'bx; done=1'b1;
-          end else if (query == entries[i]) begin
-            lookup_index_$j=$w'(i); lookup_hit_$j=1'b1; done=1'b1;
-          end
+      collect_implicit_regions();
+      for (integer position=0;position<stored_count+implicit_count;position=position+1) begin
+        if (position<stored_count) begin
+          i=stored_indices[position]; stored=read_entry(i);
+        end else begin
+          i=longint'(region_minimum(implicit_patterns[position-stored_count]));
+          stored=implicit_values[position-stored_count];
         end
+        if (i<best && (\$isunknown(stored) || query==stored)) begin
+          best=i;
+          lookup_index_$j=\$isunknown(stored) ? 'x : $w'(i);
+          lookup_hit_$j=\$isunknown(stored) ? 1'bx : 1'b1;
+        end
+      end
     end
   end
 ''');
@@ -108,10 +141,18 @@ module $moduleName (
   if (d.trackValidity) {
     final c = d.countWidth;
     source.writeln('''
-  always @* begin
+  always @(storage_revision) begin
+    logic [$k:0] entry;
+    collect_implicit_regions();
     valid_count='0;
-    for (integer i=0;i<$e;i=i+1)
-      valid_count=valid_count + $c'(entries[i][$k]);
+    for (integer position=0;position<stored_count;position=position+1) begin
+      entry=read_entry(stored_indices[position]);
+      valid_count=valid_count + $c'(entry[$k]);
+    end
+    for (integer position=0;position<implicit_count;position=position+1) begin
+      entry=implicit_values[position];
+      valid_count=valid_count + $c'(implicit_sizes[position]) * $c'(entry[$k]);
+    end
     full=valid_count == $c'($e);
     empty=valid_count == $c'(0);
   end

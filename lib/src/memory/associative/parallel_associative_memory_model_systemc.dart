@@ -10,6 +10,7 @@
 import 'dart:math';
 
 import 'package:rohd_hcl/src/memory/associative/associative_memory_contract.dart';
+import 'package:rohd_hcl/src/memory/associative/associative_model_native_regions.dart';
 import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 import 'package:rohd_hcl/src/memory/behavioral/systemc_storage.dart';
 
@@ -172,6 +173,8 @@ class ParallelAssociativeMemoryModelDescription
     final source = StringBuffer()
       ..writeln('#pragma once')
       ..writeln(systemCSparseStorageDefinition)
+      ..writeln(systemCAssociativeRegionDefinition)
+      ..writeln('#include <algorithm>')
       ..writeln('#include <array>')
       ..writeln('#include <cctype>')
       ..writeln('#include <cstdint>')
@@ -182,7 +185,9 @@ class ParallelAssociativeMemoryModelDescription
       ..writeln('  using key=sc_dt::sc_lv<$keyWidth>;')
       ..writeln('  using address=sc_dt::sc_lv<$indexWidth>;')
       ..writeln('  using selected=sc_dt::sc_lv<$selectWidth>;')
-      ..writeln('  using mask=sc_dt::sc_lv<$entryCount>;')
+      ..writeln(trackValidity || matchVectors.any((enabled) => enabled)
+          ? '  using mask=sc_dt::sc_lv<$entryCount>;'
+          : '')
       ..writeln(
           '  using storage_type=RohdHclSystemCSparseStorage<${keyWidth + 1}>;');
     for (final (ports, direction) in [
@@ -195,8 +200,10 @@ class ParallelAssociativeMemoryModelDescription
       }
     }
     source.writeln('''
-  struct image { storage_type::image entries; bool reset_seen; ${twoState ? '' : 'bit old_clock;'} };
+  struct image { storage_type::image entries; bool default_invalid; bool reset_seen; ${twoState ? '' : 'bit old_clock;'} };
   storage_type entries;
+  using region_tools=RohdHclAssociativeRegions<$keyWidth,$indexWidth>;
+  bool default_invalid=false;
   bool reset_seen=false;
   ${twoState ? '' : 'bit old_clock=sc_dt::SC_LOGIC_X;'}
   sc_core::sc_event changed;
@@ -228,30 +235,39 @@ class ParallelAssociativeMemoryModelDescription
     return result;
   }
   struct entry { key value; bit valid; };
-  entry read(int index) const {
-    auto stored=entries.read(std::to_string(index),
-        typename storage_type::word(sc_dt::SC_LOGIC_X));
+  entry read(unsigned long long index) const {
+    auto stored=entries.read(region_tools::address(index),
+        default_invalid ? typename storage_type::word(0)
+                        : typename storage_type::word(sc_dt::SC_LOGIC_X));
     entry result{key(sc_dt::SC_LOGIC_X),bit(stored[$keyWidth])};
     for(int i=0;i<$keyWidth;++i) result.value[i]=stored[i];
     return result;
   }
-  void write(int index, const entry& value) {
+  void write(unsigned long long index, const entry& value) {
     typename storage_type::word packed;
     for(int i=0;i<$keyWidth;++i) packed[i]=normalize(value.value[i]);
     packed[$keyWidth]=normalize(value.valid);
-    entries.write(std::to_string(index),packed);
+    entries.write(region_tools::address(index),packed);
   }
-  image snapshot() const { return {entries.snapshot(),reset_seen${twoState ? '' : ',old_clock'}}; }
+  std::vector<int> lookup_indices() const {
+    std::vector<int> indices;
+    for(int i=0;i<$entryCount;++i) indices.push_back(i);
+    return indices;
+  }
+  void clear_entries(bool invalid) {
+    entries.clear(); default_invalid=invalid;
+  }
+  image snapshot() const { return {entries.snapshot(),default_invalid,reset_seen${twoState ? '' : ',old_clock'}}; }
   void restore(const image& saved) {
-    if(!saved.entries.uncertain.empty())
-      throw std::invalid_argument("Invalid associative image");
     for(const auto& item:saved.entries.entries) {
-      bool valid=false;
-      for(int i=0;i<$entryCount;++i)
-        if(item.first==std::to_string(i)) valid=true;
-      if(!valid) throw std::invalid_argument("Invalid associative index");
+      bool valid=item.first.size()==$indexWidth &&
+          item.first.find_first_not_of("01")==std::string::npos;
+      if(valid) valid=region_tools::minimum(item.first)<${entryCount}ULL;
+      if(!valid)
+        throw std::invalid_argument("Invalid associative index");
     }
-    entries.restore(saved.entries); reset_seen=saved.reset_seen;
+    entries.restore(saved.entries); default_invalid=saved.default_invalid;
+    reset_seen=saved.reset_seen;
     ${twoState ? '' : 'old_clock=saved.old_clock;'}
     changed.notify(sc_core::SC_ZERO_TIME);
   }
@@ -283,7 +299,7 @@ class ParallelAssociativeMemoryModelDescription
       if(valid_bits.find_first_not_of("01X")!=std::string::npos ||
          key_bits.find_first_not_of("01X")!=std::string::npos)
         throw std::invalid_argument("Invalid associative storage bits");
-      saved.entries.emplace(std::to_string(i),
+      saved.entries.emplace(region_tools::address(i),
           typename storage_type::word((valid_bits+key_bits).c_str()));
     }
     if(input >> extra) throw std::invalid_argument("Trailing associative data");
@@ -332,8 +348,7 @@ class ParallelAssociativeMemoryModelDescription
     bit clock=clk.read(), previous=old_clock;
     old_clock=clock;
     if(!known(previous) || !known(clock)) {
-      for(int i=0;i<$entryCount;++i)
-        write(i,{key(sc_dt::SC_LOGIC_X),bit(sc_dt::SC_LOGIC_X)});
+      clear_entries(false);
       changed.notify(sc_core::SC_ZERO_TIME);
       return;
     }
@@ -341,42 +356,47 @@ class ParallelAssociativeMemoryModelDescription
     '''}
     bit rst=${scalarRead('reset')};
     if(rst==sc_dt::SC_LOGIC_1) {
-      for(int i=0;i<$entryCount;++i) write(i,{key(0),bit(sc_dt::SC_LOGIC_0)});
+      clear_entries(true);
       reset_seen=true;
     } else if(rst!=sc_dt::SC_LOGIC_0) {
-      for(int i=0;i<$entryCount;++i)
-        write(i,{key(sc_dt::SC_LOGIC_X),bit(sc_dt::SC_LOGIC_X)});
+      clear_entries(false);
     } else {
-      for(int i=0;i<$entryCount;++i) {
-        entry next=read(i);
 ''');
     final ports = collision == AssociativeUpdateCollisionPolicy.lowestPortWins
         ? List.generate(updateCount, (i) => updateCount - i - 1)
         : List.generate(updateCount, (i) => i);
     for (final i in ports) {
       source.writeln('''
-        { bit en=${scalarRead('update_en_$i')};
+      { bit en=${scalarRead('update_en_$i')};
           address addr=${vector('update_index_$i', indexWidth)};
-          bit selected=en & matches_index(addr,i);
-          if(selected==sc_dt::SC_LOGIC_1)
-            next={${vector('update_key_$i', keyWidth)},${scalarRead('update_entryValid_$i')}};
-          else if(selected!=sc_dt::SC_LOGIC_0)
-            next={key(sc_dt::SC_LOGIC_X),bit(sc_dt::SC_LOGIC_X)};
-        }
+          if(en!=sc_dt::SC_LOGIC_0) {
+            if(addr.is_01()) {
+              sc_dt::sc_biguint<$indexWidth> n(addr);
+              if(n<${entryCount}ULL) {
+                if(en==sc_dt::SC_LOGIC_1)
+                  write(n.to_uint64(),
+                      {${vector('update_key_$i', keyWidth)},${scalarRead('update_entryValid_$i')}});
+                else write(n.to_uint64(),
+                    {key(sc_dt::SC_LOGIC_X),bit(sc_dt::SC_LOGIC_X)});
+              }
+            } else {
+              region_tools::assign(entries,addr.to_string(),
+                  typename storage_type::word(sc_dt::SC_LOGIC_X),${entryCount}ULL);
+            }
+          }
+      }
 ''');
     }
     source.writeln('''
-        write(i,next);
-      }
     }
     changed.notify(sc_core::SC_ZERO_TIME);
   }
   void drive() {
-    mask validity;
-    for(int i=0;i<$entryCount;++i) validity[i]=read(i).valid;
 ''');
     if (trackValidity) {
       source.writeln('''
+    mask validity(0);
+    for(int i=0;i<$entryCount;++i) validity[i]=read(i).valid;
     sc_dt::sc_lv<$countWidth> count(0);
     if(!validity.is_01()) count=sc_dt::sc_lv<$countWidth>(sc_dt::SC_LOGIC_X);
     else { unsigned n=0; for(int i=0;i<$entryCount;++i)
@@ -391,12 +411,31 @@ class ParallelAssociativeMemoryModelDescription
 ''');
     }
     for (var i = 0; i < matchVectors.length; i++) {
+      if (!matchVectors[i]) {
+        source.writeln('''
+    { auto result=region_tools::select<$selectWidth>(
+          region_tools::all(entries,${entryCount}ULL,
+              default_invalid ? typename storage_type::word(0)
+                  : typename storage_type::word(sc_dt::SC_LOGIC_X)),
+          ${vector('lookup_key_$i', keyWidth)},
+          ${selection == AssociativeMatchSelection.highestIndex},${entryCount}ULL);
+      bit hit=${scalarRead('lookup_en_$i')} & result.first;
+      address extended(0);
+      for(int b=0;b<$selectWidth;++b) extended[b]=result.second[b];
+      address index=choose<$indexWidth>(hit,extended,address(0));
+      ${emit('lookup_hit_$i', 'scalar(hit)', 1)}
+      ${emit('lookup_index_$i', 'index', indexWidth)}
+    }
+''');
+        continue;
+      }
       source.writeln('''
     { key query=${vector('lookup_key_$i', keyWidth)};
       bit en=${scalarRead('lookup_en_$i')};
-      mask matches; bit found=sc_dt::SC_LOGIC_0; selected chosen(0);
-      for(int j=0;j<$entryCount;++j) {
+      mask matches(0); bit found=sc_dt::SC_LOGIC_0; selected chosen(0);
+      for(int j:lookup_indices()) {
         entry stored=read(j); bit same=sc_dt::SC_LOGIC_1;
+        if(stored.valid==sc_dt::SC_LOGIC_0) continue;
         for(int b=0;b<$keyWidth;++b) same=same & equal(query[b],stored.value[b]);
         bit match=stored.valid & same; matches[j]=match;
         bit preferred=chosen.is_01()
@@ -424,7 +463,7 @@ class ParallelAssociativeMemoryModelDescription
       if(addr.is_01()) {
         sc_dt::sc_biguint<$indexWidth> n(addr);
         result=n<std::uint64_t(${entryCount}ULL)
-            ? read(static_cast<int>(n.to_uint64()))
+            ? read(n.to_uint64())
             : entry{key(0),bit(sc_dt::SC_LOGIC_0)};
       }
       ${emit('side_read_key$suffix', 'result.value', keyWidth)}

@@ -263,6 +263,9 @@ const multiPortSynchronousMemoryFunctor = MultiPortSynchronousMemoryFunctor(
 );
 
 /// Generalized multi-port memory with simulation-only sparse word storage.
+///
+/// The built-in backing connects actual ports without per-entry elaboration.
+/// Uniform reset clears overrides and installs an implicit zero word.
 const multiPortSynchronousMemoryModelFunctor =
     MultiPortSynchronousMemoryFunctor(
   identity: 'multi_port_model',

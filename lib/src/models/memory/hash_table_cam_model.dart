@@ -34,6 +34,8 @@ typedef HashTableCamInsertResult = ({
 /// [maximumProbeCount] distinct slots. Full keys are compared; equal hashes
 /// do not imply a match. Removal never moves another key, so lookup and
 /// duplicate detection continue past holes.
+/// A hash index accelerates matching without walking empty probe slots;
+/// insertion still chooses the first vacancy within the same bounded window.
 ///
 /// A bounded window can fill even while the table has free slots elsewhere.
 /// A failed insertion reports that case without evicting an entry. Operations
@@ -50,6 +52,7 @@ class HashTableCamModel {
   final int maximumProbeCount;
 
   final _keysByIndex = <int, LogicValue>{};
+  final _indicesByKey = <LogicValue, int>{};
 
   /// Creates an empty table with an explicit probe bound.
   HashTableCamModel({
@@ -71,19 +74,27 @@ class HashTableCamModel {
   }
 
   /// Returns the key's physical slot, or `null` on a bounded lookup miss.
-  int? lookup(LogicValue key) => _probe(key).match;
+  int? lookup(LogicValue key) {
+    _validateKey(key);
+    return _indicesByKey[key];
+  }
 
   /// Tries to insert a key without changing the slots of existing keys.
   HashTableCamInsertResult insert(LogicValue key) {
-    final (:match, :vacancy) = _probe(key);
+    final match = lookup(key);
     if (match != null) {
       return (status: HashTableCamInsertStatus.alreadyPresent, index: match);
     }
-    if (vacancy == null) {
-      return (status: HashTableCamInsertStatus.probeLimitReached, index: null);
+    var index = (key.toBigInt() % BigInt.from(entryCount)).toInt();
+    for (var probe = 0; probe < maximumProbeCount; probe++) {
+      if (!_keysByIndex.containsKey(index)) {
+        _keysByIndex[index] = key;
+        _indicesByKey[key] = index;
+        return (status: HashTableCamInsertStatus.inserted, index: index);
+      }
+      index = index + 1 == entryCount ? 0 : index + 1;
     }
-    _keysByIndex[vacancy] = key;
-    return (status: HashTableCamInsertStatus.inserted, index: vacancy);
+    return (status: HashTableCamInsertStatus.probeLimitReached, index: null);
   }
 
   /// Removes a key and returns its former slot, or `null` if absent.
@@ -91,29 +102,20 @@ class HashTableCamModel {
     final index = lookup(key);
     if (index != null) {
       _keysByIndex.remove(index);
+      _indicesByKey.remove(key);
     }
     return index;
   }
 
   /// Invalidates all slots.
-  void reset() => _keysByIndex.clear();
+  void reset() {
+    _keysByIndex.clear();
+    _indicesByKey.clear();
+  }
 
-  ({int? match, int? vacancy}) _probe(LogicValue key) {
+  void _validateKey(LogicValue key) {
     if (key.width != keyWidth || !key.isValid) {
       throw ArgumentError.value(key, 'key', 'Expected $keyWidth known bits.');
     }
-    var index = (key.toBigInt() % BigInt.from(entryCount)).toInt();
-    int? vacancy;
-    for (var probe = 0; probe < maximumProbeCount; probe++) {
-      final stored = _keysByIndex[index];
-      if (stored == key) {
-        return (match: index, vacancy: vacancy);
-      }
-      if (stored == null) {
-        vacancy ??= index;
-      }
-      index = index + 1 == entryCount ? 0 : index + 1;
-    }
-    return (match: null, vacancy: vacancy);
   }
 }

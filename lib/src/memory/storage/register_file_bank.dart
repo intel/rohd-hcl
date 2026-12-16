@@ -11,7 +11,85 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/memory/contracts/memory.dart';
 import 'package:rohd_hcl/src/memory/storage/register_file.dart';
 import 'package:rohd_hcl/src/models/memory/memory_model.dart'
-    show registerFileBitwiseModelFunctor, registerFileModelFunctor;
+    show MemoryModel, registerFileBitwiseModelFunctor, registerFileModelFunctor;
+
+/// Whether [implementation] selects a built-in sparse model.
+bool isIndexedRegisterFileModel(RegisterFileFunctor? implementation) =>
+    identical(implementation, registerFileModelFunctor) ||
+    identical(implementation, registerFileBitwiseModelFunctor);
+
+/// Binds actual addressed ports without elaborating parallel entry signals.
+List<Logic> connectIndexedRegisterFile({
+  required Logic clk,
+  required Logic reset,
+  required List<DataPortInterface> writePorts,
+  required List<Logic> writeEnables,
+  required List<Logic> readAddresses,
+  required Logic prototype,
+  required int entryCount,
+  required String name,
+  bool bitwiseWriteMask = false,
+}) {
+  final writes = <DataPortInterface<Logic>>[
+    for (final port in writePorts)
+      if (port is MaskedDataPortInterface)
+        MaskedDataPortInterface<Logic>.typed(prototype, port.addrWidth,
+            segmentWidth: port.segmentWidth)
+      else
+        DataPortInterface<Logic>.typed(prototype, port.addrWidth),
+  ];
+  for (var index = 0; index < writes.length; index++) {
+    final target = writes[index];
+    final source = writePorts[index];
+    target.en <= writeEnables[index];
+    target.addr <= source.addr;
+    target.data <= source.data;
+    if (target is MaskedDataPortInterface &&
+        source is MaskedDataPortInterface) {
+      target.mask <= source.mask;
+    }
+  }
+  final reads = [
+    for (final address in readAddresses)
+      DataPortInterface<Logic>.typed(prototype, address.width)
+        ..en.gets(Const(1))
+        ..addr.gets(address),
+  ];
+  MemoryModel<Logic>.registerFile(
+    clk,
+    reset,
+    writes,
+    reads,
+    entryCount: entryCount,
+    fourStatePolicy: RegisterFileFourStatePolicy.bitwise,
+    caseRead: true,
+    bitwiseWriteMask: bitwiseWriteMask,
+    name: name,
+  );
+  return [for (final read in reads) read.data];
+}
+
+/// Exact case-address decoding without a case item for every memory entry.
+Logic indexedMemoryAddressValid(Logic address, int entryCount) {
+  final known = [
+    for (var bit = 0; bit < address.width; bit++)
+      Logic(name: 'address_bit_${bit}_known'),
+  ];
+  for (var bit = 0; bit < address.width; bit++) {
+    Combinational([
+      Case(address[bit], [
+        CaseItem(Const(0), [known[bit] < Const(1)]),
+        CaseItem(Const(1), [known[bit] < Const(1)]),
+      ], defaultItem: [
+        known[bit] < Const(0)
+      ]),
+    ]);
+  }
+  return known.concat().and() &
+      (BigInt.from(entryCount) == BigInt.one << address.width
+          ? Const(1)
+          : address.lt(Const(entryCount, width: address.width)));
+}
 
 /// Binds parallel current and next values to an edge-committed register file.
 ///
