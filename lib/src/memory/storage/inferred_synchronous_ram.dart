@@ -12,9 +12,12 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 
 /// Infers an RTL array from the requested depth, width and read/write ports.
 ///
-/// The memory is a [LogicalSynchronousMemory] with one clock, edge-committed
-/// writes, read-first collisions and no reset on stored words: it simulates
-/// as a sparse model and emits an indexed array. The requested read latency
+/// The memory is a [LogicalSynchronousMemory] with edge-committed writes and
+/// no reset on stored words: it simulates as a sparse model and emits an
+/// indexed array. A read of a word written in the same cycle returns the
+/// stored word, or unknown data in simulation when the request leaves the
+/// collision undefined. With a separate read clock, which requires that,
+/// the reads are sampled in their own clocked block. The requested read latency
 /// includes any extra output stages. Simultaneous writes to one word are
 /// dropped. They, and accesses to unused addresses, are reported, to
 /// [onViolation] when it is given. The target synthesis flow determines
@@ -28,7 +31,9 @@ SynchronousMemoryFunctor inferredSynchronousRamFunctor(
                 supportsMaskedWrites: true,
                 supportedReadUnderWrite: {
                   SynchronousRamReadUnderWrite.readFirst,
+                  SynchronousRamReadUnderWrite.undefined,
                 },
+                supportsSeparateReadClock: true,
                 resetBehavior: SynchronousMemoryResetBehavior.none,
                 implementationKind: SynchronousMemoryImplementationKind
                     .synthesizable),
@@ -47,9 +52,12 @@ SynchronousMemoryFunctor inferredSynchronousRamFunctor(
                             clk, reset, writePorts, readPorts,
                             entryCount: entryCount,
                             readLatency: readLatency,
+                            readUnderWrite: readUnderWrite,
                             storageReset: SynchronousMemoryResetBehavior.none,
                             request: SynchronousMemoryBuildScope.request,
                             onViolation: onViolation,
+                            readClk: SynchronousMemoryBuildScope.readClock,
+                            readReset: SynchronousMemoryBuildScope.readReset,
                             name: name)
                         .contents))
         .withDistinctWriteAddresses(onViolation: onViolation);

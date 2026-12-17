@@ -33,6 +33,11 @@ import 'package:rohd_hcl/src/memory/storage/synchronous_ram_contents.dart';
 ///   access that breaks a rule. In a cycle that breaks the promise every
 ///   write is dropped and every read returns X with `valid` asserted, and
 ///   writes to one word are dropped.
+/// - With a read clock, reads are sampled and returned on that clock and
+///   reset by its reset, while writes use the write clock. The clocks need
+///   no relation: a read sampled while a write to its word is enabled, at
+///   any phase, returns X in the bits being written. Reads and writes are
+///   checked separately, each on its own clock.
 ///
 /// Words are held in a sparse [MemoryModel], so the configured depth does not
 /// affect elaboration. The behavior around it is structural, and therefore
@@ -69,8 +74,16 @@ class SynchronousRamModel<LogicType extends Logic>
   final void Function(String message)? onViolation;
 
   /// The checker of the rules above, or null when there are none.
+  ///
+  /// With a separate read clock, this checks the write ports on the write
+  /// clock and [readAccessChecker] checks the read ports.
   @protected
   late final SynchronousRamAccessChecker? accessChecker;
+
+  /// The checker of the read ports: [accessChecker], or with a separate
+  /// read clock, a checker on that clock or null when reads have no rule.
+  @protected
+  late final SynchronousRamAccessChecker? readAccessChecker;
 
   late final MemoryModel<Logic> _storage;
 
@@ -79,11 +92,25 @@ class SynchronousRamModel<LogicType extends Logic>
       entryCount: entryCount,
       dataWidth: dataWidth,
       reset: storageReset,
-      storage: _storage.storage as SparseMemoryStorage);
+      storage: _storage.storage as SparseMemoryStorage,
+      // Two-clock storage has no word for an address until it is written
+      // or cleared: its bits are unwritten, or unknown before a reset.
+      unwritten: !hasSeparateReadClock
+          ? null
+          : LogicValue.filled(
+              _storage.dataWidth,
+              storageReset == SynchronousMemoryResetBehavior.none
+                  ? LogicValue.zero
+                  : LogicValue.x));
 
+  /// The single-clock model that the native backends generate.
+  ///
+  /// A memory with a separate read clock has none: see [storageModel].
   @override
-  late final SynchronousRamModelDescription description =
-      SynchronousRamModelDescription(
+  late final SynchronousRamModelDescription description = hasSeparateReadClock
+      ? (throw UnsupportedError('A memory with a separate read clock has no '
+          'single behavioral model.'))
+      : SynchronousRamModelDescription(
           addrWidth: addrWidth,
           dataWidth: dataWidth,
           entryCount: entryCount,
@@ -100,20 +127,44 @@ class SynchronousRamModel<LogicType extends Logic>
           readPortCount: numReads,
           storage: _storage.description);
 
+  /// This model, or null with a separate read clock.
+  ///
+  /// A two-clock memory is exported as a hierarchy whose leaf is the
+  /// behavioral storage: see [storageModel].
   @override
-  ComponentModel get componentModel => this;
+  ComponentModel? get componentModel => hasSeparateReadClock ? null : this;
+
+  /// The behavioral storage inside this model.
+  ///
+  /// With a separate read clock it is written on the write clock and read
+  /// combinationally, and flops on the read clock sample each read. Select
+  /// it as the behavioral leaf of a SystemC hierarchy for such a memory.
+  MemoryModel<Logic> get storageModel => _storage;
 
   @override
   String generateSystemC({
     required String className,
     SystemCModelOptions options = const SystemCModelOptions(),
-  }) =>
-      description.generateSystemC(className: className, options: options);
+  }) {
+    if (hasSeparateReadClock) {
+      throw UnsupportedError('A memory with a separate read clock has no '
+          'single SystemC model. Generate its hierarchy with storageModel '
+          'as the behavioral leaf.');
+    }
+    return description.generateSystemC(className: className, options: options);
+  }
 
   /// Creates a model of a RAM with the given contract.
   ///
   /// Only edge-committed writes are modeled, so [writeLatency] must be zero.
   /// [definitionPrefix] starts the generated definition name.
+  ///
+  /// With [readClk] and [readReset], reads are sampled on that clock and
+  /// `clk` and `reset` serve the writes. The two clocks need no relation,
+  /// so a read sampled while a write to its word is enabled is a collision
+  /// at any phase: [readUnderWrite] must be
+  /// [SynchronousRamReadUnderWrite.undefined], and the bits being written
+  /// read as X. [access] then limits the reads and the writes separately.
   SynchronousRamModel(
     super.clk,
     super.reset,
@@ -128,6 +179,8 @@ class SynchronousRamModel<LogicType extends Logic>
     this.distinctWriteAddresses = false,
     bool reportUnusedAddresses = false,
     this.onViolation,
+    super.readClk,
+    super.readReset,
     super.name = 'synchronous_ram_model',
     String definitionPrefix = 'SynchronousRamModel',
   })  : reportsUnusedAddresses = reportUnusedAddresses,
@@ -139,7 +192,8 @@ class SynchronousRamModel<LogicType extends Logic>
               '_L$readLatency'
               '_U${readUnderWrite.name}'
               '_S${storageReset.name}'
-              '${_maskSuffix(writePorts)}',
+              '${_maskSuffix(writePorts)}'
+              '${readClk == null ? '' : '_RC'}',
         ) {
     if (entryCount < 1 ||
         BigInt.from(entryCount) > (BigInt.one << addrWidth) ||
@@ -150,6 +204,20 @@ class SynchronousRamModel<LogicType extends Logic>
     if (writeLatency != 0) {
       throw ArgumentError.value(writeLatency, 'writeLatency',
           'Only edge-committed writes are modeled.');
+    }
+    if (hasSeparateReadClock) {
+      if (readUnderWrite != SynchronousRamReadUnderWrite.undefined) {
+        throw ArgumentError.value(
+            readUnderWrite,
+            'readUnderWrite',
+            'A read and a write of one word from separate clocks are not '
+                'ordered; use SynchronousRamReadUnderWrite.undefined.');
+      }
+      if (access.maximumAccesses != null ||
+          access.distinctAcrossReadsAndWrites) {
+        throw ArgumentError.value(access, 'access',
+            'A promise cannot relate reads to writes on a separate clock.');
+      }
     }
     _build();
   }
@@ -176,9 +244,38 @@ class SynchronousRamModel<LogicType extends Logic>
   Logic _delay(Logic signal) {
     var delayed = signal;
     for (var stage = 0; stage < readLatency; stage++) {
-      delayed = flop(clk, delayed, reset: reset);
+      delayed = flop(readClk, delayed, reset: readReset);
     }
     return delayed;
+  }
+
+  SynchronousRamAccessChecker? _checker(Logic clk, Logic reset,
+      {required bool writes, required bool reads, required String name}) {
+    final writePorts = writes ? wrPorts : const <DataPortInterface<Never>>[];
+    final readPorts = reads ? rdPorts : const <DataPortInterface<Never>>[];
+    return SynchronousRamAccessChecker.hasRules(
+            addrWidth: addrWidth,
+            entryCount: entryCount,
+            writePorts: writePorts.length,
+            readPorts: readPorts.length,
+            access: access,
+            distinctWriteAddresses: distinctWriteAddresses,
+            reportUnusedAddresses: reportsUnusedAddresses)
+        ? SynchronousRamAccessChecker(clk, reset,
+            writes: [
+              for (final port in writePorts) (en: port.en, addr: port.addr)
+            ],
+            reads: [
+              for (final port in readPorts) (en: port.en, addr: port.addr)
+            ],
+            entryCount: entryCount,
+            access: access,
+            distinctWriteAddresses: distinctWriteAddresses,
+            reportUnusedAddresses: reportsUnusedAddresses,
+            onViolation: onViolation,
+            reportedName: '${this.name}_violations',
+            name: name)
+        : null;
   }
 
   void _build() {
@@ -188,27 +285,20 @@ class SynchronousRamModel<LogicType extends Logic>
     final storedWidth = tracksWritten ? 2 * dataWidth : dataWidth;
     final allWritten = Const(LogicValue.filled(dataWidth, LogicValue.one));
 
-    accessChecker = SynchronousRamAccessChecker.hasRules(
-            addrWidth: addrWidth,
-            entryCount: entryCount,
-            writePorts: numWrites,
-            readPorts: numReads,
-            access: access,
-            distinctWriteAddresses: distinctWriteAddresses,
-            reportUnusedAddresses: reportsUnusedAddresses)
-        ? SynchronousRamAccessChecker(clk, reset,
-            writes: [
-              for (final port in wrPorts) (en: port.en, addr: port.addr)
-            ],
-            reads: [for (final port in rdPorts) (en: port.en, addr: port.addr)],
-            entryCount: entryCount,
-            access: access,
-            distinctWriteAddresses: distinctWriteAddresses,
-            reportUnusedAddresses: reportsUnusedAddresses,
-            onViolation: onViolation,
-            reportedName: '${name}_violations',
-            name: 'access_checker')
-        : null;
+    if (hasSeparateReadClock) {
+      accessChecker = numWrites == 0
+          ? null
+          : _checker(clk, reset,
+              writes: true, reads: false, name: 'access_checker');
+      readAccessChecker = numReads == 0
+          ? null
+          : _checker(readClk, readReset,
+              writes: false, reads: true, name: 'read_access_checker');
+    } else {
+      accessChecker = _checker(clk, reset,
+          writes: true, reads: true, name: 'access_checker');
+      readAccessChecker = numReads == 0 ? null : accessChecker;
+    }
     // The writes that reach storage.
     final writeEnables = [
       for (final (port, write) in wrPorts.indexed)
@@ -239,28 +329,64 @@ class SynchronousRamModel<LogicType extends Logic>
               : write.data.packed);
       storageWrites.add(target);
     }
-    final storageReads = [
-      for (final read in rdPorts)
-        SynchronousReadDataPortInterface<Logic>(storedWidth, addrWidth)
-          ..en.gets(read.en)
-          ..addr.gets(read.addr),
-    ];
-    _storage = MemoryModel<Logic>(
-      clk,
-      reset,
-      storageWrites,
-      storageReads,
-      synchronousEntryCount: entryCount,
-      readLatency: readLatency,
-      asyncReset: false,
-      synchronousReadValidity: true,
-      readBeforeWrites:
-          readUnderWrite != SynchronousRamReadUnderWrite.writeFirst,
-      resetPolicy: tracksWritten
-          ? MemoryModelResetPolicy.retain
-          : MemoryModelResetPolicy.clear,
-      name: '${name}_storage',
-    );
+    // The stored word and valid of each read response.
+    final List<({Logic data, Logic valid})> responses;
+    if (hasSeparateReadClock) {
+      // The words are written on the write clock and read combinationally;
+      // flops on the read clock sample each read.
+      final storageReads = [
+        for (final read in rdPorts)
+          DataPortInterface<Logic>(storedWidth, addrWidth)
+            ..en.gets(read.en)
+            ..addr.gets(read.addr),
+      ];
+      _storage = MemoryModel<Logic>.registerFile(
+        clk,
+        reset,
+        storageWrites,
+        storageReads,
+        entryCount: entryCount,
+        fourStatePolicy: RegisterFileFourStatePolicy.bitwise,
+        // No bit of a word that reset keeps is written at power-on.
+        initialValue: tracksWritten
+            ? LogicValue.filled(storedWidth, LogicValue.zero)
+            : null,
+        resetPolicy: tracksWritten
+            ? MemoryModelResetPolicy.retain
+            : MemoryModelResetPolicy.clear,
+        name: '${name}_storage',
+      );
+      responses = [
+        for (final (index, read) in rdPorts.indexed)
+          (data: _delay(storageReads[index].data), valid: _delay(read.en)),
+      ];
+    } else {
+      final storageReads = [
+        for (final read in rdPorts)
+          SynchronousReadDataPortInterface<Logic>(storedWidth, addrWidth)
+            ..en.gets(read.en)
+            ..addr.gets(read.addr),
+      ];
+      _storage = MemoryModel<Logic>(
+        clk,
+        reset,
+        storageWrites,
+        storageReads,
+        synchronousEntryCount: entryCount,
+        readLatency: readLatency,
+        asyncReset: false,
+        synchronousReadValidity: true,
+        readBeforeWrites:
+            readUnderWrite != SynchronousRamReadUnderWrite.writeFirst,
+        resetPolicy: tracksWritten
+            ? MemoryModelResetPolicy.retain
+            : MemoryModelResetPolicy.clear,
+        name: '${name}_storage',
+      );
+      responses = [
+        for (final read in storageReads) (data: read.data, valid: read.valid),
+      ];
+    }
 
     final unknown = Const(LogicValue.filled(dataWidth, LogicValue.x));
     final hasUnusedAddresses =
@@ -268,7 +394,7 @@ class SynchronousRamModel<LogicType extends Logic>
     for (var index = 0; index < rdPorts.length; index++) {
       final read =
           rdPorts[index] as SynchronousReadDataPortInterface<LogicType>;
-      final stored = storageReads[index];
+      final stored = responses[index];
       var data = stored.data.getRange(0, dataWidth);
       if (tracksWritten) {
         final written = stored.data.getRange(dataWidth);
@@ -299,7 +425,7 @@ class SynchronousRamModel<LogicType extends Logic>
       final unreliable = [
         if (hasUnusedAddresses)
           read.addr.gte(Const(entryCount, width: addrWidth)),
-        if (accessChecker != null) accessChecker!.corruptReads,
+        if (readAccessChecker != null) readAccessChecker!.corruptReads,
       ];
       if (unreliable.isNotEmpty) {
         data = mux(_delay(read.en & unreliable.reduce((a, b) => a | b)),

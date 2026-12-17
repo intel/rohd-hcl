@@ -80,7 +80,9 @@ implementation at output; a flop scope elaborates
 `synchronousRegisterFileFunctor` instead. Combinational-read storage keeps
 each component's built-in flops under the default automatic scope and under
 an SRAM scope, because a synchronous SRAM cannot provide combinational
-reads; a flop scope selects `flopRegisterFileFunctor`. A read-only memory uses an external wrapper only
+reads; a flop scope selects `flopRegisterFileFunctor`. An `AsyncFifo` is the
+exception under an SRAM scope: it reads its payload ahead, and so uses an
+SRAM that has a [separate read clock](async_fifo.md#sram-backed-storage). A read-only memory uses an external wrapper only
 when given `externalDefinitionName`. Direct `CsrBlock` construction remains RTL.
 Unsupported timing or conflicting configuration/functor choices are rejected,
 not silently converted into a different memory contract.
@@ -482,3 +484,39 @@ macros are stand-ins, not technology models.
 ```sh
 dart test test/memory/storage/synchronous_memory_implementation_miter_test.dart
 ```
+
+#### Two clocks
+
+A second matrix repeats the comparison for a memory with a
+[separate read clock](memory.md#a-separate-read-clock): six words of 20
+bits with nibble masks and a read latency of two, without an SRAM and
+mapped by the automatic mapper onto 4 x 8 macros with separate clock pins.
+The reference is again the whole-memory model.
+
+| Implementation | Dart | Generated SystemVerilog (Icarus Verilog) | SystemC |
+| --- | --- | --- | --- |
+| Whole-memory model (the default) | Reference | Inferable array; model | Structure around the storage model |
+| Flops | Known data | Known data | Structural |
+| Sparse model | Yes | Yes | Model leaf |
+| Whole-memory model with a mapping | Reference | Macros at output, known data; inferable array; model | Structure around the storage model |
+| Model of the mapping | Yes | Yes | Model leaves |
+| Mapped two-clock SRAM macros, elaborated | No Dart behavior | Known data, with stand-in macros | Not applicable |
+| Inferred RAM | Yes | Yes | Not run |
+
+Each row runs with a read clock slower than the write clock, with one
+faster, and with equal clocks in opposite phase. The first two have edges
+that coincide. Each clock's inputs change as it falls, and no clock rises
+in a step that changes an input, so a simulator that applies a step at once
+sees what Dart simulation does. Reads collide with writes: the models and
+the generated array return X in the written bits and are compared exactly,
+while flops and macros return a stored value, so their rows compare the
+data the reference knows. SystemC is two-state and compares that data too.
+
+```sh
+dart test test/memory/storage/two_clock_synchronous_memory_test.dart
+```
+
+`async_fifo_synchronous_storage_test.dart` runs the same rows and clocks
+for an [asynchronous FIFO with synchronous storage](async_fifo.md#sram-backed-storage).
+There every row is compared exactly, and every word read is known: the FIFO
+never reads a word while it is written.

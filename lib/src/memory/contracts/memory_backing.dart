@@ -193,9 +193,17 @@ MemoryConfiguration resolveMemoryConfiguration(
 /// and generates synthesizable SystemVerilog: the configured SRAM functor
 /// through a `MemoryService`, and otherwise an inferable array. Read data
 /// and `valid` follow an enabled read by [readLatency] cycles, and a read of
-/// a word written in the same cycle follows [readUnderWrite]. State an
+/// a word written in the same cycle follows [readUnderWrite], which
+/// defaults to returning the stored word. State an
 /// [access] promise when an implementation with fewer ports should serve
 /// the memory.
+///
+/// With [readClk] and [readReset], the read ports are sampled on that clock
+/// and [clk] and [reset] serve the write ports. The clocks need no
+/// relation, so [readUnderWrite] is then
+/// [SynchronousRamReadUnderWrite.undefined]: the client must not sample a
+/// read while a write to its word is enabled, and simulation returns
+/// unknown data when it does.
 ///
 /// The returned binding provides the memory's logical `contents` and
 /// describes the rules its client must respect.
@@ -207,10 +215,11 @@ SynchronousMemoryBinding configuredSynchronousMemory(
   required int entryCount,
   required String name,
   int readLatency = 1,
-  SynchronousRamReadUnderWrite readUnderWrite =
-      SynchronousRamReadUnderWrite.readFirst,
+  SynchronousRamReadUnderWrite? readUnderWrite,
   SynchronousMemoryAccess access = const SynchronousMemoryAccess.unrestricted(),
   MemoryConfiguration? memoryConfiguration,
+  Logic? readClk,
+  Logic? readReset,
 }) =>
     resolveMemoryConfiguration(memoryConfiguration).functor(
         clk: clk,
@@ -219,8 +228,13 @@ SynchronousMemoryBinding configuredSynchronousMemory(
         readPorts: readPorts,
         entryCount: entryCount,
         readLatency: readLatency,
-        readUnderWrite: readUnderWrite,
+        readUnderWrite: readUnderWrite ??
+            (readClk == null
+                ? SynchronousRamReadUnderWrite.readFirst
+                : SynchronousRamReadUnderWrite.undefined),
         access: access,
+        readClk: readClk,
+        readReset: readReset,
         name: name);
 
 /// Resolves a combinational-read storage choice for a component.

@@ -18,11 +18,85 @@ import 'package:rohd_hcl/src/models/memory/memory_model.dart'
 
 export 'fifo_execution_state.dart' show FifoExecutionImage;
 
+/// How the payload is stored: with a read latency in a synchronous memory,
+/// or read combinationally from flops or `implementation`.
+typedef _AsyncFifoStorage = ({
+  int? readLatency,
+  RegisterFileFunctor? implementation
+});
+
+/// Whether [configuration] asks for its SRAM as the generated storage.
+bool _namesSram(MemoryConfiguration configuration) =>
+    configuration.backing == MemoryBacking.sram ||
+    configuration.backing == MemoryBacking.automatic &&
+        configuration.sramFunctor != null;
+
+/// Whether the SRAM of the configuration in scope can hold the payload,
+/// read one cycle after a request on a separate read clock.
+bool _scopedSramServes(int depth, int dataWidth) {
+  final scoped = MemoryConfigurationScope.current;
+  if (!_namesSram(scoped) || depth < 2) {
+    return false;
+  }
+  try {
+    scoped.resolve(SynchronousMemoryRequest(
+        dataWidth: dataWidth,
+        addrWidth: depth.log2Ceil,
+        entryCount: depth,
+        writePortCount: 1,
+        readPortCount: 1,
+        maskedWritePorts: const [false],
+        readLatency: 1,
+        readUnderWrite: SynchronousRamReadUnderWrite.undefined,
+        separateReadClock: true));
+    return true;
+  } on Object catch (error) {
+    // The SRAM refuses the request: it has one clock, or not this geometry.
+    if (error is! ArgumentError) {
+      rethrow;
+    }
+    return false;
+  }
+}
+
+/// Selects synchronous storage when a latency is requested, when
+/// [configuration] explicitly names an SRAM, or when no storage is chosen
+/// and the SRAM of the configuration in scope can hold the payload.
+_AsyncFifoStorage _resolveStorage(MemoryConfiguration? configuration,
+    int? readLatency, RegisterFileFunctor? implementation,
+    {required int depth, required int dataWidth}) {
+  final namesSram = configuration != null
+      ? _namesSram(configuration)
+      : implementation == null &&
+          readLatency == null &&
+          _scopedSramServes(depth, dataWidth);
+  if (readLatency == null && !namesSram) {
+    return (
+      readLatency: null,
+      implementation: resolveRegisterFileImplementation(
+          memoryConfiguration: configuration, implementation: implementation),
+    );
+  }
+  if (implementation != null) {
+    throw ArgumentError('A register-file functor reads combinationally and '
+        'cannot provide synchronous payload storage.');
+  }
+  if (readLatency != null && readLatency < 1) {
+    throw ArgumentError.value(
+        readLatency, 'storageReadLatency', 'Must be positive.');
+  }
+  return (readLatency: readLatency ?? 1, implementation: null);
+}
+
 String _asyncFifoDefinitionName(int depth, int syncStages, Logic payload,
-    RegisterFileFunctor? storageImplementation) {
-  final suffix = storageImplementation == null
-      ? ''
-      : '_S${storageImplementation.identity}';
+    _AsyncFifoStorage storage, MemoryConfiguration? memoryConfiguration) {
+  final suffix = storage.readLatency != null
+      ? '_L${storage.readLatency}_'
+          '${resolveMemoryConfiguration(memoryConfiguration) //
+              .implementationIdentity}'
+      : storage.implementation == null
+          ? ''
+          : '_S${storage.implementation!.identity}';
   return widthQualifiedDefinitionName(
       'AsyncFifo_D${depth}_S${syncStages}_', [payload],
       suffix: suffix);
@@ -165,6 +239,14 @@ class AsyncFifo<T extends Logic> extends Module
   /// Optional write-clocked, combinational-read payload backing.
   final RegisterFileFunctor? storageImplementation;
 
+  /// Read latency of synchronous payload storage in read-clock cycles, or
+  /// null when the payload is read combinationally.
+  final int? storageReadLatency;
+
+  /// The memory configuration given to this FIFO, or null to use the
+  /// configuration in scope.
+  final MemoryConfiguration? _memoryConfiguration;
+
   /// Write clock signal.
   Logic get _writeClk => input('writeClk');
 
@@ -206,6 +288,25 @@ class AsyncFifo<T extends Logic> extends Module
   /// [storageImplementation] can select simulation-only software storage;
   /// pointer synchronizers and their clock domains remain unchanged.
   /// [memoryConfiguration] is an alternative shared backing policy.
+  ///
+  /// By default the payload is held in flops that are read combinationally.
+  /// It is instead held in a synchronous memory, written on [writeClk] and
+  /// read on [readClk], when [memoryConfiguration] names an SRAM or when
+  /// [storageReadLatency] is given. The memory is built by
+  /// [memoryConfiguration], or without one by the configuration in scope,
+  /// which must support a separate read clock. [storageReadLatency] is its
+  /// read latency in read-clock cycles and defaults to one.
+  ///
+  /// A FIFO given none of these arguments also uses the SRAM of the
+  /// configuration in scope, when that SRAM can hold the payload with a
+  /// separate read clock and a read latency of one, and keeps its flops
+  /// when it cannot. [storageReadLatency] reports the choice.
+  ///
+  /// With synchronous storage the interface is unchanged: [readData] is the
+  /// head while [empty] is low. Words are read ahead into
+  /// `storageReadLatency + 1` output entries, so a word reaches [readData]
+  /// that many read-clock cycles later than with flops, and a slot is freed
+  /// for the writer only when its word is taken with [readEnable].
   AsyncFifo({
     required Logic writeClk,
     required Logic readClk,
@@ -214,24 +315,50 @@ class AsyncFifo<T extends Logic> extends Module
     required Logic writeEnable,
     required T writeData,
     required Logic readEnable,
-    required this.depth,
-    this.syncStages = 2,
+    required int depth,
+    int syncStages = 2,
     RegisterFileFunctor? storageImplementation,
     MemoryConfiguration? memoryConfiguration,
-    super.name = 'async_fifo',
-  })  : storageImplementation = resolveRegisterFileImplementation(
-            memoryConfiguration: memoryConfiguration,
-            implementation: storageImplementation),
+    int? storageReadLatency,
+    String name = 'async_fifo',
+  }) : this._(
+          writeClk: writeClk,
+          readClk: readClk,
+          writeReset: writeReset,
+          readReset: readReset,
+          writeEnable: writeEnable,
+          writeData: writeData,
+          readEnable: readEnable,
+          depth: depth,
+          syncStages: syncStages,
+          memoryConfiguration: memoryConfiguration,
+          storage: _resolveStorage(
+              memoryConfiguration, storageReadLatency, storageImplementation,
+              depth: depth, dataWidth: writeData.width),
+          name: name,
+        );
+
+  AsyncFifo._({
+    required Logic writeClk,
+    required Logic readClk,
+    required Logic writeReset,
+    required Logic readReset,
+    required Logic writeEnable,
+    required T writeData,
+    required Logic readEnable,
+    required this.depth,
+    required this.syncStages,
+    required MemoryConfiguration? memoryConfiguration,
+    required _AsyncFifoStorage storage,
+    required super.name,
+  })  : storageReadLatency = storage.readLatency,
+        storageImplementation = storage.implementation,
+        _memoryConfiguration = memoryConfiguration,
         dataWidth = writeData.width,
         _addrWidth = depth.log2Ceil,
         super(
             definitionName: _asyncFifoDefinitionName(
-                depth,
-                syncStages,
-                writeData,
-                resolveRegisterFileImplementation(
-                    memoryConfiguration: memoryConfiguration,
-                    implementation: storageImplementation))) {
+                depth, syncStages, writeData, storage, memoryConfiguration)) {
     if (depth <= 0) {
       throw RohdHclException('Depth must be at least 1.');
     }
@@ -341,8 +468,11 @@ class AsyncFifo<T extends Logic> extends Module
     );
     rdAddrGraySync <= rdGraySync.syncData;
 
-    // Empty flag: read domain compares its pointer to synced write pointer
-    empty <= rdAddrGray.eq(wrAddrGraySync);
+    // Empty flag: read domain compares its pointer to synced write pointer.
+    // Synchronous storage instead offers the words it has read ahead.
+    if (storageReadLatency == null) {
+      empty <= rdAddrGray.eq(wrAddrGraySync);
+    }
 
     // Full flag: write domain compares its pointer to synced read pointer
     // Full when MSB differs (indicating wrap) but rest matches
@@ -371,7 +501,77 @@ class AsyncFifo<T extends Logic> extends Module
 
     MemoryModel? payloadModel;
     final implementation = storageImplementation;
-    if (implementation == null) {
+    final fetchRegisters = <Logic>[];
+    if (storageReadLatency case final latency?) {
+      // Words are read ahead of the consumer. A read is issued for the next
+      // written word only when an output entry is reserved for its response,
+      // and the entry is retired when the consumer takes the word.
+      final fetchPtrBinary =
+          Logic(name: 'fetchPtrBinary', width: _addrWidth + 1);
+      final fetchAddrGray = Logic(name: 'fetchAddrGray', width: _addrWidth + 1);
+      final tracker = FixedLatencyTracker(
+        clk: _readClk,
+        reset: _readReset,
+        request: ~fetchAddrGray.eq(wrAddrGraySync),
+        retire: readTransfer,
+        latency: latency,
+        initiationInterval: 1,
+        capacity: latency + 1,
+        name: 'fetchTracker',
+      );
+      final fetch = tracker.accepted.named('fetch');
+      final fetchPtrNext = (fetchPtrBinary + fetch.zeroExtend(_addrWidth + 1))
+          .named('fetchPtrNext');
+      Sequential(
+        _readClk,
+        reset: _readReset,
+        [
+          fetchAddrGray < BinaryToGrayConverter(fetchPtrNext).gray,
+          fetchPtrBinary < fetchPtrNext,
+        ],
+      );
+      fetchRegisters
+        ..add(fetchAddrGray.srcConnection!)
+        ..add(fetchPtrBinary.srcConnection!);
+
+      // The read pointer that the write domain sees advances only when a
+      // word is taken, so a word is not overwritten while it is being read
+      // or waiting at the output.
+      final fetchPort =
+          SynchronousReadDataPortInterface<T>.typed(_writeData, _addrWidth)
+            ..en.gets(fetch)
+            ..addr.gets(fetchPtrBinary.slice(_addrWidth - 1, 0));
+      configuredSynchronousMemory(
+        _writeClk,
+        _writeReset,
+        [wrPort],
+        [fetchPort],
+        entryCount: depth,
+        readLatency: latency,
+        memoryConfiguration: _memoryConfiguration,
+        readClk: _readClk,
+        readReset: _readReset,
+        name: 'asyncFifoMem',
+      );
+
+      final fetched = ReadyValidInterface<T>(cloneTypedPayload(_writeData))
+        ..valid.gets(fetchPort.valid)
+        ..data.gets(fetchPort.data);
+      final head = ReadyValidInterface<T>(cloneTypedPayload(_writeData))
+        ..ready.gets(_readEnable);
+      ReadyValidQueue<T>(
+        clk: _readClk,
+        reset: _readReset,
+        upstream: fetched,
+        downstream: head,
+        depth: latency + 1,
+        // A ring offers a word in the cycle after its response.
+        storage: ReadyValidQueueStorage.ring,
+        name: 'fetchedWords',
+      );
+      empty <= ~head.valid;
+      readData <= head.data;
+    } else if (implementation == null) {
       RegisterFile<T>(
         _writeClk,
         _writeReset,
@@ -403,10 +603,12 @@ class AsyncFifo<T extends Logic> extends Module
     wrPort.addr <= wrAddr;
     wrPort.data <= _writeData;
 
-    // Read port connections (combinational, 0-latency)
-    rdPort.en <= Const(1); // Always enable for async read
-    rdPort.addr <= rdAddr;
-    readData <= rdPort.data;
+    if (storageReadLatency == null) {
+      // Read port connections (combinational, 0-latency)
+      rdPort.en <= Const(1); // Always enable for async read
+      rdPort.addr <= rdAddr;
+      readData <= rdPort.data;
+    }
 
     _executionState = FifoExecutionState(
       configuration: [
@@ -414,6 +616,7 @@ class AsyncFifo<T extends Logic> extends Module
         depth,
         syncStages,
         payloadShapeIdentity(_writeData),
+        if (storageReadLatency != null) 'synchronous $storageReadLatency',
       ],
       payloadShape: _writeData.cloneTyped(),
       payload: payloadModel,
@@ -426,6 +629,7 @@ class AsyncFifo<T extends Logic> extends Module
           wrGraySync.output('wrGraySync_stage_$i').srcConnection!,
         for (var i = 0; i < syncStages; i++)
           rdGraySync.output('rdGraySync_stage_$i').srcConnection!,
+        ...fetchRegisters,
       ],
       clocks: [_writeClk, _readClk],
     );

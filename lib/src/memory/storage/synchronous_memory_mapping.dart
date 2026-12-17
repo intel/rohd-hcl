@@ -141,7 +141,8 @@ extension SynchronousMemoryMapping on SynchronousMemoryFunctor {
 
     return SynchronousMemoryFunctor(
         identity: '${identity}_depth$tile',
-        capabilities: _mappedCapabilities(capabilities, anyEntryCount: true),
+        capabilities: _mappedCapabilities(capabilities,
+            anyEntryCount: true, separateReadClock: true),
         simulationModel: () => simulationModel.depthTiled(tileEntryCount: tile),
         resolve: (request) {
           final depths = tileDepths(request.entryCount);
@@ -294,7 +295,8 @@ extension SynchronousMemoryMapping on SynchronousMemoryFunctor {
 
     return SynchronousMemoryFunctor(
         identity: '${identity}_width$slice',
-        capabilities: _mappedCapabilities(capabilities, anyDataWidth: true),
+        capabilities: _mappedCapabilities(capabilities,
+            anyDataWidth: true, separateReadClock: true),
         simulationModel: () => simulationModel.widthTiled(sliceWidth: slice),
         resolve: (request) {
           final parts = slices(request.dataWidth);
@@ -430,8 +432,8 @@ extension SynchronousMemoryMapping on SynchronousMemoryFunctor {
     }
     return SynchronousMemoryFunctor(
         identity: '${identity}_oreg$stages',
-        capabilities:
-            _mappedCapabilities(capabilities, extraReadLatency: stages),
+        capabilities: _mappedCapabilities(capabilities,
+            extraReadLatency: stages, separateReadClock: true),
         simulationModel: () => simulationModel.outputRegistered(stages: stages),
         resolve: (request) {
           _resolveInner(this,
@@ -466,12 +468,15 @@ extension SynchronousMemoryMapping on SynchronousMemoryFunctor {
               readUnderWrite: readUnderWrite,
               access: SynchronousMemoryBuildScope.access,
               name: name);
+          // The added stages follow the read responses, in their domain.
+          final readClk = SynchronousMemoryBuildScope.readClock ?? clk;
+          final readReset = SynchronousMemoryBuildScope.readReset ?? reset;
           for (final (port, read) in readPorts.indexed) {
             var valid = reads[port].valid;
             var data = reads[port].data.packed;
             for (var stage = 0; stage < stages; stage++) {
-              valid = flop(clk, valid, reset: reset);
-              data = flop(clk, data);
+              valid = flop(readClk, valid, reset: readReset);
+              data = flop(readClk, data);
             }
             read.valid <= valid;
             read.data <= data;
@@ -1164,7 +1169,8 @@ extension SynchronousMemoryMapping on SynchronousMemoryFunctor {
   SynchronousMemoryFunctor withAccessPromise(SynchronousMemoryAccess access) =>
       SynchronousMemoryFunctor(
           identity: '${identity}_promised',
-          capabilities: _mappedCapabilities(capabilities, anyConcurrency: true),
+          capabilities: _mappedCapabilities(capabilities,
+              anyConcurrency: true, separateReadClock: true),
           simulationModel: () => simulationModel.withAccessPromise(access),
           resolve: (request) {
             _resolveInner(this, _subRequest(request, access: access));
@@ -1205,10 +1211,15 @@ SynchronousMemoryCapabilities _mappedCapabilities(
         bool anyMaskSegment = false,
         bool masksWrites = false,
         bool distinctWriteAddresses = false,
+        bool separateReadClock = false,
         int extraReadLatency = 0}) =>
     SynchronousMemoryCapabilities(
         distinctWriteAddresses:
             distinctWriteAddresses || inner.distinctWriteAddresses,
+        // Only a mapping that keeps the read path in the read domain can
+        // pass a separate read clock to the implementation below.
+        supportsSeparateReadClock:
+            separateReadClock && inner.supportsSeparateReadClock,
         supportsMaskedWrites: masksWrites || inner.supportsMaskedWrites,
         supportedReadUnderWrite:
             readUnderWrite ?? inner.supportedReadUnderWrite,
@@ -1270,7 +1281,8 @@ SynchronousMemoryRequest _subRequest(SynchronousMemoryRequest request,
         bankConflictPolicy: request.bankConflictPolicy,
         bankCount: request.bankCount,
         bankMapping: request.bankMapping,
-        access: access ?? request.access);
+        access: access ?? request.access,
+        separateReadClock: request.separateReadClock);
 
 /// Checks that [inner] honors [request] exactly, without changing its timing.
 void _resolveInner(

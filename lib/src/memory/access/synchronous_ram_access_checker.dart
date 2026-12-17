@@ -34,6 +34,8 @@ class SynchronousRamAccessChecker extends Module {
   Logic writeBlocked(int port) => output('wr_blocked_$port');
 
   /// Whether the reads of this cycle must return unknown data.
+  ///
+  /// A checker of no read port does not have this output.
   Logic get corruptReads => output('rd_corrupt');
 
   /// Whether a memory with these properties has any rule to check.
@@ -189,7 +191,9 @@ class SynchronousRamAccessChecker extends Module {
       }
     }
 
-    addOutput('rd_corrupt') <= broken;
+    if (reads.isNotEmpty) {
+      addOutput('rd_corrupt') <= broken;
+    }
     for (var port = 0; port < writes.length; port++) {
       addOutput('wr_blocked_$port') <= broken | blocked[port];
     }
