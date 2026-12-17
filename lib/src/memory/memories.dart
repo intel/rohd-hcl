@@ -4,6 +4,7 @@
 export 'access/bank_address_mapper.dart';
 export 'access/in_order_write_coalescing_buffer.dart';
 export 'access/indexed_memory_write_bypass.dart';
+export 'access/memory_access_violation_reporter.dart';
 export 'access/memory_bank_admission.dart';
 export 'access/memory_port_arbiter.dart';
 export 'access/memory_read_response_buffer.dart';

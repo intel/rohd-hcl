@@ -13,6 +13,7 @@ import 'dart:io';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_hcl/rohd_hcl_test.dart';
+import 'package:rohd_hcl/src/test/icarus_test_utils.dart';
 import 'package:test/test.dart';
 
 class _ExternalWord extends LogicStructure {
@@ -25,7 +26,10 @@ class _ExternalWord extends LogicStructure {
 
 class _ExternalMaskedSramHarness extends Module {
   _ExternalMaskedSramHarness(
-      {required bool masked, bool supportsMask = true, bool typed = false}) {
+      {required bool masked,
+      bool supportsMask = true,
+      bool typed = false,
+      Sram1R1WPins? portPins}) {
     final clk = addInput('clk', Logic());
     final reset = addInput('reset', Logic());
     final schema = typed ? _ExternalWord() : Logic(width: 16);
@@ -45,6 +49,7 @@ class _ExternalMaskedSramHarness extends Module {
       definitionName: 'target_masked_sram',
       maskSegmentWidth: supportsMask ? 8 : null,
       supportedReadUnderWrite: const {SynchronousRamReadUnderWrite.readFirst},
+      portPins: portPins,
     );
     final request = SynchronousMemoryRequest.fromPorts(
       writePorts: [write],
@@ -69,6 +74,58 @@ class _ExternalMaskedSramHarness extends Module {
 void main() {
   tearDown(() async {
     await Simulator.reset();
+  });
+
+  test('native 1R1W pins generate validity and suppress accesses on reset',
+      () async {
+    const pins = Sram1R1WPins(
+      readClock: 'CK',
+      writeClock: 'CK',
+      readAddress: 'RA',
+      writeAddress: 'WA',
+      readData: 'Q',
+      writeData: 'D',
+      readEnable: SramControlPin('REN', activeLow: true),
+      writeEnable: SramControlPin('WEN', activeLow: true),
+      writeMask: SramControlPin('BEN'),
+    );
+    final dut =
+        _ExternalMaskedSramHarness(masked: true, typed: true, portPins: pins);
+    await dut.build();
+    expect(dut.dumpSystemVerilog(), contains('.REN('));
+    await checkPackedIcarusVectors(dut, [
+      Vector({'clk': 0, 'reset': 1, 're': 1, 'we': 0}, {}),
+      Vector({'clk': 1}, {'valid': 0}),
+      Vector({
+        'clk': 0,
+        'reset': 0,
+        're': 0,
+        'we': 1,
+        'wa': 1,
+        'wm': 3,
+        'wd': 0xabcd,
+      }, {}),
+      Vector({'clk': 1}, {'valid': 0}),
+      Vector({'clk': 0, 're': 1, 'ra': 1, 'wm': 1, 'wd': 0x1234}, {}),
+      Vector({'clk': 1}, {'valid': 1, 'out': 0xabcd}),
+      Vector({'clk': 0, 'reset': 1, 'wm': 3, 'wd': 0xffff}, {}),
+      Vector({'clk': 1}, {'valid': 0}),
+      Vector({'clk': 0, 'reset': 0, 'we': 0}, {}),
+      Vector({'clk': 1}, {'valid': 1, 'out': 0xab34}),
+    ], externalDefinitions: '''
+module target_masked_sram(input logic CK, REN, WEN,
+  input logic [1:0] RA, WA, BEN, input logic [15:0] D,
+  output logic [15:0] Q);
+  logic [15:0] words [0:3];
+  always @(posedge CK) begin
+    if (!REN) Q <= words[RA];
+    if (!WEN) begin
+      if (BEN[0]) words[WA][7:0] <= D[7:0];
+      if (BEN[1]) words[WA][15:8] <= D[15:8];
+    end
+  end
+endmodule
+''');
   });
 
   test('built-in implementation exposes an immutable resolved contract', () {

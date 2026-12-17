@@ -28,13 +28,31 @@ class MemoryBankAdmission extends Module {
   /// Conflict policy used to produce grants.
   final SynchronousMemoryBankConflictPolicy policy;
 
-  /// Address mapping used to classify requests.
-  ///
-  /// Both mappings select the same bank; see [BankAddressMapper].
+  /// Address mapping used to classify requests; see [BankAddressMapper].
   final SynchronousMemoryBankMapping mapping;
+
+  /// The conflict group of each request port, or null when every request
+  /// competes with every other.
+  ///
+  /// Two requests to one bank conflict only when they are in the same group.
+  /// A port with a null group never conflicts. Give writes one group and
+  /// reads another for banks whose read and write ports are separate.
+  final List<int?>? conflictGroups;
 
   /// One grant per request port.
   late final List<Logic> grants;
+
+  // Only the geometry that changes the generated logic is named.
+  static String _suffix(SynchronousMemoryBankMapping mapping, int? entryCount,
+      List<int?>? conflictGroups) {
+    final depth = mapping == SynchronousMemoryBankMapping.highAddressBits
+        ? '_D$entryCount'
+        : '';
+    final groups = conflictGroups == null
+        ? ''
+        : '_G${conflictGroups.map((group) => group ?? 'n').join('_')}';
+    return '$depth$groups';
+  }
 
   /// Creates a bank-admission grant generator.
   MemoryBankAdmission({
@@ -45,13 +63,21 @@ class MemoryBankAdmission extends Module {
     required this.bankCount,
     required this.policy,
     this.mapping = SynchronousMemoryBankMapping.lowAddressBits,
+    int? entryCount,
+    List<int?>? conflictGroups,
     super.name = 'memory_bank_admission',
   })  : portCount = requestValid.length,
+        conflictGroups =
+            conflictGroups == null ? null : List.unmodifiable(conflictGroups),
         super(
           definitionName: 'MemoryBankAdmission'
               '_P${requestValid.length}_B$bankCount'
-              '_M${mapping.name}_C${policy.name}',
+              '_M${mapping.name}_C${policy.name}'
+              '${_suffix(mapping, entryCount, conflictGroups)}',
         ) {
+    if (conflictGroups != null && conflictGroups.length != portCount) {
+      throw ArgumentError('Every request port requires a conflict group.');
+    }
     if (requestValid.isEmpty) {
       throw ArgumentError('At least one request port is required.');
     }
@@ -86,14 +112,25 @@ class MemoryBankAdmission extends Module {
     final banks = [
       for (var index = 0; index < portCount; index++)
         BankAddressMapper(localAddresses[index],
-                bankCount: bankCount, name: '${name}_bank_$index')
+                bankCount: bankCount,
+                // Only the contiguous mapping needs the entry count here.
+                entryCount:
+                    mapping == SynchronousMemoryBankMapping.highAddressBits
+                        ? entryCount
+                        : null,
+                mapping: mapping,
+                name: '${name}_bank_$index')
             .bank,
     ];
+    bool competes(int index, int other) =>
+        conflictGroups == null ||
+        (conflictGroups[index] != null &&
+            conflictGroups[index] == conflictGroups[other]);
     final conflicts = [
       for (var index = 0; index < portCount; index++)
         [
           for (var other = 0; other < portCount; other++)
-            if (other != index)
+            if (other != index && competes(index, other))
               localValid[other] & banks[index].eq(banks[other])
         ],
     ];
@@ -108,7 +145,8 @@ class MemoryBankAdmission extends Module {
     for (var index = 0; index < portCount; index++) {
       final earlierConflicts = [
         for (var other = 0; other < index; other++)
-          localValid[other] & banks[index].eq(banks[other])
+          if (competes(index, other))
+            localValid[other] & banks[index].eq(banks[other])
       ];
       final grant = switch (policy) {
         SynchronousMemoryBankConflictPolicy.disallow =>

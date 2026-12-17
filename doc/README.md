@@ -210,13 +210,25 @@ not generate the family indexes.
 ### Memory
 
 - **Storage:** [choose a memory](./components/memory.md#choose-a-memory),
-  [register files and masked ports](./components/memory.md#register-files),
-  [synchronous and banked memories](./components/memory.md#synchronous-memories),
+  [kinds of memory](./components/memory.md#kinds-of-memory) including
+  [register files](./components/memory.md#register-files),
+  [FIFOs and LIFOs](./components/memory.md#fifos-and-lifos) and
+  [synchronous memories](./components/memory.md#synchronous-memories),
+  [ports and masks](./components/memory.md#ports),
+  [persistence](./components/memory.md#persistence) with its
+  [image and snapshot details](./components/memory_persistence.md),
+  [backing store](./components/memory.md#backing-store) with
+  [array factories and inferred SRAM](./components/memory.md#shared-array-factories-and-sram),
   [memory access composition](./components/memory.md#memory-access-composition),
   [index allocation](./components/memory.md#index-allocation),
   [sequential windows](./components/memory.md#sequential-windows),
-  [array factories and inferred SRAM](./components/memory.md#shared-array-factories-and-sram),
   and [shift registers](./components/shift_register.md).
+- **SRAM mapping:** [mapping overview](./components/memory.md#mapping),
+  [mapping onto restricted macros](./components/sram_mapping.md#mapping-a-memory-onto-restricted-macros),
+  [choosing a mapping automatically](./components/sram_mapping.md#choosing-a-mapping-automatically),
+  [access promises and port limits](./components/sram_mapping.md#access-promises-and-port-limits),
+  [simulating a mapped memory](./components/sram_mapping.md#simulating-a-mapped-memory),
+  and [banked memories](./components/sram_mapping.md#banked-memories).
 - **Associative:** [choose a lookup component](./components/associative_memory.md#choose-an-associative-component),
   [parallel memory example](./components/associative_memory.md#parallel-memory-example),
   [scheduled scan and invalidation cores](./components/associative_memory.md#scheduled-scan-and-invalidation-cores),
@@ -238,7 +250,8 @@ not generate the family indexes.
 
 ### Models
 
-- **Memory and behavioral models:** [memory models](./components/memory.md#memory-models),
+- **Memory and behavioral models:** [memory models](./components/memory.md#modeling),
+  the [memory model reference](./components/memory_models.md),
   [behavioral model capability and SystemC](./components/behavioral_models.md),
   [choosing a backing with `MemoryConfigurationScope`](./components/behavioral_models.md#explicit-selection-versus-scoped-defaults), and
   [associative software reference](./components/associative_memory.md#clock-stepped-software-reference).

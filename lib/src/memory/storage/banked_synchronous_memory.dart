@@ -9,13 +9,30 @@
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/src/memory/storage/banked_memory_builder.dart';
 
 /// A flat synchronous memory composed from independently addressed banks.
 ///
-/// Requests are admitted by [MemoryBankAdmission]. Each bank uses
-/// the same read latency and read-under-write behavior, while its local entry
-/// count is derived from the selected address mapping. [admissionGrants]
-/// exposes the per-port grant boundary so callers can retain denied requests.
+/// [bankMapping] selects a bank from the low address bits or the address
+/// modulo the bank count, which interleaves consecutive addresses across
+/// banks, or from the high address bits, which gives each bank a contiguous
+/// address range. Each bank receives only its row address.
+///
+/// Requests are admitted by [MemoryBankAdmission] under
+/// [bankConflictPolicy], and [admissionGrants] exposes the per-port grant so
+/// callers can retain denied requests. By default any two requests to one
+/// bank compete. With [independentReadWritePorts], a bank's read and write
+/// ports are separate: only two writes, or two reads, to one bank compete,
+/// and a read of the address being written follows `readUnderWrite`. A
+/// memory with one write and one read port then never denies a request.
+///
+/// A bank is given every port of a kind when its backing accepts that many.
+/// When the backing accepts only one, the ports share it, which admission
+/// makes safe: banks with one write and one read port can then back a memory
+/// with several of each.
+///
+/// [outputStages] registers the selected read data and `valid`, and
+/// [readLatency] is the bank latency plus those stages.
 /// {@category Memory}
 class BankedSynchronousMemory<LogicType extends Logic>
     extends SynchronousMemory<LogicType> {
@@ -31,6 +48,15 @@ class BankedSynchronousMemory<LogicType extends Logic>
   /// Address mapping used by the composition.
   final SynchronousMemoryBankMapping bankMapping;
 
+  /// Whether a read and a write to one bank proceed in the same cycle.
+  final bool independentReadWritePorts;
+
+  /// Register stages after the read-data selection.
+  final int outputStages;
+
+  /// Read latency of each bank.
+  final int bankReadLatency;
+
   /// Backing functor used independently by each bank.
   late final SynchronousMemoryFunctor memoryFunctor;
 
@@ -38,12 +64,15 @@ class BankedSynchronousMemory<LogicType extends Logic>
   final MultiPortSynchronousMemoryFunctor? multiPortMemoryFunctor;
 
   @override
-  final int readLatency;
+  int get readLatency => bankReadLatency + outputStages;
 
   /// Admission grant for each write port followed by each read port.
   late final List<Logic> admissionGrants;
 
-  /// Creates a banked register-backed synchronous memory.
+  /// Creates a banked synchronous memory.
+  ///
+  /// [readLatency] is the read latency of each bank; the memory's own
+  /// [BankedSynchronousMemory.readLatency] adds [outputStages].
   BankedSynchronousMemory(
     Logic clk,
     Logic reset,
@@ -53,14 +82,17 @@ class BankedSynchronousMemory<LogicType extends Logic>
     required this.bankCount,
     this.bankConflictPolicy = SynchronousMemoryBankConflictPolicy.disallow,
     this.bankMapping = SynchronousMemoryBankMapping.lowAddressBits,
+    this.independentReadWritePorts = false,
+    this.outputStages = 0,
     SynchronousRamReadUnderWrite readUnderWrite =
         SynchronousRamReadUnderWrite.readFirst,
     SynchronousMemoryFunctor? memoryFunctor,
     this.multiPortMemoryFunctor,
     MemoryConfiguration? memoryConfiguration,
-    this.readLatency = 1,
+    int readLatency = 1,
     super.name = 'banked_synchronous_memory',
-  }) : super(
+  })  : bankReadLatency = readLatency,
+        super(
           clk,
           reset,
           writePorts,
@@ -72,162 +104,109 @@ class BankedSynchronousMemory<LogicType extends Logic>
               '_B$bankCount'
               '_C${bankConflictPolicy.name}'
               '_M${bankMapping.name}'
-              '_L$readLatency',
+              '_L$readLatency'
+              '${independentReadWritePorts ? '_I' : ''}'
+              '${outputStages == 0 ? '' : '_S$outputStages'}',
         ) {
-    this.memoryFunctor = memoryFunctor ??
-        resolveMemoryConfiguration(memoryConfiguration).selectFunctor(
-          SynchronousMemoryRequest(
-            dataWidth: dataWidth,
-            addrWidth: addrWidth,
-            entryCount: entryCount,
-            writePortCount: writePorts.length,
-            readPortCount: readPorts.length,
-            maskedWritePorts: [
-              for (final port in writePorts) port is MaskedDataPortInterface,
-            ],
-            readLatency: readLatency,
-            readUnderWrite: readUnderWrite,
-          ),
-        );
-    if (entryCount < 1 || bankCount < 1 || bankCount > entryCount) {
-      throw ArgumentError(
-          'Entry and bank counts must be positive, with banks at most '
-          'entries.');
+    if (outputStages < 0) {
+      throw ArgumentError.value(
+          outputStages, 'outputStages', 'Cannot be negative.');
     }
-    if (bankMapping == SynchronousMemoryBankMapping.lowAddressBits &&
-        (bankCount & (bankCount - 1)) != 0) {
-      throw ArgumentError('Bank count must be a power of two for low-bit '
-          'address mapping.');
+    final topology = SynchronousMemoryBankTopology(
+        bankCount: bankCount, mapping: bankMapping, entryCount: entryCount)
+      ..validate();
+
+    BankPortPlan planFor(SynchronousMemoryCapabilities capabilities) =>
+        BankPortPlan(capabilities,
+            writePorts: numWrites,
+            readPorts: numReads,
+            independentReadWritePorts: independentReadWritePorts);
+    // The request one bank must satisfy under [plan].
+    SynchronousMemoryRequest bankRequest(BankPortPlan plan) =>
+        SynchronousMemoryRequest(
+          dataWidth: dataWidth,
+          addrWidth: topology.rowAddressWidth,
+          entryCount: topology.bankEntryCount(0),
+          writePortCount: plan.bankWritePorts,
+          readPortCount: plan.bankReadPorts,
+          maskedWritePorts: plan.bankWritePorts == numWrites
+              ? [
+                  for (final port in writePorts)
+                    port is MaskedDataPortInterface,
+                ]
+              : [writePorts.any((port) => port is MaskedDataPortInterface)],
+          readLatency: bankReadLatency,
+          readUnderWrite: readUnderWrite,
+          access: plan.bankAccess,
+        );
+
+    final BankPortPlan plan;
+    if (multiPortMemoryFunctor != null) {
+      this.memoryFunctor = memoryFunctor ?? synchronousRegisterFileFunctor;
+      plan = planFor(multiPortMemoryFunctor!.capabilities);
+    } else if (memoryFunctor != null) {
+      this.memoryFunctor = memoryFunctor;
+      plan = planFor(memoryFunctor.capabilities);
+    } else {
+      // The configured backing serves one bank, not the whole memory.
+      final selected = resolveMemoryConfiguration(memoryConfiguration).functor;
+      final reason = selected.capabilities
+          .incompatibilityReason(bankRequest(planFor(selected.capabilities)));
+      if (reason != null) {
+        throw ArgumentError(
+            'Memory backing ${selected.identity} $reason for each bank.');
+      }
+      this.memoryFunctor = selected;
+      plan = planFor(selected.capabilities);
     }
 
-    final requestValid = <Logic>[
-      ...wrPorts.map((port) => port.en),
-      ...rdPorts.map((port) => port.en),
-    ];
-    final addresses = <Logic>[
-      ...wrPorts.map((port) => port.addr),
-      ...rdPorts.map((port) => port.addr),
-    ];
-    final admission = MemoryBankAdmission(
+    final grants = buildBankedMemory(
       clk: this.clk,
       reset: this.reset,
-      requestValid: requestValid,
-      addresses: addresses,
-      bankCount: bankCount,
-      policy: bankConflictPolicy,
-      mapping: bankMapping,
-      name: '${name}_admission',
-    );
-    admissionGrants = [];
-    for (var index = 0; index < requestValid.length; index++) {
-      final grant = addOutput('admissionGrant_$index');
-      grant <= admission.grants[index];
-      admissionGrants.add(grant);
-    }
-
-    final layout = BankedMemoryLayout(
+      writePorts: wrPorts,
+      readPorts: rdPorts.cast<SynchronousReadDataPortInterface<LogicType>>(),
       entryCount: entryCount,
       bankCount: bankCount,
-    );
-    final bankWrites = <List<DataPortInterface<LogicType>>>[
-      for (var bank = 0; bank < bankCount; bank++) []
-    ];
-    final bankReads = <List<SynchronousReadDataPortInterface<LogicType>>>[
-      for (var bank = 0; bank < bankCount; bank++) []
-    ];
-
-    for (var bank = 0; bank < bankCount; bank++) {
-      for (var index = 0; index < wrPorts.length; index++) {
-        final source = wrPorts[index];
-        final target = source is MaskedDataPortInterface<LogicType>
-            ? MaskedDataPortInterface<LogicType>.typed(source.data, addrWidth)
-            : DataPortInterface<LogicType>.typed(source.data, addrWidth);
-        final grant = admission.grants[index];
-        target.en <= grant & _bankEquals(source.addr, bank);
-        target.addr <= _localRow(source.addr);
-        target.data <= source.data;
-        if (target is MaskedDataPortInterface<LogicType> &&
-            source is MaskedDataPortInterface<LogicType>) {
-          target.mask <= source.mask;
+      mapping: bankMapping,
+      policy: bankConflictPolicy,
+      plan: plan,
+      bankReadLatency: bankReadLatency,
+      outputStages: outputStages,
+      name: name,
+      buildBank: (
+          {required writePorts,
+          required readPorts,
+          required entryCount,
+          required name}) {
+        if (multiPortMemoryFunctor != null) {
+          multiPortMemoryFunctor!.call(
+            clk: this.clk,
+            reset: this.reset,
+            writePorts: writePorts,
+            readPorts: readPorts,
+            entryCount: entryCount,
+            readLatency: bankReadLatency,
+            readUnderWrite: readUnderWrite,
+            name: name,
+          );
+        } else {
+          this.memoryFunctor.call(
+                clk: this.clk,
+                reset: this.reset,
+                writePorts: writePorts,
+                readPorts: readPorts,
+                entryCount: entryCount,
+                readLatency: bankReadLatency,
+                readUnderWrite: readUnderWrite,
+                access: plan.bankAccess,
+                name: name,
+              );
         }
-        bankWrites[bank].add(target);
-      }
-
-      for (var index = 0; index < rdPorts.length; index++) {
-        final source = rdPorts[index];
-        final target = SynchronousReadDataPortInterface<LogicType>.typed(
-            source.data, addrWidth);
-        final grant = admission.grants[wrPorts.length + index];
-        target.en <= grant & _bankEquals(source.addr, bank);
-        target.addr <= _localRow(source.addr);
-        bankReads[bank].add(target);
-      }
-    }
-
-    for (var bank = 0; bank < bankCount; bank++) {
-      if (multiPortMemoryFunctor != null) {
-        multiPortMemoryFunctor!.call(
-          clk: this.clk,
-          reset: this.reset,
-          writePorts: bankWrites[bank],
-          readPorts: bankReads[bank],
-          entryCount: layout.bankEntryCount(bank),
-          readLatency: readLatency,
-          readUnderWrite: readUnderWrite,
-          name: '${name}_bank_$bank',
-        );
-      } else {
-        this.memoryFunctor.call(
-              clk: this.clk,
-              reset: this.reset,
-              writePorts: bankWrites[bank],
-              readPorts: bankReads[bank],
-              entryCount: layout.bankEntryCount(bank),
-              readLatency: readLatency,
-              readUnderWrite: readUnderWrite,
-              name: '${name}_bank_$bank',
-            );
-      }
-    }
-
-    for (var read = 0; read < rdPorts.length; read++) {
-      final bankResponses = [
-        for (var bank = 0; bank < bankCount; bank++) bankReads[bank][read],
-      ];
-      final output =
-          rdPorts[read] as SynchronousReadDataPortInterface<LogicType>;
-      output.valid <=
-          bankResponses
-              .map((response) => response.valid)
-              .toList()
-              .concat()
-              .or();
-      output.data <= _selectResponseData(bankResponses);
-    }
-  }
-
-  Logic _bankEquals(Logic address, int bank) {
-    final mapper = _mapper(address);
-    return mapper.bank.eq(Const(bank, width: mapper.bank.width));
-  }
-
-  Logic _localRow(Logic address) => _mapper(address).row;
-
-  final Map<Logic, BankAddressMapper> _mappers = {};
-
-  BankAddressMapper _mapper(Logic address) => _mappers.putIfAbsent(
-      address,
-      () => BankAddressMapper(address,
-          bankCount: bankCount,
-          entryCount: entryCount,
-          name: '${name}_bank_map_${_mappers.length}'));
-
-  Logic _selectResponseData(
-      List<SynchronousReadDataPortInterface<LogicType>> responses) {
-    Logic selected = Const(0, width: dataWidth);
-    for (var bank = responses.length - 1; bank >= 0; bank--) {
-      selected = mux(responses[bank].valid, responses[bank].data, selected);
-    }
-    return selected;
+      },
+    );
+    admissionGrants = [
+      for (final (index, grant) in grants.indexed)
+        addOutput('admissionGrant_$index')..gets(grant),
+    ];
   }
 }
