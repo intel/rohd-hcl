@@ -6,7 +6,7 @@ links to a detailed guide where a topic needs one.
 
 | Part | Covers |
 | --- | --- |
-| [Simulation and output](#simulation-and-output) | What a design gets without configuring its memories. |
+| [Quick start](#quick-start) | Putting a memory in a design, simulating it and generating synthesizable RTL. |
 | [Kinds of memory](#kinds-of-memory) | Register files, FIFOs and LIFOs, synchronous memories, associative memories and caches. |
 | [Ports](#ports) | The port interfaces, typed payloads and write masks. |
 | [Modeling](#modeling) | Software models for simulation; details in the [memory model reference](memory_models.md). |
@@ -15,58 +15,108 @@ links to a detailed guide where a topic needs one.
 | [Mapping](#mapping) | Building a memory from smaller SRAM macros; details in [SRAM macros and mapping](sram_mapping.md). |
 | [Components built on memories](#components-built-on-memories) | Sharing a port, allocating indices and windows over a memory. |
 
-## Simulation and output
+## Quick start
 
-A design does not configure its synchronous memories to simulate quickly or
-to generate synthesizable RTL:
+A design that needs an addressed memory does three things, and none of them
+selects how the memory is built. The
+[memory example](../../example/memory_example.dart) runs every step below.
+
+### 1. Put a memory in your design
+
+Create a port for each writer and reader, connect them to your logic, and
+build the memory on them:
 
 ```dart
-final design = MyDesign(clk, reset);
-await design.build();
-// Simulate: each synchronous memory is a sparse model, whatever its depth.
-final rtl = design.dumpSystemVerilog(); // Synthesizable inferable arrays.
+final write = DataPortInterface(32, 16);
+final read = SynchronousReadDataPortInterface(32, 16);
+// Drive write.en, write.addr, write.data, read.en and read.addr.
+configuredSynchronousMemory(clk, reset, [write], [read],
+    entryCount: 1 << 16, name: 'storage');
+// Use read.data when read.valid is high, one cycle after an enabled read.
 ```
 
-| You | Each synchronous memory | Elaborated |
-| --- | --- | --- |
-| Simulate in Dart | Is a sparse model of the whole memory. | Nothing that depends on its depth. |
-| Generate SystemVerilog | Is an inferable array, which ASIC synthesis builds from flops. | Nothing; the array is emitted as text. |
-| Generate with an SRAM implementation | Is built from its macros, with any tiling or banking. | The macros, only while generating. |
+Use a `MaskedDataPortInterface` for a write that updates selected bytes, and
+pass as many write and read ports as the design has. `readLatency` and
+`readUnderWrite` change the read timing and what a read returns for a word
+written in the same cycle. A reusable module can take an optional
+`MemoryConfiguration` and pass it as `memoryConfiguration`, so that its
+user can choose the memory's implementation.
 
-To use SRAM macros, give the design an implementation such as a
-[mapping](#mapping) when constructing it, and generate through a
-`MemoryService`, which elaborates the macros for that output only:
+### 2. Simulate
+
+Build and simulate the design as usual. Each memory is a sparse model of the
+whole memory, so a deep memory costs no more to elaborate or simulate than a
+small one. The model also
+[reports an access that breaks the memory's contract](#contract-enforcement),
+such as one to an unused address, so that a design which simulates cleanly
+does not fail when an implementation is chosen later.
+
+To read, write, save or restore the contents without driving the ports,
+find any memory in the design by its instance name:
+
+```dart
+final memories = MemoryService(design);
+final storage = memories.memories['storage']!.contents;
+final word = storage.peek(0xbeef);
+storage.poke(0x0100, LogicValue.ofInt(0x1234, 32));
+final saved = memories.snapshot(); // Every memory in the design.
+memories.restore(saved);
+```
+
+### 3. Generate synthesizable RTL
+
+Generate SystemVerilog from the same design when you need it:
+
+```dart
+final rtl = design.dumpSystemVerilog();
+```
+
+Each memory is emitted as an inferable array with the behavior that was
+simulated, which ASIC synthesis builds from flops. Like flop storage, it
+clears on reset. For an array without a storage reset, which a synthesis
+flow is more likely to implement as a RAM, see
+[inferred multi-port RTL](sram_mapping.md#inferred-multi-port-rtl).
+
+To build the memories from SRAM macros instead, construct the same design
+with an implementation in scope and generate through the service. The
+design still simulates as sparse models, and the macros are elaborated only
+to generate them:
 
 ```dart
 final design = MemoryConfigurationScope.run(
-    MemoryConfiguration(sramFunctor: sram), () => MyDesign(clk, reset));
+    MemoryConfiguration(sramFunctor: sramMacro.depthTiled()),
+    () => MyDesign(clk, reset));
 await design.build();
 final rtl = await MemoryService(design).generateSystemVerilog();
 ```
 
-The same design description produces each output. To generate arrays for a
-mapped design, or the simulation models in SystemVerilog or SystemC, select
-a view on the service; see [selecting an output view](#selecting-an-output-view).
-Every memory's contents can be read, written, saved and restored the same
-way with or without an SRAM implementation; see [persistence](#persistence).
+`sramMacro` describes a macro by its size and Verilog pins, and
+`depthTiled` is one of the [mappings](#mapping) that build a larger memory
+from it. [SRAM macros and mapping](sram_mapping.md) covers both.
 
-This default applies to synchronous memories, which have a read latency of at
-least one cycle. Combinational-read storage, such as a `RegisterFile` or FIFO
-payload, keeps its flops unless a [model](#modeling) is selected.
+### When you need more
+
+| To | See |
+| --- | --- |
+| Generate the simulation models in SystemVerilog or SystemC, or arrays for a design that has SRAM macros | [Selecting an output view](#selecting-an-output-view) |
+| Elaborate flops, or simulate the mapped macro structure itself | [Selecting a backing](#selecting-a-backing) |
+| Know which accesses the model reports, and how it responds | [Contract enforcement](#contract-enforcement) |
+| Describe macro pins, tile or bank a memory, or choose macros by cost | [SRAM macros and mapping](sram_mapping.md) |
+| Save and restore contents, or exchange them with other simulators | [Persistence](#persistence) |
+| Read a word in the same cycle, without a read latency | [Register files](#register-files), which keep their flops unless a [model](#modeling) is selected |
 
 ## Choose a memory
 
 | Need | Start with |
 | --- | --- |
 | Several ports and combinational reads | [`RegisterFile`](#register-files) |
-| Fixed read latency with an explicit response-valid signal | [`SynchronousRegisterFile` or an external memory binding](#synchronous-memories) |
+| A deep memory with a fixed read latency, fast to simulate and synthesizable | [`configuredSynchronousMemory`](#quick-start) |
 | Concurrent ports with collisions or bank conflicts | [`TrueDualPortSynchronousMemory`](#synchronous-memories) or [`BankedSynchronousMemory`](#banked-memories) |
 | An inferred single-port SRAM or a replaceable word array | [Array factories and `InferredSram`](#shared-array-factories-and-sram) |
 | Share a raw memory port or buffer responses for a stalled sink | [Memory access composition](#memory-access-composition) |
 | Words in arrival order instead of by address | [FIFOs and LIFOs](#fifos-and-lifos) |
 | Look up a key rather than read by address | [Associative memory](associative_memory.md#choose-an-associative-component) |
 | Keep recently used words of a larger store | [Caches](#caches) |
-| Fast simulation and synthesizable output without configuration | [Simulation and output](#simulation-and-output) |
 | Substitute software storage for simulation | [Modeling](#modeling) |
 | Save, restore or preload contents | [Persistence](#persistence) |
 | A memory deeper, wider or with more ports than its SRAM macros | [Mapping](#mapping) |
@@ -139,6 +189,11 @@ contract to flops, a behavioral model, or an SRAM macro without knowing which.
 `SynchronousRamReadUnderWrite` states the same-address read/write behavior an
 implementation provides; a binding that cannot satisfy a requested policy is
 rejected rather than silently substituted.
+
+Build one with [`configuredSynchronousMemory`](#quick-start), which
+simulates as a sparse model and chooses its implementation when output is
+generated. `SynchronousRegisterFile` is the flop implementation itself, and
+elaborates every word when it is constructed.
 
 `MultiPortSynchronousMemory` and `TrueDualPortSynchronousMemory` default to
 register backing. When both ports of a true dual-port memory write the same
@@ -425,7 +480,7 @@ deep memory does not elaborate or evaluate every word. A model has the ports
 of the memory it replaces and is selected as a [backing](#backing-store), so
 the component that uses the memory does not change. Models are
 simulation-only. A synchronous memory simulates as a model
-[by default](#simulation-and-output) and still generates synthesizable RTL.
+[by default](#quick-start) and still generates synthesizable RTL.
 
 | To model | Use | Behaves as |
 | --- | --- | --- |

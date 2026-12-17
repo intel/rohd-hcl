@@ -30,7 +30,7 @@ simulator you are targeting. For compatibility names, see the
 ## Using memory models
 
 A synchronous memory needs no selection: by default it
-[simulates as a model and generates synthesizable RTL](memory.md#simulation-and-output).
+[simulates as a model and generates synthesizable RTL](memory.md#quick-start).
 For other components, choose a model at construction time when a simulation
 needs the component's memory behavior without elaborating all of its storage
 as flops, and keep the normal RTL configuration for synthesis. A software
