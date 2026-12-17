@@ -13,6 +13,7 @@ export 'access/read_response_tracker.dart';
 export 'access/ready_valid_in_order_write_coalescing_buffer.dart';
 export 'access/single_entry_memory_read_response_buffer.dart';
 export 'access/subword_access.dart';
+export 'access/synchronous_ram_access_checker.dart';
 export 'allocation/free_index_queue.dart';
 export 'allocation/index_allocator.dart';
 export 'allocation/memory_index_allocator.dart';

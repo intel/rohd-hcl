@@ -6,6 +6,7 @@ links to a detailed guide where a topic needs one.
 
 | Part | Covers |
 | --- | --- |
+| [Simulation and output](#simulation-and-output) | What a design gets without configuring its memories. |
 | [Kinds of memory](#kinds-of-memory) | Register files, FIFOs and LIFOs, synchronous memories, associative memories and caches. |
 | [Ports](#ports) | The port interfaces, typed payloads and write masks. |
 | [Modeling](#modeling) | Software models for simulation; details in the [memory model reference](memory_models.md). |
@@ -13,6 +14,45 @@ links to a detailed guide where a topic needs one.
 | [Backing store](#backing-store) | Choosing flops, a model or an SRAM for the same component. |
 | [Mapping](#mapping) | Building a memory from smaller SRAM macros; details in [SRAM macros and mapping](sram_mapping.md). |
 | [Components built on memories](#components-built-on-memories) | Sharing a port, allocating indices and windows over a memory. |
+
+## Simulation and output
+
+A design does not configure its synchronous memories to simulate quickly or
+to generate synthesizable RTL:
+
+```dart
+final design = MyDesign(clk, reset);
+await design.build();
+// Simulate: each synchronous memory is a sparse model, whatever its depth.
+final rtl = design.dumpSystemVerilog(); // Synthesizable inferable arrays.
+```
+
+| You | Each synchronous memory | Elaborated |
+| --- | --- | --- |
+| Simulate in Dart | Is a sparse model of the whole memory. | Nothing that depends on its depth. |
+| Generate SystemVerilog | Is an inferable array, which ASIC synthesis builds from flops. | Nothing; the array is emitted as text. |
+| Generate with an SRAM implementation | Is built from its macros, with any tiling or banking. | The macros, only while generating. |
+
+To use SRAM macros, give the design an implementation such as a
+[mapping](#mapping) when constructing it, and generate through a
+`MemoryService`, which elaborates the macros for that output only:
+
+```dart
+final design = MemoryConfigurationScope.run(
+    MemoryConfiguration(sramFunctor: sram), () => MyDesign(clk, reset));
+await design.build();
+final rtl = await MemoryService(design).generateSystemVerilog();
+```
+
+The same design description produces each output. To generate arrays for a
+mapped design, or the simulation models in SystemVerilog or SystemC, select
+a view on the service; see [selecting an output view](#selecting-an-output-view).
+Every memory's contents can be read, written, saved and restored the same
+way with or without an SRAM implementation; see [persistence](#persistence).
+
+This default applies to synchronous memories, which have a read latency of at
+least one cycle. Combinational-read storage, such as a `RegisterFile` or FIFO
+payload, keeps its flops unless a [model](#modeling) is selected.
 
 ## Choose a memory
 
@@ -26,6 +66,7 @@ links to a detailed guide where a topic needs one.
 | Words in arrival order instead of by address | [FIFOs and LIFOs](#fifos-and-lifos) |
 | Look up a key rather than read by address | [Associative memory](associative_memory.md#choose-an-associative-component) |
 | Keep recently used words of a larger store | [Caches](#caches) |
+| Fast simulation and synthesizable output without configuration | [Simulation and output](#simulation-and-output) |
 | Substitute software storage for simulation | [Modeling](#modeling) |
 | Save, restore or preload contents | [Persistence](#persistence) |
 | A memory deeper, wider or with more ports than its SRAM macros | [Mapping](#mapping) |
@@ -383,7 +424,8 @@ A model keeps a memory's words in software instead of flops, so simulating a
 deep memory does not elaborate or evaluate every word. A model has the ports
 of the memory it replaces and is selected as a [backing](#backing-store), so
 the component that uses the memory does not change. Models are
-simulation-only.
+simulation-only. A synchronous memory simulates as a model
+[by default](#simulation-and-output) and still generates synthesizable RTL.
 
 | To model | Use | Behaves as |
 | --- | --- | --- |
@@ -419,6 +461,10 @@ restored without driving its ports.
   `MemoryModelResetPolicy.retain` gives a `MemoryModel` the same behavior. A
   request can require cleared storage, and a resolved binding's `restrictions`
   state which applies.
+- **Logical contents.** A synchronous memory provides a `contents` handle
+  that reads, writes, saves and restores logical words, whether or not it
+  has an SRAM implementation. `MemoryService.snapshot()` and `restore()` do
+  so for every memory in a design by instance name.
 - **Direct state access.** The models and `InferredSram` provide `peek` and
   `poke`, which read and write a word without a port access, a clock edge or
   its side effects. See
@@ -445,11 +491,98 @@ provides that contract or is refused.
 
 ### Selecting a backing
 
+A `MemoryConfiguration` selects a backing for one component, or for every
+memory constructed in a `MemoryConfigurationScope`. An explicit component
+argument wins over the scope.
+
+| `MemoryBacking` | Simulates in Dart | Generates |
+| --- | --- | --- |
+| `automatic`, the default | A sparse model of the whole memory | Synthesizable RTL: the `sramFunctor` if one is configured, and otherwise an inferable array. |
+| `flop` | Elaborated flops | Those flops. |
+| `model` | The `sramFunctor`'s model, which keeps its tiling and banking, or otherwise a sparse model | The model, which is not synthesizable. |
+| `sram` | The elaborated `sramFunctor`; an external macro has no simulation behavior | The macros. |
+
+The default elaborates nothing that depends on a memory's depth. Choose
+`flop` or `sram` to elaborate that structure when constructing the design,
+and `model` with an `sramFunctor` to simulate the mapped structure itself.
+
+The default memory is a `LogicalSynchronousMemory`. Without an
+`sramFunctor` it has the contract of flop storage: read-first collisions,
+and words that clear on reset. An enabled read at or above the entry count
+returns X, because the generated array leaves it undefined. With an
+`sramFunctor` it has that implementation's contract, and the implementation
+accepts or refuses the request when the design is constructed. A request
+with a write latency, several banks or a protected partial write elaborates
+its implementation directly.
+
+#### Contract enforcement
+
+The default memory checks every cycle against the rules of its contract that
+do not depend on the implementation, so that a design which simulates
+cleanly does not fail when an implementation is chosen later:
+
+| Rule | Reported when | Response |
+| --- | --- | --- |
+| Addresses are below the entry count | An enabled access is at or above it | The read returns X with `valid`; the write is dropped. |
+| The [access promise](sram_mapping.md#access-promises-and-port-limits) | More reads, writes or accesses are enabled than promised, or two accesses address a bank the promise keeps apart | Every read of the cycle returns X with `valid`, and every write is dropped. |
+| Writes address different words, when the implementation requires it | Two writes address one word in a cycle | Both writes are dropped; reads are served. |
+
+Each violation is reported through a `MemoryAccessViolationReporter`: as a
+severe log entry in a ROHD-VF test, or printed otherwise, and with `$error`
+in generated SystemVerilog. Pass `onViolation` to
+`logicalSynchronousMemoryFunctor` to receive them instead. The generated
+array and model respond as the Dart model does; the checks are omitted from
+the array when `SYNTHESIS` is defined. The SystemC model does not check
+these rules.
+
+An implementation states that writes must address different words with
+`SynchronousMemoryCapabilities.distinctWriteAddresses`, and the binding's
+`restrictions` list it. Flop storage accepts such writes: each write merges
+with the word stored before the edge, so the last port's write replaces the
+word, and the default model and its generated array do the same. An SRAM
+implementation can respond differently to a violation than the table above;
+simulate the `model` backing to see its response.
+
+### Selecting an output view
+
+A `MemoryService` controls what every `LogicalSynchronousMemory` in a built
+design generates, without constructing the design again:
+
+```dart
+final memories = MemoryService(design, view: MemoryOutputView.model);
+final simulatable = design.dumpSystemVerilog();
+final systemC = memories.generateSystemC();
+```
+
+| `MemoryOutputView` | Each memory generates |
+| --- | --- |
+| `synthesizable`, the default | Its SRAM implementation, or an inferable array without one. |
+| `inferred` | An inferable array, ignoring SRAM implementations. |
+| `model` | Its simulation model, in SystemVerilog or SystemC. |
+
+The most recently created service applies to all SystemVerilog generated
+for its design, including `dumpSystemVerilog`, until another service is
+created. Its `sramFunctor` supplies
+an implementation to memories constructed without one, when that
+implementation has the contract the memory simulates; the default memory
+clears on reset, which an SRAM macro does not. `memories` lists each memory
+by instance name and `toJson()` reports its geometry and implementation.
+
+SRAM implementations are elaborated only by
+`MemoryService.generateSystemVerilog()`. Generating a mapped memory any other
+way throws, so that it is never emitted as an array by mistake. SystemC
+output uses the models: ROHD's structural SystemC generation does not
+translate a memory, and synthesizable SystemC memories are not available.
+
+### Implementations
+
 Select an implementation with a `SynchronousMemoryFunctor`:
 
 | Functor | Implementation |
 | --- | --- |
-| `synchronousRegisterFileFunctor` | Synthesizable flop storage, read-first. Suitable for small memories and portable simulation. |
+| `synchronousRegisterFileFunctor` | Synthesizable flop storage, read-first, elaborated one flop per bit. |
+| `logicalSynchronousMemoryFunctor(sramFunctor: ...)` | The default: a sparse model in simulation whose implementation is chosen at output. |
+| `inferredSynchronousRamFunctor()` | An inferable array without storage reset; see [inferred multi-port RTL](sram_mapping.md#inferred-multi-port-rtl). |
 | `synchronousMemoryModelFunctor` | Simulation-only sparse backing; see [synchronous memory software backing](memory_models.md#synchronous-memory-software-backing). |
 | `externalSynchronousRamFunctor(...)` | Instantiates a named 1R1W RAM that the target flow supplies, with declared entry count, latency and collision limits. |
 | `externalSinglePortRamFunctor(...)` | Instantiates a named single-port RAM, which serves one read or write per cycle; see [access promises](sram_mapping.md#access-promises-and-port-limits). |

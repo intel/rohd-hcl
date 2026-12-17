@@ -44,7 +44,7 @@ extension SynchronousMemoryMapping on SynchronousMemoryFunctor {
           {void Function(String)? onViolation}) =>
       SynchronousMemoryFunctor(
           identity: '${identity}_distinctWrites',
-          capabilities: capabilities,
+          capabilities: capabilities.withDistinctWriteAddresses(),
           simulationModel: () => simulationModel.withDistinctWriteAddresses(
               onViolation: onViolation),
           resolve: (request) => resolve(request).contract,
@@ -984,7 +984,9 @@ extension SynchronousMemoryMapping on SynchronousMemoryFunctor {
     return SynchronousMemoryFunctor(
         identity: '${identity}_writers',
         capabilities: _mappedCapabilities(capabilities,
-            anyWritePorts: true, readUnderWrite: supported),
+            anyWritePorts: true,
+            readUnderWrite: supported,
+            distinctWriteAddresses: true),
         simulationModel: () => simulationModel.multiWritten(),
         resolve: (request) {
           if (request.writePortCount <= perCopy) {
@@ -1202,8 +1204,11 @@ SynchronousMemoryCapabilities _mappedCapabilities(
         Set<SynchronousRamReadUnderWrite>? readUnderWrite,
         bool anyMaskSegment = false,
         bool masksWrites = false,
+        bool distinctWriteAddresses = false,
         int extraReadLatency = 0}) =>
     SynchronousMemoryCapabilities(
+        distinctWriteAddresses:
+            distinctWriteAddresses || inner.distinctWriteAddresses,
         supportsMaskedWrites: masksWrites || inner.supportsMaskedWrites,
         supportedReadUnderWrite:
             readUnderWrite ?? inner.supportedReadUnderWrite,

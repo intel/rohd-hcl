@@ -169,7 +169,7 @@ logical geometry and port counts from the request. It emits one indexed
 Verilog array with a common clock, read-first behavior, and no storage reset.
 Separate masked writes proceed concurrently to distinct words. Same-address
 writes are blocked and reported, and a concurrent read then sees the old word.
-Use its `simulationModel` for sparse simulation. The synthesis flow decides
+It simulates as a sparse model. The synthesis flow decides
 whether the requested shape infers a hard RAM or is implemented in flops;
 there is no guarantee of hard RAM inference for arbitrary port counts.
 
@@ -228,6 +228,22 @@ The result is an ordinary functor. Pass it as the `sramFunctor` of a
 needs no change. A write and a read proceed in the same cycle, including to
 the same tile, because a tile keeps the macro's separate ports. A read of the
 address being written follows the macro's collision policy.
+
+Calling the functor, as above, elaborates the macros in place. Through a
+default `MemoryConfiguration` the memory instead simulates as one sparse
+model with the mapping's contract, and the macros are elaborated only when
+[`MemoryService.generateSystemVerilog()`](memory.md#selecting-an-output-view)
+generates them:
+
+```dart
+final design = MemoryConfigurationScope.run(
+    MemoryConfiguration(sramFunctor: sram), () => MyDesign(clk, reset));
+await design.build(); // No macro is elaborated.
+final rtl = await MemoryService(design).generateSystemVerilog();
+```
+
+Memories with the same implementation, geometry and ports share one
+generated definition.
 
 Tiling and output registering keep the port structure of the macro; `banked`,
 `replicated` and `multiWritten` add ports. No mapping arbitrates between
@@ -294,8 +310,7 @@ final plan = mapper.plan(request); // 32K x 64
 // plan.mappings: [widthTiled(sliceWidth: 32),
 //                 depthTiled(tileEntryCount: 4096)]
 
-final configuration = MemoryConfiguration(
-    backing: MemoryBacking.sram, sramFunctor: mapper.functor);
+final configuration = MemoryConfiguration(sramFunctor: mapper.functor);
 ```
 
 `mapper.functor` is an ordinary functor, so every memory in a scope can be
@@ -401,13 +416,21 @@ model therefore does not rely on behavior outside the declared contract.
 Select it by pairing a model backing with the SRAM functor:
 
 ```dart
-final mapped =
-    MemoryConfiguration(backing: MemoryBacking.sram, sramFunctor: sram);
+final logical = MemoryConfiguration(sramFunctor: sram); // The default backing.
 final modeled =
     MemoryConfiguration(backing: MemoryBacking.model, sramFunctor: sram);
+final mapped =
+    MemoryConfiguration(backing: MemoryBacking.sram, sramFunctor: sram);
 ```
 
-Under either backing the same requests are accepted or refused, read data
+The default simulates one sparse model of the whole memory, which is the
+fastest and elaborates nothing per macro. It follows the mapping's contract
+and [reports an access that breaks it](memory.md#contract-enforcement). The
+model backing simulates the mapped structure, so it also shows how that
+mapping responds to such an access. The SRAM backing elaborates the macros
+themselves.
+
+Under each backing the same requests are accepted or refused, read data
 arrives in the same cycle, and `restrictions` are identical. Without an
 `sramFunctor`, a model backing remains the unrestricted sparse model described
 under [synchronous memory software backing](memory_models.md#synchronous-memory-software-backing).
@@ -423,6 +446,7 @@ sparse `MemoryModel` and reproduces the behavior a client can observe:
 | No storage reset | Bits read as X until written, and words are kept through reset. |
 | Clear-to-zero reset | Reset clears every word. |
 | Unused addresses | An enabled read at or above the entry count returns X with `valid`; such a write is ignored. |
+| Access rules, when given | A `SynchronousRamAccessChecker` reports an access that breaks the promise, writes to one word, or an unused address; see [contract enforcement](memory.md#contract-enforcement). |
 
 This behavior is structural around the sparse storage, so Dart simulation and
 generated Verilog agree, including the X values. The model also exports

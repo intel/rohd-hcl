@@ -14,16 +14,22 @@ import 'package:rohd_hcl/src/memory/contracts/memory.dart';
 import 'package:rohd_hcl/src/memory/contracts/memory_array.dart';
 import 'package:rohd_hcl/src/memory/contracts/synchronous_memory.dart';
 import 'package:rohd_hcl/src/memory/storage/banked_memory_layout.dart';
+import 'package:rohd_hcl/src/memory/storage/logical_synchronous_memory.dart';
 import 'package:rohd_hcl/src/memory/storage/memory_array_factories.dart';
 import 'package:rohd_hcl/src/memory/storage/register_file.dart';
 import 'package:rohd_hcl/src/models/memory/memory_model.dart';
 
 /// Logical storage implementation selected for a memory component.
 enum MemoryBacking {
-  /// Select the default compatible implementation for the active scope.
+  /// Simulate a sparse model and choose the implementation at output.
+  ///
+  /// A synchronous memory is a `LogicalSynchronousMemory`: generated
+  /// SystemVerilog is synthesizable, using the configured SRAM functor or
+  /// otherwise an inferable array, and a `MemoryService` can select another
+  /// view. Combinational-read storage keeps its built-in flops.
   automatic,
 
-  /// Use synthesizable flop/register storage.
+  /// Elaborate synthesizable flop/register storage.
   flop,
 
   /// Use a software behavioral memory model.
@@ -91,7 +97,7 @@ class MemoryConfiguration {
           'An SRAM backing requires a configured SRAM functor.',
         );
 
-  /// Default configuration, resolved to flop-backed storage.
+  /// Default configuration: [MemoryBacking.automatic] without an SRAM.
   static const defaultConfiguration = MemoryConfiguration();
 
   SynchronousMemoryFunctor get _modelFunctor =>
@@ -118,7 +124,7 @@ class MemoryConfiguration {
   /// The implementation this policy selects, before capability checking.
   SynchronousMemoryFunctor get functor => switch (backing) {
         MemoryBacking.automatic =>
-          sramFunctor ?? synchronousRegisterFileFunctor,
+          logicalSynchronousMemoryFunctor(sramFunctor: sramFunctor),
         MemoryBacking.flop => synchronousRegisterFileFunctor,
         MemoryBacking.model => _modelFunctor,
         MemoryBacking.sram => sramFunctor!,

@@ -210,6 +210,8 @@ not generate the family indexes.
 ### Memory
 
 - **Storage:** [choose a memory](./components/memory.md#choose-a-memory),
+  [simulation and output](./components/memory.md#simulation-and-output)
+  with [output views](./components/memory.md#selecting-an-output-view),
   [kinds of memory](./components/memory.md#kinds-of-memory) including
   [register files](./components/memory.md#register-files),
   [FIFOs and LIFOs](./components/memory.md#fifos-and-lifos) and

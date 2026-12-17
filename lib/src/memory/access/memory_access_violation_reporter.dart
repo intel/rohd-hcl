@@ -93,8 +93,12 @@ class MemoryAccessViolationReporter extends Module
   /// The reported messages, in port order.
   final List<String> messages;
 
-  /// Called with the instance name and message of each Dart violation.
+  /// Called with [reportedName] and the message of each Dart violation.
   final void Function(String message) onViolation;
+
+  /// The name that prefixes each Dart message: the instance name unless
+  /// another was given.
+  final String reportedName;
 
   @override
   late final MemoryAccessViolationReporterDescription description =
@@ -113,14 +117,17 @@ class MemoryAccessViolationReporter extends Module
   /// Creates a reporter for [violations], keyed by message.
   ///
   /// By default a violation is logged as severe to the active ROHD-VF test,
-  /// or printed when no test is active.
+  /// or printed when no test is active. [reportedName] identifies a
+  /// reporter whose instance name is shared by other instances.
   MemoryAccessViolationReporter(
     Logic clk,
     Logic reset,
     Map<String, Logic> violations, {
     void Function(String message)? onViolation,
+    String? reportedName,
     super.name = 'memory_access_violation_reporter',
   })  : messages = List.unmodifiable(violations.keys),
+        reportedName = reportedName ?? name,
         onViolation = onViolation ?? _defaultOnViolation,
         super(
             definitionName: 'MemoryAccessViolationReporter_'
@@ -146,7 +153,7 @@ class MemoryAccessViolationReporter extends Module
       }
       for (final (index, condition) in conditions.indexed) {
         if (condition.previousValue == LogicValue.one) {
-          this.onViolation('$name: ${messages[index]}');
+          this.onViolation('${this.reportedName}: ${messages[index]}');
         }
       }
     });

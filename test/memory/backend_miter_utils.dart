@@ -107,12 +107,13 @@ Future<List<Vector>> goldenMiterVectors(
 
 /// Runs [vectors] against a two-state SystemC hierarchy of [device] whose
 /// [select]ed leaves use their behavioral models. Omitted inputs retain their
-/// value, and only integer expectations are checked.
+/// value, and only integer expectations are checked. A supplied [hierarchy]
+/// is used in place of one generated from [select].
 Future<void> checkMiterSystemC(MiterDevice device, List<Vector> vectors,
-    {required ModelSystemCSelector select}) async {
-  final hierarchy = generateModelSystemCHierarchy(
+    {ModelSystemCSelector? select, ModelSystemCHierarchy? hierarchy}) async {
+  hierarchy ??= generateModelSystemCHierarchy(
     device,
-    select: select,
+    select: select!,
     unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset,
   );
   await _checkNativeSystemCVectors(

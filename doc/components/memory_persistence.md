@@ -51,6 +51,20 @@ resolving separately. A directly constructed `SynchronousRamModel` also
 exposes `contents`. Physical macro instances and other mapping stages do not
 provide this handle.
 
+A [default synchronous memory](memory.md#simulation-and-output) is a single
+model whether or not it has an SRAM implementation, so it always provides
+this handle as `LogicalSynchronousMemory.contents`.
+`MemoryService(design).memories` finds each one by instance name, and
+`snapshot()` and `restore(images)` on the service save and restore all or
+some of them:
+
+```dart
+final memories = MemoryService(design);
+final images = memories.snapshot();
+memories.memories['core.cache.data']!.contents.poke(0x40, word);
+memories.restore(images);
+```
+
 Use `peek(address)` and `poke(address, value)` on logical words, not tile or
 slice addresses. `snapshot()` and `restore(image)` (also available through
 `stateTransactions`) transfer an in-memory image between flat or differently

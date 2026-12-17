@@ -7,6 +7,7 @@
 // 2026 December 16
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
+import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_hcl/src/memory/storage/synchronous_ram_contents.dart';
@@ -27,6 +28,11 @@ import 'package:rohd_hcl/src/memory/storage/synchronous_ram_contents.dart';
 ///   [SynchronousMemoryResetBehavior.clearToZero], reset clears every word.
 /// - An enabled read at or above [entryCount] returns X with `valid`
 ///   asserted, and such a write is ignored.
+/// - With an [access] promise, [distinctWriteAddresses] or
+///   [reportsUnusedAddresses], a [SynchronousRamAccessChecker] reports each
+///   access that breaks a rule. In a cycle that breaks the promise every
+///   write is dropped and every read returns X with `valid` asserted, and
+///   writes to one word are dropped.
 ///
 /// Words are held in a sparse [MemoryModel], so the configured depth does not
 /// affect elaboration. The behavior around it is structural, and therefore
@@ -48,6 +54,23 @@ class SynchronousRamModel<LogicType extends Logic>
 
   /// Whether reset clears stored words or leaves them unchanged.
   final SynchronousMemoryResetBehavior storageReset;
+
+  /// What the client promises about the accesses it enables in one cycle.
+  final SynchronousMemoryAccess access;
+
+  /// Whether writes enabled in one cycle must address different words.
+  final bool distinctWriteAddresses;
+
+  /// Whether an enabled access at or above [entryCount] is reported.
+  final bool reportsUnusedAddresses;
+
+  /// Called with each reported violation in Dart simulation, in place of
+  /// the default of [MemoryAccessViolationReporter].
+  final void Function(String message)? onViolation;
+
+  /// The checker of the rules above, or null when there are none.
+  @protected
+  late final SynchronousRamAccessChecker? accessChecker;
 
   late final MemoryModel<Logic> _storage;
 
@@ -90,6 +113,7 @@ class SynchronousRamModel<LogicType extends Logic>
   /// Creates a model of a RAM with the given contract.
   ///
   /// Only edge-committed writes are modeled, so [writeLatency] must be zero.
+  /// [definitionPrefix] starts the generated definition name.
   SynchronousRamModel(
     super.clk,
     super.reset,
@@ -100,9 +124,15 @@ class SynchronousRamModel<LogicType extends Logic>
     int writeLatency = 0,
     super.readUnderWrite = SynchronousRamReadUnderWrite.readFirst,
     this.storageReset = SynchronousMemoryResetBehavior.none,
+    this.access = const SynchronousMemoryAccess.unrestricted(),
+    this.distinctWriteAddresses = false,
+    bool reportUnusedAddresses = false,
+    this.onViolation,
     super.name = 'synchronous_ram_model',
-  }) : super(
-          definitionName: 'SynchronousRamModel'
+    String definitionPrefix = 'SynchronousRamModel',
+  })  : reportsUnusedAddresses = reportUnusedAddresses,
+        super(
+          definitionName: '$definitionPrefix'
               '_WP${writePorts.length}'
               '_RP${readPorts.length}'
               '_D$entryCount'
@@ -158,8 +188,38 @@ class SynchronousRamModel<LogicType extends Logic>
     final storedWidth = tracksWritten ? 2 * dataWidth : dataWidth;
     final allWritten = Const(LogicValue.filled(dataWidth, LogicValue.one));
 
+    accessChecker = SynchronousRamAccessChecker.hasRules(
+            addrWidth: addrWidth,
+            entryCount: entryCount,
+            writePorts: numWrites,
+            readPorts: numReads,
+            access: access,
+            distinctWriteAddresses: distinctWriteAddresses,
+            reportUnusedAddresses: reportsUnusedAddresses)
+        ? SynchronousRamAccessChecker(clk, reset,
+            writes: [
+              for (final port in wrPorts) (en: port.en, addr: port.addr)
+            ],
+            reads: [for (final port in rdPorts) (en: port.en, addr: port.addr)],
+            entryCount: entryCount,
+            access: access,
+            distinctWriteAddresses: distinctWriteAddresses,
+            reportUnusedAddresses: reportsUnusedAddresses,
+            onViolation: onViolation,
+            reportedName: '${name}_violations',
+            name: 'access_checker')
+        : null;
+    // The writes that reach storage.
+    final writeEnables = [
+      for (final (port, write) in wrPorts.indexed)
+        if (accessChecker case final checker?)
+          write.en & ~checker.writeBlocked(port)
+        else
+          write.en,
+    ];
+
     final storageWrites = <DataPortInterface<Logic>>[];
-    for (final write in wrPorts) {
+    for (final (port, write) in wrPorts.indexed) {
       final DataPortInterface<Logic> target;
       if (write is MaskedDataPortInterface<LogicType>) {
         final masked = MaskedDataPortInterface<Logic>(storedWidth, addrWidth,
@@ -171,7 +231,7 @@ class SynchronousRamModel<LogicType extends Logic>
       } else {
         target = DataPortInterface<Logic>(storedWidth, addrWidth);
       }
-      target.en <= write.en;
+      target.en <= writeEnables[port];
       target.addr <= write.addr;
       target.data <=
           (tracksWritten
@@ -216,8 +276,8 @@ class SynchronousRamModel<LogicType extends Logic>
       }
 
       final collisions = [
-        for (final write in wrPorts)
-          write.en & read.en & write.addr.eq(read.addr),
+        for (final (port, write) in wrPorts.indexed)
+          writeEnables[port] & read.en & write.addr.eq(read.addr),
       ];
       if (collisions.isNotEmpty &&
           readUnderWrite == SynchronousRamReadUnderWrite.undefined) {
@@ -236,10 +296,14 @@ class SynchronousRamModel<LogicType extends Logic>
         previous <= flop(clk, data, reset: reset);
       }
 
-      if (hasUnusedAddresses) {
-        final outOfRange = _delay(
-            read.en & read.addr.gte(Const(entryCount, width: addrWidth)));
-        data = mux(outOfRange, unknown, data);
+      final unreliable = [
+        if (hasUnusedAddresses)
+          read.addr.gte(Const(entryCount, width: addrWidth)),
+        if (accessChecker != null) accessChecker!.corruptReads,
+      ];
+      if (unreliable.isNotEmpty) {
+        data = mux(_delay(read.en & unreliable.reduce((a, b) => a | b)),
+            unknown, data);
       }
       read.data <= data;
       read.valid <= stored.valid;
