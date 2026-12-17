@@ -288,8 +288,9 @@ void main() {
     });
   }
 
-  // These components have no backing parameter in the comparison: the model
-  // form is elaborated under a model-backed MemoryConfigurationScope.
+  // These components have no backing parameter in the comparison: the RTL
+  // and model forms are elaborated under a flop-backed and a model-backed
+  // MemoryConfigurationScope.
   final scoped = <String, MiterDevice Function()>{
     'multi-port memory': () => _MultiPortDevice(model: false),
     'true dual-port memory': () => _DualPortDevice(model: false),
@@ -306,7 +307,8 @@ void main() {
         'and SystemC',
         timeout: const Timeout(Duration(minutes: 3)), () async {
       await checkBackendMiter(
-        rtl: create(),
+        rtl: MemoryConfigurationScope.run(
+            const MemoryConfiguration(backing: MemoryBacking.flop), create),
         model: () => MemoryConfigurationScope.run(
             const MemoryConfiguration(backing: MemoryBacking.model), create),
         select: (module) => module is MemoryModel,

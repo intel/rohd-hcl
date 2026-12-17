@@ -29,11 +29,14 @@ simulator you are targeting. For compatibility names, see the
 
 ## Using memory models
 
-Choose a model at construction time when a simulation needs the component's
-memory behavior without elaborating all of its storage as flops. Keep the
-normal RTL configuration for synthesis. A software model replaces that
-instance's storage or implementation; it is not automatically a reference
-model synchronized with a separately constructed RTL instance.
+A synchronous memory needs no selection: by default it
+[simulates as a model and generates synthesizable RTL](memory.md#simulation-and-output).
+For other components, choose a model at construction time when a simulation
+needs the component's memory behavior without elaborating all of its storage
+as flops, and keep the normal RTL configuration for synthesis. A software
+model replaces that instance's storage or implementation; it is not
+automatically a reference model synchronized with a separately constructed
+RTL instance.
 
 ### Select the right construction interface
 
@@ -71,10 +74,13 @@ wins, otherwise the scope applies.
 | Shared-storage queue | `SharedStorageQueue` | `SharedStorageQueueModel`, or model register files under structural control with `behavioralControl: false` |
 | CSR | `CsrTop`, `CsrBlockBinding` | Software with every hardware register connected, unless a `CsrImplementationScope` is active |
 
-Combinational-read storage keeps each component's built-in flops under the
-default automatic scope and under an SRAM scope, because a synchronous SRAM
-cannot provide combinational reads; a flop scope selects
-`flopRegisterFileFunctor`. A read-only memory uses an external wrapper only
+Under the default automatic scope, synchronous storage is a
+`LogicalSynchronousMemory`, which simulates as a model and chooses its
+implementation at output; a flop scope elaborates
+`synchronousRegisterFileFunctor` instead. Combinational-read storage keeps
+each component's built-in flops under the default automatic scope and under
+an SRAM scope, because a synchronous SRAM cannot provide combinational
+reads; a flop scope selects `flopRegisterFileFunctor`. A read-only memory uses an external wrapper only
 when given `externalDefinitionName`. Direct `CsrBlock` construction remains RTL.
 Unsupported timing or conflicting configuration/functor choices are rejected,
 not silently converted into a different memory contract.
@@ -150,6 +156,7 @@ parallel contract and cache mode boundaries.
 | `ParallelAssociativeMemory` | RTL or `parallelAssociativeMemoryModelFunctor` | Select `ParallelAssociativeMemoryModel` instances as behavioral leaves | Exact-match parallel memory with the supported timing, reset and priority contract |
 | Synchronous parallel associative memory | RTL or `synchronousAssociativeMemoryModelFunctor` | Select `SynchronousAssociativeMemoryModel` instances as behavioral leaves | Generic `AssociativeModel` with fixed positive lookup latency; also exports behavioral Verilog |
 | Basic synchronous memory | RTL or `synchronousMemoryModelFunctor` | Sparse `MemoryModel` supports SystemC export | Finite sparse words, synchronous data/valid pipelines, reset and read-first or write-first collisions; see the clock-scheduling caveat in the [memory guide](memory_models.md#synchronous-memory-software-backing) |
+| Default synchronous memory | `LogicalSynchronousMemory`, whose output view a `MemoryService` selects | `MemoryService(design, view: MemoryOutputView.model).generateSystemC()` selects every one as a behavioral leaf | The resolved contract of flop storage or of the configured SRAM functor; see [selecting an output view](memory.md#selecting-an-output-view) |
 | Synchronous RAM with a declared contract | An external macro or mapping, or its `simulationModel` | Select each `SynchronousRamModel` as a behavioral leaf, or its sparse `MemoryModel` storage | Same limits, latency, collisions and storage reset as the mapped memory. The standalone four-state model reproduces X values; a two-state leaf reports unknown valid data as an error. See [simulating a mapped memory](sram_mapping.md#simulating-a-mapped-memory) |
 | Generalized multi-port synchronous memory | RTL or `multiPortSynchronousMemoryModelFunctor` | Select its `MemoryModel` storage leaf | Sparse word storage with the portable arbitration and read pipeline |
 | True dual-port synchronous memory | RTL or `trueDualPortMemoryModelFunctor` | Select its `MemoryModel` storage leaf | Sparse word storage with the portable grant and read pipeline |
@@ -429,3 +436,49 @@ dart test test/memory/csr/csr_matrix_test.dart
 
 Memory families can reuse this structure: one fixture, one golden RTL trace, and
 one leg per form, kept short enough to run in the default suite.
+
+### Synchronous memory implementations
+
+The synchronous-memory matrix builds a memory every way a
+`MemoryConfiguration` can, and replays one stimulus on every backend each
+implementation supports. The reference is the Dart simulation of the
+whole-memory model, which is what a design simulates by default. It runs for
+two memories, each with masked writes and a read latency of two:
+
+- 16 words of 16 bits on two write and two read ports, mapped with mask
+  adaptation, depth tiling, read replication, multi-write storage and an
+  output register.
+- Six words of 20 bits with nibble masks on one write and one read port,
+  mapped onto 4 x 8 macros that divide neither dimension: two depth tiles of
+  three width slices, with a short last tile and a padded last slice.
+
+| Implementation | Dart | Generated SystemVerilog (Icarus Verilog) | SystemC |
+| --- | --- | --- | --- |
+| Whole-memory model (the default) | Reference | Inferable array; model | Model |
+| Flops | Yes | Yes | Structural |
+| Sparse model | Yes | Yes | Model leaf |
+| Mapped flop macros, elaborated | Yes | Yes | Structural |
+| Whole-memory model with a mapping | Yes | Mapping elaborated at output; inferable array; model | Model |
+| Model of the mapping | Yes | Yes | Model leaves |
+| Mapped SRAM macros, elaborated | No Dart behavior | Yes, with stand-in macros | Not applicable |
+| Inferred RAM | Yes | Yes | Model leaf |
+
+The mapping rows run for flop-backed stand-ins and for external 1R1W
+macros. Two further groups repeat the mapping rows of the first memory for
+a client that promises accesses to distinct banks, which selects banking,
+and for one that promises at most two accesses, on a native two-port macro.
+Each row also checks that it elaborated the structure it names.
+
+The stimulus resets, writes every word, and then drives random accesses, so
+it stays within the contract every implementation shares: before a word is
+written, flop storage reads zero and an SRAM reads unknown data. Ports
+address different words in one cycle and stay below the entry count.
+Reset during operation and unknown inputs are compared in the tests of each
+model, not in this matrix. Accesses that break the contract are checked in
+`logical_synchronous_memory_test.dart`, where the whole-memory model, its
+generated array and its generated model report and respond alike. The SRAM
+macros are stand-ins, not technology models.
+
+```sh
+dart test test/memory/storage/synchronous_memory_implementation_miter_test.dart
+```

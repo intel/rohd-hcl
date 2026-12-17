@@ -768,6 +768,12 @@ class SynchronousMemoryCapabilities {
   /// [SynchronousMemoryAccess] promises to stay within the limit.
   final int? maximumConcurrentAccesses;
 
+  /// Whether writes enabled in one cycle must address different words.
+  ///
+  /// An implementation that sets this drops and reports simultaneous
+  /// writes to one word, even when their masks are disjoint.
+  final bool distinctWriteAddresses;
+
   /// Creates an implementation capability declaration.
   factory SynchronousMemoryCapabilities(
           {required bool supportsMaskedWrites,
@@ -786,6 +792,7 @@ class SynchronousMemoryCapabilities {
           int? maximumConcurrentReads,
           int? maximumConcurrentWrites,
           int? maximumConcurrentAccesses,
+          bool distinctWriteAddresses = false,
           int? maskSegmentWidth,
           int minimumWritePorts = 0,
           int? maximumWritePorts,
@@ -823,6 +830,7 @@ class SynchronousMemoryCapabilities {
           maximumConcurrentReads: maximumConcurrentReads,
           maximumConcurrentWrites: maximumConcurrentWrites,
           maximumConcurrentAccesses: maximumConcurrentAccesses,
+          distinctWriteAddresses: distinctWriteAddresses,
           maskSegmentWidth: maskSegmentWidth,
           implementationKind: implementationKind,
           stateTransactions: stateTransactions);
@@ -847,6 +855,7 @@ class SynchronousMemoryCapabilities {
       this.maximumConcurrentReads,
       this.maximumConcurrentWrites,
       this.maximumConcurrentAccesses,
+      this.distinctWriteAddresses = false,
       this.maskSegmentWidth,
       this.stateTransactions = StateTransactionCapabilities.unsupported,
       this.minimumWritePorts = 0,
@@ -867,6 +876,15 @@ class SynchronousMemoryCapabilities {
   /// both accept and refuse the same requests.
   SynchronousMemoryCapabilities withImplementationKind(
           SynchronousMemoryImplementationKind kind) =>
+      _copy(implementationKind: kind);
+
+  /// These capabilities with [distinctWriteAddresses] set.
+  SynchronousMemoryCapabilities withDistinctWriteAddresses() =>
+      _copy(distinctWriteAddresses: true);
+
+  SynchronousMemoryCapabilities _copy(
+          {SynchronousMemoryImplementationKind? implementationKind,
+          bool? distinctWriteAddresses}) =>
       SynchronousMemoryCapabilities.immutable(
           minimumWritePorts: minimumWritePorts,
           maximumWritePorts: maximumWritePorts,
@@ -889,8 +907,10 @@ class SynchronousMemoryCapabilities {
           maximumConcurrentReads: maximumConcurrentReads,
           maximumConcurrentWrites: maximumConcurrentWrites,
           maximumConcurrentAccesses: maximumConcurrentAccesses,
+          distinctWriteAddresses:
+              distinctWriteAddresses ?? this.distinctWriteAddresses,
           maskSegmentWidth: maskSegmentWidth,
-          implementationKind: kind,
+          implementationKind: implementationKind ?? this.implementationKind,
           stateTransactions: stateTransactions);
 
   /// Whether [request] can be implemented as requested.
@@ -1143,6 +1163,9 @@ class SynchronousMemoryBinding {
       if (BigInt.from(request.entryCount) < (BigInt.one << request.addrWidth))
         addresses,
       if (promise != null) 'Accesses: the client enables $promise.',
+      if (implementation.capabilities.distinctWriteAddresses &&
+          request.writePortCount > 1)
+        'Writes: writes enabled in one cycle address different words.',
       readLatency,
       writeLatency,
       collisions,

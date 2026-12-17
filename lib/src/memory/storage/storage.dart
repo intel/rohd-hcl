@@ -13,6 +13,7 @@ export 'external_true_dual_port_synchronous_memory.dart';
 export 'inferred_sram.dart';
 export 'inferred_sram_systemc.dart';
 export 'inferred_synchronous_ram.dart';
+export 'logical_synchronous_memory.dart';
 export 'memory_array_factories.dart';
 export 'multi_port_synchronous_memory.dart';
 export 'register_file.dart';

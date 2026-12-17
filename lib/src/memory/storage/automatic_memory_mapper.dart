@@ -152,6 +152,11 @@ class AutomaticMemoryMapper {
               for (final option in options)
                 ...option.functor.capabilities.supportedReadUnderWrite,
             },
+            // An option with a write-port limit may be given more ports
+            // by a live value table.
+            distinctWriteAddresses: options.any((option) =>
+                option.functor.capabilities.distinctWriteAddresses ||
+                option.functor.capabilities.maximumWritePorts != null),
             resetBehavior: first.resetBehavior,
             implementationKind: first.implementationKind,
             writeLatency: first.writeLatency),

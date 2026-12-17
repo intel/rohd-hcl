@@ -266,7 +266,8 @@ void main() {
 
   group('inferred multi-port RAM', () {
     test('emits an indexed RTL array and matches its sparse model', () async {
-      final functor = inferredSynchronousRamFunctor();
+      final reported = <String>{};
+      final functor = inferredSynchronousRamFunctor(onViolation: reported.add);
       final rtl = _InferredDevice('inferred_2w2r', functor);
       await rtl.build();
       final steps = <Map<String, int>>[
@@ -305,6 +306,10 @@ void main() {
               });
       expect(vectors[7].expectedOutputValues,
           {'rv0': 1, 'rv1': 1, 'rd0': 0x1234, 'rd1': 0x5678});
+      // The random addresses include the unused eighth word.
+      expect(reported, isNotEmpty);
+      expect(
+          reported, everyElement(endsWith('addresses a word at or above 7')));
       final model = _InferredDevice('model_2w2r', functor.simulationModel);
       await model.build();
       await SimCompare.checkFunctionalVector(model, vectors);

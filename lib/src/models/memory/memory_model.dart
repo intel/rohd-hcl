@@ -290,6 +290,13 @@ class MemoryModelImage {
             List.unmodifiable(synchronousPending.map(List<bool>.unmodifiable));
 }
 
+/// A module that simulates with a child [MemoryModel] but can generate its
+/// own storage in SystemVerilog.
+abstract interface class MemoryModelOwner {
+  /// Whether generated SystemVerilog includes the child model's definition.
+  bool get generatesMemoryModel;
+}
+
 /// A model of a [Memory] which uses a software-based [SparseMemoryStorage] to
 /// store data.
 ///
@@ -416,8 +423,15 @@ class MemoryModel<T extends Logic> extends Memory<T>
 
   /// Finite register-file and synchronous models generate their behavioral
   /// Verilog as the module definition, so enclosing designs simulate them.
+  ///
+  /// A [MemoryModelOwner] parent that generates its own storage omits this
+  /// definition.
   @override
   String? definitionVerilog(String definitionType) {
+    if (parent case final MemoryModelOwner owner
+        when !owner.generatesMemoryModel) {
+      return '';
+    }
     final model = componentModelVerilog;
     return model == null ? null : modelVerilogDefinition(model, definitionType);
   }
