@@ -115,8 +115,13 @@ describes a single clock domain.
 For independent 1R1W macros, pass `Sram1R1WPins` as `portPins` to
 `externalSynchronousRamFunctor`. It names separate read and write addresses,
 data, and enables, with an optional write mask. Read and write clock pins
-may share a name; both are driven by the same logical clock. Both functors
-keep their existing wrapper interfaces when `portPins` is omitted.
+may share a name, and one logical clock then drives both. A macro whose
+clock pins have different names can also serve a memory with a
+[separate read clock](memory.md#a-separate-read-clock): the read clock
+drives its read clock pin and the generated `valid`, and the read reset
+suppresses reads. Its collisions must then be declared
+`SynchronousRamReadUnderWrite.undefined`. Both functors keep their existing
+wrapper interfaces, which have one clock, when `portPins` is omitted.
 
 The adapter uses the named-port and parameter instantiation primitive in
 ROHD (`ExternalSystemVerilogModule`), the same kind of instantiation used
@@ -166,7 +171,9 @@ not a physical timing or layout check.
 
 `inferredSynchronousRamFunctor()` is a synthesizable backing that takes its
 logical geometry and port counts from the request. It emits one indexed
-Verilog array with a common clock, read-first behavior, and no storage reset.
+Verilog array with read-first behavior and no storage reset, on a common
+clock or with the reads on a
+[separate read clock](memory.md#a-separate-read-clock).
 Separate masked writes proceed concurrently to distinct words. Same-address
 writes are blocked and reported, and a concurrent read then sees the old word.
 It simulates as a sparse model. The synthesis flow decides
@@ -193,6 +200,12 @@ behavior.
 | `multiWritten()` | Too few write ports | One copy per write port, with a live value table that records which copy holds each word. |
 | `maskAdapted()` | A fixed or missing write mask | Repeats mask bits for a macro with finer segments, or builds the mask from one slice per segment for a macro without one. |
 | `withAccessPromise(access)` | A client that does not state its access pattern | Passes the integrator's promise to the memory below. |
+
+`depthTiled`, `widthTiled`, `outputRegistered` and `withAccessPromise` keep
+the read path in the read domain, and so pass a
+[separate read clock](memory.md#a-separate-read-clock) to an implementation
+that supports one. The other mappings relate reads to writes in one clock
+domain and refuse such a request.
 
 Mappings chain from the macro outward. The tile depth and slice width default
 to the largest the macro advertises:

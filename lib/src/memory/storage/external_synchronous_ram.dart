@@ -110,7 +110,14 @@ class Sram1R1WPins {
   /// Clock pin for writes.
   final String writeClock;
 
+  /// Whether reads and writes have their own clock pins.
+  bool get hasSeparateClocks => readClock != writeClock;
+
   /// Describes a native macro. Use the same name for a shared clock pin.
+  ///
+  /// A macro with different [readClock] and [writeClock] pins is taken to
+  /// allow unrelated clocks, and can serve a memory with a separate read
+  /// clock.
   const Sram1R1WPins({
     required this.readAddress,
     required this.writeAddress,
@@ -138,7 +145,10 @@ class Sram1R1WPins {
 /// [ExternalSynchronousRam] wrapper ABI. In this mode only [parameters] are
 /// passed, [tieOffs] drive extra inputs, and the adapter generates `valid`
 /// from the issued read enable. Reset suppresses accesses and clears pending
-/// validity without resetting the macro's storage.
+/// validity without resetting the macro's storage. A macro whose pins have
+/// separate read and write clocks also serves a memory with a separate read
+/// clock: the read clock drives its read clock pin and the generated
+/// `valid`, and the read reset suppresses reads.
 ///
 /// The functor's `simulationModel` is a [SynchronousRamModel] with the same
 /// limits and port rules: stored bits are unknown until written, storage is
@@ -202,6 +212,7 @@ SynchronousMemoryFunctor externalSynchronousRamFunctor({
           minimumReadLatency: minimumReadLatency,
           maximumReadLatency: maximumReadLatency,
           supportedReadUnderWrite: supportedReadUnderWrite,
+          supportsSeparateReadClock: pins?.hasSeparateClocks ?? false,
           resetBehavior: SynchronousMemoryResetBehavior.none,
           implementationKind: kind);
   SynchronousMemoryContractResolver? resolver(
@@ -260,6 +271,8 @@ SynchronousMemoryFunctor externalSynchronousRamFunctor({
                 readLatency: readLatency,
                 writeLatency: writeLatency,
                 readUnderWrite: readUnderWrite,
+                readClk: SynchronousMemoryBuildScope.readClock,
+                readReset: SynchronousMemoryBuildScope.readReset,
                 name: name);
             SynchronousMemoryBuildScope.publishContents(model.contents);
           }),
@@ -292,13 +305,16 @@ SynchronousMemoryFunctor externalSynchronousRamFunctor({
         }
         final read = readPorts.single;
         if (pins != null) {
-          final readEn = read.en & ~reset;
+          final readClk = SynchronousMemoryBuildScope.readClock ?? clk;
+          final readReset = SynchronousMemoryBuildScope.readReset ?? reset;
+          final readEn = read.en & ~readReset;
           NamedExternalSram(
             definitionName: definitionName,
             name: name,
             parameters: macroParameters,
             signals: {
-              for (final clock in {pins.readClock, pins.writeClock}) clock: clk,
+              pins.writeClock: clk,
+              if (pins.hasSeparateClocks) pins.readClock: readClk,
               for (final tie in tieInputs.entries) tie.key: Const(tie.value),
               pins.readAddress: read.addr,
               pins.writeAddress: write.addr,
@@ -313,7 +329,7 @@ SynchronousMemoryFunctor externalSynchronousRamFunctor({
           );
           var valid = readEn;
           for (var stage = 0; stage < readLatency; stage++) {
-            valid = flop(clk, valid, reset: reset);
+            valid = flop(readClk, valid, reset: readReset);
           }
           read.valid <= valid;
           return;

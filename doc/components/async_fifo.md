@@ -53,7 +53,7 @@ final asyncFifo = AsyncFifo(
 ### Typed Payloads
 
 `AsyncFifo<T>` preserves the type and schema of `writeData` through its ports,
-internal register-file storage, and `readData`. Structures, floating/fixed-point
+internal storage, and `readData`. Structures, floating/fixed-point
 signals, enums, and typed arrays do not require casts or manual packing:
 
 ```dart
@@ -72,6 +72,70 @@ final FloatingPoint32 received = fifo.readData;
 
 Use `AsyncFifo<Logic>` for a scalar constant input. A typed payload still
 uses the same FIFO timing; it does not change the CDC contract.
+
+### SRAM-backed storage
+
+By default the payload is held in flops that the read domain reads
+combinationally. A deep or wide FIFO can instead hold it in a synchronous
+memory that is written on `writeClk` and read on `readClk`. The SRAM needs
+separate read and write clocks.
+
+Configure an SRAM for the design with a `MemoryConfigurationScope`, as for
+any other memory, and each asynchronous FIFO that it can serve uses it
+without a change to the FIFO. To choose for one FIFO, name an SRAM in its
+`memoryConfiguration`, or give a `storageReadLatency`:
+
+```dart
+final fifo = AsyncFifo(
+  writeClk: wrClk,
+  readClk: rdClk,
+  writeReset: wrRst,
+  readReset: rdRst,
+  writeEnable: wrEn,
+  writeData: wrData,
+  readEnable: rdEn,
+  depth: 1024,
+  memoryConfiguration: MemoryConfiguration(sramFunctor: twoClockMacros),
+);
+```
+
+| Arguments | Payload storage |
+| --- | --- |
+| Neither, the default | The SRAM of the configuration in scope, with a read latency of one cycle, when it can hold the payload on two clocks. Otherwise flops with combinational reads: with no SRAM in scope, or one that has a single clock or not this geometry. |
+| `memoryConfiguration` with an `sramFunctor` and the `automatic` or `sram` backing | That SRAM, with a read latency of `storageReadLatency`, or one cycle. |
+| `storageReadLatency` | A [synchronous memory](memory.md#a-separate-read-clock) with that read latency, built by `memoryConfiguration` or the configuration in scope: by default a sparse model in simulation and an inferable array in generated RTL. |
+
+The memory must support a
+[separate read clock](memory.md#a-separate-read-clock). An SRAM in scope
+that does not is passed over, and the FIFO keeps its flops; a FIFO whose own
+arguments ask for one is refused when it is constructed.
+`storageReadLatency` reports the read latency of the storage in use, and is
+null for flops. As with any
+memory, the default backing simulates as a model and chooses its
+implementation when output is generated, a `MemoryService` finds the memory
+and saves its contents, and `MemoryBacking.sram` elaborates the macros.
+`ReadyValidAsyncFifo` takes the same two arguments.
+
+The interface and its rules are unchanged: `readData` is the head while
+`empty` is low, and `readEnable` takes it. The read domain reads words ahead
+of the consumer into `storageReadLatency + 1` output entries, reserving an
+entry before it issues each read. What differs from flop storage is timing:
+
+- A word reaches `readData` `storageReadLatency + 1` read-clock cycles later.
+- A slot is freed for the writer when its word is taken with `readEnable`,
+  not when it is read from the memory. The FIFO therefore holds `depth`
+  words, including those read ahead, and no word is overwritten while it is
+  being read.
+- The round trip that a shallow FIFO must be sized for is longer by the
+  same cycles. With two synchronizer stages, eight entries sustain a word
+  in every cycle at a read latency of one, and a latency of two needs 16.
+
+The FIFO's pointers keep the memory's two-clock rule: a word is read only
+after the write pointer that covers it has crossed into the read domain, and
+is written again only after the read pointer that released it has crossed
+back. Execution snapshots of the whole FIFO are available only with the
+built-in model backing described below; save the payload of a FIFO with
+synchronous storage through its memory.
 
 ### Software-backed storage
 

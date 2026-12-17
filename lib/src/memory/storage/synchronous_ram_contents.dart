@@ -137,14 +137,18 @@ class SynchronousRamContents
 /// Internal bridge from a model builder to its binding's logical backdoor.
 abstract final class RamContentsBuilder {
   /// Wraps a single RAM model.
+  ///
+  /// [unwritten] is the raw word of an address [storage] holds no data for,
+  /// in place of its `onInvalidRead` result.
   static SynchronousRamContents leaf({
     required int entryCount,
     required int dataWidth,
     required SynchronousMemoryResetBehavior reset,
     required SparseMemoryStorage storage,
+    LogicValue? unwritten,
   }) =>
       SynchronousRamContents._(entryCount, dataWidth, reset, [
-        _Part(storage, 0, entryCount, 0, dataWidth, dataWidth),
+        _Part(storage, 0, entryCount, 0, dataWidth, dataWidth, unwritten),
       ]);
 
   /// Places each child into a rectangle of the logical memory.
@@ -169,7 +173,8 @@ abstract final class RamContentsBuilder {
                 min(part.depth, entryCount - child.base - part.base),
                 child.low + part.low,
                 min(part.width, dataWidth - child.low - part.low),
-                part.physicalWidth),
+                part.physicalWidth,
+                part.unwritten),
     ]);
   }
 }
@@ -181,19 +186,22 @@ class _Part {
   final int low;
   final int width;
   final int physicalWidth;
+  final LogicValue? unwritten;
 
   _Part(this.storage, this.base, this.depth, this.low, this.width,
-      this.physicalWidth);
+      this.physicalWidth, this.unwritten);
 
   bool contains(int address) => address >= base && address - base < depth;
 
   LogicValue address(int index) =>
       LogicValue.ofInt(index - base, storage.addrWidth);
 
-  LogicValue read(int index) => storage.readData(address(index));
+  LogicValue read(int index) => unwritten == null
+      ? storage.readData(address(index))
+      : storage.getData(address(index)) ?? unwritten!;
 
   LogicValue get _fallback =>
-      storage.onInvalidRead(address(base), storage.dataWidth);
+      unwritten ?? storage.onInvalidRead(address(base), storage.dataWidth);
 
   LogicValue trim(LogicValue raw, {required bool tracked}) => tracked
       ? [

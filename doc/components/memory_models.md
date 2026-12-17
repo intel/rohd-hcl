@@ -108,6 +108,10 @@ Verilog as the leaf definition; `generateModelSystemVerilog(model,
 moduleName)` produces the same simulation-only four-state implementation
 standalone. It uses a behavioral word array rather than constructing flop RTL.
 
+A request that leaves a collision undefined, or has a
+[separate read clock](memory.md#a-separate-read-clock), is instead built as
+a `SynchronousRamModel`, which returns X for the bits of a collision.
+
 The finite model also exports four-state or two-state SystemC. Apply inputs and
 settle delta cycles before a clock edge: native scheduling does not reproduce
 all ROHD same-timestamp input/clock races. ROHD's current derived-clock

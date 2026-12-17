@@ -103,6 +103,7 @@ from it. [SRAM macros and mapping](sram_mapping.md) covers both.
 | Know which accesses the model reports, and how it responds | [Contract enforcement](#contract-enforcement) |
 | Describe macro pins, tile or bank a memory, or choose macros by cost | [SRAM macros and mapping](sram_mapping.md) |
 | Save and restore contents, or exchange them with other simulators | [Persistence](#persistence) |
+| Write a memory in one clock domain and read it in another | [A separate read clock](#a-separate-read-clock) |
 | Read a word in the same cycle, without a read latency | [Register files](#register-files), which keep their flops unless a [model](#modeling) is selected |
 
 ## Choose a memory
@@ -111,6 +112,8 @@ from it. [SRAM macros and mapping](sram_mapping.md) covers both.
 | --- | --- |
 | Several ports and combinational reads | [`RegisterFile`](#register-files) |
 | A deep memory with a fixed read latency, fast to simulate and synthesizable | [`configuredSynchronousMemory`](#quick-start) |
+| That memory written on one clock and read on another | [`configuredSynchronousMemory` with a read clock](#a-separate-read-clock) |
+| Ordered words between two clocks | [`AsyncFifo`](./async_fifo.md), in flops or [in an SRAM](./async_fifo.md#sram-backed-storage) |
 | Concurrent ports with collisions or bank conflicts | [`TrueDualPortSynchronousMemory`](#synchronous-memories) or [`BankedSynchronousMemory`](#banked-memories) |
 | An inferred single-port SRAM or a replaceable word array | [Array factories and `InferredSram`](#shared-array-factories-and-sram) |
 | Share a raw memory port or buffer responses for a stalled sink | [Memory access composition](#memory-access-composition) |
@@ -194,6 +197,62 @@ Build one with [`configuredSynchronousMemory`](#quick-start), which
 simulates as a sparse model and chooses its implementation when output is
 generated. `SynchronousRegisterFile` is the flop implementation itself, and
 elaborates every word when it is constructed.
+
+#### A separate read clock
+
+Give a synchronous memory a read clock and reset to sample its read ports,
+and return their responses, in a second clock domain. The write ports keep
+`clk` and `reset`:
+
+```dart
+final mailbox = configuredSynchronousMemory(
+  writeClk, writeReset, [write], [read],
+  entryCount: 1024,
+  readClk: readClk,
+  readReset: readReset,
+  name: 'mailbox',
+);
+```
+
+The clocks need no relation, and the memory contains no synchronizer: the
+two domains share only the stored words. Nothing orders a read and a write
+of one word from different clocks, so the contract is:
+
+- A read sampled while a write to its word is enabled is a collision, and
+  its data is undefined. The collision policy is therefore
+  `SynchronousRamReadUnderWrite.undefined`, which is the default when a
+  read clock is given, and any other is refused. The client's protocol must
+  keep reads away from a word while it is written, as the pointers of an
+  [asynchronous FIFO](./async_fifo.md#sram-backed-storage) do, and must
+  synchronize whatever it passes between the domains to do so.
+- Read data and `valid` follow an enabled read by the read latency in
+  read-clock cycles, and the read reset clears pending responses. The write
+  reset clears the words of a memory that clears them.
+- An [access promise](sram_mapping.md#access-promises-and-port-limits)
+  limits the reads of a read-clock cycle and the writes of a write-clock
+  cycle. A promise that relates reads to writes, such as a total number of
+  accesses, is refused.
+
+The model holds a design to this in simulation. A read sampled while a
+write to its word is enabled returns X in the bits being written, at any
+phase of the two clocks and not only when their edges coincide, because
+unrelated clocks pass through every phase. Reads and writes are
+[checked](#contract-enforcement) separately, each on its own clock. The
+generated array returns the same X in simulation and samples its reads in
+their own clocked block; flops and macros return whatever they hold.
+
+| Implementation | With a read clock |
+| --- | --- |
+| The default memory, its inferable array and its model | Supported. |
+| `MemoryBacking.flop` and `MemoryBacking.model` | Supported. |
+| `externalSynchronousRamFunctor` with `Sram1R1WPins` | Supported when the read and write clock pins have different names; see [native two-port macros](sram_mapping.md#native-two-port-macros). |
+| `depthTiled`, `widthTiled`, `outputRegistered`, `withAccessPromise` and the automatic mapper | Supported over an implementation that is. Added output stages use the read clock. |
+| Other macros and mappings, including banking, replication and multiple writes | Refused, with the reason. |
+
+[Persistence](#persistence) and the [output views](#selecting-an-output-view)
+are unchanged. In SystemC, the read-clock registers are generated as
+structure around the storage model. A two-state design then reads unknown
+data as zero, without the error that a one-clock model reports.
 
 `MultiPortSynchronousMemory` and `TrueDualPortSynchronousMemory` default to
 register backing. When both ports of a true dual-port memory write the same
@@ -486,7 +545,7 @@ simulation-only. A synchronous memory simulates as a model
 | --- | --- | --- |
 | Any addressed memory | `MemoryModel` | Sparse storage that allocates words as they are written, with the same typed ports as the RTL memory. |
 | A `RegisterFile` | `MemoryModel.registerFile` or `registerFileModelFunctor` | The register file: its reset values, combinational reads, collisions and disabled reads. |
-| A synchronous memory | `synchronousMemoryModelFunctor` | Fixed read latency with `valid`, read-first or write-first collisions and masks; reset clears the words. |
+| A synchronous memory | `synchronousMemoryModelFunctor` | Fixed read latency with `valid`, read-first, write-first or undefined collisions and masks; reset clears the words. An undefined collision, and a [separate read clock](#a-separate-read-clock), use a `SynchronousRamModel`. |
 | An SRAM macro, or a memory mapped onto macros | The functor's `simulationModel` | The macro: its limits, latency and collisions, with words unknown until written. |
 
 A model runs in Dart simulation, and the finite models also export
@@ -635,7 +694,7 @@ Select an implementation with a `SynchronousMemoryFunctor`:
 
 | Functor | Implementation |
 | --- | --- |
-| `synchronousRegisterFileFunctor` | Synthesizable flop storage, read-first, elaborated one flop per bit. |
+| `synchronousRegisterFileFunctor` | Synthesizable flop storage, elaborated one flop per bit. A collision returns the stored word, which also serves a request that leaves it undefined. |
 | `logicalSynchronousMemoryFunctor(sramFunctor: ...)` | The default: a sparse model in simulation whose implementation is chosen at output. |
 | `inferredSynchronousRamFunctor()` | An inferable array without storage reset; see [inferred multi-port RTL](sram_mapping.md#inferred-multi-port-rtl). |
 | `synchronousMemoryModelFunctor` | Simulation-only sparse backing; see [synchronous memory software backing](memory_models.md#synchronous-memory-software-backing). |

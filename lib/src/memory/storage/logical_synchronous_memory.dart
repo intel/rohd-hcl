@@ -65,6 +65,8 @@ class LogicalSynchronousMemory<LogicType extends Logic>
   ///
   /// [request] defaults to one describing the ports and this contract.
   /// [distinctWriteAddresses] defaults to what [sramFunctor] requires.
+  /// With [readClk] and [readReset], reads are sampled on that clock: see
+  /// [SynchronousRamModel].
   LogicalSynchronousMemory(
     super.clk,
     super.reset,
@@ -78,6 +80,8 @@ class LogicalSynchronousMemory<LogicType extends Logic>
     this.sramFunctor,
     bool? distinctWriteAddresses,
     super.onViolation,
+    super.readClk,
+    super.readReset,
     super.name = 'logical_synchronous_memory',
   })  : request = request ??
             SynchronousMemoryRequest.fromPorts(
@@ -86,7 +90,8 @@ class LogicalSynchronousMemory<LogicType extends Logic>
                 entryCount: entryCount,
                 readLatency: readLatency,
                 readUnderWrite: readUnderWrite,
-                requiredResetBehavior: storageReset),
+                requiredResetBehavior: storageReset,
+                separateReadClock: readClk != null),
         super(
             definitionPrefix: 'LogicalSynchronousMemory',
             access:
@@ -164,7 +169,8 @@ class LogicalSynchronousMemory<LogicType extends Logic>
   /// Identifies the geometry and contract an implementation is built for.
   String get _shape => 'D${entryCount}_W${dataWidth}_WP$numWrites'
       '_RP${numReads}_L${readLatency}_U${readUnderWrite.name}'
-      '${_segments.map((segment) => '_M${segment ?? 'n'}').join()}';
+      '${_segments.map((segment) => '_M${segment ?? 'n'}').join()}'
+      '${hasSeparateReadClock ? '_RC' : ''}';
 
   /// Resolves [sram] and checks that it provides the simulated contract.
   SynchronousMemoryBinding _bind(SynchronousMemoryFunctor sram) {
@@ -202,7 +208,9 @@ class LogicalSynchronousMemory<LogicType extends Logic>
         for (final port in rdPorts)
           SynchronousReadDataPortInterface<Logic>.typed(
               port.data, port.addrWidth),
-      ], binding, definitionName: definitionName);
+      ], binding,
+          definitionName: definitionName,
+          separateReadClock: hasSeparateReadClock);
 
   String _inferableDefinition(String definitionType) {
     if ([...wrPorts, ...rdPorts].any((port) {
@@ -262,43 +270,78 @@ class LogicalSynchronousMemory<LogicType extends Logic>
 
     // Simulation checks the access rules, drops the writes they refuse and
     // returns unknown data for the reads of a cycle that breaks a promise.
+    // With a separate read clock, the writes and the reads each have a
+    // checker on their own clock.
     final checker = accessChecker;
+    final readChecker = readAccessChecker;
+    final readReset = hasSeparateReadClock ? 'rd_reset' : 'reset';
     String written(int write) =>
         checker == null ? 'wr_en_$write' : '(wr_en_$write && !blocked_$write)';
-    if (checker != null) {
-      rtl.writeln('  wire corrupt;');
-      for (var port = 0; port < numWrites; port++) {
-        rtl.writeln('  wire blocked_$port;');
+    if (checker != null || readChecker != null) {
+      List<String> writeChecks() => [
+            for (var port = 0; port < numWrites; port++) ...[
+              '.wr_en_$port(wr_en_$port)',
+              '.wr_addr_$port(wr_addr_$port)',
+              '.wr_blocked_$port(blocked_$port)',
+            ],
+          ];
+      List<String> readChecks() => [
+            for (var port = 0; port < numReads; port++) ...[
+              '.rd_en_$port(rd_en_$port)',
+              '.rd_addr_$port(rd_addr_$port)',
+            ],
+          ];
+      if (readChecker != null) {
+        rtl.writeln('  wire corrupt;');
       }
-      rtl
-        ..writeln('`ifndef SYNTHESIS')
-        ..writeln('  ${checker.definitionName} access_checker (${[
+      if (checker != null) {
+        for (var port = 0; port < numWrites; port++) {
+          rtl.writeln('  wire blocked_$port;');
+        }
+      }
+      rtl.writeln('`ifndef SYNTHESIS');
+      if (!hasSeparateReadClock) {
+        rtl.writeln('  ${checker!.definitionName} access_checker (${[
           '.clk(clk)',
           '.reset(reset)',
-          for (var port = 0; port < numWrites; port++) ...[
-            '.wr_en_$port(wr_en_$port)',
-            '.wr_addr_$port(wr_addr_$port)',
-            '.wr_blocked_$port(blocked_$port)',
-          ],
-          for (var port = 0; port < numReads; port++) ...[
-            '.rd_en_$port(rd_en_$port)',
-            '.rd_addr_$port(rd_addr_$port)',
-          ],
-          '.rd_corrupt(corrupt)',
-        ].join(', ')});')
-        ..writeln('`else')
-        ..writeln("  assign corrupt = 1'b0;");
-      for (var port = 0; port < numWrites; port++) {
-        rtl.writeln("  assign blocked_$port = 1'b0;");
+          ...writeChecks(),
+          ...readChecks(),
+          if (readChecker != null) '.rd_corrupt(corrupt)',
+        ].join(', ')});');
+      } else {
+        if (checker != null) {
+          rtl.writeln('  ${checker.definitionName} access_checker (${[
+            '.clk(clk)',
+            '.reset(reset)',
+            ...writeChecks(),
+          ].join(', ')});');
+        }
+        if (readChecker != null) {
+          rtl.writeln('  ${readChecker.definitionName} read_access_checker (${[
+            '.clk(rd_clk)',
+            '.reset(rd_reset)',
+            ...readChecks(),
+            '.rd_corrupt(corrupt)',
+          ].join(', ')});');
+        }
+      }
+      rtl.writeln('`else');
+      if (readChecker != null) {
+        rtl.writeln("  assign corrupt = 1'b0;");
+      }
+      if (checker != null) {
+        for (var port = 0; port < numWrites; port++) {
+          rtl.writeln("  assign blocked_$port = 1'b0;");
+        }
       }
       rtl.writeln('`endif');
     }
     // Whether a read must return unknown data for a reason known only when
     // it is sampled.
-    final unreliable = partial || checker != null;
+    final unreliable = partial || readChecker != null;
     String reliable(String address) => [
           if (partial) inRange(address),
-          if (checker != null) '!corrupt',
+          if (readChecker != null) '!corrupt',
         ].join(' && ');
 
     for (var port = 0; port < numReads; port++) {
@@ -420,6 +463,13 @@ class LogicalSynchronousMemory<LogicType extends Logic>
         ..writeln('    end');
     }
 
+    if (hasSeparateReadClock && numReads > 0) {
+      // Reads are sampled in their own domain. The array is only read
+      // here, so the two blocks do not race.
+      rtl
+        ..writeln('  end')
+        ..writeln('  always @(posedge rd_clk) begin');
+    }
     for (var port = 0; port < numReads; port++) {
       final addr = 'rd_addr_$port';
       // The first pipeline stage for the given value of the addressed word.
@@ -434,7 +484,7 @@ class LogicalSynchronousMemory<LogicType extends Logic>
           '($replacement & written_$port))';
 
       rtl
-        ..writeln('    if (reset) begin')
+        ..writeln('    if ($readReset) begin')
         ..writeln("      valid_$port <= '0;");
       for (var stage = 0; stage <= last; stage++) {
         rtl.writeln("      data_$port[$stage] <= '0;");
@@ -448,7 +498,7 @@ class LogicalSynchronousMemory<LogicType extends Logic>
       rtl
         ..writeln('    end')
         ..writeln('`ifndef SYNTHESIS')
-        ..writeln("    else if (reset !== 1'b0) begin")
+        ..writeln("    else if ($readReset !== 1'b0) begin")
         ..writeln("      valid_$port <= 'x;");
       for (var stage = 0; stage <= last; stage++) {
         rtl.writeln("      data_$port[$stage] <= 'x;");
@@ -506,10 +556,13 @@ class _MappedSynchronousMemory extends SynchronousMemory<Logic> {
       List<DataPortInterface<Logic>> writePorts,
       List<SynchronousReadDataPortInterface<Logic>> readPorts,
       SynchronousMemoryBinding binding,
-      {required String definitionName})
+      {required String definitionName,
+      required bool separateReadClock})
       : readLatency = binding.contract.readLatency,
         super(Logic(), Logic(), writePorts, readPorts,
             readUnderWrite: binding.contract.readUnderWrite,
+            readClk: separateReadClock ? Logic() : null,
+            readReset: separateReadClock ? Logic() : null,
             name: 'mapped_memory',
             definitionName: definitionName,
             reserveDefinitionName: true) {
@@ -518,6 +571,8 @@ class _MappedSynchronousMemory extends SynchronousMemory<Logic> {
         reset: reset,
         writePorts: wrPorts,
         readPorts: rdPorts.cast<SynchronousReadDataPortInterface<Logic>>(),
+        readClk: separateReadClock ? readClk : null,
+        readReset: separateReadClock ? readReset : null,
         name: 'memory');
   }
 }
@@ -578,6 +633,8 @@ SynchronousMemoryFunctor logicalSynchronousMemoryFunctor(
                     request: request,
                     sramFunctor: sramFunctor,
                     onViolation: onViolation,
+                    readClk: SynchronousMemoryBuildScope.readClock,
+                    readReset: SynchronousMemoryBuildScope.readReset,
                     name: name)
                 .contents);
       });
@@ -681,22 +738,32 @@ class MemoryService implements ModuleService {
     }
 
     // Generation is synchronous, so no other output sees the attachment.
+    return _whileCurrent<String>(() {
+      try {
+        for (final MapEntry(key: memory, value: implementation)
+            in implementations.entries) {
+          memory._mapped = implementation;
+        }
+        return SynthBuilder.multi([module, ...implementations.values.toSet()],
+                SystemVerilogSynthesizer(configuration: configuration))
+            .getSynthFileContents()
+            .map((file) => file.contents)
+            .join(SystemVerilogService.moduleSeparator);
+      } finally {
+        for (final memory in implementations.keys) {
+          memory._mapped = null;
+        }
+      }
+    });
+  }
+
+  /// Runs synchronous [generate] with this as the [current] service.
+  T _whileCurrent<T>(T Function() generate) {
     final previous = current;
     ModuleServices.instance.register<MemoryService>(this);
     try {
-      for (final MapEntry(key: memory, value: implementation)
-          in implementations.entries) {
-        memory._mapped = implementation;
-      }
-      return SynthBuilder.multi([module, ...implementations.values.toSet()],
-              SystemVerilogSynthesizer(configuration: configuration))
-          .getSynthFileContents()
-          .map((file) => file.contents)
-          .join(SystemVerilogService.moduleSeparator);
+      return generate();
     } finally {
-      for (final memory in implementations.keys) {
-        memory._mapped = null;
-      }
       if (previous == null) {
         ModuleServices.instance.unregister<MemoryService>();
       } else {
@@ -718,11 +785,16 @@ class MemoryService implements ModuleService {
       throw UnsupportedError('Synthesizable SystemC memories are not '
           'available. Use MemoryOutputView.model for SystemC.');
     }
-    return generateModelSystemCHierarchy(module,
+    // A two-clock memory has no single model: its storage is the leaf, and
+    // the read-clock flops around it are generated as structure.
+    return _whileCurrent(() => generateModelSystemCHierarchy(module,
         select: (module) =>
-            module is LogicalSynchronousMemory ||
+            (module is LogicalSynchronousMemory
+                ? !module.hasSeparateReadClock
+                : module is MemoryModel &&
+                    module.parent is LogicalSynchronousMemory) ||
             (select?.call(module) ?? false),
-        unknownOutputs: unknownOutputs);
+        unknownOutputs: unknownOutputs));
   }
 
   /// The logical contents of every memory, by hierarchical instance name.
@@ -756,6 +828,7 @@ class MemoryService implements ModuleService {
               'readLatency': memory.readLatency,
               'readUnderWrite': memory.readUnderWrite.name,
               'storageReset': memory.storageReset.name,
+              if (memory.hasSeparateReadClock) 'separateReadClock': true,
               'implementation': switch (view) {
                 MemoryOutputView.model => 'model',
                 MemoryOutputView.inferred => 'inferred',

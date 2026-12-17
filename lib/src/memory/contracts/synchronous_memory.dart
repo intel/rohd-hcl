@@ -56,18 +56,48 @@ abstract class SynchronousMemory<LogicType extends Logic>
   /// The declared collision behavior for a read and write of one address.
   final SynchronousRamReadUnderWrite readUnderWrite;
 
+  /// Whether read ports are sampled on a clock separate from the write
+  /// clock.
+  final bool hasSeparateReadClock;
+
+  /// The clock that samples read requests and returns read responses.
+  ///
+  /// This is the `rd_clk` input with a separate read clock, and the write
+  /// clock otherwise.
+  @protected
+  Logic get readClk => hasSeparateReadClock ? input('rd_clk') : clk;
+
+  /// The reset of the read path, in the [readClk] domain.
+  @protected
+  Logic get readReset => hasSeparateReadClock ? input('rd_reset') : reset;
+
   /// Creates a synchronous memory.
+  ///
+  /// With [readClk] and [readReset], read ports are sampled on that clock,
+  /// and `clk` and `reset` serve the write ports. Both must be given
+  /// together.
   SynchronousMemory(
     super.clk,
     super.reset,
     super.writePorts,
     List<SynchronousReadDataPortInterface<LogicType>> super.readPorts, {
     required this.readUnderWrite,
+    Logic? readClk,
+    Logic? readReset,
     super.name = 'synchronous_memory',
     super.reserveName,
     super.reserveDefinitionName,
     super.definitionName,
-  });
+  }) : hasSeparateReadClock = readClk != null {
+    if ((readClk == null) != (readReset == null)) {
+      throw ArgumentError(
+          'A read clock and a read reset must be given together.');
+    }
+    if (readClk != null) {
+      addInput('rd_clk', readClk);
+      addInput('rd_reset', readReset!);
+    }
+  }
 }
 
 /// How a synchronous-memory implementation participates in generated RTL.
@@ -457,9 +487,11 @@ class SynchronousMemoryAccess {
 final class SynchronousMemoryBuildScope {
   static final Object _zoneKey = Object();
 
-  SynchronousMemoryBuildScope._(this._request);
+  SynchronousMemoryBuildScope._(this._request, this._readClk, this._readReset);
 
   final SynchronousMemoryRequest _request;
+  final Logic? _readClk;
+  final Logic? _readReset;
   SynchronousRamContents? _contents;
 
   static SynchronousMemoryBuildScope? get _current =>
@@ -471,6 +503,17 @@ final class SynchronousMemoryBuildScope {
   /// The access promise of [request], or unrestricted outside a build.
   static SynchronousMemoryAccess get access =>
       request?.access ?? const SynchronousMemoryAccess.unrestricted();
+
+  /// The clock that samples the read ports of the memory being built, or
+  /// null when they use the write clock.
+  ///
+  /// A builder that declares
+  /// [SynchronousMemoryCapabilities.supportsSeparateReadClock] clocks its
+  /// read path with this and resets it with [readReset].
+  static Logic? get readClock => _current?._readClk;
+
+  /// The reset of the read-clock domain, or null without a [readClock].
+  static Logic? get readReset => _current?._readReset;
 
   /// Publishes an optional logical backdoor for this build, not its parent.
   static void publishContents(SynchronousRamContents? contents) {
@@ -485,8 +528,9 @@ final class SynchronousMemoryBuildScope {
   }
 
   static SynchronousRamContents? _run(
-      SynchronousMemoryRequest request, void Function() build) {
-    final scope = SynchronousMemoryBuildScope._(request);
+      SynchronousMemoryRequest request, void Function() build,
+      {Logic? readClk, Logic? readReset}) {
+    final scope = SynchronousMemoryBuildScope._(request, readClk, readReset);
     runZoned(build, zoneValues: {_zoneKey: scope});
     return scope._contents;
   }
@@ -539,6 +583,15 @@ class SynchronousMemoryRequest {
   /// What the client promises about its accesses in one cycle.
   final SynchronousMemoryAccess access;
 
+  /// Whether read ports are sampled on a clock separate from the write
+  /// clock.
+  ///
+  /// A read and a write of one word from different clocks cannot be
+  /// ordered, so such a request must ask for
+  /// [SynchronousRamReadUnderWrite.undefined], and its [access] promise
+  /// cannot relate reads to writes.
+  final bool separateReadClock;
+
   /// Data bits per mask bit of each write port, with null for an unmasked
   /// port, or null when the widths are not known until ports are bound.
   final List<int?>? maskSegmentWidths;
@@ -560,6 +613,7 @@ class SynchronousMemoryRequest {
       this.bankCount = 1,
       this.bankMapping = SynchronousMemoryBankMapping.lowAddressBits,
       this.access = const SynchronousMemoryAccess.unrestricted(),
+      this.separateReadClock = false,
       List<int?>? maskSegmentWidths})
       : maskedWritePorts = List.unmodifiable(maskedWritePorts),
         maskSegmentWidths = maskSegmentWidths == null
@@ -605,6 +659,20 @@ class SynchronousMemoryRequest {
       throw ArgumentError(
           'A protected partial-write policy requires a masked write port.');
     }
+    if (separateReadClock) {
+      if (readUnderWrite != SynchronousRamReadUnderWrite.undefined) {
+        throw ArgumentError.value(
+            readUnderWrite,
+            'readUnderWrite',
+            'A read and a write of one word from separate clocks are not '
+                'ordered; request SynchronousRamReadUnderWrite.undefined.');
+      }
+      if (access.maximumAccesses != null ||
+          access.distinctAcrossReadsAndWrites) {
+        throw ArgumentError.value(access, 'access',
+            'A promise cannot relate reads to writes on a separate clock.');
+      }
+    }
   }
 
   /// Creates a request from concrete memory ports.
@@ -625,7 +693,8 @@ class SynchronousMemoryRequest {
       ProtectedPartialWritePolicy protectedPartialWritePolicy =
           ProtectedPartialWritePolicy.none,
       SynchronousMemoryAccess access =
-          const SynchronousMemoryAccess.unrestricted()}) {
+          const SynchronousMemoryAccess.unrestricted(),
+      bool separateReadClock = false}) {
     final allPorts = <DataPortInterface>[...writePorts, ...readPorts];
     if (allPorts.isEmpty) {
       throw ArgumentError('A memory request requires at least one port.');
@@ -654,6 +723,7 @@ class SynchronousMemoryRequest {
         bankMapping: bankMapping,
         protectedPartialWritePolicy: protectedPartialWritePolicy,
         access: access,
+        separateReadClock: separateReadClock,
         maskSegmentWidths: [
           for (final port in writePorts)
             if (port is MaskedDataPortInterface) port.segmentWidth else null,
@@ -672,6 +742,7 @@ class SynchronousMemoryRequest {
       bankCount == other.bankCount &&
       bankMapping == other.bankMapping &&
       access == other.access &&
+      separateReadClock == other.separateReadClock &&
       (maskSegmentWidths == null ||
           other.maskSegmentWidths == null ||
           _sameElements(maskSegmentWidths!, other.maskSegmentWidths!));
@@ -774,6 +845,10 @@ class SynchronousMemoryCapabilities {
   /// writes to one word, even when their masks are disjoint.
   final bool distinctWriteAddresses;
 
+  /// Whether read ports can be sampled on a clock separate from the write
+  /// clock.
+  final bool supportsSeparateReadClock;
+
   /// Creates an implementation capability declaration.
   factory SynchronousMemoryCapabilities(
           {required bool supportsMaskedWrites,
@@ -793,6 +868,7 @@ class SynchronousMemoryCapabilities {
           int? maximumConcurrentWrites,
           int? maximumConcurrentAccesses,
           bool distinctWriteAddresses = false,
+          bool supportsSeparateReadClock = false,
           int? maskSegmentWidth,
           int minimumWritePorts = 0,
           int? maximumWritePorts,
@@ -831,6 +907,7 @@ class SynchronousMemoryCapabilities {
           maximumConcurrentWrites: maximumConcurrentWrites,
           maximumConcurrentAccesses: maximumConcurrentAccesses,
           distinctWriteAddresses: distinctWriteAddresses,
+          supportsSeparateReadClock: supportsSeparateReadClock,
           maskSegmentWidth: maskSegmentWidth,
           implementationKind: implementationKind,
           stateTransactions: stateTransactions);
@@ -856,6 +933,7 @@ class SynchronousMemoryCapabilities {
       this.maximumConcurrentWrites,
       this.maximumConcurrentAccesses,
       this.distinctWriteAddresses = false,
+      this.supportsSeparateReadClock = false,
       this.maskSegmentWidth,
       this.stateTransactions = StateTransactionCapabilities.unsupported,
       this.minimumWritePorts = 0,
@@ -909,6 +987,7 @@ class SynchronousMemoryCapabilities {
           maximumConcurrentAccesses: maximumConcurrentAccesses,
           distinctWriteAddresses:
               distinctWriteAddresses ?? this.distinctWriteAddresses,
+          supportsSeparateReadClock: supportsSeparateReadClock,
           maskSegmentWidth: maskSegmentWidth,
           implementationKind: implementationKind ?? this.implementationKind,
           stateTransactions: stateTransactions);
@@ -983,6 +1062,9 @@ class SynchronousMemoryCapabilities {
             SynchronousMemoryResetBehavior.clearToZero &&
         resetBehavior != SynchronousMemoryResetBehavior.clearToZero) {
       return 'does not clear storage to zero on reset';
+    }
+    if (request.separateReadClock && !supportsSeparateReadClock) {
+      return 'does not support a separate read clock';
     }
     final demand = request.access.demand(
         readPorts: request.readPortCount, writePorts: request.writePortCount);
@@ -1133,12 +1215,17 @@ class SynchronousMemoryBinding {
         '${request.readPortCount} read port(s).';
     final addresses = 'Addresses: an enabled access at or above '
         '${request.entryCount} is outside the contract.';
+    final twoClocks = request.separateReadClock;
+    const clocks = 'Clocks: reads are sampled and returned on a read clock '
+        'that needs no relation to the write clock.';
     final readLatency = 'Read latency: data and valid follow an enabled '
-        'read by ${contract.readLatency} cycle(s).';
+        'read by ${contract.readLatency} '
+        '${twoClocks ? 'read-clock ' : ''}cycle(s).';
     final writeLatency = 'Write latency: a write commits '
         '${contract.writeLatency} cycle(s) after its sampling edge.';
-    const collision = 'Collisions: a read of an address written in the same '
-        'cycle ';
+    final collision = twoClocks
+        ? 'Collisions: a read sampled while a write to its word is enabled '
+        : 'Collisions: a read of an address written in the same cycle ';
     final collisions = collision +
         switch (contract.readUnderWrite) {
           SynchronousRamReadUnderWrite.undefined =>
@@ -1166,6 +1253,7 @@ class SynchronousMemoryBinding {
       if (implementation.capabilities.distinctWriteAddresses &&
           request.writePortCount > 1)
         'Writes: writes enabled in one cycle address different words.',
+      if (twoClocks) clocks,
       readLatency,
       writeLatency,
       collisions,
@@ -1187,13 +1275,27 @@ class SynchronousMemoryBinding {
 
   /// Instantiates this binding on ports matching [request].
   ///
-  /// Returns a logical contents handle if the backing provides one.
+  /// A request with a separate read clock needs [readClk] and [readReset];
+  /// both default to those of the memory being built when this is called
+  /// from its builder. Returns a logical contents handle if the backing
+  /// provides one.
   SynchronousRamContents? instantiate(
       {required Logic clk,
       required Logic reset,
       required List<DataPortInterface> writePorts,
       required List<SynchronousReadDataPortInterface> readPorts,
-      required String name}) {
+      required String name,
+      Logic? readClk,
+      Logic? readReset}) {
+    if (request.separateReadClock) {
+      readClk ??= SynchronousMemoryBuildScope.readClock;
+      readReset ??= SynchronousMemoryBuildScope.readReset;
+    }
+    if (request.separateReadClock != (readClk != null) ||
+        (readClk == null) != (readReset == null)) {
+      throw ArgumentError('A memory bound with a separate read clock needs a '
+          'read clock and a read reset, and no other memory accepts them.');
+    }
     final actualRequest = SynchronousMemoryRequest.fromPorts(
         writePorts: writePorts,
         readPorts: readPorts,
@@ -1206,7 +1308,8 @@ class SynchronousMemoryBinding {
         bankConflictPolicy: request.bankConflictPolicy,
         bankCount: request.bankCount,
         bankMapping: request.bankMapping,
-        access: request.access);
+        access: request.access,
+        separateReadClock: request.separateReadClock);
     if (!request._hasSameShape(actualRequest)) {
       throw ArgumentError('Bound memory ports do not match the resolved '
           'request shape.');
@@ -1222,7 +1325,9 @@ class SynchronousMemoryBinding {
             readLatency: contract.readLatency,
             writeLatency: contract.writeLatency,
             readUnderWrite: contract.readUnderWrite,
-            name: name));
+            name: name),
+        readClk: readClk,
+        readReset: readReset);
   }
 }
 
@@ -1304,6 +1409,8 @@ class SynchronousMemoryFunctor {
                     writeLatency: writeLatency,
                     readUnderWrite: readUnderWrite,
                     storageReset: storageReset,
+                    readClk: SynchronousMemoryBuildScope.readClock,
+                    readReset: SynchronousMemoryBuildScope.readReset,
                     name: name)
                 .contents));
   }
@@ -1349,6 +1456,11 @@ class SynchronousMemoryFunctor {
   }
 
   /// Creates storage for the requested ports or throws if unsupported.
+  ///
+  /// With [readClk] and [readReset], the read ports are sampled on that
+  /// clock and [clk] and [reset] serve the write ports. A functor called
+  /// while another memory is being built uses that memory's read clock
+  /// unless it is given one.
   SynchronousMemoryBinding call(
       {required Logic clk,
       required Logic reset,
@@ -1369,7 +1481,11 @@ class SynchronousMemoryFunctor {
       ProtectedPartialWritePolicy protectedPartialWritePolicy =
           ProtectedPartialWritePolicy.none,
       SynchronousMemoryAccess access =
-          const SynchronousMemoryAccess.unrestricted()}) {
+          const SynchronousMemoryAccess.unrestricted(),
+      Logic? readClk,
+      Logic? readReset}) {
+    readClk ??= SynchronousMemoryBuildScope.readClock;
+    readReset ??= SynchronousMemoryBuildScope.readReset;
     final request = SynchronousMemoryRequest.fromPorts(
         writePorts: writePorts,
         readPorts: readPorts,
@@ -1382,7 +1498,8 @@ class SynchronousMemoryFunctor {
         bankCount: bankCount,
         bankMapping: bankMapping,
         protectedPartialWritePolicy: protectedPartialWritePolicy,
-        access: access);
+        access: access,
+        separateReadClock: readClk != null);
     final binding = resolve(request);
     if (binding.contract.readLatency != request.readLatency ||
         binding.contract.writeLatency != request.writeLatency ||
@@ -1396,6 +1513,8 @@ class SynchronousMemoryFunctor {
         reset: reset,
         writePorts: writePorts,
         readPorts: readPorts,
+        readClk: readClk,
+        readReset: readReset,
         name: name);
     return binding;
   }
@@ -1420,6 +1539,8 @@ void synchronousRegisterFileBuilder({
     readPorts,
     entryCount: entryCount,
     readLatency: readLatency,
+    readClk: SynchronousMemoryBuildScope.readClock,
+    readReset: SynchronousMemoryBuildScope.readReset,
     name: name,
   );
 }
@@ -1429,7 +1550,12 @@ const synchronousRegisterFileFunctor = SynchronousMemoryFunctor(
     identity: 'registers',
     capabilities: SynchronousMemoryCapabilities.immutable(
         supportsMaskedWrites: true,
-        supportedReadUnderWrite: {SynchronousRamReadUnderWrite.readFirst},
+        // Returning the stored word is one outcome of an undefined collision.
+        supportedReadUnderWrite: {
+          SynchronousRamReadUnderWrite.readFirst,
+          SynchronousRamReadUnderWrite.undefined,
+        },
+        supportsSeparateReadClock: true,
         resetBehavior: SynchronousMemoryResetBehavior.clearToZero,
         implementationKind: SynchronousMemoryImplementationKind.synthesizable),
     build: synchronousRegisterFileBuilder);
@@ -1440,6 +1566,11 @@ const synchronousRegisterFileFunctor = SynchronousMemoryFunctor(
 /// a same-address write and read return the value stored before the write.
 /// It is useful as a portable simulation and small-memory implementation for
 /// clients that later bind the same port contract to an SRAM.
+///
+/// With a read clock, the storage is written on the write clock and each
+/// read is sampled by flops on the read clock. A read sampled while its
+/// word is being written is a collision whose data is undefined; the
+/// client's protocol must exclude it.
 /// {@category Memory}
 class SynchronousRegisterFile<LogicType extends Logic>
     extends SynchronousMemory<LogicType> {
@@ -1460,16 +1591,21 @@ class SynchronousRegisterFile<LogicType extends Logic>
     super.readPorts, {
     required this.entryCount,
     this.readLatency = 1,
+    super.readClk,
+    super.readReset,
     super.name = 'synchronous_register_file',
   })  : assert(entryCount > 0, 'entry count must be positive'),
         assert(readLatency > 0, 'readLatency must be positive'),
         super(
-          readUnderWrite: SynchronousRamReadUnderWrite.readFirst,
+          readUnderWrite: readClk == null
+              ? SynchronousRamReadUnderWrite.readFirst
+              : SynchronousRamReadUnderWrite.undefined,
           definitionName: 'SynchronousRegisterFile'
               '_WP${writePorts.length}'
               '_RP${readPorts.length}'
               '_D$entryCount'
-              '_L$readLatency',
+              '_L$readLatency'
+              '${readClk == null ? '' : '_RC'}',
         ) {
     _buildLogic();
   }
@@ -1538,8 +1674,8 @@ class SynchronousRegisterFile<LogicType extends Logic>
       var delayedValid = read.en;
       var delayedData = dataAtRequest;
       for (var stage = 0; stage < readLatency; stage++) {
-        delayedValid = flop(clk, delayedValid, reset: reset);
-        delayedData = flop(clk, delayedData, reset: reset);
+        delayedValid = flop(readClk, delayedValid, reset: readReset);
+        delayedData = flop(readClk, delayedData, reset: readReset);
       }
       read.valid <= delayedValid;
       read.data <= delayedData;

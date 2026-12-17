@@ -115,7 +115,9 @@ class RegisterFileModelConfiguration {
 
   /// Creates a configuration with one reset value per entry.
   ///
-  /// `numEntries` is the deprecated former name of [entryCount].
+  /// [initialValue] gives every entry the same power-on word without a
+  /// per-entry list. `numEntries` is the deprecated former name of
+  /// [entryCount].
   RegisterFileModelConfiguration({
     Iterable<LogicValue>? resetValues,
     LogicValue? resetValue,
@@ -125,6 +127,7 @@ class RegisterFileModelConfiguration {
     this.caseRead = false,
     this.bitwiseWriteMask = false,
     Iterable<LogicValue>? initialValues,
+    LogicValue? initialValue,
     @Deprecated('Use entryCount instead.') int? numEntries,
   })  : entryCount = _requireEntryCount(entryCount, numEntries),
         resetValues = resetValues == null
@@ -133,8 +136,12 @@ class RegisterFileModelConfiguration {
                     (throw ArgumentError('A reset baseline is required.')),
                 _requireEntryCount(entryCount, numEntries))
             : List.unmodifiable(resetValues),
-        initialValues =
-            initialValues == null ? null : List.unmodifiable(initialValues) {
+        initialValues = initialValues != null
+            ? List.unmodifiable(initialValues)
+            : initialValue != null
+                ? _RepeatedValue(
+                    initialValue, _requireEntryCount(entryCount, numEntries))
+                : null {
     if (this.entryCount < 1 || this.resetValues.length != this.entryCount) {
       throw ArgumentError('Register-file reset values must match its size.');
     }
@@ -612,6 +619,8 @@ class MemoryModel<T extends Logic> extends Memory<T>
   /// null entries use the corresponding static reset value. [resetPolicy]
   /// defaults to clearing and reinitializing entries on reset.
   /// Reads default to [RegisterFileReadUnderWrite.readFirst].
+  /// [initialValues], or a uniform [initialValue], are present before the
+  /// first reset.
   /// [caseRead] and [bitwiseWriteMask] match the exact address decoder and
   /// AND/OR mask semantics used by structural synchronous storage adapters.
   MemoryModel.registerFile(
@@ -632,6 +641,7 @@ class MemoryModel<T extends Logic> extends Memory<T>
     bool caseRead = false,
     bool bitwiseWriteMask = false,
     List<LogicValue>? initialValues,
+    LogicValue? initialValue,
     MemoryModelResetPolicy resetPolicy = MemoryModelResetPolicy.clear,
     MemoryStorageInvalidWritePolicy? invalidWritePolicy,
     String name = 'memory_model',
@@ -654,6 +664,7 @@ class MemoryModel<T extends Logic> extends Memory<T>
             caseRead: caseRead,
             bitwiseWriteMask: bitwiseWriteMask,
             initialValues: initialValues,
+            initialValue: initialValue,
             resetValues: resetValues,
             resetValue: resetValue ??
                 LogicValue.filled(
@@ -1887,6 +1898,10 @@ final registerFileBitwiseModelFunctor = RegisterFileFunctor(
 );
 
 /// Builds a sparse behavioral SRAM model through [SynchronousMemoryBuilder].
+///
+/// A memory with a separate read clock, or whose collisions are undefined,
+/// is built as a [SynchronousRamModel], which returns unknown data for a
+/// collision.
 void synchronousMemoryModelBuilder({
   required Logic clk,
   required Logic reset,
@@ -1905,14 +1920,29 @@ void synchronousMemoryModelBuilder({
       'Only edge-committed writes are supported.',
     );
   }
+  final ports = <DataPortInterface>[...writePorts, ...readPorts];
+  if (ports.isEmpty) {
+    throw ArgumentError('At least one memory port is required.');
+  }
+  final readClk = SynchronousMemoryBuildScope.readClock;
+  if (readClk != null ||
+      readUnderWrite == SynchronousRamReadUnderWrite.undefined) {
+    SynchronousMemoryBuildScope.publishContents(SynchronousRamModel(
+            clk, reset, writePorts, readPorts,
+            entryCount: entryCount,
+            readLatency: readLatency,
+            readUnderWrite: readUnderWrite,
+            storageReset: SynchronousMemoryResetBehavior.clearToZero,
+            readClk: readClk,
+            readReset: SynchronousMemoryBuildScope.readReset,
+            name: name)
+        .contents);
+    return;
+  }
   if (readUnderWrite != SynchronousRamReadUnderWrite.readFirst &&
       readUnderWrite != SynchronousRamReadUnderWrite.writeFirst) {
     throw ArgumentError.value(
         readUnderWrite, 'readUnderWrite', 'Unsupported collision policy.');
-  }
-  final ports = <DataPortInterface>[...writePorts, ...readPorts];
-  if (ports.isEmpty) {
-    throw ArgumentError('At least one memory port is required.');
   }
   final model = MemoryModel(
     clk,
@@ -1941,7 +1971,9 @@ const synchronousMemoryModelFunctor = SynchronousMemoryFunctor(
     supportedReadUnderWrite: {
       SynchronousRamReadUnderWrite.readFirst,
       SynchronousRamReadUnderWrite.writeFirst,
+      SynchronousRamReadUnderWrite.undefined,
     },
+    supportsSeparateReadClock: true,
     resetBehavior: SynchronousMemoryResetBehavior.clearToZero,
     implementationKind: SynchronousMemoryImplementationKind.simulationOnly,
     stateTransactions: StateTransactionCapabilities.software,

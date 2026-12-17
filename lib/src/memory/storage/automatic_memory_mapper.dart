@@ -157,6 +157,8 @@ class AutomaticMemoryMapper {
             distinctWriteAddresses: options.any((option) =>
                 option.functor.capabilities.distinctWriteAddresses ||
                 option.functor.capabilities.maximumWritePorts != null),
+            supportsSeparateReadClock: options.any((option) =>
+                option.functor.capabilities.supportsSeparateReadClock),
             resetBehavior: first.resetBehavior,
             implementationKind: first.implementationKind,
             writeLatency: first.writeLatency),
