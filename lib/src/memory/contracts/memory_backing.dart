@@ -186,6 +186,43 @@ MemoryConfiguration resolveMemoryConfiguration(
         [MemoryConfiguration? configuration]) =>
     configuration ?? MemoryConfigurationScope.current;
 
+/// Builds a synchronous memory on the given ports, using
+/// [memoryConfiguration] or otherwise the active [MemoryConfigurationScope].
+///
+/// By default the memory simulates as a sparse model, whatever its depth,
+/// and generates synthesizable SystemVerilog: the configured SRAM functor
+/// through a `MemoryService`, and otherwise an inferable array. Read data
+/// and `valid` follow an enabled read by [readLatency] cycles, and a read of
+/// a word written in the same cycle follows [readUnderWrite]. State an
+/// [access] promise when an implementation with fewer ports should serve
+/// the memory.
+///
+/// The returned binding provides the memory's logical `contents` and
+/// describes the rules its client must respect.
+SynchronousMemoryBinding configuredSynchronousMemory(
+  Logic clk,
+  Logic reset,
+  List<DataPortInterface> writePorts,
+  List<SynchronousReadDataPortInterface> readPorts, {
+  required int entryCount,
+  required String name,
+  int readLatency = 1,
+  SynchronousRamReadUnderWrite readUnderWrite =
+      SynchronousRamReadUnderWrite.readFirst,
+  SynchronousMemoryAccess access = const SynchronousMemoryAccess.unrestricted(),
+  MemoryConfiguration? memoryConfiguration,
+}) =>
+    resolveMemoryConfiguration(memoryConfiguration).functor(
+        clk: clk,
+        reset: reset,
+        writePorts: writePorts,
+        readPorts: readPorts,
+        entryCount: entryCount,
+        readLatency: readLatency,
+        readUnderWrite: readUnderWrite,
+        access: access,
+        name: name);
+
 /// Resolves a combinational-read storage choice for a component.
 ///
 /// An explicit [memoryConfiguration] or [implementation] wins. Otherwise a

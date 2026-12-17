@@ -51,7 +51,7 @@ resolving separately. A directly constructed `SynchronousRamModel` also
 exposes `contents`. Physical macro instances and other mapping stages do not
 provide this handle.
 
-A [default synchronous memory](memory.md#simulation-and-output) is a single
+A [default synchronous memory](memory.md#quick-start) is a single
 model whether or not it has an SRAM implementation, so it always provides
 this handle as `LogicalSynchronousMemory.contents`.
 `MemoryService(design).memories` finds each one by instance name, and
