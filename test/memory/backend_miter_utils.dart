@@ -73,7 +73,7 @@ List<Map<String, int>> randomMiterSteps(MiterDevice device,
 /// every output is checked, with unknown values compared as unknown.
 Future<List<Vector>> goldenMiterVectors(
   MiterDevice device,
-  List<Map<String, int>> steps, {
+  List<Map<String, Object>> steps, {
   Map<String, Object> Function(int step, Map<String, LogicValue> outputs)?
       select,
 }) async {

@@ -39,9 +39,9 @@ model synchronized with a separately constructed RTL instance.
 
 | Need | Selection | Usage and restrictions |
 | --- | --- | --- |
-| A general sparse, port-connected memory | `MemoryModel` | [Memory-model usage](memory.md#memory-models); this mode is not automatically equivalent to a finite register file |
-| Register-file timing and collision semantics | `MemoryModel.registerFile` or `registerFileModelFunctor` | [Register-file model](memory.md#register-file-model), including masks, reset values, disabled reads, and native exports |
-| Fixed-latency synchronous memory | `MemoryConfiguration(backing: MemoryBacking.model)` or `synchronousMemoryModelFunctor` through the consumer's supported selection interface | [Synchronous memory software backing](memory.md#synchronous-memory-software-backing); capabilities must satisfy the requested geometry, latency and collision policy |
+| A general sparse, port-connected memory | `MemoryModel` | [Memory-model usage](memory_models.md#memory-models); this mode is not automatically equivalent to a finite register file |
+| Register-file timing and collision semantics | `MemoryModel.registerFile` or `registerFileModelFunctor` | [Register-file model](memory_models.md#register-file-model), including masks, reset values, disabled reads, and native exports |
+| Fixed-latency synchronous memory | `MemoryConfiguration(backing: MemoryBacking.model)` or `synchronousMemoryModelFunctor` through the consumer's supported selection interface | [Synchronous memory software backing](memory_models.md#synchronous-memory-software-backing); capabilities must satisfy the requested geometry, latency and collision policy |
 | Generalized multi-port or true-dual-port storage | `memoryConfiguration`, `multiPortSynchronousMemoryModelFunctor`, or `trueDualPortMemoryModelFunctor` | [Substitution boundaries](#current-substitution-boundaries); grant and pipeline logic remain part of the component |
 | FIFO payload storage | `memoryConfiguration` or `storageImplementation: registerFileModelFunctor` | [Synchronous FIFO](fifo.md#software-backed-storage) and [asynchronous FIFO](async_fifo.md#software-backed-storage); do not specify both overrides. A synchronous FIFO also models its control unless `behavioralControl: false` |
 | Multi-channel shared-storage queue control and storage | `memoryConfiguration` with `MemoryBacking.model`, or a model-backed `MemoryConfigurationScope` | [Shared-storage queue model](shared_storage_queue.md#behavioral-model); simulation-only, same ports and cycle timing |
@@ -62,7 +62,7 @@ wins, otherwise the scope applies.
 
 | Storage | Components | Model-backed scope selects |
 | --- | --- | --- |
-| Synchronous (read latency of at least one) | `BankedSynchronousMemory`, `CircularWindowPayloadMemory`, `ReadyValidMemoryPortArbiter`, `ReadyValidMemoryIndexAllocator`, `ReadyValidFreeIndexQueue`, `SynchronousScanAssociativeMemory`, `KvCacheBlockTable` | `synchronousMemoryModelFunctor` |
+| Synchronous (read latency of at least one) | `BankedSynchronousMemory`, `CircularWindowPayloadMemory`, `ReadyValidMemoryPortArbiter`, `ReadyValidMemoryIndexAllocator`, `ReadyValidFreeIndexQueue`, `SynchronousScanAssociativeMemory`, `KvCacheBlockTable` | `synchronousMemoryModelFunctor`, or the `simulationModel` of a configured `sramFunctor` |
 | Combinational-read register file | `Fifo`, `AsyncFifo`, `FifoCoreFunctor`, `MultiPortSynchronousMemory`, `TrueDualPortSynchronousMemory`, `HeadMetadataCache`, `SetAssociativeCacheSidecars` tags and payloads, `SerializedCache` metadata | `registerFileModelFunctor` |
 | Cache data | `Cache` and its presets, `MultiPortCache`, when `dataStorage` and `dataMemory` are omitted | `CacheDataStorage.model` |
 | Read-only words | `SynchronousReadOnlyMemory` | A register-file `MemoryModel` |
@@ -149,7 +149,8 @@ parallel contract and cache mode boundaries.
 | `CsrBlockBinding` | Constructs an RTL `CsrBlock` or software `CsrBlockModel` | The software block exposes a behavioral model; selected ports are validated by the hierarchy exporter | Block-relative frontdoor and selected hardware backdoors; separately constructed instances have independent state |
 | `ParallelAssociativeMemory` | RTL or `parallelAssociativeMemoryModelFunctor` | Select `ParallelAssociativeMemoryModel` instances as behavioral leaves | Exact-match parallel memory with the supported timing, reset and priority contract |
 | Synchronous parallel associative memory | RTL or `synchronousAssociativeMemoryModelFunctor` | Select `SynchronousAssociativeMemoryModel` instances as behavioral leaves | Generic `AssociativeModel` with fixed positive lookup latency; also exports behavioral Verilog |
-| Basic synchronous memory | RTL or `synchronousMemoryModelFunctor` | Sparse `MemoryModel` supports SystemC export | Finite sparse words, synchronous data/valid pipelines, reset and read-first or write-first collisions; see the clock-scheduling caveat in the [memory guide](memory.md#synchronous-memory-software-backing) |
+| Basic synchronous memory | RTL or `synchronousMemoryModelFunctor` | Sparse `MemoryModel` supports SystemC export | Finite sparse words, synchronous data/valid pipelines, reset and read-first or write-first collisions; see the clock-scheduling caveat in the [memory guide](memory_models.md#synchronous-memory-software-backing) |
+| Synchronous RAM with a declared contract | An external macro or mapping, or its `simulationModel` | Select each `SynchronousRamModel` as a behavioral leaf, or its sparse `MemoryModel` storage | Same limits, latency, collisions and storage reset as the mapped memory. The standalone four-state model reproduces X values; a two-state leaf reports unknown valid data as an error. See [simulating a mapped memory](sram_mapping.md#simulating-a-mapped-memory) |
 | Generalized multi-port synchronous memory | RTL or `multiPortSynchronousMemoryModelFunctor` | Select its `MemoryModel` storage leaf | Sparse word storage with the portable arbitration and read pipeline |
 | True dual-port synchronous memory | RTL or `trueDualPortMemoryModelFunctor` | Select its `MemoryModel` storage leaf | Sparse word storage with the portable grant and read pipeline |
 | Read-only memory, head metadata cache, cache sidecars, KV-cache block table, allocators | RTL or `memoryConfiguration` | Select their `MemoryModel` storage leaves | Control logic remains structural RTL |
@@ -197,7 +198,7 @@ and `SharedStorageQueue`, and behavioral-control FIFOs support standalone
 behavioral Verilog. Each also emits that Verilog as its module definition
 inside a generated design, so the design simulates in a Verilog simulator.
 General unbounded `MemoryModel` configurations do not advertise
-Verilog. See the [memory guide](memory.md#synchronous-memory-software-backing)
+Verilog. See the [memory guide](memory_models.md#synchronous-memory-software-backing)
 for native clock-scheduling limits and the [FIFO guide](fifo.md#software-backed-storage)
 for the synchronous FIFO adapter and its image and control limitations.
 

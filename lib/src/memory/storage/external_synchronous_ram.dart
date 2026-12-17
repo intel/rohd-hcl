@@ -9,6 +9,7 @@
 
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
+import 'package:rohd_hcl/src/memory/storage/external_sram_pins.dart';
 
 /// A parameterized 1R1W synchronous RAM implemented outside generated RTL.
 ///
@@ -80,6 +81,49 @@ class ExternalSynchronousRam extends ExternalSystemVerilogModule {
   }
 }
 
+/// Verilog pin names for a native SRAM with independent read and write ports.
+class Sram1R1WPins {
+  /// Read address input.
+  final String readAddress;
+
+  /// Write address input.
+  final String writeAddress;
+
+  /// Read data output.
+  final String readData;
+
+  /// Write data input.
+  final String writeData;
+
+  /// Read enable input.
+  final SramControlPin readEnable;
+
+  /// Write enable input.
+  final SramControlPin writeEnable;
+
+  /// Optional write mask input.
+  final SramControlPin? writeMask;
+
+  /// Clock pin for reads.
+  final String readClock;
+
+  /// Clock pin for writes.
+  final String writeClock;
+
+  /// Describes a native macro. Use the same name for a shared clock pin.
+  const Sram1R1WPins({
+    required this.readAddress,
+    required this.writeAddress,
+    required this.readData,
+    required this.writeData,
+    required this.readEnable,
+    required this.writeEnable,
+    this.writeMask,
+    this.readClock = 'clk',
+    this.writeClock = 'clk',
+  });
+}
+
 /// Creates a 1R1W [SynchronousMemoryFunctor] for a named technology SRAM macro.
 ///
 /// The returned builder can be supplied to a memory-using controller after the
@@ -89,6 +133,16 @@ class ExternalSynchronousRam extends ExternalSystemVerilogModule {
 /// adapted by driving every mask bit high. Masked ports must use the configured
 /// segment width. With no segment width, the original unmasked interface is
 /// retained and masked requests are rejected.
+///
+/// Supply [portPins] to bind directly to a native macro instead of the
+/// [ExternalSynchronousRam] wrapper ABI. In this mode only [parameters] are
+/// passed, [tieOffs] drive extra inputs, and the adapter generates `valid`
+/// from the issued read enable. Reset suppresses accesses and clears pending
+/// validity without resetting the macro's storage.
+///
+/// The functor's `simulationModel` is a [SynchronousRamModel] with the same
+/// limits and port rules: stored bits are unknown until written, storage is
+/// kept through reset, and collisions follow the requested policy.
 SynchronousMemoryFunctor externalSynchronousRamFunctor({
   required String definitionName,
   required Set<SynchronousRamReadUnderWrite> supportedReadUnderWrite,
@@ -100,20 +154,47 @@ SynchronousMemoryFunctor externalSynchronousRamFunctor({
   int minimumReadLatency = 1,
   int? maximumReadLatency,
   int? maskSegmentWidth,
+  Sram1R1WPins? portPins,
+  Map<String, LogicValue> tieOffs = const {},
   Map<String, String>? parameters,
 }) {
   if (maskSegmentWidth != null && maskSegmentWidth < 1) {
     throw ArgumentError.value(maskSegmentWidth, 'maskSegmentWidth',
         'The mask segment width must be positive.');
   }
-  return SynchronousMemoryFunctor(
-      identity: identity ?? definitionName,
-      capabilities: SynchronousMemoryCapabilities(
+  final pins = portPins;
+  final tieInputs = Map<String, LogicValue>.unmodifiable(tieOffs);
+  final macroParameters = Map<String, String>.unmodifiable(parameters ?? {});
+  if (pins != null) {
+    if ((pins.writeMask == null) != (maskSegmentWidth == null)) {
+      throw ArgumentError(
+          'The SRAM pins must match the declared mask geometry.');
+    }
+    NamedExternalSram.validatePins(
+        definitionName,
+        [
+          ...{pins.readClock, pins.writeClock},
+          pins.readAddress,
+          pins.writeAddress,
+          pins.readData,
+          pins.writeData,
+          pins.readEnable.name,
+          pins.writeEnable.name,
+          if (pins.writeMask case final mask?) mask.name,
+        ],
+        tieInputs);
+  } else if (tieInputs.isNotEmpty) {
+    throw ArgumentError('Custom tie-offs require portPins.');
+  }
+  SynchronousMemoryCapabilities capabilities(
+          SynchronousMemoryImplementationKind kind) =>
+      SynchronousMemoryCapabilities(
           minimumWritePorts: 1,
           maximumWritePorts: 1,
           minimumReadPorts: 1,
           maximumReadPorts: 1,
           supportsMaskedWrites: maskSegmentWidth != null,
+          maskSegmentWidth: maskSegmentWidth,
           minimumEntryCount: minimumEntryCount,
           maximumEntryCount: maximumEntryCount,
           minimumDataWidth: minimumDataWidth,
@@ -122,8 +203,10 @@ SynchronousMemoryFunctor externalSynchronousRamFunctor({
           maximumReadLatency: maximumReadLatency,
           supportedReadUnderWrite: supportedReadUnderWrite,
           resetBehavior: SynchronousMemoryResetBehavior.none,
-          implementationKind: SynchronousMemoryImplementationKind.external),
-      resolve: maskSegmentWidth == null
+          implementationKind: kind);
+  SynchronousMemoryContractResolver? resolver(
+          SynchronousMemoryImplementationKind kind) =>
+      maskSegmentWidth == null
           ? null
           : (request) {
               if (request.dataWidth % maskSegmentWidth != 0) {
@@ -138,10 +221,48 @@ SynchronousMemoryFunctor externalSynchronousRamFunctor({
                 bankCount: request.bankCount,
                 bankMapping: request.bankMapping,
                 resetBehavior: SynchronousMemoryResetBehavior.none,
-                implementationKind:
-                    SynchronousMemoryImplementationKind.external,
+                implementationKind: kind,
               );
-            },
+            };
+  void checkWrite(DataPortInterface write) {
+    if (maskSegmentWidth != null &&
+        write is MaskedDataPortInterface &&
+        write.segmentWidth != maskSegmentWidth) {
+      throw ArgumentError('Write port mask segment width must be '
+          '$maskSegmentWidth.');
+    }
+  }
+
+  const external = SynchronousMemoryImplementationKind.external;
+  const simulation = SynchronousMemoryImplementationKind.simulationOnly;
+  return SynchronousMemoryFunctor(
+      identity: identity ?? definitionName,
+      capabilities: capabilities(external),
+      resolve: resolver(external),
+      // The model applies the same port rules as the macro.
+      simulationModel: () => SynchronousMemoryFunctor(
+          identity: '${identity ?? definitionName}_model',
+          capabilities: capabilities(simulation),
+          resolve: resolver(simulation),
+          build: (
+              {required clk,
+              required reset,
+              required writePorts,
+              required readPorts,
+              required entryCount,
+              required readLatency,
+              required writeLatency,
+              required readUnderWrite,
+              required name}) {
+            checkWrite(writePorts.single);
+            final model = SynchronousRamModel(clk, reset, writePorts, readPorts,
+                entryCount: entryCount,
+                readLatency: readLatency,
+                writeLatency: writeLatency,
+                readUnderWrite: readUnderWrite,
+                name: name);
+            SynchronousMemoryBuildScope.publishContents(model.contents);
+          }),
       build: (
           {required clk,
           required reset,
@@ -154,12 +275,7 @@ SynchronousMemoryFunctor externalSynchronousRamFunctor({
           required name}) {
         final originalWrite = writePorts.single;
         final DataPortInterface write;
-        if (maskSegmentWidth != null &&
-            originalWrite is MaskedDataPortInterface &&
-            originalWrite.segmentWidth != maskSegmentWidth) {
-          throw ArgumentError('Write port mask segment width must be '
-              '$maskSegmentWidth.');
-        }
+        checkWrite(originalWrite);
         if (maskSegmentWidth != null &&
             originalWrite is! MaskedDataPortInterface) {
           final masked = MaskedDataPortInterface<Logic>.typed(
@@ -174,15 +290,43 @@ SynchronousMemoryFunctor externalSynchronousRamFunctor({
         } else {
           write = originalWrite;
         }
+        final read = readPorts.single;
+        if (pins != null) {
+          final readEn = read.en & ~reset;
+          NamedExternalSram(
+            definitionName: definitionName,
+            name: name,
+            parameters: macroParameters,
+            signals: {
+              for (final clock in {pins.readClock, pins.writeClock}) clock: clk,
+              for (final tie in tieInputs.entries) tie.key: Const(tie.value),
+              pins.readAddress: read.addr,
+              pins.writeAddress: write.addr,
+              pins.writeData: write.data.packed,
+              pins.readEnable.name: pins.readEnable.drive(readEn),
+              pins.writeEnable.name: pins.writeEnable.drive(write.en & ~reset),
+              if (pins.writeMask case final mask?)
+                if (write is MaskedDataPortInterface)
+                  mask.name: mask.drive(write.mask),
+            },
+            results: {pins.readData: read.data},
+          );
+          var valid = readEn;
+          for (var stage = 0; stage < readLatency; stage++) {
+            valid = flop(clk, valid, reset: reset);
+          }
+          read.valid <= valid;
+          return;
+        }
         ExternalSynchronousRam(
           clk: clk,
           write: write,
-          read: readPorts.single,
+          read: read,
           entryCount: entryCount,
           readLatency: readLatency,
           readUnderWrite: readUnderWrite,
           definitionName: definitionName,
-          parameters: parameters,
+          parameters: macroParameters,
           name: name,
         );
       });

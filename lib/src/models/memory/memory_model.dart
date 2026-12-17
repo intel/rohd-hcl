@@ -15,6 +15,7 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 import 'package:rohd_hcl/src/memory/state/stored_value.dart';
+import 'package:rohd_hcl/src/memory/storage/synchronous_ram_contents.dart';
 
 /// How a [MemoryModel] treats stored words when reset is asserted.
 enum MemoryModelResetPolicy {
@@ -1899,7 +1900,7 @@ void synchronousMemoryModelBuilder({
   if (ports.isEmpty) {
     throw ArgumentError('At least one memory port is required.');
   }
-  MemoryModel(
+  final model = MemoryModel(
     clk,
     reset,
     writePorts,
@@ -1911,6 +1912,11 @@ void synchronousMemoryModelBuilder({
     readBeforeWrites: readUnderWrite == SynchronousRamReadUnderWrite.readFirst,
     name: name,
   );
+  SynchronousMemoryBuildScope.publishContents(RamContentsBuilder.leaf(
+      entryCount: entryCount,
+      dataWidth: model.dataWidth,
+      reset: SynchronousMemoryResetBehavior.clearToZero,
+      storage: model.storage as SparseMemoryStorage));
 }
 
 /// Sparse behavioral backing-store functor.

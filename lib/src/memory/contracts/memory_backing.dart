@@ -27,6 +27,11 @@ enum MemoryBacking {
   flop,
 
   /// Use a software behavioral memory model.
+  ///
+  /// With a configured SRAM functor, the model is that functor's
+  /// `simulationModel`: it has the same limits, latency, collision behavior
+  /// and storage reset as the SRAM binding. Without one, the unrestricted
+  /// sparse model is used.
   model,
 
   /// Stop generated RTL at the configured external SRAM boundary.
@@ -70,7 +75,7 @@ class MemoryConfiguration {
   final MemoryBacking backing;
 
   /// Optional external SRAM boundary used when [backing] is
-  /// [MemoryBacking.sram].
+  /// [MemoryBacking.sram], and modeled when it is [MemoryBacking.model].
   final SynchronousMemoryFunctor? sramFunctor;
 
   /// Optional physical technology and banking identity.
@@ -89,11 +94,14 @@ class MemoryConfiguration {
   /// Default configuration, resolved to flop-backed storage.
   static const defaultConfiguration = MemoryConfiguration();
 
+  SynchronousMemoryFunctor get _modelFunctor =>
+      sramFunctor?.simulationModel ?? synchronousMemoryModelFunctor;
+
   /// Stable identity of the selected implementation when known.
   String get implementationIdentity => switch (backing) {
         MemoryBacking.automatic => sramFunctor?.identity ?? 'registers',
         MemoryBacking.flop => synchronousRegisterFileFunctor.identity,
-        MemoryBacking.model => synchronousMemoryModelFunctor.identity,
+        MemoryBacking.model => _modelFunctor.identity,
         MemoryBacking.sram => sramFunctor!.identity,
       };
 
@@ -107,14 +115,18 @@ class MemoryConfiguration {
   SynchronousMemoryBinding resolve(SynchronousMemoryRequest request) =>
       selectFunctor(request).resolve(request);
 
+  /// The implementation this policy selects, before capability checking.
+  SynchronousMemoryFunctor get functor => switch (backing) {
+        MemoryBacking.automatic =>
+          sramFunctor ?? synchronousRegisterFileFunctor,
+        MemoryBacking.flop => synchronousRegisterFileFunctor,
+        MemoryBacking.model => _modelFunctor,
+        MemoryBacking.sram => sramFunctor!,
+      };
+
   /// Selects the implementation for [request] after capability checking.
   SynchronousMemoryFunctor selectFunctor(SynchronousMemoryRequest request) {
-    final functor = switch (backing) {
-      MemoryBacking.automatic => sramFunctor ?? synchronousRegisterFileFunctor,
-      MemoryBacking.flop => synchronousRegisterFileFunctor,
-      MemoryBacking.model => synchronousMemoryModelFunctor,
-      MemoryBacking.sram => sramFunctor!,
-    };
+    final functor = this.functor;
     if (!functor.capabilities.supports(request)) {
       throw ArgumentError(
           'Memory backing ${functor.identity} does not support the request.');
