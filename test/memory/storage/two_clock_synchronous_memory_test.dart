@@ -48,9 +48,80 @@ final _macro = externalSynchronousRamFunctor(
   ),
 );
 
-/// The stand-in for the macro that a target flow would supply. A read that
-/// collides with a write returns the stored word.
-const _macroVerilog = '''
+/// A 4 x 8 macro with the wrapper interface, on `write_clk` and `read_clk`.
+final _wrapped = externalSynchronousRamFunctor(
+    definitionName: 'wrapped2c',
+    minimumEntryCount: 4,
+    maximumEntryCount: 4,
+    minimumDataWidth: 8,
+    maximumDataWidth: 8,
+    maximumReadLatency: 1,
+    maskSegmentWidth: _segmentWidth,
+    supportedReadUnderWrite: {_undefined},
+    separateClocks: true);
+
+/// A two-clock 4 x 8 macro whose mask bits each cover two data bits, half
+/// of a client's nibble, or with [masked] false a 4 x 4 macro without a
+/// mask, which holds one nibble.
+SynchronousMemoryFunctor _otherMask({required bool masked}) =>
+    externalSynchronousRamFunctor(
+        definitionName: masked ? 'macro2c4x8fine' : 'macro2c4x4',
+        minimumEntryCount: 4,
+        maximumEntryCount: 4,
+        minimumDataWidth: masked ? 8 : 4,
+        maximumDataWidth: masked ? 8 : 4,
+        maximumReadLatency: 1,
+        maskSegmentWidth: masked ? 2 : null,
+        supportedReadUnderWrite: {_undefined},
+        portPins: Sram1R1WPins(
+            readClock: 'RCK',
+            writeClock: 'WCK',
+            readAddress: 'RA',
+            writeAddress: 'WA',
+            readData: 'Q',
+            writeData: 'D',
+            readEnable: const SramControlPin('REN', activeLow: true),
+            writeEnable: const SramControlPin('WEN', activeLow: true),
+            writeMask: masked ? const SramControlPin('BEN') : null));
+
+/// The stand-ins for the macros that a target flow would supply. A read
+/// that collides with a write returns the stored word.
+const _macroVerilog = r'''
+module wrapped2c #(parameter DEPTH = 4, WIDTH = 8, MASK_WIDTH = 2,
+    READ_LATENCY = 1, READ_UNDER_WRITE = "UNDEFINED")
+  (input logic write_clk, read_clk, write_en, read_en,
+  input logic [$clog2(DEPTH)-1:0] write_addr, read_addr,
+  input logic [WIDTH-1:0] write_data, input logic [MASK_WIDTH-1:0] write_mask,
+  output logic [WIDTH-1:0] read_data, output logic read_valid);
+  localparam SEGMENT = WIDTH / MASK_WIDTH;
+  logic [WIDTH-1:0] words [0:DEPTH-1];
+  always @(posedge read_clk) begin
+    read_valid <= read_en;
+    if (read_en) read_data <= words[read_addr];
+  end
+  always @(posedge write_clk)
+    for (int lane = 0; lane < MASK_WIDTH; lane++)
+      if (write_en && write_mask[lane])
+        words[write_addr][lane*SEGMENT +: SEGMENT]
+            <= write_data[lane*SEGMENT +: SEGMENT];
+endmodule
+
+module macro2c4x8fine(input logic RCK, WCK, REN, WEN, input logic [1:0] RA,
+  WA, input logic [3:0] BEN, input logic [7:0] D, output logic [7:0] Q);
+  logic [7:0] words [0:3];
+  always @(posedge RCK) if (!REN) Q <= words[RA];
+  always @(posedge WCK)
+    for (int lane = 0; lane < 4; lane++)
+      if (!WEN && BEN[lane]) words[WA][lane*2 +: 2] <= D[lane*2 +: 2];
+endmodule
+
+module macro2c4x4(input logic RCK, WCK, REN, WEN, input logic [1:0] RA, WA,
+  input logic [3:0] D, output logic [3:0] Q);
+  logic [3:0] words [0:3];
+  always @(posedge RCK) if (!REN) Q <= words[RA];
+  always @(posedge WCK) if (!WEN) words[WA] <= D;
+endmodule
+
 module macro2c4x8(input logic RCK, WCK, REN, WEN, input logic [1:0] RA, WA,
   BEN, input logic [7:0] D, output logic [7:0] Q);
   logic [7:0] words [0:3];
@@ -63,6 +134,36 @@ endmodule
 ''';
 
 final _mapper = AutomaticMemoryMapper([MemoryMacroOption(_macro)]);
+
+/// Further macros that the same memory is mapped onto, with the mappings
+/// and the number of macros that each needs.
+final _otherMacros = <({
+  String name,
+  AutomaticMemoryMapper mapper,
+  List<String> mappings,
+  int macros
+})>[
+  (
+    name: 'wrapper-interface macros',
+    mapper: AutomaticMemoryMapper([MemoryMacroOption(_wrapped)]),
+    mappings: ['widthTiled', 'depthTiled', 'outputRegistered'],
+    macros: 6,
+  ),
+  (
+    name: 'macros with finer masks',
+    mapper:
+        AutomaticMemoryMapper([MemoryMacroOption(_otherMask(masked: true))]),
+    mappings: ['maskAdapted', 'widthTiled', 'depthTiled', 'outputRegistered'],
+    macros: 6,
+  ),
+  (
+    name: 'macros without masks',
+    mapper:
+        AutomaticMemoryMapper([MemoryMacroOption(_otherMask(masked: false))]),
+    mappings: ['maskAdapted', 'depthTiled', 'outputRegistered'],
+    macros: 10,
+  ),
+];
 
 /// Six words of 20 bits with nibble masks on one write and one read port,
 /// with a read latency of two read-clock cycles.
@@ -251,6 +352,26 @@ void main() {
                 backing: MemoryBacking.sram,
                 sramFunctor: inferredSynchronousRamFunctor()),
             verify: _isWholeMemoryModel),
+        for (final other in _otherMacros) ...[
+          _Implementation(
+              'model of the ${other.name}',
+              MemoryConfiguration(
+                  backing: MemoryBacking.model,
+                  sramFunctor: other.mapper.functor), verify: (built) {
+            expect(_count<MemoryModel>(built), other.macros);
+            expect(_count<ExternalSystemVerilogModule>(built), 0);
+          }),
+          _Implementation(
+              other.name,
+              MemoryConfiguration(
+                  backing: MemoryBacking.sram,
+                  sramFunctor: other.mapper.functor),
+              simulates: false,
+              verilog: const [(null, false)], verify: (built) {
+            expect(_count<ExternalSystemVerilogModule>(built), other.macros);
+            expect(_count<MemoryModel>(built), 0);
+          }),
+        ],
       ],
     ),
   ];
@@ -393,6 +514,10 @@ void main() {
         _macro,
         _macro.simulationModel,
         _macro.depthTiled().widthTiled(),
+        _otherMask(masked: true).maskAdapted(),
+        _otherMask(masked: false).maskAdapted(),
+        _wrapped,
+        _wrapped.simulationModel,
         _mapper.functor,
         synchronousRegisterFileFunctor,
         synchronousMemoryModelFunctor,
@@ -426,6 +551,86 @@ void main() {
           () => SynchronousRamModel(Logic(), Logic(), [write], [read],
               entryCount: 4, readClk: Logic()),
           throwsArgumentError);
+    });
+
+    test('uses the mappings each macro needs', () {
+      final request = _Memory(
+              'planned',
+              MemoryConfiguration(
+                  backing: MemoryBacking.model, sramFunctor: _mapper.functor))
+          .binding
+          .request;
+      expect(request.separateReadClock, isTrue);
+      for (final (mapper, mappings) in [
+        (_mapper, _otherMacros.first.mappings),
+        for (final other in _otherMacros) (other.mapper, other.mappings),
+      ]) {
+        expect(
+            mapper
+                .plan(request)
+                .mappings
+                .map((mapping) => mapping.split('(').first),
+            mappings);
+      }
+    });
+
+    test('drives the clock ports of the wrapper interface', () async {
+      // The pins of a macro name its clocks.
+      expect(
+          () => externalSynchronousRamFunctor(
+              definitionName: 'macro',
+              supportedReadUnderWrite: {_undefined},
+              separateClocks: true,
+              portPins: const Sram1R1WPins(
+                  readAddress: 'RA',
+                  writeAddress: 'WA',
+                  readData: 'Q',
+                  writeData: 'D',
+                  readEnable: SramControlPin('REN'),
+                  writeEnable: SramControlPin('WEN'))),
+          throwsArgumentError);
+
+      final twoClocks = _Memory(
+          'two_clocks',
+          MemoryConfiguration(
+              backing: MemoryBacking.sram,
+              sramFunctor: _otherMacros.first.mapper.functor));
+      await twoClocks.build();
+      final rtl = twoClocks.dumpSystemVerilog();
+      final instances = RegExp('^wrapped2c .*', multiLine: true)
+          .allMatches(rtl)
+          .map((match) => match[0]!)
+          .toList();
+      expect(instances, hasLength(6));
+      expect('.read_valid('.allMatches(rtl), hasLength(6));
+      expect(
+          instances,
+          everyElement(allOf([
+            contains('.DEPTH(4),.WIDTH(8),.READ_LATENCY(1),'
+                '.READ_UNDER_WRITE("UNDEFINED"),.MASK_WIDTH(2)'),
+            contains('.write_clk(clk)'),
+            contains('.read_clk(rd_clk)'),
+            contains('.write_mask('),
+            isNot(contains('.clk(')),
+          ])));
+
+      // One clock drives both ports of a memory without a read clock.
+      final write = MaskedDataPortInterface(8, 2, segmentWidth: _segmentWidth);
+      final read = SynchronousReadDataPortInterface(8, 2);
+      final clk = Logic(name: 'clk');
+      _wrapped(
+          clk: clk,
+          reset: Logic(),
+          writePorts: [write],
+          readPorts: [read],
+          entryCount: 4,
+          readLatency: 1,
+          readUnderWrite: _undefined,
+          name: 'mem');
+      expect(clk.dstConnections.map((port) => port.name),
+          unorderedEquals(<String>['write_clk', 'read_clk']));
+      expect(clk.dstConnections.map((port) => port.parentModule).toSet().single,
+          isA<ExternalSynchronousRam>());
     });
 
     test('checks reads and writes on their own clocks', () async {

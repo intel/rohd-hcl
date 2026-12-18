@@ -23,6 +23,34 @@ high; masked ports must use the configured segment width. The default, with no
 requests. The macro must implement the declared read latency and collision
 policy.
 
+The wrapper interface has one `clk` port. For a macro whose write and read
+ports use different clocks, set `separateClocks: true`: the instance then
+has `write_clk` and `read_clk` ports in place of `clk`, and the functor
+serves a memory with a
+[separate read clock](memory.md#a-separate-read-clock). One clock drives
+both ports of a memory without one. Declare its collisions
+`SynchronousRamReadUnderWrite.undefined`:
+
+```dart
+final macro = externalSynchronousRamFunctor(
+  definitionName: 'sram_1r1w2c_1kx64',
+  supportedReadUnderWrite: {SynchronousRamReadUnderWrite.undefined},
+  maximumEntryCount: 1024,
+  maximumDataWidth: 64,
+  maximumReadLatency: 1,
+  maskSegmentWidth: 8,
+  separateClocks: true,
+);
+```
+
+```systemverilog
+sram_1r1w2c_1kx64 #(.DEPTH(1024), .WIDTH(64), .READ_LATENCY(1),
+    .READ_UNDER_WRITE("UNDEFINED"), .MASK_WIDTH(8))
+  buffer_tile_0 (.write_clk(wr_clk), .read_clk(rd_clk),
+    .write_data(...), .write_en(...), .write_addr(...), .write_mask(...),
+    .read_en(...), .read_addr(...), .read_data(...), .read_valid(...));
+```
+
 ### Native two-port macros
 
 `externalTrueDualPortRamFunctor` uses native 2RW macros in the same mapping
@@ -121,7 +149,7 @@ clock pins have different names can also serve a memory with a
 drives its read clock pin and the generated `valid`, and the read reset
 suppresses reads. Its collisions must then be declared
 `SynchronousRamReadUnderWrite.undefined`. Both functors keep their existing
-wrapper interfaces, which have one clock, when `portPins` is omitted.
+wrapper interfaces when `portPins` is omitted.
 
 The adapter uses the named-port and parameter instantiation primitive in
 ROHD (`ExternalSystemVerilogModule`), the same kind of instantiation used
@@ -201,11 +229,12 @@ behavior.
 | `maskAdapted()` | A fixed or missing write mask | Repeats mask bits for a macro with finer segments, or builds the mask from one slice per segment for a macro without one. |
 | `withAccessPromise(access)` | A client that does not state its access pattern | Passes the integrator's promise to the memory below. |
 
-`depthTiled`, `widthTiled`, `outputRegistered` and `withAccessPromise` keep
-the read path in the read domain, and so pass a
+`depthTiled`, `widthTiled`, `maskAdapted`, `outputRegistered` and
+`withAccessPromise` keep each port's logic in its own domain, and so pass a
 [separate read clock](memory.md#a-separate-read-clock) to an implementation
-that supports one. The other mappings relate reads to writes in one clock
-domain and refuse such a request.
+that supports one: tile selection and masks are computed from the write
+port, and added output stages use the read clock. The other mappings relate
+reads to writes in one clock domain and refuse such a request.
 
 Mappings chain from the macro outward. The tile depth and slice width default
 to the largest the macro advertises:

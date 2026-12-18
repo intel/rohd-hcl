@@ -829,8 +829,12 @@ extension SynchronousMemoryMapping on SynchronousMemoryFunctor {
 
     return SynchronousMemoryFunctor(
         identity: '${identity}_masks',
+        // Masks are adapted from the write port alone, in its domain.
         capabilities: _mappedCapabilities(capabilities,
-            masksWrites: true, anyMaskSegment: true, anyDataWidth: sliced),
+            masksWrites: true,
+            anyMaskSegment: true,
+            anyDataWidth: sliced,
+            separateReadClock: true),
         simulationModel: () => simulationModel.maskAdapted(),
         resolve: (request) {
           final segments = request.maskSegmentWidths;
