@@ -8,6 +8,7 @@
 // Author: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
 import 'package:meta/meta.dart';
+import 'package:rohd_hcl/src/memory/contracts/synchronous_memory.dart';
 
 /// Policy mapping a flat entry index into a memory bank and bank-local row.
 enum MemoryBankingPolicy {
@@ -15,7 +16,13 @@ enum MemoryBankingPolicy {
   contiguous,
 
   /// Consecutive flat indices rotate across banks before advancing rows.
-  interleaved
+  interleaved,
+
+  /// Consecutive indices use power-of-two-sized contiguous banks.
+  ///
+  /// This matches [SynchronousMemoryBankMapping.highAddressBits]. Only the
+  /// last bank may be partial, and every bank must contain at least one entry.
+  highAddressBits
 }
 
 /// One bank-local coordinate in a [BankedMemoryLayout].
@@ -43,9 +50,12 @@ class BankedMemoryCoordinate {
 
 /// Compile-time geometry for a flat address space partitioned into banks.
 ///
-/// Uneven capacities are supported by assigning one extra entry to the first
-/// banks. A layout may be applied recursively to a bank-local row space to
-/// describe tiles without changing the flat external identity domain.
+/// For [MemoryBankingPolicy.contiguous] and [MemoryBankingPolicy.interleaved],
+/// uneven capacities assign one extra entry to the first banks. For
+/// [MemoryBankingPolicy.highAddressBits], banks have power-of-two capacities
+/// except for a possibly shorter last bank. A layout may be applied
+/// recursively to a bank-local row space to describe tiles without changing
+/// the flat external identity domain.
 /// {@category Memory}
 class BankedMemoryLayout {
   /// Number of flat addressable entries.
@@ -57,6 +67,8 @@ class BankedMemoryLayout {
   /// Flat-to-bank mapping policy.
   final MemoryBankingPolicy policy;
 
+  late final SynchronousMemoryBankTopology? _highAddressTopology;
+
   /// Creates a validated bank geometry.
   BankedMemoryLayout(
       {required this.entryCount,
@@ -67,11 +79,21 @@ class BankedMemoryLayout {
           'Entry and bank counts must be positive, with banks at most '
           'entries.');
     }
+    _highAddressTopology = policy == MemoryBankingPolicy.highAddressBits
+        ? (SynchronousMemoryBankTopology(
+            bankCount: bankCount,
+            entryCount: entryCount,
+            mapping: SynchronousMemoryBankMapping.highAddressBits)
+          ..validate())
+        : null;
   }
 
   /// Number of local rows in [bank].
   int bankEntryCount(int bank) {
     _validateBank(bank);
+    if (_highAddressTopology case final topology?) {
+      return topology.bankEntryCount(bank);
+    }
     final baseEntryCount = entryCount ~/ bankCount;
     final extraBanks = entryCount % bankCount;
     return baseEntryCount + (bank < extraBanks ? 1 : 0);
@@ -85,7 +107,11 @@ class BankedMemoryLayout {
           bank: index % bankCount,
           row: index ~/ bankCount,
         ),
-      MemoryBankingPolicy.contiguous => _contiguousCoordinateOf(index)
+      MemoryBankingPolicy.contiguous => _contiguousCoordinateOf(index),
+      MemoryBankingPolicy.highAddressBits => BankedMemoryCoordinate(
+          bank: _highAddressTopology!.bankForAddress(index),
+          row: _highAddressTopology.rowForAddress(index),
+        ),
     };
   }
 
@@ -97,7 +123,11 @@ class BankedMemoryLayout {
     }
     return switch (policy) {
       MemoryBankingPolicy.interleaved => row * bankCount + bank,
-      MemoryBankingPolicy.contiguous => _contiguousBankBase(bank) + row
+      MemoryBankingPolicy.contiguous => _contiguousBankBase(bank) + row,
+      MemoryBankingPolicy.highAddressBits => (bank <<
+              SynchronousMemoryBankTopology.highAddressRowBits(
+                  entryCount: entryCount, bankCount: bankCount)) +
+          row,
     };
   }
 

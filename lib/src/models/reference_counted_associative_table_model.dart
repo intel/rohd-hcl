@@ -7,6 +7,8 @@
 // 2026 September 4
 // Author: Desmond Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
+import 'dart:collection';
+
 import 'package:rohd_hcl/src/memory/state/logical_state_images.dart';
 import 'package:rohd_hcl/src/memory/state/state_transactions.dart';
 
@@ -64,7 +66,10 @@ class ReferenceCountedAssociativeTableModel<KeyType extends Object>
   /// Largest live reference count for one key.
   final int maximumReferences;
 
-  late List<ReferenceCountedAssociativeEntryImage<KeyType>?> _entries;
+  final Map<int, ReferenceCountedAssociativeEntryImage<KeyType>> _entries = {};
+  final Map<KeyType, int> _indices = {};
+  final SplayTreeSet<int> _released = SplayTreeSet<int>();
+  int _nextIndex = 0;
 
   /// Creates an empty reference-counted associative model.
   ReferenceCountedAssociativeTableModel({
@@ -74,17 +79,16 @@ class ReferenceCountedAssociativeTableModel<KeyType extends Object>
     if (capacity <= 0 || maximumReferences <= 0) {
       throw ArgumentError('capacity and maximumReferences must be positive.');
     }
-    _entries = List<ReferenceCountedAssociativeEntryImage<KeyType>?>.filled(
-        capacity, null);
   }
 
   /// Current immutable logical image.
   @override
   ReferenceCountedAssociativeTableImage<KeyType> get image =>
-      ReferenceCountedAssociativeTableImage(_entries);
+      ReferenceCountedAssociativeTableImage(
+          Iterable.generate(capacity, (index) => _entries[index]));
 
   /// Number of allocated distinct keys.
-  int get allocatedCount => image.allocatedCount;
+  int get allocatedCount => _entries.length;
 
   /// Whether every physical entry is allocated.
   bool get full => allocatedCount == capacity;
@@ -94,13 +98,10 @@ class ReferenceCountedAssociativeTableModel<KeyType extends Object>
 
   /// Finds [key] and returns its physical index and reference count.
   ({int index, int referenceCount})? lookup(KeyType key) {
-    for (var index = 0; index < capacity; index++) {
-      final entry = _entries[index];
-      if (entry?.key == key) {
-        return (index: index, referenceCount: entry!.referenceCount);
-      }
-    }
-    return null;
+    final index = _indices[key];
+    return index == null
+        ? null
+        : (index: index, referenceCount: _entries[index]!.referenceCount);
   }
 
   /// Applies an optional acquire or release with hardware-equivalent conflict
@@ -153,8 +154,7 @@ class ReferenceCountedAssociativeTableModel<KeyType extends Object>
         );
       }
 
-      final freeIndex = _entries.indexOf(null);
-      if (freeIndex < 0) {
+      if (full) {
         return const ReferenceCountedAssociativeCycleResult(
           acquireAccepted: false,
           acquireIndex: null,
@@ -166,6 +166,9 @@ class ReferenceCountedAssociativeTableModel<KeyType extends Object>
           operationConflict: false,
         );
       }
+      final freeIndex = _released.isEmpty ? _nextIndex++ : _released.first;
+      _released.remove(freeIndex);
+      _indices[acquireKey] = freeIndex;
       _entries[freeIndex] = ReferenceCountedAssociativeEntryImage(
         key: acquireKey,
         referenceCount: 1,
@@ -200,12 +203,16 @@ class ReferenceCountedAssociativeTableModel<KeyType extends Object>
       }
       final entry = _entries[releaseIndex]!;
       final reclaimed = entry.referenceCount == 1;
-      _entries[releaseIndex] = reclaimed
-          ? null
-          : ReferenceCountedAssociativeEntryImage(
-              key: entry.key,
-              referenceCount: entry.referenceCount - 1,
-            );
+      if (reclaimed) {
+        _entries.remove(releaseIndex);
+        _indices.remove(entry.key);
+        _released.add(releaseIndex);
+      } else {
+        _entries[releaseIndex] = ReferenceCountedAssociativeEntryImage(
+          key: entry.key,
+          referenceCount: entry.referenceCount - 1,
+        );
+      }
       return ReferenceCountedAssociativeCycleResult(
         acquireAccepted: false,
         acquireIndex: null,
@@ -232,8 +239,10 @@ class ReferenceCountedAssociativeTableModel<KeyType extends Object>
 
   /// Clears all allocations and reference counts.
   void reset() {
-    _entries = List<ReferenceCountedAssociativeEntryImage<KeyType>?>.filled(
-        capacity, null);
+    _entries.clear();
+    _indices.clear();
+    _released.clear();
+    _nextIndex = 0;
   }
 
   /// Replaces model state from a compatible image.
@@ -246,7 +255,16 @@ class ReferenceCountedAssociativeTableModel<KeyType extends Object>
       throw ArgumentError(
           'Image capacity and reference counts must fit this model.');
     }
-    _entries = List<ReferenceCountedAssociativeEntryImage<KeyType>?>.from(
-        image.entries);
+    reset();
+    _nextIndex = image.entries.lastIndexWhere((entry) => entry != null) + 1;
+    for (var index = 0; index < _nextIndex; index++) {
+      final entry = image.entries[index];
+      if (entry != null) {
+        _entries[index] = entry;
+        _indices[entry.key] = index;
+      } else {
+        _released.add(index);
+      }
+    }
   }
 }

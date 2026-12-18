@@ -83,7 +83,8 @@ Future<void> _replay(MemoryModel model, List<Map<String, LogicValue>> cycles,
     }
   }
   source.writeln(r'$finish; end endmodule');
-  final directory = await Directory.systemTemp.createTemp('hcl_mem_verilog_');
+  await Directory('tmp_test').create(recursive: true);
+  final directory = await Directory('tmp_test').createTemp('hcl_mem_verilog_');
   try {
     await File('${directory.path}/test.sv').writeAsString('$verilog\n$source');
     if (!SimCompare.canRunIcarus()) {
@@ -103,6 +104,238 @@ Future<void> _replay(MemoryModel model, List<Map<String, LogicValue>> cycles,
 
 void main() {
   tearDown(Simulator.reset);
+
+  test('deep sparse Verilog batches preserve simultaneous uncertain masks',
+      () async {
+    final model = MemoryModel<Logic>.registerFile(
+      Logic(),
+      Logic(),
+      List.generate(
+          2, (_) => MaskedDataPortInterface<Logic>(8, 80, segmentWidth: 4)),
+      [DataPortInterface<Logic>(8, 80)],
+      entryCount: 1 << 30,
+      resetValue: LogicValue.ofInt(0x5a, 8),
+      fourStatePolicy: RegisterFileFourStatePolicy.bitwise,
+    );
+    await _replay(model, [
+      {'reset': LogicValue.one, 'rd_en_0': LogicValue.one},
+      {
+        'reset': LogicValue.zero,
+        'wr_en_0': LogicValue.one,
+        'wr_en_1': LogicValue.one,
+        'wr_addr_0': LogicValue.filled(80, LogicValue.x),
+        'wr_addr_1': LogicValue.ofString('${'0' * 79}x'),
+        'wr_mask_0': LogicValue.ofInt(1, 2),
+        'wr_mask_1': LogicValue.ofInt(2, 2),
+      },
+      {'wr_en_0': LogicValue.zero, 'wr_en_1': LogicValue.zero},
+      {'rd_addr_0': LogicValue.ofInt(2, 80)},
+      {'rd_addr_0': LogicValue.filled(80, LogicValue.x)},
+      {
+        'wr_en_0': LogicValue.one,
+        'wr_addr_0': LogicValue.ofInt(2, 80),
+        'wr_data_0': LogicValue.ofInt(0xc3, 8),
+        'wr_mask_0': LogicValue.ofInt(3, 2),
+        'rd_addr_0': LogicValue.ofInt(2, 80),
+      },
+      {'wr_en_0': LogicValue.zero},
+      {'reset': LogicValue.one},
+    ]);
+  });
+
+  test('large register-file lazy reset invalidates masked overrides', () async {
+    final model = MemoryModel<Logic>.registerFile(
+      Logic(),
+      Logic(),
+      List.generate(2, (_) => MaskedDataPortInterface<Logic>(16, 16)),
+      [DataPortInterface<Logic>(16, 16)],
+      entryCount: 1 << 16,
+      resetValueSignal: Logic(width: 16),
+      fourStatePolicy: RegisterFileFourStatePolicy.bitwise,
+    );
+    final source = generateModelSystemVerilog(model, 'Ram')!;
+    expect(source.length, lessThan(18000));
+    await _replay(model, [
+      {
+        'reset': LogicValue.one,
+        'resetValue': LogicValue.ofInt(0x5678, 16),
+        'rd_en_0': LogicValue.one,
+        'rd_addr_0': LogicValue.ofInt(0xffff, 16)
+      },
+      {
+        'reset': LogicValue.zero,
+        'wr_en_0': LogicValue.one,
+        'wr_en_1': LogicValue.one,
+        'wr_addr_0': LogicValue.ofInt(0xffff, 16),
+        'wr_addr_1': LogicValue.ofInt(0xffff, 16),
+        'wr_data_0': LogicValue.ofInt(0xabcd, 16),
+        'wr_data_1': LogicValue.ofInt(0x1234, 16),
+        'wr_mask_0': LogicValue.ofInt(3, 2),
+        'wr_mask_1': LogicValue.ofInt(1, 2),
+      },
+      {
+        'wr_en_0': LogicValue.zero,
+        'wr_en_1': LogicValue.zero,
+        'resetValue': LogicValue.ofInt(0x9abc, 16),
+      },
+      {'reset': LogicValue.one},
+      {
+        'reset': LogicValue.zero,
+        'wr_en_0': LogicValue.one,
+        'wr_mask_0': LogicValue.ofInt(2, 2),
+      },
+      {'wr_en_0': LogicValue.zero},
+      {'rd_addr_0': LogicValue.ofInt(0, 16)},
+      {'rd_addr_0': LogicValue.ofString('xxxxxxxxxxxxxxxx')},
+      {'reset': LogicValue.x},
+      {'reset': LogicValue.one},
+      {'reset': LogicValue.zero, 'rd_addr_0': LogicValue.ofInt(0xffff, 16)},
+    ]);
+  });
+
+  for (final bitwiseMask in [false, true]) {
+    test('segmented Verilog masks and exact reads bitwise=$bitwiseMask',
+        () async {
+      final model = MemoryModel<Logic>.registerFile(
+        Logic(),
+        Logic(),
+        [
+          MaskedDataPortInterface<Logic>(16, 2, segmentWidth: 4),
+          MaskedDataPortInterface<Logic>(16, 2),
+        ],
+        [DataPortInterface<Logic>(16, 2)],
+        entryCount: 3,
+        caseRead: true,
+        bitwiseWriteMask: bitwiseMask,
+        fourStatePolicy: RegisterFileFourStatePolicy.bitwise,
+        readUnderWrite: RegisterFileReadUnderWrite.writeFirst,
+      );
+      await _replay(model, [
+        {'reset': LogicValue.one, 'rd_en_0': LogicValue.one},
+        {
+          'reset': LogicValue.zero,
+          'wr_en_0': LogicValue.one,
+          'wr_data_0': LogicValue.ofString('zzzz101000000101'),
+          'wr_mask_0': LogicValue.ofString('1101'),
+        },
+        {
+          'wr_en_1': LogicValue.one,
+          'wr_data_1': LogicValue.ofInt(0x1234, 16),
+          'wr_mask_0': LogicValue.ofString('x010'),
+          'wr_mask_1': LogicValue.ofString('01'),
+        },
+        {
+          'wr_en_0': LogicValue.zero,
+          'wr_en_1': LogicValue.zero,
+          'rd_addr_0': LogicValue.ofString('0x'),
+        },
+        {'rd_addr_0': LogicValue.ofString('11')},
+        {'rd_addr_0': LogicValue.ofString('00')},
+        {'reset': LogicValue.one},
+      ]);
+    });
+  }
+
+  test('four-state nibble masks use exact reads and bitwise writes', () async {
+    final model = MemoryModel<Logic>.registerFile(
+      Logic(),
+      Logic(),
+      [MaskedDataPortInterface<Logic>(8, 2, segmentWidth: 4)],
+      [DataPortInterface<Logic>(8, 2)],
+      entryCount: 3,
+      caseRead: true,
+      bitwiseWriteMask: true,
+      fourStatePolicy: RegisterFileFourStatePolicy.bitwise,
+      readUnderWrite: RegisterFileReadUnderWrite.writeFirst,
+    );
+    await _replay(model, [
+      {'reset': LogicValue.one, 'rd_en_0': LogicValue.one},
+      {
+        'reset': LogicValue.zero,
+        'wr_en_0': LogicValue.one,
+        'wr_data_0': LogicValue.ofString('10xz1001'),
+        'wr_mask_0': LogicValue.ofString('x1'),
+      },
+      {
+        'wr_addr_0': LogicValue.ofString('0x'),
+        'wr_data_0': LogicValue.ofString('0000xzzz'),
+        'wr_mask_0': LogicValue.ofString('10'),
+      },
+      {
+        'wr_en_0': LogicValue.zero,
+        'rd_addr_0': LogicValue.ofString('0z'),
+      },
+      {'rd_addr_0': LogicValue.ofInt(1, 2)},
+      {'reset': LogicValue.x},
+      {'reset': LogicValue.one},
+      {'reset': LogicValue.zero, 'rd_addr_0': LogicValue.ofInt(0, 2)},
+    ]);
+  });
+
+  test('sparse unknown reads merge initial overrides and reset baselines',
+      () async {
+    final model = MemoryModel<Logic>.registerFile(
+      Logic(),
+      Logic(),
+      [],
+      [DataPortInterface<Logic>(8, 3)],
+      entryCount: 3,
+      initialValues: [
+        LogicValue.ofInt(0x55, 8),
+        LogicValue.ofInt(0x80, 8),
+        LogicValue.ofInt(0x55, 8),
+      ],
+      fourStatePolicy: RegisterFileFourStatePolicy.bitwise,
+    );
+    await _replay(model, [
+      {
+        'reset': LogicValue.zero,
+        'rd_en_0': LogicValue.one,
+        'rd_addr_0': LogicValue.ofString('00x'),
+      },
+      {'rd_addr_0': LogicValue.ofString('1xx')},
+      {'rd_addr_0': LogicValue.ofInt(1, 3)},
+      {'reset': LogicValue.one},
+      {'reset': LogicValue.zero, 'rd_addr_0': LogicValue.ofString('00x')},
+      {'reset': LogicValue.x},
+      {'reset': LogicValue.one},
+    ]);
+  });
+
+  test('synchronous Verilog supports mixed mask segment widths', () async {
+    final model = MemoryModel<Logic>(
+      Logic(),
+      Logic(),
+      [
+        MaskedDataPortInterface<Logic>(16, 2, segmentWidth: 4),
+        MaskedDataPortInterface<Logic>(16, 2),
+      ],
+      [SynchronousReadDataPortInterface(16, 2)],
+      asyncReset: false,
+      synchronousEntryCount: 3,
+      synchronousReadValidity: true,
+    );
+    await _replay(model, [
+      {'reset': LogicValue.one, 'rd_en_0': LogicValue.one},
+      {
+        'reset': LogicValue.zero,
+        'wr_en_0': LogicValue.one,
+        'wr_data_0': LogicValue.ofInt(0xabcd, 16),
+        'wr_mask_0': LogicValue.ofInt(9, 4),
+      },
+      {
+        'wr_en_1': LogicValue.one,
+        'wr_data_1': LogicValue.ofInt(0x1234, 16),
+        'wr_mask_0': LogicValue.ofInt(2, 4),
+        'wr_mask_1': LogicValue.ofInt(2, 2),
+      },
+      {
+        'wr_en_0': LogicValue.zero,
+        'wr_en_1': LogicValue.zero,
+      },
+      {'reset': LogicValue.one},
+    ]);
+  });
 
   test('only finite models advertise behavioral Verilog', () {
     final model = MemoryModel<Logic>(

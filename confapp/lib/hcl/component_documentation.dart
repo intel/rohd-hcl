@@ -18,7 +18,8 @@ const _componentGuides = <Type, String>{
   AccumulatorConfigurator: 'components/arithmetic_primitives.md#accumulator',
   ApbCsrCompleterConfigurator: 'components/amba/apb.md',
   AsyncFifoConfigurator: 'components/async_fifo.md',
-  BankedSynchronousMemoryConfigurator: 'components/memory.md#banked-memories',
+  BankedSynchronousMemoryConfigurator:
+      'components/sram_mapping.md#banked-memories',
   BitwisePopcountConfigurator:
       'components/bit_operations.md#bitwise-population-count',
   BitonicSortConfigurator: 'components/sort.md',

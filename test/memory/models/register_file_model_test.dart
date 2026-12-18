@@ -19,6 +19,155 @@ import 'memory_model_warnings.dart';
 void main() {
   tearDown(Simulator.reset);
 
+  test('deep simultaneous uncertain writes retain pre-edge masks and snapshots',
+      () async {
+    final clock = Logic()..put(0);
+    final reset = Logic()..put(1);
+    final writes = List.generate(
+        2, (_) => MaskedDataPortInterface<Logic>(8, 80, segmentWidth: 4));
+    for (final write in writes) {
+      write.en.put(0);
+      write.addr.put(0);
+      write.data.put(0);
+      write.mask.put(0);
+    }
+    final read = DataPortInterface<Logic>(8, 80)
+      ..en.put(1)
+      ..addr.put(0);
+    final model = MemoryModel<Logic>.registerFile(
+      clock,
+      reset,
+      writes,
+      [read],
+      entryCount: 1 << 30,
+      resetValue: LogicValue.ofInt(0x5a, 8),
+      fourStatePolicy: RegisterFileFourStatePolicy.bitwise,
+    );
+    await model.build();
+    await Simulator.tick();
+    Future<void> pulse() async {
+      clock.inject(1);
+      await Simulator.tick();
+      clock.inject(0);
+      await Simulator.tick();
+    }
+
+    await pulse();
+    reset.inject(0);
+    writes[0].en.inject(1);
+    writes[0].addr.inject(LogicValue.filled(80, LogicValue.x));
+    writes[0].mask.inject(1);
+    writes[1].en.inject(1);
+    writes[1].addr.inject(LogicValue.ofString('${'0' * 79}x'));
+    writes[1].mask.inject(2);
+    await Simulator.tick();
+    await pulse();
+    for (final write in writes) {
+      write.en.inject(0);
+    }
+    await Simulator.tick();
+    final sparse = model.storage as SparseMemoryStorage;
+    expect(sparse.addresses, isEmpty);
+    expect(sparse.getData(LogicValue.ofInt(0, 80)),
+        LogicValue.ofString('xxxx1010'));
+    expect(sparse.getData(LogicValue.ofInt(2, 80)),
+        LogicValue.ofString('0101xxxx'));
+    final image = model.snapshot();
+    expect(image.storage.entries, isEmpty);
+    expect(image.storage.uncertainWrites, hasLength(1));
+    sparse.setData(LogicValue.ofInt(2, 80), LogicValue.ofInt(0xc3, 8));
+    model.restore(image);
+    expect(sparse.getData(LogicValue.ofInt(2, 80)),
+        LogicValue.ofString('0101xxxx'));
+    read.addr.inject(LogicValue.filled(80, LogicValue.x));
+    await Simulator.tick();
+    expect(read.data.value, LogicValue.filled(8, LogicValue.x));
+    reset.inject(1);
+    await Simulator.tick();
+    await pulse();
+    expect(sparse.uncertainWrites, isEmpty);
+    expect(sparse.addresses, isEmpty);
+    expect(sparse.getData(LogicValue.ofInt(2, 80)), LogicValue.ofInt(0x5a, 8));
+  });
+
+  test('deep uniform reset and restore retain a sparse baseline', () async {
+    final clock = Logic()..put(0);
+    final reset = Logic()..put(1);
+    final read = DataPortInterface<Logic>(64, 30)
+      ..en.put(1)
+      ..addr.put(12345);
+    final model = MemoryModel<Logic>.registerFile(
+      clock,
+      reset,
+      [],
+      [read],
+      entryCount: 1 << 30,
+      fourStatePolicy: RegisterFileFourStatePolicy.bitwise,
+    );
+    await model.build();
+    await Simulator.tick();
+    clock.inject(1);
+    await Simulator.tick();
+    expect(read.data.value, LogicValue.ofInt(0, 64));
+    expect(model.storage.addresses, isEmpty);
+    final address = LogicValue.ofInt(12345, 30);
+    model.storage.setData(address, LogicValue.ofInt(0xab, 64));
+    final image = model.snapshot();
+    expect(image.storage.entries, hasLength(1));
+    expect(image.storage.defaultValue, LogicValue.ofInt(0, 64));
+    expect(image.storage.defaultEntryCount, 1 << 30);
+    clock.inject(0);
+    await Simulator.tick();
+    clock.inject(1);
+    await Simulator.tick();
+    expect(model.storage.addresses, isEmpty);
+    expect(model.storage.getData(address), LogicValue.ofInt(0, 64));
+    model.restore(image);
+    expect(model.storage.getData(address), LogicValue.ofInt(0xab, 64));
+    expect(model.storage.getData(LogicValue.ofInt(12346, 30)),
+        LogicValue.ofInt(0, 64));
+    expect(model.storage.addresses, hasLength(1));
+    read.addr.inject(LogicValue.filled(30, LogicValue.x));
+    await Simulator.tick();
+    expect(read.data.value,
+        LogicValue.ofInt(0xab, 64) & LogicValue.filled(64, LogicValue.x));
+  });
+
+  test('a scalar dynamic reset is sampled once as a sparse baseline', () async {
+    final clock = Logic()..put(0);
+    final reset = Logic()..put(1);
+    final resetWord = Logic(width: 8)..put(0x5a);
+    final read = DataPortInterface<Logic>(8, 20)
+      ..en.put(1)
+      ..addr.put(900000);
+    final binding = registerFileModelFunctor(
+      clk: clock,
+      reset: reset,
+      writePorts: [],
+      readPorts: [read],
+      entryCount: 1 << 20,
+      readUnderWrite: RegisterFileReadUnderWrite.readFirst,
+      resetValue: resetWord,
+      name: 'dynamic_reset',
+    );
+    final model = binding.memory as MemoryModel;
+    await model.build();
+    await Simulator.tick();
+    clock.inject(1);
+    await Simulator.tick();
+    expect(read.data.value, LogicValue.ofInt(0x5a, 8));
+    expect(model.storage.addresses, isEmpty);
+    resetWord.inject(0xa5);
+    await Simulator.tick();
+    expect(read.data.value, LogicValue.ofInt(0x5a, 8));
+    clock.inject(0);
+    await Simulator.tick();
+    clock.inject(1);
+    await Simulator.tick();
+    expect(read.data.value, LogicValue.ofInt(0xa5, 8));
+    expect(model.storage.addresses, isEmpty);
+  });
+
   test('register-file testbench hooks reject wide out-of-range addresses', () {
     final rf = RegisterFile<Logic>(
         Logic(), Logic(), [], [DataPortInterface<Logic>(8, 80)],
@@ -663,9 +812,10 @@ void main() {
           entryCount: 2, resetValue: values);
       await model.build();
       await flop.build();
+      final resetPort = commonReset ? 'resetValue' : 'resetValue_0';
       expect(model.generateSystemC(className: 'DynamicReset'),
-          contains('resetValue_0'));
-      expect(model.description.inputPorts['resetValue_0'], 8);
+          contains(resetPort));
+      expect(model.description.inputPorts[resetPort], 8);
       if (!commonReset) {
         expect(model.description.inputPorts['resetValue_1'], 8);
       }

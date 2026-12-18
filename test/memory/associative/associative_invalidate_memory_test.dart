@@ -51,6 +51,41 @@ class _Harness extends Module {
   }
 }
 
+/// A configurable two-write, two-lookup harness.
+class _SizedHarness extends Module {
+  _SizedHarness(MemoryBacking backing,
+      {required int entryCount, required int keyWidth})
+      : super(name: 'sized_harness') {
+    final indexWidth = max(1, (entryCount - 1).bitLength);
+    final clk = addInput('clk', Logic());
+    final reset = addInput('reset', Logic());
+    final writes = List.generate(2, (i) {
+      final port = DataPortInterface<Logic>(keyWidth, indexWidth);
+      port.en <= addInput('we$i', Logic());
+      port.addr <=
+          addInput('addr$i', Logic(width: indexWidth), width: indexWidth);
+      port.data <= addInput('data$i', Logic(width: keyWidth), width: keyWidth);
+      return port;
+    });
+    final lookups = List.generate(2, (i) {
+      final port = AssociativeInvalidateLookupPort(
+          indexWidth: indexWidth, keyWidth: keyWidth);
+      port.key <= addInput('key$i', Logic(width: keyWidth), width: keyWidth);
+      port.invalidate <= addInput('inv$i', Logic());
+      addOutput('hit$i') <= port.hit;
+      addOutput('index$i', width: indexWidth) <= port.index;
+      return port;
+    });
+    final memory = AssociativeInvalidateMemory(clk, reset, writes, lookups,
+        entryCount: entryCount,
+        enableValidTracking: true,
+        memoryConfiguration: MemoryConfiguration(backing: backing));
+    addOutput('count', width: memory.validCount!.width) <= memory.validCount!;
+    addOutput('full') <= memory.full!;
+    addOutput('empty') <= memory.empty!;
+  }
+}
+
 void main() {
   tearDown(Simulator.reset);
 
@@ -222,6 +257,74 @@ void main() {
         memoryConfiguration: MemoryConfiguration.defaultConfiguration);
     expect(memory.validCount, isNull);
   });
+
+  // Mostly known traffic exercises the sparse model: duplicate keys,
+  // multi-entry invalidation, colliding writes, and out-of-range addresses.
+  // Short X/Z bursts force the dense fallback, and later resets or rewrites
+  // return it to the sparse form.
+  for (final (entryCount, keyWidth) in [(5, 3), (64, 5)]) {
+    test('known-value RTL/model equivalence with $entryCount entries',
+        () async {
+      final rtl = _SizedHarness(MemoryBacking.flop,
+          entryCount: entryCount, keyWidth: keyWidth);
+      final model = _SizedHarness(MemoryBacking.model,
+          entryCount: entryCount, keyWidth: keyWidth);
+      await rtl.build();
+      await model.build();
+      final random = Random(entryCount);
+      final widths = {
+        for (final port in rtl.inputs.values) port.name: port.width
+      };
+      var hits = 0;
+      var invalidations = 0;
+      for (var cycle = 0; cycle < 600; cycle++) {
+        final values = <String, LogicValue>{
+          for (final MapEntry(key: name, value: width) in widths.entries)
+            if (name != 'clk')
+              name: LogicValue.ofInt(random.nextInt(1 << width), width),
+        };
+        values['reset'] = LogicValue.ofBool(cycle == 0 || cycle % 211 == 0);
+        for (var i = 0; i < 2; i++) {
+          values['we$i'] = LogicValue.ofBool(random.nextInt(3) == 0);
+          values['inv$i'] = LogicValue.ofBool(random.nextInt(8) == 0);
+        }
+        if (cycle % 97 >= 40 && cycle % 97 < 43) {
+          final names = values.keys.where((n) => n != 'reset').toList();
+          final name = names[random.nextInt(names.length)];
+          values[name] = LogicValue.filled(widths[name]!, LogicValue.x);
+        }
+        if (values['inv0'] == LogicValue.one ||
+            values['inv1'] == LogicValue.one) {
+          invalidations++;
+        }
+        for (var half = 0; half < 2; half++) {
+          Simulator.registerAction(1 + 20 * cycle + 10 * half, () {
+            final step = half == 0 ? values : {'clk': LogicValue.one};
+            if (half == 0) {
+              rtl.input('clk').put(0);
+              model.input('clk').put(0);
+            }
+            for (final entry in step.entries) {
+              rtl.input(entry.key).put(entry.value);
+              model.input(entry.key).put(entry.value);
+            }
+            unawaited(Simulator.postTick.first.then((_) {
+              for (final output in rtl.outputs.entries) {
+                expect(model.output(output.key).value, output.value.value,
+                    reason: 'cycle $cycle half $half ${output.key}');
+              }
+              if (rtl.output('hit0').value == LogicValue.one) {
+                hits++;
+              }
+            }));
+          });
+        }
+      }
+      await Simulator.run();
+      expect(hits, greaterThan(20), reason: 'lookups hit');
+      expect(invalidations, greaterThan(20), reason: 'invalidations');
+    });
+  }
 
   test('four-state randomized functional equivalence', () async {
     final rtl = _Harness(MemoryBacking.flop);

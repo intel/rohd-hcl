@@ -47,7 +47,104 @@ abstract class MiterDevice extends Module {
   /// Exposes [signal] as an observed output.
   void observe(String name, Logic signal) =>
       addOutput(name, width: signal.width) <= signal;
+
+  /// Adds a second clock `rd_clk` and its reset `rd_reset`, which
+  /// [twoClockMiterSteps] drives.
+  ({Logic clk, Logic reset}) addReadDomain() => (
+        clk: addInput('rd_clk', Logic()),
+        reset: addInput('rd_reset', Logic()),
+      );
 }
+
+/// The period of each clock of a two-clock device in steps, and the step of
+/// the first read-clock edge.
+///
+/// `clk` rises at steps that are multiples of `write`, and `rd_clk` at
+/// `offset` steps after multiples of `read`. Each clock is high for one
+/// step, and the inputs of its domain change as it falls.
+typedef TwoClockSchedule = ({int write, int read, int offset});
+
+/// Stimulus for a [device] with a read domain: both resets are held for
+/// [resetSteps], and then every stimulus input is random.
+///
+/// The inputs named in [readInputs] change with `rd_clk` and the others
+/// with `clk`. [drive] can give the value of an input at a step in place of
+/// a random one. No clock rises in a step that changes an input, so a
+/// simulator that applies a step at once sees what Dart simulation does.
+List<Map<String, int>> twoClockMiterSteps(
+    MiterDevice device, TwoClockSchedule clocks,
+    {required Set<String> readInputs,
+    int length = 900,
+    int resetSteps = 20,
+    int seed = 29,
+    int? Function(String name, int step)? drive}) {
+  for (var step = 0; step < clocks.write * clocks.read; step++) {
+    final readPhase = (step - clocks.offset) % clocks.read;
+    final writePhase = step % clocks.write;
+    if (writePhase == 1 && readPhase == 0 ||
+        readPhase == 1 && writePhase == 0) {
+      throw ArgumentError.value(
+          clocks, 'clocks', 'A clock rises as an input of the other changes.');
+    }
+  }
+  final random = Random(seed);
+  Map<String, int> inputs(int step, {required bool read}) => {
+        for (final MapEntry(key: name, value: width) in device.stimulus.entries)
+          if (readInputs.contains(name) == read)
+            name: drive?.call(name, step) ?? random.nextInt(1 << width),
+      };
+  return [
+    {
+      'clk': 0,
+      'rd_clk': 0,
+      'reset': 1,
+      'rd_reset': 1,
+      for (final name in device.stimulus.keys) name: 0,
+    },
+    for (var step = 0; step < length; step++)
+      {
+        ...switch (step % clocks.write) {
+          0 => {'clk': 1},
+          1 => {
+              'clk': 0,
+              'reset': step < resetSteps ? 1 : 0,
+              ...inputs(step, read: false),
+            },
+          _ => const <String, int>{},
+        },
+        if (step >= clocks.offset)
+          ...switch ((step - clocks.offset) % clocks.read) {
+            0 => {'rd_clk': 1},
+            1 => {
+                'rd_clk': 0,
+                'rd_reset': step < resetSteps ? 1 : 0,
+                ...inputs(step, read: true),
+              },
+            _ => const <String, int>{},
+          },
+      },
+  ];
+}
+
+/// The schedules that two-clock comparisons run: the read clock slower and
+/// faster than the write clock, with edges that coincide, and equal clocks
+/// whose edges never do.
+const twoClockMiterSchedules = <(String, TwoClockSchedule)>[
+  ('a slower read clock', (write: 4, read: 6, offset: 0)),
+  ('a faster read clock', (write: 6, read: 4, offset: 0)),
+  ('clocks in opposite phase', (write: 4, read: 4, offset: 2)),
+];
+
+/// [vectors] without the outputs that are unknown, which an implementation
+/// may return as any value.
+List<Vector> knownMiterVectors(List<Vector> vectors) => [
+      for (final vector in vectors)
+        Vector(vector.inputValues, {
+          for (final MapEntry(:key, :value)
+              in vector.expectedOutputValues.entries)
+            if (value is int) key: value,
+        }),
+    ];
 
 /// Seeded steps: [resetCycles] of reset, then random inputs on each cycle.
 List<Map<String, int>> randomMiterSteps(MiterDevice device,
@@ -73,7 +170,7 @@ List<Map<String, int>> randomMiterSteps(MiterDevice device,
 /// every output is checked, with unknown values compared as unknown.
 Future<List<Vector>> goldenMiterVectors(
   MiterDevice device,
-  List<Map<String, int>> steps, {
+  List<Map<String, Object>> steps, {
   Map<String, Object> Function(int step, Map<String, LogicValue> outputs)?
       select,
 }) async {
@@ -107,12 +204,13 @@ Future<List<Vector>> goldenMiterVectors(
 
 /// Runs [vectors] against a two-state SystemC hierarchy of [device] whose
 /// [select]ed leaves use their behavioral models. Omitted inputs retain their
-/// value, and only integer expectations are checked.
+/// value, and only integer expectations are checked. A supplied [hierarchy]
+/// is used in place of one generated from [select].
 Future<void> checkMiterSystemC(MiterDevice device, List<Vector> vectors,
-    {required ModelSystemCSelector select}) async {
-  final hierarchy = generateModelSystemCHierarchy(
+    {ModelSystemCSelector? select, ModelSystemCHierarchy? hierarchy}) async {
+  hierarchy ??= generateModelSystemCHierarchy(
     device,
-    select: select,
+    select: select!,
     unknownOutputs: SystemCUnknownOutputPolicy.zeroUntilReset,
   );
   await _checkNativeSystemCVectors(

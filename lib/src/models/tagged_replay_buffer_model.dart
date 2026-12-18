@@ -31,11 +31,11 @@ class TaggedReplayBufferModel<DataType extends Object>
     with SoftwareStateTransactionEndpoint<TaggedReplayBufferImage<DataType>> {
   final int _tagCount;
   final int _backoffCycles;
-  late List<DataType?> _payloads;
-  late List<int?> _reasons;
+  final Map<int, DataType> _payloads = {};
+  final Map<int, int> _reasons = {};
   late Set<int> _occupiedTags;
   late Set<int> _eligibleTags;
-  late List<int> _backoffRemaining;
+  final Map<int, int> _backoffRemaining = {};
 
   /// Creates an empty replay buffer model.
   TaggedReplayBufferModel({
@@ -53,11 +53,12 @@ class TaggedReplayBufferModel<DataType extends Object>
   /// Current replay payload and scheduling-sidecar image.
   @override
   TaggedReplayBufferImage<DataType> get image => TaggedReplayBufferImage(
-        payloads: _payloads,
-        reasons: _reasons,
+        payloads: Iterable.generate(_tagCount, (index) => _payloads[index]),
+        reasons: Iterable.generate(_tagCount, (index) => _reasons[index]),
         occupiedTags: _occupiedTags,
         eligibleTags: _eligibleTags,
-        backoffRemaining: _backoffRemaining,
+        backoffRemaining: Iterable.generate(
+            _tagCount, (index) => _backoffRemaining[index] ?? 0),
       );
 
   /// Offers a replay when its tag is not already occupied.
@@ -79,20 +80,19 @@ class TaggedReplayBufferModel<DataType extends Object>
     _validateTag(tag);
     final existed = _occupiedTags.remove(tag);
     _eligibleTags.remove(tag);
-    _backoffRemaining[tag] = 0;
+    _backoffRemaining.remove(tag);
     return existed;
   }
 
   /// Advances one clock cycle of backoff scheduling.
   void tick() {
     for (final tag in _occupiedTags) {
-      if (_backoffRemaining[tag] == 0) {
+      final remaining = _backoffRemaining[tag] ?? 0;
+      if (remaining <= 1) {
         _eligibleTags.add(tag);
+        _backoffRemaining.remove(tag);
       } else {
-        _backoffRemaining[tag]--;
-        if (_backoffRemaining[tag] == 0) {
-          _eligibleTags.add(tag);
-        }
+        _backoffRemaining[tag] = remaining - 1;
       }
     }
   }
@@ -106,17 +106,17 @@ class TaggedReplayBufferModel<DataType extends Object>
     final entry =
         TaggedReplayModelEntry<DataType>(_payloads[tag]!, _reasons[tag]!);
     _occupiedTags.remove(tag);
-    _backoffRemaining[tag] = 0;
+    _backoffRemaining.remove(tag);
     return entry;
   }
 
   /// Clears all payload and scheduling state.
   void reset() {
-    _payloads = List<DataType?>.filled(_tagCount, null);
-    _reasons = List<int?>.filled(_tagCount, null);
+    _payloads.clear();
+    _reasons.clear();
     _occupiedTags = <int>{};
     _eligibleTags = <int>{};
-    _backoffRemaining = List<int>.filled(_tagCount, 0);
+    _backoffRemaining.clear();
   }
 
   /// Restores a validated payload and scheduling-sidecar image.
@@ -126,16 +126,27 @@ class TaggedReplayBufferModel<DataType extends Object>
       throw ArgumentError.value(
           image.capacity, 'image', 'Must match tagCount $_tagCount.');
     }
-    _payloads = List<DataType?>.from(image.payloads);
-    _reasons = List<int?>.from(image.reasons);
+    reset();
+    for (final (index, payload) in image.payloads.indexed) {
+      if (payload != null) {
+        _payloads[index] = payload;
+      }
+      final reason = image.reasons[index];
+      if (reason != null) {
+        _reasons[index] = reason;
+      }
+      final backoff = image.backoffRemaining[index];
+      if (backoff != 0) {
+        _backoffRemaining[index] = backoff;
+      }
+    }
     _occupiedTags = Set<int>.from(image.occupiedTags);
     _eligibleTags = Set<int>.from(image.eligibleTags);
-    _backoffRemaining = List<int>.from(image.backoffRemaining);
   }
 
   void _validateTag(int tag) {
     if (tag < 0 || tag >= _tagCount) {
-      throw RangeError.index(tag, _payloads, 'tag');
+      throw RangeError.range(tag, 0, _tagCount - 1, 'tag');
     }
   }
 }

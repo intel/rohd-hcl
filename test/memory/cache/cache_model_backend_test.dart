@@ -29,6 +29,7 @@ class _Rig {
   final int ways;
   final int latency;
   final int operations;
+  final int maxOutstanding;
   final bool serialized;
   late final backing = CacheModelBackingStore(
       addrWidth: addressWidth, dataWidth: dataWidth, metadataWidth: 3);
@@ -62,7 +63,7 @@ class _Rig {
           ports: ports,
           setCount: 2,
           waysPerSet: ways,
-          maxOutstanding: 6,
+          maxOutstanding: maxOutstanding,
           operationsPerCycle: operations,
           operationLatency: latency,
           backingStore: backing,
@@ -73,6 +74,7 @@ class _Rig {
       this.ways = 1,
       this.latency = 1,
       this.operations = 2,
+      this.maxOutstanding = 6,
       this.serialized = false});
 
   Future<void> action(void Function() fn) async {
@@ -273,6 +275,7 @@ endmodule
           ways: wide ? 3 : 1,
           latency: latency,
           operations: wide ? 1 : 2,
+          maxOutstanding: wide && !serialized ? 1 << 30 : 6,
           serialized: serialized);
       await rig.initialize();
       final stream = rig.cache

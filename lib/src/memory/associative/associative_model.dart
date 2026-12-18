@@ -13,6 +13,7 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_memory.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_memory_contract.dart';
+import 'package:rohd_hcl/src/memory/associative/associative_model_regions.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_model_systemc.dart';
 import 'package:rohd_hcl/src/memory/associative/parallel_associative_memory_model_systemc.dart';
 import 'package:rohd_hcl/src/memory/associative/parallel_associative_memory_model_verilog.dart';
@@ -252,6 +253,7 @@ class AssociativeModel
   final AssociativeModelMatcher? matcher;
 
   late final SparseMemoryStorage _storage;
+  AssociativeModelEntry? _defaultEntry;
   int _cycle = 0;
   final List<_PendingUpdate> _updates = [];
   final List<_PendingLookup> _lookups = [];
@@ -286,21 +288,24 @@ class AssociativeModel
   AssociativeModelEntry _readEntry(int index) {
     final value = _storage.getData(_address(index));
     return value == null
-        ? _emptyEntry()
+        ? _defaultEntry ?? _emptyEntry()
         : (
             key: value.getRange(0, configuration.keyWidth),
             valid: value[configuration.keyWidth],
           );
   }
 
-  List<AssociativeModelEntry> get _entries =>
-      List.generate(configuration.entryCount, _readEntry, growable: false);
+  Map<int, AssociativeModelEntry> get _entries => {
+        for (final address in _storage.addresses)
+          address.toInt(): _readEntry(address.toInt()),
+      };
 
-  set _entries(List<AssociativeModelEntry> entries) {
+  set _entries(Map<int, AssociativeModelEntry> entries) {
     _storage.loadSymbolicState({
-      for (var index = 0; index < entries.length; index++)
-        _address(index):
-            LogicValue.of([entries[index].key, entries[index].valid])
+      for (final entry in entries.entries)
+        if (entry.value != (_defaultEntry ?? _emptyEntry()))
+          _address(entry.key):
+              LogicValue.of([entry.value.key, entry.value.valid])
     }, const [], replace: true);
   }
 
@@ -346,18 +351,25 @@ class AssociativeModel
     }
   }
 
-  void _validateDuplicates(List<AssociativeModelEntry> entries) {
+  void _validateDuplicates(Map<int, AssociativeModelEntry> entries) {
     if (configuration.duplicateKeyPolicy ==
         AssociativeDuplicateKeyPolicy.allow) {
       return;
     }
-    for (var i = 0; i < entries.length; i++) {
-      for (var j = i + 1; j < entries.length; j++) {
-        final possibleDuplicate = entries[i].valid &
-            entries[j].valid &
-            storedValuesEqual(entries[i].key, entries[j].key);
+    final indices = [
+      for (final entry in entries.entries)
+        if (entry.value.valid != LogicValue.zero) entry.key,
+    ]..sort();
+    for (var i = 0; i < indices.length; i++) {
+      for (var j = i + 1; j < indices.length; j++) {
+        final first = entries[indices[i]]!;
+        final second = entries[indices[j]]!;
+        final possibleDuplicate = first.valid &
+            second.valid &
+            storedValuesEqual(first.key, second.key);
         if (possibleDuplicate != LogicValue.zero) {
-          throw StateError('Entries $i and $j may contain duplicate keys.');
+          throw StateError('Entries ${indices[i]} and ${indices[j]} '
+              'may contain duplicate keys.');
         }
       }
     }
@@ -410,20 +422,19 @@ class AssociativeModel
     final value =
         (key: normalizeStoredValue(key), valid: normalizeStoredValue(valid));
     _validateEntry(index, value);
-    final next = List<AssociativeModelEntry>.of(_entries)..[index] = value;
+    final next = Map<int, AssociativeModelEntry>.of(_entries)..[index] = value;
     _validateDuplicates(next);
     _entries = next;
   }
 
   @override
-  AssociativeModelState snapshot() {
-    final entries = _entries;
-    return AssociativeModelState(
-      keyWidth: configuration.keyWidth,
-      entryCount: configuration.entryCount,
-      entries: {for (var i = 0; i < entries.length; i++) i: entries[i]},
-    );
-  }
+  AssociativeModelState snapshot() => AssociativeModelState(
+        keyWidth: configuration.keyWidth,
+        entryCount: configuration.entryCount,
+        entries: {
+          for (var i = 0; i < configuration.entryCount; i++) i: _readEntry(i),
+        },
+      );
 
   @override
   void load(AssociativeModelState image, {bool replace = false}) {
@@ -438,9 +449,7 @@ class AssociativeModel
         image.entryCount != configuration.entryCount) {
       throw ArgumentError('Associative image geometry does not match.');
     }
-    final next = replace
-        ? List.generate(configuration.entryCount, (_) => _emptyEntry())
-        : List<AssociativeModelEntry>.of(_entries);
+    final next = replace ? <int, AssociativeModelEntry>{} : _entries;
     for (final item in image.entries.entries) {
       _validateEntry(item.key, item.value);
       next[item.key] = (
@@ -449,7 +458,15 @@ class AssociativeModel
       );
     }
     _validateDuplicates(next);
-    _entries = next;
+    if (replace) {
+      _defaultEntry = null;
+      _storage.reset();
+    }
+    for (final item in image.entries.entries) {
+      final value = next[item.key]!;
+      _storage.setData(
+          _address(item.key), LogicValue.of([value.key, value.valid]));
+    }
   }
 
   /// Invalidates all entries and cancels in-flight work.
@@ -460,6 +477,7 @@ class AssociativeModel
           'This configuration does not specify reset behavior.');
     }
     _storage.reset();
+    _defaultEntry = null;
     _updates.clear();
     _lookups.clear();
   }
@@ -489,8 +507,9 @@ class AssociativeModel
   LogicValue _mux(LogicValue select, LogicValue yes, LogicValue no) =>
       selectLogicValue(select, yes, no);
 
-  List<AssociativeModelEntry> _applyUpdates(
-      List<AssociativeModelEntry> entries, Iterable<_PendingUpdate> updates) {
+  Map<int, AssociativeModelEntry> _applyUpdates(
+      Map<int, AssociativeModelEntry> entries,
+      Iterable<_PendingUpdate> updates) {
     final byIndex = <int, _PendingUpdate>{};
     for (final update in updates) {
       final existing = byIndex[update.request.index];
@@ -511,7 +530,7 @@ class AssociativeModel
       }
       byIndex[update.request.index] = update;
     }
-    final next = List<AssociativeModelEntry>.of(entries);
+    final next = Map<int, AssociativeModelEntry>.of(entries);
     for (final update in byIndex.values) {
       next[update.request.index] =
           (key: update.request.key, valid: update.request.valid);
@@ -521,10 +540,77 @@ class AssociativeModel
   }
 
   AssociativeModelResult _lookup(
-      AssociativeModelLookup lookup, List<AssociativeModelEntry> entries) {
-    final matches = <LogicValue>[];
-    for (var index = 0; index < entries.length; index++) {
-      final stored = entries[index];
+      AssociativeModelLookup lookup, Map<int, AssociativeModelEntry> entries,
+      {bool includeMatchVector = true}) {
+    if (configuration.matchMode == AssociativeMatchMode.contextQualified) {
+      return _lookupContext(lookup, entries);
+    }
+    final regions = <AssociativeMatchRegion>[];
+    void add(LogicValue pattern, AssociativeModelEntry stored) {
+      if (stored.valid == LogicValue.zero) {
+        return;
+      }
+      final equal = configuration.matchMode == AssociativeMatchMode.exact
+          ? storedValuesEqual(lookup.key, stored.key)
+          : storedValuesEqual(
+              lookup.key & lookup.mask!, stored.key & lookup.mask!);
+      regions.add((pattern: pattern, match: stored.valid & equal));
+    }
+
+    for (final entry in entries.entries) {
+      add(_address(entry.key), entry.value);
+    }
+    if (_defaultEntry != null || _storage.uncertainWrites.isNotEmpty) {
+      final fallback = _defaultEntry ?? _emptyEntry();
+      for (final region in _storage.implicitWordRegions(
+          pattern: LogicValue.filled(configuration.indexWidth, LogicValue.x),
+          entryCount: configuration.entryCount,
+          fallback: LogicValue.of([fallback.key, fallback.valid]))) {
+        add(region.pattern, (
+          key: region.value.getRange(0, configuration.keyWidth),
+          valid: region.value[configuration.keyWidth],
+        ));
+      }
+    }
+    final selection = associativeRegionSelection(regions,
+        entryCount: configuration.entryCount,
+        indexWidth: max(1, (configuration.entryCount - 1).bitLength),
+        highest: configuration.matchSelection ==
+            AssociativeMatchSelection.highestIndex);
+    var vector = includeMatchVector
+        ? LogicValue.filled(configuration.entryCount, LogicValue.zero)
+        : LogicValue.zero;
+    if (includeMatchVector) {
+      for (final region in regions) {
+        if (region.match == LogicValue.zero) {
+          continue;
+        }
+        for (final index in associativeRegionIndices(
+            region.pattern, configuration.entryCount)) {
+          vector = vector.withSet(index, region.match);
+        }
+      }
+    }
+    return (
+      hit: selection.hit,
+      index: _mux(
+          selection.hit,
+          selection.index.zeroExtend(configuration.indexWidth),
+          LogicValue.filled(configuration.indexWidth, LogicValue.zero)),
+      matchVector: vector,
+    );
+  }
+
+  AssociativeModelResult _lookupContext(
+      AssociativeModelLookup lookup, Map<int, AssociativeModelEntry> entries) {
+    final matches = <int, LogicValue>{};
+    final indices = entries.keys.toList()..sort();
+    var vector = LogicValue.filled(configuration.entryCount, LogicValue.zero);
+    for (final index in indices) {
+      final stored = entries[index]!;
+      if (stored.valid == LogicValue.zero) {
+        continue;
+      }
       final equal = switch (configuration.matchMode) {
         AssociativeMatchMode.exact => storedValuesEqual(lookup.key, stored.key),
         AssociativeMatchMode.masked => storedValuesEqual(
@@ -535,21 +621,22 @@ class AssociativeModel
       if (equal.width != 1) {
         throw StateError('Associative matcher must return one bit.');
       }
-      matches.add(stored.valid & equal);
+      final match = stored.valid & equal;
+      matches[index] = match;
+      vector = vector.withSet(index, match);
     }
-    final vector = LogicValue.of(matches);
     final indexWidth = max(1, (configuration.entryCount - 1).bitLength);
     var found = LogicValue.zero;
     var selected = LogicValue.filled(indexWidth, LogicValue.zero);
-    for (var i = 0; i < matches.length; i++) {
+    for (final i in matches.keys) {
       final candidate = LogicValue.ofInt(i, indexWidth);
       final preferred =
           configuration.matchSelection == AssociativeMatchSelection.lowestIndex
               ? candidate < selected
               : candidate > selected;
-      final choose = matches[i] & (~found | preferred);
+      final choose = matches[i]! & (~found | preferred);
       selected = _mux(choose, candidate, selected);
-      found |= matches[i];
+      found |= matches[i]!;
     }
     final extended = LogicValue.of([
       selected,
@@ -839,12 +926,15 @@ class ParallelAssociativeMemoryModel extends AssociativeMemory
       selection: contract.matchSelection,
       collision: contract.updateCollisionPolicy,
     );
-    _model._entries = List.generate(
-        entryCount,
-        (_) => (
-              key: LogicValue.filled(keyWidth, LogicValue.x),
-              valid: LogicValue.x
-            ));
+    void makeUnknown() {
+      _model._storage.reset();
+      _model._defaultEntry = (
+        key: LogicValue.filled(keyWidth, LogicValue.x),
+        valid: LogicValue.x,
+      );
+    }
+
+    makeUnknown();
 
     if (enableValidTracking) {
       addOutput('valid_count', width: (entryCount + 1).log2Ceil);
@@ -865,7 +955,8 @@ class ParallelAssociativeMemoryModel extends AssociativeMemory
     void refreshLookup(AssociativeLookupPortInterface lookup) {
       final entries = _model._entries;
       final result = _model._lookup(
-          AssociativeModelLookup(key: lookup.key.value), entries);
+          AssociativeModelLookup(key: lookup.key.value), entries,
+          includeMatchVector: lookup.matchVector != null);
       final enabledHit = lookup.en.value & result.hit;
       lookup.hit.put(enabledHit);
       lookup.index.put(selectLogicValue(enabledHit, result.index,
@@ -893,13 +984,14 @@ class ParallelAssociativeMemoryModel extends AssociativeMemory
     }
 
     void refresh() {
-      final entries = _model._entries;
       if (enableValidTracking) {
-        final mask = LogicValue.of([for (final entry in entries) entry.valid]);
+        var mask = LogicValue.filled(entryCount, LogicValue.zero);
         final width = (entryCount + 1).log2Ceil;
         var count = LogicValue.filled(width, LogicValue.zero);
-        for (final entry in entries) {
-          count += entry.valid.zeroExtend(width);
+        for (var index = 0; index < entryCount; index++) {
+          final valid = _model._readEntry(index).valid;
+          mask = mask.withSet(index, valid);
+          count += valid.zeroExtend(width);
         }
         validCount!.put(count);
         full!.put(mask.and());
@@ -922,12 +1014,7 @@ class ParallelAssociativeMemoryModel extends AssociativeMemory
     }
     clk.changed.listen((event) {
       if (!event.previousValue.isValid || !event.newValue.isValid) {
-        _model._entries = List.generate(
-            entryCount,
-            (_) => (
-                  key: LogicValue.filled(keyWidth, LogicValue.x),
-                  valid: LogicValue.x
-                ));
+        makeUnknown();
         refresh();
         return;
       }
@@ -936,41 +1023,49 @@ class ParallelAssociativeMemoryModel extends AssociativeMemory
         return;
       }
       final resetValue = reset.previousValue!;
-      final entries = _model._entries;
       if (resetValue == LogicValue.one) {
         _resetSeen = true;
-        _model._entries =
-            List.generate(entryCount, (_) => _model._emptyEntry());
+        _model.reset();
       } else if (resetValue != LogicValue.zero) {
-        _model._entries = List.generate(
-            entryCount,
-            (_) => (
-                  key: LogicValue.filled(keyWidth, LogicValue.x),
-                  valid: LogicValue.x
-                ));
+        makeUnknown();
       } else {
         final ordered = contract.updateCollisionPolicy ==
                 AssociativeUpdateCollisionPolicy.lowestPortWins
             ? localUpdates.reversed
             : localUpdates;
-        for (var index = 0; index < entryCount; index++) {
-          for (final update in ordered) {
-            final select = update.en.previousValue! &
-                storedValueIndexMatches(update.index.previousValue!, index);
-            if (select == LogicValue.one) {
-              entries[index] = (
-                key: normalizeStoredValue(update.key.previousValue!),
-                valid: normalizeStoredValue(update.entryValid.previousValue!)
-              );
-            } else if (select != LogicValue.zero) {
-              entries[index] = (
-                key: LogicValue.filled(keyWidth, LogicValue.x),
-                valid: LogicValue.x
-              );
+        for (final update in ordered) {
+          if (update.en.previousValue == LogicValue.zero) {
+            continue;
+          }
+          final updateIndex = update.index.previousValue!;
+          if (updateIndex.isValid) {
+            if (updateIndex.toBigInt() >= BigInt.from(entryCount)) {
+              continue;
             }
+            _model._storage.setData(
+                updateIndex,
+                update.en.previousValue == LogicValue.one
+                    ? normalizeStoredValue(LogicValue.of([
+                        update.key.previousValue!,
+                        update.entryValid.previousValue!
+                      ]))
+                    : LogicValue.filled(keyWidth + 1, LogicValue.x));
+          } else {
+            final unknown = LogicValue.filled(keyWidth + 1, LogicValue.x);
+            final fallback = _model._defaultEntry ?? _model._emptyEntry();
+            _model._storage.writeSimultaneous(SimultaneousMemoryWrite(
+                addrWidth: indexWidth,
+                entryCount: entryCount,
+                fallback: LogicValue.of([fallback.key, fallback.valid]),
+                writes: [
+                  MemoryWriteTransform(updateIndex,
+                      zero: unknown,
+                      one: unknown,
+                      unknown: unknown,
+                      highImpedance: unknown)
+                ]));
           }
         }
-        _model._entries = entries;
       }
       refresh();
     });

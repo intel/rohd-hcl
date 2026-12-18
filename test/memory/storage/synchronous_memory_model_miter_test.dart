@@ -43,7 +43,7 @@ class _MemorySide extends Module {
     ];
     final localWriteMasks = [
       for (var i = 0; i < writeMasks.length; i++)
-        addInput('wm_$i', writeMasks[i], width: 2)
+        addInput('wm_$i', writeMasks[i], width: writeMasks[i].width)
     ];
     final localReadEnables = [
       for (var i = 0; i < readEnables.length; i++)
@@ -55,7 +55,8 @@ class _MemorySide extends Module {
     ];
     final writes = [
       for (var i = 0; i < writeEnables.length; i++)
-        MaskedDataPortInterface<Logic>(16, writeAddresses[i].width)
+        MaskedDataPortInterface<Logic>(16, writeAddresses[i].width,
+            segmentWidth: 16 ~/ writeMasks[i].width)
           ..en.gets(localWriteEnables[i])
           ..addr.gets(localWriteAddresses[i])
           ..data.gets(localWriteData[i])
@@ -87,6 +88,56 @@ class _MemorySide extends Module {
 
 void main() {
   tearDown(Simulator.reset);
+
+  test('segmented masks preserve unselected nibbles', () async {
+    final clk = Logic()..put(0);
+    final reset = Logic()..put(1);
+    final enable = Logic()..put(0);
+    final data = Logic(width: 16)..put(0xabcd);
+    final mask = Logic(width: 4)..put(15);
+    final sides = [
+      for (final functor in [
+        synchronousRegisterFileFunctor,
+        synchronousMemoryModelFunctor
+      ])
+        _MemorySide(
+          clk: clk,
+          reset: reset,
+          writeEnables: [enable],
+          writeAddresses: [Const(0, width: 2)],
+          writeData: [data],
+          writeMasks: [mask],
+          readEnables: [Const(1)],
+          readAddresses: [Const(0, width: 2)],
+          depth: 3,
+          latency: 1,
+          functor: functor,
+        ),
+    ];
+    for (final side in sides) {
+      await side.build();
+    }
+    Future<void> cycle() async {
+      await Simulator.tick();
+      clk.inject(1);
+      await Simulator.tick();
+      clk.inject(0);
+      await Simulator.tick();
+    }
+
+    await cycle();
+    reset.inject(0);
+    enable.inject(1);
+    await cycle();
+    data.inject(0x1234);
+    mask.inject(10);
+    await cycle();
+    enable.inject(0);
+    await cycle();
+    for (final side in sides) {
+      expect(side.output('data_0').value, LogicValue.ofInt(0x1b3d, 16));
+    }
+  });
 
   for (final latency in [1, 2, 3]) {
     Future<void> exerciseMemory() async {

@@ -15,6 +15,15 @@ import 'package:rohd_hcl/src/memory/state/stored_value.dart';
 ///
 /// Symbolic writes represent uncertainty at potentially unallocated words.
 class MemoryStorageImage {
+  /// Uniform value of absent words within [defaultEntryCount].
+  final LogicValue? defaultValue;
+
+  /// Nonuniform baseline, used instead of [defaultValue].
+  final List<LogicValue>? defaultValues;
+
+  /// Number of words covered by a baseline, or null for absent storage.
+  final int? defaultEntryCount;
+
   /// Explicitly stored words.
   final Map<BigInt, LogicValue> entries;
 
@@ -27,9 +36,14 @@ class MemoryStorageImage {
   /// Creates a detached image.
   MemoryStorageImage(Map<int, LogicValue> entries,
       {Iterable<UncertainMemoryWrite> uncertainWrites = const [],
+      this.defaultValue,
+      Iterable<LogicValue>? defaultValues,
+      this.defaultEntryCount,
       this.symbolicAddressMappingId})
       : entries = Map.unmodifiable(
             entries.map((key, value) => MapEntry(BigInt.from(key), value))),
+        defaultValues =
+            defaultValues == null ? null : List.unmodifiable(defaultValues),
         uncertainWrites = List.unmodifiable(uncertainWrites) {
     _validateSymbolicMapping();
   }
@@ -37,13 +51,26 @@ class MemoryStorageImage {
   /// Creates an image with arbitrary-width addresses.
   MemoryStorageImage.wide(Map<BigInt, LogicValue> entries,
       {Iterable<UncertainMemoryWrite> uncertainWrites = const [],
+      this.defaultValue,
+      Iterable<LogicValue>? defaultValues,
+      this.defaultEntryCount,
       this.symbolicAddressMappingId})
       : entries = Map.unmodifiable(entries),
+        defaultValues =
+            defaultValues == null ? null : List.unmodifiable(defaultValues),
         uncertainWrites = List.unmodifiable(uncertainWrites) {
     _validateSymbolicMapping();
   }
 
   void _validateSymbolicMapping() {
+    if (defaultEntryCount == null
+        ? defaultValue != null || defaultValues != null
+        : defaultEntryCount! < 1 ||
+            (defaultValue == null) == (defaultValues == null) ||
+            (defaultValues != null &&
+                defaultValues!.length != defaultEntryCount)) {
+      throw ArgumentError('Invalid memory image baseline.');
+    }
     if (uncertainWrites.isNotEmpty &&
         (symbolicAddressMappingId == null ||
             symbolicAddressMappingId!.isEmpty)) {
@@ -55,7 +82,8 @@ class MemoryStorageImage {
 /// Raw state adapter for existing storage without changing its legacy API.
 ///
 /// Addresses are storage words. This bypasses address-alignment and invalid
-/// transaction callbacks; absent entries remain absent, distinct from stored X.
+/// transaction callbacks; absent entries remain absent unless an image supplies
+/// a reset baseline, distinct from explicitly stored X.
 /// It does not provide RAM timing or a behavioral SystemC memory engine.
 class MemoryStorageState implements MemoryStateAccess<MemoryStorageImage> {
   /// Existing storage whose state is accessed.
@@ -107,6 +135,8 @@ class MemoryStorageState implements MemoryStateAccess<MemoryStorageImage> {
         ? target as SymbolicMemoryStorage
         : null;
     final writes = symbolic?.uncertainWrites ?? const [];
+    final sparse =
+        storage is SparseMemoryStorage ? storage as SparseMemoryStorage : null;
     return MemoryStorageImage.wide(
       {
         for (final address in storage.addresses)
@@ -114,6 +144,9 @@ class MemoryStorageState implements MemoryStateAccess<MemoryStorageImage> {
               (throw StateError('Storage enumerated an absent address.')),
       },
       uncertainWrites: writes,
+      defaultValue: sparse?.defaultValue,
+      defaultValues: sparse?.defaultValues,
+      defaultEntryCount: sparse?.defaultEntryCount,
       symbolicAddressMappingId:
           writes.isEmpty ? null : symbolic!.symbolicAddressMappingId,
     );
@@ -124,6 +157,22 @@ class MemoryStorageState implements MemoryStateAccess<MemoryStorageImage> {
     for (final entry in image.entries.entries) {
       _validate(entry.key, entry.value);
     }
+    if (image.defaultEntryCount != null) {
+      final target = storage;
+      if (!replace || target is! SparseMemoryStorage) {
+        throw UnsupportedError(
+            'Restoring a baseline requires replacing sparse storage.');
+      }
+      if (BigInt.from(image.defaultEntryCount!) >
+              BigInt.one << storage.addrWidth ||
+          (image.defaultValue != null &&
+              image.defaultValue!.width != storage.dataWidth) ||
+          (image.defaultValues
+                  ?.any((value) => value.width != storage.dataWidth) ??
+              false)) {
+        throw ArgumentError('Memory baseline does not match storage geometry.');
+      }
+    }
     if (image.uncertainWrites.isNotEmpty) {
       final target = storage;
       if (target is! SymbolicMemoryStorage) {
@@ -133,6 +182,31 @@ class MemoryStorageState implements MemoryStateAccess<MemoryStorageImage> {
       final symbolic = target as SymbolicMemoryStorage;
       if (symbolic.symbolicAddressMappingId != image.symbolicAddressMappingId) {
         throw ArgumentError('Symbolic address mappings do not match.');
+      }
+      if (image.uncertainWrites.any((write) =>
+          write.address.width != storage.addrWidth ||
+          write.address.isValid ||
+          write.affectedBits.width != storage.dataWidth ||
+          !write.affectedBits.isValid)) {
+        throw ArgumentError('Invalid uncertain memory write geometry or bits.');
+      }
+      for (final write in image.uncertainWrites) {
+        if (write is SimultaneousMemoryWrite) {
+          write.validate(storage.addrWidth, storage.dataWidth);
+        }
+      }
+      if (image.defaultEntryCount != null) {
+        (storage as SparseMemoryStorage).resetToDefault(
+          entryCount: image.defaultEntryCount!,
+          value: image.defaultValue == null
+              ? null
+              : _storedValue(image.defaultValue!),
+          values: image.defaultValues == null
+              ? null
+              : List.unmodifiable(image.defaultValues!.map(_storedValue)),
+        );
+      } else if (replace) {
+        storage.reset();
       }
       symbolic.loadSymbolicState(
         {
@@ -145,7 +219,19 @@ class MemoryStorageState implements MemoryStateAccess<MemoryStorageImage> {
       return;
     }
     if (replace) {
-      storage.reset();
+      if (image.defaultEntryCount != null) {
+        (storage as SparseMemoryStorage).resetToDefault(
+          entryCount: image.defaultEntryCount!,
+          value: image.defaultValue == null
+              ? null
+              : _storedValue(image.defaultValue!),
+          values: image.defaultValues == null
+              ? null
+              : List.unmodifiable(image.defaultValues!.map(_storedValue)),
+        );
+      } else {
+        storage.reset();
+      }
     }
     for (final entry in image.entries.entries) {
       storage.setData(_address(entry.key), _storedValue(entry.value));

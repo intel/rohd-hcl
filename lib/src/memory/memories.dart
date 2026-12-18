@@ -4,6 +4,7 @@
 export 'access/bank_address_mapper.dart';
 export 'access/in_order_write_coalescing_buffer.dart';
 export 'access/indexed_memory_write_bypass.dart';
+export 'access/memory_access_violation_reporter.dart';
 export 'access/memory_bank_admission.dart';
 export 'access/memory_port_arbiter.dart';
 export 'access/memory_read_response_buffer.dart';
@@ -12,6 +13,7 @@ export 'access/read_response_tracker.dart';
 export 'access/ready_valid_in_order_write_coalescing_buffer.dart';
 export 'access/single_entry_memory_read_response_buffer.dart';
 export 'access/subword_access.dart';
+export 'access/synchronous_ram_access_checker.dart';
 export 'allocation/free_index_queue.dart';
 export 'allocation/index_allocator.dart';
 export 'allocation/memory_index_allocator.dart';

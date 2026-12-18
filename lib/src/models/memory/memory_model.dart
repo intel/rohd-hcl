@@ -8,12 +8,14 @@
 // Author: Max Korbel <max.korbel@intel.com>
 
 import 'dart:async';
+import 'dart:collection';
 
 import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 import 'package:rohd_hcl/src/memory/state/stored_value.dart';
+import 'package:rohd_hcl/src/memory/storage/synchronous_ram_contents.dart';
 
 /// How a [MemoryModel] treats stored words when reset is asserted.
 enum MemoryModelResetPolicy {
@@ -39,6 +41,40 @@ int _resolveEntryCount(int? entryCount, int? numEntries) {
   return entryCount ?? numEntries ?? 8;
 }
 
+class _RepeatedValue<T> extends ListBase<T> {
+  final T value;
+  final int _length;
+
+  _RepeatedValue(this.value, this._length);
+
+  @override
+  int get length => _length;
+
+  @override
+  set length(int value) => throw UnsupportedError('Immutable repeated value.');
+
+  @override
+  T operator [](int index) {
+    RangeError.checkValidIndex(index, this);
+    return value;
+  }
+
+  @override
+  void operator []=(int index, T value) =>
+      throw UnsupportedError('Immutable repeated value.');
+}
+
+LogicValue? _uniformWord(List<LogicValue>? values) {
+  if (values == null || values.isEmpty) {
+    return null;
+  }
+  if (values is _RepeatedValue<LogicValue>) {
+    return values.value;
+  }
+  final first = values.first;
+  return values.every((word) => word == first) ? first : null;
+}
+
 /// Static configuration for a behavioral model of a [RegisterFile].
 class RegisterFileModelConfiguration {
   /// Number of implemented entries.
@@ -57,6 +93,18 @@ class RegisterFileModelConfiguration {
   /// Storage and read behavior for four-state values.
   final RegisterFileFourStatePolicy fourStatePolicy;
 
+  /// Whether address decoding uses exact case matching rather than X merging.
+  final bool caseRead;
+
+  /// Whether masked writes use bitwise AND/OR instead of a conditional mux.
+  final bool bitwiseWriteMask;
+
+  /// Uniform reset baseline, or null for nonuniform contents.
+  late final LogicValue? uniformResetValue = _uniformWord(resetValues);
+
+  /// Uniform power-on baseline, or null for nonuniform or absent contents.
+  late final LogicValue? uniformInitialValue = _uniformWord(initialValues);
+
   /// Power-on contents in entry order, present before the first reset, or
   /// null to leave entries unwritten until reset.
   ///
@@ -67,18 +115,33 @@ class RegisterFileModelConfiguration {
 
   /// Creates a configuration with one reset value per entry.
   ///
-  /// `numEntries` is the deprecated former name of [entryCount].
+  /// [initialValue] gives every entry the same power-on word without a
+  /// per-entry list. `numEntries` is the deprecated former name of
+  /// [entryCount].
   RegisterFileModelConfiguration({
-    required Iterable<LogicValue> resetValues,
+    Iterable<LogicValue>? resetValues,
+    LogicValue? resetValue,
     int? entryCount,
     this.readUnderWrite = RegisterFileReadUnderWrite.readFirst,
     this.fourStatePolicy = RegisterFileFourStatePolicy.pessimistic,
+    this.caseRead = false,
+    this.bitwiseWriteMask = false,
     Iterable<LogicValue>? initialValues,
+    LogicValue? initialValue,
     @Deprecated('Use entryCount instead.') int? numEntries,
   })  : entryCount = _requireEntryCount(entryCount, numEntries),
-        resetValues = List.unmodifiable(resetValues),
-        initialValues =
-            initialValues == null ? null : List.unmodifiable(initialValues) {
+        resetValues = resetValues == null
+            ? _RepeatedValue(
+                resetValue ??
+                    (throw ArgumentError('A reset baseline is required.')),
+                _requireEntryCount(entryCount, numEntries))
+            : List.unmodifiable(resetValues),
+        initialValues = initialValues != null
+            ? List.unmodifiable(initialValues)
+            : initialValue != null
+                ? _RepeatedValue(
+                    initialValue, _requireEntryCount(entryCount, numEntries))
+                : null {
     if (this.entryCount < 1 || this.resetValues.length != this.entryCount) {
       throw ArgumentError('Register-file reset values must match its size.');
     }
@@ -115,14 +178,20 @@ String _registerFileModelDefinitionName(
     int writeCount,
     int readCount,
     List<Logic?>? resetSignals,
-    RegisterFileFourStatePolicy fourStatePolicy) {
+    RegisterFileFourStatePolicy fourStatePolicy,
+    bool caseRead,
+    bool bitwiseWriteMask,
+    bool uniformDynamicReset) {
   final suffix = resetSignals == null
       ? ''
       : '_D${resetSignals.map((signal) => signal == null ? 0 : 1).join()}';
   final stateSuffix =
       fourStatePolicy == RegisterFileFourStatePolicy.bitwise ? '_Bitwise' : '';
   return 'RegisterFileModel_${readUnderWrite.name}'
-      '_W${writeCount}_R$readCount$suffix$stateSuffix';
+      '_W${writeCount}_R$readCount$suffix$stateSuffix'
+      '${caseRead ? '_CaseRead' : ''}'
+      '${bitwiseWriteMask ? '_BitwiseMask' : ''}'
+      '${uniformDynamicReset ? '_DynamicReset' : ''}';
 }
 
 bool _hasPortablePackedPayload(Logic value) {
@@ -228,6 +297,13 @@ class MemoryModelImage {
             List.unmodifiable(synchronousPending.map(List<bool>.unmodifiable));
 }
 
+/// A module that simulates with a child [MemoryModel] but can generate its
+/// own storage in SystemVerilog.
+abstract interface class MemoryModelOwner {
+  /// Whether generated SystemVerilog includes the child model's definition.
+  bool get generatesMemoryModel;
+}
+
 /// A model of a [Memory] which uses a software-based [SparseMemoryStorage] to
 /// store data.
 ///
@@ -265,6 +341,8 @@ class MemoryModel<T extends Logic> extends Memory<T>
   final RegisterFileModelConfiguration? registerFile;
 
   late final List<Logic?> _registerFileResetSignals;
+  late final Map<int, Logic> _registerFileDynamicResetSignals;
+  Logic? _registerFileUniformResetSignal;
 
   @override
   final int readLatency;
@@ -307,6 +385,7 @@ class MemoryModel<T extends Logic> extends Memory<T>
       readBeforeWrites: readBeforeWrites,
       synchronousEntryCount: synchronousEntryCount,
       registerFile: registerFile,
+      uniformDynamicReset: _registerFileUniformResetSignal != null,
       resetPolicy: resetPolicy,
       invalidWritePolicy: invalidWritePolicy,
       dynamicResetValues: [
@@ -315,8 +394,16 @@ class MemoryModel<T extends Logic> extends Memory<T>
       writeMasked: [
         for (final port in wrPorts) port is MaskedDataPortInterface<T>
       ],
+      writeMaskWidths: [
+        for (final port in wrPorts)
+          if (port is MaskedDataPortInterface<T>) port.mask.width else null
+      ],
       readMasked: [
         for (final port in rdPorts) port is MaskedDataPortInterface<T>
+      ],
+      readMaskWidths: [
+        for (final port in rdPorts)
+          if (port is MaskedDataPortInterface<T>) port.mask.width else null
       ],
       readValid: [
         for (final port in rdPorts)
@@ -343,8 +430,15 @@ class MemoryModel<T extends Logic> extends Memory<T>
 
   /// Finite register-file and synchronous models generate their behavioral
   /// Verilog as the module definition, so enclosing designs simulate them.
+  ///
+  /// A [MemoryModelOwner] parent that generates its own storage omits this
+  /// definition.
   @override
   String? definitionVerilog(String definitionType) {
+    if (parent case final MemoryModelOwner owner
+        when !owner.generatesMemoryModel) {
+      return '';
+    }
     final model = componentModelVerilog;
     return model == null ? null : modelVerilogDefinition(model, definitionType);
   }
@@ -402,6 +496,7 @@ class MemoryModel<T extends Logic> extends Memory<T>
     MemoryStorageInvalidWritePolicy? invalidWritePolicy,
     this.registerFile,
     List<Logic?>? registerFileResetSignals,
+    Logic? registerFileResetSignal,
     super.name = 'memory_model',
     super.reserveName,
     super.reserveDefinitionName,
@@ -431,7 +526,13 @@ class MemoryModel<T extends Logic> extends Memory<T>
             'Register-file modeling requires zero read latency, '
             'synchronous reset, and default storage.');
       }
-      if (registerFile!.resetValues.any((value) => value.width != dataWidth)) {
+      if (registerFile!.uniformResetValue case final uniform?) {
+        if (uniform.width != dataWidth) {
+          throw ArgumentError(
+              'Register-file reset value width does not match.');
+        }
+      } else if (registerFile!.resetValues
+          .any((value) => value.width != dataWidth)) {
         throw ArgumentError('Register-file reset value width does not match.');
       }
       if (registerFile!.initialValues
@@ -452,13 +553,29 @@ class MemoryModel<T extends Logic> extends Memory<T>
       throw ArgumentError('Register-file reset signals must match its size '
           'and data width.');
     }
+    if (registerFileResetSignal != null) {
+      if (registerFile == null ||
+          registerFileResetSignals != null ||
+          registerFileResetSignal.width != dataWidth) {
+        throw ArgumentError('A uniform register-file reset signal must match '
+            'the word width and cannot be combined with per-entry signals.');
+      }
+      _registerFileUniformResetSignal =
+          addTypedInput('resetValue', registerFileResetSignal);
+    }
     _registerFileResetSignals = [
-      for (var index = 0; index < (registerFile?.entryCount ?? 0); index++)
+      for (var index = 0;
+          index < (registerFileResetSignals?.length ?? 0);
+          index++)
         if (registerFileResetSignals?[index] case final Logic signal)
           addTypedInput('resetValue_$index', signal)
         else
           null,
     ];
+    _registerFileDynamicResetSignals = {
+      for (final (index, signal) in _registerFileResetSignals.indexed)
+        if (signal != null) index: signal,
+    };
     this.storage = synchronousEntryCount != null
         ? SparseMemoryStorage(
             addrWidth: addrWidth,
@@ -486,12 +603,8 @@ class MemoryModel<T extends Logic> extends Memory<T>
     }
     final initialValues = registerFile?.initialValues;
     if (initialValues != null) {
-      for (var index = 0; index < initialValues.length; index++) {
-        if (BigInt.from(index) < BigInt.one << addrWidth) {
-          this.storage.setData(LogicValue.ofInt(index, addrWidth),
-              _registerFileStoredBits(initialValues[index]));
-        }
-      }
+      _resetRegisterFileBaseline(
+          initialValues, registerFile!.uniformInitialValue);
     }
 
     _buildLogic();
@@ -500,10 +613,16 @@ class MemoryModel<T extends Logic> extends Memory<T>
   /// Models the finite, synchronously reset, combinational-read [RegisterFile].
   ///
   /// Reset values are static and given per entry. A null list resets to zero.
+  /// [resetValue] selects a uniform static baseline without a per-entry list;
+  /// [resetValueSignal] samples a common runtime baseline on each reset edge.
   /// [resetValueSignals] optionally overrides entries with sampled signals;
   /// null entries use the corresponding static reset value. [resetPolicy]
   /// defaults to clearing and reinitializing entries on reset.
   /// Reads default to [RegisterFileReadUnderWrite.readFirst].
+  /// [initialValues], or a uniform [initialValue], are present before the
+  /// first reset.
+  /// [caseRead] and [bitwiseWriteMask] match the exact address decoder and
+  /// AND/OR mask semantics used by structural synchronous storage adapters.
   MemoryModel.registerFile(
     Logic clk,
     Logic reset,
@@ -512,12 +631,17 @@ class MemoryModel<T extends Logic> extends Memory<T>
     int? entryCount,
     @Deprecated('Use entryCount instead.') int? numEntries,
     List<LogicValue>? resetValues,
+    LogicValue? resetValue,
+    Logic? resetValueSignal,
     List<Logic?>? resetValueSignals,
     RegisterFileReadUnderWrite readUnderWrite =
         RegisterFileReadUnderWrite.readFirst,
     RegisterFileFourStatePolicy fourStatePolicy =
         RegisterFileFourStatePolicy.pessimistic,
+    bool caseRead = false,
+    bool bitwiseWriteMask = false,
     List<LogicValue>? initialValues,
+    LogicValue? initialValue,
     MemoryModelResetPolicy resetPolicy = MemoryModelResetPolicy.clear,
     MemoryStorageInvalidWritePolicy? invalidWritePolicy,
     String name = 'memory_model',
@@ -537,19 +661,22 @@ class MemoryModel<T extends Logic> extends Memory<T>
             entryCount: _resolveEntryCount(entryCount, numEntries),
             readUnderWrite: readUnderWrite,
             fourStatePolicy: fourStatePolicy,
+            caseRead: caseRead,
+            bitwiseWriteMask: bitwiseWriteMask,
             initialValues: initialValues,
-            resetValues: resetValues ??
-                List.filled(
-                    _resolveEntryCount(entryCount, numEntries),
-                    LogicValue.filled(
-                        writePorts.isNotEmpty
-                            ? writePorts.first.dataWidth
-                            : readPorts.isNotEmpty
-                                ? readPorts.first.dataWidth
-                                : 1,
-                        LogicValue.zero)),
+            initialValue: initialValue,
+            resetValues: resetValues,
+            resetValue: resetValue ??
+                LogicValue.filled(
+                    writePorts.isNotEmpty
+                        ? writePorts.first.dataWidth
+                        : readPorts.isNotEmpty
+                            ? readPorts.first.dataWidth
+                            : 1,
+                    LogicValue.zero),
           ),
           registerFileResetSignals: resetValueSignals,
+          registerFileResetSignal: resetValueSignal,
           name: name,
           reserveName: reserveName,
           reserveDefinitionName: reserveDefinitionName,
@@ -559,7 +686,10 @@ class MemoryModel<T extends Logic> extends Memory<T>
                   writePorts.length,
                   readPorts.length,
                   resetValueSignals,
-                  fourStatePolicy),
+                  fourStatePolicy,
+                  caseRead,
+                  bitwiseWriteMask,
+                  resetValueSignal != null),
         );
 
   bool get _preserveRegisterFileBits =>
@@ -568,14 +698,92 @@ class MemoryModel<T extends Logic> extends Memory<T>
   LogicValue _registerFileStoredBits(LogicValue value) =>
       _preserveRegisterFileBits ? value : normalizeStoredValue(value);
 
+  int get _registerFileAddressableEntryCount {
+    final count = registerFile!.entryCount;
+    final capacity = BigInt.one << addrWidth;
+    return BigInt.from(count) > capacity ? capacity.toInt() : count;
+  }
+
+  late final List<LogicValue> _registerFileResetBaseline = List.unmodifiable(
+      registerFile!.resetValues
+          .take(_registerFileAddressableEntryCount)
+          .map(_registerFileStoredBits));
+  late final List<LogicValue> _registerFileInitialBaseline = List.unmodifiable(
+      registerFile!.initialValues!
+          .take(_registerFileAddressableEntryCount)
+          .map(_registerFileStoredBits));
+
   LogicValue get _unwrittenRegisterFileWord => LogicValue.filled(
       dataWidth, _preserveRegisterFileBits ? LogicValue.z : LogicValue.x);
 
+  void _resetRegisterFileBaseline(
+      List<LogicValue> values, LogicValue? uniform) {
+    (storage as SparseMemoryStorage).resetToDefault(
+      entryCount: _registerFileAddressableEntryCount,
+      value: uniform == null ? null : _registerFileStoredBits(uniform),
+      values: uniform == null
+          ? identical(values, registerFile!.resetValues)
+              ? _registerFileResetBaseline
+              : _registerFileInitialBaseline
+          : null,
+    );
+  }
+
   LogicValue _selectRegisterFileByte(
           LogicValue mask, LogicValue data, LogicValue old) =>
-      !_preserveRegisterFileBits && !mask.isValid
-          ? LogicValue.filled(8, LogicValue.x)
-          : selectLogicValue(mask, data, old);
+      registerFile!.bitwiseWriteMask
+          ? (data & mask.replicate(data.width)) |
+              (old & ~mask.replicate(old.width))
+          : !_preserveRegisterFileBits && !mask.isValid
+              ? LogicValue.filled(data.width, LogicValue.x)
+              : selectLogicValue(mask, data, old);
+
+  LogicValue _mergeRegisterFileWrite(
+      LogicValue? mask, LogicValue data, LogicValue old) {
+    if (mask == null) {
+      return data;
+    }
+    final width = dataWidth ~/ mask.width;
+    return [
+      for (var segment = 0; segment < mask.width; segment++)
+        _selectRegisterFileByte(
+          mask[segment],
+          data.getRange(segment * width, (segment + 1) * width),
+          old.getRange(segment * width, (segment + 1) * width),
+        ),
+    ].rconcat();
+  }
+
+  LogicValue _readUnknownRegisterFileAddress(LogicValue pattern) {
+    final sparse = storage as SparseMemoryStorage;
+    var result = LogicValue.filled(dataWidth, LogicValue.zero);
+    final baseline = sparse.defaultValues;
+    if (baseline != null) {
+      // Nonuniform baselines explicitly supply one stored word per entry.
+      for (var index = 0; index < baseline.length; index++) {
+        final address = LogicValue.ofInt(index, addrWidth);
+        result = selectLogicValue(storedValuesEqual(pattern, address),
+            sparse.getData(address)!, result);
+      }
+      return result;
+    }
+    final addresses = sparse.addresses;
+    for (final address in addresses) {
+      if (address.toBigInt() < BigInt.from(registerFile!.entryCount) &&
+          storedValuesEqual(pattern, address) != LogicValue.zero) {
+        result =
+            selectLogicValue(LogicValue.x, sparse.getData(address)!, result);
+      }
+    }
+    for (final region in sparse.implicitWordRegions(
+        pattern: pattern,
+        entryCount: _registerFileAddressableEntryCount,
+        fallback: _unwrittenRegisterFileWord,
+        splitOverrides: false)) {
+      result = selectLogicValue(LogicValue.x, region.value, result);
+    }
+    return result;
+  }
 
   void _buildRegisterFileLogic() {
     final config = registerFile!;
@@ -600,32 +808,33 @@ class MemoryModel<T extends Logic> extends Memory<T>
             derivedClock ? signal.value : signal.previousValue!;
         if (sample(reset) == LogicValue.one) {
           if (resetPolicy == MemoryModelResetPolicy.clear) {
-            storage.reset();
-            for (var index = 0; index < config.entryCount; index++) {
-              if (BigInt.from(index) < BigInt.one << addrWidth) {
-                final dynamicReset = _registerFileResetSignals[index];
-                storage.setData(
-                    LogicValue.ofInt(index, addrWidth),
-                    _registerFileStoredBits(dynamicReset == null
-                        ? config.resetValues[index]
-                        : sample(dynamicReset)));
+            if (_registerFileUniformResetSignal case final uniformReset?) {
+              (storage as SparseMemoryStorage).resetToDefault(
+                  entryCount: _registerFileAddressableEntryCount,
+                  value: _registerFileStoredBits(sample(uniformReset)));
+            } else {
+              _resetRegisterFileBaseline(
+                  config.resetValues, config.uniformResetValue);
+            }
+            for (final entry in _registerFileDynamicResetSignals.entries) {
+              if (entry.key < _registerFileAddressableEntryCount) {
+                storage.setData(LogicValue.ofInt(entry.key, addrWidth),
+                    _registerFileStoredBits(sample(entry.value)));
               }
             }
           }
         } else if (sample(reset) != LogicValue.zero) {
-          for (var index = 0; index < config.entryCount; index++) {
-            if (BigInt.from(index) < BigInt.one << addrWidth) {
-              storage.setData(LogicValue.ofInt(index, addrWidth),
-                  LogicValue.filled(dataWidth, LogicValue.x));
-            }
-          }
+          (storage as SparseMemoryStorage).resetToDefault(
+              entryCount: _registerFileAddressableEntryCount,
+              value: LogicValue.filled(dataWidth, LogicValue.x));
         } else if (invalidWritePolicy !=
             MemoryStorageInvalidWritePolicy.setAffectedBitsToX) {
-          final oldValues = [
-            for (var index = 0; index < config.entryCount; index++)
-              storage.getData(LogicValue.ofInt(index, addrWidth)) ??
-                  _unwrittenRegisterFileWord,
-          ];
+          final oldValues = <LogicValue, LogicValue>{
+            for (final port in wrPorts)
+              if (sample(port.addr).isValid)
+                sample(port.addr): storage.getData(sample(port.addr)) ??
+                    _unwrittenRegisterFileWord,
+          };
           for (final port in wrPorts) {
             final enable = sample(port.en);
             if (enable == LogicValue.zero) {
@@ -643,8 +852,8 @@ class MemoryModel<T extends Logic> extends Memory<T>
               storage.invalidWrite();
               if (invalidWritePolicy ==
                   MemoryStorageInvalidWritePolicy.clearAll) {
-                oldValues.fillRange(0, oldValues.length,
-                    LogicValue.filled(dataWidth, LogicValue.x));
+                oldValues.updateAll(
+                    (_, __) => LogicValue.filled(dataWidth, LogicValue.x));
               }
               continue;
             }
@@ -654,22 +863,13 @@ class MemoryModel<T extends Logic> extends Memory<T>
             final index = pattern.toBigInt().toInt();
             final address = LogicValue.ofInt(index, addrWidth);
             final data = _registerFileStoredBits(sample(port.data));
-            final result = [
-              if (mask == null)
-                data
-              else
-                for (var byte = 0; byte < mask.width; byte++)
-                  if (mask[byte] == LogicValue.one)
-                    data.getRange(byte * 8, (byte + 1) * 8)
-                  else
-                    oldValues[index].getRange(byte * 8, (byte + 1) * 8)
-            ].rconcat();
+            final result =
+                _mergeRegisterFileWrite(mask, data, oldValues[address]!);
             storage.setData(address, result);
           }
         } else if (wrPorts.every((port) {
           final enable = sample(port.en);
-          return enable == LogicValue.zero ||
-              (enable == LogicValue.one && sample(port.addr).isValid);
+          return enable == LogicValue.zero || sample(port.addr).isValid;
         })) {
           // Colliding masked ports all use the pre-edge word.
           Map<LogicValue, LogicValue>? oldValues;
@@ -689,49 +889,45 @@ class MemoryModel<T extends Logic> extends Memory<T>
                     () =>
                         storage.getData(address) ?? _unwrittenRegisterFileWord)
                 : null;
-            final data = _registerFileStoredBits(sample(port.data));
-            final result = mask == null
-                ? data
-                : [
-                    for (var byte = 0; byte < mask.width; byte++)
-                      _selectRegisterFileByte(
-                        mask[byte],
-                        data.getRange(byte * 8, (byte + 1) * 8),
-                        old!.getRange(byte * 8, (byte + 1) * 8),
-                      )
-                  ].rconcat();
+            final data = sample(port.en) == LogicValue.one
+                ? _registerFileStoredBits(sample(port.data))
+                : LogicValue.filled(dataWidth, LogicValue.x);
+            final result =
+                mask == null ? data : _mergeRegisterFileWrite(mask, data, old!);
             storage.setData(address, result);
           }
         } else {
-          for (var index = 0; index < config.entryCount; index++) {
-            if (BigInt.from(index) >= BigInt.one << addrWidth) {
+          final writes = <MemoryWriteTransform>[];
+          for (final port in wrPorts) {
+            final enable = sample(port.en);
+            if (enable == LogicValue.zero) {
               continue;
             }
-            final address = LogicValue.ofInt(index, addrWidth);
-            final old = storage.getData(address) ?? _unwrittenRegisterFileWord;
-            for (final port in wrPorts) {
-              final pattern = sample(port.addr);
-              final selection =
-                  sample(port.en) & storedValuesEqual(pattern, address);
-              if (selection == LogicValue.zero) {
-                continue;
-              }
-              final input = selection == LogicValue.one
-                  ? _registerFileStoredBits(sample(port.data))
-                  : LogicValue.filled(dataWidth, LogicValue.x);
-              final mask =
-                  port is MaskedDataPortInterface<T> ? sample(port.mask) : null;
-              final result = mask == null
-                  ? input
-                  : [
-                      for (var byte = 0; byte < mask.width; byte++)
-                        _selectRegisterFileByte(
-                          mask[byte],
-                          input.getRange(byte * 8, (byte + 1) * 8),
-                          old.getRange(byte * 8, (byte + 1) * 8),
-                        )
-                    ].rconcat();
-              storage.setData(address, result);
+            final pattern = sample(port.addr);
+            final input = enable == LogicValue.one && pattern.isValid
+                ? _registerFileStoredBits(sample(port.data))
+                : LogicValue.filled(dataWidth, LogicValue.x);
+            final mask =
+                port is MaskedDataPortInterface<T> ? sample(port.mask) : null;
+            LogicValue table(LogicValue bit) => _mergeRegisterFileWrite(
+                mask, input, LogicValue.filled(dataWidth, bit));
+            writes.add(MemoryWriteTransform(pattern,
+                zero: table(LogicValue.zero),
+                one: table(LogicValue.one),
+                unknown: table(LogicValue.x),
+                highImpedance: table(LogicValue.z)));
+          }
+          (storage as SparseMemoryStorage).writeSimultaneous(
+              SimultaneousMemoryWrite(
+                  addrWidth: addrWidth,
+                  entryCount: _registerFileAddressableEntryCount,
+                  fallback: _unwrittenRegisterFileWord,
+                  writes: writes));
+          for (final write in writes) {
+            if (write.address.isValid &&
+                write.address.toBigInt() <
+                    BigInt.from(_registerFileAddressableEntryCount)) {
+              storage.setData(write.address, storage.getData(write.address)!);
             }
           }
         }
@@ -787,15 +983,8 @@ class MemoryModel<T extends Logic> extends Memory<T>
       if (address.toBigInt() < BigInt.from(registerFile!.entryCount)) {
         stored = storage.getData(address) ?? _unwrittenRegisterFileWord;
       }
-    } else {
-      for (var index = registerFile!.entryCount - 1; index >= 0; index--) {
-        if (BigInt.from(index) >= BigInt.one << addrWidth) {
-          continue;
-        }
-        final indexValue = LogicValue.ofInt(index, addrWidth);
-        stored = selectLogicValue(storedValueIndexMatches(address, index),
-            storage.getData(indexValue) ?? _unwrittenRegisterFileWord, stored);
-      }
+    } else if (!registerFile!.caseRead) {
+      stored = _readUnknownRegisterFileAddress(address);
     }
     var result = stored;
     if (registerFile!.readUnderWrite == RegisterFileReadUnderWrite.writeFirst) {
@@ -818,16 +1007,7 @@ class MemoryModel<T extends Logic> extends Memory<T>
           continue;
         }
         final writeData = _registerFileStoredBits(_rawValue(write.data));
-        final value = mask != null
-            ? [
-                for (var byte = 0; byte < mask.width; byte++)
-                  _selectRegisterFileByte(
-                    mask[byte],
-                    writeData.getRange(byte * 8, (byte + 1) * 8),
-                    stored.getRange(byte * 8, (byte + 1) * 8),
-                  ),
-              ].rconcat()
-            : writeData;
+        final value = _mergeRegisterFileWrite(mask, writeData, stored);
         result = selectLogicValue(
           ~reset.value &
               writeEnable &
@@ -909,9 +1089,9 @@ class MemoryModel<T extends Logic> extends Memory<T>
           final affectedBits = mask == null
               ? LogicValue.filled(dataWidth, LogicValue.one)
               : [
-                  for (var index = 0; index < dataWidth ~/ 8; index++)
+                  for (var index = 0; index < mask.width; index++)
                     LogicValue.filled(
-                        8,
+                        dataWidth ~/ mask.width,
                         mask[index] == LogicValue.zero
                             ? LogicValue.zero
                             : LogicValue.one)
@@ -941,6 +1121,7 @@ class MemoryModel<T extends Logic> extends Memory<T>
                   ? data
                   : LogicValue.filled(dataWidth, LogicValue.x));
         } else {
+          final segmentWidth = dataWidth ~/ mask.width;
           final needsOld = List.generate(mask.width, (index) => mask[index])
               .contains(LogicValue.zero);
           final old = needsOld
@@ -949,13 +1130,14 @@ class MemoryModel<T extends Logic> extends Memory<T>
           storage.writeData(
             address,
             [
-              for (var index = 0; index < dataWidth ~/ 8; index++)
+              for (var index = 0; index < mask.width; index++)
                 if (mask[index] == LogicValue.zero)
-                  old.getRange(index * 8, (index + 1) * 8)
+                  old.getRange(index * segmentWidth, (index + 1) * segmentWidth)
                 else if (!enable.isValid || !mask[index].isValid)
-                  LogicValue.filled(8, LogicValue.x)
+                  LogicValue.filled(segmentWidth, LogicValue.x)
                 else
-                  data.getRange(index * 8, (index + 1) * 8)
+                  data.getRange(
+                      index * segmentWidth, (index + 1) * segmentWidth)
             ].rconcat(),
           );
         }
@@ -1205,8 +1387,10 @@ class MemoryModel<T extends Logic> extends Memory<T>
             for (var byte = 0; byte < mask.width; byte++)
               selectLogicValue(
                   mask[byte],
-                  write.data.getRange(byte * 8, (byte + 1) * 8),
-                  old.getRange(byte * 8, (byte + 1) * 8))
+                  write.data.getRange(byte * (dataWidth ~/ write.mask!.width),
+                      (byte + 1) * (dataWidth ~/ write.mask!.width)),
+                  old.getRange(byte * (dataWidth ~/ write.mask!.width),
+                      (byte + 1) * (dataWidth ~/ write.mask!.width)))
           ].rconcat();
   }
 
@@ -1418,6 +1602,7 @@ class MemoryModel<T extends Logic> extends Memory<T>
   List<String> get _portShapes => [
         'readBeforeWrites:$readBeforeWrites',
         'synchronousEntryCount:$synchronousEntryCount',
+        'uniformReset:${_registerFileUniformResetSignal != null}',
         for (final port in rdPorts) 'r:${payloadShapeIdentity(port.data)}',
         for (final port in wrPorts) _writePortShape(port),
         for (final signal in _registerFileResetSignals)
@@ -1467,7 +1652,11 @@ class MemoryModel<T extends Logic> extends Memory<T>
     if (config == null || readLatency != 0 || _pendingReads.isNotEmpty) {
       throw UnsupportedError('Expected a zero-latency register-file model.');
     }
-    if (image.uncertainWrites.isNotEmpty ||
+    if (image.uncertainWrites.any((write) =>
+            write is! SimultaneousMemoryWrite ||
+            write.entryCount > _registerFileAddressableEntryCount) ||
+        (image.defaultEntryCount != null &&
+            image.defaultEntryCount! > config.entryCount) ||
         image.entries.keys
             .any((address) => address >= BigInt.from(config.entryCount))) {
       throw ArgumentError('Invalid register-file storage image.');
@@ -1525,23 +1714,38 @@ class MemoryModel<T extends Logic> extends Memory<T>
 
   bool _sameRegisterFile(RegisterFileModelConfiguration? other) {
     final current = registerFile;
+    if (identical(current, other)) {
+      return true;
+    }
     if (current == null || other == null) {
       return current == other;
     }
     if (current.entryCount != other.entryCount ||
         current.readUnderWrite != other.readUnderWrite ||
+        current.caseRead != other.caseRead ||
+        current.bitwiseWriteMask != other.bitwiseWriteMask ||
         current.fourStatePolicy != other.fourStatePolicy) {
       return false;
     }
-    for (var i = 0; i < current.entryCount; i++) {
-      if (current.resetValues[i] != other.resetValues[i]) {
+    if (current.uniformResetValue != null || other.uniformResetValue != null) {
+      if (current.uniformResetValue != other.uniformResetValue) {
         return false;
+      }
+    } else {
+      for (var i = 0; i < current.entryCount; i++) {
+        if (current.resetValues[i] != other.resetValues[i]) {
+          return false;
+        }
       }
     }
     final initial = current.initialValues;
     final otherInitial = other.initialValues;
     if (initial == null || otherInitial == null) {
       return initial == otherInitial;
+    }
+    if (current.uniformInitialValue != null ||
+        other.uniformInitialValue != null) {
+      return current.uniformInitialValue == other.uniformInitialValue;
     }
     for (var i = 0; i < current.entryCount; i++) {
       if (initial[i] != otherInitial[i]) {
@@ -1584,12 +1788,28 @@ Memory _buildRegisterFileModel({
       if (value.width != width) {
         throw ArgumentError('Register-file reset value width does not match.');
       }
+
       return LogicValue.filled(width, LogicValue.zero);
     }
     if (value is LogicValue && value.width != width) {
       throw ArgumentError('Register-file reset value width does not match.');
     }
     return LogicValue.of(value ?? 0, width: width);
+  }
+
+  if (resetValue is! List && resetValue is! Map<int, dynamic>) {
+    return MemoryModel.registerFile(
+      clk,
+      reset,
+      writePorts,
+      readPorts,
+      entryCount: entryCount,
+      resetValue: convert(resetValue),
+      resetValueSignal: resetValue is Logic ? resetValue : null,
+      readUnderWrite: readUnderWrite,
+      fourStatePolicy: fourStatePolicy,
+      name: name,
+    );
   }
 
   final List<Object?> values;
@@ -1631,6 +1851,8 @@ Memory _buildRegisterFileModel({
 /// Simulation-only sparse register-file implementation.
 ///
 /// Reset values may be static or [Logic] scalars, lists or index maps.
+/// Uniform resets install an implicit default rather than populating entries;
+/// normal known-address accesses use hash lookups.
 const registerFileModelFunctor = RegisterFileFunctor(
   'registerFileModel',
   RegisterFileCapabilities(
@@ -1676,6 +1898,10 @@ final registerFileBitwiseModelFunctor = RegisterFileFunctor(
 );
 
 /// Builds a sparse behavioral SRAM model through [SynchronousMemoryBuilder].
+///
+/// A memory with a separate read clock, or whose collisions are undefined,
+/// is built as a [SynchronousRamModel], which returns unknown data for a
+/// collision.
 void synchronousMemoryModelBuilder({
   required Logic clk,
   required Logic reset,
@@ -1694,16 +1920,31 @@ void synchronousMemoryModelBuilder({
       'Only edge-committed writes are supported.',
     );
   }
+  final ports = <DataPortInterface>[...writePorts, ...readPorts];
+  if (ports.isEmpty) {
+    throw ArgumentError('At least one memory port is required.');
+  }
+  final readClk = SynchronousMemoryBuildScope.readClock;
+  if (readClk != null ||
+      readUnderWrite == SynchronousRamReadUnderWrite.undefined) {
+    SynchronousMemoryBuildScope.publishContents(SynchronousRamModel(
+            clk, reset, writePorts, readPorts,
+            entryCount: entryCount,
+            readLatency: readLatency,
+            readUnderWrite: readUnderWrite,
+            storageReset: SynchronousMemoryResetBehavior.clearToZero,
+            readClk: readClk,
+            readReset: SynchronousMemoryBuildScope.readReset,
+            name: name)
+        .contents);
+    return;
+  }
   if (readUnderWrite != SynchronousRamReadUnderWrite.readFirst &&
       readUnderWrite != SynchronousRamReadUnderWrite.writeFirst) {
     throw ArgumentError.value(
         readUnderWrite, 'readUnderWrite', 'Unsupported collision policy.');
   }
-  final ports = <DataPortInterface>[...writePorts, ...readPorts];
-  if (ports.isEmpty) {
-    throw ArgumentError('At least one memory port is required.');
-  }
-  MemoryModel(
+  final model = MemoryModel(
     clk,
     reset,
     writePorts,
@@ -1715,6 +1956,11 @@ void synchronousMemoryModelBuilder({
     readBeforeWrites: readUnderWrite == SynchronousRamReadUnderWrite.readFirst,
     name: name,
   );
+  SynchronousMemoryBuildScope.publishContents(RamContentsBuilder.leaf(
+      entryCount: entryCount,
+      dataWidth: model.dataWidth,
+      reset: SynchronousMemoryResetBehavior.clearToZero,
+      storage: model.storage as SparseMemoryStorage));
 }
 
 /// Sparse behavioral backing-store functor.
@@ -1725,7 +1971,9 @@ const synchronousMemoryModelFunctor = SynchronousMemoryFunctor(
     supportedReadUnderWrite: {
       SynchronousRamReadUnderWrite.readFirst,
       SynchronousRamReadUnderWrite.writeFirst,
+      SynchronousRamReadUnderWrite.undefined,
     },
+    supportsSeparateReadClock: true,
     resetBehavior: SynchronousMemoryResetBehavior.clearToZero,
     implementationKind: SynchronousMemoryImplementationKind.simulationOnly,
     stateTransactions: StateTransactionCapabilities.software,

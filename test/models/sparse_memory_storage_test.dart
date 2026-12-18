@@ -15,6 +15,168 @@ import 'package:rohd_hcl/src/models/sparse_memory_storage.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('invalid simultaneous image restores preserve existing storage', () {
+    final storage = SparseMemoryStorage(addrWidth: 4, dataWidth: 4)
+      ..resetToDefault(entryCount: 12, value: LogicValue.ofInt(7, 4))
+      ..setData(LogicValue.ofInt(2, 4), LogicValue.ofInt(9, 4));
+    final word = LogicValue.ofInt(0, 4);
+    final image = MemoryStorageImage({},
+        defaultValue: LogicValue.ofInt(0, 4),
+        defaultEntryCount: 12,
+        symbolicAddressMappingId: 'identity',
+        uncertainWrites: [
+          SimultaneousMemoryWrite(
+              addrWidth: 4,
+              entryCount: 12,
+              fallback: word,
+              writes: [
+                MemoryWriteTransform(LogicValue.ofString('0xxx'),
+                    zero: LogicValue.ofInt(0, 3),
+                    one: word,
+                    unknown: word,
+                    highImpedance: word)
+              ])
+        ]);
+    expect(() => MemoryStorageState(storage).load(image, replace: true),
+        throwsArgumentError);
+    expect(storage.getData(LogicValue.ofInt(2, 4)), LogicValue.ofInt(9, 4));
+    expect(storage.getData(LogicValue.ofInt(3, 4)), LogicValue.ofInt(7, 4));
+  });
+
+  test('simultaneous symbolic regions exclude overrides and restore history',
+      () {
+    final fallback = LogicValue.ofInt(15, 4);
+    SparseMemoryStorage makeStorage() => SparseMemoryStorage(
+        addrWidth: 4,
+        dataWidth: 4,
+        preserveHighImpedance: true,
+        onInvalidWrite: () {},
+        onInvalidRead: (_, __) => fallback);
+    final storage = makeStorage()
+      ..setData(LogicValue.ofInt(5, 4), LogicValue.ofInt(0, 4))
+      ..writeUncertainAddress(
+          LogicValue.ofString('xx01'), LogicValue.ofInt(1, 4))
+      ..writeSimultaneous(SimultaneousMemoryWrite(
+          addrWidth: 4,
+          entryCount: 12,
+          fallback: fallback,
+          writes: [
+            MemoryWriteTransform(LogicValue.ofString('0xxx'),
+                zero: LogicValue.ofInt(0, 4),
+                one: LogicValue.ofInt(15, 4),
+                unknown: LogicValue.ofInt(0, 4),
+                highImpedance: LogicValue.ofInt(10, 4))
+          ]));
+    expect(storage.getData(LogicValue.ofInt(1, 4)), LogicValue.ofInt(14, 4));
+    expect(
+        storage
+            .implicitWordRegions(
+                pattern: LogicValue.ofInt(1, 4),
+                entryCount: 12,
+                fallback: LogicValue.ofInt(0, 4))
+            .single
+            .value,
+        LogicValue.ofInt(14, 4));
+    final regions = storage
+        .implicitWordRegions(
+            pattern: LogicValue.filled(4, LogicValue.x),
+            entryCount: 12,
+            fallback: fallback)
+        .toList();
+    expect(regions.fold<int>(0, (sum, region) => sum + region.count), 11);
+    final restored = makeStorage();
+    MemoryStorageState(restored, preserveHighImpedance: true).load(
+        MemoryStorageState(storage, preserveHighImpedance: true).snapshot(),
+        replace: true);
+    for (var index = 0; index < 12; index++) {
+      final address = LogicValue.ofInt(index, 4);
+      bool matches(LogicValue pattern) => List.generate(4, (bit) => bit).every(
+          (bit) => !pattern[bit].isValid || pattern[bit] == address[bit]);
+      final selected = regions.where((region) => matches(region.pattern));
+      expect(selected, hasLength(index == 5 ? 0 : 1));
+      if (index != 5) {
+        expect(selected.single.value, storage.readData(address));
+      }
+      expect(restored.readData(address), storage.readData(address));
+    }
+    expect(restored.addresses, hasLength(1));
+  });
+
+  test('implicit regions preserve finite reset baseline bounds', () {
+    final storage = SparseMemoryStorage(addrWidth: 4, dataWidth: 4)
+      ..resetToDefault(entryCount: 3, value: LogicValue.ofInt(7, 4));
+    final regions = storage.implicitWordRegions(
+        pattern: LogicValue.filled(4, LogicValue.x),
+        entryCount: 12,
+        fallback: LogicValue.ofInt(0, 4));
+    expect(
+        regions
+            .where((region) => region.value == LogicValue.ofInt(7, 4))
+            .fold<int>(0, (sum, region) => sum + region.count),
+        3);
+    expect(
+        regions
+            .where((region) => region.value == LogicValue.ofInt(0, 4))
+            .fold<int>(0, (sum, region) => sum + region.count),
+        9);
+  });
+
+  test('explicit memory-file dumps preserve implicit reset words', () {
+    final storage = SparseMemoryStorage(addrWidth: 4, dataWidth: 8)
+      ..resetToDefault(entryCount: 3, value: LogicValue.ofInt(7, 8))
+      ..setData(LogicValue.ofInt(1, 4), LogicValue.ofInt(9, 8));
+    final loaded = SparseMemoryStorage(addrWidth: 4, dataWidth: 8)
+      ..loadMemString(storage.dumpMemString());
+    expect(loaded.getData(LogicValue.ofInt(0, 4)), LogicValue.ofInt(7, 8));
+    expect(loaded.getData(LogicValue.ofInt(1, 4)), LogicValue.ofInt(9, 8));
+    expect(loaded.getData(LogicValue.ofInt(2, 4)), LogicValue.ofInt(7, 8));
+    expect(storage.addresses, hasLength(1));
+  });
+
+  test('sparse baselines survive symbolic snapshots without allocating holes',
+      () {
+    final storage =
+        SparseMemoryStorage(addrWidth: 4, dataWidth: 8, onInvalidWrite: () {})
+          ..resetToDefault(entryCount: 12, value: LogicValue.ofInt(0, 8))
+          ..setData(LogicValue.ofInt(1, 4), LogicValue.ofInt(0xf0, 8))
+          ..writeUncertainAddress(
+              LogicValue.ofString('0xx1'), LogicValue.ofInt(0x0f, 8));
+    final state = MemoryStorageState(storage);
+    final image = state.snapshot();
+    expect(image.entries, hasLength(1));
+    final restored = SparseMemoryStorage(addrWidth: 4, dataWidth: 8);
+    MemoryStorageState(restored).load(image, replace: true);
+    expect(restored.addresses, hasLength(1));
+    expect(restored.getData(LogicValue.ofInt(1, 4)),
+        LogicValue.ofString('1111xxxx'));
+    expect(restored.getData(LogicValue.ofInt(3, 4)),
+        LogicValue.ofString('0000xxxx'));
+    expect(restored.readData(LogicValue.ofInt(3, 4)),
+        LogicValue.ofString('0000xxxx'));
+    expect(restored.getData(LogicValue.ofInt(2, 4)), LogicValue.ofInt(0, 8));
+    expect(restored.getData(LogicValue.ofInt(12, 4)), isNull);
+    MemoryStorageState(restored).load(MemoryStorageImage({}), replace: true);
+    expect(restored.getData(LogicValue.ofInt(2, 4)), isNull);
+  });
+
+  test('invalid symbolic baseline restores leave existing storage intact', () {
+    final storage = SparseMemoryStorage(addrWidth: 4, dataWidth: 8)
+      ..setData(LogicValue.ofInt(1, 4), LogicValue.ofInt(0x5a, 8));
+    final image = MemoryStorageImage({},
+        defaultValue: LogicValue.ofInt(0, 8),
+        defaultEntryCount: 12,
+        symbolicAddressMappingId: 'identity',
+        uncertainWrites: [
+          UncertainMemoryWrite(
+              address: LogicValue.ofString('xxx'),
+              affectedBits: LogicValue.ofInt(0xff, 8))
+        ]);
+    expect(() => MemoryStorageState(storage).load(image, replace: true),
+        throwsArgumentError);
+    expect(storage.getData(LogicValue.ofInt(1, 4)), LogicValue.ofInt(0x5a, 8));
+    expect(storage.defaultValue, isNull);
+  });
+
   test('memory files preserve wide addresses and unaligned data', () {
     final high = (BigInt.one << 75) + BigInt.from(4);
     final storage = SparseMemoryStorage(addrWidth: 80, dataWidth: 32)

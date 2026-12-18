@@ -10,6 +10,7 @@
 // ROHD's sanitizer also rejects SystemVerilog keywords.
 // ignore: implementation_imports
 import 'package:rohd/src/utilities/sanitizer.dart';
+import 'package:rohd_hcl/src/memory/associative/associative_model_native_storage.dart';
 import 'package:rohd_hcl/src/memory/associative/case_associative_memory_model_systemc.dart';
 
 /// Generates a simulation-only implementation of `CaseAssociativeMemory`.
@@ -23,6 +24,7 @@ String generateCaseAssociativeMemoryModelVerilog(
   final d = description;
   final k = d.keyWidth;
   final e = d.entryCount;
+  final iw = e == 1 ? 1 : (e - 1).bitLength;
   String declaration(String direction, MapEntry<String, int> port) =>
       '$direction logic [${port.value - 1}:0] ${port.key}';
   final ports = [
@@ -33,8 +35,7 @@ String generateCaseAssociativeMemoryModelVerilog(
 module $moduleName (
   ${ports.join(',\n  ')}
 );
-  logic [${k - 1}:0] keys [0:${e - 1}];
-  logic valid [0:${e - 1}];
+  ${associativeModelVerilogStorage(entryCount: e, wordWidth: k + 1)}
   logic old_clock;
   initial old_clock=clk;
   function automatic [${k - 1}:0] normalize_key(input [${k - 1}:0] value);
@@ -48,34 +49,33 @@ module $moduleName (
   always @(clk) begin : update_state
     logic selected;
     if (\$isunknown(old_clock) || \$isunknown(clk)) begin
-      for (integer i=0;i<$e;i=i+1) begin
-        keys[i]='x; valid[i]=1'bx;
-      end
+      clear_entries('x);
     end else if (old_clock == 1'b0 && clk == 1'b1) begin
       if (reset === 1'b1) begin
-        for (integer i=0;i<$e;i=i+1) begin
-          keys[i]='0; valid[i]=1'b0;
-        end
+        clear_entries('0);
       end else if (reset !== 1'b0) begin
-        for (integer i=0;i<$e;i=i+1) begin
-          keys[i]='x; valid[i]=1'bx;
-        end
+        clear_entries('x);
       end else begin
-        for (integer i=0;i<$e;i=i+1) begin
 ''');
   for (var u = 0; u < d.updateIndexWidths.length; u++) {
     final w = d.updateIndexWidths[u];
     source.writeln('''
-          selected=update_en_$u & (&(~(update_index_$u ^ $w'(i))));
-          if (selected === 1'b1) begin
-            keys[i]=normalize_key(update_key_$u);
-            valid[i]=normalize_bit(update_entryValid_$u);
-          end else if (selected !== 1'b0) begin
-            keys[i]='x; valid[i]=1'bx;
-          end''');
+        if (update_en_$u !== 1'b0) begin
+          if (!\$isunknown(update_index_$u)) begin
+            if (update_index_$u < ${w + 1}'($e))
+              write_entry(longint'(update_index_$u),
+                  update_en_$u === 1'b1
+                    ? {normalize_bit(update_entryValid_$u),normalize_key(update_key_$u)}
+                    : 'x);
+          end else begin
+            selected=1'b1;
+            for (integer b=$iw;b<$w;b=b+1)
+              if (update_index_$u[b]===1'b1) selected=1'b0;
+            if (selected) write_region($iw'(update_index_$u),'x);
+          end
+        end''');
   }
   source.writeln('''
-        end
       end
     end
     old_clock=clk;
@@ -84,23 +84,35 @@ module $moduleName (
   for (var j = 0; j < d.lookupIndexWidths.length; j++) {
     final w = d.lookupIndexWidths[j];
     source.writeln('''
-  always @* begin : lookup_$j
+  always @(storage_revision or lookup_key_$j) begin : lookup_$j
     logic done;
+    logic [$k:0] entry;
+    longint unsigned i;
     done=1'b0; lookup_index_$j='0; lookup_hit_$j=1'b0;
-    for (integer i=0;i<$e;i=i+1)
-      if (!done && valid[i] === 1'b1 && keys[i] === lookup_key_$j) begin
+    for (integer position=0;position<stored_count;position=position+1) begin
+      i=stored_indices[position]; entry=read_entry(i);
+      if (!done && entry[$k] === 1'b1 && entry[${k - 1}:0] === lookup_key_$j) begin
         lookup_index_$j=$w'(i); lookup_hit_$j=1'b1; done=1'b1;
       end
+    end
   end
 ''');
   }
   if (d.trackValidity) {
     final c = d.countWidth;
     source.writeln('''
-  always @* begin
+  always @(storage_revision) begin
+    logic [$k:0] entry;
+    collect_implicit_regions();
     valid_count='0;
-    for (integer i=0;i<$e;i=i+1)
-      valid_count=valid_count + $c'(valid[i]);
+    for (integer position=0;position<stored_count;position=position+1) begin
+      entry=read_entry(stored_indices[position]);
+      valid_count=valid_count + $c'(entry[$k]);
+    end
+    for (integer position=0;position<implicit_count;position=position+1) begin
+      entry=implicit_values[position];
+      valid_count=valid_count + $c'(implicit_sizes[position]) * $c'(entry[$k]);
+    end
     full=valid_count == $c'($e);
     empty=valid_count == $c'(0);
   end

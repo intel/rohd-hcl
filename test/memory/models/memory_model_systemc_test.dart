@@ -79,7 +79,8 @@ class _TypedMemoryDevice extends Module {
 }
 
 Future<void> _compileAndRun(String header, String source) async {
-  final directory = await Directory.systemTemp.createTemp('hcl_ram_systemc_');
+  await Directory('tmp_test').create(recursive: true);
+  final directory = await Directory('tmp_test').createTemp('hcl_ram_systemc_');
   try {
     await File('${directory.path}/model.h').writeAsString(header);
     await File('${directory.path}/test.cpp').writeAsString(source);
@@ -105,6 +106,314 @@ Future<void> _compileAndRun(String header, String source) async {
 
 void main() {
   tearDown(Simulator.reset);
+
+  test('deep SystemC symbolic batches preserve pre-edge words and restore',
+      timeout: const Timeout(Duration(minutes: 3)), () async {
+    final model = MemoryModel<Logic>.registerFile(
+      Logic(),
+      Logic(),
+      List.generate(
+          2, (_) => MaskedDataPortInterface<Logic>(8, 80, segmentWidth: 4)),
+      [DataPortInterface<Logic>(8, 80)],
+      entryCount: 1 << 30,
+      resetValue: LogicValue.ofInt(0x5a, 8),
+      fourStatePolicy: RegisterFileFourStatePolicy.bitwise,
+    );
+    await _compileAndRun(model.generateSystemC(className: 'Ram'), '''
+#include "model.h"
+using namespace sc_core;
+using namespace sc_dt;
+int sc_main(int, char**) {
+  sc_signal<sc_logic> clk,reset,we0,we1,re;
+  sc_signal<sc_lv<80>> wa0,wa1,ra;
+  sc_signal<sc_lv<8>> wd0,wd1,rd;
+  sc_signal<sc_lv<2>> mask0,mask1;
+  Ram dut("dut");
+  dut.clk(clk); dut.reset(reset);
+  dut.wr_en_0(we0); dut.wr_addr_0(wa0); dut.wr_data_0(wd0); dut.wr_mask_0(mask0);
+  dut.wr_en_1(we1); dut.wr_addr_1(wa1); dut.wr_data_1(wd1); dut.wr_mask_1(mask1);
+  dut.rd_en_0(re); dut.rd_addr_0(ra); dut.rd_data_0(rd);
+  clk=SC_LOGIC_0; reset=SC_LOGIC_1; we0=SC_LOGIC_0; we1=SC_LOGIC_0;
+  re=SC_LOGIC_1; wa0=0; wa1=0; ra=0; wd0=0; wd1=0; mask0=1; mask1=2;
+  sc_start(1,SC_NS);
+  auto pulse=[&]() {
+    clk=SC_LOGIC_1; sc_start(1,SC_NS);
+    clk=SC_LOGIC_0; sc_start(1,SC_NS);
+  };
+  pulse();
+  reset=SC_LOGIC_0; we0=SC_LOGIC_1; we1=SC_LOGIC_1;
+  wa0=sc_lv<80>(SC_LOGIC_X); wa1="${'0' * 79}X";
+  sc_start(1,SC_NS); pulse();
+  we0=SC_LOGIC_0; we1=SC_LOGIC_0; sc_start(1,SC_NS);
+  if(rd.read().to_string()!="XXXX1010") return 1;
+  ra=2; sc_start(1,SC_NS);
+  if(rd.read().to_string()!="0101XXXX") return 2;
+  auto saved=dut.snapshot();
+  if(!dut.data.words.snapshot().entries.empty() ||
+      dut.data.words.snapshot().uncertain.size()!=1) return 3;
+  wa0=2; we0=SC_LOGIC_1; mask0=3; wd0=0xc3; sc_start(1,SC_NS); pulse();
+  we0=SC_LOGIC_0; sc_start(1,SC_NS);
+  if(rd.read()!=sc_lv<8>(0xc3)) return 4;
+  dut.restore(saved); sc_start(1,SC_NS);
+  if(rd.read().to_string()!="0101XXXX") return 5;
+  ra=sc_lv<80>(SC_LOGIC_X); sc_start(1,SC_NS);
+  if(rd.read().to_string()!="XXXXXXXX") return 6;
+  reset=SC_LOGIC_1; sc_start(1,SC_NS); pulse();
+  if(!dut.data.words.snapshot().uncertain.empty()) return 7;
+  ra=2; sc_start(1,SC_NS);
+  return rd.read()==sc_lv<8>(0x5a) ? 0 : 8;
+}
+''');
+  });
+
+  test('hashed native storage preserves canonical SRAM snapshot ordering',
+      timeout: const Timeout(Duration(minutes: 3)), () async {
+    final sram = InferredSram<Logic>(
+      Logic(),
+      Logic(),
+      [DataPortInterface<Logic>(8, 2)],
+      [DataPortInterface<Logic>(8, 2)],
+      entryCount: 3,
+    );
+    await _compileAndRun(sram.generateSystemC(className: 'Ram'), r'''
+#include "model.h"
+using namespace sc_dt;
+int sc_main(int, char**) {
+  Ram::storage_type first, second;
+  first.write("10",sc_lv<8>(0x22));
+  first.write("00",sc_lv<8>(0x00));
+  first.write("01",sc_lv<8>(0x11));
+  second.write("01",sc_lv<8>(0x11));
+  second.write("10",sc_lv<8>(0x22));
+  second.write("00",sc_lv<8>(0x00));
+  const std::string expected="RHCL_SRAM_V1 2 8 3 3\n00000000\n"
+      "00 00000000\n01 00010001\n10 00100010\n";
+  auto encode=[](const Ram::storage_type& storage) {
+    return Ram::encode_portable_state(
+        Ram::image{storage.snapshot(),sc_lv<8>(0),false});
+  };
+  if(encode(first)!=expected || encode(second)!=expected) return 1;
+  const auto saved=first.snapshot();
+  first.clear();
+  first.write_uncertain("0X",sc_lv<8>(0xff));
+  first.restore(saved);
+  if(encode(first)!=expected ||
+      first.read("01",sc_lv<8>(0))!=sc_lv<8>(0x11)) return 2;
+  auto invalid=saved;
+  invalid.uncertain.push_back({"bad",sc_lv<8>(1)});
+  try { first.restore(invalid); return 3; }
+  catch(const std::invalid_argument&) {}
+  return encode(first)==expected ? 0 : 4;
+}
+''');
+  });
+
+  test('large register-file reset keeps only sparse overrides and snapshots',
+      timeout: const Timeout(Duration(minutes: 3)), () async {
+    final model = MemoryModel<Logic>.registerFile(
+        Logic(),
+        Logic(),
+        [MaskedDataPortInterface<Logic>(16, 20)],
+        [DataPortInterface<Logic>(16, 20)],
+        entryCount: 1 << 20,
+        resetValueSignal: Logic(width: 16),
+        fourStatePolicy: RegisterFileFourStatePolicy.bitwise);
+    final header = model.generateSystemC(className: 'Ram');
+    expect(header.length, lessThan(20000));
+    await _compileAndRun(header, '''
+#include "model.h"
+using namespace sc_core;
+using namespace sc_dt;
+int sc_main(int, char**) {
+  sc_signal<sc_logic> clk,reset,we,re;
+  sc_signal<sc_lv<20>> wa,ra;
+  sc_signal<sc_lv<16>> wd,rd,resetValue;
+  sc_signal<sc_lv<2>> mask;
+  Ram dut("dut");
+  dut.clk(clk); dut.reset(reset); dut.wr_en_0(we); dut.wr_addr_0(wa);
+  dut.resetValue(resetValue);
+  dut.wr_data_0(wd); dut.wr_mask_0(mask);
+  dut.rd_en_0(re); dut.rd_addr_0(ra); dut.rd_data_0(rd);
+  clk=SC_LOGIC_0; reset=SC_LOGIC_1; we=SC_LOGIC_0; re=SC_LOGIC_1;
+  wa=0xfffff; ra=0xfffff; wd=0xabcd; mask=3;
+  resetValue=0x1234;
+  sc_start(1,SC_NS);
+  auto pulse=[&]() {
+    clk=SC_LOGIC_1; sc_start(1,SC_NS);
+    clk=SC_LOGIC_0; sc_start(1,SC_NS);
+  };
+  pulse();
+  if(rd.read()!=sc_lv<16>(0x1234) ||
+      !dut.data.words.snapshot().entries.empty()) return 1;
+  ra="XXXXXXXXXXXXXXXXXXXX"; sc_start(1,SC_NS);
+  if(rd.read()!=Ram::select_word(SC_LOGIC_X,sc_lv<16>(0x1234),sc_lv<16>(0)))
+    return 8;
+  ra=0xfffff; sc_start(1,SC_NS);
+  reset=SC_LOGIC_0; we=SC_LOGIC_1; sc_start(1,SC_NS); pulse();
+  we=SC_LOGIC_0; sc_start(1,SC_NS);
+  auto saved=dut.snapshot();
+  if(dut.peek("11111111111111111111")!=sc_lv<16>(0xabcd)) return 2;
+  resetValue=0x5aa5; sc_start(1,SC_NS);
+  if(dut.peek("00000000000000000000")!=sc_lv<16>(0x1234)) return 7;
+  reset=SC_LOGIC_1; sc_start(1,SC_NS); pulse();
+  if(rd.read()!=sc_lv<16>(0x5aa5) ||
+      !dut.data.words.snapshot().entries.empty()) return 3;
+  if(!dut.contains("00000000000000000000") ||
+      dut.peek("00000000000000000000")!=sc_lv<16>(0x5aa5)) return 4;
+  dut.restore(saved); sc_start(1,SC_NS);
+  if(dut.peek("11111111111111111111")!=sc_lv<16>(0xabcd)) return 5;
+  if(dut.peek("00000000000000000000")!=sc_lv<16>(0x1234)) return 6;
+  return 0;
+}
+''');
+  });
+
+  test('SystemC segmented bitwise masks preserve exact read decoding',
+      timeout: const Timeout(Duration(minutes: 3)), () async {
+    final model = MemoryModel<Logic>.registerFile(
+      Logic(),
+      Logic(),
+      [MaskedDataPortInterface<Logic>(16, 2, segmentWidth: 4)],
+      [DataPortInterface<Logic>(16, 2)],
+      entryCount: 3,
+      caseRead: true,
+      bitwiseWriteMask: true,
+      fourStatePolicy: RegisterFileFourStatePolicy.bitwise,
+      readUnderWrite: RegisterFileReadUnderWrite.writeFirst,
+    );
+    await _compileAndRun(model.generateSystemC(className: 'Ram'), '''
+#include "model.h"
+using namespace sc_core;
+using namespace sc_dt;
+int sc_main(int, char**) {
+  sc_signal<sc_logic> clk,reset,we,re;
+  sc_signal<sc_lv<2>> wa,ra;
+  sc_signal<sc_lv<16>> wd,rd;
+  sc_signal<sc_lv<4>> mask;
+  Ram dut("dut");
+  dut.clk(clk); dut.reset(reset); dut.wr_en_0(we); dut.wr_addr_0(wa);
+  dut.wr_data_0(wd); dut.wr_mask_0(mask);
+  dut.rd_en_0(re); dut.rd_addr_0(ra); dut.rd_data_0(rd);
+  clk=SC_LOGIC_0; reset=SC_LOGIC_1; we=SC_LOGIC_0; re=SC_LOGIC_1;
+  wa=0; ra=0; wd=0; mask=15;
+  sc_start(1,SC_NS);
+  auto pulse=[&]() {
+    clk=SC_LOGIC_1; sc_start(1,SC_NS);
+    clk=SC_LOGIC_0; sc_start(1,SC_NS);
+  };
+  pulse();
+  reset=SC_LOGIC_0; we=SC_LOGIC_1;
+  wd="ZZZZ101000000101"; mask="1101"; sc_start(1,SC_NS);
+  if(rd.read().to_string()!="XXXX101000000101") return 1;
+  pulse(); we=SC_LOGIC_0; sc_start(1,SC_NS);
+  if(rd.read().to_string()!="XXXX101000000101") return 2;
+  ra="0X"; sc_start(1,SC_NS);
+  if(rd.read()!=sc_lv<16>(0)) return 3;
+  we=SC_LOGIC_1; sc_start(1,SC_NS);
+  if(rd.read()!=sc_lv<16>(0)) return 4;
+  ra=3; sc_start(1,SC_NS);
+  if(rd.read()!=sc_lv<16>(0)) return 5;
+  reset=SC_LOGIC_1; sc_start(1,SC_NS); pulse();
+  ra=0; sc_start(1,SC_NS);
+  return rd.read()==sc_lv<16>(0) ? 0 : 6;
+}
+''');
+  });
+
+  test('SystemC four-state nibble masks and exact reads',
+      timeout: const Timeout(Duration(minutes: 3)), () async {
+    final model = MemoryModel<Logic>.registerFile(
+      Logic(),
+      Logic(),
+      [MaskedDataPortInterface<Logic>(8, 2, segmentWidth: 4)],
+      [DataPortInterface<Logic>(8, 2)],
+      entryCount: 3,
+      caseRead: true,
+      bitwiseWriteMask: true,
+      fourStatePolicy: RegisterFileFourStatePolicy.bitwise,
+    );
+    await _compileAndRun(model.generateSystemC(className: 'Ram'), '''
+#include "model.h"
+using namespace sc_core;
+using namespace sc_dt;
+int sc_main(int, char**) {
+  sc_signal<sc_logic> clk,reset,we,re;
+  sc_signal<sc_lv<2>> wa,ra,mask;
+  sc_signal<sc_lv<8>> wd,rd;
+  Ram dut("dut");
+  dut.clk(clk); dut.reset(reset); dut.wr_en_0(we); dut.wr_addr_0(wa);
+  dut.wr_data_0(wd); dut.wr_mask_0(mask);
+  dut.rd_en_0(re); dut.rd_addr_0(ra); dut.rd_data_0(rd);
+  clk=SC_LOGIC_0; reset=SC_LOGIC_1; we=SC_LOGIC_0; re=SC_LOGIC_1;
+  wa=0; ra=0; wd=0; mask=3; sc_start(1,SC_NS);
+  auto pulse=[&]() {
+    clk=SC_LOGIC_1; sc_start(1,SC_NS);
+    clk=SC_LOGIC_0; sc_start(1,SC_NS);
+  };
+  pulse();
+  reset=SC_LOGIC_0; we=SC_LOGIC_1; wd="10XZ1001"; mask="X1";
+  sc_start(1,SC_NS); pulse();
+  if(rd.read().to_string()!="X0XX1001") return 1;
+  wa="0X"; wd="0000XZZZ"; mask="10"; sc_start(1,SC_NS); pulse();
+  we=SC_LOGIC_0; sc_start(1,SC_NS);
+  if(rd.read().to_string()!="XXXX1001") return 2;
+  ra="0Z"; sc_start(1,SC_NS);
+  if(rd.read()!=sc_lv<8>(0)) return 3;
+  ra=1; sc_start(1,SC_NS);
+  if(rd.read().to_string()!="XXXX0000") return 4;
+  reset=SC_LOGIC_X; sc_start(1,SC_NS); pulse();
+  if(rd.read().to_string()!="XXXXXXXX") return 5;
+  reset=SC_LOGIC_1; sc_start(1,SC_NS); pulse();
+  return rd.read()==sc_lv<8>(0) ? 0 : 6;
+}
+''');
+  });
+
+  test('synchronous SystemC supports mixed and scalar mask widths',
+      timeout: const Timeout(Duration(minutes: 3)), () async {
+    final model = MemoryModel<Logic>(
+      Logic(),
+      Logic(),
+      [
+        MaskedDataPortInterface<Logic>(16, 2, segmentWidth: 4),
+        MaskedDataPortInterface<Logic>(16, 2, segmentWidth: 16),
+      ],
+      [SynchronousReadDataPortInterface(16, 2)],
+      asyncReset: false,
+      synchronousEntryCount: 3,
+      synchronousReadValidity: true,
+    );
+    await _compileAndRun(model.generateSystemC(className: 'Ram'), '''
+#include "model.h"
+using namespace sc_core;
+using namespace sc_dt;
+int sc_main(int, char**) {
+  sc_signal<sc_logic> clk,reset,we0,we1,re,mask1,valid;
+  sc_signal<sc_lv<2>> wa,ra;
+  sc_signal<sc_lv<16>> wd0,wd1,rd;
+  sc_signal<sc_lv<4>> mask0;
+  Ram dut("dut");
+  dut.clk(clk); dut.reset(reset);
+  dut.wr_en_0(we0); dut.wr_addr_0(wa); dut.wr_data_0(wd0); dut.wr_mask_0(mask0);
+  dut.wr_en_1(we1); dut.wr_addr_1(wa); dut.wr_data_1(wd1); dut.wr_mask_1(mask1);
+  dut.rd_en_0(re); dut.rd_addr_0(ra); dut.rd_data_0(rd); dut.rd_valid_0(valid);
+  clk=SC_LOGIC_0; reset=SC_LOGIC_1; we0=SC_LOGIC_0; we1=SC_LOGIC_0;
+  re=SC_LOGIC_1; wa=0; ra=0; wd0=0xabcd; wd1=0x5678; mask0=9;
+  mask1=SC_LOGIC_1; sc_start(1,SC_NS);
+  auto pulse=[&]() {
+    clk=SC_LOGIC_1; sc_start(1,SC_NS);
+    clk=SC_LOGIC_0; sc_start(1,SC_NS);
+  };
+  pulse();
+  reset=SC_LOGIC_0; we0=SC_LOGIC_1; sc_start(1,SC_NS); pulse();
+  if(rd.read()!=sc_lv<16>(0xa00d) || valid.read()!=SC_LOGIC_1) return 1;
+  we1=SC_LOGIC_1; mask0=2; sc_start(1,SC_NS); pulse();
+  if(rd.read()!=sc_lv<16>(0x5678)) return 2;
+  we0=SC_LOGIC_0; mask1=SC_LOGIC_0; sc_start(1,SC_NS); pulse();
+  return rd.read()==sc_lv<16>(0x5678) ? 0 : 3;
+}
+''');
+  });
 
   test('compatible explicit storage exports and custom behavior is rejected',
       () {

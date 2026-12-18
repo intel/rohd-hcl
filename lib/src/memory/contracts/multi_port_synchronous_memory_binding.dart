@@ -255,7 +255,6 @@ const multiPortSynchronousMemoryFunctor = MultiPortSynchronousMemoryFunctor(
       SynchronousMemoryBankConflictPolicy.lowestPortWins,
       SynchronousMemoryBankConflictPolicy.stall,
     },
-    maximumBankCount: 1,
     resetBehavior: SynchronousMemoryResetBehavior.clearToZero,
     implementationKind: SynchronousMemoryImplementationKind.synthesizable,
   ),
@@ -263,6 +262,9 @@ const multiPortSynchronousMemoryFunctor = MultiPortSynchronousMemoryFunctor(
 );
 
 /// Generalized multi-port memory with simulation-only sparse word storage.
+///
+/// The built-in backing connects actual ports without per-entry elaboration.
+/// Uniform reset clears overrides and installs an implicit zero word.
 const multiPortSynchronousMemoryModelFunctor =
     MultiPortSynchronousMemoryFunctor(
   identity: 'multi_port_model',
@@ -278,7 +280,6 @@ const multiPortSynchronousMemoryModelFunctor =
       SynchronousMemoryBankConflictPolicy.lowestPortWins,
       SynchronousMemoryBankConflictPolicy.stall,
     },
-    maximumBankCount: 1,
     resetBehavior: SynchronousMemoryResetBehavior.clearToZero,
     implementationKind: SynchronousMemoryImplementationKind.simulationOnly,
   ),

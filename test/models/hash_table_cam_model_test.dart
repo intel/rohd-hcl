@@ -12,6 +12,29 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('deep sparse tables do not walk empty probe windows', () {
+    const depth = 1 << 30;
+    final cam = HashTableCamModel(
+        entryCount: depth, keyWidth: 64, maximumProbeCount: depth);
+    final first = LogicValue.ofInt(0, 64);
+    final second = LogicValue.ofInt(depth, 64);
+    final missing = LogicValue.ofInt(2 * depth, 64);
+    expect(cam.lookup(first), isNull);
+    expect(cam.insert(first),
+        (status: HashTableCamInsertStatus.inserted, index: 0));
+    expect(cam.insert(second),
+        (status: HashTableCamInsertStatus.inserted, index: 1));
+    expect(cam.lookup(missing), isNull);
+    expect(cam.remove(first), 0);
+    expect(cam.insert(second),
+        (status: HashTableCamInsertStatus.alreadyPresent, index: 1));
+    expect(cam.insert(missing),
+        (status: HashTableCamInsertStatus.inserted, index: 0));
+    cam.reset();
+    expect(cam.lookup(second), isNull);
+    expect(cam.lookup(missing), isNull);
+  });
+
   test('wraps within its probe bound without evicting or relocating keys', () {
     final cam = HashTableCamModel(
       entryCount: 5,

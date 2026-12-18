@@ -13,7 +13,9 @@ import 'dart:math';
 // ignore: implementation_imports
 import 'package:rohd/src/utilities/sanitizer.dart';
 import 'package:rohd_hcl/src/memory/associative/associative_memory_contract.dart';
+import 'package:rohd_hcl/src/memory/associative/associative_model_native_storage.dart';
 import 'package:rohd_hcl/src/memory/associative/parallel_associative_memory_model_systemc.dart';
+import 'package:rohd_hcl/src/memory/behavioral/sparse_memory_verilog_storage.dart';
 
 /// Generates a simulation-only implementation of the parallel CAM contract.
 String generateParallelAssociativeMemoryModelVerilog(
@@ -34,8 +36,7 @@ String generateParallelAssociativeMemoryModelVerilog(
 module $moduleName (
   ${ports.join(',\n  ')}
 );
-  logic [${d.keyWidth - 1}:0] keys [0:${d.entryCount - 1}];
-  logic valid [0:${d.entryCount - 1}];
+  ${associativeModelVerilogStorage(entryCount: d.entryCount, wordWidth: d.keyWidth + 1)}
   logic old_clock;
   logic reset_seen = 1'b0;
   initial old_clock=clk;
@@ -48,43 +49,39 @@ module $moduleName (
   endfunction
 
   always @(clk) begin : update_state
-    logic [${d.keyWidth - 1}:0] next_key;
-    logic next_valid, selected;
+    logic selected;
     if (\$isunknown(old_clock) || \$isunknown(clk)) begin
-      for (integer i=0;i<${d.entryCount};i=i+1) begin
-        keys[i]='x; valid[i]=1'bx;
-      end
+      clear_entries('x);
     end else if (old_clock == 1'b0 && clk == 1'b1) begin
       if (reset === 1'b1) begin
         reset_seen=1'b1;
-        for (integer i=0;i<${d.entryCount};i=i+1) begin
-          keys[i]='0; valid[i]=1'b0;
-        end
+        clear_entries('0);
       end else if (reset !== 1'b0) begin
-        for (integer i=0;i<${d.entryCount};i=i+1) begin
-          keys[i]='x; valid[i]=1'bx;
-        end
+        clear_entries('x);
       end else begin
-        for (integer i=0;i<${d.entryCount};i=i+1) begin
-          next_key=keys[i]; next_valid=valid[i];
 ''');
   final order = d.collision == AssociativeUpdateCollisionPolicy.lowestPortWins
       ? List.generate(d.updateCount, (i) => d.updateCount - i - 1)
       : List.generate(d.updateCount, (i) => i);
   for (final port in order) {
     source.writeln('''
-          selected=update_en_$port & (update_index_$port == ${d.indexWidth}'(i));
-          if (selected === 1'b1) begin
-            next_key=normalize_key(update_key_$port);
-            next_valid=normalize_bit(update_entryValid_$port);
-          end else if (selected !== 1'b0) begin
-            next_key='x; next_valid=1'bx;
+        if (update_en_$port !== 1'b0) begin
+          if (!\$isunknown(update_index_$port)) begin
+            if (update_index_$port < ${d.indexWidth + 1}'(${d.entryCount}))
+              write_entry(longint'(update_index_$port),
+                  update_en_$port === 1'b1
+                    ? {normalize_bit(update_entryValid_$port),normalize_key(update_key_$port)}
+                    : 'x);
+          end else begin
+            selected=1'b1;
+            for (integer b=$selectWidth;b<${d.indexWidth};b=b+1)
+              if (update_index_$port[b]===1'b1) selected=1'b0;
+            if (selected) write_region($selectWidth'(update_index_$port),'x);
           end
+        end
 ''');
   }
   source.writeln('''
-          keys[i]=next_key; valid[i]=next_valid;
-        end
       end
     end
     old_clock=clk;
@@ -92,29 +89,52 @@ module $moduleName (
 ''');
   if (d.trackValidity) {
     source.writeln('''
-  always @* begin
+  always @(storage_revision) begin
+    logic [${d.keyWidth}:0] entry;
     valid_count='0;
+    valid_mask='0;
     for (integer i=0;i<${d.entryCount};i=i+1) begin
-      valid_mask[i]=valid[i];
-      valid_count=valid_count + {{${countWidth - 1}{1'b0}},valid[i]};
+      entry=read_entry(i);
+      valid_mask[i]=entry[${d.keyWidth}];
     end
+    for (integer i=0;i<${d.entryCount};i=i+1)
+      valid_count=valid_count + {{${countWidth - 1}{1'b0}},valid_mask[i]};
     full=&valid_mask;
     empty=~|valid_mask;
   end
 ''');
   }
   for (var port = 0; port < d.matchVectors.length; port++) {
+    if (!d.matchVectors[port]) {
+      source.writeln('''
+  always @(storage_revision or lookup_en_$port or lookup_key_$port) begin
+    logic found;
+    logic [${selectWidth - 1}:0] chosen;
+    select_regions(lookup_key_$port,
+        1'b${d.selection == AssociativeMatchSelection.highestIndex ? 1 : 0},
+        found, chosen);
+    lookup_hit_$port=lookup_en_$port & found;
+    lookup_index_$port=lookup_hit_$port ? ${d.indexWidth}'(chosen) : '0;
+  end
+''');
+      continue;
+    }
     final comparison =
         d.selection == AssociativeMatchSelection.lowestIndex ? '<' : '>';
     source.writeln('''
-  always @* begin : lookup_$port
+  always @(storage_revision or lookup_en_$port or lookup_key_$port) begin : lookup_$port
     logic [${d.entryCount - 1}:0] match_bits;
     logic [${selectWidth - 1}:0] chosen, candidate;
     logic found, matched;
+    logic [${d.keyWidth}:0] entry;
+    integer i, limit;
     match_bits='0; chosen='0; found=1'b0;
-    for (integer i=0;i<${d.entryCount};i=i+1) begin
+    limit=${d.entryCount};
+    for (integer position=0;position<limit;position=position+1) begin
+      i=position;
+      entry=read_entry(i);
       candidate=$selectWidth'(i);
-      matched=valid[i] & (lookup_key_$port == keys[i]);
+      matched=entry[${d.keyWidth}] & (lookup_key_$port == entry[${d.keyWidth - 1}:0]);
       match_bits[i]=matched;
       chosen=(matched & (~found | (candidate $comparison chosen))) ? candidate : chosen;
       found=found | matched;
@@ -128,38 +148,45 @@ module $moduleName (
   for (var port = 0; port < d.sideReadCount; port++) {
     final suffix = port == 0 ? '' : '_$port';
     source.writeln('''
-  always @* begin
+  always @(storage_revision or side_read_index$suffix) begin
+    logic [${d.keyWidth}:0] entry;
     if (\$isunknown(side_read_index$suffix)) begin
       side_read_key$suffix='x; side_read_valid$suffix=1'bx;
     end else if (side_read_index$suffix >= ${d.indexWidth + 1}'(${d.entryCount})) begin
       side_read_key$suffix='0; side_read_valid$suffix=1'b0;
     end else begin
-      side_read_key$suffix=keys[side_read_index$suffix];
-      side_read_valid$suffix=valid[side_read_index$suffix];
+      entry=read_entry(longint'(side_read_index$suffix));
+      side_read_key$suffix=entry[${d.keyWidth - 1}:0];
+      side_read_valid$suffix=entry[${d.keyWidth}];
     end
   end
 ''');
   }
   source.writeln('''
-  logic [${d.keyWidth - 1}:0] loaded_keys [0:${d.entryCount - 1}];
-  logic loaded_valid [0:${d.entryCount - 1}];
+  ${sparseMemoryVerilogStorage(addrWidth: selectWidth, dataWidth: d.keyWidth + 1, prefix: 'image_', initialValue: "'0")}
   task automatic write_storage(input integer fd);
+    logic [${d.keyWidth}:0] entry;
     begin
       \$fwrite(fd,"RHCL_ASSOC_STORAGE_V1 ${d.keyWidth} ${d.entryCount}\\n");
-      for (integer i=0;i<${d.entryCount};i=i+1)
-        \$fwrite(fd,"%b %b\\n",valid[i],keys[i]);
+      for (longint unsigned i=0;i<${d.entryCount};i=i+1) begin
+        entry=read_entry(i);
+        \$fwrite(fd,"%b %b\\n",entry[${d.keyWidth}],entry[${d.keyWidth - 1}:0]);
+      end
     end
   endtask
 
   task automatic read_storage(input integer fd);
     integer status;
+    logic parsed_valid;
+    logic [${d.keyWidth - 1}:0] parsed_key;
     string magic, width_text, count_text, valid_text, key_text, extra;
     begin
+      image_clear_words('0);
       status=\$fscanf(fd,"%s %s %s",magic,width_text,count_text);
       if (status!=3 || magic!="RHCL_ASSOC_STORAGE_V1" ||
           width_text!="${d.keyWidth}" || count_text!="${d.entryCount}")
         \$fatal(1,"Invalid associative storage header");
-      for (integer i=0;i<${d.entryCount};i=i+1) begin
+      for (longint unsigned i=0;i<${d.entryCount};i=i+1) begin
         status=\$fscanf(fd,"%s %s",valid_text,key_text);
         if (status!=2 || valid_text.len()!=1 || key_text.len()!=${d.keyWidth})
           \$fatal(1,"Invalid associative storage entry");
@@ -171,10 +198,12 @@ module $moduleName (
           if (key_text[b]!="0" && key_text[b]!="1" &&
               key_text[b]!="x" && key_text[b]!="X")
             \$fatal(1,"Invalid associative key");
-        status=\$sscanf(valid_text,"%b",loaded_valid[i]);
+        status=\$sscanf(valid_text,"%b",parsed_valid);
         if (status!=1) \$fatal(1,"Invalid associative validity");
-        status=\$sscanf(key_text,"%b",loaded_keys[i]);
+        status=\$sscanf(key_text,"%b",parsed_key);
         if (status!=1) \$fatal(1,"Invalid associative key");
+        if ({parsed_valid,parsed_key} !== ${d.keyWidth + 1}'(0))
+          image_store_word($selectWidth'(i),{parsed_valid,parsed_key});
       end
       status=\$fscanf(fd,"%s",extra);
       if (status==1) \$fatal(1,"Trailing associative storage data");
@@ -183,9 +212,10 @@ module $moduleName (
 
   task automatic commit_storage;
     begin
-      for (integer i=0;i<${d.entryCount};i=i+1) begin
-        keys[i]=loaded_keys[i]; valid[i]=loaded_valid[i];
-      end
+      clear_entries('0);
+      for (integer position=0;position<image_stored_count;position=position+1)
+        write_entry(longint'(image_stored_address(position)),image_stored_value(position));
+      image_clear_words('0);
     end
   endtask
 
