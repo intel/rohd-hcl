@@ -570,6 +570,70 @@ void main() {
       }
     });
 
+    test('warns when many flops stand in for the SRAM in scope', () {
+      AsyncFifo<Logic> fifo(int width, {MemoryConfiguration? configuration}) =>
+          AsyncFifo(
+              writeClk: Logic(),
+              readClk: Logic(),
+              writeReset: Logic(),
+              readReset: Logic(),
+              writeEnable: Logic(),
+              writeData: Logic(width: width),
+              readEnable: Logic(),
+              depth: 128,
+              memoryConfiguration: configuration,
+              name: 'wide');
+      void Function() scoped(SynchronousMemoryFunctor sram, int width,
+              {MemoryConfiguration? configuration}) =>
+          () => MemoryConfigurationScope.run(
+              MemoryConfiguration(sramFunctor: sram),
+              () => expect(
+                  fifo(width, configuration: configuration).storageReadLatency,
+                  isNull));
+
+      // 128 x 160 is 20,480 bits. Neither the 4 x 8 macro nor one with a
+      // single clock holds it.
+      for (final sram in [_macro, _oneClockMacro]) {
+        expect(
+            scoped(sram, 160),
+            prints(allOf(
+                startsWith('WARNING: AsyncFifo wide keeps its 128 x 160 '
+                    'payload in 20480 flops'),
+                contains('AutomaticMemoryMapper'))));
+      }
+      // The warning gives the SRAM's reason.
+      expect(
+          scoped(_macro, 160),
+          prints(contains('macro2c4x8 requires entry count 128; supported '
+              'range is 4..4.')));
+      expect(
+          scoped(
+              externalSynchronousRamFunctor(
+                  definitionName: 'macro',
+                  supportedReadUnderWrite: {
+                    SynchronousRamReadUnderWrite.undefined
+                  }),
+              160),
+          prints(contains('macro does not support a separate read clock')));
+
+      // A smaller payload, flops that the FIFO asks for, and no SRAM in
+      // scope are not reported.
+      expect(scoped(_macro, 156), prints(isEmpty));
+      expect(
+          scoped(_macro, 160,
+              configuration:
+                  const MemoryConfiguration(backing: MemoryBacking.flop)),
+          prints(isEmpty));
+      expect(() => fifo(160), prints(isEmpty));
+
+      // The mapped SRAM holds the payload, so nothing stands in for it.
+      expect(
+          () => MemoryConfigurationScope.run(
+              MemoryConfiguration(sramFunctor: _sram),
+              () => expect(fifo(160).storageReadLatency, 1)),
+          prints(isEmpty));
+    });
+
     test('carries a typed payload through a ready/valid bridge', () async {
       final device = _Bridge('bridge');
       await device.build();
